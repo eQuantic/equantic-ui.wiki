@@ -6,26 +6,26 @@ Bem-vindo à wiki oficial do **eQuantic.UI**, uma framework C# para desenvolvime
 
 ### 🏗️ Arquitetura e Conceitos
 
-- [Visão Geral da Arquitetura](Architecture.md) - DDD, CQRS e a filosofia de Clean Architecture no UI.
-- [Componentes Core](CoreComponents.md) - Entenda `HtmlNode`, `HtmlElement` e a árvore virtual.
+- [Visão Geral da Arquitetura](Architecture) - DDD, CQRS e a filosofia de Clean Architecture no UI.
+- [Componentes Core](CoreComponents) - Entenda `HtmlNode`, `HtmlElement` e a árvore virtual.
 
 ### ⚙️ Engine de Compilação
 
-- [Compilador (CSharpToJs)](Compiler.md) - Como convertemos C# em TypeScript performático.
-- [Evolução do Compilador](CompilerEvolution.md) - O histórico de mudanças e melhorias na geração de código.
+- [Compilador (CSharpToJs)](Compiler) - Como convertemos C# em TypeScript performático.
+- [Evolução do Compilador](CompilerEvolution) - O histórico de mudanças e melhorias na geração de código.
 
 ### ⚡ Runtime e Performance
 
-- [Runtime (TypeScript)](Runtime.md) - Detalhes do reconciliador, gestão de estado e o ciclo de vida dos componentes.
-- [Performance & Otimização](Performance.md) - Keyed Diffing, WeakMap Listener tracking e outras otimizações.
+- [Runtime (TypeScript)](Runtime) - Detalhes do reconciliador, gestão de estado e o ciclo de vida dos componentes.
+- [Performance & Otimização](Performance) - Keyed Diffing, WeakMap Listener tracking e outras otimizações.
 
 ### 🔐 Segurança
 
-- [Segurança e Server Actions](Security.md) - Autorização, validação de payloads e proteção de ações no servidor.
+- [Segurança e Server Actions](Security) - Autorização, validação de payloads e proteção de ações no servidor.
 
 ### 🚀 Guia de Desenvolvimento
 
-- [Roadmap do Projeto](Roadmap.md) - O que já foi feito e o que está por vir.
+- [Roadmap do Projeto](Roadmap) - O que já foi feito e o que está por vir.
 
 ---
 

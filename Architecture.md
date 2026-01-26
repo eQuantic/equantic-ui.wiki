@@ -20,7 +20,8 @@ The framework is supported by three main pillars that clearly separate responsib
 The heart of transformation. It uses Roslyn to analyze C# code and generate intermediate TypeScript code and optimized JavaScript.
 
 - **Strategy**: Converts C# classes into native web components.
-- **Output**: Generates optimized bundles using an embedded **Bun** binary, ensuring superior build performance (up to 8x faster than traditional Webpack/Vite).
+- **Source Maps**: Native support for C# debugging in the browser via VLQ-encoded maps.
+- **Output**: Generates optimized bundles using an embedded **Bun** binary and extracts **Static CSS** for zero-runtime overhead.
 
 ### 2. Runtime (`eQuantic.UI.Runtime`)
 

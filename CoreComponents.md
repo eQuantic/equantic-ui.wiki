@@ -75,3 +75,36 @@ new Button {
     OnClick = HandleClear
 }
 ```
+
+## 🔍 Metadata & SEO Management
+
+**eQuantic.UI** providing a robust system for managing HTML `<head>` tags through a typed and fluent API.
+
+### 1. IHandleMetadata Interface
+
+Components (especially Pages) can implement this interface to define dynamic SEO metadata:
+
+```csharp
+public class BlogPostPage : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo)
+    {
+        seo.Title("Blog Post Title")
+           .Description("Summary of the post...")
+           .Canonical("https://equantic.io/blog/post-1")
+           .OpenGraph("type", "article");
+    }
+}
+```
+
+### 2. SeoBuilder Features
+
+The `SeoBuilder` simplifies common SEO tasks:
+
+- **Title/Description**: Automatically maps to standard meta, OpenGraph, and Twitter tags.
+- **Utility methods**: `.Canonical()`, `.Image()`, `.Robots()`, `.Keywords()`.
+- **Custom tags**: `.OpenGraph(prop, value)`, `.Twitter(name, value)`.
+
+### 3. Automatic SSR Support
+
+Metadata configured via `IHandleMetadata` is extracted during Server-Side Rendering and injected into the final HTML shell, ensuring search engines and social media crawlers see the correct information immediately.

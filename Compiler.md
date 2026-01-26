@@ -14,7 +14,11 @@ A implementation based on the **Strategy** pattern that traverses the Roslyn syn
 
 - Each type of C# expression or statement has a dedicated strategy (e.g., `BinaryExpressionStrategy`, `IfStatementStrategy`).
 
-### 3. Identifier Heuristics
+### 3. SourceMapGenerator
+
+Generates standard V3 Source Maps with Base64 VLQ encoding, mapping generated JavaScript/TypeScript back to the original `.cs` or `.eqx` source lines.
+
+### 4. Identifier Heuristics
 
 The converter applies intelligent heuristics to decide how to map variable names:
 
@@ -28,6 +32,8 @@ Currently, the compiler supports a wide range of C# constructs:
 
 - **Expressions**: Arithmetic, Logical, Ternary, Null-coalescing (`??`).
 - **Control Flow**: `if`, `switch`, `for`, `foreach`, `while`.
+- **Modern Patterns**: Full support for Recursive, Property, Positional, Relational, and Logical patterns (C# 9.0 - 12.0).
+- **Resource Management**: Support for `using` statements and `using var` declarations.
 - **Exceptions**: Full support for `try-catch-finally`.
 - **LINQ**: Direct conversion of LINQ methods to JS equivalents (`Select` → `map`, `Where` → `filter`).
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.

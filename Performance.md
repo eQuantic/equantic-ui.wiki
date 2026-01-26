@@ -35,6 +35,14 @@ The SDK uses an embedded **Bun** binary to process the final output.
 - **Tree-shaking**: Dead code is automatically removed during build.
 - **Minification**: Scripts are delivered compressed.
 
+### Zero-runtime CSS Extraction
+
+The compiler analyzes `StyleClass` definitions and extracts them into static `.css` files at build time.
+
+- **No CSS-in-JS Overhead**: Unlike modern web frameworks that compute styles at runtime, eQuantic.UI delivers static CSS, reducing the CPU work in the browser.
+- **Cacheability**: CSS files can be cached independently of the logic bundles.
+- **LCP Optimization**: Layout is applied as soon as the CSS is loaded, preventing Layout Shift (CLS).
+
 ### Code Splitting
 
 - **Chunks per Page**: Each page generates its own JS bundle. The user downloads only what is necessary for the current route.

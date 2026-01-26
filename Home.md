@@ -1,33 +1,33 @@
 # eQuantic.UI Documentation Wiki
 
-Bem-vindo à wiki oficial do **eQuantic.UI**, uma framework C# para desenvolvimento de interfaces web ultra-rápidas com compilação para TypeScript e Reconciliação Inteligente.
+Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast web interface development with TypeScript compilation and Intelligent Reconciliation.
 
-## 📌 Navegação
+## 📌 Navigation
 
-### 🏗️ Arquitetura e Conceitos
+### 🏗️ Architecture & Concepts
 
-- [Visão Geral da Arquitetura](Architecture) - DDD, CQRS e a filosofia de Clean Architecture no UI.
-- [Componentes Core](CoreComponents) - Entenda `HtmlNode`, `HtmlElement` e a árvore virtual.
+- [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
+- [Core Components](CoreComponents) - Understand `HtmlNode`, `HtmlElement`, and the virtual tree.
 
-### ⚙️ Engine de Compilação
+### ⚙️ Compilation Engine
 
-- [Compilador (CSharpToJs)](Compiler) - Como convertemos C# em TypeScript performático.
-- [Evolução do Compilador](CompilerEvolution) - O histórico de mudanças e melhorias na geração de código.
+- [Compiler (CSharpToJs)](Compiler) - How we convert C# into performant TypeScript.
+- [Compiler Evolution](CompilerEvolution) - The history of changes and improvements in code generation.
 
-### ⚡ Runtime e Performance
+### ⚡ Runtime & Performance
 
-- [Runtime (TypeScript)](Runtime) - Detalhes do reconciliador, gestão de estado e o ciclo de vida dos componentes.
-- [Performance & Otimização](Performance) - Keyed Diffing, WeakMap Listener tracking e outras otimizações.
+- [Runtime (TypeScript)](Runtime) - Details on the reconciler, state management, and component lifecycle.
+- [Performance & Optimization](Performance) - Keyed Diffing, WeakMap Listener tracking, and other optimizations.
 
-### 🔐 Segurança
+### 🔐 Security
 
-- [Segurança e Server Actions](Security) - Autorização, validação de payloads e proteção de ações no servidor.
+- [Security & Server Actions](Security) - Authorization, payload validation, and server action protection.
 
-### 🚀 Guia de Desenvolvimento
+### 🚀 Development Guide
 
-- [Roadmap do Projeto](Roadmap) - O que já foi feito e o que está por vir.
+- [Project Roadmap](Roadmap) - What has been achieved and what's next.
 
 ---
 
 > [!TIP]
-> Esta documentação é atualizada conforme o projeto evolui. Se encontrar alguma inconsistência, sinta-se à vontade para reportar.
+> This documentation is updated as the project evolves. If you find any inconsistencies, feel free to report them.

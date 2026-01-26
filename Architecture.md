@@ -1,48 +1,48 @@
-# Arquitetura do eQuantic.UI
+# eQuantic.UI Architecture
 
-O **eQuantic.UI** é um framework UI self-contained para .NET que compila C# para JavaScript/TypeScript otimizado, eliminando a dependência de Node.js, npm ou ferramentas externas no fluxo de desenvolvimento.
+**eQuantic.UI** is a self-contained UI framework for .NET that compiles C# into optimized JavaScript/TypeScript, eliminating the dependency on Node.js, npm, or external tools in the development workflow.
 
-## 🏗️ Princípios Core
+## 🏗️ Core Principles
 
-1. **100% .NET**: Lógica de UI, estado e eventos escritos puramente em C#.
-2. **Self-Contained**: O ASP.NET Core serve como host e compilador.
-3. **Hybrid Compilation**: Separação inteligente entre estrutura estática (Shell) e lógica dinâmica.
-4. **Clean Architecture**: Suporte nativo a DDD e CQRS.
+1. **100% .NET**: UI logic, state, and events written purely in C#.
+2. **Self-Contained**: ASP.NET Core serves as both host and compiler.
+3. **Hybrid Compilation**: Intelligent separation between static structure (Shell) and dynamic logic.
+4. **Clean Architecture**: Native support for DDD and CQRS.
 
 ---
 
-## 📐 Pilares da Arquitetura
+## 📐 Architectural Pillars
 
-O framework é sustentado por três pilares principais que separam responsabilidades de forma clara:
+The framework is supported by three main pillars that clearly separate responsibilities:
 
 ### 1. Compiler (`eQuantic.UI.Compiler`)
 
-O núcleo de transformação. Utiliza Roslyn para analisar o código C# e gerar código TypeScript intermediário e JavaScript otimizado.
+The heart of transformation. It uses Roslyn to analyze C# code and generate intermediate TypeScript code and optimized JavaScript.
 
-- **Estratégia**: Converte classes C# em componentes web nativos.
-- **Output**: Gera bundles otimizados usando um binário **Bun** embarcado, garantindo performance de build superior (até 8x mais rápido que Webpack/Vite tradicional).
+- **Strategy**: Converts C# classes into native web components.
+- **Output**: Generates optimized bundles using an embedded **Bun** binary, ensuring superior build performance (up to 8x faster than traditional Webpack/Vite).
 
 ### 2. Runtime (`eQuantic.UI.Runtime`)
 
-Uma biblioteca leve (~15kb) executada no browser.
+A lightweight library (~15kb) running in the browser.
 
-- **Virtual DOM**: Algoritmo eficiente de reconciliação para atualizações de UI.
-- **State Management**: Sistema reativo inspirado em React/Flutter, mas sem o overhead de frameworks pesados.
-- **Dispatcher**: Gerencia eventos e comunicação com o servidor.
+- **Virtual DOM**: Efficient reconciliation algorithm for UI updates.
+- **State Management**: Reactive system inspired by React/Flutter, but without the overhead of heavy frameworks.
+- **Dispatcher**: Manages events and server communication.
 
 ### 3. Server (`eQuantic.UI.Server`)
 
-Middleware ASP.NET Core que integra o framework ao pipeline de requisição HTTP.
+ASP.NET Core middleware that integrates the framework into the HTTP request pipeline.
 
-- **Routing**: Descobre páginas marcadas com `[Page]` attributes.
-- **Server Actions**: Canal RPC seguro para chamadas C# -> C#.
-- **SSR**: Renderização inicial server-side para SEO e performance (LCP).
+- **Routing**: Discovers pages marked with `[Page]` attributes.
+- **Server Actions**: Secure RPC channel for C# -> C# calls.
+- **SSR**: Initial server-side rendering for SEO and performance (LCP).
 
 ---
 
-## 🔄 Fluxo de Compilação Híbrida
+## 🔄 Hybrid Compilation Flow
 
-O compilador decide o que é estático e o que deve ser dinâmico para otimizar o bundle final.
+The compiler decides what is static and what should be dynamic to optimize the final bundle.
 
 ```mermaid
 graph TD
@@ -54,37 +54,37 @@ graph TD
     E --> F[Optimized Assets]
 ```
 
-1. **Static Shell**: Árvore de widgets imutável compilada em tempo de build.
-2. **Dynamic Logic**: Event handlers e estado que executam no cliente.
-3. **Server Actions**: Métodos marcados com `[ServerAction]` permanecem no servidor e ganham proxies automáticos no cliente.
+1. **Static Shell**: Immutable widget tree compiled at build time.
+2. **Dynamic Logic**: Event handlers and state executing on the client.
+3. **Server Actions**: Methods marked with `[ServerAction]` remain on the server and receive automatic proxies on the client.
 
 ---
 
-## ⚡ Server-Side Rendering (SSR) e Hydration
+## ⚡ Server-Side Rendering (SSR) and Hydration
 
-O framework suporta SSR nativo para melhor SEO e tempo de carregamento inicial.
+The framework supports native SSR for better SEO and initial load time.
 
-### Fase 1: Renderização (Server)
+### Phase 1: Rendering (Server)
 
-O servidor executa o método `Build()` dos componentes C# e gera HTML puro.
+The server executes the `Build()` method of C# components and generates pure HTML.
 
-- **SEO Automático**: Meta tags e OpenGraph gerados automaticamente.
-- **Performance**: O usuário vê o conteúdo imediatamente, antes do download do JS.
+- **Automatic SEO**: Meta tags and OpenGraph generated automatically.
+- **Performance**: The user sees content immediately, before the JS download.
 
-### Fase 2: Hydration (Client)
+### Phase 2: Hydration (Client)
 
-Ao carregar, o Runtime não descarta o HTML existente.
+Upon loading, the Runtime does not discard existing HTML.
 
-- **Reconciliação**: Ele "caminha" sobre o DOM existente.
-- **Event Attachment**: Anexa apenas os event listeners necessários, sem recriar elementos.
-- **Estado**: Restaura o estado inicial serializado no HTML.
+- **Reconciliation**: It "walks" over the existing DOM.
+- **Event Attachment**: Attaches only necessary event listeners without recreating elements.
+- **State**: Restores initial state serialized in the HTML.
 
 ---
 
-## 🛡️ Segurança e Server Actions
+## 🛡️ Security and Server Actions
 
-A comunicação entre cliente e servidor via **Server Actions** é protegida por padrão.
+Communication between client and server via **Server Actions** is protected by default.
 
-- **Autorização**: Suporte aos atributos `[Authorize]`, Roles e Policies do ASP.NET Core.
-- **Validação**: Payloads são sanitizados e validados (limite de 1MB, whitelist de tipos).
-- **Sem Exposição de API**: Não é necessário criar Controllers manuais; o framework gera endpoints RPC seguros internamente.
+- **Authorization**: Support for ASP.NET Core `[Authorize]` attributes, Roles, and Policies.
+- **Validation**: Payloads are sanitized and validated (1MB limit, type whitelist).
+- **No API Exposure**: No need to create manual Controllers; the framework generates secure RPC endpoints internally.

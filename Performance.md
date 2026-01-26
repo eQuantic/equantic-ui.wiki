@@ -1,41 +1,41 @@
-# Performance e Otimização
+# Performance and Optimization
 
-O foco do **eQuantic.UI** é entregar uma experiência de Single Page Application (SPA) com o mínimo de sobrecarga possível, aproveitando o poder do C# para gerar código frontend altamente otimizado.
+The focus of **eQuantic.UI** is to deliver a Single Page Application (SPA) experience with minimal overhead, leveraging the power of C# to generate highly optimized frontend code.
 
-## 🚀 Reconciliação e Virtual DOM
+## 🚀 Reconciliation and Virtual DOM
 
-O sistema de Virtual DOM foi desenhado para ser eficiente e prever mudanças de estado.
+The Virtual DOM system was designed to be efficient and anticipate state changes.
 
-### Estratégia de Diffing (Atual)
+### Diffing Strategy (Current)
 
-Atualmente, o algoritmo de reconciliação opera com uma estratégia **baseada em índice**.
+Currently, the reconciliation algorithm operates with an **index-based** strategy.
 
-- O reconciliador compara nós novos com antigos sequencialmente.
-- **Key Property**: A propriedade `Key` é utilizada para verificar identidade. Se a chave de um elemento mudar, o framework assume que é um elemento completamente novo e o recria, garantindo que estado incorreto não vaze entre elementos distintos.
-- _Nota_: A reordenação inteligente baseada em chaves (mover elementos no DOM em vez de substituir) é um alvo de otimização futura. Por enquanto, a identidade garante integridade, não necessariamente a movimentação mínima do DOM em listas reordenadas.
+- The reconciler sequentially compares new nodes with old ones.
+- **Key Property**: The `Key` property is used to verify identity. If an element's key changes, the framework assumes it is a completely new element and recreates it, ensuring that incorrect state does not leak between distinct elements.
+- _Note_: Intelligent key-based reordering (moving elements in the DOM instead of replacing them) is a target for future optimization. For now, identity ensures integrity, not necessarily minimal DOM movement in reordered lists.
 
-## 🧠 Gestão de Recursos (Memory Management)
+## 🧠 Resource Management (Memory Management)
 
-Vazamentos de memória são mitigados através do uso inteligente de referências fracas e limpeza automática.
+Memory leaks are mitigated through the intelligent use of weak references and automatic cleanup.
 
 ### Event Listener Tracking
 
-Os listeners de eventos são rastreados utilizando `WeakMap<HTMLElement, Map<string, EventHandler>>`.
+Event listeners are tracked using `WeakMap<HTMLElement, Map<string, EventHandler>>`.
 
-- **Referências Fracas**: O `WeakMap` permite que elementos DOM sejam coletados pelo Garbage Collector quando removidos da árvore, mesmo que o framework ainda tenha referências internas aos seus handlers.
-- **Cleanup Automático**: Ao remover um componente, o reconciliador tenta desligar listeners explicitamente, mas o `WeakMap` atua como uma rede de segurança para evitar vazamentos em ciclos de vida complexos.
+- **Weak References**: `WeakMap` allows DOM elements to be collected by the Garbage Collector when removed from the tree, even if the framework still has internal references to their handlers.
+- **Automatic Cleanup**: When removing a component, the reconciler attempts to explicitly disconnect listeners, but the `WeakMap` acts as a safety net to prevent leaks in complex lifecycles.
 
-## 📦 Bundling e Carregamento
+## 📦 Bundling and Loading
 
-### Estratégia Híbrida com Bun
+### Hybrid Strategy with Bun
 
-O SDK utiliza o **Bun** embarcado para processar o output final.
+The SDK uses an embedded **Bun** binary to process the final output.
 
-- **Performance de Build**: O Bun processa arquivos TS/JS até 10x mais rápido que ferramentas baseadas em Node.js.
-- **Tree-shaking**: Código morto é removido automaticamente durante o build.
-- **Minificação**: Scripts são entregues comprimidos.
+- **Build Performance**: Bun processes TS/JS files up to 10x faster than Node.js-based tools.
+- **Tree-shaking**: Dead code is automatically removed during build.
+- **Minification**: Scripts are delivered compressed.
 
 ### Code Splitting
 
-- **Chunks por Página**: Cada página gera seu próprio bundle JS. O usuário baixa apenas o necessário para a rota atual.
-- **Lazy Loading**: Componentes complexos e bibliotecas podem ser carregados sob demanda.
+- **Chunks per Page**: Each page generates its own JS bundle. The user downloads only what is necessary for the current route.
+- **Lazy Loading**: Complex components and libraries can be loaded on demand.

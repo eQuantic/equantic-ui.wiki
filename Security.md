@@ -1,44 +1,44 @@
-# Segurança e Server Actions
+# Security & Server Actions
 
-O eQuantic.UI facilita a comunicação entre o cliente e o servidor através de **Server Actions**, ao mesmo tempo que garante que essa ponte seja segura por padrão.
+eQuantic.UI facilitates communication between the client and the server through **Server Actions**, while ensuring that this bridge is secure by default.
 
 ## ⚡ Server Actions
 
-Uma Server Action é um método C# definido num componente que pode ser invocado diretamente do browser. O compilador gera automaticamente a ponte de chamada (Fetch API) e o middleware do servidor resolve a execução.
+A Server Action is a C# method defined in a component that can be invoked directly from the browser. The compiler automatically generates the call bridge (Fetch API) and the server middleware resolves the execution.
 
-### Exemplo:
+### Example:
 
 ```csharp
 [ServerAction]
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
-    // Lógica executada apenas no servidor
+    // Logic executed only on the server
 }
 ```
 
-## 🛡️ Camadas de Proteção
+## 🛡️ Protection Layers
 
-### 1. Autorização (RBAC)
+### 1. Authorization (RBAC)
 
-O eQuantic.UI suporta os atributos `[Authorize]` e `[AllowAnonymous]`.
+eQuantic.UI supports `[Authorize]` and `[AllowAnonymous]` attributes.
 
-- O `ServerActionsMiddleware` verifica se o utilizador atual tem as permissões necessárias antes de invocar o método.
-- Se a autorização falhar, o servidor retorna um erro `403 Forbidden` ou `401 Unauthorized`, bloqueando a execução da lógica de negócio.
+- The `ServerActionsMiddleware` checks if the current user has the necessary permissions before invoking the method.
+- If authorization fails, the server returns a `403 Forbidden` or `401 Unauthorized` error, blocking the execution of the business logic.
 
-### 2. Validação de Payload
+### 2. Payload Validation
 
-Para prevenir ataques de injeção e excesso de consumo de recursos:
+To prevent injection attacks and excess resource consumption:
 
-- **Tamanho Limite**: O middleware impõe limites rigorosos no tamanho do corpo da requisição.
-- **Whitelist de Tipos**: A deserialização de argumentos é restrita a tipos conhecidos e seguros, prevenindo ataques de desserialização insegura.
+- **Size Limit**: The middleware imposes strict limits on the size of the request body.
+- **Type Whitelist**: Argument deserialization is restricted to known and secure types, preventing insecure deserialization attacks.
 
-### 3. Registro de Ações
+### 3. Action Registration
 
-Apenas métodos explicitamente marcados com `[ServerAction]` podem ser invocados. Não é possível chamar qualquer método público arbitrário via API, garantindo que a superfície de ataque seja controlada.
+Only methods explicitly marked with `[ServerAction]` can be invoked. It is not possible to call any arbitrary public method via API, ensuring that the attack surface is controlled.
 
-## 📡 Protocolo de Comunicação
+## 📡 Communication Protocol
 
-A comunicação é feita via HTTP POST para o endpoint reservado `/_equantic/action`.
+Communication is done via HTTP POST to the reserved endpoint `/_equantic/action`.
 
-- **Payload**: Contém o Action ID único e a lista de argumentos serializados.
-- **Resposta**: Retorna o objeto resultado ou um erro estruturado.
+- **Payload**: Contains the unique Action ID and the list of serialized arguments.
+- **Response**: Returns the result object or a structured error.

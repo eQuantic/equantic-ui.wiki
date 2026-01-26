@@ -1,47 +1,68 @@
-# Roadmap do Projeto
+# Project Roadmap
 
-Este documento resume o progresso do **eQuantic.UI** e os próximos passos planejados para a framework.
+This document summarizes the progress of **eQuantic.UI** and the next steps planned for the framework.
 
-## ✅ Concluído
+## ✅ Completed
 
-### 🛡️ Segurança (Fase 1)
+### 🛡️ Security (Phase 1)
 
-- [x] Autorização em Server Actions (`[Authorize]`, `[AllowAnonymous]`)
-- [x] Validação de payloads e limites de tamanho de requisição.
-- [x] Whitelist de tipos para desserialização segura.
+- [x] Authorization in Server Actions (`[Authorize]`, `[AllowAnonymous]`)
+- [x] Payload validation and request size limits.
+- [x] Type whitelist for secure deserialization.
 
-### 🧪 Estabilização do Compilador
+### 🧪 Compiler Stabilization
 
-- [x] Suite de testes abrangente (37 testes unitários e de snapshot).
-- [x] Suporte a `try-catch-finally` e outras construções complexas.
-- [x] Implementação de heurísticas de identificadores (`this.`).
+- [x] Comprehensive test suite (37 unit and snapshot tests).
+- [x] Support for `try-catch-finally` and other complex constructs.
+- [x] Implementation of identifier heuristics (`this.`).
 
 ### ⚡ Performance (Runtime)
 
-- [x] **Keyed Diffing**: Reconciliação inteligente baseada em chaves.
-- [x] **WeakMap Event Tracking**: Otimização de memória para evitar leaks.
-- [x] Build do Runtime otimizado com Vite.
+- [x] **Keyed Diffing**: Intelligent reconciliation based on keys.
+- [x] **WeakMap Event Tracking**: Memory optimization to prevent leaks.
+- [x] Optimized Runtime build with Vite.
+
+### 🛠️ Developer Experience (DX)
+
+- [x] **Hot Module Replacement (HMR)**: Kestrel server in the CLI with WebSockets for instant feedback.
+- [x] **VS Code Extension**: Snippets for pages, components, and styles.
+- [x] **Debugging**: Integrated Source Maps for TS/JS debugging.
+
+### 📦 Ecosystem
+
+- [x] **Tailwind Components**: New Badge and Alert components.
+- [x] **100% Theme Extension**: Full theme coverage for **Switch, Select, Table, Modal, Tabs, Avatar** via `IAppTheme`.
+- [x] **Core Refactoring**: Removal of hardcoded classes in favor of `AppTheme`.
+- [x] **DX**: Added `IsNative` property for choosing between standard and rich HTML rendering (Select, Switch, Checkbox).
 
 ---
 
-## 🚀 Próximos Passos
+## 🚀 Next Steps
 
-### 🟠 Curto Prazo
+### 🟠 Short Term
 
-- [ ] **True Keyed Diffing**: Implementar algoritmo de _Longest Increasing Subsequence_ (LIS) para movimentação eficiente de nós (Performance Crítica).
-- [ ] **Testes E2E**: Implementar testes funcionais reais com Playwright no `TodoListApp`.
-- [ ] **Linting & Formatting**: Padronização rigorosa do código TS no Runtime.
+- [ ] **True Keyed Diffing**: Implement _Longest Increasing Subsequence_ (LIS) algorithm for efficient node movement (Critical Performance).
+- [ ] **E2E Testing**: Implement real functional tests with Playwright in `TodoListApp`.
+- [ ] **Linting & Formatting**: Rigorous standardization of TS code in the Runtime.
 
-### 🟡 Médio Prazo
+### 🎨 Phase 5: Theme and Component Maturity (Completed)
 
-- [ ] **Hot Module Replacement (HMR)**: Implementar WebSocket server e prototype patching para feedback loop instantâneo.
-- [ ] **eQuantic VS Code Extension**: Snippets, Intellisense e Debugger integration.
-- [ ] **Suporte a Slots/Templates**: Permitir passagem de pedaços de UI como propriedades de componentes.
-- [ ] **Melhoria no CSS-in-JS**: Sistema de temas mais robusto e performático.
+- [x] Standardization of `Variant` and `Size` enums.
+- [x] Implementation of `StyleBuilder` (CVA pattern).
+- [x] Decoupling of semantic colors via `IColorTheme`.
+- [x] Component refactoring (`Button`, `Alert`, `Badge`, `Avatar`, `Input`).
+- [x] Duplicate cleanup and folder reorganization.
 
-### 🟢 Longo Prazo
+### 🚀 Phase 6: Documentation and Interactive Demo (In Progress)
 
-- [ ] **Biblioteca de Componentes UI**: Criar `eQuantic.UI.Material` ou similar (Buttons, Grids, Dialogs).
-- [ ] **eQuantic Playground**: Editor online via WASM.
-- [ ] **Suporte Full SSR**: Renderização inicial completa no servidor para SEO e performance.
-- [ ] **eQuantic DevTools**: Extensão de browser para inspecionar a árvore de componentes e estado.
+- [ ] Update Wiki with new styling patterns.
+- [ ] Create interactive Showcase with all components.
+- [ ] CLI improvements for component scaffolding.
+- [ ] Dynamic Theme support (Dark Mode switcher).
+
+### 🟢 Long Term
+
+- [ ] **UI Component Library**: Create `eQuantic.UI.Material` or similar (Buttons, Grids, Dialogs).
+- [ ] **eQuantic Playground**: Online editor via WASM.
+- [ ] **Full SSR Support**: Complete initial server-side rendering for SEO and performance.
+- [ ] **eQuantic DevTools**: Browser extension to inspect component tree and state.

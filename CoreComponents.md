@@ -1,49 +1,77 @@
-# Componentes Core
+# Core Components
 
-Os componentes do **eQuantic.UI** são a base de qualquer aplicação. Eles definem como a interface é estruturada e como o estado é gerenciado.
+The components of **eQuantic.UI** are the foundation of any application. They define how the interface is structured and how the state is managed.
 
 ## 🌳 HtmlNode
 
-O `HtmlNode` é a unidade básica do nosso **Virtual DOM**. Ele é uma representação leve de um elemento real do DOM.
+`HtmlNode` is the basic unit of our **Virtual DOM**. It is a lightweight representation of a real DOM element.
 
-### Propriedades Principais:
+### Key Properties:
 
-- **Tag**: O nome da tag HTML (ex: `div`, `button`).
-- **Key**: (Opcional) Identificador único para otimização de reconciliação.
-- **Attributes**: Dicionário de atributos HTML (`class`, `id`, `style`, etc.).
-- **Events**: Dicionário de delegates C# que serão convertidos em event listeners.
-- **Children**: Lista de outros `HtmlNode`s filhos.
-- **TextContent**: Usado exclusivamente para nós de texto (`#text`).
+- **Tag**: The name of the HTML tag (e.g., `div`, `button`).
+- **Key**: (Optional) Unique identifier for reconciliation optimization.
+- **Attributes**: Dictionary of HTML attributes (`class`, `id`, `style`, etc.).
+- **Events**: Dictionary of C# delegates that will be converted into event listeners.
+- **Children**: List of other child `HtmlNode`s.
+- **TextContent**: Used exclusively for text nodes (`#text`).
 
-## 🏗️ Tipos de Componentes
+## 🏗️ Component Types
 
 ### 1. StatelessComponent
 
-Componentes funcionais que dependem apenas das suas propriedades (`props`). Eles não mantêm estado interno entre re-renders.
+Functional components that depend only on their properties (`props`). They do not maintain internal state between re-renders.
 
-- **Uso**: Ideal para componentes puramente visuais como `Text`, `Heading`, etc.
+- **Usage**: Ideal for purely visual components like `Text`, `Heading`, etc.
 
 ### 2. StatefulComponent
 
-Componentes que possuem um estado interno persistente. Quando o estado muda (via `SetState`), apenas esse componente e seus filhos são re-avaliados.
+Components that have a persistent internal state. When the state changes (via `SetState`), only that component and its children are re-evaluated.
 
-- **Lifecycle**: Possui ganchos como `OnMount` (mapeado para `onInit` no TypeScript).
+- **Lifecycle**: Has hooks like `OnMount` (mapped to `onInit` in TypeScript).
 
 ### 3. Primitive (HtmlElement)
 
-Componentes de baixo nível que mapeiam diretamente para uma tag HTML.
+Low-level components that map directly to an HTML tag.
 
-- **Exemplo**: `Box`, `Flex`, `Input`.
-- No C#, herdam de `HtmlElement` e no TypeScript são emitidos como classes que retornam um `HtmlNode` no método `render()`.
+- **Example**: `Box`, `Flex`, `Input`.
+- In C#, they inherit from `HtmlElement` and in TypeScript, they are emitted as classes that return an `HtmlNode` in the `render()` method.
 
-## 📎 Eventos e Atributos
+## 🎨 Theme & Styling System
 
-Os eventos em C# seguem o padrão de nomenclatura `on{EventName}` (ex: `OnClick`, `OnChange`). O compilador automaticamente remove o prefixo `On` e converte para letras minúsculas no TypeScript, registrando os handlers no sistema de eventos do Runtime.
+**eQuantic.UI** features a decoupled and strongly typed theme system using Tailwind CSS classes.
+
+### 1. Core Types (Enums)
+
+To ensure visual consistency, we use enums instead of free strings:
+
+- **Variant**: `Primary`, `Secondary`, `Destructive`, `Outline`, `Ghost`, `Link`, `Success`, `Warning`, `Info`.
+- **Size**: `Small`, `Medium`, `Large`, `XLarge`.
+
+### 2. StyleBuilder
+
+`StyleBuilder` is a utility inspired by the **CVA** (Class Variance Authority) pattern to manage conditional CSS classes cleanly:
 
 ```csharp
-// Exemplo de uso
+["class"] = StyleBuilder.Create(theme?.Base)
+                .Add(theme?.GetVariant(Variant))
+                .Add(theme?.GetSize(Size))
+                .Add(ClassName)
+                .Build()
+```
+
+### 3. IColorTheme
+
+Component themes (like `ButtonTheme`) inject an `IColorTheme` interface that maps semantic colors to concrete classes, facilitating global color palette customization.
+
+## 📎 Events and Attributes
+
+Events in C# follow the `on{EventName}` naming convention (e.g., `OnClick`, `OnChange`). The compiler automatically removes the `On` prefix and converts it to lowercase in TypeScript, registering handlers in the Runtime's event system.
+
+```csharp
+// Usage example
 new Button {
-    Text = "Limpar",
+    Text = "Clear",
+    Variant = Variant.Secondary,
     OnClick = HandleClear
 }
 ```

@@ -1,38 +1,38 @@
-# O Compilador (CSharpToJs)
+# The Compiler (CSharpToJs)
 
-O compilador é o componente central que permite a magia do **eQuantic.UI**. Ele transforma a semântica do C# em código TypeScript eficiente e legível.
+The compiler is the core component that enables the magic of **eQuantic.UI**. It transforms C# semantics into efficient and readable TypeScript code.
 
-## 🛠️ Componentes do Compilador
+## 🛠️ Compiler Components
 
 ### 1. TypeScriptEmitter
 
-O `TypeScriptEmitter` é o ponto de entrada para a geração de arquivos `.ts`. Ele organiza as importações, define as classes e utiliza o `CSharpToJsConverter` para converter os corpos dos métodos.
+The `TypeScriptEmitter` is the entry point for generating `.ts` files. It organizes imports, defines classes, and uses the `CSharpToJsConverter` to convert method bodies.
 
 ### 2. CSharpToJsConverter
 
-Uma implementação baseada no padrão **Strategy** que percorre a árvore sintática (AST) do Roslyn.
+A implementation based on the **Strategy** pattern that traverses the Roslyn syntax tree (AST).
 
-- Cada tipo de expressão ou declaração C# possui uma estratégia dedicada (ex: `BinaryExpressionStrategy`, `IfStatementStrategy`).
+- Each type of C# expression or statement has a dedicated strategy (e.g., `BinaryExpressionStrategy`, `IfStatementStrategy`).
 
-### 3. Heurísticas de Identificadores
+### 3. Identifier Heuristics
 
-O conversor aplica heurísticas inteligentes para decidir como mapear nomes de variáveis:
+The converter applies intelligent heuristics to decide how to map variable names:
 
-- Propriedades e campos do C# são mapeados para `this.propertyName` no JS.
-- Variáveis locais e parâmetros mantêm seus nomes originais.
-- Métodos do sistema como `Console.WriteLine` são automaticamente mapeados para `console.log`.
+- C# properties and fields are mapped to `this.propertyName` in JS.
+- Local variables and parameters retain their original names.
+- System methods like `Console.WriteLine` are automatically mapped to `console.log`.
 
-## 🔄 Estratégias Suportadas
+## 🔄 Supported Strategies
 
-Atualmente, o compilador suporta uma vasta gama de construções C#:
+Currently, the compiler supports a wide range of C# constructs:
 
-- **Expressões**: Aritméticas, Lógicas, Ternários, Null-coalescing (`??`).
+- **Expressions**: Arithmetic, Logical, Ternary, Null-coalescing (`??`).
 - **Control Flow**: `if`, `switch`, `for`, `foreach`, `while`.
-- **Exceções**: Suporte completo a `try-catch-finally`.
-- **LINQ**: Conversão direta de métodos LINQ para equivalentes JS (`Select` → `map`, `Where` → `filter`).
-- **Async/Await**: Mapeamento de `Task` para `Promise` e suporte a `await` nativo.
+- **Exceptions**: Full support for `try-catch-finally`.
+- **LINQ**: Direct conversion of LINQ methods to JS equivalents (`Select` → `map`, `Where` → `filter`).
+- **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
 
-## 📝 Exemplo de Conversão
+## 📝 Conversion Example
 
 **C# Source:**
 

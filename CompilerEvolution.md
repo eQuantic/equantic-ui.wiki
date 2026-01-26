@@ -1,39 +1,39 @@
-# Evolução do Compilador
+# Compiler Evolution
 
-Este documento descreve o caminho percorrido no desenvolvimento do compilador do eQuantic.UI, focando na transição de um transpiler sintático simples para um motor de compilação robusto e ciente da semântica.
+This document describes the development path of the eQuantic.UI compiler, focusing on the transition from a simple syntactic transpiler to a robust, semantic-aware compilation engine.
 
-## 🕰️ Histórico
+## 🕰️ History
 
-### Fase 1: Transpilação Baseada em Sintaxe
+### Phase 1: Syntax-Based Transpilation
 
-Inicialmente, o compilador operava através de substituições diretas baseadas em tokens.
+Initially, the compiler operated through direct token-based substitutions.
 
-- **Limitação**: Era difícil lidar com sobrecargas de métodos ou extensões C# complexas.
-- **Resultado**: Código TypeScript que às vezes requeria ajustes manuais.
+- **Limitation**: It was difficult to handle method overloads or complex C# extensions.
+- **Result**: TypeScript code that sometimes required manual adjustments.
 
-### Fase 2: O Padrão Strategy
+### Phase 2: The Strategy Pattern
 
-Introduzimos o `CSharpToJsConverter` baseado em estratégias (`IConverterStrategy`).
+We introduced the `CSharpToJsConverter` based on strategies (`IConverterStrategy`).
 
-- **Melhoria**: Cada elemento da árvore sintática (AST) passou a ter uma lógica de conversão isolada e testável.
-- **Destaque**: Implementação de suporte nativo a construções como `try-catch`, `switch` e expressões lambda.
+- **Improvement**: Each element of the syntax tree (AST) now has an isolated and testable conversion logic.
+- **Highlight**: Implementation of native support for constructs like `try-catch`, `switch` and lambda expressions.
 
-### Fase 3: Consciência Semântica (Atual)
+### Phase 3: Semantic Awareness (Current)
 
-A integração com o **Roslyn Semantic Model** permitiu que o compilador entendesse o "significado" do código, não apenas a sua forma.
+Integration with the **Roslyn Semantic Model** allowed the compiler to understand the "meaning" of the code, not just its form.
 
-- **Heurísticas de Contexto**: O compilador agora sabe diferenciar quando uma variável é um `Parameter` (mantém o nome) ou uma `Property` (adiciona `this.`).
-- **Mapeamento Declarativo**: Substituímos os grandes blocos de `switch` por um registro de mapeamento configurável.
+- **Context Heuristics**: The compiler now knows how to differentiate when a variable is a `Parameter` (retains the name) or a `Property` (adds `this.`).
+- **Declarative Mapping**: We replaced large `switch` blocks with a configurable mapping registry.
 
-## 🚧 Princípios de Segurança (Guardrails)
+## 🚧 Safety Principles (Guardrails)
 
-Para garantir que o código executado no browser seja estável, o compilador impõe limites claros:
+To ensure that the code executed in the browser is stable, the compiler imposes clear limits:
 
-- **Divisão Servidor/Cliente**:
-    - **Server Components**: Podem usar `System.IO`, `DbContext`, e APIs de banco de dados.
-    - **Client Components**: Restritos a lógica de UI, estado e APIs portáveis.
-    - **Bloqueio**: O compilador rejeita o uso de APIs proibidas (como acesso direto a arquivos) em componentes que serão enviados para o browser.
+- **Server/Client Split**:
+  - **Server Components**: Can use `System.IO`, `DbContext`, and database APIs.
+  - **Client Components**: Restricted to UI logic, state, and portable APIs.
+  - **Enforcement**: The compiler rejects the use of prohibited APIs (such as direct file access) in components that will be sent to the browser.
 
-## 🔮 Futuro
+## 🔮 Future
 
-O próximo grande salto evolutivo focará no **Type-Safe Bridge** automático, onde o compilador gerará não apenas a chamada da `ServerAction`, mas também garantirá que os tipos de retorno e argumentos estejam perfeitamente sincronizados entre C# e TypeScript em tempo de compilação.
+The next major evolutionary leap will focus on the automatic **Type-Safe Bridge**, where the compiler will generate not only the `ServerAction` call but also ensure that return types and arguments are perfectly synchronized between C# and TypeScript at compile time.

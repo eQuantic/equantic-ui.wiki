@@ -28,16 +28,20 @@ Este documento resume o progresso do **eQuantic.UI** e os próximos passos plane
 
 ### 🟠 Curto Prazo
 
+- [ ] **True Keyed Diffing**: Implementar algoritmo de _Longest Increasing Subsequence_ (LIS) para movimentação eficiente de nós (Performance Crítica).
 - [ ] **Testes E2E**: Implementar testes funcionais reais com Playwright no `TodoListApp`.
 - [ ] **Linting & Formatting**: Padronização rigorosa do código TS no Runtime.
 
 ### 🟡 Médio Prazo
 
+- [ ] **Hot Module Replacement (HMR)**: Implementar WebSocket server e prototype patching para feedback loop instantâneo.
+- [ ] **eQuantic VS Code Extension**: Snippets, Intellisense e Debugger integration.
 - [ ] **Suporte a Slots/Templates**: Permitir passagem de pedaços de UI como propriedades de componentes.
 - [ ] **Melhoria no CSS-in-JS**: Sistema de temas mais robusto e performático.
 
 ### 🟢 Longo Prazo
 
-- [ ] **Hot Module Replacement (HMR)**: Recarregamento de componentes sem refresh da página.
+- [ ] **Biblioteca de Componentes UI**: Criar `eQuantic.UI.Material` ou similar (Buttons, Grids, Dialogs).
+- [ ] **eQuantic Playground**: Editor online via WASM.
 - [ ] **Suporte Full SSR**: Renderização inicial completa no servidor para SEO e performance.
 - [ ] **eQuantic DevTools**: Extensão de browser para inspecionar a árvore de componentes e estado.

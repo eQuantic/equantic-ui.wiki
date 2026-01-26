@@ -2,33 +2,40 @@
 
 O foco do **eQuantic.UI** é entregar uma experiência de Single Page Application (SPA) com o mínimo de sobrecarga possível, aproveitando o poder do C# para gerar código frontend altamente otimizado.
 
-## 🚀 Reconciliação Inteligente
+## 🚀 Reconciliação e Virtual DOM
 
-O nosso sistema de Virtual DOM foi desenhado para ser "cirúrgico". Em vez de atualizar grandes blocos de HTML, identificamos exatamente o que mudou.
+O sistema de Virtual DOM foi desenhado para ser eficiente e prever mudanças de estado.
 
-### Keyed Diffing (Identidade por Chave)
+### Estratégia de Diffing (Atual)
 
-Quando renderizamos listas ou conjuntos de elementos que podem mudar de ordem, utilizamos a propriedade `key`.
+Atualmente, o algoritmo de reconciliação opera com uma estratégia **baseada em índice**.
 
-- **Problema**: Sem chaves, o reconciliador tenta atualizar o conteúdo de cada nó por índice. Se a lista é reordenada, todos os elementos são atualizados ou recriados.
-- **Solução**: Com chaves, o reconciliador mapeia os nós antigos para os novos. Se um nó mudou de posição mas mantém a mesma chave, ele é apenas movido no DOM, preservando o estado interno do browser (foco, seleções, etc.).
+- O reconciliador compara nós novos com antigos sequencialmente.
+- **Key Property**: A propriedade `Key` é utilizada para verificar identidade. Se a chave de um elemento mudar, o framework assume que é um elemento completamente novo e o recria, garantindo que estado incorreto não vaze entre elementos distintos.
+- _Nota_: A reordenação inteligente baseada em chaves (mover elementos no DOM em vez de substituir) é um alvo de otimização futura. Por enquanto, a identidade garante integridade, não necessariamente a movimentação mínima do DOM em listas reordenadas.
 
 ## 🧠 Gestão de Recursos (Memory Management)
 
-Vazamentos de memória são inimigos de frameworks UI modernos. No eQuantic.UI, focamos na limpeza automática de recursos.
+Vazamentos de memória são mitigados através do uso inteligente de referências fracas e limpeza automática.
 
-### Event Listener Tracking com WeakMap
+### Event Listener Tracking
 
-Os listeners de eventos são rastreados usando um `WeakMap`.
+Os listeners de eventos são rastreados utilizando `WeakMap<HTMLElement, Map<string, EventHandler>>`.
 
-- O `WeakMap` mantém referências "fracas" aos elementos DOM.
-- Se um elemento é removido da árvore e não é mais referenciado por ninguém, ele pode ser coletado pelo Garbage Collector, mesmo que ainda exista um mapeamento para os seus event listeners no `Reconciler`.
-- Isso elimina a necessidade de um processo manual complexo de "unsubscribe" para todos os nós filhos durante a destruição de componentes.
+- **Referências Fracas**: O `WeakMap` permite que elementos DOM sejam coletados pelo Garbage Collector quando removidos da árvore, mesmo que o framework ainda tenha referências internas aos seus handlers.
+- **Cleanup Automático**: Ao remover um componente, o reconciliador tenta desligar listeners explicitamente, mas o `WeakMap` atua como uma rede de segurança para evitar vazamentos em ciclos de vida complexos.
 
-## 📦 Bundling Otimizado
+## 📦 Bundling e Carregamento
 
-Embora o desenvolvedor escreva C#, o output final é JavaScript. Utilizamos ferramentas de build modernas (Vite/Bun) para garantir:
+### Estratégia Híbrida com Bun
 
-- **Tree-shaking**: Apenas o código efetivamente utilizado do Runtime e das bibliotecas de componentes é enviado para o browser.
-- **Minificação**: Todo o código é comprimido para reduzir o tempo de transferência.
-- **Code Splitting**: O código é dividido em "chunks" por página/rota, permitindo carregamento sob demanda.
+O SDK utiliza o **Bun** embarcado para processar o output final.
+
+- **Performance de Build**: O Bun processa arquivos TS/JS até 10x mais rápido que ferramentas baseadas em Node.js.
+- **Tree-shaking**: Código morto é removido automaticamente durante o build.
+- **Minificação**: Scripts são entregues comprimidos.
+
+### Code Splitting
+
+- **Chunks por Página**: Cada página gera seu próprio bundle JS. O usuário baixa apenas o necessário para a rota atual.
+- **Lazy Loading**: Componentes complexos e bibliotecas podem ser carregados sob demanda.

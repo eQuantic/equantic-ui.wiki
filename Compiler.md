@@ -30,7 +30,7 @@ The converter applies intelligent heuristics to decide how to map variable names
 
 Currently, the compiler supports a wide range of C# constructs:
 
-- **Expressions**: Arithmetic, Logical, Ternary, Null-coalescing (`??`).
+- **Expressions**: Arithmetic, Logical, Ternary, String Interpolation.
 - **Control Flow**: `if`, `switch`, `for`, `foreach`, `while`.
 - **Modern Patterns**: Full support for Recursive, Property, Positional, Relational, and Logical patterns (C# 9.0 - 12.0).
 - **Resource Management**: Support for `using` statements and `using var` declarations.

@@ -6,13 +6,14 @@ The focus of **eQuantic.UI** is to deliver a Single Page Application (SPA) exper
 
 The Virtual DOM system was designed to be efficient and anticipate state changes.
 
-### Diffing Strategy (Current)
+### Diffing Strategy (Keyed LIS Algorithm)
 
-Currently, the reconciliation algorithm operates with an **index-based** strategy.
+The reconciliation algorithm uses an efficient **Keyed Diffing** strategy based on the **Longest Increasing Subsequence (LIS)** algorithm.
 
-- The reconciler sequentially compares new nodes with old ones.
-- **Key Property**: The `Key` property is used to verify identity. If an element's key changes, the framework assumes it is a completely new element and recreates it, ensuring that incorrect state does not leak between distinct elements.
-- _Note_: Intelligent key-based reordering (moving elements in the DOM instead of replacing them) is a target for future optimization. For now, identity ensures integrity, not necessarily minimal DOM movement in reordered lists.
+- **Key Property**: The `key` property identifies elements across renders. Elements with the same key are reused and updated in place.
+- **LIS Optimization**: When elements are reordered, the algorithm computes the longest increasing subsequence to minimize DOM movements. Only elements outside the LIS need to be moved.
+- **Prefix/Suffix Optimization**: Common prefixes and suffixes are processed first without complex diffing, improving performance for typical list operations (append, prepend).
+- **Memory Efficiency**: Unmoved elements preserve their browser state (input focus, scroll position, etc.).
 
 ## 🧠 Resource Management (Memory Management)
 

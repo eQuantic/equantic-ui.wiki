@@ -75,17 +75,17 @@ _Note: Strings are still preferred for developers familiar with Tailwind semanti
 
 To use Tailwind with eQuantic.UI in a .NET project:
 
-#### 1. Install Tailwind (via NPM)
+#### 1. Add Tailwind Package
 
-Run this in your web project root (e.g., adjacent to `Program.cs`):
+Add the Tailwind integration package to your project:
 
-```bash
-npm install -D tailwindcss@next @tailwindcss/cli
+```xml
+<PackageReference Include="eQuantic.UI.Tailwind" Version="0.1.1" />
 ```
 
 #### 2. Configure CSS Input
 
-Create `src/styles.css`:
+Create `wwwroot/css/styles.css`:
 
 ```css
 @import "tailwindcss";
@@ -96,15 +96,15 @@ Create `src/styles.css`:
 }
 ```
 
-#### 3. Update Build Pipeline (csproj)
+#### 3. Enable Tailwind in Your Project
 
-Add a target to your `.csproj` to run the Tailwind CLI during build. This ensures the output CSS is generated based on the _compiled JS_ files.
+The `eQuantic.UI.Tailwind` package automatically configures MSBuild targets. Just add this to your `.csproj`:
 
 ```xml
-<Target Name="BuildCSS" BeforeTargets="Build">
-    <!-- Scan the compiled output directory for class names -->
-    <Exec Command="npx @tailwindcss/cli -i ./src/styles.css -o ./wwwroot/css/app.css --content './wwwroot/_equantic/**/*.js'" />
-</Target>
+<PropertyGroup>
+  <TailwindInputFile>wwwroot/css/styles.css</TailwindInputFile>
+  <TailwindOutputFile>wwwroot/css/app.css</TailwindOutputFile>
+</PropertyGroup>
 ```
 
 #### 4. Reference in HTML
@@ -116,7 +116,7 @@ In your `index.html` (served by the backend):
 ```
 
 > [!TIP]
-> **Magic Automation**: In the final release, Step 3 will be automated by the `eQuantic.UI.Build` NuGet package, which will include pre-defined MSBuild targets. The user will only need to run `npm install` and define the `<UseTailwind>true</UseTailwind>` property.
+> **Zero External Dependencies**: The Tailwind CLI is bundled via Bun inside the NuGet packages. No Node.js, npm, or global installations required - just `dotnet build`.
 
 ---
 

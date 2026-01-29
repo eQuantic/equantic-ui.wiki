@@ -1,39 +1,76 @@
-# Compiler Evolution
+# eQuantic.UI Compiler Evolution Roadmap
 
-This document describes the development path of the eQuantic.UI compiler, focusing on the transition from a simple syntactic transpiler to a robust, semantic-aware compilation engine.
+## Vision
 
-## 🕰️ History
+Transform the current `TypeScriptEmitter` from a syntax-based transpiler into a semantic-aware, extensible compiler capable of handling complex business logic and producing optimized, type-safe TypeScript/JavaScript.
 
-### Phase 1: Syntax-Based Transpilation
+## Rules of the Game: Controlled Environment & Boundaries
 
-Initially, the compiler operated through direct token-based substitutions.
+To prevent "spaghetti code" and unsupported operations in the browser, the compiler will enforce strict boundaries, inspired by **Next.js** (Server/Client split) and **Flutter** (Constraints).
 
-- **Limitation**: It was difficult to handle method overloads or complex C# extensions.
-- **Result**: TypeScript code that sometimes required manual adjustments.
+### 1. Server vs. Client Split
 
-### Phase 2: The Strategy Pattern
+- **Server Components** (`.cs` only): Can use `System.IO`, `DbContext`, and any .NET library. Renders static HTML or initial state.
+- **Client Components** (`StatefulComponent` / `StatelessComponent`):
+  - **Allowed**: UI Logic, State Management, `System.Linq` (via compilation), Basic Types (`string`, `int`, `DateTime`).
+  - **Forbidden**: `System.IO`, `System.Net.Http` (direct), blocking `.Wait()`.
+  - **Bridge**: Data fetching MUST use `ServerActions` (RPC style).
 
-We introduced the `CSharpToJsConverter` based on strategies (`IConverterStrategy`).
+### 2. Semantic Validation (The "Guardrail")
 
-- **Improvement**: Each element of the syntax tree (AST) now has an isolated and testable conversion logic.
-- **Highlight**: Implementation of native support for constructs like `try-catch`, `switch` and lambda expressions.
+The compiler will reject code that breaks these rules _before_ emitting JS:
 
-### Phase 3: Semantic Awareness (Current)
+- ❌ `File.ReadAllText()` in a `StatefulComponent`.
+- ❌ Direct SQL queries in `OnMount`.
+- ✅ Calling a method annotated with `[ServerAction]`.
 
-Integration with the **Roslyn Semantic Model** allowed the compiler to understand the "meaning" of the code, not just its form.
+---
 
-- **Context Heuristics**: The compiler now knows how to differentiate when a variable is a `Parameter` (retains the name) or a `Property` (adds `this.`).
-- **Declarative Mapping**: We replaced large `switch` blocks with a configurable mapping registry.
+## Phase 1: Extensibility & Intelligence (Current Focus)
 
-## 🚧 Safety Principles (Guardrails)
+### 1. Type Mapping Registry
 
-To ensure that the code executed in the browser is stable, the compiler imposes clear limits:
+**Goal**: Replace hardcoded method translations with a data-driven registry.
+**Implementation**:
 
-- **Server/Client Split**:
-  - **Server Components**: Can use `System.IO`, `DbContext`, and database APIs.
-  - **Client Components**: Restricted to UI logic, state, and portable APIs.
-  - **Enforcement**: The compiler rejects the use of prohibited APIs (such as direct file access) in components that will be sent to the browser.
+- Create `TypeMappingRegistry` class.
+- Support key-value mapping for types (`DateTime` -> `Date`) and methods (`Console.WriteLine` -> `console.log`).
+- Replace `switch` statements in `CSharpToJsConverter` with registry lookups.
 
-## 🔮 Future
+### 2. Structured Code Builder
 
-The next major evolutionary leap will focus on the automatic **Type-Safe Bridge**, where the compiler will generate not only the `ServerAction` call but also ensure that return types and arguments are perfectly synchronized between C# and TypeScript at compile time.
+**Goal**: Eliminate `StringBuilder` fragility and ensure syntactically correct output.
+**Implementation**:
+
+- Create `TypeScriptCodeBuilder` class.
+- Methods for `Class()`, `Method()`, `If()`, `Block()`, avoiding manual indentation management.
+
+## Phase 2: Semantic Analysis
+
+### 3. Roslyn Semantic Model
+
+**Goal**: Resolve types to handle overloads and extension methods correctly.
+**Implementation**:
+
+- Update `ComponentCompiler` to compile C# trees (Roslyn `CSharpCompilation`).
+- Pass `SemanticModel` to `CSharpToJsConverter`.
+- Use symbol information to distinguish between `List.Add` and other `Add` methods.
+
+## Phase 3: Advanced Features
+
+### 4. LINQ Support
+
+**Goal**: Translate C# LINQ to JS Array methods.
+**Implementation**:
+
+- Map `.Where` -> `.filter`
+- Map `.Select` -> `.map`
+- Map `.First` -> `.find`
+
+### 5. Async/Await & Tasks
+
+**Goal**: Robust `Task` handling.
+**Implementation**:
+
+- Ensure all `Task` returning methods are marked `async` in JS.
+- Automatically await calls to these methods if they are awaited in C#.

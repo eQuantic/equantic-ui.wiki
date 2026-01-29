@@ -30,12 +30,20 @@ The converter applies intelligent heuristics to decide how to map variable names
 
 Currently, the compiler supports a wide range of C# constructs:
 
-- **Expressions**: Arithmetic, Logical, Ternary, String Interpolation.
-- **Control Flow**: `if`, `switch`, `for`, `foreach`, `while`.
+- **Expressions**: Arithmetic, Logical, Ternary, String Interpolation, Null-coalescing (`??`), Conditional Access (`?.`, `?[]`).
+- **Control Flow**: `if`, `switch`, `for`, `foreach`, `while`, `do-while`, `break`, `continue`, `throw`.
 - **Modern Patterns**: Full support for Recursive, Property, Positional, Relational, and Logical patterns (C# 9.0 - 12.0).
 - **Resource Management**: Support for `using` statements and `using var` declarations.
-- **Exceptions**: Full support for `try-catch-finally`.
-- **LINQ**: Direct conversion of LINQ methods to JS equivalents (`Select` → `map`, `Where` → `filter`).
+- **Exceptions**: Full support for `try-catch-finally` and `throw` statements (Exception → Error).
+- **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`).
+- **LINQ**: Direct conversion of LINQ methods to JS equivalents:
+  - **Projection**: `Select` → `map`, `SelectMany` → `flatMap`
+  - **Filtering**: `Where` → `filter`, `Distinct` → `[...new Set()]`
+  - **Ordering**: `OrderBy/OrderByDescending` → `sort`, `Reverse` → `[...arr].reverse()`
+  - **Partitioning**: `Skip` → `slice(n)`, `Take` → `slice(0, n)`
+  - **Element**: `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]`
+  - **Quantifiers**: `Any` → `some/length > 0`, `All` → `every`, `Contains` → `includes`
+  - **Aggregation**: `Count` → `length/filter().length`, `Sum` → `reduce((a,b) => a+b, 0)`, `Average` → `reduce()/length`, `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
 
 ## 📝 Conversion Example

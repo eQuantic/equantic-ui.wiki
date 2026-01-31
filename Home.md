@@ -13,6 +13,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 ### ⚙️ Compilation Engine
 
 - [Compiler (CSharpToJs)](Compiler) - How we convert C# into performant TypeScript.
+- [External Type Resolution](ExternalTypeResolution) - How the compiler resolves classes defined in external files.
 - [Compiler Evolution](CompilerEvolution) - The history of changes and improvements in code generation.
 - [Build Flow](BuildFlow) - How the compilation pipeline works with zero external dependencies.
 

@@ -39,6 +39,19 @@ Currently, the compiler supports a wide range of C# constructs:
 - **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `TrimStart`, `TrimEnd`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`)
 - **Number Methods**: `int.Parse`, `double.Parse`, `float.Parse`, `decimal.Parse`, `long.Parse`, `int.TryParse`, `double.TryParse`
 - **List Methods**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`
+- **Array Static Methods**: Full support for Array static methods
+  - `Array.Sort(array)` → `array.sort()` - Sort array in place
+  - `Array.Sort(array, comparison)` → `array.sort(comparison)` - Sort with custom comparer
+  - `Array.Reverse(array)` → `array.reverse()` - Reverse array in place
+  - `Array.Find(array, predicate)` → `array.find(predicate)` - Find first matching element
+  - `Array.FindIndex(array, predicate)` → `array.findIndex(predicate)` - Find index of first match
+  - `Array.FindAll(array, predicate)` → `array.filter(predicate)` - Find all matching elements
+  - `Array.IndexOf(array, value)` → `array.indexOf(value)` - Find index of value
+  - `Array.LastIndexOf(array, value)` → `array.lastIndexOf(value)` - Find last index of value
+  - `Array.Exists(array, predicate)` → `array.some(predicate)` - Check if any element matches
+  - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Check if all elements match
+  - `Array.Clear(array)` → `array.splice(0)` - Clear all elements
+  - `Array.Resize(ref array, size)` → `array.length = size` - Resize array
 - **Enum Methods**: Full enum operations support
   - `Enum.Parse<T>(string)` → `parseEnum(value, EnumType)` (case-insensitive)
   - `Enum.TryParse<T>(string, out var result)` → `(result = parseEnum(value, EnumType), result !== undefined)`
@@ -61,6 +74,14 @@ Currently, the compiler supports a wide range of C# constructs:
   - **Element**: `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]`
   - **Quantifiers**: `Any` → `some/length > 0`, `All` → `every`, `Contains` → `includes`
   - **Aggregation**: `Count` → `length/filter().length`, `Sum` → `reduce((a,b) => a+b, 0)`, `Average` → `reduce()/length`, `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
+  - **Set Operations**:
+    - `Concat(other)` → `[...source, ...other]` - Concatenate two sequences
+    - `Union(other)` → `[...new Set([...source, ...other])]` - Unique elements from both sequences
+    - `Intersect(other)` → `[...new Set(source)].filter(x => other.includes(x))` - Common elements
+    - `Except(other)` → `[...new Set(source)].filter(x => !other.includes(x))` - Elements in source but not in other
+  - **Type Filtering**:
+    - `Cast<T>()` → passthrough (JavaScript is dynamically typed)
+    - `OfType<T>()` → `filter(x => typeof x === 'type')` for primitives, `filter(x => x instanceof Type)` for objects
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
 
 ## 📝 Conversion Example
@@ -198,5 +219,205 @@ manageSettings() {
 
     // Clear all
     Object.keys(this._settings).forEach(k => delete this._settings[k]);
+}
+```
+
+### LINQ Set Operations
+
+**C# Source:**
+```csharp
+private void ProcessCollections()
+{
+    var list1 = new[] { 1, 2, 3, 4 };
+    var list2 = new[] { 3, 4, 5, 6 };
+
+    // Concatenate two lists
+    var combined = list1.Concat(list2);
+    // Result: [1, 2, 3, 4, 3, 4, 5, 6]
+
+    // Union - unique elements from both
+    var union = list1.Union(list2);
+    // Result: [1, 2, 3, 4, 5, 6]
+
+    // Intersect - common elements
+    var common = list1.Intersect(list2);
+    // Result: [3, 4]
+
+    // Except - elements in list1 but not in list2
+    var difference = list1.Except(list2);
+    // Result: [1, 2]
+
+    // Complex filtering with set operations
+    var activeUsers = GetActiveUsers();
+    var premiumUsers = GetPremiumUsers();
+
+    // Users that are both active AND premium
+    var activePremium = activeUsers.Intersect(premiumUsers);
+
+    // Users that are active but NOT premium
+    var activeFree = activeUsers.Except(premiumUsers);
+}
+```
+
+**TypeScript Output:**
+```typescript
+processCollections() {
+    const list1 = [1, 2, 3, 4];
+    const list2 = [3, 4, 5, 6];
+
+    // Concatenate
+    const combined = [...list1, ...list2];
+
+    // Union (with Set to remove duplicates)
+    const union = [...new Set([...list1, ...list2])];
+
+    // Intersect (common elements)
+    const common = [...new Set(list1)].filter(x => list2.includes(x));
+
+    // Except (difference)
+    const difference = [...new Set(list1)].filter(x => !list2.includes(x));
+
+    // Complex filtering
+    const activeUsers = this.getActiveUsers();
+    const premiumUsers = this.getPremiumUsers();
+
+    const activePremium = [...new Set(activeUsers)].filter(x => premiumUsers.includes(x));
+    const activeFree = [...new Set(activeUsers)].filter(x => !premiumUsers.includes(x));
+}
+```
+
+### Array Static Methods
+
+**C# Source:**
+```csharp
+private void ProcessArrayOperations()
+{
+    var numbers = new[] { 5, 2, 8, 1, 9 };
+    var items = new[] { "apple", "banana", "cherry" };
+
+    // Sort array in place
+    Array.Sort(numbers);
+    // Result: [1, 2, 5, 8, 9]
+
+    // Sort with custom comparison
+    Array.Sort(items, (a, b) => b.Length - a.Length);
+    // Result: ["banana", "cherry", "apple"]
+
+    // Reverse array
+    Array.Reverse(numbers);
+    // Result: [9, 8, 5, 2, 1]
+
+    // Find operations
+    var firstEven = Array.Find(numbers, n => n % 2 == 0);
+    var firstEvenIndex = Array.FindIndex(numbers, n => n % 2 == 0);
+    var allEvens = Array.FindAll(numbers, n => n % 2 == 0);
+
+    // Search operations
+    var index = Array.IndexOf(numbers, 5);
+    var lastIndex = Array.LastIndexOf(numbers, 5);
+
+    // Check operations
+    var hasEven = Array.Exists(numbers, n => n % 2 == 0);
+    var allPositive = Array.TrueForAll(numbers, n => n > 0);
+
+    // Clear and resize
+    Array.Clear(numbers);
+    Array.Resize(ref items, 5);  // Expand to 5 elements
+}
+```
+
+**TypeScript Output:**
+```typescript
+processArrayOperations() {
+    const numbers = [5, 2, 8, 1, 9];
+    const items = ["apple", "banana", "cherry"];
+
+    // Sort
+    numbers.sort();
+
+    // Sort with comparison
+    items.sort((a, b) => b.length - a.length);
+
+    // Reverse
+    numbers.reverse();
+
+    // Find operations
+    const firstEven = numbers.find(n => n % 2 == 0);
+    const firstEvenIndex = numbers.findIndex(n => n % 2 == 0);
+    const allEvens = numbers.filter(n => n % 2 == 0);
+
+    // Search operations
+    const index = numbers.indexOf(5);
+    const lastIndex = numbers.lastIndexOf(5);
+
+    // Check operations
+    const hasEven = numbers.some(n => n % 2 == 0);
+    const allPositive = numbers.every(n => n > 0);
+
+    // Clear and resize
+    numbers.splice(0);
+    items.length = 5;
+}
+```
+
+### LINQ Type Filtering (Cast & OfType)
+
+**C# Source:**
+
+```csharp
+private void FilterByType()
+{
+    // Mixed type collection
+    object[] mixed = new object[] { 1, "hello", 2, "world", 3.14, true };
+
+    // Cast<T>() - assumes all elements are of type T (passthrough in JS)
+    var assumedStrings = mixed.Cast<string>();
+
+    // OfType<T>() - filters to only elements of type T
+    var onlyStrings = mixed.OfType<string>();
+    // Result: ["hello", "world"]
+
+    var onlyNumbers = mixed.OfType<int>();
+    // Result: [1, 2]
+
+    // Works with custom classes too
+    var shapes = new object[] { new Circle(), new Square(), new Circle() };
+    var circles = shapes.OfType<Circle>();
+    // Result: [Circle, Circle]
+
+    // Primitive type filtering
+    var primitives = new object[] { 1, "text", 2.5, true, null };
+    var strings = primitives.OfType<string>();  // ["text"]
+    var numbers = primitives.OfType<double>();  // [1, 2.5]
+    var booleans = primitives.OfType<bool>();   // [true]
+}
+```
+
+**TypeScript Output:**
+```typescript
+filterByType() {
+    // Mixed type collection
+    const mixed = [1, "hello", 2, "world", 3.14, true];
+
+    // Cast - passthrough (JS is dynamically typed)
+    const assumedStrings = mixed;
+
+    // OfType - filter by typeof for primitives
+    const onlyStrings = mixed.filter(x => typeof x === 'string');
+    // Result: ["hello", "world"]
+
+    const onlyNumbers = mixed.filter(x => typeof x === 'number');
+    // Result: [1, 2, 3.14]
+
+    // OfType - filter by instanceof for objects
+    const shapes = [new Circle(), new Square(), new Circle()];
+    const circles = shapes.filter(x => x instanceof Circle);
+    // Result: [Circle, Circle]
+
+    // Primitive filtering
+    const primitives = [1, "text", 2.5, true, null];
+    const strings = primitives.filter(x => typeof x === 'string');  // ["text"]
+    const numbers = primitives.filter(x => typeof x === 'number');  // [1, 2.5]
+    const booleans = primitives.filter(x => typeof x === 'boolean'); // [true]
 }
 ```

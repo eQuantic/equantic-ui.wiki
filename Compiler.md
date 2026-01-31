@@ -36,7 +36,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **Resource Management**: Support for `using` statements and `using var` declarations
 - **Exceptions**: Full support for `try-catch-finally` and `throw` statements (Exception → Error)
 - **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`)
-- **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `TrimStart`, `TrimEnd`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`)
+- **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`)
 - **Number Methods**: `int.Parse`, `double.Parse`, `float.Parse`, `decimal.Parse`, `long.Parse`, `int.TryParse`, `double.TryParse`
 - **List Methods**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`
 - **Array Static Methods**: Full support for Array static methods
@@ -83,6 +83,10 @@ Currently, the compiler supports a wide range of C# constructs:
     - `Cast<T>()` → passthrough (JavaScript is dynamically typed)
     - `OfType<T>()` → `filter(x => typeof x === 'type')` for primitives, `filter(x => x instanceof Type)` for objects
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
+- **Modern C# Operators**: Support for modern C# operators and keywords
+  - **Null-coalescing assignment**: `x ??= value` → `x ?? (x = value)` - Assign only if null/undefined
+  - **nameof operator**: `nameof(variable)` → `'variable'` - Get name as string at compile time
+  - **default keyword**: `default(int)` → `0`, `default(string)` → `null`, `default` → `undefined` - Get default value for type
 
 ## 📝 Conversion Example
 
@@ -419,5 +423,131 @@ filterByType() {
     const strings = primitives.filter(x => typeof x === 'string');  // ["text"]
     const numbers = primitives.filter(x => typeof x === 'number');  // [1, 2.5]
     const booleans = primitives.filter(x => typeof x === 'boolean'); // [true]
+}
+```
+
+### Modern C# Operators
+
+**C# Source:**
+
+```csharp
+private void DemonstrateModernOperators()
+{
+    // Null-coalescing assignment (??=)
+    string? cachedData = null;
+    cachedData ??= LoadDataFromDatabase();  // Only loads if null
+    cachedData ??= "Default";               // Won't execute, already assigned
+
+    // Property null-coalescing assignment
+    if (user.Settings ??= new Settings())
+    {
+        Console.WriteLine("Created new settings");
+    }
+
+    // nameof operator (useful for property binding, validation)
+    var propertyName = nameof(user.Email);
+    Console.WriteLine($"Validating {propertyName}");  // "Validating Email"
+
+    var methodName = nameof(ProcessOrder);
+    LogAction(methodName);  // "ProcessOrder"
+
+    // default keyword - type-safe default values
+    int count = default(int);           // 0
+    string? text = default(string);     // null
+    bool flag = default(bool);          // false
+    DateTime date = default(DateTime);  // 1/1/0001 12:00:00 AM
+
+    // default literal (contextual)
+    int number = default;               // 0 (inferred from type)
+    ProcessData(default);               // passes default value for parameter type
+}
+
+private void ProcessData(int value = default)
+{
+    // value defaults to 0 if not provided
+}
+```
+
+**TypeScript Output:**
+```typescript
+demonstrateModernOperators() {
+    // Null-coalescing assignment
+    let cachedData = null;
+    cachedData ?? (cachedData = this.loadDataFromDatabase());
+    cachedData ?? (cachedData = 'Default');
+
+    // Property assignment
+    if (this.user.settings ?? (this.user.settings = new Settings())) {
+        console.log('Created new settings');
+    }
+
+    // nameof operator
+    const propertyName = 'Email';
+    console.log(`Validating ${propertyName}`);
+
+    const methodName = 'ProcessOrder';
+    this.logAction(methodName);
+
+    // default keyword
+    let count = 0;
+    let text = null;
+    let flag = false;
+    let date = null;
+
+    // default literal
+    let number = undefined;
+    this.processData(undefined);
+}
+
+processData(value = 0) {
+    // value defaults to 0
+}
+```
+
+### String Methods - Additional Examples
+
+**C# Source:**
+
+```csharp
+private void StringManipulation()
+{
+    var text = "  Hello World  ";
+
+    // Trimming
+    var trimmed = text.Trim();              // "Hello World"
+    var leftTrim = text.TrimStart();        // "Hello World  "
+    var rightTrim = text.TrimEnd();         // "  Hello World"
+
+    // Case conversion
+    var upper = text.ToUpper();             // "  HELLO WORLD  "
+    var lower = text.ToLower();             // "  hello world  "
+    var upperInv = text.ToUpperInvariant(); // "  HELLO WORLD  "
+    var lowerInv = text.ToLowerInvariant(); // "  hello world  "
+
+    // Chaining methods
+    var clean = text.Trim().ToLower().Replace("world", "everyone");
+    // Result: "hello everyone"
+}
+```
+
+**TypeScript Output:**
+
+```typescript
+stringManipulation() {
+    const text = "  Hello World  ";
+
+    // Trimming
+    const trimmed = text.trim();
+    const leftTrim = text.trimStart();
+    const rightTrim = text.trimEnd();
+
+    // Case conversion
+    const upper = text.toUpperCase();
+    const lower = text.toLowerCase();
+    const upperInv = text.toUpperCase();
+    const lowerInv = text.toLowerCase();
+
+    // Chaining
+    const clean = text.trim().toLowerCase().replaceAll("world", "everyone");
 }
 ```

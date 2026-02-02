@@ -28,6 +28,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 ### 🚀 Development Guide
 
+- [Debugging & Development Tools](Debug) - Professional debugging with logger and error overlay.
 - [Project Roadmap](Roadmap) - What has been achieved and what's next.
 
 ---

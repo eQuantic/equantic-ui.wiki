@@ -96,8 +96,8 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │     └─ dotnet eqc.dll ... --bun  │
   │        "$(BunPath)"              │
   │                                  │
-  │  5. CopyEQuanticRuntime          │  ◄── NEW: Runtime.js deployment
-  │     └─ Copy runtime.js from SDK  │
+  │  5. CopyEQuanticRuntime          │  ◄── Runtime.js deployment
+  │     └─ Copy from Runtime package │
   │        to wwwroot/_equantic/     │
   │                                  │
   │  6. BuildCSS (Tailwind)          │
@@ -107,7 +107,7 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
          │
          ▼
   wwwroot/_equantic/
-  ├─ runtime.js (copied from SDK)
+  ├─ runtime.js (from Runtime package)
   └─ *.js (compiled components)
          │
          ▼
@@ -156,7 +156,7 @@ The consumer only needs:
 2. **EnsureBunExtracted** - Extracts the executable if needed
 3. **ResolveBunPath** - Defines `$(BunPath)` for later use
 4. **CompileEQuanticUI** - Transpiles C# → TypeScript → JavaScript
-5. **CopyEQuanticRuntime** - Copies runtime.js from SDK package to wwwroot/_equantic/
+5. **CopyEQuanticRuntime** - Copies runtime.js from Runtime package to wwwroot/_equantic/
 6. **BuildCSS** (Tailwind) - Generates CSS with Tailwind CLI
 
 ### In Server (development)
@@ -164,60 +164,138 @@ The consumer only needs:
 1. **ResolveBunForServer** - Finds Bun in source tree
 2. **BundleRuntime** - Compiles boot.ts → runtime.js
 
-## Runtime.js Deployment Strategy
+## Package Architecture & Self-Containment
 
-The runtime.js file is deployed to consumers via the SDK package using a two-step process:
+eQuantic.UI follows a **self-contained package architecture** where each package manages its own artifacts. The SDK acts as an orchestrator, referencing other packages via NuGet's `$(Pkg*)` properties.
 
-### 1. Packaging (Development)
+### Architecture Principles
 
-During `dotnet pack` of **eQuantic.UI.Sdk**:
+**Before (Problematic):**
 
-```xml
-<!-- eQuantic.UI.Sdk.csproj -->
-<Content Include="..\eQuantic.UI.Runtime\dist\index.js"
-         PackagePath="tools\runtime\runtime.js"
-         Condition="Exists('..\eQuantic.UI.Runtime\dist\index.js')" />
+```
+SDK Package ❌
+├─ Embedded runtime.js (copied from Runtime)
+└─ Embedded *.cs files (copied from Components)
 ```
 
-This embeds the compiled runtime into the SDK NuGet package at `tools/runtime/runtime.js`.
+Problems: tight coupling, version conflicts, artifact duplication
 
-### 2. Deployment (Consumer Build)
+**After (Correct):**
 
-During `dotnet build` of consumer projects, the **CopyEQuanticRuntime** target executes:
+```
+Runtime Package ✅
+└─ tools/runtime/runtime.js (self-contained)
+
+Components Package ✅
+└─ tools/source/*.cs (self-contained)
+
+SDK Package ✅
+└─ References other packages via $(PkgeQuantic_UI_*)
+```
+
+Benefits: decoupling, correct versioning, no duplication
+
+### Runtime.js Deployment
+
+**1. Packaging (Development)**
+
+During `dotnet pack` of **eQuantic.UI.Runtime**:
+
+```xml
+<!-- eQuantic.UI.Runtime.csproj -->
+<ItemGroup>
+  <Content Include="dist\index.js" PackagePath="tools\runtime\runtime.js"
+           Condition="Exists('dist\index.js')" />
+</ItemGroup>
+```
+
+The Runtime package embeds its own compiled JavaScript artifact.
+
+**2. Deployment (Consumer Build)**
+
+During `dotnet build`, the SDK's **CopyEQuanticRuntime** target executes:
 
 ```xml
 <!-- Sdk/Sdk.targets -->
-<Target Name="CopyEQuanticRuntime"
-        AfterTargets="CompileEQuanticUI"
+<Target Name="CopyEQuanticRuntime" AfterTargets="CompileEQuanticUI"
         Condition="'$(EnableEQuanticUICompilation)' == 'true'">
   <PropertyGroup>
-    <_RuntimeSourcePath>$(MSBuildThisFileDirectory)../tools/runtime/runtime.js</_RuntimeSourcePath>
+    <!-- Resolve from Runtime package via NuGet property -->
+    <_RuntimeSourcePath Condition="'$(PkgeQuantic_UI_Runtime)' != ''">
+      $(PkgeQuantic_UI_Runtime)/tools/runtime/runtime.js
+    </_RuntimeSourcePath>
+
+    <!-- Fallback to source tree (development only) -->
+    <_RuntimeSourcePath Condition="'$(_RuntimeSourcePath)' == ''">
+      $(MSBuildThisFileDirectory)../../eQuantic.UI.Runtime/dist/index.js
+    </_RuntimeSourcePath>
+
     <_RuntimeDestPath>$(MSBuildProjectDirectory)/$(EQuanticOutputPath)runtime.js</_RuntimeDestPath>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Runtime not found at '$(_RuntimeSourcePath)'..."
-         Condition="!Exists('$(_RuntimeSourcePath)')" />
+  <Error Text="eQuantic.UI: Runtime not found. Ensure eQuantic.UI.Runtime package is installed."
+         Condition="'$(_RuntimeSourcePath)' == '' Or !Exists('$(_RuntimeSourcePath)')" />
 
-  <Message Text="eQuantic.UI: Copying runtime.js to output..." Importance="High" />
-
-  <Copy SourceFiles="$(_RuntimeSourcePath)"
-        DestinationFiles="$(_RuntimeDestPath)" />
+  <Copy SourceFiles="$(_RuntimeSourcePath)" DestinationFiles="$(_RuntimeDestPath)" />
 </Target>
 ```
 
-**Key Points:**
+### Components Source Deployment
 
-- Uses `$(MSBuildThisFileDirectory)` for relative path resolution within the NuGet package
-- Executes `AfterTargets="CompileEQuanticUI"` to ensure components are compiled first
-- Provides clear error message if runtime.js is missing
-- Works for both local development (artifacts/packages) and distributed NuGet packages
+**1. Packaging (Development)**
 
-### Single Bundle Strategy
+During `dotnet pack` of **eQuantic.UI.Components**:
 
-The runtime uses **Vite's `inlineDynamicImports: true`** configuration to create a single bundle:
+```xml
+<!-- eQuantic.UI.Components.csproj -->
+<ItemGroup>
+  <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
+</ItemGroup>
+```
+
+The Components package embeds its own C# source files for compiler type resolution.
+
+**2. Compilation (Consumer Build)**
+
+During `dotnet build`, the SDK's **CompileEQuanticUI** target executes:
+
+```xml
+<!-- Sdk/Sdk.targets -->
+<Target Name="CompileEQuanticUI" BeforeTargets="Build">
+  <PropertyGroup>
+    <!-- Resolve from Components package via NuGet property -->
+    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">
+      $(PkgeQuantic_UI_Components)/tools/source
+    </_StandardComponentsDir>
+
+    <!-- Fallback to source tree (development only) -->
+    <_StandardComponentsDir Condition="'$(_StandardComponentsDir)' == ''">
+      $(MSBuildThisFileDirectory)../../eQuantic.UI.Components
+    </_StandardComponentsDir>
+  </PropertyGroup>
+
+  <Error Text="eQuantic.UI: Standard components not found. Ensure eQuantic.UI.Components package is installed."
+         Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
+
+  <Exec Command="dotnet $(EqcCliPath) &quot;$(MSBuildProjectDirectory);$(_StandardComponentsDir)&quot; ..." />
+</Target>
+```
+
+### Key Architectural Benefits
+
+- **Decoupling**: SDK doesn't embed artifacts from other packages
+- **Correct Versioning**: Consumer can use Runtime 0.1.3 + SDK 0.1.2 independently
+- **No Duplication**: Each artifact exists only in its source package
+- **Flexibility**: Packages evolve independently without tight coupling
+- **Clear Interface**: SDK references packages via well-defined NuGet properties (`$(Pkg*)`)
+- **Development Fallback**: Source tree paths work for framework development
+
+### Runtime Single Bundle Strategy
+
+The Runtime uses **Vite's `inlineDynamicImports: true`** configuration to create a single bundle:
 
 ```typescript
-// vite.config.ts
+// eQuantic.UI.Runtime/vite.config.ts
 export default defineConfig({
   build: {
     rollupOptions: {

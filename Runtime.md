@@ -15,7 +15,7 @@ The runtime is distributed as a single bundled file (`runtime.js`, ~49KB minifie
 
 ### Packaging & Deployment
 
-The runtime is packaged in the **eQuantic.UI.Sdk** package at `tools/runtime/runtime.js` and automatically copied to `wwwroot/_equantic/runtime.js` during build via the `CopyEQuanticRuntime` MSBuild target.
+The runtime is **self-contained** in the **eQuantic.UI.Runtime** package at `tools/runtime/runtime.js`. The SDK references this package and copies the runtime during build via the `CopyEQuanticRuntime` MSBuild target.
 
 **Build Flow:**
 
@@ -23,13 +23,19 @@ The runtime is packaged in the **eQuantic.UI.Sdk** package at `tools/runtime/run
 TypeScript source (src/eQuantic.UI.Runtime)
     ↓ npm run build (vite + tsc)
 dist/index.js (single bundle via inlineDynamicImports)
-    ↓ packaged in SDK
-eQuantic.UI.Sdk.nupkg/tools/runtime/runtime.js
+    ↓ packaged in Runtime package
+eQuantic.UI.Runtime.nupkg/tools/runtime/runtime.js
+    ↓ SDK resolves via $(PkgeQuantic_UI_Runtime)
     ↓ MSBuild CopyEQuanticRuntime target
 Consumer's wwwroot/_equantic/runtime.js
 ```
 
-This ensures that consumers get the runtime automatically without any Node.js/npm dependencies.
+**Architecture Benefits:**
+
+- ✅ **Decoupling**: Runtime manages its own artifacts, SDK only references
+- ✅ **Correct Versioning**: Consumer can use different Runtime versions than SDK
+- ✅ **No Duplication**: Single source of truth for runtime.js
+- ✅ **Zero Dependencies**: Consumers get the runtime automatically without Node.js/npm
 
 ## 🔄 The Reconciler
 

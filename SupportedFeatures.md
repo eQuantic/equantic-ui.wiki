@@ -33,6 +33,11 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`.              |
 | **Local Functions**         |   ✅   | Transpiled to inner functions.                              |
 | **Records (`with`)**        |   ✅   | Maps to object spread `{ ...src, prop: val }`.              |
+| **`typeof`**                |   ✅   | Maps to type name string literal.                           |
+| **`base` calls**            |   ✅   | Maps to `super` keyword.                                    |
+| **`cast` & `as`**           |   ✅   | Maps to JS passthrough/truncation.                          |
+| **`sizeof`**                |   ✅   | Maps to C# primitive sizes.                                 |
+| **Anonymous Methods**       |   ✅   | `delegate(...) { ... }` maps to arrow functions.            |
 | **`stackalloc`**            |   ✅   | Maps to Typed Arrays (e.g., `Int32Array`).                  |
 | **`yield return`**          |   ✅   | Maps to JS Generator Functions (`function*`).               |
 | **`lock`**                  |   ⚠️   | Transpiled to a no-op block (JS is single-threaded).        |
@@ -52,7 +57,8 @@ The compiler includes specialized strategies for nearly all LINQ methods.
 | **Aggregation**   | `Count`, `Sum`, `Min`, `Max`, `Average`, `Aggregate`               |   ✅   |
 | **Quantifiers**   | `Any`, `All`, `Contains`                                           |   ✅   |
 | **Sets**          | `Distinct`, `DistinctBy`, `Union`, `Intersect`, `Except`, `Concat` |   ✅   |
-| **Elements**      | `First`, `FirstOrDefault`, `Single`, `Last`                        |   ✅   |
+| **Elements**      | `First`, `FirstOrDefault`, `Single`, `Last`, `ElementAt`           |   ✅   |
+| **Utility**       | `SequenceEqual`, `DefaultIfEmpty`                                  |   ✅   |
 | **Conversion**    | `ToList`, `ToArray`, `ToDictionary`, `ToHashSet`                   |   ✅   |
 | **Grouping/Join** | `GroupBy`, `Join`, `Zip`                                           |   ✅   |
 

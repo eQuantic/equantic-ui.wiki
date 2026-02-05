@@ -63,6 +63,41 @@ To ensure visual consistency, we use enums instead of free strings:
 
 Component themes (like `ButtonTheme`) inject an `IColorTheme` interface that maps semantic colors to concrete classes, facilitating global color palette customization.
 
+### 4. Component Variants & States
+
+Components now support granular variants for different visual styles and states:
+
+**Card Variants:**
+
+```csharp
+new Card {
+    Variant = CardVariant.Elevated,  // 5 options: Default, Outline, Elevated, Subtle, Ghost
+    Shadow = Shadow.Large
+}
+```
+
+**Input Validation States:**
+
+```csharp
+// Using FormField for validation feedback
+new FormField {
+    Label = "Email",
+    Error = validationError,
+    Children = { new TextInput { Type = "email" } }
+}
+```
+
+**Loading States:**
+
+```csharp
+new Button {
+    Text = "Submit",
+    Loading = isSubmitting  // Automatic spinner + disabled state
+}
+```
+
+**See [Component Robustness](ComponentRobustness) for complete documentation.**
+
 ## 📎 Events and Attributes
 
 Events in C# follow the `on{EventName}` naming convention (e.g., `OnClick`, `OnChange`). The compiler automatically removes the `On` prefix and converts it to lowercase in TypeScript, registering handlers in the Runtime's event system.

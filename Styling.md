@@ -189,3 +189,89 @@ public class PrimaryButton : Button {
 ```
 
 This brings the **"Component-First"** mindset of React/Flutter to the styling layer.
+
+---
+
+## 6. Component Robustness Features
+
+eQuantic.UI components now include production-ready features comparable to industry-leading libraries like shadcn/ui.
+
+### 6.1 Compound Components
+
+Components support semantic composition patterns:
+
+```csharp
+new Card {
+    Variant = CardVariant.Elevated,
+    Children = {
+        new CardHeader {
+            Children = {
+                new CardTitle { Text = "Title" },
+                new CardDescription { Text = "Description" }
+            }
+        },
+        new CardBody { /* content */ },
+        new CardFooter { /* actions */ }
+    }
+}
+```
+
+### 6.2 Granular Variants
+
+Multiple visual variants for different use cases:
+
+```csharp
+// Card variants
+new Card { Variant = CardVariant.Outline }    // Border only
+new Card { Variant = CardVariant.Elevated }   // Prominent shadow
+new Card { Variant = CardVariant.Ghost }      // Invisible container
+
+// Input variants
+new TextInput { /* ... */ }  // Uses theme.Input.GetVariant(Variant.Success)
+```
+
+### 6.3 Loading States
+
+Built-in loading indicators:
+
+```csharp
+new Button {
+    Text = "Submit",
+    Loading = isSubmitting,  // Shows spinner, disables button
+    OnClick = HandleSubmit
+}
+```
+
+### 6.4 Error States & Validation
+
+Comprehensive validation feedback:
+
+```csharp
+new FormField {
+    Label = "Email",
+    Required = true,
+    Error = validationError,
+    HelperText = "We'll never share your email",
+    Children = {
+        new TextInput { Type = "email" }
+    }
+}
+```
+
+### 6.5 Input Groups
+
+Combine inputs with addons:
+
+```csharp
+new InputGroup {
+    Children = {
+        new InputAddon { Text = "https://" },
+        new TextInput { Placeholder = "example.com" },
+        new Button { Text = "Go" }
+    }
+}
+```
+
+**See [Component Robustness](ComponentRobustness) for complete documentation.**
+
+---

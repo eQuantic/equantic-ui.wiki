@@ -9,6 +9,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 - [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
 - [Core Components](CoreComponents) - Understand `HtmlNode`, `HtmlElement`, and the virtual tree.
+- [Component Robustness](ComponentRobustness) - Production-ready components with shadcn/ui-level robustness.
 - [Styling](Styling) - CSS integration with Tailwind, Bootstrap, or custom themes.
 
 ### ⚙️ Compilation Engine

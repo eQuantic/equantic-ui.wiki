@@ -116,6 +116,27 @@ We map common .NET types to their JavaScript equivalents.
 
 ---
 
+## 🌐 Ecosystem Packages
+
+| Package                                  | Purpose                         | Status |
+| ---------------------------------------- | ------------------------------- | :----: |
+| **eQuantic.UI.Lucide / Heroicons / ...** | Comprehensive Icon Sets.        |   ✅   |
+| **eQuantic.UI.Charts (Apex/ChartJS)**    | High-performance visualization. |   ✅   |
+| **eQuantic.UI.Tailwind**                 | Standard styling integration.   |   ✅   |
+
+---
+
+## 🧩 Framework Patterns
+
+| Pattern                 | Interface         | Description                       | Status |
+| ----------------------- | ----------------- | --------------------------------- | :----: |
+| **Metadata Management** | `IHandleMetadata` | SEO tags and head elements.       |   ✅   |
+| **Asset Management**    | `IRequireAssets`  | Dynamic script/style injection.   |   ✅   |
+| **Server Actions**      | `[ServerAction]`  | Secure RPC from Client to Server. |   ✅   |
+| **Compound Components** | N/A               | Semantic sub-component patterns.  |   ✅   |
+
+---
+
 ## ⚠️ Limitations & Caveats
 
 1.  **Blocking Code**:

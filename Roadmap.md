@@ -77,11 +77,11 @@ This document summarizes the progress of **eQuantic.UI** and the next steps plan
 - [ ] **DataGrid Pro**: Enterprise-grade data grid with remote pagination and editing.
 - [ ] **Enterprise Monetization Plan**: Define licensing and premium support structures.
 - [ ] CLI improvements for component scaffolding.
-- [ ] Dynamic Theme support (Dark Mode switcher).
+- [x] Dynamic Theme support (Dark Mode switcher).
 
 ### 🟢 Long Term
 
-- [ ] **UI Component Library**: Create `eQuantic.UI.Material` or similar (Buttons, Grids, Dialogs).
+- [x] **UI Component Library**: Create `eQuantic.UI.Lucide`, `eQuantic.UI.Heroicons`, `eQuantic.UI.Charts` ecosystem.
 - [ ] **eQuantic Playground**: Online editor via WASM.
 - [ ] **Full SSR Support**: Complete initial server-side rendering for SEO and performance.
 - [ ] **eQuantic DevTools**: Browser extension to inspect component tree and state.

@@ -186,6 +186,25 @@ The compiler (`eqc.dll`) needs access to component source code to resolve extern
 3. **Artifact Resolution**: Resolves runtime.js and component sources from their packages
 4. **Tooling**: Provides compiler (`eqc.dll`) and build infrastructure
 
+### eQuantic.UI.Lucide / Heroicons / ...
+
+**Purpose**: Icon set providers
+
+**Contains:**
+
+- SVG resolution logic
+- Specialized icon components
+- `IIconProvider` implementation
+
+### eQuantic.UI.Charts.ChartJs / ApexCharts
+
+**Purpose**: Specialized chart components
+
+**Contains:**
+
+- Chart wrappers
+- Asset declarations via `IRequireAssets`
+
 ## NuGet Package Properties
 
 NuGet automatically generates `$(Pkg*)` properties for installed packages:

@@ -304,6 +304,15 @@ export class TodoListLogic {
   - Counter-specific widgets
 ```
 
+#### Level 4: External Assets (CDNs/Shared Scripts)
+
+```
+https://cdn.example.com/library.js
+  - Declared via IRequireAssets
+  - Deduplicated by AssetCollection
+  - Injected into <head>
+```
+
 #### Level 4: Shared Chunks (automatic code splitting)
 
 ```
@@ -491,6 +500,31 @@ public class ChatPage : StatefulWidget
     }
 }
 ```
+
+### 3.4 Asset Management (`IRequireAssets`)
+
+Components can declare their own external dependencies (scripts, stylesheets) without manual injection in the HTML shell.
+
+```csharp
+public class CodeBlock : StatelessComponent, IRequireAssets
+{
+    public void ConfigureAssets(AssetBuilder assets)
+    {
+        // External assets (Deduplicated automatically)
+        assets.AddStylesheet("https://cdn.example.com/prism.css");
+        assets.AddScript("https://cdn.example.com/prism.js");
+
+        // Inline logic
+        assets.AddInlineScript("function init(){ ... }");
+    }
+}
+```
+
+**Framework Flow:**
+
+1. `ServerRenderingService` collects all `IRequireAssets` during component tree traversal.
+2. `AssetCollection` deduplicates entries by URL/Content.
+3. `UIExtensions` injects the resulting tags into the <head> of the page.
 
 ---
 

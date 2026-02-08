@@ -7,7 +7,7 @@ eQuantic.UI provides professional debugging tools similar to Next.js, with devel
 The framework automatically detects the environment using `IWebHostEnvironment.IsDevelopment()` and exposes it to the browser via:
 
 ```javascript
-window.__EQ_DEV__  // true in development, false in production
+window.__EQ_DEV__; // true in development, false in production
 ```
 
 All development tools are conditionally loaded based on this flag.
@@ -19,25 +19,25 @@ The logger provides consistent, prefixed logging that only outputs in developmen
 ### Usage
 
 ```typescript
-import { logger } from '@equantic/ui-runtime';
+import { logger } from "@equantic/ui-runtime";
 
 // Development only (silenced in production)
-logger.debug('Component state:', state);
-logger.info('API call completed');
+logger.debug("Component state:", state);
+logger.info("API call completed");
 
 // Always logs (even in production)
-logger.warn('Deprecated API used');
-logger.error('Failed to load data:', error);
+logger.warn("Deprecated API used");
+logger.error("Failed to load data:", error);
 ```
 
 ### Log Levels
 
-| Method | Output | Production | Prefix |
-|--------|--------|------------|--------|
+| Method    | Output        | Production  | Prefix          |
+| --------- | ------------- | ----------- | --------------- |
 | `debug()` | Console debug | ❌ Silenced | `[eQuantic.UI]` |
-| `info()` | Console info | ❌ Silenced | `[eQuantic.UI]` |
-| `warn()` | Console warn | ✅ Always | `[eQuantic.UI]` |
-| `error()` | Console error | ✅ Always | `[eQuantic.UI]` |
+| `info()`  | Console info  | ❌ Silenced | `[eQuantic.UI]` |
+| `warn()`  | Console warn  | ✅ Always   | `[eQuantic.UI]` |
+| `error()` | Console error | ✅ Always   | `[eQuantic.UI]` |
 
 ### Filtering Logs
 
@@ -52,23 +52,23 @@ In browser DevTools, you can filter by the prefix:
 The logger is implemented in `src/eQuantic.UI.Runtime/src/utils/logger.ts`:
 
 ```typescript
-const isDev = typeof window !== 'undefined' && window.__EQ_DEV__;
+const isDev = typeof window !== "undefined" && window.__EQ_DEV__;
 
 export const logger = {
   debug(...args: any[]) {
-    if (isDev) console.debug('[eQuantic.UI]', ...args);
+    if (isDev) console.debug("[eQuantic.UI]", ...args);
   },
 
   info(...args: any[]) {
-    if (isDev) console.info('[eQuantic.UI]', ...args);
+    if (isDev) console.info("[eQuantic.UI]", ...args);
   },
 
   warn(...args: any[]) {
-    console.warn('[eQuantic.UI]', ...args);
+    console.warn("[eQuantic.UI]", ...args);
   },
 
   error(...args: any[]) {
-    console.error('[eQuantic.UI]', ...args);
+    console.error("[eQuantic.UI]", ...args);
   },
 };
 ```
@@ -94,11 +94,11 @@ The error overlay automatically displays for:
 
 ```javascript
 // These will trigger the error overlay in dev mode
-throw new Error('Something went wrong');
+throw new Error("Something went wrong");
 
-Promise.reject('Async error');
+Promise.reject("Async error");
 
-await fetch('/api/data');  // If fetch fails and not caught
+await fetch("/api/data"); // If fetch fails and not caught
 ```
 
 ### Error Overlay UI
@@ -128,13 +128,13 @@ await fetch('/api/data');  // If fetch fails and not caught
 You can manually show errors in the overlay:
 
 ```typescript
-import { errorOverlay } from '@equantic/ui-runtime/dev';
+import { errorOverlay } from "@equantic/ui-runtime/dev";
 
 if (window.__EQ_DEV__) {
   errorOverlay.show({
-    message: 'Custom error message',
+    message: "Custom error message",
     stack: error.stack,
-    componentStack: 'Component hierarchy...'
+    componentStack: "Component hierarchy...",
   });
 }
 ```
@@ -160,7 +160,7 @@ class ErrorOverlay {
   private errors: ErrorInfo[] = [];
 
   show(error: ErrorInfo) {
-    if (!window.__EQ_DEV__) return;  // Dev only
+    if (!window.__EQ_DEV__) return; // Dev only
 
     this.errors.push(error);
     this.render();
@@ -183,14 +183,14 @@ export const errorOverlay = new ErrorOverlay();
 
 // Auto-capture errors
 if (window.__EQ_DEV__) {
-  window.addEventListener('error', (event) => {
+  window.addEventListener("error", (event) => {
     errorOverlay.show({
       message: event.message,
       stack: event.error?.stack,
     });
   });
 
-  window.addEventListener('unhandledrejection', (event) => {
+  window.addEventListener("unhandledrejection", (event) => {
     errorOverlay.show({
       message: `Unhandled Promise Rejection: ${event.reason}`,
       stack: event.reason?.stack,
@@ -239,10 +239,12 @@ To inspect component state and props:
 
 ```typescript
 // In browser console
-window.__EQ_DEBUG = true;  // Enable debug mode
+window.__EQ_DEBUG = true; // Enable debug mode
 
 // Components expose their state
-const component = document.querySelector('[data-component-id="abc"]').__component;
+const component = document.querySelector(
+  '[data-component-id="abc"]',
+).__component;
 console.log(component.state);
 console.log(component.props);
 ```
@@ -254,13 +256,13 @@ console.log(component.props);
 For debugging SSR vs CSR rendering issues:
 
 ```typescript
-test('SSR matches CSR', async ({ page }) => {
+test("SSR matches CSR", async ({ page }) => {
   // Get SSR HTML
-  const ssrResponse = await page.goto('http://localhost:5000');
+  const ssrResponse = await page.goto("http://localhost:5000");
   const ssrHtml = await ssrResponse.text();
 
   // Wait for CSR hydration
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState("networkidle");
   const csrHtml = await page.content();
 
   // Compare
@@ -290,6 +292,23 @@ Monitor Server Actions in browser DevTools:
    - Response data
    - Timing information
    - Errors (with stack traces)
+
+### Asset Provider Debugging
+
+When using `IRequireAssets`, verify that dependencies are correctly injected:
+
+1.  **Inspect Source**: Open browser "View Page Source" and search for the script/style tags.
+2.  **Network Tab**: Check if the external URLs (e.g., CDNs) are loading successfully (Status 200).
+3.  **Deduplication**: Verify that multiple components didn't inject the same script twice.
+4.  **Order**: Stylesheets should appear before scripts for proper rendering.
+
+### Server-Side Rendering (SSR) Assets
+
+If assets are missing in the initial HTML:
+
+1.  Verify the component implements `IRequireAssets`.
+2.  Ensure `AddUI()` is called in `Program.cs`.
+3.  Check if the `AssetCollection` is correctly gathering the assets during the render pass.
 
 ## 📊 Performance Debugging
 
@@ -381,8 +400,8 @@ dotnet build -v:n  # Check for "Copying runtime.js" message
 
 ```javascript
 // Manually trigger overlay
-import { errorOverlay } from '@equantic/ui-runtime/dev';
-errorOverlay.show({ message: 'Test error' });
+import { errorOverlay } from "@equantic/ui-runtime/dev";
+errorOverlay.show({ message: "Test error" });
 ```
 
 ## 🎯 Best Practices

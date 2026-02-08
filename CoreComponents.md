@@ -143,3 +143,30 @@ The `SeoBuilder` simplifies common SEO tasks:
 ### 3. Automatic SSR Support
 
 Metadata configured via `IHandleMetadata` is extracted during Server-Side Rendering and injected into the final HTML shell, ensuring search engines and social media crawlers see the correct information immediately.
+
+## 📦 External Assets (`IRequireAssets`)
+
+`IRequireAssets` is a core interface that allows components to declare their own external dependencies, such as CDN scripts or custom stylesheets.
+
+### 1. Usage
+
+When a component implements `IRequireAssets`, it must define the `ConfigureAssets` method:
+
+```csharp
+public class ChartComponent : StatelessComponent, IRequireAssets
+{
+    public void ConfigureAssets(AssetBuilder assets)
+    {
+        assets.AddScript("https://cdn.jsdelivr.net/npm/chart.js");
+        assets.AddInlineScript("initializeChart()");
+    }
+}
+```
+
+### 2. Automatic Deduplication
+
+The framework ensures that if multiple components require the same asset (e.g., several `CodeBlock`s requiring Prism.js), the script tag is only rendered **once** in the final HTML.
+
+### 3. Unified Head Injection
+
+All required assets are collected during the rendering process and injected into the `<head>` of the application shell, maintaining a clean and optimized document structure.

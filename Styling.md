@@ -275,3 +275,37 @@ new InputGroup {
 **See [Component Robustness](ComponentRobustness) for complete documentation.**
 
 ---
+
+## 7. Dark Mode Support
+
+eQuantic.UI includes native support for dark mode, fully integrated with Tailwind's `dark:` variant and the browser's system preference.
+
+### 7.1 How It Works
+
+The framework manages a `.dark` class on the `<html>` element. This state is:
+
+1.  **Initialized** via a lightweight script in the `<head>` to prevent flash of unstyled content (FOUC).
+2.  **Persisted** to `localStorage`.
+3.  **Synced** with system preferences by default.
+
+### 7.2 Component Support
+
+To support dark mode in your components, simply use the `dark:` prefix in your `ClassName`:
+
+```csharp
+new Container {
+    ClassName = "bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+}
+```
+
+### 7.3 Theme Initialization
+
+The `AddUI` service automatically injects the necessary theme data and initialization scripts. If you are using a custom shell, ensure you have the `__EQUANTIC_THEME_DATA__` placeholder or include the `ThemeProvider` scripts manually.
+
+---
+
+## 8. Dynamic Highlight Themes (Prism.js)
+
+For components like `CodeBlock`, the framework supports dynamic asset switching. The standard `CodeBlock` component automatically swaps between `prism.min.css` (light) and `prism-tomorrow.min.css` (dark) based on the active theme, ensuring syntax highlighting is always readable.
+
+---

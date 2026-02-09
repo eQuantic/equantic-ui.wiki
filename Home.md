@@ -29,6 +29,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 - [Server Integration](ServerIntegration) - `AddUI()`, `UIOptions`, middleware, SSR, and SEO configuration.
 - [Asset Management](Assets) - `IRequireAssets`, `IComponentAssetProvider<T>`, and automatic asset injection.
+- [BunPackage](BunPackage) - Declare npm packages directly in `.csproj` (zero `package.json`).
 - [Security & Server Actions](Security) - Authorization, payload validation, and server action protection.
 
 ### 🎨 Ecosystem

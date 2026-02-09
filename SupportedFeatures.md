@@ -118,11 +118,21 @@ We map common .NET types to their JavaScript equivalents.
 
 ## 🌐 Ecosystem Packages
 
-| Package                                  | Purpose                         | Status |
-| ---------------------------------------- | ------------------------------- | :----: |
-| **eQuantic.UI.Lucide / Heroicons / ...** | Comprehensive Icon Sets.        |   ✅   |
-| **eQuantic.UI.Charts (Apex/ChartJS)**    | High-performance visualization. |   ✅   |
-| **eQuantic.UI.Tailwind**                 | Standard styling integration.   |   ✅   |
+### eQuantic.UI.Lucide / Heroicons / Phosphor / Simple Icons / Bootstrap Icons / Iconoir / ...
+
+**Purpose**: Comprehensive Icon Sets.
+**Contains:**
+
+- SVG resolution logic
+- Specialized icon components
+- `IIconProvider` implementation
+
+| Package                               | Purpose                         | Status |
+| ------------------------------------- | ------------------------------- | :----: |
+| **eQuantic.UI.Charts (Apex/ChartJS)** | High-performance visualization. |   ✅   |
+| **eQuantic.UI.Lottie**                | High-performance animations.    |   ✅   |
+| **eQuantic.UI.Image**                 | Optimized (Lazy/Blur/Priority). |   ✅   |
+| **eQuantic.UI.Tailwind**              | Standard styling integration.   |   ✅   |
 
 ---
 

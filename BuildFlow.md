@@ -92,15 +92,19 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │  3. ResolveBunPath               │
   │     └─ Defines $(BunPath)        │
   │                                  │
-  │  4. CompileEQuanticUI            │
+  │  4. InstallBunPackages           │
+  │     ├─ <BunPackage> → bun add   │
+  │     └─ Symlink node_modules      │
+  │                                  │
+  │  5. CompileEQuanticUI            │
   │     └─ dotnet eqc.dll ... --bun  │
   │        "$(BunPath)"              │
   │                                  │
-  │  5. CopyEQuanticRuntime          │  ◄── Runtime.js deployment
+  │  6. CopyEQuanticRuntime          │  ◄── Runtime.js deployment
   │     └─ Copy from Runtime package │
   │        to wwwroot/_equantic/     │
   │                                  │
-  │  6. BuildCSS (Tailwind)          │
+  │  7. BuildCSS (Tailwind)          │
   │     └─ "$(BunPath)" x            │
   │        @tailwindcss/cli ...      │
   └──────────────────────────────────┘
@@ -143,7 +147,7 @@ The consumer only needs:
 
 | File | Responsibility |
 |------|----------------|
-| `Sdk/Sdk.targets` | Resolves Bun from NuGet cache, compiles components |
+| `Sdk/Sdk.targets` | Resolves Bun, installs `<BunPackage>` items, compiles components |
 | `Server.csproj` | Resolves Bun from source tree, bundles runtime.js |
 | `Tailwind.targets` | Uses `$(BunPath)` to generate CSS |
 | `Runtime.{OS}.csproj` | Packages Bun executable for each platform |
@@ -155,9 +159,10 @@ The consumer only needs:
 1. **ResolveBunZipPath** - Finds the Bun .zip in NuGet cache
 2. **EnsureBunExtracted** - Extracts the executable if needed
 3. **ResolveBunPath** - Defines `$(BunPath)` for later use
-4. **CompileEQuanticUI** - Transpiles C# → TypeScript → JavaScript
-5. **CopyEQuanticRuntime** - Copies runtime.js from Runtime package to wwwroot/_equantic/
-6. **BuildCSS** (Tailwind) - Generates CSS with Tailwind CLI
+4. **InstallBunPackages** - Installs `<BunPackage>` items via `bun add` (see [BunPackage](BunPackage))
+5. **CompileEQuanticUI** - Transpiles C# → TypeScript → JavaScript
+6. **CopyEQuanticRuntime** - Copies runtime.js from Runtime package to wwwroot/_equantic/
+7. **BuildCSS** (Tailwind) - Generates CSS with Tailwind CLI
 
 ### In Server (development)
 

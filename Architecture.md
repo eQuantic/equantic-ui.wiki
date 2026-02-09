@@ -501,30 +501,46 @@ public class ChatPage : StatefulWidget
 }
 ```
 
-### 3.4 Asset Management (`IRequireAssets`)
+### 3.4 Asset Management
 
-Components can declare their own external dependencies (scripts, stylesheets) without manual injection in the HTML shell.
+Components declare their own external dependencies (scripts, stylesheets) without manual injection in the HTML shell. Two patterns are supported:
+
+**Pattern 1: `IRequireAssets`** — component declares its own assets:
 
 ```csharp
 public class CodeBlock : StatelessComponent, IRequireAssets
 {
     public void ConfigureAssets(AssetBuilder assets)
     {
-        // External assets (Deduplicated automatically)
-        assets.AddStylesheet("https://cdn.example.com/prism.css");
+        assets.AddStylesheet("https://cdn.example.com/prism.css", id: "prism-theme");
         assets.AddScript("https://cdn.example.com/prism.js");
-
-        // Inline logic
         assets.AddInlineScript("function init(){ ... }");
     }
 }
 ```
 
+**Pattern 2: `IComponentAssetProvider<T>`** — external provider for third-party components:
+
+```csharp
+public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
+{
+    public void ConfigureAssets(AssetBuilder assets)
+    {
+        assets.AddScript("https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js");
+    }
+}
+```
+
+Providers are auto-registered during `AddUI()` via assembly scanning, or explicitly via `WithAssetProvider<T>()`.
+
 **Framework Flow:**
 
-1. `ServerRenderingService` collects all `IRequireAssets` during component tree traversal.
-2. `AssetCollection` deduplicates entries by URL/Content.
-3. `UIExtensions` injects the resulting tags into the <head> of the page.
+1. `ServerRenderingService` walks the component tree, collecting `IRequireAssets` and `IComponentAssetProvider<T>` assets.
+2. `AssetCollection` deduplicates entries by `Key` (CSS first, then JS).
+3. `UIExtensions` injects the resulting tags into the `<head>` of the page.
+4. Pages without asset-requiring components get zero extra tags.
+
+See [Asset Management](Assets) for full documentation.
 
 ---
 

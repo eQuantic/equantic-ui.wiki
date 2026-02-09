@@ -16,10 +16,14 @@ dotnet add package eQuantic.UI.Lucide
 Register the icon providers in your `Program.cs`:
 
 ```csharp
-builder.Services.AddUI(options => {
-    options.AddLucideIcons();
-    options.AddHeroicons();
-    // ... other icon sets
+// Register icon sets as services
+builder.Services.AddLucideIcons();
+builder.Services.AddTablerIconsIcons();
+// ... other icon sets
+
+builder.Services.AddUI(options =>
+{
+    options.ScanAssembly(typeof(Program).Assembly);
 });
 ```
 

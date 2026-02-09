@@ -376,7 +376,7 @@ Planned updates for future releases:
 
 ## See Also
 
-- [Component Robustness](ComponentRobustness) - Complete component feature documentation
+- [Components](Components) - Complete component feature documentation
 - [Styling](Styling) - General styling architecture
 - [Tailwind CSS Documentation](https://tailwindcss.com/) - Official Tailwind docs
 

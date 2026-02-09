@@ -272,7 +272,7 @@ new InputGroup {
 }
 ```
 
-**See [Component Robustness](ComponentRobustness) for complete documentation.**
+**See [Components](Components) for complete documentation.**
 
 ---
 

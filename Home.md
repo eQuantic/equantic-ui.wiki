@@ -8,8 +8,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 - [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
-- [Core Components](CoreComponents) - Understand `HtmlNode`, `HtmlElement`, and the virtual tree.
-- [Component Robustness](ComponentRobustness) - Production-ready components with shadcn/ui-level robustness.
+- [Components](Components) - Component architecture, full catalog (57+), and production patterns.
 - [Styling](Styling) - CSS integration with Tailwind, Bootstrap, or custom themes.
 
 ### ⚙️ Compilation Engine
@@ -26,9 +25,17 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 - [Runtime (TypeScript)](Runtime) - Details on the reconciler, state management, and component lifecycle.
 - [Performance & Optimization](Performance) - Keyed Diffing, WeakMap Listener tracking, and other optimizations.
 
-### 🔐 Security
+### 🔌 Server & Integration
 
+- [Server Integration](ServerIntegration) - `AddUI()`, `UIOptions`, middleware, SSR, and SEO configuration.
+- [Asset Management](Assets) - `IRequireAssets`, `IComponentAssetProvider<T>`, and automatic asset injection.
 - [Security & Server Actions](Security) - Authorization, payload validation, and server action protection.
+
+### 🎨 Ecosystem
+
+- [Charts](Charts) - Chart.js and ApexCharts integration.
+- [Icons](Icons) - Lucide, Tabler, Heroicons, and more.
+- [Tailwind Updates](TailwindUpdates) - Theme package enhancements and dark mode.
 
 ### 🚀 Development Guide
 

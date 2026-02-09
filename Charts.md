@@ -21,15 +21,27 @@ We provide wrappers for the two most dominant chart libraries in the web ecosyst
 ## 🚀 Installation & Registration
 
 ```bash
+dotnet add package eQuantic.UI.Charts.ChartJs
 dotnet add package eQuantic.UI.Charts.ApexCharts
 ```
 
 In your `Program.cs`:
 
 ```csharp
-builder.Services.AddUI(options => {
-    options.AddApexCharts();
+// Register chart services
+builder.Services.AddChartJs();
+builder.Services.AddApexCharts();
+
+builder.Services.AddUI(options =>
+{
+    options.ScanAssembly(typeof(Program).Assembly);
 });
+
+// ...
+
+// Enable CDN endpoints (after app.Build())
+app.UseChartJs();       // optional version: app.UseChartJs("4.4.1")
+app.UseApexCharts();    // optional version: app.UseApexCharts("3.44.0")
 ```
 
 ## 📈 Usage Example
@@ -68,8 +80,9 @@ new ChartJs<MyData>
 The chart system is designed for **Reactive C# updates**:
 
 - **Strongly Typed**: Configuration and data use C# classes that mirror the JS API.
-- **Unified Scripts**: `CodeBlockScripts` handles the asset loading for chart libraries.
-- **Zero Configuration**: Components automatically inject required scripts/styles via the Asset Provider mechanism.
+- **Asset Management**: Chart libraries declare their CDN dependencies via the [Asset System](Assets).
+- **Zero Configuration**: Components automatically inject required scripts/styles — no manual `<script>` tags needed.
+- **Middleware Pattern**: `UseChartJs()` / `UseApexCharts()` serve initialization scripts and CDN endpoints.
 
 ## 🎨 Customization
 

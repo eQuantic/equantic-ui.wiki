@@ -29,32 +29,36 @@ builder.Services.AddUI(options =>
 
 ### Usage
 
-Use the unified `Icon` component to render icons from any registered set:
+Use the unified `Icon` component to render icons from any registered set. The component iterates through all registered `IIconProvider` services and uses the first one that resolves the name:
 
 ```csharp
-new Icon("lucide:search") { ClassName = "w-4 h-4" }
-new Icon("heroicons:adjustments-vertical") { ClassName = "w-5 h-5" }
+new Icon { Name = "search", ClassName = "w-4 h-4" }
+new Icon { Name = "adjustments-vertical", Size = 20 }
 ```
+
+Additional properties: `Size` (default: 24), `StrokeWidth` (default: 2), `Color` (default: `"currentColor"`).
+
+> **Note:** When multiple icon sets are registered and share icon names, the first registered provider that resolves the name wins. Use specialized components (below) for explicit targeting.
 
 ## 📦 Supported Icon Sets
 
-| Package                            | Prefix         | Description                                                     |
-| ---------------------------------- | -------------- | --------------------------------------------------------------- |
-| `eQuantic.UI.Lucide`               | `lucide:`      | Beautiful & consistent icons (default set).                     |
-| `eQuantic.UI.Heroicons`            | `heroicons:`   | Beautiful hand-crafted SVG icons by the makers of Tailwind CSS. |
-| `eQuantic.UI.RadixIcons`           | `radix:`       | A crisp set of 15×15 icons designed by the Radix UI team.       |
-| `eQuantic.UI.TablerIcons`          | `tabler:`      | Over 4200 pixel-perfect icons for web design.                   |
-| `eQuantic.UI.FontAwesome6.Solid`   | `fa6-solid:`   | The world's most popular icon set (Solid variant).              |
-| `eQuantic.UI.FontAwesome6.Regular` | `fa6-regular:` | Font Awesome 6 Regular icons.                                   |
-| `eQuantic.UI.FontAwesome6.Brands`  | `fa6-brands:`  | Font Awesome 6 Brand icons.                                     |
+| Package                            | Description                                                     |
+| ---------------------------------- | --------------------------------------------------------------- |
+| `eQuantic.UI.Lucide`               | Beautiful & consistent icons (default set).                     |
+| `eQuantic.UI.Heroicons`            | Beautiful hand-crafted SVG icons by the makers of Tailwind CSS. |
+| `eQuantic.UI.RadixIcons`           | A crisp set of 15×15 icons designed by the Radix UI team.       |
+| `eQuantic.UI.TablerIcons`          | Over 4200 pixel-perfect icons for web design.                   |
+| `eQuantic.UI.FontAwesome6.Solid`   | The world's most popular icon set (Solid variant).              |
+| `eQuantic.UI.FontAwesome6.Regular` | Font Awesome 6 Regular icons.                                   |
+| `eQuantic.UI.FontAwesome6.Brands`  | Font Awesome 6 Brand icons.                                     |
 
 ## 🛠️ Specialized Components
 
-Each icon set also provides specialized components for direct usage without the prefix:
+Each icon set provides specialized components for direct, unambiguous usage:
 
 ```csharp
 new LucideIcon("search")
-new Heroicon("adjustments-vertical")
+new HeroiconsIcon("adjustments-vertical")
 ```
 
 ## 🏗️ Technical Architecture
@@ -67,4 +71,20 @@ The icon system is built on a provider-based architecture:
 
 ## 🔄 Custom Icon Sets
 
-You can implement your own icon provider by implementing `IIconProvider` and registering it with `AddIconProvider`.
+You can implement your own icon provider by implementing `IIconProvider` and registering it in DI:
+
+```csharp
+public class MyIconProvider : IIconProvider
+{
+    public bool CanResolve(string name) => /* check if icon exists */;
+
+    public IComponent? CreateIcon(string name, int size = 24, double strokeWidth = 2,
+        string color = "currentColor", string? className = null)
+    {
+        // Return SVG component
+    }
+}
+
+// Register in Program.cs
+builder.Services.AddSingleton<IIconProvider, MyIconProvider>();
+```

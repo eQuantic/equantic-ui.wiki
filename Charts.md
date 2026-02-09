@@ -41,7 +41,7 @@ builder.Services.AddUI(options =>
 
 // Enable CDN endpoints (after app.Build())
 app.UseChartJs();       // optional version: app.UseChartJs("4.4.1")
-app.UseApexCharts();    // optional version: app.UseApexCharts("3.44.0")
+app.UseApexCharts();    // optional version: app.UseApexCharts("3.45.1")
 ```
 
 ## 📈 Usage Example
@@ -51,13 +51,13 @@ app.UseApexCharts();    // optional version: app.UseApexCharts("3.44.0")
 ```csharp
 new ApexChart<MyData>
 {
-    Options = new ApexChartOptions
+    Options = new ApexOptions
     {
-        Chart = new Chart { Type = ChartType.Bar },
-        Series = new List<Series>
-        {
-            new Series { Name = "Sales", Data = dataList }
-        }
+        Chart = new ChartConfig { Type = "bar" }
+    },
+    Series = new List<ApexSeries<MyData>>
+    {
+        new ApexSeries<MyData> { Name = "Sales", Data = dataList }
     }
 }
 ```
@@ -67,11 +67,9 @@ new ApexChart<MyData>
 ```csharp
 new ChartJs<MyData>
 {
-    Configuration = new ChartJsConfig
-    {
-        Type = "bar",
-        Data = new ChartJsData { ... }
-    }
+    Type = "bar",
+    Data = new ChartData<MyData> { ... },
+    Options = new ChartJsOptions { ... }
 }
 ```
 

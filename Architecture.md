@@ -53,7 +53,7 @@ MSBuild Standard Pipeline (Microsoft.NET.Sdk.Web)
 Custom Target: CompileEQuanticUI (BeforeTargets="Build")
     ↓
     1. Roslyn parse /Pages/**/*.cs
-    2. Detect StatefulWidget/StatelessWidget classes
+    2. Detect StatefulComponent/StatelessComponent/ComponentState classes
     3. Generate TypeScript intermediate (.ts files)
        ├─ Type-safe
        ├─ Preserves semantics
@@ -113,7 +113,7 @@ $ dotnet build
 
 **What compiles statically:**
 
-- Component structure (Widget tree)
+- Component structure (Component tree)
 - Layout/UI structure
 - Styles
 - Initial state
@@ -206,7 +206,7 @@ export class CounterLogic {
 ```csharp
 // Pages/TodoList.cs
 [Page("/todos")]
-public class TodoList : StatefulWidget
+public class TodoList : StatefulComponent
 {
     // Server Action - runs on server
     [ServerAction]
@@ -228,29 +228,35 @@ public class TodoList : StatefulWidget
     }
 }
 
-public class TodoListState : State<TodoList>
+public class TodoListState : ComponentState<TodoList>
 {
     private List<Todo> _todos = [];
 
-    protected override async Task OnMountedAsync()
+    protected override void OnMount()
     {
         // Calls server action
-        _todos = await Widget.LoadTodos();
+        _ = LoadInitialData();
+    }
+
+    private async Task LoadInitialData()
+    {
+        _todos = await Component.LoadTodos();
+        SetState(() => { });
     }
 
     private async Task HandleAdd(string title)
     {
-        var newTodo = await Widget.AddTodo(title);
+        var newTodo = await Component.AddTodo(title);
         SetState(() => _todos.Add(newTodo));
     }
 
-    public override Widget Build(BuildContext context)
+    public override IComponent Build(RenderContext context)
     {
-        return Column(
-            children: _todos.Select(t =>
-                TodoItem(todo: t)
+        return new Column {
+            Children = _todos.Select(t =>
+                (IComponent)new TodoItem { Todo = t }
             ).ToList()
-        );
+        };
     }
 }
 ```
@@ -290,9 +296,9 @@ export class TodoListLogic {
 #### Level 2: Component Library (lazy load per route)
 
 ```
-/_equantic/widgets.js (~30kb gzipped)
+/_equantic/components.js (~30kb gzipped)
   - Button, TextBox, Container, etc
-  - Widgets used by multiple pages
+  - Components used by multiple pages
 ```
 
 #### Level 3: Page Bundles (lazy load per route)
@@ -326,7 +332,7 @@ https://cdn.example.com/library.js
 ```html
 <!-- Request: GET /counter -->
 <script src="/_equantic/runtime.js"></script>
-<script src="/_equantic/widgets.js"></script>
+<script src="/_equantic/components.js"></script>
 <script src="/_equantic/pages/Counter.js"></script>
 
 <!-- SPA Navigation: /counter → /todos -->
@@ -365,7 +371,7 @@ async function addTodo(title) {
 
 ```csharp
 [Page("/todos")]
-public class TodoList : StatefulWidget
+public class TodoList : StatefulComponent
 {
     [ServerAction]
     public async Task<Todo> AddTodo(string title)
@@ -390,7 +396,7 @@ Compiler detects methods with `[ServerAction]`:
 
 ```csharp
 // Counter.cs
-public class Counter : StatefulWidget
+public class Counter : StatefulComponent
 {
     [ServerAction]
     public async Task<int> IncrementOnServer(int current)
@@ -477,13 +483,15 @@ class ServerActionsClient {
 }
 ```
 
-### 3.3 Advanced: SignalR for Real-Time
+### 3.3 Advanced: SignalR for Real-Time (Planned)
 
-For cases needing server push:
+> **Note:** `[ServerEvent]` is a planned feature. Currently, SignalR is used internally for hot reload. Real-time push from server to client will be added in a future release.
+
+Conceptual design for cases needing server push:
 
 ```csharp
 [Page("/chat")]
-public class ChatPage : StatefulWidget
+public class ChatPage : StatefulComponent
 {
     [ServerAction]
     public async Task SendMessage(string message)
@@ -492,7 +500,7 @@ public class ChatPage : StatefulWidget
         await Clients.All.SendAsync("ReceiveMessage", message);
     }
 
-    [ServerEvent("ReceiveMessage")] // Subscribe to SignalR event
+    [ServerEvent("ReceiveMessage")] // Subscribe to SignalR event (planned)
     public void OnMessageReceived(string message)
     {
         // Updates UI automatically
@@ -580,7 +588,7 @@ See [Asset Management](Assets) for full documentation.
 
 ```csharp
 // Familiar for WebForms devs
-public class Counter : StatefulWidget
+public class Counter : StatefulComponent
 {
     private int _count = 0;
 
@@ -610,11 +618,11 @@ public class Counter : StatefulWidget
 // Pages/Counter.cs
 [Page("/counter")]
 [Page("/count")] // Multiple routes
-public class Counter : StatefulWidget { }
+public class Counter : StatefulComponent { }
 
 // Pages/UserProfile.cs
 [Page("/user/{id:int}")] // Route parameters
-public class UserProfile : StatefulWidget
+public class UserProfile : StatefulComponent
 {
     [Parameter]
     public int Id { get; set; } // Auto-binding
@@ -623,7 +631,7 @@ public class UserProfile : StatefulWidget
 // Pages/Admin/Dashboard.cs
 [Page("/admin/dashboard")]
 [Authorize(Roles = "Admin")] // Authorization
-public class AdminDashboard : StatefulWidget { }
+public class AdminDashboard : StatefulComponent { }
 ```
 
 ### 5.2 Program.cs Registration
@@ -632,45 +640,34 @@ public class AdminDashboard : StatefulWidget { }
 // Program.cs
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddEQuanticUI(options => {
+builder.Services.AddUI(options => {
     options.ScanAssembly(typeof(Program).Assembly);
 });
 
 var app = builder.Build();
 
-// Auto-discovery via attributes
-app.MapEQuanticPages();
-
-// Or manual:
-app.MapEQuanticPages(routes => {
-    routes.MapPage<Counter>("/counter");
-    routes.MapPage<Home>("/");
-});
+app.UseStaticFiles();
+app.UseServerActions();
+app.MapUI();  // Auto-discovery via [Page] attributes + SPA fallback
 
 app.Run();
 ```
 
-### 5.3 Navigation (Client-Side)
+### 5.3 Navigation (Client-Side) (Planned)
+
+> **Note:** A typed `Navigator` API is planned. Currently, client-side navigation is handled by the runtime router automatically via link clicks and the `Link` component.
+
+Conceptual design:
 
 ```csharp
-public class MyComponent : StatefulWidget
+public class MyComponent : StatefulComponent
 {
     private void NavigateToProfile()
     {
-        // Client-side navigation (SPA)
+        // Client-side navigation (SPA) - planned
         Navigator.Push("/user/123");
-
-        // Or with object
-        Navigator.Push<UserProfile>(new { Id = 123 });
     }
 }
-```
-
-**Compiled to:**
-
-```javascript
-// Client-side router (no reload)
-window.eQuantic.router.push("/user/123");
 ```
 
 ---
@@ -705,7 +702,7 @@ MyApp/
 └── wwwroot/                        # Static assets
     ├── _equantic/                  # Generated (build output)
     │   ├── runtime.js
-    │   ├── widgets.js
+    │   ├── components.js
     │   └── pages/
     │       ├── Counter.js
     │       ├── Home.js
@@ -776,7 +773,7 @@ dotnet publish -c Release
 
 - [ ] Roslyn-based C# parser
 - [ ] AST → JavaScript code generator
-- [ ] Basic Widget compilation (Container, Text, Button)
+- [ ] Basic Component compilation (Container, Text, Button)
 - [ ] MSBuild task integration
 
 **Week 3-4: Runtime & Server**

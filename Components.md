@@ -73,13 +73,13 @@ new Grid { Columns = 3, Gap = "4", Children = {
 |-----------|-------------|-----------|
 | `TextInput` | Text input field | `Type`, `Placeholder`, `Value`, `OnChange`, `Size`, `Disabled` |
 | `TextArea` | Multi-line text input | `Rows`, `Value`, `OnChange`, `Disabled` |
-| `Checkbox` | Checkbox with optional rich UI | `Checked`, `OnChange`, `Native` |
-| `Radio` | Radio button | `Checked`, `OnChange`, `Name` |
-| `RadioGroup` | Radio button group | `Value`, `OnChange`, `Children` |
-| `RadioOption` | Option within RadioGroup | `Value`, `Label` |
-| `Select` | Dropdown select | `Value`, `OnChange`, `Multiple`, `Options` |
-| `SelectOption` | Option within Select | `Value`, `Label` |
-| `Switch` | Toggle switch | `Checked`, `OnChange` |
+| `Checkbox` | Checkbox with optional rich UI | `Checked`, `OnChange`, `IsNative` |
+| `Radio` | Radio button | `Checked`, `OnChange`, `Name`, `Label` |
+| `RadioGroup` | Radio button group | `Value`, `OnChange`, `Options`, `Direction` |
+| `RadioOption` | Data class for radio options | `Value`, `Label`, `Disabled` |
+| `Select` | Dropdown select | `Value`, `OnChange`, `Multiple`, `Options`, `IsNative` |
+| `SelectOption` | Data class for select options | `Value`, `Label`, `Disabled` |
+| `Switch` | Toggle switch (inherits Checkbox) | `Value`, `OnChange`, `Label` |
 | `Slider` | Range slider | `Value`, `Min`, `Max`, `Step`, `OnChange` |
 
 All inputs inherit from `InputComponent<TValue>`, which provides:
@@ -114,7 +114,7 @@ new TextInput {
 | Component | Description | Key Props |
 |-----------|-------------|-----------|
 | `FormField` | Label + input + error wrapper | `Label`, `Error`, `Required`, `HelperText`, `For` |
-| `InputGroup` | Input with prefix/suffix addons | `Prefix`, `Suffix`, `Children` |
+| `InputGroup` | Input with prefix/suffix addons | `Children` |
 
 ```csharp
 // FormField with validation
@@ -143,15 +143,15 @@ new InputGroup {
 
 | Component | Description | Key Props |
 |-----------|-------------|-----------|
-| `Badge` | Status/category badge | `Variant` |
-| `Avatar` | User avatar (image or initials) | `Src`, `Alt`, `Initials`, `Size` |
-| `Heading` | H1-H6 heading | `Level` (1-6) |
-| `Text` | Text span/paragraph | `Variant` |
+| `Badge` | Status/category badge | `Text`, `Variant` |
+| `Avatar` | User avatar (image or initials) | `ImageUrl`, `AltText`, `Initials`, `Size` |
+| `Heading` | H1-H6 heading | `Content`, `Level` (1-6) |
+| `Text` | Text span/paragraph | `Content`, `Variant`, `Paragraph` |
 | `Icon` | Unified icon component | `Name` (e.g., `"lucide:search"`), `Size` |
 | `CodeBlock` | Syntax-highlighted code | `Code`, `Language`, `Collapsible` |
-| `List` | Ordered/unordered list | `Ordered`, `Items` |
-| `Table<T>` | Data table | `Data`, `Columns`, `Sortable`, `OnRowClick` |
-| `Spinner` | Loading spinner | `Size` |
+| `List` | Ordered/unordered list | `Ordered`, `Unstyled`, `Children` |
+| `ListItem` | List item | `Active`, `Disabled`, `OnClick` |
+| `Table<T>` | Data table | `Data`, `Columns`, `Striped`, `OnRowClick` |
 
 #### CodeBlock
 
@@ -185,8 +185,8 @@ new Table<User> {
 |-----------|-------------|-----------|
 | `Card` | Card container | `Variant`, `Shadow` |
 | `CardHeader` | Card header section | `Children` |
-| `CardTitle` | Card title | `InnerText` |
-| `CardDescription` | Card description | `InnerText` |
+| `CardTitle` | Card title | `Text` |
+| `CardDescription` | Card description | `Text` |
 | `CardBody` | Card body content | `Children` |
 | `CardFooter` | Card footer | `Children` |
 
@@ -195,8 +195,8 @@ new Table<User> {
 ```csharp
 new Card { Variant = CardVariant.Elevated, Shadow = Shadow.Large, Children = {
     new CardHeader { Children = {
-        new CardTitle { InnerText = "Q1 2026 Roadmap" },
-        new CardDescription { InnerText = "Key initiatives" }
+        new CardTitle { Text = "Q1 2026 Roadmap" },
+        new CardDescription { Text = "Key initiatives" }
     }},
     new CardBody { Children = {
         new Text("Launch mobile app"),
@@ -224,15 +224,16 @@ CardVariant.Ghost      // No background or border
 | Component | Description | Key Props |
 |-----------|-------------|-----------|
 | `Alert` | Alert message | `Variant` |
-| `AlertTitle` | Alert title | `InnerText` |
-| `AlertDescription` | Alert description | `InnerText` |
-| `Toast` | Toast notification | `Variant`, `Duration` |
-| `Spinner` | Loading indicator | `Size` |
+| `AlertTitle` | Alert title | `Text` |
+| `AlertDescription` | Alert description | `Text` |
+| `Toast` | Toast notification | `Variant`, `DelayMs`, `Title`, `Message` |
+| `ToastContainer` | Toast positioning container | `Position` (TopRight, BottomLeft, etc.) |
+| `Spinner` | Loading indicator | `Variant` (Border/Grow), `Size` (Small/Normal) |
 
 ```csharp
 new Alert { Variant = Variant.Warning, Children = {
-    new AlertTitle { InnerText = "Warning" },
-    new AlertDescription { InnerText = "This action cannot be undone." }
+    new AlertTitle { Text = "Warning" },
+    new AlertDescription { Text = "This action cannot be undone." }
 }}
 ```
 
@@ -240,25 +241,27 @@ new Alert { Variant = Variant.Warning, Children = {
 
 | Component | Description | Key Props |
 |-----------|-------------|-----------|
-| `Tabs` | Tab navigation | `Children` |
+| `Tabs` | Tab navigation | `DefaultValue`, `Value`, `OnValueChange` |
 | `TabsList` | Tab header list | `Children` |
-| `TabsTrigger` | Tab trigger button | `Value`, `InnerText` |
+| `TabsTrigger` | Tab trigger button | `Value`, `Text` |
 | `TabsContent` | Tab content panel | `Value`, `Children` |
-| `Accordion` | Collapsible sections | `Type` (Single/Multiple) |
-| `AccordionItem` | Accordion section | `Value`, `Trigger`, `Content` |
-| `Breadcrumb` | Breadcrumb navigation | `Items` |
-| `Navbar` | Top navigation bar | `Children` |
-| `Sidebar` | Side navigation panel | `Children` |
-| `NavigationMenu` | Complex nav menu | `Children` |
+| `Accordion` | Collapsible sections | `Type` (Single/Multiple), `Collapsible` |
+| `AccordionItem` | Accordion section | `Value`, `Children` |
+| `AccordionTrigger` | Accordion trigger button | `Text` |
+| `AccordionContent` | Accordion content panel | `Children` |
+| `Breadcrumb` | Breadcrumb navigation | `Items`, `Separator` |
+| `Navbar` | Top navigation bar | `Brand`, `Items`, `Dark`, `Fixed` |
+| `Sidebar` | Side navigation panel | `Items`, `Width`, `Collapsed` |
+| `NavigationMenu` | Complex nav menu | `Children` (compound pattern) |
 
 ```csharp
-new Tabs { Children = {
+new Tabs { DefaultValue = "tab1", Children = {
     new TabsList { Children = {
-        new TabsTrigger { Value = "tab1", InnerText = "General" },
-        new TabsTrigger { Value = "tab2", InnerText = "Advanced" }
+        new TabsTrigger { Value = "tab1", Text = "General" },
+        new TabsTrigger { Value = "tab2", Text = "Advanced" }
     }},
-    new TabsContent { Value = "tab1", Content = ... },
-    new TabsContent { Value = "tab2", Content = ... }
+    new TabsContent { Value = "tab1", Children = { ... } },
+    new TabsContent { Value = "tab2", Children = { ... } }
 }}
 ```
 
@@ -268,14 +271,15 @@ new Tabs { Children = {
 |-----------|-------------|-----------|
 | `Modal` | Modal dialog | `IsOpen`, `Title`, `OnClose` |
 | `Drawer` | Slide-out panel | `IsOpen`, `Side`, `OnClose` |
-| `DrawerContent` | Drawer body | `Children` |
+| `DrawerContent` | Drawer body | `Width`, `Children` |
 | `DrawerTrigger` | Drawer open trigger | `Children` |
-| `ContextMenu` | Right-click menu | `Items` |
+| `ContextMenu` | Right-click menu | `Children` (compound pattern) |
+| `ContextMenuItem` | Menu item | `Disabled`, `Shortcut` |
 
 ```csharp
 new Drawer { Side = DrawerSide.Right, IsOpen = isOpen, Children = {
     new DrawerContent { Children = {
-        new Heading { Level = 3, InnerText = "Settings" },
+        new DrawerTitle { Text = "Settings" },
         // content...
     }}
 }}
@@ -288,7 +292,7 @@ new Drawer { Side = DrawerSide.Right, IsOpen = isOpen, Children = {
 | `DynamicElement` | Generic HTML element (any tag, attributes, events) |
 | `NullComponent` | Empty/null component (renders nothing) |
 | `Link` | Anchor tag with `Href`, `Target` |
-| `Button` | Button with `Variant`, `Size`, `IsLoading`, `Disabled` |
+| `Button` | Button with `Variant`, `Size`, `Loading`, `Disabled` |
 
 ---
 

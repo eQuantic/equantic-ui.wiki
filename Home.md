@@ -34,6 +34,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 ### 🎨 Ecosystem
 
+- [Image Optimization](Image) - Next.js-style server-side image optimization (resize, WebP, caching).
 - [Charts](Charts) - Chart.js and ApexCharts integration.
 - [Icons](Icons) - Lucide, Tabler, Heroicons, and more.
 - [Tailwind Updates](TailwindUpdates) - Theme package enhancements and dark mode.

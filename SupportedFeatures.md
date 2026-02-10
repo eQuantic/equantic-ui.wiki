@@ -118,7 +118,7 @@ We map common .NET types to their JavaScript equivalents.
 
 ## 🌐 Ecosystem Packages
 
-### eQuantic.UI.Lucide / Heroicons / Phosphor / Simple Icons / Bootstrap Icons / Iconoir / ...
+### eQuantic.UI.Lucide / Heroicons / RadixIcons / TablerIcons / Phosphor / SimpleIcons / BootstrapIcons / Iconoir / ...
 
 **Purpose**: Comprehensive Icon Sets.
 **Contains:**

@@ -163,17 +163,13 @@ To maintain separation of concerns, we suggest splitting the styling helpers:
 
 ### Application Entry Point
 
-The specific theme implementation is configured at startup (conceptually), although mostly it's a compile-time decision of which CSS file to include in `index.html`.
-
-In `Program.cs` or `App.cs`:
+The specific theme implementation is configured within the `AddUI` block:
 
 ```csharp
-// Defines standard "semantic" tokens for the app
-public static class AppTheme {
-    public static string Primary => "bg-indigo-600 hover:bg-indigo-700 text-white"; // Tailwind impl
-    // OR
-    // public static string Primary => "btn btn-primary"; // Bootstrap impl
-}
+builder.Services.AddUI(options =>
+{
+    options.UseTailwind(); // or other theme extensions
+});
 ```
 
 ### Component Composition

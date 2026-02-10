@@ -90,21 +90,23 @@ Image Component (Optimize = true)
 
 ```csharp
 // Program.cs
-builder.Services.AddImageOptimization(opts =>
+builder.Services.AddUI(options =>
 {
-    opts.DefaultQuality = 80;              // 1-100, default: 75
-    opts.Formats = ["image/webp"];         // Preferred output formats
-    opts.CacheTtlSeconds = 14400;          // Cache TTL (default: 4 hours)
-    opts.MaxSourceSize = 10 * 1024 * 1024; // Max source size (default: 10MB)
+    options.UseImageOptimization(opts =>
+    {
+        opts.DefaultQuality = 80;              // 1-100, default: 75
+        opts.Formats = ["image/webp"];         // Preferred output formats
+        opts.CacheTtlSeconds = 14400;          // Cache TTL (default: 4 hours)
+        opts.MaxSourceSize = 10 * 1024 * 1024; // Max source size (default: 10MB)
+    });
 });
 ```
 
-#### 3. Map the endpoint (after `UseStaticFiles()`, before `MapUI()`)
+#### 3. Map the endpoint
 
 ```csharp
 app.UseStaticFiles();
-app.UseImageOptimization(); // Maps /_equantic/image endpoint
-app.MapUI();
+app.MapUI(); // Automatically maps /_equantic/image endpoint via UIOptions
 ```
 
 ### Optimization Modes
@@ -127,11 +129,16 @@ Generated HTML:
 
 ```html
 <img
-    src="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=828&q=80"
-    srcset="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=828&q=80 1x,
-            /_equantic/image?url=%2Fimages%2Fhero.jpg&w=1920&q=80 2x"
-    width="800" height="600"
-    loading="lazy" decoding="async" />
+  src="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=828&q=80"
+  srcset="
+    /_equantic/image?url=%2Fimages%2Fhero.jpg&w=828&q=80  1x,
+    /_equantic/image?url=%2Fimages%2Fhero.jpg&w=1920&q=80 2x
+  "
+  width="800"
+  height="600"
+  loading="lazy"
+  decoding="async"
+/>
 ```
 
 #### Responsive Images (Width Descriptors)
@@ -151,13 +158,15 @@ Generated HTML:
 
 ```html
 <img
-    src="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=3840&q=80"
-    srcset="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=32&q=80 32w,
+  src="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=3840&q=80"
+  srcset="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=32&q=80 32w,
             /_equantic/image?url=%2Fimages%2Fhero.jpg&w=48&q=80 48w,
             ... (all configured sizes) ...
             /_equantic/image?url=%2Fimages%2Fhero.jpg&w=3840&q=80 3840w"
-    sizes="100vw"
-    loading="lazy" decoding="async" />
+  sizes="100vw"
+  loading="lazy"
+  decoding="async"
+/>
 ```
 
 ### Custom Quality
@@ -179,15 +188,15 @@ new Image
 
 Optimization is controlled at two levels:
 
-| Global (`UseImageOptimization()`) | Per-Image (`Optimize`) | Result |
-| :-- | :-- | :-- |
-| Enabled | `null` (default) | Optimized |
-| Enabled | `true` | Optimized |
-| Enabled | `false` | **Not** optimized |
-| Not called | `null` (default) | Not optimized |
-| Not called | `true` | Optimized* |
+| Global (`UseImageOptimization()`) | Per-Image (`Optimize`) | Result            |
+| :-------------------------------- | :--------------------- | :---------------- |
+| Enabled                           | `null` (default)       | Optimized         |
+| Enabled                           | `true`                 | Optimized         |
+| Enabled                           | `false`                | **Not** optimized |
+| Not called                        | `null` (default)       | Not optimized     |
+| Not called                        | `true`                 | Optimized\*       |
 
-*Requires the endpoint to be mapped; otherwise, URLs will be generated but won't resolve.
+\*Requires the endpoint to be mapped; otherwise, URLs will be generated but won't resolve.
 
 ```csharp
 // Explicit opt-out (e.g., SVGs don't need optimization)
@@ -238,34 +247,34 @@ var dataUrl = await generator.GenerateFromFileAsync("wwwroot/images/hero.jpg");
 
 ## Configuration Options
 
-| Property | Type | Default | Description |
-| :-- | :-- | :-- | :-- |
-| **DeviceSizes** | `int[]` | `[640, 750, 828, 1080, 1200, 1920, 2048, 3840]` | Allowed widths for viewport-sized images. |
-| **ImageSizes** | `int[]` | `[32, 48, 64, 96, 128, 256, 384]` | Allowed widths for smaller images. |
-| **Formats** | `string[]` | `["image/webp"]` | Preferred output formats (ordered by priority). |
-| **DefaultQuality** | `int` | `75` | Default quality (1-100). |
-| **CacheTtlSeconds** | `int` | `14400` | Cache TTL in seconds (4 hours). |
-| **CacheDirectory** | `string` | `"obj/eQuantic/image-cache"` | Filesystem cache directory. |
-| **MaxSourceSize** | `long` | `10485760` | Max source image size in bytes (10MB). |
+| Property            | Type       | Default                                         | Description                                     |
+| :------------------ | :--------- | :---------------------------------------------- | :---------------------------------------------- |
+| **DeviceSizes**     | `int[]`    | `[640, 750, 828, 1080, 1200, 1920, 2048, 3840]` | Allowed widths for viewport-sized images.       |
+| **ImageSizes**      | `int[]`    | `[32, 48, 64, 96, 128, 256, 384]`               | Allowed widths for smaller images.              |
+| **Formats**         | `string[]` | `["image/webp"]`                                | Preferred output formats (ordered by priority). |
+| **DefaultQuality**  | `int`      | `75`                                            | Default quality (1-100).                        |
+| **CacheTtlSeconds** | `int`      | `14400`                                         | Cache TTL in seconds (4 hours).                 |
+| **CacheDirectory**  | `string`   | `"obj/eQuantic/image-cache"`                    | Filesystem cache directory.                     |
+| **MaxSourceSize**   | `long`     | `10485760`                                      | Max source image size in bytes (10MB).          |
 
 ## Properties
 
-| Property | Type | Default | Description |
-| :-- | :-- | :-- | :-- |
-| **Src** | `string` | - | Image source URL. |
-| **Alt** | `string` | - | Alternative text for accessibility. |
-| **Width** | `int?` | - | Width in pixels. |
-| **Height** | `int?` | - | Height in pixels. |
-| **Fill** | `bool` | `false` | If true, fills the parent container. |
-| **Loading** | `ImageLoading` | `Lazy` | `Lazy` or `Eager`. |
-| **Priority** | `bool` | `false` | High priority for preloading (LCP). |
-| **Placeholder** | `ImagePlaceholder` | `None` | `Blur` or `Empty`. |
-| **BlurDataURL** | `string?` | - | Small Data URL for blurred background. |
-| **ObjectFit** | `string?` | `"cover"` | CSS `object-fit` property (for Fill). |
-| **Optimize** | `bool?` | `null` | Override global optimization setting. |
-| **Quality** | `int` | `0` | Image quality (1-100). 0 = use global default. |
-| **SrcSet** | `string?` | - | Manual srcset (ignored when optimized). |
-| **Sizes** | `string?` | - | Manual sizes attribute. |
+| Property        | Type               | Default   | Description                                    |
+| :-------------- | :----------------- | :-------- | :--------------------------------------------- |
+| **Src**         | `string`           | -         | Image source URL.                              |
+| **Alt**         | `string`           | -         | Alternative text for accessibility.            |
+| **Width**       | `int?`             | -         | Width in pixels.                               |
+| **Height**      | `int?`             | -         | Height in pixels.                              |
+| **Fill**        | `bool`             | `false`   | If true, fills the parent container.           |
+| **Loading**     | `ImageLoading`     | `Lazy`    | `Lazy` or `Eager`.                             |
+| **Priority**    | `bool`             | `false`   | High priority for preloading (LCP).            |
+| **Placeholder** | `ImagePlaceholder` | `None`    | `Blur` or `Empty`.                             |
+| **BlurDataURL** | `string?`          | -         | Small Data URL for blurred background.         |
+| **ObjectFit**   | `string?`          | `"cover"` | CSS `object-fit` property (for Fill).          |
+| **Optimize**    | `bool?`            | `null`    | Override global optimization setting.          |
+| **Quality**     | `int`              | `0`       | Image quality (1-100). 0 = use global default. |
+| **SrcSet**      | `string?`          | -         | Manual srcset (ignored when optimized).        |
+| **Sizes**       | `string?`          | -         | Manual sizes attribute.                        |
 
 ## Architecture
 

@@ -28,20 +28,17 @@ dotnet add package eQuantic.UI.Charts.ApexCharts
 In your `Program.cs`:
 
 ```csharp
-// Register chart services
-builder.Services.AddChartJs();
-builder.Services.AddApexCharts();
-
 builder.Services.AddUI(options =>
 {
-    options.ScanAssembly(typeof(Program).Assembly);
+    options.UseChartJs()
+           .UseApexCharts()
+           .ScanAssembly(typeof(Program).Assembly);
 });
 
 // ...
 
-// Enable CDN endpoints (after app.Build())
-app.UseChartJs();       // optional version: app.UseChartJs("4.4.1")
-app.UseApexCharts();    // optional version: app.UseApexCharts("3.45.1")
+// Note: MapUI() automatically handles the necessary endpoint registrations.
+app.MapUI();
 ```
 
 ## 📈 Usage Example

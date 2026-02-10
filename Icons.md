@@ -13,17 +13,14 @@ dotnet add package eQuantic.UI.Lucide
 
 ### Registration
 
-Register the icon providers in your `Program.cs`:
+Register the icon providers within the `AddUI` block:
 
 ```csharp
-// Register icon sets as services
-builder.Services.AddLucideIcons();
-builder.Services.AddTablerIconsIcons();
-// ... other icon sets
-
 builder.Services.AddUI(options =>
 {
-    options.ScanAssembly(typeof(Program).Assembly);
+    options.UseLucideIcons()
+           .UseTablerIcons()
+           .ScanAssembly(typeof(Program).Assembly);
 });
 ```
 
@@ -40,8 +37,6 @@ Additional properties: `Size` (default: 24), `StrokeWidth` (default: 2), `Color`
 
 > **Note:** When multiple icon sets are registered and share icon names, the first registered provider that resolves the name wins. Use specialized components (below) for explicit targeting.
 
-## 📦 Supported Icon Sets
-
 | Package                            | Description                                                     |
 | ---------------------------------- | --------------------------------------------------------------- |
 | `eQuantic.UI.Lucide`               | Beautiful & consistent icons (default set).                     |
@@ -51,6 +46,10 @@ Additional properties: `Size` (default: 24), `StrokeWidth` (default: 2), `Color`
 | `eQuantic.UI.FontAwesome6.Solid`   | The world's most popular icon set (Solid variant).              |
 | `eQuantic.UI.FontAwesome6.Regular` | Font Awesome 6 Regular icons.                                   |
 | `eQuantic.UI.FontAwesome6.Brands`  | Font Awesome 6 Brand icons.                                     |
+| `eQuantic.UI.Phosphor`             | A flexible icon family for interfaces, diagrams, and more.      |
+| `eQuantic.UI.SimpleIcons`          | Over 3000 SVG icons for popular brands.                         |
+| `eQuantic.UI.BootstrapIcons`       | Free, high quality, open source icon library with 2,000+ icons. |
+| `eQuantic.UI.Iconoir`              | A high-quality set of 1500+ open-source icons.                  |
 
 ## 🛠️ Specialized Components
 

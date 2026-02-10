@@ -7,7 +7,10 @@ The `eQuantic.UI.Lottie` package provides high-performance animation support usi
 Add the package to your project and register the service:
 
 ```csharp
-builder.Services.AddLottie();
+builder.Services.AddUI(options =>
+{
+    options.UseLottie();
+});
 ```
 
 ## Basic Usage

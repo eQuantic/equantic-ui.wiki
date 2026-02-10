@@ -195,6 +195,7 @@ The compiler (`eqc.dll`) needs access to component source code to resolve extern
 - SVG resolution logic
 - Specialized icon components
 - `IIconProvider` implementation
+- **Fluent API**: Registers itself via `Use{Name}Icons()` extension on `UIOptions`.
 
 ### eQuantic.UI.Charts.ChartJs / ApexCharts
 
@@ -204,6 +205,7 @@ The compiler (`eqc.dll`) needs access to component source code to resolve extern
 
 - Chart wrappers
 - Asset declarations via `IRequireAssets`
+- **Fluent API**: Registers itself via `UseChartJs()` / `UseApexCharts()` extensions on `UIOptions`.
 
 ## NuGet Package Properties
 

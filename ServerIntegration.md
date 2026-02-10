@@ -7,16 +7,14 @@ eQuantic.UI integrates with ASP.NET Core through a fluent API for service regist
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-// Register services
-builder.Services.AddTailwind();              // Theme (optional)
-builder.Services.AddLucideIcons();           // Icons (optional)
-builder.Services.AddChartJs();               // Charts (optional)
-builder.Services.AddApexCharts();            // Charts (optional)
-
 builder.Services.AddUI(options =>
 {
     options.ScanAssembly(typeof(Program).Assembly)
            .WithSsr()
+           .UseTailwind()              // Theme
+           .UseLucideIcons()           // Icons
+           .UseChartJs()               // Charts
+           .UseApexCharts()            // Charts
            .ConfigureHtmlShell(shell =>
            {
                shell.SetTitle("My App")
@@ -28,11 +26,8 @@ builder.Services.AddUI(options =>
 var app = builder.Build();
 
 app.UseStaticFiles();
-app.UseServerActions();                      // Server Actions middleware
-app.UseTailwind();                           // Tailwind CSS endpoints (optional)
-app.UseChartJs();                            // Chart.js CDN endpoints (optional)
-app.UseApexCharts();                         // ApexCharts CDN endpoints (optional)
-app.MapUI();                                 // SPA routing
+app.UseServerActions();                // Server Actions middleware
+app.MapUI();                           // SPA routing & package endpoints
 
 app.Run();
 ```
@@ -46,6 +41,7 @@ builder.Services.AddUI(options => { ... });
 ```
 
 **What it registers:**
+
 - `UIOptions` (singleton) - Configuration
 - `IServerActionRegistry` - Scans assemblies for `[ServerAction]` methods
 - `IServerActionAuthorizationService` - Authorization for server actions
@@ -116,20 +112,20 @@ options.ConfigureHtmlShell(shell =>
 
 ### Properties
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `EnableSsr` | `bool` | `true` | Global SSR toggle |
-| `EnableDefaultCss` | `bool` | `true` | Inject default eQuantic CSS (set `false` with Tailwind) |
-| `HtmlShell` | `HtmlShellOptions` | - | HTML template configuration |
+| Property           | Type               | Default | Description                                             |
+| ------------------ | ------------------ | ------- | ------------------------------------------------------- |
+| `EnableSsr`        | `bool`             | `true`  | Global SSR toggle                                       |
+| `EnableDefaultCss` | `bool`             | `true`  | Inject default eQuantic CSS (set `false` with Tailwind) |
+| `HtmlShell`        | `HtmlShellOptions` | -       | HTML template configuration                             |
 
 ## HtmlShellOptions
 
-| Method | Description |
-|--------|-------------|
-| `SetTitle(string)` | Page `<title>` |
-| `SetHtmlClass(string)` | Class on `<html>` element (e.g., `"dark"`) |
-| `SetBaseStyles(string)` | Base `<style>` block |
-| `AddHeadTag(string)` | Raw HTML tag injected into `<head>` |
+| Method                  | Description                                |
+| ----------------------- | ------------------------------------------ |
+| `SetTitle(string)`      | Page `<title>`                             |
+| `SetHtmlClass(string)`  | Class on `<html>` element (e.g., `"dark"`) |
+| `SetBaseStyles(string)` | Base `<style>` block                       |
+| `AddHeadTag(string)`    | Raw HTML tag injected into `<head>`        |
 
 ## Middleware
 
@@ -162,23 +158,25 @@ app.MapUI();
 
 ### UseTailwind
 
-Enables Tailwind CSS dynamic endpoints (theme scripts, dark mode scripts). Must be called after `AddTailwind()`.
+Enables Tailwind CSS services and dynamic endpoints (theme scripts, dark mode scripts).
 
 ```csharp
-builder.Services.AddTailwind();   // Services
-app.UseTailwind();                // Middleware
+builder.Services.AddUI(options =>
+{
+    options.UseTailwind();
+});
 ```
 
 ### UseChartJs / UseApexCharts
 
-Enables CDN script endpoints for chart libraries.
+Enables services and CDN script endpoints for chart libraries.
 
 ```csharp
-builder.Services.AddChartJs();    // Services
-app.UseChartJs();                 // Middleware (optional version override)
-
-builder.Services.AddApexCharts();
-app.UseApexCharts();
+builder.Services.AddUI(options =>
+{
+    options.UseChartJs()
+           .UseApexCharts();
+});
 ```
 
 ## Server-Side Rendering (SSR)
@@ -213,34 +211,29 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 
 **SeoBuilder methods:**
 
-| Method | Description |
-|--------|-------------|
-| `Title(string)` | Page title |
-| `Description(string)` | Meta description |
-| `Canonical(string)` | Canonical URL |
-| `Image(string, string?)` | OG image |
-| `Keywords(string)` | Meta keywords |
-| `Robots(bool, bool)` | Index/follow directives |
-| `OpenGraph(string, string)` | OG property |
-| `Twitter(string, string)` | Twitter card property |
+| Method                      | Description             |
+| --------------------------- | ----------------------- |
+| `Title(string)`             | Page title              |
+| `Description(string)`       | Meta description        |
+| `Canonical(string)`         | Canonical URL           |
+| `Image(string, string?)`    | OG image                |
+| `Keywords(string)`          | Meta keywords           |
+| `Robots(bool, bool)`        | Index/follow directives |
+| `OpenGraph(string, string)` | OG property             |
+| `Twitter(string, string)`   | Twitter card property   |
 
-## Registration Order
-
-The recommended order for service registration:
+The recommended way to register UI features is within the `AddUI` fluent block:
 
 ```csharp
-// 1. Theme (must be before AddUI for SSR to use correct theme)
-builder.Services.AddTailwind();
-
-// 2. Icons
-builder.Services.AddLucideIcons();
-
-// 3. Charts
-builder.Services.AddChartJs();
-builder.Services.AddApexCharts();
-
-// 4. Core UI (scans assemblies, auto-registers asset providers)
-builder.Services.AddUI(options => { ... });
+builder.Services.AddUI(options =>
+{
+    options
+        .UseTailwind()
+        .UseLucideIcons()
+        .UseChartJs()
+        .UseApexCharts()
+        .ScanAssembly(typeof(Program).Assembly);
+});
 ```
 
 Middleware order:
@@ -249,8 +242,5 @@ Middleware order:
 app.UseStaticFiles();
 app.UseRouting();
 app.UseServerActions();    // Before MapUI
-app.UseTailwind();         // Theme endpoints
-app.UseChartJs();          // Chart CDN
-app.UseApexCharts();       // Chart CDN
-app.MapUI();               // SPA fallback (last)
+app.MapUI();               // SPA fallback + Package endpoints (last)
 ```

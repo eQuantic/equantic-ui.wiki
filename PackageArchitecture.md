@@ -172,7 +172,7 @@ The compiler (`eqc.dll`) needs access to component source code to resolve extern
 
 - `Sdk.props` - Auto-includes Core, Components, Server, Runtime packages
 - `Sdk.targets` - MSBuild targets for compilation, bundling, CSS generation
-- `tools/net8.0/eqc.dll` - The compiler executable
+- `tools/net10.0/eqc.dll` - The compiler executable
 
 **Does NOT Contain:**
 

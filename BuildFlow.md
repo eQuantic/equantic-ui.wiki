@@ -129,28 +129,29 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
 
 ## Bun Source by Component
 
-| Component | Bun Source |
-|-----------|------------|
-| **Server** (package build) | `eQuantic.UI.Runtime.{OS}/tools/bun/` (source tree) |
-| **SDK** (consumer) | `$(PkgeQuantic_UI_Runtime_{OS})/tools/bun/` (NuGet cache) |
-| **Tailwind** | Uses `$(BunPath)` resolved by SDK |
+| Component                  | Bun Source                                                |
+| -------------------------- | --------------------------------------------------------- |
+| **Server** (package build) | `eQuantic.UI.Runtime.{OS}/tools/bun/` (source tree)       |
+| **SDK** (consumer)         | `$(PkgeQuantic_UI_Runtime_{OS})/tools/bun/` (NuGet cache) |
+| **Tailwind**               | Uses `$(BunPath)` resolved by SDK                         |
 
 ## Consumer Requirements
 
 The consumer only needs:
-- .NET SDK 8.0
+
+- .NET SDK 10.0
 - `dotnet restore` + `dotnet build`
 
 **No Node.js, npm, or global Bun installation required.**
 
 ## Key Files
 
-| File | Responsibility |
-|------|----------------|
-| `Sdk/Sdk.targets` | Resolves Bun, installs `<BunPackage>` items, compiles components |
-| `Server.csproj` | Resolves Bun from source tree, bundles runtime.js |
-| `Tailwind.targets` | Uses `$(BunPath)` to generate CSS |
-| `Runtime.{OS}.csproj` | Packages Bun executable for each platform |
+| File                  | Responsibility                                                   |
+| --------------------- | ---------------------------------------------------------------- |
+| `Sdk/Sdk.targets`     | Resolves Bun, installs `<BunPackage>` items, compiles components |
+| `Server.csproj`       | Resolves Bun from source tree, bundles runtime.js                |
+| `Tailwind.targets`    | Uses `$(BunPath)` to generate CSS                                |
+| `Runtime.{OS}.csproj` | Packages Bun executable for each platform                        |
 
 ## MSBuild Targets (Execution Order)
 
@@ -161,7 +162,7 @@ The consumer only needs:
 3. **ResolveBunPath** - Defines `$(BunPath)` for later use
 4. **InstallBunPackages** - Installs `<BunPackage>` items via `bun add` (see [BunPackage](BunPackage))
 5. **CompileEQuanticUI** - Transpiles C# → TypeScript → JavaScript
-6. **CopyEQuanticRuntime** - Copies runtime.js from Runtime package to wwwroot/_equantic/
+6. **CopyEQuanticRuntime** - Copies runtime.js from Runtime package to wwwroot/\_equantic/
 7. **BuildCSS** (Tailwind) - Generates CSS with Tailwind CLI
 
 ### In Server (development)
@@ -305,7 +306,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        inlineDynamicImports: true,  // ← Creates single bundle
+        inlineDynamicImports: true, // ← Creates single bundle
       },
     },
   },
@@ -315,7 +316,7 @@ export default defineConfig({
 **Why Single Bundle?**
 
 - **Simplified Deployment**: Only one file to copy (runtime.js)
-- **No Chunk Management**: Avoids issues with separate logger-*.js, error-overlay-*.js chunks
+- **No Chunk Management**: Avoids issues with separate logger-_.js, error-overlay-_.js chunks
 - **Reliable Distribution**: Guaranteed that all runtime features (logger, error overlay) are included
 - **Small Size**: ~49KB minified with all features included
 

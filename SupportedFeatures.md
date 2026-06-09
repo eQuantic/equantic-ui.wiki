@@ -166,8 +166,12 @@ We map common .NET types to their JavaScript equivalents.
     - ✅ **`decimal` is now exact** — compiled to the runtime `Decimal` compat type (BigInt mantissa +
       scale), so `0.1m + 0.2m == 0.3m` is `true`. (Follow-up: decimal values arriving from server state
       should be hydrated as `Decimal`; literal/computed decimals are already exact.)
-    - ⚠️ `long`/`ulong` (64-bit int) still use JS numbers, so precision is lost for values > 2^53
-      (BigInt mapping is 🚧 planned). Numeric type suffixes (`5L`, `1.5f`, `100u`) are stripped.
+    - ✅ **`long`/`ulong` are now exact** — compiled to JS **BigInt** via the `long` compat helper.
+      `9007199254740993L + 1L` is `9007199254740994` (a plain JS number would round to `…992`). Literals
+      become BigInt (`5L` → `5n`); arithmetic/comparison operands are wrapped in `long()` (which coerces
+      `number`/`string` → `bigint`) so mixed expressions never throw. On the wire, 64-bit ints cross as
+      **JSON strings** (Server Actions + SSR state, via `EqJson`) so values beyond 2^53 survive the round
+      trip. Other numeric type suffixes (`1.5f`, `100u`) are stripped.
 
 5.  **Thread Safety**:
     - Since JS is single-threaded, `lock` statements are compiled away (ignored).
@@ -179,13 +183,13 @@ We map common .NET types to their JavaScript equivalents.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **183+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **194+ cases** are green.
 
 Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-PROGRAM.md`):
 
 1. **Native strategy** — idiomatic JS when the runtime has an equivalent.
 2. **.NET-compat runtime helper** (the `@equantic/runtime` exports: `format`, `parseEnum`, `round`,
-   `Decimal`/`dec`) — faithful .NET semantics where JS has none.
+   `Decimal`/`dec`, `long`) — faithful .NET semantics where JS has none.
 3. **Fail-on-unsupported** — a build error for genuinely impossible constructs (🚧 in progress).
 
 | Area | Status | Notes |
@@ -200,5 +204,5 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse |
 | Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`) |
 | `enum` | ✅ | member-name string (equality/switch/ternary) |
-| `long`/`ulong` | ⚠️ | JS number (precision > 2^53 lost); BigInt 🚧 |
+| `long`/`ulong` | ✅ | exact via **BigInt** (`long` helper); literals `5L`→`5n`, wire as JSON string |
 | `DateTime`/`TimeSpan`/`Guid` | ⚠️/🚧 | partial; full compat types planned |

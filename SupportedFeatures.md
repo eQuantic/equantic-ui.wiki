@@ -163,9 +163,11 @@ We map common .NET types to their JavaScript equivalents.
 4.  **Numbers**:
     - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`) and
       **`Math.Round`** uses banker's rounding (MidpointRounding.ToEven) via the `round` compat helper.
-    - ✅ **`decimal` is now exact** — compiled to the runtime `Decimal` compat type (BigInt mantissa +
-      scale), so `0.1m + 0.2m == 0.3m` is `true`. (Follow-up: decimal values arriving from server state
-      should be hydrated as `Decimal`; literal/computed decimals are already exact.)
+    - ✅ **`decimal` is exact end-to-end** — compiled to the runtime `Decimal` compat type (BigInt
+      mantissa + scale), so `0.1m + 0.2m == 0.3m` is `true`. Decimals also cross the wire as **JSON
+      strings** (`EqJson`) and are **hydrated back into `Decimal`** on the client (the field's `Decimal`
+      default drives a type-preserving coercion — see `hydrate-value.ts`), so server-provided decimals
+      keep all 28 digits instead of rounding through a double.
     - ✅ **`long`/`ulong` are now exact** — compiled to JS **BigInt** via the `long` compat helper.
       `9007199254740993L + 1L` is `9007199254740994` (a plain JS number would round to `…992`). Literals
       become BigInt (`5L` → `5n`); arithmetic/comparison operands are wrapped in `long()` (which coerces

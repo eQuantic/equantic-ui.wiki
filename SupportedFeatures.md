@@ -185,7 +185,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **340+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **360+ cases** are green.
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -225,7 +225,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / == != < > <= >=`) |
 | Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |
 | Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |
-| Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace |
+| Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `StringComparison`-aware `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` (Ordinal + IgnoreCase). Culture-sensitive ordering (`CompareTo`) is out of scope. |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware) |
 | `StringBuilder` | ✅ | compat type — `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse |

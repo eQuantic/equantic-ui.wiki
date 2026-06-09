@@ -185,7 +185,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **320+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **340+ cases** are green.
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -203,6 +203,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.enums` — `parse` (enum member-name)
    - `$eq.collections` — `queue` (FIFO), `stack` (LIFO)
    - `$eq.nullable` — `arith`, `cmp` (lifted `Nullable<T>` operators: null-propagating arithmetic, false-on-null relational)
+   - `$eq.equals` — structural (value) equality for records/structs/tuples (backs `==`, `.Equals`, `Contains`, `Distinct`)
    - `$eq.css` — `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
 3. **Fail-on-unsupported** — a construct with no possible JS representation now raises a **build error**
    (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:
@@ -235,5 +236,6 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `TimeSpan` | ✅ | tick-precise `TimeSpan` compat type — `From*`, ctors, components/totals, `+ -`, comparisons, .NET "c" `.ToString()`; "c" wire + hydration |
 | `DateOnly` / `TimeOnly` | ✅ | compat types (.NET 6+) — ctors, components, `Add*`(+ TimeOnly wrap), comparisons, invariant `.ToString()` (`MM/dd/yyyy` / `HH:mm`); ISO wire + hydration |
 | `DateTimeOffset` | ✅ | tick-precise compat type (wall-clock + offset, compared by the instant) — ctors, components, `Offset`/`UtcDateTime`/`LocalDateTime`, `ToOffset`, `Add*`, `From/ToUnixTime*`, `- `→`TimeSpan`, instant comparisons, invariant `.ToString()` (`MM/dd/yyyy HH:mm:ss zzz`); ISO+offset wire + hydration |
+| `record` / `struct` / value tuple | ✅ | **Value semantics.** Records/structs are plain objects (positional `new Point(1,2)` → `{x,y}`, object initializers merge), tuples are arrays. `==`/`!=`, `.Equals`, `Contains`, `Distinct` compare **structurally** via `$eq.equals`; `with` copies-and-replaces. Follow-ups: user-defined instance methods on records/structs (need named-class emission), record-keyed dictionaries, record deconstruction. |
 | `Nullable<T>` (`T?`) | ✅ | `HasValue`/`Value`, `GetValueOrDefault()` (type-aware default: `0`/`false`/`$eq.num.dec(0)`/enum zero-member/…) and `GetValueOrDefault(fallback)`, `??`; lifted operators via `$eq.nullable.*` — arithmetic propagates `null`, relational (`< > <= >=`) is **false** when either side is null (not a numeric coercion). No-arg `GetValueOrDefault()` on `DateTime?`/`Guid?`/struct yields `null` — use the fallback form there. |
 | `Guid` | ✅ | `Guid.NewGuid()`→`crypto.randomUUID()`, `Guid.Empty`, `Guid.Parse`; string wire |

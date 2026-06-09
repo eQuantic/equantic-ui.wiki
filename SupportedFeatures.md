@@ -185,14 +185,14 @@ We map common .NET types to their JavaScript equivalents.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **226+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **237+ cases** are green.
 
 Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-PROGRAM.md`):
 
 1. **Native strategy** — idiomatic JS when the runtime has an equivalent.
 2. **.NET-compat runtime helper** (the `@equantic/runtime` exports: `format`, `parseEnum`, `round`,
-   `Decimal`/`dec`, `long`, `DateTime`/`dateTime`, `TimeSpan`/`timeSpan`) — faithful .NET semantics
-   where JS has none.
+   `Decimal`/`dec`, `long`, `DateTime`/`dateTime`, `TimeSpan`/`timeSpan`, `StringBuilder`/`stringBuilder`)
+   — faithful .NET semantics where JS has none.
 3. **Fail-on-unsupported** — a construct with no possible JS representation now raises a **build error**
    (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:
    - **`UnsupportedConstructStrategy`** (`EQ2001`) — typed-reference intrinsics (`__makeref`,
@@ -215,6 +215,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |
 | Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware) |
+| `StringBuilder` | ✅ | compat type — `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse |
 | Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`) |
 | `enum` | ✅ | member-name string (equality/switch/ternary) |

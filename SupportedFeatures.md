@@ -161,9 +161,44 @@ We map common .NET types to their JavaScript equivalents.
     - Use **Server Actions** to handle file operations.
 
 4.  **Numbers**:
-    - ⚠️ JavaScript uses 64-bit floating point for all numbers. `long` (64-bit int) precision may be lost for values > 2^53.
-    - `decimal` is treated as `number` (double), so currency precision logic should happen on the Server.
+    - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`) and
+      **`Math.Round`** uses banker's rounding (MidpointRounding.ToEven) via the `round` compat helper.
+    - ✅ **`decimal` is now exact** — compiled to the runtime `Decimal` compat type (BigInt mantissa +
+      scale), so `0.1m + 0.2m == 0.3m` is `true`. (Follow-up: decimal values arriving from server state
+      should be hydrated as `Decimal`; literal/computed decimals are already exact.)
+    - ⚠️ `long`/`ulong` (64-bit int) still use JS numbers, so precision is lost for values > 2^53
+      (BigInt mapping is 🚧 planned). Numeric type suffixes (`5L`, `1.5f`, `100u`) are stripped.
 
 5.  **Thread Safety**:
     - Since JS is single-threaded, `lock` statements are compiled away (ignored).
     - `Thread.Sleep` is not supported (use `Task.Delay`).
+
+---
+
+## 🧪 .NET BCL Coverage & Conformance
+
+Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
+each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **183+ cases** are green.
+
+Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-PROGRAM.md`):
+
+1. **Native strategy** — idiomatic JS when the runtime has an equivalent.
+2. **.NET-compat runtime helper** (the `@equantic/runtime` exports: `format`, `parseEnum`, `round`,
+   `Decimal`/`dec`) — faithful .NET semantics where JS has none.
+3. **Fail-on-unsupported** — a build error for genuinely impossible constructs (🚧 in progress).
+
+| Area | Status | Notes |
+| :--- | :----: | :--- |
+| Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native |
+| `Math.*` | ✅ | `Truncate`→`trunc`, `Ceiling`→`ceil`, `Round` banker's via `round` helper |
+| `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / == != < > <= >=`) |
+| Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |
+| Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |
+| Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace |
+| `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware) |
+| LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse |
+| Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`) |
+| `enum` | ✅ | member-name string (equality/switch/ternary) |
+| `long`/`ulong` | ⚠️ | JS number (precision > 2^53 lost); BigInt 🚧 |
+| `DateTime`/`TimeSpan`/`Guid` | ⚠️/🚧 | partial; full compat types planned |

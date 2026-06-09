@@ -193,15 +193,15 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 
 1. **Native strategy** — idiomatic JS when the runtime has an equivalent.
 2. **.NET-compat runtime helper** — faithful .NET semantics where JS has none. The transpiler emits
-   these under a single namespace **`$eq`** (organised by domain), provided once by the runtime as a
-   global (`window.$eq`, like `StyleBuilder`) — so generated modules need **no per-module imports** and
-   `$eq.*` can never collide with a user identifier in the generated scope:
+   these under a single namespace **`$eq`** (organised by domain), brought in with **one import per
+   module** — `import { $eq } from "@equantic/runtime"` (resolved by the page's import map) — instead
+   of N loose helper imports, and `$eq.*` can never collide with a user identifier in the generated scope:
    - `$eq.num` — `dec` (exact Decimal), `long` (Int64 via BigInt)
    - `$eq.math` — `round` (banker's rounding)
    - `$eq.text` — `format` (number/string formatting), `stringBuilder`
    - `$eq.time` — `dateTime`, `timeSpan`
    - `$eq.enums` — `parse` (enum member-name)
-   - (CSS utilities `StyleBuilder`/`ClassBuilder` remain separate for now.)
+   - `$eq.css` — `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
 3. **Fail-on-unsupported** — a construct with no possible JS representation now raises a **build error**
    (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:
    - **`UnsupportedConstructStrategy`** (`EQ2001`) — typed-reference intrinsics (`__makeref`,

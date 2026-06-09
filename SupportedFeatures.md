@@ -185,7 +185,7 @@ We map common .NET types to their JavaScript equivalents.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **261+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **280+ cases** are green.
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -199,7 +199,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.num` — `dec` (exact Decimal), `long` (Int64 via BigInt)
    - `$eq.math` — `round` (banker's rounding)
    - `$eq.text` — `format` (number/string formatting), `stringBuilder`
-   - `$eq.time` — `dateTime`, `timeSpan`
+   - `$eq.time` — `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`
    - `$eq.enums` — `parse` (enum member-name)
    - `$eq.collections` — `queue` (FIFO), `stack` (LIFO)
    - `$eq.css` — `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
@@ -232,4 +232,5 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `long`/`ulong` | ✅ | exact via **BigInt** (`long` helper); literals `5L`→`5n`, wire as JSON string |
 | `DateTime` | ✅ | tick-precise `DateTime` compat type — ctors, components, `Add*`, `-`→`TimeSpan`, comparisons, `.ToString()`/`format`; ISO-8601 wire + hydration |
 | `TimeSpan` | ✅ | tick-precise `TimeSpan` compat type — `From*`, ctors, components/totals, `+ -`, comparisons, .NET "c" `.ToString()`; "c" wire + hydration |
+| `DateOnly` / `TimeOnly` | ✅ | compat types (.NET 6+) — ctors, components, `Add*`(+ TimeOnly wrap), comparisons, invariant `.ToString()` (`MM/dd/yyyy` / `HH:mm`); ISO wire + hydration |
 | `Guid` | ✅ | `Guid.NewGuid()`→`crypto.randomUUID()`, `Guid.Empty`, `Guid.Parse`; string wire |

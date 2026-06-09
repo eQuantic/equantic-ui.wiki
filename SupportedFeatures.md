@@ -185,9 +185,9 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **390+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **400+ cases** are green.
 
-(Most recent: OrderBy/ThenBy composite stable sort.)
+(Most recent: checked/unchecked integer overflow.)
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -222,7 +222,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 
 | Area | Status | Notes |
 | :--- | :----: | :--- |
-| Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native |
+| Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native; `checked(expr)` throws `OverflowException`, `unchecked(expr)` wraps to 32 bits (`\| 0`/`>>> 0`). Default-context int overflow does **not** wrap (JS float64). |
 | `Math.*` | ✅ | `Truncate`→`trunc`, `Ceiling`→`ceil`, `Round` banker's via `round` helper |
 | `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / == != < > <= >=`) |
 | Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |

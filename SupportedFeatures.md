@@ -185,7 +185,9 @@ We map common .NET types to their JavaScript equivalents.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **237+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **250+ cases** are green.
+This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
+try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
 Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-PROGRAM.md`):
 

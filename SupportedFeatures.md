@@ -85,13 +85,13 @@ We map common .NET types to their JavaScript equivalents.
 - ✅ `Split`, `Replace`, `Substring`, `Trim`
 - ✅ `ToLower`, `ToUpper`, `StartsWith`, `EndsWith`
 
-### `System.DateTime` & `TimeSpan`
+### `System.DateTime`, `TimeSpan`, `DateOnly`, `TimeOnly` & `DateTimeOffset`
 
-- ✅ `DateTime.Now`, `DateTime.UtcNow` mapped to `new Date()`.
-- ✅ `Year`, `Month`, `Day`, `Hour`... properties.
-- ✅ `AddDays`, `AddHours`... methods.
-- ✅ `ToString()` (basic formatting).
-- ✅ `TimeSpan.FromMilliseconds`... mapped to numeric milliseconds.
+The temporal types are backed by **tick-precise compat types** (100-ns ticks, proleptic Gregorian
+calendar — not the lossy `new Date()` / numeric-milliseconds mapping). Ctors, components, `Add*`,
+arithmetic (`-`→`TimeSpan`), comparisons, and invariant `.ToString()` all match .NET; values cross the
+SSR wire as ISO-8601 / `"c"` strings and are hydrated back into the compat type.
+See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 ### `System.Collections.Generic`
 
@@ -185,7 +185,7 @@ We map common .NET types to their JavaScript equivalents.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **280+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **290+ cases** are green.
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -199,7 +199,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.num` — `dec` (exact Decimal), `long` (Int64 via BigInt)
    - `$eq.math` — `round` (banker's rounding)
    - `$eq.text` — `format` (number/string formatting), `stringBuilder`
-   - `$eq.time` — `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`
+   - `$eq.time` — `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
    - `$eq.enums` — `parse` (enum member-name)
    - `$eq.collections` — `queue` (FIFO), `stack` (LIFO)
    - `$eq.css` — `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
@@ -233,4 +233,5 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `DateTime` | ✅ | tick-precise `DateTime` compat type — ctors, components, `Add*`, `-`→`TimeSpan`, comparisons, `.ToString()`/`format`; ISO-8601 wire + hydration |
 | `TimeSpan` | ✅ | tick-precise `TimeSpan` compat type — `From*`, ctors, components/totals, `+ -`, comparisons, .NET "c" `.ToString()`; "c" wire + hydration |
 | `DateOnly` / `TimeOnly` | ✅ | compat types (.NET 6+) — ctors, components, `Add*`(+ TimeOnly wrap), comparisons, invariant `.ToString()` (`MM/dd/yyyy` / `HH:mm`); ISO wire + hydration |
+| `DateTimeOffset` | ✅ | tick-precise compat type (wall-clock + offset, compared by the instant) — ctors, components, `Offset`/`UtcDateTime`/`LocalDateTime`, `ToOffset`, `Add*`, `From/ToUnixTime*`, `- `→`TimeSpan`, instant comparisons, invariant `.ToString()` (`MM/dd/yyyy HH:mm:ss zzz`); ISO+offset wire + hydration |
 | `Guid` | ✅ | `Guid.NewGuid()`→`crypto.randomUUID()`, `Guid.Empty`, `Guid.Parse`; string wire |

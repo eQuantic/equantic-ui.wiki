@@ -185,7 +185,7 @@ We map common .NET types to their JavaScript equivalents.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **250+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **261+ cases** are green.
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -201,6 +201,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.text` — `format` (number/string formatting), `stringBuilder`
    - `$eq.time` — `dateTime`, `timeSpan`
    - `$eq.enums` — `parse` (enum member-name)
+   - `$eq.collections` — `queue` (FIFO), `stack` (LIFO)
    - `$eq.css` — `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
 3. **Fail-on-unsupported** — a construct with no possible JS representation now raises a **build error**
    (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:
@@ -226,7 +227,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware) |
 | `StringBuilder` | ✅ | compat type — `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse |
-| Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`) |
+| Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`); `Queue`/`Stack` compat (Enqueue/Dequeue/Push/Pop/Peek/Count/Contains/ToArray) |
 | `enum` | ✅ | member-name string (equality/switch/ternary) |
 | `long`/`ulong` | ✅ | exact via **BigInt** (`long` helper); literals `5L`→`5n`, wire as JSON string |
 | `DateTime` | ✅ | tick-precise `DateTime` compat type — ctors, components, `Add*`, `-`→`TimeSpan`, comparisons, `.ToString()`/`format`; ISO-8601 wire + hydration |

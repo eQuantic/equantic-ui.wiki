@@ -192,7 +192,18 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 1. **Native strategy** — idiomatic JS when the runtime has an equivalent.
 2. **.NET-compat runtime helper** (the `@equantic/runtime` exports: `format`, `parseEnum`, `round`,
    `Decimal`/`dec`, `long`) — faithful .NET semantics where JS has none.
-3. **Fail-on-unsupported** — a build error for genuinely impossible constructs (🚧 in progress).
+3. **Fail-on-unsupported** — a construct with no possible JS representation now raises a **build error**
+   (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:
+   - **`UnsupportedConstructStrategy`** (`EQ2001`) — typed-reference intrinsics (`__makeref`,
+     `__refvalue`, `__reftype`), pointer types, function pointers.
+   - **`SemanticValidator`** client/server boundary (`EQ21xx`) — calls into `System.IO`, `System.Net.Http`,
+     `System.Net.Sockets`, EF Core / `System.Data`, OS threading (`Thread`/`Monitor`/`Mutex`), `Process`,
+     `InteropServices` (P/Invoke), `Reflection.Emit` from a client component. (`System.Threading.Tasks` is
+     **not** forbidden — async maps to Promise.) The fix is to move the call into a `[ServerAction]`.
+
+   Any other construct that hits no strategy is emitted verbatim but now reported as a **warning**
+   (`EQ1001`/`EQ1002`) so it is visible rather than silent. Diagnostics print in MSBuild-canonical form,
+   so errors fail `dotnet build`.
 
 | Area | Status | Notes |
 | :--- | :----: | :--- |

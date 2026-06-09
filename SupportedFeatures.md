@@ -187,7 +187,7 @@ Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
 evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **410+ cases** are green.
 
-(Most recent: IGrouping usable as a sequence.)
+(Most recent: fail-on-unsupported for `goto`; `unsafe`/`lock` unwrap.)
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -211,6 +211,9 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:
    - **`UnsupportedConstructStrategy`** (`EQ2001`) — typed-reference intrinsics (`__makeref`,
      `__refvalue`, `__reftype`), pointer types, function pointers.
+   - **`goto`/`goto case`/`goto default`** (`EQ2002`) — no JS equivalent; restructure with loops/conditionals.
+     (`unsafe`/`fixed`/`lock` blocks unwrap to their body — `lock` is a single-threaded no-op — and a bare
+     label drops to its inner statement.)
    - **`SemanticValidator`** client/server boundary (`EQ21xx`) — calls into `System.IO`, `System.Net.Http`,
      `System.Net.Sockets`, EF Core / `System.Data`, OS threading (`Thread`/`Monitor`/`Mutex`), `Process`,
      `InteropServices` (P/Invoke), `Reflection.Emit` from a client component. (`System.Threading.Tasks` is

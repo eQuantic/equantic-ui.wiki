@@ -192,9 +192,16 @@ try-catch-finally/local functions — the block runs in an IIFE and its returned
 Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-PROGRAM.md`):
 
 1. **Native strategy** — idiomatic JS when the runtime has an equivalent.
-2. **.NET-compat runtime helper** (the `@equantic/runtime` exports: `format`, `parseEnum`, `round`,
-   `Decimal`/`dec`, `long`, `DateTime`/`dateTime`, `TimeSpan`/`timeSpan`, `StringBuilder`/`stringBuilder`)
-   — faithful .NET semantics where JS has none.
+2. **.NET-compat runtime helper** — faithful .NET semantics where JS has none. The transpiler emits
+   these under a single namespace **`$eq`** (organised by domain), provided once by the runtime as a
+   global (`window.$eq`, like `StyleBuilder`) — so generated modules need **no per-module imports** and
+   `$eq.*` can never collide with a user identifier in the generated scope:
+   - `$eq.num` — `dec` (exact Decimal), `long` (Int64 via BigInt)
+   - `$eq.math` — `round` (banker's rounding)
+   - `$eq.text` — `format` (number/string formatting), `stringBuilder`
+   - `$eq.time` — `dateTime`, `timeSpan`
+   - `$eq.enums` — `parse` (enum member-name)
+   - (CSS utilities `StyleBuilder`/`ClassBuilder` remain separate for now.)
 3. **Fail-on-unsupported** — a construct with no possible JS representation now raises a **build error**
    (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:
    - **`UnsupportedConstructStrategy`** (`EQ2001`) — typed-reference intrinsics (`__makeref`,

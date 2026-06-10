@@ -98,7 +98,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 - ✅ `List<T>` → Javascript Array `[]`
 - ✅ `Dictionary<TKey, TValue>` → plain Object `{}` for string/number/enum keys; **`$eq.collections.valueMap` for record/struct/tuple keys** (structural-equality keys, so two equal-by-value keys collide as in .NET).
 - ✅ `HashSet<T>` → Javascript `Set`.
-- ✅ `Queue<T>`, `Stack<T>`, `ValueMap` → runtime compat collections (`$eq.collections.queue`/`stack`/`valueMap`).
+- ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → runtime compat collections under `$eq.collections.*`.
 
 ### `System.Threading.Tasks`
 
@@ -203,7 +203,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.text` — `format` (number/string formatting), `stringBuilder`
    - `$eq.time` — `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
    - `$eq.enums` — `parse` (enum member-name)
-   - `$eq.collections` — `queue` (FIFO), `stack` (LIFO), `valueMap` (structurally-keyed dictionary for record/struct/tuple keys)
+   - `$eq.collections` — `queue` (FIFO), `stack` (LIFO), `valueMap` (structurally-keyed dictionary), `linkedList`, `sortedSet`/`sortedDictionary`/`sortedList` (key-sorted)
    - `$eq.nullable` — `arith`, `cmp` (lifted `Nullable<T>` operators: null-propagating arithmetic, false-on-null relational)
    - `$eq.equals` — structural (value) equality for records/structs/tuples (backs `==`, `.Equals`, `Contains`, `Distinct`)
    - `$eq.css` — `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
@@ -234,7 +234,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware) |
 | `StringBuilder` | ✅ | compat type — `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/ToLookup/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse/Join/GroupJoin/ThenBy/ThenByDescending (Join/GroupJoin = order-preserving hash join over primitive keys; OrderBy+ThenBy = single stable composite sort, source copied). IGrouping from GroupBy/ToLookup is usable as a sequence (iterate, `g.Select`/`g.Sum`/`g.Count()`) and exposes `g.Key`; ILookup `[key]` indexer is not modelled. |
-| Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`); `Queue`/`Stack` compat (Enqueue/Dequeue/Push/Pop/Peek/Count/Contains/ToArray). **Record/struct/tuple-keyed dictionaries** route to `$eq.collections.valueMap` (structural keys: construction, `d[k]` get/set, ContainsKey/Add/Remove/Clear/TryGetValue/GetValueOrDefault, Keys/Values/Count, `foreach`); string/number/enum-keyed dictionaries keep the plain-object form. |
+| Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`); `Queue`/`Stack`/`LinkedList` compat; sorted family `SortedSet`/`SortedDictionary`/`SortedList` (key-sorted enumeration). **Record/struct/tuple-keyed dictionaries** route to `$eq.collections.valueMap` (structural keys: construction, `d[k]` get/set, ContainsKey/Add/Remove/Clear/TryGetValue/GetValueOrDefault, Keys/Values/Count, `foreach`); string/number/enum-keyed dictionaries keep the plain-object form. `ILookup[key]` indexer returns the group (or empty for an absent key). |
 | `enum` | ✅ | member-name string (equality/switch/ternary) |
 | `long`/`ulong` | ✅ | exact via **BigInt** (`long` helper); literals `5L`→`5n`, wire as JSON string |
 | `DateTime` | ✅ | tick-precise `DateTime` compat type — ctors, components, `Add*`, `-`→`TimeSpan`, comparisons, `.ToString()`/`format`; ISO-8601 wire + hydration |

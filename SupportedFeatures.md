@@ -96,9 +96,9 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 ### `System.Collections.Generic`
 
 - ✅ `List<T>` → Javascript Array `[]`
-- ✅ `Dictionary<TKey, TValue>` → Javascript Object `{}` or `Map` (depending on usage).
+- ✅ `Dictionary<TKey, TValue>` → plain Object `{}` for string/number/enum keys; **`$eq.collections.valueMap` for record/struct/tuple keys** (structural-equality keys, so two equal-by-value keys collide as in .NET).
 - ✅ `HashSet<T>` → Javascript `Set`.
-- ✅ `Queue<T>`, `Stack<T>` → Javascript Array methods (`push`/`shift`/`pop`).
+- ✅ `Queue<T>`, `Stack<T>`, `ValueMap` → runtime compat collections (`$eq.collections.queue`/`stack`/`valueMap`).
 
 ### `System.Threading.Tasks`
 
@@ -185,9 +185,9 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways — transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **440+ cases** are green.
+evaluated directly in .NET (Roslyn scripting) — and asserts identical results. **460+ cases** are green.
 
-(Most recent: record inheritance + generic records.)
+(Most recent: record-keyed dictionaries via `$eq.collections.valueMap`.)
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/
 try-catch-finally/local functions — the block runs in an IIFE and its returned value is compared).
 
@@ -203,7 +203,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.text` — `format` (number/string formatting), `stringBuilder`
    - `$eq.time` — `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
    - `$eq.enums` — `parse` (enum member-name)
-   - `$eq.collections` — `queue` (FIFO), `stack` (LIFO)
+   - `$eq.collections` — `queue` (FIFO), `stack` (LIFO), `valueMap` (structurally-keyed dictionary for record/struct/tuple keys)
    - `$eq.nullable` — `arith`, `cmp` (lifted `Nullable<T>` operators: null-propagating arithmetic, false-on-null relational)
    - `$eq.equals` — structural (value) equality for records/structs/tuples (backs `==`, `.Equals`, `Contains`, `Distinct`)
    - `$eq.css` — `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
@@ -234,13 +234,13 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware) |
 | `StringBuilder` | ✅ | compat type — `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/ToLookup/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse/Join/GroupJoin/ThenBy/ThenByDescending (Join/GroupJoin = order-preserving hash join over primitive keys; OrderBy+ThenBy = single stable composite sort, source copied). IGrouping from GroupBy/ToLookup is usable as a sequence (iterate, `g.Select`/`g.Sum`/`g.Count()`) and exposes `g.Key`; ILookup `[key]` indexer is not modelled. |
-| Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`); `Queue`/`Stack` compat (Enqueue/Dequeue/Push/Pop/Peek/Count/Contains/ToArray) |
+| Collections | ✅ | List, Dictionary, HashSet (incl. initializers and `.Count`); `Queue`/`Stack` compat (Enqueue/Dequeue/Push/Pop/Peek/Count/Contains/ToArray). **Record/struct/tuple-keyed dictionaries** route to `$eq.collections.valueMap` (structural keys: construction, `d[k]` get/set, ContainsKey/Add/Remove/Clear/TryGetValue/GetValueOrDefault, Keys/Values/Count, `foreach`); string/number/enum-keyed dictionaries keep the plain-object form. |
 | `enum` | ✅ | member-name string (equality/switch/ternary) |
 | `long`/`ulong` | ✅ | exact via **BigInt** (`long` helper); literals `5L`→`5n`, wire as JSON string |
 | `DateTime` | ✅ | tick-precise `DateTime` compat type — ctors, components, `Add*`, `-`→`TimeSpan`, comparisons, `.ToString()`/`format`; ISO-8601 wire + hydration |
 | `TimeSpan` | ✅ | tick-precise `TimeSpan` compat type — `From*`, ctors, components/totals, `+ -`, comparisons, .NET "c" `.ToString()`; "c" wire + hydration |
 | `DateOnly` / `TimeOnly` | ✅ | compat types (.NET 6+) — ctors, components, `Add*`(+ TimeOnly wrap), comparisons, invariant `.ToString()` (`MM/dd/yyyy` / `HH:mm`); ISO wire + hydration |
 | `DateTimeOffset` | ✅ | tick-precise compat type (wall-clock + offset, compared by the instant) — ctors, components, `Offset`/`UtcDateTime`/`LocalDateTime`, `ToOffset`, `Add*`, `From/ToUnixTime*`, `- `→`TimeSpan`, instant comparisons, invariant `.ToString()` (`MM/dd/yyyy HH:mm:ss zzz`); ISO+offset wire + hydration |
-| `record` / `struct` / value tuple | ✅ | **Value semantics.** Records/structs are plain objects (positional `new Point(1,2)` → `{x,y}`, object initializers merge), tuples are arrays with element access by position (`t.Item1`) and by declared name (`(int X, int Y).X`) → index. `==`/`!=`, `.Equals`, `Contains`, `Distinct` compare **structurally** via `$eq.equals`; `with` copies-and-replaces. Deconstruction `var (a, b) = …` works for tuples (array destructuring, discard holes) and records (object destructuring by Deconstruct order). **Records emit as named JS classes** carrying their **user instance methods** + a structural `equals`, prototype-preserving `with`, and `.NET` `toString`; value semantics are unchanged. The build pipeline discovers records by scanning and emits each as its own module; components that reference a record import it automatically (reactive, no hardcoded list). SSR values are re-hydrated back into the record class on the client (recursively, restoring nested records and compat members), so methods/`instanceof` survive. Covers positional **and** body records **and** plain structs (object-initializer construction maps to the constructor by member order, with per-member defaults), plus **record inheritance** (`extends` + `super`) and **generic records** (type args erased). Remaining: record-keyed dictionaries. |
+| `record` / `struct` / value tuple | ✅ | **Value semantics.** Records/structs are plain objects (positional `new Point(1,2)` → `{x,y}`, object initializers merge), tuples are arrays with element access by position (`t.Item1`) and by declared name (`(int X, int Y).X`) → index. `==`/`!=`, `.Equals`, `Contains`, `Distinct` compare **structurally** via `$eq.equals`; `with` copies-and-replaces. Deconstruction `var (a, b) = …` works for tuples (array destructuring, discard holes) and records (object destructuring by Deconstruct order). **Records emit as named JS classes** carrying their **user instance methods** + a structural `equals`, prototype-preserving `with`, and `.NET` `toString`; value semantics are unchanged. The build pipeline discovers records by scanning and emits each as its own module; components that reference a record import it automatically (reactive, no hardcoded list). SSR values are re-hydrated back into the record class on the client (recursively, restoring nested records and compat members), so methods/`instanceof` survive. Covers positional **and** body records **and** plain structs (object-initializer construction maps to the constructor by member order, with per-member defaults), plus **record inheritance** (`extends` + `super`) and **generic records** (type args erased). **Record-keyed dictionaries** (`Dictionary<RecordKey, V>`) route to `$eq.collections.valueMap` so equal-by-value keys collide as in .NET. |
 | `Nullable<T>` (`T?`) | ✅ | `HasValue`/`Value`, `GetValueOrDefault()` (type-aware default: `0`/`false`/`$eq.num.dec(0)`/enum zero-member/…) and `GetValueOrDefault(fallback)`, `??`; lifted operators via `$eq.nullable.*` — arithmetic propagates `null`, relational (`< > <= >=`) is **false** when either side is null (not a numeric coercion). No-arg `GetValueOrDefault()` on `DateTime?`/`Guid?`/struct yields `null` — use the fallback form there. |
 | `Guid` | ✅ | `Guid.NewGuid()`→`crypto.randomUUID()`, `Guid.Empty`, `Guid.Parse`; string wire |

@@ -87,6 +87,40 @@ This document summarizes the progress of **eQuantic.UI** and the next steps plan
 - [ ] **CLI Component Scaffolding**: Extend CLI `create` command to scaffold individual components (e.g., `eqx create component MyCard`).
 - [ ] **Linting & Formatting**: Add ESLint/Prettier configuration for TypeScript code in the Runtime.
 
+### 📱 Phase 7: Photon — the native GPU engine (Jun–Jul 2026)
+
+The mobile track opened with a decisive bet: a **proprietary GPU engine** (direct Metal/Vulkan,
+precompiled shaders, no Skia tier). See [Photon](Photon).
+
+- [x] **Engine core** (`eQuantic.UI.Native.Engine`): y-down geometry, CSS-rule radius normalization, sRGB⇄linear color model, flat heap-free display lists, and `Sdf.cs` — the NORMATIVE rrect/stroke/coverage math every rasterizer transliterates.
+- [x] **Reference backend**: scalar CPU rasterizer (linear premultiplied blending) — the golden ground truth.
+- [x] **Golden-image harness**: dependency-free PNG codec, `EQ_UPDATE_GOLDENS=1` flow, failure diff artifacts; 25 committed goldens.
+- [x] **Metal spike**: offscreen backend via ~100 lines of typed `objc_msgSend` P/Invoke (no binding framework) — **max channel diff of 1** vs the Reference across every golden scene.
+- [x] **Photon Design System** implemented as typed C# tokens with recomputed WCAG contrast tests ([DesignSystem](DesignSystem)).
+- [x] **C# flex layout engine** + native realizer + `PhotonHost` frame loop (tap → SetState → rebuild, golden-tested Counter).
+
+### 🔁 Phase 8: Write-once architecture & unification (Jul 2026)
+
+Components authored ONCE against the abstract vocabulary, realized per target. See [WriteOnceComponents](WriteOnceComponents).
+
+- [x] `eQuantic.UI.Primitives` (zero-dep): tokens, abstract nodes, component model (mode-free `ComponentContext`).
+- [x] **Web realizer** (SSR) + **TS runtime lowering** with byte-exact cross-pinned hydration parity.
+- [x] **eqc integration**: semantic runtime-import routing (namespace + `[RuntimeProvided]`), named-argument reordering, value-type initializer/config-object emission, nullable-enabled compilations, direct-`SetState` stateful shape.
+- [x] **Runtime-provided library**: transpiled shared components embedded in `runtime.js`, byte-pinned; name reuse vs legacy web components resolves semantically by `using`.
+- [x] **Core⇄Shared bridges**: `VisualNodeComponent` (SSR adapter) and **write-once pages** (a Primitives `StatefulComponent` with `[Page]` is a full SSR+hydrated page).
+- [x] **Live proof**: DefaultUIDashboard `/shared` and `/counter-shared`, verified in a real browser (SSR → hydration → clicks re-render; dark-mode tokens resolve to spec values).
+
+### 🌊 Phase 9: Migration waves & primitives (Jul 2026)
+
+- [x] **Wave 1** (8 write-once components): Button, Card, Divider, Badge, Chip, ProgressBar, Avatar, Banner — per the design handoff specs, tested on every axis (web pins, native goldens light+dark, transpiled fixtures executed in vitest).
+- [x] **Stack/Positioned** (spec A3): z-order across all three realizers (badge overlay, presence dots).
+- [x] **Icon** (spec A10): curated glyph pipeline — path data once in C#, generated TS, §07 whitelist enforced.
+- [x] **Image** (spec A11): sized slots, fits, rrect clip; native placeholder until texture upload.
+- [ ] **ScrollView** — gated on an engine clip primitive.
+- [ ] **Interaction system** (pressed/focus/hover) — gates Tabs, Select, inputs, Banner dismiss.
+- [ ] **Reconciler with positional state** — removes the v1 state-hoisting pattern (shared web+native).
+- [ ] **Waves 2–3**: remaining ~54 legacy web components migrate; `Components.Shared` merges into `eQuantic.UI.Components`.
+
 ---
 
 ## 🔮 Next Steps

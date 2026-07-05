@@ -1,5 +1,8 @@
 # eQuantic.UI - Architecture & Implementation Plan
 
+> [!NOTE]
+> This page describes the **web** pipeline. Since July 2026 the framework also targets **native mobile** through the same component sources — see [Write-Once Components](WriteOnceComponents) for the shared architecture and [Photon](Photon) for the GPU engine.
+
 ## Overview
 
 **eQuantic.UI** is a self-contained UI framework for .NET that compiles C# into optimized JavaScript, eliminating dependencies on Node.js, npm, Vite, or any external frontend tool.

@@ -1,8 +1,14 @@
 # eQuantic.UI Documentation Wiki
 
-Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast web interface development with TypeScript compilation and Intelligent Reconciliation.
+Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast interface development: components are written once in C# and realized as **DOM + CSS on the web** (via TypeScript compilation and Intelligent Reconciliation) and as **GPU pixels on native** (via the proprietary Photon engine — Metal/Vulkan, no WebView, no Skia).
 
 ## 📌 Navigation
+
+### 📱 Native & Write-Once (Track N)
+
+- [Write-Once Components](WriteOnceComponents) - One C# component, two targets: the shared vocabulary, realizers, and the migration state.
+- [Photon Engine](Photon) - The native GPU engine: normative SDF core, golden harness, Metal parity at ±1 LSB.
+- [Design System](DesignSystem) - Typed tokens, spec-fidelity testing, and the "generated, never hand-written" pipeline.
 
 ### 🏗️ Architecture & Concepts
 

@@ -1,5 +1,8 @@
 # eQuantic.UI Styling Architecture
 
+> [!WARNING]
+> **Outdated:** the Tailwind/CSS styling world below was **superseded** — styling is now CSS-free typed C# lowered by the atomic engine (see [DesignSystem](DesignSystem)). `eQuantic.UI.Tailwind` remains only as build-time CSS generation for apps that want utility classes in DynamicElement escapes.
+
 ## Core Philosophy
 
 **eQuantic.UI** aims to provide a **Flutter-inspired** developer experience (DX) while leveraging the full power of the **Modern Web** platform.

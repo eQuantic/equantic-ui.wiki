@@ -9,14 +9,19 @@ The core promise of eQuantic.UI's multi-target story: **components are authored 
 | Package | Role | Depends on |
 |---|---|---|
 | `eQuantic.UI.Primitives` | The shared foundation: colors, design tokens, typed styles, **abstract nodes**, component model | — (zero) |
-| `eQuantic.UI.Components.Shared` | The write-once component library (Button, Card, …) | Primitives only |
+| `eQuantic.UI.Components` | The write-once component library (28 components) | Primitives only |
 | `eQuantic.UI.Web` | Web realizer: abstract tree → `HtmlElement`/DOM + CSS (SSR) + generated stylesheet | Core, Primitives |
 | `eQuantic.UI.Native.Components` | Native realizer: abstract tree → Photon display list | Primitives, Engine |
 | TS runtime (`@equantic/runtime`) | Client-side lowering (hydration) + embedded library modules | — |
 
-## The abstract vocabulary (spec phase A)
+## The abstract vocabulary
 
-`Box` (+`BoxStyle`), `Row`/`Column` (gap-owned flex), `Stack`/`Positioned` (z-order), `Text` (type roles), `Icon` (curated glyphs, §07 size whitelist), `Image`, `Pressable` (≥48dp hit contract), `Flexible`, `Spacer` — plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `ColorToken` light/dark pairs) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).
+Structure: `Box` (+`BoxStyle` — paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack` — the CSS Grid twin), `Stack`/`Positioned` (z-order + `ZIndex`), `AdaptiveNode` (window size classes, zero listeners), `ScrollView` (+`Sticky`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
+Content: `Text` (type roles), `TextEntry`, `Icon` (curated + any pack glyph), `Image`, `Spinner`.
+Interaction & motion: `Pressable` (≥48dp hit contract), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion).
+Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `ColorToken` light/dark pairs, `StyleDiff`, `Transform2D`) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).
+
+**Styling has no CSS plane** — see the atomic style engine in [DesignSystem](DesignSystem): every style declaration becomes one deduplicated atomic class, byte-identical between SSR (C#) and hydration (TS).
 
 Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec — leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only. Components author **tokens, never resolved colors** — one built tree realizes in light or dark.
 
@@ -30,14 +35,7 @@ Layout parity is a contract: the C# flex engine (native) and CSS flex (web) impl
 
 ## The library is runtime-provided
 
-The transpiled `Components.Shared` modules ship **inside `runtime.js`**, byte-pinned in CI against the live eqc output. The compiler routes imports semantically by namespace:
-
-```csharp
-using eQuantic.UI.Components;         // legacy web Button → per-app ./Button module
-using eQuantic.UI.Components.Shared;  // write-once Button → import from "@equantic/runtime"
-```
-
-The deliberate name reuse between the two libraries never collides — the page's `using` directives decide. User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (the eqc detects the Primitives component shapes, including direct-`SetState` stateful).
+The transpiled `eQuantic.UI.Components` modules ship **inside `runtime.js`**, byte-pinned in CI against the live eqc output — apps import them from `@equantic/runtime`. User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).
 
 ## Generated, never hand-written
 
@@ -49,8 +47,10 @@ Every design-system value on the client is **generated from the C# single source
 
 See [DesignSystem](DesignSystem).
 
-## Migration state (2026-07-05)
+## The library (2026-07-31) — write-once is the ONLY architecture
 
-**Write-once today (8):** Button, Card, Divider, Badge (overlay ring), Chip, ProgressBar, Avatar (presence dot, person fallback), Banner (status icon). Each ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and a live sample page (`/shared`, `/counter-shared` in DefaultUIDashboard — SSR + hydration + interaction verified in a real browser).
+The legacy web component library was **excised** (2026-07-31, −18,792 lines): `eQuantic.UI.Web.Components`, the old Core theme world and the Tailwind theme layer are gone. There is one library, written once.
 
-**Legacy web components (~54)** migrate progressively; mixing is safe in both directions. Remaining gates before the next waves: ScrollView (engine clip), the interaction system (pressed/focus), the reconciler (positional state — removes the v1 state-hoisting pattern), and text input. End state: `Components.Shared` merges into `eQuantic.UI.Components` — one library, written once.
+**28 components:** Button, IconButton, Card, Divider, Badge, Chip, ProgressBar, Avatar, Banner, Checkbox, Switch, RadioGroup, ListItem/List, Tabs, EmptyState, Skeleton, AppBar, BottomNavigation, TextInput, SearchField, Dialog, Toast, BottomSheet (drag-to-dismiss), Select, Menu, Popover, Tooltip (hover-revealed, zero JS), Drawer, Accordion, Table.
+
+Each ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard — SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipped alongside: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.

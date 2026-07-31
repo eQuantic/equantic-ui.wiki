@@ -52,18 +52,30 @@ The GPU passes the golden harness's own tolerance — Sdf-as-spec and the color 
 
 The native realizer draws real component chrome (token-resolved fills, inside borders, per-corner radii) with documented placeholders where subsystems are pending:
 
-| Subsystem | v1 state |
+| Subsystem | State (2026-07-31) |
 |---|---|
-| Shapes, borders, gradients, transforms, blending | ✅ Full, golden-tested |
-| Layout (flex, stacks, truncation contract) | ✅ C# engine, spec A1–A3 |
-| Text | Placeholder line bars (30% alpha) until the HarfBuzz/FreeType atlas (W4) |
-| Icons | Tinted disc placeholder until the glyph atlas — path data already lives in the shared registry |
-| Images | SurfaceSubtle box until engine texture upload (M4) |
-| Shadows (elevation) | Border fallback until the analytic shadow primitive |
-| Scrolling/clip | Pending an engine clip primitive |
+| Shapes, borders, gradients, transforms, blending, clip | ✅ Full, golden-tested |
+| Layout (flex + wrap, grid, stacks, adaptive, truncation) | ✅ C# engine |
+| Shadows (elevation §05) | ✅ Analytic `ShadowCoverage`, both backends |
+| **Text** | ✅ REAL — `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only — no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction |
+| **Icons** | ✅ REAL — pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
+| Group opacity / transforms (S1) | ✅ Engine layers (Reference exact; Metal per-command spike fence) |
+| Scroll compositor | ✅ Path-keyed offsets, real Sticky pinning (vertical) |
+| Motion | ✅ Loop motion, value transitions (B14), Presence enter/exit with command-snapshot replay |
+| Gestures | ✅ Hover pipeline, press with slop-cancel, drag-to-dismiss (follow + glide) |
+| Anchored overlays | ✅ Synthetic overlay layers positioned from absolute anchor bounds |
+| Images | SurfaceSubtle box until decode/upload (the remaining Texture consumer, A11/M4) |
 
 Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to ≥48dp hit regions (topmost wins, disabled swallows) — the native Counter runs tap → SetState → rebuild end-to-end in tests.
 
+## The macOS shell — Photon's first real window (W5, 2026-07-31)
+
+`eQuantic.UI.Native.Shell.MacOS`: an NSWindow hosting a CAMetalLayer, **zero third-party packages** — slim typed `objc_msgSend` AppKit bindings, the Metal-spike pattern. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8_sRGB for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll events route into the ordinary pointer pipeline — press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Try it: `dotnet run --project samples/PhotonDesktop` (`--self-test` presents 120 frames and exits; `--render-png` writes an offscreen Reference frame).
+
+## Shaders — ONE normative Slang source
+
+`Sdf.slang` (transliterating `Sdf.cs`) compiles offline via the embedded slangc into committed MSL + SPIR-V — SDF fragment plus the W4b **textured fragment** (texel `Load`, nearest by definition — rasters are device-scale, exact Reference parity). GPU↔CPU parity holds at **17/17 scenes** within the golden tolerance.
+
 ## Status
 
-M0 (walking skeleton) is effectively complete: engine core + Reference backend + golden harness + Metal parity + the write-once pipeline feeding it. Native suite: 150 tests, 25 goldens. Next on this track: engine clip primitive (unblocks ScrollView), Slang toolchain spike, RHI extraction from the Metal spike's shape, Vulkan backend.
+Native suite: **301 tests, 74 goldens** (component pairs light+dark, mid-drag sheet states, texture coverage). The window runs the write-once showroom with real text, icons, menus and gestures. Next on this track: window resize (host viewport), image decode/upload, RHI extraction from the Metal spike's shape, Vulkan backend, iOS shell (NativeAOT gate).

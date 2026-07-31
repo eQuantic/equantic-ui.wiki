@@ -6,16 +6,16 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 ### 📱 Native & Write-Once (Track N)
 
-- [Write-Once Components](WriteOnceComponents) - One C# component, two targets: the shared vocabulary, realizers, and the migration state.
-- [Photon Engine](Photon) - The native GPU engine: normative SDF core, golden harness, Metal parity at ±1 LSB.
-- [Design System](DesignSystem) - Typed tokens, spec-fidelity testing, and the "generated, never hand-written" pipeline.
+- [Write-Once Components](WriteOnceComponents) - THE architecture (since the 2026-07-31 legacy excision): 28 components, one vocabulary, two realizers.
+- [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), the macOS window shell, 17/17 Metal parity.
+- [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming.
 
 ### 🏗️ Architecture & Concepts
 
 - [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
-- [Components](Components) - Component architecture, full catalog (57+), and production patterns.
-- [Styling](Styling) - CSS integration with Tailwind, Bootstrap, or custom themes.
+- [Components](Components) - ⚠️ LEGACY page (the old web library was excised) — see [Write-Once Components](WriteOnceComponents).
+- [Styling](Styling) - ⚠️ LEGACY page — styling is now CSS-free typed C# (see [DesignSystem](DesignSystem)).
 
 ### ⚙️ Compilation Engine
 

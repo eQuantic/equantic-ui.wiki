@@ -1,5 +1,8 @@
 # Tailwind Package Updates
 
+> [!WARNING]
+> **Outdated:** the Tailwind THEME layer below was **excised on 2026-07-31** — theming is `IAppTheme` (see [DesignSystem](DesignSystem)).
+
 This document tracks the updates made to the `eQuantic.UI.Tailwind` package to support the new component robustness features.
 
 ## Overview

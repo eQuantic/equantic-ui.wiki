@@ -30,3 +30,17 @@ The same rule powers hydration: SSR (C# realizer) and client lowering (TS) are h
 ## Icons pipeline (spec A10)
 
 A curated `Icons` enum (16 glyphs and growing) with the path data living **once** in the C# `IconRegistry` (24×24 single-path alpha masks): the web emits inline `<svg fill="currentColor">` (the tint rides the color token exactly like text), the TS side consumes the generated module, and the future native glyph atlas rasterizes from the same registry. Outline ↔ filled are distinct glyphs; icons ignore Dynamic Type.
+
+## Styling without CSS — the atomic engine (Track S, 2026-07-30)
+
+Authoring is 100% typed C# (`BoxStyle`, `StyleDiff`, tokens) — there is no CSS plane. Three laws govern the web realization:
+
+1. **One semantics** — the same style vocabulary drives dp values on Photon and CSS on web.
+2. **No expressiveness ceiling** — Wrap, Grid, AspectRatio, AlignSelf, group Opacity, static Transform2D, Hover/Focus state diffs, window-size-class adaptivity (`AdaptiveNode`), Sticky, ZIndex, both-axis scroll.
+3. **No rewrite by construction** — every regular declaration lowers to ONE deduplicated atomic class (`eq-` + FNV-1a hash of `prop:value`); theme colors reference `var(--eq-color-*)`; SSR collects the page's rules into a single `<style id="eq-atomic">` the client **adopts by identity** (hydration = class equality, enforced end-to-end by the e2e identity test). ~118 rules / 4.8 KB covered the entire showroom.
+
+Pseudo-states lower to pseudo-variant atomic rules (`:hover`/`:focus-visible` — zero JS); size classes to fixed media-gate classes. The C# `StyleAtomizer` and the TS `style-atomizer.ts` are byte-identical twins (cross-pinned fixture).
+
+## Theming = providing an `IAppTheme`
+
+One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale, elevation specs, disabled opacity), selected via `AddUI(...).UseTheme(...)` and bridged SSR→client. Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3 — `MaterialTheme.Instance` baseline or `FromSeed(color)` dynamic color via a CAM16/HCT port validated against Google's values). Shape is theme-driven; the same component tree rebrands with one line.

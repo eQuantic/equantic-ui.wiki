@@ -1,5 +1,8 @@
 # Components
 
+> [!WARNING]
+> **Outdated:** the legacy web component library documented below was **EXCISED on 2026-07-31** — the write-once library ([WriteOnceComponents](WriteOnceComponents), 28 components) is the only architecture. This page is kept for history.
+
 > [!NOTE]
 > This catalog covers the **legacy web component library** (`eQuantic.UI.Components`). The framework is migrating to a **write-once library** (`eQuantic.UI.Components.Shared`) authored against the Photon vocabulary and realized on web AND native — 8 components migrated so far, mixing is safe in both directions. See [Write-Once Components](WriteOnceComponents).
 

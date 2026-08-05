@@ -180,6 +180,47 @@ Data an app hands in per frame:
 
 ---
 
+## `CodeBlock` — the read-only surface
+
+The model draws through one component. Every line becomes a `Row` of coloured `Text` runs, which is
+why it needs no engine support beyond the monospaced face: the same tree renders as GPU pixels and
+as DOM.
+
+```csharp
+new CodeBlock(source, "csharp")
+{
+    ShowLineNumbers = true,
+    FirstLineNumber = 120,          // a fragment quoted from line 120 says 120
+    MaxHeight = 320,                // caps the height and scrolls past it
+    ActiveLine = 4,                 // the debugger's current line
+    GutterMarkers = [new CodeGutterMarker(4, CodeGutterKind.Breakpoint)],
+    Decorations  = [new CodeDecoration(range, CodeDecorationKind.Search)],
+    OnGutterPressed = line => ToggleBreakpoint(line),
+    OnCopy = () => clipboard.Write(source),
+    Caption = "Program.cs",
+}
+```
+
+| Property | What it is for |
+|---|---|
+| `Inverse` | A dark slab in BOTH modes — code as a figure in documentation, not a control. |
+| `Highlighter` | Reuse one across frames so colouring stays incremental (an editor does; a snippet does not need to). |
+| `Size` | The code's own size; the gutter follows it. |
+
+Two rules the component keeps that are easy to get wrong:
+
+- **The gutter is MEASURED, not guessed** — `context.MeasureText(lastNumber + "0", style)`. A file
+  with 1000 lines needs a column a file with 10 does not.
+- **Long lines scroll sideways, never wrap.** A wrapped line of code has lost the one thing its
+  indentation was telling you.
+
+### Measuring is part of the context
+
+`ComponentContext.MeasureText(text, style)` and `MonoAdvance(style)` answer how wide a string WOULD
+be, in dp, before it is laid out. Native asks the platform text service; the web asks the browser
+through a canvas 2D context using the same font stacks the CSS uses — the same numbers each target
+will lay the text out with, which is what mapping a click to a column depends on.
+
 ## Status
 
 | Layer | State |
@@ -190,10 +231,12 @@ Data an app hands in per frame:
 | Undo/redo with coalescing | ✅ shipped |
 | Controller: typing, pairs, indent, comment, motion, find, bracket match | ✅ shipped |
 | IDE contracts: completion, hover, folds, diagnostics, decorations, gutter | ✅ shipped |
-| `CodeBlock` / `CodeEditor` **components** (the pixels) | 🔜 next |
+| `CodeBlock` component (read-only pixels, gutter, markers, decorations) | ✅ shipped |
+| `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ shipped |
+| `CodeEditor` component (caret, selection, keyboard) | 🔜 next |
 | Virtualization for very large files | 🔜 next |
 
-The model is covered by 47 tests in `eQuantic.UI.Native.Engine.Tests`
+The model is covered by 48 tests in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`) — every behaviour above is asserted there, which is
 also the best place to read what the editor promises.
 

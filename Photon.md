@@ -81,6 +81,25 @@ The native engine is judged against the browser, because the web twin renders th
 
 `eQuantic.UI.Native.Shell.MacOS`: an NSWindow hosting a CAMetalLayer, **zero third-party packages** — slim typed `objc_msgSend` AppKit bindings, the Metal-spike pattern. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8_sRGB for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll events route into the ordinary pointer pipeline — press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Try it: `dotnet run --project samples/PhotonDesktop`. Two headless modes need no window at all: `--Photon:MaxFrames 120` presents that many frames and exits, and **`--Photon:ScreenshotPath out.png`** (with `--Photon:Mode Dark` for the other palette) renders ONE settled frame through the reference backend with the same CoreText metrics — the CI screenshot step, and the way a fidelity pass against a design handoff is checked. Calling `Run()` off the main thread now says so in .NET terms instead of dying inside AppKit. Resize the window freely — the host adopts the viewport with all state intact.
 
+## The caret, and what a selection has to show
+
+A selection has two ends and only one of them moves. Which one is not something a person can deduce
+from the band, so the caret is drawn WITH the selection, not instead of it: the band says which
+characters are held, the caret says which END you are holding — the one ⇧-arrow will move, the one
+the next character replaces from. Hiding it is why a selection used to feel directionless.
+
+Two rules go with it, and both are about being visible when it matters:
+
+- **The blink phase starts at the last caret MOVE**, not at the epoch. Off a free-running phase, a
+  caret that just arrived somewhere can be in its OFF half for half a second — you press ⇧→ and look
+  at nothing. Every write to the caret restarts the cycle, which is why the host routes them all
+  through one property.
+- **While a drag is drawing a selection the caret does not blink at all.** The end following your
+  pointer is the one thing you are watching.
+
+On the web the field is a real `<input>` and the browser owns its caret; what is described here is
+what Photon paints, and what the editor surface (which both targets paint themselves) does.
+
 ## Shaders — ONE normative Slang source
 
 `Sdf.slang` (transliterating `Sdf.cs`) compiles offline via the embedded slangc into committed MSL + SPIR-V — SDF fragment plus the W4b **textured fragment** (texel `Load`, nearest by definition — rasters are device-scale, exact Reference parity). GPU↔CPU parity holds at **17/17 scenes** within the golden tolerance.

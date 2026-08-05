@@ -88,6 +88,84 @@ Currently, the compiler supports a wide range of C# constructs:
   - **nameof operator**: `nameof(variable)` → `'variable'` - Get name as string at compile time
   - **default keyword**: `default(int)` → `0`, `default(string)` → `null`, `default` → `undefined` - Get default value for type
 
+---
+
+## Plain models cross too
+
+A component is not the only C# a page needs. The document model behind an editor, a small state
+machine, a parser — none of them are components, and all of them have to run on both targets. They
+transpile the same way, as their own modules, and the rules below are what makes the emission
+CHECKED rather than merely present. Every one of them was found by running a real model
+(the code editor's, ~1500 lines) through the compiler and reading what came out.
+
+### Ranges are slices
+
+```csharp
+line[start..end]   →  line.slice(start, end)
+line[2..]          →  line.slice(2)
+line[..^1]         →  line.slice(0, -1)
+line[..^n]         →  $eq.slice(line, 0, false, n, true)
+```
+
+The last shape is the one JavaScript cannot say directly: `^0` means the END, while `slice(0, -0)`
+is `slice(0, 0)` — empty. Anything but a positive literal after `^` therefore resolves against the
+length the way `Index.GetOffset` does. A `Range` stored as a VALUE is reported (EQ2004): nothing on
+the other side receives one, and indexing at the point of use is what it is for.
+
+### `out` and `ref`
+
+JavaScript has neither. A method that declares them returns an OBJECT — its own value under `$`,
+each out and ref under its name — and its body moves inside a closure so every `return` in it keeps
+meaning what it meant. The call site unwraps with an arrow, which works in any expression position
+including inside an `if`:
+
+```csharp
+var next = document.Replace(range, text, out var caret);
+```
+```js
+let caret: any;
+let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
+```
+
+`out` leaves the JS parameter list (it is not passed IN); `ref` stays, because it is read before it
+is written. `out _` assigns nothing.
+
+### Collections: capacity is not contents
+
+`new List<T>(x)` means two opposite things depending on what `x` is, and only the resolved
+constructor can say which — `new List<string>(other.Count)` is an empty list sized ahead,
+`new List<string>(other)` is a copy. The first emits `[]`, the second `[...other]`.
+
+### Statics initialise LAZILY
+
+The shared library's modules import each other through one barrel, so a static field initialised at
+module-evaluation time can see another module's class as `undefined`. Any initialiser that names
+another module becomes a lazy getter backed by a private slot — which is also the faithful
+translation, since C# initialises a type's statics on first use. Pure literals stay fields.
+
+### What a type ANNOTATION may name
+
+The emitted `.ts` is type-checked (that is the second of the two layers), so a signature must never
+introduce a name the module cannot resolve:
+
+| C# | TypeScript |
+|---|---|
+| an enum | `string` — its runtime representation is the member name |
+| an interface with no emitted twin | `any` |
+| `IReadOnlyList<(char, char)>` | `[string, string][]` |
+| `Action<T>?` | `((t: T) => void) \| null` — parenthesised, or the union binds to the return |
+| `char` | `string` |
+| a name nothing can verify | `any` — a wrong type is worse than an open one |
+
+Records carry the same rules, plus their static fields and their computed properties (a record is a
+value with BEHAVIOUR — emitting only its positional members threw the behaviour away).
+
+### The library IS its directory
+
+Both the transpiled set and the runtime's export barrel are generated from the source directory.
+A hand-kept roster had already fallen thirteen components behind: each of them transpiled, embedded
+in `runtime.js`, and then failed to import.
+
 ## 📝 Conversion Example
 
 **C# Source:**

@@ -57,7 +57,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Shapes, borders, gradients, transforms, blending, clip | ✅ Full, golden-tested |
 | Layout (flex + wrap, grid, stacks, adaptive, truncation) | ✅ C# engine |
 | Shadows (elevation §05) | ✅ Analytic `ShadowCoverage`, both backends |
-| **Text** | ✅ REAL — `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only — no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction |
+| **Text** | ✅ REAL — `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only — no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction. Two faces: the system's proportional one and its **monospaced** one (`TypeStyle.Mono`). **No glyph is ever clipped** — the bitmap is sized from the line's INK box (`CTLineGetImageBounds`, not the font's declared metrics: a deep `g` tail passes beyond them) and reports how far above the line box it had to reach, so the realizer raises the draw by exactly that and the line box still lands where layout put it |
 | **Icons** | ✅ REAL — pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
 | Group opacity / transforms (S1) | ✅ Engine layers (Reference exact; Metal per-command spike fence) |
 | Scroll compositor | ✅ Path-keyed offsets, real Sticky pinning (vertical) |
@@ -66,11 +66,20 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Anchored overlays | ✅ Synthetic overlay layers positioned from absolute anchor bounds |
 | Images | SurfaceSubtle box until decode/upload (the remaining Texture consumer, A11/M4) |
 
-Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to ≥48dp hit regions (topmost wins, disabled swallows) — the native Counter runs tap → SetState → rebuild end-to-end in tests.
+Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions (topmost wins, disabled swallows; ≥48dp under a finger, the control's own size under a pointer — see [Density](DesignSystem)) — the native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator) — a platform accessibility bridge needs one honest answer, not the ring's half of it.
+
+### Layout: the CSS rules the engine owes you
+
+The native engine is judged against the browser, because the web twin renders the same tree there:
+
+- **Fill inherits indeterminacy** — on an axis the parent sizes from content, a `Fill` child has nothing to fill and passes the question through; leftover is not distributed on such an axis.
+- **Block semantics, width only** — a box whose width is decided stretches an auto-sized CONTAINER child across it (a div's child div is full-width), while a **button, link or input hugs** there: they are inline-block, and only a FLEX stretch reaches through them (`StretchKind`).
+- **flex-shrink with a min-content floor** — a line that does not fit shrinks its items instead of overflowing, and never below each item's min-content (the longest word of a text, the sum of a row's children). Overflow used to be swallowed by the clip — silently, because a clipped press region cannot be pressed either.
+- **Min/Max reflow** — when a clamp changes a box's extent, its child re-measures against the final size.
 
 ## The macOS shell — Photon's first real window (W5, 2026-07-31)
 
-`eQuantic.UI.Native.Shell.MacOS`: an NSWindow hosting a CAMetalLayer, **zero third-party packages** — slim typed `objc_msgSend` AppKit bindings, the Metal-spike pattern. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8_sRGB for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll events route into the ordinary pointer pipeline — press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Try it: `dotnet run --project samples/PhotonDesktop` (`--self-test` presents 120 frames and exits; `--render-png` writes an offscreen Reference frame). Resize the window freely — the host adopts the viewport with all state intact.
+`eQuantic.UI.Native.Shell.MacOS`: an NSWindow hosting a CAMetalLayer, **zero third-party packages** — slim typed `objc_msgSend` AppKit bindings, the Metal-spike pattern. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8_sRGB for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll events route into the ordinary pointer pipeline — press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Try it: `dotnet run --project samples/PhotonDesktop`. Two headless modes need no window at all: `--Photon:MaxFrames 120` presents that many frames and exits, and **`--Photon:ScreenshotPath out.png`** (with `--Photon:Mode Dark` for the other palette) renders ONE settled frame through the reference backend with the same CoreText metrics — the CI screenshot step, and the way a fidelity pass against a design handoff is checked. Calling `Run()` off the main thread now says so in .NET terms instead of dying inside AppKit. Resize the window freely — the host adopts the viewport with all state intact.
 
 ## Shaders — ONE normative Slang source
 

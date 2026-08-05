@@ -8,7 +8,8 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 - [Write-Once Components](WriteOnceComponents) - THE architecture (since the 2026-07-31 legacy excision): 28 components, one vocabulary, two realizers.
 - [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), the macOS window shell, 17/17 Metal parity.
-- [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming.
+- [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
+- [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 
 ### 🏗️ Architecture & Concepts
 

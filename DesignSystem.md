@@ -5,8 +5,19 @@ The design system behind the [write-once components](WriteOnceComponents): a com
 ## Token layers (§01–§09)
 
 - **Colors** — every color is a paired light/dark `ColorToken`; components never hold raw colors. Interactive variants resolve five sub-tokens (`Base`, `OnBase`, `Pressed` — a real token, not an overlay — `Subtle`, `OnSubtle`). Disabled is not a color: it's a 38% opacity group.
-- **Type scale** — role-driven (`Display` … `BodyM`, `Caption`, `Label`) with Dynamic Type clamps per role.
+- **Type scale** — role-driven (`Display` … `BodyM`, `Caption`, `Label`) with Dynamic Type clamps per role, plus the **dense end** every desktop chrome lives in: `TitleSmall` (15/700 — the rung between `Label` 13 and `Title` 20), `LabelSmall` (11 — status rails, inspector read-outs, specimen captions) and `Overline` (10/800, tracked — the uppercase eyebrow over a group). A scale that stops at 12dp is a touch scale; a sidebar, a toolbar and a status bar all live below it, and without these rungs every one of them comes out a fifth too large. A style also carries its **face**: `TypeStyle.Mono` selects the monospaced one (the system's own — SF Mono on a Mac), which the measurer, the rasterizer and the raster cache all honour because they already key on the style.
+- **Line boxes follow the size** — `TypeStyle.WithSize(size)` scales the line height by the same ratio (CSS's unitless `line-height`), and `TypeStyle.OfSize(size, weight)` derives one at the typographic 1.25×. Patching only the size leaves a bigger glyph in the old box, which is how a descender ends up outside its line.
 - **Spacing** (`Space.S1`–`S16`, 4dp base, gap-owned — no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (§07 whitelist 16/20/24/32 — arbitrary sizes throw), **touch** (≥48dp hit contract), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
+
+## Density — the same button, 32dp under a thumb and 26dp under a mouse
+
+`Density` (`Comfortable` | `Compact`) is a property of the **target**, never of the call site: an app never asks for a smaller button on the Mac; the Mac asks for a denser app. It is Material's density and Apple's control size, and it is what keeps ONE tree honest on a phone and on a desktop.
+
+`Sizing.Height`, `PaddingX`, `LabelSize` and `HitTarget` resolve by it (Small 32→26, Medium 40→32, Large 48→40, XLarge 56→48), and so does the selection ladder (`SwitchWidth`/`SwitchHeight`/`SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Under a pointer the **hit target stops inflating** — the §08 minimum is a finger's contract, and on a toolbar of 26dp buttons those invisible margins would overlap each other.
+
+It reaches components through `ComponentContext.Density`, the same door the theme comes through, so no `Build` signature changed. Who decides is the target: the macOS shell says `Compact`; the web boot reads `(pointer: fine)`.
+
+> **The ladder lives in the token layer, always.** Four components once kept a private copy of their own size table (`Avatar`, `IconButton`, `Switch`, `Checkbox`/`RadioGroup`) — and a copy cannot follow anything: they stayed thumb-sized after the window went dense. `Sizing.Avatar(size)` and the selection rungs exist so a caller reads the same number the component draws.
 
 ## Spec fidelity is tested, not aspired to
 
@@ -43,4 +54,6 @@ Pseudo-states lower to pseudo-variant atomic rules (`:hover`/`:focus-visible` �
 
 ## Theming = providing an `IAppTheme`
 
-One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale, elevation specs, disabled opacity), selected via `AddUI(...).UseTheme(...)` and bridged SSR→client. Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3 — `MaterialTheme.Instance` baseline or `FromSeed(color)` dynamic color via a CAM16/HCT port validated against Google's values). Shape is theme-driven; the same component tree rebrands with one line.
+One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale, elevation specs, disabled opacity), selected via `AddUI(...).UseTheme(...)` and bridged SSR→client.
+
+**Switching light/dark at run time is a SERVICE**: `IThemeController` (`Mode` + `Apply`) is taken through a constructor like any capability, and the component never learns which target answered — the native runner repaints the window against the other palette, the browser flips one `color-scheme` declaration (the whole web palette is authored as `light-dark()` pairs, so the swap costs no re-render). `ITextClipboard` is offered the same way for a page's own Copy button. Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3 — `MaterialTheme.Instance` baseline or `FromSeed(color)` dynamic color via a CAM16/HCT port validated against Google's values). Shape is theme-driven; the same component tree rebrands with one line.

@@ -221,6 +221,60 @@ be, in dp, before it is laid out. Native asks the platform text service; the web
 through a canvas 2D context using the same font stacks the CSS uses — the same numbers each target
 will lay the text out with, which is what mapping a click to a column depends on.
 
+## `CodeEditor` — the editable surface
+
+The same drawing, plus the three things that make it an editor: a caret, a selection, and a
+keyboard.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    OnChanged = text => _dirty = true,
+    OnSelectionChanged = range => _status = $"Ln {range.Focus.Line + 1}, Col {range.Focus.Column + 1}",
+    Autofocus = true,
+    ReadOnly = false,
+}
+```
+
+The component owns a `CodeEditorController` and hands it to a `CodeSurface` node. An IDE reaches
+for `editor.Editor` to run commands nobody typed — a formatter, a rename, a language server's edit
+— and they undo like anything else, because they go through the same primitive.
+
+### One keymap, two surfaces
+
+`CodeKeymap.Handle(editor, key, modifiers, clipboard)` is where a key NAME becomes a command. It is
+plain C#, so it transpiles with everything else and both surfaces call the same function: the
+macOS host from its `keyDown`, the browser from its `keydown`. Nothing about what ⌥← or ⇧Tab means
+is decided in a realizer.
+
+| Key | What it does |
+|---|---|
+| ←→↑↓ | character / line; `⌥` steps by word, `⌘` goes to the line's edge |
+| `⌘↑` `⌘↓` `⌘Home` `⌘End` | the whole document |
+| `⇧` + any of them | extends from the anchor |
+| Enter | new line, inheriting the indentation (one level more after `{`) |
+| Tab / `⇧`Tab | indent / outdent — the selection, or to the next tab stop |
+| Backspace / Delete | a character; `⌥` takes the word; leading whitespace goes a whole step |
+| `⌘Z` / `⇧⌘Z` | undo / redo, coalescing a run of typing into one thing |
+| `⌘A` `⌘C` `⌘X` `⌘V` | select all, copy, cut, paste — copy with no selection takes the line |
+| `⌘/` | toggle line comment (nothing in a language that has none) |
+| Escape | LEAVES the editor — one that traps Escape is one you cannot get out of |
+
+Typed characters do not go through the keymap: what a keystroke produces is the platform's business
+(a dead key, an input method, "á" from three events), so text arrives as a string and goes to
+`Type`, where auto-closing pairs and the step-over-the-closer rule live.
+
+### Geometry is arithmetic
+
+The face is monospaced, so a (line, column) IS
+`(contentTop + line × lineHeight, contentLeft + column × columnWidth)` — a caret repaints on every
+keystroke without measuring anything or re-laying-out. Both realizers use the same numbers, and
+`CodeBlock.MetricsFor` is the single place they come from; two independent calculations would drift
+by a pixel and then by a character.
+
+A selection is one BAND PER LINE, never one rectangle over the range: a single rectangle would
+cover the indentation of lines the range never touched.
+
 ## Status
 
 | Layer | State |
@@ -233,11 +287,12 @@ will lay the text out with, which is what mapping a click to a column depends on
 | IDE contracts: completion, hover, folds, diagnostics, decorations, gutter | ✅ shipped |
 | `CodeBlock` component (read-only pixels, gutter, markers, decorations) | ✅ shipped |
 | `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ shipped |
-| `CodeEditor` component (caret, selection, keyboard) | 🔜 next |
+| `CodeEditor` component (caret, selection, keyboard, mouse) | ✅ shipped |
+| `CodeKeymap` — one key mapping both targets call | ✅ shipped |
 | Virtualization for very large files | 🔜 next |
 
-The model is covered by 48 tests in `eQuantic.UI.Native.Engine.Tests`
-(`CodeModelTests`, `CodeEditorControllerTests`) — every behaviour above is asserted there, which is
+The model and the surface are covered by 60 tests in `eQuantic.UI.Native.Engine.Tests`
+(`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`) — every behaviour above is asserted there, which is
 also the best place to read what the editor promises.
 
 ---

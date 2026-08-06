@@ -275,6 +275,61 @@ by a pixel and then by a character.
 A selection is one BAND PER LINE, never one rectangle over the range: a single rectangle would
 cover the indentation of lines the range never touched.
 
+## Finding, matching, and files too long to build
+
+### Find
+
+`⌘F` opens a bar over the top-right corner — over, not above: code that jumps when you open find has
+lost the line you were looking at. Every match is washed and the CURRENT one is outlined, because
+"next match" that moves something invisible has told you nothing. Enter and the chevrons step
+through; the count reads `3/17`.
+
+An IDE with its own find UI skips all of it and sets `Search` / `SearchMatchCase` directly.
+
+### Brackets
+
+`MatchBrackets` (on by default) outlines the bracket the caret is against and the one it pairs with.
+A caret sits BETWEEN characters, so it belongs to the bracket on either side of it, and the one
+BEHIND wins — having just typed `)`, that is the one you mean.
+
+Both marks are `CodeDecorationKind.Outline`, not a wash: a wash would hide the character the mark is
+pointing at.
+
+### Decorations are ranges
+
+A decoration is a RANGE, and it draws as one rectangle per line it spans — the same arithmetic the
+selection band uses.
+
+| Kind | What it draws |
+|---|---|
+| `Highlight` | a background wash — a search match, a symbol under the caret |
+| `Outline` | a box around the range — a matching bracket |
+| `Squiggle` | a rule under it — a diagnostic |
+| `Strike` | a rule through it — deleted in a diff, unreachable code |
+
+On an `Inverse` slab every one of them takes the DARK half of its colour, for the same reason the
+tokens do: a light-mode token over dark code reads as a rendering fault.
+
+### Virtualization
+
+A `CodeEditor` with a `MaxHeight` builds only the lines the viewport can show, plus a margin either
+side so a scroll of one line builds nothing. Above and below the window sits one spacer each, so the
+content is still as tall as the file and the scrollbar tells the truth.
+
+Both numbers come from layout, through two new channels on `ScrollView`:
+
+```csharp
+new ScrollView(content)
+{
+    OnScrolled = offset => …,          // where it IS, whenever that changes
+    OnViewportChanged = height => …,   // how tall it turned out to be
+}
+```
+
+They are the out channel to `Offset`'s in channel, and they are what makes any long list possible —
+without them the offset lives in the host and no component can ask. The first frame has neither and
+builds everything, which is right for a snippet; the second knows both and narrows.
+
 ## Status
 
 | Layer | State |
@@ -289,10 +344,11 @@ cover the indentation of lines the range never touched.
 | `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ shipped |
 | `CodeEditor` component (caret, selection, keyboard, mouse) | ✅ shipped |
 | `CodeKeymap` — one key mapping both targets call | ✅ shipped |
-| Virtualization for very large files | 🔜 next |
+| Find (⌘F), bracket matching, ranged decorations | ✅ shipped |
+| Virtualization — a window over the lines, both numbers from layout | ✅ shipped |
 
-The model and the surface are covered by 60 tests in `eQuantic.UI.Native.Engine.Tests`
-(`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`) — every behaviour above is asserted there, which is
+The model, the surface and the finish are covered by 69 tests in `eQuantic.UI.Native.Engine.Tests`
+(`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`) — every behaviour above is asserted there, which is
 also the best place to read what the editor promises.
 
 ---

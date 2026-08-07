@@ -509,23 +509,57 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
 - Hydration adopts `data-eq-*` framework markers from the client tree — SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
 
-## Spreadsheet — the editable grid (slice 1 of 4: the model)
+## Spreadsheet — the editable grid (write-once)
 
-An Excel-usability spreadsheet is landing as a write-once component, built the way the code editor
-was: **the controller carries everything, the pixels come later**. Slice 1 is the model, shared
-verbatim across targets (`eQuantic.UI.Primitives/Sheet`):
+An Excel-usability spreadsheet, built the way the code editor was: **the controller carries
+everything, the pixels are arithmetic**. One C# model + one C# component render on Photon and the
+DOM; the browser build transpiles the very same sources.
+
+**The model** (`eQuantic.UI.Primitives/Sheet`, shared verbatim):
 
 - `SheetDocument` — sparse cells (empty is absent), per-row/column sizes, logical extent.
-- `CellRef`/`SheetRange` — A1 addressing; the anchor/focus two-ended selection, in 2D. Cells key
-  by a packed int (`row × 16384 + col`, Excel's own column ceiling) because a record struct is a
-  fine C# dictionary key and a useless JS Map key.
+  `SetCell`/`SetRowHeight`/`SetColWidth` are the load/preview path, deliberately not undoable.
+- `CellRef`/`SheetRange` — A1 addressing; anchor/focus selection in 2D. Cells key by a packed int
+  (`row × 16384 + col`) because a record struct is a useless JS Map key.
 - `SheetController` — Excel's semantics as methods: arrows/Shift extend, Ctrl+arrow data-edge
   jumps, Tab/Enter walking (and wrapping) inside a selection while the rectangle stands still
-  (active cell ≠ selection focus, deliberately), header band selections, cell edits, row/column
-  insert/delete/resize with sparse inverse-based undo/redo, and **TSV copy/paste that speaks
-  Excel's quoting** — interop with real Excel/Sheets is the clipboard dialect, so it is in the
-  model, tested, from day one.
-- Fences v1, stated: no formula engine, no per-cell formatting, no merges, no frozen panes.
+  (active cell ≠ selection focus, deliberately), header band selections, row/column
+  insert/delete/resize with sparse inverse-based undo/redo, TSV copy/paste speaking Excel's
+  quoting, and the **in-cell editing draft**: `BeginEdit`/`TypeIntoDraft`/`CommitEdit` live in the
+  controller, so both targets edit identically and a committed draft undoes as one step.
+- `SheetKeymap` — the ONE keyboard: typing replaces (Excel's quick-entry), F2 edits in place,
+  Enter/Tab commit-and-step, Escape discards, arrows commit-then-move, ⌘A/⌘Z. The native host and
+  the web lowering both delegate here; the dialect cannot fork.
 
-15 xunit tests pin the contract; the transpiled twin runs the same moves under vitest. Next
-slices: the `SheetSurface` node + virtualized grid render, in-cell editing, clipboard/Studio/a11y.
+**The component** (`eQuantic.UI.Components/Spreadsheet.cs`):
+
+- Column headers fixed on top; row headers scroll WITH the rows; the visible window of cells wraps
+  in a `SheetSurface` that lives INSIDE the scroll — marks translate with the content, so a click
+  on a scrolled grid selects the cell actually under the pointer, by construction.
+- Rows virtualize the ListView way (window + spacers); selection band, active-cell ring and the
+  editing draft+caret paint ON the cells, in the component — both targets are visually identical
+  because there is nothing realizer-side to drift.
+- **Resize by drag**: every header's trailing edge carries an invisible 6dp `Draggable` grip
+  (`Stack` + `Positioned`, `Follows = false`). Moves preview straight into the document
+  (`SetColWidth`/`SetRowHeight`); the release rewinds the preview and lands the whole gesture as
+  ONE undoable `Controller.Resize`. Floors (`MinColWidth` 24, `MinRowHeight` 14) keep a sliver
+  grabbable — clamped in the component, not in the node's `Min`/`Max` (those rebuild mid-drag).
+  Inside the ScrollView the grip wins over the scroll: a drag surface is the more specific
+  gesture (host rule, `PressDown`).
+- Interaction wiring: native host routes clicks/drag-select/keys/TSV clipboard/IME-safe text to
+  the controller; the web lowering (`lowerSheetSurface`) is a focusable `role="grid"` div with
+  `user-select: none` (a selection drag paints the band, not the browser's blue sweep), keydown →
+  the transpiled `SheetKeymap`, dblclick edits, copy/cut/paste ride the browser's own clipboard
+  events in TSV.
+
+Fences v1, stated: no formula engine, no per-cell formatting, no merges, no frozen panes; vertical
+virtualization only (columns materialize). Suites: 15 controller + 7 editing + 8 component xunit
+tests drive both axes of resize through the host; the transpiled twin runs the same moves under
+vitest, plus 4 web-surface specs with real DOM events.
+
+**A compiler bug this slice caught** (fixed in `ObjectCreationStrategy`): named constructor
+arguments that SKIP earlier optional parameters (`new Positioned(grip, bottom: 0, start: 0)
+{ ZIndex = 1 }`) already emit the skipped defaults in the reordered argument list — the trailing
+config object must fill from the slots actually emitted, not count the call site again, or it
+lands past the constructor's arity and dies silently (`zIndex` was being dropped on the web).
+`NamedArgumentEmissionTests` pins both shapes.

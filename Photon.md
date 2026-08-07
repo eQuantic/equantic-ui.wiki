@@ -100,6 +100,26 @@ Two rules go with it, and both are about being visible when it matters:
 On the web the field is a real `<input>` and the browser owns its caret; what is described here is
 what Photon paints, and what the editor surface (which both targets paint themselves) does.
 
+### The blink is PACED, not pinned
+
+A caret is 2Hz motion, not vsync motion. Holding `NeedsRender` for it pinned the whole loop to the
+display's refresh — 120.3 presents a second, measured on a ProMotion panel, to flip a rectangle
+twice a second, for as long as any field held focus. An editing caret now SCHEDULES instead:
+
+- `RenderFrame` leaves `NeedsRender` false when the caret is the only reason for a next frame, and
+  records when the next blink TRANSITION is due;
+- the shells' idle ticks (the macOS 120Hz timer, the phones' vsync callbacks) ask
+  `host.IsFrameDue(nowMs)` alongside `NeedsRender` — one present per half-period, landing on the
+  transition, ~2 a second instead of the refresh rate.
+
+Real motion (a spinner, a glide, a transition) still keeps the loop hot — the schedule exists only
+for the caret. While a drag draws a selection nothing is scheduled at all: the caret is forced
+solid and the pointer's own movement drives the frames. Ten simulated seconds of a focused field:
+20 presents, every one flipping the blink — asserted in `CaretPacingTests`, count included.
+
+The web needs none of this: the browser owns the `<input>` caret, and the editor surface's caret
+div can blink on the compositor.
+
 ## Hot reload — `dotnet watch run`, and the app follows
 
 Run any Photon app under `dotnet watch run`, edit a `Build` body, save — the window redraws with the

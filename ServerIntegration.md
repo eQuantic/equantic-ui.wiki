@@ -128,10 +128,11 @@ options.ConfigureHtmlShell(shell =>
 | `AddHeadTag(string)`    | Raw HTML tag injected into `<head>`        |
 
 `SetBaseStyles` replaces only the COSMETIC defaults. The structural invariant — `#app` as a
-determinate frame (`min-height: 100dvh; display: grid`), the web mirror of the native window so a
-page root asking `Height = Fill` gets the viewport on both targets — is emitted by the shell
-template itself, before app styles. An app can still override it deliberately; it can no longer
-wipe it by accident.
+determinate frame (`height: 100dvh; display: grid`, children `min-height: 0`), the web mirror of
+the native window — is emitted by the shell template itself, before app styles. An APP page (root
+`Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page (auto-height
+root) overflows the frame and the body scrolls as it always did. An app can still override the
+rule deliberately; it can no longer wipe it by accident.
 
 ## Middleware
 

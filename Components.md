@@ -474,3 +474,37 @@ new Card {
 - [Styling](Styling) - Theme system and styling patterns
 - [Server Integration](ServerIntegration) - SSR, SEO, and server configuration
 - [Architecture](Architecture) - Overall framework architecture
+
+## ListView — the recycling list (M3)
+
+A list that only BUILDS the rows you can see: give it a count, a fixed per-item extent and a
+builder by index, and it materializes the visible window plus an overscan margin — the rest of the
+list is two spacers, so layout (and the scrollbar) see the true content height while ten thousand
+rows cost what a screenful costs. Write-once: the same C# runs on Photon and on the web.
+
+```csharp
+new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
+{
+    Width = SizeValue.Fill,
+    Height = SizeValue.Fill,   // the list is a WINDOW — give it one
+}
+```
+
+The window converges rather than blocks: the first frame builds against a viewport guess, the
+realized frame reports the true viewport and offset through the ScrollView's out-channels
+(`OnScrolled` / `OnViewportChanged` — wired on both targets), and the next frame builds the
+corrected window. Pixels scroll without a rebuild; state only changes when a row crosses the
+overscan margin. v1 fence: vertical, fixed `ItemExtent` (variable extents need incremental
+measurement and join later).
+
+Layout rules that make windows work everywhere (SDK invariants, not app chores):
+
+- The app shell's `#app` frame has EXACT viewport height (`height: 100dvh`, grid, children
+  `min-height: 0`): an APP page (root `Height = Fill`) resolves to exactly one viewport and
+  scrolls internally; a DOCUMENT page (auto-height root) overflows the frame and the body
+  scrolls as it always did.
+- A `ScrollView` without an explicit `Height` defaults to `height: 100%` on web — a scroll view
+  IS the window its parent gives it, never its content (native parity: the realizer hands it
+  layout bounds and clips always).
+- Hydration adopts `data-eq-*` framework markers from the client tree — SSR cannot know
+  client-side identities, and the after-pass sweeps find their elements by them.

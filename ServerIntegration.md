@@ -127,6 +127,12 @@ options.ConfigureHtmlShell(shell =>
 | `SetBaseStyles(string)` | Base `<style>` block                       |
 | `AddHeadTag(string)`    | Raw HTML tag injected into `<head>`        |
 
+`SetBaseStyles` replaces only the COSMETIC defaults. The structural invariant — `#app` as a
+determinate frame (`min-height: 100dvh; display: grid`), the web mirror of the native window so a
+page root asking `Height = Fill` gets the viewport on both targets — is emitted by the shell
+template itself, before app styles. An app can still override it deliberately; it can no longer
+wipe it by accident.
+
 ## Middleware
 
 ### UseServerActions
@@ -150,11 +156,37 @@ public async Task<List<Todo>> LoadTodos()
 
 ### MapUI
 
-Maps SPA routing — serves the HTML shell for all unmatched routes, enabling client-side navigation.
+Maps SPA routing — every `[Page]` route gets an endpoint, and a fallback serves the HTML shell
+for everything else.
 
 ```csharp
 app.MapUI();
 ```
+
+The fallback answers an unknown route with a **true HTTP 404** — never a 200 that merely looks
+like one — so crawlers and monitors learn the truth. What renders with that status:
+
+- **The app's own 404 page, when one is declared.** Route an ordinary write-once page at `"/404"`
+  and it becomes the not-found page — SSR'd and client-mounted for every unknown URL, with the
+  app's theme, transpiled into the app's own bundle like any page:
+
+  ```csharp
+  [Page("/404", Title = "Not found — My App")]
+  public sealed class NotFoundScreen : StatelessComponent
+  {
+      public override VisualNode Build(ComponentContext context) => /* any page */;
+  }
+  ```
+
+  A page routed at `"/500"` is registered the same way: in production, when SSR of the requested
+  page fails, that page renders with status 500.
+
+- **A styled built-in, otherwise.** The runtime paints a minimal theme-aware not-found page
+  (tokens via `var(--eq-color-*)`, OS light/dark fallback when the app selected no theme). The
+  same shared renderer backs the boot error page and the no-page welcome screen — none of them
+  depend on any stylesheet existing.
+
+Browsing straight to `/404` hits a mapped page and answers 200; only the fallback speaks 404.
 
 ### UseTailwind
 

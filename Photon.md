@@ -100,6 +100,39 @@ Two rules go with it, and both are about being visible when it matters:
 On the web the field is a real `<input>` and the browser owns its caret; what is described here is
 what Photon paints, and what the editor surface (which both targets paint themselves) does.
 
+## Hot reload — `dotnet watch run`, and the app follows
+
+Run any Photon app under `dotnet watch run`, edit a `Build` body, save — the window redraws with the
+new code and ALL state intact, within a tick. No SDK command, no configuration: the plumbing ships
+in `eQuantic.UI.Native.Components` and every host signs up at construction.
+
+Why the slice is small is the interesting part. The architecture was already hot-reload-shaped:
+
+- the tree is RE-EXPANDED from the retained root on every frame (`Build` runs during measure), so a
+  patched method body simply takes effect on the next frame;
+- component state lives in a PATH-keyed store, not in the objects an edit replaces, so nothing has
+  to be migrated — three clicks of counter state survive a reload because nothing touched them.
+
+What was missing was the next frame itself. An idle window presents nothing, an idle phone ticks
+its vsync and skips, and a metadata update arrives with no input event attached — the edit applied
+and **nothing moved until the mouse did**, which reads as "hot reload doesn't work" while it is
+working perfectly. `PhotonHotReload` (the `[MetadataUpdateHandler]`) does exactly two things:
+
+1. wakes every live host — a bool the render loops already poll (macOS within 50ms, the phones on
+   their next vsync), and
+2. bumps a GENERATION the host compares **on its own render thread** to drop the content caches
+   once (text rasters, icons, images). The keys are content, so most edits would miss them — but a
+   patched rasterizer or an edited icon path is exactly the edit a person makes while tuning
+   visuals, and serving yesterday's pixels turns a working reload into a haunted one. Nothing is
+   mutated from the handler's thread.
+
+Rude edits (new types, changed signatures) are the runtime's to refuse — `dotnet watch` answers
+those with a restart, which is correct and needs nothing from the framework.
+
+Mobile: the same registry serves the iOS and Android hosts (their vsync ticks poll the same bool),
+so hot reload in the SIMULATOR comes with this slice. A physical device needs `dotnet watch` to
+reach the process, which is a deploy-channel question, not a framework one.
+
 ## Shaders — ONE normative Slang source
 
 `Sdf.slang` (transliterating `Sdf.cs`) compiles offline via the embedded slangc into committed MSL + SPIR-V — SDF fragment plus the W4b **textured fragment** (texel `Load`, nearest by definition — rasters are device-scale, exact Reference parity). GPU↔CPU parity holds at **17/17 scenes** within the golden tolerance.

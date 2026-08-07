@@ -562,6 +562,20 @@ virtualization only (columns materialize). Suites: 15 controller + 7 editing + 8
 tests drive both axes of resize through the host; the transpiled twin runs the same moves under
 vitest, plus 4 web-surface specs with real DOM events.
 
+**Excel-core interaction** (2026-08-08): header clicks select their whole row/column (the corner
+selects all — headers shade when the selection's band crosses them); shift+click stretches from the
+anchor without moving the active cell; a plain drag sweeps a range on both targets; and the **fill
+handle** — Excel's little square on the selection's bottom-right corner — drags a preview along the
+DOMINANT axis and pours the source block across it on release, tiling wrap-around in phase in all
+four directions, as ONE undo step. ⌘D/⌘R pour down/right through the same engine in the shared
+keymap. The gesture's semantics (`BeginFill`/`UpdateFill`/`CommitFill`, `Fill`, `FillDown`,
+`FillRight`, `SelectTo`) live in the controller, so both targets fill identically.
+
+**Pointer cursors are now vocabulary** (`BoxStyle.Cursor`, the CSS `cursor` mirror): web emits the
+declaration, Photon registers a `CursorRegion` the host's `CursorAt` answers topmost-first, and the
+macOS shell maps to `NSCursor`. The resize grips say col-resize/row-resize and the fill handle says
+crosshair — on both targets, from the same component code.
+
 **A compiler bug this slice caught** (fixed in `ObjectCreationStrategy`): named constructor
 arguments that SKIP earlier optional parameters (`new Positioned(grip, bottom: 0, start: 0)
 { ZIndex = 1 }`) already emit the skipped defaults in the reordered argument list — the trailing

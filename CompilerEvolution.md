@@ -74,3 +74,25 @@ The compiler will reject code that breaks these rules _before_ emitting JS:
 
 - Ensure all `Task` returning methods are marked `async` in JS.
 - Automatically await calls to these methods if they are awaited in C#.
+
+## 2026-08-07 — the spreadsheet model's first transpile caught three emitter gaps
+
+The new sheet model went through eqc on day one and its vitest twin failed three ways — each a
+GENERAL fix, none a workaround:
+
+- **Char arithmetic.** A C# `char` in `+ - * / %` promotes to int and computes on the code unit;
+  the transpiled char is a 1-length string, so `'A' + col` concatenated ("A01") and
+  `text[i] - '0'` went NaN. When the RESULT type is numeric, char operands now lower to code
+  units (constant literals fold to the number; expressions read `charCodeAt(0)`), and
+  `(char)numeric` lowers to `String.fromCharCode` — previously the cast silently vanished.
+  `char + string` stays concatenation: its result type is string, so the branch never sees it.
+- **Dictionary enumeration.** A transpiled primitive-keyed `Dictionary` is a plain object — not
+  iterable — so `foreach` over one (and `new List<KeyValuePair<,>>(dict)`) emitted dead code.
+  Both now lower through `$eq.entries(obj, numericKeys)`: pairs that destructure as `[key, value]`
+  AND answer `.key`/`.value` (both C# consumption shapes), with numeric keys restored as numbers
+  (Object.entries strings them, and a stringified key turns the next `key + 1` into
+  concatenation). Record/struct-keyed dictionaries keep their `valueMap` lowering — the
+  conformance suite caught the wrap swallowing those, and only primitive keys qualify.
+- **Generic item annotations.** `new List<KeyValuePair<int,float>>(…)` annotated its `let` with
+  the bare C# name (`KeyValuePair[]`), which names nothing in TS; generic items now leave the
+  annotation to inference.

@@ -508,3 +508,24 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   layout bounds and clips always).
 - Hydration adopts `data-eq-*` framework markers from the client tree — SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
+
+## Spreadsheet — the editable grid (slice 1 of 4: the model)
+
+An Excel-usability spreadsheet is landing as a write-once component, built the way the code editor
+was: **the controller carries everything, the pixels come later**. Slice 1 is the model, shared
+verbatim across targets (`eQuantic.UI.Primitives/Sheet`):
+
+- `SheetDocument` — sparse cells (empty is absent), per-row/column sizes, logical extent.
+- `CellRef`/`SheetRange` — A1 addressing; the anchor/focus two-ended selection, in 2D. Cells key
+  by a packed int (`row × 16384 + col`, Excel's own column ceiling) because a record struct is a
+  fine C# dictionary key and a useless JS Map key.
+- `SheetController` — Excel's semantics as methods: arrows/Shift extend, Ctrl+arrow data-edge
+  jumps, Tab/Enter walking (and wrapping) inside a selection while the rectangle stands still
+  (active cell ≠ selection focus, deliberately), header band selections, cell edits, row/column
+  insert/delete/resize with sparse inverse-based undo/redo, and **TSV copy/paste that speaks
+  Excel's quoting** — interop with real Excel/Sheets is the clipboard dialect, so it is in the
+  model, tested, from day one.
+- Fences v1, stated: no formula engine, no per-cell formatting, no merges, no frozen panes.
+
+15 xunit tests pin the contract; the transpiled twin runs the same moves under vitest. Next
+slices: the `SheetSurface` node + virtualized grid render, in-cell editing, clipboard/Studio/a11y.

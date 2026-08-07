@@ -157,6 +157,34 @@ reach the process, which is a deploy-channel question, not a framework one.
 
 `Sdf.slang` (transliterating `Sdf.cs`) compiles offline via the embedded slangc into committed MSL + SPIR-V — SDF fragment plus the W4b **textured fragment** (texel `Load`, nearest by definition — rasters are device-scale, exact Reference parity). GPU↔CPU parity holds at **17/17 scenes** within the golden tolerance.
 
+## Accessibility — the semantics tree (M4 bridge v1, 2026-08-07)
+
+Photon draws its own pixels, so the OS sees one opaque view — without a semantics tree the app is
+INVISIBLE to a screen reader. The tree is now a first-class frame artifact:
+
+- **`SemanticsTree.Collect(frame)`** (shared, target-neutral) derives reading-order semantics from
+  the realized layout — page AND overlay layers, so dialogs are seen. Roles: StaticText, Button,
+  Link, TextField, CodeField, Slider (Adjustable), Image (labelled Icon). A control's inner text is
+  its accessible name (the web's `<button>text</button>` rule); a labelled `Icon` announces, an
+  unlabelled one is decoration. Identity is the layout PATH — the same identity presses, focus and
+  scroll use — because the tree is rebuilt every frame and references go stale.
+- **Scrolled-out content is included**, exactly like `FocusStop` and deliberately unlike pointer
+  hit regions: linear navigation reaches below the fold; clipping guards the pointer, not the reader.
+- **`PhotonHost.Semantics()`** exposes the tree; **`PhotonHost.ActivatePath(path)`** runs a control
+  the way a tap does (resolved out of the current frame's regions, refusing disabled).
+- **macOS bridge** (`PhotonAccessibility`): the content view answers `accessibilityChildren` with
+  `EQAXElement`s (an `NSAccessibilityElement` that can be pressed) — role, label, value, enabled,
+  y-flipped `accessibilityFrameInParentSpace`, the path as `accessibilityIdentifier`, and
+  `accessibilityPerformPress` routed through `ActivatePath`. Elements rebuild per query; the
+  previous batch is released.
+- **Proof**: `SemanticsTests` (8) pin order, naming, dialog visibility, disabled surfacing and the
+  activate action — plus the PARITY GATE `SemanticsMatchFocusStops`, which keeps the semantics walk
+  and the input walk from ever drifting apart. The window self-test prints the live AX answer
+  (`accessibility elements: 100 — first: AXButton "Back"` on the Studio gallery).
+- Web parity is native to the web realizer (real `<button>`/`aria-label`/placeholder) — nothing new
+  owed there. iOS (UIAccessibility) and Android (AccessibilityNodeInfo) consume this same tree when
+  their bridges land.
+
 ## Status
 
 Native suite: **301 tests, 74 goldens** (component pairs light+dark, mid-drag sheet states, texture coverage). The window runs the write-once showroom with real text, icons, menus and gestures. Next on this track: window resize (host viewport), image decode/upload, RHI extraction from the Metal spike's shape, Vulkan backend, iOS shell (NativeAOT gate).

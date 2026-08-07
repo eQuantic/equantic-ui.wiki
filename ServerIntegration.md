@@ -203,6 +203,33 @@ Limit worth knowing: the server's own C# (server actions, SSR bodies) still runs
 the eqc target refreshes the CLIENT. For server-side edits, run under `dotnet watch run`: .NET hot
 reload patches the running server in-process, and this pipeline keeps handling the client half.
 
+## The error overlay — a C# stack, because the developer wrote C#
+
+An uncaught error in development raises the Next.js-style modal — message, code frame, call stack —
+except the stack it shows is **C#**: `Screens/PaymentsPage.cs:441`, with the failing lines of the
+C# file rendered and highlighted. A minified JS stack is noise from a machine the developer never
+asked to meet.
+
+How it works: the browser walks the error's JS stack through TWO maps. The bundle's own `.js.map`
+lands in the TS intermediate (Bun does not compose input maps), and the eqc-generated `.ts.map`
+beside that intermediate lands in the C# — file, line, and the source text itself, embedded in the
+map, served in development at `/_equantic/src-map/{name}` and 404ing in production. Frames that
+cannot map all the way stay labeled `(js)` — a true statement about where mapping stopped beats a
+guessed C# line.
+
+It had been BUILT in June and had never run once, in four independent ways:
+
+| What | Why it was silent |
+|---|---|
+| the module installed itself via an import side effect | nothing ever imported it — it was never in the bundle |
+| the map fetch appended `.map` after the `?v=` cache-buster | 404 on every fetch, quietly, since the day it was written |
+| there was no second hop | even working, it would have shown TS — a language the dev also never wrote |
+| static helpers had no stage-one map at all | their emitter used a local builder the map generator never saw, and their branch returned before map generation ran |
+
+Precision today is MEMBER-level: the frame lands in the right file and on the containing member's
+line (the emitter records mappings per member, not per statement). Statement-level density is the
+natural next pass.
+
 ## Server-Side Rendering (SSR)
 
 When SSR is enabled, the framework:

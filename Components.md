@@ -552,6 +552,11 @@ DOM; the browser build transpiles the very same sources.
   the transpiled `SheetKeymap`, dblclick edits, copy/cut/paste ride the browser's own clipboard
   events in TSV.
 
+The gallery in **eQuantic Studio** (macOS) carries a Spreadsheet section — the same component the
+web serves at `/sheet`, its controller held in the section state so edits and undo survive
+rebuilds. The gallery walk drove the new page and flagged the real fence: columns past the pane's
+width are clipped, unreachable content until wide sheets get 2D scroll.
+
 Fences v1, stated: no formula engine, no per-cell formatting, no merges, no frozen panes; vertical
 virtualization only (columns materialize). Suites: 15 controller + 7 editing + 8 component xunit
 tests drive both axes of resize through the host; the transpiled twin runs the same moves under

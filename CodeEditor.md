@@ -330,6 +330,30 @@ They are the out channel to `Offset`'s in channel, and they are what makes any l
 without them the offset lives in the host and no component can ask. The first frame has neither and
 builds everything, which is right for a snippet; the second knows both and narrows.
 
+## The web half, actually run
+
+`CodeSurface` lowers to a focusable `div` with the caret and the selection bands as absolutely
+positioned children, and its `keydown` calls the SAME `CodeKeymap.Handle` the macOS host calls. The
+controller, the document, the tokenizers and the undo history underneath it are eqc output from the
+same C# — nothing in the browser path reimplements an editor behaviour, which is the only way the
+two targets cannot drift.
+
+`code-editor.spec.ts` drives it the way a browser does: a keydown with modifier flags, a pointerdown
+with client coordinates. It is the write-once proof for the editor, and writing it found five things
+that had shipped broken on web and worked natively:
+
+| What | Why it was silent |
+|---|---|
+| the keymap was read off a global nothing assigned | the surface simply took no keys |
+| `new CodeRange(caret)` left `focus` NULL | the `: this(caret, caret)` overload was dropped |
+| `CSharpLanguage : CurlyBraceLanguage` had no base | "tokenize is not a function", far from the declaration |
+| the base came through the barrel | `extends` dereferences while the module EVALUATES, so it was undefined |
+| `= [('(', ')'), …]` came out `null` | a collection default with elements was not translated |
+
+The lesson worth keeping: a path nobody has run is a path that does not work. The native half was
+tested from the first keystroke, and every one of these had been sitting in the web half since the
+component was written.
+
 ## Status
 
 | Layer | State |
@@ -344,6 +368,7 @@ builds everything, which is right for a snippet; the second knows both and narro
 | `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ shipped |
 | `CodeEditor` component (caret, selection, keyboard, mouse) | ✅ shipped |
 | `CodeKeymap` — one key mapping both targets call | ✅ shipped |
+| The web surface, driven by its own spec (`code-editor.spec.ts`) | ✅ shipped |
 | Find (⌘F), bracket matching, ranged decorations | ✅ shipped |
 | Virtualization — a window over the lines, both numbers from layout | ✅ shipped |
 

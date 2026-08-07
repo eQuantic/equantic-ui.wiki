@@ -168,6 +168,16 @@ regression RATCHETS a margin above today (256 KB / 200 commands / 33 ms alarm �
 loose so shared CI never flakes): tighten them as pooling lands; never loosen casually. The GPU
 half of the frame stays covered by parity goldens, not CI timing.
 
+### Allocation work (same day): 183 → 106 KB/frame
+
+Two safe wins: the **path-string cache** (a path is identity, so the host lends a dictionary that
+survives frames — steady state stops re-concatenating them) and the **reused DisplayListBuilder**
+(`Reset()` keeps buffer capacity; the macOS shell runs one builder per loop — worth 65 KB alone).
+Two bigger wins (a LayoutNode double-buffer pool, ArrayPool'd flex scratch) measured down to
+75 KB combined but were REVERTED: recycled trees need an explicit RealizeResult lifetime first —
+155 tests legitimately retain results across frames, and the goldens caught both experiments.
+`LayoutContext.Node` is the factory hook the future pool plugs into. Ratchet: 152 KB.
+
 ## IME — composition is the platform's text (M4, 2026-08-07)
 
 While a field holds the caret, the macOS shell hands key events to the PLATFORM's input context

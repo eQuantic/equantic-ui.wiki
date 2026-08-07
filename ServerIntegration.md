@@ -179,6 +179,30 @@ builder.Services.AddUI(options =>
 });
 ```
 
+## Hot reload (web)
+
+On in Development (or forced with `options.HotReload = true`): the server watches the app's `*.cs`,
+re-runs the SDK's own eqc target on a save, and tells every connected browser to refresh over SSE
+(`/_equantic/hmr`). ~5s from save to pixels with a warm MSBuild.
+
+It had shipped broken in three independent ways, each silent — found by driving the whole circuit
+in a real browser (the server half worked; the browser half had never been run):
+
+| What | Symptom |
+|---|---|
+| the refreshed page HYDRATED the stale SSR | it reloaded and showed the OLD pixels — the one thing you check. The SSR comes from the server's still-running assembly; only the JS was rebuilt. A reload triggered by hot reload now MOUNTS (renders client-side with the new code) instead of adopting the old DOM. |
+| the reload marker was only written when legacy `_state` existed | every write-once page (no `_state` bag) kept hydrating — same stale pixels |
+| `EventSource.onerror → close()` | any transient drop and hot reload was silently dead for that tab. Removed: the browser reconnects by itself, and abandons the prod 404 on its own. |
+
+Plus two robustness holes on the server: the parked SSE request never spoke (idle-dropped by Kestrel
+and proxies after a couple of minutes — a `: ping` comment now flows every 20s), and the rebuild
+read its pipes only after waiting (a failure with >64KB of output deadlocked until the 2-minute
+timeout — the pipes are read concurrently now, and a successful rebuild logs its duration).
+
+Limit worth knowing: the server's own C# (server actions, SSR bodies) still runs the old assembly —
+the eqc target refreshes the CLIENT. For server-side edits, run under `dotnet watch run`: .NET hot
+reload patches the running server in-process, and this pipeline keeps handling the client half.
+
 ## Server-Side Rendering (SSR)
 
 When SSR is enabled, the framework:

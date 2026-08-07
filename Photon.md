@@ -157,6 +157,17 @@ reach the process, which is a deploy-channel question, not a framework one.
 
 `Sdf.slang` (transliterating `Sdf.cs`) compiles offline via the embedded slangc into committed MSL + SPIR-V — SDF fragment plus the W4b **textured fragment** (texel `Load`, nearest by definition — rasters are device-scale, exact Reference parity). GPU↔CPU parity holds at **17/17 scenes** within the golden tolerance.
 
+## Performance harness — the promises get numbers (W7, 2026-08-07)
+
+`PerfHarnessTests` measures what the definition of done promises ("120 Hz, zero steady-state
+allocations, budgets met") instead of assuming it. On a dashboard-shaped scene (24 cards + a
+loop-motion strip), per steady-state frame: **183 KB allocated** (~22 MB/s gen0 pressure at
+120 Hz — the arena/pooling target, now with a number), **146 draw commands**, **realize p50
+0.23 ms / p95 0.32 ms** against the 8.33 ms budget (M-series baseline). Ceilings are pinned as
+regression RATCHETS a margin above today (256 KB / 200 commands / 33 ms alarm — time deliberately
+loose so shared CI never flakes): tighten them as pooling lands; never loosen casually. The GPU
+half of the frame stays covered by parity goldens, not CI timing.
+
 ## IME — composition is the platform's text (M4, 2026-08-07)
 
 While a field holds the caret, the macOS shell hands key events to the PLATFORM's input context

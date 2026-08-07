@@ -157,6 +157,30 @@ reach the process, which is a deploy-channel question, not a framework one.
 
 `Sdf.slang` (transliterating `Sdf.cs`) compiles offline via the embedded slangc into committed MSL + SPIR-V — SDF fragment plus the W4b **textured fragment** (texel `Load`, nearest by definition — rasters are device-scale, exact Reference parity). GPU↔CPU parity holds at **17/17 scenes** within the golden tolerance.
 
+## IME — composition is the platform's text (M4, 2026-08-07)
+
+While a field holds the caret, the macOS shell hands key events to the PLATFORM's input context
+(`NSTextInputClient` — the view conforms, registered at runtime like every other override):
+
+- A dead key or a CJK method composes over several keystrokes as **marked text**: held by the host
+  (`SetMarkedText`), rendered INLINE at the caret with an underline, while the field's VALUE stays
+  untouched. Commit (`CommitText`) enters the field through the same door every keystroke uses;
+  cancel leaves the field exactly as it was. Composing over a selection replaces it — the same rule
+  typing has. An obscured field composes blind (echoing the composition would echo the secret).
+- Editing keys come BACK from the input context as selectors (`doCommandBySelector:`) and re-enter
+  through the same `OnKey` door, re-spelled to DOM names — Backspace, arrows (with Shift/Alt
+  variants), Home/End, Escape. Command/Control chords never enter the context: ⌘A/⌘C/⌘Z belong to
+  the app.
+- `firstRectForCharacterRange` anchors the candidate window at the CARET (host `CaretRect()` →
+  y-flip → view → window → screen), so the CJK picker appears under the composition.
+- Proof: 8 `ImeCompositionTests` at the host (dead-key sequence, cancel, compose-over-selection,
+  caret-riding, ranges, focus-loss drops composition) and the window self-test drives the REAL
+  registered selectors (`setMarkedText:` → `insertText:`) against the ⌘K search field:
+  `ime probe: marked '´' → committed`. What only human fingers can prove is the system INVOKING
+  those methods — type `option+e e` in any Studio field to see `é` compose.
+- Fence: code surfaces compose blind for now (commit works; the editor's face lives in its child's
+  render, which has no style channel for a marked run yet).
+
 ## Accessibility — the semantics tree (M4 bridge v1, 2026-08-07)
 
 Photon draws its own pixels, so the OS sees one opaque view — without a semantics tree the app is

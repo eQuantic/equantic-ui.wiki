@@ -14,6 +14,23 @@ as GPU pixels on native and as DOM on the web.
 
 ---
 
+## One grid, and a caret you can see
+
+The caret and the selection band are placed by arithmetic — `contentTop + line × lineHeight`,
+`contentLeft + column × columnWidth` — which only works while EVERY part of the editor agrees on
+those numbers. Three rules keep them agreeing, each of them a bug that shipped once:
+
+- **One measurement.** `CodeEditor` measures the grid and hands it to `CodeBlock` (`Metrics`), which
+  never measures its own. Two measurements drift the moment the two halves are built with contexts
+  that differ, and a caret then sits between lines.
+- **The marks' ink rides the node** (`CaretColor` / `SelectionColor`), not the realizer. An editor on
+  an inverse slab writes with an ink of its own; painted from the page theme, a caret is invisible on
+  exactly the surface people type into. Only the blink and the focus gate are stylesheet mechanics —
+  500ms per phase, the same the native host blinks from its own clock.
+- **Measure with a font CSS can parse.** `FontWeight` lowers to a member name; a canvas given
+  `regular 11.5px …` keeps `10px sans-serif` and answers with a proportional advance, silently.
+
+
 ## The pieces
 
 | Type | What it is |

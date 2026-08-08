@@ -2,6 +2,16 @@
 
 The compiler is the core component that enables the magic of **eQuantic.UI**. It transforms C# semantics into efficient and readable TypeScript code.
 
+Correctness is held by a **differential conformance suite**: the same C# is evaluated in .NET and in the embedded Bun, and the two answers must agree. Anything the compiler cannot faithfully translate is a **build error with a location** (the `EQ2xxx` diagnostics) — never silent wrongness.
+
+## 🛡️ Boundaries (Server vs Client)
+
+To keep browser code honest, the compiler enforces strict boundaries — inspired by **Next.js** (Server/Client split) and **Flutter** (constraints) — and validates them _before_ emitting JS:
+
+- **Client components** (`StatefulComponent` / `StatelessComponent`): UI logic, state management, `System.Linq`, basic types (`string`, `int`, `DateTime`).
+- **Forbidden on the client**: `System.IO`, direct `System.Net.Http`, blocking `.Wait()` — `File.ReadAllText()` in a component body is a build error.
+- **The bridge**: data fetching goes through methods annotated with `[ServerAction]` (RPC style) — see [Security & Server Actions](Security).
+
 ## 🛠️ Compiler Components
 
 ### 1. TypeScriptEmitter
@@ -95,8 +105,7 @@ Currently, the compiler supports a wide range of C# constructs:
 A component is not the only C# a page needs. The document model behind an editor, a small state
 machine, a parser — none of them are components, and all of them have to run on both targets. They
 transpile the same way, as their own modules, and the rules below are what makes the emission
-CHECKED rather than merely present. Every one of them was found by running a real model
-(the code editor's, ~1500 lines) through the compiler and reading what came out.
+CHECKED rather than merely present.
 
 ### Ranges are slices
 
@@ -136,6 +145,28 @@ is written. `out _` assigns nothing.
 constructor can say which — `new List<string>(other.Count)` is an empty list sized ahead,
 `new List<string>(other)` is a copy. The first emits `[]`, the second `[...other]`.
 
+### Char arithmetic computes on code units
+
+A C# `char` in `+ - * / %` promotes to int and computes on the code unit, while a transpiled char
+is a 1-length string. When the RESULT type is numeric, char operands lower to code units (constant
+literals fold to the number; expressions read `charCodeAt(0)`), so `text[i] - '0'` is the digit and
+`'A' + col` is a number, exactly as in .NET. `(char)numeric` lowers to `String.fromCharCode`.
+`char + string` stays concatenation: its result type is string, so the numeric branch never sees it.
+
+### Dictionaries enumerate as pairs
+
+A transpiled primitive-keyed `Dictionary` is a plain object — not iterable — so `foreach` over one
+(and `new List<KeyValuePair<,>>(dict)`) lowers through `$eq.entries(obj, numericKeys)`: pairs that
+destructure as `[key, value]` AND answer `.key`/`.value` (both C# consumption shapes), with numeric
+keys restored as numbers (`Object.entries` strings them, and a stringified key would turn the next
+`key + 1` into concatenation). Record/struct-keyed dictionaries keep their `valueMap` lowering —
+only primitive keys take this path.
+
+### Generic item annotations defer to inference
+
+`new List<KeyValuePair<int,float>>(…)` cannot annotate its `let` with the bare C# name
+(`KeyValuePair[]` names nothing in TS); generic items leave the annotation to inference.
+
 ### Statics initialise LAZILY
 
 The shared library's modules import each other through one barrel, so a static field initialised at
@@ -158,13 +189,13 @@ introduce a name the module cannot resolve:
 | a name nothing can verify | `any` — a wrong type is worse than an open one |
 
 Records carry the same rules, plus their static fields and their computed properties (a record is a
-value with BEHAVIOUR — emitting only its positional members threw the behaviour away).
+value with BEHAVIOUR, not just its positional members).
 
 ### The library IS its directory
 
-Both the transpiled set and the runtime's export barrel are generated from the source directory.
-A hand-kept roster had already fallen thirteen components behind: each of them transpiled, embedded
-in `runtime.js`, and then failed to import.
+Both the transpiled set and the runtime's export barrel are generated from the source directory —
+never from a hand-kept roster, so the embedded library can never drift from the code it is built
+from.
 
 ## 📝 Conversion Example
 

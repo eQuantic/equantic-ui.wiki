@@ -6,8 +6,8 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 ### 📱 Native & Write-Once (Track N)
 
-- [Write-Once Components](WriteOnceComponents) - THE architecture (since the 2026-07-31 legacy excision): 28 components, one vocabulary, two realizers.
-- [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), the macOS window shell, 17/17 Metal parity.
+- [Write-Once Components](WriteOnceComponents) - THE architecture: one vocabulary, two realizers — the same class on web and native.
+- [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), Metal + Vulkan backends, the macOS/iOS/Android shells.
 - [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 
@@ -15,8 +15,8 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 
 - [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
-- [Components](Components) - ⚠️ LEGACY page (the old web library was excised) — see [Write-Once Components](WriteOnceComponents).
-- [Styling](Styling) - ⚠️ LEGACY page — styling is now CSS-free typed C# (see [DesignSystem](DesignSystem)).
+- [Components](Components) - The component catalog: actions, surfaces, navigation, overlays, the recycling ListView, the Spreadsheet grid.
+- [Styling](Styling) - Typed C# styling, the low-level HTML escape hatch, and build-time Tailwind.
 
 ### ⚙️ Compilation Engine
 
@@ -24,7 +24,6 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 - [Compile-Time Evaluation](CompileTimeEvaluation) - Zero-overhead abstractions with symbolic compilation.
 - [Supported C# Features](SupportedFeatures) - Detailed matrix of supported language features and APIs.
 - [External Type Resolution](ExternalTypeResolution) - How the compiler resolves classes defined in external files.
-- [Compiler Evolution](CompilerEvolution) - The history of changes and improvements in code generation.
 - [Build Flow](BuildFlow) - How the compilation pipeline works with zero external dependencies.
 
 ### ⚡ Runtime & Performance
@@ -44,12 +43,11 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 - [Image Optimization](Image) - Next.js-style server-side image optimization (resize, WebP, caching).
 - [Charts](Charts) - Chart.js and ApexCharts integration.
 - [Icons](Icons) - Lucide, Tabler, Heroicons, and more.
-- [Tailwind Updates](TailwindUpdates) - Theme package enhancements and dark mode.
 
 ### 🚀 Development Guide
 
 - [Debugging & Development Tools](Debug) - Professional debugging with logger and error overlay.
-- [Project Roadmap](Roadmap) - What has been achieved and what's next.
+- [Project Roadmap](Roadmap) - What's ahead.
 
 ---
 

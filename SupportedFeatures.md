@@ -8,8 +8,6 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 >
 > ⚠️ **Partial Support**: Works with caveats or minor differences.
 >
-> 🚧 **Planned**: On the roadmap.
->
 > ❌ **Not Supported**: fundamentally incompatible logic (e.g., blocking I/O, unsafe pointers).
 
 ---

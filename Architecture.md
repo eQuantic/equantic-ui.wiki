@@ -1,7 +1,7 @@
-# eQuantic.UI - Architecture & Implementation Plan
+# eQuantic.UI - Architecture
 
 > [!NOTE]
-> This page describes the **web** pipeline. Since July 2026 the framework also targets **native mobile** through the same component sources — see [Write-Once Components](WriteOnceComponents) for the shared architecture and [Photon](Photon) for the GPU engine.
+> This page describes the **web** pipeline. The framework also targets **native** (macOS/iOS/Android) through the same component sources — see [Write-Once Components](WriteOnceComponents) for the shared architecture and [Photon](Photon) for the GPU engine.
 
 ## Overview
 
@@ -486,31 +486,9 @@ class ServerActionsClient {
 }
 ```
 
-### 3.3 Advanced: SignalR for Real-Time (Planned)
+### 3.3 Real-Time Push — Scope
 
-> **Note:** `[ServerEvent]` is a planned feature. Currently, SignalR is used internally for hot reload. Real-time push from server to client will be added in a future release.
-
-Conceptual design for cases needing server push:
-
-```csharp
-[Page("/chat")]
-public class ChatPage : StatefulComponent
-{
-    [ServerAction]
-    public async Task SendMessage(string message)
-    {
-        // Broadcast to all connected
-        await Clients.All.SendAsync("ReceiveMessage", message);
-    }
-
-    [ServerEvent("ReceiveMessage")] // Subscribe to SignalR event (planned)
-    public void OnMessageReceived(string message)
-    {
-        // Updates UI automatically
-        SetState(() => _messages.Add(message));
-    }
-}
-```
+The current release does not include a `[ServerEvent]` subscription model: Server Actions are request/response. SignalR services are registered and used internally by the framework; real-time server→client push is on the [Roadmap](Roadmap).
 
 ### 3.4 Asset Management
 
@@ -656,22 +634,9 @@ app.MapUI();  // Auto-discovery via [Page] attributes + SPA fallback
 app.Run();
 ```
 
-### 5.3 Navigation (Client-Side) (Planned)
+### 5.3 Navigation (Client-Side)
 
-> **Note:** A typed `Navigator` API is planned. Currently, client-side navigation is handled by the runtime router automatically via link clicks and the `Link` component.
-
-Conceptual design:
-
-```csharp
-public class MyComponent : StatefulComponent
-{
-    private void NavigateToProfile()
-    {
-        // Client-side navigation (SPA) - planned
-        Navigator.Push("/user/123");
-    }
-}
-```
+Client-side navigation is handled by the runtime router: link clicks and the `Link` component navigate without a reload, with typed route params, guards, prefetch and scroll restoration. A typed programmatic `Navigator` API is not part of the current release.
 
 ---
 
@@ -757,7 +722,7 @@ dotnet publish -c Release
    ↓
 3. MSBuild task recompiles Counter.cs → Counter.js
    ↓
-4. File watcher notifies browser (WebSocket)
+4. File watcher notifies browser (SSE — `/_equantic/hmr`)
    ↓
 5. Browser fetches updated Counter.js
    ↓
@@ -768,68 +733,9 @@ dotnet publish -c Release
 
 ---
 
-## 7. Implementation Phases
+## 7. Technical Decisions
 
-### Phase 1: Core Foundation (Weeks 1-4)
-
-**Week 1-2: Compiler Core**
-
-- [ ] Roslyn-based C# parser
-- [ ] AST → JavaScript code generator
-- [ ] Basic Component compilation (Container, Text, Button)
-- [ ] MSBuild task integration
-
-**Week 3-4: Runtime & Server**
-
-- [ ] JavaScript runtime (Virtual DOM minimal)
-- [ ] State management
-- [ ] ASP.NET Core middleware
-- [ ] Page routing system
-- [ ] HTML generation
-
-**Deliverable:** Counter app working end-to-end
-
-### Phase 2: Advanced Features (Weeks 5-8)
-
-**Week 5-6: Server Actions**
-
-- [ ] `[ServerAction]` attribute detection
-- [ ] Server Actions middleware
-- [ ] Client-server bridge
-- [ ] Type-safe serialization
-
-**Week 7-8: Code Splitting & Optimization**
-
-- [ ] Bundle strategy implementation
-- [ ] Lazy loading
-- [ ] Tree-shaking
-- [ ] Minification
-
-**Deliverable:** TodoList app with server actions
-
-### Phase 3: Developer Experience (Weeks 9-12)
-
-**Week 9-10: Tooling**
-
-- [ ] `dotnet new` templates
-- [ ] CLI commands
-- [ ] Hot reload
-- [ ] Error diagnostics
-
-**Week 11-12: Documentation & Samples**
-
-- [ ] Getting started guide
-- [ ] API reference
-- [ ] Sample applications
-- [ ] Migration guide (Blazor/WebForms)
-
-**Deliverable:** Public beta ready
-
----
-
-## 8. Technical Decisions
-
-### 8.1 Embedded Bun for TypeScript Compilation
+### 7.1 Embedded Bun for TypeScript Compilation
 
 **Decision: Use Bun as Embedded Build Tool**
 
@@ -862,6 +768,9 @@ dotnet build
     ↓
 MSBuild Task: CompileEQuanticUI
     ↓
-1. C# Roslyn Parser
-   - Parse Pages/**/*.cs
+1. C# Roslyn parse (Pages/**/*.cs + library sources)
+2. Generate TypeScript intermediate
+3. Embedded Bun bundles → wwwroot/_equantic/
 ```
+
+See [Build Flow](BuildFlow) for the full pipeline, step by step.

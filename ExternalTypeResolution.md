@@ -2,39 +2,8 @@
 
 ## Overview
 
-The eQuantic.UI compiler can now resolve types defined in external files within the same project. This enables components to reference models, DTOs, and other classes without requiring them to be in the same file.
+The eQuantic.UI compiler resolves types defined in external files within the same project. Components reference models, DTOs, and other classes without requiring them to be in the same file — the compiler works against the **full project Roslyn Compilation**, which includes all source files and references.
 
-## Problem
-
-Previously, the compiler used a minimal `SemanticModel` that only included the component file being compiled. This meant:
-
-❌ **Before**: Cannot reference external classes
-```csharp
-// Models/User.cs
-public class User
-{
-    public string Name { get; set; }
-    public string Email { get; set; }
-}
-
-// Pages/UserProfile.cs
-[Page("/profile")]
-public class UserProfile : StatefulComponent
-{
-    private User _currentUser; // ❌ Type 'User' not resolved - generates incorrect JavaScript
-
-    protected override HtmlNode Render()
-    {
-        return Text(_currentUser.Name); // ❌ _currentUser.Name conversion fails
-    }
-}
-```
-
-## Solution
-
-The compiler now supports passing the **full project Roslyn Compilation**, which includes all source files and references.
-
-✅ **After**: External classes work perfectly
 ```csharp
 // Models/User.cs
 public class User
@@ -55,6 +24,8 @@ public class UserProfile : StatefulComponent
     }
 }
 ```
+
+A full semantic model matters because member-access conversion depends on knowing the receiver's type: with it, `_currentUser.Name` lowers to `this._currentUser.name`; without it, the compiler cannot distinguish a property from a local or pick the right method mapping.
 
 ## API Usage
 
@@ -269,14 +240,10 @@ public void SemanticModel_WithProjectCompilation_CanResolveExternalTypes()
 
 See [ExternalTypeResolutionTests.cs](../tests/eQuantic.UI.Compiler.Tests/Services/ExternalTypeResolutionTests.cs) for complete test suite.
 
-## Backwards Compatibility
+## Modes
 
-The feature is **fully backwards compatible**:
-
-- Without `SetProjectCompilation()`: Works as before (isolated files only)
-- With `SetProjectCompilation()`: Gains full project type resolution
-
-No breaking changes to existing code.
+- Without `SetProjectCompilation()`: minimal compilation — each file is resolved in isolation
+- With `SetProjectCompilation()`: full project type resolution
 
 ## Performance
 
@@ -297,31 +264,12 @@ No breaking changes to existing code.
 
 3. **Generated code**: Auto-generated files in `obj/` are excluded to avoid conflicts.
 
-## Future Enhancements
-
-Potential improvements:
-
-- **Automatic detection**: Auto-discover .csproj from component file location
-- **Caching**: Cache compilations for faster repeated builds
-- **Incremental**: Support incremental compilation for changed files only
-- **Diagnostics**: Report type resolution failures with actionable errors
-
 ## Summary
 
-✅ **What's New**:
-- Components can reference classes from other files
-- Full type information available during compilation
-- Correct JavaScript generation for external type members
+- Components reference classes from other files; full type information is available during compilation, so JavaScript generation for external type members is correct.
+- The SDK build feeds the compiler the project's real assembly references (`--refs`), so receiver types resolve even across package boundaries.
 
-✅ **Benefits**:
-- Better code organization (models in separate files)
-- Type-safe property access
-- More accurate transpilation
-
-✅ **How to Use**:
 ```csharp
 var compilation = await ProjectCompilationHelper.GetProjectCompilationAsync(projectPath);
 compiler.SetProjectCompilation(compilation);
 ```
-
-✅ **Tests**: 294 tests passing (5 new external type tests)

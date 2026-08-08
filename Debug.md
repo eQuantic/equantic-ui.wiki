@@ -367,17 +367,17 @@ dotnet clean
 dotnet build -v:n  # Check for "Copying runtime.js" message
 ```
 
-### Theme Classes Missing in CSR
+### Theme Tokens Missing in CSR
 
-**Symptom**: Server-rendered HTML has full theme classes, but client-side doesn't
+**Symptom**: Server-rendered HTML is themed, but client-side rendering isn't
 
-**Root Cause**: `__registerTheme()` not called or theme provider not initialized
+**Root Cause**: the theme bridge blob was not adopted at boot
 
 **Solution**:
 
 1. Verify runtime.js loads before component scripts
 2. Check browser console for `[eQuantic.UI] Boot process started`
-3. Inspect `window.__themes` in console - should contain theme definitions
+3. Inspect `window.__EQ_THEME__` in console - should contain the serialized theme
 
 ### Source Maps Not Working
 
@@ -434,7 +434,7 @@ Before reporting issues:
 - [ ] Check browser console for errors
 - [ ] Verify `window.__EQ_DEV__` is true (dev) or false (prod)
 - [ ] Confirm runtime.js loads (Network tab)
-- [ ] Check for theme registration (`window.__themes`)
+- [ ] Check the theme bridge blob (`window.__EQ_THEME__`)
 - [ ] Test with browser cache disabled
 - [ ] Try in incognito/private mode
 - [ ] Compare SSR HTML with CSR HTML

@@ -49,7 +49,7 @@ Unlike frameworks that recreate the entire DOM, the eQuantic.UI `Reconciler` com
 
 ## 🗝️ Keyed Identity
 
-With the introduction of **Keyed Diffing**, the reconciler now supports the `key` property.
+The reconciler supports **Keyed Diffing** through the `key` property.
 
 - If two nodes in different positions have the same key, the framework understands that the element has been moved, preserving the browser's internal state (such as the cursor position in an input or the scroll state).
 
@@ -107,23 +107,10 @@ In production builds:
 - Only `logger.warn()` and `logger.error()` output to console
 - Minimal runtime overhead (~49KB gzipped)
 
-## 🎨 Theme System
+## 🎨 Theme Bridge
 
-The runtime includes a theme registration system that allows components to register CSS class mappings:
-
-```javascript
-window.__registerTheme('Button', {
-  variants: {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700',
-    secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300',
-    // ...
-  },
-  sizes: {
-    small: 'px-2 py-1 text-sm',
-    medium: 'px-4 py-2 text-base',
-    // ...
-  }
-});
-```
-
-Themes are resolved during the boot process and applied by the ServiceProvider.
+The app's theme is typed C# on the server (`IAppTheme`, selected via `UseTheme` — see
+[DesignSystem](DesignSystem)). The server serializes the selected theme into
+`window.__EQ_THEME__` next to the boot config, and the runtime's theme bridge
+(`shared/theme-bridge.ts`) adopts it at boot — so SSR pixels and client lowering resolve the
+same tokens, and a runtime light/dark switch flips one `color-scheme` declaration.

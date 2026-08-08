@@ -55,7 +55,7 @@ column zero when the caret is already there.
 
 ## Languages
 
-Shipped: **C#**, **TypeScript/JavaScript**, **Python**, **JSON**, **XML** (and `.csproj`/`.plist`
+Included: **C#**, **TypeScript/JavaScript**, **Python**, **JSON**, **XML** (and `.csproj`/`.plist`
 with it), and plain text as the fallback that always renders.
 
 ```csharp
@@ -330,7 +330,7 @@ They are the out channel to `Offset`'s in channel, and they are what makes any l
 without them the offset lives in the host and no component can ask. The first frame has neither and
 builds everything, which is right for a snippet; the second knows both and narrows.
 
-## The web half, actually run
+## The web half
 
 `CodeSurface` lowers to a focusable `div` with the caret and the selection bands as absolutely
 positioned children, and its `keydown` calls the SAME `CodeKeymap.Handle` the macOS host calls. The
@@ -338,41 +338,29 @@ controller, the document, the tokenizers and the undo history underneath it are 
 same C# — nothing in the browser path reimplements an editor behaviour, which is the only way the
 two targets cannot drift.
 
-`code-editor.spec.ts` drives it the way a browser does: a keydown with modifier flags, a pointerdown
-with client coordinates. It is the write-once proof for the editor, and writing it found five things
-that had shipped broken on web and worked natively:
+`code-editor.spec.ts` drives the surface the way a browser does: a keydown with modifier flags, a
+pointerdown with client coordinates. It is the write-once proof for the editor — every behaviour
+the native host asserts is exercised on the web path too.
 
-| What | Why it was silent |
+## What the editor includes
+
+| Layer | |
 |---|---|
-| the keymap was read off a global nothing assigned | the surface simply took no keys |
-| `new CodeRange(caret)` left `focus` NULL | the `: this(caret, caret)` overload was dropped |
-| `CSharpLanguage : CurlyBraceLanguage` had no base | "tokenize is not a function", far from the declaration |
-| the base came through the barrel | `extends` dereferences while the module EVALUATES, so it was undefined |
-| `= [('(', ')'), …]` came out `null` | a collection default with elements was not translated |
+| Document, positions, ranges | ✅ |
+| Tokenizers (C#, TS/JS, Python, JSON, XML, text) | ✅ |
+| Incremental highlighter | ✅ |
+| Undo/redo with coalescing | ✅ |
+| Controller: typing, pairs, indent, comment, motion, find, bracket match | ✅ |
+| IDE contracts: completion, hover, folds, diagnostics, decorations, gutter | ✅ |
+| `CodeBlock` component (read-only pixels, gutter, markers, decorations) | ✅ |
+| `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ |
+| `CodeEditor` component (caret, selection, keyboard, mouse) | ✅ |
+| `CodeKeymap` — one key mapping both targets call | ✅ |
+| The web surface, driven by its own spec (`code-editor.spec.ts`) | ✅ |
+| Find (⌘F), bracket matching, ranged decorations | ✅ |
+| Virtualization — a window over the lines, both numbers from layout | ✅ |
 
-The lesson worth keeping: a path nobody has run is a path that does not work. The native half was
-tested from the first keystroke, and every one of these had been sitting in the web half since the
-component was written.
-
-## Status
-
-| Layer | State |
-|---|---|
-| Document, positions, ranges | ✅ shipped |
-| Tokenizers (C#, TS/JS, Python, JSON, XML, text) | ✅ shipped |
-| Incremental highlighter | ✅ shipped |
-| Undo/redo with coalescing | ✅ shipped |
-| Controller: typing, pairs, indent, comment, motion, find, bracket match | ✅ shipped |
-| IDE contracts: completion, hover, folds, diagnostics, decorations, gutter | ✅ shipped |
-| `CodeBlock` component (read-only pixels, gutter, markers, decorations) | ✅ shipped |
-| `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ shipped |
-| `CodeEditor` component (caret, selection, keyboard, mouse) | ✅ shipped |
-| `CodeKeymap` — one key mapping both targets call | ✅ shipped |
-| The web surface, driven by its own spec (`code-editor.spec.ts`) | ✅ shipped |
-| Find (⌘F), bracket matching, ranged decorations | ✅ shipped |
-| Virtualization — a window over the lines, both numbers from layout | ✅ shipped |
-
-The model, the surface and the finish are covered by 69 tests in `eQuantic.UI.Native.Engine.Tests`
+The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`) — every behaviour above is asserted there, which is
 also the best place to read what the editor promises.
 

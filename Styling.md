@@ -1,94 +1,90 @@
 # eQuantic.UI Styling Architecture
 
-> [!WARNING]
-> **Outdated:** the Tailwind/CSS styling world below was **superseded** — styling is now CSS-free typed C# lowered by the atomic engine (see [DesignSystem](DesignSystem)). `eQuantic.UI.Tailwind` remains only as build-time CSS generation for apps that want utility classes in DynamicElement escapes.
-
 ## Core Philosophy
 
-**eQuantic.UI** aims to provide a **Flutter-inspired** developer experience (DX) while leveraging the full power of the **Modern Web** platform.
+**eQuantic.UI** provides a **Flutter-inspired** developer experience (DX) while leveraging the full
+power of each rendering target. The styling architecture is built on three pillars:
 
-The styling architecture is built on three pillars:
-
-1.  **Abstraction**: Components define _what_ to style, not _how_.
-2.  **Flexibility**: Tailwind CSS is the "Happy Path", but not the only path.
-3.  **Performance**: Compilation-time class generation, minimizing runtime CSS-in-JS overhead.
-
----
-
-## 1. The Core Abstraction (`eQuantic.UI.Core`)
-
-At the core, every visual component inherits from `HtmlElement`, exposing two standard properties:
-
-```csharp
-public abstract class HtmlElement : Component {
-    /// <summary>
-    /// Raw CSS classes (space-separated).
-    /// </summary>
-    public string ClassName { get; set; }
-
-    /// <summary>
-    /// Inline styles for dynamic values (e.g., coordinates, colors from DB).
-    /// </summary>
-    public Dictionary<string, string> Style { get; set; }
-}
-```
-
-This simple contract means **eQuantic.UI does not enforce any CSS framework**. It simply renders HTML attributes.
-
-### The `Theme` Concept
-
-To support multiple frameworks, we propose an `ITheme` interface in the Code:
-
-```csharp
-public interface ITheme {
-    string PrimaryButton { get; }
-    string Card { get; }
-    string Input { get; }
-}
-```
+1.  **Abstraction**: Components author _what_ to style — typed C# values, never CSS strings.
+2.  **One semantics, two targets**: the same style vocabulary drives dp values on native (Photon) and CSS on the web.
+3.  **Performance**: build-time class generation and deduplication — no CSS-in-JS runtime overhead.
 
 ---
 
-## 2. Tailwind CSS: The Default Implementation
+## 1. Styling Components — Typed C#, No CSS Plane
 
-We recommend **Tailwind CSS v4** as the standard implementation due to its utility-first nature, which aligns perfectly with component composition.
+Component styling is authored entirely in typed C# (`BoxStyle`, `StyleDiff`, design tokens) and
+lowered by the **atomic style engine**: every regular declaration becomes ONE deduplicated atomic
+class, byte-identical between SSR (C#) and hydration (TS); theme colors reference
+`var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
+positioning and transforms are all part of the vocabulary — zero JavaScript involved.
 
-### Integration Flow
+The full engine — laws, pseudo-states, size classes, the generated stylesheet — is documented in
+[DesignSystem](DesignSystem). The abstract vocabulary itself (`Box`, `Row`/`Column`, `Grid`,
+`Stack`, …) is documented in [Write-Once Components](WriteOnceComponents).
 
-1.  **Compiler**: Transpiles C# `ClassName="p-4"` directly to JS/HTML.
-2.  **Tailwind CLI**: Scans the **output folder** (`wwwroot/_equantic/**/*.js`) for class names.
-3.  **Browser**: Receives an optimized `.css` file.
+### Theming = providing an `IAppTheme`
 
-### Helper Package: `eQuantic.UI.Tailwind` (Proposed)
-
-Instead of hardcoding strings, users can use a helper library:
+Themes are typed C# too — colors as light/dark `ColorToken` pairs, type roles, shape scale,
+elevation — selected in one line and bridged SSR→client:
 
 ```csharp
-using static eQuantic.UI.Tailwind.Utility;
-
-new Button {
-    // Type-safe(ish) helpers
-    ClassName = Flex.Row + Gap(4) + Bg.Blue500 + Text.White
-};
+builder.Services.AddUI(options =>
+{
+    options.ScanAssembly(typeof(Program).Assembly)
+           .UseTheme(PhotonTheme.Instance);          // or MaterialTheme.FromSeed(color)
+});
 ```
 
-_Note: Strings are still preferred for developers familiar with Tailwind semantics._
+Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3,
+including dynamic color from a seed). Swap the theme and every component rebrands — server and
+client, web and native. Runtime light/dark switching is a service (`IThemeController`); see
+[DesignSystem](DesignSystem).
 
-### 2.1 Installation & Setup Guide
+---
 
-To use Tailwind with eQuantic.UI in a .NET project:
+## 2. The HTML Escape Hatch
 
-#### 1. Add Tailwind Package
+The low-level web layer (`eQuantic.UI.Core`) mirrors the DOM 1:1. Every `HtmlElement` exposes the
+attributes the browser has:
 
-Add the Tailwind integration package to your project:
+```csharp
+public abstract class HtmlElement : IComponent {
+    /// <summary>Raw CSS classes (space-separated).</summary>
+    public string? ClassName { get; set; }
+
+    /// <summary>Inline styles for dynamic values (e.g., coordinates, colors from DB).</summary>
+    public HtmlStyle? Style { get; set; }
+}
+```
+
+This contract means the web layer **does not enforce any CSS framework** — it renders HTML
+attributes. `DynamicElement` goes further and renders any tag with any attributes. Standard CSS
+classes from any stylesheet work natively:
+
+```csharp
+new DynamicElement("aside") { ClassName = "my-sidebar" }
+```
+
+---
+
+## 3. Tailwind CSS — Build-Time Utility CSS
+
+For app-authored markup that wants utility classes, the `eQuantic.UI.Tailwind` package generates
+the CSS **at build time** through the embedded Bun (`bun x @tailwindcss/cli`) — zero Node.js, zero
+npm, zero manual targets.
+
+### Setup
+
+#### 1. Add the package
 
 ```xml
-<PackageReference Include="eQuantic.UI.Tailwind" Version="0.1.1" />
+<PackageReference Include="eQuantic.UI.Tailwind" Version="*" />
 ```
 
-#### 2. Configure CSS Input
+#### 2. Create the CSS input
 
-Create `wwwroot/css/styles.css`:
+`src/styles.css` (the default input path):
 
 ```css
 @import "tailwindcss";
@@ -99,212 +95,63 @@ Create `wwwroot/css/styles.css`:
 }
 ```
 
-#### 3. Enable Tailwind in Your Project
+#### 3. Optionally override the paths
 
-The `eQuantic.UI.Tailwind` package automatically configures MSBuild targets. Just add this to your `.csproj`:
+The build targets default to `src/styles.css` → `wwwroot/css/app.css`. Override in the `.csproj`:
 
 ```xml
 <PropertyGroup>
-  <TailwindInputFile>wwwroot/css/styles.css</TailwindInputFile>
-  <TailwindOutputFile>wwwroot/css/app.css</TailwindOutputFile>
+  <TailwindInput>wwwroot/css/styles.css</TailwindInput>
+  <TailwindOutput>wwwroot/css/app.css</TailwindOutput>
 </PropertyGroup>
 ```
 
-#### 4. Reference in HTML
-
-In your `index.html` (served by the backend):
-
-```html
-<link href="/css/app.css" rel="stylesheet" />
-```
-
-> [!TIP]
-> **Zero External Dependencies**: The Tailwind CLI is bundled via Bun inside the NuGet packages. No Node.js, npm, or global installations required - just `dotnet build`.
-
----
-
-## 3. Extensibility & Other Frameworks
-
-Because `ClassName` is just a string, adapting to other frameworks is trivial. The user can create extension methods or a dedicated theme package.
-
-### Example: Bootstrap 5
-
-A user or a community package (`eQuantic.UI.Bootstrap`) could provide:
-
-```csharp
-public static class BootstrapTheme {
-    public const string BtnPrimary = "btn btn-primary";
-    public const string Card = "card p-3";
-}
-
-// Usage
-new Button { ClassName = BootstrapTheme.BtnPrimary, Text = "Click Me" }
-```
-
-### Example: Custom / Legacy CSS
-
-For legacy projects, standard CSS classes work natively:
-
-```csharp
-new Container { ClassName = "my-legacy-sidebar" }
-```
-
----
-
-## 4. Proposed Package Structure
-
-To maintain separation of concerns, we suggest splitting the styling helpers:
-
-| Package                   | Purpose                                                                       |
-| :------------------------ | :---------------------------------------------------------------------------- |
-| **eQuantic.UI.Core**      | Base definitions, `HtmlElement`, `ITheme` interface.                          |
-| **eQuantic.UI.Tailwind**  | (Recommended) Helpers, predefined design system matching basic specifictaion. |
-| **eQuantic.UI.Bootstrap** | (Optional) Token mapping for Bootstrap classes.                               |
-| **eQuantic.UI.Material**  | (Optional) Implementation of Material Design using CSS variables/classes.     |
-
-## 5. Global Styling & Configuration
-
-### Application Entry Point
-
-The specific theme implementation is configured within the `AddUI` block:
+#### 4. Wire the stylesheet into the shell
 
 ```csharp
 builder.Services.AddUI(options =>
 {
-    options.UseTailwind(); // or other theme extensions
+    options.UseTailwind();   // injects <link href="/css/app.css"> (cache-busted per build)
 });
 ```
 
-### Component Composition
+> [!TIP]
+> **Zero External Dependencies**: the Tailwind CLI runs through the Bun bundled inside the NuGet
+> packages. No Node.js, npm, or global installations required — just `dotnet build`.
 
-Developers are encouraged to create their own specialized components rather than repeating styles:
+### Dark mode with the `dark:` variant
+
+For Tailwind's class-based dark mode, `EnableTailwindDarkMode()` injects a lightweight boot script
+into the `<head>` that applies the `.dark` class on `<html>` before first paint (no flash of
+unstyled content), reading `localStorage` and falling back to the OS preference:
 
 ```csharp
-public class PrimaryButton : Button {
-    public PrimaryButton() {
-        ClassName = AppTheme.Primary + " px-4 py-2 rounded shadow";
-    }
-}
+options.ConfigureHtmlShell(shell => shell.EnableTailwindDarkMode());
 ```
 
-This brings the **"Component-First"** mindset of React/Flutter to the styling layer.
-
----
-
-## 6. Component Robustness Features
-
-eQuantic.UI components now include production-ready features comparable to industry-leading libraries like shadcn/ui.
-
-### 6.1 Compound Components
-
-Components support semantic composition patterns:
-
 ```csharp
-new Card {
-    Variant = CardVariant.Elevated,
-    Children = {
-        new CardHeader {
-            Children = {
-                new CardTitle { Text = "Title" },
-                new CardDescription { Text = "Description" }
-            }
-        },
-        new CardBody { /* content */ },
-        new CardFooter { /* actions */ }
-    }
-}
-```
-
-### 6.2 Granular Variants
-
-Multiple visual variants for different use cases:
-
-```csharp
-// Card variants
-new Card { Variant = CardVariant.Outline }    // Border only
-new Card { Variant = CardVariant.Elevated }   // Prominent shadow
-new Card { Variant = CardVariant.Ghost }      // Invisible container
-
-// Input variants
-new TextInput { /* ... */ }  // Uses theme.Input.GetVariant(Variant.Success)
-```
-
-### 6.3 Loading States
-
-Built-in loading indicators:
-
-```csharp
-new Button {
-    Text = "Submit",
-    Loading = isSubmitting,  // Shows spinner, disables button
-    OnClick = HandleSubmit
-}
-```
-
-### 6.4 Error States & Validation
-
-Comprehensive validation feedback:
-
-```csharp
-new FormField {
-    Label = "Email",
-    Required = true,
-    Error = validationError,
-    HelperText = "We'll never share your email",
-    Children = {
-        new TextInput { Type = "email" }
-    }
-}
-```
-
-### 6.5 Input Groups
-
-Combine inputs with addons:
-
-```csharp
-new InputGroup {
-    Children = {
-        new InputAddon { Text = "https://" },
-        new TextInput { Placeholder = "example.com" },
-        new Button { Text = "Go" }
-    }
-}
-```
-
-**See [Components](Components) for complete documentation.**
-
----
-
-## 7. Dark Mode Support
-
-eQuantic.UI includes native support for dark mode, fully integrated with Tailwind's `dark:` variant and the browser's system preference.
-
-### 7.1 How It Works
-
-The framework manages a `.dark` class on the `<html>` element. This state is:
-
-1.  **Initialized** via a lightweight script in the `<head>` to prevent flash of unstyled content (FOUC).
-2.  **Persisted** to `localStorage`.
-3.  **Synced** with system preferences by default.
-
-### 7.2 Component Support
-
-To support dark mode in your components, simply use the `dark:` prefix in your `ClassName`:
-
-```csharp
-new Container {
+new DynamicElement("div") {
     ClassName = "bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
 }
 ```
 
-### 7.3 Theme Initialization
+(Write-once components need none of this: their palette is authored as light/dark token pairs and
+the theme switch flips one `color-scheme` declaration — see [DesignSystem](DesignSystem).)
 
-The `AddUI` service automatically injects the necessary theme data and initialization scripts. If you are using a custom shell, ensure you have the `__EQUANTIC_THEME_DATA__` placeholder or include the `ThemeProvider` scripts manually.
+### Compile-time `TW` helpers
+
+The package ships typed helpers (`TW`, `TailwindClass`, `ClassBuilder`) whose calls are evaluated
+**at build time** into plain string literals — zero runtime cost. See
+[Compile-Time Evaluation](CompileTimeEvaluation) for the recognized patterns and how the
+evaluation works.
 
 ---
 
-## 8. Dynamic Highlight Themes (Prism.js)
+## 4. Package Roles
 
-For components like `CodeBlock`, the framework supports dynamic asset switching. The standard `CodeBlock` component automatically swaps between `prism.min.css` (light) and `prism-tomorrow.min.css` (dark) based on the active theme, ensuring syntax highlighting is always readable.
-
----
+| Package                  | Purpose                                                                        |
+| :----------------------- | :----------------------------------------------------------------------------- |
+| **eQuantic.UI.Primitives** | Typed styles, design tokens, the abstract vocabulary — the styling source of truth. |
+| **eQuantic.UI.Core**     | The DOM-mirror layer: `HtmlElement`, `ClassName`, `HtmlStyle`, `DynamicElement`. |
+| **eQuantic.UI.Web**      | The web realizer + atomic style engine (`StyleAtomizer`) + generated stylesheet. |
+| **eQuantic.UI.Tailwind** | Build-time utility CSS generation (embedded Bun) + `TW` compile-time helpers.  |

@@ -2,14 +2,14 @@
 
 The core promise of eQuantic.UI's multi-target story: **components are authored once, in C#, against an abstract vocabulary — and realized per target**: DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs" — literally the same class.
 
-> Living plan: `docs/SHARED-COMPONENTS-PLAN.md` in the main repo (layering, styling rules, migration log). This page is the overview.
+> This page is the architecture overview; the component catalog lives on the [Components](Components) page.
 
 ## The layers
 
 | Package | Role | Depends on |
 |---|---|---|
 | `eQuantic.UI.Primitives` | The shared foundation: colors, design tokens, typed styles, **abstract nodes**, component model | — (zero) |
-| `eQuantic.UI.Components` | The write-once component library (28 components) | Primitives only |
+| `eQuantic.UI.Components` | The write-once component library | Primitives only |
 | `eQuantic.UI.Web` | Web realizer: abstract tree → `HtmlElement`/DOM + CSS (SSR) + generated stylesheet | Core, Primitives |
 | `eQuantic.UI.Native.Components` | Native realizer: abstract tree → Photon display list | Primitives, Engine |
 | TS runtime (`@equantic/runtime`) | Client-side lowering (hydration) + embedded library modules | — |
@@ -47,10 +47,10 @@ Every design-system value on the client is **generated from the C# single source
 
 See [DesignSystem](DesignSystem).
 
-## The library (2026-07-31) — write-once is the ONLY architecture
+## The library — one library, written once
 
-The legacy web component library was **excised** (2026-07-31, −18,792 lines): `eQuantic.UI.Web.Components`, the old Core theme world and the Tailwind theme layer are gone. There is one library, written once.
+There is exactly ONE component library. Buttons, cards, inputs, navigation, overlays, lists, the
+recycling `ListView`, the `Spreadsheet` grid, the code editor — the full catalog, grouped and
+described, is on the [Components](Components) page.
 
-**28 components:** Button, IconButton, Card, Divider, Badge, Chip, ProgressBar, Avatar, Banner, Checkbox, Switch, RadioGroup, ListItem/List, Tabs, EmptyState, Skeleton, AppBar, BottomNavigation, TextInput, SearchField, Dialog, Toast, BottomSheet (drag-to-dismiss), Select, Menu, Popover, Tooltip (hover-revealed, zero JS), Drawer, Accordion, Table.
-
-Each ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard — SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipped alongside: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.
+Each component ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard — SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipping alongside the library: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.

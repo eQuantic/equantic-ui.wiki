@@ -6,9 +6,9 @@ This document explains eQuantic.UI's package architecture and the principles beh
 
 Each eQuantic.UI package is **self-contained** and manages its own artifacts. The SDK acts as an orchestrator that references other packages via NuGet's auto-generated properties.
 
-### The Problem We Solved
+### The Design Rationale
 
-**Anti-Pattern (Before):**
+**Anti-pattern the design rejects — the SDK embedding other packages' artifacts:**
 
 ```
 eQuantic.UI.Sdk.nupkg ❌
@@ -16,16 +16,14 @@ eQuantic.UI.Sdk.nupkg ❌
 └─ tools/StandardComponents/*.cs (copied from Components)
 ```
 
-**Problems:**
+**Why that shape fails:**
 
 - **Tight Coupling**: SDK has direct knowledge of Runtime and Components internals
 - **Version Conflicts**: Consumer installs Runtime 0.1.3 but SDK contains embedded 0.1.2 artifacts
 - **Artifact Duplication**: Same files exist in multiple packages
 - **Inflexible**: Can't independently update Runtime or Components without republishing SDK
 
-### The Solution: Self-Contained Packages
-
-**Correct Architecture (After):**
+### The Architecture: Self-Contained Packages
 
 ```
 eQuantic.UI.Runtime.nupkg ✅

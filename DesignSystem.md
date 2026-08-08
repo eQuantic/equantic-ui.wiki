@@ -1,6 +1,6 @@
 # Photon Design System
 
-The design system behind the [write-once components](WriteOnceComponents): a complete token/component specification (authored with Claude Design, preserved in-repo at `docs/design/Photon-Design-System.dc.html` — the source of truth) implemented as **typed C# tokens** in `eQuantic.UI.Primitives` and consumed by every realization target.
+The design system behind the [write-once components](WriteOnceComponents): a complete token/component specification (preserved in-repo at `docs/design/Photon-Design-System.dc.html` — the source of truth) implemented as **typed C# tokens** in `eQuantic.UI.Primitives` and consumed by every realization target.
 
 ## Token layers (§01–§09)
 
@@ -17,7 +17,7 @@ The design system behind the [write-once components](WriteOnceComponents): a com
 
 It reaches components through `ComponentContext.Density`, the same door the theme comes through, so no `Build` signature changed. Who decides is the target: the macOS shell says `Compact`; the web boot reads `(pointer: fine)`.
 
-> **The ladder lives in the token layer, always.** Four components once kept a private copy of their own size table (`Avatar`, `IconButton`, `Switch`, `Checkbox`/`RadioGroup`) — and a copy cannot follow anything: they stayed thumb-sized after the window went dense. `Sizing.Avatar(size)` and the selection rungs exist so a caller reads the same number the component draws.
+> **The ladder lives in the token layer, always.** A component never keeps a private copy of its own size table — a copy cannot follow the density the target asks for. `Sizing.Avatar(size)` and the selection rungs exist so a caller reads the same number the component draws.
 
 ## Spec fidelity is tested, not aspired to
 
@@ -42,7 +42,7 @@ The same rule powers hydration: SSR (C# realizer) and client lowering (TS) are h
 
 A curated `Icons` enum (16 glyphs and growing) with the path data living **once** in the C# `IconRegistry` (24×24 single-path alpha masks): the web emits inline `<svg fill="currentColor">` (the tint rides the color token exactly like text), the TS side consumes the generated module, and the future native glyph atlas rasterizes from the same registry. Outline ↔ filled are distinct glyphs; icons ignore Dynamic Type.
 
-## Styling without CSS — the atomic engine (Track S, 2026-07-30)
+## Styling without CSS — the atomic engine
 
 Authoring is 100% typed C# (`BoxStyle`, `StyleDiff`, tokens) — there is no CSS plane. Three laws govern the web realization:
 

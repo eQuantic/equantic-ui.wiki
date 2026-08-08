@@ -11,7 +11,8 @@ builder.Services.AddUI(options =>
 {
     options.ScanAssembly(typeof(Program).Assembly)
            .WithSsr()
-           .UseTailwind()              // Theme
+           .UseTheme(PhotonTheme.Instance)  // Write-once theme
+           .UseTailwind()              // Utility CSS (build-time)
            .UseLucideIcons()           // Icons
            .UseChartJs()               // Charts
            .UseApexCharts()            // Charts
@@ -46,7 +47,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerActionRegistry` - Scans assemblies for `[ServerAction]` methods
 - `IServerActionAuthorizationService` - Authorization for server actions
 - `IServerRenderingService` - SSR rendering engine
-- `IAppTheme` - Default eQuantic theme (overridden by `AddTailwind()`)
+- `IAppTheme` - The selected write-once theme (`UseTheme(...)`; PhotonTheme by default — see [DesignSystem](DesignSystem))
 - `IComponentAssetProvider<T>` - Auto-scanned from assemblies (see [Assets](Assets))
 - SignalR services
 
@@ -132,7 +133,7 @@ determinate frame (`height: 100dvh; display: grid`, children `min-height: 0`), t
 the native window — is emitted by the shell template itself, before app styles. An APP page (root
 `Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page (auto-height
 root) overflows the frame and the body scrolls as it always did. An app can still override the
-rule deliberately; it can no longer wipe it by accident.
+rule deliberately; it cannot wipe it by accident.
 
 ## Middleware
 
@@ -163,6 +164,10 @@ for everything else.
 ```csharp
 app.MapUI();
 ```
+
+On the client, navigation is a full SPA router: no-reload navigation, typed route params,
+persistent layout via reconcile-on-navigate, guards, prefetch and scroll restoration — verified
+end-to-end by the Playwright suite.
 
 The fallback answers an unknown route with a **true HTTP 404** — never a 200 that merely looks
 like one — so crawlers and monitors learn the truth. What renders with that status:
@@ -218,23 +223,18 @@ On in Development (or forced with `options.HotReload = true`): the server watche
 re-runs the SDK's own eqc target on a save, and tells every connected browser to refresh over SSE
 (`/_equantic/hmr`). ~5s from save to pixels with a warm MSBuild.
 
-It had shipped broken in three independent ways, each silent — found by driving the whole circuit
-in a real browser (the server half worked; the browser half had never been run):
+Behaviors that make the circuit reliable:
 
-| What | Symptom |
-|---|---|
-| the refreshed page HYDRATED the stale SSR | it reloaded and showed the OLD pixels — the one thing you check. The SSR comes from the server's still-running assembly; only the JS was rebuilt. A reload triggered by hot reload now MOUNTS (renders client-side with the new code) instead of adopting the old DOM. |
-| the reload marker was only written when legacy `_state` existed | every write-once page (no `_state` bag) kept hydrating — same stale pixels |
-| `EventSource.onerror → close()` | any transient drop and hot reload was silently dead for that tab. Removed: the browser reconnects by itself, and abandons the prod 404 on its own. |
+- A reload triggered by hot reload **MOUNTS** (renders client-side with the new code) instead of
+  hydrating — the SSR still comes from the server's running assembly, so adopting the old DOM
+  would show the old pixels.
+- The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
+  parked request alive; the browser's own `EventSource` reconnection handles transient drops.
+- The rebuild reads its output pipes concurrently and logs its duration.
 
-Plus two robustness holes on the server: the parked SSE request never spoke (idle-dropped by Kestrel
-and proxies after a couple of minutes — a `: ping` comment now flows every 20s), and the rebuild
-read its pipes only after waiting (a failure with >64KB of output deadlocked until the 2-minute
-timeout — the pipes are read concurrently now, and a successful rebuild logs its duration).
-
-Limit worth knowing: the server's own C# (server actions, SSR bodies) still runs the old assembly —
-the eqc target refreshes the CLIENT. For server-side edits, run under `dotnet watch run`: .NET hot
-reload patches the running server in-process, and this pipeline keeps handling the client half.
+Scope: this pipeline refreshes the CLIENT — the server's own C# (server actions, SSR bodies) runs
+the loaded assembly. For server-side edits, run under `dotnet watch run`: .NET hot reload patches
+the running server in-process, and this pipeline keeps handling the client half.
 
 ## The error overlay — a C# stack, because the developer wrote C#
 
@@ -250,18 +250,8 @@ map, served in development at `/_equantic/src-map/{name}` and 404ing in producti
 cannot map all the way stay labeled `(js)` — a true statement about where mapping stopped beats a
 guessed C# line.
 
-It had been BUILT in June and had never run once, in four independent ways:
-
-| What | Why it was silent |
-|---|---|
-| the module installed itself via an import side effect | nothing ever imported it — it was never in the bundle |
-| the map fetch appended `.map` after the `?v=` cache-buster | 404 on every fetch, quietly, since the day it was written |
-| there was no second hop | even working, it would have shown TS — a language the dev also never wrote |
-| static helpers had no stage-one map at all | their emitter used a local builder the map generator never saw, and their branch returned before map generation ran |
-
-Precision today is MEMBER-level: the frame lands in the right file and on the containing member's
-line (the emitter records mappings per member, not per statement). Statement-level density is the
-natural next pass.
+Precision is MEMBER-level: the frame lands in the right file and on the containing member's
+line (the emitter records mappings per member, not per statement).
 
 ## Server-Side Rendering (SSR)
 

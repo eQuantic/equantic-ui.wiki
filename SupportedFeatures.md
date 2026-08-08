@@ -27,6 +27,8 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **String Interpolation**    |   ✅   | Maps to Template Literals `` `${var}` ``.                   |
 | **Null-Coalescing**         |   ✅   | `??` and `??=` mapped to JS equivalents.                    |
 | **Object Initializers**     |   ✅   | `new Obj { Prop = 1 }`.                                     |
+| **`field` (C# 14)**         |   ✅   | Guarded properties: the twin gets a `$name` slot (a name no C# field can take), a getter and the accessor's own body. |
+| **`init` accessors**        |   ✅   | Emitted as a JS setter — an init body is where a type states its invariant, and dropping it would lose the check on the client. |
 | **Collection Initializers** |   ✅   | `new List<int> { 1, 2 }` maps to `[1, 2]`.                  |
 | **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`.              |
 | **Local Functions**         |   ✅   | Transpiled to inner functions.                              |

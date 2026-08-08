@@ -33,6 +33,32 @@ Layout parity is a contract: the C# flex engine (native) and CSS flex (web) impl
 
 **Web, client**: eqc (the C#→JS compiler) transpiles the same sources; the runtime's lowering (`lowerVisualNode`) mirrors the WebRealizer **rule-for-rule** — hydration parity is enforced by cross-pinned byte-exact style strings asserted in both the C# and TS test suites.
 
+## One failure, one subtree
+
+Every target expands a component through the SAME seam, and that seam is a boundary: if `Build`
+throws, the failing component's subtree is replaced by a contained surface and everything around it
+still renders. A page that has no parent to contain it carries the same boundary at its own render
+seam, so a broken page is a panel, never a blank document.
+
+|                 | before                          | now                                        |
+| --------------- | ------------------------------- | ------------------------------------------ |
+| Server (SSR)    | 500 for the whole request       | 200, panel in place of the subtree          |
+| Browser         | mount threw, root never written | panel, siblings interactive                 |
+| Window (Photon) | frame never arrived             | panel, the app keeps presenting             |
+
+The panel is built from the **vocabulary**, so it is the same surface on a page and in a window. In
+development it names the component and quotes the throw; in production it says only that a section
+could not be displayed — an exception message is written for whoever wrote the code, and can name an
+id, a path or a query. Either way the failure reaches the host's log through
+`ComponentBoundary.Report`: a boundary that only swallows trades a loud crash for a silent one.
+
+Nothing is remembered. A component that stops throwing — a retry, new props, a hot reload — simply
+builds again on the next pass.
+
+A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
+mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an
+exception at the line that got it wrong instead of a red panel once per frame.
+
 ## The library is runtime-provided
 
 The transpiled `eQuantic.UI.Components` modules ship **inside `runtime.js`**, byte-pinned in CI against the live eqc output — apps import them from `@equantic/runtime`. User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).

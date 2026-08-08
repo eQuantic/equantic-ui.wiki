@@ -582,3 +582,14 @@ arguments that SKIP earlier optional parameters (`new Positioned(grip, bottom: 0
 config object must fill from the slots actually emitted, not count the call site again, or it
 lands past the constructor's arity and dies silently (`zIndex` was being dropped on the web).
 `NamedArgumentEmissionTests` pins both shapes.
+
+## Frame lifetime & the node pool (2026-08-08)
+
+`RealizeResult` now carries an explicit ownership story — the missing piece since the double-buffer
+revert. `PhotonHost.RecycleFrames` (opt-in, default **off**) declares the host OWNS every frame it
+replaces: the replaced tree feeds a `LayoutNodePool` and the next frame is built from it. The
+production shells (macOS/iOS/Android) turn it on — nothing retains their frames; tests and tooling
+that hold `RealizeResult`s leave it off and keep immutable trees. Steady-state allocation on the
+dense harness scene: **106 → 67.5 KB/frame**; the perf harness pins both profiles (default ceiling
+152 KB, pooled ceiling 72 KB). What remains is the frame's region lists — the pool's next
+candidates.

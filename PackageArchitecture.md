@@ -140,7 +140,7 @@ The compiler (`eqc.dll`) needs access to component source code to resolve extern
 
 **Contains:**
 
-- Bun executable (zipped) for bundling and Tailwind CSS
+- Bun executable (zipped) for bundling
 - Platform-specific binaries (~60MB each)
 
 **Why Separate Packages?**

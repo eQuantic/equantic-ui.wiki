@@ -81,4 +81,4 @@ The chart system is designed for **Reactive C# updates**:
 
 ## 🎨 Customization
 
-All chart components support full Tailwind CSS styling via `ClassName` and responsive containers.
+All chart components accept extra classes via `ClassName` and live in responsive containers.

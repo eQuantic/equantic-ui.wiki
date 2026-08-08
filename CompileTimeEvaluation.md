@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **CompileTimeEvaluator** is a Roslyn-based symbolic compiler that evaluates expressions at build time for types marked with `[CompileTimeEvaluate]`. This enables zero-runtime overhead for utility classes like `TailwindClass`, converting complex method calls into plain string literals during compilation.
+The **CompileTimeEvaluator** is a Roslyn-based symbolic compiler that evaluates expressions at build time for types marked with `[CompileTimeEvaluate]`. This enables zero-runtime overhead for zero-overhead value types like an `AtomicClass`, converting complex method calls into plain string literals during compilation.
 
 ## Table of Contents
 
@@ -37,15 +37,15 @@ Mark types that should be evaluated at compile-time:
 
 ```csharp
 [CompileTimeEvaluate]
-public struct TailwindClass
+public struct AtomicClass
 {
     private readonly string _value;
 
-    public TailwindClass(string value) => _value = value;
+    public AtomicClass(string value) => _value = value;
 
-    public static implicit operator string(TailwindClass c) => c._value;
+    public static implicit operator string(AtomicClass c) => c._value;
 
-    public static TailwindClass WithOpacity(string className, int opacity)
+    public static AtomicClass WithOpacity(string className, int opacity)
         => new($"{className}/{opacity}");
 }
 ```
@@ -75,7 +75,7 @@ Analyzes method source code to detect implementation patterns:
 
 ```csharp
 // Source Code Analysis
-public static TailwindClass WithOpacity(string className, int opacity)
+public static AtomicClass WithOpacity(string className, int opacity)
     => new($"{className}/{opacity}");
 
 // Detected Pattern: InterpolatedString
@@ -212,7 +212,7 @@ CompileTimeEvaluator
 │           └── ExecuteBinaryExpressionPattern()
 │
 ├── EvaluateBinaryExpression() ───────► TW.A + TW.B
-├── EvaluateObjectCreation() ─────────► new TailwindClass("flex")
+├── EvaluateObjectCreation() ─────────► new AtomicClass("flex")
 └── EvaluateConstantValue() ──────────► "flex"
 ```
 
@@ -223,7 +223,7 @@ C# Expression: TW.Dark(TW.WithOpacity(TW.Bg.White, 80))
     ↓
 1. TryEvaluate(TW.Dark(...))
     ├─ Check cache: MISS
-    ├─ Check type: TailwindClass [CompileTimeEvaluate] ✓
+    ├─ Check type: AtomicClass [CompileTimeEvaluate] ✓
     ↓
 2. EvaluateMethodCall(TW.Dark(...))
     ├─ Evaluate arguments:
@@ -283,7 +283,7 @@ public struct MyClass
 }
 ```
 
-### Real-World Example: TailwindClass
+### Real-World Example: AtomicClass
 
 ```csharp
 // C# Component Code

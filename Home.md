@@ -16,7 +16,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 - [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
 - [Components](Components) - The component catalog: actions, surfaces, navigation, overlays, the recycling ListView, the Spreadsheet grid.
-- [Styling](Styling) - Typed C# styling, the low-level HTML escape hatch, and build-time Tailwind.
+- [Styling](Styling) - Typed C# styling: one engine, atomic CSS on the web, GPU paint on native — plus the low-level HTML escape hatch.
 
 ### ⚙️ Compilation Engine
 

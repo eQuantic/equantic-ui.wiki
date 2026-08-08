@@ -104,9 +104,7 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │     └─ Copy from Runtime package │
   │        to wwwroot/_equantic/     │
   │                                  │
-  │  7. BuildCSS (Tailwind)          │
   │     └─ "$(BunPath)" x            │
-  │        @tailwindcss/cli ...      │
   └──────────────────────────────────┘
          │
          ▼
@@ -133,7 +131,6 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
 | -------------------------- | --------------------------------------------------------- |
 | **Server** (package build) | `eQuantic.UI.Runtime.{OS}/tools/bun/` (source tree)       |
 | **SDK** (consumer)         | `$(PkgeQuantic_UI_Runtime_{OS})/tools/bun/` (NuGet cache) |
-| **Tailwind**               | Uses `$(BunPath)` resolved by SDK                         |
 
 ## Consumer Requirements
 
@@ -150,7 +147,6 @@ The consumer only needs:
 | --------------------- | ---------------------------------------------------------------- |
 | `Sdk/Sdk.targets`     | Resolves Bun, installs `<BunPackage>` items, compiles components |
 | `Server.csproj`       | Resolves Bun from source tree, bundles runtime.js                |
-| `Tailwind.targets`    | Uses `$(BunPath)` to generate CSS                                |
 | `Runtime.{OS}.csproj` | Packages Bun executable for each platform                        |
 
 ## MSBuild Targets (Execution Order)
@@ -163,7 +159,6 @@ The consumer only needs:
 4. **InstallBunPackages** - Installs `<BunPackage>` items via `bun add` (see [BunPackage](BunPackage))
 5. **CompileEQuanticUI** - Transpiles C# → TypeScript → JavaScript
 6. **CopyEQuanticRuntime** - Copies runtime.js from Runtime package to wwwroot/\_equantic/
-7. **BuildCSS** (Tailwind) - Generates CSS with Tailwind CLI
 
 ### In Server (development)
 

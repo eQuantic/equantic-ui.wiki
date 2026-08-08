@@ -7,7 +7,7 @@ eQuantic.UI allows declaring npm package dependencies directly in `.csproj` file
 ```xml
 <!-- MyApp.csproj -->
 <ItemGroup>
-    <BunPackage Include="tailwindcss-animate" Version="1.0.7" />
+    <BunPackage Include="dayjs" Version="1.11.13" />
 </ItemGroup>
 ```
 
@@ -36,7 +36,6 @@ dotnet build
     │
     ├── 4. CopyEQuanticRuntime     ← Copies runtime.js
     │
-    └── 5. BuildCSS (Tailwind)     ← Generates CSS (can resolve installed packages)
 ```
 
 ### File Layout
@@ -53,28 +52,11 @@ MyApp/
 │           ├── bun.lock            ← Auto-generated
 │           └── node_modules/       ← Real packages
 └── src/
-    └── styles.css                  ← @plugin "tailwindcss-animate" works!
 ```
 
 The developer never sees or touches `package.json`. The `node_modules` symlink is gitignored and auto-created.
 
 ## Usage Examples
-
-### Tailwind CSS Plugins
-
-The most common use case — installing Tailwind plugins referenced via `@plugin` in your CSS:
-
-```xml
-<ItemGroup>
-    <BunPackage Include="tailwindcss-animate" Version="1.0.7" />
-</ItemGroup>
-```
-
-```css
-/* src/styles.css */
-@import "tailwindcss";
-@plugin "tailwindcss-animate";
-```
 
 ### Multiple Packages
 
@@ -82,8 +64,8 @@ Multiple `BunPackage` items are supported. Each runs as a separate `bun add`:
 
 ```xml
 <ItemGroup>
-    <BunPackage Include="tailwindcss-animate" Version="1.0.7" />
-    <BunPackage Include="@tailwindcss/typography" Version="0.5.10" />
+    <BunPackage Include="dayjs" Version="1.11.13" />
+    <BunPackage Include="marked" Version="15.0.6" />
 </ItemGroup>
 ```
 
@@ -99,7 +81,6 @@ Works equally well with CSS-only packages imported via `@import`:
 
 ```css
 /* src/styles.css */
-@import "tailwindcss";
 @import "tw-animate-css";
 ```
 
@@ -148,7 +129,7 @@ dotnet build
 
 ### Why symlink instead of `NODE_PATH`?
 
-- Symlinks are universally supported by all tools (Tailwind CLI, PostCSS, etc.)
+- Symlinks are universally supported by the tools that resolve node_modules
 - `NODE_PATH` has inconsistent behavior across tools
 - The symlink is transparent — if a tool looks for `node_modules/`, it finds them
 
@@ -172,18 +153,6 @@ dotnet build
 | `BunPackage` | No | No | Pure .NET, zero friction |
 
 ## Troubleshooting
-
-### "Could not resolve package" during Tailwind build
-
-**Symptom:** Tailwind CLI can't find a plugin referenced in CSS
-
-**Cause:** `node_modules` symlink missing or broken
-
-**Fix:**
-```bash
-rm -rf obj/eQuantic/npm node_modules
-dotnet build
-```
 
 ### Packages not updating after version change
 

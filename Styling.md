@@ -68,84 +68,21 @@ new DynamicElement("aside") { ClassName = "my-sidebar" }
 
 ---
 
-## 3. Tailwind CSS — Build-Time Utility CSS
+## 3. Bringing external CSS
 
-For app-authored markup that wants utility classes, the `eQuantic.UI.Tailwind` package generates
-the CSS **at build time** through the embedded Bun (`bun x @tailwindcss/cli`) — zero Node.js, zero
-npm, zero manual targets.
-
-### Setup
-
-#### 1. Add the package
-
-```xml
-<PackageReference Include="eQuantic.UI.Tailwind" Version="*" />
-```
-
-#### 2. Create the CSS input
-
-`src/styles.css` (the default input path):
-
-```css
-@import "tailwindcss";
-
-@theme {
-  --font-family-sans: "Inter", "sans-serif";
-  --color-primary: #3b82f6;
-}
-```
-
-#### 3. Optionally override the paths
-
-The build targets default to `src/styles.css` → `wwwroot/css/app.css`. Override in the `.csproj`:
-
-```xml
-<PropertyGroup>
-  <TailwindInput>wwwroot/css/styles.css</TailwindInput>
-  <TailwindOutput>wwwroot/css/app.css</TailwindOutput>
-</PropertyGroup>
-```
-
-#### 4. Wire the stylesheet into the shell
+The framework ships exactly **one** styling engine — the typed C# pipeline above. There is no
+bundled CSS framework and no adapter layer: a page that needs hand-written markup uses the escape
+hatch (`HtmlElement`/`DynamicElement` + `ClassName`), and any stylesheet the app brings — its own
+CSS file, a utility framework it builds itself — is referenced like on any web project:
 
 ```csharp
 builder.Services.AddUI(options =>
 {
-    options.UseTailwind();   // injects <link href="/css/app.css"> (cache-busted per build)
+    options.ConfigureHtmlShell(shell => shell.AddStylesheet("/css/app.css"));
 });
 ```
 
-> [!TIP]
-> **Zero External Dependencies**: the Tailwind CLI runs through the Bun bundled inside the NuGet
-> packages. No Node.js, npm, or global installations required — just `dotnet build`.
-
-### Dark mode with the `dark:` variant
-
-For Tailwind's class-based dark mode, `EnableTailwindDarkMode()` injects a lightweight boot script
-into the `<head>` that applies the `.dark` class on `<html>` before first paint (no flash of
-unstyled content), reading `localStorage` and falling back to the OS preference:
-
-```csharp
-options.ConfigureHtmlShell(shell => shell.EnableTailwindDarkMode());
-```
-
-```csharp
-new DynamicElement("div") {
-    ClassName = "bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
-}
-```
-
-(Write-once components need none of this: their palette is authored as light/dark token pairs and
-the theme switch flips one `color-scheme` declaration — see [DesignSystem](DesignSystem).)
-
-### Compile-time `TW` helpers
-
-The package ships typed helpers (`TW`, `TailwindClass`, `ClassBuilder`) whose calls are evaluated
-**at build time** into plain string literals — zero runtime cost. See
-[Compile-Time Evaluation](CompileTimeEvaluation) for the recognized patterns and how the
-evaluation works.
-
----
+The framework neither generates nor processes that CSS; it is the app's own build concern.
 
 ## 4. Package Roles
 
@@ -154,4 +91,3 @@ evaluation works.
 | **eQuantic.UI.Primitives** | Typed styles, design tokens, the abstract vocabulary — the styling source of truth. |
 | **eQuantic.UI.Core**     | The DOM-mirror layer: `HtmlElement`, `ClassName`, `HtmlStyle`, `DynamicElement`. |
 | **eQuantic.UI.Web**      | The web realizer + atomic style engine (`StyleAtomizer`) + generated stylesheet. |
-| **eQuantic.UI.Tailwind** | Build-time utility CSS generation (embedded Bun) + `TW` compile-time helpers.  |

@@ -2,7 +2,9 @@
 
 The core promise of eQuantic.UI's multi-target story: **components are authored once, in C#, against an abstract vocabulary — and realized per target**: DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs" — literally the same class.
 
-> This page is the architecture overview; the component catalog lives on the [Components](Components) page.
+> This page is the architecture overview; the component catalog lives on the [Components](Components)
+> page, and how you WRITE a tree — factories rather than `new`, including for your own
+> components — on [Declarative Surface](DeclarativeSurface).
 
 ## The layers
 

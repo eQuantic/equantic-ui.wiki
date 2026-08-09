@@ -7,6 +7,7 @@ Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast 
 ### 📱 Native & Write-Once (Track N)
 
 - [Write-Once Components](WriteOnceComponents) - THE architecture: one vocabulary, two realizers — the same class on web and native.
+- [Declarative Surface](DeclarativeSurface) - Authoring without `new`: the factory surface, your own components joining it automatically, `[UiFactory]`, and the one sharp edge.
 - [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), Metal + Vulkan backends, the macOS/iOS/Android shells.
 - [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.

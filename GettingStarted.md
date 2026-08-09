@@ -25,12 +25,17 @@ MyApp/
 ├─ MyApp.csproj        # <Project Sdk="eQuantic.UI.Sdk"> — that line IS the build pipeline
 ├─ global.json         # pins the SDK version (stamped by the template)
 ├─ Program.cs          # AddUI → UseTheme → MapUI
+├─ Components/
+│  └─ StatTile.cs      # your first component — its factory is generated from it
 └─ Pages/
    └─ HomePage.cs      # [Page("/")] — a write-once StatefulComponent
 ```
 
 - **Pages** are classes with `[Page("/route")]`. SSR, hydration, client-side navigation, a true
   404 for unknown routes (declare `[Page("/404")]` to brand it) — all wired.
+- **Writing a tree** needs no `new` and no import: `Column(gap: Space.S4, children: [ Text("Hi"),
+  Button("Go") ])`. Your own components join that surface automatically — `StatTile(…)` in the
+  template is yours. See [Declarative Surface](DeclarativeSurface).
 - **Theming** is one line: swap `PhotonTheme.Instance` for `MaterialTheme.FromSeed(color)` in
   `Program.cs` and every component rebrands, server and client.
 - **Server data** goes through `[ServerAction]` methods — called from the browser as ordinary

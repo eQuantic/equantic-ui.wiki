@@ -322,6 +322,37 @@ When SSR is enabled, the framework:
 6. Serializes state for client-side hydration
 7. Serves the complete HTML page
 
+### Server data on the first render (`IServerPrefetch`)
+
+A page declares the data it needs, the SSR pipeline **awaits it before building the tree**, and the
+values travel to the browser so hydration sees exactly what the server rendered. The markup carries
+real numbers for crawlers, and the client never flashes an empty state into a filled one.
+
+```csharp
+public sealed class HomePage : StatelessComponent, IServerPrefetch
+{
+    private PackageStats _stats = PackageStats.Empty;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _stats = await services.GetRequiredService<IPackageStats>().LoadAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => new HeroSection(_stats);
+}
+```
+
+Three things decide whether this works:
+
+- **`[ServerOnly]`** keeps the implementation out of the client bundle, so it may use the whole
+  server surface — `HttpClient`, EF, the request's own services.
+- **Store results in FIELDS.** The hydration payload travels **by field name** into the identical
+  fields of the transpiled twin. A property does not cross.
+- It runs **once per request, before the first build** — which is what makes it different from
+  loading in a handler and calling `SetState`.
+
+Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
+constructing the tree, as an explicit call.
+
 ### SEO & Metadata
 
 Components implement `IHandleMetadata` for dynamic SEO:

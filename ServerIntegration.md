@@ -311,11 +311,45 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Title(string)`             | Page title              |
 | `Description(string)`       | Meta description        |
 | `Canonical(string)`         | Canonical URL           |
-| `Image(string, string?)`    | OG image                |
+| `Image(string, string?)`    | The share image — writes `og:image` AND `twitter:image`, plus both `:alt` variants when you pass one. Forgetting the Twitter half is why a card shows up blank in half the places it is pasted |
 | `Keywords(string)`          | Meta keywords           |
 | `Robots(bool, bool)`        | Index/follow directives |
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
+
+#### App-wide defaults, and a page overriding them
+
+The shell states what every page should say unless it says otherwise; a page's own
+`ConfigureMetadata` overrides it **by key**, so the two never both appear.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ConfigureHtmlShell(shell => shell
+        .SetTitle("Acme")
+        .ConfigureMetadata(seo => seo
+            .Image("https://acme.test/og-default.png", "Acme")
+            .Twitter("card", "summary_large_image"))));
+```
+
+A page then restates only what differs — the card type and the fallback image above survive
+untouched:
+
+```csharp
+public void ConfigureMetadata(SeoBuilder seo) =>
+    seo.Title("Playground")
+       .Description("Write a component in C#, press Run…")
+       .Canonical("https://acme.test/playground")
+       .Image("https://acme.test/og-playground.png");
+```
+
+This is worth stating plainly because it used not to work. `AddDescription` wrote raw HTML into the
+head, and raw HTML shares no key with anything — so an app with a global description and a page with
+its own shipped **two** `<meta name="description">`, and no page could win. The only way out was to
+leave the global empty, which made it useless for the one thing a global is for. Shell metadata now
+seeds the same collection the page writes into.
+
+`AddHeadTag` is still the escape hatch for genuinely raw markup (a `<link rel="icon">`, a JSON-LD
+block). Anything with a metadata key belongs in `ConfigureMetadata`, or it cannot be overridden.
 
 The recommended way to register UI features is within the `AddUI` fluent block:
 

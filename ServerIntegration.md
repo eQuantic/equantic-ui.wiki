@@ -250,6 +250,19 @@ like one — so crawlers and monitors learn the truth. What renders with that st
 
 Browsing straight to `/404` hits a mapped page and answers 200; only the fallback speaks 404.
 
+### RegisterServices / RegisterEndpoints
+
+The seam a PACKAGE extends the app through — how `UseChartJs()` and friends are built, rather than
+something an app normally calls:
+
+```csharp
+options.RegisterServices(services => services.AddSingleton<IMyThing, MyThing>());
+options.RegisterEndpoints(endpoints => endpoints.MapGet("/_mine/thing.js", …));
+```
+
+The first runs inside `AddUI()`, the second inside `MapUI()`, so a package ships one extension
+method and an app gains both its services and its routes from a single line.
+
 ### Styling and icons need no registration
 
 There is no `UseTailwind()` and no `UseLucideIcons()`. Both were real once and are gone, and the

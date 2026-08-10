@@ -18,7 +18,7 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | :-------------------------- | :----: | :---------------------------------------------------------- |
 | **Classes & Structs**       |   ✅   | Transpiled to ES6 Classes.                                  |
 | **Interfaces**              |   ✅   | Used for TypeScript type checking (erased at runtime).      |
-| **Enums**                   |   ✅   | Transpiled to JS Objects (bidirectional mapping).           |
+| **Enums**                   |   ✅   | Cross as their camelCase name (`MainAlign.Start` → `'start'`). `.ToString()` and interpolation give the **C# member name** (`"Start"`), the same text the server prints — *since 0.2.0-preview.15*. |
 | **Generics**                |   ✅   | Fully supported (erased at runtime).                        |
 | **Extension Methods**       |   ✅   | Resolved via Semantic Model and transpiled to direct calls. |
 | **Async / Await**           |   ✅   | Maps to `async` / `await` and `Promise`.                    |
@@ -38,6 +38,7 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **`cast` & `as`**           |   ✅   | Maps to JS passthrough/truncation.                          |
 | **`sizeof`**                |   ✅   | Maps to C# primitive sizes.                                 |
 | **Anonymous Methods**       |   ✅   | `delegate(...) { ... }` maps to arrow functions.            |
+| **`params`**                |   ✅   | A REST parameter (`...xs`). Both C# call forms work — expanded arguments and an array passed whole, which spreads — *since 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Maps to Typed Arrays (e.g., `Int32Array`).                  |
 | **`yield return`**          |   ✅   | Maps to JS Generator Functions (`function*`).               |
 | **`lock`**                  |   ⚠️   | Transpiled to a no-op block (JS is single-threaded).        |
@@ -98,6 +99,8 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 - ✅ `List<T>` → Javascript Array `[]`
 - ✅ `Dictionary<TKey, TValue>` → plain Object `{}` for string/number/enum keys; **`$eq.collections.valueMap` for record/struct/tuple keys** (structural-equality keys, so two equal-by-value keys collide as in .NET).
 - ✅ `HashSet<T>` → Javascript `Set`.
+- ✅ `ContainsKey` / `TryGetValue` ask for the object's **own** key, so a dictionary never answers for
+  `"constructor"`, `"toString"` or anything else on `Object.prototype` — *since 0.2.0-preview.15*.
 - ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → runtime compat collections under `$eq.collections.*`.
 
 ### `System.Threading.Tasks`

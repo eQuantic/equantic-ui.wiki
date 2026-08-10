@@ -74,6 +74,18 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │  └─ eQuantic.UI.Runtime.Osx64    │  ◄── Bun embedded here!
   │     └─ tools/bun/bun-darwin.zip  │
   └──────────────────────────────────┘
+
+> **Which Bun?** Whatever the committed binaries are — there is no version file, so the answer comes
+> from the binary itself:
+>
+> ```bash
+> src/eQuantic.UI.Runtime.Osx64/tools/bun/bun-darwin --version
+> ```
+>
+> All six platform packages (`Osx64`, `OsxArm64`, `Win64`, `WinArm64`, `Linux64`, `LinuxArm64`) carry
+> the same build — a different Bun per architecture is how you get a bundle that only fails on one
+> person's machine. As of 0.2.0-preview.18 they are **1.3.14**, the current stable release.
+
          │
          ▼
   ┌──────────────────────────────────┐

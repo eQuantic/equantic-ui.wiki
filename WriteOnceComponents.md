@@ -132,6 +132,11 @@ between **runs** rather than between words, so a sentence with three code spans 
 which is why mixed emphasis has to be one `Text` with `Spans` to begin with. Between those two, a
 mid-sentence link was inexpressible, and for prose that is most paragraphs.
 
+A run can also be a different SIZE from the prose around it — `StyleOverride` on the run, the same
+escape hatch `Text.StyleOverride` is. Inline code at 13.5 inside a 16 paragraph is the case, and the
+run keeps the paragraph's line box: setting its own line-height would open a gap above and below,
+which is a line, not a run. *Since 0.2.0-preview.15.*
+
 The SHAPE is universal: an Apple `NSAttributedString` carries a `.link` attribute on a range, an
 Android `Spannable` carries a `URLSpan`. An inline link is a run with an attribute everywhere, and
 cannot be a separate node — a separate node is what breaks the line.

@@ -21,6 +21,7 @@ from nothing but nuget.org.
 - [Declarative Surface](DeclarativeSurface) - Authoring without `new`: the factory surface, your own components joining it automatically, `[UiFactory]`, and the one sharp edge.
 - [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), Metal + Vulkan backends, the macOS/iOS/Android shells.
 - [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
+- [Storage](Storage) - One signature over each platform's own store — localStorage, NSUserDefaults, SharedPreferences — and why secrets are a separate type the browser cannot provide.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 
 ### 🏗️ Architecture & Concepts

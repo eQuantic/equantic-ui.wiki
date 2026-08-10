@@ -1,5 +1,8 @@
 # Getting Started
 
+> Not ready to install anything? **[Try it in the playground](https://ui.equantic.tech/playground)**
+> — the same compiler, in your browser.
+
 Three commands, no Node, no bundlers, no JavaScript:
 
 ```bash

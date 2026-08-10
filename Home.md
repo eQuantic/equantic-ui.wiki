@@ -2,6 +2,17 @@
 
 Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast interface development: components are written once in C# and realized as **DOM + CSS on the web** (via TypeScript compilation and Intelligent Reconciliation) and as **GPU pixels on native** (via the proprietary Photon engine — Metal/Vulkan, no WebView, no Skia).
 
+## Try it first
+
+**[ui.equantic.tech/playground](https://ui.equantic.tech/playground)** — write a component in C#,
+press Run, and watch it render. It is not a simulation: the same `eqc` your build uses compiles the
+snippet server-side and the result mounts in the page, so what you see is what the framework
+actually does. Nothing to install.
+
+The rest of the site is at **[ui.equantic.tech](https://ui.equantic.tech)**, and it is itself an
+eQuantic.UI app consuming the published packages — a standing proof that a consumer's build works
+from nothing but nuget.org.
+
 ## 📌 Navigation
 
 ### 📱 Native & Write-Once (Track N)

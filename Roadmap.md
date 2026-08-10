@@ -28,7 +28,8 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 The framework ships a real code editor — document model, selection, history, highlighting, bracket
 matching, find, squiggles — and it currently cannot help you write. The missing half is
 intelligence, and the piece that makes it possible is proven: Roslyn answers **semantic**
-completions over the same compilation the page builds (`context.` offers `Theme`; `Col` offers
+completions over the same compilation the page builds (proven in the
+[playground](https://ui.equantic.tech/playground), which compiles visitors' C# with the real eqc) (`context.` offers `Theme`; `Col` offers
 `Column`, because the `using static` surface is part of that compilation).
 
 - **I1 — the completion model** in `Primitives`, beside `CodeEditorController`: items, selection,

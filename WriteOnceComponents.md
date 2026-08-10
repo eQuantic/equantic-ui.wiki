@@ -109,6 +109,38 @@ described, is on the [Components](Components) page.
 
 Each component ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard — SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipping alongside the library: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.
 
+## A link inside a sentence
+
+*Since **0.2.0-preview.12***
+
+`TextRun.Href` — because a link in the middle of a paragraph has nowhere else to live:
+
+```csharp
+new Text("", TypeRole.BodyM)
+{
+    Spans =
+    [
+        new TextRun("Read the "),
+        new TextRun("getting started") { Href = "/docs/start", Weight = FontWeight.SemiBold },
+        new TextRun(" guide."),
+    ],
+}
+```
+
+A `Link` around the whole `Text` makes the entire paragraph one link. A `Row` of `Text`s breaks
+between **runs** rather than between words, so a sentence with three code spans wraps at the spans —
+which is why mixed emphasis has to be one `Text` with `Spans` to begin with. Between those two, a
+mid-sentence link was inexpressible, and for prose that is most paragraphs.
+
+This is the shape the native platforms use as well, not HTML leaking in: an Apple
+`NSAttributedString` carries a `.link` attribute on a range, an Android `Spannable` carries a
+`URLSpan`. An inline link is a run with an attribute everywhere — it cannot be a separate node,
+because a separate node is what breaks the line.
+
+> **Web-realized today.** Photon reads neither `Spans` nor `Link.Href`, so a paragraph with links
+> draws there as its text, unlinked. What is missing is realization, not meaning: closing it needs
+> per-run hit testing and a navigation action a shell can answer.
+
 ## Testing a tree without a server
 
 A component is a value, so asserting on what it renders costs an assert, not a process. The web

@@ -69,7 +69,43 @@ The browser realizes what it honestly can — photos through a file input, camer
 network through their web APIs — and registers the rest as **unavailable rather than absent**, so a
 page that takes one still receives an object and shows its fallback instead of failing to construct.
 
-> **A page's constructor is not injected on the web yet.** The .NET container resolves these when it
-> constructs a component on Photon; the browser's mount constructs a page with no arguments. The web
-> realizations exist and are registered, but a write-once page cannot reach them through its
-> constructor today. See [Storage](Storage) for the same fence stated where it bites first.
+A page takes what it needs through its constructor on every target:
+
+```csharp
+public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        photos.IsAvailable ? Button(title: "Choose a picture", onPressed: Pick) : Text("No library here");
+}
+```
+
+Natively `ActivatorUtilities` resolves it. In the browser the transpiled constructor resolves it
+itself, by the interface's NAME — a C# type does not exist at run time there, but `IPhotoLibrary` as
+a string does, and both sides agree on it. The rule is asked of the model, not guessed from a name: a
+constructor parameter whose type is an INTERFACE is a dependency, everything else is data the caller
+passes. A component takes what it draws — a label, a variant, a callback — and none of those is ever
+an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
+
+## Rendering on the server
+
+*Since **0.2.0-preview.13***
+
+The same page has to be **server-renderable**, and the server has no camera. Every capability
+resolves there to an ABSENT realization: it reports itself unavailable and hands back nothing.
+
+Without it the page could not be constructed at all — no constructor the container could satisfy,
+and the request ended in a 500. The one page that does something was the one page a crawler never
+saw, and the visitor waited for JavaScript just to be told the page exists.
+
+Absent, deliberately, and not simulated. There is no camera in a datacenter and the visitor's
+`localStorage` is on the visitor's machine, so a server-side fake would be worse than the failure:
+the page would render one thing, the browser would hydrate another, and the mismatch would be blamed
+on the reconciler. The page takes the availability branch it already has to have, and the client
+boot's real capability replaces the fallback on the first client render.
+
+`INetworkStatus` is the exception, and the exception is the point: reporting offline would bake the
+offline banner into the markup every crawler and every first paint sees, for visitors who just
+proved they are online by fetching the page. It answers online.
+
+> Registered with `TryAdd`, so an app with a genuine server-side answer — a storage backed by the
+> user's session — registers its own and wins.

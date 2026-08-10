@@ -63,6 +63,42 @@ client, web and native. Runtime light/dark switching is a service (`IThemeContro
 
 ---
 
+### A border on some edges
+
+*Since **0.2.0-preview.13***
+
+```csharp
+new BoxStyle
+{
+    BorderWidth = 1,
+    BorderColor = theme.Border,
+    BorderSides = BorderSides.Top,          // a rule above a section
+}
+
+new BoxStyle
+{
+    BorderWidth = 3,
+    BorderColor = theme.Colors(Variant.Primary).Base,
+    BorderSides = BorderSides.Start,        // an accent bar down a callout
+}
+```
+
+`BorderSides.All` by default, so every box written before this renders byte for byte the same — a
+full border still emits the one-declaration shorthand and its single atomic class.
+
+None of these is a `Divider`. A `Divider` is a sibling **between** two things; these belong to the
+box itself, and the only way to draw one was a `Row` wrapping a one-dp `Box`, which is a layout lie
+about what the design meant.
+
+`Start` and `End` rather than `Left` and `Right`, matching `EdgeInsets`: they mirror in a
+right-to-left reading, and an accent bar that stays on the left when the text flows the other way is
+on the wrong side of it.
+
+> **Fence.** With a corner radius, a partial border differs slightly between targets at the corner
+> where a present edge meets an absent one — the web mitres it, Photon squares it. At radius 0 (a
+> rule, an accent bar, a table cell — what partial borders are for) the two are identical. Use
+> `BorderSides.All` for a rounded outline.
+
 ## 2. The HTML Escape Hatch
 
 The low-level web layer (`eQuantic.UI.Core`) mirrors the DOM 1:1. Every `HtmlElement` exposes the

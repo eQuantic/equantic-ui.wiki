@@ -30,6 +30,33 @@ through [Photon](Photon).
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
   overload, so each type has ONE canonical factory.
 
+### Layout is parameters, not an initializer
+
+*Since **0.2.0-preview.13***
+
+```csharp
+Row(gap: Space.S3, main: MainAlign.SpaceBetween, cross: CrossAlign.Start, children: [ … ])
+Column(gap: Space.S2, wrap: true, runGap: Space.S4, children: [ … ])
+Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
+```
+
+`Row` and `Column` take `main`, `cross`, `wrap`, `runGap` and `padding`; `Text` takes `align`,
+`mono`, `tabular` and `styleOverride`. These were init-only properties, so setting one meant an
+object initializer — which means `new`, and `new` is exactly what this surface removes. A row that
+had to centre its content dropped out of the surface entirely and had to be written the old way.
+
+Width, height, background and corner radius are deliberately **not** parameters on a flex: a flex
+carrying those is a `Box` wrapping a flex, and the properties already say so.
+
+`styleOverride` on `Text` is the way out of a closed type scale. The rungs are the right default and
+a design that reaches past them everywhere has stopped having a scale, but a closed scale with no
+way out gets worked around by nesting a raw `HtmlElement` — which is worse, because it only works on
+one target.
+
+> **Breaking in 0.2.0-preview.13.** `children` is trailing (the container contract), so the knobs sit
+> between it and `gap`: `Column(Space.S3, [ … ])` becomes `Column(Space.S3, children: [ … ])`. One
+> word, and it is the surface's normal form already.
+
 Rarer `init` properties keep the constructor + initializer form; the factories are sugar over the
 same types, never a second API:
 

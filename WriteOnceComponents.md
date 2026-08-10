@@ -144,9 +144,90 @@ which is a route or a URL, in a word none of the three targets owns.
 > **Renamed in 0.2.0-preview.12**, from `Href`. A breaking change taken while it is one line per app
 > rather than after there are apps to break.
 
-> **Web-realized today.** Photon reads neither `Spans` nor `Link.Destination`, so a paragraph with links
-> draws there as its text, unlinked. What is missing is realization, not meaning: closing it needs
-> per-run hit testing and a navigation action a shell can answer.
+> **`Spans` is web-realized today.** Photon realizes `Link` — it collects link regions and hit-tests
+> them, handing the destination to the shell's navigation seam — but not the per-RUN destination, so
+> a paragraph with inline links draws there as its text, unlinked. What is missing is per-run hit
+> testing, not meaning.
+
+## The route a page is on
+
+*Since **0.2.0-preview.13***
+
+A page on `/docs/{slug}` reads the slug from its own context:
+
+```csharp
+[Page("/docs/{slug}")]
+public sealed class DocPage : StatelessComponent, IServerPrefetch
+{
+    private Doc? _doc;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _doc = await services.GetRequiredService<IDocs>()
+            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Text(_doc?.Title ?? "Not found", TypeRole.Heading);
+}
+```
+
+- `context.Route.Param("slug")` in `Build`, `RouteValues.Current.Param("slug")` in a prefetch (which
+  runs before there is a context).
+- `context.Route.Query("page")` for the query string.
+- Never null; an unmatched name answers `null`.
+
+Before this the only way there was `IHttpContextAccessor`. That works, and it costs the page the
+thing that makes it write-once: a component that knows about ASP.NET is a component that cannot run
+on Photon. Reading a route parameter is the most ordinary thing a page does, and if the way to do it
+is web-specific then "write-once" holds for the visuals and not for the page.
+
+The route is armed **before** the prefetch, which is the part that matters: a page on `/docs/{slug}`
+loads *by* the slug, so a route arriving after the prefetch arrives after the only question it was
+there to answer.
+
+Per request, on an `AsyncLocal` like every other per-request value — SSR renders concurrent requests
+on shared instances, and a slug held in a field would hand one visitor's document to another.
+
+## Entering the tree, and leaving it
+
+*Since **0.2.0-preview.13***
+
+```csharp
+public sealed class LiveRates : StatefulComponent
+{
+    private IDisposable? _subscription;
+    private NetworkState _network;
+
+    protected override void OnMount() =>
+        _subscription = _status.Subscribe(state => SetState(() => _network = state));
+
+    protected override void OnUnmount() => _subscription?.Dispose();
+
+    public override VisualNode Build(ComponentContext context) => …;
+}
+```
+
+A constructor cannot be the place to load stored state, subscribe to a device, or start a request:
+the reconciler builds **fresh** instances every pass and keeps the retained one, so anything a
+constructor starts is started again for an instance that is then thrown away. `OnMount` runs once,
+on the instance that stays.
+
+`OnUnmount` ships with it rather than after it, because without the second every mount is a leak.
+
+Three things worth knowing:
+
+- **Delivered when the pass closes**, not mid-build. A hook running inside the reconcile runs while
+  its own parent is still building, so a `SetState` from there would mutate a tree half-way through
+  being produced.
+- **Outgoing unmounts before incoming mounts** — the order that lets two components share one
+  exclusive resource across a swap.
+- **It does not mean "the pixels exist."** Photon has no DOM to read geometry from, so a hook
+  promising it could not be write-once. It means: this component is in the tree, its build is about
+  to be shown, and a `SetState` from here schedules the next pass instead of fighting the current
+  one.
+
+A page ROOT has no parent to mount it, so the surface does: `PhotonHost` after its first frame, the
+web base on mount/hydrate.
 
 ## Testing a tree without a server
 

@@ -202,6 +202,54 @@ the native window — is emitted by the shell template itself, before app styles
 root) overflows the frame and the body scrolls as it always did. An app can still override the
 rule deliberately; it cannot wipe it by accident.
 
+## MapPage — a route declared beside every other endpoint
+
+*Since **0.2.0-preview.13***
+
+```csharp
+app.MapPage<HomePage>("/");
+app.MapPage<DocPage>("/docs/{slug}", title: "Docs");
+```
+
+The `[Page("/route")]` attribute stays, and for a page whose route is part of what it IS — a 404, a
+login — it remains the better answer. `MapPage<T>` is for the rest: routes an app wants to read in
+one place, routes that differ between hosts, a page mounted at a path its own file has no business
+knowing. It is also the **only** way to route a page from an assembly you do not own.
+
+Declare it where every other endpoint is declared, before `app.Run()`. The route registers in all
+three places a route has to exist — the endpoint table, the SSR page index, and the client's table
+for SPA navigation — so nothing downstream can tell the two ways of declaring a route apart. A route
+that only half-registers is worse than none: the page serves, and then the first client-side link to
+it reloads the whole document for no visible reason.
+
+A type that is not a component throws at startup naming itself, rather than on the first request to
+a route nobody can serve.
+
+## A page is built from the REQUEST's services
+
+*Since **0.2.0-preview.13***
+
+```csharp
+builder.Services.AddScoped<IOrders, Orders>();   // a DbContext, a unit of work, the current tenant
+
+public sealed class OrdersPage(IOrders orders) : StatelessComponent { … }
+```
+
+Pages and server actions are constructed from `context.RequestServices`. This is a fix, not a
+feature: both used to build from the application's root container, and .NET refuses to hand a scoped
+service out of the root by design — a scoped service resolved there outlives the request and is then
+shared by every later one.
+
+The server-action path is where it hurt most, since that is precisely where the scoped things live.
+It surfaced as a 500 reading *"An error occurred while processing the request."*
+
+> Invisible until the container is asked to check: a container built with the default options hands
+> scoped services out of the root perfectly happily, and ASP.NET Core only validates in Development.
+
+A page whose own constructor throws now says so. That failure used to be swallowed and the page
+quietly rebuilt with nothing injected — it rendered its empty state as if it had asked for nothing,
+the dependency was null, and the exception that explained it was gone.
+
 ## Middleware
 
 ### UseServerActions

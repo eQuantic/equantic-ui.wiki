@@ -24,12 +24,16 @@ public sealed class SettingsShell(IAppStorage storage) : StatefulComponent
 }
 ```
 
-> **Native today, web pending.** Constructor injection is resolved by the .NET container, which is
-> what constructs a component on Photon. The browser's mount does not yet do the same — it
-> constructs a page with no arguments — so a **write-once page on the web receives null** for a
-> capability it asks for this way. The web realizations exist and are registered; what is missing is
-> the mount resolving them. Until it lands, reach storage from native code, or from web code through
-> your own composition rather than a page constructor.
+> **Every target.** Natively the .NET container resolves it; in the browser the transpiled
+> constructor resolves it by the interface's name; during SSR it resolves to a store that holds
+> nothing and says so — reads answer `null`, writes go nowhere, because the storage this stands for
+> lives on the visitor's machine. So a page reads its stored value on the client's first render, and
+> the server-rendered markup shows the same thing a first-ever visit shows. See
+> [Capabilities](Capabilities) for the whole picture.
+
+> Read it in `OnMount`, not in the constructor: the reconciler builds fresh instances every pass and
+> keeps the retained one, so a constructor that reads storage reads it again for an instance that is
+> then thrown away. ([Write-once components](WriteOnceComponents))
 
 ## Why secrets are a different type
 

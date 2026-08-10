@@ -108,3 +108,26 @@ recycling `ListView`, the `Spreadsheet` grid, the code editor — the full catal
 described, is on the [Components](Components) page.
 
 Each component ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard — SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipping alongside the library: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.
+
+## Testing a tree without a server
+
+A component is a value, so asserting on what it renders costs an assert, not a process. The web
+realizer is public and the framework's own tests use exactly this:
+
+```csharp
+using eQuantic.UI.Web;
+
+var html = WebRealizer.Lower(new PriceTag(1999), PhotonTheme.Instance).Render();
+
+html.Should().Contain("R$ 19,99");
+```
+
+`Lower(node, theme)` gives the realized `HtmlElement`; `.Render()` gives the markup. Without a style
+sink the styles stay inline, which is what you want in a test — the atomic-class form is for the
+page, and asserting on a content hash is asserting on a build artefact.
+
+Two things this buys beyond speed. A test can render the SAME node for both realizers and compare
+what each did with it, which is how the layout parity contract is held. And a component that throws
+is caught by the boundary, so a broken subtree fails its own assert instead of taking the suite with
+it.
+

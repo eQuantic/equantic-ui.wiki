@@ -115,14 +115,19 @@ A component is a value, so asserting on what it renders costs an assert, not a p
 realizer is public and the framework's own tests use exactly this:
 
 ```csharp
+using eQuantic.UI.Core.Rendering;
 using eQuantic.UI.Web;
 
-var html = WebRealizer.Lower(new PriceTag(1999), PhotonTheme.Instance).Render();
+var html = HtmlRenderer.RenderNode(
+    WebRealizer.Lower(new PriceTag(1999), PhotonTheme.Instance).Render());
 
 html.Should().Contain("R$ 19,99");
 ```
 
-`Lower(node, theme)` gives the realized `HtmlElement`; `.Render()` gives the markup. Without a style
+Three steps, because each does one thing: `Lower(node, theme)` realizes the tree, `.Render()` turns
+the realized element into an `HtmlNode`, and `HtmlRenderer.RenderNode(...)` writes that node as
+markup. Stopping at `.Render()` gives you the node — useful when the assertion is about structure
+(`.Tag`, `.Attributes`) rather than text, which is what most of the framework's own tests want. Without a style
 sink the styles stay inline, which is what you want in a test — the atomic-class form is for the
 page, and asserting on a content hash is asserting on a build artefact.
 

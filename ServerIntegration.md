@@ -87,14 +87,26 @@ The light/dark mode the **server** renders in — what the browser paints before
 options.UseInitialThemeMode(ThemeMode.Dark);
 ```
 
+It is a DEFAULT, not a fixed value: a visitor who has toggled the theme carries a cookie
+(`eq-theme`), and that wins. The browser's own controller writes it — from `document.cookie`, which
+costs nothing, so there is no round trip per toggle — and the server reads it, which is the whole
+reason it is a cookie and not `localStorage`: the requirement is not "remember" but **tell the
+server**. Remembering in `localStorage` works perfectly and the server cannot see a word of it, so
+the page would arrive in the default mode and be corrected at hydration, which is the flash this
+removes.
+
+An unrecognised cookie value is ignored rather than trusted — it is user-supplied text, and this
+question has exactly two answers.
+
 This exists so nothing has to guess. A component offering a theme toggle resolves `IThemeController`;
 in the browser that is the controller which stamps `data-theme`, but during SSR there is no browser,
 and a component that resolved nothing had to assume a mode — an assumption that decides the markup
 the reader sees first, so guessing wrong means the first paint is the wrong theme and hydration
 corrects it in front of them.
 
-Applying a mode on the server is deliberately inert: the controller is a **singleton**, so
-remembering one request's toggle would hand that visitor's choice to the next visitor's first paint.
+Applying a mode on the server is deliberately inert, and the mode is read **per request** rather
+than captured: the controller is a **singleton**, so a captured value would hand one visitor's
+choice to the next visitor's first paint.
 An app that wants per-request memory (a cookie, a header) registers its own `IThemeController` —
 this one is registered with `TryAdd`, so yours wins.
 

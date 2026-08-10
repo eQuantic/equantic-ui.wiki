@@ -68,7 +68,8 @@ building.
 
 It is also why storage alone cannot remember a theme without a flash: the server paints first and
 `localStorage` is not something it can see. That specific problem wants a cookie, because the
-requirement is not "remember" but "tell the server".
+requirement is not "remember" but "tell the server" — and the framework already handles it, so an
+app does not have to. See [ServerIntegration](ServerIntegration#useinitialthememode).
 
 ## Failures answer, they never throw
 

@@ -150,6 +150,26 @@ the transpiled twin runs the same moves under vitest, plus web-surface specs wit
 
 ---
 
+## A corner badge, and the contract `Positioned` is
+
+`Positioned` is a contract with the PARENT — like a flex weight, it means nothing anywhere else. It
+has to be a child of a `Stack`, and until 0.2.0-preview.18 that meant a *direct* child: a component
+whose `Build` returned one was not recognised, degraded to its child, and joined the flow. A corner
+button rendered above the slab it belonged to, hard against the left edge, on both targets and
+silently.
+
+Both realizers now resolve through the component, so this works:
+
+```csharp
+Stack(children: [
+    CodeSlab(code),
+    CopyAction(code),      // its Build returns Positioned(top: 0, end: 0)
+])
+```
+
+> A positioned child still takes no part in the stack's CONTENT size — otherwise a corner badge
+> would grow the slab it sits on.
+
 ## Showing an overlay that nothing opened
 
 *Since **0.2.0-preview.15***

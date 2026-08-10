@@ -86,6 +86,33 @@ constructor parameter whose type is an INTERFACE is a dependency, everything els
 passes. A component takes what it draws — a label, a variant, a callback — and none of those is ever
 an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
 
+## A component in the middle of a tree
+
+*Since **0.2.0-preview.18***
+
+```csharp
+public sealed class CopyButton : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        context.GetService<ITextClipboard>() is { } clipboard
+            ? IconButton(Icons.Copy, onPressed: () => clipboard.Write(_code))
+            : new Box();   // no clipboard here — draw nothing rather than a dead button
+}
+```
+
+Constructor injection stays the better answer where it fits: explicit, testable, readable in the
+signature. But it only reaches the PAGE. Everything below had to be handed the same thing by hand —
+a card with a Copy button needs an `ITextClipboard`, so the article above it carried one it never
+used, and the section above that carried it too. A component that gained a need forced an edit in
+every ancestor between it and the page.
+
+`context.GetService<T>()` answers null when the target does not have the capability, which is the
+answer every capability's caller has to handle anyway.
+
+Where it resolves FROM is the host's business: SSR uses the REQUEST's container (so a scoped
+registration works and a page's own registrations win), the browser uses what the boot registered,
+a Photon app uses the shell's. The component asks the same question everywhere.
+
 ## Rendering on the server
 
 *Since **0.2.0-preview.13***

@@ -379,6 +379,33 @@ Three things decide whether this works:
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
 
+### A page that found nothing (`IHandleStatus`)
+
+*Since **0.2.0-preview.12***
+
+A route like `/docs/{slug}` matches every slug, including the ones naming no document. The page
+renders "not found" — and without this the server still answers **200 OK**, so the reader sees the
+right thing while every machine is told the wrong one. A crawler indexes the empty page, a link
+checker calls the site healthy, and an uptime probe never notices. The failure is invisible to
+exactly the things whose job is noticing.
+
+```csharp
+public sealed class DocPage : StatelessComponent, IServerPrefetch, IHandleStatus
+{
+    private Doc? _doc;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _doc = await services.GetRequiredService<IDocs>().FindAsync(Slug, cancellationToken);
+
+    public int StatusCode => _doc is null ? 404 : 200;
+}
+```
+
+Read **after** the prefetch, because "does this exist" is something a page usually learns by loading
+it. A page that does not implement it answers 200, so nothing written before this changes. Native
+hosts have no status to answer with and ignore it — the tree is the same either way.
+
 ### SEO & Metadata
 
 Components implement `IHandleMetadata` for dynamic SEO:

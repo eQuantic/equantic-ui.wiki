@@ -188,6 +188,11 @@ there to answer.
 Per request, on an `AsyncLocal` like every other per-request value — SSR renders concurrent requests
 on shared instances, and a slug held in a field would hand one visitor's document to another.
 
+> **Needs 0.2.0-preview.14 to be read from `Build`.** On preview.13 the runtime had no `RouteValues`
+> export, so a page naming it outside `[ServerOnly]` died at hydration on *"does not provide an
+> export named 'RouteValues'"* — while SSR kept answering 200 with correct markup, which is why it
+> looked like nothing was wrong. Reading it from a `[ServerOnly]` prefetch works on both.
+
 ## Entering the tree, and leaving it
 
 *Since **0.2.0-preview.13***

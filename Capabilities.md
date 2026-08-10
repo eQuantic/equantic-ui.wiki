@@ -75,7 +75,7 @@ A page takes what it needs through its constructor on every target:
 public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 {
     public override VisualNode Build(ComponentContext context) =>
-        photos.IsAvailable ? Button(title: "Choose a picture", onPressed: Pick) : Text("No library here");
+        photos.IsAvailable ? Button(label: "Choose a picture", onPressed: Pick) : Text("No library here");
 }
 ```
 

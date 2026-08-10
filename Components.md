@@ -150,6 +150,36 @@ the transpiled twin runs the same moves under vitest, plus web-surface specs wit
 
 ---
 
+## Showing an overlay that nothing opened
+
+*Since **0.2.0-preview.15***
+
+```csharp
+InFlow(Dialog("Delete this?", "It cannot be undone.", [new DialogAction("Delete")]))
+InFlow(Drawer(content))          // no `open: true` needed — see below
+InFlow(BottomSheet(content))
+InFlow(Popover(trigger, panel))
+```
+
+A dialog, a drawer, a sheet and a popover only exist once something opens them, and when they do
+they take the whole viewport: a scrim over the page, the surface centred or pinned in front of it,
+an Escape binding, an enter animation. A page that wants to SHOW one — documentation, a design
+review, a visual-regression suite — wants the surface and none of that. Five components rendered
+blank.
+
+`InFlow` states the intent; each overlay answers it by building its panel and nothing else, because
+the component is the only thing that knows what its surface is.
+
+In the flow there is **no open or closed**: the panel is placed, therefore it is there. `Open`
+governs whether the LAYER exists, and there is no layer. A drawer hugs its content rather than
+filling the viewport (full height belongs to the edge it is pinned to, and it has no edge); a
+popover draws its panel without its trigger; a `PullToRefresh` rests with its indicator uncovered,
+since nothing can be pulled.
+
+It is not a preview mode: the surface is real, with real actions. What is dropped is the
+presentation. And the intent ends with the node — a dialog opened for real beside a previewed one
+still takes the viewport.
+
 ## Showing a state that has not happened
 
 *Since **0.2.0-preview.15***

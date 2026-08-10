@@ -132,10 +132,14 @@ between **runs** rather than between words, so a sentence with three code spans 
 which is why mixed emphasis has to be one `Text` with `Spans` to begin with. Between those two, a
 mid-sentence link was inexpressible, and for prose that is most paragraphs.
 
-This is the shape the native platforms use as well, not HTML leaking in: an Apple
-`NSAttributedString` carries a `.link` attribute on a range, an Android `Spannable` carries a
-`URLSpan`. An inline link is a run with an attribute everywhere — it cannot be a separate node,
-because a separate node is what breaks the line.
+The SHAPE is universal: an Apple `NSAttributedString` carries a `.link` attribute on a range, an
+Android `Spannable` carries a `URLSpan`. An inline link is a run with an attribute everywhere, and
+cannot be a separate node — a separate node is what breaks the line.
+
+The NAME is not. Apple says `link`, Android says `URLSpan`, and `href` is HTML's word; it is used
+here to stay consistent with `Link.Href`, which shipped first. That is a consistency argument, not a
+neutrality one — the abstract layer otherwise avoids a target's vocabulary deliberately (`Pressable`,
+not "Button").
 
 > **Web-realized today.** Photon reads neither `Spans` nor `Link.Href`, so a paragraph with links
 > draws there as its text, unlinked. What is missing is realization, not meaning: closing it needs

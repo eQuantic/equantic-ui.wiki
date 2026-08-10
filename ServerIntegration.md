@@ -133,6 +133,13 @@ and a component that resolved nothing had to assume a mode — an assumption tha
 the reader sees first, so guessing wrong means the first paint is the wrong theme and hydration
 corrects it in front of them.
 
+> **What the toggle reads matters as much as what it writes.** A toggle asks the controller for the
+> current mode and applies the other one, so a controller that reports the wrong mode applies the
+> mode the page is already in — the first click does nothing and the visitor clicks twice. The
+> browser's controller therefore reads, in order: its own inline style (a live choice), then the
+> **computed** `color-scheme` (which is how a server-declared mode arrives, as a stylesheet rule
+> that never appears in `element.style`), then the OS. *Since **0.2.0-preview.12***
+
 Applying a mode on the server is deliberately inert, and the mode is read **per request** rather
 than captured: the controller is a **singleton**, so a captured value would hand one visitor's
 choice to the next visitor's first paint.

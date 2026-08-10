@@ -98,6 +98,31 @@ removes.
 An unrecognised cookie value is ignored rather than trusted — it is user-supplied text, and this
 question has exactly two answers.
 
+### The theme cookie is configurable, including off
+
+```csharp
+options.UseThemeCookie(name: "acme-theme", days: 30);   // rename / shorten
+options.WithoutThemeCookie();                            // never write one
+```
+
+It is ONE setting because both halves must agree: the browser's controller writes this cookie and
+the server reads it. Configure them separately and they drift, at which point the server reads a
+name nobody writes — persistence stops working while every part of it still looks correct. The
+setting crosses to the browser in the page's own config for exactly that reason.
+
+Worth renaming when two eQuantic apps share a domain and should not inherit each other's theme, or
+when a site already has a cookie convention.
+
+**`WithoutThemeCookie()` and consent.** Whether a preference cookie needs consent under the GDPR or
+the LGPD depends on your jurisdiction and your own assessment — the framework does not make that
+call for you, it gives you the switch. With it off nothing is written and the toggle still works:
+the mode applies to the page in front of the visitor, it simply does not outlive it, so every visit
+starts from `UseInitialThemeMode` or the OS.
+
+Note the fence: this is a **build-time** switch. An app that wants to start persisting the moment a
+visitor accepts a banner needs its own hand on the writing — the framework does not yet expose a
+runtime consent hook.
+
 This exists so nothing has to guess. A component offering a theme toggle resolves `IThemeController`;
 in the browser that is the controller which stamps `data-theme`, but during SSR there is no browser,
 and a component that resolved nothing had to assume a mode — an assumption that decides the markup

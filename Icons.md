@@ -11,31 +11,25 @@ dotnet add package eQuantic.UI.Components
 dotnet add package eQuantic.UI.Lucide
 ```
 
-### Registration
-
-Register the icon providers within the `AddUI` block:
-
-```csharp
-builder.Services.AddUI(options =>
-{
-    options.UseLucideIcons()
-           .UseTablerIcons()
-           .ScanAssembly(typeof(Program).Assembly);
-});
-```
-
 ### Usage
 
-Use the unified `Icon` component to render icons from any registered set. The component iterates through all registered `IIconProvider` services and uses the first one that resolves the name:
+Nothing to register. A pack is a **catalog of `IconGlyph`** — you name the glyph you want and the
+compiler inlines that one:
 
 ```csharp
-new Icon { Name = "search", ClassName = "w-4 h-4" }
-new Icon { Name = "adjustments-vertical", Size = 20 }
+using eQuantic.UI.Lucide;
+
+Glyph(LucideIcons.Search)
+Glyph(LucideIcons.Check, size: 20)
 ```
 
-Additional properties: `Size` (default: 24), `StrokeWidth` (default: 2), `Color` (default: `"currentColor"`).
+Sizes are the §07 whitelist (16 / 20 / 24 / 32). For a size off that list, `Vector(glyph, size)`
+draws the same paths without the icon contract. `Icon(...)` is the factory for the framework's own
+curated `Icons` enum — see [DeclarativeSurface](DeclarativeSurface) for why the two have different
+names.
 
-> **Note:** When multiple icon sets are registered and share icon names, the first registered provider that resolves the name wins. Use specialized components (below) for explicit targeting.
+Because you name the glyph, nothing resolves at run time and two packs can never disagree about a
+name: there is no lookup to lose.
 
 | Package                            | Description                                                     |
 | ---------------------------------- | --------------------------------------------------------------- |
@@ -84,15 +78,6 @@ is `PlayArrowRounded`.
 
 It is also the heaviest pack the framework publishes (~13 MB of assembly against Phosphor's 8). If
 you need a handful of icons and have a choice, a smaller set costs less to carry.
-
-## 🛠️ Specialized Components
-
-Each icon set provides specialized components for direct, unambiguous usage:
-
-```csharp
-new LucideIcon("search")
-new HeroiconsIcon("adjustments-vertical")
-```
 
 ## 🏗️ Technical Architecture
 

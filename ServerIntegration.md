@@ -12,8 +12,6 @@ builder.Services.AddUI(options =>
     options.ScanAssembly(typeof(Program).Assembly)
            .WithSsr()
            .UseTheme(PhotonTheme.Instance)  // Write-once theme
-           .UseTailwind()              // Utility CSS (build-time)
-           .UseLucideIcons()           // Icons
            .UseChartJs()               // Charts
            .UseApexCharts()            // Charts
            .ConfigureHtmlShell(shell =>
@@ -215,16 +213,17 @@ like one — so crawlers and monitors learn the truth. What renders with that st
 
 Browsing straight to `/404` hits a mapped page and answers 200; only the fallback speaks 404.
 
-### UseTailwind
+### Styling and icons need no registration
 
-Enables Tailwind CSS services and dynamic endpoints (theme scripts, dark mode scripts).
+There is no `UseTailwind()` and no `UseLucideIcons()`. Both were real once and are gone, and the
+reason is worth knowing rather than guessing at:
 
-```csharp
-builder.Services.AddUI(options =>
-{
-    options.UseTailwind();
-});
-```
+- **Styling** is one engine now — typed C# lowered to deduplicated atomic classes, described in
+  [Styling](Styling). Nothing is registered and no utility stylesheet is fetched. Whatever external
+  CSS you bring is your own build's concern.
+- **Icons** are catalogs, not providers: you name the glyph (`Glyph(LucideIcons.Search)`) and the
+  compiler inlines that one. There is no registry to add to and no name to resolve at run time —
+  see [Icons](Icons).
 
 ### UseChartJs / UseApexCharts
 
@@ -357,8 +356,6 @@ The recommended way to register UI features is within the `AddUI` fluent block:
 builder.Services.AddUI(options =>
 {
     options
-        .UseTailwind()
-        .UseLucideIcons()
         .UseChartJs()
         .UseApexCharts()
         .ScanAssembly(typeof(Program).Assembly);

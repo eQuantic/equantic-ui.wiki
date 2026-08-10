@@ -13,14 +13,21 @@ There are **two** interfaces, and which one you take is a decision, not a parame
 | **macOS / iOS** | `NSUserDefaults` | Keychain |
 | **Android** | `SharedPreferences` | KeyStore-backed AES/GCM |
 
-Both are taken through a constructor like any capability:
+Both are taken through a constructor, like every other capability:
 
 ```csharp
-public sealed class SettingsPage(IAppStorage storage) : StatefulComponent
+public sealed class SettingsShell(IAppStorage storage) : StatefulComponent
 {
     private void Remember(string language) => storage.Set("language", language);
 }
 ```
+
+> **Native today, web pending.** Constructor injection is resolved by the .NET container, which is
+> what constructs a component on Photon. The browser's mount does not yet do the same — it
+> constructs a page with no arguments — so a **write-once page on the web receives null** for a
+> capability it asks for this way. The web realizations exist and are registered; what is missing is
+> the mount resolving them. Until it lands, reach storage from native code, or from web code through
+> your own composition rather than a page constructor.
 
 ## Why secrets are a different type
 

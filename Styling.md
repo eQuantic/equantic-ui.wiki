@@ -19,6 +19,24 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary — zero JavaScript involved.
 
+### The code face
+
+A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in a stack the framework
+owns, and it lands on an **atomic class** — which beats a `body { font-family }` rule, and whose
+name is a content hash that moves between builds. So there was nowhere to hang your own code face.
+The hook is a variable:
+
+```css
+:root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+```
+
+Every mono run follows it, with the platform stack as the fallback when nothing sets it.
+
+The **measurer reads the same variable**, and that is not an implementation detail you can ignore
+if you ship a code editor: `CodeEditor` places its caret from a measured column advance, so
+measuring in one face while drawing in another puts the caret beside the character it is on rather
+than under it.
+
 The full engine — laws, pseudo-states, size classes, the generated stylesheet — is documented in
 [DesignSystem](DesignSystem). The abstract vocabulary itself (`Box`, `Row`/`Column`, `Grid`,
 `Stack`, …) is documented in [Write-Once Components](WriteOnceComponents).

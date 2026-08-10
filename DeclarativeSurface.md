@@ -121,9 +121,23 @@ The framework's own statics that sit behind a factory name get a factory under a
 |---|---|
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
+| `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming
-them until each has a named factory — so a third one cannot appear unnoticed.
+them until each has a named factory — so a fourth one cannot appear unnoticed.
+
+`Glyph` is there for a slightly different reason than the other two, and it is worth knowing which:
+`Icon` has **two** constructors — one taking the framework's curated `Icons` enum, one taking the
+`IconGlyph` an icon package hands out. The mirrored `Icon(...)` can only be one of them, and there
+are no overloads here, so a pack glyph had no way into a file importing this surface at all: it
+could only be drawn with `new`, in the one place the framework promises you never need it.
+
+```csharp
+using eQuantic.UI.MaterialSymbols;
+
+Glyph(MaterialSymbolsIcons.PlayArrowRounded)      // any icon package's catalog
+Icon(Icons.Check)                                  // the curated set
+```
 
 ## How it reaches the browser
 

@@ -25,7 +25,31 @@ Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `Colo
 
 **Styling has no CSS plane** — see the atomic style engine in [DesignSystem](DesignSystem): every style declaration becomes one deduplicated atomic class, byte-identical between SSR (C#) and hydration (TS).
 
-Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec — leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only. Components author **tokens, never resolved colors** — one built tree realizes in light or dark.
+Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec — leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
+
+### Responsive panes: `Flexible` with a basis
+
+`Flexible(child, flex, basis, shrink)` is the CSS `flex: grow shrink basis` triple. The **basis** is
+the size a wrapping parent breaks lines against, and it is what makes a responsive layout
+expressible at all:
+
+```csharp
+// `Wrap` is an init property, so this is the constructor + initializer form —
+// the factories cover constructors, never a second API.
+var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
+panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
+panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
+```
+
+Wide enough for both bases, the panes share a line and split the leftover by weight. Too narrow,
+each takes a line of its own **and grows to fill it** — rather than sitting at 440 with the rest of
+the line empty. That second part is a real pass, not a side effect of line-breaking: leftover goes
+to the growers by weight, an overflowing line is taken back from the shrinkers weighted by basis
+(as CSS scales it), and nothing crosses the min-content floor.
+
+A basis of `0` — the default — is the historical behaviour: the child contributes nothing of its
+own and is sized purely from its weight. `shrink: 0` refuses to give space back, so a line that
+cannot fit wraps instead of squeezing. Components author **tokens, never resolved colors** — one built tree realizes in light or dark.
 
 ## How the same class reaches both targets
 

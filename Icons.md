@@ -50,6 +50,40 @@ Additional properties: `Size` (default: 24), `StrokeWidth` (default: 2), `Color`
 | `eQuantic.UI.SimpleIcons`          | Over 3000 SVG icons for popular brands.                         |
 | `eQuantic.UI.BootstrapIcons`       | Free, high quality, open source icon library with 2,000+ icons. |
 | `eQuantic.UI.Iconoir`              | A high-quality set of 1500+ open-source icons.                  |
+| `eQuantic.UI.MaterialSymbols`      | Google's Material Symbols — 16,284 glyphs, the largest pack here. |
+
+## Pack glyphs, write-once
+
+An icon package is a **catalog of `IconGlyph`** — target-neutral path data, so the same entry serves
+the web realizer as inline SVG and the native atlas as glyph geometry. Draw one with `Glyph`:
+
+```csharp
+using eQuantic.UI.MaterialSymbols;
+
+Glyph(MaterialSymbolsIcons.PlayArrowRounded)
+Glyph(MaterialSymbolsIcons.ExpandMore, size: 20)
+```
+
+`Glyph`, not `Icon`: `Icon` is the factory for the framework's own curated `Icons` enum, and the
+declarative surface has no overloads — see [DeclarativeSurface](DeclarativeSurface). Sizes are the
+§07 whitelist (16 / 20 / 24 / 32); for anything off it, `Vector(glyph, size)` draws the same paths
+without the icon contract.
+
+**You pay for what you name.** eqc inlines only the glyphs a page actually references: a page using
+two Material Symbols glyphs emits a 627-byte module, out of a catalog whose source is ~8 MB. Pack
+size is a build-time cost, not a download.
+
+### A note on Material Symbols
+
+Google ships Material Symbols as a variable **font** with `FILL`, `wght`, `GRAD` and `opsz` axes,
+and the three cuts (outlined, rounded, sharp) are what those axes resolve to. A GPU display list
+cannot draw a font, so this package carries the resolved paths instead: the cut lives in the icon's
+**name** — `Home`, `HomeRounded`, `HomeSharp` — and there is no `FILL` axis, so `X` and `XOutline`
+are two entries. Names are the Iconify ones in PascalCase, so `material-symbols:play-arrow-rounded`
+is `PlayArrowRounded`.
+
+It is also the heaviest pack the framework publishes (~13 MB of assembly against Phosphor's 8). If
+you need a handful of icons and have a choice, a smaller set costs less to carry.
 
 ## 🛠️ Specialized Components
 

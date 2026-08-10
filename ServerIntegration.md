@@ -49,6 +49,7 @@ builder.Services.AddUI(options => { ... });
 - `IServerRenderingService` - SSR rendering engine
 - `IAppTheme` - The selected write-once theme (`UseTheme(...)`; PhotonTheme by default — see [DesignSystem](DesignSystem))
 - `IComponentAssetProvider<T>` - Auto-scanned from assemblies (see [Assets](Assets))
+- `IThemeController` - The light/dark hand during SSR (`UseInitialThemeMode(...)`); the browser's own takes over at hydration
 - SignalR services
 
 ## UIOptions
@@ -78,6 +79,26 @@ Enables or disables Server-Side Rendering globally. Default is `true`.
 options.WithSsr();           // Enable (default)
 options.WithSsr(false);      // Disable
 ```
+
+### UseInitialThemeMode
+
+The light/dark mode the **server** renders in — what the browser paints before any JavaScript runs.
+`Light` unless set.
+
+```csharp
+options.UseInitialThemeMode(ThemeMode.Dark);
+```
+
+This exists so nothing has to guess. A component offering a theme toggle resolves `IThemeController`;
+in the browser that is the controller which stamps `data-theme`, but during SSR there is no browser,
+and a component that resolved nothing had to assume a mode — an assumption that decides the markup
+the reader sees first, so guessing wrong means the first paint is the wrong theme and hydration
+corrects it in front of them.
+
+Applying a mode on the server is deliberately inert: the controller is a **singleton**, so
+remembering one request's toggle would hand that visitor's choice to the next visitor's first paint.
+An app that wants per-request memory (a cookie, a header) registers its own `IThemeController` —
+this one is registered with `TryAdd`, so yours wins.
 
 Individual pages can opt-out:
 

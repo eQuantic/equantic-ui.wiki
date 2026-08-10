@@ -113,7 +113,7 @@ Each component ships with web realizer pins, native goldens (light+dark), pinned
 
 *Since **0.2.0-preview.12***
 
-`TextRun.Href` — because a link in the middle of a paragraph has nowhere else to live:
+`TextRun.Destination` — because a link in the middle of a paragraph has nowhere else to live:
 
 ```csharp
 new Text("", TypeRole.BodyM)
@@ -121,7 +121,7 @@ new Text("", TypeRole.BodyM)
     Spans =
     [
         new TextRun("Read the "),
-        new TextRun("getting started") { Href = "/docs/start", Weight = FontWeight.SemiBold },
+        new TextRun("getting started") { Destination = "/docs/start", Weight = FontWeight.SemiBold },
         new TextRun(" guide."),
     ],
 }
@@ -136,12 +136,15 @@ The SHAPE is universal: an Apple `NSAttributedString` carries a `.link` attribut
 Android `Spannable` carries a `URLSpan`. An inline link is a run with an attribute everywhere, and
 cannot be a separate node — a separate node is what breaks the line.
 
-The NAME is not. Apple says `link`, Android says `URLSpan`, and `href` is HTML's word; it is used
-here to stay consistent with `Link.Href`, which shipped first. That is a consistency argument, not a
-neutrality one — the abstract layer otherwise avoids a target's vocabulary deliberately (`Pressable`,
-not "Button").
+The NAME follows from the same rule. Apple says `link`, Android says `URLSpan`, HTML says `href` —
+so `href` is one target's word, and the abstract layer does not speak any target's language
+(`Pressable`, not "Button"). It is `Destination` on both `Link` and `TextRun`: what the value IS,
+which is a route or a URL, in a word none of the three targets owns.
 
-> **Web-realized today.** Photon reads neither `Spans` nor `Link.Href`, so a paragraph with links
+> **Renamed in 0.2.0-preview.12**, from `Href`. A breaking change taken while it is one line per app
+> rather than after there are apps to break.
+
+> **Web-realized today.** Photon reads neither `Spans` nor `Link.Destination`, so a paragraph with links
 > draws there as its text, unlinked. What is missing is realization, not meaning: closing it needs
 > per-run hit testing and a navigation action a shell can answer.
 

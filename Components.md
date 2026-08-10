@@ -150,6 +150,33 @@ the transpiled twin runs the same moves under vitest, plus web-surface specs wit
 
 ---
 
+## Showing a state that has not happened
+
+*Since **0.2.0-preview.15***
+
+```csharp
+Simulated(SimulatedState.Hovered, Button("Save"))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+```
+
+A pressed button cannot be handed to a constructor: pressed is something the host observes, not
+something a tree states. So a documentation gallery, a design review and a visual-regression suite
+could only ever show a control's rest state — the three states a reader most wants to compare were
+the three no page could draw.
+
+One node rather than a property on every interactive component: it composes, it covers the
+components that do not exist yet, and it works for a control nested three levels inside a card being
+previewed. Nested previews COMBINE — a hovered card holding a pressed button is two nodes, and the
+inner one does not turn the outer's hover off.
+
+It changes only what is DRAWN. Nothing is invoked, no state is entered, no handler runs, and the
+state ends with the node: the control beside it behaves normally.
+
+On the web, `:hover` and `:focus-visible` cannot be forced from CSS — nothing can, which is the
+point of a pseudo-class — so the diffs those rules carry are folded into the base rule instead.
+Same declarations, so the preview is the real thing rather than an approximation of it. A simulated
+press reuses the very selector body a real press uses, which is what keeps the two from drifting.
+
 ## See Also
 
 - [Write-Once Components](WriteOnceComponents) — the shared architecture these components ride on

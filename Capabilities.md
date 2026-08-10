@@ -19,17 +19,17 @@ public sealed class ScanShell(ICamera? camera, ILocation? location) : StatefulCo
 `null` and the app shows the thing it already knows how to show. That is the framework's answer
 everywhere: report the absence rather than pretend with a stub that fails later, at a worse moment.
 
-| Capability | What it answers |
-|---|---|
-| `IPhotoLibrary` | `GetPermissionAsync()`, `PickImageAsync()` — one picture the user chose |
-| `ICamera` | `Capture()` for a still, `StartPreviewAsync()` for an `ICameraSession` (a live texture) |
-| `ILocation` | `GetCurrentAsync()`, and `Subscribe(…)` for the stream of changes |
-| `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)` — Face ID / Touch ID / the platform's own |
-| `IMotionSensor` | `Subscribe(…)` for device motion readings |
-| `INetworkStatus` | `Current`, and `Subscribe(…)` — reachability and what carries it |
-| `IAppStorage` / `ISecretStore` | Durable preferences and secrets — see [Storage](Storage) |
-| `ITextClipboard` | `Read()` / `Write(text)`, for a page's own Copy button |
-| `IThemeController` | The light/dark switch — see [ServerIntegration](ServerIntegration) |
+| Capability | What it answers | Since |
+|---|---|---|
+| `IPhotoLibrary` | `GetPermissionAsync()`, `PickImageAsync()` — one picture the user chose | 0.2.0-preview.1 |
+| `ICamera` | `Capture()` for a still, `StartPreviewAsync()` for an `ICameraSession` (a live texture) | 0.2.0-preview.1 |
+| `ILocation` | `GetCurrentAsync()`, and `Subscribe(…)` for the stream of changes | 0.2.0-preview.1 |
+| `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)` — Face ID / Touch ID / the platform's own | 0.2.0-preview.1 |
+| `IMotionSensor` | `Subscribe(…)` for device motion readings | 0.2.0-preview.1 |
+| `INetworkStatus` | `Current`, and `Subscribe(…)` — reachability and what carries it | 0.2.0-preview.1 |
+| `ITextClipboard` | `Read()` / `Write(text)`, for a page's own Copy button | 0.2.0-preview.1 |
+| `IThemeController` | The light/dark switch — see [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
+| `IAppStorage` / `ISecretStore` | Durable preferences and secrets — see [Storage](Storage) | **0.2.0-preview.10** |
 
 ## Answers that do not hold still
 

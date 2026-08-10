@@ -27,6 +27,8 @@ Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `Colo
 
 Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec — leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
 
+*Since **0.2.0-preview.6***
+
 ### Responsive panes: `Flexible` with a basis
 
 `Flexible(child, flex, basis, shrink)` is the CSS `flex: grow shrink basis` triple. The **basis** is

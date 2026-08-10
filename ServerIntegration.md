@@ -78,6 +78,8 @@ options.WithSsr();           // Enable (default)
 options.WithSsr(false);      // Disable
 ```
 
+*Since **0.2.0-preview.7***
+
 ### UseInitialThemeMode
 
 The light/dark mode the **server** renders in — what the browser paints before any JavaScript runs.
@@ -97,6 +99,8 @@ removes.
 
 An unrecognised cookie value is ignored rather than trusted — it is user-supplied text, and this
 question has exactly two answers.
+
+*Since **0.2.0-preview.11***
 
 ### The theme cookie is configurable, including off
 
@@ -335,6 +339,8 @@ When SSR is enabled, the framework:
 6. Serializes state for client-side hydration
 7. Serves the complete HTML page
 
+*Since **0.2.0-preview.1***
+
 ### Server data on the first render (`IServerPrefetch`)
 
 A page declares the data it needs, the SSR pipeline **awaits it before building the tree**, and the
@@ -396,6 +402,8 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Robots(bool, bool)`        | Index/follow directives |
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
+
+*Since **0.2.0-preview.9***
 
 #### App-wide defaults, and a page overriding them
 

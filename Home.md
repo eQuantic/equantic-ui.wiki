@@ -13,6 +13,19 @@ The rest of the site is at **[ui.equantic.tech](https://ui.equantic.tech)**, and
 eQuantic.UI app consuming the published packages — a standing proof that a consumer's build works
 from nothing but nuget.org.
 
+## Reading the version marks
+
+A feature carries the release it shipped in — *Since **0.2.0-preview.7*** under a heading, or a
+**Since** column when a table's rows have different ages. If a section has no mark, it predates the
+marks rather than predating the feature.
+
+These are derived from git, never written from memory:
+
+```bash
+c=$(git log --diff-filter=A --format=%h -- path/to/File.cs | tail -1)   # the commit that added it
+git tag --contains $c --sort=v:refname | head -1                        # the first release with it
+```
+
 ## 📌 Navigation
 
 ### 📱 Native & Write-Once (Track N)

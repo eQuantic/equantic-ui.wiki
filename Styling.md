@@ -19,6 +19,8 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary — zero JavaScript involved.
 
+*Since **0.2.0-preview.7***
+
 ### The code face
 
 A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in a stack the framework

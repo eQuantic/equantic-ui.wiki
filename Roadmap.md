@@ -16,6 +16,7 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 
 - **Image decode/upload** — the remaining Texture consumer (`Image` renders its placeholder surface today).
 - **Inline link runs on Photon** — `Link` is realized (regions hit-tested, destination handed to the shell), but not the per-RUN `TextRun.Destination`, so a paragraph with mid-sentence links draws there unlinked. Needs per-run hit testing.
+- **`InView` inside a nested `ScrollView`** — the bounds comparison is against the whole surface, so an item scrolled out of a list still counts as visible. The web clips to every ancestor by itself; this needs the scroll viewport threaded into the walk.
 - **iOS and Android accessibility bridges** (UIAccessibility / AccessibilityNodeInfo) — the semantics tree they consume is already target-neutral; macOS ships its bridge.
 
 ## Component track

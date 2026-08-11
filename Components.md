@@ -201,6 +201,12 @@ On the web it is an `IntersectionObserver` — no scroll listener, so no work on
 nothing crosses, and the measuring happens off the main thread. Photon compares bounds with the
 surface once a frame, on a walk it is already doing.
 
+> **Fence: inside a nested `ScrollView` on Photon.** The comparison there is against the whole
+> surface, not the scroll view's own viewport, so an item scrolled out of a list still counts as
+> visible. For a page's own scrolling — a table of contents, a reveal, a lazy image — this makes no
+> difference, and that is what the node is for. The web has no such fence: the observer clips to
+> every ancestor by itself.
+
 ## Showing an overlay that nothing opened
 
 *Since **0.2.0-preview.16***  <!-- since: class InFlow -->

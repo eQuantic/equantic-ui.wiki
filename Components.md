@@ -201,11 +201,11 @@ On the web it is an `IntersectionObserver` — no scroll listener, so no work on
 nothing crosses, and the measuring happens off the main thread. Photon compares bounds with the
 surface once a frame, on a walk it is already doing.
 
-> **Fence: inside a nested `ScrollView` on Photon.** The comparison there is against the whole
-> surface, not the scroll view's own viewport, so an item scrolled out of a list still counts as
-> visible. For a page's own scrolling — a table of contents, a reveal, a lazy image — this makes no
-> difference, and that is what the node is for. The web has no such fence: the observer clips to
-> every ancestor by itself.
+Both clip. A row scrolled out of a `ScrollView`, or out of a `Box` that clips, is not on screen —
+on Photon what counts as visible narrows through each clip, the same way paint and input already
+narrow; on the web the observer clips to every ancestor by itself. So a windowed list only loads
+what the reader can see, which is the job this makes cheap. *Clipping narrowed on Photon since
+0.2.0-preview.21.*
 
 ## Showing an overlay that nothing opened
 

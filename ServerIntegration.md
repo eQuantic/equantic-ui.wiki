@@ -78,7 +78,7 @@ options.WithSsr();           // Enable (default)
 options.WithSsr(false);      // Disable
 ```
 
-*Since **0.2.0-preview.7***
+*Since **0.2.0-preview.1***  <!-- since: WithSsr -->
 
 ### UseInitialThemeMode
 
@@ -100,7 +100,7 @@ removes.
 An unrecognised cookie value is ignored rather than trusted — it is user-supplied text, and this
 question has exactly two answers.
 
-*Since **0.2.0-preview.11***
+*Since **0.2.0-preview.11***  <!-- since: ThemeCookie.Resolve -->
 
 ### The theme cookie is configurable, including off
 
@@ -204,7 +204,7 @@ rule deliberately; it cannot wipe it by accident.
 
 ## MapPage — a route declared beside every other endpoint
 
-*Since **0.2.0-preview.13***
+*Since **0.2.0-preview.13***  <!-- since: public static IEndpointRouteBuilder MapPage<TPage> -->
 
 ```csharp
 app.MapPage<HomePage>("/");
@@ -227,7 +227,7 @@ a route nobody can serve.
 
 ## A page is built from the REQUEST's services
 
-*Since **0.2.0-preview.13***
+*Since **0.2.0-preview.13***  <!-- since: CreateComponentInstance(Type componentType, IServiceProvider services) -->
 
 ```csharp
 builder.Services.AddScoped<IOrders, Orders>();   // a DbContext, a unit of work, the current tenant
@@ -394,7 +394,7 @@ When SSR is enabled, the framework:
 6. Serializes state for client-side hydration
 7. Serves the complete HTML page
 
-*Since **0.2.0-preview.1***
+*Since **0.2.0-preview.1***  <!-- since: interface IServerPrefetch -->
 
 ### Server data on the first render (`IServerPrefetch`)
 
@@ -429,7 +429,7 @@ constructing the tree, as an explicit call.
 
 ### A page that found nothing (`IHandleStatus`)
 
-*Since **0.2.0-preview.12***
+*Since **0.2.0-preview.13***  <!-- since: interface IHandleStatus -->
 
 A route like `/docs/{slug}` matches every slug, including the ones naming no document. The page
 renders "not found" — and without this the server still answers **200 OK**, so the reader sees the
@@ -485,7 +485,7 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
 
-*Since **0.2.0-preview.9***
+*Since **0.2.0-preview.1***  <!-- since: interface IHandleMetadata -->
 
 #### App-wide defaults, and a page overriding them
 

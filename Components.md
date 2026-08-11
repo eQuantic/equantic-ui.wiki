@@ -172,7 +172,7 @@ Stack(children: [
 
 ## Showing an overlay that nothing opened
 
-*Since **0.2.0-preview.16***
+*Since **0.2.0-preview.16***  <!-- since: class InFlow -->
 
 ```csharp
 InFlow(Dialog("Delete this?", "It cannot be undone.", [new DialogAction("Delete")]))
@@ -202,7 +202,7 @@ still takes the viewport.
 
 ## Showing a state that has not happened
 
-*Since **0.2.0-preview.15***
+*Since **0.2.0-preview.15***  <!-- since: class Simulated -->
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))

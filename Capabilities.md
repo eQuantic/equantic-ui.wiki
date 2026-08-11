@@ -88,7 +88,7 @@ an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
 
 ## A component in the middle of a tree
 
-*Since **0.2.0-preview.18***
+*Since **0.2.0-preview.18***  <!-- since: class CapabilityScope -->
 
 ```csharp
 public sealed class CopyButton : StatelessComponent
@@ -115,7 +115,7 @@ a Photon app uses the shell's. The component asks the same question everywhere.
 
 ## Rendering on the server
 
-*Since **0.2.0-preview.13***
+*Since **0.2.0-preview.13***  <!-- since: class AbsentCapabilities -->
 
 The same page has to be **server-renderable**, and the server has no camera. Every capability
 resolves there to an ABSENT realization: it reports itself unavailable and hands back nothing.

@@ -67,7 +67,7 @@ without the icon contract.
 two Material Symbols glyphs emits a 627-byte module, out of a catalog whose source is ~8 MB. Pack
 size is a build-time cost, not a download.
 
-*Since **0.2.0-preview.7***
+*Since **0.2.0-preview.7***  <!-- since: MaterialSymbols -->
 
 ### A note on Material Symbols
 

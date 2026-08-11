@@ -19,9 +19,9 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary — zero JavaScript involved.
 
-*Since **0.2.0-preview.7***
-
 ### The code face
+
+*Since **0.2.0-preview.7***  <!-- since: eq-font-mono -->
 
 A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in a stack the framework
 owns, and it lands on an **atomic class** — which beats a `body { font-family }` rule, and whose
@@ -65,7 +65,7 @@ client, web and native. Runtime light/dark switching is a service (`IThemeContro
 
 ### A border on some edges
 
-*Since **0.2.0-preview.13***
+*Since **0.2.0-preview.13***  <!-- since: enum BorderSides -->
 
 ```csharp
 new BoxStyle

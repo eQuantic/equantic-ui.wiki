@@ -27,7 +27,7 @@ Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `Colo
 
 Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec — leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
 
-*Since **0.2.0-preview.6***
+*Since **0.2.0-preview.6***  <!-- since: ? layout parity predates the first tag; no single symbol pins it -->
 
 ### Responsive panes: `Flexible` with a basis
 
@@ -111,7 +111,7 @@ Each component ships with web realizer pins, native goldens (light+dark), pinned
 
 ## A link inside a sentence
 
-*Since **0.2.0-preview.12***
+*Since **0.2.0-preview.13***  <!-- since: string? Href { get; init; } -->
 
 `TextRun.Destination` — because a link in the middle of a paragraph has nowhere else to live:
 
@@ -146,7 +146,7 @@ so `href` is one target's word, and the abstract layer does not speak any target
 (`Pressable`, not "Button"). It is `Destination` on both `Link` and `TextRun`: what the value IS,
 which is a route or a URL, in a word none of the three targets owns.
 
-> **Renamed in 0.2.0-preview.12**, from `Href`. A breaking change taken while it is one line per app
+> **Renamed in 0.2.0-preview.13**, from `Href` — in the same release it first shipped. A breaking change taken while it is one line per app
 > rather than after there are apps to break.
 
 > **`Spans` is web-realized today.** Photon realizes `Link` — it collects link regions and hit-tests
@@ -156,7 +156,7 @@ which is a route or a URL, in a word none of the three targets owns.
 
 ## The route a page is on
 
-*Since **0.2.0-preview.13***
+*Since **0.2.0-preview.13***  <!-- since: class RouteValues -->
 
 A page on `/docs/{slug}` reads the slug from its own context:
 
@@ -200,7 +200,7 @@ on shared instances, and a slug held in a field would hand one visitor's documen
 
 ## Entering the tree, and leaving it
 
-*Since **0.2.0-preview.13***
+*Since **0.2.0-preview.13***  <!-- since: protected virtual void OnMount() @ src/eQuantic.UI.Primitives -->
 
 ```csharp
 public sealed class LiveRates : StatefulComponent

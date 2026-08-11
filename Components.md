@@ -170,6 +170,37 @@ Stack(children: [
 > A positioned child still takes no part in the stack's CONTENT size — otherwise a corner badge
 > would grow the slab it sits on.
 
+## Knowing when something is on screen
+
+*Since **0.2.0-preview.20***  <!-- since: class InView @ src/eQuantic.UI.Primitives -->
+
+```csharp
+InView(Heading(section.Title), visible => SetState(() => _active = visible ? section.Id : _active))
+```
+
+The question a table of contents actually asks is *which heading is the reader looking at*, and the
+only way to answer it was the page's scroll position — which lives on a `ScrollView`, so the article
+had to be wrapped in one. That changes the scroll model of the whole page: the sticky header stops
+sticking to the window, the browser's own scroll restoration stops working, and the address bar
+stops hiding on a phone.
+
+A raw offset would not have helped much either. It is a number in the page's coordinates, and
+answering "is this heading past it" needs every heading's position — measurement a write-once
+component has no business doing, and cannot do the same way on both targets. Presence is the
+question, so presence is what this reports.
+
+- Fires on the **transitions** only — true when the child comes into view, false when it leaves.
+  Never once a frame while it sits there.
+- `Threshold` (0–1) asks for more than a sliver: a heading half off the top is not the one the
+  reader is on.
+- Not visible is the assumed state, so a component that mounts with its child off screen hears
+  nothing. Thirty headings do not announce thirty absences.
+- Layout-transparent: it takes no space and draws nothing.
+
+On the web it is an `IntersectionObserver` — no scroll listener, so no work on the frames where
+nothing crosses, and the measuring happens off the main thread. Photon compares bounds with the
+surface once a frame, on a walk it is already doing.
+
 ## Showing an overlay that nothing opened
 
 *Since **0.2.0-preview.16***  <!-- since: class InFlow -->

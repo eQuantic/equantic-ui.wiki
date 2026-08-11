@@ -75,16 +75,17 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │     └─ tools/bun/bun-darwin.zip  │
   └──────────────────────────────────┘
 
-> **Which Bun?** Whatever the committed binaries are — there is no version file, so the answer comes
-> from the binary itself:
->
-> ```bash
-> src/eQuantic.UI.Runtime.Osx64/tools/bun/bun-darwin --version
-> ```
+> **Which Bun?** `src/eQuantic.UI.Runtime/bun-toolchain.json` — the version and a SHA-256 per
+> platform, checked on every test run. The digests prove the committed bytes are the ones the
+> release published; the version is verified by extracting the host's binary and running it, because
+> a manifest nobody compares against the thing it describes drifts from it.
 >
 > All six platform packages (`Osx64`, `OsxArm64`, `Win64`, `WinArm64`, `Linux64`, `LinuxArm64`) carry
 > the same build — a different Bun per architecture is how you get a bundle that only fails on one
-> person's machine. As of 0.2.0-preview.18 they are **1.3.14**, the current stable release.
+> person's machine.
+>
+> Updating it: replace the `.zip` files, run the tests once with `EQ_UPDATE_BUN_MANIFEST=1`, and read
+> the diff. A version that moved with digests that did not is a mistake, and so is the reverse.
 
          │
          ▼

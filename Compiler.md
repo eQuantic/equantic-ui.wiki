@@ -100,6 +100,46 @@ Currently, the compiler supports a wide range of C# constructs:
 
 ---
 
+## What C# gives you for free, and JavaScript does not
+
+Two defaults are implicit in C# and absent in JavaScript. Both were emitted as nothing for a while,
+and both fail LATE — not at build time, and not where the cause is.
+
+### An unset value type is ZERO
+
+*Since **0.2.0-preview.22***  <!-- since: ImplicitValueDefaultJs @ src/eQuantic.UI.Compiler -->
+
+A field of a value type is zero whether or not anyone wrote `= 0`. On the client it was `undefined`,
+and the two are not the same value. Reads survive by luck for as long as they are TESTS —
+`undefined > 0` is false, which is what 0 would have said — and then the first ARITHMETIC turns it
+into NaN. `Math.max(width, undefined)` reaches the stylesheet as `width:NaNpx`, a rule the CSS
+parser drops whole: the class is computed, hashed, emitted, put on the element, and does nothing.
+
+It shows up on client-RENDERED pages only, never on SSR or a direct load, because the server
+computes the same property in C# where it was 0 all along. So the two targets disagree about one
+field and the page that proves it is the one nobody reloads.
+
+Every non-nullable value type now carries its default (`0`, `false`, an enum's zero member). Nullable
+ones do not — there `null` IS the C# answer, and inventing a zero would be the same divergence
+pointing the other way.
+
+### A primary-constructor parameter is instance STATE
+
+*Since **0.2.0-preview.21***  <!-- since: IsPrimaryConstructorParameter @ src/eQuantic.UI.Compiler -->
+
+```csharp
+public sealed class TocEntry(Action<string, bool> onSeen, string id) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        new InView(Heading(id), visible => onSeen(id, visible));   // this.onSeen, this.id
+}
+```
+
+Roslyn models the capture as an `IParameterSymbol`, so every place that asks "is this a parameter?"
+answers yes about something that behaves like a field. Emitted bare it compiles, the page renders,
+and the `ReferenceError` arrives whenever the callback finally fires — surfacing from inside the
+reconciler as a `TypeError` about something else entirely.
+
 ## Plain models cross too
 
 A component is not the only C# a page needs. The document model behind an editor, a small state

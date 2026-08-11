@@ -19,6 +19,13 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary — zero JavaScript involved.
 
+One exception to *one declaration, one class*, and it is not an exception at all once named: a
+**vendor prefix is not a declaration of its own**, it is the same one written for another engine.
+The pair shares a class whose rule names both, standard property last. Alone in a rule,
+`-webkit-backdrop-filter` is dropped whole by an engine that only takes the standard name
+(`insertRule` leaves an EMPTY rule in Chromium — measured), so the class was computed, hashed,
+emitted, put on the element, and did nothing. *Since 0.2.0-preview.21.*
+
 ### The code face
 
 *Since **0.2.0-preview.7***  <!-- since: eq-font-mono -->

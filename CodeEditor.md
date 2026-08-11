@@ -223,6 +223,8 @@ new CodeBlock(source, "csharp")
 | `Inverse` | A dark slab in BOTH modes — code as a figure in documentation, not a control. |
 | `Highlighter` | Reuse one across frames so colouring stays incremental (an editor does; a snippet does not need to). |
 | `Size` | The code's own size; the gutter follows it. |
+| `Standalone` | Whether the block is the whole widget — its own slab, its own viewport — or bare content something outside frames and scrolls. Default true; `CodeEditor` sets it false. |
+| `ViewportWidth` | How wide the viewport turned out to be, handed back from layout. The content is never narrower than this and never wider than it needs to be. |
 
 Two rules the component keeps that are easy to get wrong:
 
@@ -291,6 +293,58 @@ by a pixel and then by a character.
 
 A selection is one BAND PER LINE, never one rectangle over the range: a single rectangle would
 cover the indentation of lines the range never touched.
+
+### One coordinate space
+
+*Since **0.2.0-preview.21***  <!-- since: bool Standalone @ src/eQuantic.UI.Components -->
+
+The marks are drawn against the SURFACE that holds them, so nothing may scroll inside it. The
+viewport lives OUTSIDE `CodeSurface` — the editor builds it — and the surface travels with the code:
+
+```
+Box (the slab, clipped)
+ └ ScrollView (vertical, when MaxHeight caps it)
+    └ ScrollView (horizontal)
+       └ CodeSurface          ← moves with the code, so the marks do
+          └ CodeBlock         ← Standalone = false: bare content, no slab, no viewport
+```
+
+Getting this wrong is not subtle once you look for it, and is invisible until you do: a block that
+scrolls INSIDE the surface puts the code in one space and the caret in another. Scroll a long line
+sideways and the text travels while the caret stays behind; click, and the column is read as though
+nothing had scrolled. Putting the viewport outside makes every one of those sums true by
+construction — there is nothing left to keep in sync.
+
+Two consequences worth stating, because each was a bug:
+
+- **The content is the VIEWPORT's width, never less than the longest line.** Filling alone is why
+  the sideways scroll never scrolled — a scroll view whose content is exactly its own size has
+  nothing to move. Sizing to the code alone is the opposite mistake: a click in the empty space to
+  the right of a short line would land on nothing.
+- **The width comes back FROM layout** (`ViewportWidth`), the way the height already did. The two
+  targets disagree about what filling means inside a sideways scroll view — a page resolves 100%
+  against the scroller, Photon measures the content unbounded on the scroll axis — and a reported
+  number is the one arithmetic both realizers agree on.
+
+### The caret comes back into view
+
+*Since **0.2.0-preview.22***  <!-- since: revealCaret @ src/eQuantic.UI.Runtime -->
+
+Arrowing off the edge of a long line, or down past the last visible one, used to leave the caret
+where the arithmetic put it: outside the box. Two things have to be right, and each is easy to get
+wrong in a way that looks implemented:
+
+- **Which element.** Every keystroke rebuilds the tree, so the surface the handler ran on is
+  detached by the time anything runs afterwards — and `scrollIntoView` on a detached caret succeeds
+  in silence. The surface carries its path (`data-eq-code`), and the reveal resolves through it.
+- **When.** The render flushes on an animation frame, so a microtask finds a caret that has not
+  moved yet and correctly decides it is already on screen. It waits for the frame after the flush,
+  and ALSO for a timeout — the same pair the render scheduler keeps, because a hidden or throttled
+  tab stops delivering frames and the render happens anyway.
+
+The line-number gutter still scrolls with the code. Pinning it needs the gutter out of the scrolled
+content entirely — which means `ContentLeft` stops including the gutter width, for the caret, the
+selection and every decoration at once — and that is a deliberate change to the metrics contract.
 
 ## Finding, matching, and files too long to build
 

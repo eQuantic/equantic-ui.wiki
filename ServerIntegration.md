@@ -427,6 +427,32 @@ Three things decide whether this works:
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
 
+### …and on a client NAVIGATION
+
+*Since **0.2.0-preview.21***  <!-- since: NavigationHeader @ src/eQuantic.UI.Server -->
+
+A link inside a booted app never reaches the server, so for a while it swapped the component and
+nothing else: the prefetch did not run, and every navigated-to page rendered the empty state it was
+written to show while data loads — with nothing loading it. The head kept the previous document's
+title and canonical, which for a crawler is one page asserting that two URLs are the same document.
+
+The router now asks the **target route itself** for the page's data, carrying a header:
+
+```
+GET /docs/Photon        X-EQ-Navigate: 1
+→ { "title": "Photon — …", "head": "<link rel=canonical …>", "state": { … } }
+```
+
+Going to the route rather than to a side endpoint is the load-bearing part: the route params, the
+query and the page resolution are the ones a full load would have, because it IS the same route. A
+side endpoint taking a path would have had to reimplement all three.
+
+The state arrives through the same door the SSR payload uses, so `IServerPrefetch` fields are
+populated before the first build. The head is patched **by identity** — the attribute that names a
+tag (`name`, `property`, `rel`) — never appended to, or the previous page's canonical would survive
+beside the new one. A failure is not fatal: the page then renders exactly what it rendered before
+this existed.
+
 ### A page that found nothing (`IHandleStatus`)
 
 *Since **0.2.0-preview.13***  <!-- since: interface IHandleStatus -->

@@ -207,6 +207,18 @@ narrow; on the web the observer clips to every ancestor by itself. So a windowed
 what the reader can see, which is the job this makes cheap. *Clipping narrowed on Photon since
 0.2.0-preview.21.*
 
+Two things had to be true on the web before any of it reported anything, and both were false when
+this shipped (fixed in **0.2.0-preview.21**):
+
+- **The marker goes on the CHILD**, never on the layout-transparent wrapper. `display: contents`
+  generates no box, so an observer pointed at the wrapper watches a 0×0 rectangle at the origin —
+  it reports faithfully, about a place the heading never is.
+- **The observers attach after the pass has been WRITTEN.** A pass produces a tree; the render
+  manager writes it once the pass returns. Committing inside the pass looked for elements that did
+  not exist yet, found none, and cleared the declarations — so a freshly hydrated page carried every
+  marked node with no observer, and only a later re-render attached them. On a page where nothing
+  else ever changes, that is never.
+
 ## Showing an overlay that nothing opened
 
 *Since **0.2.0-preview.16***  <!-- since: class InFlow -->

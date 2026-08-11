@@ -113,6 +113,12 @@ Where it resolves FROM is the host's business: SSR uses the REQUEST's container 
 registration works and a page's own registrations win), the browser uses what the boot registered,
 a Photon app uses the shell's. The component asks the same question everywhere.
 
+> On the WEB this arrived working only in **0.2.0-preview.21**. The type argument was dropped in
+> transpilation — the strategy that turns the call into a key recognised the older Core
+> `RenderContext` and an `IServiceProvider`, and `ComponentContext` is neither, so the call fell
+> through to the ordinary invocation path, which drops type arguments. Every page asked for a
+> capability by no name at all and got null back, on the one target the feature exists to serve.
+
 ## Rendering on the server
 
 *Since **0.2.0-preview.13***  <!-- since: class AbsentCapabilities -->

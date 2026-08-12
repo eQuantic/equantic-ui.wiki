@@ -1,6 +1,6 @@
 # Markdown
 
-*Since **0.2.0-preview.25***  <!-- eq:since 0.2.0-preview.25 symbol="Markdown" -->
+*Since **0.2.0-preview.25***  <!-- eq:since 0.2.0-preview.25 symbol="MarkdownParser" -->
 
 Markdown, rendered as the design system. One call and a document — a doc page, a chat answer, a
 release note — comes out in the app's own theme, because every block lowers to the components the

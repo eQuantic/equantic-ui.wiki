@@ -19,6 +19,27 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary — zero JavaScript involved.
 
+### What is on top
+
+*Since **0.2.0-preview.23***  <!-- since: ChromeLayer @ src/eQuantic.UI.Web -->
+
+Photon paints in CHILD ORDER: a later sibling is on top, and nothing has to be said. CSS stops
+working that way the moment boxes acquire stacking contexts, so the web realizer spells out what
+native gives for free — in the design system's own words, never in CSS's.
+
+**`Elevation` decides what is above, not only how deep the shadow is.** It drew a shadow and
+nothing else, which is half a sentence: a raised surface that anything painted after it covers is
+not raised. Levels 1–5 are the CONTENT plane, and they are the only numbers an author writes.
+
+**Chrome is a plane, not a raised card.** Anything pinned — a `Sticky` header, floating or in flow —
+sits above every content elevation. It used to sit one step above nothing, which is a number
+competing with other numbers: give elevation the 1–5 range and a merely raised card would out-stack
+the header and scroll straight over it.
+
+That is why `Sticky` has no `ZIndex` and never will. A z-index is CSS vocabulary, and an author who
+has to pick one is being asked to know which numbers everything else chose. Elevation says *how
+high*, the realizer decides *how that is spelled*, and chrome is not on the same scale as content.
+
 One exception to *one declaration, one class*, and it is not an exception at all once named: a
 **vendor prefix is not a declaration of its own**, it is the same one written for another engine.
 The pair shares a class whose rule names both, standard property last. Alone in a rule,

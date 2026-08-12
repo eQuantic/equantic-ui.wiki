@@ -1,6 +1,6 @@
 # Mermaid
 
-*Since **0.2.0-preview.25***  <!-- eq:since 0.2.0-preview.25 symbol="MermaidParser" -->
+*Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="MermaidParser" -->
 
 Mermaid, drawn by the design system — no mermaid.js, no SVG document, no target-specific
 renderer. A diagram is just more UI: nodes are Boxes on the theme's surface tokens, the decision

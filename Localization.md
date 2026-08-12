@@ -35,7 +35,7 @@ work there: a native app localizes today with ordinary resx.
 
 ### A page speaks resx on the web, end to end
 
-*Since **0.2.0-preview.25***  <!-- eq:since 0.2.0-preview.25 symbol="ResourceAccessorStrategy" -->
+*Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Track L's M0: an app writes localization exactly as any .NET app does — a `Resources/Strings.resx`
 plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`

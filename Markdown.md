@@ -31,6 +31,7 @@ Markdown(source)
 | `inline code` | a mono span a step below the prose size, keeping the paragraph's line box |
 | `[link](href)` | `TextRun.Destination` — navigates on web; prose on Photon until run-level hit testing |
 | Fenced code | `CodeBlock`, highlighted by the same rules the CodeEditor uses, with its copy button |
+| ` ```mermaid ` fence | a [Mermaid](Mermaid) diagram, drawn natively by the design system |
 | List (`-`, `1.`) | marker gutter + span paragraphs, one nesting rung |
 | `> quote` | a start-bordered box |
 | Table | `Grid` rows under a hairline-framed card |
@@ -66,4 +67,4 @@ comes from the documentation site that proved it in production; the site keeps i
   sized slot by spec, and markdown carries no dimensions to size one with.
 - **Raw HTML never passes through** — an injection surface on web, meaningless on Photon.
 - **Fenced code only** — no four-space indent blocks; GitHub-alert callouts (`> [!NOTE]`) are an
-  app-level dialect for now.
+  app-level dialect for now. A ` ```mermaid ` fence is the exception that renders: see [Mermaid](Mermaid).

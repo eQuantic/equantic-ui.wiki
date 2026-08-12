@@ -63,6 +63,7 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 - [Storage](Storage) - One signature over each platform's own store (localStorage, NSUserDefaults, SharedPreferences) and why secrets are a separate type the browser cannot provide.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 - [Markdown](Markdown) - Markdown rendered as the design system: one parser on every side (SSR, Photon, browser twin), themed by the app's own IAppTheme.
+- [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself — no mermaid.js; ```mermaid fences in Markdown render natively.
 
 ### 🏗️ Architecture & Concepts
 

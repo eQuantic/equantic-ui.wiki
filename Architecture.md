@@ -7,6 +7,19 @@
 
 **eQuantic.UI** is a self-contained UI framework for .NET that compiles C# into optimized JavaScript, eliminating dependencies on Node.js, npm, Vite, or any external frontend tool.
 
+```mermaid
+graph LR
+  A[C# components] --> B{eqc}
+  B -->|static shell| C[SSR HTML]
+  B -->|dynamic logic| D(TypeScript)
+  D --> E{Embedded Bun}
+  E --> F[wwwroot/_equantic]
+  C --> G((Browser))
+  F --> G
+```
+
+*The diagram above is a ```` ```mermaid ```` fence — GitHub draws it here, and the documentation site draws the SAME fence through the SDK's own [Mermaid](Mermaid) component.*
+
 ### Core Principles
 
 1. ✅ **100% .NET** - Zero external dependencies (Node.js, npm, etc)

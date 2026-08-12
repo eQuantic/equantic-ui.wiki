@@ -41,6 +41,18 @@ Track L's M0: an app writes localization exactly as any .NET app does — a `Res
 plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`
 — and the page answers in the request's culture on BOTH halves of the web target.
 
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  participant R as Runtime
+  B->>S: GET /page + Accept-Language
+  S->>S: pick catalog (exact, parent, neutral)
+  S-->>B: shell + window.__EQ_CULTURE__
+  B->>R: boot installs culture
+  R->>R: hydrate with the SAME strings
+```
+
 The pieces, mirroring the theme bridge shape for shape:
 
 - **`eqc` rewrites accessors, never inlines them.** `Strings.Hero_Title` compiles to

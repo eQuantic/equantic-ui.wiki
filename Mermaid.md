@@ -9,7 +9,18 @@ are orthogonal hairline Boxes with vector arrowheads, labels are `Text`. One tre
 web realizer and by Photon, themed by the app's own `IAppTheme`.
 
 Inside [Markdown](Markdown) it is automatic — a ` ```mermaid ` fence renders as the diagram — and
-`Mermaid(source)` works standalone.
+`Mermaid(source)` works standalone. This page carries its own proof:
+
+```mermaid
+graph TD
+  A[mermaid source] --> B{known grammar?}
+  B -->|flowchart, sequence| C(Parse + solve)
+  B -->|anything else| D[Show the fence as code]
+  C --> E((Boxes, Text, Vectors))
+```
+
+GitHub draws the fence above with mermaid.js; the documentation site draws the SAME fence with
+the SDK's own component — two renderers, one source, which is exactly the point.
 
 ```csharp
 Mermaid(source)                       // standalone

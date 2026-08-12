@@ -62,6 +62,31 @@ To prevent memory leaks, the runtime uses an event tracking system based on **We
 - Event listeners are mapped directly to the `HTMLElement`.
 - When an element is removed from the DOM and there are no more references to it, the browser's Garbage Collector can automatically clear the event metadata, ensuring that the application's memory consumption remains stable even in long sessions.
 
+## 🎯 Two event contracts worth knowing
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="EVENT_NAME_EXCEPTIONS" src="src/eQuantic.UI.Runtime" -->
+
+The `HtmlElement` mirror lowers `on*` properties to DOM event names, with the DOM's own spelling
+where lowercasing alone is wrong: `OnDoubleClick` registers `dblclick` (the C# `EventNameMap`'s
+one divergence — a `doubleclick` listener attaches fine and fires never). And setting `OnSubmit`
+takes OWNERSHIP of submission: the runtime calls `preventDefault()` before invoking, so the
+browser's own navigate-away submission never runs — the handler validates and calls a server
+action instead. A form that wants native submission simply sets no handler. `click` keeps the
+browser defaults it always had: a label click must still toggle its checkbox.
+
+## 🔒 Modal focus management
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="commitFocusTraps" src="src/eQuantic.UI.Runtime" -->
+
+Modal overlay layers arrive from both producers carrying `role="dialog"`, `aria-modal`,
+`tabindex="-1"` and a `data-eq-trap` marker. The client controller reconciles traps against the
+DOM at the same moment the Shortcut set commits after each reconciler pass: a layer that appeared
+records the invoker and takes focus after the next frame (a layer fading out of
+`visibility:hidden` is not focusable until the style lands); Tab/Shift+Tab cycle inside, a
+`focusin` guard pulls back what escapes; a layer that stopped being marked — removed, closed
+keep-mounted, or reparented for its exit animation — restores focus to the invoker. Discovery by
+marker instead of by path is what keeps the two producers byte-identical.
+
 ## 💧 Hydration (SSR)
 
 The runtime supports the "Hydration" process, where it takes control of HTML already rendered by the server (SSR). Instead of destroying and recreating, the runtime only attaches the necessary event listeners to the existing elements, ensuring an instantaneous initial load.

@@ -26,6 +26,27 @@ c=$(git log --diff-filter=A --format=%h -- path/to/File.cs | tail -1)   # the co
 git tag --contains $c --sort=v:refname | head -1                        # the first release with it
 ```
 
+Each mark is written **twice**, and that is deliberate. The italic line is for whoever reads this on
+GitHub; the HTML comment beside it is the same fact in a shape a machine can filter on, and it is
+invisible here:
+
+```markdown
+*Since **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->
+```
+
+`symbol` is what the version was derived FROM, so the next person can re-run the two commands above
+against the same thing rather than trusting the number. `src` narrows the search when the name is
+not unique, and `note` replaces `symbol` when no single symbol pins the answer.
+
+Where the mark sits is what it covers:
+
+- **Under a heading**, it covers that section, down to the next heading of the same or higher level.
+- **Before any heading**, it covers the whole page, which is how a page that did not exist in an
+  older release says so. `Storage` is the one that does today.
+
+The site reads these; a test fails the build when the comment and the italic line disagree. Marks
+written inside a sentence or in a table cell are prose only, and nothing filters on them yet.
+
 ## 📌 Navigation
 
 ### 🏁 Start Here
@@ -48,6 +69,7 @@ git tag --contains $c --sort=v:refname | head -1                        # the fi
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
 - [Components](Components) - The component catalog: actions, surfaces, navigation, overlays, the recycling ListView, the Spreadsheet grid.
 - [Styling](Styling) - Typed C# styling: one engine, atomic CSS on the web, GPU paint on native, plus the low-level HTML escape hatch.
+- [Localization](Localization) - Multi-language the .NET way: the shipped seams (SdkStrings, the Photon culture hand) and the Track L design.
 
 ### ⚙️ Compilation Engine
 

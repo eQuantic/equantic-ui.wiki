@@ -67,7 +67,40 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 
 Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions (topmost wins, disabled swallows; ≥48dp under a finger, the control's own size under a pointer, see [Density](DesignSystem)). The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
 
-### Layout: the CSS rules the engine owes you
+#### Fingers never hover, and hover survives the rebuild
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="enum PointerKind" src="src/eQuantic.UI.Native.Components" -->
+
+Pointer events carry a `PointerKind` — per EVENT, not per host, because hover-ability belongs to
+the device in the hand (an iPad gains a trackpad, an Android gains a mouse). A `Touch`-labelled
+`PointerMove` drives drags, pans and selections exactly like a mouse and skips only the hover
+resolution; a touch `PressUp`/`PointerCancel` clears whatever hover a mixed-input session left
+behind, while a mouse keeps its hover through a click. The macOS shell installs an
+`NSTrackingArea` and routes `MouseExited` to `PointerLeave()`, so crossing the window edge clears
+the hover instead of latching it.
+
+Hover identity is the layout PATH, not the node reference — the press learned this first: a
+component rebuild replaces every instance, and a hover that only knew the old reference painted
+exactly one frame. It is also a CHAIN of every region under the pointer (CSS `:hover` matches
+every ancestor, and the native realizer answers the same question the web twin answers), which is
+what lets a hover-opened Anchored stay open while you hover the trigger inside it. Pressed still
+wins over hover on the box that consumed the swap.
+
+### The window learns the machine's language
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
+
+A GUI process launched outside a terminal has no `LANG`/`LC_*`, so .NET starts invariant even on
+a pt-BR machine. The shells now resolve the platform's locale truth and apply it before the first
+frame: `AppleLocale` reads `NSLocale` — `preferredLanguages[0]` is the UI culture (resources) and
+`currentLocale` the format culture (dates, separators), natively the same pair .NET models as
+`CurrentUICulture`/`CurrentCulture` — and `AndroidLocale` feeds both statics from
+`Locale.getDefault()`. `PhotonCultureController` owns the statics write (default-thread AND
+current-thread, so every later thread agrees) and repaints on `Apply`, the theme controller's
+shape; registered TryAdd, so an app that forces a culture wins. Observing the OS locale *changing*
+at runtime is a per-shell fence.
+
+## Layout: the CSS rules the engine owes you
 
 The native engine is judged against the browser, because the web twin renders the same tree there:
 

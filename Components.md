@@ -36,7 +36,7 @@ delegates; the same handler runs on both targets.
 `PageIndicator`, `Menu`, `Drawer`.
 
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (drag-to-dismiss), `Popover`, `Tooltip`
-(hover-revealed, zero JS).
+(hover-revealed, pointer-only, zero JS).
 
 **Lists & data**: `List`/`ListItem`, `ListView` (recycling, below), `Accordion`, `Table`,
 `DataTable`, `Spreadsheet` (below).
@@ -51,7 +51,68 @@ transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared`
 DefaultUIDashboard: SSR + hydration identity + interaction verified end-to-end by the Playwright
 suite). Systems shipping alongside the library: the state-transition motion system (Presence
 enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll
-compositor (real Sticky pinning) and anchored overlays.
+compositor (real Sticky pinning), anchored overlays, and modal focus management (below).
+
+## The interaction contract
+
+The design system's interaction contract (spec §10) is implemented by the realizers, so every
+component inherits it rather than each one improvising. What follows is the shipped behavior.
+
+### Hover is derived, and it never fires on touch
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
+
+There is no sixth color slot: a filled control's hover fill is **derived** — the channel midpoint
+of `Base` → `Pressed`, exposed as `VariantColors.Hover` — and quiet variants (Outline, Ghost,
+`IconButton` Standard) hover on `SurfaceSubtle`, the fill their pressed state already uses.
+`Button` and `IconButton` author it; on the web every `:hover` rule the atomic engine emits lives
+behind `@media (hover: hover)`, so a touch browser's sticky tap-hover finds no rule at all, and on
+Photon a touch-labelled move skips hover entirely. Pressed always beats hover, and hover in/out
+rides the same 100 ms rung as pressed feedback.
+
+### Composite selection controls are ONE Tab stop
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
+
+`RadioGroup` and `SegmentedControl` follow the native `<input type=radio>` contract: the group is
+a single focusable `role="radiogroup"` carrying the group's name, arrow keys move the selection
+and wrap at the ends (Down is *next* in a radiogroup — reading order, not slider value), and every
+option is a `role="radio"` stating `aria-checked`, out of the tab order, still pressable by
+pointer. The vocabulary carries this as `PressableRole.Radio`; `Tabs` adopts the same shape when
+it takes on tab semantics.
+
+### Modal surfaces own the keyboard, and give it back
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
+
+An open, modal `Overlay` — which is what `Dialog`, `Drawer` and `BottomSheet` build on — is a
+dialog on the web: `role="dialog"`, `aria-modal="true"` (the page behind is inert to assistive
+tech), and `tabindex="-1"` so the layer itself is the initial-focus fallback (a sheet with nothing
+focusable focuses the sheet, per spec). While it is open, Tab and Shift+Tab cycle inside and a
+`focusin` guard pulls back anything that escapes by another route; when it closes — removed,
+closed keep-mounted through `Overlay.Motion`, or mid exit animation — **focus returns to the
+element that opened it, on every close path**. Dialogs stack last-in-first-out. `Toast` never
+traps (it is the non-modal layer), and `Popover` is deliberately not trapped: a popover is a
+non-modal surface, so Tab walks out of it.
+
+### Fields tell assistive tech their name, and their error
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
+
+`TextInput` passes its label to the entry as the accessible name, its helper/error caption as the
+accessible *description* (associated via `aria-describedby`, announced politely when it swaps to
+an error), and error-ness as `aria-invalid`. What a screen reader hears is exactly the string the
+sighted user reads. `SearchField` and the code editor's find bar promote their placeholder to a
+real name — a placeholder vanishes under text, so it never substitutes for one.
+
+### Built-in strings live behind one seam
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->
+
+No component hardcodes a user-facing string — toggle announcements ("Checked", "On"), dismiss
+affordances, the search placeholder, the find bar all read `SdkStrings`, the seam the
+[localization track](Localization) plugs its resx-backed accessor into. Until then the values are
+the neutral English, in exactly one place.
 
 ## ListView: the recycling list
 
@@ -172,7 +233,7 @@ Stack(children: [
 
 ## Knowing when something is on screen
 
-*Since **0.2.0-preview.20***  <!-- since: class InView @ src/eQuantic.UI.Primitives -->
+*Since **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 InView(Heading(section.Title), visible => SetState(() => _active = visible ? section.Id : _active))
@@ -221,7 +282,7 @@ this shipped (fixed in **0.2.0-preview.21**):
 
 ## Where a link leaves the reader
 
-*Since **0.2.0-preview.23***  <!-- since: bool KeepsPosition @ src/eQuantic.UI.Primitives -->
+*Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
@@ -238,7 +299,7 @@ layouts where the list and the content share one scroll.
 
 ## Showing an overlay that nothing opened
 
-*Since **0.2.0-preview.16***  <!-- since: class InFlow -->
+*Since **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->
 
 ```csharp
 InFlow(Dialog("Delete this?", "It cannot be undone.", [new DialogAction("Delete")]))
@@ -268,7 +329,7 @@ still takes the viewport.
 
 ## Showing a state that has not happened
 
-*Since **0.2.0-preview.15***  <!-- since: class Simulated -->
+*Since **0.2.0-preview.15***  <!-- eq:since 0.2.0-preview.15 symbol="class Simulated" -->
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))

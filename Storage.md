@@ -5,7 +5,7 @@ value lands where that platform already keeps this kind of thing, so its backup,
 its uninstall all behave the way a user expects, without the framework inventing or bundling
 anything.
 
-*Since **0.2.0-preview.10***  <!-- since: interface IAppStorage -->
+*Since **0.2.0-preview.10***  <!-- eq:since 0.2.0-preview.10 symbol="interface IAppStorage" -->
 
 There are **two** interfaces, and which one you take is a decision, not a parameter.
 

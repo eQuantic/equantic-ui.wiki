@@ -19,9 +19,26 @@ class, byte-identical between SSR (C#) and hydration (TS); theme colors referenc
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
 positioning and transforms are all part of the vocabulary, with zero JavaScript involved.
 
+### Hover is derived, and it is pointer-only
+
+*Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
+
+The variant palette stays five sub-tokens; hover resolves by DERIVATION: `VariantColors.Hover` is
+the per-channel midpoint of `Base` → `Pressed` (`ColorToken.MidpointWith`, the same color
+`color-mix(in srgb, Base 50%, Pressed)` lands on), and quiet variants hover on `SurfaceSubtle`.
+Components author it as an ordinary `BoxStyle.Hover` diff, so both realizers already knew how to
+paint it — the web as an atomic `:hover` rule, Photon through the pointer pipeline.
+
+Two rules ride the emission itself. Every atomic `:hover` rule is wrapped in
+`@media (hover: hover)`, so a touch browser's sticky emulated hover finds no rule — the gate wraps
+the rule, never the hash, so SSR and hydration still compare identical class strings. And on
+Photon, hover is tracked by layout PATH as a CHAIN of everything under the pointer, because CSS
+`:hover` matches every ancestor: hovering a tooltip's trigger hovers the tooltip too, and a
+component rebuild — which replaces every node instance — no longer drops the hover it repainted.
+
 ### What is on top
 
-*Since **0.2.0-preview.23***  <!-- since: ChromeLayer @ src/eQuantic.UI.Web -->
+*Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->
 
 Photon paints in CHILD ORDER: a later sibling is on top, and nothing has to be said. CSS stops
 working that way the moment boxes acquire stacking contexts, so the web realizer spells out what
@@ -49,7 +66,7 @@ emitted, put on the element, and did nothing. *Since 0.2.0-preview.21.*
 
 ### The code face
 
-*Since **0.2.0-preview.7***  <!-- since: eq-font-mono -->
+*Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
 A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in a stack the framework
 owns, and it lands on an **atomic class**, which beats a `body { font-family }` rule, and whose
@@ -93,7 +110,7 @@ client, web and native. Runtime light/dark switching is a service (`IThemeContro
 
 ### A border on some edges
 
-*Since **0.2.0-preview.13***  <!-- since: enum BorderSides -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="enum BorderSides" -->
 
 ```csharp
 new BoxStyle

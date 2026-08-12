@@ -107,7 +107,7 @@ and both fail LATE, not at build time, and not where the cause is.
 
 ### An unset value type is ZERO
 
-*Since **0.2.0-preview.22***  <!-- since: ImplicitValueDefaultJs @ src/eQuantic.UI.Compiler -->
+*Since **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="ImplicitValueDefaultJs" src="src/eQuantic.UI.Compiler" -->
 
 A field of a value type is zero whether or not anyone wrote `= 0`. On the client it was `undefined`,
 and the two are not the same value. Reads survive by luck for as long as they are TESTS
@@ -125,7 +125,7 @@ pointing the other way.
 
 ### A primary-constructor parameter is instance STATE
 
-*Since **0.2.0-preview.21***  <!-- since: IsPrimaryConstructorParameter @ src/eQuantic.UI.Compiler -->
+*Since **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="IsPrimaryConstructorParameter" src="src/eQuantic.UI.Compiler" -->
 
 ```csharp
 public sealed class TocEntry(Action<string, bool> onSeen, string id) : StatelessComponent

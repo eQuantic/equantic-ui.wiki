@@ -78,7 +78,7 @@ options.WithSsr();           // Enable (default)
 options.WithSsr(false);      // Disable
 ```
 
-*Since **0.2.0-preview.1***  <!-- since: WithSsr -->
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
 
 ### UseInitialThemeMode
 
@@ -100,7 +100,7 @@ removes.
 An unrecognised cookie value is ignored rather than trusted: it is user-supplied text, and this
 question has exactly two answers.
 
-*Since **0.2.0-preview.11***  <!-- since: ThemeCookie.Resolve -->
+*Since **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 ### The theme cookie is configurable, including off
 
@@ -204,7 +204,7 @@ rule deliberately; it cannot wipe it by accident.
 
 ## MapPage: a route declared beside every other endpoint
 
-*Since **0.2.0-preview.13***  <!-- since: public static IEndpointRouteBuilder MapPage<TPage> -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public static IEndpointRouteBuilder MapPage<TPage>" -->
 
 ```csharp
 app.MapPage<HomePage>("/");
@@ -227,7 +227,7 @@ a route nobody can serve.
 
 ## A page is built from the REQUEST's services
 
-*Since **0.2.0-preview.13***  <!-- since: CreateComponentInstance(Type componentType, IServiceProvider services) -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="CreateComponentInstance(Type componentType, IServiceProvider services)" -->
 
 ```csharp
 builder.Services.AddScoped<IOrders, Orders>();   // a DbContext, a unit of work, the current tenant
@@ -394,7 +394,7 @@ When SSR is enabled, the framework:
 6. Serializes state for client-side hydration
 7. Serves the complete HTML page
 
-*Since **0.2.0-preview.1***  <!-- since: interface IServerPrefetch -->
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Server data on the first render (`IServerPrefetch`)
 
@@ -429,7 +429,7 @@ constructing the tree, as an explicit call.
 
 ### …and on a client NAVIGATION
 
-*Since **0.2.0-preview.21***  <!-- since: NavigationHeader @ src/eQuantic.UI.Server -->
+*Since **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
 
 A link inside a booted app never reaches the server, so for a while it swapped the component and
 nothing else: the prefetch did not run, and every navigated-to page rendered the empty state it was
@@ -460,7 +460,7 @@ what the next section is about.
 
 ### A hovered link arrives warm
 
-*Since **0.2.0-preview.23***  <!-- since: data-prefetch @ src/eQuantic.UI.Web -->
+*Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->
 
 Pointing at an app link warms both halves of the navigation it suggests: the page bundle, and the
 payload above. The click that follows makes **no request at all**.
@@ -485,7 +485,7 @@ lever shortens it — the content decides.
 
 ### A page that found nothing (`IHandleStatus`)
 
-*Since **0.2.0-preview.13***  <!-- since: interface IHandleStatus -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="interface IHandleStatus" -->
 
 A route like `/docs/{slug}` matches every slug, including the ones naming no document. The page
 renders "not found", and without this the server still answers **200 OK**, so the reader sees the
@@ -541,7 +541,7 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | OG property             |
 | `Twitter(string, string)`   | Twitter card property   |
 
-*Since **0.2.0-preview.1***  <!-- since: interface IHandleMetadata -->
+*Since **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### App-wide defaults, and a page overriding them
 

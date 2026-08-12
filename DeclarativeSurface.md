@@ -32,7 +32,7 @@ through [Photon](Photon).
 
 ### Layout is parameters, not an initializer
 
-*Since **0.2.0-preview.13***  <!-- since: public Row(float gap = 0, MainAlign main -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public Row(float gap = 0, MainAlign main" -->
 
 ```csharp
 Row(gap: Space.S3, main: MainAlign.SpaceBetween, cross: CrossAlign.Start, children: [ … ])
@@ -150,7 +150,7 @@ The framework's own statics that sit behind a factory name get a factory under a
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 | `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Since **0.2.0-preview.7***  <!-- since: static Icon Glyph -->
+*Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
 (the `Glyph` row; the other two since 0.2.0-preview.2)
 
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming

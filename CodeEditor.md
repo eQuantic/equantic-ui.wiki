@@ -296,7 +296,7 @@ cover the indentation of lines the range never touched.
 
 ### One coordinate space
 
-*Since **0.2.0-preview.21***  <!-- since: bool Standalone @ src/eQuantic.UI.Components -->
+*Since **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->
 
 The marks are drawn against the SURFACE that holds them, so nothing may scroll inside it. The
 viewport lives OUTSIDE `CodeSurface` (the editor builds it), and the surface travels with the code:
@@ -328,7 +328,7 @@ Two consequences worth stating, because each was a bug:
 
 ### The caret comes back into view
 
-*Since **0.2.0-preview.22***  <!-- since: revealCaret @ src/eQuantic.UI.Runtime -->
+*Since **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->
 
 Arrowing off the edge of a long line, or down past the last visible one, used to leave the caret
 where the arithmetic put it: outside the box. Two things have to be right, and each is easy to get

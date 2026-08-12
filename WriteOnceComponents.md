@@ -27,7 +27,7 @@ Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `Colo
 
 Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec: leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
 
-*Since **0.2.0-preview.6***  <!-- since: ? layout parity predates the first tag; no single symbol pins it -->
+*Since **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
 
 ### Responsive panes: `Flexible` with a basis
 
@@ -111,7 +111,7 @@ Each component ships with web realizer pins, native goldens (light+dark), pinned
 
 ## A link inside a sentence
 
-*Since **0.2.0-preview.13***  <!-- since: string? Href { get; init; } -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
 
 `TextRun.Destination`, because a link in the middle of a paragraph has nowhere else to live:
 
@@ -156,7 +156,7 @@ which is a route or a URL, in a word none of the three targets owns.
 
 ## The route a page is on
 
-*Since **0.2.0-preview.13***  <!-- since: class RouteValues -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="class RouteValues" -->
 
 A page on `/docs/{slug}` reads the slug from its own context:
 
@@ -201,7 +201,7 @@ another.
 
 ## Entering the tree, and leaving it
 
-*Since **0.2.0-preview.13***  <!-- since: protected virtual void OnMount() @ src/eQuantic.UI.Primitives -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="protected virtual void OnMount()" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 public sealed class LiveRates : StatefulComponent

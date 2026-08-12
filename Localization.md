@@ -33,13 +33,35 @@ repainting on a later `Apply` exactly as the theme controller repaints on a mode
 Photon runs real .NET with no transpilation, `ResourceManager` and satellite assemblies already
 work there: a native app localizes today with ordinary resx.
 
+### A page speaks resx on the web, end to end
+
+*Since **0.2.0-preview.25***  <!-- eq:since 0.2.0-preview.25 symbol="ResourceAccessorStrategy" -->
+
+Track L's M0: an app writes localization exactly as any .NET app does — a `Resources/Strings.resx`
+plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`
+— and the page answers in the request's culture on BOTH halves of the web target.
+
+The pieces, mirroring the theme bridge shape for shape:
+
+- **`eqc` rewrites accessors, never inlines them.** `Strings.Hero_Title` compiles to
+  `$eq.str("Strings", "Hero.Title")` — inlining would bake the build machine's culture into the
+  bundle. Detection is by SHAPE (the Designer's static `ResourceManager` + `Culture` properties),
+  so any resx anywhere in the project works, whatever the developer named it.
+- **The build emits catalogs from the keys the app actually uses.**
+  `wwwroot/_equantic/strings/neutral.json` plus one `{culture}.json` per authored variant, each
+  FLATTENED against the .NET fallback chain at emit time — the server picks a file, it never merges.
+- **The server inlines the answer.** `UseRequestLocalization` (the APP wires negotiation, the SDK
+  only reads what the middleware set) drives `<html lang>` and a `window.__EQ_CULTURE__ =
+  { name, formatName, strings }` shell slot; boot installs it BEFORE hydration, so the client
+  resolves exactly the strings the server rendered.
+- **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
+  format specifiers and arity drift against the neutral resx — the M0 subset of the plan's D7.
+
 ## Still design (Track L, `docs/I18N-PLAN.md`)
 
-The web bridge is the engineered part and none of it has shipped yet: `eqc` rewriting resource
-accessors to runtime lookups (never inlining them), per-culture catalogs emitted from the keys the
-app actually uses, the `__EQ_CULTURE__` shell slot mirroring the theme bridge, `setCulture`
-re-rendering without a reload, the `CultureInfo` → `Intl` formatting subset with its build-time
-diagnostic, and the SDK's own strings riding satellite resources. Culture-aware formatting in
-transpiled code today follows the browser's locale, not the request's — that divergence is named
-in the plan and swept by its formatting workstream. RTL and per-script font coverage are
-explicitly other tracks.
+Shipped above: the accessor rewrite, catalog emission, and the culture half of the shell bridge.
+Still ahead: `setCulture` re-rendering without a reload (M1), the `CultureInfo` → `Intl`
+formatting subset with its cross-culture arity diagnostic (M2 — culture-aware formatting in
+transpiled code today follows the browser's locale, not the request's; the divergence is named in
+the plan), satellites under AOT/trimming, and the SDK's own strings riding satellite resources
+behind the `SdkStrings` seam. RTL and per-script font coverage are explicitly other tracks.

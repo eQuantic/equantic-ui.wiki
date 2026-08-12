@@ -40,7 +40,7 @@ The same rule powers hydration: SSR (C# realizer) and client lowering (TS) are h
 
 ## Icons pipeline (spec A10)
 
-A curated `Icons` enum (16 glyphs and growing) with the path data living **once** in the C# `IconRegistry` (24×24 single-path alpha masks): the web emits inline `<svg fill="currentColor">` (the tint rides the color token exactly like text), the TS side consumes the generated module, and the future native glyph atlas rasterizes from the same registry. Outline ↔ filled are distinct glyphs; icons ignore Dynamic Type.
+A curated `Icons` enum (23 glyphs and growing — `Menu`, the compact shell's navigation trigger, arrived in 0.2.0-preview.25) with the path data living **once** in the C# `IconRegistry` (24×24 single-path alpha masks): the web emits inline `<svg fill="currentColor">` (the tint rides the color token exactly like text), the TS side consumes the generated module, and the future native glyph atlas rasterizes from the same registry. Outline ↔ filled are distinct glyphs; icons ignore Dynamic Type.
 
 ## Styling without CSS: the atomic engine
 

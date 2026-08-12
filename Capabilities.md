@@ -1,6 +1,6 @@
 # Device capabilities
 
-What the machine can do — camera, location, photos, biometrics, the network — as **services taken
+What the machine can do (camera, location, photos, biometrics, the network) as **services taken
 through a constructor**, realized per host. A component asks for a capability and never learns which
 target answered.
 
@@ -21,15 +21,15 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 
 | Capability | What it answers | Since |
 |---|---|---|
-| `IPhotoLibrary` | `GetPermissionAsync()`, `PickImageAsync()` — one picture the user chose | 0.2.0-preview.1 |
+| `IPhotoLibrary` | `GetPermissionAsync()`, `PickImageAsync()`, one picture the user chose | 0.2.0-preview.1 |
 | `ICamera` | `Capture()` for a still, `StartPreviewAsync()` for an `ICameraSession` (a live texture) | 0.2.0-preview.1 |
 | `ILocation` | `GetCurrentAsync()`, and `Subscribe(…)` for the stream of changes | 0.2.0-preview.1 |
-| `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)` — Face ID / Touch ID / the platform's own | 0.2.0-preview.1 |
+| `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / the platform's own | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` for device motion readings | 0.2.0-preview.1 |
-| `INetworkStatus` | `Current`, and `Subscribe(…)` — reachability and what carries it | 0.2.0-preview.1 |
+| `INetworkStatus` | `Current`, and `Subscribe(…)`: reachability and what carries it | 0.2.0-preview.1 |
 | `ITextClipboard` | `Read()` / `Write(text)`, for a page's own Copy button | 0.2.0-preview.1 |
-| `IThemeController` | The light/dark switch — see [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
-| `IAppStorage` / `ISecretStore` | Durable preferences and secrets — see [Storage](Storage) | **0.2.0-preview.10** |
+| `IThemeController` | The light/dark switch. See [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
+| `IAppStorage` / `ISecretStore` | Durable preferences and secrets. See [Storage](Storage) | **0.2.0-preview.10** |
 
 ## Answers that do not hold still
 
@@ -44,9 +44,9 @@ answer. An app showing a stale "online" is worse than one that says nothing.
 
 `PermissionState` has four answers, and the third is the one apps forget:
 
-- `NotDetermined` — never asked. Asking shows the system prompt.
+- `NotDetermined`: never asked. Asking shows the system prompt.
 - `Granted`.
-- `Denied` — refused, and **asking again does nothing**. Only the system's settings can change it, so
+- `Denied`: refused, and **asking again does nothing**. Only the system's settings can change it, so
   a button that re-asks is a button that does nothing; send them to settings instead.
 - The platform may also report a restriction the user cannot lift at all.
 
@@ -60,13 +60,13 @@ The build reads those into the platform's manifest (`Info.plist`, the Android ma
 reason a user reads is stated once, in the app, next to the code that needs it.
 
 > **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. Inserting a
-> value into the middle of an enum once turned Location into Motion in a shipped manifest — the
+> value into the middle of an enum once turned Location into Motion in a shipped manifest: the
 > build was green and the app asked for the wrong permission.
 
 ## The web
 
-The browser realizes what it honestly can — photos through a file input, camera and location and
-network through their web APIs — and registers the rest as **unavailable rather than absent**, so a
+The browser realizes what it honestly can (photos through a file input, camera and location and
+network through their web APIs) and registers the rest as **unavailable rather than absent**, so a
 page that takes one still receives an object and shows its fallback instead of failing to construct.
 
 A page takes what it needs through its constructor on every target:
@@ -80,10 +80,10 @@ public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 ```
 
 Natively `ActivatorUtilities` resolves it. In the browser the transpiled constructor resolves it
-itself, by the interface's NAME — a C# type does not exist at run time there, but `IPhotoLibrary` as
+itself, by the interface's NAME: a C# type does not exist at run time there, but `IPhotoLibrary` as
 a string does, and both sides agree on it. The rule is asked of the model, not guessed from a name: a
 constructor parameter whose type is an INTERFACE is a dependency, everything else is data the caller
-passes. A component takes what it draws — a label, a variant, a callback — and none of those is ever
+passes. A component takes what it draws (a label, a variant, a callback) and none of those is ever
 an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
 
 ## A component in the middle of a tree
@@ -96,12 +96,12 @@ public sealed class CopyButton : StatelessComponent
     public override VisualNode Build(ComponentContext context) =>
         context.GetService<ITextClipboard>() is { } clipboard
             ? IconButton(Icons.Copy, onPressed: () => clipboard.Write(_code))
-            : new Box();   // no clipboard here — draw nothing rather than a dead button
+            : new Box();   // no clipboard here, so draw nothing rather than a dead button
 }
 ```
 
 Constructor injection stays the better answer where it fits: explicit, testable, readable in the
-signature. But it only reaches the PAGE. Everything below had to be handed the same thing by hand —
+signature. But it only reaches the PAGE. Everything below had to be handed the same thing by hand:
 a card with a Copy button needs an `ITextClipboard`, so the article above it carried one it never
 used, and the section above that carried it too. A component that gained a need forced an edit in
 every ancestor between it and the page.
@@ -114,7 +114,7 @@ registration works and a page's own registrations win), the browser uses what th
 a Photon app uses the shell's. The component asks the same question everywhere.
 
 > On the WEB this arrived working only in **0.2.0-preview.21**. The type argument was dropped in
-> transpilation — the strategy that turns the call into a key recognised the older Core
+> transpilation: the strategy that turns the call into a key recognised the older Core
 > `RenderContext` and an `IServiceProvider`, and `ComponentContext` is neither, so the call fell
 > through to the ordinary invocation path, which drops type arguments. Every page asked for a
 > capability by no name at all and got null back, on the one target the feature exists to serve.
@@ -126,7 +126,7 @@ a Photon app uses the shell's. The component asks the same question everywhere.
 The same page has to be **server-renderable**, and the server has no camera. Every capability
 resolves there to an ABSENT realization: it reports itself unavailable and hands back nothing.
 
-Without it the page could not be constructed at all — no constructor the container could satisfy,
+Without it the page could not be constructed at all: no constructor the container could satisfy,
 and the request ended in a 500. The one page that does something was the one page a crawler never
 saw, and the visitor waited for JavaScript just to be told the page exists.
 
@@ -140,5 +140,5 @@ boot's real capability replaces the fallback on the first client render.
 offline banner into the markup every crawler and every first paint sees, for visitors who just
 proved they are online by fetching the page. It answers online.
 
-> Registered with `TryAdd`, so an app with a genuine server-side answer — a storage backed by the
-> user's session — registers its own and wins.
+> Registered with `TryAdd`, so an app with a genuine server-side answer (a storage backed by the
+> user's session) registers its own and wins.

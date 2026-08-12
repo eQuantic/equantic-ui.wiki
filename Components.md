@@ -1,8 +1,8 @@
 # Components
 
 The component library (`eQuantic.UI.Components`) is **write-once**: every component is authored
-once in C# against the abstract vocabulary in `eQuantic.UI.Primitives`, and realized per target —
-DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs" —
+once in C# against the abstract vocabulary in `eQuantic.UI.Primitives`, and realized per target,
+DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs",
 literally the same class. The architecture (layers, realizers, hydration parity) is documented in
 [Write-Once Components](WriteOnceComponents).
 
@@ -16,47 +16,47 @@ literally the same class. The architecture (layers, realizers, hydration parity)
 `ComponentContext` is the mode-free door everything target-dependent comes through: the theme,
 [Density](DesignSystem), text measurement (`MeasureText`/`MonoAdvance`), and capability services
 taken by constructor (`IThemeController`, `ITextClipboard`, device capabilities). Components author
-**tokens, never resolved colors** — one built tree realizes in light or dark.
+**tokens, never resolved colors**, so one built tree realizes in light or dark.
 
 Events are typed properties (`OnPressed`, `OnChanged`, `OnSelectionChanged`, …) carrying C#
 delegates; the same handler runs on both targets.
 
 > The low-level web layer (`HtmlElement`, `ClassName`, `DynamicElement`) still exists for
-> web-only escape hatches — see [Styling](Styling).
+> web-only escape hatches. See [Styling](Styling).
 
 ## Catalog
 
-**Actions & inputs** — `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,
+**Actions & inputs**: `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,
 `RadioGroup`, `Select`, `Slider`, `Stepper`, `SegmentedControl`.
 
-**Surfaces & display** — `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`, `ProgressBar`,
+**Surfaces & display**: `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`, `ProgressBar`,
 `EmptyState`, `Skeleton`.
 
-**Navigation** — `Tabs`, `AppBar`, `BottomNavigation`, `Breadcrumb`, `Pagination`,
+**Navigation**: `Tabs`, `AppBar`, `BottomNavigation`, `Breadcrumb`, `Pagination`,
 `PageIndicator`, `Menu`, `Drawer`.
 
-**Overlays** — `Dialog`, `Toast`, `BottomSheet` (drag-to-dismiss), `Popover`, `Tooltip`
+**Overlays**: `Dialog`, `Toast`, `BottomSheet` (drag-to-dismiss), `Popover`, `Tooltip`
 (hover-revealed, zero JS).
 
-**Lists & data** — `List`/`ListItem`, `ListView` (recycling — below), `Accordion`, `Table`,
+**Lists & data**: `List`/`ListItem`, `ListView` (recycling, below), `Accordion`, `Table`,
 `DataTable`, `Spreadsheet` (below).
 
-**Touch interaction** — `PullToRefresh`, `SwipeableRow`.
+**Touch interaction**: `PullToRefresh`, `SwipeableRow`.
 
-**Code** — `CodeBlock` (read-only) and `CodeEditor` (caret, selection, keyboard) — the full model
+**Code**: `CodeBlock` (read-only) and `CodeEditor` (caret, selection, keyboard). The full model
 and both surfaces are documented on the [Code Editor](CodeEditor) page.
 
 Each component ships with web realizer pins, native golden images (light + dark), pinned
 transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in
-DefaultUIDashboard — SSR + hydration identity + interaction verified end-to-end by the Playwright
+DefaultUIDashboard: SSR + hydration identity + interaction verified end-to-end by the Playwright
 suite). Systems shipping alongside the library: the state-transition motion system (Presence
 enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll
 compositor (real Sticky pinning) and anchored overlays.
 
-## ListView — the recycling list
+## ListView: the recycling list
 
 A list that only BUILDS the rows you can see: give it a count, a fixed per-item extent and a
-builder by index, and it materializes the visible window plus an overscan margin — the rest of the
+builder by index, and it materializes the visible window plus an overscan margin. The rest of the
 list is two spacers, so layout (and the scrollbar) see the true content height while ten thousand
 rows cost what a screenful costs. Write-once: the same C# runs on Photon and on the web.
 
@@ -64,15 +64,15 @@ rows cost what a screenful costs. Write-once: the same C# runs on Photon and on 
 new ListView(count: 10_000, itemExtent: 44, itemBuilder: i => RowFor(i))
 {
     Width = SizeValue.Fill,
-    Height = SizeValue.Fill,   // the list is a WINDOW — give it one
+    Height = SizeValue.Fill,   // the list is a WINDOW, give it one
 }
 ```
 
 The window converges rather than blocks: the first frame builds against a viewport guess, the
 realized frame reports the true viewport and offset through the ScrollView's out-channels
-(`OnScrolled` / `OnViewportChanged` — wired on both targets), and the next frame builds the
+(`OnScrolled` / `OnViewportChanged`, wired on both targets), and the next frame builds the
 corrected window. Pixels scroll without a rebuild; state only changes when a row crosses the
-overscan margin. Scope (v1): vertical lists with a fixed `ItemExtent` — variable extents are not
+overscan margin. Scope (v1): vertical lists with a fixed `ItemExtent`; variable extents are not
 included.
 
 Layout rules that make windows work everywhere (SDK invariants, not app chores):
@@ -81,13 +81,13 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   `min-height: 0`): an APP page (root `Height = Fill`) resolves to exactly one viewport and
   scrolls internally; a DOCUMENT page (auto-height root) overflows the frame and the body
   scrolls as a document always does.
-- A `ScrollView` without an explicit `Height` defaults to `height: 100%` on web — a scroll view
-  IS the window its parent gives it, never its content (native parity: the realizer hands it
+- A `ScrollView` without an explicit `Height` defaults to `height: 100%` on web, because a scroll
+  view IS the window its parent gives it, never its content (native parity: the realizer hands it
   layout bounds and clips always).
-- Hydration adopts `data-eq-*` framework markers from the client tree — SSR cannot know
+- Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
 
-## Spreadsheet — the editable grid
+## Spreadsheet: the editable grid
 
 An Excel-usability spreadsheet, built on the same principle as the [Code Editor](CodeEditor):
 **the controller carries everything, the pixels are arithmetic**. One C# model + one C# component
@@ -95,32 +95,32 @@ render on Photon and the DOM; the browser build transpiles the very same sources
 
 **The model** (`eQuantic.UI.Primitives/Sheet`, shared verbatim):
 
-- `SheetDocument` — sparse cells (empty is absent), per-row/column sizes, logical extent.
+- `SheetDocument`: sparse cells (empty is absent), per-row/column sizes, logical extent.
   `SetCell`/`SetRowHeight`/`SetColWidth` are the load/preview path, deliberately not undoable.
-- `CellRef`/`SheetRange` — A1 addressing; anchor/focus selection in 2D. Cells key by a packed int
+- `CellRef`/`SheetRange`: A1 addressing; anchor/focus selection in 2D. Cells key by a packed int
   (`row × 16384 + col`) because a record struct is a useless JS Map key.
-- `SheetController` — Excel's semantics as methods: arrows/Shift extend, Ctrl+arrow data-edge
+- `SheetController`: Excel's semantics as methods. Arrows/Shift extend, Ctrl+arrow data-edge
   jumps, Tab/Enter walking (and wrapping) inside a selection while the rectangle stands still
   (active cell ≠ selection focus, deliberately), header band selections, row/column
   insert/delete/resize with sparse inverse-based undo/redo, TSV copy/paste speaking Excel's
   quoting, and the **in-cell editing draft**: `BeginEdit`/`TypeIntoDraft`/`CommitEdit` live in the
   controller, so both targets edit identically and a committed draft undoes as one step.
-- `SheetKeymap` — the ONE keyboard: typing replaces (Excel's quick-entry), F2 edits in place,
+- `SheetKeymap`: the ONE keyboard. Typing replaces (Excel's quick-entry), F2 edits in place,
   Enter/Tab commit-and-step, Escape discards, arrows commit-then-move, ⌘A/⌘Z. The native host and
   the web lowering both delegate here; the dialect cannot fork.
 
 **The component** (`eQuantic.UI.Components/Spreadsheet.cs`):
 
 - Column headers fixed on top; row headers scroll WITH the rows; the visible window of cells wraps
-  in a `SheetSurface` that lives INSIDE the scroll — marks translate with the content, so a click
+  in a `SheetSurface` that lives INSIDE the scroll, so marks translate with the content and a click
   on a scrolled grid selects the cell actually under the pointer, by construction.
 - Rows virtualize the ListView way (window + spacers); selection band, active-cell ring and the
-  editing draft+caret paint ON the cells, in the component — both targets are visually identical
+  editing draft+caret paint ON the cells, in the component, so both targets are visually identical
   because there is nothing realizer-side to drift.
-- **Excel-core selection**: header clicks select their whole row/column (the corner selects all —
-  headers shade when the selection's band crosses them); shift+click stretches from the anchor
+- **Excel-core selection**: header clicks select their whole row/column (the corner selects all,
+  and headers shade when the selection's band crosses them); shift+click stretches from the anchor
   without moving the active cell; a plain drag sweeps a range on both targets.
-- **The fill handle** — Excel's little square on the selection's bottom-right corner — drags a
+- **The fill handle**, Excel's little square on the selection's bottom-right corner, drags a
   preview along the DOMINANT axis and pours the source block across it on release, tiling
   wrap-around in phase in all four directions, as ONE undo step. ⌘D/⌘R pour down/right through the
   same engine in the shared keymap. The gesture's semantics (`BeginFill`/`UpdateFill`/`CommitFill`,
@@ -130,7 +130,7 @@ render on Photon and the DOM; the browser build transpiles the very same sources
   (`Stack` + `Positioned`, `Follows = false`). Moves preview straight into the document
   (`SetColWidth`/`SetRowHeight`); the release rewinds the preview and lands the whole gesture as
   ONE undoable `Controller.Resize`. Floors (`MinColWidth` 24, `MinRowHeight` 14) keep a sliver
-  grabbable — clamped in the component, not in the node's `Min`/`Max` (those rebuild mid-drag).
+  grabbable, clamped in the component, not in the node's `Min`/`Max` (those rebuild mid-drag).
   Inside the ScrollView the grip wins over the scroll: a drag surface is the more specific
   gesture (host rule, `PressDown`).
 - Interaction wiring: the native host routes clicks/drag-select/keys/TSV clipboard/IME-safe text
@@ -141,10 +141,10 @@ render on Photon and the DOM; the browser build transpiles the very same sources
 - **Pointer cursors are vocabulary** (`BoxStyle.Cursor`, the CSS `cursor` mirror): web emits the
   declaration, Photon registers a `CursorRegion` the host's `CursorAt` answers topmost-first, and
   the macOS shell maps to `NSCursor`. The resize grips say col-resize/row-resize and the fill
-  handle says crosshair — on both targets, from the same component code.
+  handle says crosshair, on both targets, from the same component code.
 
 Scope (v1): no formula engine, no per-cell formatting, no merges, no frozen panes. Virtualization
-is vertical only (columns materialize), and there is no 2D scroll — columns past the pane's width
+is vertical only (columns materialize), and there is no 2D scroll, so columns past the pane's width
 are clipped. Controller, editing and component suites drive both axes of resize through the host;
 the transpiled twin runs the same moves under vitest, plus web-surface specs with real DOM events.
 
@@ -152,7 +152,7 @@ the transpiled twin runs the same moves under vitest, plus web-surface specs wit
 
 ## A corner badge, and the contract `Positioned` is
 
-`Positioned` is a contract with the PARENT — like a flex weight, it means nothing anywhere else. It
+`Positioned` is a contract with the PARENT: like a flex weight, it means nothing anywhere else. It
 has to be a child of a `Stack`, and until 0.2.0-preview.18 that meant a *direct* child: a component
 whose `Build` returned one was not recognised, degraded to its child, and joined the flow. A corner
 button rendered above the slab it belonged to, hard against the left edge, on both targets and
@@ -167,7 +167,7 @@ Stack(children: [
 ])
 ```
 
-> A positioned child still takes no part in the stack's CONTENT size — otherwise a corner badge
+> A positioned child still takes no part in the stack's CONTENT size, or a corner badge
 > would grow the slab it sits on.
 
 ## Knowing when something is on screen
@@ -179,17 +179,17 @@ InView(Heading(section.Title), visible => SetState(() => _active = visible ? sec
 ```
 
 The question a table of contents actually asks is *which heading is the reader looking at*, and the
-only way to answer it was the page's scroll position — which lives on a `ScrollView`, so the article
+only way to answer it was the page's scroll position, which lives on a `ScrollView`, so the article
 had to be wrapped in one. That changes the scroll model of the whole page: the sticky header stops
 sticking to the window, the browser's own scroll restoration stops working, and the address bar
 stops hiding on a phone.
 
 A raw offset would not have helped much either. It is a number in the page's coordinates, and
-answering "is this heading past it" needs every heading's position — measurement a write-once
+answering "is this heading past it" needs every heading's position, measurement a write-once
 component has no business doing, and cannot do the same way on both targets. Presence is the
 question, so presence is what this reports.
 
-- Fires on the **transitions** only — true when the child comes into view, false when it leaves.
+- Fires on the **transitions** only: true when the child comes into view, false when it leaves.
   Never once a frame while it sits there.
 - `Threshold` (0–1) asks for more than a sliver: a heading half off the top is not the one the
   reader is on.
@@ -197,12 +197,12 @@ question, so presence is what this reports.
   nothing. Thirty headings do not announce thirty absences.
 - Layout-transparent: it takes no space and draws nothing.
 
-On the web it is an `IntersectionObserver` — no scroll listener, so no work on the frames where
+On the web it is an `IntersectionObserver`: no scroll listener, so no work on the frames where
 nothing crosses, and the measuring happens off the main thread. Photon compares bounds with the
 surface once a frame, on a walk it is already doing.
 
-Both clip. A row scrolled out of a `ScrollView`, or out of a `Box` that clips, is not on screen —
-on Photon what counts as visible narrows through each clip, the same way paint and input already
+Both clip. A row scrolled out of a `ScrollView`, or out of a `Box` that clips, is not on screen. On
+Photon what counts as visible narrows through each clip, the same way paint and input already
 narrow; on the web the observer clips to every ancestor by itself. So a windowed list only loads
 what the reader can see, which is the job this makes cheap. *Clipping narrowed on Photon since
 0.2.0-preview.21.*
@@ -211,13 +211,30 @@ Two things had to be true on the web before any of it reported anything, and bot
 this shipped (fixed in **0.2.0-preview.21**):
 
 - **The marker goes on the CHILD**, never on the layout-transparent wrapper. `display: contents`
-  generates no box, so an observer pointed at the wrapper watches a 0×0 rectangle at the origin —
-  it reports faithfully, about a place the heading never is.
+  generates no box, so an observer pointed at the wrapper watches a 0×0 rectangle at the origin. It
+  reports faithfully, about a place the heading never is.
 - **The observers attach after the pass has been WRITTEN.** A pass produces a tree; the render
   manager writes it once the pass returns. Committing inside the pass looked for elements that did
-  not exist yet, found none, and cleared the declarations — so a freshly hydrated page carried every
+  not exist yet, found none, and cleared the declarations, so a freshly hydrated page carried every
   marked node with no observer, and only a later re-render attached them. On a page where nothing
   else ever changes, that is never.
+
+## Where a link leaves the reader
+
+*Since **0.2.0-preview.23***  <!-- since: bool KeepsPosition @ src/eQuantic.UI.Primitives -->
+
+```csharp
+Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+```
+
+A navigation starts the new page at its top, which is right for a link that takes you somewhere
+else and wrong for one that swaps a panel beside a list you were half-way down. A documentation
+sidebar is the case that names it: the shell is preserved and only a couple of hundred nodes are
+patched, and then everything jumps to the top — which reads, to the person looking at it, exactly
+like the page reloaded.
+
+Chrome that keeps its OWN scrolling never had the problem and does not need this. It is for the
+layouts where the list and the content share one scroll.
 
 ## Showing an overlay that nothing opened
 
@@ -225,15 +242,15 @@ this shipped (fixed in **0.2.0-preview.21**):
 
 ```csharp
 InFlow(Dialog("Delete this?", "It cannot be undone.", [new DialogAction("Delete")]))
-InFlow(Drawer(content))          // no `open: true` needed — see below
+InFlow(Drawer(content))          // no `open: true` needed, see below
 InFlow(BottomSheet(content))
 InFlow(Popover(trigger, panel))
 ```
 
 A dialog, a drawer, a sheet and a popover only exist once something opens them, and when they do
 they take the whole viewport: a scrim over the page, the surface centred or pinned in front of it,
-an Escape binding, an enter animation. A page that wants to SHOW one — documentation, a design
-review, a visual-regression suite — wants the surface and none of that. Five components rendered
+an Escape binding, an enter animation. A page that wants to SHOW one (documentation, a design
+review, a visual-regression suite) wants the surface and none of that. Five components rendered
 blank.
 
 `InFlow` states the intent; each overlay answers it by building its panel and nothing else, because
@@ -246,7 +263,7 @@ popover draws its panel without its trigger; a `PullToRefresh` rests with its in
 since nothing can be pulled.
 
 It is not a preview mode: the surface is real, with real actions. What is dropped is the
-presentation. And the intent ends with the node — a dialog opened for real beside a previewed one
+presentation. And the intent ends with the node: a dialog opened for real beside a previewed one
 still takes the viewport.
 
 ## Showing a state that has not happened
@@ -260,25 +277,25 @@ Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Chec
 
 A pressed button cannot be handed to a constructor: pressed is something the host observes, not
 something a tree states. So a documentation gallery, a design review and a visual-regression suite
-could only ever show a control's rest state — the three states a reader most wants to compare were
-the three no page could draw.
+could only ever show a control's rest state, and the three states a reader most wants to compare
+were the three no page could draw.
 
 One node rather than a property on every interactive component: it composes, it covers the
 components that do not exist yet, and it works for a control nested three levels inside a card being
-previewed. Nested previews COMBINE — a hovered card holding a pressed button is two nodes, and the
+previewed. Nested previews COMBINE: a hovered card holding a pressed button is two nodes, and the
 inner one does not turn the outer's hover off.
 
 It changes only what is DRAWN. Nothing is invoked, no state is entered, no handler runs, and the
 state ends with the node: the control beside it behaves normally.
 
-On the web, `:hover` and `:focus-visible` cannot be forced from CSS — nothing can, which is the
-point of a pseudo-class — so the diffs those rules carry are folded into the base rule instead.
+On the web, `:hover` and `:focus-visible` cannot be forced from CSS (nothing can, which is the
+point of a pseudo-class), so the diffs those rules carry are folded into the base rule instead.
 Same declarations, so the preview is the real thing rather than an approximation of it. A simulated
 press reuses the very selector body a real press uses, which is what keeps the two from drifting.
 
 ## See Also
 
-- [Write-Once Components](WriteOnceComponents) — the shared architecture these components ride on
-- [Design System](DesignSystem) — tokens, density, theming, the atomic style engine
-- [Code Editor](CodeEditor) — the editor model, `CodeBlock` and `CodeEditor`
-- [Server Integration](ServerIntegration) — SSR, SEO, and server configuration
+- [Write-Once Components](WriteOnceComponents): the shared architecture these components ride on
+- [Design System](DesignSystem): tokens, density, theming, the atomic style engine
+- [Code Editor](CodeEditor): the editor model, `CodeBlock` and `CodeEditor`
+- [Server Integration](ServerIntegration): SSR, SEO, and server configuration

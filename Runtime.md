@@ -109,8 +109,8 @@ In production builds:
 
 ## 🎨 Theme Bridge
 
-The app's theme is typed C# on the server (`IAppTheme`, selected via `UseTheme` — see
+The app's theme is typed C# on the server (`IAppTheme`, selected via `UseTheme`, see
 [DesignSystem](DesignSystem)). The server serializes the selected theme into
 `window.__EQ_THEME__` next to the boot config, and the runtime's theme bridge
-(`shared/theme-bridge.ts`) adopts it at boot — so SSR pixels and client lowering resolve the
+(`shared/theme-bridge.ts`) adopts it at boot, so SSR pixels and client lowering resolve the
 same tokens, and a runtime light/dark switch flips one `color-scheme` declaration.

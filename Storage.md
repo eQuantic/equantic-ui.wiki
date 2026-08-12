@@ -1,7 +1,7 @@
 # Storage
 
 One signature over each platform's own native store. An app writes the same C# everywhere, and the
-value lands where that platform already keeps this kind of thing — so its backup, its migration and
+value lands where that platform already keeps this kind of thing, so its backup, its migration and
 its uninstall all behave the way a user expects, without the framework inventing or bundling
 anything.
 
@@ -11,7 +11,7 @@ There are **two** interfaces, and which one you take is a decision, not a parame
 
 | | `IAppStorage` | `ISecretStore` |
 |---|---|---|
-| **Web** | `localStorage` | **none — resolves null** |
+| **Web** | `localStorage` | **none, resolves null** |
 | **macOS / iOS** | `NSUserDefaults` | Keychain |
 | **Android** | `SharedPreferences` | KeyStore-backed AES/GCM |
 
@@ -26,7 +26,7 @@ public sealed class SettingsShell(IAppStorage storage) : StatefulComponent
 
 > **Every target.** Natively the .NET container resolves it; in the browser the transpiled
 > constructor resolves it by the interface's name; during SSR it resolves to a store that holds
-> nothing and says so — reads answer `null`, writes go nowhere, because the storage this stands for
+> nothing and says so: reads answer `null`, writes go nowhere, because the storage this stands for
 > lives on the visitor's machine. So a page reads its stored value on the client's first render, and
 > the server-rendered markup shows the same thing a first-ever visit shows. See
 > [Capabilities](Capabilities) for the whole picture.
@@ -42,7 +42,7 @@ safety is a `secure: true` argument is an API where safety is one forgotten argu
 choice cannot be made by omission: a secret needs a different service, and asking for it is
 something somebody did on purpose.
 
-**The browser has no vault**, so on the web `ISecretStore` resolves to `null` — the same way the
+**The browser has no vault**, so on the web `ISecretStore` resolves to `null`, the same way the
 framework reports every capability a host does not have, rather than pretending with a store any
 script on the origin can read. An app that reaches for it on the web has to answer the question it
 was avoiding: keep the secret on the server and hand the browser a session it can only spend, or
@@ -51,7 +51,7 @@ accept that what it was storing was never really a secret.
 On native it is the platform's real vault. Apple: one `kSecClassGenericPassword` item per key under
 the app's bundle identifier, `AfterFirstUnlockThisDeviceOnly` so a background refresh can read it
 while a device not unlocked since boot cannot, and never synced to iCloud. Android: a
-hardware-backed AES key in `AndroidKeyStore` — key material unreadable even by this process — with
+hardware-backed AES key in `AndroidKeyStore` (key material unreadable even by this process) with
 AES/GCM ciphertext in a preferences file. That is what AndroidX's `EncryptedSharedPreferences`
 does, written directly because the platform ships every piece and the framework does not take a
 dependency for something the OS already provides.
@@ -74,19 +74,19 @@ building.
 
 It is also why storage alone cannot remember a theme without a flash: the server paints first and
 `localStorage` is not something it can see. That specific problem wants a cookie, because the
-requirement is not "remember" but "tell the server" — and the framework already handles it, so an
+requirement is not "remember" but "tell the server", and the framework already handles it, so an
 app does not have to. See [ServerIntegration](ServerIntegration#useinitialthememode).
 
 ## Failures answer, they never throw
 
-- `localStorage` is the DOM API most likely to throw rather than fail quietly — Safari's private
+- `localStorage` is the DOM API most likely to throw rather than fail quietly. Safari's private
   mode has thrown on write, a browser at quota throws, and reading it at all throws when the origin
   has storage blocked. A preference failing to save must not take a page down, so a write that
   cannot happen simply does not, and a read that cannot happen answers `null`.
 - A Keychain item does not survive every restore, and a KeyStore key is invalidated by a new lock
   screen. Both make every value under them permanently unreadable.
 
-So treat a `null` read as **"ask again"** — sign in again, fall back to the default — never as an
+So treat a `null` read as **"ask again"** (sign in again, fall back to the default) and never as an
 error to report. It is the same answer a key that was never written gives, and the caller already
 handles that one.
 

@@ -2,15 +2,15 @@
 
 The compiler is the core component that enables the magic of **eQuantic.UI**. It transforms C# semantics into efficient and readable TypeScript code.
 
-Correctness is held by a **differential conformance suite**: the same C# is evaluated in .NET and in the embedded Bun, and the two answers must agree. Anything the compiler cannot faithfully translate is a **build error with a location** (the `EQ2xxx` diagnostics) — never silent wrongness.
+Correctness is held by a **differential conformance suite**: the same C# is evaluated in .NET and in the embedded Bun, and the two answers must agree. Anything the compiler cannot faithfully translate is a **build error with a location** (the `EQ2xxx` diagnostics), never silent wrongness.
 
 ## 🛡️ Boundaries (Server vs Client)
 
-To keep browser code honest, the compiler enforces strict boundaries — inspired by **Next.js** (Server/Client split) and **Flutter** (constraints) — and validates them _before_ emitting JS:
+To keep browser code honest, the compiler enforces strict boundaries, inspired by **Next.js** (Server/Client split) and **Flutter** (constraints), and validates them _before_ emitting JS:
 
 - **Client components** (`StatefulComponent` / `StatelessComponent`): UI logic, state management, `System.Linq`, basic types (`string`, `int`, `DateTime`).
-- **Forbidden on the client**: `System.IO`, direct `System.Net.Http`, blocking `.Wait()` — `File.ReadAllText()` in a component body is a build error.
-- **The bridge**: data fetching goes through methods annotated with `[ServerAction]` (RPC style) — see [Security & Server Actions](Security).
+- **Forbidden on the client**: `System.IO`, direct `System.Net.Http`, blocking `.Wait()`. `File.ReadAllText()` in a component body is a build error.
+- **The bridge**: data fetching goes through methods annotated with `[ServerAction]` (RPC style). See [Security & Server Actions](Security).
 
 ## 🛠️ Compiler Components
 
@@ -103,15 +103,15 @@ Currently, the compiler supports a wide range of C# constructs:
 ## What C# gives you for free, and JavaScript does not
 
 Two defaults are implicit in C# and absent in JavaScript. Both were emitted as nothing for a while,
-and both fail LATE — not at build time, and not where the cause is.
+and both fail LATE, not at build time, and not where the cause is.
 
 ### An unset value type is ZERO
 
 *Since **0.2.0-preview.22***  <!-- since: ImplicitValueDefaultJs @ src/eQuantic.UI.Compiler -->
 
 A field of a value type is zero whether or not anyone wrote `= 0`. On the client it was `undefined`,
-and the two are not the same value. Reads survive by luck for as long as they are TESTS —
-`undefined > 0` is false, which is what 0 would have said — and then the first ARITHMETIC turns it
+and the two are not the same value. Reads survive by luck for as long as they are TESTS
+(`undefined > 0` is false, which is what 0 would have said), and then the first ARITHMETIC turns it
 into NaN. `Math.max(width, undefined)` reaches the stylesheet as `width:NaNpx`, a rule the CSS
 parser drops whole: the class is computed, hashed, emitted, put on the element, and does nothing.
 
@@ -120,7 +120,7 @@ computes the same property in C# where it was 0 all along. So the two targets di
 field and the page that proves it is the one nobody reloads.
 
 Every non-nullable value type now carries its default (`0`, `false`, an enum's zero member). Nullable
-ones do not — there `null` IS the C# answer, and inventing a zero would be the same divergence
+ones do not, because there `null` IS the C# answer, and inventing a zero would be the same divergence
 pointing the other way.
 
 ### A primary-constructor parameter is instance STATE
@@ -137,13 +137,13 @@ public sealed class TocEntry(Action<string, bool> onSeen, string id) : Stateless
 
 Roslyn models the capture as an `IParameterSymbol`, so every place that asks "is this a parameter?"
 answers yes about something that behaves like a field. Emitted bare it compiles, the page renders,
-and the `ReferenceError` arrives whenever the callback finally fires — surfacing from inside the
+and the `ReferenceError` arrives whenever the callback finally fires, surfacing from inside the
 reconciler as a `TypeError` about something else entirely.
 
 ## Plain models cross too
 
 A component is not the only C# a page needs. The document model behind an editor, a small state
-machine, a parser — none of them are components, and all of them have to run on both targets. They
+machine, a parser: none of them are components, and all of them have to run on both targets. They
 transpile the same way, as their own modules, and the rules below are what makes the emission
 CHECKED rather than merely present.
 
@@ -157,14 +157,14 @@ line[..^n]         →  $eq.slice(line, 0, false, n, true)
 ```
 
 The last shape is the one JavaScript cannot say directly: `^0` means the END, while `slice(0, -0)`
-is `slice(0, 0)` — empty. Anything but a positive literal after `^` therefore resolves against the
+is `slice(0, 0)`, which is empty. Anything but a positive literal after `^` therefore resolves against the
 length the way `Index.GetOffset` does. A `Range` stored as a VALUE is reported (EQ2004): nothing on
 the other side receives one, and indexing at the point of use is what it is for.
 
 ### `out` and `ref`
 
-JavaScript has neither. A method that declares them returns an OBJECT — its own value under `$`,
-each out and ref under its name — and its body moves inside a closure so every `return` in it keeps
+JavaScript has neither. A method that declares them returns an OBJECT (its own value under `$`,
+each out and ref under its name) and its body moves inside a closure so every `return` in it keeps
 meaning what it meant. The call site unwraps with an arrow, which works in any expression position
 including inside an `if`:
 
@@ -182,7 +182,7 @@ is written. `out _` assigns nothing.
 ### Collections: capacity is not contents
 
 `new List<T>(x)` means two opposite things depending on what `x` is, and only the resolved
-constructor can say which — `new List<string>(other.Count)` is an empty list sized ahead,
+constructor can say which: `new List<string>(other.Count)` is an empty list sized ahead,
 `new List<string>(other)` is a copy. The first emits `[]`, the second `[...other]`.
 
 ### Char arithmetic computes on code units
@@ -195,11 +195,11 @@ literals fold to the number; expressions read `charCodeAt(0)`), so `text[i] - '0
 
 ### Dictionaries enumerate as pairs
 
-A transpiled primitive-keyed `Dictionary` is a plain object — not iterable — so `foreach` over one
+A transpiled primitive-keyed `Dictionary` is a plain object, and not iterable, so `foreach` over one
 (and `new List<KeyValuePair<,>>(dict)`) lowers through `$eq.entries(obj, numericKeys)`: pairs that
 destructure as `[key, value]` AND answer `.key`/`.value` (both C# consumption shapes), with numeric
 keys restored as numbers (`Object.entries` strings them, and a stringified key would turn the next
-`key + 1` into concatenation). Record/struct-keyed dictionaries keep their `valueMap` lowering —
+`key + 1` into concatenation). Record/struct-keyed dictionaries keep their `valueMap` lowering;
 only primitive keys take this path.
 
 ### Generic item annotations defer to inference
@@ -211,7 +211,7 @@ only primitive keys take this path.
 
 The shared library's modules import each other through one barrel, so a static field initialised at
 module-evaluation time can see another module's class as `undefined`. Any initialiser that names
-another module becomes a lazy getter backed by a private slot — which is also the faithful
+another module becomes a lazy getter backed by a private slot, which is also the faithful
 translation, since C# initialises a type's statics on first use. Pure literals stay fields.
 
 ### What a type ANNOTATION may name
@@ -221,19 +221,19 @@ introduce a name the module cannot resolve:
 
 | C# | TypeScript |
 |---|---|
-| an enum | `string` — its runtime representation is the member name |
+| an enum | `string`, since its runtime representation is the member name |
 | an interface with no emitted twin | `any` |
 | `IReadOnlyList<(char, char)>` | `[string, string][]` |
-| `Action<T>?` | `((t: T) => void) \| null` — parenthesised, or the union binds to the return |
+| `Action<T>?` | `((t: T) => void) \| null`, parenthesised, or the union binds to the return |
 | `char` | `string` |
-| a name nothing can verify | `any` — a wrong type is worse than an open one |
+| a name nothing can verify | `any`, because a wrong type is worse than an open one |
 
 Records carry the same rules, plus their static fields and their computed properties (a record is a
 value with BEHAVIOUR, not just its positional members).
 
 ### The library IS its directory
 
-Both the transpiled set and the runtime's export barrel are generated from the source directory —
+Both the transpiled set and the runtime's export barrel are generated from the source directory,
 never from a hand-kept roster, so the embedded library can never drift from the code it is built
 from.
 

@@ -1,4 +1,4 @@
-# BunPackage — npm Packages via .csproj
+# BunPackage: npm Packages via .csproj
 
 eQuantic.UI allows declaring npm package dependencies directly in `.csproj` files, keeping the developer experience **100% .NET** with zero `package.json`, zero `npm`, and zero Node.js.
 
@@ -131,7 +131,7 @@ dotnet build
 
 - Symlinks are universally supported by the tools that resolve node_modules
 - `NODE_PATH` has inconsistent behavior across tools
-- The symlink is transparent — if a tool looks for `node_modules/`, it finds them
+- The symlink is transparent: if a tool looks for `node_modules/`, it finds them
 
 ### Why `bun add` instead of `bun install`?
 
@@ -172,6 +172,6 @@ dotnet build
 
 ## Related Documentation
 
-- [Build Flow](BuildFlow) — Complete MSBuild target execution order
-- [Package Architecture](PackageArchitecture) — Self-contained package design
-- [Asset Management](Assets) — Component asset dependencies
+- [Build Flow](BuildFlow): Complete MSBuild target execution order
+- [Package Architecture](PackageArchitecture): Self-contained package design
+- [Asset Management](Assets): Component asset dependencies

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The eQuantic.UI compiler resolves types defined in external files within the same project. Components reference models, DTOs, and other classes without requiring them to be in the same file — the compiler works against the **full project Roslyn Compilation**, which includes all source files and references.
+The eQuantic.UI compiler resolves types defined in external files within the same project. Components reference models, DTOs, and other classes without requiring them to be in the same file: the compiler works against the **full project Roslyn Compilation**, which includes all source files and references.
 
 ```csharp
 // Models/User.cs
@@ -242,7 +242,7 @@ See [ExternalTypeResolutionTests.cs](../tests/eQuantic.UI.Compiler.Tests/Service
 
 ## Modes
 
-- Without `SetProjectCompilation()`: minimal compilation — each file is resolved in isolation
+- Without `SetProjectCompilation()`: minimal compilation, so each file is resolved in isolation
 - With `SetProjectCompilation()`: full project type resolution
 
 ## Performance

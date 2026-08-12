@@ -1,21 +1,21 @@
 # eQuantic.UI Documentation Wiki
 
-Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast interface development: components are written once in C# and realized as **DOM + CSS on the web** (via TypeScript compilation and Intelligent Reconciliation) and as **GPU pixels on native** (via the proprietary Photon engine — Metal/Vulkan, no WebView, no Skia).
+Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast interface development: components are written once in C# and realized as **DOM + CSS on the web** (via TypeScript compilation and Intelligent Reconciliation) and as **GPU pixels on native** (via the proprietary Photon engine: Metal/Vulkan, no WebView, no Skia).
 
 ## Try it first
 
-**[ui.equantic.tech/playground](https://ui.equantic.tech/playground)** — write a component in C#,
+**[ui.equantic.tech/playground](https://ui.equantic.tech/playground)**: write a component in C#,
 press Run, and watch it render. It is not a simulation: the same `eqc` your build uses compiles the
 snippet server-side and the result mounts in the page, so what you see is what the framework
 actually does. Nothing to install.
 
 The rest of the site is at **[ui.equantic.tech](https://ui.equantic.tech)**, and it is itself an
-eQuantic.UI app consuming the published packages — a standing proof that a consumer's build works
+eQuantic.UI app consuming the published packages, a standing proof that a consumer's build works
 from nothing but nuget.org.
 
 ## Reading the version marks
 
-A feature carries the release it shipped in — *Since **0.2.0-preview.7*** under a heading, or a
+A feature carries the release it shipped in: *Since **0.2.0-preview.7*** under a heading, or a
 **Since** column when a table's rows have different ages. If a section has no mark, it predates the
 marks rather than predating the feature.
 
@@ -28,14 +28,18 @@ git tag --contains $c --sort=v:refname | head -1                        # the fi
 
 ## 📌 Navigation
 
+### 🏁 Start Here
+
+- [Getting Started](GettingStarted) - Three commands and no Node: install the template, create an app, run it. What the template gives you, and where to point a preview feed.
+
 ### 📱 Native & Write-Once (Track N)
 
-- [Write-Once Components](WriteOnceComponents) - THE architecture: one vocabulary, two realizers — the same class on web and native.
+- [Write-Once Components](WriteOnceComponents) - THE architecture: one vocabulary, two realizers, the same class on web and native.
 - [Declarative Surface](DeclarativeSurface) - Authoring without `new`: the factory surface, your own components joining it automatically, `[UiFactory]`, and the one sharp edge.
 - [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), Metal + Vulkan backends, the macOS/iOS/Android shells.
 - [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
-- [Capabilities](Capabilities) - Camera, location, photos, biometrics, network — services taken by constructor, realized per host, and null where the host has none.
-- [Storage](Storage) - One signature over each platform's own store — localStorage, NSUserDefaults, SharedPreferences — and why secrets are a separate type the browser cannot provide.
+- [Capabilities](Capabilities) - Camera, location, photos, biometrics, network: services taken by constructor, realized per host, and null where the host has none.
+- [Storage](Storage) - One signature over each platform's own store (localStorage, NSUserDefaults, SharedPreferences) and why secrets are a separate type the browser cannot provide.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 
 ### 🏗️ Architecture & Concepts
@@ -43,7 +47,7 @@ git tag --contains $c --sort=v:refname | head -1                        # the fi
 - [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
 - [Components](Components) - The component catalog: actions, surfaces, navigation, overlays, the recycling ListView, the Spreadsheet grid.
-- [Styling](Styling) - Typed C# styling: one engine, atomic CSS on the web, GPU paint on native — plus the low-level HTML escape hatch.
+- [Styling](Styling) - Typed C# styling: one engine, atomic CSS on the web, GPU paint on native, plus the low-level HTML escape hatch.
 
 ### ⚙️ Compilation Engine
 
@@ -70,6 +74,7 @@ git tag --contains $c --sort=v:refname | head -1                        # the fi
 - [Image Optimization](Image) - Next.js-style server-side image optimization (resize, WebP, caching).
 - [Charts](Charts) - Chart.js and ApexCharts integration.
 - [Icons](Icons) - Lucide, Tabler, Heroicons, and more.
+- [Lottie](Lottie) - `.lottie` and `.json` animations through the dotLottie player component.
 
 ### 🚀 Development Guide
 

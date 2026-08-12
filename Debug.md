@@ -80,10 +80,10 @@ The error overlay provides a full-screen, Next.js-style error UI that appears au
 ### Features
 
 - **Automatic Capture**: Catches unhandled errors and promise rejections
-- **C# stack traces** ✨: the overlay is **source-map aware** — it fetches each bundle's `.js.map`,
+- **C# stack traces** ✨: the overlay is **source-map aware**: it fetches each bundle's `.js.map`,
   decodes it (`src/dev/source-map.ts` + `src/dev/stack-remapper.ts`), and rewrites the Call Stack as
   the original **C# frames**, plus a snippet of the failing **C# source** line. Falls back to the JS
-  view if no map is available. (This is what makes the "0 JS knowledge" promise real at debug time —
+  view if no map is available. (This is what makes the "0 JS knowledge" promise real at debug time:
   a C# developer sees C#, not transpiled JavaScript.)
 - **Keyboard Support**: Press `Esc` to close
 - **Development Only**: Never appears in production (loaded via a dynamic `import()` in dev)

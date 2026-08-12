@@ -1,31 +1,31 @@
 # Write-Once Components (Shared Architecture)
 
-The core promise of eQuantic.UI's multi-target story: **components are authored once, in C#, against an abstract vocabulary — and realized per target**: DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs" — literally the same class.
+The core promise of eQuantic.UI's multi-target story: **components are authored once, in C#, against an abstract vocabulary, and realized per target**: DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs", literally the same class.
 
 > This page is the architecture overview; the component catalog lives on the [Components](Components)
-> page, and how you WRITE a tree — factories rather than `new`, including for your own
-> components — on [Declarative Surface](DeclarativeSurface).
+> page, and how you WRITE a tree (factories rather than `new`, including for your own
+> components) on [Declarative Surface](DeclarativeSurface).
 
 ## The layers
 
 | Package | Role | Depends on |
 |---|---|---|
-| `eQuantic.UI.Primitives` | The shared foundation: colors, design tokens, typed styles, **abstract nodes**, component model | — (zero) |
+| `eQuantic.UI.Primitives` | The shared foundation: colors, design tokens, typed styles, **abstract nodes**, component model | nothing (zero) |
 | `eQuantic.UI.Components` | The write-once component library | Primitives only |
 | `eQuantic.UI.Web` | Web realizer: abstract tree → `HtmlElement`/DOM + CSS (SSR) + generated stylesheet | Core, Primitives |
 | `eQuantic.UI.Native.Components` | Native realizer: abstract tree → Photon display list | Primitives, Engine |
-| TS runtime (`@equantic/runtime`) | Client-side lowering (hydration) + embedded library modules | — |
+| TS runtime (`@equantic/runtime`) | Client-side lowering (hydration) + embedded library modules | nothing |
 
 ## The abstract vocabulary
 
-Structure: `Box` (+`BoxStyle` — paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack` — the CSS Grid twin), `Stack`/`Positioned` (z-order + `ZIndex`), `AdaptiveNode` (window size classes, zero listeners), `ScrollView` (+`Sticky`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
+Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `ZIndex`), `AdaptiveNode` (window size classes, zero listeners), `ScrollView` (+`Sticky`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
 Content: `Text` (type roles), `TextEntry`, `Icon` (curated + any pack glyph), `Image`, `Spinner`.
 Interaction & motion: `Pressable` (≥48dp hit contract), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion).
 Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `ColorToken` light/dark pairs, `StyleDiff`, `Transform2D`) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).
 
-**Styling has no CSS plane** — see the atomic style engine in [DesignSystem](DesignSystem): every style declaration becomes one deduplicated atomic class, byte-identical between SSR (C#) and hydration (TS).
+**Styling has no CSS plane.** See the atomic style engine in [DesignSystem](DesignSystem): every style declaration becomes one deduplicated atomic class, byte-identical between SSR (C#) and hydration (TS).
 
-Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec — leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
+Layout parity is a contract: the C# flex engine (native) and CSS flex (web) implement the same spec: leftover-by-weight `Flexible`, the truncation contract (text shrinks to ellipsis before pushing siblings), stretch-fills-auto-only.
 
 *Since **0.2.0-preview.6***  <!-- since: ? layout parity predates the first tag; no single symbol pins it -->
 
@@ -36,7 +36,7 @@ the size a wrapping parent breaks lines against, and it is what makes a responsi
 expressible at all:
 
 ```csharp
-// `Wrap` is an init property, so this is the constructor + initializer form —
+// `Wrap` is an init property, so this is the constructor + initializer form:
 // the factories cover constructors, never a second API.
 var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
 panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
@@ -44,22 +44,22 @@ panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
 ```
 
 Wide enough for both bases, the panes share a line and split the leftover by weight. Too narrow,
-each takes a line of its own **and grows to fill it** — rather than sitting at 440 with the rest of
+each takes a line of its own **and grows to fill it**, rather than sitting at 440 with the rest of
 the line empty. That second part is a real pass, not a side effect of line-breaking: leftover goes
 to the growers by weight, an overflowing line is taken back from the shrinkers weighted by basis
 (as CSS scales it), and nothing crosses the min-content floor.
 
-A basis of `0` — the default — is the historical behaviour: the child contributes nothing of its
+A basis of `0`, the default, is the historical behaviour: the child contributes nothing of its
 own and is sized purely from its weight. `shrink: 0` refuses to give space back, so a line that
-cannot fit wraps instead of squeezing. Components author **tokens, never resolved colors** — one built tree realizes in light or dark.
+cannot fit wraps instead of squeezing.
 
 ## How the same class reaches both targets
 
 **Native**: `PhotonHost` expands `Build()` inline during layout and the realizer emits draw commands.
 
-**Web, server (SSR)**: the `WebRealizer` lowers the tree to `HtmlElement`s. Colors become `light-dark(#l, #d)` so the DOM stays mode-free (theme switch = `color-scheme`). Core pages can embed write-once subtrees via the `VisualNodeComponent` bridge — and a Primitives `StatefulComponent` with `[Page]` is a **full page** (the server bridges it automatically).
+**Web, server (SSR)**: the `WebRealizer` lowers the tree to `HtmlElement`s. Colors become `light-dark(#l, #d)` so the DOM stays mode-free (theme switch = `color-scheme`). Core pages can embed write-once subtrees via the `VisualNodeComponent` bridge, and a Primitives `StatefulComponent` with `[Page]` is a **full page** (the server bridges it automatically).
 
-**Web, client**: eqc (the C#→JS compiler) transpiles the same sources; the runtime's lowering (`lowerVisualNode`) mirrors the WebRealizer **rule-for-rule** — hydration parity is enforced by cross-pinned byte-exact style strings asserted in both the C# and TS test suites.
+**Web, client**: eqc (the C#→JS compiler) transpiles the same sources; the runtime's lowering (`lowerVisualNode`) mirrors the WebRealizer **rule-for-rule**, and hydration parity is enforced by cross-pinned byte-exact style strings asserted in both the C# and TS test suites.
 
 ## One failure, one subtree
 
@@ -76,11 +76,11 @@ seam, so a broken page is a panel, never a blank document.
 
 The panel is built from the **vocabulary**, so it is the same surface on a page and in a window. In
 development it names the component and quotes the throw; in production it says only that a section
-could not be displayed — an exception message is written for whoever wrote the code, and can name an
-id, a path or a query. Either way the failure reaches the host's log through
+could not be displayed, because an exception message is written for whoever wrote the code, and can
+name an id, a path or a query. Either way the failure reaches the host's log through
 `ComponentBoundary.Report`: a boundary that only swallows trades a loud crash for a silent one.
 
-Nothing is remembered. A component that stops throwing — a retry, new props, a hot reload — simply
+Nothing is remembered. A component that stops throwing (a retry, new props, a hot reload) simply
 builds again on the next pass.
 
 A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
@@ -89,7 +89,7 @@ exception at the line that got it wrong instead of a red panel once per frame.
 
 ## The library is runtime-provided
 
-The transpiled `eQuantic.UI.Components` modules ship **inside `runtime.js`**, byte-pinned in CI against the live eqc output — apps import them from `@equantic/runtime`. User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).
+The transpiled `eQuantic.UI.Components` modules ship **inside `runtime.js`**, byte-pinned in CI against the live eqc output, and apps import them from `@equantic/runtime`. User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).
 
 ## Generated, never hand-written
 
@@ -101,19 +101,19 @@ Every design-system value on the client is **generated from the C# single source
 
 See [DesignSystem](DesignSystem).
 
-## The library — one library, written once
+## The library: one library, written once
 
 There is exactly ONE component library. Buttons, cards, inputs, navigation, overlays, lists, the
-recycling `ListView`, the `Spreadsheet` grid, the code editor — the full catalog, grouped and
+recycling `ListView`, the `Spreadsheet` grid, the code editor. The full catalog, grouped and
 described, is on the [Components](Components) page.
 
-Each component ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard — SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipping alongside the library: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.
+Each component ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard: SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipping alongside the library: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.
 
 ## A link inside a sentence
 
 *Since **0.2.0-preview.13***  <!-- since: string? Href { get; init; } -->
 
-`TextRun.Destination` — because a link in the middle of a paragraph has nowhere else to live:
+`TextRun.Destination`, because a link in the middle of a paragraph has nowhere else to live:
 
 ```csharp
 new Text("", TypeRole.BodyM)
@@ -128,29 +128,29 @@ new Text("", TypeRole.BodyM)
 ```
 
 A `Link` around the whole `Text` makes the entire paragraph one link. A `Row` of `Text`s breaks
-between **runs** rather than between words, so a sentence with three code spans wraps at the spans —
+between **runs** rather than between words, so a sentence with three code spans wraps at the spans,
 which is why mixed emphasis has to be one `Text` with `Spans` to begin with. Between those two, a
 mid-sentence link was inexpressible, and for prose that is most paragraphs.
 
-A run can also be a different SIZE from the prose around it — `StyleOverride` on the run, the same
+A run can also be a different SIZE from the prose around it: `StyleOverride` on the run, the same
 escape hatch `Text.StyleOverride` is. Inline code at 13.5 inside a 16 paragraph is the case, and the
 run keeps the paragraph's line box: setting its own line-height would open a gap above and below,
 which is a line, not a run. *Since 0.2.0-preview.15.*
 
 The SHAPE is universal: an Apple `NSAttributedString` carries a `.link` attribute on a range, an
 Android `Spannable` carries a `URLSpan`. An inline link is a run with an attribute everywhere, and
-cannot be a separate node — a separate node is what breaks the line.
+cannot be a separate node, because a separate node is what breaks the line.
 
-The NAME follows from the same rule. Apple says `link`, Android says `URLSpan`, HTML says `href` —
+The NAME follows from the same rule. Apple says `link`, Android says `URLSpan`, HTML says `href`,
 so `href` is one target's word, and the abstract layer does not speak any target's language
 (`Pressable`, not "Button"). It is `Destination` on both `Link` and `TextRun`: what the value IS,
 which is a route or a URL, in a word none of the three targets owns.
 
-> **Renamed in 0.2.0-preview.13**, from `Href` — in the same release it first shipped. A breaking change taken while it is one line per app
+> **Renamed in 0.2.0-preview.13**, from `Href`, in the same release it first shipped. A breaking change taken while it is one line per app
 > rather than after there are apps to break.
 
-> **`Spans` is web-realized today.** Photon realizes `Link` — it collects link regions and hit-tests
-> them, handing the destination to the shell's navigation seam — but not the per-RUN destination, so
+> **`Spans` is web-realized today.** Photon realizes `Link` (it collects link regions and hit-tests
+> them, handing the destination to the shell's navigation seam) but not the per-RUN destination, so
 > a paragraph with inline links draws there as its text, unlinked. What is missing is per-run hit
 > testing, not meaning.
 
@@ -190,12 +190,13 @@ The route is armed **before** the prefetch, which is the part that matters: a pa
 loads *by* the slug, so a route arriving after the prefetch arrives after the only question it was
 there to answer.
 
-Per request, on an `AsyncLocal` like every other per-request value — SSR renders concurrent requests
-on shared instances, and a slug held in a field would hand one visitor's document to another.
+Per request, on an `AsyncLocal` like every other per-request value, because SSR renders concurrent
+requests on shared instances, and a slug held in a field would hand one visitor's document to
+another.
 
 > **Needs 0.2.0-preview.14 to be read from `Build`.** On preview.13 the runtime had no `RouteValues`
 > export, so a page naming it outside `[ServerOnly]` died at hydration on *"does not provide an
-> export named 'RouteValues'"* — while SSR kept answering 200 with correct markup, which is why it
+> export named 'RouteValues'"*, while SSR kept answering 200 with correct markup, which is why it
 > looked like nothing was wrong. Reading it from a `[ServerOnly]` prefetch works on both.
 
 ## Entering the tree, and leaving it
@@ -229,7 +230,7 @@ Three things worth knowing:
 - **Delivered when the pass closes**, not mid-build. A hook running inside the reconcile runs while
   its own parent is still building, so a `SetState` from there would mutate a tree half-way through
   being produced.
-- **Outgoing unmounts before incoming mounts** — the order that lets two components share one
+- **Outgoing unmounts before incoming mounts**: the order that lets two components share one
   exclusive resource across a swap.
 - **It does not mean "the pixels exist."** Photon has no DOM to read geometry from, so a hook
   promising it could not be write-once. It means: this component is in the tree, its build is about
@@ -256,13 +257,12 @@ html.Should().Contain("R$ 19,99");
 
 Three steps, because each does one thing: `Lower(node, theme)` realizes the tree, `.Render()` turns
 the realized element into an `HtmlNode`, and `HtmlRenderer.RenderNode(...)` writes that node as
-markup. Stopping at `.Render()` gives you the node — useful when the assertion is about structure
-(`.Tag`, `.Attributes`) rather than text, which is what most of the framework's own tests want. Without a style
-sink the styles stay inline, which is what you want in a test — the atomic-class form is for the
-page, and asserting on a content hash is asserting on a build artefact.
+markup. Stopping at `.Render()` gives you the node, which is useful when the assertion is about
+structure (`.Tag`, `.Attributes`) rather than text, which is what most of the framework's own tests
+want. Without a style sink the styles stay inline, which is what you want in a test: the
+atomic-class form is for the page, and asserting on a content hash is asserting on a build artefact.
 
 Two things this buys beyond speed. A test can render the SAME node for both realizers and compare
 what each did with it, which is how the layout parity contract is held. And a component that throws
 is caught by the boundary, so a broken subtree fails its own assert instead of taking the suite with
 it.
-

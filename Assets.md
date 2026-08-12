@@ -65,7 +65,7 @@ Collects and deduplicates assets. Rendering order is optimized: **CSS first, the
 StylesheetAsset → InlineStyleAsset → ScriptAsset → InlineScriptAsset
 ```
 
-Deduplication uses `TryAdd` with the asset's `Key` — first registration wins.
+Deduplication uses `TryAdd` with the asset's `Key`, so the first registration wins.
 
 ## Two Patterns
 
@@ -93,7 +93,7 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 ### Pattern 2: IComponentAssetProvider\<T\> (External Provider)
 
-For associating assets with components **externally** — typically third-party components that don't implement `IRequireAssets`.
+For associating assets with components **externally**, typically third-party components that don't implement `IRequireAssets`.
 
 ```csharp
 public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
@@ -204,13 +204,13 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 }
 ```
 
-The developer just uses `new CodeBlock(code, "csharp")` — Prism.js scripts, CSS, theme switching, and utility functions are all handled automatically.
+The developer just uses `new CodeBlock(code, "csharp")`, and Prism.js scripts, CSS, theme switching, and utility functions are all handled automatically.
 
 *Since **0.2.0-preview.1***  <!-- since: class ScriptAsset -->
 
 ## The app icon, drawn in C# (`IAppIcon`)
 
-The launcher icon is a component like anything else — the same vocabulary, so it cannot drift from
+The launcher icon is a component like anything else, in the same vocabulary, so it cannot drift from
 the brand the app already draws with:
 
 ```csharp
@@ -227,7 +227,7 @@ Two fences, both from the medium rather than the framework:
 - **Fill the whole square, opaque.** A transparent icon is composited against whatever the launcher
   happens to be showing, which is never what you designed against.
 - **No state, no interaction.** It is built once; a press handler on an icon is a handler nobody can
-  reach. Keep it to shapes, gradients and at most a letter or two — at the size a home screen
+  reach. Keep it to shapes, gradients and at most a letter or two, because at the size a home screen
   actually shows, anything finer is a smudge.
 
 The build rasterizes it into every size each platform wants, and links the web ones into the head

@@ -76,7 +76,7 @@ The chart system is designed for **Reactive C# updates**:
 
 - **Strongly Typed**: Configuration and data use C# classes that mirror the JS API.
 - **Asset Management**: Chart libraries declare their CDN dependencies via the [Asset System](Assets).
-- **Zero Configuration**: Components automatically inject required scripts/styles — no manual `<script>` tags needed.
+- **Zero Configuration**: Components automatically inject required scripts/styles, with no manual `<script>` tags needed.
 - **Middleware Pattern**: `UseChartJs()` / `UseApexCharts()` serve initialization scripts and CDN endpoints.
 
 ## 🎨 Customization

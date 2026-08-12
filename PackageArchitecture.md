@@ -8,7 +8,7 @@ Each eQuantic.UI package is **self-contained** and manages its own artifacts. Th
 
 ### The Design Rationale
 
-**Anti-pattern the design rejects — the SDK embedding other packages' artifacts:**
+**Anti-pattern the design rejects, the SDK embedding other packages' artifacts:**
 
 ```
 eQuantic.UI.Sdk.nupkg ❌

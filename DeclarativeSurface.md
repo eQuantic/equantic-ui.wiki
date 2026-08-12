@@ -1,6 +1,6 @@
 # The Declarative Surface (authoring without `new`)
 
-A screen is plain C# expressions — no markup language, no builder ceremony, and no `new`:
+A screen is plain C# expressions: no markup language, no builder ceremony, and no `new`:
 
 ```csharp
 public override VisualNode Build(ComponentContext context) =>
@@ -18,13 +18,13 @@ to write: the SDK puts the framework's surface in scope in every file of your pr
 components join it automatically (see below).
 
 Because styles are typed values rather than CSS strings, the compiler checks the whole
-interface — layout and styling included — and the same class renders on the web and natively
+interface, layout and styling included, and the same class renders on the web and natively
 through [Photon](Photon).
 
 ## The contract
 
 - A factory is **named exactly like its type**. `Column`, `Text`, `Button`.
-- It **mirrors a constructor parameter for parameter** — same names, same order, same defaults — so
+- It **mirrors a constructor parameter for parameter** (same names, same order, same defaults), so
   named arguments carry between `new X(…)` and `X(…)` unchanged.
 - Container nodes take a trailing **`children`** parameter, written as a collection expression.
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
@@ -42,7 +42,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 `Row` and `Column` take `main`, `cross`, `wrap`, `runGap` and `padding`; `Text` takes `align`,
 `mono`, `tabular` and `styleOverride`. These were init-only properties, so setting one meant an
-object initializer — which means `new`, and `new` is exactly what this surface removes. A row that
+object initializer, which means `new`, and `new` is exactly what this surface removes. A row that
 had to centre its content dropped out of the surface entirely and had to be written the old way.
 
 Width, height, background and corner radius are deliberately **not** parameters on a flex: a flex
@@ -50,7 +50,7 @@ carrying those is a `Box` wrapping a flex, and the properties already say so.
 
 `styleOverride` on `Text` is the way out of a closed type scale. The rungs are the right default and
 a design that reaches past them everywhere has stopped having a scale, but a closed scale with no
-way out gets worked around by nesting a raw `HtmlElement` — which is worse, because it only works on
+way out gets worked around by nesting a raw `HtmlElement`, which is worse, because it only works on
 one target.
 
 > **Breaking in 0.2.0-preview.13.** `children` is trailing (the container contract), so the knobs sit
@@ -65,7 +65,7 @@ Box(new BoxStyle { Padding = EdgeInsets.All(Space.S4), Background = theme.Surfac
     Text("Still the same Box", TypeRole.BodyM))
 ```
 
-Value records (`GridTrack`, `DialogAction`, `NavItem`) deliberately have **no** factories — they are
+Value records (`GridTrack`, `DialogAction`, `NavItem`) deliberately have **no** factories: they are
 data, and target-typed `new(…)` already reads well.
 
 ## Your own components join it
@@ -84,7 +84,7 @@ public sealed class StatTile : StatelessComponent
 ```
 
 ```csharp
-// Pages/HomePage.cs — no using, no new
+// Pages/HomePage.cs, no using, no new
 Row(gap: Space.S3, children: [
     StatTile("Count", $"{_count}"),
     StatTile("Doubled", $"{_count * 2}"),
@@ -99,7 +99,7 @@ it is generated from them.
 
 ### Which constructor is mirrored
 
-The **widest** — the same rule the transpiler applies when it collapses constructor overloads, so
+The **widest**, the same rule the transpiler applies when it collapses constructor overloads, so
 the factory and the emitted constructor never disagree. When the widest is not the one you want
 offered, elect another:
 
@@ -132,10 +132,10 @@ Your components then compose with `new`, exactly as before.
 ## The one sharp edge: a factory shadows its type
 
 A method named like a type **shadows that type** in any file where the surface is in scope. It bites
-only on types that arrive through a `using` — which means the framework's, not yours:
+only on types that arrive through a `using`, which means the framework's, not yours:
 
 ```csharp
-Spacer.Fixed(34)   // ✗ CS0119 — `Spacer` binds to the factory method
+Spacer.Fixed(34)   // ✗ CS0119: `Spacer` binds to the factory method
 Panel.Empty("x")   // ✓ your own type, declared in your own namespace, wins
 ```
 
@@ -154,10 +154,10 @@ The framework's own statics that sit behind a factory name get a factory under a
 (the `Glyph` row; the other two since 0.2.0-preview.2)
 
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming
-them until each has a named factory — so a fourth one cannot appear unnoticed.
+them until each has a named factory, so a fourth one cannot appear unnoticed.
 
 `Glyph` is there for a slightly different reason than the other two, and it is worth knowing which:
-`Icon` has **two** constructors — one taking the framework's curated `Icons` enum, one taking the
+`Icon` has **two** constructors, one taking the framework's curated `Icons` enum, one taking the
 `IconGlyph` an icon package hands out. The mirrored `Icon(...)` can only be one of them, and there
 are no overloads here, so a pack glyph had no way into a file importing this surface at all: it
 could only be drawn with `new`, in the one place the framework promises you never need it.
@@ -178,11 +178,11 @@ into a module like any other class, so `AppUI.statTile(…)` exists in the bundl
 `UI.column(…)`.
 
 > **If you rename or remove a generator**, run `dotnet clean`. Compiler-generated files are not
-> removed when the generator that wrote them goes away, and eqc would still read the leftovers —
+> removed when the generator that wrote them goes away, and eqc would still read the leftovers:
 > a phantom type, or a second copy of a live one.
 
 ## See also
 
-- [Write-Once Components](WriteOnceComponents) — the architecture the surface sits on
-- [Components](Components) — the catalog every factory corresponds to
-- [Design System](DesignSystem) — the typed tokens the arguments are made of
+- [Write-Once Components](WriteOnceComponents): the architecture the surface sits on
+- [Components](Components): the catalog every factory corresponds to
+- [Design System](DesignSystem): the typed tokens the arguments are made of

@@ -1,7 +1,7 @@
 # eQuantic.UI - Architecture
 
 > [!NOTE]
-> This page describes the **web** pipeline. The framework also targets **native** (macOS/iOS/Android) through the same component sources — see [Write-Once Components](WriteOnceComponents) for the shared architecture and [Photon](Photon) for the GPU engine.
+> This page describes the **web** pipeline. The framework also targets **native** (macOS/iOS/Android) through the same component sources. See [Write-Once Components](WriteOnceComponents) for the shared architecture and [Photon](Photon) for the GPU engine.
 
 ## Overview
 
@@ -486,7 +486,7 @@ class ServerActionsClient {
 }
 ```
 
-### 3.3 Real-Time Push — Scope
+### 3.3 Real-Time Push: Scope
 
 The current release does not include a `[ServerEvent]` subscription model: Server Actions are request/response. SignalR services are registered and used internally by the framework; real-time server→client push is on the [Roadmap](Roadmap).
 
@@ -494,7 +494,7 @@ The current release does not include a `[ServerEvent]` subscription model: Serve
 
 Components declare their own external dependencies (scripts, stylesheets) without manual injection in the HTML shell. Two patterns are supported:
 
-**Pattern 1: `IRequireAssets`** — component declares its own assets:
+**Pattern 1: `IRequireAssets`**, where a component declares its own assets:
 
 ```csharp
 public class CodeBlock : StatelessComponent, IRequireAssets
@@ -508,7 +508,7 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 }
 ```
 
-**Pattern 2: `IComponentAssetProvider<T>`** — external provider for third-party components:
+**Pattern 2: `IComponentAssetProvider<T>`**, an external provider for third-party components:
 
 ```csharp
 public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
@@ -722,7 +722,7 @@ dotnet publish -c Release
    ↓
 3. MSBuild task recompiles Counter.cs → Counter.js
    ↓
-4. File watcher notifies browser (SSE — `/_equantic/hmr`)
+4. File watcher notifies browser (SSE at `/_equantic/hmr`)
    ↓
 5. Browser fetches updated Counter.js
    ↓

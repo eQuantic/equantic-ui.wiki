@@ -5,19 +5,19 @@
 **eQuantic.UI** provides a **Flutter-inspired** developer experience (DX) while leveraging the full
 power of each rendering target. The styling architecture is built on three pillars:
 
-1.  **Abstraction**: Components author _what_ to style — typed C# values, never CSS strings.
+1.  **Abstraction**: Components author _what_ to style, as typed C# values, never CSS strings.
 2.  **One semantics, two targets**: the same style vocabulary drives dp values on native (Photon) and CSS on the web.
-3.  **Performance**: build-time class generation and deduplication — no CSS-in-JS runtime overhead.
+3.  **Performance**: build-time class generation and deduplication, with no CSS-in-JS runtime overhead.
 
 ---
 
-## 1. Styling Components — Typed C#, No CSS Plane
+## 1. Styling Components: Typed C#, No CSS Plane
 
 Component styling is authored entirely in typed C# (`BoxStyle`, `StyleDiff`, design tokens) and
 lowered by the **atomic style engine**: every regular declaration becomes ONE deduplicated atomic
 class, byte-identical between SSR (C#) and hydration (TS); theme colors reference
 `var(--eq-color-*)` custom properties. Hover/focus states, window-size-class adaptivity, sticky
-positioning and transforms are all part of the vocabulary — zero JavaScript involved.
+positioning and transforms are all part of the vocabulary, with zero JavaScript involved.
 
 ### What is on top
 
@@ -25,13 +25,13 @@ positioning and transforms are all part of the vocabulary — zero JavaScript in
 
 Photon paints in CHILD ORDER: a later sibling is on top, and nothing has to be said. CSS stops
 working that way the moment boxes acquire stacking contexts, so the web realizer spells out what
-native gives for free — in the design system's own words, never in CSS's.
+native gives for free, in the design system's own words, never in CSS's.
 
 **`Elevation` decides what is above, not only how deep the shadow is.** It drew a shadow and
 nothing else, which is half a sentence: a raised surface that anything painted after it covers is
 not raised. Levels 1–5 are the CONTENT plane, and they are the only numbers an author writes.
 
-**Chrome is a plane, not a raised card.** Anything pinned — a `Sticky` header, floating or in flow —
+**Chrome is a plane, not a raised card.** Anything pinned (a `Sticky` header, floating or in flow)
 sits above every content elevation. It used to sit one step above nothing, which is a number
 competing with other numbers: give elevation the 1–5 range and a merely raised card would out-stack
 the header and scroll straight over it.
@@ -44,7 +44,7 @@ One exception to *one declaration, one class*, and it is not an exception at all
 **vendor prefix is not a declaration of its own**, it is the same one written for another engine.
 The pair shares a class whose rule names both, standard property last. Alone in a rule,
 `-webkit-backdrop-filter` is dropped whole by an engine that only takes the standard name
-(`insertRule` leaves an EMPTY rule in Chromium — measured), so the class was computed, hashed,
+(`insertRule` leaves an EMPTY rule in Chromium, measured), so the class was computed, hashed,
 emitted, put on the element, and did nothing. *Since 0.2.0-preview.21.*
 
 ### The code face
@@ -52,7 +52,7 @@ emitted, put on the element, and did nothing. *Since 0.2.0-preview.21.*
 *Since **0.2.0-preview.7***  <!-- since: eq-font-mono -->
 
 A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in a stack the framework
-owns, and it lands on an **atomic class** — which beats a `body { font-family }` rule, and whose
+owns, and it lands on an **atomic class**, which beats a `body { font-family }` rule, and whose
 name is a content hash that moves between builds. So there was nowhere to hang your own code face.
 The hook is a variable:
 
@@ -67,14 +67,14 @@ if you ship a code editor: `CodeEditor` places its caret from a measured column 
 measuring in one face while drawing in another puts the caret beside the character it is on rather
 than under it.
 
-The full engine — laws, pseudo-states, size classes, the generated stylesheet — is documented in
+The full engine (laws, pseudo-states, size classes, the generated stylesheet) is documented in
 [DesignSystem](DesignSystem). The abstract vocabulary itself (`Box`, `Row`/`Column`, `Grid`,
 `Stack`, …) is documented in [Write-Once Components](WriteOnceComponents).
 
 ### Theming = providing an `IAppTheme`
 
-Themes are typed C# too — colors as light/dark `ColorToken` pairs, type roles, shape scale,
-elevation — selected in one line and bridged SSR→client:
+Themes are typed C# too (colors as light/dark `ColorToken` pairs, type roles, shape scale,
+elevation) selected in one line and bridged SSR→client:
 
 ```csharp
 builder.Services.AddUI(options =>
@@ -85,7 +85,7 @@ builder.Services.AddUI(options =>
 ```
 
 Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3,
-including dynamic color from a seed). Swap the theme and every component rebrands — server and
+including dynamic color from a seed). Swap the theme and every component rebrands, server and
 client, web and native. Runtime light/dark switching is a service (`IThemeController`); see
 [DesignSystem](DesignSystem).
 
@@ -111,7 +111,7 @@ new BoxStyle
 }
 ```
 
-`BorderSides.All` by default, so every box written before this renders byte for byte the same — a
+`BorderSides.All` by default, so every box written before this renders byte for byte the same: a
 full border still emits the one-declaration shorthand and its single atomic class.
 
 None of these is a `Divider`. A `Divider` is a sibling **between** two things; these belong to the
@@ -123,8 +123,8 @@ right-to-left reading, and an accent bar that stays on the left when the text fl
 on the wrong side of it.
 
 > **Fence.** With a corner radius, a partial border differs slightly between targets at the corner
-> where a present edge meets an absent one — the web mitres it, Photon squares it. At radius 0 (a
-> rule, an accent bar, a table cell — what partial borders are for) the two are identical. Use
+> where a present edge meets an absent one: the web mitres it, Photon squares it. At radius 0 (a
+> rule, an accent bar, a table cell, which is what partial borders are for) the two are identical. Use
 > `BorderSides.All` for a rounded outline.
 
 ## 2. The HTML Escape Hatch
@@ -142,7 +142,7 @@ public abstract class HtmlElement : IComponent {
 }
 ```
 
-This contract means the web layer **does not enforce any CSS framework** — it renders HTML
+This contract means the web layer **does not enforce any CSS framework**, it renders HTML
 attributes. `DynamicElement` goes further and renders any tag with any attributes. Standard CSS
 classes from any stylesheet work natively:
 
@@ -154,10 +154,10 @@ new DynamicElement("aside") { ClassName = "my-sidebar" }
 
 ## 3. Bringing external CSS
 
-The framework ships exactly **one** styling engine — the typed C# pipeline above. There is no
+The framework ships exactly **one** styling engine, the typed C# pipeline above. There is no
 bundled CSS framework and no adapter layer: a page that needs hand-written markup uses the escape
-hatch (`HtmlElement`/`DynamicElement` + `ClassName`), and any stylesheet the app brings — its own
-CSS file, a utility framework it builds itself — is referenced like on any web project:
+hatch (`HtmlElement`/`DynamicElement` + `ClassName`), and any stylesheet the app brings (its own
+CSS file, a utility framework it builds itself) is referenced like on any web project:
 
 ```csharp
 builder.Services.AddUI(options =>
@@ -172,6 +172,6 @@ The framework neither generates nor processes that CSS; it is the app's own buil
 
 | Package                  | Purpose                                                                        |
 | :----------------------- | :----------------------------------------------------------------------------- |
-| **eQuantic.UI.Primitives** | Typed styles, design tokens, the abstract vocabulary — the styling source of truth. |
+| **eQuantic.UI.Primitives** | Typed styles, design tokens, the abstract vocabulary: the styling source of truth. |
 | **eQuantic.UI.Core**     | The DOM-mirror layer: `HtmlElement`, `ClassName`, `HtmlStyle`, `DynamicElement`. |
 | **eQuantic.UI.Web**      | The web realizer + atomic style engine (`StyleAtomizer`) + generated stylesheet. |

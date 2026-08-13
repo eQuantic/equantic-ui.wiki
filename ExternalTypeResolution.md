@@ -1,5 +1,7 @@
 # External Type Resolution in eQuantic.UI Compiler
 
+> 🌐 This page in: English · **[Português](ExternalTypeResolution-pt-BR)**
+
 ## Overview
 
 The eQuantic.UI compiler resolves types defined in external files within the same project. Components reference models, DTOs, and other classes without requiring them to be in the same file: the compiler works against the **full project Roslyn Compilation**, which includes all source files and references.

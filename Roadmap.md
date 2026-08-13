@@ -7,7 +7,6 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 
 ## Web track
 
-- **Forms & validation engine** (`DataAnnotations`-driven).
 - **Accessibility polish pass**: focus trap, keyboard nav, aria details collected as fences across components.
 - **Global state + performance budgets.**
 - **Real-time server push** (`[ServerEvent]` over SignalR); Server Actions are request/response today.

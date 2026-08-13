@@ -7,7 +7,6 @@ que está **pela frente**; o que o produto já faz está documentado nas página
 
 ## Trilho web
 
-- **Motor de formulários e validação** (guiado por `DataAnnotations`).
 - **Passada de polimento de acessibilidade**: armadilha de foco, navegação por teclado, detalhes de aria reunidos como cercas entre os componentes.
 - **Estado global + orçamentos de performance.**
 - **Push em tempo real do servidor** (`[ServerEvent]` sobre SignalR); hoje os Server Actions são requisição/resposta.

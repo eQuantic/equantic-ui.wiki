@@ -136,3 +136,5 @@ crash, it silently answers English, so the check compares against expected trans
 
 Still ahead: per-page catalog splitting, plural forms beyond two, and `IHandleMetadata` re-running
 on a culture switch. RTL and per-script font coverage are explicitly other tracks.
+
+<!-- staleness probe -->

@@ -1,5 +1,7 @@
 # Code Editor
 
+> 🌐 This page in: English · **[Português](CodeEditor-pt-BR)**
+
 The SDK ships the **model of a code editor**, not just a syntax-highlighted box: a document made of
 lines, an incremental highlighter, an undo history that thinks in words, and a controller whose
 methods are the commands an IDE puts on its menus. Everything on this page lives in

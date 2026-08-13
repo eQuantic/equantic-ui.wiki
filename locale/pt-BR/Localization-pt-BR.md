@@ -102,6 +102,15 @@ e especificadores fora do subconjunto num template resx; **EQ2101** confere os p
 TRADUÇÃO contra o resx neutro, então uma string pt-BR que pede `{2}` onde a neutra tem `{0}`/`{1}`
 falha o build em vez de estourar só para os leitores brasileiros.
 
+## Nativo: satélites provados sob AOT
+
+O Photon roda .NET de verdade, sem transpilação: `ResourceManager` e assemblies satélite já
+funcionam lá — um app nativo localiza hoje com resx comum. O risco não é o mecanismo, é o
+EMPACOTAMENTO: um publish com trimming/NativeAOT que derruba os satélites não quebra, ele responde
+inglês em silêncio. Por isso a prova é executável (`scripts/verify-aot-satellites.sh`): um binário
+NativeAOT que referencia a biblioteca só passa se en/pt-BR/es responderem com a TRADUÇÃO, e se
+es-AR cair em es pelo caminho de pai real.
+
 ## Cercas honestas
 
 - **Chave ausente nunca lança.** Renderiza a chave e avisa uma vez. As chaves do próprio SDK têm

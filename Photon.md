@@ -121,7 +121,7 @@ The native engine is judged against the browser, because the web twin renders th
 - **Fill inherits indeterminacy**: on an axis the parent sizes from content, a `Fill` child has nothing to fill and passes the question through; leftover is not distributed on such an axis.
 - **Block semantics on width — and a DECIDED height hands itself down**: a box whose width is decided stretches an auto-sized CONTAINER child across it (a div's child div is full-width), while a **button, link or input hugs** there: they are inline-block, and only a FLEX stretch reaches through them (`StretchKind`). The height half is below.
 
-*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="StretchHeight" src="src/eQuantic.UI.Native.Framework" -->
+*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
 A box whose height is DECIDED — fixed, filled or clamped — hands it to its single child, on both
 targets. This is the rule that retired the recurring "toolbar glued to the top of its
 fixed-height bar" family, where every Row inside a 64dp Box needed a manual `Height = Fill` to

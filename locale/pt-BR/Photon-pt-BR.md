@@ -78,7 +78,7 @@ run desde o dia em que runs existem. A unidade agora é um FRAGMENTO, um run num
 é a única peça com um retângulo e as duas metades precisam de um: cada fragmento rasteriza no
 próprio estilo (peso, mono, itálico, o tamanho próprio), e o retângulo de um fragmento com link é
 uma região de hit de onde o shell navega — links inline são tocáveis no Photon, fechando o item do
-roadmap que os nomeava.
+[Roadmap](Roadmap-pt-BR) que os nomeava.
 
 A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` invalida, os toques despacham para as regiões de hit (o de cima vence, o desabilitado engole; ≥48dp sob um dedo, o tamanho próprio do controle sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)). O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
 

@@ -1,5 +1,7 @@
 # Debugging & Development Tools
 
+> 🌐 This page in: English · **[Português](Debug-pt-BR)**
+
 eQuantic.UI provides professional debugging tools similar to Next.js, with development-only features that help you identify and fix issues quickly.
 
 ## 🔍 Development Mode Detection

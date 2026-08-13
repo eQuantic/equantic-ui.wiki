@@ -111,6 +111,30 @@ inglês em silêncio. Por isso a prova é executável (`scripts/verify-aot-satel
 NativeAOT que referencia a biblioteca só passa se en/pt-BR/es responderem com a TRADUÇÃO, e se
 es-AR cair em es pelo caminho de pai real.
 
+## Duas culturas numa janela
+
+*Desde **0.2.0-preview.29***
+
+A metade web desta história é uma requisição: uma cultura entra, SSR e hidratação concordam. Uma
+janela não tem requisição, então uma troca ali tem três juntas que o web nunca tem... a plataforma
+decide o locale inicial, alguém o copia para os statics do .NET, e a árvore precisa RECONSTRUIR
+para a mudança alcançar os pixels.
+
+Um componente não diz nada disso. A seção Language do sample Studio é um `CultureSwitcher` comum,
+que resolve o `ICultureController` pelo contexto e não nomeia plataforma nenhuma... a mesma classe
+que o browser renderiza. Aplicar uma cultura escreve os dois statics (o par do D13: recursos e
+formatos são decisões separadas) e repinta a janela, então a troca cai no frame seguinte com todo o
+estado da página intacto.
+
+O caminho de screenshot a renderiza dos dois jeitos, que foi o que fechou o marco: sem argumento a
+janela mostra o par da MÁQUINA (interface em inglês com formatos portugueses, num Mac configurado
+assim), e com `--culture pt-BR` ela mostra Marcado, Ativado, Planilha ao lado de R$ 1.234,50.
+
+> Escrever o sample achou o bug que os testes não achavam: o host registrava só o controller
+> concreto, então um componente que pedia a INTERFACE resolvia nulo e o switcher não trocava nada.
+> Dois registros, uma instância. Uma capacidade que ninguém resolve numa janela de verdade é uma
+> capacidade que não funciona.
+
 ## Um app novo nasce localizado
 
 *Desde **0.2.0-preview.28***

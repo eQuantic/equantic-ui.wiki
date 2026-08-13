@@ -127,6 +127,30 @@ Scope, stated plainly: the exact-agreement promise covers the cultures the app S
 negotiated at runtime with no authored catalog degrades to neutral strings and neutral (invariant)
 formats — deterministic, never browser-dependent.
 
+### Two cultures in one window
+
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class WindowCultureTests" src="tests/eQuantic.UI.Native.Engine.Tests" -->
+
+The web half of this story is a request: one culture in, SSR and hydration agreeing. A window has
+no request, so a switch there has three joints the web never has — the platform decides the initial
+locale, someone copies it onto .NET's statics, and the tree has to REBUILD for the change to reach
+pixels.
+
+A component says none of that. The Studio sample's Language section is an ordinary
+`CultureSwitcher`, which resolves `ICultureController` from the context and names no platform...
+the same class the browser renders. Applying a culture writes both statics (D13's pair: resources
+and formats are separate decisions) and repaints the window, so the switch lands on the next frame
+with every bit of page state intact.
+
+The screenshot path renders it both ways, which is what closed the milestone: with no argument the
+window shows the MACHINE's pair (an English interface with Portuguese formats, on a Mac set that
+way), and with `--culture pt-BR` it shows Marcado, Ativado, Planilha beside R$ 1.234,50.
+
+> Writing the sample found the bug the tests could not: the host registered only the concrete
+> controller, so a component asking for the INTERFACE resolved null and the switcher switched
+> nothing. Two registrations, one instance. A capability nobody resolves in a real window is a
+> capability that does not work.
+
 ### A new app is born localized
 
 *Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="CountedTimes" src="src/eQuantic.UI.Templates" -->

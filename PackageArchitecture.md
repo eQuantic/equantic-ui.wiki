@@ -1,5 +1,7 @@
 # Package Architecture
 
+> 🌐 This page in: English · **[Português](PackageArchitecture-pt-BR)**
+
 This document explains eQuantic.UI's package architecture and the principles behind its self-contained design.
 
 ## Core Principle: Self-Contained Packages

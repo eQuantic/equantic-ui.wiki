@@ -1,5 +1,7 @@
 # Components
 
+> 🌐 This page in: English · **[Português](Components-pt-BR)**
+
 The component library (`eQuantic.UI.Components`) is **write-once**: every component is authored
 once in C# against the abstract vocabulary in `eQuantic.UI.Primitives`, and realized per target,
 DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs",

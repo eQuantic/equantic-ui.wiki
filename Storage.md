@@ -1,5 +1,7 @@
 # Storage
 
+> 🌐 This page in: English · **[Português](Storage-pt-BR)**
+
 One signature over each platform's own native store. An app writes the same C# everywhere, and the
 value lands where that platform already keeps this kind of thing, so its backup, its migration and
 its uninstall all behave the way a user expects, without the framework inventing or bundling

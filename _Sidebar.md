@@ -15,6 +15,7 @@
 - [Design System](DesignSystem)
 - [Capabilities](Capabilities)
 - [Storage](Storage)
+- [Forms](Forms)
 - [Code Editor](CodeEditor)
 - [Markdown](Markdown)
 - [Mermaid](Mermaid)

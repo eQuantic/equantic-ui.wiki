@@ -15,6 +15,7 @@
 - [Design System](DesignSystem-pt-BR)
 - [Capacidades](Capabilities-pt-BR)
 - [Armazenamento](Storage-pt-BR)
+- [Formulários](Forms-pt-BR)
 - [Editor de código](CodeEditor-pt-BR)
 - [Markdown](Markdown-pt-BR)
 - [Mermaid](Mermaid-pt-BR)

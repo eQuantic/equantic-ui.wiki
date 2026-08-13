@@ -50,7 +50,7 @@ MeuApp/
   browser e numa janela nativa.
 - **Escrever uma árvore** não precisa de `new` nem de import: `Column(gap: Space.S4, children: [
   Text("Oi"), Button("Vai") ])`. Seus próprios componentes entram nessa superfície
-  automaticamente — o `StatTile(…)` do template é seu. Veja [Declarative Surface](DeclarativeSurface).
+  automaticamente — o `StatTile(…)` do template é seu. Veja [Declarative Surface](DeclarativeSurface-pt-BR).
 - **Tema** é uma linha: troque `PhotonTheme.Instance` por `MaterialTheme.FromSeed(cor)` no
   `Program.cs` e todo componente se rebrandiza, servidor e cliente.
 - **Dados do servidor** passam por métodos `[ServerAction]`, chamados do browser como `await` C#
@@ -58,7 +58,7 @@ MeuApp/
 - **Hot reload**: rode com `dotnet watch`, salve um arquivo, e o browser atualiza com o estado da
   sua página preservado.
 - O mesmo componente realiza NATIVAMENTE no engine Photon (shells macOS/iOS/Android). Veja
-  [Photon](Photon).
+  [Photon](Photon-pt-BR).
 
 ## Feeds locais/preview
 

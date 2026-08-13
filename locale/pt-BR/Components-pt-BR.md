@@ -47,7 +47,7 @@ delegates C#; o mesmo handler roda nos dois alvos.
 **Interação por toque**: `PullToRefresh`, `SwipeableRow`.
 
 **Código**: `CodeBlock` (só leitura) e `CodeEditor` (cursor, seleção, teclado). O modelo completo e as
-duas superfícies estão documentados na página do [Editor de código](CodeEditor).
+duas superfícies estão documentados na página do [Editor de código](CodeEditor-pt-BR).
 
 Cada componente vem com pinos do realizador web, imagens golden nativas (claro + escuro), fixtures
 transpiladas pinadas executadas no vitest, e o showroom vivo (`/` e `/shared` no DefaultUIDashboard:
@@ -158,7 +158,7 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
 ## Spreadsheet: a grade editável
 
 Uma planilha com usabilidade de Excel, construída sobre o mesmo princípio do
-[Editor de código](CodeEditor): **o controller carrega tudo, os pixels são aritmética**. Um modelo C# +
+[Editor de código](CodeEditor-pt-BR): **o controller carrega tudo, os pixels são aritmética**. Um modelo C# +
 um componente C# renderizam no Photon e no DOM; o build do browser transpila exatamente as mesmas fontes.
 
 **O modelo** (`eQuantic.UI.Primitives/Sheet`, compartilhado verbatim):
@@ -368,5 +368,5 @@ próprio corpo de seletor que um toque real usa, que é o que impede os dois de 
 
 - [Componentes write-once](WriteOnceComponents-pt-BR): a arquitetura compartilhada sobre a qual estes componentes andam
 - [Design System](DesignSystem-pt-BR): tokens, densidade, tematização, o motor de estilo atômico
-- [Editor de código](CodeEditor): o modelo do editor, o `CodeBlock` e o `CodeEditor`
-- [Integração com o servidor](ServerIntegration): SSR, SEO e configuração do servidor
+- [Editor de código](CodeEditor-pt-BR): o modelo do editor, o `CodeBlock` e o `CodeEditor`
+- [Integração com o servidor](ServerIntegration-pt-BR): SSR, SEO e configuração do servidor

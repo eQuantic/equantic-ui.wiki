@@ -31,7 +31,7 @@ public sealed class SettingsShell(IAppStorage storage) : StatefulComponent
 > leituras respondem `null`, escritas não vão a lugar nenhum, porque o armazenamento que isso
 > representa vive na máquina do visitante. Assim uma página lê o valor guardado no primeiro render do
 > cliente, e o markup renderizado no servidor mostra a mesma coisa que uma primeira visita mostra.
-> Veja [Capabilities](Capabilities) para o quadro inteiro.
+> Veja [Capabilities](Capabilities-pt-BR) para o quadro inteiro.
 
 > Leia no `OnMount`, não no construtor: o reconciliador constrói instâncias novas a cada passada e
 > mantém a retida, então um construtor que lê o armazenamento lê de novo para uma instância que é

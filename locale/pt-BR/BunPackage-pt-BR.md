@@ -174,6 +174,6 @@ dotnet build
 
 ## Documentação relacionada
 
-- [Fluxo de build](BuildFlow): a ordem completa de execução dos targets do MSBuild
-- [Arquitetura de pacotes](PackageArchitecture): o design de pacotes autocontidos
-- [Gestão de assets](Assets): dependências de assets dos componentes
+- [Fluxo de build](BuildFlow-pt-BR): a ordem completa de execução dos targets do MSBuild
+- [Arquitetura de pacotes](PackageArchitecture-pt-BR): o design de pacotes autocontidos
+- [Gestão de assets](Assets-pt-BR): dependências de assets dos componentes

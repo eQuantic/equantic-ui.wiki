@@ -20,7 +20,7 @@ para escrever: o SDK coloca a superfície do framework em escopo em cada arquivo
 seus próprios componentes entram nela automaticamente (veja abaixo).
 
 Como os estilos são valores tipados em vez de strings CSS, o compilador confere a interface inteira,
-layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [Photon](Photon).
+layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [Photon](Photon-pt-BR).
 
 ## O contrato
 
@@ -188,5 +188,5 @@ de `UI.column(…)`.
 ## Veja também
 
 - [Componentes write-once](WriteOnceComponents-pt-BR): a arquitetura sobre a qual a superfície repousa
-- [Componentes](Components): o catálogo a que cada fábrica corresponde
+- [Componentes](Components-pt-BR): o catálogo a que cada fábrica corresponde
 - [Design System](DesignSystem-pt-BR): os tokens tipados de que os argumentos são feitos

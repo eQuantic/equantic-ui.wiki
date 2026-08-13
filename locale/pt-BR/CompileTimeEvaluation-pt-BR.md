@@ -532,7 +532,7 @@ Falling back to runtime code. Expression: TW.Complex(...)
 
 ## Documentação relacionada
 
-- [Arquitetura do compilador](Compiler)
+- [Arquitetura do compilador](Compiler-pt-BR)
 - [Sistema de estilo](Styling-pt-BR)
 - [Fluxo de build](BuildFlow-pt-BR)
 - [Guia de performance](Performance-pt-BR)

@@ -60,48 +60,48 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
 
 ### 📱 Nativo & Write-Once (Track N)
 
-- [Write-Once Components](WriteOnceComponents) — A arquitetura: um vocabulário, dois realizers, a
-  mesma classe no web e no nativo. *(em inglês)*
-- [Declarative Surface](DeclarativeSurface) — Autoria sem `new`: a superfície de factories, seus
-  componentes entrando nela automaticamente, `[UiFactory]`. *(em inglês)*
-- [Photon Engine](Photon) — O engine GPU nativo: núcleo SDF normativo, texto/ícones reais,
-  backends Metal + Vulkan, shells macOS/iOS/Android. *(em inglês)*
-- [Design System](DesignSystem) — Tokens tipados, o engine de estilo ATÔMICO (estilo sem CSS),
-  temas IAppTheme/Material 3, densidade. *(em inglês)*
-- [Markdown](Markdown) — Markdown renderizado como o design system: um parser em todos os lados
-  (SSR, Photon, twin do browser). *(em inglês)*
-- [Mermaid](Mermaid) — Fluxogramas e diagramas de sequência desenhados pelo próprio design system
-  — sem mermaid.js. *(em inglês)*
+- [Write-Once Components](WriteOnceComponents-pt-BR) — A arquitetura: um vocabulário, dois realizers, a
+  mesma classe no web e no nativo.
+- [Declarative Surface](DeclarativeSurface-pt-BR) — Autoria sem `new`: a superfície de factories, seus
+  componentes entrando nela automaticamente, `[UiFactory]`.
+- [Photon Engine](Photon-pt-BR) — O engine GPU nativo: núcleo SDF normativo, texto/ícones reais,
+  backends Metal + Vulkan, shells macOS/iOS/Android.
+- [Design System](DesignSystem-pt-BR) — Tokens tipados, o engine de estilo ATÔMICO (estilo sem CSS),
+  temas IAppTheme/Material 3, densidade.
+- [Markdown](Markdown-pt-BR) — Markdown renderizado como o design system: um parser em todos os lados
+  (SSR, Photon, twin do browser).
+- [Mermaid](Mermaid-pt-BR) — Fluxogramas e diagramas de sequência desenhados pelo próprio design system
+  — sem mermaid.js.
 
 ### 🏗️ Arquitetura & Conceitos
 
-- [Visão de Arquitetura](Architecture) — DDD, CQRS e a filosofia Clean Architecture na UI. *(em inglês)*
-- [Componentes](Components) — O catálogo: ações, superfícies, navegação, overlays, o ListView com
-  reciclagem, a planilha. *(em inglês)*
-- [Estilo](Styling) — Estilo em C# tipado: um engine, CSS atômico no web, paint GPU no nativo. *(em inglês)*
+- [Visão de Arquitetura](Architecture-pt-BR) — DDD, CQRS e a filosofia Clean Architecture na UI.
+- [Componentes](Components-pt-BR) — O catálogo: ações, superfícies, navegação, overlays, o ListView com
+  reciclagem, a planilha.
+- [Estilo](Styling-pt-BR) — Estilo em C# tipado: um engine, CSS atômico no web, paint GPU no nativo.
 - [Localização](Localization-pt-BR) — Multi-idioma do jeito .NET: resx, o acessor tipado, cultures
   — e como a mesma classe responde no servidor, no browser e numa janela nativa.
 
 ### ⚙️ Engine de Compilação
 
-- [Compiler (CSharpToJs)](Compiler) · [Avaliação em Compile-Time](CompileTimeEvaluation) ·
-  [Features C# Suportadas](SupportedFeatures) · [Build Flow](BuildFlow) *(em inglês)*
+- [Compiler (CSharpToJs)](Compiler-pt-BR) · [Avaliação em Compile-Time](CompileTimeEvaluation-pt-BR) ·
+  [Features C# Suportadas](SupportedFeatures-pt-BR) · [Build Flow](BuildFlow-pt-BR)
 
 ### ⚡ Runtime & Performance
 
-- [Runtime (TypeScript)](Runtime) · [Performance](Performance) *(em inglês)*
+- [Runtime (TypeScript)](Runtime-pt-BR) · [Performance](Performance-pt-BR)
 
 ### 🔌 Servidor & Integração
 
-- [Integração com o Servidor](ServerIntegration) · [Assets](Assets) · [BunPackage](BunPackage) ·
-  [Segurança & Server Actions](Security) *(em inglês)*
+- [Integração com o Servidor](ServerIntegration-pt-BR) · [Assets](Assets-pt-BR) · [BunPackage](BunPackage-pt-BR) ·
+  [Segurança & Server Actions](Security-pt-BR)
 
 ### 🎨 Ecossistema
 
-- [Imagens](Image) · [Charts](Charts) · [Ícones](Icons) · [Lottie](Lottie) *(em inglês)*
+- [Imagens](Image-pt-BR) · [Charts](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)
 
 ---
 
 > [!TIP]
-> Esta documentação evolui com o projeto. As páginas ainda não traduzidas apontam para a versão em
-> inglês; encontrou uma inconsistência, avise.
+> Esta documentação evolui com o projeto e a wiki inteira está traduzida: cada página tem a gêmea em
+> inglês a um clique, no topo dela e na barra lateral. Encontrou uma inconsistência, avise.

@@ -4,11 +4,11 @@
 
 A promessa central da história multi-alvo do eQuantic.UI: **componentes são escritos uma vez, em C#,
 contra um vocabulário abstrato, e realizados por alvo**: DOM + CSS no web, pixels de GPU através do
-[Photon](Photon) no nativo. Não são "duas APIs parecidas", é literalmente a mesma classe.
+[Photon](Photon-pt-BR) no nativo. Não são "duas APIs parecidas", é literalmente a mesma classe.
 
 > Esta página é a visão de arquitetura; o catálogo de componentes vive na página
-> [Components](Components), e como se ESCREVE uma árvore (factories em vez de `new`, inclusive para
-> os seus próprios componentes) em [Declarative Surface](DeclarativeSurface).
+> [Components](Components-pt-BR), e como se ESCREVE uma árvore (factories em vez de `new`, inclusive para
+> os seus próprios componentes) em [Declarative Surface](DeclarativeSurface-pt-BR).
 
 ## As camadas
 
@@ -135,7 +135,7 @@ Veja [DesignSystem](DesignSystem-pt-BR).
 
 Existe exatamente UMA biblioteca de componentes. Botões, cartões, inputs, navegação, overlays,
 listas, o `ListView` com reciclagem, a grade `Spreadsheet`, o editor de código. O catálogo completo,
-agrupado e descrito, está na página [Components](Components).
+agrupado e descrito, está na página [Components](Components-pt-BR).
 
 Cada componente vem com pins do realizer web, goldens nativos (claro+escuro), fixtures transpiladas
 pinadas executadas no vitest, e o showroom vivo (`/` e `/shared` no DefaultUIDashboard: SSR +

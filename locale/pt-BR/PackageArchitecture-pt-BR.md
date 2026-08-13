@@ -414,4 +414,4 @@ dotnet restore --force --no-cache
 
 - [Fluxo de build](BuildFlow-pt-BR) - o pipeline de build completo
 - [Runtime](Runtime-pt-BR) - a arquitetura e a distribuição do runtime
-- [Compilador](Compiler) - como o compilador de C# para JS funciona
+- [Compilador](Compiler-pt-BR) - como o compilador de C# para JS funciona

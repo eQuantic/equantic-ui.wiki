@@ -77,7 +77,7 @@ new ChartJs<MyData>
 O sistema de gráficos foi desenhado para **atualizações reativas em C#**:
 
 - **Fortemente tipado**: configuração e dados usam classes C# que espelham a API JS.
-- **Gestão de assets**: as bibliotecas de gráfico declaram as dependências de CDN pelo [sistema de assets](Assets).
+- **Gestão de assets**: as bibliotecas de gráfico declaram as dependências de CDN pelo [sistema de assets](Assets-pt-BR).
 - **Zero configuração**: os componentes injetam sozinhos os scripts/estilos necessários, sem nenhuma tag `<script>` na mão.
 - **Padrão de middleware**: `UseChartJs()` / `UseApexCharts()` servem os scripts de inicialização e os endpoints de CDN.
 

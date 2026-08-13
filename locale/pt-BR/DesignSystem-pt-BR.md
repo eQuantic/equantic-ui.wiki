@@ -2,7 +2,7 @@
 
 > 🌐 Esta página em: **[English](DesignSystem)** · Português
 
-O design system por trás dos [componentes write-once](WriteOnceComponents): uma especificação
+O design system por trás dos [componentes write-once](WriteOnceComponents-pt-BR): uma especificação
 completa de tokens/componentes (preservada no repositório em
 `docs/design/Photon-Design-System.dc.html`, a fonte da verdade) implementada como **tokens C#
 tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realização.

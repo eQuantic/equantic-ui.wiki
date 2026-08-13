@@ -30,7 +30,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IMotionSensor` | `Subscribe(…)` para leituras de movimento do dispositivo | 0.2.0-preview.1 |
 | `INetworkStatus` | `Current`, e `Subscribe(…)`: alcançabilidade e o que a transporta | 0.2.0-preview.1 |
 | `ITextClipboard` | `Read()` / `Write(text)`, para o botão de copiar de uma página | 0.2.0-preview.1 |
-| `IThemeController` | O interruptor claro/escuro. Veja [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
+| `IThemeController` | O interruptor claro/escuro. Veja [ServerIntegration](ServerIntegration-pt-BR) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Preferências duráveis e segredos. Veja [Storage](Storage-pt-BR) | **0.2.0-preview.10** |
 
 ## Respostas que não ficam paradas

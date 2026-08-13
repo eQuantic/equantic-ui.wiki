@@ -1,5 +1,7 @@
 # Supported C# Features Matrix
 
+> 🌐 This page in: English · **[Português](SupportedFeatures-pt-BR)**
+
 This document provides a comprehensive list of C# features, .NET APIs, and patterns supported by the **eQuantic.UI** compiler.
 
 > **Legend**

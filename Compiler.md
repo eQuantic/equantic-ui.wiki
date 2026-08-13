@@ -1,5 +1,7 @@
 # The Compiler (CSharpToJs)
 
+> 🌐 This page in: English · **[Português](Compiler-pt-BR)**
+
 The compiler is the core component that enables the magic of **eQuantic.UI**. It transforms C# semantics into efficient and readable TypeScript code.
 
 Correctness is held by a **differential conformance suite**: the same C# is evaluated in .NET and in the embedded Bun, and the two answers must agree. Anything the compiler cannot faithfully translate is a **build error with a location** (the `EQ2xxx` diagnostics), never silent wrongness.

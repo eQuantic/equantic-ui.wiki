@@ -1,5 +1,7 @@
 # Markdown
 
+> 🌐 This page in: English · **[Português](Markdown-pt-BR)**
+
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="MarkdownParser" -->
 
 Markdown, rendered as the design system. One call and a document — a doc page, a chat answer, a

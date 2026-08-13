@@ -1,5 +1,7 @@
 # Performance and Optimization
 
+> 🌐 This page in: English · **[Português](Performance-pt-BR)**
+
 The focus of **eQuantic.UI** is to deliver a Single Page Application (SPA) experience with minimal overhead, leveraging the power of C# to generate highly optimized frontend code.
 
 ## 🚀 Reconciliation and Virtual DOM

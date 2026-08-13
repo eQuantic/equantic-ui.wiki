@@ -1,5 +1,7 @@
 # Mermaid
 
+> 🌐 This page in: English · **[Português](Mermaid-pt-BR)**
+
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="MermaidParser" -->
 
 Mermaid, drawn by the design system — no mermaid.js, no SVG document, no target-specific

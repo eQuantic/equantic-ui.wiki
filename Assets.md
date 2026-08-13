@@ -1,5 +1,7 @@
 # Asset Management System
 
+> 🌐 This page in: English · **[Português](Assets-pt-BR)**
+
 eQuantic.UI provides a declarative asset dependency system that allows components to declare their required scripts and stylesheets. Assets are automatically collected during SSR, deduplicated, and injected into the page's `<head>`.
 
 ## Overview

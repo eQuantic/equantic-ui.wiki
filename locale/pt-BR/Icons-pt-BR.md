@@ -26,7 +26,9 @@ Glyph(LucideIcons.Check, size: 20)
 ```
 
 Os tamanhos são a lista branca do §07 (16 / 20 / 24 / 32). Para um tamanho fora dessa lista, o
-`Vector(glyph, size)` desenha os mesmos caminhos sem o contrato de ícone. O `Icon(...)` é a fábrica
+`Vector(glyph, size)` desenha os mesmos caminhos sem o contrato de ícone — e o
+`Vector(glyph, size, height: h)` dá a uma figura não quadrada o aspecto próprio dela (desde a
+0.2.0-preview.28; o conector de um diagrama foi o caso). O `Icon(...)` é a fábrica
 do enum `Icons` curado do próprio framework. Veja [DeclarativeSurface](DeclarativeSurface-pt-BR) para
 entender por que os dois têm nomes diferentes.
 
@@ -64,7 +66,8 @@ Glyph(MaterialSymbolsIcons.ExpandMore, size: 20)
 `Glyph`, não `Icon`: o `Icon` é a fábrica do enum `Icons` curado do próprio framework, e a superfície
 declarativa não tem sobrecargas. Veja [DeclarativeSurface](DeclarativeSurface-pt-BR). Os tamanhos são
 a lista branca do §07 (16 / 20 / 24 / 32); para qualquer coisa fora dela, o `Vector(glyph, size)`
-desenha os mesmos caminhos sem o contrato de ícone.
+desenha os mesmos caminhos sem o contrato de ícone, e um argumento `height:` liberta a caixa do
+quadrado.
 
 **Você paga pelo que nomeia.** O eqc embute apenas os glifos que uma página realmente referencia: uma
 página que usa dois glifos do Material Symbols emite um módulo de 627 bytes, de um catálogo cuja

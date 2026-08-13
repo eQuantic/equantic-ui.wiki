@@ -6,8 +6,8 @@
 
 Mermaid, drawn by the design system — no mermaid.js, no SVG document, no target-specific
 renderer. A diagram is just more UI: nodes are Boxes on the theme's surface tokens, the decision
-diamond is a single-path `Vector` rhombus (the same vector door icons use on both targets), edges
-are orthogonal hairline Boxes with vector arrowheads, labels are `Text`. One tree, realized by the
+diamond is a single-path `Vector` rhombus (the same vector door icons use on both targets), each edge is
+ONE stroked `Vector` cubic with a vector arrowhead, labels are `Text`. One tree, realized by the
 web realizer and by Photon, themed by the app's own `IAppTheme`.
 
 Inside [Markdown](Markdown) it is automatic — a ` ```mermaid ` fence renders as the diagram — and
@@ -59,12 +59,22 @@ The pinned fixture (`__fixtures__/mermaid-layout.txt`, regenerate with
 `mermaid.spec.ts` — if the two compilations ever placed a box differently, a suite breaks before
 a page jumps at hydration.
 
+## The edges curve
+
+*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class MermaidCurve" src="src/eQuantic.UI.Components" -->
+
+A flowchart edge is one cubic — the S every flowchart tool draws — stroked as a single
+free-aspect `Vector`, on both targets. The fence this closes used to read "edges are orthogonal,
+the curved splines would need a stroked-path node the vocabulary doesn't have yet": the
+vocabulary has it now, and this component was the case that named it. Parity holds the same way
+everything else here holds: the path string is built from INTEGERS on both sides (a float
+formatted through a machine's culture reads `72,5` on half the world's laptops), and the pinned
+fixture carries every curve's box and path verbatim.
+
 ## Fences (v1, deliberate)
 
 - Text width is an estimate, not a measurement — honest for a diagram, deterministic everywhere.
 - Diamonds are square by construction (a `Vector` draws into a square box); long decision labels
   ellipsize.
-- Edges are orthogonal — the curved splines mermaid.js draws would need a stroked-path node the
-  vocabulary doesn't have yet (the same future gap as italic text: named, not hidden).
 - One nesting rung for flowchart ranks' siblings; subgraph GROUPING is skipped (statements inside
   still parse).

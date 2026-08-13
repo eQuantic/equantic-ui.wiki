@@ -127,6 +127,17 @@ Scope, stated plainly: the exact-agreement promise covers the cultures the app S
 negotiated at runtime with no authored catalog degrades to neutral strings and neutral (invariant)
 formats — deterministic, never browser-dependent.
 
+### A new app is born localized
+
+*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="CountedTimes" src="src/eQuantic.UI.Templates" -->
+
+`dotnet new equantic-app` now scaffolds what this page preaches: a `Resources/Strings.resx` with
+its `pt-BR` satellite and the ordinary Designer accessor, a `CultureSwitcher` on the home page,
+and the whole story in one line — `string.Format(Strings.CountedTimes, _count)`. A developer's
+first project answers in two languages before they have written any code, which is the cheapest
+moment to learn that UI strings never get hardcoded. See [Getting Started](GettingStarted) for
+the full scaffold.
+
 ## Still design (Track L, `docs/I18N-PLAN.md`)
 
 Satellites under NativeAOT are no longer a question: an executable harness

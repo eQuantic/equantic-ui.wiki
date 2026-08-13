@@ -20,8 +20,9 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   maiúsculas acima de um grupo). Uma escala que para em 12dp é uma escala de toque; uma sidebar,
   uma toolbar e uma barra de status vivem todas abaixo dela, e sem esses degraus cada uma sai um
   quinto grande demais. Um estilo também carrega sua **face**: `TypeStyle.Mono` seleciona a
-  monoespaçada (a do próprio sistema, SF Mono num Mac), que o medidor, o rasterizador e o cache de
-  raster honram porque já chaveiam pelo estilo.
+  monoespaçada (a do próprio sistema, SF Mono num Mac), e `TypeStyle.Italic` o corte inclinado
+  (desde a 0.2.0-preview.28 — um EIXO, então negrito itálico e código itálico existem os dois), que
+  o medidor, o rasterizador e o cache de raster honram porque já chaveiam pelo estilo.
 - **Caixas de linha seguem o tamanho**: `TypeStyle.WithSize(size)` escala a altura de linha na
   mesma proporção (o `line-height` sem unidade do CSS), e `TypeStyle.OfSize(size, weight)` deriva
   uma no 1.25× tipográfico. Remendar só o tamanho deixa um glifo maior na caixa antiga — é assim

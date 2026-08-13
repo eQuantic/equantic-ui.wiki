@@ -27,9 +27,9 @@ Markdown(source)
 | Markdown | Componente |
 | --- | --- |
 | Título 1–4 | `Text` nos degraus de `TypeRole` (`Heading`, `Title`, `TitleSmall`, `Label`) |
-| Parágrafo | UM `Text` com spans `TextRun` — negrito, código inline e links dentro da frase |
+| Parágrafo | UM `Text` com spans `TextRun` — negrito, *itálico*, código inline e links dentro da frase |
 | `código inline` | um span mono um degrau abaixo do tamanho da prosa, mantendo a caixa de linha do parágrafo |
-| `[link](href)` | `TextRun.Destination` — navega no web; prosa no Photon até haver hit-testing por run |
+| `[link](href)` | `TextRun.Destination` — navega nos DOIS alvos (o Photon faz hit-test do run desde a 0.2.0-preview.28) |
 | Fence de código | `CodeBlock`, colorido pelas mesmas regras do CodeEditor, com o botão de copiar |
 | fence ` ```mermaid ` | um diagrama [Mermaid](Mermaid-pt-BR), desenhado nativamente pelo design system |
 | Lista (`-`, `1.`) | marcador na sarjeta + parágrafos com spans, um degrau de aninhamento |
@@ -39,6 +39,17 @@ Markdown(source)
 
 Um parágrafo é um `Text` com spans, nunca uma Row de Texts — uma Row quebra entre runs em vez de
 entre palavras, então uma frase com três spans de código quebraria nos spans.
+
+### A ênfase desenha em todos os alvos
+
+*Desde **0.2.0-preview.28***
+
+O `*itálico*` inclina agora: o `TypeStyle` ganhou o eixo (ele compõe com peso e mono, então
+`**negrito *e itálico***` e código itálico existem os dois), e a cerca que esta página carregava —
+"itálico parseia mas pinta reto" — fechou junto, um laço no componente depois, exatamente como
+prometido. No Photon o mesmo release fez o parágrafo inteiro desenhar RUN A RUN, então a palavra em
+negrito, o span de código inline e o link no meio da frase pararam de se dissolver em prosa chapada
+por lá — veja [Photon](Photon-pt-BR) para a mecânica dos fragmentos.
 
 ## Um parser, em todos os lados
 
@@ -61,9 +72,6 @@ mantém o dialeto dele (callouts a partir de citações que abrem em negrito, ma
 
 - **Ênfase só com asterisco** — `_underscores_` ficam literais; prosa sobre código é cheia de
   `identificadores_com_underscore`.
-- **Itálico parseia mas pinta reto** — `TypeStyle` ainda não tem eixo de inclinação (peso e mono são
-  suas únicas variações), então `TextRun` não sabe dizer isso. O modelo mantém `Italic`; quando o
-  sistema de tipos ganhar o eixo, muda um laço no componente.
 - **Imagens são lidas como o texto alternativo, linkando para a fonte** — um nó `Image` é um slot
   explicitamente dimensionado por spec, e o markdown não carrega dimensões para dimensioná-lo.
 - **HTML cru nunca passa** — superfície de injeção no web, sem sentido no Photon.

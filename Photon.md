@@ -67,6 +67,18 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Anchored overlays | ✅ Synthetic overlay layers positioned from absolute anchor bounds |
 | Images | SurfaceSubtle box, since decode/upload is not part of the current release (the remaining Texture consumer) |
 
+### A sentence draws run by run
+
+*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="TextFragment" src="src/eQuantic.UI.Native.Framework" -->
+
+A rich paragraph (`Text.Spans`) used to rasterize as ONE block in the base style, so the bold
+word, the inline code span, the italic term and the mid-sentence link all dissolved into flat
+prose — the widest write-once divergence left, since the web has emitted a span per run from the
+day runs existed. The unit is now a FRAGMENT, a run on a line, because that is the only piece
+with a rectangle and both halves need one: each fragment rasterizes in its own style (weight,
+mono, italic, its own size), and a linked fragment's rectangle is a hit region the shell
+navigates from — inline links are pressable on Photon, closing the roadmap item that named them.
+
 Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions (topmost wins, disabled swallows; ≥48dp under a finger, the control's own size under a pointer, see [Density](DesignSystem)). The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
 
 #### Fingers never hover, and hover survives the rebuild
@@ -107,7 +119,13 @@ at runtime is a per-shell fence.
 The native engine is judged against the browser, because the web twin renders the same tree there:
 
 - **Fill inherits indeterminacy**: on an axis the parent sizes from content, a `Fill` child has nothing to fill and passes the question through; leftover is not distributed on such an axis.
-- **Block semantics, width only**: a box whose width is decided stretches an auto-sized CONTAINER child across it (a div's child div is full-width), while a **button, link or input hugs** there: they are inline-block, and only a FLEX stretch reaches through them (`StretchKind`).
+- **Block semantics on width — and a DECIDED height hands itself down**: a box whose width is decided stretches an auto-sized CONTAINER child across it (a div's child div is full-width), while a **button, link or input hugs** there: they are inline-block, and only a FLEX stretch reaches through them (`StretchKind`). The height half is below.
+
+*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="StretchHeight" src="src/eQuantic.UI.Native.Framework" -->
+A box whose height is DECIDED — fixed, filled or clamped — hands it to its single child, on both
+targets. This is the rule that retired the recurring "toolbar glued to the top of its
+fixed-height bar" family, where every Row inside a 64dp Box needed a manual `Height = Fill` to
+reach the bottom of its own bar.
 - **flex-shrink with a min-content floor**: a line that does not fit shrinks its items instead of overflowing, and never below each item's min-content (the longest word of a text, the sum of a row's children). The floor matters doubly because the clip guards pixels AND pointer: a clipped press region cannot be pressed.
 - **Min/Max reflow**: when a clamp changes a box's extent, its child re-measures against the final size.
 
@@ -274,7 +292,7 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
 
 ## Status
 
-The native suite pins the engine's behavior with **89 committed golden images** (component pairs
+The native suite pins the engine's behavior with **87 committed golden images** (component pairs
 light+dark, mid-drag sheet states, texture coverage) alongside the unit and host suites. The
 window runs the write-once showroom with real text, icons, menus and gestures on macOS, iOS and
 Android shells. Current scope fence: image decode/upload is not included, so `Image` renders its

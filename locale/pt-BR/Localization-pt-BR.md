@@ -111,6 +111,17 @@ inglês em silêncio. Por isso a prova é executável (`scripts/verify-aot-satel
 NativeAOT que referencia a biblioteca só passa se en/pt-BR/es responderem com a TRADUÇÃO, e se
 es-AR cair em es pelo caminho de pai real.
 
+## Um app novo nasce localizado
+
+*Desde **0.2.0-preview.28***
+
+O `dotnet new equantic-app` agora scaffolda o que esta página prega: um `Resources/Strings.resx`
+com o satélite `pt-BR` e o acessor comum do Designer, um `CultureSwitcher` na página inicial, e a
+história inteira numa linha — `string.Format(Strings.CountedTimes, _count)`. O primeiro projeto de
+uma pessoa responde em dois idiomas antes de ela escrever qualquer código, que é o momento mais
+barato de aprender que string de interface nunca se fixa no código. Veja
+[Primeiros passos](GettingStarted-pt-BR) para o scaffold completo.
+
 ## Cercas honestas
 
 - **Chave ausente nunca lança.** Renderiza a chave e avisa uma vez. As chaves do próprio SDK têm

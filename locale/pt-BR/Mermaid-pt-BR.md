@@ -4,8 +4,8 @@
 
 Mermaid desenhado pelo design system — sem mermaid.js, sem documento SVG, sem renderer específico
 de alvo. Um diagrama é só mais UI: nós são Boxes sobre os tokens de superfície do tema, o losango de
-decisão é um rombo `Vector` de path única (o mesmo que os ícones usam nos dois alvos), arestas são
-Boxes ortogonais de espessura fina com pontas de seta vetoriais, e rótulos são `Text`. Uma árvore,
+decisão é um rombo `Vector` de path única (o mesmo que os ícones usam nos dois alvos), cada aresta
+é UMA cúbica `Vector` traçada com ponta de seta vetorial, e rótulos são `Text`. Uma árvore,
 realizada pelo realizer web e pelo Photon, tematizada pelo `IAppTheme` do próprio app.
 
 Dentro do [Markdown](Markdown-pt-BR) é automático — uma fence ` ```mermaid ` renderiza como o
@@ -57,14 +57,23 @@ afirmada **caractere a caractere** por `MermaidTests.cs` e por `mermaid.spec.ts`
 compilações um dia posicionassem uma caixa de forma diferente, uma suíte quebra antes de a página
 pular na hidratação.
 
+## As arestas curvam
+
+*Desde **0.2.0-preview.28***
+
+Uma aresta de fluxograma é uma cúbica — o S que toda ferramenta de fluxograma desenha — traçada
+como um único `Vector` de aspecto livre, nos dois alvos. A cerca que isto fecha dizia "as arestas
+são ortogonais, as splines curvas precisariam de um nó de path traçado que o vocabulário ainda não
+tem": o vocabulário agora tem, e este componente foi o caso que deu nome à lacuna. A paridade se
+sustenta como tudo aqui se sustenta: a string do path é construída de INTEIROS nos dois lados (um
+float formatado pela cultura da máquina lê `72,5` em metade dos laptops do mundo), e a fixture
+pinada carrega a caixa e o path de cada curva verbatim.
+
 ## Cercas (v1, deliberadas)
 
 - A largura do texto é uma estimativa, não uma medição — honesta para um diagrama, determinística em
   todo lugar.
 - Losangos são quadrados por construção (um `Vector` desenha numa caixa quadrada); rótulos longos de
   decisão elipsam.
-- As arestas são ortogonais — as splines curvas que o mermaid.js desenha precisariam de um nó de
-  path traçado que o vocabulário ainda não tem (a mesma lacuna futura do texto itálico: nomeada, não
-  escondida).
 - Um degrau de aninhamento para os irmãos de um rank; o AGRUPAMENTO de subgraph é pulado (os
   statements dentro dele continuam sendo parseados).

@@ -26,7 +26,8 @@ Glyph(LucideIcons.Check, size: 20)
 ```
 
 Sizes are the §07 whitelist (16 / 20 / 24 / 32). For a size off that list, `Vector(glyph, size)`
-draws the same paths without the icon contract. `Icon(...)` is the factory for the framework's own
+draws the same paths without the icon contract — and `Vector(glyph, size, height: h)` gives a
+non-square figure its own aspect (since 0.2.0-preview.28; a diagram's connector was the case). `Icon(...)` is the factory for the framework's own
 curated `Icons` enum. See [DeclarativeSurface](DeclarativeSurface) for why the two have different
 names.
 
@@ -63,7 +64,7 @@ Glyph(MaterialSymbolsIcons.ExpandMore, size: 20)
 `Glyph`, not `Icon`: `Icon` is the factory for the framework's own curated `Icons` enum, and the
 declarative surface has no overloads. See [DeclarativeSurface](DeclarativeSurface). Sizes are the
 §07 whitelist (16 / 20 / 24 / 32); for anything off it, `Vector(glyph, size)` draws the same paths
-without the icon contract.
+without the icon contract, and a `height:` argument frees the box from the square.
 
 **You pay for what you name.** eqc inlines only the glyphs a page actually references: a page using
 two Material Symbols glyphs emits a 627-byte module, out of a catalog whose source is ~8 MB. Pack

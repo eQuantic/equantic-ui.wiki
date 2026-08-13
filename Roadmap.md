@@ -17,7 +17,6 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 ## Native track (Photon)
 
 - **Image decode/upload**, the remaining Texture consumer (`Image` renders its placeholder surface today).
-- **Inline link runs on Photon**. `Link` is realized (regions hit-tested, destination handed to the shell), but not the per-RUN `TextRun.Destination`, so a paragraph with mid-sentence links draws there unlinked. Needs per-run hit testing.
 - **iOS and Android accessibility bridges** (UIAccessibility / AccessibilityNodeInfo); the semantics tree they consume is already target-neutral, and macOS ships its bridge.
 
 ## Component track

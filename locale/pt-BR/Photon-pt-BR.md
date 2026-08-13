@@ -67,6 +67,19 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | Overlays ancorados | ✅ Camadas de overlay sintéticas posicionadas a partir dos limites absolutos da âncora |
 | Imagens | Caixa SurfaceSubtle, já que decodificação/upload não faz parte da versão atual (o consumidor de Texture que falta) |
 
+### Uma frase desenha run a run
+
+*Desde **0.2.0-preview.28***
+
+Um parágrafo rico (`Text.Spans`) rasterizava como UM bloco no estilo base, então a palavra em
+negrito, o span de código inline, o termo em itálico e o link no meio da frase se dissolviam todos
+em prosa chapada — a divergência write-once mais larga que restava, já que o web emite um span por
+run desde o dia em que runs existem. A unidade agora é um FRAGMENTO, um run numa linha, porque essa
+é a única peça com um retângulo e as duas metades precisam de um: cada fragmento rasteriza no
+próprio estilo (peso, mono, itálico, o tamanho próprio), e o retângulo de um fragmento com link é
+uma região de hit de onde o shell navega — links inline são tocáveis no Photon, fechando o item do
+roadmap que os nomeava.
+
 A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` invalida, os toques despacham para as regiões de hit (o de cima vence, o desabilitado engole; ≥48dp sob um dedo, o tamanho próprio do controle sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)). O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
 
 #### Dedos nunca fazem hover, e o hover sobrevive à reconstrução
@@ -107,7 +120,13 @@ do SO *mudando* em tempo de execução é uma cerca por shell.
 O motor nativo é julgado contra o browser, porque o gêmeo web renderiza a mesma árvore lá:
 
 - **O Fill herda a indeterminação**: num eixo em que o pai se dimensiona pelo conteúdo, um filho `Fill` não tem o que preencher e passa a pergunta adiante; o que sobra não é distribuído nesse eixo.
-- **Semântica de bloco, só na largura**: uma caixa cuja largura foi decidida estica um filho CONTÊINER de tamanho automático por ela (o filho div de uma div ocupa a largura toda), enquanto um **botão, link ou input se aperta** ali: eles são inline-block, e só um esticamento de FLEX atravessa por eles (`StretchKind`).
+- **Semântica de bloco na largura — e uma altura DECIDIDA se entrega ao filho**: uma caixa cuja largura foi decidida estica um filho CONTÊINER de tamanho automático por ela (o filho div de uma div ocupa a largura toda), enquanto um **botão, link ou input se aperta** ali: eles são inline-block, e só um esticamento de FLEX atravessa por eles (`StretchKind`). A metade da altura está logo abaixo.
+
+*Desde **0.2.0-preview.28***
+Uma caixa cuja altura foi DECIDIDA — fixa, preenchida ou limitada — a entrega ao filho único, nos
+dois alvos. Esta é a regra que aposentou a família recorrente da "toolbar colada no topo da barra
+de altura fixa", em que toda Row dentro de um Box de 64dp precisava de um `Height = Fill` manual
+para alcançar o fundo da própria barra.
 - **flex-shrink com piso de min-content**: uma linha que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha). O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada.
 - **Refluxo de Min/Max**: quando um limite muda a extensão de uma caixa, o filho dela se remede contra o tamanho final.
 
@@ -280,7 +299,7 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
 
 ## Status
 
-A suíte nativa pina o comportamento do motor com **89 imagens golden comitadas** (pares de componentes
+A suíte nativa pina o comportamento do motor com **87 imagens golden comitadas** (pares de componentes
 claro+escuro, estados de folha no meio do arrasto, cobertura de textura) ao lado das suítes de unidade e
 de host. A janela roda o showroom write-once com texto, ícones, menus e gestos de verdade nos shells de
 macOS, iOS e Android. Cerca de escopo atual: decodificação/upload de imagem não está incluída, então o

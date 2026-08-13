@@ -5,21 +5,52 @@
 **🏁 Comece aqui**
 
 - [Início](Home-pt-BR)
-- [Primeiros Passos](GettingStarted-pt-BR)
+- [Primeiros passos](GettingStarted-pt-BR)
 
-**📖 Traduzidas**
+**📱 Write-once**
 
+- [Componentes write-once](WriteOnceComponents-pt-BR)
+- [Superfície declarativa](DeclarativeSurface-pt-BR)
+- [Motor Photon](Photon-pt-BR)
+- [Design System](DesignSystem-pt-BR)
+- [Capacidades](Capabilities-pt-BR)
+- [Armazenamento](Storage-pt-BR)
+- [Editor de código](CodeEditor-pt-BR)
+- [Markdown](Markdown-pt-BR)
+- [Mermaid](Mermaid-pt-BR)
+
+**🏗️ Arquitetura**
+
+- [Visão geral da arquitetura](Architecture-pt-BR)
+- [Arquitetura de pacotes](PackageArchitecture-pt-BR)
+- [Componentes](Components-pt-BR)
+- [Estilo](Styling-pt-BR)
 - [Localização](Localization-pt-BR)
 
-**🇺🇸 Em inglês** *(traduções a caminho)*
+**⚙️ Compilação**
 
-- [Write-Once Components](WriteOnceComponents)
-- [Declarative Surface](DeclarativeSurface)
-- [Photon Engine](Photon)
-- [Design System](DesignSystem)
-- [Components](Components)
-- [Styling](Styling)
-- [Markdown](Markdown) · [Mermaid](Mermaid)
-- [Compiler](Compiler) · [Runtime](Runtime)
-- [Server Integration](ServerIntegration)
-- [Debug](Debug) · [Roadmap](Roadmap)
+- [Compilador](Compiler-pt-BR)
+- [Avaliação em tempo de compilação](CompileTimeEvaluation-pt-BR)
+- [Recursos C# suportados](SupportedFeatures-pt-BR)
+- [Resolução de tipos externos](ExternalTypeResolution-pt-BR)
+- [Fluxo de build](BuildFlow-pt-BR)
+
+**⚡ Runtime**
+
+- [Runtime (TypeScript)](Runtime-pt-BR)
+- [Performance](Performance-pt-BR)
+
+**🔌 Servidor**
+
+- [Integração com o servidor](ServerIntegration-pt-BR)
+- [Assets](Assets-pt-BR)
+- [BunPackage](BunPackage-pt-BR)
+- [Segurança](Security-pt-BR)
+
+**🎨 Ecossistema**
+
+- [Image](Image-pt-BR) · [Gráficos](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)
+
+**🚀 Desenvolvimento**
+
+- [Depuração](Debug-pt-BR) · [Roadmap](Roadmap-pt-BR)

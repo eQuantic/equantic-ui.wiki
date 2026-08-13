@@ -1,5 +1,7 @@
 # eQuantic.UI - Architecture
 
+> 🌐 This page in: English · **[Português](Architecture-pt-BR)**
+
 > [!NOTE]
 > This page describes the **web** pipeline. The framework also targets **native** (macOS/iOS/Android) through the same component sources. See [Write-Once Components](WriteOnceComponents) for the shared architecture and [Photon](Photon) for the GPU engine.
 

@@ -27,15 +27,24 @@ toolchain does the bundling; there is nothing to install).
 MyApp/
 ├─ MyApp.csproj        # <Project Sdk="eQuantic.UI.Sdk">, that line IS the build pipeline
 ├─ global.json         # pins the SDK version (stamped by the template)
-├─ Program.cs          # AddUI → UseTheme → MapUI
+├─ Program.cs          # AddUI → UseTheme → MapUI, UseRequestLocalization for the cultures
 ├─ Components/
 │  └─ StatTile.cs      # your first component; its factory is generated from it
-└─ Pages/
-   └─ HomePage.cs      # [Page("/")], a write-once StatefulComponent
+├─ Pages/
+│  └─ HomePage.cs      # [Page("/")], a write-once StatefulComponent
+└─ Resources/
+   ├─ Strings.resx     # your strings — ordinary .NET resx, the only localization artifact
+   ├─ Strings.pt-BR.resx
+   └─ Strings.Designer.cs
 ```
 
 - **Pages** are classes with `[Page("/route")]`. SSR, hydration, client-side navigation, a true
   404 for unknown routes (declare `[Page("/404")]` to brand it), all wired.
+- **Two languages from birth.** The home page reads `Strings.Tagline` from the resx and renders a
+  `CultureSwitcher` — click Português and the page re-renders in place, `Contado {0} vezes.`
+  reformatting with the counter. Ship a third language by adding `Strings.fr.resx` and listing
+  `fr` in `UseRequestLocalization`. See [Localization](Localization) for how the same class
+  answers on the server, in the browser and in a native window.
 - **Writing a tree** needs no `new` and no import: `Column(gap: Space.S4, children: [ Text("Hi"),
   Button("Go") ])`. Your own components join that surface automatically, and `StatTile(…)` in the
   template is yours. See [Declarative Surface](DeclarativeSurface).

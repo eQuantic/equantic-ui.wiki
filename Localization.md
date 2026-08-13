@@ -69,11 +69,65 @@ The pieces, mirroring the theme bridge shape for shape:
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx — the M0 subset of the plan's D7.
 
+### Switching language re-renders — it never reloads
+
+*Since **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
+
+`ICultureController` is the app's hand on the LANGUAGE — the `IThemeController` shape, resolved
+by interface name, so a component offering a switcher never learns which target answered. It
+speaks BCP-47 **names**, never `CultureInfo`: the contract crosses to a browser where no such
+type exists, and a name is the one currency .NET, the web and both mobile platforms share.
+
+- **Web**: `setCulture` fetches the culture's catalog only when it is not already in memory —
+  picking the file the way the SERVER picks it (exact → parents → neutral; the chain was
+  flattened at build, so the lookup stays flat) — swaps it, and re-renders through the same
+  scheduler `SetState` uses. State survives; only changed text is touched. The switch also
+  outlives the page: the controller writes ASP.NET's **own** culture cookie, in ASP.NET's own
+  format, so the next request arrives already translated.
+- **Native**: `PhotonCultureController` realizes the same interface — the process statics change
+  and the window repaints.
+- **`CultureSwitcher`** is the built-in surface: a segmented control for two or three languages,
+  a menu beyond that, lighting the active option by exact name then by language part (a page
+  served as `pt-BR` must light a `pt` entry).
+
+```csharp
+new CultureSwitcher([
+    new("en", "English"),
+    new("pt-BR", "Português"),
+    new("es", "Español"),
+])
+```
+
+### A format specifier survives the trip
+
+*Since **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="FormatSubset" -->
+
+`{0:C2}` written once in C# prints **R$ 1.234,50** on a pt-BR page and **1234,50 €** on an es one
+— SSR and client agreeing character for character, and a culture switch re-formats live with the
+strings. The D7 subset: `N`/`F`/`P`/`C`/`D`/`E` with precision, the standard date/time letters,
+custom digit and date pictures, and the bare `{0}` (which is NOT invariant in .NET, and now is
+not in the browser either).
+
+The proof is the method: the pinned fixture is **generated from real .NET**
+(`value.ToString(spec, culture)`, three cultures chosen to disagree) and the transpiled runtime
+must reproduce it exactly. That direction caught every divergence at build time — Intl rounds
+midpoints away from zero where .NET banks them, so the formatter pre-rounds with the banker's
+helper; Intl's presets drop en-US's short date to a two-digit year, so each culture's **own
+patterns** travel in its catalog as `$`-facts beside the strings, with the ISO currency code
+(`Intl` demands a code, and no browser API derives one from a locale).
+
+What cannot agree is refused at build, never approximated: **EQ2100** rejects alignment and
+out-of-subset specifiers in a resx template; **EQ2101** holds every translation's placeholders
+against the neutral resx, so a pt-BR string asking for `{2}` where neutral has `{0}`/`{1}` fails
+the build instead of throwing for Brazilian readers only.
+
+Scope, stated plainly: the exact-agreement promise covers the cultures the app SHIPS. A culture
+negotiated at runtime with no authored catalog degrades to neutral strings and neutral (invariant)
+formats — deterministic, never browser-dependent.
+
 ## Still design (Track L, `docs/I18N-PLAN.md`)
 
-Shipped above: the accessor rewrite, catalog emission, and the culture half of the shell bridge.
-Still ahead: `setCulture` re-rendering without a reload (M1), the `CultureInfo` → `Intl`
-formatting subset with its cross-culture arity diagnostic (M2 — culture-aware formatting in
-transpiled code today follows the browser's locale, not the request's; the divergence is named in
-the plan), satellites under AOT/trimming, and the SDK's own strings riding satellite resources
-behind the `SdkStrings` seam. RTL and per-script font coverage are explicitly other tracks.
+Still ahead: satellites verified under NativeAOT/trimming (W6 — Photon already localizes with
+plain resx today; what remains is proving the satellites survive a trimmed publish), per-page
+catalog splitting, plural forms beyond two, and `IHandleMetadata` re-running on a culture switch.
+RTL and per-script font coverage are explicitly other tracks.

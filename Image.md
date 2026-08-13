@@ -1,5 +1,7 @@
 # Image Component
 
+> 🌐 This page in: English · **[Português](Image-pt-BR)**
+
 The `Image` component is a high-performance alternative to the standard HTML `<img>` tag, heavily inspired by Next.js. It helps optimize images for speed and search engine ranking.
 
 ## Features

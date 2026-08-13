@@ -160,6 +160,52 @@ resposta — `SubmitAsync` toca em todos os campos primeiro.
 
 ---
 
+## O modelo já disse
+
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->
+
+Um modelo anotado com `System.ComponentModel.DataAnnotations` já descreve quase todo o formulário.
+Marque com `[FormModel]` e o build escreve o controller:
+
+```csharp
+[FormModel]
+public sealed class SignUp
+{
+    [Required, EmailAddress] public string Email { get; set; } = "";
+    [Required, MinLength(8)] public string Password { get; set; } = "";
+    [Required, Compare(nameof(Password))] public string Confirm { get; set; } = "";
+}
+
+private readonly FormController _form = SignUpForm.Create();   // gerado
+```
+
+A leitura acontece em **tempo de build**, e tem que ser: DataAnnotations valida por REFLEXÃO, que é
+exatamente o que o transpilador não leva para o browser. O que é emitido são chamadas ORDINÁRIAS
+para as mesmas `Rules` acima — não existe um segundo motor de validação, então o formulário gerado e
+um escrito à mão são o mesmo objeto. Um modelo adota a ponte sem a página mudar, e um formulário
+**cresce além dela** sem reescrita:
+
+```csharp
+public FormScreen()
+{
+    // …o campo que nenhuma anotação descreve, adicionado ao formulário que o gerador construiu.
+    _form.Add("Phone", relevantWhen: () => _callMe, rules: [Rules.Required(), Rules.MinLength(9)]);
+}
+```
+
+Os campos têm o nome da PROPRIEDADE (`"Email"`), que é também o que o model state do servidor
+reporta — então o `ApplyServerErrors` cai no campo certo sem nada no meio.
+
+**Levados**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (os dois limites),
+`Range`, `RegularExpression` e `Compare`. O `ErrorMessage` ganha da mensagem da própria regra,
+porque um app que escreveu uma escreveu para ser mostrada.
+
+**Ditos em voz alta em vez de descartados**: um tipo de propriedade que nenhuma caixa de texto
+transporta (`EQ3103`), uma anotação sem regra correspondente (`EQ3104`), um `[Compare]` apontando
+para uma propriedade que não existe (`EQ3105`). Todos avisos: um formulário que carrega a maior
+parte de um modelo ainda vale a pena, e o servidor aplica o resto de qualquer jeito. É opt-in,
+porque um modelo anotado para uma API não é automaticamente um formulário.
+
 ## Submeter, e o veredito do servidor
 
 `SubmitAsync` dá ao chamador três garantias que ele reimplementaria em toda página: um formulário
@@ -190,10 +236,9 @@ private async Task Submit()
 
 ## Cercas
 
-- **Ainda não há ponte de `[Required]` / `[EmailAddress]`.** Os atributos que um modelo já carrega
-  vão ser lidos em tempo de BUILD e emitidos como chamadas para estas mesmas regras — até lá, as
-  regras são escritas à mão. De propósito não existe um segundo motor de validação para o gerador
-  mirar.
+- **Datas, enums e o que mais uma caixa de texto não transporta** ficam fora da ponte de
+  DataAnnotations: são reportados (`EQ3103`) e deixados para um campo escrito à mão, porque uma data
+  precisa de um seletor e de uma cultura antes de precisar de uma regra.
 - **Mensagens são strings simples, não chaves de recurso.** Um app que localiza as mensagens dele
   passa strings já localizadas, porque o resx é dele. Veja [Localização](Localization-pt-BR) para o
   chrome do próprio SDK, que é o único texto que este framework traduz por você.

@@ -161,6 +161,52 @@ that is wrong is usually one the user never visited. Pressing it is what reveals
 
 ---
 
+## The model already said it
+
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->
+
+A model annotated with `System.ComponentModel.DataAnnotations` already describes most of a form.
+Mark it `[FormModel]` and the build writes the controller:
+
+```csharp
+[FormModel]
+public sealed class SignUp
+{
+    [Required, EmailAddress] public string Email { get; set; } = "";
+    [Required, MinLength(8)] public string Password { get; set; } = "";
+    [Required, Compare(nameof(Password))] public string Confirm { get; set; } = "";
+}
+
+private readonly FormController _form = SignUpForm.Create();   // generated
+```
+
+The reading happens at **build time**, and it has to: DataAnnotations validates by REFLECTION,
+which is exactly what the transpiler cannot carry into a browser. What gets emitted is ORDINARY
+calls to the same `Rules` above — there is no second validation engine, so the generated form and
+a hand-written one are the same object. A model can adopt the bridge without the page changing,
+and a form can **outgrow** it without a rewrite:
+
+```csharp
+public FormScreen()
+{
+    // …the field no annotation can describe, added to the form the generator built.
+    _form.Add("Phone", relevantWhen: () => _callMe, rules: [Rules.Required(), Rules.MinLength(9)]);
+}
+```
+
+Fields are named after the PROPERTY (`"Email"`), which is also what a server's model state reports
+— so `ApplyServerErrors` lands on the right field with nothing in between.
+
+**Carried**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (both bounds),
+`Range`, `RegularExpression` and `Compare`. `ErrorMessage` wins over the rule's own message,
+because an app that wrote one wrote it to be shown.
+
+**Said out loud rather than dropped**: a property type no text box round-trips (`EQ3103`), an
+annotation with no rule to become (`EQ3104`), a `[Compare]` naming a property that is not there
+(`EQ3105`). All warnings: a form that carries most of a model is still worth having, and the server
+enforces the rest either way. It is opt-in, because a model annotated for an API is not
+automatically a form.
+
 ## Submitting, and the server's verdict
 
 `SubmitAsync` gives the caller three guarantees it would otherwise re-implement on every page: an
@@ -191,9 +237,9 @@ private async Task Submit()
 
 ## Fences
 
-- **No `[Required]` / `[EmailAddress]` bridge yet.** The attributes a model already carries will be
-  read at BUILD time and emitted as calls to these same rules — until then, rules are written by
-  hand. There is deliberately no second validation engine for the generator to target.
+- **Dates, enums and anything else a text box cannot round-trip** stay out of the DataAnnotations
+  bridge: they are reported (`EQ3103`) and left for a hand-written field, because a date needs a
+  picker and a culture before it needs a rule.
 - **Messages are plain strings, not resource keys.** An app that localizes its messages passes
   localized strings in, because it is the app that owns its resx. See [Localization](Localization)
   for the SDK's own chrome, which is the only text this framework translates on your behalf.

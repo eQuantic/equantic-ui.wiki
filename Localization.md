@@ -1,5 +1,7 @@
 # Localization
 
+> 🌐 This page in: English · **[Português](Localization-pt-BR)**
+
 Multi-language in eQuantic.UI follows one law: the developer localizes with **what .NET itself
 offers** — `.resx`, the strongly-typed accessor, `CultureInfo` — and never sees a JavaScript
 catalog or a framework DSL. The full design (Track L: how `eqc` bridges `ResourceManager` into
@@ -127,7 +129,10 @@ formats — deterministic, never browser-dependent.
 
 ## Still design (Track L, `docs/I18N-PLAN.md`)
 
-Still ahead: satellites verified under NativeAOT/trimming (W6 — Photon already localizes with
-plain resx today; what remains is proving the satellites survive a trimmed publish), per-page
-catalog splitting, plural forms beyond two, and `IHandleMetadata` re-running on a culture switch.
-RTL and per-script font coverage are explicitly other tracks.
+Satellites under NativeAOT are no longer a question: an executable harness
+(`scripts/verify-aot-satellites.sh`) publishes a native binary against the component library and
+refuses to pass unless en/pt-BR/es all answer with the TRANSLATION — a dropped satellite does not
+crash, it silently answers English, so the check compares against expected translations.
+
+Still ahead: per-page catalog splitting, plural forms beyond two, and `IHandleMetadata` re-running
+on a culture switch. RTL and per-script font coverage are explicitly other tracks.

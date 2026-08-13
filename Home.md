@@ -1,5 +1,7 @@
 # eQuantic.UI Documentation Wiki
 
+> 🌐 This page in: English · **[Português](Home-pt-BR)**
+
 Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast interface development: components are written once in C# and realized as **DOM + CSS on the web** (via TypeScript compilation and Intelligent Reconciliation) and as **GPU pixels on native** (via the proprietary Photon engine: Metal/Vulkan, no WebView, no Skia).
 
 ## Try it first

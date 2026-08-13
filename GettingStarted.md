@@ -1,5 +1,7 @@
 # Getting Started
 
+> 🌐 This page in: English · **[Português](GettingStarted-pt-BR)**
+
 > Not ready to install anything? **[Try it in the playground](https://ui.equantic.tech/playground)**,
 > the same compiler, in your browser.
 

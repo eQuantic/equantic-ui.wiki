@@ -1,5 +1,7 @@
 # Compile-Time Evaluation
 
+> 🌐 This page in: English · **[Português](CompileTimeEvaluation-pt-BR)**
+
 ## Overview
 
 The **CompileTimeEvaluator** is a Roslyn-based symbolic compiler that evaluates expressions at build time for types marked with `[CompileTimeEvaluate]`. This enables zero-runtime overhead for zero-overhead value types like an `AtomicClass`, converting complex method calls into plain string literals during compilation.

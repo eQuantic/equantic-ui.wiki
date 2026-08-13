@@ -1,5 +1,7 @@
 # Charts Ecosystem
 
+> 🌐 This page in: English · **[Português](Charts-pt-BR)**
+
 eQuantic.UI offers high-performance, reactive chart components wrapping the most popular JavaScript visualization libraries.
 
 ## 📊 Available Chart Libraries

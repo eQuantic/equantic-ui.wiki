@@ -1,5 +1,7 @@
 # Project Roadmap
 
+> 🌐 This page in: English · **[Português](Roadmap-pt-BR)**
+
 Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page lists what is
 **ahead**; what the product already does is documented on the product pages.
 

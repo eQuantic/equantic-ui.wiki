@@ -1,5 +1,7 @@
 # eQuantic.UI Styling Architecture
 
+> 🌐 This page in: English · **[Português](Styling-pt-BR)**
+
 ## Core Philosophy
 
 **eQuantic.UI** provides a **Flutter-inspired** developer experience (DX) while leveraging the full

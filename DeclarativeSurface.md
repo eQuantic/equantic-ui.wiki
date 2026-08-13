@@ -1,5 +1,7 @@
 # The Declarative Surface (authoring without `new`)
 
+> 🌐 This page in: English · **[Português](DeclarativeSurface-pt-BR)**
+
 A screen is plain C# expressions: no markup language, no builder ceremony, and no `new`:
 
 ```csharp

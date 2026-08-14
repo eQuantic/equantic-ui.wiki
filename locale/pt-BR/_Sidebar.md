@@ -55,4 +55,4 @@
 
 **🚀 Desenvolvimento**
 
-- [Depuração](Debug-pt-BR) · [Roadmap](Roadmap-pt-BR)
+- [Editor visual](VisualEditor-pt-BR) · [Depuração](Debug-pt-BR) · [Roadmap](Roadmap-pt-BR)

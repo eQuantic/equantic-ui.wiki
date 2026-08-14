@@ -55,4 +55,4 @@
 
 **🚀 Development**
 
-- [Debug](Debug) · [Roadmap](Roadmap)
+- [Visual Editor](VisualEditor) · [Debug](Debug) · [Roadmap](Roadmap)

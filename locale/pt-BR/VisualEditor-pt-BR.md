@@ -48,7 +48,7 @@ em canto nenhum.
 
 ## Modo de design: um nó lembra do C# que o construiu
 
-*Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="Origin" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->
 
 `VisualNode` carrega um `Origin` — o span de código da expressão que o construiu, ou `null`, que é o
 que todo build publicado é. Uma compilação em modo de design preenche isso:

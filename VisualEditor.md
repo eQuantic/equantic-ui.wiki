@@ -46,7 +46,7 @@ syntactic order, and the screen renders with its values in the wrong slots and n
 
 ## Design mode: a node remembers the C# that built it
 
-*Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="Origin" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->
 
 `VisualNode` carries an `Origin` — the source span of the expression that constructed it, or `null`,
 which is what every shipped build is. A design-mode compilation fills it in:

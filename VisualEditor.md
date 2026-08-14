@@ -219,7 +219,26 @@ Neither move nor remove is offered where it means nothing: a node that is not an
 no order to be moved within, so the controls are hidden rather than disabled — there is nothing to
 explain about an arrangement that does not exist.
 
+- **Duplicate** copies a node's text and lands the copy immediately after it — and the copy is what
+  stays selected, because it is the thing you just made.
+
 Each gesture is a single `WorkspaceEdit`, so each is one undo.
+
+### From the keyboard
+
+Every gesture above is also a key, and they are the same gesture rather than a second implementation
+of it:
+
+| | |
+|---|---|
+| Arrows | walk the tree — up to the parent, down to the first child, left and right along the siblings |
+| Alt+Arrows | move the node instead of the selection |
+| Delete | remove it |
+| Cmd/Ctrl+D | duplicate it |
+| Esc | let go — first of the selection, then of inspect mode |
+
+They respect the same guards the pointer does: nothing structural while the tree is settling, and
+nothing at all while the pointer is over the panel, where those keys are someone typing.
 
 ### From the canvas
 

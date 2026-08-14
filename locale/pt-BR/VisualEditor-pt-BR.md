@@ -227,7 +227,25 @@ Nem mover nem remover são oferecidos onde não significam nada: um nó que não
 não tem ordem em que ser movido, então os controles ficam escondidos em vez de desabilitados — não há
 nada a explicar sobre um arranjo que não existe.
 
+- **Duplicar** copia o texto do nó e põe a cópia logo depois dele — e é a cópia que fica selecionada,
+  porque é a coisa que você acabou de fazer.
+
 Cada gesto é um único `WorkspaceEdit`, então cada um é um undo.
+
+### Pelo teclado
+
+Todo gesto acima também é uma tecla, e são o mesmo gesto e não uma segunda implementação dele:
+
+| | |
+|---|---|
+| Setas | caminham na árvore — para cima o pai, para baixo o primeiro filho, esquerda e direita os irmãos |
+| Alt+Setas | movem o nó em vez da seleção |
+| Delete | remove |
+| Cmd/Ctrl+D | duplica |
+| Esc | solta — primeiro a seleção, depois o modo de inspeção |
+
+Elas respeitam as mesmas guardas que o ponteiro: nada estrutural enquanto a árvore está assentando, e
+nada de nada enquanto o ponteiro está sobre o painel, onde essas teclas são alguém digitando.
 
 ### Pela tela
 

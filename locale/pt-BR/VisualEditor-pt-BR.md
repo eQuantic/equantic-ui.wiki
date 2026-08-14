@@ -148,10 +148,17 @@ Três coisas mantêm isso honesto:
 - **Passa por `WorkspaceEdit`,** nunca por escrita de arquivo. A mudança cai na pilha de undo do
   próprio documento, então um Ctrl+Z reverte o gesto inteiro e um buffer não salvo continua não salvo.
 - **Nunca reescreve a forma em que o arquivo está escrito.** Os membros init-only de um componente — o
-  `Loading` do `Button`, o `Width` do `FlexNode` — só são alcançáveis por um inicializador de objeto, e
-  a superfície de factories existe justamente para ninguém escrever um. Numa chamada de factory a
-  resposta honesta é "daqui não, e eis o porquê", o que é melhor do que virar `Button("Salvar")` em
-  `new Button("Salvar") { … }` pelas costas de quem escreveu.
+  `Loading` do `Button`, o `Width` do `FlexNode` — só são alcançáveis por um inicializador de objeto.
+  Numa chamada de **factory** a resposta honesta é "daqui não, e eis o porquê": a superfície de
+  factories existe justamente para ninguém escrever `new Button("Salvar") { … }`, e virar uma na outra
+  pelas costas de quem escreveu não é uma edição que alguém pediu. Já uma construção escrita com `new`
+  escolheu essa forma, então as chaves dela são simplesmente acrescentadas quando algo precisa entrar.
+
+Um conjunto fechado é oferecido como **lista**, e o tipo não é a única coisa que decide o que é
+fechado. Metade dos tokens do framework não são enums: `Space` é uma classe estática de `const float`,
+então um `float gap` se lê como número. O que está *escrito* ali diz outra coisa — `Space.S3` nomeia um
+membro de uma classe estática, e todo irmão do mesmo tipo cabe naquele lugar, então a linha abre como
+a escala de onde veio. Um `gap: 7` puro continua número, porque ali nada nomeia uma escala.
 
 **Um valor não é uma string.** Um `BoxStyle` chegaria como uma linha comprida de C# numa célula só — a
 coisa que um autor mais quer mudar, no único lugar em que não consegue mudá-la. Um valor escrito como

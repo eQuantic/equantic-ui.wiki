@@ -141,10 +141,17 @@ Three things keep that honest:
 - **It goes through `WorkspaceEdit`,** never a file write. The change lands in the document's own undo
   stack, so one Ctrl+Z reverses the whole gesture and an unsaved buffer stays unsaved.
 - **It never rewrites the form the file is written in.** A component's init-only members — `Button`'s
-  `Loading`, `FlexNode`'s `Width` — are reachable only through an object initializer, and the factory
-  surface exists precisely so nobody writes one. On a factory call the honest answer is "not from here,
-  and here is why", which beats silently turning `Button("Save")` into `new Button("Save") { … }`
-  behind the author's back.
+  `Loading`, `FlexNode`'s `Width` — are reachable only through an object initializer. On a **factory**
+  call the honest answer is "not from here, and here is why": the factory surface exists precisely so
+  nobody writes `new Button("Save") { … }`, and turning one into the other behind the author's back is
+  not an edit they asked for. A construction already written with `new` has chosen that form, so its
+  braces are simply added when something needs to go in them.
+
+A closed set is offered as a **list**, and the type is not the only thing that decides what is closed.
+Half the framework's tokens are not enums: `Space` is a static class of `const float`, so a `float gap`
+reads as a number. What is *written* there says otherwise — `Space.S3` names a member of a static
+class, and every sibling of the same type belongs in that slot, so the row opens as the scale it came
+from. A plain `gap: 7` stays a number, because nothing there names a scale.
 
 **A value is not a string.** A `BoxStyle` would otherwise arrive as one long line of C# in a single
 cell — the thing an author most wants to change, in the one place they cannot change it. A value

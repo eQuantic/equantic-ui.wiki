@@ -146,10 +146,35 @@ Three things keep that honest:
   and here is why", which beats silently turning `Button("Save")` into `new Button("Save") { … }`
   behind the author's back.
 
-The panel also descends **one** level, into a value an argument carries — `style.Padding`, where
-`style` is the argument and `Padding` a member of the `BoxStyle` written into it. Without that it would
-offer a `Box`'s `gap` and nothing anyone came for: padding, background and corner radius are not on the
-node at all.
+**A value is not a string.** A `BoxStyle` would otherwise arrive as one long line of C# in a single
+cell — the thing an author most wants to change, in the one place they cannot change it. A value
+written as `new T { … }` reports its members as ordinary properties, and the panel renders them as a
+small sheet under the row that carries them:
+
+```text
+style      BoxStyle    2 of 9 set
+  │ Padding      EdgeInsets    EdgeInsets.All(Space.S4)   ×
+  │ Background   ColorToken    context.Theme.Surface      ×
+  │ [ BorderWidth ▾ ]  float                              + set
+```
+
+Keys on the left, values in the editor's own input, and a last row whose key is a **select** of
+everything not set yet. Taking a member back out is a row's `×`: a sheet you can only add rows to
+leaks. Everything here is the same property machinery one level down — the same enum lists, the same
+compile guard, the same refusal when the value is written without an initializer to set it in.
+
+### Every list, not only children
+
+A `Grid`'s `columns` is a collection expression whose elements have real spans, exactly like a
+`children` — and so are a menu's `items` and a dialog's `actions`. All of them get what children got:
+the panel lists them, and inserting or removing takes the list's name.
+
+What differs is what goes **in** them. A `GridTrack` is data: it never renders, so nothing on the
+canvas carries its span and there is nothing to click. Those lists are therefore addressed by position
+from the panel, and their palette is the element type's own ways of being written —
+`GridTrack.Flex()`, `GridTrack.Auto`, and target-typed `new(…)`, since the framework gives value
+records no factory on purpose. Both facts are read off the signature rather than written down as a
+rule about grids.
 
 ## Arranging: insert, move, remove
 

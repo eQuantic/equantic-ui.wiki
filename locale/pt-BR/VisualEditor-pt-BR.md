@@ -153,9 +153,35 @@ Três coisas mantêm isso honesto:
   resposta honesta é "daqui não, e eis o porquê", o que é melhor do que virar `Button("Salvar")` em
   `new Button("Salvar") { … }` pelas costas de quem escreveu.
 
-O painel também desce **um** nível, para dentro de um valor que um argumento carrega — `style.Padding`,
-onde `style` é o argumento e `Padding` um membro do `BoxStyle` escrito nele. Sem isso ele ofereceria o
-`gap` de um `Box` e nada do que alguém veio buscar: padding, fundo e raio de canto não estão no nó.
+**Um valor não é uma string.** Um `BoxStyle` chegaria como uma linha comprida de C# numa célula só — a
+coisa que um autor mais quer mudar, no único lugar em que não consegue mudá-la. Um valor escrito como
+`new T { … }` reporta os membros dele como propriedades comuns, e o painel os desenha como uma
+planilha pequena embaixo da linha que os carrega:
+
+```text
+style      BoxStyle    2 of 9 set
+  │ Padding      EdgeInsets    EdgeInsets.All(Space.S4)   ×
+  │ Background   ColorToken    context.Theme.Surface      ×
+  │ [ BorderWidth ▾ ]  float                              + set
+```
+
+Chaves à esquerda, valores no input do próprio editor, e uma última linha cuja chave é um **select**
+de tudo o que ainda não está definido. Tirar um membro de volta é o `×` da linha: uma planilha em que
+só dá para acrescentar linhas vaza. Tudo aqui é a mesma máquina de propriedades um nível abaixo — as
+mesmas listas de enum, o mesmo portão de compilação, a mesma recusa quando o valor está escrito sem um
+inicializador em que pôr o membro.
+
+### Toda lista, não só children
+
+Os `columns` de um `Grid` são uma collection expression com spans de verdade, igualzinho a um
+`children` — e os `items` de um menu e as `actions` de um diálogo também. Todos ganham o que os
+children ganharam: o painel os lista, e inserir ou remover recebe o nome da lista.
+
+O que muda é o que vai **dentro** deles. Um `GridTrack` é dado: nunca renderiza, então nada na tela
+carrega o span dele e não há o que clicar. Essas listas são endereçadas por posição a partir do
+painel, e a paleta delas são as formas do próprio tipo de ser escrito — `GridTrack.Flex()`,
+`GridTrack.Auto` e `new(…)` com tipo pelo alvo, já que o framework não dá factory a value record de
+propósito. As duas coisas são lidas da assinatura, não escritas como regra sobre grids.
 
 ## Arrumar: inserir, mover, remover
 

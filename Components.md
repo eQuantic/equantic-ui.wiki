@@ -34,8 +34,14 @@ delegates; the same handler runs on both targets.
 **Surfaces & display**: `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`, `ProgressBar`,
 `EmptyState`, `Skeleton`.
 
-**Navigation**: `Tabs`, `AppBar`, `BottomNavigation`, `Breadcrumb`, `Pagination`,
-`PageIndicator`, `Menu`, `Drawer`.
+**Navigation**: `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination`,
+`PageIndicator`, `Menu`, `Drawer`. The bar and the rail are the SAME destinations for two window
+widths: hand one `NavItem` list to both inside an `AdaptiveNode` and the shell follows the window,
+bar under a phone and rail down the leading edge of a tablet, with no listener and no second state.
+The bar takes 3-5 destinations, the rail 3-7 (it is taller than a bar is wide); past that the answer
+is a `Drawer` on either.
+
+*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (drag-to-dismiss), `Popover`, `Tooltip`
 (hover-revealed, pointer-only, zero JS).
@@ -64,8 +70,8 @@ component inherits it rather than each one improvising. What follows is the ship
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
 
-There is no sixth color slot: a filled control's hover fill is **derived** — the channel midpoint
-of `Base` → `Pressed`, exposed as `VariantColors.Hover` — and quiet variants (Outline, Ghost,
+There is no sixth color slot: a filled control's hover fill is **derived** (the channel midpoint
+of `Base` → `Pressed`, exposed as `VariantColors.Hover`), and quiet variants (Outline, Ghost,
 `IconButton` Standard) hover on `SurfaceSubtle`, the fill their pressed state already uses.
 `Button` and `IconButton` author it; on the web every `:hover` rule the atomic engine emits lives
 behind `@media (hover: hover)`, so a touch browser's sticky tap-hover finds no rule at all, and on
@@ -78,9 +84,9 @@ rides the same 100 ms rung as pressed feedback.
 
 `RadioGroup` and `SegmentedControl` follow the native `<input type=radio>` contract: the group is
 a single focusable `role="radiogroup"` carrying the group's name, arrow keys move the selection
-and wrap at the ends (Down is *next* in a radiogroup — reading order, not slider value), and every
+and wrap at the ends (Down is *next* in a radiogroup: reading order, not slider value), and every
 option is a `role="radio"` stating `aria-checked`, out of the tab order, still pressable by
-pointer. The vocabulary carries this as `PressableRole.Radio` — and the shape has since been adopted
+pointer. The vocabulary carries this as `PressableRole.Radio`, and the shape has since been adopted
 across the composites: `Tabs` items are `role="tab"` stating `aria-selected` (a tab is picked,
 not checked) under the strip's single stop, and Menu/Select rows are `menuitem`/`option`
 (see below).
@@ -89,19 +95,19 @@ not checked) under the strip's single stop, and Menu/Select rows are `menuitem`/
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
 
-An open, modal `Overlay` — which is what `Dialog`, `Drawer` and `BottomSheet` build on — is a
+An open, modal `Overlay` (which is what `Dialog`, `Drawer` and `BottomSheet` build on) is a
 dialog on the web: `role="dialog"`, `aria-modal="true"` (the page behind is inert to assistive
 tech), and `tabindex="-1"` so the layer itself is the initial-focus fallback (a sheet with nothing
 focusable focuses the sheet, per spec). While it is open, Tab and Shift+Tab cycle inside and a
-`focusin` guard pulls back anything that escapes by another route; when it closes — removed,
-closed keep-mounted through `Overlay.Motion`, or mid exit animation — **focus returns to the
+`focusin` guard pulls back anything that escapes by another route; when it closes (removed,
+closed keep-mounted through `Overlay.Motion`, or mid exit animation) **focus returns to the
 element that opened it, on every close path**. Dialogs stack last-in-first-out. `Toast` never
 traps (it is the non-modal layer), and `Popover` is deliberately not trapped: a popover is a
 non-modal surface, so Tab walks out of it.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
-The layer also says its NAME (`Overlay.Label` — the `Dialog` passes its title as `aria-label`), a
+The layer also says its NAME (`Overlay.Label`, since the `Dialog` passes its title as `aria-label`), a
 destructive confirm is a `role="alertdialog"` announced assertively (`Overlay.Alert`), and the
 initial focus prefers the SAFE action: the `Dialog` marks its Ghost button
 (`Button.InitialFocus`), so Enter pressed on reflex cancels instead of destroying.
@@ -114,17 +120,17 @@ initial focus prefers the SAFE action: the `Dialog` marks its Ghost button
 accessible *description* (associated via `aria-describedby`, announced politely when it swaps to
 an error), and error-ness as `aria-invalid`. What a screen reader hears is exactly the string the
 sighted user reads. `SearchField` and the code editor's find bar promote their placeholder to a
-real name — a placeholder vanishes under text, so it never substitutes for one.
+real name: a placeholder vanishes under text, so it never substitutes for one.
 
 ### A check's state is an attribute, never its name
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
 
 `Checkbox` is a `role="checkbox"` and `Switch` a `role="switch"`, each stating its state as
-`aria-checked` — `"mixed"` for the indeterminate checkbox, and only there, ARIA's own rule. The
+`aria-checked`, with `"mixed"` for the indeterminate checkbox, and only there, ARIA's own rule. The
 accessible NAME is what the control is for, and it never changes when the state does (a name that
 toggles reads as a different control appearing). Natively the semantics tree carries the same
-answer (`SemanticCheck` Off/On/Mixed), which macOS maps onto `AXCheckBox`'s numeric value — so
+answer (`SemanticCheck` Off/On/Mixed), which macOS maps onto `AXCheckBox`'s numeric value, so
 VoiceOver announces the state **in the user's language**, which is why the old "Checked"/"On"
 strings left the SDK entirely.
 
@@ -132,11 +138,11 @@ strings left the SDK entirely.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="DescribesAnchor" src="src/eQuantic.UI.Primitives" -->
 
-Keyboard focus reveals a `Tooltip` exactly like hover (`:has(:focus-visible)` — focus-visible, not
+Keyboard focus reveals a `Tooltip` exactly like hover (`:has(:focus-visible)`, focus-visible and not
 focus-within, because a tooltip popping on every mouse click is in the way), the pill is a real
 `role="tooltip"` the trigger points at with `aria-describedby` (a screen reader hears the hint
 after the control's name without anything being revealed), and Escape hides a revealed tooltip
-WITHOUT moving pointer or focus — WCAG 1.4.13's dismissable clause. Leaving the trigger clears the
+WITHOUT moving pointer or focus, which is WCAG 1.4.13's dismissable clause. Leaving the trigger clears the
 suppression, so the next visit reveals again: Esc is a "not now", never a "never again".
 
 ### A trigger says whether it is open
@@ -144,8 +150,8 @@ suppression, so the next visit reveals again: Esc is a "not now", never a "never
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="public bool? Expanded" src="src/eQuantic.UI.Primitives" -->
 
 A rotated chevron is paint, and paint says nothing to assistive tech. `Pressable.Expanded` states
-the disclosure — `aria-expanded` on the web, the expanded bit of the native semantics node
-(VoiceOver's "expanded"/"collapsed" on macOS) — and `null` draws the same line `Selected` does:
+the disclosure: `aria-expanded` on the web, the expanded bit of the native semantics node
+(VoiceOver's "expanded"/"collapsed" on macOS). And `null` draws the same line `Selected` does:
 "controls no disclosure at all" is a different answer from "controls one, currently closed". The
 `Accordion`'s headers, the `Select`'s field and the `Menu`'s trigger all state it.
 
@@ -153,11 +159,11 @@ the disclosure — `aria-expanded` on the web, the expanded bit of the native se
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="AnchorPanelRole" src="src/eQuantic.UI.Primitives" -->
 
-An open `Menu` is a `role="menu"` of `menuitem` rows (disabled commands included — announced
-dimmed, not hidden), its trigger carrying `aria-haspopup`/`aria-controls`. An open `Select` is the
+An open `Menu` is a `role="menu"` of `menuitem` rows (disabled commands included, announced
+dimmed rather than hidden), its trigger carrying `aria-haspopup`/`aria-controls`. An open `Select` is the
 full combobox pattern: the FIELD is the `role="combobox"`, the panel a `role="listbox"` of
 numbered `option` rows stating `aria-selected`. And in both, the keyboard highlight the arrows
-move — otherwise only paint — is stated as `aria-activedescendant` on the trigger, so a screen
+move, which would otherwise be only paint, is stated as `aria-activedescendant` on the trigger, so a screen
 reader following the keyboard hears every step. Focus itself never leaves the trigger, which is
 the combobox pattern's own arrangement.
 
@@ -165,10 +171,10 @@ the combobox pattern's own arrangement.
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->
 
-No component hardcodes a user-facing string — dismiss affordances, the search placeholder, the
+No component hardcodes a user-facing string: dismiss affordances, the search placeholder, the
 find bar's labels all read `SdkStrings`, the resx-backed seam the
 [localization track](Localization) fills per culture. The set SHRANK in preview.29: the old
-toggle announcements ("Checked", "On") left when a check's state moved into `aria-checked` —
+toggle announcements ("Checked", "On") left when a check's state moved into `aria-checked`, because
 the platform announces state in the user's language, which no resx of ours could match.
 
 ## ListView: the recycling list
@@ -348,7 +354,7 @@ Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
 A navigation starts the new page at its top, which is right for a link that takes you somewhere
 else and wrong for one that swaps a panel beside a list you were half-way down. A documentation
 sidebar is the case that names it: the shell is preserved and only a couple of hundred nodes are
-patched, and then everything jumps to the top — which reads, to the person looking at it, exactly
+patched, and then everything jumps to the top, which reads, to the person looking at it, exactly
 like the page reloaded.
 
 Chrome that keeps its OWN scrolling never had the problem and does not need this. It is for the

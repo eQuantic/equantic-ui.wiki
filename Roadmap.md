@@ -22,6 +22,30 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 - **Spreadsheet**: 2D scroll (wide sheets), formula engine, per-cell formatting, merges, frozen panes, all outside v1 scope.
 - **Inline marked-text rendering in code surfaces** during IME composition.
 
+## Track F: form factors (tablet, watch, TV)
+
+A form factor is not a second project here: the same C# already runs on macOS, iOS and Android from
+one `equantic-native`. What differs is the SHELL at a given width, and what a device can do that a
+phone cannot.
+
+**Tablet already works.** `WindowSizeClass` (Compact <600dp, Medium 600-839, Expanded ≥840) and
+`AdaptiveNode` are realized on both targets, and `NavigationRail` completed the vocabulary: one
+`NavItem` list, a bar under a phone and a rail down the leading edge of a tablet. A two-pane
+list-detail pattern is what is still ahead there.
+
+- **Pre-built shells in the templates**: `dotnet new equantic-native --shell blank|tabs|drawer|
+  list-detail` (and `--shell blank|topnav|dashboard` on the web template), as a CHOICE parameter on
+  the two existing templates rather than one template per shape. The generated shell is adaptive by
+  default.
+- **Wear OS**: round safe area, a size class below Compact (a watch is ~200dp), rotary input from the
+  crown or bezel, swipe-to-dismiss. Fence: Tiles and Complications are not Activities, so write-once
+  covers the watch app and not the tile.
+- **Android TV**: the central piece, arrow-key focus navigation, exists since the keyboard pass; what
+  is missing is the leanback manifest, an overscan-safe area, the 10-foot type scale and a focus ring
+  readable from three metres.
+- **Out of scope, with the reason**: Android Auto/AAOS makes the app assemble Google's approved
+  templates instead of drawing what it wants, the opposite of this engine. XR sits on the same shelf.
+
 ## Track I: editor intelligence (`CodeEditor`)
 
 The framework ships a real code editor (document model, selection, history, highlighting, bracket

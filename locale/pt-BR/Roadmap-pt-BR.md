@@ -22,6 +22,30 @@ que está **pela frente**; o que o produto já faz está documentado nas página
 - **Planilha**: rolagem 2D (folhas largas), motor de fórmulas, formatação por célula, mesclas, painéis congelados, tudo fora do escopo da v1.
 - **Renderização de texto marcado inline** nas superfícies de código durante a composição por IME.
 
+## Trilho F: fatores de forma (tablet, relógio, TV)
+
+Um fator de forma não é um segundo projeto aqui: o mesmo C# já roda em macOS, iOS e Android a partir
+de um único `equantic-native`. O que muda é o SHELL em cada largura, e o que um aparelho faz que um
+telefone não faz.
+
+**Tablet já funciona.** O `WindowSizeClass` (Compact <600dp, Medium 600-839, Expanded ≥840) e o
+`AdaptiveNode` são realizados nos dois alvos, e o `NavigationRail` completou o vocabulário: uma lista
+de `NavItem`, uma barra embaixo no telefone e uma rail na borda inicial do tablet. O que ainda falta
+ali é um padrão de lista-detalhe em duas colunas.
+
+- **Shells prontos nos templates**: `dotnet new equantic-native --shell blank|tabs|drawer|
+  list-detail` (e `--shell blank|topnav|dashboard` no template web), como parâmetro de ESCOLHA nos
+  dois templates que já existem, em vez de um template por formato. O shell gerado é adaptativo por
+  padrão.
+- **Wear OS**: safe area redonda, uma classe de tamanho abaixo de Compact (um relógio tem ~200dp),
+  entrada rotativa da coroa ou do bezel, swipe-to-dismiss. Cerca: Tiles e Complications não são
+  Activities, então o write-once cobre o app do relógio e não o tile.
+- **Android TV**: a peça central, navegação por foco com as setas, existe desde o passe de teclado; o
+  que falta é o manifesto leanback, uma safe area de overscan, a escala de tipo de 10 pés e um anel
+  de foco legível a três metros.
+- **Fora de escopo, com a razão**: o Android Auto/AAOS obriga o app a montar os templates aprovados
+  da Google em vez de desenhar o que quer, o oposto deste motor. XR fica na mesma prateleira.
+
 ## Trilho I: inteligência de editor (`CodeEditor`)
 
 O framework publica um editor de código de verdade (modelo de documento, seleção, histórico,

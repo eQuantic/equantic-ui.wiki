@@ -232,6 +232,16 @@ nada a explicar sobre um arranjo que não existe.
 
 Cada gesto é um único `WorkspaceEdit`, então cada um é um undo.
 
+### Pela lista
+
+A tela inteira também é uma árvore, no Explorer ao lado do Outline. Cada linha diz onde ela está
+escrita — `PaymentsPage.cs:28` — que é a única coisa que uma lista diz e uma imagem não, e alcança o
+que a tela não alcança: um contêiner preenchido de ponta a ponta pelos próprios filhos não tem um
+pixel seu.
+
+Escolher uma linha seleciona na tela, pelo mesmo caminho que um clique faz, então o contorno, o painel
+e o cursor do editor seguem juntos. Selecionar na tela marca a linha.
+
 ### Pelo teclado
 
 Todo gesto acima também é uma tecla, e são o mesmo gesto e não uma segunda implementação dele:

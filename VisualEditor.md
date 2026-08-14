@@ -224,6 +224,15 @@ explain about an arrangement that does not exist.
 
 Each gesture is a single `WorkspaceEdit`, so each is one undo.
 
+### From the list
+
+The whole screen is also a tree, in the Explorer beside the Outline. Each row says where it is written
+— `PaymentsPage.cs:28` — which is the one thing a list can say that a picture cannot, and it reaches
+what the canvas cannot: a container filled edge to edge by its own children has no pixel of its own.
+
+Picking a row selects it on the canvas, through the same path a click takes, so the outline, the panel
+and the editor's cursor all follow. Selecting on the canvas marks the row.
+
 ### From the keyboard
 
 Every gesture above is also a key, and they are the same gesture rather than a second implementation

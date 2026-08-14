@@ -187,6 +187,27 @@ explain about an arrangement that does not exist.
 
 Each gesture is a single `WorkspaceEdit`, so each is one undo.
 
+### From the canvas
+
+The same three gestures are on the pointer, where the tree is legible:
+
+- **Drag a child** to reorder it. A caret marks the gap it would land in, and the badge says where it
+  is going — *Text → 3 of 5*. However far it travels, it is one edit and one undo.
+- **Hover a child** and a `+` appears at each end of it, along the container's own axis. Which axis is
+  read off the rendered result rather than the CSS: a `Row` is flex, a `Grid` is grid and a `Stack` is
+  absolute, and on screen all three answer "are these side by side?" the same way.
+
+Two refusals are drawn *before* the gesture rather than after it. The screen and the C# list have to
+line up child for child — a child that renders as several elements, or as none, breaks that
+correspondence, and an index computed from pixels would then name a different element in the file, so
+the affordance is withheld rather than guessed. And a drop outside the container reads *"outside its
+list"* and does nothing: moving a node to a **different** parent is a remove and an insert of its own
+text, which is a larger edit than a reorder.
+
+A move invalidates the span the panel was holding, so the host answers with where the node **landed**
+and the selection follows it there. Without that, asking about the old coordinates describes the
+sibling it was just swapped with.
+
 ## Running it today
 
 The extension is built from source and points at the design host in the same checkout:
@@ -206,8 +227,9 @@ inspecting, and a restart is there for when the host has to be brought back.
 
 ## What it does not do yet
 
-- **No dragging on the canvas.** Reordering is done from the panel; a drag gesture over the rendered
-  elements is ahead.
+- **No dragging between containers.** A drag reorders a child within its own list; moving it to a
+  different parent is a remove and an insert of its own text, and is refused visibly rather than
+  half-done.
 - **`Grid` and `Stack` need their own gesture.** A Grid's columns are tracks whose addition re-flows
   every child, and a Stack's list order is paint order — neither is the "insert a sibling" gesture the
   other containers share.

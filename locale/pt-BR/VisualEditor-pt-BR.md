@@ -194,6 +194,26 @@ nada a explicar sobre um arranjo que não existe.
 
 Cada gesto é um único `WorkspaceEdit`, então cada um é um undo.
 
+### Pela tela
+
+Os mesmos três gestos estão no ponteiro, que é onde a árvore é legível:
+
+- **Arraste um filho** para reordená-lo. Um caret marca o vão em que ele cairia, e o rótulo diz para
+  onde ele vai — *Text → 3 of 5*. Por mais longe que ele viaje, é uma edição e um undo.
+- **Passe o mouse num filho** e um `+` aparece em cada ponta dele, no eixo do próprio contêiner. Qual
+  é o eixo se lê do resultado renderizado, não do CSS: uma `Row` é flex, um `Grid` é grid e um `Stack`
+  é absoluto, e na tela os três respondem "estes estão lado a lado?" do mesmo jeito.
+
+Duas recusas são desenhadas *antes* do gesto, não depois dele. A tela e a lista C# têm de bater filho
+a filho — um filho que renderiza como vários elementos, ou como nenhum, quebra essa correspondência, e
+aí um índice calculado a partir de pixels nomearia outro elemento no arquivo, então o controle é
+retirado em vez de chutado. E um drop fora do contêiner diz *"outside its list"* e não faz nada: mover
+um nó para **outro** pai é um remover e um inserir do texto dele, uma edição maior que um reordenar.
+
+Mover invalida o span que o painel estava segurando, então o host responde com onde o nó **caiu** e a
+seleção o segue até lá. Sem isso, perguntar pelas coordenadas antigas descreve o irmão com quem ele
+acabou de trocar de lugar.
+
 ## Rodando hoje
 
 A extensão é construída a partir do código e aponta para o host de design no mesmo checkout:
@@ -213,8 +233,8 @@ inspeção, e um reinício está ali para quando o host precisar voltar.
 
 ## O que ainda não faz
 
-- **Não arrasta na tela.** Reordenar é feito pelo painel; um gesto de arrastar sobre os elementos
-  renderizados vem depois.
+- **Não arrasta entre contêineres.** Um arrasto reordena o filho dentro da lista dele; levá-lo para
+  outro pai é um remover e um inserir do texto dele, e é recusado à vista em vez de feito pela metade.
 - **`Grid` e `Stack` precisam de gesto próprio.** As colunas de um Grid são trilhas cuja adição
   reflui todos os filhos, e a ordem da lista de um Stack é a ordem de pintura — nenhum dos dois é o
   gesto de "inserir um irmão" que os outros contêineres compartilham.

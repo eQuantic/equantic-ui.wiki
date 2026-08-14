@@ -68,6 +68,8 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
   backends Metal + Vulkan, shells macOS/iOS/Android.
 - [Design System](DesignSystem-pt-BR) — Tokens tipados, o engine de estilo ATÔMICO (estilo sem CSS),
   temas IAppTheme/Material 3, densidade.
+- [Formulários](Forms-pt-BR) — Formulários tipados sem biblioteca de formulário: o modelo declara as
+  próprias regras, a validação roda nos dois alvos, e o servidor reconfere o que o browser já fez.
 - [Markdown](Markdown-pt-BR) — Markdown renderizado como o design system: um parser em todos os lados
   (SSR, Photon, twin do browser).
 - [Mermaid](Mermaid-pt-BR) — Fluxogramas e diagramas de sequência desenhados pelo próprio design system
@@ -81,6 +83,8 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
 - [Estilo](Styling-pt-BR) — Estilo em C# tipado: um engine, CSS atômico no web, paint GPU no nativo.
 - [Localização](Localization-pt-BR) — Multi-idioma do jeito .NET: resx, o acessor tipado, cultures
   — e como a mesma classe responde no servidor, no browser e numa janela nativa.
+- [Analytics e GTM](Analytics-pt-BR) — Analytics como capacidade que o app recebe por construtor, com o
+  Google Tag Manager como um instalador, não como a interface.
 
 ### ⚙️ Engine de Compilação
 

@@ -41,7 +41,7 @@ bar under a phone and rail down the leading edge of a tablet, with no listener a
 The bar takes 3-5 destinations, the rail 3-7 (it is taller than a bar is wide); past that the answer
 is a `Drawer` on either.
 
-*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (drag-to-dismiss), `Popover`, `Tooltip`
 (hover-revealed, pointer-only, zero JS).

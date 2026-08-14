@@ -262,7 +262,7 @@ While a field holds the caret, the macOS shell hands key events to the PLATFORM'
 
 ## Accessibility: the semantics tree
 
-*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class PhotonAccessibility" src="src/eQuantic.UI.Native.Shell.iOS" -->
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PhotonAccessibility" src="src/eQuantic.UI.Native.Shell.iOS" -->
 
 Photon draws its own pixels, so the OS sees one opaque view, and without a semantics tree the app
 is INVISIBLE to a screen reader. The tree is a first-class frame artifact:

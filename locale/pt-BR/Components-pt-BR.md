@@ -42,7 +42,7 @@ janela, barra embaixo no telefone e rail na borda inicial no tablet, sem nenhum 
 segundo estado. A barra aceita de 3 a 5 destinos, a rail de 3 a 7 (ela é mais alta do que a barra é
 larga); passando disso a resposta é um `Drawer` nas duas.
 
-*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (arrastar para dispensar), `Popover`, `Tooltip`
 (revelado por hover, só ponteiro, zero JS).

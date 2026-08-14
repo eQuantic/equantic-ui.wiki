@@ -268,7 +268,7 @@ sobreposição):
 
 ## Acessibilidade: a árvore de semântica
 
-*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class PhotonAccessibility" src="src/eQuantic.UI.Native.Shell.iOS" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PhotonAccessibility" src="src/eQuantic.UI.Native.Shell.iOS" -->
 
 O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma árvore de semântica o app
 é INVISÍVEL para um leitor de tela. A árvore é um artefato de primeira classe do frame:

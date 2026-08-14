@@ -9,11 +9,11 @@ element knows which C# expression built it, and selecting one shows — and edit
 The preview is the **real** web realizer running the **real** compiled module. It is not a lookalike,
 and that is the point: a preview that renders is evidence the page renders. Nothing new draws pixels.
 
-> **Status.** The preview, the identity mechanism, selection, the property inspector and the three
-> structural gestures (insert, move, remove) are in place and covered — by unit tests against a real
-> project compilation, and by an integration suite that runs inside a real VS Code. The extension is
-> still built from source rather than installed from the Marketplace. Track E in the
-> [Roadmap](Roadmap) has the milestones.
+> **Status.** The preview, the identity mechanism, selection, the property inspector and the
+> structural gestures (insert, move, duplicate, remove, and dragging between containers) are in place
+> and covered — by unit tests against a real project compilation, and by an integration suite that runs
+> inside a real VS Code. It packages into an installable `.vsix`; it is not on the Marketplace yet.
+> Track E in the [Roadmap](Roadmap) has the milestones.
 
 ## The design host
 
@@ -282,11 +282,20 @@ sibling it was just swapped with.
 
 ## Running it today
 
-The extension is built from source and points at the design host in the same checkout:
+Package it once and install the `.vsix`:
 
 ```bash
-cd extensions/vscode && npm install && npm run compile
+cd extensions/vscode && npm install && npm run package
 ```
+
+That compiles the extension, publishes the design host **into** it and writes `equantic-ui.vsix`
+(10.7 MB) — the host travels with the extension, so an install needs no checkout. It is
+framework-dependent: a self-contained publish would be ~70 MB per platform and three of them, and the
+one dependency this assumes is the .NET runtime you are already building against.
+
+Working ON the extension instead, `npm run compile` is enough — in development the repository's own
+build of the host wins over a packaged one, so a `.vsix` built yesterday cannot quietly answer for
+today's source.
 
 Then open a C# page or component and run **eQuantic UI: Open Preview**. The project must have been
 built once — the preview stands on an ordinary build's output (the reference list the SDK writes, and

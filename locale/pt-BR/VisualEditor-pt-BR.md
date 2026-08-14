@@ -10,11 +10,11 @@ edita — essa expressão.
 O preview é o realizador web **real** rodando o módulo compilado **real**. Não é um sósia, e é esse o
 ponto: um preview que renderiza é prova de que a página renderiza. Nada novo desenha pixels.
 
-> **Estado.** O preview, o mecanismo de identidade, a seleção, o inspetor de propriedades e os três
-> gestos estruturais (inserir, mover, remover) estão prontos e cobertos — por testes de unidade contra
-> uma compilação de projeto real, e por uma suíte de integração que roda dentro de um VS Code de
-> verdade. A extensão ainda é construída a partir do código, não instalada pelo Marketplace. O Track E
-> no [Roadmap](Roadmap-pt-BR) tem os marcos.
+> **Estado.** O preview, o mecanismo de identidade, a seleção, o inspetor de propriedades e os gestos
+> estruturais (inserir, mover, duplicar, remover e arrastar entre contêineres) estão prontos e
+> cobertos — por testes de unidade contra uma compilação de projeto real, e por uma suíte de integração
+> que roda dentro de um VS Code de verdade. Ela empacota num `.vsix` instalável; ainda não está no
+> Marketplace. O Track E no [Roadmap](Roadmap-pt-BR) tem os marcos.
 
 ## O host de design
 
@@ -289,11 +289,20 @@ acabou de trocar de lugar.
 
 ## Rodando hoje
 
-A extensão é construída a partir do código e aponta para o host de design no mesmo checkout:
+Empacote uma vez e instale o `.vsix`:
 
 ```bash
-cd extensions/vscode && npm install && npm run compile
+cd extensions/vscode && npm install && npm run package
 ```
+
+Isso compila a extensão, publica o host de design **dentro** dela e escreve o `equantic-ui.vsix`
+(10,7 MB) — o host viaja junto, então instalar não exige checkout nenhum. Ele é dependente do
+framework: um publish self-contained seria ~70 MB por plataforma, e três deles, e a única dependência
+que isto assume é o runtime .NET contra o qual você já está construindo.
+
+Trabalhando NA extensão, o `npm run compile` basta — em desenvolvimento o build do host que está no
+repositório ganha do empacotado, então um `.vsix` de ontem não responde caladamente pelo código de
+hoje.
 
 Depois abra uma página ou componente C# e rode **eQuantic UI: Open Preview**. O projeto precisa ter
 sido construído uma vez — o preview se apoia na saída de um build comum (a lista de referências que o

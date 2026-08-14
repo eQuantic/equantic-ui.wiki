@@ -73,11 +73,11 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 
 Um parágrafo rico (`Text.Spans`) rasterizava como UM bloco no estilo base, então a palavra em
 negrito, o span de código inline, o termo em itálico e o link no meio da frase se dissolviam todos
-em prosa chapada — a divergência write-once mais larga que restava, já que o web emite um span por
+em prosa chapada, a divergência write-once mais larga que restava, já que o web emite um span por
 run desde o dia em que runs existem. A unidade agora é um FRAGMENTO, um run numa linha, porque essa
 é a única peça com um retângulo e as duas metades precisam de um: cada fragmento rasteriza no
 próprio estilo (peso, mono, itálico, o tamanho próprio), e o retângulo de um fragmento com link é
-uma região de hit de onde o shell navega — links inline são tocáveis no Photon, fechando o item do
+uma região de hit de onde o shell navega, então links inline são tocáveis no Photon, fechando o item do
 [Roadmap](Roadmap-pt-BR) que os nomeava.
 
 A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` invalida, os toques despacham para as regiões de hit (o de cima vence, o desabilitado engole; ≥48dp sob um dedo, o tamanho próprio do controle sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)). O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
@@ -86,7 +86,7 @@ A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` 
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="enum PointerKind" src="src/eQuantic.UI.Native.Components" -->
 
-Os eventos de ponteiro carregam um `PointerKind` — por EVENTO, não por host, porque a capacidade de
+Os eventos de ponteiro carregam um `PointerKind`, por EVENTO e não por host, porque a capacidade de
 hover pertence ao dispositivo na mão (um iPad ganha um trackpad, um Android ganha um mouse). Um
 `PointerMove` marcado como `Touch` guia arrastos, panorâmicas e seleções exatamente como um mouse e
 pula apenas a resolução de hover; um `PressUp`/`PointerCancel` de toque limpa qualquer hover que uma
@@ -94,7 +94,7 @@ sessão de entrada mista tenha deixado para trás, enquanto um mouse mantém o h
 clique. O shell do macOS instala uma `NSTrackingArea` e roteia `MouseExited` para `PointerLeave()`,
 então cruzar a borda da janela limpa o hover em vez de travá-lo.
 
-A identidade do hover é o CAMINHO de layout, não a referência do nó — o toque aprendeu isso primeiro:
+A identidade do hover é o CAMINHO de layout, não a referência do nó, e o toque aprendeu isso primeiro:
 uma reconstrução de componente substitui cada instância, e um hover que só conhecia a referência
 antiga pintava exatamente um frame. Ele também é uma CADEIA de toda região sob o ponteiro (o `:hover`
 do CSS casa com todo ancestral, e o realizador nativo responde a mesma pergunta que o gêmeo web
@@ -107,9 +107,9 @@ gatilho dentro dele. O pressionado continua vencendo o hover na caixa que consum
 
 Um processo gráfico lançado fora de um terminal não tem `LANG`/`LC_*`, então o .NET começa invariante
 mesmo numa máquina pt-BR. Os shells agora resolvem a verdade de locale da plataforma e a aplicam antes
-do primeiro frame: o `AppleLocale` lê o `NSLocale` — `preferredLanguages[0]` é a cultura de interface
+do primeiro frame: o `AppleLocale` lê o `NSLocale`, onde `preferredLanguages[0]` é a cultura de interface
 (recursos) e `currentLocale` a cultura de formato (datas, separadores), nativamente o mesmo par que o
-.NET modela como `CurrentUICulture`/`CurrentCulture` — e o `AndroidLocale` alimenta os dois statics a
+.NET modela como `CurrentUICulture`/`CurrentCulture`, e o `AndroidLocale` alimenta os dois statics a
 partir de `Locale.getDefault()`. O `PhotonCultureController` é dono da escrita dos statics (thread
 padrão E thread atual, para que toda thread posterior concorde) e repinta no `Apply`, a forma do
 controller de tema; registrado com TryAdd, então um app que força uma cultura vence. Observar o locale
@@ -120,10 +120,10 @@ do SO *mudando* em tempo de execução é uma cerca por shell.
 O motor nativo é julgado contra o browser, porque o gêmeo web renderiza a mesma árvore lá:
 
 - **O Fill herda a indeterminação**: num eixo em que o pai se dimensiona pelo conteúdo, um filho `Fill` não tem o que preencher e passa a pergunta adiante; o que sobra não é distribuído nesse eixo.
-- **Semântica de bloco na largura — e uma altura DECIDIDA se entrega ao filho**: uma caixa cuja largura foi decidida estica um filho CONTÊINER de tamanho automático por ela (o filho div de uma div ocupa a largura toda), enquanto um **botão, link ou input se aperta** ali: eles são inline-block, e só um esticamento de FLEX atravessa por eles (`StretchKind`). A metade da altura está logo abaixo.
+- **Semântica de bloco na largura, e uma altura DECIDIDA se entrega ao filho**: uma caixa cuja largura foi decidida estica um filho CONTÊINER de tamanho automático por ela (o filho div de uma div ocupa a largura toda), enquanto um **botão, link ou input se aperta** ali: eles são inline-block, e só um esticamento de FLEX atravessa por eles (`StretchKind`). A metade da altura está logo abaixo.
 
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
-Uma caixa cuja altura foi DECIDIDA — fixa, preenchida ou limitada — a entrega ao filho único, nos
+Uma caixa cuja altura foi DECIDIDA (fixa, preenchida ou limitada) a entrega ao filho único, nos
 dois alvos. Esta é a regra que aposentou a família recorrente da "toolbar colada no topo da barra
 de altura fixa", em que toda Row dentro de um Box de 64dp precisava de um `Height = Fill` manual
 para alcançar o fundo da própria barra.
@@ -268,6 +268,8 @@ sobreposição):
 
 ## Acessibilidade: a árvore de semântica
 
+*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class PhotonAccessibility" src="src/eQuantic.UI.Native.Shell.iOS" -->
+
 O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma árvore de semântica o app
 é INVISÍVEL para um leitor de tela. A árvore é um artefato de primeira classe do frame:
 
@@ -289,13 +291,36 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   habilitação, `accessibilityFrameInParentSpace` com y invertido, o caminho como
   `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `ActivatePath`. Os elementos são
   reconstruídos a cada consulta; o lote anterior é liberado.
+- **Ponte do iOS** (`PhotonAccessibility`): a `PhotonView` é um CONTÊINER de acessibilidade cujos
+  elementos são construídos da árvore em ordem de leitura: papel mapeado em `UIAccessibilityTrait`s,
+  frames convertidos para o espaço da tela, o caminho como `accessibilityIdentifier`, e o toque duplo e
+  o gesto de ajuste exportados como `accessibilityActivate` / `accessibilityIncrement` /
+  `accessibilityDecrement`, roteados por `ActivatePath` e `AdjustPath`. Uma marcação é um botão cujo
+  VALOR é `"1"`/`"0"`, o contrato do próprio UIKit para um alternador, e por isso o estado é anunciado
+  no idioma do usuário sem o framework publicar nenhuma dessas palavras. A divulgação anda no
+  `accessibilityExpandedStatus` do iOS 17. Os elementos são reconstruídos quando a árvore MUDA, e não a
+  cada consulta (o VoiceOver pede a lista enquanto caminha por ela), e o `LayoutChanged` só é postado
+  enquanto o VoiceOver está ligado.
+- **Ponte do Android** (`PhotonAccessibility`, um `AccessibilityNodeProvider`): a `PhotonSurfaceView`
+  responde por uma hierarquia VIRTUAL: um filho por nó de semântica, o papel como o nome de classe da
+  plataforma (`android.widget.Button`, `CheckBox`, `Switch`, `SeekBar`, `EditText`, `ImageView`,
+  `TextView`), limites em pixels de tela, `ACTION_CLICK` por `ActivatePath`, rolagem para frente/trás
+  por `AdjustPath`, e a exploração por toque respondida no `dispatchHoverEvent`. Lá a divulgação é uma
+  AÇÃO em vez de um sinalizador: oferecer expandir é como um nó diz que está fechado. A view precisa se
+  declarar `IMPORTANT_FOR_ACCESSIBILITY_YES`, já que ela é a única view da janela, e sem isso a janela
+  fica sem raiz acessível nenhuma.
+- **Duas cercas, uma em cada telefone**: nenhuma das plataformas tem um terceiro estado de marcação,
+  então um checkbox `mixed` é anunciado sem estado em vez de alegar que está desmarcado; e o Android não
+  tem classe de link, então um link é anunciado como aquilo que ele faz.
 - **Prova**: os `SemanticsTests` pinam ordem, nomeação, visibilidade de diálogo, exposição de
   desabilitados e a ação de ativar, mais a PORTEIRA DE PARIDADE `SemanticsMatchFocusStops`, que impede o
-  percurso de semântica e o percurso de entrada de se afastarem um do outro.
+  percurso de semântica e o percurso de entrada de se afastarem um do outro. O autoteste de cada shell
+  então pergunta à PLATAFORMA, não à árvore: a janela do macOS imprime seus `accessibilityChildren`
+  vivos, o controlador do iOS envia os seletores Objective-C de verdade, e no Android o
+  `uiautomator dump` lê o app de fora pelo mesmo caminho de serviço que o TalkBack usa. A mesma tela
+  responde com os mesmos 26 elementos nos três.
 - A paridade no web é nativa do realizador web (`<button>`/`aria-label`/placeholder de verdade), então
-  nada é devido lá. A árvore é neutra em relação ao alvo; a versão atual publica a ponte do **macOS** (as
-  pontes de UIAccessibility do iOS e de AccessibilityNodeInfo do Android não estão incluídas, embora
-  consumam essa mesma árvore).
+  nada é devido lá. A árvore é neutra em relação ao alvo e agora todo shell tem a sua ponte.
 
 ## Status
 

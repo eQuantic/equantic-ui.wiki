@@ -15,7 +15,6 @@ que está **pela frente**; o que o produto já faz está documentado nas página
 ## Trilho nativo (Photon)
 
 - **Decodificação/upload de imagem**, o consumidor de Texture que falta (hoje o `Image` renderiza a superfície de placeholder dele).
-- **Pontes de acessibilidade de iOS e Android** (UIAccessibility / AccessibilityNodeInfo); a árvore de semântica que elas consomem já é neutra em relação ao alvo, e o macOS já publica a ponte dele.
 
 ## Trilho de componentes
 

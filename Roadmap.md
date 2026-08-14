@@ -15,7 +15,6 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 ## Native track (Photon)
 
 - **Image decode/upload**, the remaining Texture consumer (`Image` renders its placeholder surface today).
-- **iOS and Android accessibility bridges** (UIAccessibility / AccessibilityNodeInfo); the semantics tree they consume is already target-neutral, and macOS ships its bridge.
 
 ## Component track
 

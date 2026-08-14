@@ -73,11 +73,11 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 
 A rich paragraph (`Text.Spans`) used to rasterize as ONE block in the base style, so the bold
 word, the inline code span, the italic term and the mid-sentence link all dissolved into flat
-prose — the widest write-once divergence left, since the web has emitted a span per run from the
+prose, the widest write-once divergence left, since the web has emitted a span per run from the
 day runs existed. The unit is now a FRAGMENT, a run on a line, because that is the only piece
 with a rectangle and both halves need one: each fragment rasterizes in its own style (weight,
 mono, italic, its own size), and a linked fragment's rectangle is a hit region the shell
-navigates from — inline links are pressable on Photon, closing the roadmap item that named them.
+navigates from, so inline links are pressable on Photon, closing the roadmap item that named them.
 
 Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions (topmost wins, disabled swallows; ≥48dp under a finger, the control's own size under a pointer, see [Density](DesignSystem)). The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
 
@@ -85,7 +85,7 @@ Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="enum PointerKind" src="src/eQuantic.UI.Native.Components" -->
 
-Pointer events carry a `PointerKind` — per EVENT, not per host, because hover-ability belongs to
+Pointer events carry a `PointerKind`, per EVENT and not per host, because hover-ability belongs to
 the device in the hand (an iPad gains a trackpad, an Android gains a mouse). A `Touch`-labelled
 `PointerMove` drives drags, pans and selections exactly like a mouse and skips only the hover
 resolution; a touch `PressUp`/`PointerCancel` clears whatever hover a mixed-input session left
@@ -93,7 +93,7 @@ behind, while a mouse keeps its hover through a click. The macOS shell installs 
 `NSTrackingArea` and routes `MouseExited` to `PointerLeave()`, so crossing the window edge clears
 the hover instead of latching it.
 
-Hover identity is the layout PATH, not the node reference — the press learned this first: a
+Hover identity is the layout PATH, not the node reference, and the press learned this first: a
 component rebuild replaces every instance, and a hover that only knew the old reference painted
 exactly one frame. It is also a CHAIN of every region under the pointer (CSS `:hover` matches
 every ancestor, and the native realizer answers the same question the web twin answers), which is
@@ -106,9 +106,9 @@ wins over hover on the box that consumed the swap.
 
 A GUI process launched outside a terminal has no `LANG`/`LC_*`, so .NET starts invariant even on
 a pt-BR machine. The shells now resolve the platform's locale truth and apply it before the first
-frame: `AppleLocale` reads `NSLocale` — `preferredLanguages[0]` is the UI culture (resources) and
+frame: `AppleLocale` reads `NSLocale`, where `preferredLanguages[0]` is the UI culture (resources) and
 `currentLocale` the format culture (dates, separators), natively the same pair .NET models as
-`CurrentUICulture`/`CurrentCulture` — and `AndroidLocale` feeds both statics from
+`CurrentUICulture`/`CurrentCulture`, and `AndroidLocale` feeds both statics from
 `Locale.getDefault()`. `PhotonCultureController` owns the statics write (default-thread AND
 current-thread, so every later thread agrees) and repaints on `Apply`, the theme controller's
 shape; registered TryAdd, so an app that forces a culture wins. Observing the OS locale *changing*
@@ -119,10 +119,10 @@ at runtime is a per-shell fence.
 The native engine is judged against the browser, because the web twin renders the same tree there:
 
 - **Fill inherits indeterminacy**: on an axis the parent sizes from content, a `Fill` child has nothing to fill and passes the question through; leftover is not distributed on such an axis.
-- **Block semantics on width — and a DECIDED height hands itself down**: a box whose width is decided stretches an auto-sized CONTAINER child across it (a div's child div is full-width), while a **button, link or input hugs** there: they are inline-block, and only a FLEX stretch reaches through them (`StretchKind`). The height half is below.
+- **Block semantics on width, and a DECIDED height hands itself down**: a box whose width is decided stretches an auto-sized CONTAINER child across it (a div's child div is full-width), while a **button, link or input hugs** there: they are inline-block, and only a FLEX stretch reaches through them (`StretchKind`). The height half is below.
 
 *Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
-A box whose height is DECIDED — fixed, filled or clamped — hands it to its single child, on both
+A box whose height is DECIDED (fixed, filled or clamped) hands it to its single child, on both
 targets. This is the rule that retired the recurring "toolbar glued to the top of its
 fixed-height bar" family, where every Row inside a 64dp Box needed a manual `Height = Fill` to
 reach the bottom of its own bar.
@@ -262,6 +262,8 @@ While a field holds the caret, the macOS shell hands key events to the PLATFORM'
 
 ## Accessibility: the semantics tree
 
+*Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class PhotonAccessibility" src="src/eQuantic.UI.Native.Shell.iOS" -->
+
 Photon draws its own pixels, so the OS sees one opaque view, and without a semantics tree the app
 is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
 
@@ -282,13 +284,36 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   y-flipped `accessibilityFrameInParentSpace`, the path as `accessibilityIdentifier`, and
   `accessibilityPerformPress` routed through `ActivatePath`. Elements rebuild per query; the
   previous batch is released.
+- **iOS bridge** (`PhotonAccessibility`): the `PhotonView` is an accessibility CONTAINER whose
+  elements are built from the tree in reading order: role mapped onto `UIAccessibilityTrait`s,
+  frames converted into screen space, the path as `accessibilityIdentifier`, and the double tap and
+  the adjust swipe exported as `accessibilityActivate` / `accessibilityIncrement` /
+  `accessibilityDecrement`, routed through `ActivatePath` and `AdjustPath`. A check is a button
+  whose VALUE is `"1"`/`"0"`, UIKit's own contract for a toggle, which is why the state is
+  announced in the user's language without the framework shipping either word. Disclosure rides
+  iOS 17's `accessibilityExpandedStatus`. Elements are rebuilt when the tree CHANGES rather
+  than per query (VoiceOver asks for the list while walking it), and `LayoutChanged` is posted only
+  while VoiceOver is running.
+- **Android bridge** (`PhotonAccessibility`, an `AccessibilityNodeProvider`): the `PhotonSurfaceView`
+  answers for a VIRTUAL hierarchy: one child per semantics node, the role as the platform's class
+  name (`android.widget.Button`, `CheckBox`, `Switch`, `SeekBar`, `EditText`, `ImageView`,
+  `TextView`), bounds in screen pixels, `ACTION_CLICK` through `ActivatePath`, scroll forward/back
+  through `AdjustPath`, and explore-by-touch answered from `dispatchHoverEvent`. Disclosure is an
+  ACTION there rather than a flag: offering expand is how a node says it is closed. The view must
+  declare itself `IMPORTANT_FOR_ACCESSIBILITY_YES`, since it is the only view in the window, and
+  without that the window has no accessible root at all.
+- **Two fences, one on each phone**: neither platform has a third check state, so a `mixed` checkbox
+  is announced without one rather than claiming to be off; and Android has no link class, so a link
+  is announced as what it does.
 - **Proof**: `SemanticsTests` pin order, naming, dialog visibility, disabled surfacing and the
   activate action, plus the PARITY GATE `SemanticsMatchFocusStops`, which keeps the semantics walk
-  and the input walk from ever drifting apart.
+  and the input walk from ever drifting apart. Each shell's self-test then asks the PLATFORM, not
+  the tree: the macOS window prints its live `accessibilityChildren`, the iOS controller sends the
+  real Objective-C selectors, and on Android `uiautomator dump` reads the app from outside through
+  the same service pipeline TalkBack uses. The same screen answers with the same 26 elements on all
+  three.
 - Web parity is native to the web realizer (real `<button>`/`aria-label`/placeholder), so nothing
-  is owed there. The tree is target-neutral; the current release ships the **macOS** bridge (iOS
-  UIAccessibility and Android AccessibilityNodeInfo bridges are not included, though they consume
-  this same tree).
+  is owed there. The tree is target-neutral and every shell now has its bridge.
 
 ## Status
 

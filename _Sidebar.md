@@ -27,6 +27,7 @@
 - [Components](Components)
 - [Styling](Styling)
 - [Localization](Localization)
+- [Analytics & GTM](Analytics)
 
 **⚙️ Compilation**
 

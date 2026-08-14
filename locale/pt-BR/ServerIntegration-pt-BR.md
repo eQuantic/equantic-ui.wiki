@@ -179,6 +179,20 @@ options.ConfigureHtmlShell(shell =>
 });
 ```
 
+### O header de proveniência
+
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
+
+Toda resposta que o app envia — páginas, Server Actions, bundles estáticos, até o 404 — carrega
+`x-powered-by: eQuantic.UI`. Ele se instala sozinho: o `AddUI` registra um startup filter, então
+nenhum Program.cs o menciona. O valor é só o nome (versão em header de resposta é presente para
+scanner de vulnerabilidade), e ele nunca sobrescreve um `x-powered-by` que outra coisa já pôs.
+
+```csharp
+// Para o app cujo checklist de hardening reprova qualquer x-powered-by:
+options.WithoutPoweredByHeader();
+```
+
 ### Propriedades
 
 | Propriedade        | Tipo               | Padrão  | Descrição                                               |

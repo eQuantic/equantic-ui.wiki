@@ -70,9 +70,9 @@ Para evitar vazamentos de memória, o runtime usa um sistema de rastreamento de 
 
 O espelho do `HtmlElement` rebaixa propriedades `on*` para nomes de evento do DOM, com a grafia do
 próprio DOM onde só passar para minúsculas está errado: `OnDoubleClick` registra `dblclick` (a única
-divergência do `EventNameMap` em C# — um listener de `doubleclick` anexa direitinho e nunca dispara).
+divergência do `EventNameMap` em C#: um listener de `doubleclick` anexa direitinho e nunca dispara).
 E definir `OnSubmit` toma POSSE da submissão: o runtime chama `preventDefault()` antes de invocar,
-então a submissão do browser que navega para fora nunca roda — o handler valida e chama um server
+então a submissão do browser que navega para fora nunca roda, então o handler valida e chama um server
 action em vez disso. Um formulário que quer a submissão nativa simplesmente não define handler
 nenhum. O `click` mantém os padrões do browser que ele sempre teve: um clique num label ainda tem que
 alternar o checkbox dele.
@@ -87,7 +87,7 @@ o DOM no mesmo momento em que o conjunto de atalhos é comitado depois de cada p
 reconciliador: uma camada que apareceu registra quem a invocou e toma o foco depois do próximo frame
 (uma camada saindo de `visibility:hidden` não é focável até o estilo assentar); Tab/Shift+Tab
 circulam dentro dela, uma guarda de `focusin` puxa de volta o que escapa; uma camada que deixou de
-estar marcada — removida, fechada mantendo a montagem, ou reparentada para a animação de saída —
+estar marcada (removida, fechada mantendo a montagem, ou reparentada para a animação de saída)
 devolve o foco a quem a invocou. Descobrir por marcador em vez de por caminho é o que mantém os dois
 produtores idênticos byte a byte.
 

@@ -26,7 +26,7 @@ Glyph(LucideIcons.Check, size: 20)
 ```
 
 Os tamanhos são a lista branca do §07 (16 / 20 / 24 / 32). Para um tamanho fora dessa lista, o
-`Vector(glyph, size)` desenha os mesmos caminhos sem o contrato de ícone — e o
+`Vector(glyph, size)` desenha os mesmos caminhos sem o contrato de ícone, e o
 `Vector(glyph, size, height: h)` dá a uma figura não quadrada o aspecto próprio dela (desde a
 0.2.0-preview.28; o conector de um diagrama foi o caso). O `Icon(...)` é a fábrica
 do enum `Icons` curado do próprio framework. Veja [DeclarativeSurface](DeclarativeSurface-pt-BR) para
@@ -93,7 +93,7 @@ carregar.
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
 
 Um ícone é uma path num tint só. Um LOGO são várias formas, cada uma na cor que o designer
-escolheu — isso é o `Drawing`, e é o nó que você aponta para um arquivo.
+escolheu: isso é o `Drawing`, e é o nó que você aponta para um arquivo.
 
 Ponha o arquivo na pasta `Assets` do app e ele vira um membro tipado:
 
@@ -102,7 +102,7 @@ Ponha o arquivo na pasta `Assets` do app e ele vira um membro tipado:
 column.Add(new Drawing(Vectors.Mark, width: 240, label: "eQuantic"));
 ```
 
-A leitura acontece em **tempo de build** — nada lê arquivo em runtime em nenhum dos alvos, porque o
+A leitura acontece em **tempo de build**: nada lê arquivo em runtime em nenhum dos alvos, porque o
 browser não consegue e um app nativo estaria carregando a arte duas vezes. Um membro tipado em vez
 de uma string de caminho, pelo mesmo motivo que o resto deste SDK gera superfícies: `Vectors.Mark` é
 erro de compilação quando está errado, e `Drawing("mark.svg")` é um espaço em branco em runtime.
@@ -110,7 +110,7 @@ erro de compilação quando está errado, e `Drawing("mark.svg")` é um espaço 
 Um número só mantém o **aspecto da própria arte** (um ícone assume quadrado porque é isso que um
 ícone é; um logo espremido é um logo errado). Dê os dois para letterbox ou esticar de propósito.
 
-**Tingir.** Uma forma que o arquivo deixou como `currentColor` é a arte pedindo para ser tingida —
+**Tingir.** Uma forma que o arquivo deixou como `currentColor` é a arte pedindo para ser tingida, então
 passe `tint:` e ela segue, enquanto toda forma que escolheu a própria cor ignora. Na web a palavra
 `currentColor` chega ao markup e o tint vai como `color` do CSS, então a cascata pode responder; no
 Photon cada forma é rasterizada e pintada na cor dela.
@@ -125,7 +125,7 @@ new Drawing(Vectors.Mark, 240, tint: theme.TextPrimary)   // a metade monocromá
 `stroke`, `stroke-width`, `fill-rule`, as três opacidades, as mesmas propriedades escritas num
 atributo `style`, e cores como `#rgb` / `#rrggbb` / `#rrggbbaa` / `rgb()` / `rgba()` / `none` /
 `currentColor` / os nomes básicos. Descartados, de propósito: gradientes, patterns, `clipPath`,
-`mask`, `filter`, `use`, `image` e `text` — cada um precisa de um paint server que este modelo não
+`mask`, `filter`, `use`, `image` e `text`: cada um precisa de um paint server que este modelo não
 comporta, ou de uma fonte. Essas formas chegam FALTANDO em vez de preenchidas com uma cor que
 ninguém escolheu, e o build diz qual arquivo pulou.
 

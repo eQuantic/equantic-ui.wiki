@@ -4,7 +4,7 @@
 
 Analytics no eQuantic.UI é uma **capacidade**, não um script colado: a página pede `IAnalytics`
 como pede uma câmera, e nunca fica sabendo quem está ouvindo. O pacote `eQuantic.UI.Gtm` é um
-INSTALADOR — uma chamada liga um contêiner do Google Tag Manager a essa capacidade, de ponta a
+INSTALADOR: uma chamada liga um contêiner do Google Tag Manager a essa capacidade, de ponta a
 ponta.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="interface IAnalytics" src="src/eQuantic.UI.Primitives" -->
@@ -23,11 +23,11 @@ builder.Services.AddUI(options => options
 
 Essa chamada instala três coisas no shell HTML:
 
-1. **O snippet oficial do contêiner** — os mesmos bytes que o Google documenta, parametrizados só
+1. **O snippet oficial do contêiner**: os mesmos bytes que o Google documenta, parametrizados só
    onde o próprio GTM os parametriza.
-2. **A declaração do instalador** (`window.__EQ_ANALYTICS__`) — o que arma a realização de
+2. **A declaração do instalador** (`window.__EQ_ANALYTICS__`): o que arma a realização de
    `IAnalytics` do runtime. Sem instalador, rastrear é um no-op silencioso, de propósito.
-3. **Page views de SPA** — o router do cliente anuncia toda navegação consumada (`eq:navigate`), e
+3. **Page views de SPA**: o router do cliente anuncia toda navegação consumada (`eq:navigate`), e
    o shell transforma isso em pushes de `page_view` com `page_path` e `page_title`, os nomes de
    campo do próprio GA4. O contêiner vê o load inicial sozinho; estas são as navegações que ele
    não consegue ver.
@@ -64,7 +64,7 @@ rastreasse durante a renderização contaria os próprios crawlers.
 
 ## Um contêiner por app, de propósito
 
-Um contêiner GTM carrega no DOCUMENTO e nunca descarrega — num SPA, "contêiner por página" não tem
+Um contêiner GTM carrega no DOCUMENTO e nunca descarrega, e num SPA "contêiner por página" não tem
 como existir. Variação por rota é para o que os **triggers do próprio contêiner** servem: o
 `page_view` automático carrega `page_path` exatamente para o marketing disparar tags por rota sem
 o app mudar... que é o ponto inteiro de um tag manager.
@@ -88,7 +88,7 @@ mesma navegação conta duas vezes.
 ## O que está ausente de propósito
 
 - **O iframe `<noscript>`** das instruções do Google. Ele mede usuários cujo browser não roda
-  JavaScript — e esse usuário aqui não recebe app nenhum: não há nada para medir.
+  JavaScript, e esse usuário aqui não recebe app nenhum: não há nada para medir.
 - **Helpers de Consent Mode.** Consentimento é decisão de produto com peso legal; a v1 não o
   embrulha. Um banner de consentimento feito com o SDK pode empurrar as atualizações como eventos
   comuns de dataLayer via `Track` enquanto isso.

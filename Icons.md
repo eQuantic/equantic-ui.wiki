@@ -26,7 +26,7 @@ Glyph(LucideIcons.Check, size: 20)
 ```
 
 Sizes are the §07 whitelist (16 / 20 / 24 / 32). For a size off that list, `Vector(glyph, size)`
-draws the same paths without the icon contract — and `Vector(glyph, size, height: h)` gives a
+draws the same paths without the icon contract, and `Vector(glyph, size, height: h)` gives a
 non-square figure its own aspect (since 0.2.0-preview.28; a diagram's connector was the case). `Icon(...)` is the factory for the framework's own
 curated `Icons` enum. See [DeclarativeSurface](DeclarativeSurface) for why the two have different
 names.
@@ -88,7 +88,7 @@ you need a handful of icons and have a choice, a smaller set costs less to carry
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
 
-An icon is one path in one tint. A LOGO is several shapes, each in the colour its designer chose —
+An icon is one path in one tint. A LOGO is several shapes, each in the colour its designer chose,
 that is `Drawing`, and it is the node you point at a file.
 
 Put the file in the app's `Assets` folder and it becomes a typed member:
@@ -98,7 +98,7 @@ Put the file in the app's `Assets` folder and it becomes a typed member:
 column.Add(new Drawing(Vectors.Mark, width: 240, label: "eQuantic"));
 ```
 
-The reading happens at **build time** — nothing reads a file at runtime on either target, because a
+The reading happens at **build time**: nothing reads a file at runtime on either target, because a
 browser cannot and a native app would be carrying its artwork twice. A typed member rather than a
 path string, for the same reason the rest of this SDK generates surfaces: `Vectors.Mark` is a
 compile error when it is wrong, and `Drawing("mark.svg")` is a blank space at runtime.
@@ -106,7 +106,7 @@ compile error when it is wrong, and `Drawing("mark.svg")` is a blank space at ru
 One number keeps the **artwork's own aspect** (an icon defaults to a square because that is what an
 icon is; a squashed logo is a wrong logo). Give both to letterbox or stretch deliberately.
 
-**Tinting.** A shape the file left as `currentColor` is the artwork asking to be tinted — pass
+**Tinting.** A shape the file left as `currentColor` is the artwork asking to be tinted, so pass
 `tint:` and it follows, while every shape that chose its own colour ignores it. On the web the word
 `currentColor` reaches the markup and the tint is set as CSS `color`, so the cascade can answer it;
 on Photon each shape is rasterized and painted in its own colour.
@@ -121,7 +121,7 @@ new Drawing(Vectors.Mark, 240, tint: theme.TextPrimary)   // the monochrome half
 `fill`, `stroke`, `stroke-width`, `fill-rule`, the three opacities, the same properties written in
 a `style` attribute, and colours as `#rgb` / `#rrggbb` / `#rrggbbaa` / `rgb()` / `rgba()` / `none` /
 `currentColor` / the basic names. Dropped, deliberately: gradients, patterns, `clipPath`, `mask`,
-`filter`, `use`, `image` and `text` — each needs a paint server this model has no room for, or a
+`filter`, `use`, `image` and `text`: each needs a paint server this model has no room for, or a
 font. Those shapes arrive MISSING rather than filled with a colour nobody chose, and the build says
 which file it skipped.
 

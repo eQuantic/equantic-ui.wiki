@@ -3,15 +3,16 @@
 > 🌐 This page in: English · **[Português](VisualEditor-pt-BR)**
 
 A first-party VS Code extension that turns the SDK into a **visual** development environment: a
-screen renders beside the file that produces it, from the buffer you are typing in, and every
-rendered element knows which C# expression built it.
+screen renders beside the file that produces it, from the buffer you are typing in, every rendered
+element knows which C# expression built it, and selecting one shows — and edits — that expression.
 
 The preview is the **real** web realizer running the **real** compiled module. It is not a lookalike,
 and that is the point: a preview that renders is evidence the page renders. Nothing new draws pixels.
 
-> **Status.** The design host and the identity mechanism ship and are covered by tests. The extension
-> itself is early — it is built from source, not installed from the Marketplace, and only the preview
-> and the source-span identity are in place. Editing from the canvas is ahead. Track E in the
+> **Status.** The preview, the identity mechanism, selection, the property inspector and the three
+> structural gestures (insert, move, remove) are in place and covered — by unit tests against a real
+> project compilation, and by an integration suite that runs inside a real VS Code. The extension is
+> still built from source rather than installed from the Marketplace. Track E in the
 > [Roadmap](Roadmap) has the milestones.
 
 ## The design host
@@ -43,6 +44,11 @@ throws, which arrives on screen as a blank frame with nothing to explain it.
 The host refuses to start if the reference list is empty, rather than compiling against an incomplete
 model. That failure is otherwise invisible: without the semantic model, named arguments are emitted in
 syntactic order, and the screen renders with its values in the wrong slots and no error anywhere.
+
+**A screen is rarely one file.** A shell, a row, a data helper — so the extension sends every C#
+buffer the editor currently holds, not only the active one, and the host overlays all of them onto the
+compilation before it compiles. Otherwise the preview would show you the last saved version of
+everything except the file you happen to be typing in.
 
 ## Design mode: a node remembers the C# that built it
 
@@ -83,6 +89,104 @@ Design mode is **off** by default and never on in an SDK build: the wrapper is r
 shipping it would put a design tool's concern in every user's bundle. A production render contains no
 `data-eq-origin` at all, and the SSR/hydration fingerprint test pins that.
 
+## What a node *is*, before what may be done to it
+
+*Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="record OriginTier" src="src/eQuantic.UI.Design" -->
+
+An origin says where a node came from. It does not say whether that place can be edited, and treating
+the two as one question is how a visual editor corrupts a file. A row built five hundred times inside
+a `foreach` has one source site and no separate existence; a node returned by a helper method is
+written somewhere else entirely. "Delete this row" is wrong for both.
+
+So every selected node is classified, by walking Roslyn's ancestors from the origin's position:
+
+| Tier | Where it is written | What the canvas offers |
+|---|---|---|
+| `literal` | Unconditionally, in the `Build` being previewed | everything, including structural edits |
+| `derived` | Inside a loop, a conditional or a callback | select, inspect, edit properties |
+| `foreign` | Another member, a local function, or another file | select, inspect, and jump to where it is written |
+
+A local function counts as its own member here, because a node built there is written once and reached
+by a call — exactly like a helper method.
+
+**Every refusal explains itself before the affordance is drawn**, never after it is clicked:
+
+> Built inside a loop — every repetition comes from this one expression, so there is no single row to
+> move or delete.
+
+> Built by `PaymentRow()`, not by `Build()`.
+
+The distinction that matters in practice: **understanding is not fenced, only writing is.** The editor
+opens code that already exists, and real code splits itself across helper methods and files. Selecting,
+inspecting and editing a property work wherever the node was written, including in another file, which
+is why the host is sent every open buffer. Structural insertion is what stays inside the declarative
+form.
+
+## The inspector
+
+*Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="record NodeProperty" src="src/eQuantic.UI.Design" -->
+
+Selecting an element opens a docked panel, in the editor's own chrome, listing what the component
+takes: each property's type, the doc comment read off the source symbol, and how it is currently
+written — as an argument, in an object initializer, or not at all.
+
+Edits are written back as **C# source**, because the file is C#. An enum offers its members as a list
+rather than a text box; everything else is a value you type, and `12`, `"Save"` and
+`Variant.Secondary` are all just expressions.
+
+Three things keep that honest:
+
+- **It is compiled before it is offered.** A candidate edit is parsed and bound, and a refusal quotes
+  the compiler: *That would not compile: CS0117 …*.
+- **It goes through `WorkspaceEdit`,** never a file write. The change lands in the document's own undo
+  stack, so one Ctrl+Z reverses the whole gesture and an unsaved buffer stays unsaved.
+- **It never rewrites the form the file is written in.** A component's init-only members — `Button`'s
+  `Loading`, `FlexNode`'s `Width` — are reachable only through an object initializer, and the factory
+  surface exists precisely so nobody writes one. On a factory call the honest answer is "not from here,
+  and here is why", which beats silently turning `Button("Save")` into `new Button("Save") { … }`
+  behind the author's back.
+
+The panel also descends **one** level, into a value an argument carries — `style.Padding`, where
+`style` is the argument and `Padding` a member of the `BoxStyle` written into it. Without that it would
+offer a `Box`'s `gap` and nothing anyone came for: padding, background and corner radius are not on the
+node at all.
+
+## Arranging: insert, move, remove
+
+*Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="public EditResult InsertChild" src="src/eQuantic.UI.Design" -->
+
+Structural gestures are fenced to the **declarative** form — a `children: [ … ]` collection
+expression:
+
+```csharp
+Column(gap: Space.S4, children: [
+    Text("Total", TypeRole.LabelM, context.Theme.TextSecondary),
+    Text(total, TypeRole.TitleM, context.Theme.TextPrimary),
+])
+```
+
+That list is the only shape an insertion can be spliced into safely: its elements have real spans, so
+a new one goes between two of them without touching anything else. A container built with statements
+(`var column = new Column(); column.Add(…);`) is dataflow, not a list, and rearranging it is a
+different problem. The panel asks first and says so rather than offering a control that refuses.
+
+- **Insert** comes from a palette derived from the factory surface itself, so a new component appears
+  in it without anyone maintaining a list. Every entry is proven to compile where it lands — a test
+  inserts each one into a real list and fails on any that would not.
+- **Move** swaps two elements and leaves everything *between* them exactly where it is: the comma, the
+  newline, the indentation. Rewriting the list from its element texts would be simpler and would
+  silently discard a comment someone left between two children. One imperfection remains, and it is
+  named rather than hidden: a comment written *above* a child stays with the position, not with the
+  child.
+- **Remove** takes the element and exactly **one** separator. The element alone leaves a stray comma;
+  both leave a hole.
+
+Neither move nor remove is offered where it means nothing: a node that is not an element of a list has
+no order to be moved within, so the controls are hidden rather than disabled — there is nothing to
+explain about an arrangement that does not exist.
+
+Each gesture is a single `WorkspaceEdit`, so each is one undo.
+
 ## Running it today
 
 The extension is built from source and points at the design host in the same checkout:
@@ -96,10 +200,17 @@ built once — the preview stands on an ordinary build's output (the reference l
 `wwwroot/_equantic/runtime.js`), so "build the project once" is the honest instruction when a piece is
 missing.
 
+The preview's own controls live in the editor title bar, contributed as ordinary commands, so they
+inherit the theme and the icon set like any other editor action: the pointer starts and stops
+inspecting, and a restart is there for when the host has to be brought back.
+
 ## What it does not do yet
 
-- **No editing from the canvas.** Selection and inspection come first; property write-back and the
-  component palette are the phases after.
+- **No dragging on the canvas.** Reordering is done from the panel; a drag gesture over the rendered
+  elements is ahead.
+- **`Grid` and `Stack` need their own gesture.** A Grid's columns are tracks whose addition re-flows
+  every child, and a Stack's list order is paint order — neither is the "insert a sibling" gesture the
+  other containers share.
 - **No native preview.** Identity is already solved on Photon (`LayoutNode` carries the node, absolute
   bounds and a stable path); only getting frames into a webview is missing.
 - **No `[ServerAction]` calls.** Action ids come from a startup assembly scan, so an ad-hoc preview

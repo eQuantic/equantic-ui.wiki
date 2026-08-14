@@ -20,7 +20,7 @@ graph LR
   F --> G
 ```
 
-*The diagram above is a ```` ```mermaid ```` fence — GitHub draws it here, and the documentation site draws the SAME fence through the SDK's own [Mermaid](Mermaid) component.*
+*The diagram above is a ```` ```mermaid ```` fence: GitHub draws it here, and the documentation site draws the SAME fence through the SDK's own [Mermaid](Mermaid) component.*
 
 ### Core Principles
 

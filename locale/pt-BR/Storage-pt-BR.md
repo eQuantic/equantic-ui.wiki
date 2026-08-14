@@ -3,7 +3,7 @@
 > 🌐 Esta página em: **[English](Storage)** · Português
 
 Uma assinatura sobre o armazenamento nativo de cada plataforma. Um app escreve o mesmo C# em todo
-lugar, e o valor aterrissa onde aquela plataforma já guarda esse tipo de coisa — então o backup dela,
+lugar, e o valor aterrissa onde aquela plataforma já guarda esse tipo de coisa, então o backup dela,
 a migração dela e a desinstalação dela se comportam como o usuário espera, sem o framework inventar
 ou empacotar nada.
 
@@ -76,7 +76,7 @@ nunca enquanto constrói.
 
 É também por isso que armazenamento sozinho não consegue lembrar um tema sem piscar: o servidor pinta
 primeiro e o `localStorage` não é algo que ele possa ver. Esse problema específico quer um cookie,
-porque o requisito não é "lembrar" e sim "contar ao servidor" — e o framework já cuida disso, para
+porque o requisito não é "lembrar" e sim "contar ao servidor", e o framework já cuida disso, para
 que um app não precise. Veja [ServerIntegration](ServerIntegration#useinitialthememode).
 
 ## Falhas respondem, nunca lançam

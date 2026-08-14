@@ -184,7 +184,7 @@ options.ConfigureHtmlShell(shell =>
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
 
-Every response the app sends — pages, Server Actions, static bundles, even the 404 — carries
+Every response the app sends (pages, Server Actions, static bundles, even the 404) carries
 `x-powered-by: eQuantic.UI`. It installs itself: `AddUI` registers a startup filter, so no
 Program.cs mentions it. The value is the name alone (a version in a response header is a gift to
 vulnerability scanners), and it never overwrites an `x-powered-by` something else already set.
@@ -471,7 +471,7 @@ this existed.
 
 **It does not draw.** `PreparePageAsync` runs the same code the shell runs minus the markup: a
 client navigation has the component already and builds the tree itself, so HTML rendered here would
-be HTML thrown away. Affordable once per navigation, and not at all once per hovered link — which is
+be HTML thrown away. Affordable once per navigation, and not at all once per hovered link, which is
 what the next section is about.
 
 ### A hovered link arrives warm
@@ -486,18 +486,18 @@ Measured on this wiki's own site, on a large document: **172 ms → 28 ms** to t
 Three things had to be true, and two of them were quietly false for a long time:
 
 - **A link has to invite it.** The router has warmed routes on hover since it was written, gated on
-  `data-prefetch`, and nothing in the framework ever marked a link — dead code, and every navigation
+  `data-prefetch`, and nothing in the framework ever marked a link: dead code, and every navigation
   paid for everything at click time. App-internal destinations carry it now; an absolute URL is
   somebody else's server and does not.
 - **The warmed answer has to be FOUND.** Measured first, and the warmed navigation came out *slower*
   than the cold one: the hover stored the payload under a string and the click looked it up with a
-  URL object. A cache nobody hits is worse than no cache — it costs the request it was there to
+  URL object. A cache nobody hits is worse than no cache, because it costs the request it was there to
   save, and it looks like it is working.
 - **The router asks once per link** and swallows failures, so the worst case is work the click was
   about to do anyway, done slightly earlier.
 
 What remains is the page's own build. On a big document that is most of the time, and no framework
-lever shortens it — the content decides.
+lever shortens it: the content decides.
 
 ### A page that found nothing (`IHandleStatus`)
 

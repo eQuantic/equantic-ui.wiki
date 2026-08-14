@@ -10,8 +10,8 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
 ## Camadas de tokens (§01–§09)
 
 - **Cores**: toda cor é um `ColorToken` par claro/escuro; componentes nunca guardam cores cruas.
-  Variantes interativas resolvem cinco sub-tokens (`Base`, `OnBase`, `Pressed` — um token real, não
-  uma sobreposição —, `Subtle`, `OnSubtle`). Desabilitado não é uma cor: é um grupo com 38% de
+  Variantes interativas resolvem cinco sub-tokens (`Base`, `OnBase`, `Pressed`, que é um token real e não
+  uma sobreposição, `Subtle`, `OnSubtle`). Desabilitado não é uma cor: é um grupo com 38% de
   opacidade.
 - **Escala tipográfica**: dirigida por papéis (`Display` … `BodyM`, `Caption`, `Label`) com clamps
   de Dynamic Type por papel, mais a **ponta densa** onde todo chrome de desktop vive: `TitleSmall`
@@ -21,11 +21,11 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   uma toolbar e uma barra de status vivem todas abaixo dela, e sem esses degraus cada uma sai um
   quinto grande demais. Um estilo também carrega sua **face**: `TypeStyle.Mono` seleciona a
   monoespaçada (a do próprio sistema, SF Mono num Mac), e `TypeStyle.Italic` o corte inclinado
-  (desde a 0.2.0-preview.28 — um EIXO, então negrito itálico e código itálico existem os dois), que
+  (desde a 0.2.0-preview.28 é um EIXO, então negrito itálico e código itálico existem os dois), que
   o medidor, o rasterizador e o cache de raster honram porque já chaveiam pelo estilo.
 - **Caixas de linha seguem o tamanho**: `TypeStyle.WithSize(size)` escala a altura de linha na
   mesma proporção (o `line-height` sem unidade do CSS), e `TypeStyle.OfSize(size, weight)` deriva
-  uma no 1.25× tipográfico. Remendar só o tamanho deixa um glifo maior na caixa antiga — é assim
+  uma no 1.25× tipográfico. Remendar só o tamanho deixa um glifo maior na caixa antiga, e é assim
   que uma descendente termina fora da linha dela.
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
   (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (whitelist §07 16/20/24/32;
@@ -44,7 +44,7 @@ Large 48→40, XLarge 56→48), e a escada de seleção também (`SwitchWidth`/`
 de inflar**: o mínimo do §08 é um contrato de dedo, e numa toolbar de botões de 26dp aquelas
 margens invisíveis se sobreporiam umas às outras.
 
-Ela chega aos componentes por `ComponentContext.Density`, a mesma porta pela qual o tema chega —
+Ela chega aos componentes por `ComponentContext.Density`, a mesma porta pela qual o tema chega,
 então nenhuma assinatura de `Build` mudou. Quem decide é o alvo: o shell do macOS diz `Compact`; o
 boot do web lê `(pointer: fine)`.
 
@@ -79,7 +79,7 @@ byte-idênticos por literais cross-pinadas nas duas suítes de teste.
 
 ## Pipeline de ícones (spec A10)
 
-Um enum `Icons` curado (23 glifos e crescendo — `Menu`, o gatilho de navegação do shell compacto,
+Um enum `Icons` curado (23 glifos e crescendo: `Menu`, o gatilho de navegação do shell compacto,
 chegou na 0.2.0-preview.26) com os dados de path vivendo **uma vez** no `IconRegistry` em C#
 (máscaras alpha de path única 24×24): o web emite `<svg fill="currentColor">` inline (o tom monta
 no token de cor exatamente como o texto faz), o lado TS consome o módulo gerado, e o futuro atlas

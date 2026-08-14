@@ -3,13 +3,13 @@
 > 🌐 This page in: English · **[Português](Forms-pt-BR)**
 
 A form in eQuantic.UI is a **model**, not a widget. The values, the flags, the rules, the errors and
-the one submit that is allowed to be in flight all live in `eQuantic.UI.Primitives` — pure logic,
-zero dependencies, **no pixels** — and the components on top of it only know which of the two owns
+the one submit that is allowed to be in flight all live in `eQuantic.UI.Primitives`, pure logic with
+zero dependencies and **no pixels**, and the components on top of it only know which of the two owns
 what.
 
 > **Why a model layer at all?** Because a form is mostly arithmetic about state: whether an error
 > may be shown yet, whether anything is unsaved, whether a second click may submit again. Wire that
-> into a widget and it can only be tested by clicking. Keep it here and it is tested by asserting —
+> into a widget and it can only be tested by clicking. Keep it here and it is tested by asserting,
 > and the same C# runs on the server, in the browser through its transpiled twin, and in a native
 > window.
 
@@ -58,14 +58,14 @@ different questions:
 
 The consequence is the timing you can watch in the sample: type a broken address and nothing turns
 red, leave the field and it does, fix it and the red goes on the keystroke that fixes it. A
-server-rendered form arrives **quiet** for the same reason — every rule has already run, and nobody
+server-rendered form arrives **quiet** for the same reason: every rule has already run, and nobody
 has touched anything yet.
 
 ```csharp
 var email = form.Field("email")!;
 form.Set("email", "ana@");
-email.Error;          // "Enter a valid email address." — computed immediately
-email.VisibleError;   // null — the caret is still in the box
+email.Error;          // "Enter a valid email address.", computed immediately
+email.VisibleError;   // null, the caret is still in the box
 form.Touch("email");
 email.VisibleError;   // "Enter a valid email address."
 ```
@@ -76,7 +76,7 @@ email.VisibleError;   // "Enter a valid email address."
 
 `Required`, `MinLength`, `MaxLength`, `Email`, `Range`, `Matches`, and `Custom` for the one this
 list does not have. Every rule **but `Required` passes on an empty value**: a field that is optional
-and blank is not badly formatted, it is absent — and "Enter a valid email" under an empty optional
+and blank is not badly formatted, it is absent, and "Enter a valid email" under an empty optional
 box is the most common false alarm in form validation.
 
 A rule is a predicate and its message, which is what lets it cross to the browser at all:
@@ -98,7 +98,7 @@ form.Add("slug", rules: [Rules.Custom("Lowercase letters and dashes only.",
 Real forms have more than one path through them, and conditional validation arrives as two
 composable pieces rather than a second engine.
 
-**`Rules.When`** makes any rule conditional — it wraps, so every rule above is conditional for
+**`Rules.When`** makes any rule conditional: it wraps, so every rule above is conditional for
 free. While the condition is false the rule holds *vacuously*: nothing was asked, so the field goes
 quiet instead of keeping the last answer it gave.
 
@@ -121,7 +121,7 @@ if (_form.Field("phone") is { Relevant: true })
     card.Add(new FormInput(_form, "phone", "Phone"));
 ```
 
-A condition reads whatever it closes over. When that is another **field**, nothing more is needed —
+A condition reads whatever it closes over. When that is another **field**, nothing more is needed:
 changing any value re-runs every other field's rules. When it is state the form does not own (a
 checkbox on the page, a plan chosen on an earlier step), the page says so with `Revalidate()`:
 
@@ -140,7 +140,7 @@ card.Add(new Checkbox(_callMe, () => SetState(() =>
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormInput" src="src/eQuantic.UI.Components" -->
 
 Two components bind the model to pixels, and they are deliberately thin. `FormInput` owns three
-wires and nothing else — typing calls `Set`, leaving calls `Touch`, and what it draws is
+wires and nothing else: typing calls `Set`, leaving calls `Touch`, and what it draws is
 `VisibleError`. `FormSubmit` reads the controller for everything else.
 
 ```csharp
@@ -156,7 +156,7 @@ actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset()
 
 The submit button stays **pressable while the form is invalid**, and that is a choice worth
 defending: a disabled submit is the most common way to make a form feel broken, because the field
-that is wrong is usually one the user never visited. Pressing it is what reveals the answer —
+that is wrong is usually one the user never visited. Pressing it is what reveals the answer,
 `SubmitAsync` touches every field first.
 
 ---
@@ -182,7 +182,7 @@ private readonly FormController _form = SignUpForm.Create();   // generated
 
 The reading happens at **build time**, and it has to: DataAnnotations validates by REFLECTION,
 which is exactly what the transpiler cannot carry into a browser. What gets emitted is ORDINARY
-calls to the same `Rules` above — there is no second validation engine, so the generated form and
+calls to the same `Rules` above, so there is no second validation engine, so the generated form and
 a hand-written one are the same object. A model can adopt the bridge without the page changing,
 and a form can **outgrow** it without a rewrite:
 
@@ -195,7 +195,7 @@ public FormScreen()
 ```
 
 Fields are named after the PROPERTY (`"Email"`), which is also what a server's model state reports
-— so `ApplyServerErrors` lands on the right field with nothing in between.
+so `ApplyServerErrors` lands on the right field with nothing in between.
 
 **Carried**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (both bounds),
 `Range`, `RegularExpression` and `Compare`. `ErrorMessage` wins over the rule's own message,
@@ -212,7 +212,7 @@ automatically a form.
 `SubmitAsync` gives the caller three guarantees it would otherwise re-implement on every page: an
 invalid form never reaches the handler (every error is revealed instead), a second submit is
 refused while the first is in flight (the double click that charges a card twice), and a throw
-becomes `SubmitError` rather than an unhandled exception — the network failing is a thing forms do,
+becomes `SubmitError` rather than an unhandled exception, because the network failing is a thing forms do,
 not a crash.
 
 Client-side rules are a courtesy. The validation that counts runs where the data lives, and

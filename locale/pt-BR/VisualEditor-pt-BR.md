@@ -4,15 +4,17 @@
 
 Uma extensão de primeira parte para o VS Code que transforma o SDK num ambiente de desenvolvimento
 **visual**: uma tela renderiza ao lado do arquivo que a produz, a partir do buffer que você está
-digitando, e cada elemento renderizado sabe qual expressão C# o construiu.
+digitando, cada elemento renderizado sabe qual expressão C# o construiu, e selecionar um mostra — e
+edita — essa expressão.
 
 O preview é o realizador web **real** rodando o módulo compilado **real**. Não é um sósia, e é esse o
 ponto: um preview que renderiza é prova de que a página renderiza. Nada novo desenha pixels.
 
-> **Estado.** O host de design e o mecanismo de identidade já saem e têm testes. A extensão em si está
-> no começo — ela é construída a partir do código, não instalada pelo Marketplace, e só o preview e a
-> identidade por span de código estão prontos. Editar pela tela vem depois. O Track E no
-> [Roadmap](Roadmap-pt-BR) tem os marcos.
+> **Estado.** O preview, o mecanismo de identidade, a seleção, o inspetor de propriedades e os três
+> gestos estruturais (inserir, mover, remover) estão prontos e cobertos — por testes de unidade contra
+> uma compilação de projeto real, e por uma suíte de integração que roda dentro de um VS Code de
+> verdade. A extensão ainda é construída a partir do código, não instalada pelo Marketplace. O Track E
+> no [Roadmap](Roadmap-pt-BR) tem os marcos.
 
 ## O host de design
 
@@ -45,6 +47,11 @@ O host se recusa a iniciar se a lista de referências estiver vazia, em vez de c
 modelo incompleto. Essa falha é invisível de outro jeito: sem o modelo semântico, argumentos nomeados
 são emitidos na ordem sintática, e a tela renderiza com os valores nos lugares errados e nenhum erro
 em canto nenhum.
+
+**Uma tela raramente é um arquivo só.** Um shell, uma linha, um helper de dados — então a extensão
+manda todo buffer C# que o editor tem aberto, não só o ativo, e o host sobrepõe todos eles na
+compilação antes de compilar. Do contrário o preview te mostraria a última versão salva de tudo,
+exceto do arquivo em que você por acaso está digitando.
 
 ## Modo de design: um nó lembra do C# que o construiu
 
@@ -87,6 +94,106 @@ emitido de verdade, e publicá-lo colocaria a preocupação de uma ferramenta de
 mundo. Um render de produção não contém nenhum `data-eq-origin`, e o teste de fingerprint de
 SSR/hidratação garante isso.
 
+## O que um nó *é*, antes do que se pode fazer com ele
+
+*Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="record OriginTier" src="src/eQuantic.UI.Design" -->
+
+Um origin diz de onde o nó veio. Ele não diz se aquele lugar pode ser editado, e tratar as duas coisas
+como uma pergunta só é como um editor visual corrompe um arquivo. Uma linha construída quinhentas
+vezes dentro de um `foreach` tem um único ponto no código e nenhuma existência separada; um nó
+devolvido por um método auxiliar está escrito em outro lugar inteiramente. "Apagar esta linha" está
+errado para os dois.
+
+Então todo nó selecionado é classificado, subindo os ancestrais do Roslyn a partir da posição do
+origin:
+
+| Nível | Onde está escrito | O que a tela oferece |
+|---|---|---|
+| `literal` | Incondicionalmente, no `Build` que está no preview | tudo, inclusive edições estruturais |
+| `derived` | Dentro de um laço, um condicional ou um callback | selecionar, inspecionar, editar propriedades |
+| `foreign` | Outro membro, uma função local, ou outro arquivo | selecionar, inspecionar, e pular para onde está escrito |
+
+Uma função local conta como membro próprio aqui, porque um nó construído nela é escrito uma vez e
+alcançado por uma chamada — exatamente como um método auxiliar.
+
+**Toda recusa se explica antes de o controle ser desenhado**, nunca depois de ser clicado:
+
+> Construído dentro de um laço — cada repetição vem desta mesma expressão, então não existe uma linha
+> única para mover ou apagar.
+
+> Construído por `PaymentRow()`, não pelo `Build()`.
+
+A distinção que importa na prática: **entender não é cercado, escrever é.** O editor abre código que
+já existe, e código real se divide em métodos auxiliares e em arquivos. Selecionar, inspecionar e
+editar uma propriedade funcionam onde quer que o nó tenha sido escrito, inclusive em outro arquivo — e
+é por isso que o host recebe todos os buffers abertos. A inserção estrutural é o que fica dentro da
+forma declarativa.
+
+## O inspetor
+
+*Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="record NodeProperty" src="src/eQuantic.UI.Design" -->
+
+Selecionar um elemento abre um painel encaixado, com a cara do próprio editor, listando o que o
+componente aceita: o tipo de cada propriedade, o comentário de documentação lido do símbolo de origem,
+e como ela está escrita agora — como argumento, num inicializador de objeto, ou de jeito nenhum.
+
+As edições voltam como **código C#**, porque o arquivo é C#. Um enum oferece seus membros numa lista
+em vez de uma caixa de texto; o resto é um valor que você digita, e `12`, `"Salvar"` e
+`Variant.Secondary` são todos só expressões.
+
+Três coisas mantêm isso honesto:
+
+- **É compilado antes de ser oferecido.** A edição candidata é analisada e vinculada, e a recusa cita
+  o compilador: *That would not compile: CS0117 …*.
+- **Passa por `WorkspaceEdit`,** nunca por escrita de arquivo. A mudança cai na pilha de undo do
+  próprio documento, então um Ctrl+Z reverte o gesto inteiro e um buffer não salvo continua não salvo.
+- **Nunca reescreve a forma em que o arquivo está escrito.** Os membros init-only de um componente — o
+  `Loading` do `Button`, o `Width` do `FlexNode` — só são alcançáveis por um inicializador de objeto, e
+  a superfície de factories existe justamente para ninguém escrever um. Numa chamada de factory a
+  resposta honesta é "daqui não, e eis o porquê", o que é melhor do que virar `Button("Salvar")` em
+  `new Button("Salvar") { … }` pelas costas de quem escreveu.
+
+O painel também desce **um** nível, para dentro de um valor que um argumento carrega — `style.Padding`,
+onde `style` é o argumento e `Padding` um membro do `BoxStyle` escrito nele. Sem isso ele ofereceria o
+`gap` de um `Box` e nada do que alguém veio buscar: padding, fundo e raio de canto não estão no nó.
+
+## Arrumar: inserir, mover, remover
+
+*Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="public EditResult InsertChild" src="src/eQuantic.UI.Design" -->
+
+Os gestos estruturais são cercados à forma **declarativa** — uma collection expression
+`children: [ … ]`:
+
+```csharp
+Column(gap: Space.S4, children: [
+    Text("Total", TypeRole.LabelM, context.Theme.TextSecondary),
+    Text(total, TypeRole.TitleM, context.Theme.TextPrimary),
+])
+```
+
+Essa lista é a única forma em que uma inserção pode ser emendada com segurança: os elementos dela têm
+spans de verdade, então um novo entra entre dois deles sem tocar em mais nada. Um contêiner construído
+com instruções (`var column = new Column(); column.Add(…);`) é fluxo de dados, não lista, e
+reorganizá-lo é outro problema. O painel pergunta antes e diz isso, em vez de oferecer um controle que
+recusa.
+
+- **Inserir** vem de uma paleta derivada da própria superfície de factories, então um componente novo
+  aparece nela sem ninguém manter lista. Toda entrada é provada compilar onde cai — um teste insere
+  cada uma numa lista real e falha em qualquer uma que não compilasse.
+- **Mover** troca dois elementos e deixa tudo o que está *entre* eles exatamente onde está: a vírgula,
+  a quebra de linha, a indentação. Reescrever a lista a partir dos textos dos elementos seria mais
+  simples e descartaria em silêncio um comentário que alguém deixou entre dois filhos. Sobra uma
+  imperfeição, e ela é dita em vez de escondida: um comentário escrito *acima* de um filho fica com a
+  posição, não com o filho.
+- **Remover** leva o elemento e exatamente **um** separador. Só o elemento deixa uma vírgula órfã; os
+  dois deixam um buraco.
+
+Nem mover nem remover são oferecidos onde não significam nada: um nó que não é elemento de uma lista
+não tem ordem em que ser movido, então os controles ficam escondidos em vez de desabilitados — não há
+nada a explicar sobre um arranjo que não existe.
+
+Cada gesto é um único `WorkspaceEdit`, então cada um é um undo.
+
 ## Rodando hoje
 
 A extensão é construída a partir do código e aponta para o host de design no mesmo checkout:
@@ -100,10 +207,17 @@ sido construído uma vez — o preview se apoia na saída de um build comum (a l
 SDK escreve, e o `wwwroot/_equantic/runtime.js`), então "construa o projeto uma vez" é a instrução
 honesta quando falta alguma peça.
 
+Os controles do preview ficam na barra de título do editor, contribuídos como comandos comuns, então
+herdam o tema e o conjunto de ícones como qualquer outra ação do editor: o ponteiro liga e desliga a
+inspeção, e um reinício está ali para quando o host precisar voltar.
+
 ## O que ainda não faz
 
-- **Não edita pela tela.** Seleção e inspeção vêm primeiro; escrever propriedades de volta e a paleta
-  de componentes são as fases seguintes.
+- **Não arrasta na tela.** Reordenar é feito pelo painel; um gesto de arrastar sobre os elementos
+  renderizados vem depois.
+- **`Grid` e `Stack` precisam de gesto próprio.** As colunas de um Grid são trilhas cuja adição
+  reflui todos os filhos, e a ordem da lista de um Stack é a ordem de pintura — nenhum dos dois é o
+  gesto de "inserir um irmão" que os outros contêineres compartilham.
 - **Sem preview nativo.** A identidade já está resolvida no Photon (`LayoutNode` carrega o nó, os
   limites absolutos e um caminho estável); falta só levar os quadros para dentro de um webview.
 - **Sem chamadas a `[ServerAction]`.** Os ids das ações vêm de uma varredura de assembly na

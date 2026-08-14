@@ -66,7 +66,7 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 - [Forms](Forms) - A form is a MODEL, not a widget: values, flags, rules, errors and the one in-flight submit live in Primitives, so the same C# runs on the server, in the browser twin and in a native window.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 - [Markdown](Markdown) - Markdown rendered as the design system: one parser on every side (SSR, Photon, browser twin), themed by the app's own IAppTheme.
-- [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself — no mermaid.js; ```mermaid fences in Markdown render natively.
+- [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself, with no mermaid.js; ```mermaid fences in Markdown render natively.
 
 ### 🏗️ Architecture & Concepts
 

@@ -163,20 +163,20 @@ new Text("", TypeRole.BodyM)
 ```
 
 Um `Link` em volta do `Text` inteiro faz o parágrafo todo virar um link. Uma `Row` de `Text`s quebra
-entre **runs** em vez de entre palavras, então uma frase com três spans de código quebra nos spans —
+entre **runs** em vez de entre palavras, então uma frase com três spans de código quebra nos spans,
 que é justamente por que ênfase mista precisa ser um `Text` com `Spans`. Entre esses dois, um link no
 meio da frase era inexpressável, e para prosa isso é a maioria dos parágrafos.
 
 Um run também pode ter TAMANHO diferente da prosa em volta: `StyleOverride` no run, a mesma válvula
 de escape que `Text.StyleOverride` é. Código inline em 13,5 dentro de um parágrafo 16 é o caso, e o
 run mantém a caixa de linha do parágrafo: definir a própria altura de linha abriria um vão acima e
-abaixo — isso é uma linha, não um run. *Desde 0.2.0-preview.15.*
+abaixo: isso é uma linha, não um run. *Desde 0.2.0-preview.15.*
 
 A FORMA é universal: um `NSAttributedString` da Apple carrega um atributo `.link` num intervalo, um
 `Spannable` do Android carrega um `URLSpan`. Um link inline é um run com um atributo em todo lugar, e
 não pode ser um nó separado, porque um nó separado é o que quebra a linha.
 
-O NOME segue a mesma regra. A Apple diz `link`, o Android diz `URLSpan`, o HTML diz `href` — então
+O NOME segue a mesma regra. A Apple diz `link`, o Android diz `URLSpan`, o HTML diz `href`, então
 `href` é a palavra de um alvo, e a camada abstrata não fala a língua de nenhum alvo (`Pressable`, não
 "Button"). É `Destination` tanto em `Link` quanto em `TextRun`: o que o valor É, que é uma rota ou uma
 URL, numa palavra que nenhum dos três alvos possui.
@@ -232,7 +232,7 @@ um visitante a outro.
 > **Precisa da 0.2.0-preview.14 para ser lido do `Build`.** Na preview.13 o runtime não exportava
 > `RouteValues`, então uma página que o nomeasse fora de `[ServerOnly]` morria na hidratação com
 > *"does not provide an export named 'RouteValues'"*, enquanto o SSR seguia respondendo 200 com
-> markup correto — que é por que parecia que nada estava errado. Ler de um prefetch `[ServerOnly]`
+> markup correto, que é por que parecia que nada estava errado. Ler de um prefetch `[ServerOnly]`
 > funciona nas duas.
 
 ## Entrando na árvore, e saindo dela
@@ -294,11 +294,11 @@ html.Should().Contain("R$ 19,99");
 Três passos, porque cada um faz uma coisa: `Lower(node, theme)` realiza a árvore, `.Render()`
 transforma o elemento realizado num `HtmlNode`, e `HtmlRenderer.RenderNode(...)` escreve esse nó como
 markup. Parar no `.Render()` te dá o nó, o que é útil quando a afirmação é sobre estrutura (`.Tag`,
-`.Attributes`) e não sobre texto — que é o que a maioria dos testes do próprio framework quer. Sem um
+`.Attributes`) e não sobre texto, que é o que a maioria dos testes do próprio framework quer. Sem um
 sink de estilo, os estilos ficam inline, que é o que se quer num teste: a forma de classe atômica é
 para a página, e afirmar sobre um hash de conteúdo é afirmar sobre um artefato de build.
 
 Duas coisas que isso compra além de velocidade. Um teste pode renderizar o MESMO nó nos dois
-realizers e comparar o que cada um fez com ele — que é como o contrato de paridade de layout é
+realizers e comparar o que cada um fez com ele, que é como o contrato de paridade de layout é
 mantido. E um componente que lança é pego pela fronteira, então uma subárvore quebrada falha o
 próprio assert em vez de levar a suíte junto.

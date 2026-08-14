@@ -35,7 +35,7 @@ MyApp/
 ├─ Pages/
 │  └─ HomePage.cs      # [Page("/")], a write-once StatefulComponent
 └─ Resources/
-   ├─ Strings.resx     # your strings — ordinary .NET resx, the only localization artifact
+   ├─ Strings.resx     # your strings: ordinary .NET resx, the only localization artifact
    ├─ Strings.pt-BR.resx
    └─ Strings.Designer.cs
 ```
@@ -43,7 +43,7 @@ MyApp/
 - **Pages** are classes with `[Page("/route")]`. SSR, hydration, client-side navigation, a true
   404 for unknown routes (declare `[Page("/404")]` to brand it), all wired.
 - **Two languages from birth.** The home page reads `Strings.Tagline` from the resx and renders a
-  `CultureSwitcher` — click Português and the page re-renders in place, `Contado {0} vezes.`
+  `CultureSwitcher`: click Português and the page re-renders in place, `Contado {0} vezes.`
   reformatting with the counter. Ship a third language by adding `Strings.fr.resx` and listing
   `fr` in `UseRequestLocalization`. See [Localization](Localization) for how the same class
   answers on the server, in the browser and in a native window.

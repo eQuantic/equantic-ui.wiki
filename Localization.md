@@ -3,7 +3,7 @@
 > 🌐 This page in: English · **[Português](Localization-pt-BR)**
 
 Multi-language in eQuantic.UI follows one law: the developer localizes with **what .NET itself
-offers** — `.resx`, the strongly-typed accessor, `CultureInfo` — and never sees a JavaScript
+offers**: `.resx`, the strongly-typed accessor, `CultureInfo`. It never sees a JavaScript
 catalog or a framework DSL. The full design (Track L: how `eqc` bridges `ResourceManager` into
 the browser, per-culture catalogs, the formatting subset, the honest fences) lives in the repo at
 `docs/I18N-PLAN.md`. This page documents what is **shipped today** and what is still design.
@@ -14,9 +14,9 @@ the browser, per-culture catalogs, the formatting subset, the honest fences) liv
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->
 
-Components never hardcode a user-facing string. Every built-in label — the toggle announcements a
+Components never hardcode a user-facing string. Every built-in label (the toggle announcements a
 screen reader hears ("Checked", "On"), the dismiss affordances, the search placeholder, the code
-editor's find bar — reads `SdkStrings`, a static class of properties (never consts: a const
+editor's find bar) reads `SdkStrings`, a static class of properties (never consts: a const
 crosses assemblies by VALUE, and inlined call sites would keep announcing the build machine's
 language after the seam learns cultures). The transpiled twins confirm the choke point survives on
 the web too: `eqc` emits static getters and the components reference them. When Track L lands, the
@@ -27,10 +27,10 @@ property bodies swap to the resx-backed accessor and no component changes.
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
 
 A GUI process launched from Finder carries no `LANG`/`LC_*`, so .NET starts invariant even on a
-pt-BR machine. The shells resolve the platform's locale truth before the first frame —
+pt-BR machine. The shells resolve the platform's locale truth before the first frame:
 `NSLocale.preferredLanguages[0]` as the UI culture and `currentLocale` as the format culture on
 Apple (the same split .NET models as `CurrentUICulture` vs `CurrentCulture`), `Locale.getDefault()`
-feeding both on Android — and `PhotonCultureController` copies the pair onto the process statics,
+feeding both on Android, and `PhotonCultureController` copies the pair onto the process statics,
 repainting on a later `Apply` exactly as the theme controller repaints on a mode flip. Because
 Photon runs real .NET with no transpilation, `ResourceManager` and satellite assemblies already
 work there: a native app localizes today with ordinary resx.
@@ -39,9 +39,9 @@ work there: a native app localizes today with ordinary resx.
 
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
-Track L's M0: an app writes localization exactly as any .NET app does — a `Resources/Strings.resx`
-plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`
-— and the page answers in the request's culture on BOTH halves of the web target.
+Track L's M0: an app writes localization exactly as any .NET app does: a `Resources/Strings.resx`
+plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`,
+and the page answers in the request's culture on BOTH halves of the web target.
 
 ```mermaid
 sequenceDiagram
@@ -58,35 +58,35 @@ sequenceDiagram
 The pieces, mirroring the theme bridge shape for shape:
 
 - **`eqc` rewrites accessors, never inlines them.** `Strings.Hero_Title` compiles to
-  `$eq.str("Strings", "Hero.Title")` — inlining would bake the build machine's culture into the
+  `$eq.str("Strings", "Hero.Title")`, because inlining would bake the build machine's culture into the
   bundle. Detection is by SHAPE (the Designer's static `ResourceManager` + `Culture` properties),
   so any resx anywhere in the project works, whatever the developer named it.
 - **The build emits catalogs from the keys the app actually uses.**
   `wwwroot/_equantic/strings/neutral.json` plus one `{culture}.json` per authored variant, each
-  FLATTENED against the .NET fallback chain at emit time — the server picks a file, it never merges.
+  FLATTENED against the .NET fallback chain at emit time: the server picks a file, it never merges.
 - **The server inlines the answer.** `UseRequestLocalization` (the APP wires negotiation, the SDK
   only reads what the middleware set) drives `<html lang>` and a `window.__EQ_CULTURE__ =
   { name, formatName, strings }` shell slot; boot installs it BEFORE hydration, so the client
   resolves exactly the strings the server rendered.
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
-  format specifiers and arity drift against the neutral resx — the M0 subset of the plan's D7.
+  format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
 
-### Switching language re-renders — it never reloads
+### Switching language re-renders, it never reloads
 
 *Since **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
 
-`ICultureController` is the app's hand on the LANGUAGE — the `IThemeController` shape, resolved
+`ICultureController` is the app's hand on the LANGUAGE, in the `IThemeController` shape, resolved
 by interface name, so a component offering a switcher never learns which target answered. It
 speaks BCP-47 **names**, never `CultureInfo`: the contract crosses to a browser where no such
 type exists, and a name is the one currency .NET, the web and both mobile platforms share.
 
-- **Web**: `setCulture` fetches the culture's catalog only when it is not already in memory —
+- **Web**: `setCulture` fetches the culture's catalog only when it is not already in memory,
   picking the file the way the SERVER picks it (exact → parents → neutral; the chain was
-  flattened at build, so the lookup stays flat) — swaps it, and re-renders through the same
+  flattened at build, so the lookup stays flat), swaps it, and re-renders through the same
   scheduler `SetState` uses. State survives; only changed text is touched. The switch also
   outlives the page: the controller writes ASP.NET's **own** culture cookie, in ASP.NET's own
   format, so the next request arrives already translated.
-- **Native**: `PhotonCultureController` realizes the same interface — the process statics change
+- **Native**: `PhotonCultureController` realizes the same interface: the process statics change
   and the window repaints.
 - **`CultureSwitcher`** is the built-in surface: a segmented control for two or three languages,
   a menu beyond that, lighting the active option by exact name then by language part (a page
@@ -105,14 +105,14 @@ new CultureSwitcher([
 *Since **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="FormatSubset" -->
 
 `{0:C2}` written once in C# prints **R$ 1.234,50** on a pt-BR page and **1234,50 €** on an es one
-— SSR and client agreeing character for character, and a culture switch re-formats live with the
+with SSR and client agreeing character for character, and a culture switch re-formats live with the
 strings. The D7 subset: `N`/`F`/`P`/`C`/`D`/`E` with precision, the standard date/time letters,
 custom digit and date pictures, and the bare `{0}` (which is NOT invariant in .NET, and now is
 not in the browser either).
 
 The proof is the method: the pinned fixture is **generated from real .NET**
 (`value.ToString(spec, culture)`, three cultures chosen to disagree) and the transpiled runtime
-must reproduce it exactly. That direction caught every divergence at build time — Intl rounds
+must reproduce it exactly. That direction caught every divergence at build time. Intl rounds
 midpoints away from zero where .NET banks them, so the formatter pre-rounds with the banker's
 helper; Intl's presets drop en-US's short date to a two-digit year, so each culture's **own
 patterns** travel in its catalog as `$`-facts beside the strings, with the ISO currency code
@@ -125,14 +125,14 @@ the build instead of throwing for Brazilian readers only.
 
 Scope, stated plainly: the exact-agreement promise covers the cultures the app SHIPS. A culture
 negotiated at runtime with no authored catalog degrades to neutral strings and neutral (invariant)
-formats — deterministic, never browser-dependent.
+formats, deterministic and never browser-dependent.
 
 ### Two cultures in one window
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class WindowCultureTests" src="tests/eQuantic.UI.Native.Engine.Tests" -->
 
 The web half of this story is a request: one culture in, SSR and hydration agreeing. A window has
-no request, so a switch there has three joints the web never has — the platform decides the initial
+no request, so a switch there has three joints the web never has: the platform decides the initial
 locale, someone copies it onto .NET's statics, and the tree has to REBUILD for the change to reach
 pixels.
 
@@ -157,7 +157,7 @@ way), and with `--culture pt-BR` it shows Marcado, Ativado, Planilha beside R$ 1
 
 `dotnet new equantic-app` now scaffolds what this page preaches: a `Resources/Strings.resx` with
 its `pt-BR` satellite and the ordinary Designer accessor, a `CultureSwitcher` on the home page,
-and the whole story in one line — `string.Format(Strings.CountedTimes, _count)`. A developer's
+and the whole story in one line, `string.Format(Strings.CountedTimes, _count)`. A developer's
 first project answers in two languages before they have written any code, which is the cheapest
 moment to learn that UI strings never get hardcoded. See [Getting Started](GettingStarted) for
 the full scaffold.
@@ -166,7 +166,7 @@ the full scaffold.
 
 Satellites under NativeAOT are no longer a question: an executable harness
 (`scripts/verify-aot-satellites.sh`) publishes a native binary against the component library and
-refuses to pass unless en/pt-BR/es all answer with the TRANSLATION — a dropped satellite does not
+refuses to pass unless en/pt-BR/es all answer with the TRANSLATION, because a dropped satellite does not
 crash, it silently answers English, so the check compares against expected translations.
 
 Still ahead: per-page catalog splitting, plural forms beyond two, and `IHandleMetadata` re-running

@@ -3,12 +3,12 @@
 > 🌐 Esta página em: **[English](Forms)** · Português
 
 Um formulário no eQuantic.UI é um **modelo**, não um widget. Os valores, as flags, as regras, os
-erros e o único submit que pode estar em voo vivem todos em `eQuantic.UI.Primitives` — lógica pura,
-zero dependências, **sem pixels** — e os componentes por cima só sabem qual dos dois é dono de quê.
+erros e o único submit que pode estar em voo vivem todos em `eQuantic.UI.Primitives`, lógica pura com
+zero dependências e **sem pixels**, e os componentes por cima só sabem qual dos dois é dono de quê.
 
 > **Por que uma camada de modelo?** Porque um formulário é quase todo aritmética sobre estado: se um
 > erro já pode ser mostrado, se há algo por salvar, se um segundo clique pode submeter de novo.
-> Costure isso num widget e só dá para testar clicando. Mantenha aqui e testa-se afirmando — e o
+> Costure isso num widget e só dá para testar clicando. Mantenha aqui e testa-se afirmando, e o
 > mesmo C# roda no servidor, no browser pelo gêmeo transpilado, e numa janela nativa.
 
 ---
@@ -56,14 +56,14 @@ duas perguntas diferentes:
 
 A consequência é o timing que dá para ver no sample: digite um endereço quebrado e nada fica
 vermelho, saia do campo e fica, corrija e o vermelho some na tecla que corrige. Um formulário
-renderizado no servidor chega **calado** pelo mesmo motivo — toda regra já rodou, e ninguém tocou em
+renderizado no servidor chega **calado** pelo mesmo motivo: toda regra já rodou, e ninguém tocou em
 nada ainda.
 
 ```csharp
 var email = form.Field("email")!;
 form.Set("email", "ana@");
-email.Error;          // "Enter a valid email address." — calculado na hora
-email.VisibleError;   // null — o cursor ainda está na caixa
+email.Error;          // "Enter a valid email address.", calculado na hora
+email.VisibleError;   // null, o cursor ainda está na caixa
 form.Touch("email");
 email.VisibleError;   // "Enter a valid email address."
 ```
@@ -74,7 +74,7 @@ email.VisibleError;   // "Enter a valid email address."
 
 `Required`, `MinLength`, `MaxLength`, `Email`, `Range`, `Matches`, e `Custom` para aquela que esta
 lista não tem. Toda regra **menos `Required` passa num valor vazio**: um campo opcional em branco
-não está mal formatado, está ausente — e "Digite um e-mail válido" embaixo de uma caixa opcional
+não está mal formatado, está ausente, e "Digite um e-mail válido" embaixo de uma caixa opcional
 vazia é o alarme falso mais comum em validação de formulário.
 
 Uma regra é um predicado mais a mensagem dela, e é isso que a deixa cruzar para o browser:
@@ -96,7 +96,7 @@ form.Add("slug", rules: [Rules.Custom("Lowercase letters and dashes only.",
 Formulário de verdade tem mais de um caminho por dentro, e a validação condicional chega como duas
 peças que se compõem, não como um segundo motor.
 
-**`Rules.When`** torna qualquer regra condicional — ela envolve, então toda regra acima já é
+**`Rules.When`** torna qualquer regra condicional: ela envolve, então toda regra acima já é
 condicional de graça. Enquanto a condição é falsa a regra vale *vacuamente*: nada foi pedido, então
 o campo se cala em vez de guardar a última resposta que deu.
 
@@ -119,7 +119,7 @@ if (_form.Field("phone") is { Relevant: true })
     card.Add(new FormInput(_form, "phone", "Phone"));
 ```
 
-Uma condição lê o que ela capturar. Quando isso é outro **campo**, nada mais é preciso — mudar
+Uma condição lê o que ela capturar. Quando isso é outro **campo**, nada mais é preciso: mudar
 qualquer valor re-roda as regras de todos os outros campos. Quando é estado que o formulário não
 possui (um checkbox na página, um plano escolhido num passo anterior), a página avisa com
 `Revalidate()`:
@@ -139,7 +139,7 @@ card.Add(new Checkbox(_callMe, () => SetState(() =>
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormInput" src="src/eQuantic.UI.Components" -->
 
 Dois componentes ligam o modelo aos pixels, e são finos de propósito. `FormInput` tem três fios e
-mais nada — digitar chama `Set`, sair chama `Touch`, e o que ele desenha é `VisibleError`.
+mais nada: digitar chama `Set`, sair chama `Touch`, e o que ele desenha é `VisibleError`.
 `FormSubmit` lê do controller todo o resto.
 
 ```csharp
@@ -156,7 +156,7 @@ actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset()
 O botão de submit continua **clicável enquanto o formulário é inválido**, e essa escolha merece
 defesa: um submit desabilitado é a forma mais comum de fazer um formulário parecer quebrado, porque
 o campo que está errado costuma ser um que o usuário nunca visitou. Apertar é o que revela a
-resposta — `SubmitAsync` toca em todos os campos primeiro.
+resposta, e o `SubmitAsync` toca em todos os campos primeiro.
 
 ---
 
@@ -181,7 +181,7 @@ private readonly FormController _form = SignUpForm.Create();   // gerado
 
 A leitura acontece em **tempo de build**, e tem que ser: DataAnnotations valida por REFLEXÃO, que é
 exatamente o que o transpilador não leva para o browser. O que é emitido são chamadas ORDINÁRIAS
-para as mesmas `Rules` acima — não existe um segundo motor de validação, então o formulário gerado e
+para as mesmas `Rules` acima, então não existe um segundo motor de validação, então o formulário gerado e
 um escrito à mão são o mesmo objeto. Um modelo adota a ponte sem a página mudar, e um formulário
 **cresce além dela** sem reescrita:
 
@@ -194,7 +194,7 @@ public FormScreen()
 ```
 
 Os campos têm o nome da PROPRIEDADE (`"Email"`), que é também o que o model state do servidor
-reporta — então o `ApplyServerErrors` cai no campo certo sem nada no meio.
+reporta, então o `ApplyServerErrors` cai no campo certo sem nada no meio.
 
 **Levados**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (os dois limites),
 `Range`, `RegularExpression` e `Compare`. O `ErrorMessage` ganha da mensagem da própria regra,
@@ -211,7 +211,7 @@ porque um modelo anotado para uma API não é automaticamente um formulário.
 `SubmitAsync` dá ao chamador três garantias que ele reimplementaria em toda página: um formulário
 inválido nunca chega ao handler (em vez disso todo erro é revelado), um segundo submit é recusado
 enquanto o primeiro está em voo (o clique duplo que cobra o cartão duas vezes), e um throw vira
-`SubmitError` em vez de exceção não tratada — a rede falhar é coisa que acontece com formulário, não
+`SubmitError` em vez de exceção não tratada, porque a rede falhar é coisa que acontece com formulário, não
 um crash.
 
 As regras do cliente são uma cortesia. A validação que conta roda onde os dados moram, e

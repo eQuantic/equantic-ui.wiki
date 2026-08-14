@@ -71,9 +71,19 @@ enquanto se digita, são a mesma forma.
 ## Trilho E: a extensão "eQuantic UI" para VS Code
 
 Um editor visual de primeira parte sobre o próprio SDK: preview de tela ao vivo (o realizador web DE
-VERDADE numa webview), clique para selecionar no visualizador (caminhos de layout estáveis + os
-source maps V3 que o eqc já emite), um painel de propriedades que edita o código C# por rewrites do
-Roslyn, até a edição visual completa. Marcos E1 (preview ao vivo) → E4 (edição completa).
+VERDADE numa webview), clique para selecionar no visualizador, um painel de propriedades que edita o
+código C# por rewrites do Roslyn, até a edição visual completa. Marcos E1 (preview ao vivo) → E4
+(edição completa).
+
+**Correção (2026-08-14): os source maps V3 não conseguem carregar a seleção.** O corpo inteiro do
+`Build` é emitido por uma única chamada, então a posição mais fina que um mapa consegue nomear é o
+início do método — um módulo publicado tem uma linha de 942 caracteres. A identidade vem, em vez
+disso, de um `VisualNode.Origin` neutro de alvo carimbado por uma emissão em modo de design, que é
+exato em vez de correlacionado, e que o track nativo herda de graça.
+
+O E1 (preview ao vivo do buffer **não salvo**), o E2 (clique para selecionar e pular para o código),
+o E3 (o painel de propriedades) e a metade estrutural do E4 (inserir, mover, remover) já saíram. Veja
+[Editor visual](VisualEditor-pt-BR).
 
 ## Diretrizes permanentes
 

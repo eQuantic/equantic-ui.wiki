@@ -68,7 +68,11 @@ are the same shape.
 
 ## Track E: the "eQuantic UI" VS Code extension
 
-A first-party visual editor on the SDK itself: live screen preview (the REAL web realizer in a webview), click-to-select in the viewer (stable layout paths + the V3 source maps eqc already emits), a property panel that edits the C# source through Roslyn rewrites, up to full visual editing. Milestones E1 (live preview) → E4 (full editing).
+A first-party visual editor on the SDK itself: live screen preview (the REAL web realizer in a webview), click-to-select in the viewer, a property panel that edits the C# source through Roslyn rewrites, up to full visual editing. Milestones E1 (live preview) → E4 (full editing).
+
+**Correction (2026-08-14): the V3 source maps cannot carry the selection.** The whole `Build` body is emitted through a single call, so the finest position a map can name is the start of the method — one shipped module has a 942-character line. Identity comes instead from a target-neutral `VisualNode.Origin` stamped by a design-mode emission, which is exact rather than correlated, and which the native track inherits for free.
+
+E1 (live preview of the **unsaved buffer**), E2 (click-to-select and jump-to-source), E3 (the property panel) and the structural half of E4 (insert, move, remove) have landed. See [Visual Editor](VisualEditor).
 
 ## Standing directives
 

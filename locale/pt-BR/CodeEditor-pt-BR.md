@@ -356,7 +356,7 @@ com o código e ficam parados enquanto ele desliza de lado.
 
 Dois outros arranjos foram tentados antes e os dois estavam errados do mesmo jeito. Dentro da rolagem, os
 números iam embora com o código e o leitor perdia o número da linha que estava lendo. Sobrepostos por
-cima dela, o código deslizava POR BAIXO de uma coluna opaca e caracteres reais sumiam — `using` virava
+cima dela, o código deslizava POR BAIXO de uma coluna opaca e caracteres reais sumiam: `using` virava
 `eQuantic.UI.Core;`, o que parece um bug de renderização e na verdade é de camada.
 
 Ao lado, os dois continuam verdadeiros e nenhum compensa o outro. O preço está declarado nas métricas:
@@ -368,7 +368,7 @@ ContentLeft  =  o padding esquerdo do próprio código      ← onde a coluna 0 
 
 Essa linha é por que isto exigiu uma mudança deliberada e não um retoque. A coluna zero é de onde o
 cursor, a faixa de seleção e toda decoração começam a contar, então mover a origem dela move as três de
-uma vez — que é exatamente por que ela é uma propriedade e não três, e por que todas puderam ser movidas
+uma vez, que é exatamente por que ela é uma propriedade e não três, e por que todas puderam ser movidas
 numa edição. O ESPAÇO entre os números e o código pertence à calha agora, não ao código: um padding
 dentro da rolagem desliza embora, e os dígitos acabavam encostando no primeiro caractere.
 

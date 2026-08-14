@@ -31,16 +31,16 @@ A paleta de variante continua com cinco sub-tokens; o hover resolve por DERIVAÇ
 `VariantColors.Hover` é o ponto médio canal a canal de `Base` → `Pressed`
 (`ColorToken.MidpointWith`, a mesma cor onde `color-mix(in srgb, Base 50%, Pressed)` cai), e
 variantes discretas fazem hover em `SurfaceSubtle`. Componentes autoram isso como um diff comum de
-`BoxStyle.Hover`, então os dois realizadores já sabiam pintá-lo — o web como uma regra atômica
+`BoxStyle.Hover`, então os dois realizadores já sabiam pintá-lo: o web como uma regra atômica
 `:hover`, o Photon pelo pipeline de ponteiro.
 
 Duas regras acompanham a própria emissão. Toda regra atômica `:hover` é embrulhada em
 `@media (hover: hover)`, para que o hover emulado e grudento de um browser de toque não ache regra
-nenhuma — a cerca embrulha a regra, nunca o hash, então SSR e hidratação continuam comparando strings
+nenhuma, e a cerca embrulha a regra, nunca o hash, então SSR e hidratação continuam comparando strings
 de classe idênticas. E no Photon, o hover é rastreado por CAMINHO de layout, como uma CADEIA de tudo
 que está sob o ponteiro, porque o `:hover` do CSS casa com todo ancestral: passar sobre o gatilho de
-um tooltip também faz hover no tooltip, e uma reconstrução de componente — que troca cada instância
-de nó — deixou de perder o hover que ela mesma repintou.
+um tooltip também faz hover no tooltip, e uma reconstrução de componente, que troca cada instância
+de nó, deixou de perder o hover que ela mesma repintou.
 
 ### O que fica por cima
 

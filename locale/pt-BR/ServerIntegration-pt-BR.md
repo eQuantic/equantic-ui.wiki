@@ -183,7 +183,7 @@ options.ConfigureHtmlShell(shell =>
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
 
-Toda resposta que o app envia — páginas, Server Actions, bundles estáticos, até o 404 — carrega
+Toda resposta que o app envia (páginas, Server Actions, bundles estáticos, até o 404) carrega
 `x-powered-by: eQuantic.UI`. Ele se instala sozinho: o `AddUI` registra um startup filter, então
 nenhum Program.cs o menciona. O valor é só o nome (versão em header de resposta é presente para
 scanner de vulnerabilidade), e ele nunca sobrescreve um `x-powered-by` que outra coisa já pôs.
@@ -474,7 +474,7 @@ renderizava antes disto existir.
 
 **Ele não desenha.** O `PreparePageAsync` roda o mesmo código que o shell roda menos o markup: uma
 navegação de cliente já tem o componente e constrói a árvore sozinha, então HTML renderizado aqui seria
-HTML jogado fora. Acessível uma vez por navegação, e nem um pouco uma vez por link sob o ponteiro —
+HTML jogado fora. Acessível uma vez por navegação, e nem um pouco uma vez por link sob o ponteiro,
 que é sobre o que a próxima seção fala.
 
 ### Um link sob o ponteiro chega quente
@@ -490,18 +490,18 @@ DOM.
 Três coisas tinham que ser verdade, e duas delas eram silenciosamente falsas por muito tempo:
 
 - **Um link tem que convidar.** O roteador aquece rotas no hover desde que foi escrito, controlado por
-  `data-prefetch`, e nada no framework jamais marcava um link — código morto, e toda navegação pagava
+  `data-prefetch`, e nada no framework jamais marcava um link: código morto, e toda navegação pagava
   por tudo na hora do clique. Destinos internos ao app o carregam agora; uma URL absoluta é o servidor
   de outra pessoa e não carrega.
 - **A resposta aquecida tem que ser ENCONTRADA.** Medido primeiro, e a navegação aquecida saiu *mais
   lenta* que a fria: o hover guardava a carga sob uma string e o clique a procurava com um objeto URL.
-  Um cache em que ninguém acerta é pior que nenhum cache — ele custa a requisição que estava lá para
+  Um cache em que ninguém acerta é pior que nenhum cache, porque ele custa a requisição que estava lá para
   poupar, e parece estar funcionando.
 - **O roteador pergunta uma vez por link** e engole as falhas, então o pior caso é trabalho que o
   clique ia fazer de qualquer forma, feito um pouco antes.
 
 O que sobra é o build da própria página. Num documento grande isso é a maior parte do tempo, e nenhuma
-alavanca do framework o encurta — o conteúdo decide.
+alavanca do framework o encurta: o conteúdo decide.
 
 ### Uma página que não achou nada (`IHandleStatus`)
 

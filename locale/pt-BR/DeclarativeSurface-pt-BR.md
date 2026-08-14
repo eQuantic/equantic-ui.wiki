@@ -51,7 +51,7 @@ Largura, altura, fundo e raio de canto deliberadamente **não** são parâmetros
 carregando isso é um `Box` embrulhando um flex, e as propriedades já dizem isso.
 
 O `styleOverride` do `Text` é a saída de uma escala de tipo fechada. Os degraus são o padrão certo, e
-um design que passa por cima deles em todo lugar deixou de ter escala — mas uma escala fechada sem
+um design que passa por cima deles em todo lugar deixou de ter escala, mas uma escala fechada sem
 saída acaba contornada aninhando um `HtmlElement` cru, o que é pior, porque só funciona num alvo.
 
 > **Quebra na 0.2.0-preview.13.** `children` vem ao final (o contrato de contêiner), então os botões

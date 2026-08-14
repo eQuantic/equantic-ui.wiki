@@ -117,7 +117,7 @@ Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
 
 > No WEB isso só chegou funcionando na **0.2.0-preview.21**. O argumento de tipo era descartado na
 > transpilação: a estratégia que transforma a chamada numa chave reconhecia o `RenderContext` antigo
-> do Core e um `IServiceProvider`, e `ComponentContext` não é nenhum dos dois — então a chamada caía
+> do Core e um `IServiceProvider`, e `ComponentContext` não é nenhum dos dois, então a chamada caía
 > no caminho de invocação comum, que descarta argumentos de tipo. Toda página pedia uma capacidade
 > sem nome nenhum e recebia nulo de volta, justamente no alvo para o qual a feature existe.
 

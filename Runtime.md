@@ -70,9 +70,9 @@ To prevent memory leaks, the runtime uses an event tracking system based on **We
 
 The `HtmlElement` mirror lowers `on*` properties to DOM event names, with the DOM's own spelling
 where lowercasing alone is wrong: `OnDoubleClick` registers `dblclick` (the C# `EventNameMap`'s
-one divergence — a `doubleclick` listener attaches fine and fires never). And setting `OnSubmit`
+one divergence: a `doubleclick` listener attaches fine and fires never). And setting `OnSubmit`
 takes OWNERSHIP of submission: the runtime calls `preventDefault()` before invoking, so the
-browser's own navigate-away submission never runs — the handler validates and calls a server
+browser's own navigate-away submission never runs, so the handler validates and calls a server
 action instead. A form that wants native submission simply sets no handler. `click` keeps the
 browser defaults it always had: a label click must still toggle its checkbox.
 
@@ -85,8 +85,8 @@ Modal overlay layers arrive from both producers carrying `role="dialog"`, `aria-
 DOM at the same moment the Shortcut set commits after each reconciler pass: a layer that appeared
 records the invoker and takes focus after the next frame (a layer fading out of
 `visibility:hidden` is not focusable until the style lands); Tab/Shift+Tab cycle inside, a
-`focusin` guard pulls back what escapes; a layer that stopped being marked — removed, closed
-keep-mounted, or reparented for its exit animation — restores focus to the invoker. Discovery by
+`focusin` guard pulls back what escapes; a layer that stopped being marked (removed, closed
+keep-mounted, or reparented for its exit animation) restores focus to the invoker. Discovery by
 marker instead of by path is what keeps the two producers byte-identical.
 
 ## 💧 Hydration (SSR)

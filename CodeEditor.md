@@ -353,7 +353,7 @@ travel down the file with the code and stay put as it slides across.
 
 Two other arrangements were tried first and both were wrong in the same way. Inside the scroll, the
 numbers left with the code and a reader lost the number of the line they were reading. Overlaid on
-top of it, the code slid UNDER an opaque column and real characters disappeared — `using` became
+top of it, the code slid UNDER an opaque column and real characters disappeared: `using` became
 `eQuantic.UI.Core;`, which looks like a rendering bug and is actually a layering one.
 
 Beside it, both stay true and neither compensates for the other. The price is stated in the metrics:
@@ -365,7 +365,7 @@ ContentLeft  =  the code's own left padding          ← where column 0 begins
 
 That one line is why this took a deliberate change rather than a tweak. Column zero is where the
 caret, the selection band and every decoration start counting, so moving its origin moves all three
-at once — which is exactly why it is one property and not three, and why they could all be moved in
+at once, which is exactly why it is one property and not three, and why they could all be moved in
 one edit. The GAP between the numbers and the code belongs to the gutter now, not to the code:
 padding inside the scroll slides away, and the digits ended up touching the first character.
 

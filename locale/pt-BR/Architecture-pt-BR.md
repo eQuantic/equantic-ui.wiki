@@ -20,7 +20,7 @@ graph LR
   F --> G
 ```
 
-*O diagrama acima é uma cerca ```` ```mermaid ```` — o GitHub o desenha aqui, e o site de documentação desenha a MESMA cerca pelo componente [Mermaid](Mermaid-pt-BR) do próprio SDK.*
+*O diagrama acima é uma cerca ```` ```mermaid ````: o GitHub o desenha aqui, e o site de documentação desenha a MESMA cerca pelo componente [Mermaid](Mermaid-pt-BR) do próprio SDK.*
 
 ### Princípios centrais
 

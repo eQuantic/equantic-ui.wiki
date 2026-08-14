@@ -44,7 +44,7 @@ Where the mark sits is what it covers:
 
 - **Under a heading**, it covers that section, down to the next heading of the same or higher level.
 - **Before any heading**, it covers the whole page, which is how a page that did not exist in an
-  older release says so. `Storage` is the one that does today.
+  older release says so. `Storage`, `Analytics`, `Markdown` and `Mermaid` do that today.
 
 The site reads these; a test fails the build when the comment and the italic line disagree. Marks
 written inside a sentence or in a table cell are prose only, and nothing filters on them yet.
@@ -63,7 +63,7 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 - [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
 - [Capabilities](Capabilities) - Camera, location, photos, biometrics, network: services taken by constructor, realized per host, and null where the host has none.
 - [Storage](Storage) - One signature over each platform's own store (localStorage, NSUserDefaults, SharedPreferences) and why secrets are a separate type the browser cannot provide.
-- [Forms](Forms) - Typed forms without a form library: the model states its own rules, validation runs on both targets, and the server re-checks what the browser already did.
+- [Forms](Forms) - A form is a MODEL, not a widget: values, flags, rules, errors and the one in-flight submit live in Primitives, so the same C# runs on the server, in the browser twin and in a native window.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 - [Markdown](Markdown) - Markdown rendered as the design system: one parser on every side (SSR, Photon, browser twin), themed by the app's own IAppTheme.
 - [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself — no mermaid.js; ```mermaid fences in Markdown render natively.

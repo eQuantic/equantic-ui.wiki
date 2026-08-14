@@ -101,11 +101,12 @@ volta ao elemento que a abriu, em todo caminho de fechamento**. Diálogos empilh
 primeiro a sair. O `Toast` nunca prende (ele é a camada não modal), e o `Popover` deliberadamente não é
 preso: um popover é uma superfície não modal, então o Tab sai dele.
 
-*Desde **0.2.0-preview.29***, a camada também diz o NOME dela (`Overlay.Label` — o `Dialog` passa o
-título como `aria-label`), uma confirmação destrutiva é um `role="alertdialog"` anunciado
-assertivamente (`Overlay.Alert`), e o foco inicial prefere a ação SEGURA: o `Dialog` marca o botão
-Ghost dele (`Button.InitialFocus`), então Enter apertado por reflexo cancela em vez de destruir.
-<!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
+
+A camada também diz o NOME dela (`Overlay.Label` — o `Dialog` passa o título como `aria-label`),
+uma confirmação destrutiva é um `role="alertdialog"` anunciado assertivamente (`Overlay.Alert`), e
+o foco inicial prefere a ação SEGURA: o `Dialog` marca o botão Ghost dele (`Button.InitialFocus`),
+então Enter apertado por reflexo cancela em vez de destruir.
 
 ### Os campos dizem à tecnologia assistiva o nome deles, e o erro
 

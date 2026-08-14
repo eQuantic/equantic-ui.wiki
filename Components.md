@@ -99,11 +99,12 @@ element that opened it, on every close path**. Dialogs stack last-in-first-out. 
 traps (it is the non-modal layer), and `Popover` is deliberately not trapped: a popover is a
 non-modal surface, so Tab walks out of it.
 
-*Since **0.2.0-preview.29***, the layer also says its NAME (`Overlay.Label` — the `Dialog` passes
-its title as `aria-label`), a destructive confirm is a `role="alertdialog"` announced assertively
-(`Overlay.Alert`), and the initial focus prefers the SAFE action: the `Dialog` marks its Ghost
-button (`Button.InitialFocus`), so Enter pressed on reflex cancels instead of destroying.
-<!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
+*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
+
+The layer also says its NAME (`Overlay.Label` — the `Dialog` passes its title as `aria-label`), a
+destructive confirm is a `role="alertdialog"` announced assertively (`Overlay.Alert`), and the
+initial focus prefers the SAFE action: the `Dialog` marks its Ghost button
+(`Button.InitialFocus`), so Enter pressed on reflex cancels instead of destroying.
 
 ### Fields tell assistive tech their name, and their error
 

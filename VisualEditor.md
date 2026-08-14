@@ -237,6 +237,13 @@ The same three gestures are on the pointer, where the tree is legible:
   a question a canvas should never make anyone guess at. The dash is deliberate: the caret marks a
   commitment, the dash marks a possibility.
 
+**A pile is not a row.** A `Stack`'s children overlap, and paint order is child order — so its list is
+meaningful and its geometry is not. The canvas cannot tell (two overlapping children look exactly like
+two nobody laid out), so the host says which lists are layered. There, the drop mark becomes a *cover*
+over the child the node would come to rest in front of, the badge reads *in front of Card* rather than
+*3 of 5*, and the panel's arrows keep their gesture while dropping the wrong name for it: **Send
+backward** and **Bring forward**.
+
 A drag is not confined to the list it started in: the drop target is recomputed from the pointer on
 every move, so the caret follows into whatever container it is over. Leaving its own list is a remove
 **and** an insert, which the host writes as one replacement spanning both — one edit, one Ctrl+Z. The

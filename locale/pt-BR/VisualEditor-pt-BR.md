@@ -245,6 +245,13 @@ Os mesmos três gestos estão no ponteiro, que é onde a árvore é legível:
   coisa*, uma pergunta que uma tela nunca deveria obrigar ninguém a adivinhar. O tracejado é de
   propósito: o caret marca um compromisso, o tracejado marca uma possibilidade.
 
+**Uma pilha não é uma linha.** Os filhos de um `Stack` se sobrepõem, e a ordem de pintura é a ordem
+dos filhos — então a lista dele significa algo e a geometria dele não. A tela não tem como saber (dois
+filhos sobrepostos são idênticos a dois que ninguém posicionou), então o host diz quais listas são em
+camadas. Ali a marca do drop vira uma *cobertura* sobre o filho na frente do qual o nó vai parar, o
+rótulo diz *in front of Card* em vez de *3 of 5*, e as setas do painel mantêm o gesto e largam o nome
+errado dele: **Send backward** e **Bring forward**.
+
 O arrasto não fica preso à lista em que começou: o alvo do drop é recalculado do ponteiro a cada
 movimento, então o caret entra em qualquer contêiner por cima do qual ele passe. Sair da própria lista
 é um remover **e** um inserir, que o host escreve como uma substituição só cobrindo os dois — uma

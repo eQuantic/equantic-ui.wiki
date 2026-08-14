@@ -2,6 +2,8 @@
 
 > 🌐 Esta página em: **[English](Mermaid)** · Português
 
+*Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="MermaidParser" -->
+
 Mermaid desenhado pelo design system — sem mermaid.js, sem documento SVG, sem renderer específico
 de alvo. Um diagrama é só mais UI: nós são Boxes sobre os tokens de superfície do tema, o losango de
 decisão é um rombo `Vector` de path única (o mesmo que os ícones usam nos dois alvos), cada aresta
@@ -59,7 +61,7 @@ pular na hidratação.
 
 ## As arestas curvam
 
-*Desde **0.2.0-preview.28***
+*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class MermaidCurve" src="src/eQuantic.UI.Components" -->
 
 Uma aresta de fluxograma é uma cúbica — o S que toda ferramenta de fluxograma desenha — traçada
 como um único `Vector` de aspecto livre, nos dois alvos. A cerca que isto fecha dizia "as arestas

@@ -33,7 +33,7 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
 
 ### Layout é parâmetro, não inicializador
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public Row(float gap = 0, MainAlign main" -->
 
 ```csharp
 Row(gap: Space.S3, main: MainAlign.SpaceBetween, cross: CrossAlign.Start, children: [ … ])
@@ -152,7 +152,7 @@ próprio:
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 | `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Desde **0.2.0-preview.7***
+*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
 (a linha do `Glyph`; as outras duas desde 0.2.0-preview.2)
 
 Um teste de conformidade percorre cada fábrica, procura statics no tipo que ela sombreia, e falha

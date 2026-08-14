@@ -63,6 +63,7 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 - [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
 - [Capabilities](Capabilities) - Camera, location, photos, biometrics, network: services taken by constructor, realized per host, and null where the host has none.
 - [Storage](Storage) - One signature over each platform's own store (localStorage, NSUserDefaults, SharedPreferences) and why secrets are a separate type the browser cannot provide.
+- [Forms](Forms) - Typed forms without a form library: the model states its own rules, validation runs on both targets, and the server re-checks what the browser already did.
 - [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
 - [Markdown](Markdown) - Markdown rendered as the design system: one parser on every side (SSR, Photon, browser twin), themed by the app's own IAppTheme.
 - [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself — no mermaid.js; ```mermaid fences in Markdown render natively.
@@ -74,6 +75,7 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 - [Components](Components) - The component catalog: actions, surfaces, navigation, overlays, the recycling ListView, the Spreadsheet grid.
 - [Styling](Styling) - Typed C# styling: one engine, atomic CSS on the web, GPU paint on native, plus the low-level HTML escape hatch.
 - [Localization](Localization) - Multi-language the .NET way: the shipped seams (SdkStrings, the Photon culture hand) and the Track L design.
+- [Analytics & GTM](Analytics) - Analytics as a capability the app takes by constructor, with Google Tag Manager as one installer rather than the interface.
 
 ### ⚙️ Compilation Engine
 

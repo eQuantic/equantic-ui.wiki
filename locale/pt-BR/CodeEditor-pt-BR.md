@@ -300,7 +300,7 @@ indentação de linhas que o intervalo nunca tocou.
 
 ### Um espaço de coordenadas
 
-*Desde **0.2.0-preview.21***
+*Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->
 
 As marcas são desenhadas contra a SUPERFÍCIE que as segura, então nada pode rolar dentro dela. O
 viewport vive FORA do `CodeSurface` (o editor o constrói), e a superfície viaja com o código:
@@ -332,7 +332,7 @@ Duas consequências que vale declarar, porque cada uma foi um bug:
 
 ### O cursor volta para a vista
 
-*Desde **0.2.0-preview.22***
+*Desde **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->
 
 Andar com a seta para fora da borda de uma linha longa, ou para baixo além da última visível, deixava o
 cursor onde a aritmética o punha: fora da caixa. Duas coisas têm que estar certas, e cada uma é fácil de
@@ -349,7 +349,7 @@ errar de um jeito que parece implementado:
 
 ### A calha fica onde está
 
-*Desde **0.2.0-preview.25***
+*Desde **0.2.0-preview.25***  <!-- eq:since 0.2.0-preview.25 symbol="GutterCell" src="src/eQuantic.UI.Components" -->
 
 Os números são uma coluna própria, AO LADO da rolagem lateral e dentro da vertical: eles descem o arquivo
 com o código e ficam parados enquanto ele desliza de lado.

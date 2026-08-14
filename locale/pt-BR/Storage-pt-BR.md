@@ -7,7 +7,7 @@ lugar, e o valor aterrissa onde aquela plataforma já guarda esse tipo de coisa 
 a migração dela e a desinstalação dela se comportam como o usuário espera, sem o framework inventar
 ou empacotar nada.
 
-*Desde **0.2.0-preview.10***
+*Desde **0.2.0-preview.10***  <!-- eq:since 0.2.0-preview.10 symbol="interface IAppStorage" -->
 
 Existem **duas** interfaces, e qual delas você toma é uma decisão, não um parâmetro.
 

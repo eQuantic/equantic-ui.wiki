@@ -64,7 +64,7 @@ componente o herda em vez de improvisar por conta. O que segue é o comportament
 
 ### O hover é derivado, e nunca dispara no toque
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
 
 Não existe um sexto slot de cor: o preenchimento de hover de um controle preenchido é **derivado** — o
 ponto médio de canal de `Base` → `Pressed`, exposto como `VariantColors.Hover` — e as variantes
@@ -77,18 +77,19 @@ de pressionado.
 
 ### Controles de seleção compostos são UMA parada de Tab
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
 
 O `RadioGroup` e o `SegmentedControl` seguem o contrato nativo do `<input type=radio>`: o grupo é um
 único `role="radiogroup"` focável carregando o nome do grupo, as setas movem a seleção e dão a volta nas
 pontas (Baixo é *próximo* num radiogroup — ordem de leitura, não valor de slider), e cada opção é um
 `role="radio"` declarando `aria-checked`, fora da ordem de tabulação, ainda pressionável por ponteiro. O
-vocabulário carrega isso como `PressableRole.Radio`; o `Tabs` adota a mesma forma quando assume
-semântica de aba.
+vocabulário carrega isso como `PressableRole.Radio` — e a forma foi adotada pelos compostos desde
+então: os itens do `Tabs` são `role="tab"` declarando `aria-selected` (uma aba é escolhida, não
+marcada) sob a parada única da tira, e as linhas de Menu/Select são `menuitem`/`option` (abaixo).
 
 ### Superfícies modais tomam o teclado, e devolvem
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
 
 Um `Overlay` modal e aberto — que é sobre o que o `Dialog`, o `Drawer` e o `BottomSheet` são construídos
 — é um diálogo no web: `role="dialog"`, `aria-modal="true"` (a página atrás fica inerte para tecnologia
@@ -100,9 +101,15 @@ volta ao elemento que a abriu, em todo caminho de fechamento**. Diálogos empilh
 primeiro a sair. O `Toast` nunca prende (ele é a camada não modal), e o `Popover` deliberadamente não é
 preso: um popover é uma superfície não modal, então o Tab sai dele.
 
+*Desde **0.2.0-preview.29***, a camada também diz o NOME dela (`Overlay.Label` — o `Dialog` passa o
+título como `aria-label`), uma confirmação destrutiva é um `role="alertdialog"` anunciado
+assertivamente (`Overlay.Alert`), e o foco inicial prefere a ação SEGURA: o `Dialog` marca o botão
+Ghost dele (`Button.InitialFocus`), então Enter apertado por reflexo cancela em vez de destruir.
+<!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
+
 ### Os campos dizem à tecnologia assistiva o nome deles, e o erro
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
 O `TextInput` passa o rótulo dele à entrada como nome acessível, a legenda de ajuda/erro como
 *descrição* acessível (associada por `aria-describedby`, anunciada educadamente quando ela vira erro), e
@@ -110,14 +117,62 @@ a condição de erro como `aria-invalid`. O que um leitor de tela ouve é exatam
 que enxerga lê. O `SearchField` e a barra de busca do editor de código promovem o placeholder deles a um
 nome de verdade — um placeholder some sob o texto, então ele nunca substitui um nome.
 
+### O estado de um check é um atributo, nunca o nome
+
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
+
+O `Checkbox` é um `role="checkbox"` e o `Switch` um `role="switch"`, cada um declarando o estado
+como `aria-checked` — `"mixed"` para o checkbox indeterminado, e só nele, regra do próprio ARIA. O
+NOME acessível é para que o controle serve, e nunca muda quando o estado muda (um nome que alterna
+lê como outro controle aparecendo). No nativo a árvore de semântica carrega a mesma resposta
+(`SemanticCheck` Off/On/Mixed), que o macOS mapeia no valor numérico do `AXCheckBox` — o VoiceOver
+anuncia o estado **na língua do usuário**, e foi por isso que as antigas strings "Marcado"/"Ativado"
+saíram do SDK por inteiro.
+
+### Tooltips alcançam o teclado, e o Escape os dispensa
+
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="DescribesAnchor" src="src/eQuantic.UI.Primitives" -->
+
+O foco de teclado revela um `Tooltip` exatamente como o hover (`:has(:focus-visible)` —
+focus-visible, não focus-within, porque tooltip abrindo a cada clique de mouse atrapalha), a
+pílula é um `role="tooltip"` de verdade que o gatilho aponta com `aria-describedby` (o leitor de
+tela ouve a dica depois do nome do controle sem nada estar revelado), e o Escape esconde um
+tooltip revelado SEM mover ponteiro nem foco — a cláusula de dispensa do WCAG 1.4.13. Sair do
+gatilho limpa a supressão, então a próxima visita revela de novo: Esc é um "agora não", nunca um
+"nunca mais".
+
+### Um gatilho diz se está aberto
+
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="public bool? Expanded" src="src/eQuantic.UI.Primitives" -->
+
+Um chevron rodado é pintura, e pintura não diz nada à tecnologia assistiva. O `Pressable.Expanded`
+declara a divulgação — `aria-expanded` no web, o bit expandido do nó de semântica nativo (o
+"expanded"/"collapsed" do VoiceOver no macOS) — e `null` traça a mesma linha do `Selected`: "não
+controla divulgação nenhuma" é resposta diferente de "controla uma, fechada agora". Os cabeçalhos
+do `Accordion`, o campo do `Select` e o gatilho do `Menu` declaram todos.
+
+### Menus e selects falam o padrão inteiro deles
+
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="AnchorPanelRole" src="src/eQuantic.UI.Primitives" -->
+
+Um `Menu` aberto é um `role="menu"` de linhas `menuitem` (comandos desabilitados incluídos —
+anunciados esmaecidos, não escondidos), com o gatilho carregando `aria-haspopup`/`aria-controls`.
+Um `Select` aberto é o padrão combobox completo: o CAMPO é o `role="combobox"`, o painel um
+`role="listbox"` de linhas `option` numeradas declarando `aria-selected`. E nos dois, o destaque
+de teclado que as setas movem — de outro modo só pintura — é declarado como
+`aria-activedescendant` no gatilho, então um leitor de tela seguindo o teclado ouve cada passo. O
+foco em si nunca sai do gatilho, que é o arranjo do próprio padrão combobox.
+
 ### As strings embutidas vivem atrás de uma única costura
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->
 
-Nenhum componente fixa uma string voltada ao usuário — os anúncios de alternância ("Marcado",
-"Ativado"), as afordâncias de dispensar, o placeholder de busca e a barra de busca leem todos o
-`SdkStrings`, a costura em que o [trilho de localização](Localization-pt-BR) pluga o acessor respaldado
-por resx dele. Até lá os valores são o inglês neutro, em exatamente um lugar.
+Nenhum componente fixa uma string voltada ao usuário — as afordâncias de dispensar, o placeholder
+de busca e os rótulos da barra de busca leem todos o `SdkStrings`, a costura respaldada por resx
+que o [trilho de localização](Localization-pt-BR) preenche por cultura. O conjunto ENCOLHEU no
+preview.29: os antigos anúncios de alternância ("Marcado", "Ativado") saíram quando o estado de um
+check virou `aria-checked` — a plataforma anuncia o estado na língua do usuário, o que nenhum resx
+nosso alcançaria.
 
 ## ListView: a lista com reciclagem
 
@@ -244,7 +299,7 @@ Stack(children: [
 
 ## Saber quando algo está na tela
 
-*Desde **0.2.0-preview.20***
+*Desde **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 InView(Heading(section.Title), visible => SetState(() => _active = visible ? section.Id : _active))
@@ -293,7 +348,7 @@ quando isto foi publicado (corrigido na **0.2.0-preview.21**):
 
 ## Onde um link deixa o leitor
 
-*Desde **0.2.0-preview.23***
+*Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
@@ -310,7 +365,7 @@ que a lista e o conteúdo dividem uma rolagem.
 
 ## Mostrar um overlay que nada abriu
 
-*Desde **0.2.0-preview.16***
+*Desde **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->
 
 ```csharp
 InFlow(Dialog("Delete this?", "It cannot be undone.", [new DialogAction("Delete")]))
@@ -339,7 +394,7 @@ viewport.
 
 ## Mostrar um estado que não aconteceu
 
-*Desde **0.2.0-preview.15***
+*Desde **0.2.0-preview.15***  <!-- eq:since 0.2.0-preview.15 symbol="class Simulated" -->
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))

@@ -66,7 +66,7 @@ Para evitar vazamentos de memória, o runtime usa um sistema de rastreamento de 
 
 ## 🎯 Dois contratos de evento que vale conhecer
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="EVENT_NAME_EXCEPTIONS" src="src/eQuantic.UI.Runtime" -->
 
 O espelho do `HtmlElement` rebaixa propriedades `on*` para nomes de evento do DOM, com a grafia do
 próprio DOM onde só passar para minúsculas está errado: `OnDoubleClick` registra `dblclick` (a única
@@ -79,7 +79,7 @@ alternar o checkbox dele.
 
 ## 🔒 Gestão de foco em modais
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="commitFocusTraps" src="src/eQuantic.UI.Runtime" -->
 
 As camadas de overlay modal chegam dos dois produtores carregando `role="dialog"`, `aria-modal`,
 `tabindex="-1"` e um marcador `data-eq-trap`. O controller do cliente reconcilia as armadilhas contra

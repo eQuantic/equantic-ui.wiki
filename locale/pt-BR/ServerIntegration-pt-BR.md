@@ -80,7 +80,7 @@ options.WithSsr();           // Liga (padrão)
 options.WithSsr(false);      // Desliga
 ```
 
-*Desde **0.2.0-preview.1***
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
 
 ### UseInitialThemeMode
 
@@ -101,7 +101,7 @@ chegaria no modo padrão e seria corrigida na hidratação, que é justamente o 
 Um valor de cookie não reconhecido é ignorado em vez de confiado: ele é texto fornecido pelo usuário,
 e essa pergunta tem exatamente duas respostas.
 
-*Desde **0.2.0-preview.11***
+*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
 
 ### O cookie de tema é configurável, inclusive desligado
 
@@ -219,7 +219,7 @@ regra deliberadamente; ele não consegue apagá-la sem querer.
 
 ## MapPage: uma rota declarada ao lado de todo outro endpoint
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public static IEndpointRouteBuilder MapPage<TPage>" -->
 
 ```csharp
 app.MapPage<HomePage>("/");
@@ -242,7 +242,7 @@ rota que ninguém consegue servir.
 
 ## Uma página é construída a partir dos serviços da REQUISIÇÃO
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="CreateComponentInstance(Type componentType, IServiceProvider services)" -->
 
 ```csharp
 builder.Services.AddScoped<IOrders, Orders>();   // um DbContext, uma unidade de trabalho, o tenant atual
@@ -411,7 +411,7 @@ Quando o SSR está ligado, o framework:
 6. Serializa o estado para a hidratação no cliente
 7. Serve a página HTML completa
 
-*Desde **0.2.0-preview.1***
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
 
 ### Dados do servidor no primeiro render (`IServerPrefetch`)
 
@@ -447,7 +447,7 @@ dados antes de construir a árvore, como uma chamada explícita.
 
 ### …e numa NAVEGAÇÃO do cliente
 
-*Desde **0.2.0-preview.21***
+*Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
 
 Um link dentro de um app já iniciado nunca chega ao servidor, então por um tempo ele trocava o
 componente e mais nada: o prefetch não rodava, e toda página navegada renderizava o estado vazio que
@@ -479,7 +479,7 @@ que é sobre o que a próxima seção fala.
 
 ### Um link sob o ponteiro chega quente
 
-*Desde **0.2.0-preview.23***
+*Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->
 
 Apontar para um link do app aquece as duas metades da navegação que ele sugere: o bundle da página, e a
 carga acima. O clique que segue faz **nenhuma requisição**.
@@ -505,7 +505,7 @@ alavanca do framework o encurta — o conteúdo decide.
 
 ### Uma página que não achou nada (`IHandleStatus`)
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="interface IHandleStatus" -->
 
 Uma rota como `/docs/{slug}` casa com todo slug, incluindo os que não nomeiam documento nenhum. A
 página renderiza "não encontrado", e sem isto o servidor ainda responde **200 OK**, então o leitor vê a
@@ -561,7 +561,7 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `OpenGraph(string, string)` | Propriedade OG          |
 | `Twitter(string, string)`   | Propriedade de card do Twitter |
 
-*Desde **0.2.0-preview.1***
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
 
 #### Padrões para o app inteiro, e uma página sobrepondo-os
 

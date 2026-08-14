@@ -7,7 +7,6 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 
 ## Web track
 
-- **Accessibility polish pass**: focus trap, keyboard nav, aria details collected as fences across components.
 - **Global state + performance budgets.**
 - **Real-time server push** (`[ServerEvent]` over SignalR); Server Actions are request/response today.
 - **Typed programmatic `Navigator` API** for client-side navigation (the router itself is complete, and link-driven).

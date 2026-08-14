@@ -45,7 +45,7 @@ A paridade de layout é um contrato: o engine flex em C# (nativo) e o flex do CS
 mesma spec: `Flexible` distribuindo a sobra por peso, o contrato de truncamento (o texto encolhe até
 a elipse antes de empurrar os irmãos), stretch preenchendo só o que é automático.
 
-*Desde **0.2.0-preview.6***
+*Desde **0.2.0-preview.6***  <!-- eq:since 0.2.0-preview.6 symbol="?" note="layout parity predates the first tag; no single symbol pins it" -->
 
 ### Painéis responsivos: `Flexible` com uma base
 
@@ -146,7 +146,7 @@ compositor de scroll (fixação Sticky real) e os overlays ancorados.
 
 ## Um link dentro de uma frase
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
 
 `TextRun.Destination`, porque um link no meio de um parágrafo não tem outro lugar para morar:
 
@@ -191,7 +191,7 @@ URL, numa palavra que nenhum dos três alvos possui.
 
 ## A rota em que uma página está
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="class RouteValues" -->
 
 Uma página em `/docs/{slug}` lê o slug do próprio contexto:
 
@@ -237,7 +237,7 @@ um visitante a outro.
 
 ## Entrando na árvore, e saindo dela
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="protected virtual void OnMount()" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 public sealed class LiveRates : StatefulComponent

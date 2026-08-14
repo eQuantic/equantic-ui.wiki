@@ -25,7 +25,7 @@ envolvido.
 
 ### O hover é derivado, e é só para ponteiro
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="MidpointWith" src="src/eQuantic.UI.Primitives" -->
 
 A paleta de variante continua com cinco sub-tokens; o hover resolve por DERIVAÇÃO: o
 `VariantColors.Hover` é o ponto médio canal a canal de `Base` → `Pressed`
@@ -44,7 +44,7 @@ de nó — deixou de perder o hover que ela mesma repintou.
 
 ### O que fica por cima
 
-*Desde **0.2.0-preview.23***
+*Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->
 
 O Photon pinta em ORDEM DE FILHO: um irmão posterior fica por cima, e não é preciso dizer nada. O CSS
 para de funcionar assim no momento em que caixas adquirem contextos de empilhamento, então o
@@ -73,7 +73,7 @@ emitida, posta no elemento, e não fazia nada. *Desde 0.2.0-preview.21.*
 
 ### A face de código
 
-*Desde **0.2.0-preview.7***
+*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
 Um trecho monoespaçado (`Text` com `Mono`, um trecho rico, um `CodeBlock`) desenha numa pilha que o
 framework possui, e ela cai numa **classe atômica**, que vence uma regra `body { font-family }`, e
@@ -118,7 +118,7 @@ rebranda, servidor e cliente, web e nativo. A troca claro/escuro em tempo de exe
 
 ### Uma borda em algumas arestas
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="enum BorderSides" -->
 
 ```csharp
 new BoxStyle

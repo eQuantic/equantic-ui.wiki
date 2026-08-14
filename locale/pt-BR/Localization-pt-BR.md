@@ -10,7 +10,7 @@ honestas) vive no repositório em `docs/I18N-PLAN.md`.
 
 ## As strings do próprio SDK
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->
 
 Componentes nunca embutem uma string de interface. Todo rótulo interno — os anúncios que um leitor
 de tela ouve ("Marcado", "Ativado"), as afordâncias de dispensar, o placeholder de busca, a barra
@@ -20,7 +20,7 @@ catálogo de toda cultura que o app emite.
 
 ## Uma página fala resx no web, de ponta a ponta
 
-*Desde **0.2.0-preview.26***
+*Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Um app escreve localização exatamente como qualquer app .NET — um `Resources/Strings.resx` mais um
 `Strings.pt-BR.resx`, os acessores comuns do Designer, `string.Format(Strings.Greeting, nome)` — e
@@ -55,7 +55,7 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
 
 ## Trocar de idioma re-renderiza — nunca recarrega
 
-*Desde **0.2.0-preview.27***
+*Desde **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->
 
 `ICultureController` é a mão do app sobre o IDIOMA — a mesma forma do `IThemeController`, resolvido
 por nome de interface, então um componente que oferece o seletor nunca aprende qual alvo respondeu.
@@ -83,7 +83,7 @@ new CultureSwitcher([
 
 ## Um especificador de formato sobrevive à viagem
 
-*Desde **0.2.0-preview.27***
+*Desde **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="FormatSubset" -->
 
 `{0:C2}` escrito uma vez em C# imprime **R$ 1.234,50** numa página pt-BR e **1234,50 €** numa es —
 com SSR e cliente concordando caractere por caractere, e uma troca de cultura reformatando ao vivo
@@ -113,7 +113,7 @@ es-AR cair em es pelo caminho de pai real.
 
 ## Duas culturas numa janela
 
-*Desde **0.2.0-preview.29***
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class WindowCultureTests" src="tests/eQuantic.UI.Native.Engine.Tests" -->
 
 A metade web desta história é uma requisição: uma cultura entra, SSR e hidratação concordam. Uma
 janela não tem requisição, então uma troca ali tem três juntas que o web nunca tem... a plataforma
@@ -137,7 +137,7 @@ assim), e com `--culture pt-BR` ela mostra Marcado, Ativado, Planilha ao lado de
 
 ## Um app novo nasce localizado
 
-*Desde **0.2.0-preview.28***
+*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="CountedTimes" src="src/eQuantic.UI.Templates" -->
 
 O `dotnet new equantic-app` agora scaffolda o que esta página prega: um `Resources/Strings.resx`
 com o satélite `pt-BR` e o acessor comum do Designer, um `CultureSwitcher` na página inicial, e a

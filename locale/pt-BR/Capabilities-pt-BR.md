@@ -90,7 +90,7 @@ desses é jamais uma interface. (`IReadOnlyList<T>` e `IEnumerable<T>` são dado
 
 ## Um componente no meio de uma árvore
 
-*Desde **0.2.0-preview.18***
+*Desde **0.2.0-preview.18***  <!-- eq:since 0.2.0-preview.18 symbol="class CapabilityScope" -->
 
 ```csharp
 public sealed class CopyButton : StatelessComponent
@@ -123,7 +123,7 @@ Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
 
 ## Renderizando no servidor
 
-*Desde **0.2.0-preview.13***
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="class AbsentCapabilities" -->
 
 A mesma página tem que ser **renderizável no servidor**, e o servidor não tem câmera. Toda capacidade
 resolve lá para uma realização AUSENTE: ela se reporta indisponível e não devolve nada.

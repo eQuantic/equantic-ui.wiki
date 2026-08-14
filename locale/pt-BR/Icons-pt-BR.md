@@ -73,7 +73,7 @@ quadrado.
 página que usa dois glifos do Material Symbols emite um módulo de 627 bytes, de um catálogo cuja
 fonte tem ~8 MB. O tamanho do pacote é um custo de build, não de download.
 
-*Desde **0.2.0-preview.7***
+*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="MaterialSymbols" -->
 
 ### Uma nota sobre o Material Symbols
 

@@ -69,7 +69,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 
 ### Uma frase desenha run a run
 
-*Desde **0.2.0-preview.28***
+*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="TextFragment" src="src/eQuantic.UI.Native.Framework" -->
 
 Um parágrafo rico (`Text.Spans`) rasterizava como UM bloco no estilo base, então a palavra em
 negrito, o span de código inline, o termo em itálico e o link no meio da frase se dissolviam todos
@@ -84,7 +84,7 @@ A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` 
 
 #### Dedos nunca fazem hover, e o hover sobrevive à reconstrução
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="enum PointerKind" src="src/eQuantic.UI.Native.Components" -->
 
 Os eventos de ponteiro carregam um `PointerKind` — por EVENTO, não por host, porque a capacidade de
 hover pertence ao dispositivo na mão (um iPad ganha um trackpad, um Android ganha um mouse). Um
@@ -103,7 +103,7 @@ gatilho dentro dele. O pressionado continua vencendo o hover na caixa que consum
 
 ### A janela aprende o idioma da máquina
 
-*Desde **0.2.0-preview.24***
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
 
 Um processo gráfico lançado fora de um terminal não tem `LANG`/`LC_*`, então o .NET começa invariante
 mesmo numa máquina pt-BR. Os shells agora resolvem a verdade de locale da plataforma e a aplicam antes
@@ -122,7 +122,7 @@ O motor nativo é julgado contra o browser, porque o gêmeo web renderiza a mesm
 - **O Fill herda a indeterminação**: num eixo em que o pai se dimensiona pelo conteúdo, um filho `Fill` não tem o que preencher e passa a pergunta adiante; o que sobra não é distribuído nesse eixo.
 - **Semântica de bloco na largura — e uma altura DECIDIDA se entrega ao filho**: uma caixa cuja largura foi decidida estica um filho CONTÊINER de tamanho automático por ela (o filho div de uma div ocupa a largura toda), enquanto um **botão, link ou input se aperta** ali: eles são inline-block, e só um esticamento de FLEX atravessa por eles (`StretchKind`). A metade da altura está logo abaixo.
 
-*Desde **0.2.0-preview.28***
+*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
 Uma caixa cuja altura foi DECIDIDA — fixa, preenchida ou limitada — a entrega ao filho único, nos
 dois alvos. Esta é a regra que aposentou a família recorrente da "toolbar colada no topo da barra
 de altura fixa", em que toda Row dentro de um Box de 64dp precisava de um `Height = Fill` manual

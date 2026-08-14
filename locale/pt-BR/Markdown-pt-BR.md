@@ -2,6 +2,8 @@
 
 > 🌐 Esta página em: **[English](Markdown)** · Português
 
+*Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="MarkdownParser" -->
+
 Markdown renderizado como o design system. Uma chamada e um documento — uma página de docs, uma
 resposta de chat, uma nota de release — sai com a cara do tema do próprio app, porque cada bloco
 desce para os componentes de que o app já é feito. Não existe um segundo renderer "básico" do qual
@@ -42,7 +44,7 @@ entre palavras, então uma frase com três spans de código quebraria nos spans.
 
 ### A ênfase desenha em todos os alvos
 
-*Desde **0.2.0-preview.28***
+*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="bool Italic" src="src/eQuantic.UI.Primitives" -->
 
 O `*itálico*` inclina agora: o `TypeStyle` ganhou o eixo (ele compõe com peso e mono, então
 `**negrito *e itálico***` e código itálico existem os dois), e a cerca que esta página carregava —

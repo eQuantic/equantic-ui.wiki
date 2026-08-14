@@ -208,7 +208,7 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 
 O desenvolvedor só usa `new CodeBlock(code, "csharp")`, e os scripts do Prism.js, o CSS, a troca de tema e as funções utilitárias são todos tratados automaticamente.
 
-*Desde **0.2.0-preview.1***
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="class ScriptAsset" -->
 
 ## O ícone do app, desenhado em C# (`IAppIcon`)
 

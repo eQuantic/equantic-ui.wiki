@@ -109,7 +109,7 @@ tempo, e os dois falham TARDE, não em tempo de build, e não onde está a causa
 
 ### Um tipo de valor não definido é ZERO
 
-*Desde **0.2.0-preview.22***
+*Desde **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="ImplicitValueDefaultJs" src="src/eQuantic.UI.Compiler" -->
 
 Um campo de tipo de valor é zero tenha alguém escrito `= 0` ou não. No cliente ele era `undefined`, e
 os dois não são o mesmo valor. As leituras sobrevivem por sorte enquanto forem TESTES (`undefined > 0`
@@ -127,7 +127,7 @@ apontando para o outro lado.
 
 ### Um parâmetro de construtor primário é ESTADO de instância
 
-*Desde **0.2.0-preview.21***
+*Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="IsPrimaryConstructorParameter" src="src/eQuantic.UI.Compiler" -->
 
 ```csharp
 public sealed class TocEntry(Action<string, bool> onSeen, string id) : StatelessComponent

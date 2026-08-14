@@ -177,9 +177,11 @@ com instruções (`var column = new Column(); column.Add(…);`) é fluxo de dad
 reorganizá-lo é outro problema. O painel pergunta antes e diz isso, em vez de oferecer um controle que
 recusa.
 
-- **Inserir** vem de uma paleta derivada da própria superfície de factories, então um componente novo
-  aparece nela sem ninguém manter lista. Toda entrada é provada compilar onde cai — um teste insere
-  cada uma numa lista real e falha em qualquer uma que não compilasse.
+- **Inserir** vem de uma paleta derivada das próprias superfícies de factories, então um componente
+  novo aparece nela sem ninguém manter lista. Isso inclui **os componentes do próprio app**: o gerador
+  escreve para eles uma superfície `AppUI` igualzinha à do framework, e eles vêm primeiro, sob um
+  título só deles. Toda entrada é provada compilar onde cai — um teste insere cada uma numa lista real
+  e falha em qualquer uma que não compilasse.
 - **Mover** troca dois elementos e deixa tudo o que está *entre* eles exatamente onde está: a vírgula,
   a quebra de linha, a indentação. Reescrever a lista a partir dos textos dos elementos seria mais
   simples e descartaria em silêncio um comentário que alguém deixou entre dois filhos. Sobra uma
@@ -200,15 +202,28 @@ Os mesmos três gestos estão no ponteiro, que é onde a árvore é legível:
 
 - **Arraste um filho** para reordená-lo. Um caret marca o vão em que ele cairia, e o rótulo diz para
   onde ele vai — *Text → 3 of 5*. Por mais longe que ele viaje, é uma edição e um undo.
-- **Passe o mouse num filho** e um `+` aparece em cada ponta dele, no eixo do próprio contêiner. Qual
-  é o eixo se lê do resultado renderizado, não do CSS: uma `Row` é flex, um `Grid` é grid e um `Stack`
-  é absoluto, e na tela os três respondem "estes estão lado a lado?" do mesmo jeito.
+- **Passe o mouse num filho** e um `+` aparece em cada ponta dele — antes deste, depois deste — no
+  eixo do próprio contêiner. Qual é o eixo se lê do resultado renderizado, não do CSS: uma `Row` é
+  flex, um `Grid` é grid e um `Stack` é absoluto, e na tela os três respondem "estes estão lado a
+  lado?" do mesmo jeito. (Com menos de dois filhos não há resultado para ler, e só aí a tela pergunta
+  ao layout.)
+- **Passe o mouse no espaço do próprio contêiner**, inclusive de um vazio, e o vão mais próximo do
+  ponteiro é marcado com uma linha tracejada e um `+`. Essa marca é a resposta a *onde caberia alguma
+  coisa*, uma pergunta que uma tela nunca deveria obrigar ninguém a adivinhar. O tracejado é de
+  propósito: o caret marca um compromisso, o tracejado marca uma possibilidade.
 
-Duas recusas são desenhadas *antes* do gesto, não depois dele. A tela e a lista C# têm de bater filho
-a filho — um filho que renderiza como vários elementos, ou como nenhum, quebra essa correspondência, e
+O arrasto não fica preso à lista em que começou: o alvo do drop é recalculado do ponteiro a cada
+movimento, então o caret entra em qualquer contêiner por cima do qual ele passe. Sair da própria lista
+é um remover **e** um inserir, que o host escreve como uma substituição só cobrindo os dois — uma
+edição, um Ctrl+Z. O texto movido é reindentado à nova profundidade e no resto vai verbatim, e é isso
+que faz do **compilador a cerca**: um nó escrito contra um local do método de onde veio não compila na
+casa nova, e a recusa cita o `CS0103` em vez de inventar uma regra sobre o que é portátil.
+
+As recusas são desenhadas *antes* do gesto, não depois dele. A tela e a lista C# têm de bater filho a
+filho — um filho que renderiza como vários elementos, ou como nenhum, quebra essa correspondência, e
 aí um índice calculado a partir de pixels nomearia outro elemento no arquivo, então o controle é
-retirado em vez de chutado. E um drop fora do contêiner diz *"outside its list"* e não faz nada: mover
-um nó para **outro** pai é um remover e um inserir do texto dele, uma edição maior que um reordenar.
+retirado em vez de chutado. Um nó não pode cair dentro da própria subárvore, nem num contêiner que não
+tem lista, nem numa lista de outro arquivo — isso editaria dois documentos de uma vez.
 
 Mover invalida o span que o painel estava segurando, então o host responde com onde o nó **caiu** e a
 seleção o segue até lá. Sem isso, perguntar pelas coordenadas antigas descreve o irmão com quem ele
@@ -233,8 +248,8 @@ inspeção, e um reinício está ali para quando o host precisar voltar.
 
 ## O que ainda não faz
 
-- **Não arrasta entre contêineres.** Um arrasto reordena o filho dentro da lista dele; levá-lo para
-  outro pai é um remover e um inserir do texto dele, e é recusado à vista em vez de feito pela metade.
+- **Não arrasta entre arquivos.** Um nó pode ser arrastado para qualquer lista do arquivo em edição,
+  mas um contêiner escrito em outro é recusado: essa edição tocaria dois documentos de uma vez.
 - **`Grid` e `Stack` precisam de gesto próprio.** As colunas de um Grid são trilhas cuja adição
   reflui todos os filhos, e a ordem da lista de um Stack é a ordem de pintura — nenhum dos dois é o
   gesto de "inserir um irmão" que os outros contêineres compartilham.

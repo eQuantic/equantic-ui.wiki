@@ -170,9 +170,11 @@ a new one goes between two of them without touching anything else. A container b
 (`var column = new Column(); column.Add(…);`) is dataflow, not a list, and rearranging it is a
 different problem. The panel asks first and says so rather than offering a control that refuses.
 
-- **Insert** comes from a palette derived from the factory surface itself, so a new component appears
-  in it without anyone maintaining a list. Every entry is proven to compile where it lands — a test
-  inserts each one into a real list and fails on any that would not.
+- **Insert** comes from a palette derived from the factory surfaces themselves, so a new component
+  appears in it without anyone maintaining a list. That includes **the app's own components**: the
+  generator writes them an `AppUI` surface exactly like the framework's, and they are offered first,
+  under their own heading. Every entry is proven to compile where it lands — a test inserts each one
+  into a real list and fails on any that would not.
 - **Move** swaps two elements and leaves everything *between* them exactly where it is: the comma, the
   newline, the indentation. Rewriting the list from its element texts would be simpler and would
   silently discard a comment someone left between two children. One imperfection remains, and it is
@@ -193,16 +195,28 @@ The same three gestures are on the pointer, where the tree is legible:
 
 - **Drag a child** to reorder it. A caret marks the gap it would land in, and the badge says where it
   is going — *Text → 3 of 5*. However far it travels, it is one edit and one undo.
-- **Hover a child** and a `+` appears at each end of it, along the container's own axis. Which axis is
-  read off the rendered result rather than the CSS: a `Row` is flex, a `Grid` is grid and a `Stack` is
-  absolute, and on screen all three answer "are these side by side?" the same way.
+- **Hover a child** and a `+` appears at each end of it — before this one, after this one — along the
+  container's own axis. Which axis is read off the rendered result rather than the CSS: a `Row` is
+  flex, a `Grid` is grid and a `Stack` is absolute, and on screen all three answer "are these side by
+  side?" the same way. (With fewer than two children there is no result to read, and only there does
+  the canvas ask the layout itself.)
+- **Hover a container's own space**, including an empty one, and the gap nearest the pointer is marked
+  with a dashed line and a single `+`. That mark is the answer to *where could something go*, which is
+  a question a canvas should never make anyone guess at. The dash is deliberate: the caret marks a
+  commitment, the dash marks a possibility.
 
-Two refusals are drawn *before* the gesture rather than after it. The screen and the C# list have to
-line up child for child — a child that renders as several elements, or as none, breaks that
-correspondence, and an index computed from pixels would then name a different element in the file, so
-the affordance is withheld rather than guessed. And a drop outside the container reads *"outside its
-list"* and does nothing: moving a node to a **different** parent is a remove and an insert of its own
-text, which is a larger edit than a reorder.
+A drag is not confined to the list it started in: the drop target is recomputed from the pointer on
+every move, so the caret follows into whatever container it is over. Leaving its own list is a remove
+**and** an insert, which the host writes as one replacement spanning both — one edit, one Ctrl+Z. The
+moved text is re-indented to its new depth and otherwise carried across verbatim, which is what makes
+**the compiler the fence**: a node written against a local of the method it came from does not compile
+in its new home, and the refusal quotes `CS0103` rather than inventing a rule about what is portable.
+
+Refusals are drawn *before* the gesture rather than after it. The screen and the C# list have to line
+up child for child — a child that renders as several elements, or as none, breaks that correspondence,
+and an index computed from pixels would then name a different element in the file, so the affordance is
+withheld rather than guessed. A node cannot be dropped into its own subtree, into a container that
+takes no list, or into a list in another file — that would edit two documents at once.
 
 A move invalidates the span the panel was holding, so the host answers with where the node **landed**
 and the selection follows it there. Without that, asking about the old coordinates describes the
@@ -227,9 +241,8 @@ inspecting, and a restart is there for when the host has to be brought back.
 
 ## What it does not do yet
 
-- **No dragging between containers.** A drag reorders a child within its own list; moving it to a
-  different parent is a remove and an insert of its own text, and is refused visibly rather than
-  half-done.
+- **No dragging between files.** A node can be dragged into any list in the file being edited, but a
+  container written in another one is refused: that edit would touch two documents at once.
 - **`Grid` and `Stack` need their own gesture.** A Grid's columns are tracks whose addition re-flows
   every child, and a Stack's list order is paint order — neither is the "insert a sibling" gesture the
   other containers share.

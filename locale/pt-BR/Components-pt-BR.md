@@ -44,6 +44,47 @@ larga); passando disso a resposta é um `Drawer` nas duas.
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
+Os destinos do rail ficam onde o `Alignment` disser (o topo do Material por padrão, o centro quando
+há um header). Ele recebe o `MainAlign` do próprio vocabulário em vez de um enum com cara de rail, e
+esperava por uma fatia do transpilador, não por uma de design: um componente que repassa a
+propriedade enum dele para um slot do vocabulário precisava que essa propriedade chegasse ao gêmeo
+como UNIÃO e não como string pelada.
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
+
+O `ListDetail` é a terceira forma, e o primeiro componente do catálogo que é ele próprio ADAPTATIVO:
+uma lista ao lado de um detalhe numa janela larga, um painel de cada vez num telefone.
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
+
+O app é dono dos DADOS: um nó de lista, e um nó de detalhe quando algo é escolhido. O componente é
+dono da REGRA, que é a parte que todo app ia escrever de novo, e ia escrever duas vezes, porque as
+duas larguras parecem duas telas diferentes e não são:
+
+```csharp
+new ListDetail(
+    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
+    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    onBack: () => SetState(() => _selected = null))
+{
+    ListTitle = "Inbox",
+    Title = _selected is { } open ? Inbox.Items[open].Title : null,
+    Placeholder = EmptyState(Icons.Mail, "Escolha uma mensagem"),
+}
+```
+
+Um campo responde pelas duas formas. Num telefone, `Detail` nulo é um LUGAR: a lista é a tela, e o
+voltar desescolhe; acima do `TwoPaneFrom` (840dp, a classe Expanded da spec) é apenas uma ausência,
+preenchida pelo `Placeholder`. A afordância de voltar é desenhada SÓ no painel compacto: na largura,
+os dois painéis estão visíveis, e um controle que te devolve para algo que você já vê é exatamente
+como um layout adaptativo passa a parecer quebrado. O
+`dotnet new equantic-native --shell list-detail` escafolda exatamente a chamada acima.
+
+Cercas honestas, as duas sobre a troca de painel no compacto, que é uma navegação e não só um
+re-layout: o foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabulário
+ainda não tem um "foque esta subárvore" neutro de alvo), e o gesto de voltar da plataforma não está
+ligado ao `OnBack` (uma questão do host, por shell).
+
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (arrastar para dispensar), `Popover`, `Tooltip`
 (revelado por hover, só ponteiro, zero JS).
 
@@ -138,7 +179,7 @@ saíram do SDK por inteiro.
 
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
-*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 Uma barra anunciava os três destinos dela de forma idêntica: "Atividade, botão", "Busca, botão",
 "Perfil, botão", porque o ativo era uma pílula e um tom de cor, que não é absolutamente nada para um

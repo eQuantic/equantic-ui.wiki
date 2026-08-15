@@ -43,6 +43,45 @@ is a `Drawer` on either.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
+The rail's destinations sit where `Alignment` says (Material's top by default, centre under a
+header). It takes the vocabulary's own `MainAlign` rather than a rail-shaped enum, and it waited on
+a transpiler slice, not a design one: a component forwarding its enum property into a vocabulary
+slot needed that property to reach the twin as a UNION and not as a bare string.
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
+
+`ListDetail` is the third shape, and the first component in the catalog that is itself ADAPTIVE: a
+list beside a detail on a wide window, one pane at a time on a phone.
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
+
+The app owns the DATA — a list node, and a detail node once something is chosen. The component owns
+the RULE, which is the part every app was about to write again, and would have written twice,
+because the two widths look like two different screens and are not:
+
+```csharp
+new ListDetail(
+    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
+    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    onBack: () => SetState(() => _selected = null))
+{
+    ListTitle = "Inbox",
+    Title = _selected is { } open ? Inbox.Items[open].Title : null,
+    Placeholder = EmptyState(Icons.Mail, "Pick a message"),
+}
+```
+
+One field answers both shapes. On a phone `Detail` being null is a PLACE — the list is the screen,
+and back un-chooses; past `TwoPaneFrom` (840dp, the spec's Expanded class) it is only an absence,
+filled by `Placeholder`. The back affordance is drawn on the compact pane ONLY: wide, both panes are
+visible, and a control returning you to something you can see is how an adaptive layout reads as
+broken. `dotnet new equantic-native --shell list-detail` scaffolds exactly the call above.
+
+Honest fences, both about the compact pane swap, which is a navigation and not just a re-layout:
+keyboard focus stays where it was rather than moving into the pane that arrived (the vocabulary has
+no target-neutral "focus this subtree" yet), and the platform back gesture is not wired to `OnBack`
+(a host concern, per shell).
+
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (drag-to-dismiss), `Popover`, `Tooltip`
 (hover-revealed, pointer-only, zero JS).
 
@@ -136,7 +175,7 @@ strings left the SDK entirely.
 
 ### A navigation says WHERE YOU ARE
 
-*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
 
 A bar announced its three destinations identically — "Activity, button", "Search, button",
 "Profile, button" — because the active one was a pill and a tint, which is nothing at all to a

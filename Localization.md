@@ -162,6 +162,16 @@ first project answers in two languages before they have written any code, which 
 moment to learn that UI strings never get hardcoded. See [Getting Started](GettingStarted) for
 the full scaffold.
 
+### A crawler is told which URL is which language
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->
+
+Translating a site and never declaring the translation group is how a localized site quietly ranks
+against itself. One app-wide policy — `options.UseAlternateLinks(AlternateUrls.PathPrefix(), "en",
+"pt-BR", "es")` — puts the whole `rel="alternate" hreflang` set plus `x-default` in every page's
+head, with the reciprocity and absolute-URL rules enforced rather than left to the app. See
+[Server Integration](ServerIntegration#hreflang-one-policy-every-page).
+
 ## Still design (Track L, `docs/I18N-PLAN.md`)
 
 Satellites under NativeAOT are no longer a question: an executable harness

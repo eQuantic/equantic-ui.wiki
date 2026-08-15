@@ -158,6 +158,17 @@ uma pessoa responde em dois idiomas antes de ela escrever qualquer código, que 
 barato de aprender que string de interface nunca se fixa no código. Veja
 [Primeiros passos](GettingStarted-pt-BR) para o scaffold completo.
 
+## Um buscador sabe qual URL é qual idioma
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->
+
+Traduzir um site e nunca declarar o grupo de tradução é como um site localizado passa a competir
+contra si mesmo em silêncio. Uma política do app inteiro,
+`options.UseAlternateLinks(AlternateUrls.PathPrefix(), "en", "pt-BR", "es")`, coloca o conjunto
+`rel="alternate" hreflang` inteiro mais o `x-default` no head de toda página, com as regras de
+reciprocidade e de URL absoluta garantidas em vez de deixadas para o app. Veja
+[Integração com o servidor](ServerIntegration-pt-BR#hreflang-uma-política-todas-as-páginas).
+
 ## Cercas honestas
 
 - **Chave ausente nunca lança.** Renderiza a chave e avisa uma vez. As chaves do próprio SDK têm

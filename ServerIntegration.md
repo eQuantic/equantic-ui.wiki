@@ -551,6 +551,8 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Title(string)`             | Page title              |
 | `Description(string)`       | Meta description        |
 | `Canonical(string)`         | Canonical URL           |
+| `Alternate(string, string)` | One language's URL in the translation group (`hreflang`). Writing the same language twice REPLACES it, so a page overrides the app-wide policy for that language alone |
+| `AlternateDefault(string)`  | The `x-default` URL: where a visitor whose language matched nothing lands |
 | `Image(string, string?)`    | The share image. Writes `og:image` AND `twitter:image`, plus both `:alt` variants when you pass one. Forgetting the Twitter half is why a card shows up blank in half the places it is pasted |
 | `Keywords(string)`          | Meta keywords           |
 | `Robots(bool, bool)`        | Index/follow directives |
@@ -592,6 +594,65 @@ seeds the same collection the page writes into.
 
 `AddHeadTag` is still the escape hatch for genuinely raw markup (a `<link rel="icon">`, a JSON-LD
 block). Anything with a metadata key belongs in `ConfigureMetadata`, or it cannot be overridden.
+
+#### hreflang: one policy, every page
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->
+
+A localized site that never says which URL is which language is a site a crawler indexes as
+duplicates of one another, and it never complains: the pages rank against each other and the
+translation nobody asked for is the one that shows up. The fix is `rel="alternate" hreflang`, and it
+is an APP-WIDE fact, not a per-page one, so the app declares the URL policy once:
+
+```csharp
+builder.Services.AddUI(options => options
+    .UseAlternateLinks(AlternateUrls.PathPrefix(), "en", "pt-BR", "es"));
+```
+
+Every page then carries the whole group:
+
+```html
+<link rel="alternate" hreflang="en" href="https://acme.test/en/pricing">
+<link rel="alternate" hreflang="pt-BR" href="https://acme.test/pt-BR/pricing">
+<link rel="alternate" hreflang="es" href="https://acme.test/es/pricing">
+<link rel="alternate" hreflang="x-default" href="https://acme.test/en/pricing">
+```
+
+The three rules the standard imposes are enforced here rather than left to the app, because each
+one fails silently when it is broken:
+
+- **The set includes the page ITSELF.** A group that omits the current page is discarded whole, so
+  a page always advertises its own language too, and every translation carries the identical set.
+- **Every URL is absolute.** A relative `hreflang` looks right in the markup and is dropped by
+  every crawler, so a policy that answers `/es/pricing` gets the request's scheme and host.
+- **`x-default` names where a visitor who matched nothing lands.** It follows the app's own default
+  culture when the middleware shared one, and otherwise the first language named.
+
+Two URL shapes come ready, and either can be swapped for a lambda when a site spells it its own way
+(a subdomain, or a slug that is simply another page):
+
+| Policy                              | Shape                        |
+| ----------------------------------- | ---------------------------- |
+| `AlternateUrls.PathPrefix()`        | `/pt-BR/pricing` — the shape Google recommends; a segment that already names a culture is REPLACED, not stacked |
+| `AlternateUrls.QueryString()`       | `/pricing?culture=pt-BR` — the rest of the query survives, only the culture key is replaced |
+| `r => …`                            | Anything, from `r.Culture` and `r.Request`; a relative answer still gets made absolute |
+
+```csharp
+options.UseAlternateLinks(r => $"https://{r.Culture.ToLowerInvariant()}.acme.test{r.Request.Path}");
+```
+
+**Name the languages** unless the app shares its localization options through DI. The overload
+almost every app uses — `app.UseRequestLocalization(o => …)` — builds its options inline and
+registers nothing, so asking the container answers with the invariant default and the head comes
+out empty. An app that calls `services.Configure<RequestLocalizationOptions>(…)` and then the
+argumentless `app.UseRequestLocalization()` keeps one list and can leave the names out.
+
+A page can still override one language on its own — `seo.Alternate("pt-BR", "…/precos")` replaces
+the app's answer for that language and leaves the rest of the group intact, which is what makes an
+app-wide policy safe to turn on for a site with a handful of translated slugs.
+
+Nothing is emitted when the app declared no policy, or when it has a single language: a translation
+group of one asserts the page exists in no other language, which is a claim, not an absence.
 
 The recommended way to register UI features is within the `AddUI` fluent block:
 

@@ -131,7 +131,7 @@ escolheu, e o build diz qual arquivo pulou.
 
 ### Uma corrida de cores
 
-*Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="VectorGradient" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="VectorGradient" src="src/eQuantic.UI.Primitives" -->
 
 `linearGradient` e `radialGradient` são entendidos, com as paradas deles, em qualquer unidade (o
 `objectBoundingBox`, que é o padrão, é uma FRAÇÃO da caixa da própria forma; o `userSpaceOnUse`

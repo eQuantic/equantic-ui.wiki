@@ -127,7 +127,7 @@ it skipped.
 
 ### A run of colours
 
-*Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="VectorGradient" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="VectorGradient" src="src/eQuantic.UI.Primitives" -->
 
 `linearGradient` and `radialGradient` are understood, with their stops, in either units
 (`objectBoundingBox`, the default, is a FRACTION of the shape's own box; `userSpaceOnUse` measures

@@ -555,6 +555,8 @@ public class BlogPost : StatelessComponent, IHandleMetadata
 | `Title(string)`             | Título da página        |
 | `Description(string)`       | Meta description        |
 | `Canonical(string)`         | URL canônica            |
+| `Alternate(string, string)` | A URL de um idioma no grupo de tradução (`hreflang`). Escrever o mesmo idioma duas vezes o SUBSTITUI, então uma página sobrepõe a política global só para aquele idioma |
+| `AlternateDefault(string)`  | A URL do `x-default`: onde cai o visitante cujo idioma não casou com nada |
 | `Image(string, string?)`    | A imagem de compartilhamento. Escreve `og:image` E `twitter:image`, mais as duas variantes `:alt` quando você passa uma. Esquecer a metade do Twitter é por que um cartão aparece em branco em metade dos lugares em que é colado |
 | `Keywords(string)`          | Meta keywords           |
 | `Robots(bool, bool)`        | Diretivas de index/follow |
@@ -597,6 +599,67 @@ metadados do shell agora semeiam a mesma coleção em que a página escreve.
 O `AddHeadTag` continua sendo a saída de emergência para markup genuinamente cru (um `<link rel="icon">`,
 um bloco JSON-LD). Qualquer coisa com uma chave de metadado pertence ao `ConfigureMetadata`, ou não
 pode ser sobreposta.
+
+#### hreflang: uma política, todas as páginas
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->
+
+Um site localizado que nunca diz qual URL é qual idioma é um site que o buscador indexa como
+páginas duplicadas umas das outras, e ele nunca reclama: as páginas competem entre si e a tradução
+que ninguém pediu é a que aparece. A correção é `rel="alternate" hreflang`, e ela é um fato do APP
+inteiro, não de cada página, então o app declara a política de URL uma vez:
+
+```csharp
+builder.Services.AddUI(options => options
+    .UseAlternateLinks(AlternateUrls.PathPrefix(), "en", "pt-BR", "es"));
+```
+
+Toda página passa a carregar o grupo inteiro:
+
+```html
+<link rel="alternate" hreflang="en" href="https://acme.test/en/pricing">
+<link rel="alternate" hreflang="pt-BR" href="https://acme.test/pt-BR/pricing">
+<link rel="alternate" hreflang="es" href="https://acme.test/es/pricing">
+<link rel="alternate" hreflang="x-default" href="https://acme.test/en/pricing">
+```
+
+As três regras que o padrão impõe são garantidas aqui, e não deixadas para o app, porque cada uma
+delas falha em silêncio quando é quebrada:
+
+- **O conjunto inclui a PRÓPRIA página.** Um grupo que omite a página atual é descartado por
+  inteiro, então uma página sempre anuncia também o idioma dela, e toda tradução carrega o mesmo
+  conjunto.
+- **Toda URL é absoluta.** Um `hreflang` relativo parece certo no markup e é descartado por todo
+  buscador, então uma política que responde `/es/pricing` recebe o esquema e o host do request.
+- **O `x-default` diz onde cai quem não casou com nada.** Ele segue a cultura padrão do próprio app
+  quando o middleware a compartilhou, e o primeiro idioma nomeado caso contrário.
+
+Duas formas de URL vêm prontas, e qualquer uma pode virar um lambda quando o site escreve do jeito
+dele (um subdomínio, ou um slug que é simplesmente outra página):
+
+| Política                            | Forma                        |
+| ----------------------------------- | ---------------------------- |
+| `AlternateUrls.PathPrefix()`        | `/pt-BR/pricing` — a forma que o Google recomenda; um segmento que já nomeia uma cultura é SUBSTITUÍDO, não empilhado |
+| `AlternateUrls.QueryString()`       | `/pricing?culture=pt-BR` — o resto da query sobrevive, só a chave da cultura é trocada |
+| `r => …`                            | Qualquer coisa, a partir de `r.Culture` e `r.Request`; uma resposta relativa continua sendo tornada absoluta |
+
+```csharp
+options.UseAlternateLinks(r => $"https://{r.Culture.ToLowerInvariant()}.acme.test{r.Request.Path}");
+```
+
+**Nomeie os idiomas**, a menos que o app compartilhe as opções de localização pelo DI. A sobrecarga
+que quase todo app usa, `app.UseRequestLocalization(o => …)`, monta as opções INLINE e não registra
+nada, então perguntar ao contêiner devolve o padrão invariante e o head sai vazio. Um app que chama
+`services.Configure<RequestLocalizationOptions>(…)` e depois o `app.UseRequestLocalization()` sem
+argumento mantém uma lista só e pode omitir os nomes.
+
+Uma página ainda pode sobrepor um idioma por conta própria: `seo.Alternate("pt-BR", "…/precos")`
+substitui a resposta do app para aquele idioma e deixa o resto do grupo intacto, que é o que torna
+uma política global segura de ligar num site com alguns poucos slugs traduzidos.
+
+Nada é emitido quando o app não declarou política, ou quando ele tem um idioma só: um grupo de
+tradução com um membro afirma que a página não existe em nenhum outro idioma, o que é uma
+afirmação, não uma ausência.
 
 O jeito recomendado de registrar recursos de interface é dentro do bloco fluente do `AddUI`:
 

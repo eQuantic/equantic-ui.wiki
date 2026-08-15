@@ -91,6 +91,20 @@ ligado ao `OnBack` (uma questão do host, por shell).
 **Listas e dados**: `List`/`ListItem`, `ListView` (com reciclagem, abaixo), `Accordion`, `Table`,
 `DataTable`, `Spreadsheet` (abaixo).
 
+Uma linha tem 52 / 68 / 88 de altura para uma, duas e três linhas (o `SubtitleLines = 2` pede a
+terceira, que existe para um subtítulo de configuração poder ocupar uma segunda frase), e a `List`
+recua cada divisor até onde a linha DE CIMA começa o texto dela: 16 + leading + gap, para que o fio
+nunca corte um ícone. Ela deriva esse número do slot: um `Icon` carrega o tamanho dele e um `Avatar`
+o degrau dele, e só um slot que o app construiu por conta própria precisa declarar `LeadingWidth`.
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
+Uma cerca, nomeada porque é lacuna e não preferência: uma lista SELECIONÁVEL ainda é uma sequência de
+paradas de Tab individuais, não uma parada única com ↑/↓ e Espaço. Por isso o `ListItem.Selected`
+declara `aria-current="page"` (destino de navegação) e não `aria-selected` num `listbox`: a parada
+que caminha pertence ao contêiner, e até a `List` compô-la, uma linha `option` sairia da ordem de Tab
+sem nada para recolocá-la.
+
 **Interação por toque**: `PullToRefresh`, `SwipeableRow`.
 
 **Código**: `CodeBlock` (só leitura) e `CodeEditor` (cursor, seleção, teclado). O modelo completo e as

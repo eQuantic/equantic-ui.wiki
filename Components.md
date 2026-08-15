@@ -88,6 +88,20 @@ no target-neutral "focus this subtree" yet), and the platform back gesture is no
 **Lists & data**: `List`/`ListItem`, `ListView` (recycling, below), `Accordion`, `Table`,
 `DataTable`, `Spreadsheet` (below).
 
+A row is 52 / 68 / 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third,
+which exists so a settings subtitle can take a second sentence), and the `List` insets each divider
+to where the row ABOVE starts its text — 16 + leading + gap, so a hairline never cuts across an
+icon. It derives that from the slot: an `Icon` carries its size and an `Avatar` its tier, and only a
+slot the app built itself has to state a `LeadingWidth`.
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
+One fence, named because it is a gap and not a preference: a SELECTABLE list is still a row of
+individual tab stops, not one stop with ↑/↓ and Space. `ListItem.Selected` therefore states
+`aria-current="page"` (a navigation destination) and not `aria-selected` on a `listbox` — the roving
+stop belongs to the container, and until `List` composes it, an `option` row would leave the tab
+order with nothing to put it back.
+
 **Touch interaction**: `PullToRefresh`, `SwipeableRow`.
 
 **Code**: `CodeBlock` (read-only) and `CodeEditor` (caret, selection, keyboard). The full model

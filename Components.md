@@ -43,6 +43,14 @@ is a `Drawer` on either.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
+The bar and the rail share the destination MODEL and not their metrics — the handoff gives each its
+own (B4: a 56×26 pill, a Md 24 glyph, an 11/700 label; C16: a 52×30 pill in an 80×56 cell, Dense 20,
+a Caption 12 that goes to 700 when selected, and a 1dp border on the trailing edge). The rail had
+been built from the bar, so it was the bar stood on its side, and three shells drew the edge it now
+paints itself.
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class NavigationHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 The rail's destinations sit where `Alignment` says (Material's top by default, centre under a
 header). It takes the vocabulary's own `MainAlign` rather than a rail-shaped enum, and it waited on
 a transpiler slice, not a design one: a component forwarding its enum property into a vocabulary

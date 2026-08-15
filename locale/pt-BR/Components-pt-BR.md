@@ -44,6 +44,14 @@ larga); passando disso a resposta é um `Drawer` nas duas.
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
+A barra e o rail compartilham o MODELO de destino, não as métricas — o handoff dá métricas próprias
+a cada um (B4: pílula 56×26, glifo Md 24, rótulo 11/700; C16: pílula 52×30 numa célula 80×56, Dense
+20, um Caption 12 que vai a 700 quando selecionado, e uma borda de 1dp na aresta final). O rail tinha
+sido construído a partir da barra, então era a barra de lado, e três shells desenhavam a borda que
+ele agora pinta sozinho.
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class NavigationHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
+
 Os destinos do rail ficam onde o `Alignment` disser (o topo do Material por padrão, o centro quando
 há um header). Ele recebe o `MainAlign` do próprio vocabulário em vez de um enum com cara de rail, e
 esperava por uma fatia do transpilador, não por uma de design: um componente que repassa a

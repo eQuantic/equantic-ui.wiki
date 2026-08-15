@@ -59,6 +59,47 @@ MyApp/
 - The same component source realizes NATIVELY on the Photon engine (macOS/iOS/Android shells).
   See [Photon](Photon).
 
+## Starting from a shape instead of a blank page
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="AppShell" src="src/eQuantic.UI.Templates" -->
+
+The layout above is `--shell blank`, the default. Both templates take the parameter, and every
+shape it offers is ADAPTIVE — which is the point: a form factor is not a second project here, so
+the first screen a newcomer sees had better say so.
+
+```bash
+dotnet new equantic-app -n MyApp --shell dashboard
+```
+
+```bash
+dotnet new equantic-native -n MyApp --shell tabs
+```
+
+| `equantic-app` | What you get |
+| --- | --- |
+| `blank` | One page and a counter. |
+| `topnav` | A header with links, and a second route to prove the router. |
+| `dashboard` | A sidebar past 840dp, the same sections wrapped under the header below it. |
+
+| `equantic-native` | What you get |
+| --- | --- |
+| `blank` | One screen and a counter. |
+| `tabs` | Destinations in a bottom bar, standing up as a navigation rail past 600dp. |
+| `drawer` | A sliding panel on a phone, docked beside the content past 840dp. |
+| `list-detail` | One pane at a time on a phone, two side by side on a tablet. |
+
+A template per form factor would deny the write-once thesis on the first file a developer opens, so
+this is a `dotnet new` CHOICE on the two templates instead. The shape lives in ONE file — `AppShell`
+— and nothing else names it: on native, `Program.cs` says `UseRoot<AppShell>()` whichever you
+picked; on the web a shell is an ordinary component every page composes, so it has a generated
+factory like any other and a page writes `AppShell("/", …)`. Swapping the shape later is one file,
+never the entry point.
+
+The adaptive halves carry no listener and no second state: `AdaptiveNode` holds both trees, the web
+emits both behind build-time media queries (the right one is on screen at first paint, before any
+JavaScript runs) and Photon lays out the one that fits the window. See
+[Write-once components](WriteOnceComponents).
+
 ## Local/preview feeds
 
 Until packages are on nuget.org, point a `nuget.config` at the feed that carries them:

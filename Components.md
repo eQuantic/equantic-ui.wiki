@@ -134,6 +134,30 @@ answer (`SemanticCheck` Off/On/Mixed), which macOS maps onto `AXCheckBox`'s nume
 VoiceOver announces the state **in the user's language**, which is why the old "Checked"/"On"
 strings left the SDK entirely.
 
+### A navigation says WHERE YOU ARE
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
+
+A bar announced its three destinations identically — "Activity, button", "Search, button",
+"Profile, button" — because the active one was a pill and a tint, which is nothing at all to a
+screen reader. It is the one piece of state a navigation exists to carry, and none of the three
+spellings the vocabulary had could say it: a destination is not PRESSED (it does not toggle), not
+CHECKED (nothing is being chosen), and not SELECTED (a tab switches a panel; a destination changes
+where you ARE).
+
+So `PressableRole.Destination` joined the set, and `Link.Current` beside it for the web's own
+navigation idiom. `BottomNavigation`, `NavigationRail` and a `ListItem` marked `Selected` state it
+for you; a hand-built sidebar of `Link`s says `Current = true` on the one that matches the route.
+
+- **Web**: `aria-current="page"` — and only on the current one. `aria-current="false"` is legal,
+  useless, and read out loud, so nine links announcing "not current" is worse than silence.
+- **Native**: the semantics tree carries the bit, and each bridge reports it with the nearest word
+  its platform has: the `Selected` trait on iOS, `accessibilitySelected` on macOS, `Selected` on
+  Android's node info.
+- **Tab order**: a destination KEEPS its Tab stop, unlike a tab or a radio. A navigation is a list
+  of links, not a composite with one entry point, and a keyboard user reaching a bar expects to
+  walk it.
+
 ### Tooltips reach the keyboard, and Escape dismisses them
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="DescribesAnchor" src="src/eQuantic.UI.Primitives" -->

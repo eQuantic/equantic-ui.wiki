@@ -136,6 +136,31 @@ lê como outro controle aparecendo). No nativo a árvore de semântica carrega a
 anuncia o estado **na língua do usuário**, e foi por isso que as antigas strings "Marcado"/"Ativado"
 saíram do SDK por inteiro.
 
+### Uma navegação diz ONDE VOCÊ ESTÁ
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="PressableRole" src="src/eQuantic.UI.Primitives" -->
+
+Uma barra anunciava os três destinos dela de forma idêntica: "Atividade, botão", "Busca, botão",
+"Perfil, botão", porque o ativo era uma pílula e um tom de cor, que não é absolutamente nada para um
+leitor de tela. É a única informação de estado que uma navegação existe para carregar, e nenhuma das
+três grafias que o vocabulário tinha conseguia dizê-la: um destino não é PRESSIONADO (ele não
+alterna), não é MARCADO (não se está escolhendo nada) e não é SELECIONADO (uma aba troca um painel;
+um destino muda ONDE você está).
+
+Então o `PressableRole.Destination` entrou no conjunto, e o `Link.Current` ao lado dele para o idioma
+de navegação do próprio web. O `BottomNavigation`, o `NavigationRail` e um `ListItem` marcado como
+`Selected` declaram isso por você; uma barra lateral feita à mão com `Link`s diz `Current = true`
+naquele que casa com a rota.
+
+- **Web**: `aria-current="page"`, e só no atual. O `aria-current="false"` é legal, inútil e lido em
+  voz alta, então nove links anunciando "não atual" é pior que silêncio.
+- **Nativo**: a árvore de semântica carrega o bit, e cada ponte o reporta com a palavra mais próxima
+  que a plataforma dela tem: o trait `Selected` no iOS, o `accessibilitySelected` no macOS e o
+  `Selected` do node info no Android.
+- **Ordem de Tab**: um destino MANTÉM a parada de Tab dele, ao contrário de uma aba ou de um radio.
+  Uma navegação é uma lista de links, não um composto com uma entrada só, e quem chega na barra pelo
+  teclado espera percorrê-la.
+
 ### Tooltips alcançam o teclado, e o Escape os dispensa
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="DescribesAnchor" src="src/eQuantic.UI.Primitives" -->

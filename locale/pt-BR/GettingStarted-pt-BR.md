@@ -60,6 +60,47 @@ MeuApp/
 - O mesmo componente realiza NATIVAMENTE no engine Photon (shells macOS/iOS/Android). Veja
   [Photon](Photon-pt-BR).
 
+## Começar de uma forma, em vez de uma página em branco
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="AppShell" src="src/eQuantic.UI.Templates" -->
+
+O layout acima é o `--shell blank`, o padrão. Os dois templates aceitam o parâmetro, e toda forma
+que ele oferece é ADAPTATIVA, que é justamente o ponto: fator de forma aqui não é um segundo
+projeto, então a primeira tela que alguém novo vê tem que dizer isso.
+
+```bash
+dotnet new equantic-app -n MyApp --shell dashboard
+```
+
+```bash
+dotnet new equantic-native -n MyApp --shell tabs
+```
+
+| `equantic-app` | O que você recebe |
+| --- | --- |
+| `blank` | Uma página e um contador. |
+| `topnav` | Um cabeçalho com links, e uma segunda rota para provar o roteador. |
+| `dashboard` | Uma barra lateral acima de 840dp, as mesmas seções embaixo do cabeçalho abaixo disso. |
+
+| `equantic-native` | O que você recebe |
+| --- | --- |
+| `blank` | Uma tela e um contador. |
+| `tabs` | Destinos numa barra inferior, que ficam de pé como rail acima de 600dp. |
+| `drawer` | Um painel deslizante no telefone, encaixado ao lado do conteúdo acima de 840dp. |
+| `list-detail` | Um painel de cada vez no telefone, dois lado a lado no tablet. |
+
+Um template por fator de forma negaria a tese write-once no primeiro arquivo que a pessoa abre,
+então isto é um CHOICE do `dotnet new` sobre os dois templates. A forma vive em UM arquivo, o
+`AppShell`, e nada mais o nomeia: no nativo o `Program.cs` diz `UseRoot<AppShell>()` seja qual for a
+escolha; no web um shell é um componente comum que toda página compõe, então ele ganha uma factory
+gerada como qualquer outro e a página escreve `AppShell("/", …)`. Trocar de forma depois é um
+arquivo, nunca o ponto de entrada.
+
+As metades adaptativas não carregam listener nem um segundo estado: o `AdaptiveNode` guarda as duas
+árvores, o web emite as duas atrás de media queries de tempo de build (a certa já está na tela no
+primeiro paint, antes de qualquer JavaScript rodar) e o Photon dispõe só a que cabe na janela. Veja
+[Componentes write-once](WriteOnceComponents-pt-BR).
+
 ## Feeds locais/preview
 
 Enquanto os pacotes não estão no nuget.org, aponte um `nuget.config` para o feed que os carrega:

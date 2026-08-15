@@ -120,10 +120,32 @@ new Drawing(Vectors.Mark, 240, tint: theme.TextPrimary)   // the monochrome half
 (translate / scale / rotate / skew / matrix, **baked into the path data** rather than carried),
 `fill`, `stroke`, `stroke-width`, `fill-rule`, the three opacities, the same properties written in
 a `style` attribute, and colours as `#rgb` / `#rrggbb` / `#rrggbbaa` / `rgb()` / `rgba()` / `none` /
-`currentColor` / the basic names. Dropped, deliberately: gradients, patterns, `clipPath`, `mask`,
-`filter`, `use`, `image` and `text`: each needs a paint server this model has no room for, or a
-font. Those shapes arrive MISSING rather than filled with a colour nobody chose, and the build says
-which file it skipped.
+`currentColor` / the basic names. Dropped, deliberately: patterns, `clipPath`, `mask`, `filter`,
+`use`, `image` and `text`: each needs a paint server this model has no room for, or a font. Those
+shapes arrive MISSING rather than filled with a colour nobody chose, and the build says which file
+it skipped.
+
+### A run of colours
+
+*Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="VectorGradient" src="src/eQuantic.UI.Primitives" -->
+
+`linearGradient` and `radialGradient` are understood, with their stops, in either units
+(`objectBoundingBox`, the default, is a FRACTION of the shape's own box; `userSpaceOnUse` measures
+on the viewBox grid), and `href` is followed for a palette two gradients share. The defs are read in
+a pass of their own, so a fill may name a gradient the file declares after it, which is what half
+the exporters in the world write.
+
+Each target paints the run the way it natively can. On the web the artwork carries its own `defs`
+and every shape names one with `url(#…)`, so the browser interpolates at whatever size the box ends
+up; the id is a hash of the gradient itself, so one run used by two shapes is declared once and the
+server and the client twin land on the same string. On Photon the same alpha mask the rasterizer
+already made is filled with the engine's own gradient paint, which is the path gradient TEXT
+already used: no new draw command and no new shader entry point.
+
+Two fences: a run crosses with **two stops** on Photon (the first and the last, because the engine's
+paint interpolates between a pair; multi-stop is its own slice), and `gradientTransform`,
+`spreadMethod` and a radial's focal point are dropped. A paint server the reader does not
+understand still paints NOTHING, which is what every paint server did before this.
 
 ## 🏗️ Technical Architecture
 

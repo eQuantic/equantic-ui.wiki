@@ -7,7 +7,7 @@ como pede uma câmera, e nunca fica sabendo quem está ouvindo. O pacote `eQuant
 INSTALADOR: uma chamada liga um contêiner do Google Tag Manager a essa capacidade, de ponta a
 ponta.
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="interface IAnalytics" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="interface IAnalytics" src="src/eQuantic.UI.Primitives" -->
 
 ---
 

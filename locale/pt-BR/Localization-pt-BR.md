@@ -18,6 +18,18 @@ de localizar do editor) lê `SdkStrings`, que hoje é um resx com satélites. Um
 resx próprio já anuncia "Marcado" para um leitor de tela em pt-BR: as chaves do SDK entram no
 catálogo de toda cultura que o app emite.
 
+## Janelas Photon adotam o locale da máquina ao abrir
+
+*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
+
+Um processo de interface aberto pelo Finder não carrega `LANG`/`LC_*`, então o .NET começa
+invariante mesmo numa máquina pt-BR. Os shells resolvem a verdade da plataforma antes do primeiro
+frame: `NSLocale.preferredLanguages[0]` como cultura de interface e `currentLocale` como cultura de
+formato na Apple (a mesma divisão que o .NET modela como `CurrentUICulture` versus `CurrentCulture`),
+`Locale.getDefault()` alimentando as duas no Android, e o `PhotonCultureController` copia o par para
+os statics do processo, repintando num `Apply` posterior exatamente como o controller de tema
+repinta numa troca de modo.
+
 ## Uma página fala resx no web, de ponta a ponta
 
 *Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->

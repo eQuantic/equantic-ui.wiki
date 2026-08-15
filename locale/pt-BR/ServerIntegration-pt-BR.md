@@ -181,7 +181,7 @@ options.ConfigureHtmlShell(shell =>
 
 ### O header de proveniência
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
 
 Toda resposta que o app envia (páginas, Server Actions, bundles estáticos, até o 404) carrega
 `x-powered-by: eQuantic.UI`. Ele se instala sozinho: o `AddUI` registra um startup filter, então

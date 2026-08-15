@@ -15,7 +15,7 @@ zero dependências e **sem pixels**, e os componentes por cima só sabem qual do
 
 ## Declarando um formulário
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormController" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormController" src="src/eQuantic.UI.Primitives" -->
 
 Uma página guarda um `FormController`, declara os campos dela, e assina **uma vez**. Todo valor,
 flag e erro chega por esse único evento, então nada na página rastreia estado uma segunda vez.
@@ -91,7 +91,7 @@ form.Add("slug", rules: [Rules.Custom("Lowercase letters and dashes only.",
 
 ## Um formulário que muda de forma
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="FieldRule When" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="FieldRule When" src="src/eQuantic.UI.Primitives" -->
 
 Formulário de verdade tem mais de um caminho por dentro, e a validação condicional chega como duas
 peças que se compõem, não como um segundo motor.
@@ -136,7 +136,7 @@ card.Add(new Checkbox(_callMe, () => SetState(() =>
 
 ## A superfície
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormInput" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormInput" src="src/eQuantic.UI.Components" -->
 
 Dois componentes ligam o modelo aos pixels, e são finos de propósito. `FormInput` tem três fios e
 mais nada: digitar chama `Set`, sair chama `Touch`, e o que ele desenha é `VisibleError`.
@@ -162,7 +162,7 @@ resposta, e o `SubmitAsync` toca em todos os campos primeiro.
 
 ## O modelo já disse
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->
 
 Um modelo anotado com `System.ComponentModel.DataAnnotations` já descreve quase todo o formulário.
 Marque com `[FormModel]` e o build escreve o controller:

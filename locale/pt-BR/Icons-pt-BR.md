@@ -90,7 +90,7 @@ carregar.
 
 ## Arte a partir de um arquivo `.svg`
 
-*Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class Drawing" src="src/eQuantic.UI.Primitives" -->
 
 Um ícone é uma path num tint só. Um LOGO são várias formas, cada uma na cor que o designer
 escolheu: isso é o `Drawing`, e é o nó que você aponta para um arquivo.
@@ -124,10 +124,32 @@ new Drawing(Vectors.Mark, 240, tint: theme.TextPrimary)   // a metade monocromá
 (translate / scale / rotate / skew / matrix, **assado na path data** em vez de carregado), `fill`,
 `stroke`, `stroke-width`, `fill-rule`, as três opacidades, as mesmas propriedades escritas num
 atributo `style`, e cores como `#rgb` / `#rrggbb` / `#rrggbbaa` / `rgb()` / `rgba()` / `none` /
-`currentColor` / os nomes básicos. Descartados, de propósito: gradientes, patterns, `clipPath`,
-`mask`, `filter`, `use`, `image` e `text`: cada um precisa de um paint server que este modelo não
-comporta, ou de uma fonte. Essas formas chegam FALTANDO em vez de preenchidas com uma cor que
-ninguém escolheu, e o build diz qual arquivo pulou.
+`currentColor` / os nomes básicos. Descartados, de propósito: patterns, `clipPath`, `mask`,
+`filter`, `use`, `image` e `text`: cada um precisa de um paint server que este modelo não comporta,
+ou de uma fonte. Essas formas chegam FALTANDO em vez de preenchidas com uma cor que ninguém
+escolheu, e o build diz qual arquivo pulou.
+
+### Uma corrida de cores
+
+*Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="VectorGradient" src="src/eQuantic.UI.Primitives" -->
+
+`linearGradient` e `radialGradient` são entendidos, com as paradas deles, em qualquer unidade (o
+`objectBoundingBox`, que é o padrão, é uma FRAÇÃO da caixa da própria forma; o `userSpaceOnUse`
+mede na grade do viewBox), e o `href` é seguido quando dois gradientes compartilham a paleta. Os
+defs são lidos numa passagem própria, então um preenchimento pode nomear um gradiente que o arquivo
+declara depois dele, que é o que metade dos exportadores do mundo escreve.
+
+Cada alvo pinta a corrida do jeito que ele sabe nativamente. No web a arte carrega os próprios
+`defs` e cada forma nomeia um com `url(#…)`, então o browser interpola no tamanho em que a caixa
+acabar; o id é um hash do próprio gradiente, então uma corrida usada por duas formas é declarada uma
+vez e o servidor e o gêmeo cliente chegam na mesma string. No Photon a mesma máscara de alpha que o
+rasterizador já fez é preenchida com a paint de gradiente do engine, que é o caminho que o TEXTO em
+degradê já usava: nenhum comando de desenho novo e nenhum ponto de entrada novo no shader.
+
+Duas cercas: uma corrida atravessa com **duas paradas** no Photon (a primeira e a última, porque a
+paint do engine interpola entre um par; multi-parada é fatia dele), e o `gradientTransform`, o
+`spreadMethod` e o ponto focal de um radial são descartados. Um paint server que o leitor não
+entende continua não pintando NADA, que é o que todo paint server fazia antes disto.
 
 ## 🏗️ Arquitetura técnica
 

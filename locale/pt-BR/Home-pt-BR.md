@@ -36,7 +36,7 @@ GitHub; o comentário HTML ao lado é o mesmo fato numa forma que uma máquina c
 invisível aqui:
 
 ```markdown
-*Since **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->
 ```
 
 `symbol` é de onde a versão foi DERIVADA, para que a próxima pessoa possa reexecutar os dois
@@ -103,6 +103,11 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
 ### 🎨 Ecossistema
 
 - [Imagens](Image-pt-BR) · [Charts](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)
+
+### 🚀 Guia de desenvolvimento
+
+- [Depuração e ferramentas](Debug-pt-BR) - depuração de verdade, com logger e overlay de erro.
+- [Roadmap do projeto](Roadmap-pt-BR) - o que vem pela frente.
 
 ---
 

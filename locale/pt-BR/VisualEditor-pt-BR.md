@@ -297,6 +297,23 @@ Mover invalida o span que o painel estava segurando, então o host responde com 
 seleção o segue até lá. Sem isso, perguntar pelas coordenadas antigas descreve o irmão com quem ele
 acabou de trocar de lugar.
 
+## Projeto nativo também tem preview
+
+O preview não se importa com qual SDK o projeto embarca. Um projeto **nativo (Photon)** — que não tem
+`wwwroot` e nunca roda o eqc — tem preview do mesmo jeito: o SDK nativo escreve a lista de referências
+para as ferramentas, a extensão carrega o runtime de navegador que o projeto legitimamente não tem, e
+a mesma árvore abstrata de componentes renderiza pelo realizador web. A toolbar diz exatamente isso —
+*native project · web realizer* — e abre na casca de telefone, porque essa é a forma em que o app é
+entregue. Um padrão, não uma jaula: tocou no seletor de formato, o projeto para de dar opinião.
+
+## O estado sobrevive à recompilação
+
+Um contador clicado até 7 continua em 7 na próxima tecla. Antes de cada remontagem os campos da
+própria página são capturados — separados dos do framework sondando a *própria classe-base* da página,
+não por uma lista escrita à mão — e devolvidos pela mesma porta `__INITIAL_STATE__` que a entrega do
+SSR usa. Protegido pelo nome da classe: uma página renomeada começa do zero em vez de herdar os campos
+de uma estranha.
+
 ## Rodando hoje
 
 Empacote uma vez e instale o `.vsix`:

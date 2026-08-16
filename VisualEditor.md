@@ -289,6 +289,22 @@ A move invalidates the span the panel was holding, so the host answers with wher
 and the selection follows it there. Without that, asking about the old coordinates describes the
 sibling it was just swapped with.
 
+## A native project previews too
+
+The preview does not care which SDK the project ships through. A **native (Photon)** project — which
+has no `wwwroot` and never runs eqc — previews all the same: the native SDK writes the reference list
+for tooling, the extension carries the browser runtime the project legitimately lacks, and the same
+abstract component tree renders through the web realizer. The toolbar says exactly that — *native
+project · web realizer* — and opens in the phone shell, because that is the shape the app ships in. A
+default, not a cage: once a hand touches the format selector, the project stops having an opinion.
+
+## State survives the recompile
+
+A counter clicked to 7 stays at 7 through the next keystroke. Before each remount the page's own
+fields are captured — told apart from the framework's by probing the page's *own base class*, not a
+hand-written list — and handed back through the same `__INITIAL_STATE__` door the SSR handoff uses.
+Guarded by class name, so a renamed page starts fresh instead of inheriting a stranger's fields.
+
 ## Running it today
 
 Package it once and install the `.vsix`:

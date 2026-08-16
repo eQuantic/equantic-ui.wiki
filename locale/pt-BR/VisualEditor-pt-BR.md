@@ -314,6 +314,23 @@ não por uma lista escrita à mão — e devolvidos pela mesma porta `__INITIAL_
 SSR usa. Protegido pelo nome da classe: uma página renomeada começa do zero em vez de herdar os campos
 de uma estranha.
 
+## Um quadro Photon, do próprio engine
+
+O botão de cubo na toolbar renderiza o buffer atual pelo **engine nativo** e mostra o quadro — glifos
+reais, tema real, no formato que o seletor escolheu. Esses são os pixels contra os quais os backends
+de GPU estão pinados: o quadro vem do rasterizador Reference, a fonte normativa de pixels do engine, e
+um teste de paridade permanente prova que o Metal desenha a mesma display list nos mesmos pixels.
+
+Ele roda num **processo filho descartável**, porque o `Build()` de uma página é código do autor: um
+que nunca retorna é morto em dez segundos e volta como uma frase, com o preview vivo atrás. Serviços
+que o construtor da página pede são satisfeitos como o container de DI faria, menos o container — uma
+implementação do próprio assembly do app quando existe, um stub benigno caso contrário — e uma página
+que ainda assim lança renderiza a superfície de diagnóstico do próprio framework, nomeando o
+componente e a exceção.
+
+Um still, de propósito: as interações ficam no preview vivo, e uma recompilação dispensa o quadro da
+página que ela substituiu.
+
 ## Rodando hoje
 
 Empacote uma vez e instale o `.vsix`:

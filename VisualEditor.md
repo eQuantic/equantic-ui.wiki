@@ -305,6 +305,23 @@ fields are captured — told apart from the framework's by probing the page's *o
 hand-written list — and handed back through the same `__INITIAL_STATE__` door the SSR handoff uses.
 Guarded by class name, so a renamed page starts fresh instead of inheriting a stranger's fields.
 
+## A Photon frame, from the engine itself
+
+The cube button on the toolbar renders the current buffer through the **native engine** and shows the
+frame — real glyphs, real theme, at the format the selector has chosen. These are the pixels the GPU
+backends are pinned against: the frame comes from the Reference rasterizer, the engine's normative
+pixel source, and a standing parity test proves Metal draws the same display list to the same pixels.
+
+It runs in a **disposable child process**, because a page's `Build()` is the author's code: one that
+never returns is killed after ten seconds and comes back as a sentence, with the preview still alive
+behind it. Services a page's constructor asks for are satisfied the way the DI container would,
+minus the container — an implementation from the app's own assembly when there is one, a benign stub
+otherwise — and a page that still throws renders the framework's own diagnostic surface, naming the
+component and the exception.
+
+A still, deliberately: interactions stay on the live preview, and a recompile dismisses a frame of
+the page it replaced.
+
 ## Running it today
 
 Package it once and install the `.vsix`:

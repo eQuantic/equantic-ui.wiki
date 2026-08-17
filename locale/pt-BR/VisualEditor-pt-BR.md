@@ -328,8 +328,17 @@ implementação do próprio assembly do app quando existe, um stub benigno caso 
 que ainda assim lança renderiza a superfície de diagnóstico do próprio framework, nomeando o
 componente e a exceção.
 
-Um still, de propósito: as interações ficam no preview vivo, e uma recompilação dispensa o quadro da
-página que ela substituiu.
+Um still, de propósito — mas **clicável**. Antes de o quadro ser emitido, toda expressão que constrói
+um nó é reescrita para carimbar o span de C# que o construiu (um passe C#-para-C# sobre a compilação
+de design, nunca sobre nada que um usuário publica), e o renderizador devolve um mapa de hit junto do
+PNG: o origin de cada nó e seus bounds calculados, em ordem de pintura. Um clique na imagem encontra o
+componente mais ao topo sob o cursor — a *última* entrada contendo o ponto — marca-o no quadro, abre o
+inspetor e revela a linha exata. É a mesma string de origin com que o canvas web seleciona, então a
+imagem e a página viva respondem a um clique de forma idêntica; helper methods são carimbados no call
+site, e o span da própria construção sempre vence a chamada que apenas a retornou.
+
+Interações além da seleção ficam no preview vivo, e uma recompilação dispensa o quadro da página que
+ela substituiu.
 
 ## Rodando hoje
 

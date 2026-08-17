@@ -319,8 +319,17 @@ minus the container — an implementation from the app's own assembly when there
 otherwise — and a page that still throws renders the framework's own diagnostic surface, naming the
 component and the exception.
 
-A still, deliberately: interactions stay on the live preview, and a recompile dismisses a frame of
-the page it replaced.
+A still, deliberately — but a **clickable** one. Before the frame is emitted, every expression that
+constructs a node is rewritten to stamp the C# span that built it (a C#-to-C# pass over the design
+compilation, never over anything a user ships), and the renderer hands back a hit map alongside the
+PNG: each node's origin and its laid-out bounds, in paint order. A click on the picture finds the
+topmost component under the cursor — the *last* entry containing the point — marks it on the frame,
+opens the inspector and reveals the exact line. It is the same origin string the web canvas selects
+with, so the picture and the living page answer a click identically; helper methods are stamped at
+their call site, and a construction's own span always beats the call that merely returned it.
+
+Interactions beyond selection stay on the live preview, and a recompile dismisses a frame of the
+page it replaced.
 
 ## Running it today
 

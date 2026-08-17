@@ -32,6 +32,9 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `ITextClipboard` | `Read()` / `Write(text)`, para o botão de copiar de uma página | 0.2.0-preview.1 |
 | `IThemeController` | O interruptor claro/escuro. Veja [ServerIntegration](ServerIntegration-pt-BR) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Preferências duráveis e segredos. Veja [Storage](Storage-pt-BR) | **0.2.0-preview.10** |
+| `IClock` | `Every(intervalo, onTick)`: o tempo, como algo que um componente pode assinar | **0.2.0-preview.31** |
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
 ## Respostas que não ficam paradas
 
@@ -41,6 +44,33 @@ sobrevive àquilo que ela atualizava.
 
 O `INetworkStatus` reporta **alcançabilidade como a plataforma a enxerga**, não uma promessa de que
 um host específico vai responder. Um app mostrando um "online" velho é pior que um que não diz nada.
+
+O `IClock` é aquele cuja resposta é SÓ mudança, e é o que faltava para uma tela que avança sozinha:
+um carrossel, um contador ao vivo, um status que faz polling. Todo o resto aqui reage a algo que uma
+pessoa fez.
+
+```csharp
+public sealed class Carousel(IClock clock) : StatefulComponent
+{
+    private IDisposable? _tick;
+    private int _slide;
+
+    protected override void OnMount() =>
+        _tick = clock.Every(TimeSpan.FromSeconds(4), () => SetState(() => _slide = (_slide + 1) % 3));
+
+    protected override void OnUnmount() => _tick?.Dispose();
+}
+```
+
+O par é o contrato: o `OnMount` assina, o `OnUnmount` descarta, e sem a segunda metade cada navegação
+deixa um timer rodando contra um componente que ninguém mais vê. No SERVIDOR o relógio nunca dispara,
+e essa é a resposta certa em vez de uma que falta: um servidor renderiza um frame, então o primeiro
+paint é o estado com que o componente foi construído e o tique começa na hidratação. Um telefone que
+passou dez minutos no bolso volta com UM tique, nunca com seiscentos.
+
+É um relógio PERIÓDICO e não um relógio de frame, de propósito. Animação por frame precisa de duas
+coisas que ainda não existem, retenção de estado posicional pelo reconciler e um canal de geometria
+no `StyleChannels`, e um callback a 60Hz sem elas seria a forma mais lenta de animar.
 
 ## Permissões
 

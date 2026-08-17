@@ -32,12 +32,42 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `ITextClipboard` | `Read()` / `Write(text)`, for a page's own Copy button | 0.2.0-preview.1 |
 | `IThemeController` | The light/dark switch. See [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Durable preferences and secrets. See [Storage](Storage) | **0.2.0-preview.10** |
+| `IClock` | `Every(interval, onTick)`: time itself, as something a component can subscribe to | **0.2.0-preview.31** |
+
+*Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
 ## Answers that do not hold still
 
 `ILocation`, `IMotionSensor` and `INetworkStatus` are the ones whose answer CHANGES, so they hand
 back an `IDisposable` from `Subscribe` rather than a value. Dispose it when the component goes away,
 or the subscription outlives what it was updating.
+
+`IClock` is the one whose answer is nothing BUT change, and it is what a screen that advances itself
+was missing: a carousel, a live counter, a status that polls. Everything else here reacts to
+something a person did.
+
+```csharp
+public sealed class Carousel(IClock clock) : StatefulComponent
+{
+    private IDisposable? _tick;
+    private int _slide;
+
+    protected override void OnMount() =>
+        _tick = clock.Every(TimeSpan.FromSeconds(4), () => SetState(() => _slide = (_slide + 1) % 3));
+
+    protected override void OnUnmount() => _tick?.Dispose();
+}
+```
+
+The pair is the contract: `OnMount` subscribes, `OnUnmount` disposes, and without the second half
+every navigation leaves a timer running against a component nobody can see. On a SERVER the clock
+never ticks, which is the right answer rather than a missing one: a server renders one frame, so the
+first paint is the state the component was built with and the ticking starts at hydration. A phone
+that spent ten minutes in a pocket comes back to ONE tick, never to six hundred.
+
+It is a PERIODIC clock and not a frame clock, deliberately. Per-frame animation needs two things
+that do not exist yet, positional state retention through the reconciler and a geometry channel in
+`StyleChannels`, and a 60Hz callback without them would be the slowest way to animate.
 
 `INetworkStatus` reports **reachability as the platform sees it**, not a promise a specific host will
 answer. An app showing a stale "online" is worse than one that says nothing.

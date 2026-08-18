@@ -113,7 +113,18 @@ public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 
 Natively `ActivatorUtilities` resolves it. In the browser the transpiled constructor resolves it
 itself, by the interface's NAME: a C# type does not exist at run time there, but `IPhotoLibrary` as
-a string does, and both sides agree on it. The rule is asked of the model, not guessed from a name: a
+a string does, and both sides agree on it.
+
+Whichever constructor form declares it. A primary constructor took a different path through the
+parser until **0.2.0-preview.33**, and a section written `PairLoop(IClock clock)` got
+`if (clock !== undefined) this.clock = clock` instead: nobody composing it in the middle of a tree
+passes a clock, so the field stayed undefined and the component was inert, in silence, on one
+target only.
+
+Nobody passes it, either. The dependency leaves the emitted constructor, so it also leaves the
+CALL SITE and the generated factory: `Quark(mood, size)` is the whole signature a caller sees, and
+`new Quark(clock, mood, size)` in C# drops the clock on the way out rather than sliding every
+argument after it one place along. The rule is asked of the model, not guessed from a name: a
 constructor parameter whose type is an INTERFACE is a dependency, everything else is data the caller
 passes. A component takes what it draws (a label, a variant, a callback) and none of those is ever
 an interface. (`IReadOnlyList<T>` and `IEnumerable<T>` are data, explicitly.)
@@ -150,6 +161,65 @@ a Photon app uses the shell's. The component asks the same question everywhere.
 > `RenderContext` and an `IServiceProvider`, and `ComponentContext` is neither, so the call fell
 > through to the ordinary invocation path, which drops type arguments. Every page asked for a
 > capability by no name at all and got null back, on the one target the feature exists to serve.
+
+## Where there is no context
+
+*Since **0.2.0-preview.33***  <!-- eq:since 0.2.0-preview.33 symbol="protected T? GetService<T>()" src="src/eQuantic.UI.Primitives/Nodes/UiComponent.cs" -->
+
+```csharp
+public sealed class PairLoop : StatefulComponent
+{
+    private IDisposable? _tick;
+
+    protected override void OnMount() =>
+        _tick = GetService<IClock>()?.Every(Beat, () => SetState(() => _step++));
+
+    protected override void OnUnmount() => _tick?.Dispose();
+}
+```
+
+`OnMount` is where a subscription belongs. It runs once, on the instance the reconciler keeps, and
+it pairs with `OnUnmount`, which is what stops a navigated away page ticking forever. It receives no
+`ComponentContext`, so before this the only way to reach a capability at depth was inside `Build`
+behind a run once flag: the subscription lived in the one method the framework calls repeatedly, and
+the pairing with `OnUnmount` read as an accident.
+
+The accessor on the component answers exactly what `context.GetService<T>()` answers, from anywhere
+in the component: a lifecycle hook, an event handler, `Build` itself.
+
+## What a missing capability does
+
+*Since **0.2.0-preview.33***  <!-- eq:since 0.2.0-preview.33 symbol="public static T Require<T>" src="src/eQuantic.UI.Primitives/Nodes/CapabilityScope.cs" -->
+
+The C# already says it, so the framework reads it rather than asking again:
+
+| Written | On a target that has it | On a target that does not |
+|---|---|---|
+| `IClock clock` | the capability | an error naming the capability and the component |
+| `IClock? clock` | the capability | `null`, for the component to handle |
+
+A non nullable parameter is the component promising it cannot work without one, so a `null` handed
+to it fails later, inside code that never mentions capabilities, on the one target where the screen
+is broken. The message names which capability, which component, and both ways out: register it with
+the host, or declare the parameter nullable. Both targets say it, or the browser would be the
+lenient one and the bug would exist only there.
+
+A file with nullable disabled gives no signal either way, and keeps the meaning it always had.
+
+## Handing one over in a test
+
+*Since **0.2.0-preview.33***  <!-- eq:since 0.2.0-preview.33 symbol="public static IDisposable With<T>" src="src/eQuantic.UI.Primitives/Nodes/CapabilityScope.cs" -->
+
+```csharp
+using var _ = CapabilityScope.With<IClock>(fake);
+
+var section = new PairLoop();
+section.NotifyMounted();
+```
+
+One capability, over whatever is already in force, put back on dispose. Nesting composes. The
+ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
+the component might ask for and had to be undone in a `finally` that a test could forget.
 
 ## Rendering on the server
 

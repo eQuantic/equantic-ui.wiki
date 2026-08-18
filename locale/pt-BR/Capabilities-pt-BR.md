@@ -113,7 +113,17 @@ public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 
 No nativo o `ActivatorUtilities` resolve. No browser o construtor transpilado resolve sozinho, pelo
 NOME da interface: um tipo C# não existe em tempo de execução lá, mas `IPhotoLibrary` como string
-existe, e os dois lados concordam nisso. A regra é perguntada ao modelo, não adivinhada de um nome:
+existe, e os dois lados concordam nisso.
+
+Seja qual for a forma do construtor. Um primary constructor seguia outro caminho no parser até a
+**0.2.0-preview.33**, e uma seção escrita `PairLoop(IClock clock)` recebia
+`if (clock !== undefined) this.clock = clock`: ninguém que a compõe no meio de uma árvore passa um
+relógio, então o campo ficava indefinido e o componente ficava inerte, em silêncio, num alvo só.
+
+E ninguém passa mesmo. A dependência sai do construtor emitido, então sai também do LOCAL DA
+CHAMADA e da factory gerada: `Quark(mood, size)` é a assinatura inteira que quem chama vê, e
+`new Quark(clock, mood, size)` em C# descarta o relógio na saída em vez de empurrar cada argumento
+seguinte uma casa adiante. A regra é perguntada ao modelo, não adivinhada de um nome:
 um parâmetro de construtor cujo tipo é uma INTERFACE é uma dependência, todo o resto é dado que quem
 chama passa. Um componente toma aquilo que desenha (um rótulo, uma variante, um callback) e nenhum
 desses é jamais uma interface. (`IReadOnlyList<T>` e `IEnumerable<T>` são dado, explicitamente.)
@@ -150,6 +160,65 @@ Photon usa o do shell. O componente faz a mesma pergunta em todo lugar.
 > do Core e um `IServiceProvider`, e `ComponentContext` não é nenhum dos dois, então a chamada caía
 > no caminho de invocação comum, que descarta argumentos de tipo. Toda página pedia uma capacidade
 > sem nome nenhum e recebia nulo de volta, justamente no alvo para o qual a feature existe.
+
+## Onde não há contexto
+
+*Desde **0.2.0-preview.33***  <!-- eq:since 0.2.0-preview.33 symbol="protected T? GetService<T>()" src="src/eQuantic.UI.Primitives/Nodes/UiComponent.cs" -->
+
+```csharp
+public sealed class PairLoop : StatefulComponent
+{
+    private IDisposable? _tick;
+
+    protected override void OnMount() =>
+        _tick = GetService<IClock>()?.Every(Beat, () => SetState(() => _step++));
+
+    protected override void OnUnmount() => _tick?.Dispose();
+}
+```
+
+`OnMount` é onde uma inscrição pertence. Ele roda uma vez, na instância que o reconciler mantém, e
+faz par com `OnUnmount`, que é o que impede uma página abandonada de seguir tiquetaqueando. Ele não
+recebe `ComponentContext`, então antes disso o único jeito de alcançar uma capability em profundidade
+era dentro do `Build` atrás de uma guarda de uma vez só: a inscrição morava no único método que o
+framework chama repetidamente, e o par com `OnUnmount` parecia acidente.
+
+O acessor no componente responde exatamente o que `context.GetService<T>()` responde, de qualquer
+lugar do componente: um hook de ciclo de vida, um handler de evento, o próprio `Build`.
+
+## O que uma capability ausente faz
+
+*Desde **0.2.0-preview.33***  <!-- eq:since 0.2.0-preview.33 symbol="public static T Require<T>" src="src/eQuantic.UI.Primitives/Nodes/CapabilityScope.cs" -->
+
+O C# já diz, então o framework lê em vez de perguntar de novo:
+
+| Escrito | Num alvo que tem | Num alvo que não tem |
+|---|---|---|
+| `IClock clock` | a capability | um erro nomeando a capability e o componente |
+| `IClock? clock` | a capability | `null`, para o componente tratar |
+
+Um parâmetro não anulável é o componente prometendo que não funciona sem, então um `null` entregue a
+ele falha depois, dentro de código que nunca menciona capabilities, no único alvo em que a tela está
+quebrada. A mensagem nomeia qual capability, qual componente, e as duas saídas: registrar no host, ou
+declarar o parâmetro anulável. Os dois alvos dizem isso, senão o browser seria o permissivo e o bug
+só existiria lá.
+
+Um arquivo com nullable desligado não dá sinal nenhum, e mantém o significado que sempre teve.
+
+## Entregando uma num teste
+
+*Desde **0.2.0-preview.33***  <!-- eq:since 0.2.0-preview.33 symbol="public static IDisposable With<T>" src="src/eQuantic.UI.Primitives/Nodes/CapabilityScope.cs" -->
+
+```csharp
+using var _ = CapabilityScope.With<IClock>(fake);
+
+var section = new PairLoop();
+section.NotifyMounted();
+```
+
+Uma capability, sobre o que já estiver em vigor, devolvida no dispose. Aninhar compõe. A cerimônia
+que ela substitui era um resolver escrito à mão, que respondia `null` a toda OUTRA capability que o
+componente pudesse pedir e precisava ser desfeito num `finally` que um teste podia esquecer.
 
 ## Renderizando no servidor
 

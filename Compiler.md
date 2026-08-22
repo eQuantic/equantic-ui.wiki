@@ -22,21 +22,51 @@ The `TypeScriptEmitter` is the entry point for generating `.ts` files. It organi
 
 ### 2. CSharpToJsConverter
 
-A implementation based on the **Strategy** pattern that traverses the Roslyn syntax tree (AST).
-
-- Each type of C# expression or statement has a dedicated strategy (e.g., `BinaryExpressionStrategy`, `IfStatementStrategy`).
+Dispatches every Roslyn node to a strategy — one per construct (`BinaryExpressionStrategy`,
+`IfStatementStrategy`, …) — and returns **IR**, not text. Statements always build a `JsStatement`.
+An expression strategy that has crossed over builds a `JsExpr` (`IExpressionIrStrategy`); one that
+still returns text is spliced as an *opaque* node, byte-identical to what it always produced. That
+boundary is what lets the migration proceed one strategy at a time, and
+`tests/eQuantic.UI.Compiler.Tests/Coverage/ir-migration.baseline.txt` is the list of text strategies
+— it only ever shrinks, and a new strategy is born on the IR.
 
 ### 3. SourceMapGenerator
 
 Generates standard V3 Source Maps with Base64 VLQ encoding, mapping generated JavaScript/TypeScript back to the original `.cs` or `.eqx` source lines.
 
-### 4. Identifier Heuristics
+### 4. Symbols first, names only where honest
 
-The converter applies intelligent heuristics to decide how to map variable names:
+The converter asks the semantic model before it guesses. A member, a local, a parameter, a static —
+each emits from its symbol (`this.name`, `Widget.name`, a bare name), and `Console.WriteLine` is
+`console.log` because the symbol says `System.Console`. Name heuristics (a leading underscore, a
+capitalised property) are legal only where the model cannot be asked — a snippet with no model, a
+node a strategy rewrote. Under an authoritative model an in-tree name that does not bind is a build
+error (EQ2006), never a guessed translation.
 
-- C# properties and fields are mapped to `this.propertyName` in JS.
-- Local variables and parameters retain their original names.
-- System methods like `Console.WriteLine` are automatically mapped to `console.log`.
+### 5. The IR and its writers
+
+*Since **0.2.0-preview.36***  <!-- eq:since 0.2.0-preview.36 symbol="JsExprWriter" src="src/eQuantic.UI.Compiler" -->
+
+`CodeGen/Ir/` is a small tree with one writer per level — `JsExpr` → `JsStatement` →
+`JsClassMember` → `JsClass` → `JsModule` — and the writers own everything a strategy must never
+hand-write:
+
+- **Parentheses** come from precedence and associativity, never from a template. Before this,
+  `f ?? g && g` shipped verbatim: C# needs no parentheses there, JavaScript refuses the bare mix,
+  and the whole bundle failed to parse.
+- **Single evaluation**: a `JsTemplate` names what it computes (`{0} === {0}.normalize()`) and the
+  writer binds a part used more than once exactly once — a plain name or literal is inlined, a
+  member read is not (a getter may count).
+- **Layout**: one statement per line, blocks indented (`JsLayout.Pretty`); `Compact` reproduces
+  the former string world byte for byte, which is how each migration step is proven. A class has
+  one layout rule — a blank line before a member with a body, fields contiguous — and a module is
+  its imports as `JsImport` records, a blank line, its body.
+- **The emitter** (`TypeScriptEmitter`) decides *what* a module contains and hands nodes to the
+  builder; it assembles no text.
+
+Two nets hold all of it: the component pins (every shared component's generated module, byte for
+byte — a layout change must be whitespace-only against them) and the conformance suite, which
+executes every translated shape on both sides and compares the answers.
 
 ## 🔄 Supported Strategies
 

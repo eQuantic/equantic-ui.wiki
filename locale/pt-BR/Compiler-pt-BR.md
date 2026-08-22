@@ -22,21 +22,51 @@ O `TypeScriptEmitter` é o ponto de entrada para gerar os arquivos `.ts`. Ele or
 
 ### 2. CSharpToJsConverter
 
-Uma implementação baseada no padrão **Strategy** que percorre a árvore de sintaxe (AST) do Roslyn.
-
-- Cada tipo de expressão ou instrução C# tem uma estratégia dedicada (ex.: `BinaryExpressionStrategy`, `IfStatementStrategy`).
+Despacha cada nó do Roslyn para uma strategy — uma por construto (`BinaryExpressionStrategy`,
+`IfStatementStrategy`, …) — e devolve **IR**, não texto. Statements sempre constroem um
+`JsStatement`. Uma strategy de expressão que já atravessou constrói um `JsExpr`
+(`IExpressionIrStrategy`); uma que ainda devolve texto entra como nó *opaco*, byte-idêntico ao que
+sempre produziu. Essa fronteira é o que deixa a migração andar uma strategy por vez, e
+`tests/eQuantic.UI.Compiler.Tests/Coverage/ir-migration.baseline.txt` é a lista das strategies em
+texto — só encolhe, e uma strategy nova nasce no IR.
 
 ### 3. SourceMapGenerator
 
 Gera Source Maps V3 padrão com codificação Base64 VLQ, mapeando o JavaScript/TypeScript gerado de volta às linhas originais do `.cs` ou `.eqx`.
 
-### 4. Heurísticas de identificadores
+### 4. Símbolos primeiro, nomes só onde é honesto
 
-O conversor aplica heurísticas inteligentes para decidir como mapear os nomes de variáveis:
+O conversor pergunta ao modelo semântico antes de adivinhar. Um membro, um local, um parâmetro, um
+estático — cada um emite a partir do seu símbolo (`this.name`, `Widget.name`, um nome puro), e
+`Console.WriteLine` vira `console.log` porque o símbolo diz `System.Console`. Heurísticas por nome
+(um sublinhado inicial, uma propriedade capitalizada) só são legítimas onde o modelo não pode ser
+consultado — um trecho sem modelo, um nó reescrito por uma strategy. Com um modelo autoritativo, um
+nome na árvore que não vincula é erro de build (EQ2006), nunca uma tradução adivinhada.
 
-- Propriedades e campos C# são mapeados para `this.propertyName` no JS.
-- Variáveis locais e parâmetros mantêm os nomes originais.
-- Métodos do sistema como `Console.WriteLine` são mapeados automaticamente para `console.log`.
+### 5. O IR e os seus escritores
+
+*Desde **0.2.0-preview.36***  <!-- eq:since 0.2.0-preview.36 symbol="JsExprWriter" src="src/eQuantic.UI.Compiler" -->
+
+`CodeGen/Ir/` é uma árvore pequena com um escritor por nível — `JsExpr` → `JsStatement` →
+`JsClassMember` → `JsClass` → `JsModule` — e os escritores são donos de tudo o que uma strategy
+nunca deve escrever à mão:
+
+- **Parênteses** vêm de precedência e associatividade, nunca de um template. Antes disto,
+  `f ?? g && g` saía literal: o C# não precisa de parênteses ali, o JavaScript recusa a mistura
+  nua, e o bundle inteiro deixava de parsear.
+- **Avaliação única**: um `JsTemplate` diz o que computa (`{0} === {0}.normalize()`) e o escritor
+  liga uma parte usada mais de uma vez exatamente uma vez — nome puro ou literal é inlined, leitura
+  de membro não (um getter pode contar).
+- **Layout**: um statement por linha, blocos indentados (`JsLayout.Pretty`); `Compact` reproduz o
+  antigo mundo de string byte a byte, e é assim que cada passo da migração é provado. Uma classe tem
+  uma regra só de layout — linha em branco antes de um membro com corpo, campos contíguos — e um
+  módulo são os seus imports como registos `JsImport`, uma linha em branco, o corpo.
+- **O emitter** (`TypeScriptEmitter`) decide *o que* um módulo contém e entrega nós ao builder; não
+  monta texto.
+
+Duas redes seguram tudo isso: os pins dos componentes (o módulo gerado de cada componente
+compartilhado, byte a byte — uma mudança de layout tem de ser só-whitespace contra eles) e a suíte
+de conformance, que executa cada forma traduzida dos dois lados e compara as respostas.
 
 ## 🔄 Estratégias suportadas
 

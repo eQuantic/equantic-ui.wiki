@@ -172,6 +172,47 @@ against itself. One app-wide policy — `options.UseAlternateLinks(AlternateUrls
 head, with the reciprocity and absolute-URL rules enforced rather than left to the app. See
 [Server Integration](ServerIntegration#hreflang-one-policy-every-page).
 
+### The language rides the URL
+
+*Since **0.2.0-preview.35***  <!-- eq:since 0.2.0-preview.35 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
+
+A public site wants every translation at its own address — `/pt-BR/pricing` — because that is the
+only shape a crawler indexes as a translation and a reader can share. One declaration does it:
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseCultureRoutes("en", "pt-BR", "es"));   // the first one is served unprefixed
+…
+app.UseRequestLocalization();                  // ASP.NET's own middleware, already configured
+app.MapUI();
+```
+
+Nothing in it is the SDK's own machinery. `UseCultureRoutes` fills the platform's
+`RequestLocalizationOptions` from that list — default culture, supported cultures, and ASP.NET's
+`RouteDataRequestCultureProvider` put first — and registers a `culture` route constraint, so every
+page (a `[Page]` or a `MapPage<T>`) is also mapped at `/{culture:culture}/…`. From there:
+
+- **`/pt-BR/pricing` renders in pt-BR**, and the segment wins over the cookie and `Accept-Language`:
+  a URL naming a language is a promise about what the page says.
+- **Every in-app href carries the language** — the author writes `/about` once and the server and
+  the browser both emit `/pt-BR/about` while the reader is in Portuguese. `Link` and Markdown
+  links alike; absolute URLs, anchors and `mailto:` are left alone.
+- **`/fr/pricing` is a 404**, not English under a French address: the constraint admits exactly the
+  prefixes you named.
+- **A bare `/pricing` asked for in Portuguese** (the cookie `CultureSwitcher` writes, or
+  `Accept-Language`) is redirected (302) to `/pt-BR/pricing`, so what is seen, shared and
+  bookmarked always names its language. The default culture keeps its bare URLs.
+- **Switching language is a navigation**: `CultureSwitcher` goes to the same page at its other
+  address, through the router, without a reload.
+- **`hreflang` and `x-default`** come from the same map with no second declaration, and a
+  `canonical` a page wrote by hand is localized on the way out, so it never points a crawler at
+  the wrong translation.
+
+An app that configures the middleware with the lambda overload (`app.UseRequestLocalization(o =>
+…)`) builds its options inline and sees nothing from DI — give it the same list there with
+`o.UseCultureRoutes("en", "pt-BR", "es")`.
+
 ## Still design (Track L, `docs/I18N-PLAN.md`)
 
 Satellites under NativeAOT are no longer a question: an executable harness

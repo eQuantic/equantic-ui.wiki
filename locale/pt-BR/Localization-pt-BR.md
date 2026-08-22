@@ -169,6 +169,49 @@ contra si mesmo em silêncio. Uma política do app inteiro,
 reciprocidade e de URL absoluta garantidas em vez de deixadas para o app. Veja
 [Integração com o servidor](ServerIntegration-pt-BR#hreflang-uma-política-todas-as-páginas).
 
+## O idioma viaja na URL
+
+*Desde **0.2.0-preview.35***  <!-- eq:since 0.2.0-preview.35 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
+
+Um site público quer cada tradução no seu próprio endereço — `/pt-BR/pricing` — porque é a única
+forma que um buscador indexa como tradução e que um leitor consegue compartilhar. Uma declaração
+resolve:
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseCultureRoutes("en", "pt-BR", "es"));   // a primeira é servida sem prefixo
+…
+app.UseRequestLocalization();                  // o middleware do próprio ASP.NET, já configurado
+app.MapUI();
+```
+
+Nada ali é maquinaria própria do SDK. `UseCultureRoutes` preenche as `RequestLocalizationOptions`
+da plataforma a partir dessa lista — cultura padrão, culturas suportadas, e o
+`RouteDataRequestCultureProvider` do ASP.NET em primeiro lugar — e registra uma route constraint
+`culture`, de modo que toda página (um `[Page]` ou um `MapPage<T>`) também é mapeada em
+`/{culture:culture}/…`. A partir daí:
+
+- **`/pt-BR/pricing` renderiza em pt-BR**, e o segmento vence o cookie e o `Accept-Language`: uma
+  URL que nomeia um idioma é uma promessa sobre o que a página diz.
+- **Todo href interno carrega o idioma** — o autor escreve `/about` uma vez e servidor e navegador
+  emitem `/pt-BR/about` enquanto o leitor está em português. `Link` e links de Markdown igual;
+  URLs absolutas, âncoras e `mailto:` ficam intactos.
+- **`/fr/pricing` é 404**, não inglês num endereço francês: a constraint aceita exatamente os
+  prefixos que você nomeou.
+- **Um `/pricing` nu pedido em português** (o cookie que o `CultureSwitcher` grava, ou o
+  `Accept-Language`) é redirecionado (302) para `/pt-BR/pricing`, para que o que se vê, compartilha
+  e salva sempre nomeie o seu idioma. A cultura padrão mantém as URLs nuas.
+- **Trocar de idioma é uma navegação**: o `CultureSwitcher` vai para a mesma página no outro
+  endereço, pelo router, sem reload.
+- **`hreflang` e `x-default`** saem do mesmo mapa sem segunda declaração, e um `canonical` que a
+  página escreveu à mão é localizado na saída, para nunca apontar o buscador para a tradução
+  errada.
+
+Um app que configura o middleware pela sobrecarga com lambda (`app.UseRequestLocalization(o =>
+…)`) monta as opções inline e não vê nada da DI — passe a mesma lista ali com
+`o.UseCultureRoutes("en", "pt-BR", "es")`.
+
 ## Cercas honestas
 
 - **Chave ausente nunca lança.** Renderiza a chave e avisa uma vez. As chaves do próprio SDK têm

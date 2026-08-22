@@ -270,6 +270,13 @@ declaration, an argument, the operand of a compound — and `explicit operator i
 `Money.toInt`, called by the cast. Only for types in your source: a framework wrapper such as
 `SizeValue` or `Index` is its primitive on this side, and its operators pass the value through.
 
+The ELEMENT of a `foreach` converts the same way, one item at a time: `foreach (long l in ints)`
+makes each int a BigInt, `foreach (int code in chars)` each char its code unit, `foreach (Money m
+in ints)` calls the type's conversion — the loop binds a raw `$l` and declares `l` from it.
+A `using` DECLARATION (`using var r = …;`) owns the rest of its block: what follows runs inside a
+try whose finally disposes `r` — after a return value is taken, when the body throws, in reverse
+order when several share a block — and `await using` awaits `disposeAsync`.
+
 ### Dictionaries enumerate as pairs
 
 A transpiled primitive-keyed `Dictionary` is a plain object, and not iterable, so `foreach` over one

@@ -227,6 +227,22 @@ literals fold to the number; expressions read `charCodeAt(0)`), so `text[i] - '0
 `'A' + col` is a number, exactly as in .NET. `(char)numeric` lowers to `String.fromCharCode`.
 `char + string` stays concatenation: its result type is string, so the numeric branch never sees it.
 
+### Fixed-width integers settle by their type
+
+A C# `byte` past 255 wraps; a JavaScript number keeps counting. The compiler reads the RESULT type
+of every `+ - * <<` (and of `++`, `--` and the compound forms) and settles the value where C# would:
+`byte`, `sbyte`, `short`, `ushort` and `uint` ALWAYS wrap (`& 0xFF`, `<< 16 >> 16`, `>>> 0` — packed
+values and hashes rely on it, so `h *= 16777619` on a `uint` is the FNV step it is in .NET, through
+`Math.imul`). `int` and `long` wrap only where you wrote `unchecked` (`unchecked(a * a)` is 0 for
+65536; a `long` wraps through `BigInt.asIntN`), because every plain `i + 1` in a UI would otherwise
+carry a `| 0` for an overflow that is a bug anywhere else — so a plain `int.MaxValue + 1` keeps the
+double's count, a documented limit. A `checked` context — the block, the expression, or the
+project-wide setting, read from the bound tree's `IsChecked` rather than from the syntax — throws an
+overflow exactly where C# throws it. A `float` result is rounded to single precision (`Math.fround`)
+and prints as the shortest decimal that reads back as the same single, so `0.1f + 0.2f` is "0.3" on
+both sides. `char++` steps the character; an enum in arithmetic (`day + 1`, `a.CompareTo(b)`) computes
+on the value behind the member name.
+
 ### Dictionaries enumerate as pairs
 
 A transpiled primitive-keyed `Dictionary` is a plain object, and not iterable, so `foreach` over one

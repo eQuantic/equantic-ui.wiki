@@ -229,6 +229,22 @@ rebaixam para unidades de código (literais constantes dobram para o número; ex
 `(char)numeric` rebaixa para `String.fromCharCode`. `char + string` continua sendo concatenação: o tipo
 do resultado é string, então o ramo numérico nunca o vê.
 
+### Inteiros de largura fixa assentam pelo tipo
+
+Um `byte` do C# passando de 255 envolve; um número do JavaScript continua contando. O compilador lê o
+tipo do RESULTADO de cada `+ - * <<` (e de `++`, `--` e das formas compostas) e assenta o valor onde o
+C# assentaria: `byte`, `sbyte`, `short`, `ushort` e `uint` SEMPRE envolvem (`& 0xFF`, `<< 16 >> 16`,
+`>>> 0` — valores empacotados e hashes dependem disso, então `h *= 16777619` num `uint` é o passo FNV
+que é no .NET, via `Math.imul`). `int` e `long` só envolvem onde você escreveu `unchecked`
+(`unchecked(a * a)` é 0 para 65536; um `long` envolve via `BigInt.asIntN`), porque senão todo `i + 1`
+comum numa UI carregaria um `| 0` por um overflow que é bug em qualquer outro lugar — então um
+`int.MaxValue + 1` sem mais continua a contagem do double, um limite documentado. Um contexto `checked`
+— o bloco, a expressão ou a configuração do projeto inteiro, lida do `IsChecked` da árvore vinculada e
+não da sintaxe — lança overflow exatamente onde o C# lança. Um resultado `float` é arredondado para
+precisão simples (`Math.fround`) e imprime como o decimal mais curto que lê de volta o mesmo single,
+então `0.1f + 0.2f` é "0.3" dos dois lados. `char++` avança o caractere; um enum em aritmética
+(`day + 1`, `a.CompareTo(b)`) computa no valor por trás do nome do membro.
+
 ### Dicionários enumeram como pares
 
 Um `Dictionary` transpilado com chave primitiva é um objeto simples, e não iterável, então um `foreach`

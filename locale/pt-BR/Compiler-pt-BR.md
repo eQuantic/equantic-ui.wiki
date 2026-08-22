@@ -262,6 +262,17 @@ Um valor a caminho de TEXTO assenta da mesma forma: embalado numa concatenação
 de uma, ou buraco simples de interpolação, imprime como o C# imprime — null como nada, um bool
 como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática vira.
 
+### Os operadores próprios de um tipo atravessam
+
+O JavaScript não sobrecarrega `+`, então um record ou struct que você declara com operadores leva
+cada um no gémeo como método estático, e todo sítio em que a árvore vinculada mostra um operador o
+chama: `a + b` é `Money.opAdd(a, b)`, `-m` é `Money.opNegate(m)` (o `-` unário e o binário têm nome
+por aridade, então nunca colidem), `m += other` é `m = Money.opAdd(m, other)`. Conversões também:
+`implicit operator Money(int v)` vira `Money.fromInt`, chamado onde o C# converte — uma
+declaração, um argumento, o operando de um compound — e `explicit operator int(Money m)` vira
+`Money.toInt`, chamado pelo cast. Só para tipos no seu código: um wrapper do framework como
+`SizeValue` ou `Index` é a sua primitiva deste lado, e os operadores dele passam o valor adiante.
+
 ### Dicionários enumeram como pares
 
 Um `Dictionary` transpilado com chave primitiva é um objeto simples, e não iterável, então um `foreach`

@@ -259,6 +259,17 @@ A value on its way into TEXT is settled the same way: boxed into a concatenation
 operand of one, or a plain interpolation hole, it prints as C# prints it — null as nothing, a bool
 as "True", an enum by its member name — `s += flag` included, which no syntax rule had seen.
 
+### A type's own operators cross
+
+JavaScript cannot overload `+`, so a record or struct you declare with operators carries each one
+in its twin as a static method, and every site the bound tree shows an operator at calls it:
+`a + b` is `Money.opAdd(a, b)`, `-m` is `Money.opNegate(m)` (unary and binary `-` are named by
+arity, so they never collide), `m += other` is `m = Money.opAdd(m, other)`. Conversions too:
+`implicit operator Money(int v)` becomes `Money.fromInt`, called wherever C# converts — a
+declaration, an argument, the operand of a compound — and `explicit operator int(Money m)` becomes
+`Money.toInt`, called by the cast. Only for types in your source: a framework wrapper such as
+`SizeValue` or `Index` is its primitive on this side, and its operators pass the value through.
+
 ### Dictionaries enumerate as pairs
 
 A transpiled primitive-keyed `Dictionary` is a plain object, and not iterable, so `foreach` over one

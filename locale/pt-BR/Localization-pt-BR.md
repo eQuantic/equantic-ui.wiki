@@ -171,7 +171,7 @@ reciprocidade e de URL absoluta garantidas em vez de deixadas para o app. Veja
 
 ## O idioma viaja na URL
 
-*Desde **0.2.0-preview.35***  <!-- eq:since 0.2.0-preview.35 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
+*Desde **0.2.0-preview.36***  <!-- eq:since 0.2.0-preview.36 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
 
 Um site público quer cada tradução no seu próprio endereço — `/pt-BR/pricing` — porque é a única
 forma que um buscador indexa como tradução e que um leitor consegue compartilhar. Uma declaração

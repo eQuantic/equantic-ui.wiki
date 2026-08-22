@@ -174,7 +174,7 @@ head, with the reciprocity and absolute-URL rules enforced rather than left to t
 
 ### The language rides the URL
 
-*Since **0.2.0-preview.35***  <!-- eq:since 0.2.0-preview.35 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
+*Since **0.2.0-preview.36***  <!-- eq:since 0.2.0-preview.36 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
 
 A public site wants every translation at its own address — `/pt-BR/pricing` — because that is the
 only shape a crawler indexes as a translation and a reader can share. One declaration does it:

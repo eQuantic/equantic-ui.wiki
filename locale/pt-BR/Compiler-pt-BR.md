@@ -258,6 +258,9 @@ sobrecarga do .NET 9 recebe um long). Dois chars comparados continuam caracteres
 ordena strings de 1 caractere pelas mesmas unidades de código — e um operador implícito definido
 pelo utilizador passa o valor adiante, porque os wrappers do framework (`SizeValue`, `Index`,
 `ColorToken`) são a sua primitiva deste lado.
+Um valor a caminho de TEXTO assenta da mesma forma: embalado numa concatenação, operando string
+de uma, ou buraco simples de interpolação, imprime como o C# imprime — null como nada, um bool
+como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática vira.
 
 ### Dicionários enumeram como pares
 

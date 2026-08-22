@@ -255,6 +255,9 @@ BigInt (`1` → `1n`, which is also why `TimeSpan.FromSeconds(90)` emits `90n`: 
 takes a long). Two chars compared stay characters — JavaScript orders 1-length strings by the same
 code units — and a user-defined implicit operator passes the value through, because the
 framework's wrappers (`SizeValue`, `Index`, `ColorToken`) are their primitive on this side.
+A value on its way into TEXT is settled the same way: boxed into a concatenation, a string
+operand of one, or a plain interpolation hole, it prints as C# prints it — null as nothing, a bool
+as "True", an enum by its member name — `s += flag` included, which no syntax rule had seen.
 
 ### Dictionaries enumerate as pairs
 

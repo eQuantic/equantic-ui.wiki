@@ -229,6 +229,40 @@ rebaixam para unidades de código (literais constantes dobram para o número; ex
 `(char)numeric` rebaixa para `String.fromCharCode`. `char + string` continua sendo concatenação: o tipo
 do resultado é string, então o ramo numérico nunca o vê.
 
+### Um valor do servidor atravessa uma fronteira TIPADA
+
+O JavaScript não tem `decimal` nem inteiro de 64 bits, portanto o fio envia-os como strings — um
+`long` como "9007199254740993", um `decimal` como "0.1", a família de datas em texto ISO. O
+compilador sabe o tipo C# de cada campo de estado e de cada retorno de Server Action, e escreve esse
+conhecimento no gémeo como um mapa `static $hydration`; o runtime coage UMA vez, onde o valor chega,
+em vez de cada sítio de uso coagir defensivamente. Um record nomeia o seu próprio mapa, uma lista é
+`[spec]`, os valores de um dicionário são `{ dict: spec }`, e um tuplo é posicional
+(`{ tuple: [...] }`) porque atravessa como array. Nada é emitido onde hidratar seria a identidade,
+que é a maioria dos campos.
+
+### Um default é decidido pelo TIPO, e nunca é null para tipo de valor
+
+`new int[0].SingleOrDefault()` é 0 no .NET, não null, e o mesmo vale para `FirstOrDefault`,
+`LastOrDefault`, `ElementAtOrDefault` e `DefaultIfEmpty`. Um campo declarado sem inicializador toma
+o mesmo default: um `int` é 0, um `bool` false, um `long` 0n, e um ENUM o seu membro de valor zero —
+que deste lado é uma string com o NOME do membro, portanto um campo por definir renderizaria nada.
+Uma tabela só responde pelos dois casos, por símbolo, para que um tipo alcançado por alias
+(`using Amount = decimal;`) não tenha resposta diferente do próprio tipo.
+
+### A superfície do LINQ é uma tabela, e a numérica da BCL é outra
+
+A maioria dos operadores LINQ é uma forma só — `Where` é `filter`, `Aggregate` é `reduce` com os
+argumentos trocados — portanto vivem como entradas numa tabela indexada por operador e número de
+argumentos, com o gate escrito uma vez e o escritor do IR a pontuar e a ligar qualquer recetor usado
+duas vezes. Um operador que tem de RACIOCINAR guarda estratégia própria: a família OrDefault lê o
+tipo do elemento, o `Sum` escolhe semente por ele, `Cast` e `OfType` testam tipos, `Contains` escolhe
+entre igualdade de identidade e estrutural. A mesma forma vale para a BCL numérica, onde a superfície
+moderna (`Double.AcosPi` e família) é uma tabela de templates em vez de um método cada.
+
+Onde essas tabelas não têm entrada, a chamada é ERRO de build a nomear o membro, nunca um palpite:
+um nome emitido sem nada por trás é um `ReferenceError` no carregamento, e uma página que nunca
+renderiza.
+
 ### Inteiros de largura fixa assentam pelo tipo
 
 Um `byte` do C# passando de 255 envolve; um número do JavaScript continua contando. O compilador lê o

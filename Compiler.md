@@ -227,6 +227,38 @@ literals fold to the number; expressions read `charCodeAt(0)`), so `text[i] - '0
 `'A' + col` is a number, exactly as in .NET. `(char)numeric` lowers to `String.fromCharCode`.
 `char + string` stays concatenation: its result type is string, so the numeric branch never sees it.
 
+### A value from the server crosses a TYPED boundary
+
+JavaScript has no `decimal` and no 64-bit integer, so the wire sends them as strings — a `long` as
+"9007199254740993", a `decimal` as "0.1", the date family as ISO text. The compiler knows the C#
+type of every state field and every Server Action's return, so it writes that knowledge into the
+twin as a `static $hydration` map, and the runtime coerces ONCE, where the value arrives, instead
+of every use site coercing defensively. A record names its own map, a list is `[spec]`, a
+dictionary's values are `{ dict: spec }`, and a tuple is positional (`{ tuple: [...] }`) because it
+crosses as an array. Nothing is emitted where hydration would be the identity, which is most fields.
+
+### A default is decided by the TYPE, and is never null for a value type
+
+`new int[0].SingleOrDefault()` is 0 in .NET, not null, and the same goes for `FirstOrDefault`,
+`LastOrDefault`, `ElementAtOrDefault` and `DefaultIfEmpty`. A field declared without an initializer
+takes the same default: an `int` is 0, a `bool` false, a `long` 0n, and an ENUM its zero-valued
+member — which is a member-NAME string on this side, so a field left unset would otherwise render
+nothing at all. One table answers for both, by symbol, so a type reached through an alias
+(`using Amount = decimal;`) is not a different answer from the type itself.
+
+### The LINQ surface is a table, and the numeric BCL is another
+
+Most LINQ operators are one shape each — `Where` is `filter`, `Aggregate` is `reduce` with its
+arguments swapped — so they live as entries in a table keyed by operator and argument count, gated
+once, with the IR writer punctuating and binding any receiver used twice. An operator that has to
+REASON keeps a strategy of its own: the OrDefault family reads the element type, `Sum` picks a seed
+by it, `Cast` and `OfType` test types, `Contains` chooses between identity and structural equality.
+The same shape holds for the numeric BCL, where the modern surface (`Double.AcosPi` and its family)
+is a table of templates rather than a method each.
+
+Where those tables have no entry, the call is a build ERROR naming the member, never a guess: a
+name emitted with nothing behind it is a `ReferenceError` at load, and a page that never renders.
+
 ### Fixed-width integers settle by their type
 
 A C# `byte` past 255 wraps; a JavaScript number keeps counting. The compiler reads the RESULT type

@@ -243,6 +243,19 @@ and prints as the shortest decimal that reads back as the same single, so `0.1f 
 both sides. `char++` steps the character; an enum in arithmetic (`day + 1`, `a.CompareTo(b)`) computes
 on the value behind the member name.
 
+### Implicit conversions are settled by the bound tree
+
+The syntax never shows an implicit conversion — `int i = c` with a char, `Twice(c)`, `a[c]`,
+`long l = n` — and a rule written against syntax covers only the shapes its author remembered.
+The compiler reads them from Roslyn's bound tree instead: after every expression is translated,
+the conversion the bound tree wraps it in is applied (`ValueFlow`), at every site C# applies it
+— initializers, arguments, indexes, returns, comparisons. A char promoted to a number becomes its
+code unit (a constant folds: `'A' + col` is `65 + col`); an int flowing into a `long` becomes a
+BigInt (`1` → `1n`, which is also why `TimeSpan.FromSeconds(90)` emits `90n`: .NET 9's overload
+takes a long). Two chars compared stay characters — JavaScript orders 1-length strings by the same
+code units — and a user-defined implicit operator passes the value through, because the
+framework's wrappers (`SizeValue`, `Index`, `ColorToken`) are their primitive on this side.
+
 ### Dictionaries enumerate as pairs
 
 A transpiled primitive-keyed `Dictionary` is a plain object, and not iterable, so `foreach` over one

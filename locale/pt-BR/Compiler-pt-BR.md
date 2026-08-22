@@ -245,6 +245,20 @@ precisão simples (`Math.fround`) e imprime como o decimal mais curto que lê de
 então `0.1f + 0.2f` é "0.3" dos dois lados. `char++` avança o caractere; um enum em aritmética
 (`day + 1`, `a.CompareTo(b)`) computa no valor por trás do nome do membro.
 
+### Conversões implícitas assentam pela árvore vinculada
+
+A sintaxe nunca mostra uma conversão implícita — `int i = c` com um char, `Twice(c)`, `a[c]`,
+`long l = n` — e uma regra escrita contra a sintaxe só cobre as formas de que o autor se lembrou.
+O compilador lê-as da árvore vinculada do Roslyn: depois de cada expressão traduzida, a conversão
+em que a árvore vinculada a embrulha é aplicada (`ValueFlow`), em todo sítio onde o C# a aplica —
+inicializadores, argumentos, índices, retornos, comparações. Um char promovido a número vira a
+sua unidade de código (uma constante dobra: `'A' + col` é `65 + col`); um int a fluir para um
+`long` vira BigInt (`1` → `1n`, e é por isso que `TimeSpan.FromSeconds(90)` emite `90n`: a
+sobrecarga do .NET 9 recebe um long). Dois chars comparados continuam caracteres — o JavaScript
+ordena strings de 1 caractere pelas mesmas unidades de código — e um operador implícito definido
+pelo utilizador passa o valor adiante, porque os wrappers do framework (`SizeValue`, `Index`,
+`ColorToken`) são a sua primitiva deste lado.
+
 ### Dicionários enumeram como pares
 
 Um `Dictionary` transpilado com chave primitiva é um objeto simples, e não iterável, então um `foreach`

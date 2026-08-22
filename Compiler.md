@@ -246,6 +246,21 @@ member — which is a member-NAME string on this side, so a field left unset wou
 nothing at all. One table answers for both, by symbol, so a type reached through an alias
 (`using Amount = decimal;`) is not a different answer from the type itself.
 
+### A second OrderBy restarts the ordering
+
+`xs.OrderBy(a).OrderBy(b)` sorts by `b`. The earlier ordering does not stay the primary key — it
+survives only as the tiebreak a stable sort gives it — so it is a different result from
+`xs.OrderBy(a).ThenBy(b)` whenever `b` has ties that `a` would break. Both cross faithfully: a
+chained `OrderBy` sorts its source first and sorts that, and `ThenBy` composes its key into the
+same comparison.
+
+### A half rounds to the EVEN neighbour, like .NET
+
+`Math.round(32.5)` is 33 in JavaScript and 32 in .NET, which rounds a half to even. Everywhere the
+runtime mirrors a `MathF.Round` it uses the .NET rule, so a value computed in the browser is the
+value the server computed — this is what keeps a type scale's line height, and any layout derived
+from one, identical across hydration rather than a fraction off.
+
 ### The LINQ surface is a table, and the numeric BCL is another
 
 Most LINQ operators are one shape each — `Where` is `filter`, `Aggregate` is `reduce` with its

@@ -249,6 +249,21 @@ que deste lado é uma string com o NOME do membro, portanto um campo por definir
 Uma tabela só responde pelos dois casos, por símbolo, para que um tipo alcançado por alias
 (`using Amount = decimal;`) não tenha resposta diferente do próprio tipo.
 
+### Um segundo OrderBy reinicia a ordenação
+
+`xs.OrderBy(a).OrderBy(b)` ordena por `b`. A ordenação anterior não permanece como chave primária —
+sobrevive apenas como o desempate que uma ordenação estável lhe dá — portanto é um resultado
+diferente de `xs.OrderBy(a).ThenBy(b)` sempre que `b` tem empates que `a` desfaria. Os dois
+atravessam fielmente: um `OrderBy` encadeado ordena primeiro a sua fonte e ordena isso, e o
+`ThenBy` compõe a sua chave na mesma comparação.
+
+### Uma metade arredonda para o vizinho PAR, como no .NET
+
+`Math.round(32.5)` é 33 no JavaScript e 32 no .NET, que arredonda a metade para o par. Em todo o
+sítio onde o runtime espelha um `MathF.Round` usa a regra do .NET, para que um valor calculado no
+browser seja o valor que o servidor calculou — é isso que mantém a altura de linha de uma escala
+tipográfica, e qualquer layout derivado dela, idêntica na hidratação em vez de meio pixel ao lado.
+
 ### A superfície do LINQ é uma tabela, e a numérica da BCL é outra
 
 A maioria dos operadores LINQ é uma forma só — `Where` é `filter`, `Aggregate` é `reduce` com os

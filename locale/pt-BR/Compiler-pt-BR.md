@@ -66,7 +66,9 @@ nunca deve escrever à mão:
 
 Duas redes seguram tudo isso: os pins dos componentes (o módulo gerado de cada componente
 compartilhado, byte a byte — uma mudança de layout tem de ser só-whitespace contra eles) e a suíte
-de conformance, que executa cada forma traduzida dos dois lados e compara as respostas.
+de conformance, que executa cada forma traduzida dos dois lados e compara as respostas. Os gêmeos
+gerados em `src/eQuantic.UI.Runtime/src/shared/components` são fixados, tipados e testados — não
+lintados: código gerado responde ao seu escritor, não a um guia de estilo.
 
 ## 🔄 Estratégias suportadas
 

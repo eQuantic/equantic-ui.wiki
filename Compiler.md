@@ -66,7 +66,9 @@ hand-write:
 
 Two nets hold all of it: the component pins (every shared component's generated module, byte for
 byte — a layout change must be whitespace-only against them) and the conformance suite, which
-executes every translated shape on both sides and compares the answers.
+executes every translated shape on both sides and compares the answers. The generated twins under
+`src/eQuantic.UI.Runtime/src/shared/components` are pinned, type-checked and tested — not linted:
+generated code answers to its writer, not to a style guide.
 
 ## 🔄 Supported Strategies
 

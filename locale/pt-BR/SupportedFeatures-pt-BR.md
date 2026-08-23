@@ -225,9 +225,12 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
      `InteropServices` (P/Invoke), `Reflection.Emit` a partir de um componente cliente. (`System.Threading.Tasks` **não**
      é proibido: async mapeia para Promise.) A correção é mover a chamada para um `[ServerAction]`.
 
-   Qualquer outra construção que não bata em nenhuma estratégia é emitida verbatim, mas agora reportada como **aviso**
-   (`EQ1001`/`EQ1002`), para que fique visível em vez de silenciosa. Os diagnósticos saem na forma canônica do MSBuild,
-   então erros falham o `dotnet build`.
+   Qualquer outra construção que não bata em nenhuma estratégia é **erro** (`EQ1001` para expressão,
+   `EQ1002` para statement, `EQ1003` para o resto) e nada é emitido por ela. Antes passava verbatim
+   com um aviso, o que dava uma build que sucedia e uma página que quebrava — recusar o que não
+   consegue representar é justamente o ponto. Os diagnósticos saem na forma canônica do MSBuild,
+   então falham o `dotnet build` e a IDE linka. A lista completa está em
+   [Diagnósticos](Diagnostics-pt-BR).
 
 | Área | Status | Notas |
 | :--- | :----: | :--- |

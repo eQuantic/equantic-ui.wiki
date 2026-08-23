@@ -18,9 +18,29 @@ Components never hardcode a user-facing string. Every built-in label (the toggle
 screen reader hears ("Checked", "On"), the dismiss affordances, the search placeholder, the code
 editor's find bar) reads `SdkStrings`, a static class of properties (never consts: a const
 crosses assemblies by VALUE, and inlined call sites would keep announcing the build machine's
-language after the seam learns cultures). The transpiled twins confirm the choke point survives on
-the web too: `eqc` emits static getters and the components reference them. When Track L lands, the
-property bodies swap to the resx-backed accessor and no component changes.
+language after the seam learns cultures). That seam is resx-backed today: each property reads
+`SdkResources`, an ordinary Designer accessor, and no component changed when it did. On the web
+`eqc` rewrites the accessor into a lookup in the culture catalog the shell inlines, so the same
+property answers from a satellite assembly on the server and from JSON in the browser.
+
+An app with **zero** resx of its own is already localized by it: the SDK's keys join the catalog of
+every culture the app emits, so a screen reader hears "Marcado" on a pt-BR page nobody translated.
+
+**Which languages ship, and how to ship fewer.** The SDK's strings are translated to `pt-BR` and
+`es` today, and they travel INSIDE the package as satellite assemblies
+(`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, about 8 KB each) — one package
+carrying its languages, the way Roslyn and the test platform ship theirs, rather than a package per
+language. An app that wants only some of them does not need a different package, because .NET
+already owns that decision:
+
+```xml
+<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+```
+
+Measured on a consumer of the published package: without it the app's output carries `es/` and
+`pt-BR/`; with it, neither. The one place it does not apply is a PROJECT reference — this
+repository's own samples keep the satellites either way, because the property filters what arrives
+through a package.
 
 ### Photon windows adopt the machine's locale at launch
 

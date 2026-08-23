@@ -18,6 +18,22 @@ de localizar do editor) lê `SdkStrings`, que hoje é um resx com satélites. Um
 resx próprio já anuncia "Marcado" para um leitor de tela em pt-BR: as chaves do SDK entram no
 catálogo de toda cultura que o app emite.
 
+**Quais idiomas viajam, e como levar menos.** As strings do SDK estão traduzidas hoje para `pt-BR`
+e `es`, e vão DENTRO do pacote como assemblies satélite
+(`lib/net10.0/<cultura>/eQuantic.UI.Components.resources.dll`, cerca de 8 KB cada) — um pacote
+levando os seus idiomas, como o Roslyn e a plataforma de testes fazem, em vez de um pacote por
+idioma. Um app que quer só alguns deles não precisa de outro pacote, porque o .NET já é dono dessa
+decisão:
+
+```xml
+<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+```
+
+Medido num consumidor do pacote publicado: sem isso a saída do app leva `es/` e `pt-BR/`; com isso,
+nenhum dos dois. O único sítio onde não se aplica é uma referência de PROJETO — os samples deste
+repositório mantêm os satélites de qualquer forma, porque a propriedade filtra o que chega por
+pacote.
+
 ## Janelas Photon adotam o locale da máquina ao abrir
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->

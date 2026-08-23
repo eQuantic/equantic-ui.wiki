@@ -36,6 +36,7 @@
 - [Supported C# Features](SupportedFeatures)
 - [External Type Resolution](ExternalTypeResolution)
 - [Build Flow](BuildFlow)
+- [Diagnostics](Diagnostics)
 
 **⚡ Runtime**
 

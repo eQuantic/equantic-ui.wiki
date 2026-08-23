@@ -36,6 +36,7 @@
 - [Recursos C# suportados](SupportedFeatures-pt-BR)
 - [Resolução de tipos externos](ExternalTypeResolution-pt-BR)
 - [Fluxo de build](BuildFlow-pt-BR)
+- [Diagnósticos](Diagnostics-pt-BR)
 
 **⚡ Runtime**
 

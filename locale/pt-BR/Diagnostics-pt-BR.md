@@ -96,6 +96,7 @@ por você, o eqc pergunta.
 | `EQ2109` | `ToString(CultureInfo.CurrentCulture)` sem especificador — o formato geral está fora do subconjunto de `Intl` testado. | Nomeie o formato: `ToString("N2")`, `ToString("F1")`. |
 | `EQ2110` | Um número fracionário convertido sem cultura nenhuma: o C# segue a cultura da request (vírgula, em `pt`) e o JavaScript é sempre invariante. | Diga qual você quer. |
 | `EQ2111` | `GetService` sem argumento de tipo para atravessar — o registro é chaveado pelo NOME da interface, e aqui não há nada para chavear. | Chame a sobrecarga genérica. |
+| `EQ2113` | O `ConfigureAwait` é descartado — só existe um contexto onde retomar — e descartá-lo jogaria fora um argumento NÃO-CONSTANTE sem avaliá-lo. | Passe uma constante, ou avalie a expressão numa variável local antes. |
 
 ## EQ3001–EQ3003 — o gerador de app Photon
 

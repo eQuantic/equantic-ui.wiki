@@ -462,13 +462,16 @@ Um segredo não pertence a nenhum dos dois lugares. Um `[ServerAction]` roda no 
 segredo que a produziu. A regra é a mesma dos dois lados: o que atravessa é o que a página pode
 mostrar.
 
-A única exceção é uma **dependência**. Um campo cujo tipo é uma interface de fora de `System` é
-pulado, porque o cliente resolve essa por conta própria — a mesma regra que o compilador aplica ao
-decidir que um parâmetro de construtor é uma capacidade e não um valor. Todo o resto viaja,
-inclusive uma `string` que ninguém quis publicar.
+O que **não** viaja é uma **dependência**: um campo cujo tipo é uma interface de fora de `System`,
+que o cliente resolve por conta própria — a mesma regra que o compilador aplica ao decidir que um
+parâmetro de construtor é uma capacidade e não um valor. A exclusão de `System` é deliberada e não
+é um detalhe: `IReadOnlyList<T>` é como um componente *recebe* seus itens, então pular toda
+interface apagaria estado em vez de proteger qualquer coisa.
 
-Essa exceção é também o motivo de a regra não ser "pule toda interface": `IReadOnlyList<T>` é como
-um componente *recebe* seus itens, e pulá-lo apagaria estado em vez de protegê-lo.
+Todo o resto que **pode ser escrito** viaja, inclusive uma `string` que ninguém quis publicar. Um
+null, um delegate e um valor que falha ao serializar ficam de fora — mas leia isso pelo que é, uma
+regra de robustez para que um campo ruim não esvazie a carga inteira. **Não** é proteção: nunca
+conte com um valor ser inserializável para mantê-lo fora da página.
 
 ### …e numa NAVEGAÇÃO do cliente
 

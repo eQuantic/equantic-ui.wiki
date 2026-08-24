@@ -459,13 +459,16 @@ a token, open a connection, call an API with it — but its return value is seri
 exactly as a field is, so return the **answer** and never the secret that produced it. The rule is
 the same on both sides: what crosses is what the page may show.
 
-The one exception is a **dependency**. A field whose type is an interface from outside `System` is
-skipped, because the client resolves that for itself — the same rule the compiler applies when it
-decides a constructor parameter is a capability rather than a value. Everything else travels,
-including a `string` nobody meant to publish.
+What does **not** travel is a **dependency**: a field whose type is an interface from outside
+`System`, which the client resolves for itself — the same rule the compiler applies when it decides
+a constructor parameter is a capability rather than a value. The `System` exclusion is deliberate
+and not a detail: `IReadOnlyList<T>` is how a component *receives* its items, so skipping every
+interface would delete state rather than protect anything.
 
-That exception is also why the rule is not "skip every interface": `IReadOnlyList<T>` is how a
-component *receives* its items, and skipping it would delete state instead of protecting it.
+Everything else that **can be written** travels, including a `string` nobody meant to publish. A
+null, a delegate, and a value that fails to serialize are left out — but read that as what it is, a
+robustness rule so one bad field cannot empty the whole payload. It is **not** a protection: never
+rely on a value being unserializable to keep it off the page.
 
 ### …and on a client NAVIGATION
 

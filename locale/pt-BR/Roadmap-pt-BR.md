@@ -46,6 +46,21 @@ ali é um padrão de lista-detalhe em duas colunas.
 - **Fora de escopo, com a razão**: o Android Auto/AAOS obriga o app a montar os templates aprovados
   da Google em vez de desenhar o que quer, o oposto deste motor. XR fica na mesma prateleira.
 
+## Trilho M: renderização de email
+
+Escrever um email em C# com os mesmos componentes com que se escreve uma página, e receber HTML que
+um cliente de email realmente renderiza. Email é um **terceiro realizador** ao lado do web e do
+Photon — um alvo cujo motor é apenas muito restritivo, que é a mesma forma arquitetural de um alvo
+sem DOM.
+
+Duas peças já existem: `WebRealizer.Lower(..., styles: null)` mantém os estilos **inline** em vez de
+atomizá-los em classes, e `HtmlRenderer.RenderNode` transforma a árvore rebaixada numa string. O que
+falta é o meio — layout em tabelas aninhadas para o motor do Word no Outlook, cores literais em vez
+de custom properties, URLs absolutas de imagem, e uma cerca sobre tudo o que um email não faz.
+
+O desenho completo, as fatias (a M0 mede antes de a M1 construir) e as cercas estão em
+**[Renderização de Email](EmailRealizer-pt-BR)**.
+
 ## Trilho I: inteligência de editor (`CodeEditor`)
 
 O framework publica um editor de código de verdade (modelo de documento, seleção, histórico,

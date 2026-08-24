@@ -19,6 +19,7 @@
 - [Code Editor](CodeEditor)
 - [Markdown](Markdown)
 - [Mermaid](Mermaid)
+- [Email Rendering](EmailRealizer)
 
 **🏗️ Architecture**
 

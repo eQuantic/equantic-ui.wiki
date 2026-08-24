@@ -46,6 +46,20 @@ list-detail pattern is what is still ahead there.
 - **Out of scope, with the reason**: Android Auto/AAOS makes the app assemble Google's approved
   templates instead of drawing what it wants, the opposite of this engine. XR sits on the same shelf.
 
+## Track M: email rendering
+
+Author an email in C# with the same components a page is written with, and get HTML an email client
+will actually render. Email is a **third realizer** beside web and Photon — a target whose engine is
+merely very restrictive, which is the same architectural shape as a target with no DOM.
+
+Two pieces already exist: `WebRealizer.Lower(..., styles: null)` keeps styles **inline** rather than
+atomising them into classes, and `HtmlRenderer.RenderNode` turns the lowered tree into a string. What
+is missing is the medium — nested-table layout for Outlook's Word engine, literal colors instead of
+custom properties, absolute image URLs, and a fence over everything an email cannot do.
+
+The full design, the slices (M0 measures before M1 builds) and the fences are on
+**[Email Rendering](EmailRealizer)**.
+
 ## Track I: editor intelligence (`CodeEditor`)
 
 The framework ships a real code editor (document model, selection, history, highlighting, bracket

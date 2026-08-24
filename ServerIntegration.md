@@ -452,8 +452,12 @@ views the page source — it stops being "server data" the moment it lands in a 
 
 Load what the page **displays**, and nothing else. The access token used to fetch, the connection
 string behind the query, the internal id you only needed while loading: none of those belong in a
-field. Where a secret is unavoidable, keep it off the tree entirely and resolve it inside a
-`[ServerAction]`, which runs on the server and returns only its result.
+field.
+
+A secret belongs in neither place. A `[ServerAction]` runs on the server and may **use** one — read
+a token, open a connection, call an API with it — but its return value is serialized to the browser
+exactly as a field is, so return the **answer** and never the secret that produced it. The rule is
+the same on both sides: what crosses is what the page may show.
 
 The one exception is a **dependency**. A field whose type is an interface from outside `System` is
 skipped, because the client resolves that for itself — the same rule the compiler applies when it

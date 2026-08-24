@@ -454,8 +454,13 @@ que veja a fonte da página — ele deixa de ser "dado do servidor" no instante 
 
 Carregue o que a página **mostra**, e nada mais. O token de acesso usado para buscar, a connection
 string por trás da consulta, o id interno de que você só precisou enquanto carregava: nada disso
-pertence a um campo. Onde um segredo for inevitável, mantenha-o fora da árvore inteiramente e
-resolva-o dentro de um `[ServerAction]`, que roda no servidor e devolve só o resultado.
+pertence a um campo.
+
+Um segredo não pertence a nenhum dos dois lugares. Um `[ServerAction]` roda no servidor e pode
+**usar** um — ler um token, abrir uma conexão, chamar uma API com ele — mas o valor de retorno dele
+é serializado para o browser exatamente como um campo é, então devolva a **resposta** e nunca o
+segredo que a produziu. A regra é a mesma dos dois lados: o que atravessa é o que a página pode
+mostrar.
 
 A única exceção é uma **dependência**. Um campo cujo tipo é uma interface de fora de `System` é
 pulado, porque o cliente resolve essa por conta própria — a mesma regra que o compilador aplica ao

@@ -445,6 +445,26 @@ Três coisas decidem se isso funciona:
 Hosts nativos renderizam localmente e não fazem prefetch nenhum: um shell Photon carrega os mesmos
 dados antes de construir a árvore, como uma chamada explícita.
 
+#### Todo campo é público
+
+*Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
+
+A carga é escrita dentro do HTML servido. Um valor que o prefetch guarda é legível por qualquer um
+que veja a fonte da página — ele deixa de ser "dado do servidor" no instante em que cai num campo.
+
+Carregue o que a página **mostra**, e nada mais. O token de acesso usado para buscar, a connection
+string por trás da consulta, o id interno de que você só precisou enquanto carregava: nada disso
+pertence a um campo. Onde um segredo for inevitável, mantenha-o fora da árvore inteiramente e
+resolva-o dentro de um `[ServerAction]`, que roda no servidor e devolve só o resultado.
+
+A única exceção é uma **dependência**. Um campo cujo tipo é uma interface de fora de `System` é
+pulado, porque o cliente resolve essa por conta própria — a mesma regra que o compilador aplica ao
+decidir que um parâmetro de construtor é uma capacidade e não um valor. Todo o resto viaja,
+inclusive uma `string` que ninguém quis publicar.
+
+Essa exceção é também o motivo de a regra não ser "pule toda interface": `IReadOnlyList<T>` é como
+um componente *recebe* seus itens, e pulá-lo apagaria estado em vez de protegê-lo.
+
 ### …e numa NAVEGAÇÃO do cliente
 
 *Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->

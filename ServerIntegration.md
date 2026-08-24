@@ -443,6 +443,26 @@ Three things decide whether this works:
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
 
+#### Every field is public
+
+*Since **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
+
+The payload is written into the served HTML. A value a prefetch stores is readable by anyone who
+views the page source — it stops being "server data" the moment it lands in a field.
+
+Load what the page **displays**, and nothing else. The access token used to fetch, the connection
+string behind the query, the internal id you only needed while loading: none of those belong in a
+field. Where a secret is unavoidable, keep it off the tree entirely and resolve it inside a
+`[ServerAction]`, which runs on the server and returns only its result.
+
+The one exception is a **dependency**. A field whose type is an interface from outside `System` is
+skipped, because the client resolves that for itself — the same rule the compiler applies when it
+decides a constructor parameter is a capability rather than a value. Everything else travels,
+including a `string` nobody meant to publish.
+
+That exception is also why the rule is not "skip every interface": `IReadOnlyList<T>` is how a
+component *receives* its items, and skipping it would delete state instead of protecting it.
+
 ### …and on a client NAVIGATION
 
 *Since **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->

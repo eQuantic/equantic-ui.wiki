@@ -2,8 +2,10 @@
 
 > 🌐 This page in: English · **[Português](EmailRealizer-pt-BR)**
 
-> **Status: planned, not built.** Nothing below ships today. This page is the design and the
-> slices; the roadmap entry points here.
+> **Status: the core is BUILT** (merged 2026-08-25; ships with the next release). `EmailRealizer`
+> and `EmailRenderer` exist in `eQuantic.UI.Email` with the vocabulary below. Still ahead: the
+> real-client matrix (a generated sample against Gmail/Outlook/Apple Mail) and HTML pins once the
+> output settles.
 
 Write the email in C# with the same components a page is written with, and get back HTML an email
 client will actually render.
@@ -69,27 +71,47 @@ alternative from the tree is the only way it stays in step with the HTML.
 
 ## Slices
 
-**M0 — Measure before building.** Take a component that already exists, render it through the two
-calls above, and open the result in Gmail (web, iOS, Android), Outlook (Windows desktop, web) and
-Apple Mail. Produce a table of what survives untouched. **This decides how big M1 is**, and it is
-half a day. No new code.
+**M0 — Measure before building.** *Done — and it changed the plan.* Besides the two expected
+findings (flex layout, `light-dark()` colors), a third the plan did not have: **typography lives in
+`eq-type-*` classes**, and an email has no stylesheet, so every text rendered at one size. M2 grew
+to inline the theme's ramp onto every text. The remaining half of M0 is human: the generated sample
+against real mailboxes.
 
-**M1 — Table lowering.** `Box`, `Row`, `Column` and `Gap` become nested `<table>`/`<tr>`/`<td>` with
+**M1 — Table lowering.** *Done.* `Box`, `Row`, `Column` and `Gap` become nested `<table>`/`<tr>`/`<td>` with
 cell padding and spacer rows. Alignment maps to `align`/`valign`. This is the bulk of the track.
 
-**M2 — Inline styles and literal theming.** Reuse the no-sink path; resolve every token to a literal
+**M2 — Inline styles and literal theming.** *Done (plus the inlined type ramp).* Reuse the no-sink path; resolve every token to a literal
 color and length so nothing depends on custom properties. Density and type scale resolve once, at
 render.
 
-**M3 — Document shell.** `EmailDocument`: doctype, `<meta>` set, the 600px container, the invisible
+**M3 — Document shell.** *Done.* `EmailDocument`: doctype, `<meta>` set, the 600px container, the invisible
 preheader line, and the dark-mode meta clients honour.
 
-**M4 — Vocabulary fence.** Diagnostics naming what an email cannot do — `ScrollView`, `Pressable`,
+**M4 — Vocabulary fence.** *Done.* Diagnostics naming what an email cannot do — `ScrollView`, `Pressable`,
 `Draggable`, hover and focus styling, `position: absolute`. A `Link` becomes `<a>`; a `Button`
 becomes a bulletproof `<a>` styled as a button. An `Image` without an absolute URL is an error, not a
 broken picture in someone's inbox.
 
-**M5 — Plain-text alternative.** Walk the same tree for the `text/plain` part.
+**M5 — Plain-text alternative.** *Done.* Walk the same tree for the `text/plain` part.
+
+## What the review taught the contract
+
+The slice went through five review rounds (32 findings) and the survivors are rules worth stating:
+
+- **A property the medium cannot express is fenced, not approximated**: gradient ink and `MaxLines`
+  throw naming the way out — a solid stand-in is a different ink nobody chose, and showing more
+  text than the author bounded is a content divergence.
+- **A property the medium expresses differently is honoured**: container padding (a one-cell
+  wrapper table), `Cross` and per-child `AlignSelf` (cell alignment), per-corner radii, borders,
+  heading elements, `aria-label` from `Link.Label`.
+- **`MainAlign` is vacuous here, documented rather than fenced**: an email table sizes to its
+  content, so there is no free space to distribute — every value renders identically, which is
+  faithful.
+- **A broken component fails the SEND.** Components expand via `Build`, not the web's
+  `BuildContained`: a describe-box is right on a live page a developer is watching and wrong in a
+  message about to reach a reader's inbox dressed as content.
+- **Addresses are parsed, not prefix-checked**; attribute values are attribute-encoded; a `Link`
+  around linked runs refuses to nest anchors, naming the choice.
 
 ## Fences
 

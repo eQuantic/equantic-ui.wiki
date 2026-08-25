@@ -2,8 +2,10 @@
 
 > 🌐 Esta página em: **[English](EmailRealizer)** · Português
 
-> **Estado: planejado, não construído.** Nada abaixo existe hoje. Esta página é o desenho e as
-> fatias; a entrada do roadmap aponta para cá.
+> **Estado: o núcleo está CONSTRUÍDO** (merge em 2026-08-25; sai no próximo release).
+> `EmailRealizer` e `EmailRenderer` existem em `eQuantic.UI.Email` com o vocabulário abaixo. Ainda
+> à frente: a matriz de clientes reais (um sample gerado contra Gmail/Outlook/Apple Mail) e os pins
+> de HTML quando a saída assentar.
 
 Escrever o email em C# com os mesmos componentes com que se escreve uma página, e receber de volta
 um HTML que um cliente de email realmente renderiza.
@@ -69,28 +71,48 @@ alternativa em texto a partir da árvore é o único jeito de ela ficar em dia c
 
 ## Fatias
 
-**M0 — Medir antes de construir.** Pegar um componente que já existe, renderizar pelas duas chamadas
-acima, e abrir o resultado no Gmail (web, iOS, Android), no Outlook (desktop Windows, web) e no Apple
-Mail. Produzir uma tabela do que sobrevive intacto. **Isso decide o tamanho da M1**, e é meio dia.
-Nenhum código novo.
+**M0 — Medir antes de construir.** *Feita — e mudou o plano.* Além dos dois achados esperados
+(layout flex, cores `light-dark()`), um terceiro que o plano não tinha: **a tipografia vive nas
+classes `eq-type-*`**, e um email não tem folha de estilos, então todo texto saía num tamanho só. A
+M2 cresceu para inlinar a rampa do tema em cada texto. A metade restante da M0 é humana: o sample
+gerado contra caixas de correio reais.
 
-**M1 — Rebaixar para tabelas.** `Box`, `Row`, `Column` e `Gap` viram `<table>`/`<tr>`/`<td>`
+**M1 — Rebaixar para tabelas.** *Feita.* `Box`, `Row`, `Column` e `Gap` viram `<table>`/`<tr>`/`<td>`
 aninhados, com padding de célula e linhas espaçadoras. Alinhamento mapeia para `align`/`valign`. É o
 grosso do track.
 
-**M2 — Estilos inline e tema literal.** Reusar o caminho sem sink; resolver todo token para uma cor e
+**M2 — Estilos inline e tema literal.** *Feita (mais a rampa de tipo inlinada).* Reusar o caminho sem sink; resolver todo token para uma cor e
 um comprimento literais, para nada depender de custom properties. Densidade e escala de tipo
 resolvem uma vez, na renderização.
 
-**M3 — Casca do documento.** `EmailDocument`: doctype, o conjunto de `<meta>`, o contêiner de 600px,
+**M3 — Casca do documento.** *Feita.* `EmailDocument`: doctype, o conjunto de `<meta>`, o contêiner de 600px,
 a linha invisível de preheader, e o meta de modo escuro que os clientes honram.
 
-**M4 — Cerca do vocabulário.** Diagnósticos nomeando o que um email não faz — `ScrollView`,
+**M4 — Cerca do vocabulário.** *Feita.* Diagnósticos nomeando o que um email não faz — `ScrollView`,
 `Pressable`, `Draggable`, estilo de hover e foco, `position: absolute`. Um `Link` vira `<a>`; um
 `Button` vira um `<a>` à prova de balas estilizado como botão. Uma `Image` sem URL absoluta é um
 erro, não uma figura quebrada na caixa de entrada de alguém.
 
-**M5 — Alternativa em texto puro.** Percorrer a mesma árvore para a parte `text/plain`.
+**M5 — Alternativa em texto puro.** *Feita.* Percorrer a mesma árvore para a parte `text/plain`.
+
+## O que a revisão ensinou ao contrato
+
+A fatia passou por cinco rondas de revisão (32 achados) e o que sobreviveu são regras que valem ser
+ditas:
+
+- **Propriedade que o meio não expressa é cercada, não aproximada**: tinta em gradiente e `MaxLines`
+  atiram nomeando a saída — um sólido no lugar é outra tinta que ninguém escolheu, e mostrar mais
+  texto do que o autor limitou é divergência de conteúdo.
+- **Propriedade que o meio expressa diferente é honrada**: padding de contêiner (tabela-envelope de
+  uma célula), `Cross` e `AlignSelf` por filho (alinhamento da célula), raios por canto, bordas,
+  elementos de heading, `aria-label` do `Link.Label`.
+- **`MainAlign` é vácuo aqui, documentado em vez de cercado**: uma tabela de email dimensiona-se ao
+  conteúdo, então não há espaço livre a distribuir — todo valor renderiza igual, o que é fiel.
+- **Um componente quebrado falha o ENVIO.** Componentes expandem via `Build`, não o
+  `BuildContained` do web: uma caixa de erro é certa numa página viva que um developer está olhando
+  e errada numa mensagem prestes a chegar à caixa de entrada de um leitor vestida de conteúdo.
+- **Endereços são parseados, não checados por prefixo**; valores de atributo são codificados; um
+  `Link` em volta de runs com link recusa aninhar âncoras, nomeando a escolha.
 
 ## Cercas
 

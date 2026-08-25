@@ -46,6 +46,25 @@ list-detail pattern is what is still ahead there.
 - **Out of scope, with the reason**: Android Auto/AAOS makes the app assemble Google's approved
   templates instead of drawing what it wants, the opposite of this engine. XR sits on the same shelf.
 
+## Track W: Photon on the desktop
+
+The fences between Photon today and a shippable **desktop app** platform, each verified in code:
+no arbitrary paths in the engine (8 SDF/texture commands), a deliberately periodic `IClock` whose
+own fence names the frame clock as the thing not yet built, rectangle-only hit-testing, no desktop
+shell surface (menus, tray, file dialogs, notifications, deep links), ad-hoc signing that breaks
+macOS TCC grants on every build, and one window per process.
+
+What shrinks the work, found in the same sweep: a deterministic time channel already runs through
+native layout (`TransitionStore`), the 120 Hz driver and two-stop radial gradients exist, and the
+shader toolchain self-resolves — so the first engine shape (an annular-sector SDF) is startable
+immediately.
+
+Six workstreams — engine shapes, frame clock + animation + a UI dispatcher, a custom drawing node
+with local-coordinate pointer events, the macOS shell surface, real packaging (signing,
+notarization, publish-based bundles, a minimal updater — sequenced first), and the Windows/Linux
+shells that stay post-M5. Born from a real app migration (an Electron desktop product), and every
+piece is generic. Full plan: `docs/DESKTOP-PLAN.md` in the main repo.
+
 ## Track M: email rendering
 
 Author an email in C# with the same components a page is written with, and get HTML an email client

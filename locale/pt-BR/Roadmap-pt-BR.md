@@ -46,6 +46,27 @@ ali é um padrão de lista-detalhe em duas colunas.
 - **Fora de escopo, com a razão**: o Android Auto/AAOS obriga o app a montar os templates aprovados
   da Google em vez de desenhar o que quer, o oposto deste motor. XR fica na mesma prateleira.
 
+## Trilho W: Photon no desktop
+
+As cercas entre o Photon de hoje e uma plataforma de **app desktop** publicável, cada uma
+verificada no código: sem paths arbitrários no engine (8 comandos SDF/textura), um `IClock`
+deliberadamente periódico cuja própria cerca nomeia o relógio de frames como a coisa por
+construir, hit-testing só por retângulo, sem superfície de shell desktop (menus, tray, diálogos de
+ficheiro, notificações, deep links), assinatura ad-hoc que quebra os grants de TCC do macOS a cada
+build, e uma janela por processo.
+
+O que encolhe o trabalho, achado na mesma varredura: um canal de tempo determinístico já corre
+pelo layout nativo (`TransitionStore`), o driver de 120 Hz e os gradientes radiais de 2 stops
+existem, e a toolchain de shaders resolve-se sozinha — então a primeira forma do engine (um SDF de
+setor anular) é iniciável imediatamente.
+
+Seis workstreams — formas no engine, relógio de frames + animação + um dispatcher de UI, um nó de
+desenho custom com eventos de ponteiro em coordenadas locais, a superfície de shell do macOS,
+empacotamento de verdade (assinatura, notarização, bundle a partir do publish, um updater mínimo —
+sequenciado primeiro), e os shells Windows/Linux que continuam pós-M5. Nasceu de uma migração real
+de app (um produto desktop em Electron), e cada peça é genérica. Plano completo:
+`docs/DESKTOP-PLAN.md` no repositório principal.
+
 ## Trilho M: renderização de email
 
 Escrever um email em C# com os mesmos componentes com que se escreve uma página, e receber HTML que

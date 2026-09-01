@@ -62,6 +62,23 @@ Link("/scan", Icon(Icons.Home), label: "Home", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+### Layout também é parâmetro (próxima release)
+
+Um contêiner que preenche o pai — o layout mais comum que existe — já não precisa de `new`:
+`Column`, `Row`, `Grid`, `Stack`, `ScrollView` e `ListView` recebem `width` e `height` antes de
+`children` (um `SizeValue`; omitir é Hug, exatamente o que um initializer sem eles significa), e
+`Pressable` recebe seu `role` de composto. Contado por um app real depois de migrar a UI inteira:
+49 sítios que tinham ficado imperativos por uma largura, 3 por um role.
+
+```csharp
+Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
+Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fill) ])
+Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
+```
+
+Como `Stack` ganhou dois knobs antes de `children`, o children dele passa a ser nomeado —
+`Stack(Alignment.Center, children: [ … ])` — a regra que todo outro contêiner já seguia.
+
 `Row` e `Column` recebem `main`, `cross`, `wrap`, `runGap` e `padding`; `Text` recebe `align`,
 `mono`, `tabular` e `styleOverride`. Essas eram propriedades init-only, então definir uma exigia um
 inicializador de objeto, que exige `new`, e `new` é exatamente o que essa superfície remove. Uma

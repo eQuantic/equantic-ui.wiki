@@ -63,6 +63,23 @@ Link("/scan", Icon(Icons.Home), label: "Home", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+### Layout is parameters too (next release)
+
+A container that fills its parent — the most common layout there is — no longer needs `new`:
+`Column`, `Row`, `Grid`, `Stack`, `ScrollView` and `ListView` take `width` and `height` before
+`children` (a `SizeValue`; leaving them out is Hug, exactly what an initializer without them means),
+and `Pressable` takes its composite `role`. Counted by a real app after migrating its whole UI: 49
+places that had stayed imperative for a width, 3 for a role.
+
+```csharp
+Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
+Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fill) ])
+Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
+```
+
+Because `Stack` gained two knobs before `children`, its children is named — `Stack(Alignment.Center,
+children: [ … ])` — the rule every other container already followed.
+
 `Row` and `Column` take `main`, `cross`, `wrap`, `runGap` and `padding`; `Text` takes `align`,
 `mono`, `tabular` and `styleOverride`. These were init-only properties, so setting one meant an
 object initializer, which means `new`, and `new` is exactly what this surface removes. A row that

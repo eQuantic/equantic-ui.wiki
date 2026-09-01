@@ -27,6 +27,16 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
 - Uma fábrica é **chamada exatamente como o tipo dela**. `Column`, `Text`, `Button`.
 - Ela **espelha um construtor parâmetro por parâmetro** (mesmos nomes, mesma ordem, mesmos padrões),
   então argumentos nomeados atravessam de `new X(…)` para `X(…)` sem mudança.
+- Depois dos parâmetros espelhados, uma factory pode receber uma **cauda semântica** opcional:
+  parâmetros que correspondem, um a um, a uma propriedade *init-only* pública do nó (mesmo nome,
+  mesmo tipo), aplicados via object initializer. É assim que uma tela declarativa afirma o que os
+  construtores deliberadamente não carregam — `Pressable(child, onPressed, label:, selected:,
+  disabled:, pressedBackground:, expanded:)`, `Link(destination, child, label:, current:)` e
+  `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. A maquinaria de
+  compostos e modais (`Role`, `Mixed`, `InitialFocus`) fica só no initializer de propósito:
+  pertence aos componentes que são donos desses padrões.
+  <!-- eq:since-pending symbol="static Pressable Pressable(VisualNode child" — adicionar a marca
+       Since quando a release contendo as caudas semânticas (PR #55) for tagueada -->
 - Nós contêineres recebem um parâmetro **`children`** ao final, escrito como expressão de coleção.
 - **Não há sobrecargas**. A superfície transpila para um gêmeo JavaScript, e métodos JS não podem
   sobrecarregar, então cada tipo tem UMA fábrica canônica.
@@ -39,6 +49,17 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
 Row(gap: Space.S3, main: MainAlign.SpaceBetween, cross: CrossAlign.Start, children: [ … ])
 Column(gap: Space.S2, wrap: true, runGap: Space.S4, children: [ … ])
 Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
+```
+
+### Semântica também é parâmetro
+
+Um botão só-ícone que o VoiceOver sabe nomear, um item de navegação que AFIRMA estar selecionado,
+o link da página em que o leitor está — tudo alcançável sem sair da forma de factory:
+
+```csharp
+Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
+Link("/scan", Icon(Icons.Home), label: "Home", current: true)
+TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
 `Row` e `Column` recebem `main`, `cross`, `wrap`, `runGap` e `padding`; `Text` recebe `align`,

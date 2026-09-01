@@ -28,7 +28,17 @@ through [Photon](Photon).
 - A factory is **named exactly like its type**. `Column`, `Text`, `Button`.
 - It **mirrors a constructor parameter for parameter** (same names, same order, same defaults), so
   named arguments carry between `new X(…)` and `X(…)` unchanged.
-- Container nodes take a trailing **`children`** parameter, written as a collection expression.
+- After the mirrored parameters, a factory may take an optional **semantic tail**: parameters that
+  each match a public *init-only* property of the node (same name, same type) and are applied via
+  an object initializer. This is how a declarative screen states what constructors deliberately do
+  not carry — `Pressable(child, onPressed, label:, selected:, disabled:, pressedBackground:,
+  expanded:)`, `Link(destination, child, label:, current:)`, and `TextEntry(value, onChanged,
+  label:, placeholder:, disabled:, obscure:)`. Composite and modal machinery (`Role`, `Mixed`,
+  `InitialFocus`) stays initializer-only on purpose: it belongs to the components that own those
+  patterns.
+  <!-- eq:since-pending symbol="static Pressable Pressable(VisualNode child" — add the Since mark
+       when the release containing the semantic tails (PR #55) is tagged -->
+- Container nodes take a final trailing **`children`** parameter, written as a collection expression.
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
   overload, so each type has ONE canonical factory.
 
@@ -40,6 +50,17 @@ through [Photon](Photon).
 Row(gap: Space.S3, main: MainAlign.SpaceBetween, cross: CrossAlign.Start, children: [ … ])
 Column(gap: Space.S2, wrap: true, runGap: Space.S4, children: [ … ])
 Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
+```
+
+### Semantics are parameters too
+
+An icon-only button VoiceOver can name, a nav item that STATES it is selected, the link to the
+page the reader is on — all reachable without leaving the factory form:
+
+```csharp
+Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
+Link("/scan", Icon(Icons.Home), label: "Home", current: true)
+TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
 `Row` and `Column` take `main`, `cross`, `wrap`, `runGap` and `padding`; `Text` takes `align`,

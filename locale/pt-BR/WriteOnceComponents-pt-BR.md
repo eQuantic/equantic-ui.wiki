@@ -33,7 +33,7 @@ Conteúdo: `Text` (papéis de tipo), `TextEntry`, `Icon` (curado + glifo de qual
 Interação e movimento: `Pressable` (contrato de alvo ≥48dp), `Link` (âncoras reais no web, a costura
 de navegação do host no nativo), `DragDismiss` (o gesto da folha), `LoopMotion`, `Presence`
 (movimento de entrada/saída).
-Mais os tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed, `CornerRadii`, `ColorToken` em
+Mais os tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` em
 pares claro/escuro, `StyleDiff`, `Transform2D`) e o modelo de componente (`StatelessComponent`,
 `StatefulComponent` + `SetState`, `ComponentContext` sem modo).
 

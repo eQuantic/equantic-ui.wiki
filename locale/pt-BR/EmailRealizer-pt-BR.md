@@ -2,7 +2,9 @@
 
 > 🌐 Esta página em: **[English](EmailRealizer)** · Português
 
-> **Estado: o núcleo está CONSTRUÍDO** (merge em 2026-08-25; sai no próximo release).
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="public static class EmailRealizer" -->
+
+> **Estado: o núcleo SAIU na 0.2.0-preview.45** (merge em 2026-08-25).
 > `EmailRealizer` e `EmailRenderer` existem em `eQuantic.UI.Email` com o vocabulário abaixo. Ainda
 > à frente: a matriz de clientes reais (um sample gerado contra Gmail/Outlook/Apple Mail) e os pins
 > de HTML quando a saída assentar.

@@ -49,21 +49,27 @@ list-detail pattern is what is still ahead there.
 ## Track W: Photon on the desktop
 
 The fences between Photon today and a shippable **desktop app** platform, each verified in code:
-no arbitrary paths in the engine (8 SDF/texture commands), a deliberately periodic `IClock` whose
+no arbitrary paths in the engine (nine SDF/texture commands — the ninth, `FillAnnularSector`,
+shipped in 0.2.0-preview.45), a deliberately periodic `IClock` whose
 own fence names the frame clock as the thing not yet built, rectangle-only hit-testing, no desktop
 shell surface (menus, tray, file dialogs, notifications, deep links), ad-hoc signing that breaks
 macOS TCC grants on every build, and one window per process.
 
 What shrinks the work, found in the same sweep: a deterministic time channel already runs through
 native layout (`TransitionStore`), the 120 Hz driver and two-stop radial gradients exist, and the
-shader toolchain self-resolves — so the first engine shape (an annular-sector SDF) is startable
-immediately.
+shader toolchain self-resolves — and the first engine shape, the annular sector, is DONE: an exact
+SDF with Reference↔Metal↔Vulkan parity, consumer-proven on a real 5.38-million-file sunburst.
 
-Six workstreams — engine shapes, frame clock + animation + a UI dispatcher, a custom drawing node
-with local-coordinate pointer events, the macOS shell surface, real packaging (signing,
-notarization, publish-based bundles, a minimal updater — sequenced first), and the Windows/Linux
-shells that stay post-M5. Born from a real app migration (an Electron desktop product), and every
-piece is generic. Full plan: `docs/DESKTOP-PLAN.md` in the main repo.
+Seven workstreams — engine shapes (the sector shipped; the polygon-vs-texture decision waits on the
+consumer's blob benchmark), frame clock + animation + a UI dispatcher, a custom drawing node with
+local-coordinate pointer events, the macOS shell surface, real packaging (signing, notarization,
+publish-based bundles, a minimal updater — sequenced first; the ad-hoc bundle already rebuilds from
+the payload, allowlists RIDs and fails the build on a bad signature, see [Photon](Photon)), the
+developer loop (one-command simulator/emulator runs, IDE profiles, redeploy-on-save), and the
+Windows/Linux shells that stay post-M5. Born from a real app migration (an Electron desktop
+product), and every piece is generic: the first consumer builds against the SDK from LOCAL packages
+(see [Build Flow](BuildFlow)) and renders byte-identically from packages and from source. Full
+plan: `docs/DESKTOP-PLAN.md` in the main repo.
 
 ## Track M: email rendering
 

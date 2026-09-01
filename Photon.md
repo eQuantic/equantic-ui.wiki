@@ -41,7 +41,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android   // the window/host per platfo
 
 - **`Sdf.cs` is a spec, not a library**: per-corner rounded-rect signed distance, centered stroke (`|d| − w/2`), 1-pixel anti-aliasing coverage ramp. Every rasterizer, the CPU reference and the GPU fragment shaders alike, implements exactly these formulas.
 - **Color model**: sRGB authoring → **linear premultiplied blending** → sRGB store, mirroring GPU hardware behavior with sRGB render targets.
-- **Display lists**: flat, heap-free `DrawCommand` records (Clear / FillRRect / StrokeRRect, solid or two-stop linear gradient paints, baked 2D transforms).
+- **Display lists**: flat, heap-free `DrawCommand` records — nine kinds: Clear, FillRRect, StrokeRRect, ShadowRRect (the analytic §05 shadow), BeginLayer/EndLayer (group opacity), Texture (A8 coverage or RGBA8 images), BackdropBlur (frosted glass) and FillAnnularSector (the ring slice, since 0.2.0-preview.45); solid, two-stop linear and elliptical radial paints; baked 2D transforms and device-space clips.
 
 ## Golden-image harness
 
@@ -65,7 +65,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Motion | ✅ Loop motion, value transitions, Presence enter/exit with command-snapshot replay |
 | Gestures | ✅ Hover pipeline, press with slop-cancel, drag-to-dismiss (follow + glide) |
 | Anchored overlays | ✅ Synthetic overlay layers positioned from absolute anchor bounds |
-| Images | SurfaceSubtle box, since decode/upload is not part of the current release (the remaining Texture consumer) |
+| Images | ✅ REAL. Decoded by the platform (`CoreGraphicsImageLoader` on the Apple shells) into straight-sRGB RGBA8 textures, drawn through the same Texture primitive as text and icons |
 
 ### A sentence draws run by run
 
@@ -137,6 +137,31 @@ reach the bottom of its own bar.
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): the app provides `CreateApp` (no `Main`); presentation goes through **Vulkan** (the Reference backend is the fallback).
 
+## Shipping a macOS app: the `.app` bundle
+
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
+
+A desktop head built with `eQuantic.UI.Sdk.Native` on macOS comes out as an APPLICATION, not a
+process with a window: after `Build`, the SDK writes `<ApplicationTitle>.app` beside the build
+output — `Info.plist` from the project (`ApplicationTitle`, `Version`, the bundle id from
+`EQuanticBundleId`, default `com.equantic.<assemblyname>`), the icon from the same `Assets/AppIcon`
+that feeds the phones, the capability manifest read from the assembly — and signs it ad hoc under
+that identifier. Opt out with `<EQuanticMacAppBundle>false</EQuanticMacAppBundle>`.
+
+Three rules keep the signature honest, each learned from a real app:
+
+- **The bundle is the payload.** `Contents/MacOS` is rebuilt from the build output every time,
+  never accreted — a file the output stopped producing does not linger inside the app.
+- **`runtimes/` is an allowlist** (`osx*`, `unix*`). Only RIDs a macOS process can load go in; a
+  package that also ships `browser-wasm` or `linux-x64` native assets (Microsoft.Data.Sqlite does)
+  no longer makes `codesign --deep` refuse the whole bundle.
+- **A signing failure fails the build.** It used to be a warning, and the app kept the PREVIOUS
+  signature — an identity that flips between builds is how a Full Disk Access grant silently
+  evaporates, because TCC keys its grants to the signing identity.
+
+Ad hoc is right for development and says so; a real signing identity, hardened runtime and
+notarization are Track W's W5 (see the Roadmap).
+
 ## The caret, and what a selection has to show
 
 A selection has two ends and only one of them moves. Which one is not something a person can deduce
@@ -205,6 +230,26 @@ those with a restart, which is correct and needs nothing from the framework.
 Mobile: the same registry serves the iOS and Android hosts (their vsync ticks poll the same bool),
 so hot reload works in the SIMULATOR. A physical device needs `dotnet watch` to reach the process,
 which is a deploy-channel question, not a framework one.
+
+### Running on a simulator or emulator today
+
+Only the desktop loop is one command today (`dotnet run`, `dotnet watch run`); the phones are a hand
+recipe until Track W's W7 folds it into the SDK as `dotnet build -t:RunIos` / `-t:RunAndroid`. What
+works now, and the traps that each cost a session:
+
+- **iOS Simulator**: `xcrun simctl boot <udid>`, then
+  `dotnet build -f net10.0-ios -r iossimulator-arm64 -c Release` (a Debug build installs a `.app`
+  without assemblies and crashes on launch), `xcrun simctl install booted <path>.app`,
+  `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` goes NOWHERE on iOS — read the
+  unified log (`xcrun simctl spawn booted log show --last 45s --predicate 'processImagePath CONTAINS
+  "<App>"'`). Launch arguments never reach `Main`; configuration travels as environment
+  (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). An "AOT module … out of date" crash
+  after rebuilding a shell means stale `obj/` and `bin/` for the iOS TFM — delete them.
+- **Android emulator**: start it with **`-gpu host`** — with `swiftshader_indirect` there is no
+  Vulkan, Photon falls back to the software Reference backend, the UI thread pins at 100% and every
+  accessibility query times out. Build `-c Debug -p:EmbedAssembliesIntoApk=true` (otherwise the APK
+  carries no assemblies), then `adb install -r` and `adb shell am start`. Configuration travels
+  through an `@(AndroidEnvironment)` file (`Photon__MaxFrames=90`); `setprop debug.mono.env` does not.
 
 ## Shaders: ONE normative Slang source
 

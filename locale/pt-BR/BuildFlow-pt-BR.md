@@ -156,6 +156,42 @@ O consumidor só precisa de:
 
 **Nenhuma instalação de Node.js, npm ou Bun global é necessária.**
 
+## Consumir um SDK não lançado a partir de pacotes locais
+
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="GetDirectories('$(_NuGetCache)', 'equantic.*')" src="Directory.Build.targets" -->
+
+Valide uma mudança do framework num app REAL — pacotes, `global.json`, restore, o caminho inteiro do
+consumidor — sem cortar versão nem correr pipeline. O primeiro consumidor do Trilho W provou a sua
+migração assim: frames byte-idênticos entre o build por pacotes e o build por source.
+
+No checkout do framework:
+
+```bash
+dotnet pack -c Release -p:PackageVersion=1.0.0-dev -o artifacts/local-feed
+```
+
+`1.0.0-dev` nunca colide com uma versão publicada, o `Sdk.Native` deriva a versão de cada pacote
+irmão da sua própria, e os samples não empacotam — o feed é só produto. No app:
+
+- `global.json`: `{ "msbuild-sdks": { "eQuantic.UI.Sdk.Native": "1.0.0-dev" } }` (ou `eQuantic.UI.Sdk`)
+- `nuget.config`: `<clear />`, depois o feed local PRIMEIRO, nuget.org a seguir
+- o ficheiro de projeto: `Sdk="eQuantic.UI.Sdk.Native"`, sem atributo de versão
+
+Depois de cada repack, limpe a cópia em cache e restaure de novo — o NuGet nunca baixa outra vez uma
+versão que já tem. O `ClearEQuanticCache` vive no `Directory.Build.targets` do framework, então corra
+a partir desse checkout; ele remove todo pacote `equantic.*` do cache do NuGet reativamente (uma
+lista mantida à mão já deixou passar todos os pacotes nativos):
+
+```bash
+dotnet msbuild -t:ClearEQuanticCache src/eQuantic.UI.Core/eQuantic.UI.Core.csproj
+```
+
+```bash
+dotnet restore --force
+```
+
+Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`.
+
 ## Arquivos-chave
 
 | Arquivo               | Responsabilidade                                                 |

@@ -41,7 +41,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android   // a janela/host de cada plat
 
 - **`Sdf.cs` é uma especificação, não uma biblioteca**: distância com sinal de retângulo arredondado por canto, traço centrado (`|d| − w/2`), rampa de cobertura de antialiasing de 1 pixel. Todo rasterizador, tanto a referência em CPU quanto os fragment shaders da GPU, implementa exatamente essas fórmulas.
 - **Modelo de cor**: autoria em sRGB → **mistura linear pré-multiplicada** → armazenamento em sRGB, espelhando o comportamento do hardware GPU com render targets sRGB.
-- **Display lists**: registros `DrawCommand` planos e sem heap (Clear / FillRRect / StrokeRRect, tintas sólidas ou de gradiente linear de duas paradas, transforms 2D já assadas).
+- **Display lists**: registros `DrawCommand` planos e sem heap — nove tipos: Clear, FillRRect, StrokeRRect, ShadowRRect (a sombra analítica do §05), BeginLayer/EndLayer (opacidade de grupo), Texture (cobertura A8 ou imagens RGBA8), BackdropBlur (vidro fosco) e FillAnnularSector (a fatia de anel, desde a 0.2.0-preview.45); tintas sólidas, gradiente linear de duas paradas e radial elíptico; transforms 2D já assadas e clips em espaço de dispositivo.
 
 ## Arnês de imagens golden
 
@@ -65,7 +65,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | Movimento | ✅ Movimento em laço, transições de valor, entrada/saída de Presence com replay de snapshot de comandos |
 | Gestos | ✅ Pipeline de hover, toque com cancelamento por folga, arrastar-para-dispensar (seguir + deslizar) |
 | Overlays ancorados | ✅ Camadas de overlay sintéticas posicionadas a partir dos limites absolutos da âncora |
-| Imagens | Caixa SurfaceSubtle, já que decodificação/upload não faz parte da versão atual (o consumidor de Texture que falta) |
+| Imagens | ✅ REAL. Decodificadas pela plataforma (`CoreGraphicsImageLoader` nos shells Apple) em texturas RGBA8 sRGB straight-alpha, desenhadas pela mesma primitiva Texture de texto e ícones |
 
 ### Uma frase desenha run a run
 
@@ -138,6 +138,31 @@ para alcançar o fundo da própria barra.
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): o app fornece o `CreateApp` (sem `Main`); a apresentação vai pelo **Vulkan** (o backend Reference é o fallback).
 
+## Publicar um app macOS: o bundle `.app`
+
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
+
+Um head desktop construído com `eQuantic.UI.Sdk.Native` no macOS sai como APLICAÇÃO, não como um
+processo com uma janela: depois do `Build`, o SDK escreve `<ApplicationTitle>.app` ao lado da saída
+do build — `Info.plist` a partir do projeto (`ApplicationTitle`, `Version`, o bundle id de
+`EQuanticBundleId`, padrão `com.equantic.<assemblyname>`), o ícone do mesmo `Assets/AppIcon` que
+alimenta os telefones, o manifesto de capacidades lido do assembly — e assina ad hoc sob esse
+identificador. Desligue com `<EQuanticMacAppBundle>false</EQuanticMacAppBundle>`.
+
+Três regras mantêm a assinatura honesta, cada uma aprendida com um app real:
+
+- **O bundle é o payload.** `Contents/MacOS` é reconstruído a partir da saída do build a cada vez,
+  nunca acumulado — um arquivo que a saída deixou de produzir não fica esquecido dentro do app.
+- **`runtimes/` é uma allowlist** (`osx*`, `unix*`). Só entram RIDs que um processo macOS consegue
+  carregar; um pacote que também traz assets nativos `browser-wasm` ou `linux-x64` (o
+  Microsoft.Data.Sqlite traz) já não faz o `codesign --deep` recusar o bundle inteiro.
+- **Falha de assinatura falha o build.** Era um warning, e o app ficava com a assinatura ANTERIOR —
+  uma identidade que muda entre builds é como um grant de Acesso Completo ao Disco evapora em
+  silêncio, porque o TCC amarra os grants à identidade de assinatura.
+
+Ad hoc é o certo para desenvolvimento e diz isso; identidade real, hardened runtime e notarização
+são o W5 do Trilho W (veja o Roadmap).
+
 ## O cursor, e o que uma seleção tem que mostrar
 
 Uma seleção tem duas pontas e só uma delas se move. Qual é não é algo que uma pessoa consiga deduzir
@@ -208,6 +233,26 @@ responde a essas com um reinício, o que é correto e não precisa de nada do fr
 Mobile: o mesmo registro serve os hosts de iOS e Android (os ticks de vsync deles consultam o mesmo
 bool), então o hot reload funciona no SIMULADOR. Um dispositivo físico precisa que o `dotnet watch`
 alcance o processo, o que é uma questão de canal de deploy, não de framework.
+
+### Correr num simulador ou emulador hoje
+
+Só o loop de desktop é um comando hoje (`dotnet run`, `dotnet watch run`); os telefones são uma
+receita manual até o W7 do Trilho W a dobrar para dentro do SDK como `dotnet build -t:RunIos` /
+`-t:RunAndroid`. O que funciona agora, e as armadilhas que custaram uma sessão cada:
+
+- **Simulador iOS**: `xcrun simctl boot <udid>`, depois
+  `dotnet build -f net10.0-ios -r iossimulator-arm64 -c Release` (um build Debug instala um `.app`
+  sem assemblies e crasha ao abrir), `xcrun simctl install booted <caminho>.app`,
+  `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` NÃO VAI A LADO NENHUM no iOS — leia
+  o log unificado (`xcrun simctl spawn booted log show --last 45s --predicate 'processImagePath
+  CONTAINS "<App>"'`). Argumentos de launch nunca chegam ao `Main`; a configuração viaja por
+  ambiente (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). Um crash "AOT module … out
+  of date" depois de reconstruir um shell é `obj/` e `bin/` velhos do TFM iOS — apague-os.
+- **Emulador Android**: arranque com **`-gpu host`** — com `swiftshader_indirect` não há Vulkan, o
+  Photon cai no backend Reference (software), a thread de UI fica a 100% e todo pedido de
+  acessibilidade expira. Construa `-c Debug -p:EmbedAssembliesIntoApk=true` (senão o APK não leva
+  assemblies), depois `adb install -r` e `adb shell am start`. A configuração viaja por um ficheiro
+  `@(AndroidEnvironment)` (`Photon__MaxFrames=90`); `setprop debug.mono.env` não funciona.
 
 ## Shaders: UMA fonte Slang normativa
 

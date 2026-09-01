@@ -49,7 +49,8 @@ ali é um padrão de lista-detalhe em duas colunas.
 ## Trilho W: Photon no desktop
 
 As cercas entre o Photon de hoje e uma plataforma de **app desktop** publicável, cada uma
-verificada no código: sem paths arbitrários no engine (8 comandos SDF/textura), um `IClock`
+verificada no código: sem paths arbitrários no engine (nove comandos SDF/textura — o nono,
+`FillAnnularSector`, saiu na 0.2.0-preview.45), um `IClock`
 deliberadamente periódico cuja própria cerca nomeia o relógio de frames como a coisa por
 construir, hit-testing só por retângulo, sem superfície de shell desktop (menus, tray, diálogos de
 ficheiro, notificações, deep links), assinatura ad-hoc que quebra os grants de TCC do macOS a cada
@@ -57,14 +58,20 @@ build, e uma janela por processo.
 
 O que encolhe o trabalho, achado na mesma varredura: um canal de tempo determinístico já corre
 pelo layout nativo (`TransitionStore`), o driver de 120 Hz e os gradientes radiais de 2 stops
-existem, e a toolchain de shaders resolve-se sozinha — então a primeira forma do engine (um SDF de
-setor anular) é iniciável imediatamente.
+existem, e a toolchain de shaders resolve-se sozinha — e a primeira forma do engine, o setor anular,
+está FEITA: um SDF exato com paridade Reference↔Metal↔Vulkan, provado por um consumidor real num
+sunburst de 5,38 milhões de ficheiros.
 
-Seis workstreams — formas no engine, relógio de frames + animação + um dispatcher de UI, um nó de
-desenho custom com eventos de ponteiro em coordenadas locais, a superfície de shell do macOS,
-empacotamento de verdade (assinatura, notarização, bundle a partir do publish, um updater mínimo —
-sequenciado primeiro), e os shells Windows/Linux que continuam pós-M5. Nasceu de uma migração real
-de app (um produto desktop em Electron), e cada peça é genérica. Plano completo:
+Sete workstreams — formas no engine (o setor saiu; a decisão polígono-vs-textura espera o benchmark
+do blob do consumidor), relógio de frames + animação + um dispatcher de UI, um nó de desenho custom
+com eventos de ponteiro em coordenadas locais, a superfície de shell do macOS, empacotamento de
+verdade (assinatura, notarização, bundle a partir do publish, um updater mínimo — sequenciado
+primeiro; o bundle ad hoc já se reconstrói do payload, allowlista RIDs e falha o build numa
+assinatura má, veja [Photon](Photon-pt-BR)), o loop do desenvolvedor (correr no simulador/emulador
+com um comando, perfis de IDE, redeploy ao salvar), e os shells Windows/Linux que continuam pós-M5.
+Nasceu de uma migração real de app (um produto desktop em Electron), e cada peça é genérica: o
+primeiro consumidor constrói contra o SDK a partir de pacotes LOCAIS (veja [Fluxo de
+build](BuildFlow-pt-BR)) e renderiza byte-idêntico por pacotes e por source. Plano completo:
 `docs/DESKTOP-PLAN.md` no repositório principal.
 
 ## Trilho M: renderização de email

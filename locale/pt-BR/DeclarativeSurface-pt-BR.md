@@ -35,8 +35,6 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
   `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. A maquinaria de
   compostos e modais (`Role`, `Mixed`, `InitialFocus`) fica só no initializer de propósito:
   pertence aos componentes que são donos desses padrões.
-  <!-- eq:since-pending symbol="static Pressable Pressable(VisualNode child" — adicionar a marca
-       Since quando a release contendo as caudas semânticas (PR #55) for tagueada -->
 - Nós contêineres recebem um parâmetro **`children`** ao final, escrito como expressão de coleção.
 - **Não há sobrecargas**. A superfície transpila para um gêmeo JavaScript, e métodos JS não podem
   sobrecarregar, então cada tipo tem UMA fábrica canônica.
@@ -52,6 +50,8 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 ```
 
 ### Semântica também é parâmetro
+
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
 
 Um botão só-ícone que o VoiceOver sabe nomear, um item de navegação que AFIRMA estar selecionado,
 o link da página em que o leitor está — tudo alcançável sem sair da forma de factory:

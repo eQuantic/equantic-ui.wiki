@@ -36,8 +36,6 @@ through [Photon](Photon).
   label:, placeholder:, disabled:, obscure:)`. Composite and modal machinery (`Role`, `Mixed`,
   `InitialFocus`) stays initializer-only on purpose: it belongs to the components that own those
   patterns.
-  <!-- eq:since-pending symbol="static Pressable Pressable(VisualNode child" — add the Since mark
-       when the release containing the semantic tails (PR #55) is tagged -->
 - Container nodes take a final trailing **`children`** parameter, written as a collection expression.
 - There are **no overloads**. The surface transpiles to a JavaScript twin, and JS methods cannot
   overload, so each type has ONE canonical factory.
@@ -53,6 +51,8 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 ```
 
 ### Semantics are parameters too
+
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
 
 An icon-only button VoiceOver can name, a nav item that STATES it is selected, the link to the
 page the reader is on — all reachable without leaving the factory form:

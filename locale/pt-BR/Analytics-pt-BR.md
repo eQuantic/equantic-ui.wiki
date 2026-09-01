@@ -79,19 +79,55 @@ próprio GTM, imposta na inicialização).
 .UseGtm("GTM-XXXXXXX", gtm => gtm
     .WithDataLayerName("eqData")          // quando outro script já é dono de `dataLayer`
     .WithoutSpaPageViews()                // o contêiner usa o trigger de histórico do GA4
-    .WithEnvironment("auth…", "env-9"))   // ambientes GTM (gtm_auth / gtm_preview)
+    .WithEnvironment("auth…", "env-9")   // ambientes GTM (gtm_auth / gtm_preview)
+    .WithConsent())                       // carrega o contêiner só depois do consentimento
 ```
 
 Use `WithoutSpaPageViews()` quando o contêiner rastreia mudanças de histórico sozinho, senão a
 mesma navegação conta duas vezes.
 
+## Consentimento (GDPR / LGPD)
+
+> **Estado: construído; sai na próxima release depois da 0.2.0-preview.45.**
+
+<!-- eq:since-pending symbol="public bool RequireConsent" src="src/eQuantic.UI.Gtm" — adicionar a
+     marca Since quando a release com o gate de consentimento for tagueada -->
+
+As duas regulações dizem a mesma coisa sobre cookies de analytics: **nada é gravado até o visitante
+dizer sim**, e um "não" é lembrado. Três peças tornam isso verdade sem o app escrever uma linha de
+JavaScript:
+
+- **`IConsent`** — uma capacidade como qualquer outra (`context.GetService<IConsent>()`): `State` é
+  `Unknown`, `Granted` ou `Denied`; `Grant()` / `Deny()` guardam a resposta. Na web vive num ÚNICO
+  cookie, `eq-consent`, por um ano, e uma mudança é anunciada no documento como `eq:consent`. No
+  servidor o mesmo cookie é LIDO do request, então a primeira pintura de quem já respondeu não tem
+  banner nenhum — o SSR sabe a resposta que o navegador guarda.
+- **`CookieConsent(policyHref)`** — o cartão que pergunta. Desenhado só enquanto a resposta é
+  desconhecida, some no momento em que ela é dada; dois botões (aceitar / recusar) e o link da
+  política de privacidade, tudo localizado (EN, pt-BR, es) e cada peça substituível. É um cartão,
+  não uma camada: coloque onde o shell quiser (um `Sticky` no fim da página é o lugar usual).
+- **`UseGtm(id, gtm => gtm.WithConsent())`** — o instalador condiciona o contêiner à resposta. O
+  head declara os padrões do Google Consent Mode como `denied`, e o script do contêiner só é
+  baixado quando o cookie diz `granted`, ou no instante em que o `eq:consent` disser. Quem recusa ou
+  nunca responde **não baixa tag manager nenhum**. Chamadas `Track()` feitas nesse meio-tempo ficam
+  no array do dataLayer, que o contêiner reproduz se o consentimento chegar depois.
+
+```csharp
+builder.Services.AddUI(o => o.ScanAssembly(typeof(Program).Assembly)
+    .UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsent()));
+
+// em algum lugar que toda página renderiza, no fim do shell:
+Sticky(CookieConsent("/privacy"))
+```
+
+Desligado por padrão: um instalador que já rodava sem perguntar continua rodando. Ligar é decisão
+do app, junto com o cartão e uma página de política atrás do link — um cartão de consentimento sem
+política atrás é uma promessa que o site não consegue cumprir.
+
 ## O que está ausente de propósito
 
 - **O iframe `<noscript>`** das instruções do Google. Ele mede usuários cujo browser não roda
   JavaScript, e esse usuário aqui não recebe app nenhum: não há nada para medir.
-- **Helpers de Consent Mode.** Consentimento é decisão de produto com peso legal; a v1 não o
-  embrulha. Um banner de consentimento feito com o SDK pode empurrar as atualizações como eventos
-  comuns de dataLayer via `Track` enquanto isso.
 - **Realização nativa.** `IAnalytics` resolve para no-op numa janela Photon hoje; os bridges de
   analytics móveis entram com a trilha nativa.
 

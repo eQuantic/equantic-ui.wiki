@@ -435,6 +435,10 @@ Three things decide whether this works:
 
 - **`[ServerOnly]`** keeps the implementation out of the client bundle, so it may use the whole
   server surface: `HttpClient`, EF, the request's own services.
+  On a **class** it says the same of the whole type — a Roslyn compilation service, a hosted warm-up,
+  a repository living in the web project: no module is emitted for it, so its server-only calls never
+  reach EQ2004 (next release). A component, or a class the client's code instantiates, must not carry
+  it.
 - **Store results in FIELDS.** The hydration payload travels **by field name** into the identical
   fields of the transpiled twin. A property does not cross.
 - It runs **once per request, before the first build**, which is what makes it different from

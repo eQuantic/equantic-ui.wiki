@@ -33,6 +33,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IThemeController` | The light/dark switch. See [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Durable preferences and secrets. See [Storage](Storage) | **0.2.0-preview.10** |
 | `IClock` | `Every(interval, onTick)`: time itself, as something a component can subscribe to | **0.2.0-preview.31** |
+| `IConsent` | `State`, `Grant()`, `Deny()`: the visitor's answer to non-essential tracking, the cookie the GTM installer gates on. See [Analytics](Analytics) | *next release* |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 

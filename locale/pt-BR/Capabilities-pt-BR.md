@@ -33,6 +33,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IThemeController` | O interruptor claro/escuro. Veja [ServerIntegration](ServerIntegration-pt-BR) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Preferências duráveis e segredos. Veja [Storage](Storage-pt-BR) | **0.2.0-preview.10** |
 | `IClock` | `Every(intervalo, onTick)`: o tempo, como algo que um componente pode assinar | **0.2.0-preview.31** |
+| `IConsent` | `State`, `Grant()`, `Deny()`: a resposta do visitante ao rastreamento não essencial, o cookie que o instalador do GTM condiciona. Veja [Analytics](Analytics-pt-BR) | *próxima release* |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 

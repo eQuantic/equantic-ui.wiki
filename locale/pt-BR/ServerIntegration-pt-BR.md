@@ -437,6 +437,10 @@ Três coisas decidem se isso funciona:
 
 - **O `[ServerOnly]`** mantém a implementação fora do bundle do cliente, então ela pode usar a
   superfície inteira do servidor: `HttpClient`, EF, os serviços da própria requisição.
+  Numa **classe** diz o mesmo do tipo inteiro — um serviço de compilação Roslyn, um warm-up hospedado,
+  um repositório que vive no projeto web: nenhum módulo é emitido para ela, então suas chamadas
+  server-only nunca chegam ao EQ2004 (próxima release). Um componente, ou uma classe que o código do
+  cliente instancia, não deve carregá-lo.
 - **Guarde os resultados em CAMPOS.** A carga de hidratação viaja **por nome de campo** para os campos
   idênticos do gêmeo transpilado. Uma propriedade não atravessa.
 - Ele roda **uma vez por requisição, antes do primeiro build**, que é o que o diferencia de carregar

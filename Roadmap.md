@@ -14,7 +14,7 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 
 ## Native track (Photon)
 
-- **Image decode/upload**, the remaining Texture consumer (`Image` renders its placeholder surface today).
+- **Image decoding on the Android shell** (Apple decodes through `CoreGraphicsImageLoader` into RGBA8 textures today).
 
 ## Component track
 
@@ -30,13 +30,12 @@ phone cannot.
 
 **Tablet already works.** `WindowSizeClass` (Compact <600dp, Medium 600-839, Expanded ≥840) and
 `AdaptiveNode` are realized on both targets, and `NavigationRail` completed the vocabulary: one
-`NavItem` list, a bar under a phone and a rail down the leading edge of a tablet. A two-pane
-list-detail pattern is what is still ahead there.
+`NavItem` list, a bar under a phone and a rail down the leading edge of a tablet; `ListDetail` is the
+two-pane pattern as a component (the first adaptive one in the catalog).
 
-- **Pre-built shells in the templates**: `dotnet new equantic-native --shell blank|tabs|drawer|
-  list-detail` (and `--shell blank|topnav|dashboard` on the web template), as a CHOICE parameter on
-  the two existing templates rather than one template per shape. The generated shell is adaptive by
-  default.
+- **Pre-built shells in the templates — shipped**: `dotnet new equantic-native --shell blank|tabs|drawer|
+  list-detail` (and `--shell blank|topnav|dashboard` on the web template), a CHOICE parameter on the
+  two existing templates rather than one template per shape; every shape is adaptive.
 - **Wear OS**: round safe area, a size class below Compact (a watch is ~200dp), rotary input from the
   crown or bezel, swipe-to-dismiss. Fence: Tiles and Complications are not Activities, so write-once
   covers the watch app and not the tile.
@@ -77,13 +76,11 @@ Author an email in C# with the same components a page is written with, and get H
 will actually render. Email is a **third realizer** beside web and Photon — a target whose engine is
 merely very restrictive, which is the same architectural shape as a target with no DOM.
 
-Two pieces already exist: `WebRealizer.Lower(..., styles: null)` keeps styles **inline** rather than
-atomising them into classes, and `HtmlRenderer.RenderNode` turns the lowered tree into a string. What
-is missing is the medium — nested-table layout for Outlook's Word engine, literal colors instead of
-custom properties, absolute image URLs, and a fence over everything an email cannot do.
-
-The full design, the slices (M0 measures before M1 builds) and the fences are on
-**[Email Rendering](EmailRealizer)**.
+**Shipped in 0.2.0-preview.45** — `eQuantic.UI.Email`: nested tables with spacer cells for gaps,
+inline styles, literal colors, an absolute-URL guard, a 600px shell, a plain-text twin from the same
+tree, and build-time refusals for everything an email cannot do. Ahead: the real-client matrix (a
+generated sample against Gmail, Outlook and Apple Mail) and HTML pins once the output settles. The
+design and the fences are on **[Email Rendering](EmailRealizer)**.
 
 ## Track I: editor intelligence (`CodeEditor`)
 

@@ -191,7 +191,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 
 A fidelidade da transpilação é imposta por um **arnês de conformidade** (`tests/eQuantic.UI.Conformance.Tests`):
 cada caso roda a mesma expressão C# de dois jeitos, transpilada para JS (executada pelo Bun embarcado) e
-avaliada diretamente em .NET (Roslyn scripting), e afirma resultados idênticos. **Mais de 460 casos** estão verdes.
+avaliada diretamente em .NET (Roslyn scripting), e afirma resultados idênticos. A suíte conta seus próprios casos (mais de mil quando isto foi escrito, e crescendo a cada construção); todos estão verdes.
 
 (Mais recente: dicionários com chave de record via `$eq.collections.valueMap`.)
 Isso cobre tanto **expressões** quanto **blocos de instruções** (controle de fluxo: if/for/foreach/while/switch/

@@ -190,7 +190,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways, transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting), and asserts identical results. **460+ cases** are green.
+evaluated directly in .NET (Roslyn scripting), and asserts identical results. The suite counts its cases (over a thousand at the time of writing, and growing with every construct); all of them are green.
 
 (Most recent: record-keyed dictionaries via `$eq.collections.valueMap`.)
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/

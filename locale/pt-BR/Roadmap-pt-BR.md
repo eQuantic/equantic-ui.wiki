@@ -14,7 +14,7 @@ que está **pela frente**; o que o produto já faz está documentado nas página
 
 ## Trilho nativo (Photon)
 
-- **Decodificação/upload de imagem**, o consumidor de Texture que falta (hoje o `Image` renderiza a superfície de placeholder dele).
+- **Decodificação de imagens no shell Android** (o Apple já decodifica pelo `CoreGraphicsImageLoader` em texturas RGBA8).
 
 ## Trilho de componentes
 
@@ -30,13 +30,12 @@ telefone não faz.
 
 **Tablet já funciona.** O `WindowSizeClass` (Compact <600dp, Medium 600-839, Expanded ≥840) e o
 `AdaptiveNode` são realizados nos dois alvos, e o `NavigationRail` completou o vocabulário: uma lista
-de `NavItem`, uma barra embaixo no telefone e uma rail na borda inicial do tablet. O que ainda falta
-ali é um padrão de lista-detalhe em duas colunas.
+de `NavItem`, uma barra embaixo no telefone e uma rail na borda inicial do tablet; o `ListDetail` é o
+padrão de duas colunas como componente (o primeiro adaptativo do catálogo).
 
-- **Shells prontos nos templates**: `dotnet new equantic-native --shell blank|tabs|drawer|
-  list-detail` (e `--shell blank|topnav|dashboard` no template web), como parâmetro de ESCOLHA nos
-  dois templates que já existem, em vez de um template por formato. O shell gerado é adaptativo por
-  padrão.
+- **Shells prontos nos templates — entregues**: `dotnet new equantic-native --shell blank|tabs|drawer|
+  list-detail` (e `--shell blank|topnav|dashboard` no template web), parâmetro de ESCOLHA nos dois
+  templates que já existem, em vez de um template por formato; todo formato é adaptativo.
 - **Wear OS**: safe area redonda, uma classe de tamanho abaixo de Compact (um relógio tem ~200dp),
   entrada rotativa da coroa ou do bezel, swipe-to-dismiss. Cerca: Tiles e Complications não são
   Activities, então o write-once cobre o app do relógio e não o tile.
@@ -76,18 +75,15 @@ build](BuildFlow-pt-BR)) e renderiza byte-idêntico por pacotes e por source. Pl
 
 ## Trilho M: renderização de email
 
-Escrever um email em C# com os mesmos componentes com que se escreve uma página, e receber HTML que
-um cliente de email realmente renderiza. Email é um **terceiro realizador** ao lado do web e do
-Photon — um alvo cujo motor é apenas muito restritivo, que é a mesma forma arquitetural de um alvo
-sem DOM.
+Escreva um e-mail em C# com os mesmos componentes com que uma página é escrita, e receba HTML que um
+cliente de e-mail realmente renderiza. E-mail é um **terceiro realizer** ao lado da web e do Photon —
+um alvo cujo motor é apenas muito restritivo, que é a mesma forma arquitetural de um alvo sem DOM.
 
-Duas peças já existem: `WebRealizer.Lower(..., styles: null)` mantém os estilos **inline** em vez de
-atomizá-los em classes, e `HtmlRenderer.RenderNode` transforma a árvore rebaixada numa string. O que
-falta é o meio — layout em tabelas aninhadas para o motor do Word no Outlook, cores literais em vez
-de custom properties, URLs absolutas de imagem, e uma cerca sobre tudo o que um email não faz.
-
-O desenho completo, as fatias (a M0 mede antes de a M1 construir) e as cercas estão em
-**[Renderização de Email](EmailRealizer-pt-BR)**.
+**Saiu na 0.2.0-preview.45** — `eQuantic.UI.Email`: tabelas aninhadas com células espaçadoras para os
+gaps, estilos inline, cores literais, guarda de URL absoluta, shell de 600px, gêmeo em texto puro a
+partir da mesma árvore, e recusas em tempo de build para tudo que um e-mail não consegue fazer. À
+frente: a matriz de clientes reais (um sample gerado contra Gmail, Outlook e Apple Mail) e os pins de
+HTML quando a saída assentar. O design e as cercas estão em **[Renderização de e-mail](EmailRealizer-pt-BR)**.
 
 ## Trilho I: inteligência de editor (`CodeEditor`)
 

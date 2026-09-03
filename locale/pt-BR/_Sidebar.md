@@ -58,3 +58,4 @@
 **🚀 Desenvolvimento**
 
 - [Editor visual](VisualEditor-pt-BR) · [Depuração](Debug-pt-BR) · [Roadmap](Roadmap-pt-BR)
+- [Atualizar de versão](Upgrading-pt-BR)

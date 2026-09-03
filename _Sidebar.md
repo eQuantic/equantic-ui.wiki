@@ -58,3 +58,4 @@
 **🚀 Development**
 
 - [Visual Editor](VisualEditor) · [Debug](Debug) · [Roadmap](Roadmap)
+- [Upgrading](Upgrading)

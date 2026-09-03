@@ -57,6 +57,14 @@ coisa ser construída; nela, corre inline, exatamente como antes. Onde não há 
 nada a transferir, e a resposta honesta é a capacidade dizer que já está na thread de UI — o
 navegador tem uma só, e um servidor renderiza o pedido na thread que o pediu.
 
+**E a linha que ele não atravessa.** O dispatcher torna seguro o estado que atravessa o `SetState`.
+Estado partilhado que uma thread de trabalho toca POR FORA continua a ser do app — um modelo que a
+app poda numa thread de fundo, uma coleção a que uma task acrescenta. Uma app que lesse esta
+capacidade como "threading está resolvido" e apagasse a sua própria guarda estaria a apagar a única
+coisa entre o passe de render e uma árvore a ser modificada debaixo dele. O que o dispatcher dá a
+essa guarda é uma garantia que vale a pena: o `SetState` que LEVANTA o flag corre inline quando vem
+da thread de UI, portanto o flag já está de pé antes de o trabalho arrancar.
+
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
 
 ### O relógio de frames

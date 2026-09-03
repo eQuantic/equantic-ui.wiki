@@ -56,6 +56,14 @@ exactly as before. Where there is no other thread there is nothing to marshal, a
 answer is that the capability reports itself already on the UI thread — the browser has one
 thread, and a server renders a request on the thread that asked.
 
+**And the line it does not cross.** The dispatcher makes safe the state that travels through
+`SetState`. Shared state a worker thread touches OUTSIDE it is still the app's own to guard — a
+model the app prunes on a background thread, a collection a task appends to. An app that read this
+capability as "threading is handled now" and deleted its own guard would be deleting the only thing
+standing between the render pass and a tree being modified under it. What the dispatcher does give
+that guard is a guarantee worth having: the `SetState` that RAISES a flag runs inline when it comes
+from the UI thread, so the flag is already up before the work starts.
+
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
 
 ### The frame clock

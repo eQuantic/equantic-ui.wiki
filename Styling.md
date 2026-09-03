@@ -108,6 +108,18 @@ including dynamic color from a seed). Swap the theme and every component rebrand
 client, web and native. Runtime light/dark switching is a service (`IThemeController`); see
 [DesignSystem](DesignSystem).
 
+#### And when NOT to reach for a token
+
+A token INVERTS with the mode — that is the whole point of it, and it is why almost everything
+should be one. So the exception is anything whose meaning does not invert.
+
+The case that found this: a specular highlight on a bubble, painted with `TextInverse` because in
+light mode that is white and a highlight is white. In dark mode the same token is navy, so the app
+drew a dark smudge exactly where a reflection belongs. **Light is explicit white, never a token** —
+a reflection is light rather than foreground, and light does not become dark when the interface
+does. The same reasoning covers a shadow that must stay dark, and a brand colour a company does not
+restyle after sunset.
+
 ---
 
 ### A border on some edges

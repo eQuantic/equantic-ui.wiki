@@ -116,6 +116,20 @@ rebranda, servidor e cliente, web e nativo. A troca claro/escuro em tempo de exe
 
 ---
 
+#### E quando NÃO usar um token
+
+Um token INVERTE com o modo — é esse o objetivo dele, e é por isso que quase tudo devia ser um. A
+exceção é, portanto, tudo aquilo cujo significado não inverte.
+
+O caso que descobriu isto: um brilho especular numa bolha, pintado com `TextInverse` porque no modo
+claro esse token é branco e um brilho é branco. No modo escuro o mesmo token é navy, então a app
+desenhou uma mancha escura exatamente onde devia estar um reflexo. **Luz é branco explícito, nunca
+um token** — um reflexo é luz e não primeiro plano, e a luz não fica escura quando a interface fica.
+O mesmo raciocínio cobre uma sombra que tem de continuar escura, e a cor de uma marca que a empresa
+não muda ao anoitecer.
+
+---
+
 ### Uma borda em algumas arestas
 
 *Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="enum BorderSides" -->

@@ -63,7 +63,7 @@ Link("/scan", Icon(Icons.Home), label: "Home", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
-### Layout is parameters too (next release)
+### Layout is parameters too
 
 A container that fills its parent — the most common layout there is — no longer needs `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` and `ListView` take `width` and `height` before
@@ -76,6 +76,51 @@ Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
 Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fill) ])
 Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 ```
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
+
+### And the settings controls
+
+Three more from the same report, and the same rule. A `Switch` announces itself and goes inert while
+a batch applies; a `Checkbox` goes inert too; and `SegmentedControl` had no factory at all, so a tab
+strip stayed imperative for one knob.
+
+```csharp
+Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
+Checkbox(includeSystem, onChanged: Flip, label: "Include system files", disabled: scanning)
+SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: false)
+```
+
+A list of switches with no names is a list of identical controls to assistive technology, which is
+why `label` is the first of them.
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
+
+### A link needs somewhere to arrive
+
+`Bookmark` names a place in a screen that a link can reach — `Link("#features", …)` arrives at the
+node that says `Bookmark = "features"`.
+
+```csharp
+Box(SectionStyle, children: [ … ]) with { Bookmark = "features" }
+```
+
+It is deliberately **not** `Key`, and the confusion cost a site its whole landing nav plus the "On
+this page" rail of its docs: a Key is reconciler identity, unique among SIBLINGS only, and in a list
+it is typically "1", "2", "3" — projecting that onto a screen-wide name collides on the first
+repeated list. A node can carry both.
+
+Nothing validates the value beyond emptiness, on purpose: bookmarks are frequently GENERATED (a docs
+rail slugs the headings it finds), and refusing a duplicate at build time would fail a page because
+the source it renders grew a repeated heading.
+
+On the web it becomes the element's `id`, and the realizer gives it **room to land** — a browser
+scrolls a target to the very top, so under a sticky header it would arrive hidden. The offset is
+measured from the sticky the app already declared, never a number repeated in the page: one site has
+a 60dp nav on its landing and a 56dp topbar in its docs and states neither. On Photon it is inert
+today — a bookmark is somewhere to scroll to, and programmatic scrolling is still ahead.
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 Because `Stack` gained two knobs before `children`, its children is named — `Stack(Alignment.Center,
 children: [ … ])` — the rule every other container already followed.

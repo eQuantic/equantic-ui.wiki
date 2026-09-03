@@ -62,7 +62,7 @@ Link("/scan", Icon(Icons.Home), label: "Home", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
-### Layout também é parâmetro (próxima release)
+### Layout também é parâmetro
 
 Um contêiner que preenche o pai — o layout mais comum que existe — já não precisa de `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` e `ListView` recebem `width` e `height` antes de
@@ -78,6 +78,51 @@ Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 
 Como `Stack` ganhou dois knobs antes de `children`, o children dele passa a ser nomeado —
 `Stack(Alignment.Center, children: [ … ])` — a regra que todo outro contêiner já seguia.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
+
+### E os controlos de configuração
+
+Mais três do mesmo relato, e a mesma regra. Um `Switch` anuncia-se e fica inerte enquanto um lote
+aplica; um `Checkbox` fica inerte também; e o `SegmentedControl` não tinha factory nenhuma, então uma
+faixa de abas ficava imperativa por um knob.
+
+```csharp
+Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
+Checkbox(includeSystem, onChanged: Flip, label: "Incluir ficheiros de sistema", disabled: scanning)
+SegmentedControl(["Apps", "Itens de arranque"], selected, onChanged: Pick, stretch: false)
+```
+
+Uma lista de switches sem nomes é uma lista de controlos idênticos para a tecnologia assistiva, que é
+porque o `label` vem primeiro deles.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="new Switch(on, onChanged) { Label = label, Disabled = disabled }" src="src/eQuantic.UI.Components" -->
+
+### Um link precisa de um sítio onde chegar
+
+O `Bookmark` nomeia um lugar da tela que um link consegue alcançar — o `Link("#features", …)` chega
+ao nó que diz `Bookmark = "features"`.
+
+```csharp
+Box(EstiloDaSeccao, children: [ … ]) with { Bookmark = "features" }
+```
+
+Deliberadamente **não** é o `Key`, e a confusão custou a um site a navegação inteira da landing mais o
+rail "nesta página" das docs: um Key é identidade de reconciliação, única só entre IRMÃOS, e numa
+lista é tipicamente "1", "2", "3" — projetar isso num nome de tela inteira colide na primeira lista
+repetida. Um nó pode ter os dois.
+
+Nada valida o valor além de vazio, de propósito: bookmarks são frequentemente GERADOS (um rail de
+documentação faz slug dos títulos que encontra), e recusar um duplicado em tempo de build faria uma
+página falhar porque a fonte que ela renderiza ganhou um título repetido.
+
+Na web vira o `id` do elemento, e o realizador dá-lhe **espaço para aterrar** — um navegador rola o
+alvo até ao topo, então debaixo de um cabeçalho fixo ele chegaria escondido. O offset é medido do
+sticky que a app já declarou, nunca um número repetido na página: um site tem 60dp de nav na landing
+e 56dp de topbar nas docs e não declara nenhum. No Photon fica inerte hoje — um bookmark é um sítio
+para onde rolar, e rolagem programática ainda está à frente.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 `Row` e `Column` recebem `main`, `cross`, `wrap`, `runGap` e `padding`; `Text` recebe `align`,
 `mono`, `tabular` e `styleOverride`. Essas eram propriedades init-only, então definir uma exigia um

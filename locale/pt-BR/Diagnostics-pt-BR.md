@@ -100,13 +100,14 @@ por você, o eqc pergunta.
 | `EQ2111` | `GetService` sem argumento de tipo para atravessar — o registro é chaveado pelo NOME da interface, e aqui não há nada para chavear. | Chame a sobrecarga genérica. |
 | `EQ2113` | O `ConfigureAwait` é descartado — só existe um contexto onde retomar — e descartá-lo jogaria fora um argumento NÃO-CONSTANTE sem avaliá-lo. | Passe uma constante, ou avalie a expressão numa variável local antes. |
 
-## EQ3001–EQ3003 — o gerador de app Photon
+## EQ3001–EQ3004 — o gerador de app Photon
 
 | Código | Significado |
 |---|---|
 | `EQ3001` | Uma app Photon sem programa. |
 | `EQ3002` | Uma app Photon com mais de um programa. |
 | `EQ3003` | A razão de uma capacidade precisa ser constante. |
+| `EQ3004` | A chave de um entitlement precisa ser constante — ela é assinada no app em tempo de build, então uma chave construída em runtime nunca chega à assinatura. |
 
 ## EQ3101–EQ3105 — os source generators
 

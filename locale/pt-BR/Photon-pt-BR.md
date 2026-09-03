@@ -62,7 +62,8 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | **Ícones** | ✅ REAL. Parser de caminho SVG em C# puro (conjunto completo de comandos, arcos via F.6.5) + rasterizador CoreGraphics, a mesma primitiva Texture |
 | Opacidade/transforms de grupo | ✅ Camadas do motor |
 | Compositor de rolagem | ✅ Deslocamentos por caminho, fixação Sticky de verdade (vertical) |
-| Movimento | ✅ Movimento em laço, transições de valor, entrada/saída de Presence com replay de snapshot de comandos |
+| Movimento | ✅ Movimento em laço, entrada/saída de Presence com replay de snapshot, e **todo canal de estilo desliza** — ver abaixo |
+| Desenho próprio | ✅ `Canvas`: a app pinta as formas do próprio engine na sua caixa, e o ponteiro chega nas coordenadas dela |
 | Gestos | ✅ Pipeline de hover, toque com cancelamento por folga, arrastar-para-dispensar (seguir + deslizar) |
 | Overlays ancorados | ✅ Camadas de overlay sintéticas posicionadas a partir dos limites absolutos da âncora |
 | Imagens | ✅ REAL. Decodificadas pela plataforma (`CoreGraphicsImageLoader` nos shells Apple) em texturas RGBA8 sRGB straight-alpha, desenhadas pela mesma primitiva Texture de texto e ícones |
@@ -138,6 +139,72 @@ para alcançar o fundo da própria barra.
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): o app fornece o `CreateApp` (sem `Main`); a apresentação vai pelo **Vulkan** (o backend Reference é o fallback).
 
+## Movimento que quer dizer o que diz
+
+Um `BoxStyle.Transition` era um deslize só-web: o nativo SALTAVA para cada valor novo, e dizia isso
+numa cerca. Já não salta. Cores, opacidade, os componentes do transform, a sombra da elevação e um
+tamanho fixo interpolam sob a spec da própria caixa — a duração dela, o atraso dela, a curva dela —
+e um canal que o autor deixou de fora de `Channels` salta, pela mesma chamada.
+
+```csharp
+new Box(new BoxStyle
+{
+    Background = hovered ? theme.SurfaceHover : theme.Surface,
+    Elevation = hovered ? 3 : 1,
+    Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
+})
+```
+
+Duas consequências que vale enunciar, porque nenhuma é óbvia:
+
+- **A sombra CRESCE em vez de trocar.** Um cartão que sobe da elevação 1 para 3 interpola o
+  deslocamento, o blur, o spread e a cor; um que cai para 0 DESVANECE, o que um `if (Elevation > 0)`
+  nunca conseguiria desenhar. O nível 0 é uma spec real — geometria zero, cor transparente — então
+  não há caso especial nenhum.
+- **Um tamanho a deslizar é MEDIDO no valor interpolado**, então tudo o que depende dele segue: a
+  quebra de linha do filho, a fatia dos irmãos na linha. É o que o `transition: width` faz num
+  navegador, e é por isso que o canal Size vive no layout e não na pintura.
+
+As curvas agora são reais também. O `Curve` eram quatro pontos de controlo sem avaliador, então o
+store nativo usava um smoothstep para todas: o `Motion.Press` produzia o `cubic-bezier(.2,0,0,1)` do
+CSS na web e outra coisa no Photon — uma intenção autoral, dois movimentos. O solucionador faz o que
+os navegadores fazem, então uma curva nomeada significa o mesmo nos dois alvos.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
+
+## Desenhar os próprios pixels: `Canvas`
+
+Todo o resto do vocabulário compõe-se de nós, o que está certo para uma interface e errado para uma
+visualização: um sunburst de um milhão de ficheiros, um conjunto de bolhas movidas por física, um
+gráfico cuja geometria é recalculada a partir de dados que não param. Isso é ARITMÉTICA sobre uma
+caixa, e exprimi-lo como milhares de nós retidos paga uma passagem do reconciliador para dizer o que
+um laço diria diretamente.
+
+```csharp
+Canvas(painter =>
+{
+    foreach (var slice in slices)
+        painter.FillAnnularSector(cx, cy, slice.Inner, slice.Outer, slice.Start, slice.End, slice.Ink);
+},
+onPointerMove: p => Highlight(SliceAt(p.AngleFrom(cx, cy), p.DistanceFrom(cx, cy))),
+label: "Uso de disco por pasta")
+```
+
+**O ponteiro chega nas coordenadas do CANVAS**, que é o que torna o hit test da app: polar para um
+sunburst, por partícula para uma simulação. O engine entrega o ponto e não finge saber o que foi
+desenhado ali. Uma pressão captura, então um arrasto que sai da caixa continua a pertencer à tela; e
+uma tela sem handlers não regista região nenhuma, então ornamento puro nunca engole a pressão do que
+está por baixo.
+
+**O vocabulário do painter é o do ENGINE** — retângulos arredondados, círculos, setores anulares,
+traços — e não há caminhos arbitrários, porque o Photon é um rasterizador SDF e um motor de caminhos
+é cerca de v2. Essa restrição é o que compra um segundo alvo de graça: as mesmas chamadas viram SVG
+inline na web, então uma visualização escreve-se uma vez. Entrada degenerada não desenha nada, pelas
+regras do próprio engine (raio externo não positivo, ângulo final igual ou anterior ao inicial, raio
+interno a alcançar o externo), e os dois alvos são fixados contra essas regras e não um contra o outro.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
 ## Publicar um app macOS: o bundle `.app`
 
 *Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
@@ -148,6 +215,41 @@ do build — `Info.plist` a partir do projeto (`ApplicationTitle`, `Version`, o 
 `EQuanticBundleId`, padrão `com.equantic.<assemblyname>`), o ícone do mesmo `Assets/AppIcon` que
 alimenta os telefones, o manifesto de capacidades lido do assembly — e assina ad hoc sob esse
 identificador. Desligue com `<EQuanticMacAppBundle>false</EQuanticMacAppBundle>`.
+
+### Assinar um app que dá para publicar
+
+Ad hoc está certo para desenvolvimento e é honesto sobre o que é: não prova nada sobre a origem. Um
+build PUBLICADO diz quem é, e no momento em que diz, o macOS aplica o hardened runtime — que proíbe
+coisas por omissão e não as recusa com educação. Código que precisa de uma delas não é negado, o
+processo é morto.
+
+```xml
+<EQuanticSigningIdentity>Developer ID Application: Sua Org (TEAMID)</EQuanticSigningIdentity>
+```
+
+Essa propriedade é o interruptor inteiro: substitui a assinatura ad hoc e liga o hardened runtime
+junto (o `EQuanticHardenedRuntime` sobrepõe-se a esse padrão nos dois sentidos).
+
+O que o SEU código precisa, ele diz em C#, no builder, ao lado de tudo o mais que declara:
+
+```csharp
+builder.Entitlements.RequireNetworkClient();
+builder.Entitlements.RequireUserSelectedFiles();
+```
+
+**O que o RUNTIME .NET precisa, o SDK declara sozinho**, e esta parte vale ler duas vezes porque foi
+medida e não suposta: um app .NET framework-dependent com hardened runtime **não arranca de todo**. A
+validação de bibliotecas recusa o próprio `libhostfxr.dylib` da Microsoft antes de uma linha do seu
+código correr — *"mapping process and mapped file (non-platform) have different Team IDs"* — e enviar
+o runtime dentro do bundle não ajuda, o que é a suposição razoável e a errada. Então o SDK acrescenta
+`disable-library-validation` e `allow-jit` quando o endurecimento está ligado e o app não é AOT
+completo, regista no log o que acrescentou, e deixa você a declarar só o que é seu.
+
+O `PhotonEntitlements` nomeia as chaves que interessam, cada uma dizendo QUANDO se precisa dela, e o
+`Require(chave)` aceita qualquer outra — a lista é da Apple e cresce. O `EQ3004` recusa uma chave
+construída em runtime, porque entitlements são assinados no build.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 
 Três regras mantêm a assinatura honesta, cada uma aprendida com um app real:
 

@@ -33,9 +33,55 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IThemeController` | O interruptor claro/escuro. Veja [ServerIntegration](ServerIntegration-pt-BR) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Preferências duráveis e segredos. Veja [Storage](Storage-pt-BR) | **0.2.0-preview.10** |
 | `IClock` | `Every(intervalo, onTick)`: o tempo, como algo que um componente pode assinar | **0.2.0-preview.31** |
+| `IFrameTicker` | `OnFrame(tick)`: um retorno antes de cada frame, com o tempo e o delta — para o que um estilo não consegue exprimir | **0.2.0-preview.46** |
+| `IUiDispatcher` | `IsOnUiThread`, `Post(trabalho)`: a thread em que se pode tocar na UI, e o caminho até ela | **0.2.0-preview.46** |
 | `IConsent` | `State`, `Grant()`, `Deny()`: a resposta do visitante ao rastreamento não essencial, o cookie que o instalador do GTM condiciona. Veja [Analytics](Analytics-pt-BR) | *próxima release* |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
+
+### A thread em que se pode tocar na UI
+
+Uma tela é construída, medida e desenhada numa ÚNICA thread — a principal da plataforma em todo alvo
+nativo, e a única que existe num navegador. Todo o resto do que uma app faz acontece noutro lado: um
+scanner a percorrer o disco, um download, uma leitura de base de dados. Quando isso termina, quer
+mostrar o que encontrou, e o `SetState` é o caminho.
+
+Isso era uma corrida de dados sem mensagem de erro. O `SetState` alterava os campos do componente a
+partir de qualquer thread que o chamasse, enquanto a thread de render lia essa mesma árvore: um
+frame desenhado a partir de metade do estado velho, uma coleção percorrida enquanto cresce, um crash
+que aparece uma vez por semana.
+
+**Não há nada para ligar.** O `SetState` pergunta ao `IUiDispatcher` antes de tocar em nada. Fora da
+thread de UI, a mutação inteira é posta em fila e corre no topo do frame seguinte, antes de qualquer
+coisa ser construída; nela, corre inline, exatamente como antes. Onde não há outra thread não há
+nada a transferir, e a resposta honesta é a capacidade dizer que já está na thread de UI — o
+navegador tem uma só, e um servidor renderiza o pedido na thread que o pediu.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
+
+### O relógio de frames
+
+O `IClock` é periódico de propósito — centenas de milissegundos para cima — e a cerca dele diz
+porque a animação por frame não foi oferecida ali. O `IFrameTicker` é esse outro contrato: um retorno
+antes de cada frame, com o tempo do frame e o delta desde o último que aquele assinante viu, na
+thread de UI e ANTES de a árvore ser construída — então um `SetState` dentro do tick é o que esse
+mesmo frame desenha.
+
+```csharp
+protected override void OnMount() =>
+    _ticking = Ticker.OnFrame(tick => SetState(() => _phase += tick.DeltaMs / 1000f));
+
+protected override void OnUnmount() => _ticking?.Dispose();
+```
+
+Uma assinatura MANTÉM OS FRAMES A CORRER, que é o objetivo e também o custo: descarte quando o
+movimento parar. Num servidor não há frames, então assinar funciona e nunca dispara.
+
+**A maior parte do movimento não precisa disto.** Uma mudança de estilo desliza sozinha agora (ver
+[Photon](Photon-pt-BR)); o ticker é para o que um estilo não consegue exprimir — física, uma
+simulação, geometria recalculada a cada frame a partir de dados que não param.
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 ## Respostas que não ficam paradas
 

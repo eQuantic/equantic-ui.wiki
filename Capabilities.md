@@ -33,9 +33,53 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IThemeController` | The light/dark switch. See [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Durable preferences and secrets. See [Storage](Storage) | **0.2.0-preview.10** |
 | `IClock` | `Every(interval, onTick)`: time itself, as something a component can subscribe to | **0.2.0-preview.31** |
+| `IFrameTicker` | `OnFrame(tick)`: a callback before every frame, with its time and the delta — for what a style cannot express | **0.2.0-preview.46** |
+| `IUiDispatcher` | `IsOnUiThread`, `Post(work)`: the thread a UI may be touched from, and the way onto it | **0.2.0-preview.46** |
 | `IConsent` | `State`, `Grant()`, `Deny()`: the visitor's answer to non-essential tracking, the cookie the GTM installer gates on. See [Analytics](Analytics) | *next release* |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
+
+### The thread a UI may be touched from
+
+A screen is built, laid out and drawn on ONE thread — the platform's main thread on every native
+target, and the only thread there is in a browser. Everything else an app does happens elsewhere: a
+scanner walking a disk, a download, a database read. When one of those finishes it wants to show
+what it found, and `SetState` is how.
+
+That used to be a data race with no error message. `SetState` mutated the component's fields from
+whatever thread called it, while the render thread was reading that very tree: a frame drawn from
+half-old state, a collection enumerated while it grows, a crash that reproduces once a week.
+
+**Nothing to opt into.** `SetState` asks `IUiDispatcher` first. Off the UI thread the whole
+mutation is posted and runs at the top of the next frame, before anything is built; on it, inline,
+exactly as before. Where there is no other thread there is nothing to marshal, and the honest
+answer is that the capability reports itself already on the UI thread — the browser has one
+thread, and a server renders a request on the thread that asked.
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IUiDispatcher" src="src/eQuantic.UI.Primitives" -->
+
+### The frame clock
+
+`IClock` is deliberately periodic — hundreds of milliseconds and up — and its own fence says why
+per-frame animation was not offered through it. `IFrameTicker` is that other contract: a callback
+before every frame, carrying the frame's time and the delta since the subscriber's last one, on the
+UI thread and before the tree is built, so a `SetState` inside a tick is what that very frame draws.
+
+```csharp
+protected override void OnMount() =>
+    _ticking = Ticker.OnFrame(tick => SetState(() => _phase += tick.DeltaMs / 1000f));
+
+protected override void OnUnmount() => _ticking?.Dispose();
+```
+
+A subscription KEEPS FRAMES FLOWING, which is the point and also the cost: dispose when the motion
+stops. On a server there are no frames, so subscribing succeeds and never fires.
+
+**Most motion needs none of this.** A style change glides on its own now (see
+[Photon](Photon#motion-that-means-what-it-says)); the ticker is for what a style cannot express —
+physics, a simulation, geometry recomputed every frame from data that never stops.
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
 
 ## Answers that do not hold still
 

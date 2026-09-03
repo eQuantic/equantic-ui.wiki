@@ -62,7 +62,8 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
 | Group opacity / transforms | ✅ Engine layers |
 | Scroll compositor | ✅ Path-keyed offsets, real Sticky pinning (vertical) |
-| Motion | ✅ Loop motion, value transitions, Presence enter/exit with command-snapshot replay |
+| Motion | ✅ Loop motion, Presence enter/exit with command-snapshot replay, and **every style channel glides** — see below |
+| Custom drawing | ✅ `Canvas`: the app paints the engine's own shapes in its box, and the pointer arrives in its coordinates |
 | Gestures | ✅ Hover pipeline, press with slop-cancel, drag-to-dismiss (follow + glide) |
 | Anchored overlays | ✅ Synthetic overlay layers positioned from absolute anchor bounds |
 | Images | ✅ REAL. Decoded by the platform (`CoreGraphicsImageLoader` on the Apple shells) into straight-sRGB RGBA8 textures, drawn through the same Texture primitive as text and icons |
@@ -137,6 +138,71 @@ reach the bottom of its own bar.
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): the app provides `CreateApp` (no `Main`); presentation goes through **Vulkan** (the Reference backend is the fallback).
 
+## Motion that means what it says
+
+A `BoxStyle.Transition` used to be a web-only glide: native SNAPPED to each new value, and said so
+in a fence. It no longer does. Colours, opacity, the transform's components, the elevation shadow
+and a fixed size all interpolate under the box's own spec — its duration, its delay, its curve —
+and a channel the author left out of `Channels` snaps, through the same call.
+
+```csharp
+new Box(new BoxStyle
+{
+    Background = hovered ? theme.SurfaceHover : theme.Surface,
+    Elevation = hovered ? 3 : 1,
+    Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
+})
+```
+
+Two consequences worth stating, because neither is obvious:
+
+- **The shadow grows rather than swapping.** A card lifting from elevation 1 to 3 interpolates the
+  offset, blur, spread and colour; one dropping to 0 FADES, which `if (Elevation > 0)` could never
+  draw. Level 0 is a real spec — zero geometry, transparent colour — so there is no special case.
+- **A gliding size is laid out at the interpolated value**, so everything downstream of it follows:
+  the child's wrap, the siblings' share of the row. That is what `transition: width` does in a
+  browser, and it is why the Size channel lives in layout rather than in paint.
+
+The curves are real now too. `Curve` was four control points with no evaluator, so the native store
+stood in a smoothstep for every one of them: `Motion.Press` produced CSS's `cubic-bezier(.2,0,0,1)`
+on the web and something else on Photon — one authored intent, two motions. The solver does what
+browsers do, so a named curve means the same thing on both targets.
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
+
+## Drawing your own pixels: `Canvas`
+
+Everything else in the vocabulary is composed from nodes, which is right for a user interface and
+wrong for a visualization: a sunburst of a million files, a physics-driven set of bubbles, a chart
+whose geometry is recomputed from data that never stops. Those are ARITHMETIC over a box, and
+expressing them as thousands of retained nodes pays a reconciler pass to say what a loop could say
+directly.
+
+```csharp
+Canvas(painter =>
+{
+    foreach (var slice in slices)
+        painter.FillAnnularSector(cx, cy, slice.Inner, slice.Outer, slice.Start, slice.End, slice.Ink);
+},
+onPointerMove: p => Highlight(SliceAt(p.AngleFrom(cx, cy), p.DistanceFrom(cx, cy))),
+label: "Disk usage by folder")
+```
+
+**The pointer arrives in the CANVAS's coordinates**, which is what makes the hit test the app's:
+polar for a sunburst, per-particle for a simulation. The engine hands over the point and does not
+pretend to know what was drawn there. A press captures, so a drag that leaves the box still belongs
+to the canvas; a canvas with no handlers registers no region at all, so pure ornament never swallows
+the press underneath it.
+
+**The painter's vocabulary is the ENGINE's** — rounded rectangles, circles, annular sectors,
+strokes — and there are no arbitrary paths, because Photon is an SDF rasterizer and a path engine is
+a v2 fence. That constraint is what buys a second target for free: the same calls become inline SVG
+on the web, so a visualization is written once. Degenerate input draws nothing by the engine's own
+rules (a non-positive outer radius, an end angle at or before the start, an inner radius reaching the
+outer), and both targets are pinned against those rules rather than against each other.
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
 ## Shipping a macOS app: the `.app` bundle
 
 *Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
@@ -147,6 +213,41 @@ output — `Info.plist` from the project (`ApplicationTitle`, `Version`, the bun
 `EQuanticBundleId`, default `com.equantic.<assemblyname>`), the icon from the same `Assets/AppIcon`
 that feeds the phones, the capability manifest read from the assembly — and signs it ad hoc under
 that identifier. Opt out with `<EQuanticMacAppBundle>false</EQuanticMacAppBundle>`.
+
+### Signing an app you can actually ship
+
+Ad hoc is right for development and honest about what it is: it proves nothing about origin. A
+PUBLISHED build says who it is, and the moment it does, macOS applies the hardened runtime — which
+forbids things by default and does not refuse them politely. Code that needs one of them is not
+denied, the process is killed.
+
+```xml
+<EQuanticSigningIdentity>Developer ID Application: Your Org (TEAMID)</EQuanticSigningIdentity>
+```
+
+That one property is the whole switch: it replaces the ad-hoc signature and turns the hardened
+runtime on with it (`EQuanticHardenedRuntime` overrides that default either way).
+
+What your own code needs, it says in C#, on the builder, beside everything else it declares:
+
+```csharp
+builder.Entitlements.RequireNetworkClient();
+builder.Entitlements.RequireUserSelectedFiles();
+```
+
+**What the .NET RUNTIME needs, the SDK declares itself**, and this is the part worth reading twice
+because it is measured rather than assumed: a framework-dependent .NET app under the hardened
+runtime **cannot launch at all**. Library validation refuses Microsoft's own `libhostfxr.dylib`
+before a line of your code runs — *"mapping process and mapped file (non-platform) have different
+Team IDs"* — and shipping the runtime inside the bundle does not help, which is the reasonable guess
+and the wrong one. So the SDK adds `disable-library-validation` and `allow-jit` when hardening is on
+and the app is not fully AOT, logs what it added, and leaves you declaring only your own needs.
+
+`PhotonEntitlements` names the keys that matter, each saying WHEN you need it, and `Require(key)`
+takes any other — the list is Apple's and it grows. `EQ3004` refuses a key built at run time, because
+entitlements are signed in at build.
+
+*Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 
 Three rules keep the signature honest, each learned from a real app:
 

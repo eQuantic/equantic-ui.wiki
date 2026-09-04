@@ -24,8 +24,8 @@ contra um vocabulário abstrato, e realizados por alvo**: DOM + CSS no web, pixe
 
 Estrutura: `Box` (+`BoxStyle`: pintura, opacidade, transform, aspect-ratio, diffs de hover/focus),
 `Row`/`Column` (flex com gap + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, o gêmeo do CSS Grid),
-`Stack`/`Positioned` (ordem z + `ZIndex`), `AdaptiveNode` (classes de tamanho de janela, zero
-listeners), `ScrollView` (+`Sticky`), `Overlay` (camada de viewport, flag `Modal`), `Anchored`
+`Stack`/`Positioned` (ordem z + `Layer`), `AdaptiveNode` (classes de tamanho de janela, zero
+listeners), `ScrollView` (+`Pinned`), `Overlay` (camada de viewport, flag `Modal`), `Anchored`
 (painéis flutuantes: posicionamentos, scrim de toque-fora, `MatchAnchorWidth`, `OpenOnHover`).
 Conteúdo: `Text` (papéis de tipo), `TextEntry`, `Icon` (curado + glifo de qualquer pack), `Image`,
 `Spinner`, [`Markdown`](Markdown-pt-BR) (um documento renderizado como o design system),
@@ -142,7 +142,7 @@ pinadas executadas no vitest, e o showroom vivo (`/` e `/shared` no DefaultUIDas
 identidade de hidratação + interação verificados de ponta a ponta pela suíte Playwright). Sistemas
 que acompanham a biblioteca: o sistema de movimento por transição de estado (entrada/saída de
 `Presence`), o pipeline de ponteiro (hover, arrastar-para-dispensar com slop/cancel/glide), o
-compositor de scroll (fixação Sticky real) e os overlays ancorados.
+compositor de scroll (fixação real do `Pinned`) e os overlays ancorados.
 
 ## Um link dentro de uma frase
 

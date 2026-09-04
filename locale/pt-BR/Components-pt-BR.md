@@ -123,7 +123,7 @@ transpiladas pinadas executadas no vitest, e o showroom vivo (`/` e `/shared` no
 SSR + identidade de hidratação + interação verificados de ponta a ponta pela suíte do Playwright). Os
 sistemas que vêm junto com a biblioteca: o sistema de movimento por transição de estado (entrada/saída
 de Presence), o pipeline de ponteiro (hover, arrastar para dispensar com folga/cancelamento/deslize), o
-compositor de rolagem (fixação Sticky de verdade), os overlays ancorados, e a gestão de foco modal
+compositor de rolagem (fixação `Pinned` de verdade), os overlays ancorados, e a gestão de foco modal
 (abaixo).
 
 ## O contrato de interação

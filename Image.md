@@ -19,7 +19,7 @@ The `Image` component is a high-performance alternative to the standard HTML `<i
 new Image
 {
     Src = "/path/to/image.jpg",
-    Alt = "Description",
+    Label = "Description",
     Width = 800,
     Height = 600
 }
@@ -121,7 +121,7 @@ When `Width` is set and `Fill` is false, the component generates 1x and 2x densi
 new Image
 {
     Src = "/images/hero.jpg",
-    Alt = "Hero",
+    Label = "Hero",
     Width = 800,
     Height = 600
 }
@@ -151,7 +151,7 @@ When using `Fill` mode or without `Width`, the component generates a full `srcse
 new Image
 {
     Src = "/images/hero.jpg",
-    Alt = "Full-width hero",
+    Label = "Full-width hero",
     Fill = true
 }
 ```
@@ -179,7 +179,7 @@ Override the global quality setting per image:
 new Image
 {
     Src = "/images/background.jpg",
-    Alt = "Background",
+    Label = "Background",
     Width = 1200,
     Height = 800,
     Quality = 50  // Lower quality for background images
@@ -205,7 +205,7 @@ Optimization is controlled at two levels:
 new Image
 {
     Src = "/images/logo.svg",
-    Alt = "Logo",
+    Label = "Logo",
     Optimize = false
 }
 ```
@@ -264,7 +264,7 @@ var dataUrl = await generator.GenerateFromFileAsync("wwwroot/images/hero.jpg");
 | Property        | Type               | Default   | Description                                    |
 | :-------------- | :----------------- | :-------- | :--------------------------------------------- |
 | **Src**         | `string`           | -         | Image source URL.                              |
-| **Alt**         | `string`           | -         | Alternative text for accessibility.            |
+| **Label**         | `string`           | -         | Alternative text for accessibility.            |
 | **Width**       | `int?`             | -         | Width in pixels.                               |
 | **Height**      | `int?`             | -         | Height in pixels.                              |
 | **Fill**        | `bool`             | `false`   | If true, fills the parent container.           |

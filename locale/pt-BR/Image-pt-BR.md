@@ -19,7 +19,7 @@ O componente `Image` é uma alternativa de alta performance à tag HTML `<img>` 
 new Image
 {
     Src = "/path/to/image.jpg",
-    Alt = "Description",
+    Label = "Description",
     Width = 800,
     Height = 600
 }
@@ -121,7 +121,7 @@ Quando `Width` está definido e `Fill` é falso, o componente gera descritores d
 new Image
 {
     Src = "/images/hero.jpg",
-    Alt = "Hero",
+    Label = "Hero",
     Width = 800,
     Height = 600
 }
@@ -151,7 +151,7 @@ Usando o modo `Fill` ou sem `Width`, o componente gera um `srcset` completo com 
 new Image
 {
     Src = "/images/hero.jpg",
-    Alt = "Full-width hero",
+    Label = "Full-width hero",
     Fill = true
 }
 ```
@@ -179,7 +179,7 @@ Sobreponha a configuração global de qualidade por imagem:
 new Image
 {
     Src = "/images/background.jpg",
-    Alt = "Background",
+    Label = "Background",
     Width = 1200,
     Height = 800,
     Quality = 50  // Qualidade menor para imagens de fundo
@@ -205,7 +205,7 @@ A otimização é controlada em dois níveis:
 new Image
 {
     Src = "/images/logo.svg",
-    Alt = "Logo",
+    Label = "Logo",
     Optimize = false
 }
 ```
@@ -264,7 +264,7 @@ var dataUrl = await generator.GenerateFromFileAsync("wwwroot/images/hero.jpg");
 | Propriedade     | Tipo               | Padrão    | Descrição                                       |
 | :-------------- | :----------------- | :-------- | :--------------------------------------------- |
 | **Src**         | `string`           | -         | URL de origem da imagem.                       |
-| **Alt**         | `string`           | -         | Texto alternativo para acessibilidade.         |
+| **Label**         | `string`           | -         | Texto alternativo para acessibilidade.         |
 | **Width**       | `int?`             | -         | Largura em pixels.                             |
 | **Height**      | `int?`             | -         | Altura em pixels.                              |
 | **Fill**        | `bool`             | `false`   | Se verdadeiro, preenche o contêiner pai.       |

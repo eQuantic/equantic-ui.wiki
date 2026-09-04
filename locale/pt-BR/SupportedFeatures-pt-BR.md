@@ -131,7 +131,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 
 - Lógica de resolução de SVG
 - Componentes de ícone especializados
-- Implementação de `IIconProvider`
+- Um `IconGlyph` gerado por ícone, como propriedade para o trimmer poder descartar os que ninguém nomeia
 
 | Pacote                                | Propósito                       | Status |
 | ------------------------------------- | ------------------------------- | :----: |

@@ -104,7 +104,7 @@ of JavaScript:
 - **`CookieConsent(policyHref)`** — the card that asks. Drawn only while the answer is unknown,
   gone the moment it is given; two buttons (accept / decline) and the privacy-policy link, all
   localized (EN, pt-BR, es) and each overridable. It is a card, not a layer: put it where the shell
-  wants it (a `Sticky` at the bottom of the page is the usual home).
+  wants it (a `Pinned` at the bottom of the page is the usual home).
 - **`UseGtm(id, gtm => gtm.WithConsent())`** — the installer gates the container on the answer.
   The head declares Google Consent Mode defaults of `denied`, and the container script is fetched
   only when the cookie says `granted`, or the moment `eq:consent` says so. A visitor who declines
@@ -116,7 +116,7 @@ builder.Services.AddUI(o => o.ScanAssembly(typeof(Program).Assembly)
     .UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsent()));
 
 // somewhere every page renders, at the bottom of its shell:
-Sticky(CookieConsent("/privacy"))
+Pinned(CookieConsent("/privacy"))
 ```
 
 Off by default: an installer that already ran without asking keeps running. Turning it on is the

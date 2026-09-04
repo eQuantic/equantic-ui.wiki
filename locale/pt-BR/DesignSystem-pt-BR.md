@@ -94,7 +94,7 @@ governam a realização web:
 1. **Uma semântica**: o mesmo vocabulário de estilo dirige valores dp no Photon e CSS no web.
 2. **Sem teto de expressividade**: Wrap, Grid, AspectRatio, AlignSelf, Opacity de grupo,
    Transform2D estático, diffs de estado Hover/Focus, adaptatividade por classe de tamanho de
-   janela (`AdaptiveNode`), Sticky, ZIndex, scroll nos dois eixos.
+   janela (`AdaptiveNode`), Pinned, Layer, scroll nos dois eixos.
 3. **Sem reescrita por construção**: toda declaração regular desce para UMA classe atômica
    deduplicada (`eq-` + hash FNV-1a de `prop:valor`); cores de tema referenciam
    `var(--eq-color-*)`; o SSR junta as regras da página num único `<style id="eq-atomic">` que o

@@ -61,7 +61,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | **Text** | ✅ REAL. `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only, no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction. Two faces: the system's proportional one and its **monospaced** one (`TypeStyle.Mono`). **No glyph is ever clipped**: the bitmap is sized from the line's INK box (`CTLineGetImageBounds`, not the font's declared metrics, since a deep `g` tail passes beyond them) and reports how far above the line box it had to reach, so the realizer raises the draw by exactly that and the line box still lands where layout put it |
 | **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
 | Group opacity / transforms | ✅ Engine layers |
-| Scroll compositor | ✅ Path-keyed offsets, real Sticky pinning (vertical) |
+| Scroll compositor | ✅ Path-keyed offsets, real `Pinned` pinning (vertical) |
 | Motion | ✅ Loop motion, Presence enter/exit with command-snapshot replay, and **every style channel glides** — see below |
 | Custom drawing | ✅ `Canvas`: the app paints the engine's own shapes in its box, and the pointer arrives in its coordinates |
 | Gestures | ✅ Hover pipeline, press with slop-cancel, drag-to-dismiss (follow + glide) |

@@ -10,6 +10,49 @@ somebody an hour and was never written down costs the next person the same hour.
 
 ---
 
+## To 0.2.0-preview.48
+
+**The pre-write-once component model is gone.** This is the largest deletion the project has made,
+and the first release where "breaking" means something. If your app is written against the
+write-once vocabulary — `StatelessComponent`/`StatefulComponent` from `eQuantic.UI.Primitives`,
+`VisualNode`, the factories — **nothing changes for you**. The three samples build untouched.
+
+What was removed, all of it from `eQuantic.UI.Core`:
+
+| Gone | If you used it |
+|---|---|
+| `StatelessComponent` / `StatefulComponent` built on `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Move to the write-once model: state and lifecycle live on the COMPONENT, so a separate state class becomes fields plus `OnMount` — see [Architecture](Architecture#server-actions) for the shape |
+| `IIconProvider` | There is no provider any more. A `.svg` in `Assets/` becomes a `Vectors.Mark`, and a hand-written glyph is an `IconGlyph` property — see [Icons](Icons#your-own-icons) |
+| `SvgElement` | `HtmlElement("svg", …)` on the web, or a `Vectors.Mark` for something that has to work on all three targets |
+| `ComponentAttribute` | It marked nothing the compiler read. Delete it |
+| `Styling/Colors`, `Styling/Animations`, `Styling/EQ` | CSS values as strings, which the product principle rules out. Use `ColorToken`, `Space`, `TypeRole` and the transition channels — see [Styling](Styling) |
+
+The TypeScript half went with it: 260 lines of `core/component.ts`, and the `ComponentState` export.
+A runtime bundle you have vendored by hand needs replacing rather than patching.
+
+Also removed: the three unpackaged template trees under `Templates/content/`. Nobody could scaffold
+them (`dotnet new equantic-app` has always used the write-once ones), but they were in the
+repository teaching the wrong model to anyone who opened the folder.
+
+**Why now.** The SDK is preview and every consumer is one of our own projects. Doing this after 1.0
+would mean carrying two component models and a compiler that reads both, for the sake of code that
+nobody outside this repository ever wrote.
+
+### And three renames, because the vocabulary stopped speaking the web's language
+
+These bite an ordinary write-once app, unlike everything above. The rule behind them is one this
+project already had and had not finished applying: the abstract layer names what a thing IS, not
+what one target calls it.
+
+| Was | Is | Why |
+|---|---|---|
+| `Sticky` | `Pinned` | "Sticky" is CSS's word for it. A node that stays put while its container scrolls is pinned on every target |
+| `ZIndex` (on `Positioned`) | `Layer` | A z-index is a CSS coordinate. What the node declares is which layer it is in |
+| `Alt` (on `Image`) | `Label` | "Alt text" is HTML's name for an accessible name. The same string becomes an `accessibilityLabel` on the phones and a semantics label on Photon |
+
+The compiler will not help you here: these are renames, so the old names simply do not resolve.
+`Sticky` is the one to grep for first, because a pinned header is the shape almost every app has.
+
 ## To 0.2.0-preview.47
 
 **Nothing breaks.** Said plainly because the previous release broke four things and the question is

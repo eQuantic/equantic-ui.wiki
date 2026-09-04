@@ -61,7 +61,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinta) + `ITextRasterizer` da plataforma; no macOS = **CoreText** (só frameworks do sistema, sem HarfBuzz/FreeType onde a plataforma tem um motor de texto). Um motor mede E rasteriza, então as quebras de linha concordam por construção. Duas faces: a proporcional do sistema e a **monoespaçada** dele (`TypeStyle.Mono`). **Nenhum glifo é jamais cortado**: o bitmap é dimensionado pela caixa de TINTA da linha (`CTLineGetImageBounds`, não as métricas declaradas da fonte, já que a cauda profunda de um `g` passa além delas) e reporta o quanto acima da caixa de linha ele precisou alcançar, então o realizador levanta o desenho exatamente por isso e a caixa de linha continua caindo onde o layout a colocou |
 | **Ícones** | ✅ REAL. Parser de caminho SVG em C# puro (conjunto completo de comandos, arcos via F.6.5) + rasterizador CoreGraphics, a mesma primitiva Texture |
 | Opacidade/transforms de grupo | ✅ Camadas do motor |
-| Compositor de rolagem | ✅ Deslocamentos por caminho, fixação Sticky de verdade (vertical) |
+| Compositor de rolagem | ✅ Deslocamentos por caminho, fixação `Pinned` de verdade (vertical) |
 | Movimento | ✅ Movimento em laço, entrada/saída de Presence com replay de snapshot, e **todo canal de estilo desliza** — ver abaixo |
 | Desenho próprio | ✅ `Canvas`: a app pinta as formas do próprio engine na sua caixa, e o ponteiro chega nas coordenadas dela |
 | Gestos | ✅ Pipeline de hover, toque com cancelamento por folga, arrastar-para-dispensar (seguir + deslizar) |

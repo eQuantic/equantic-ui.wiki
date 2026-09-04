@@ -105,7 +105,7 @@ JavaScript:
 - **`CookieConsent(policyHref)`** — o cartão que pergunta. Desenhado só enquanto a resposta é
   desconhecida, some no momento em que ela é dada; dois botões (aceitar / recusar) e o link da
   política de privacidade, tudo localizado (EN, pt-BR, es) e cada peça substituível. É um cartão,
-  não uma camada: coloque onde o shell quiser (um `Sticky` no fim da página é o lugar usual).
+  não uma camada: coloque onde o shell quiser (um `Pinned` no fim da página é o lugar usual).
 - **`UseGtm(id, gtm => gtm.WithConsent())`** — o instalador condiciona o contêiner à resposta. O
   head declara os padrões do Google Consent Mode como `denied`, e o script do contêiner só é
   baixado quando o cookie diz `granted`, ou no instante em que o `eq:consent` disser. Quem recusa ou
@@ -117,7 +117,7 @@ builder.Services.AddUI(o => o.ScanAssembly(typeof(Program).Assembly)
     .UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsent()));
 
 // em algum lugar que toda página renderiza, no fim do shell:
-Sticky(CookieConsent("/privacy"))
+Pinned(CookieConsent("/privacy"))
 ```
 
 Desligado por padrão: um instalador que já rodava sem perguntar continua rodando. Ligar é decisão

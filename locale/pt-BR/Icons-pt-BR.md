@@ -178,30 +178,33 @@ paint do engine interpola entre um par; multi-parada é fatia dele), e o `gradie
 `spreadMethod` e o ponto focal de um radial são descartados. Um paint server que o leitor não
 entende continua não pintando NADA, que é o que todo paint server fazia antes disto.
 
-## 🏗️ Arquitetura técnica
+## Como um ícone chega ao ecrã
 
-O sistema de ícones é construído sobre uma arquitetura baseada em provedores:
+Um ícone é um VALOR, não um serviço. O `Icons.Heart` é um `IconGlyph` — um nome, um path, e se é
+traçado ou preenchido — e o nó `Icon` desenha-o. O realizador web escreve um `<svg>` inline; o
+realizador Photon rasteriza o path uma vez e mete-o em cache. Não há registo nenhum a consultar nem
+nada para registar.
 
-1. **`IIconProvider`**: interface em `eQuantic.UI.Core` para resolver SVGs.
-2. **Componente `Icon`**: componente unificado em `eQuantic.UI.Components` que usa os provedores registrados.
-3. **Gestão de assets**: os ícones são renderizados como SVGs leves diretamente no DOM, mantendo compatibilidade total com estilo CSS (cores, tamanhos, animações).
+Já foi uma interface de provedor (`IIconProvider` em `eQuantic.UI.Core`, a resolver nomes para
+componentes através de DI), e isso foi-se com o modelo de componentes pré-write-once na
+0.2.0-preview.48. Um provedor só sabe responder no alvo para que foi escrito, e um ícone tem de ser
+o mesmo ícone em três.
 
-## 🔄 Conjuntos de ícones próprios
+## Os seus próprios ícones
 
-Você pode implementar o seu próprio provedor de ícones implementando `IIconProvider` e registrando-o na DI:
+Duas formas, ambas sem provedor:
+
+- **Um ficheiro `.svg`** em `Assets/` vira um `Vectors.Mark` em tempo de build — veja
+  [Arte de um ficheiro `.svg`](#arte-de-um-ficheiro-svg) acima.
+- **Um `IconGlyph` que você constrói**, quando já tem os dados do path:
 
 ```csharp
-public class MyIconProvider : IIconProvider
+public static class MeusIcones
 {
-    public bool CanResolve(string name) => /* verifica se o ícone existe */;
-
-    public IComponent? CreateIcon(string name, int size = 24, double strokeWidth = 2,
-        string color = "currentColor", string? className = null)
-    {
-        // Retorna o componente SVG
-    }
+    // Uma propriedade e não um campo, de propósito: um pacote de campos compila para um único
+    // construtor estático e viaja inteiro, que é do que trata a nota sobre trimming acima.
+    public static IconGlyph Logo => new("logo", "M12 2L2 7l10 5 10-5-10-5z", IconGlyphStyle.Fill);
 }
 
-// Registre no Program.cs
-builder.Services.AddSingleton<IIconProvider, MyIconProvider>();
+Icon(MeusIcones.Logo, size: IconSize.Lg)
 ```

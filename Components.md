@@ -120,7 +120,7 @@ transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared`
 DefaultUIDashboard: SSR + hydration identity + interaction verified end-to-end by the Playwright
 suite). Systems shipping alongside the library: the state-transition motion system (Presence
 enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll
-compositor (real Sticky pinning), anchored overlays, and modal focus management (below).
+compositor (real `Pinned` pinning), anchored overlays, and modal focus management (below).
 
 ## The interaction contract
 

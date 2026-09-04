@@ -130,7 +130,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 - SVG resolution logic
 - Specialized icon components
-- `IIconProvider` implementation
+- A generated `IconGlyph` per icon, as a property so the trimmer can drop the ones nobody names
 
 | Package                               | Purpose                         | Status |
 | ------------------------------------- | ------------------------------- | :----: |

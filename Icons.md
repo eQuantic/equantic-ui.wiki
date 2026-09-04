@@ -174,30 +174,33 @@ paint interpolates between a pair; multi-stop is its own slice), and `gradientTr
 `spreadMethod` and a radial's focal point are dropped. A paint server the reader does not
 understand still paints NOTHING, which is what every paint server did before this.
 
-## 🏗️ Technical Architecture
+## How an icon reaches the screen
 
-The icon system is built on a provider-based architecture:
+An icon is a VALUE, not a service. `Icons.Heart` is an `IconGlyph` — a name, a path, and whether it
+is stroked or filled — and the `Icon` node draws it. The web realizer writes an inline `<svg>`; the
+Photon realizer rasterizes the path once and caches it. There is no registry to consult and nothing
+to register.
 
-1. **`IIconProvider`**: Interface in `eQuantic.UI.Core` for resolving SVGs.
-2. **`Icon` Component**: Unified component in `eQuantic.UI.Components` that uses registered providers.
-3. **Asset Management**: Icons are rendered as lightweight SVGs directly in the DOM, maintaining full CSS styling compatibility (colors, sizes, animations).
+It was a provider interface once (`IIconProvider` in `eQuantic.UI.Core`, resolving names to
+components through DI), and that went with the pre-write-once component model in
+0.2.0-preview.48. A provider can only answer on the target it was written for, and an icon has to
+be the same icon on three.
 
-## 🔄 Custom Icon Sets
+## Your own icons
 
-You can implement your own icon provider by implementing `IIconProvider` and registering it in DI:
+Two ways, both without a provider:
+
+- **A `.svg` file** in `Assets/` becomes a `Vectors.Mark` at build time — see
+  [Artwork from a `.svg` file](#artwork-from-a-svg-file) above.
+- **An `IconGlyph` you construct**, when you already have the path data:
 
 ```csharp
-public class MyIconProvider : IIconProvider
+public static class MyIcons
 {
-    public bool CanResolve(string name) => /* check if icon exists */;
-
-    public IComponent? CreateIcon(string name, int size = 24, double strokeWidth = 2,
-        string color = "currentColor", string? className = null)
-    {
-        // Return SVG component
-    }
+    // A property and not a field, deliberately: a field pack compiles into one static
+    // constructor and ships whole, which is what the trimming note above is about.
+    public static IconGlyph Logo => new("logo", "M12 2L2 7l10 5 10-5-10-5z", IconGlyphStyle.Fill);
 }
 
-// Register in Program.cs
-builder.Services.AddSingleton<IIconProvider, MyIconProvider>();
+Icon(MyIcons.Logo, size: IconSize.Lg)
 ```

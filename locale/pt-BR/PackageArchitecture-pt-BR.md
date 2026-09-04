@@ -194,7 +194,7 @@ O compilador (`eqc.dll`) precisa de acesso ao código dos componentes para resol
 
 - Lógica de resolução de SVG
 - Componentes de ícone especializados
-- Implementação de `IIconProvider`
+- Um `IconGlyph` gerado por ícone, como propriedade para o trimmer poder descartar os que ninguém nomeia
 - **API fluente**: registra a si mesmo pela extensão `Use{Name}Icons()` sobre o `UIOptions`.
 
 ### eQuantic.UI.Charts.ChartJs / ApexCharts

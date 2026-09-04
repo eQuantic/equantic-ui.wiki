@@ -10,6 +10,49 @@ quebra que custou uma hora a alguém e nunca foi escrita custa a mesma hora à p
 
 ---
 
+## Para 0.2.0-preview.48
+
+**O modelo de componentes pré-write-once desapareceu.** É a maior remoção que o projeto já fez, e a
+primeira release em que "quebra" quer dizer alguma coisa. Se a sua app está escrita contra o
+vocabulário write-once — `StatelessComponent`/`StatefulComponent` do `eQuantic.UI.Primitives`,
+`VisualNode`, as factories — **nada muda para si**. Os três samples constroem sem tocar em nada.
+
+O que foi removido, tudo do `eQuantic.UI.Core`:
+
+| Desapareceu | Se você usava |
+|---|---|
+| `StatelessComponent` / `StatefulComponent` sobre `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Passe ao modelo write-once: o estado e o ciclo de vida vivem no COMPONENTE, portanto uma classe de estado separada vira campos mais `OnMount` — veja a forma em [Architecture](Architecture-pt-BR#server-actions) |
+| `IIconProvider` | Já não há provedor. Um `.svg` em `Assets/` vira um `Vectors.Mark`, e um glifo escrito à mão é uma propriedade `IconGlyph` — veja [Ícones](Icons-pt-BR#os-seus-próprios-ícones) |
+| `SvgElement` | `HtmlElement("svg", …)` na web, ou um `Vectors.Mark` para algo que tenha de funcionar nos três alvos |
+| `ComponentAttribute` | Não marcava nada que o compilador lesse. Apague |
+| `Styling/Colors`, `Styling/Animations`, `Styling/EQ` | Valores CSS como string, que o princípio do produto proíbe. Use `ColorToken`, `Space`, `TypeRole` e os canais de transição — veja [Styling](Styling-pt-BR) |
+
+A metade TypeScript foi junto: 260 linhas de `core/component.ts`, e o export do `ComponentState`.
+Um bundle do runtime que você tenha copiado à mão precisa de ser substituído, não remendado.
+
+Também removidas: as três árvores de template não empacotadas em `Templates/content/`. Ninguém as
+conseguia scaffoldar (o `dotnet new equantic-app` sempre usou as write-once), mas estavam no
+repositório a ensinar o modelo errado a quem abrisse a pasta.
+
+**Porquê agora.** O SDK está em preview e todos os consumidores são projetos nossos. Fazer isto
+depois da 1.0 significaria carregar dois modelos de componentes e um compilador que lê os dois, por
+causa de código que ninguém fora deste repositório alguma vez escreveu.
+
+### E três renomeações, porque o vocabulário deixou de falar a língua da web
+
+Estas mordem uma app write-once qualquer, ao contrário de tudo o que está acima. A regra por trás
+delas é uma que o projeto já tinha e não tinha acabado de aplicar: a camada abstrata nomeia o que
+uma coisa É, não o que um alvo lhe chama.
+
+| Era | É | Porquê |
+|---|---|---|
+| `Sticky` | `Pinned` | "Sticky" é a palavra do CSS. Um nó que fica no sítio enquanto o contentor rola está fixado em todos os alvos |
+| `ZIndex` (no `Positioned`) | `Layer` | Um z-index é uma coordenada do CSS. O que o nó declara é em que camada está |
+| `Alt` (na `Image`) | `Label` | "Alt text" é o nome do HTML para um nome acessível. A mesma string vira `accessibilityLabel` nos telemóveis e um label de semântica no Photon |
+
+O compilador não ajuda aqui: são renomeações, portanto os nomes antigos simplesmente não resolvem.
+O `Sticky` é o primeiro a procurar, porque um cabeçalho fixo é a forma que quase toda app tem.
+
 ## Para 0.2.0-preview.47
 
 **Nada quebra.** Dito assim porque a release anterior quebrou quatro coisas e a pergunta passou a

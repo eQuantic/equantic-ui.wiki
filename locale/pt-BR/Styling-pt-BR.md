@@ -54,12 +54,12 @@ realizador web soletra o que o nativo dá de graça, nas palavras do design syst
 nada mais, o que é meia frase: uma superfície elevada que qualquer coisa pintada depois cobre não
 está elevada. Os níveis 1–5 são o plano de CONTEÚDO, e são os únicos números que um autor escreve.
 
-**Chrome é um plano, não um cartão elevado.** Qualquer coisa fixada (um cabeçalho `Sticky`,
+**Chrome é um plano, não um cartão elevado.** Qualquer coisa fixada (um cabeçalho `Pinned`,
 flutuante ou no fluxo) fica acima de toda elevação de conteúdo. Antes ela ficava um passo acima de
 nada, o que é um número competindo com outros números: dê à elevação a faixa 1–5 e um cartão
 meramente elevado passaria a empilhar acima do cabeçalho e rolaria por cima dele.
 
-É por isso que `Sticky` não tem `ZIndex` e nunca vai ter. Um z-index é vocabulário CSS, e um autor
+É por isso que `Pinned` não tem `Layer` e nunca vai ter. Um z-index é vocabulário CSS, e um autor
 que precisa escolher um está sendo obrigado a saber quais números todo o resto escolheu. A elevação
 diz *quão alto*, o realizador decide *como isso se soletra*, e chrome não está na mesma escala que
 conteúdo.

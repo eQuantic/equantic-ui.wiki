@@ -20,7 +20,7 @@ The core promise of eQuantic.UI's multi-target story: **components are authored 
 
 ## The abstract vocabulary
 
-Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `ZIndex`), `AdaptiveNode` (window size classes, zero listeners), `ScrollView` (+`Sticky`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
+Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `Layer`), `AdaptiveNode` (window size classes, zero listeners), `ScrollView` (+`Pinned`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
 Content: `Text` (type roles), `TextEntry`, `Icon` (curated + any pack glyph), `Image`, `Spinner`, [`Markdown`](Markdown) (a document rendered as the design system), [`Mermaid`](Mermaid) (diagrams drawn by it).
 Interaction & motion: `Pressable` (≥48dp hit contract), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion).
 Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` light/dark pairs, `StyleDiff`, `Transform2D`) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).

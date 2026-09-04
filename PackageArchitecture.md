@@ -194,7 +194,7 @@ The compiler (`eqc.dll`) needs access to component source code to resolve extern
 
 - SVG resolution logic
 - Specialized icon components
-- `IIconProvider` implementation
+- A generated `IconGlyph` per icon, as a property so the trimmer can drop the ones nobody names
 - **Fluent API**: Registers itself via `Use{Name}Icons()` extension on `UIOptions`.
 
 ### eQuantic.UI.Charts.ChartJs / ApexCharts

@@ -71,7 +71,7 @@ MSBuild Standard Pipeline (Microsoft.NET.Sdk.Web)
 Custom Target: CompileEQuanticUI (BeforeTargets="Build")
     ↓
     1. Roslyn parse /Pages/**/*.cs
-    2. Detect StatefulComponent/StatelessComponent/ComponentState classes
+    2. Detect StatefulComponent/StatelessComponent classes
     3. Generate TypeScript intermediate (.ts files)
        ├─ Type-safe
        ├─ Preserves semantics
@@ -226,11 +226,12 @@ export class CounterLogic {
 [Page("/todos")]
 public class TodoList : StatefulComponent
 {
-    // Server Action - runs on server
+    private List<Todo> _todos = [];
+
+    // Runs on the SERVER. The client gets a call, not the body.
     [ServerAction]
     public async Task<List<Todo>> LoadTodos()
     {
-        // Runs on server
         using var db = new AppDbContext();
         return await db.Todos.ToListAsync();
     }
@@ -244,38 +245,25 @@ public class TodoList : StatefulComponent
         await db.SaveChangesAsync();
         return todo;
     }
-}
 
-public class TodoListState : ComponentState<TodoList>
-{
-    private List<Todo> _todos = [];
+    // State and lifecycle live on the COMPONENT. There is no separate state class:
+    // `ComponentState<T>` and the model it belonged to were removed in 0.2.0-preview.48.
+    protected override async void OnMount() => await Load();
 
-    protected override void OnMount()
+    private async Task Load()
     {
-        // Calls server action
-        _ = LoadInitialData();
+        var loaded = await LoadTodos();
+        SetState(() => _todos = loaded);
     }
 
-    private async Task LoadInitialData()
+    private async Task Add(string title)
     {
-        _todos = await Component.LoadTodos();
-        SetState(() => { });
+        var added = await AddTodo(title);
+        SetState(() => _todos.Add(added));
     }
 
-    private async Task HandleAdd(string title)
-    {
-        var newTodo = await Component.AddTodo(title);
-        SetState(() => _todos.Add(newTodo));
-    }
-
-    public override IComponent Build(RenderContext context)
-    {
-        return new Column {
-            Children = _todos.Select(t =>
-                (IComponent)new TodoItem { Todo = t }
-            ).ToList()
-        };
-    }
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S2, children: [.. _todos.Select(todo => TodoItem(todo))]);
 }
 ```
 

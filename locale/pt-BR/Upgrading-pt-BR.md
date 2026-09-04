@@ -8,6 +8,20 @@ quebra que custou uma hora a alguém e nunca foi escrita custa a mesma hora à p
 
 ---
 
+## Para 0.2.0-preview.47
+
+**Nada quebra.** Dito assim porque a release anterior quebrou quatro coisas e a pergunta passou a
+ser razoável. Tudo abaixo é superfície nova, e o código existente compila sem mudar.
+
+O único comportamento que MUDA sem dar erro de compilação: o bundle `.app` de uma app macOS passa a
+vir do `dotnet publish` em vez da saída do build, e aterra dentro do diretório de publish. Um script
+que copiava o bundle de `bin/<config>/<tfm>/` depois de um publish continua a copiar o de
+desenvolvimento — aponte-o para `bin/<config>/<tfm>/<rid>/publish/`.
+
+Se for aqui que liga o `PublishTrimmed` pela primeira vez, saiba que agora é suportado e antes não
+era: uma app Photon com trimming abria a janela e ignorava todas as settings, em silêncio. Os avisos
+de trim são zero no sample; se vir algum do seu próprio código, é seu.
+
 ## Para 0.2.0-preview.46
 
 Quatro coisas deixam de compilar. As quatro têm correção de uma linha, e nenhuma delas é uma

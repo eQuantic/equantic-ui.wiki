@@ -260,8 +260,83 @@ Three rules keep the signature honest, each learned from a real app:
   signature — an identity that flips between builds is how a Full Disk Access grant silently
   evaporates, because TCC keys its grants to the signing identity.
 
-Ad hoc is right for development and says so; a real signing identity, hardened runtime and
-notarization are Track W's W5 (see the Roadmap).
+### The app you ship comes from `dotnet publish`
+
+Until 0.2.0-preview.47 it did not. The `.app` was assembled from the BUILD output and `publish/`
+held loose files with no bundle in it, so every publish decision stopped at the bundle's door:
+trimming, self-contained, single-file, AOT. Measured on this repository's own desktop sample with
+trimming on — **publish 23 MB, bundle 172 MB**. The app you would have shipped was seven times the
+app you asked for, and none of the trimming reached it.
+
+Now the bundle lands INSIDE the publish directory, beside the loose files, which is where MAUI puts
+its own and therefore where tooling already looks. Nothing to configure: `dotnet publish` produces
+it.
+
+```bash
+dotnet publish -c Release -r osx-arm64 --self-contained
+# → bin/Release/net10.0/osx-arm64/publish/My App.app
+```
+
+**Trimming works, and had to be made to.** Four defects, every one of them the trimmer reading the
+same evidence this design relies on and reaching the opposite conclusion: an app never names its
+shell in code, so the trimmer removed it and the app died at launch saying no shell was referenced.
+The SDK now roots what the SDK added, annotates the seams the container reaches through, and turns
+on the configuration binding generator in the assembly that binds — without that last one an app
+opened its window and ignored every setting, silently. Measured after: 86 MB → 23 MB, zero trim
+warnings, the same 110 accessibility elements.
+
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
+
+### Saying what the system reads about your app
+
+The Info.plist had a fixed set of keys, so anything else was unsayable. It is C# now, on the same
+builder as everything else:
+
+```csharp
+builder.Bundle
+       .Copyright("© 2026 Acme")
+       .Category(AppCategory.Utilities)
+       .MinimumSystemVersion("13.0")
+       .Agent()                       // a menu-bar app: no Dock tile (Apple calls it LSUIElement)
+       .UrlScheme("acme")             // acme://… opens this app
+       .Key("NSSomeNewAppleKey", "value");   // the escape hatch, still in C#
+```
+
+A declaration WINS over the framework's own value for the same key, and no key is written twice.
+`Category` is an enum rather than `public.app-category.utilities`, because that string is a typo
+away from being silently ignored and nobody should have to look it up.
+
+One thing the SDK fixes without asking: Apple's version is one to three integers, and a .NET
+prerelease version is not. `0.2.0-preview.46` went into the plist verbatim and produced a bundle
+notarization refuses, in a vocabulary that names nothing you wrote. It becomes `0.2.0`, and the
+build says so once.
+
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
+
+### Notarization and a disk image
+
+Apple scanning the signed app and issuing a ticket, without which a downloaded app is refused with
+"cannot be opened because the developer cannot be verified". It is always the same three steps, so
+the SDK does them: zip the way `notarytool` expects, submit and WAIT, then staple the ticket into
+the bundle so it verifies with no network at all.
+
+```xml
+<EQuanticSigningIdentity>Developer ID Application: Acme (TEAMID)</EQuanticSigningIdentity>
+<EQuanticNotaryProfile>acme-notary</EQuanticNotaryProfile>
+<EQuanticPackageFormat>Dmg</EQuanticPackageFormat>
+```
+
+Credentials never live in the project: either a `notarytool` keychain profile, or
+`EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` from a CI's secrets —
+a laptop has a keychain and a build agent does not. The disk image is built from the STAPLED bundle,
+so the ticket travels inside it and the app verifies offline the moment it is dragged out.
+
+**Not yet proven end to end.** The steps run in order and fail loudly on a credential that does not
+exist, and no bundle has actually been notarized by anyone here — nobody has a *Developer ID
+Application* certificate yet, which is what the last line of this needs rather than more code.
+Said plainly because a page describing a feature nobody has run is a page that should say so.
+
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
 
 ## The caret, and what a selection has to show
 

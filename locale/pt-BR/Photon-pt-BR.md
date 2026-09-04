@@ -262,8 +262,85 @@ Três regras mantêm a assinatura honesta, cada uma aprendida com um app real:
   uma identidade que muda entre builds é como um grant de Acesso Completo ao Disco evapora em
   silêncio, porque o TCC amarra os grants à identidade de assinatura.
 
-Ad hoc é o certo para desenvolvimento e diz isso; identidade real, hardened runtime e notarização
-são o W5 do Trilho W (veja o Roadmap).
+### A app que você entrega vem do `dotnet publish`
+
+Até à 0.2.0-preview.47 não vinha. O `.app` era montado a partir da saída do BUILD e o `publish/`
+tinha ficheiros soltos sem bundle nenhum, portanto toda decisão de publish parava à porta do bundle:
+trimming, self-contained, single-file, AOT. Medido no sample de desktop deste repositório com o
+trimming ligado — **publish 23 MB, bundle 172 MB**. A app que você entregaria era sete vezes a app
+que pediu, e nada do trimming lá chegava.
+
+Agora o bundle aterra DENTRO do diretório de publish, ao lado dos ficheiros soltos, que é onde o
+MAUI põe o dele e portanto onde as ferramentas já procuram. Nada para configurar: o
+`dotnet publish` produz-o.
+
+```bash
+dotnet publish -c Release -r osx-arm64 --self-contained
+# → bin/Release/net10.0/osx-arm64/publish/A Minha App.app
+```
+
+**O trimming funciona, e teve de ser feito funcionar.** Quatro defeitos, todos eles o trimmer a ler
+a MESMA evidência em que este desenho assenta e a chegar à conclusão oposta: uma app nunca nomeia o
+seu shell em código, então o trimmer removeu-o e a app morria no arranque a dizer que não havia
+shell referenciado. O SDK agora enraíza o que o SDK acrescentou, anota as costuras por onde o
+contentor alcança, e liga o gerador de binding de configuração no assembly que faz o bind — sem esse
+último, uma app abria a janela e ignorava todas as settings, em silêncio. Medido depois: 86 MB → 23
+MB, zero avisos de trim, os mesmos 110 elementos de acessibilidade.
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
+
+### Dizer o que o sistema lê sobre a sua app
+
+O Info.plist tinha um conjunto fixo de chaves, portanto tudo o resto era indizível. Agora é C#, no
+mesmo builder de tudo o resto:
+
+```csharp
+builder.Bundle
+       .Copyright("© 2026 Acme")
+       .Category(AppCategory.Utilities)
+       .MinimumSystemVersion("13.0")
+       .Agent()                       // app de barra de menus: sem ícone no Dock (a Apple chama-lhe LSUIElement)
+       .UrlScheme("acme")             // acme://… abre esta app
+       .Key("NSAlgumaChaveNovaDaApple", "valor");   // a escotilha, ainda em C#
+```
+
+Uma declaração GANHA à do framework para a mesma chave, e nenhuma chave é escrita duas vezes. O
+`Category` é um enum e não `public.app-category.utilities`, porque essa string está a um erro de
+digitação de ser ignorada em silêncio e ninguém devia ter de a procurar.
+
+Uma coisa que o SDK corrige sem perguntar: a versão da Apple são um a três inteiros, e uma versão de
+pré-lançamento do .NET não é. O `0.2.0-preview.46` ia inteiro para o plist e produzia um bundle que
+a notarização recusa, num vocabulário que não nomeia nada que você escreveu. Passa a `0.2.0`, e o
+build diz isso uma vez.
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
+
+### Notarização e uma imagem de disco
+
+A Apple a examinar a app assinada e a emitir um bilhete, sem o qual uma app descarregada é recusada
+com "não pode ser aberta porque o programador não pode ser verificado". São sempre os mesmos três
+passos, portanto o SDK fá-los: zipar como o `notarytool` espera, submeter e ESPERAR, e depois grampear
+o bilhete dentro do bundle para que ele verifique sem rede nenhuma.
+
+```xml
+<EQuanticSigningIdentity>Developer ID Application: Acme (TEAMID)</EQuanticSigningIdentity>
+<EQuanticNotaryProfile>acme-notary</EQuanticNotaryProfile>
+<EQuanticPackageFormat>Dmg</EQuanticPackageFormat>
+```
+
+As credenciais nunca vivem no projeto: ou um perfil de keychain do `notarytool`, ou
+`EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` vindos dos segredos de um
+CI — um portátil tem keychain e um agente de build não tem. A imagem de disco é construída a partir
+do bundle JÁ GRAMPEADO, portanto o bilhete viaja lá dentro e a app verifica offline no momento em que
+é arrastada para fora.
+
+**Ainda não provado de ponta a ponta.** Os passos correm pela ordem certa e falham alto perante uma
+credencial que não existe, e nenhum bundle foi de facto notarizado por ninguém aqui — falta um
+certificado *Developer ID Application*, que é o que a última linha disto precisa e não mais código.
+Dito assim porque uma página que descreve uma funcionalidade que ninguém correu é uma página que o
+devia dizer.
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
 
 ## O cursor, e o que uma seleção tem que mostrar
 

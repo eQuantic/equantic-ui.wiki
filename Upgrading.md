@@ -8,6 +8,20 @@ somebody an hour and was never written down costs the next person the same hour.
 
 ---
 
+## To 0.2.0-preview.47
+
+**Nothing breaks.** Said plainly because the previous release broke four things and the question is
+now reasonable. Everything below is new surface, and existing code compiles unchanged.
+
+The one behaviour that CHANGES without a compile error: a macOS app's `.app` bundle now comes from
+`dotnet publish` rather than from the build output, and it lands inside the publish directory. A
+script that copied the bundle from `bin/<config>/<tfm>/` after a publish is still copying the
+development one — point it at `bin/<config>/<tfm>/<rid>/publish/` instead.
+
+If you turn on `PublishTrimmed` for the first time here, that is now supported and it was not
+before: a trimmed Photon app used to open its window and ignore every setting, silently. Trim
+warnings are zero on the sample; if you see one from your own code, it is yours.
+
 ## To 0.2.0-preview.46
 
 Four things stop compiling. All four have a one-line fix, and none of them is a behaviour change in

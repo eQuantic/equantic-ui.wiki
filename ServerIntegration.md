@@ -437,7 +437,7 @@ Three things decide whether this works:
   server surface: `HttpClient`, EF, the request's own services.
   On a **class** it says the same of the whole type — a Roslyn compilation service, a hosted warm-up,
   a repository living in the web project: no module is emitted for it, so its server-only calls never
-  reach EQ2004 (next release). A component, or a class the client's code instantiates, must not carry
+  reach EQ2004 (0.2.0-preview.46). A component, or a class the client's code instantiates, must not carry
   it.
 - **Store results in FIELDS.** The hydration payload travels **by field name** into the identical
   fields of the transpiled twin. A property does not cross.

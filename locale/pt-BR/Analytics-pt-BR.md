@@ -88,7 +88,7 @@ mesma navegação conta duas vezes.
 
 ## Consentimento (GDPR / LGPD)
 
-> **Estado: construído; sai na próxima release depois da 0.2.0-preview.45.**
+> **Estado: saiu na 0.2.0-preview.46.**
 
 <!-- eq:since-pending symbol="public bool RequireConsent" src="src/eQuantic.UI.Gtm" — adicionar a
      marca Since quando a release com o gate de consentimento for tagueada -->

@@ -35,7 +35,9 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IClock` | `Every(intervalo, onTick)`: o tempo, como algo que um componente pode assinar | **0.2.0-preview.31** |
 | `IFrameTicker` | `OnFrame(tick)`: um retorno antes de cada frame, com o tempo e o delta — para o que um estilo não consegue exprimir | **0.2.0-preview.46** |
 | `IUiDispatcher` | `IsOnUiThread`, `Post(trabalho)`: a thread em que se pode tocar na UI, e o caminho até ela | **0.2.0-preview.46** |
-| `IConsent` | `State`, `Grant()`, `Deny()`: a resposta do visitante ao rastreamento não essencial, o cookie que o instalador do GTM condiciona. Veja [Analytics](Analytics-pt-BR) | *próxima release* |
+| `IConsent` | `State`, `Grant()`, `Deny()`: a resposta do visitante ao rastreamento não essencial, o cookie que o instalador do GTM condiciona. Veja [Analytics](Analytics-pt-BR) | **0.2.0-preview.46** |
+| `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: os URLs com que esta app é aberta. Photon | **0.2.0-preview.47** |
+| `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: pedir um ficheiro a uma PESSOA. Desktop | **0.2.0-preview.47** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -90,6 +92,67 @@ movimento parar. Num servidor não há frames, então assinar funciona e nunca d
 simulação, geometria recalculada a cada frame a partir de dados que não param.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+
+### Um link para dentro da app
+
+O `acme://activate?key=…` de um e-mail de licença, um regresso de um login no navegador, um colega
+a colar um link para um ecrã. Declarar o esquema é `builder.Bundle.UrlScheme("acme")` (veja
+[Photon](Photon-pt-BR#dizer-o-que-o-sistema-lê-sobre-a-sua-app)); o `IDeepLinks` é a app a LER com
+que foi aberta. Sem as duas metades, um deep link abre a app à porta da frente e deita fora o que
+trazia, o que para quem clicou é igualzinho a um link partido.
+
+```csharp
+protected override void OnMount()
+{
+    if (Links.Launch is { } opened) Activate(opened);   // o que ARRANCOU esta app
+    _link = Links.Subscribe(Activate);                  // e todos os seguintes
+}
+
+protected override void OnUnmount() => _link?.Dispose();
+```
+
+**Faça as duas, e eis porquê.** O `Launch` NÃO é legível num construtor no macOS — medido, não
+deduzido. O URL de arranque chega como um AppleEvent, os AppleEvents são entregues PELO run loop, e
+o run loop arranca depois de a primeira árvore ser construída: um arranque a frio chega ao
+SUBSCRITOR e encontra a propriedade ainda nula um instante antes. A subscrição é o que apanha um
+arranque a frio; a propriedade é para perguntar depois, num ecrã construído mais tarde. Uma app que
+faz as duas está certa em todo o lado.
+
+O `Launch` não é reproduzido para quem subscreve, portanto uma app que faz as duas age uma vez. Um
+URL que a app não RECONHECE é entregue na mesma — decidir o que um host desconhecido significa é da
+app, e engoli-lo seria decidir por ela sem deixar rasto. Uma string que não é um URL é descartada.
+
+Só Photon: na web um deep link é a barra de endereço e o router já é dono dela.
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
+### Pedir um ficheiro a uma pessoa
+
+A única forma de uma app em sandbox tocar no que não lhe foi dado, e a razão de existir o
+`PhotonEntitlements.UserSelectedFiles`.
+
+```csharp
+var pasta = await Dialogs.PickFolder("Escolha uma pasta para varrer");
+var relatorio = await Dialogs.PickSavePath("relatorio.csv",
+    filters: [new FileFilter("Planilhas", "csv")]);
+```
+
+Null quer dizer que a pessoa CANCELOU, que é uma resposta ordinária e não uma exceção: quem fecha um
+diálogo não falhou em nada, e uma app que tem de apanhar exceções para descobrir é uma app que se
+vai esquecer. O `PickFiles` responde com uma lista vazia pela mesma razão — quem vai iterar não
+devia ter de perguntar duas vezes.
+
+Chame de onde quiser. Os painéis são modais e só da thread principal, e a realização marshala pelo
+`IUiDispatcher` sozinha, porque um painel aberto de uma thread de trabalho não abre de todo — não
+aparece, e não regista nada.
+
+**Um caminho vale para ESTA execução.** Numa app em sandbox a permissão que a pessoa deu ao escolher
+um ficheiro não sobrevive a um relançamento; isso precisa de um bookmark com escopo de segurança,
+que é moeda diferente e ainda não é oferecida. Uma app que guarda o caminho e o lê no arranque
+seguinte é recusada sem explicação. Só desktop: o seletor de um telemóvel responde com um URL com
+escopo, não com um caminho.
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
 ## Respostas que não ficam paradas
 

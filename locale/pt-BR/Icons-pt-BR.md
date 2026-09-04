@@ -85,8 +85,35 @@ vive no **nome** do ícone (`Home`, `HomeRounded`, `HomeSharp`) e não há eixo 
 `material-symbols:play-arrow-rounded` é `PlayArrowRounded`.
 
 Ele também é o pacote mais pesado que o framework publica (~13 MB de assembly contra os 8 do
-Phosphor). Se você precisa de um punhado de ícones e tem escolha, um conjunto menor custa menos para
-carregar.
+Phosphor) — o que era um conselho sobre qual pacote escolher, e já não é. Veja abaixo.
+
+## Um pacote entrega os glifos que a sua app nomeia
+
+Uma app publicada carrega os ícones que USA, não o pacote que referenciou. Medido no maior deles: o
+assembly do pacote passa de **14.558.720 bytes para 7.680**, e um publish que o carregava passa de
+35.256 KB para 20.952 KB — 41% mais pequeno, para uma app que desenha um punhado de glifos de entre
+16.284.
+
+Nada para configurar e nada para nomear. O que mudou foi a FORMA em que os pacotes são gerados: um
+inicializador de campo compila para um único construtor estático da classe inteira, e um construtor
+estático não é removível — portanto um pacote de campos viajava inteiro, todo ele, para desenhar
+cinco glifos. Uma propriedade de corpo-expressão é um corpo de método separado, e o trimmer de IL
+descarta os que ninguém chama:
+
+```csharp
+// antes: um construtor estático, 16.284 glifos, não removível
+public static readonly IconGlyph Camera = new("camera", "M14.5 4h-5L7 7", …);
+
+// agora: um corpo de método por glifo, e o trimmer guarda os que você nomeia
+public static IconGlyph Camera => new("camera", "M14.5 4h-5L7 7", …);
+```
+
+**Precisa do `PublishTrimmed`,** que é o que faz o trimmer correr de todo. Sem ele o pacote tem o
+tamanho que sempre teve, portanto "escolha um pacote menor" continua a ser o conselho para um
+publish sem trimming. Com ele, o tamanho do pacote deixa de ser razão para escolher um conjunto em
+vez de outro — escolha os ícones que ficam bem.
+
+*Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
 ## Arte a partir de um arquivo `.svg`
 

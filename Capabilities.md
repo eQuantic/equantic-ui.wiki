@@ -35,7 +35,9 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IClock` | `Every(interval, onTick)`: time itself, as something a component can subscribe to | **0.2.0-preview.31** |
 | `IFrameTicker` | `OnFrame(tick)`: a callback before every frame, with its time and the delta — for what a style cannot express | **0.2.0-preview.46** |
 | `IUiDispatcher` | `IsOnUiThread`, `Post(work)`: the thread a UI may be touched from, and the way onto it | **0.2.0-preview.46** |
-| `IConsent` | `State`, `Grant()`, `Deny()`: the visitor's answer to non-essential tracking, the cookie the GTM installer gates on. See [Analytics](Analytics) | *next release* |
+| `IConsent` | `State`, `Grant()`, `Deny()`: the visitor's answer to non-essential tracking, the cookie the GTM installer gates on. See [Analytics](Analytics) | **0.2.0-preview.46** |
+| `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: the URLs this app is opened WITH. Photon | **0.2.0-preview.47** |
+| `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: asking a PERSON for a file. Desktop | **0.2.0-preview.47** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -88,6 +90,65 @@ stops. On a server there are no frames, so subscribing succeeds and never fires.
 physics, a simulation, geometry recomputed every frame from data that never stops.
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+
+### A link into the app
+
+A licence e-mail's `acme://activate?key=…`, a link back from a browser sign-in, a colleague pasting
+a link to one screen. Declaring the scheme is `builder.Bundle.UrlScheme("acme")` (see
+[Photon](Photon#saying-what-the-system-reads-about-your-app)); `IDeepLinks` is the app READING what
+it was opened with. Without both halves a deep link opens the app at its front door and drops what
+it was carrying, which to the person who clicked it looks exactly like a broken link.
+
+```csharp
+protected override void OnMount()
+{
+    if (Links.Launch is { } opened) Activate(opened);   // what STARTED this app
+    _link = Links.Subscribe(Activate);                  // and every one from now on
+}
+
+protected override void OnUnmount() => _link?.Dispose();
+```
+
+**Do both, and here is why.** `Launch` is not readable in a constructor on macOS — measured rather
+than assumed. The launch URL arrives as an AppleEvent, AppleEvents are delivered BY the run loop,
+and the run loop starts after the first tree is built, so a cold launch reaches a SUBSCRIBER and
+finds the property still null a moment earlier. The subscription is what catches a cold launch; the
+property is for asking later, on a screen built after. An app that does both is right everywhere.
+
+`Launch` is not replayed to a subscriber, so an app that does both acts once. A URL the app does not
+RECOGNISE is still delivered — deciding what an unknown host means is the app's, and swallowing it
+would decide on the app's behalf and leave no evidence. A string that is not a URL is dropped.
+
+Photon only: on the web a deep link is the address bar and the router already owns it.
+
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
+### Asking a person for a file
+
+The one way a sandboxed app touches anything it was not given, and the reason
+`PhotonEntitlements.UserSelectedFiles` exists.
+
+```csharp
+var folder = await Dialogs.PickFolder("Choose a folder to scan");
+var report = await Dialogs.PickSavePath("report.csv",
+    filters: [new FileFilter("Spreadsheets", "csv")]);
+```
+
+Null means the person CANCELLED, which is an ordinary answer rather than an exception: someone
+closing a dialog has not failed at anything, and an app that must catch to find out is an app that
+will forget to. `PickFiles` answers with an empty list for the same reason — a caller about to loop
+should not have to ask twice.
+
+Call from anywhere. The panels are modal and main-thread-only, and the realization marshals through
+`IUiDispatcher` itself, because a panel opened from a worker thread does not open at all — it simply
+never appears, with nothing logged.
+
+**A path is good for THIS RUN.** In a sandboxed app the permission a person granted by choosing a
+file does not survive a relaunch; that needs a security-scoped bookmark, which is a different
+currency and is not offered yet. An app that stores the path and reads it next launch is refused
+with no explanation. Desktop only: a phone's picker answers with a scoped URL and not a path.
+
+*Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
 ## Answers that do not hold still
 

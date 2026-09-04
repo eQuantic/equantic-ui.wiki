@@ -87,7 +87,7 @@ navigation counts twice.
 
 ## Consent (GDPR / LGPD)
 
-> **Status: built; ships with the next release after 0.2.0-preview.45.**
+> **Status: shipped in 0.2.0-preview.46.**
 
 <!-- eq:since-pending symbol="public bool RequireConsent" src="src/eQuantic.UI.Gtm" — add the Since
      mark when the release containing consent gating is tagged -->

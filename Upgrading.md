@@ -1,5 +1,7 @@
 # Upgrading
 
+> 🌐 This page in: English · **[Português](Upgrading-pt-BR)**
+
 What a release CHANGED under you, version by version — the compile errors you will meet and the
 one-line answer to each.
 

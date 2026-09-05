@@ -108,6 +108,15 @@ including dynamic color from a seed). Swap the theme and every component rebrand
 client, web and native. Runtime light/dark switching is a service (`IThemeController`); see
 [DesignSystem](DesignSystem).
 
+A theme also answers what a **chart** draws data with: `IAppTheme.Data` is a `DataPalette` — eight
+series colours in a fixed order (identity), a one-hue sequential ramp (magnitude), a diverging pair
+on a neutral midpoint (polarity), four reserved status steps (state) and one de-emphasis gray. It is
+defaulted to a validated reference palette, so a theme that never thought about charts still serves
+one correctly; a theme with brand ramps overrides `Data` and holds the result to the same audit,
+`PaletteAudit` — OKLab lightness and chroma, colour-vision separation, contrast — which is what makes
+a palette safe to change. A ninth series is refused by name, never given a generated hue. The plan
+behind it is `docs/CHARTS-PLAN.md` in the repository.
+
 #### And when NOT to reach for a token
 
 A token INVERTS with the mode — that is the whole point of it, and it is why almost everything

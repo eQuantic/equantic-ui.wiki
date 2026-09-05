@@ -114,6 +114,16 @@ verdade, incluindo cor dinâmica a partir de uma semente). Troque o tema e todo 
 rebranda, servidor e cliente, web e nativo. A troca claro/escuro em tempo de execução é um serviço
 (`IThemeController`); veja [DesignSystem](DesignSystem-pt-BR).
 
+Um tema também responde com que cores um **gráfico** desenha os dados: `IAppTheme.Data` é uma
+`DataPalette` — oito cores de série numa ordem fixa (identidade), uma rampa sequencial de um só matiz
+(magnitude), um par divergente sobre um ponto médio neutro (polaridade), quatro degraus de estado
+reservados (estado) e um cinza de desênfase. Vem com uma paleta de referência validada por omissão,
+então um tema que nunca pensou em gráficos ainda serve um corretamente; um tema com rampas da marca
+sobrescreve `Data` e submete o resultado à mesma auditoria, `PaletteAudit` — luminosidade e croma em
+OKLab, separação para daltonismo, contraste — que é o que torna uma paleta segura de mudar. Uma nona
+série é recusada pelo nome, nunca recebe um matiz gerado. O plano por trás disso é o
+`docs/CHARTS-PLAN.md` no repositório.
+
 ---
 
 #### E quando NÃO usar um token

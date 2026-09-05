@@ -10,6 +10,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
 ## Camadas de tokens (§01–§09)
 
 - **Cores**: toda cor é um `ColorToken` par claro/escuro; componentes nunca guardam cores cruas.
+- **Cores de dados**: com que um gráfico desenha os dados também vive no tema — `IAppTheme.Data`, uma `DataPalette` de oito posições de série fixas, uma rampa sequencial, um par divergente, os degraus de estado e um cinza de desênfase, auditada por `PaletteAudit` (veja [Styling](Styling-pt-BR)).
   Variantes interativas resolvem cinco sub-tokens (`Base`, `OnBase`, `Pressed`, que é um token real e não
   uma sobreposição, `Subtle`, `OnSubtle`). Desabilitado não é uma cor: é um grupo com 38% de
   opacidade.

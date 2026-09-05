@@ -6,12 +6,12 @@ Todo erro e aviso de build que o eqc pode imprimir, com o que significa e o que 
 são estáveis: são por eles que você busca, e são eles que uma supressão nomeia.
 
 Esta página vem da mesma referência que o repositório confere: `docs/DIAGNOSTICS.md`, mantida
-contra o compilador por `DiagnosticsDocumentedTests`. Um código que o compilador levanta e não tem
-linha aqui quebra a build, assim como uma linha que nomeia um código que não existe mais — e assim
-também um código que ganha um novo ponto de emissão, o que não é regra de estilo: **o EQ2101 já
-foi dois erros sem relação** (um template resx divergente e `System.IO` num componente cliente),
-cada um fixado pelo seu próprio teste verde, porque os dois nunca se encontravam numa mesma
-compilação.
+contra o compilador por `DiagnosticsDocumentedTests`. Um código que o compilador — ou um target
+MSBuild do próprio SDK — levanta e não tem linha aqui quebra a build, assim como uma linha que
+nomeia um código que não existe mais — e assim também um código que ganha um novo ponto de
+emissão, o que não é regra de estilo: **o EQ2101 já foi dois erros sem relação** (um template resx
+divergente e `System.IO` num componente cliente), cada um fixado pelo seu próprio teste verde,
+porque os dois nunca se encontravam numa mesma compilação.
 
 Os diagnósticos saem no formato canônico do MSBuild, então a IDE e o `dotnet build` linkam ambos:
 

@@ -6,11 +6,11 @@ Every build error and warning eqc can print, with what it means and what to do a
 codes are stable: they are what you search for, and what a suppression would name.
 
 This page is generated from the same reference the repository checks: `docs/DIAGNOSTICS.md`, held
-against the compiler by `DiagnosticsDocumentedTests`. A code raised by the compiler — or by the SDK's own MSBuild targets — with no row
-here fails the build, as does a row naming a code that no longer exists — and so does a code that
-gains a new reporting site, which is not a style rule: **EQ2101 was once two unrelated errors** (a
-resx translation mismatch and `System.IO` in a client component), each pinned by its own green
-test, because the two never met in one compilation.
+against the compiler by `DiagnosticsDocumentedTests`. A code raised by the compiler — or by the
+SDK's own MSBuild targets — with no row here fails the build, as does a row naming a code that no
+longer exists — and so does a code that gains a new reporting site, which is not a style rule:
+**EQ2101 was once two unrelated errors** (a resx translation mismatch and `System.IO` in a client
+component), each pinned by its own green test, because the two never met in one compilation.
 
 Diagnostics print in MSBuild-canonical form, so the IDE and `dotnet build` both link them:
 

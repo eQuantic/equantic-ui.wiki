@@ -358,11 +358,11 @@ Procure por:
 
 **Sintoma**: o `boot()` nunca executa, `GET /_equantic/runtime.js` devolve 404
 
-**Solução**: garanta que o pacote do SDK inclui o runtime.js e que o target `CopyEQuanticRuntime` executa
+**Solução**: garanta que o pacote **eQuantic.UI.Runtime** carrega o runtime.js e que o target `CopyEQuanticRuntime` executa. O pacote do SDK não contém o runtime.js — o pacote Runtime sim (veja [Arquitetura de pacotes](PackageArchitecture-pt-BR))
 
 ```bash
-# Confira se o runtime existe no pacote do SDK
-unzip -l ~/.nuget/packages/equantic.ui.sdk/0.1.1/equantic.ui.sdk.0.1.1.nupkg | grep runtime
+# Confira que o runtime está no pacote Runtime (não no do SDK)
+ls ~/.nuget/packages/equantic.ui.runtime/<version>/tools/runtime/
 
 # Force a reconstrução
 dotnet clean

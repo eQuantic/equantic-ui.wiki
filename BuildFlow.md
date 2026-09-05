@@ -11,48 +11,45 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
 │                           DEVELOPMENT (source tree)                         │
 └─────────────────────────────────────────────────────────────────────────────┘
 
-  reconciler.ts, component.ts, etc.
-         │
+  src/eQuantic.UI.Runtime/src/**/*.ts          src/eQuantic.UI.Sdk/Resources/boot.ts
+         │                                              │
+         └──────────────────┬───────────────────────────┘
+                            ▼
+  ┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+  │  dotnet build                    │    │  dotnet build                    │
+  │  (eQuantic.UI.Runtime)           │    │  (eQuantic.UI.Server)            │
+  │                                  │    │                                  │
+  │  ResolveBunForRuntime target:    │    │  ResolveBunForServer target:     │
+  │  └─ the embedded bun from the    │    │  └─ the same embedded bun        │
+  │     Runtime.{Os}{Arch} project   │    │                                  │
+  │     (extracted from .zip, +x)    │    │  BundleRuntime target:           │
+  │                                  │    │  └─ "$(_BunPath)" build boot.ts  │
+  │  GenerateRuntimeBundle target:   │    │     --outfile wwwroot/runtime.js │
+  │  └─ "$(_BunPath)" build boot.ts  │    └──────────────────────────────────┘
+  │     --outfile dist/index.js      │                   │
+  │     (incremental: only when a    │                   ▼
+  │      source is newer)            │      wwwroot/runtime.js
+  └──────────────────────────────────┘      (embedded in Server.dll, served at
+         │                                   /_equantic/runtime.js)
          ▼
-  ┌──────────────────────────────────┐
-  │  npm run build                   │  (only during development)
-  │  (eQuantic.UI.Runtime)           │
-  └──────────────────────────────────┘
-         │
-         ▼
-  dist/index.js (compiled runtime)
-         │
-         │
-  boot.ts ──────imports────────┘
-         │
-         ▼
-  ┌──────────────────────────────────┐
-  │  dotnet build                    │
-  │  (eQuantic.UI.Server)            │
-  │                                  │
-  │  ResolveBunForServer target:     │
-  │  ├─ Looks for Bun in:            │
-  │  │  Runtime.Osx64/tools/bun/     │
-  │  │  Runtime.Win64/tools/bun/     │
-  │  │  Runtime.Linux64/tools/bun/   │
-  │  ├─ Extracts from .zip if needed │
-  │  └─ chmod +x (Unix)              │
-  │                                  │
-  │  BundleRuntime target:           │
-  │  └─ "$(_BunPath)" build boot.ts  │
-  └──────────────────────────────────┘
-         │
-         ▼
-  wwwroot/runtime.js (embedded in Server.dll)
+  dist/index.js  ──── also the fallback the SDK copies in a source-tree build
          │
          ▼
   ┌──────────────────────────────────┐
   │  dotnet pack                     │
-  │  (eQuantic.UI.Server)            │
+  │  (every packable project)        │
+  │                                  │
+  │  Runtime: CollectRuntimeBundle   │
+  │  └─ dist/index.js →              │
+  │     tools/runtime/runtime.js     │
+  │  Sdk: CollectBuildOutput         │
+  │  └─ eqc + eqicon →               │
+  │     tools/net10.0/               │
   └──────────────────────────────────┘
          │
          ▼
-  artifacts/packages/eQuantic.UI.Server.0.1.1.nupkg
+  *.nupkg — bin/Release/ in CI, or a local feed (see below); the version comes from
+  Directory.Build.props (or the release tag), never from a file in the tree
 
 
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -60,8 +57,10 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
 └─────────────────────────────────────────────────────────────────────────────┘
 
   MyApp.csproj
-  ├─ Sdk="eQuantic.UI.Sdk/0.1.1"
-  └─ PackageReference: eQuantic.UI.Server, eQuantic.UI.Runtime
+  └─ <Project Sdk="eQuantic.UI.Sdk">          ← that line is the whole build pipeline
+  global.json
+  └─ { "msbuild-sdks": { "eQuantic.UI.Sdk": "<version>" } }   ← the ONE place the version lives
+  (no PackageReference: the SDK adds its own)
 
          │
          ▼
@@ -70,11 +69,15 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │                                  │
   │  NuGet installs packages:        │
   │  ├─ eQuantic.UI.Sdk              │
+  │  ├─ eQuantic.UI.Primitives       │
+  │  ├─ eQuantic.UI.Components       │
+  │  ├─ eQuantic.UI.Web              │
   │  ├─ eQuantic.UI.Server           │
   │  ├─ eQuantic.UI.Runtime          │
   │  │  └─ (meta-package)            │
-  │  └─ eQuantic.UI.Runtime.Osx64    │  ◄── Bun embedded here!
-  │     └─ tools/bun/bun-darwin.zip  │
+  │  ├─ eQuantic.UI.Generators       │  (analyzer)
+  │  └─ eQuantic.UI.Runtime.OsxArm64 │  ◄── Bun embedded here! ONE package,
+  │     └─ tools/bun/bun-darwin.zip  │      chosen by OS + architecture
   └──────────────────────────────────┘
 
 > **Which Bun?** `src/eQuantic.UI.Runtime/bun-toolchain.json` holds the version and a SHA-256 per
@@ -94,11 +97,11 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   ┌──────────────────────────────────┐
   │  dotnet build                    │
   │                                  │
-  │  SDK.targets executes:           │
+  │  Sdk.targets executes:           │
   │                                  │
   │  1. ResolveBunZipPath            │
   │     └─ $(PkgeQuantic_UI_Runtime_ │
-  │        Osx64)/tools/bun/*.zip    │
+  │        OsxArm64)/tools/bun/*.zip │
   │                                  │
   │  2. EnsureBunExtracted           │
   │     ├─ Unzip if needed           │
@@ -111,20 +114,29 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │     ├─ <BunPackage> → bun add   │
   │     └─ Symlink node_modules      │
   │                                  │
-  │  5. CompileEQuanticUI            │
-  │     └─ dotnet eqc.dll ... --bun  │
-  │        "$(BunPath)"              │
+  │  5. EQuanticRequireCompiler      │
+  │     └─ eqc missing → EQ4002     │
   │                                  │
-  │  6. CopyEQuanticRuntime          │  ◄── Runtime.js deployment
-  │     └─ Copy from Runtime package │
+  │  6. EQuanticVectors              │  (when Assets/ exists)
+  │     └─ eqicon: *.svg → C#        │
+  │                                  │
+  │  7. CompileEQuanticUI            │
+  │     └─ dotnet eqc.dll ... --refs │
+  │        --bun "$(BunPath)"        │
+  │                                  │
+  │  8. CopyEQuanticRuntime          │  ◄── runtime.js deployment
+  │     └─ runtime.js + equantic.css │
+  │        from the Runtime package  │
   │        to wwwroot/_equantic/     │
   │                                  │
-  │     └─ "$(BunPath)" x            │
+  │  9. EQuanticWebAppIcon           │  (when an AppIcon is declared)
+  │     └─ eqicon → wwwroot/icons    │
   └──────────────────────────────────┘
          │
          ▼
   wwwroot/_equantic/
   ├─ runtime.js (from Runtime package)
+  ├─ equantic.css
   └─ *.js (compiled components)
          │
          ▼
@@ -142,10 +154,12 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
 
 ## Bun Source by Component
 
-| Component                  | Bun Source                                                |
-| -------------------------- | --------------------------------------------------------- |
-| **Server** (package build) | `eQuantic.UI.Runtime.{OS}/tools/bun/` (source tree)       |
-| **SDK** (consumer)         | `$(PkgeQuantic_UI_Runtime_{OS})/tools/bun/` (NuGet cache) |
+| Component                     | Bun Source                                                        |
+| ----------------------------- | ----------------------------------------------------------------- |
+| **Runtime** (package build)   | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` (source tree)         |
+| **Server** (package build)    | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` (source tree)         |
+| **SDK** (consumer)            | `$(PkgeQuantic_UI_Runtime_{Os}{Arch})/tools/bun/` (NuGet cache)   |
+| **SDK** (source tree)         | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` beside the SDK's own files |
 
 ## Consumer Requirements
 
@@ -155,6 +169,22 @@ The consumer only needs:
 - `dotnet restore` + `dotnet build`
 
 **No Node.js, npm, or global Bun installation required.**
+
+## Developing the framework: no packages at all
+
+A build from the repository's own tree — the samples, the site, a scaffold under test — never goes
+through a package. `Sdk.props` sees the source tree beside it and swaps every `PackageReference` for
+a `ProjectReference`; `Sdk.targets` runs the `eqc` and `eqicon` the graph just built, and copies
+`runtime.js` from `src/eQuantic.UI.Runtime/dist/index.js`. There is no local feed to fill, no cache to
+clear, and no pack step between an edit and the sample that shows it:
+
+```bash
+dotnet build samples/DefaultUIDashboard
+```
+
+The mechanism — `IsEQuanticDevMode`, the tool edges, `_EqSourceTree` — is described in
+[Package Architecture](PackageArchitecture#development-scenario-source-tree). The section below is
+for the OTHER question: does the change survive the real consumer path?
 
 ## Consuming an unreleased SDK from local packages
 
@@ -170,8 +200,8 @@ In the framework checkout:
 dotnet pack -c Release -p:PackageVersion=1.0.0-dev -o artifacts/local-feed
 ```
 
-`1.0.0-dev` never collides with a published version, `Sdk.Native` derives the version of every
-sibling package from its own, and samples do not pack — the feed is all product. In the app:
+`1.0.0-dev` never collides with a published version, both SDKs derive the version of every sibling
+package from their own, and neither the samples nor the tests pack — the feed is all product. In the app:
 
 - `global.json`: `{ "msbuild-sdks": { "eQuantic.UI.Sdk.Native": "1.0.0-dev" } }` (or `eQuantic.UI.Sdk`)
 - `nuget.config`: `<clear />`, then the local feed FIRST, nuget.org after
@@ -179,11 +209,11 @@ sibling package from its own, and samples do not pack — the feed is all produc
 
 After every repack, clear the cached copy and restore again — NuGet never re-downloads a version it
 already has. `ClearEQuanticCache` lives in the framework's `Directory.Build.targets`, so run it from
-that checkout; it removes every `equantic.*` package from the NuGet cache reactively (a hand-kept
-list once missed all the native packages):
+that checkout (it reaches every project through the solution); it removes every `equantic.*` package
+from the NuGet cache reactively (a hand-kept list once missed all the native packages):
 
 ```bash
-dotnet msbuild -t:ClearEQuanticCache src/eQuantic.UI.Core/eQuantic.UI.Core.csproj
+dotnet msbuild -t:ClearEQuanticCache
 ```
 
 ```bash
@@ -196,25 +226,37 @@ Headless proof for a native app, no window needed: `--Photon:ScreenshotPath out.
 
 | File                  | Responsibility                                                   |
 | --------------------- | ---------------------------------------------------------------- |
-| `Sdk/Sdk.targets`     | Resolves Bun, installs `<BunPackage>` items, compiles components |
-| `Server.csproj`       | Resolves Bun from source tree, bundles runtime.js                |
-| `Runtime.{OS}.csproj` | Packages Bun executable for each platform                        |
+| `Sdk/Sdk.props`       | Adds the framework packages — or, beside a source tree, the framework PROJECTS and the two tool edges (`IsEQuanticDevMode`) |
+| `Sdk/Sdk.targets`     | Finds the tools (`_EqSourceTree`: the tree's build or the package's `tools/`), resolves Bun, installs `<BunPackage>` items, compiles components, copies runtime.js, writes vectors and the app icon; fails by name when a tool is missing (EQ4001, EQ4002) |
+| `Runtime.csproj`      | Bundles `boot.ts` → `dist/index.js` with the embedded bun and packs it as `tools/runtime/runtime.js` |
+| `Server.csproj`       | Bundles the same `boot.ts` → `wwwroot/runtime.js`, embedded and served at `/_equantic/runtime.js` |
+| `Runtime.{Os}{Arch}.csproj` | Packages the zipped Bun executable for one OS and architecture |
+| `Sdk.csproj`          | Packs `Sdk/`, and collects `eqc` and `eqicon` into `tools/net10.0/` from the tool projects it references as edges |
 
 ## MSBuild Targets (Execution Order)
 
 ### In SDK (consumer)
 
-1. **ResolveBunZipPath** - Finds the Bun .zip in NuGet cache
+1. **ResolveBunZipPath** - Finds the Bun .zip in the NuGet cache (or beside the SDK in a source tree)
 2. **EnsureBunExtracted** - Extracts the executable if needed
 3. **ResolveBunPath** - Defines `$(BunPath)` for later use
 4. **InstallBunPackages** - Installs `<BunPackage>` items via `bun add` (see [BunPackage](BunPackage))
-5. **CompileEQuanticUI** - Transpiles C# → TypeScript → JavaScript
-6. **CopyEQuanticRuntime** - Copies runtime.js from Runtime package to wwwroot/\_equantic/
+5. **EQuanticRequireCompiler** - Fails with `EQ4002` when `eqc.dll` is not where `EqcCliPath` says
+6. **EQuanticRequireIconTool** / **EQuanticVectors** - When `Assets/` exists: fails with `EQ4001` if `eqicon.dll` is missing, otherwise writes `Assets/**/*.svg` as `Vectors.g.cs`
+7. **CompileEQuanticUI** - Transpiles C# → TypeScript → JavaScript
+8. **CopyEQuanticRuntime** - Copies runtime.js and equantic.css from the Runtime package to wwwroot/\_equantic/
+9. **EQuanticWebAppIcon** - When an app icon is declared: writes the icon sizes and the web manifest
 
-### In Server (development)
+### In Runtime (package build)
 
-1. **ResolveBunForServer** - Finds Bun in source tree
-2. **BundleRuntime** - Compiles boot.ts → runtime.js
+1. **ResolveBunForRuntime** - Finds the embedded Bun in the source tree
+2. **GenerateRuntimeBundle** - Bundles boot.ts → dist/index.js (incremental)
+3. **CollectRuntimeBundle** - At pack time, puts dist/index.js and equantic.css under tools/runtime/
+
+### In Server (package build)
+
+1. **ResolveBunForServer** - Finds the embedded Bun in the source tree
+2. **BundleRuntime** - Compiles boot.ts → wwwroot/runtime.js
 
 ## Package Architecture & Self-Containment
 
@@ -251,14 +293,25 @@ Benefits: decoupling, correct versioning, no duplication
 
 **1. Packaging (Development)**
 
-During `dotnet pack` of **eQuantic.UI.Runtime**:
+During `dotnet pack` of **eQuantic.UI.Runtime**, the bundle is generated by a target and collected
+at pack time — a static `<Content Condition="Exists(…)">` would be evaluated before any target runs
+and miss a fresh bundle:
 
 ```xml
 <!-- eQuantic.UI.Runtime.csproj -->
-<ItemGroup>
-  <Content Include="dist\index.js" PackagePath="tools\runtime\runtime.js"
-           Condition="Exists('dist\index.js')" />
-</ItemGroup>
+<Target Name="GenerateRuntimeBundle" BeforeTargets="Build"
+        Inputs="@(_RuntimeSources);$(_BootEntry);$(MSBuildProjectFullPath)" Outputs="$(_RuntimeDist)">
+  <Exec Command="&quot;$(_BunPath)&quot; build &quot;$(_BootEntry)&quot; --outfile &quot;$(_RuntimeDist)&quot; --minify-syntax --minify-whitespace" />
+</Target>
+
+<Target Name="CollectRuntimeBundle" DependsOnTargets="GenerateRuntimeBundle">
+  <ItemGroup>
+    <TfmSpecificPackageFile Include="$(_RuntimeDist)" PackagePath="tools/runtime/runtime.js" />
+    <TfmSpecificPackageFile Include="assets/equantic.css" PackagePath="tools/runtime/equantic.css" />
+  </ItemGroup>
+  <Error Condition="!Exists('$(_RuntimeDist)')"
+         Text="eQuantic.UI.Runtime: dist/index.js was not produced — the package would ship without runtime.js." />
+</Target>
 ```
 
 The Runtime package embeds its own compiled JavaScript artifact.
@@ -273,19 +326,18 @@ During `dotnet build`, the SDK's **CopyEQuanticRuntime** target executes:
         Condition="'$(EnableEQuanticUICompilation)' == 'true'">
   <PropertyGroup>
     <!-- Resolve from Runtime package via NuGet property -->
-    <_RuntimeSourcePath Condition="'$(PkgeQuantic_UI_Runtime)' != ''">
-      $(PkgeQuantic_UI_Runtime)/tools/runtime/runtime.js
-    </_RuntimeSourcePath>
+    <_RuntimeSourcePath Condition="'$(PkgeQuantic_UI_Runtime)' != ''">$(PkgeQuantic_UI_Runtime)/tools/runtime/runtime.js</_RuntimeSourcePath>
+    <_CssSourcePath Condition="'$(PkgeQuantic_UI_Runtime)' != ''">$(PkgeQuantic_UI_Runtime)/tools/runtime/equantic.css</_CssSourcePath>
 
     <!-- Fallback to source tree (development only) -->
-    <_RuntimeSourcePath Condition="'$(_RuntimeSourcePath)' == ''">
-      $(MSBuildThisFileDirectory)../../eQuantic.UI.Runtime/dist/index.js
-    </_RuntimeSourcePath>
+    <_RuntimeSourcePath
+        Condition="'$(_RuntimeSourcePath)' == '' And Exists('$(MSBuildThisFileDirectory)../../eQuantic.UI.Runtime/dist/index.js')">
+        $(MSBuildThisFileDirectory)../../eQuantic.UI.Runtime/dist/index.js</_RuntimeSourcePath>
 
     <_RuntimeDestPath>$(MSBuildProjectDirectory)/$(EQuanticOutputPath)runtime.js</_RuntimeDestPath>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Runtime not found. Ensure eQuantic.UI.Runtime package is installed."
+  <Error Text="eQuantic.UI: Runtime not found. Ensure the eQuantic.UI.Runtime package (version $(Version)) is installed. Try running 'dotnet restore --force'."
          Condition="'$(_RuntimeSourcePath)' == '' Or !Exists('$(_RuntimeSourcePath)')" />
 
   <Copy SourceFiles="$(_RuntimeSourcePath)" DestinationFiles="$(_RuntimeDestPath)" />
@@ -302,6 +354,7 @@ During `dotnet pack` of **eQuantic.UI.Components**:
 <!-- eQuantic.UI.Components.csproj -->
 <ItemGroup>
   <Content Include="**\*.cs" Exclude="obj\**;bin\**" PackagePath="tools\source\" />
+  <Content Include="SdkResources*.resx" PackagePath="tools\source\" />
 </ItemGroup>
 ```
 
@@ -313,30 +366,32 @@ During `dotnet build`, the SDK's **CompileEQuanticUI** target executes:
 
 ```xml
 <!-- Sdk/Sdk.targets -->
-<Target Name="CompileEQuanticUI" BeforeTargets="Build">
+<Target Name="CompileEQuanticUI" BeforeTargets="Build"
+        DependsOnTargets="ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings">
   <PropertyGroup>
     <!-- Resolve from Components package via NuGet property -->
-    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">
-      $(PkgeQuantic_UI_Components)/tools/source
-    </_StandardComponentsDir>
+    <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
 
     <!-- Fallback to source tree (development only) -->
-    <_StandardComponentsDir Condition="'$(_StandardComponentsDir)' == ''">
-      $(MSBuildThisFileDirectory)../../eQuantic.UI.Components
-    </_StandardComponentsDir>
+    <_DevComponentsDir>$(MSBuildThisFileDirectory)../../eQuantic.UI.Components</_DevComponentsDir>
+    <_StandardComponentsDir
+        Condition="'$(_StandardComponentsDir)' == '' And Exists('$(_DevComponentsDir)')">$(_DevComponentsDir)</_StandardComponentsDir>
+
+    <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Standard components not found. Ensure eQuantic.UI.Components package is installed."
+  <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(EQuanticUIVersion)) is installed."
          Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
 
-  <Exec Command="dotnet $(EqcCliPath) &quot;$(MSBuildProjectDirectory);$(_StandardComponentsDir)&quot; ..." />
+  <!-- --refs: the exact assemblies csc compiles against, so eqc's semantic model matches the real build -->
+  <Exec Command="dotnet $(EqcCliPath) &quot;$(_EqcSourceDirs)&quot; $(MSBuildProjectDirectory)/$(EQuanticOutputPath) --refs &quot;$(_EqcRefsFile)&quot; ..." />
 </Target>
 ```
 
 ### Key Architectural Benefits
 
 - **Decoupling**: SDK doesn't embed artifacts from other packages
-- **Correct Versioning**: Consumer can use Runtime 0.1.3 + SDK 0.1.2 independently
+- **Correct Versioning**: the SDK reads the artifacts of whatever version NuGet resolved — it never carries a copy that can disagree with the installed package
 - **No Duplication**: Each artifact exists only in its source package
 - **Flexibility**: Packages evolve independently without tight coupling
 - **Clear Interface**: SDK references packages via well-defined NuGet properties (`$(Pkg*)`)
@@ -344,7 +399,9 @@ During `dotnet build`, the SDK's **CompileEQuanticUI** target executes:
 
 ### Runtime Single Bundle Strategy
 
-The Runtime uses **Vite's `inlineDynamicImports: true`** configuration to create a single bundle:
+The runtime is ONE file whichever tool bundles it. The csproj target hands bun a single `--outfile`;
+the `npm run build` path (tsc + Vite, what CI runs in its `build-runtime` job) uses Vite's
+**`inlineDynamicImports: true`** for the same reason:
 
 ```typescript
 // eQuantic.UI.Runtime/vite.config.ts
@@ -364,6 +421,6 @@ export default defineConfig({
 - **Simplified Deployment**: Only one file to copy (runtime.js)
 - **No Chunk Management**: Avoids issues with separate logger-_.js, error-overlay-_.js chunks
 - **Reliable Distribution**: Guaranteed that all runtime features (logger, error overlay) are included
-- **Small Size**: ~49KB minified with all features included
+- **Size**: measured by the site's build on every release, not quoted here
 
 Without this, Vite would create separate chunks for dynamic imports, and the SDK would need to copy multiple files with hash-based names.

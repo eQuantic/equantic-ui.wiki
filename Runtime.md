@@ -6,7 +6,7 @@ The **eQuantic.UI Runtime** is the library that brings the application to life i
 
 ## 📦 Runtime Distribution
 
-The runtime is distributed as a single bundled file (`runtime.js`, ~49KB minified) that includes:
+The runtime is distributed as a single bundled file (`runtime.js`; its size is measured by the site's build on every release, not quoted here) that includes:
 
 - **Core Runtime**: Virtual DOM reconciler, component lifecycle
 - **State Management**: Reactive state system
@@ -22,11 +22,11 @@ The runtime is **self-contained** in the **eQuantic.UI.Runtime** package at `too
 **Build Flow:**
 
 ```text
-TypeScript source (src/eQuantic.UI.Runtime)
-    ↓ npm run build (vite + tsc)
-dist/index.js (single bundle via inlineDynamicImports)
-    ↓ packaged in Runtime package
-eQuantic.UI.Runtime.nupkg/tools/runtime/runtime.js
+TypeScript source (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
+    ↓ GenerateRuntimeBundle target (embedded bun; CI runs tsc + vite once instead)
+dist/index.js (ONE bundle)
+    ↓ CollectRuntimeBundle target, at pack time
+eQuantic.UI.Runtime.nupkg/tools/runtime/runtime.js (+ equantic.css)
     ↓ SDK resolves via $(PkgeQuantic_UI_Runtime)
     ↓ MSBuild CopyEQuanticRuntime target
 Consumer's wwwroot/_equantic/runtime.js
@@ -132,7 +132,7 @@ In production builds:
 - `logger.debug()` and `logger.info()` are silenced
 - Error overlay is never loaded
 - Only `logger.warn()` and `logger.error()` output to console
-- Minimal runtime overhead (~49KB gzipped)
+- Minimal runtime overhead — one bundle, measured on every release rather than quoted here
 
 ## 🎨 Theme Bridge
 

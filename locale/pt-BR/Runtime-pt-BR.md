@@ -6,7 +6,7 @@ O **runtime do eQuantic.UI** é a biblioteca que dá vida à aplicação no brow
 
 ## 📦 Distribuição do runtime
 
-O runtime é distribuído como um único arquivo empacotado (`runtime.js`, ~49KB minificado) que inclui:
+O runtime é distribuído como um único arquivo empacotado (`runtime.js`; o tamanho é medido pelo build do site a cada release, não citado aqui) que inclui:
 
 - **Núcleo do runtime**: reconciliador de DOM virtual, ciclo de vida dos componentes
 - **Gestão de estado**: sistema de estado reativo
@@ -22,11 +22,11 @@ O runtime é **autocontido** no pacote **eQuantic.UI.Runtime**, em `tools/runtim
 **Fluxo de build:**
 
 ```text
-Fonte TypeScript (src/eQuantic.UI.Runtime)
-    ↓ npm run build (vite + tsc)
-dist/index.js (bundle único via inlineDynamicImports)
-    ↓ empacotado no pacote Runtime
-eQuantic.UI.Runtime.nupkg/tools/runtime/runtime.js
+Fonte TypeScript (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
+    ↓ target GenerateRuntimeBundle (bun embarcado; no CI, tsc + vite rodam uma vez no lugar dele)
+dist/index.js (UM bundle)
+    ↓ target CollectRuntimeBundle, na hora do pack
+eQuantic.UI.Runtime.nupkg/tools/runtime/runtime.js (+ equantic.css)
     ↓ o SDK resolve via $(PkgeQuantic_UI_Runtime)
     ↓ target MSBuild CopyEQuanticRuntime
 wwwroot/_equantic/runtime.js do consumidor
@@ -134,7 +134,7 @@ Em builds de produção:
 - `logger.debug()` e `logger.info()` ficam em silêncio
 - O overlay de erro nunca é carregado
 - Só `logger.warn()` e `logger.error()` escrevem no console
-- Custo mínimo de runtime (~49KB gzipado)
+- Custo mínimo de runtime — um bundle, medido a cada release em vez de citado aqui
 
 ## 🎨 Ponte de tema
 

@@ -100,7 +100,7 @@ por você, o eqc pergunta.
 | `EQ2111` | `GetService` sem argumento de tipo para atravessar — o registro é chaveado pelo NOME da interface, e aqui não há nada para chavear. | Chame a sobrecarga genérica. |
 | `EQ2113` | O `ConfigureAwait` é descartado — só existe um contexto onde retomar — e descartá-lo jogaria fora um argumento NÃO-CONSTANTE sem avaliá-lo. | Passe uma constante, ou avalie a expressão numa variável local antes. |
 
-## EQ3001–EQ3004 — o gerador de app Photon
+## EQ3001–EQ3005 — o gerador de app Photon
 
 | Código | Significado |
 |---|---|
@@ -108,6 +108,7 @@ por você, o eqc pergunta.
 | `EQ3002` | Uma app Photon com mais de um programa. |
 | `EQ3003` | A razão de uma capacidade precisa ser constante. |
 | `EQ3004` | A chave de um entitlement precisa ser constante — ela é assinada no app em tempo de build, então uma chave construída em runtime nunca chega à assinatura. |
+| `EQ3005` | Um fato do bundle precisa ser constante — o Info.plist é escrito em tempo de build, então um argumento construído em runtime nunca chega ao manifesto do app. Qualquer argumento conta, e seja o que for que o método receba: uma string, um bool, um `AppCategory`. |
 
 ## EQ3101–EQ3105 — os source generators
 
@@ -120,3 +121,12 @@ A superfície de factories gerada e os modelos de formulário.
 | `EQ3103` | Uma propriedade de form model tem tipo que nenhuma caixa de texto comporta. |
 | `EQ3104` | Um atributo de validação sem regra em que virar. |
 | `EQ3105` | Um `[Compare]` nomeia uma propriedade que este formulário não tem. |
+
+## EQ4xxx — o build do SDK
+
+Levantados pelos próprios targets MSBuild do SDK, antes ou depois de o compilador rodar.
+
+| Código | Significado | O que fazer |
+|---|---|---|
+| `EQ4001` | A ferramenta de ícones do eQuantic — `eqicon`, que escreve os ícones do app, o catálogo de vetores, o manifesto de capacidades e o bundle do macOS — está faltando onde o SDK a procura. Num build a partir da árvore de código do repositório, `eQuantic.UI.Native.Build` não foi construído antes deste projeto: um grafo de build quebrado. A partir de um pacote, o pacote saiu sem `tools/net10.0/eqicon.dll`. | Nenhum dos dois se resolve construindo duas vezes. A partir do código, a ferramenta é um `ProjectReference` de todo projeto de app, então olhe os erros acima deste — o build da própria ferramenta falhou — ou quem removeu a aresta. A partir de um pacote, limpe o cache do eQuantic (`dotnet msbuild -t:ClearEQuanticCache`), restaure de novo e reporte a versão do pacote se persistir. |
+| `EQ4002` | O compilador do eQuantic — `eqc`, que transforma os componentes do app em JavaScript — está faltando onde o SDK o procura: num build a partir da árvore de código do repositório, `eQuantic.Build` não foi construído antes deste projeto; a partir de um pacote, o pacote saiu sem `tools/net10.0/eqc.dll`; ou um `EqcCliPath` explícito nomeia um arquivo que não existe. Isto costumava ser um aviso, e uma página sem JavaScript. | Como o EQ4001: não se resolve construindo duas vezes. A partir do código, leia os erros acima deste ou restaure o `ProjectReference`; a partir de um pacote, limpe o cache do eQuantic e restaure; com um `EqcCliPath` explícito, corrija o caminho. |

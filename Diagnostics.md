@@ -6,7 +6,7 @@ Every build error and warning eqc can print, with what it means and what to do a
 codes are stable: they are what you search for, and what a suppression would name.
 
 This page is generated from the same reference the repository checks: `docs/DIAGNOSTICS.md`, held
-against the compiler by `DiagnosticsDocumentedTests`. A code raised by the compiler with no row
+against the compiler by `DiagnosticsDocumentedTests`. A code raised by the compiler — or by the SDK's own MSBuild targets — with no row
 here fails the build, as does a row naming a code that no longer exists — and so does a code that
 gains a new reporting site, which is not a style rule: **EQ2101 was once two unrelated errors** (a
 resx translation mismatch and `System.IO` in a client component), each pinned by its own green
@@ -99,7 +99,7 @@ than pick for you, eqc asks.
 | `EQ2111` | `GetService` with no type argument to cross — the registry is keyed by the interface NAME, and there is nothing to key on. | Call the generic overload. |
 | `EQ2113` | `ConfigureAwait` is dropped — there is one context to resume on — and dropping it would discard a NON-CONSTANT argument without evaluating it. | Pass a constant, or evaluate the expression into a local first. |
 
-## EQ3001–EQ3004 — the Photon app generator
+## EQ3001–EQ3005 — the Photon app generator
 
 | Code | Meaning |
 |---|---|
@@ -107,6 +107,7 @@ than pick for you, eqc asks.
 | `EQ3002` | A Photon app has more than one program. |
 | `EQ3003` | A capability's reason must be a constant. |
 | `EQ3004` | An entitlement's key must be a constant — it is signed into the app at build time, so a key built at run time never reaches the signature. |
+| `EQ3005` | A bundle fact must be constant — the Info.plist is written at build time, so an argument built at run time never reaches the app's manifest. Either argument counts, and whatever the method takes: a string, a bool, an `AppCategory`. |
 
 ## EQ3101–EQ3105 — the source generators
 
@@ -119,3 +120,12 @@ The generated factory surface and form models.
 | `EQ3103` | A form model property has a type no text box can hold. |
 | `EQ3104` | A validation attribute has no rule to become. |
 | `EQ3105` | A `[Compare]` names a property this form does not have. |
+
+## EQ4xxx — the SDK build
+
+Raised by the SDK's own MSBuild targets, before or after the compiler runs.
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `EQ4001` | The eQuantic icon tool — `eqicon`, which writes app icons, the vector catalog, the capability manifest and the macOS bundle — is missing where the SDK looks for it. In a build from the repository's source tree, `eQuantic.UI.Native.Build` did not build before this project: a broken build graph. From a package, the package shipped without `tools/net10.0/eqicon.dll`. | Neither is fixed by building twice. From source, the tool is a `ProjectReference` of every app project, so look at the errors above this one — the tool's own build failed — or at whoever removed the edge. From a package, clear the eQuantic cache (`dotnet msbuild -t:ClearEQuanticCache`), restore again, and report the package version if it persists. |
+| `EQ4002` | The eQuantic compiler — `eqc`, which turns the app's components into JavaScript — is missing where the SDK looks for it: in a build from the repository's source tree, `eQuantic.Build` did not build before this project; from a package, the package shipped without `tools/net10.0/eqc.dll`; or an explicit `EqcCliPath` names a file that is not there. This used to be a warning, and a page with no JavaScript. | As EQ4001: not fixed by building twice. From source, read the errors above this one or restore the `ProjectReference`; from a package, clear the eQuantic cache and restore; with an explicit `EqcCliPath`, fix the path. |

@@ -112,7 +112,7 @@ There is exactly ONE component library. Buttons, cards, inputs, navigation, over
 recycling `ListView`, the `Spreadsheet` grid, the code editor. The full catalog, grouped and
 described, is on the [Components](Components) page.
 
-Each component ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard: SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipping alongside the library: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real Sticky pinning) and anchored overlays.
+Each component ships with web realizer pins, native goldens (light+dark), pinned transpiled fixtures executed in vitest, and the live showroom (`/` and `/shared` in DefaultUIDashboard: SSR + hydration identity + interaction verified end-to-end by the Playwright suite). Systems shipping alongside the library: the state-transition motion system (Presence enter/exit), the pointer pipeline (hover, drag-to-dismiss with slop/cancel/glide), the scroll compositor (real pinning, through `Pinned`) and anchored overlays.
 
 ## A link inside a sentence
 

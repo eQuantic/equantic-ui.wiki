@@ -38,6 +38,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IConsent` | `State`, `Grant()`, `Deny()`: the visitor's answer to non-essential tracking, the cookie the GTM installer gates on. See [Analytics](Analytics) | **0.2.0-preview.46** |
 | `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: the URLs this app is opened WITH. Photon | **0.2.0-preview.47** |
 | `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: asking a PERSON for a file. Desktop | **0.2.0-preview.47** |
+| `IWorkspace` | `Reveal(path)`, `OpenFile(path)`, `OpenUrl(url)`, `CanOpen(url)`: handing a path or a link to the SYSTEM, by the schemes the app opens. Desktop | **0.2.0-preview.49** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -149,6 +150,57 @@ currency and is not offered yet. An app that stores the path and reads it next l
 with no explanation. Desktop only: a phone's picker answers with a scoped URL and not a path.
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
+
+### Handing something to the system
+
+The other half of `IFileDialogs`: that one asks a person for a path, this one hands a path — or a
+link — back to the system. What a disk scanner does after it found the offender, what a settings
+screen does with a link to its own privacy page, what an app does with the report it just wrote and
+the person wants in their spreadsheet.
+
+```csharp
+Workspace.Reveal(folder);                    // show where it IS, selected, not opened
+Workspace.OpenFile(reportPath);              // hand it to whatever owns that kind of file
+Workspace.OpenUrl(new Uri("https://…"));     // a browser, for this one
+if (Workspace.CanOpen(acmeLink)) …           // a QUESTION: no dialog, no side effect
+```
+
+Each answers whether the system took it. `false` is an ordinary answer and not an exception: a path
+can vanish between a scan and a click, and a scheme can have nothing behind it on this machine. The
+line is WHO was wrong — the system declining something that could have been asked is `false`; a
+relative path or a relative URL, which no system could have been handed, is the caller's mistake and
+throws. `Reveal` shows a file or folder selected in the file browser without opening it; `OpenFile`
+takes a FILE and hands it to what owns its kind. Desktop only, for the same reason as the dialogs: a
+phone has a share sheet and a document provider, which are not these.
+
+*Since **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
+
+#### Which links it opens
+
+**A URL is handed over by scheme, and only the schemes your app opens.** Handing a URL to the
+operating system hands it to whatever claims its scheme: `https` reaches a browser, which is what
+"open this link" means; `file` launches what the path names; other schemes open sessions or run
+whichever app registered them. A link that arrived in content — a feed item, a value a server
+answered with — must never get to choose among those, so every realization consults one
+`OpenUrlPolicy` before the platform. By default it hands over `http`, `https`, and every scheme the
+app declared it answers to with `builder.Bundle.UrlScheme(…)` — the SDK knows those, so nobody says
+them twice. Anything else is a line in `Program.cs`:
+
+```csharp
+builder.Workspace.OpensMail();                          // mailto: — a "Contact support" button
+builder.Workspace.OpensPhone().OpensMessages();         // tel:, sms:
+builder.Workspace.Opens("x-apple.systempreferences");   // another app's, or the system's, by name
+```
+
+A refused URL answers `false`, exactly as the system does for a scheme nothing claims, and the
+realization logs the scheme and the one line that would open it — not an exception, because the
+policy exists for URLs the app did not write, and a hostile link has to be something a click handler
+can hand over without a `try/catch`. `CanOpen` applies the same policy, so a button gated by it
+disappears for exactly the links `OpenUrl` would refuse. `file` cannot be opted in: a file has typed
+doors, `OpenFile` and `Reveal`, which check that the path exists and never launch a folder. An app
+with its own rules registers its own `OpenUrlPolicy` before `Build()`, and the builder's steps aside.
+
+*Since **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
 
 ## Answers that do not hold still
 

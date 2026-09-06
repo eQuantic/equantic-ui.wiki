@@ -247,13 +247,20 @@ and the app is not fully AOT, logs what it added, and leaves you declaring only 
 takes any other — the list is Apple's and it grows. `EQ3004` refuses a key built at run time, because
 entitlements are signed in at build.
 
-**If you embed a WASM engine, `RequireJit()` alone is not enough.** `allow-jit` covers pages mapped
-Apple's way (`MAP_JIT`); wasmtime writes plain executable memory and needs
-`RequireUnsignedExecutableMemory()` beside it. Measured with a real certificate: JIT alone SIGKILLs
-at the first use, with `"namespace":"CODESIGNING"` and `"indicator":"Invalid Page"` in the crash
-report; the two together pass. Worth knowing because nothing without a signing certificate exercises
-the hardened runtime at all, so this survives a fully green suite and appears at your first
-notarized release.
+**If you embed a WASM engine, the key you declare is `RequireUnsignedExecutableMemory()`, not
+`RequireJit()`.** The names mislead: `allow-jit` covers pages mapped Apple's way (`MAP_JIT`), which
+is what .NET's own JIT uses — and which is why the SDK already puts it in a hardened non-AOT bundle
+for you. wasmtime writes plain executable memory instead, so that one key is the whole requirement,
+and declaring `RequireJit()` beside it is a harmless no-op.
+
+Measured with a real certificate, all three rows: JIT alone SIGKILLs at the first use, with
+`"namespace":"CODESIGNING"` and `"indicator":"Invalid Page"` in the crash report; JIT plus unsigned
+passes; and unsigned ALONE passes too, which is what proved the JIT declaration was never the
+variable. Under `PublishAot` the SDK declares nothing for you, so an AOT app works its own recipe out
+— nobody has measured that one.
+
+Worth knowing because nothing without a signing certificate exercises the hardened runtime at all, so
+this survives a fully green suite and appears at your first notarized release.
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 

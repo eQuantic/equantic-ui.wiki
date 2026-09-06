@@ -102,7 +102,7 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
 
 ### 🎨 Ecossistema
 
-- [Imagens](Image-pt-BR) · [Charts](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)
+- [Imagens](Image-pt-BR) · [Gráficos](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)
 
 ### 🚀 Guia de desenvolvimento
 

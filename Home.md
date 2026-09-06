@@ -100,7 +100,7 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 ### 🎨 Ecosystem
 
 - [Image Optimization](Image) - Next.js-style server-side image optimization (resize, WebP, caching).
-- [Charts](Charts) - Chart.js and ApexCharts integration.
+- [Charts](Charts) - `BarChart` and the chart layer, written once and drawn on every target.
 - [Icons](Icons) - Lucide, Tabler, Heroicons, and more.
 - [Lottie](Lottie) - `.lottie` and `.json` animations through the dotLottie player component.
 

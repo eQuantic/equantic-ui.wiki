@@ -135,7 +135,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 
 | Pacote                                | Propósito                       | Status |
 | ------------------------------------- | ------------------------------- | :----: |
-| **eQuantic.UI.Charts (Apex/ChartJS)** | Visualização de alta performance. |   ✅   |
+| **eQuantic.UI.Charts**                | Gráficos escritos uma vez, desenhados por todos os realizers. |   ✅   |
 | **eQuantic.UI.Lottie**                | Animações de alta performance.  |   ✅   |
 | **eQuantic.UI.Image**                 | Otimizada (Lazy/Blur/Priority). |   ✅   |
 | **eQuantic.UI.Tailwind**              | Integração de estilo padrão.    |   ✅   |

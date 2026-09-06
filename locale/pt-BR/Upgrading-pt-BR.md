@@ -10,6 +10,111 @@ quebra que custou uma hora a alguém e nunca foi escrita custa a mesma hora à p
 
 ---
 
+## Para 0.2.0-preview.50
+
+**Nada foi renomeado e nada foi removido.** O que esta release mudou foram quatro comportamentos por
+baixo de código que continua a compilar, e um pacote que passou a ser outra coisa. O compilador só o
+ajuda no último, portanto cada um dos outros diz como o encontrar.
+
+### O `IWorkspace.OpenUrl` só entrega os esquemas que a sua app abre
+
+Entregar um URL ao sistema operativo é entregá-lo a quem quer que reclame o esquema: `https` chega a
+um navegador, `file:` lança o que o caminho nomeia, e qualquer esquema que outra app tenha registado
+corre essa app. Um link que chegou em conteúdo não pode escolher entre esses, por isso o `OpenUrl`
+consulta agora uma política primeiro. Ela entrega `http`, `https` e todo o esquema que você já
+declarou com `builder.Bundle.UrlScheme(…)`. Tudo o resto é uma linha no `Program.cs`:
+
+```csharp
+builder.Workspace.OpensMail();                          // mailto:
+builder.Workspace.OpensPhone().OpensMessages();         // tel:, sms:
+builder.Workspace.Opens("x-apple.systempreferences");   // o esquema de outra app, ou do sistema
+```
+
+**Como o encontra:** a chamada devolve `false` e a realização regista um aviso com o esquema e a
+linha exata que o abriria, portanto o primeiro clique diz-lhe. Não lança exceção, porque a política
+existe para URLs que a sua app não escreveu. O `CanOpen` aplica a mesma política, por isso um botão
+condicionado por ele desaparece exatamente para os links que o `OpenUrl` recusa.
+
+`file:` não se abre por opt-in. Use o `OpenFile` ou o `Reveal`, que recebem um caminho, verificam que
+existe e nunca lançam uma pasta. E o `builder.Bundle.UrlScheme("acme://")` passa a lançar na própria
+linha, em vez de escrever uma entrada de manifesto que nada casa.
+
+### O `VisualNode.Key` passa a fazer o que sempre disse que fazia
+
+O `Key` está documentado como identidade do reconciliador desde que o vocabulário existe, e nenhum
+dos dois realizers o lia. Agora ambos leem, o que é uma correção: uma lista virtualizada que desliza
+a janela deixa de renumerar os filhos, portanto o anel de foco deixa de sair da linha onde estava.
+
+**Como o encontra:** torna real um contrato que ninguém verificava. Chaves duplicadas entre irmãos
+eram inofensivas porque ninguém as lia. Se você constrói a chave a partir dos seus próprios dados,
+sendo o `row.Key` de um `DataTable` a forma a procurar, confirme que é única dentro da lista.
+
+### O scroll do foco salta em vez de deslizar
+
+Mover o foco encaixa o alvo à vista. Um deslize não tinha chegado no frame que desenha o anel de
+foco, portanto um percurso de teclado podia ler o anel como fora do ecrã. A roda e o arrasto
+continuam a deslizar.
+
+### Duas correções de layout que podem mexer em algo
+
+Um stack passa a medir os filhos contra a sua própria caixa, onde antes lhes oferecia as restrições
+de entrada, portanto um filho `Fill` num stack de altura fixa media zero dentro de um scroll. Se você
+fixou uma altura para contornar isso, o remendo pode sair. E um canvas com handlers fica com o
+ponteiro, onde as camadas de um `Stack` desligavam o `pointer-events` e todo o hover caía por baixo.
+
+### O `eQuantic.UI.Charts` é outro pacote
+
+O único erro de compilação aqui, e o que ninguém deve encontrar: nenhuma das três apps que seguem
+este SDK referenciava esse pacote. Era um pequeno assembly partilhado pelos dois wrappers só-web;
+passou a ser a biblioteca de gráficos write-once, e os três tipos mudaram-se para os wrappers que os
+usam.
+
+| Se você usava | Agora é |
+|---|---|
+| `eQuantic.UI.Charts.IChart` com o wrapper do Chart.js | `eQuantic.UI.Charts.ChartJs.IChart` — troque o `using` |
+| `eQuantic.UI.Charts.IChart` com o wrapper do ApexCharts | `eQuantic.UI.Charts.ApexCharts.IChart` — troque o `using` |
+| `ChartData<T>`, `Dataset` | Mesmo nome, mesmo namespace; passam a vir dentro do `eQuantic.UI.Charts.ChartJs`, que você já referencia |
+
+Se você usa os wrappers pelos pacotes deles, não tem nada a fazer. Só um projeto que referenciava o
+`eQuantic.UI.Charts` diretamente por causa desses tipos tem de se mudar.
+
+## Para 0.2.0-preview.49
+
+**O `eQuantic.UI.Core` deixou de existir.** Nunca foi um assembly: eram quatro coisas sem relação a
+partilhar um nome, e toda app web instalava as quatro para usar algumas. Cada parte mudou-se para o
+seu único consumidor.
+
+| O quê | Onde vive agora |
+|---|---|
+| `[Page]`, `[ServerAction]`, `[ServerOnly]`, `[Authorize]`, `[AllowAnonymous]` | `eQuantic.UI.Primitives`, ao lado dos outros atributos de contrato |
+| `HtmlElement`, `HtmlNode`, `HtmlStyle`, `DynamicElement`, `IComponent`, `RenderContext`, `ClassBuilder` | `eQuantic.UI.Web`, onde o DOM é realizado |
+| `SeoBuilder`, `MetadataCollection`, `AssetCollection`, `IRequireAssets` | `eQuantic.UI.Server.Metadata` / `eQuantic.UI.Server.Assets` |
+| `ImageOptimizationState` | `eQuantic.UI.Images` |
+
+**Comece por assumir que a linha está morta.** Num site, 31 de 36 ficheiros que importavam o Core não
+usavam nada dele. O instinto é procurar para onde cada nome foi; para a maioria dos ficheiros a
+resposta é lado nenhum. Apague o `using`, compile, e deixe o compilador nomear os poucos que precisam
+de algo.
+
+Para esses, é um de quatro casos:
+
+- O ficheiro **também importa `eQuantic.UI.Primitives`** → apague a linha. Foram 45 de 51 ficheiros
+  num site, e 18 de 18 nos samples do próprio SDK.
+- O ficheiro **usa só um atributo de contrato** e não importa Primitives → troque a linha por
+  `using eQuantic.UI.Primitives;`.
+- O ficheiro **usa um tipo do DOM** → troque a linha por `using eQuantic.UI.Web;`.
+- O ficheiro **importa um sub-namespace** como `eQuantic.UI.Core.Metadata` → a tabela acima diz para
+  onde foi. Estes são os fáceis de falhar, porque não se parecem com a linha que você procurou.
+
+**Um namespace também pode viver numa string.** Se a sua app gera, faz template ou compila C# dela
+própria, sendo um playground ou um exemplo de código o caso habitual, o compilador não os vê. Procure
+também nos literais de string.
+
+**Três correções que você pode ter contornado.** Uma regressão do offset de âncora da .48 está
+corrigida, portanto remeça quaisquer offsets que tenha afinado contra ela. O `[ServerOnly]` numa
+declaração deixa de calar a partial inteira. E um `AssemblyName` terminado em `.App` deixa de perder
+o executável.
+
 ## Para 0.2.0-preview.48
 
 **O modelo de componentes pré-write-once desapareceu.** É a maior remoção que o projeto já fez, e a

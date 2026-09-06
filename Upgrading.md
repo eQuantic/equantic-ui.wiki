@@ -10,6 +10,109 @@ somebody an hour and was never written down costs the next person the same hour.
 
 ---
 
+## To 0.2.0-preview.50
+
+**Nothing was renamed and nothing was removed.** What this release changed is four behaviours under
+code that still compiles, and one package that is a different thing. A compiler helps you with the
+last one only, so each of the others says how to find it.
+
+### `IWorkspace.OpenUrl` hands over only the schemes your app opens
+
+Handing a URL to the operating system hands it to whatever claims its scheme: `https` reaches a
+browser, `file:` launches what the path names, and any scheme another app registered runs that app.
+A link that arrived in content must not get to pick among those, so `OpenUrl` now consults one
+policy first. It hands over `http`, `https`, and every scheme you already declared with
+`builder.Bundle.UrlScheme(…)`. Anything else is one line in `Program.cs`:
+
+```csharp
+builder.Workspace.OpensMail();                          // mailto:
+builder.Workspace.OpensPhone().OpensMessages();         // tel:, sms:
+builder.Workspace.Opens("x-apple.systempreferences");   // another app's scheme, or the system's
+```
+
+**How you find it:** the call returns `false` and the realization logs a warning naming the scheme
+and the exact line that would open it, so the first click tells you. It does not throw, because the
+policy exists for URLs your app did not write. `CanOpen` applies the same policy, so a button gated
+on it disappears for exactly the links `OpenUrl` refuses.
+
+`file:` cannot be opted into. Use `OpenFile` or `Reveal`, which take a path, check it exists and
+never launch a folder. And `builder.Bundle.UrlScheme("acme://")` now throws at its own line rather
+than writing a manifest entry that matches nothing.
+
+### `VisualNode.Key` now does what it always said it did
+
+`Key` has been documented as reconciler identity since the vocabulary existed, and neither realizer
+read it. Both read it now, which is a fix: a virtualized list that slides its window stops
+renumbering its children, so the focus ring stops walking off the row it was on.
+
+**How you find it:** it makes real a contract nothing was checking. Duplicate keys among siblings
+used to be harmless because nobody read them. If you build a key from your own data, `row.Key` in a
+`DataTable` being the shape to look for, confirm it is unique within its list.
+
+### Focus scrolling jumps instead of gliding
+
+Moving focus snaps the target into view. A glide had not arrived on the frame that draws the focus
+ring, so a keyboard walk could read the ring as off screen. A wheel or a drag still glides.
+
+### Two layout fixes that can move something
+
+A stack now measures its children against its own box, where it was offering them the incoming
+constraints, so a `Fill` child in a fixed-height stack measured zero under a scroll view. If you
+pinned a height to work around that, the pin can come out. And a canvas with handlers keeps the
+pointer, where a `Stack`'s layers were switching `pointer-events` off and every hover fell through.
+
+### `eQuantic.UI.Charts` is a different package
+
+The only compile error here, and the one nobody is likely to meet: none of the three apps that track
+this SDK referenced that package. It used to be a small shared assembly for the two web-only
+wrappers; it is now the write-once chart library, and the three types moved into the wrappers that
+use them.
+
+| If you used | It is now |
+|---|---|
+| `eQuantic.UI.Charts.IChart` with the Chart.js wrapper | `eQuantic.UI.Charts.ChartJs.IChart` — change the `using` |
+| `eQuantic.UI.Charts.IChart` with the ApexCharts wrapper | `eQuantic.UI.Charts.ApexCharts.IChart` — change the `using` |
+| `ChartData<T>`, `Dataset` | Same name, same namespace; they ship inside `eQuantic.UI.Charts.ChartJs` now, which you already reference |
+
+If you use the wrappers through their own packages, you have nothing to do. Only a project that
+referenced `eQuantic.UI.Charts` directly for those types has to move.
+
+## To 0.2.0-preview.49
+
+**`eQuantic.UI.Core` no longer exists.** It was never one assembly: it was four unrelated things
+sharing a name, and every web app installed all four to use some of them. Each part moved to its
+only consumer.
+
+| What | Where it lives now |
+|---|---|
+| `[Page]`, `[ServerAction]`, `[ServerOnly]`, `[Authorize]`, `[AllowAnonymous]` | `eQuantic.UI.Primitives`, beside the other contract attributes |
+| `HtmlElement`, `HtmlNode`, `HtmlStyle`, `DynamicElement`, `IComponent`, `RenderContext`, `ClassBuilder` | `eQuantic.UI.Web`, where the DOM is realized |
+| `SeoBuilder`, `MetadataCollection`, `AssetCollection`, `IRequireAssets` | `eQuantic.UI.Server.Metadata` / `eQuantic.UI.Server.Assets` |
+| `ImageOptimizationState` | `eQuantic.UI.Images` |
+
+**Start by assuming the line is dead.** On one site, 31 of 36 files that imported Core used nothing
+from it at all. The instinct is to look up where each name went; for most files the answer is
+nowhere. Delete the `using`, compile, and let the compiler name the few that need something.
+
+For the ones that do, it is one of four:
+
+- The file **also imports `eQuantic.UI.Primitives`** → delete the line. This was 45 of 51 files on
+  one site, and 18 of 18 in the SDK's own samples.
+- The file **uses only a contract attribute** and does not import Primitives → change the line to
+  `using eQuantic.UI.Primitives;`.
+- The file **uses a DOM type** → change the line to `using eQuantic.UI.Web;`.
+- The file **imports a sub-namespace** such as `eQuantic.UI.Core.Metadata` → the table above says
+  where it went. These are the easy ones to miss, because they do not look like the line you grepped
+  for.
+
+**A namespace can also live in a string.** If your app generates, templates or compiles C# of its
+own, a playground or a code sample being the usual case, the compiler cannot see those. Grep the
+string literals too.
+
+**Three fixes you may have been working around.** An anchor offset regression from .48 is corrected,
+so remeasure any offsets you tuned against it. `[ServerOnly]` on one declaration no longer silences
+the whole partial. And an `AssemblyName` ending in `.App` stops losing the executable.
+
 ## To 0.2.0-preview.48
 
 **The pre-write-once component model is gone.** This is the largest deletion the project has made,

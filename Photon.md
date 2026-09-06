@@ -247,6 +247,14 @@ and the app is not fully AOT, logs what it added, and leaves you declaring only 
 takes any other — the list is Apple's and it grows. `EQ3004` refuses a key built at run time, because
 entitlements are signed in at build.
 
+**If you embed a WASM engine, `RequireJit()` alone is not enough.** `allow-jit` covers pages mapped
+Apple's way (`MAP_JIT`); wasmtime writes plain executable memory and needs
+`RequireUnsignedExecutableMemory()` beside it. Measured with a real certificate: JIT alone SIGKILLs
+at the first use, with `"namespace":"CODESIGNING"` and `"indicator":"Invalid Page"` in the crash
+report; the two together pass. Worth knowing because nothing without a signing certificate exercises
+the hardened runtime at all, so this survives a fully green suite and appears at your first
+notarized release.
+
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 
 Three rules keep the signature honest, each learned from a real app:

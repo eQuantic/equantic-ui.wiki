@@ -249,6 +249,14 @@ O `PhotonEntitlements` nomeia as chaves que interessam, cada uma dizendo QUANDO 
 `Require(chave)` aceita qualquer outra — a lista é da Apple e cresce. O `EQ3004` recusa uma chave
 construída em runtime, porque entitlements são assinados no build.
 
+**Se você embute um motor WASM, o `RequireJit()` sozinho não chega.** O `allow-jit` cobre páginas
+mapeadas à maneira da Apple (`MAP_JIT`); o wasmtime escreve memória executável simples e precisa do
+`RequireUnsignedExecutableMemory()` ao lado. Medido com um certificado real: só com JIT o processo
+leva SIGKILL no primeiro uso, com `"namespace":"CODESIGNING"` e `"indicator":"Invalid Page"` no
+relatório de falha; os dois juntos passam. Vale a pena saber porque nada sem certificado de
+assinatura exercita o hardened runtime, portanto isto sobrevive a uma suite inteiramente verde e
+aparece no seu primeiro release notarizado.
+
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 
 Três regras mantêm a assinatura honesta, cada uma aprendida com um app real:

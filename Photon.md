@@ -247,11 +247,13 @@ and the app is not fully AOT, logs what it added, and leaves you declaring only 
 takes any other — the list is Apple's and it grows. `EQ3004` refuses a key built at run time, because
 entitlements are signed in at build.
 
-**If you embed a WASM engine, the key you declare is `RequireUnsignedExecutableMemory()`, not
+**If you embed wasmtime, the key you declare is `RequireUnsignedExecutableMemory()`, not
 `RequireJit()`.** The names mislead: `allow-jit` covers pages mapped Apple's way (`MAP_JIT`), which
 is what .NET's own JIT uses — and which is why the SDK already puts it in a hardened non-AOT bundle
 for you. wasmtime writes plain executable memory instead, so that one key is the whole requirement,
-and declaring `RequireJit()` beside it is a harmless no-op.
+and declaring `RequireJit()` beside it is a harmless no-op. What decides is how the engine maps its
+pages, not that it runs WebAssembly: another WASM runtime may well use `MAP_JIT`, and then the SDK
+has already covered it.
 
 Measured with a real certificate, all three rows: JIT alone SIGKILLs at the first use, with
 `"namespace":"CODESIGNING"` and `"indicator":"Invalid Page"` in the crash report; JIT plus unsigned

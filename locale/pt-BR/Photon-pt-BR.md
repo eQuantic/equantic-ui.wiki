@@ -249,11 +249,13 @@ O `PhotonEntitlements` nomeia as chaves que interessam, cada uma dizendo QUANDO 
 `Require(chave)` aceita qualquer outra — a lista é da Apple e cresce. O `EQ3004` recusa uma chave
 construída em runtime, porque entitlements são assinados no build.
 
-**Se você embute um motor WASM, a chave que declara é o `RequireUnsignedExecutableMemory()`, não o
+**Se você embute o wasmtime, a chave que declara é o `RequireUnsignedExecutableMemory()`, não o
 `RequireJit()`.** Os nomes enganam: o `allow-jit` cobre páginas mapeadas à maneira da Apple
 (`MAP_JIT`), que é o que o JIT do próprio .NET usa — e é por isso que o SDK já a põe num bundle
 endurecido não-AOT por você. O wasmtime escreve memória executável simples, portanto aquela chave é
-o requisito inteiro, e declarar o `RequireJit()` ao lado é um no-op inofensivo.
+o requisito inteiro, e declarar o `RequireJit()` ao lado é um no-op inofensivo. O que decide é como o
+motor mapeia as suas páginas, e não o facto de correr WebAssembly: outro runtime WASM pode bem usar
+`MAP_JIT`, e aí o SDK já o cobriu.
 
 Medido com um certificado real, as três linhas: só com JIT o processo leva SIGKILL no primeiro uso,
 com `"namespace":"CODESIGNING"` e `"indicator":"Invalid Page"` no relatório de falha; JIT mais

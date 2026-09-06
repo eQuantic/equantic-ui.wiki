@@ -4,7 +4,7 @@
 
 Um gráfico no eQuantic.UI é UM componente escrito em C#. O mesmo `BarChart` renderiza na web (no servidor e no browser) e no Photon (desktop e mobile), a partir do mesmo código, nas cores que o tema reserva para dados. A biblioteca é a `eQuantic.UI.Charts`, e o SDK a coloca em escopo em todo projeto como faz com a `eQuantic.UI.Components` — não há nada para instalar nem `using` para escrever.
 
-*Desde a **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class BarChart" src="src/eQuantic.UI.Charts" -->
+*Desde **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class BarChart" src="src/eQuantic.UI.Charts" -->
 
 ## O gráfico de barras
 

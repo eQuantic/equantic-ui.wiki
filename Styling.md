@@ -66,6 +66,21 @@ The pair shares a class whose rule names both, standard property last. Alone in 
 (`insertRule` leaves an EMPTY rule in Chromium, measured), so the class was computed, hashed,
 emitted, put on the element, and did nothing. *Since 0.2.0-preview.21.*
 
+**An atomic class is the weakest selector there is.** One class is specificity (0,1,0), so every
+rule in the generated stylesheet that names an element — `.eq-spinner rect` is (0,1,1) — outranks
+the class a node carries. That makes the constraint one-directional: the generated stylesheet must
+never declare a property a node can carry atomically, and a **shorthand counts**, because it writes
+every longhand it leaves out.
+
+The spinner is the measured case. Its eight bars each carry their own negative `animation-delay`,
+and that phase IS the rotation; the fade beside them was written as
+`animation: eq-spinner-fade 800ms linear infinite`, which quietly wrote `animation-delay: 0s` over
+all eight. Server-rendered, the ring pulsed in place instead of turning — while the client turned
+correctly for the wrong reason, an inline style outranking every selector. That rule is longhands
+now, and a guard asserts nothing but Reduce Motion declares a bar's delay. The same shape as the
+vendor prefix above: the class was computed, hashed, emitted, put on the element, and something
+else won.
+
 ### The code face
 
 *Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->

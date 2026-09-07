@@ -71,6 +71,21 @@ o `-webkit-backdrop-filter` é descartado inteiro por um motor que só aceita o 
 `insertRule` deixa uma regra VAZIA no Chromium, medido), então a classe era computada, hasheada,
 emitida, posta no elemento, e não fazia nada. *Desde 0.2.0-preview.21.*
 
+**Uma classe atômica é o seletor mais fraco que existe.** Uma classe é especificidade (0,1,0),
+portanto toda regra da folha gerada que nomeie um elemento — `.eq-spinner rect` é (0,1,1) — passa
+por cima da classe que o nó carrega. A restrição é de mão única: a folha gerada nunca pode declarar
+uma propriedade que um nó consiga carregar atomicamente, e um **shorthand conta**, porque ele
+escreve todo longhand que omite.
+
+O spinner é o caso medido. Cada uma das oito barras carrega o seu `animation-delay` negativo, e essa
+fase É a rotação; o fade ao lado delas estava escrito como
+`animation: eq-spinner-fade 800ms linear infinite`, que escrevia `animation-delay: 0s` por cima das
+oito em silêncio. Renderizado no servidor, o anel pulsava no lugar em vez de girar — enquanto o
+cliente girava certo pelo motivo errado, com um estilo inline a vencer todo seletor. Aquela regra
+agora é de longhands, e uma guarda afirma que nada além do Reduce Motion declara o delay de uma
+barra. A mesma forma do prefixo de fabricante acima: a classe era computada, hasheada, emitida,
+posta no elemento, e outra coisa vencia.
+
 ### A face de código
 
 *Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->

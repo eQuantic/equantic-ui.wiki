@@ -80,6 +80,32 @@ with a rectangle and both halves need one: each fragment rasterizes in its own s
 mono, italic, its own size), and a linked fragment's rectangle is a hit region the shell
 navigates from, so inline links are pressable on Photon, closing the roadmap item that named them.
 
+#### A paragraph aligns its lines
+
+`Text.Align` was honoured by the web realizer and IGNORED by Photon, from a real onboarding screen:
+a two-line centred paragraph rendered flush left, under a title that only looked right because ONE
+line centres by its container.
+
+It was not a pass-through, because every text service cuts its raster tight to the longest line and
+there is no box to align inside. Offsetting the finished raster by (box − raster) / 2 centres the
+BLOCK, and for a paragraph whose longest line already fills its box that is a shift of about zero
+while the short lines stay left — exactly the case that hurts. **Alignment is per LINE.** The
+rasterizer takes it, the three services place each line by it, and the headless placeholder bars
+place their rectangles by the same arithmetic, which is what makes it assertable with no platform
+text service in the loop.
+
+Two consequences worth knowing when you use it:
+
+- **A Photon `Text` is always its content's width** — measured inside a `Column` with a width, under
+  `CrossAlign.Stretch` and wrapped in a `Flexible`, all the same. So the block a line centres in is
+  the paragraph's longest line, and the paragraph as a whole is placed by its container. Centring
+  the block and centring its lines are two different jobs, and a two-line label inside a shape
+  (`Mermaid`'s nodes, for one) wants both.
+- **A rich paragraph aligns too**, and its pieces move with the line rather than the raster, so a
+  linked run stays pressable where it is drawn. Those are two separate calculations in the code and
+  they go through one function on purpose: a link that moves on screen and not in the hit test is a
+  link that stops working.
+
 Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions (topmost wins, disabled swallows; ≥48dp under a finger, the control's own size under a pointer, see [Density](DesignSystem)). The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
 
 #### Fingers never hover, and hover survives the rebuild

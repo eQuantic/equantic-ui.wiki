@@ -81,6 +81,32 @@ próprio estilo (peso, mono, itálico, o tamanho próprio), e o retângulo de um
 uma região de hit de onde o shell navega, então links inline são tocáveis no Photon, fechando o item do
 [Roadmap](Roadmap-pt-BR) que os nomeava.
 
+#### Um parágrafo alinha as suas linhas
+
+O `Text.Align` era honrado pelo realizador web e IGNORADO pelo Photon, vindo de um ecrã de
+onboarding real: um parágrafo centrado de duas linhas saía encostado à esquerda, debaixo de um
+título que só parecia certo porque UMA linha centra pelo seu container.
+
+Não era repasse, porque todo serviço de texto corta o raster justo à linha mais comprida e não
+sobra caixa nenhuma onde alinhar. Deslocar o raster pronto por (caixa − raster) / 2 centra o BLOCO,
+e num parágrafo cuja linha mais comprida já preenche a caixa isso é um deslocamento de quase zero
+enquanto as linhas curtas ficam à esquerda — exatamente o caso que dói. **O alinhamento é por
+LINHA.** O rasterizador recebe-o, os três serviços colocam cada linha por ele, e as barras de
+marcador de posição do modo headless colocam os seus retângulos pela mesma aritmética, que é o que
+o torna afirmável sem nenhum serviço de texto de plataforma no meio.
+
+Duas consequências que interessa conhecer ao usar:
+
+- **Um `Text` no Photon tem sempre a largura do conteúdo** — medido dentro de uma `Column` com
+  largura, sob `CrossAlign.Stretch` e embrulhado num `Flexible`, sempre igual. Portanto o bloco onde
+  uma linha centra é a linha mais comprida do parágrafo, e o parágrafo inteiro é colocado pelo seu
+  container. Centrar o bloco e centrar as linhas dele são dois trabalhos diferentes, e um rótulo de
+  duas linhas dentro de uma forma (os nós do `Mermaid`, por exemplo) quer os dois.
+- **Um parágrafo rico também alinha**, e as suas peças movem-se com a linha e não com o raster, por
+  isso um run com link continua clicável onde é desenhado. São dois cálculos separados no código e
+  passam por uma função só de propósito: um link que se move no ecrã e não no teste de acerto é um
+  link que deixa de funcionar.
+
 A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` invalida, os toques despacham para as regiões de hit (o de cima vence, o desabilitado engole; ≥48dp sob um dedo, o tamanho próprio do controle sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)). O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
 
 #### Dedos nunca fazem hover, e o hover sobrevive à reconstrução

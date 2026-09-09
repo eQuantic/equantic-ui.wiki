@@ -172,8 +172,10 @@ The consumer only needs:
 
 ## Developing the framework: no packages at all
 
-A build from the repository's own tree — the samples, the site, a scaffold under test — never goes
-through a package. `Sdk.props` sees the source tree beside it and swaps every `PackageReference` for
+A build from the repository's own tree — the samples, a scaffold under test — never goes
+through a package. (The website is NOT one of these any more: `equantic-web` consumes released
+packages through `global.json`, like any other consumer. The section after next is how a repo
+outside this tree gets the no-package loop anyway.) `Sdk.props` sees the source tree beside it and swaps every `PackageReference` for
 a `ProjectReference`; `Sdk.targets` runs the `eqc` and `eqicon` the graph just built, and copies
 `runtime.js` from `src/eQuantic.UI.Runtime/dist/index.js`. There is no local feed to fill, no cache to
 clear, and no pack step between an edit and the sample that shows it:
@@ -185,6 +187,97 @@ dotnet build samples/DefaultUIDashboard
 The mechanism — `IsEQuanticDevMode`, the tool edges, `_EqSourceTree` — is described in
 [Package Architecture](PackageArchitecture#development-scenario-source-tree). The section below is
 for the OTHER question: does the change survive the real consumer path?
+
+## The same loop from ANOTHER repository
+
+An app developed alongside the SDK — a consumer repo, not a sample — wants the same thing the samples
+get: edit the framework, rebuild the app, see it. It can have that, and the mechanism is the one the
+samples already use rather than anything new. `_DevRootDir` is relative to where `Sdk.props` PHYSICALLY
+SITS, so importing the SDK by path from anywhere lands the probe inside the tree and dev mode turns on.
+
+Four things about this are not guessable, and each one was measured rather than reasoned about.
+
+**Dev mode reaches only the project that imports the SDK.** In a solution of a head plus libraries,
+switching the head alone gives you the worst half of the deal: the app RUNS against your working tree
+while the libraries still COMPILE against the pinned package, so the moment you change an API — the
+thing the loop exists for — the libraries compile clean and the app fails at run time with a missing
+member. Every project that references eQuantic.UI has to fork.
+
+**The property has to be set before the SDK import, so `Directory.Build.props` is too late for the
+head.** `Directory.Build.props` is imported by `Microsoft.NET.Sdk`'s own props, which the eQuantic SDK
+imports at its top — by the time it is read, the head's conditional `<Import>` has already been
+evaluated and skipped. This fails SILENTLY: you get released packages while believing you are on the
+tree, and you find out while debugging something else.
+
+**A shared props file imported by both the head and `Directory.Build.props` needs a sentinel**, or
+MSBuild raises `MSB4011` for the second import.
+
+**The released-package arm needs `global.json`.** Without `msbuild-sdks` pinning a version, the
+fallback fails with `MSB4236: The SDK could not be found` and a resolver message that does not mention
+the missing pin.
+
+The whole shape, four files:
+
+```xml
+<!-- EQuanticDev.props — the one definition, read by the head AND by Directory.Build.props -->
+<Project>
+    <PropertyGroup>
+        <_EqDevPropsImported>true</_EqDevPropsImported>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(EQuanticUIDevRoot)' == ''">
+        <_EqDevCandidate>$(MSBuildThisFileDirectory)../equantic-ui</_EqDevCandidate>
+        <EQuanticUIDevRoot Condition="Exists('$(_EqDevCandidate)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj')">$(_EqDevCandidate)</EQuanticUIDevRoot>
+    </PropertyGroup>
+</Project>
+```
+
+```xml
+<!-- Directory.Build.props -->
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)EQuanticDev.props" Condition="'$(_EqDevPropsImported)' != 'true'" />
+    ...
+</Project>
+```
+
+```xml
+<!-- The HEAD: a bare <Project>, because the Sdk attribute cannot carry a Condition -->
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)../../EQuanticDev.props" />
+
+    <Import Project="$(EQuanticUIDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.props" Condition="'$(EQuanticUIDevRoot)' != ''" />
+    <Import Project="Sdk.props" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EQuanticUIDevRoot)' == ''" />
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <Import Project="$(EQuanticUIDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.targets" Condition="'$(EQuanticUIDevRoot)' != ''" />
+    <Import Project="Sdk.targets" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EQuanticUIDevRoot)' == ''" />
+</Project>
+```
+
+```xml
+<!-- Every LIBRARY that references eQuantic.UI forks the same way -->
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup Condition="'$(EQuanticUIDevRoot)' == ''">
+        <PackageReference Include="eQuantic.UI.Primitives" Version="$(EQuanticUIVersion)" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(EQuanticUIDevRoot)' != ''">
+        <ProjectReference Include="$(EQuanticUIDevRoot)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj" />
+    </ItemGroup>
+</Project>
+```
+
+Check it took, rather than assuming — the failure is silent:
+
+```bash
+dotnet msbuild src/App/App.csproj -getProperty:IsEQuanticDevMode          # true
+dotnet msbuild src/Lib/Lib.csproj -t:ResolveReferences -getItem:ReferencePath | grep Primitives
+# → .../equantic-ui/src/eQuantic.UI.Primitives/bin/... and NOT ~/.nuget/packages/
+```
+
+What it costs: the first build compiles the whole framework from source, and a broken tree becomes a
+broken app build. The `Exists(...)` guard is what keeps CI and a clean clone on released packages.
 
 ## Consuming an unreleased SDK from local packages
 

@@ -172,8 +172,10 @@ O consumidor só precisa de:
 
 ## Desenvolver o framework: sem pacote nenhum
 
-Um build a partir da própria árvore do repositório — os samples, o site, um scaffold em teste — nunca
-passa por um pacote. O `Sdk.props` vê a árvore de código ao lado dele e troca cada `PackageReference`
+Um build a partir da própria árvore do repositório — os samples, um scaffold em teste — nunca
+passa por um pacote. (O site JÁ NÃO é um destes: o `equantic-web` consome pacotes publicados via
+`global.json`, como qualquer outro consumidor. A secção depois da próxima é como um repo fora desta
+árvore consegue o loop sem pacote mesmo assim.) O `Sdk.props` vê a árvore de código ao lado dele e troca cada `PackageReference`
 por um `ProjectReference`; o `Sdk.targets` executa o `eqc` e o `eqicon` que o grafo acabou de
 construir, e copia o `runtime.js` de `src/eQuantic.UI.Runtime/dist/index.js`. Não há feed local para
 encher, nem cache para limpar, nem passo de pack entre uma edição e o sample que a mostra:
@@ -185,6 +187,98 @@ dotnet build samples/DefaultUIDashboard
 O mecanismo — `IsEQuanticDevMode`, as arestas das ferramentas, `_EqSourceTree` — está descrito em
 [Arquitetura de pacotes](PackageArchitecture-pt-BR#cenário-de-desenvolvimento-árvore-de-código). A
 seção abaixo é para a OUTRA pergunta: a mudança sobrevive ao caminho real do consumidor?
+
+## O mesmo loop a partir de OUTRO repositório
+
+Uma app desenvolvida ao lado do SDK — um repo consumidor, não um sample — quer o mesmo que os samples
+têm: editar o framework, reconstruir a app, ver. Ela pode ter isso, e o mecanismo é o que os samples já
+usam, não algo novo. O `_DevRootDir` é relativo a onde o `Sdk.props` ESTÁ FISICAMENTE, portanto importar
+o SDK por caminho a partir de qualquer sítio faz a sonda cair dentro da árvore e liga o dev mode.
+
+Quatro coisas aqui não se adivinham, e cada uma foi medida em vez de deduzida.
+
+**O dev mode alcança só o projeto que importa o SDK.** Numa solução com um head e bibliotecas, trocar
+só o head dá a pior metade do negócio: a app CORRE contra a sua árvore de trabalho enquanto as
+bibliotecas ainda COMPILAM contra o pacote fixo. No momento em que você muda uma API — que é para isso
+que o loop existe — as bibliotecas compilam limpas e a app falha em runtime com um membro que não
+existe. Todo projeto que referencia eQuantic.UI tem de bifurcar.
+
+**A propriedade tem de estar definida ANTES do import do SDK, portanto o `Directory.Build.props` chega
+tarde demais para o head.** O `Directory.Build.props` é importado pelos props do próprio
+`Microsoft.NET.Sdk`, que o SDK do eQuantic importa no topo — quando ele é lido, o `<Import>`
+condicional do head já foi avaliado e saltado. Isto falha EM SILÊNCIO: você fica com os pacotes
+publicados a acreditar que está na árvore, e descobre enquanto depura outra coisa.
+
+**Um ficheiro de props partilhado, importado pelo head E pelo `Directory.Build.props`, precisa de uma
+sentinela**, senão o MSBuild levanta `MSB4011` no segundo import.
+
+**O braço dos pacotes publicados precisa de `global.json`.** Sem `msbuild-sdks` a fixar uma versão, o
+fallback morre com `MSB4236: The SDK could not be found` e uma mensagem de resolver que não menciona o
+pin em falta.
+
+A forma inteira, quatro ficheiros:
+
+```xml
+<!-- EQuanticDev.props — a definição única, lida pelo head E pelo Directory.Build.props -->
+<Project>
+    <PropertyGroup>
+        <_EqDevPropsImported>true</_EqDevPropsImported>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(EQuanticUIDevRoot)' == ''">
+        <_EqDevCandidate>$(MSBuildThisFileDirectory)../equantic-ui</_EqDevCandidate>
+        <EQuanticUIDevRoot Condition="Exists('$(_EqDevCandidate)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj')">$(_EqDevCandidate)</EQuanticUIDevRoot>
+    </PropertyGroup>
+</Project>
+```
+
+```xml
+<!-- Directory.Build.props -->
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)EQuanticDev.props" Condition="'$(_EqDevPropsImported)' != 'true'" />
+    ...
+</Project>
+```
+
+```xml
+<!-- O HEAD: um <Project> pelado, porque o atributo Sdk não aceita Condition -->
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)../../EQuanticDev.props" />
+
+    <Import Project="$(EQuanticUIDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.props" Condition="'$(EQuanticUIDevRoot)' != ''" />
+    <Import Project="Sdk.props" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EQuanticUIDevRoot)' == ''" />
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <Import Project="$(EQuanticUIDevRoot)/src/eQuantic.UI.Sdk.Native/Sdk/Sdk.targets" Condition="'$(EQuanticUIDevRoot)' != ''" />
+    <Import Project="Sdk.targets" Sdk="eQuantic.UI.Sdk.Native"                        Condition="'$(EQuanticUIDevRoot)' == ''" />
+</Project>
+```
+
+```xml
+<!-- Toda BIBLIOTECA que referencia eQuantic.UI bifurca do mesmo jeito -->
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup Condition="'$(EQuanticUIDevRoot)' == ''">
+        <PackageReference Include="eQuantic.UI.Primitives" Version="$(EQuanticUIVersion)" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(EQuanticUIDevRoot)' != ''">
+        <ProjectReference Include="$(EQuanticUIDevRoot)/src/eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj" />
+    </ItemGroup>
+</Project>
+```
+
+Confira que pegou, em vez de assumir — a falha é silenciosa:
+
+```bash
+dotnet msbuild src/App/App.csproj -getProperty:IsEQuanticDevMode          # true
+dotnet msbuild src/Lib/Lib.csproj -t:ResolveReferences -getItem:ReferencePath | grep Primitives
+# → .../equantic-ui/src/eQuantic.UI.Primitives/bin/... e NÃO ~/.nuget/packages/
+```
+
+O que custa: o primeiro build compila o framework inteiro a partir do código, e uma árvore partida
+passa a ser um build de app partido. A guarda `Exists(...)` é o que mantém a CI e um clone limpo nos
+pacotes publicados.
 
 ## Consumir um SDK não lançado a partir de pacotes locais
 

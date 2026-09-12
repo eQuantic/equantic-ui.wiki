@@ -160,6 +160,24 @@ reach the bottom of its own bar.
 
 **macOS** (`eQuantic.UI.Native.Shell.MacOS`): an NSWindow hosting a CAMetalLayer, **zero third-party packages**, just slim typed `objc_msgSend` AppKit bindings. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8_sRGB for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll/keyboard events route into the ordinary input pipeline, so press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Try it: `dotnet run --project samples/PhotonDesktop`. Two headless modes need no window at all: `--Photon:MaxFrames 120` presents that many frames and exits, and **`--Photon:ScreenshotPath out.png`** (with `--Photon:Mode Dark` for the other palette) renders ONE settled frame through the reference backend with the same CoreText metrics. That is the CI screenshot step, and the way a fidelity pass against a design handoff is checked. Calling `Run()` off the main thread says so in .NET terms instead of dying inside AppKit. Resize the window freely: the host adopts the viewport with all state intact.
 
+**Neither headless mode tells you the app worked, and that is worth understanding before you build a
+check on one.** A component that throws is CONTAINED — its subtree is replaced by a small red
+surface and the app carries on, which is what a shipped app should do. Every automated signal sides
+with the containment: the frames are presented, the exit code is zero, and the accessibility count
+goes UP, because the containment surface has text of its own. A consumer had "frames presented and
+exit 0" written down as the check that catches a black window, and discovered an app whose entire
+title bar threw on every frame passing all of it.
+
+So the frame summary names what was contained:
+
+    [photon] frames presented: 6 — CONTAINED: TitleBar
+
+Names, not a count: a component that throws throws on every frame, so a count reports the frame rate
+and buries the one fact worth having. It prints on both headless modes, and
+`--Photon:StrictRender true` makes the process exit non-zero while anything is contained — off by
+default, because containment is right in a shipped app and an exit code is not where a user hears
+about it, and on for a self-test or a CI gate, where the opposite is true.
+
 **iOS** (`eQuantic.UI.Native.Shell.iOS`): `PhotonApp.Run` is the entry point; the same engine presents through Metal.
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): the app provides `CreateApp` (no `Main`); presentation goes through **Vulkan** (the Reference backend is the fallback).

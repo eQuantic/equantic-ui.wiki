@@ -161,6 +161,25 @@ para alcançar o fundo da própria barra.
 
 **macOS** (`eQuantic.UI.Native.Shell.MacOS`): uma NSWindow hospedando uma CAMetalLayer, **zero pacotes de terceiros**, apenas bindings finos e tipados de `objc_msgSend` para o AppKit. O backend Metal codifica cada frame direto no drawable da camada (cache de pipeline por formato de pixel, BGRA8_sRGB para janelas); o `PhotonHost.RenderScale` rasteriza em `backingScaleFactor` enquanto layout/entrada ficam em dp (retina). Eventos de mouse/rolagem/teclado do SO entram no pipeline de entrada comum, então os visuais de toque, os diffs de hover e os menus ancorados se comportam exatamente como nos testes. Texto San Francisco de verdade e ícones de pacote de verdade renderizam na tela. Experimente: `dotnet run --project samples/PhotonDesktop`. Dois modos sem tela não precisam de janela nenhuma: `--Photon:MaxFrames 120` apresenta essa quantidade de frames e sai, e **`--Photon:ScreenshotPath out.png`** (com `--Photon:Mode Dark` para a outra paleta) renderiza UM frame assentado pelo backend de referência com as mesmas métricas do CoreText. Esse é o passo de screenshot do CI, e o jeito de conferir uma passada de fidelidade contra um handoff de design. Chamar `Run()` fora da thread principal diz isso em termos de .NET, em vez de morrer dentro do AppKit. Redimensione a janela à vontade: o host adota o viewport com todo o estado intacto.
 
+**Nenhum dos dois modos sem tela diz que a app funcionou, e vale entender isso antes de montar uma
+verificação em cima de um deles.** Um componente que rebenta é CONTIDO — a subárvore dele é
+substituída por uma superfície vermelha pequena e a app segue, que é o que uma app publicada deve
+fazer. Todo sinal automatizado fica do lado da contenção: os frames são apresentados, o código de
+saída é zero, e a contagem de acessibilidade SOBE, porque a superfície de contenção tem texto
+próprio. Um consumidor tinha "frames apresentados e exit 0" escrito como a verificação que apanha uma
+janela preta, e descobriu uma app cuja barra de título inteira rebentava em todo frame a passar em
+tudo isso.
+
+Por isso o resumo de frames nomeia o que foi contido:
+
+    [photon] frames presented: 6 — CONTAINED: TitleBar
+
+Nomes, não contagem: um componente que rebenta rebenta em todo frame, portanto uma contagem reporta a
+taxa de frames e enterra o único facto que interessa. Sai nos dois modos sem tela, e o
+`--Photon:StrictRender true` faz o processo sair diferente de zero enquanto algo estiver contido —
+desligado por omissão, porque conter é o certo numa app publicada e o código de saída não é onde um
+utilizador fica a saber disso, e ligado para um self-test ou um portão de CI, onde é o contrário.
+
 **iOS** (`eQuantic.UI.Native.Shell.iOS`): o `PhotonApp.Run` é o ponto de entrada; o mesmo motor apresenta pelo Metal.
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): o app fornece o `CreateApp` (sem `Main`); a apresentação vai pelo **Vulkan** (o backend Reference é o fallback).

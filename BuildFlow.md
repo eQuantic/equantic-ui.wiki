@@ -279,6 +279,12 @@ dotnet msbuild src/Lib/Lib.csproj -t:ResolveReferences -getItem:ReferencePath | 
 What it costs: the first build compiles the whole framework from source, and a broken tree becomes a
 broken app build. The `Exists(...)` guard is what keeps CI and a clean clone on released packages.
 
+**Adding your own project to your own solution can drag this repo into it.** `dotnet sln add` reads
+the csproj, sees the dev-mode `ProjectReference`s and pulls `eQuantic.UI.Primitives`, `Components`
+and the icon pack into YOUR `.sln`. Harmless until someone builds the fallback arm, where those
+paths do not exist and the solution stops loading. Check the `.sln` after adding a project, or add
+with `--in-root` and keep the references out.
+
 ## Consuming an unreleased SDK from local packages
 
 *Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="GetDirectories('$(_NuGetCache)', 'equantic.*')" src="Directory.Build.targets" -->

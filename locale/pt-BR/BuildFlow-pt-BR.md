@@ -280,6 +280,12 @@ O que custa: o primeiro build compila o framework inteiro a partir do código, e
 passa a ser um build de app partido. A guarda `Exists(...)` é o que mantém a CI e um clone limpo nos
 pacotes publicados.
 
+**Acrescentar o seu próprio projeto à sua própria solução pode arrastar este repo para dentro dela.**
+O `dotnet sln add` lê o csproj, vê os `ProjectReference` do dev mode e puxa o `eQuantic.UI.Primitives`,
+o `Components` e o pack de ícones para o SEU `.sln`. Inofensivo até alguém construir o braço de
+fallback, onde esses caminhos não existem e a solução deixa de abrir. Confira o `.sln` depois de
+acrescentar um projeto.
+
 ## Consumir um SDK não lançado a partir de pacotes locais
 
 *Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="GetDirectories('$(_NuGetCache)', 'equantic.*')" src="Directory.Build.targets" -->

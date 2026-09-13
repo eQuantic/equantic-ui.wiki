@@ -60,3 +60,60 @@ Pseudo-states lower to pseudo-variant atomic rules (`:hover`/`:focus-visible`, z
 One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale, elevation specs, disabled opacity), selected via `AddUI(...).UseTheme(...)` and bridged SSR→client.
 
 **Switching light/dark at run time is a SERVICE**: `IThemeController` (`Mode` + `Apply`) is taken through a constructor like any capability, and the component never learns which target answered. The native runner repaints the window against the other palette, the browser flips one `color-scheme` declaration (the whole web palette is authored as `light-dark()` pairs, so the swap costs no re-render). `ITextClipboard` is offered the same way for a page's own Copy button. Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3: `MaterialTheme.Instance` baseline or `FromSeed(color)` dynamic color via a CAM16/HCT port validated against Google's values). Shape is theme-driven; the same component tree rebrands with one line.
+
+## Naming a typeface
+
+*Since **0.2.0-preview.51***  <!-- eq:since 0.2.0-preview.51 symbol="string? Family" src="src/eQuantic.UI.Primitives" -->
+
+A theme names the faces it sets text in. Before this the vocabulary had no face at all and every
+target rendered the system's, so a design drawn against a brand typeface could not be built — nothing
+failed and nothing warned, the app simply came out in a different typeface.
+
+Two properties, because they answer different questions. `TypeStyle.Family` is per ROLE, so a theme
+can set headings in one face and body in another. `IAppTheme.MonoFamily` is the CODE face, and it has
+to be separate: `Mono` is a per-NODE property — a branch name is monospaced and the word beside it is
+not, both `TypeRole.Caption` — so a role can never tell you which text wanted the other face.
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public TypeStyle Type(TypeRole role) => inner.Type(role) with { Family = "IBM Plex Sans" };
+    public string? MonoFamily => "JetBrains Mono";
+    // …the rest delegates to inner
+}
+```
+
+A `Text` may also name one for itself, and specificity wins the way it does everywhere else here: a
+style that NAMES a family keeps it, and only an unnamed monospaced style takes the theme's code face.
+
+```csharp
+Text("git log", TypeRole.Caption, mono: true)                     // takes MonoFamily
+Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = "Fira Code", Mono = true } }
+```
+
+### A face that is not there is REPORTED
+
+Every text engine substitutes for an unknown family rather than refusing — CoreText, DirectWrite and
+Android all do — so a brand face the machine lacks would otherwise be a silent difference between the
+design and the running app. Photon names it on the line the frame summary already uses, on all four
+shells:
+
+```
+[photon] screenshot: out.png — FACE NOT FOUND: IBM Plex Sans
+```
+
+The web needs no report and gets none: the lowering quotes the named face in front of the stack the
+page would have used anyway, so an unavailable family lands on the document's own font rather than on
+the browser's guess. Naming what to fall back TO is the one thing CSS does better here.
+
+**This does not make a face available.** Registering a font the system has never seen is a separate
+piece and does not exist yet; until it does, a family only resolves if it is installed.
+
+### What a family may be spelled with
+
+A family name is the only free-form text in the style pipeline, and it lands inside a `<style>`
+element and inside JSON in a `<script>` element. Quoting is not a defence there — neither a CSS
+string nor a JSON string neutralises `</style>` or `</script>` for the HTML parser — so a family is
+CHECKED rather than escaped: Unicode letters and digits, space, and `-`, `_`, `.`, `+`. A CJK or
+Cyrillic family passes; anything that means something to CSS, JSON or HTML does not, and a rejected
+name is reported as a face this run asked for and did not get rather than dropped in silence.

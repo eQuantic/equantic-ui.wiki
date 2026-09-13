@@ -8,7 +8,84 @@ one-line answer to each.
 Every entry here was met by a real app upgrading, not derived from a changelog. A break that cost
 somebody an hour and was never written down costs the next person the same hour.
 
+Each entry opens with **what got simpler**, because a page that only lists breakage never says
+whether the upgrade was worth taking.
+
 ---
+
+## To 0.2.0-preview.51
+
+**What got simpler.** A brand typeface is one property on your theme (`TypeStyle.Family` per role,
+`IAppTheme.MonoFamily` for code) instead of a `StyleOverride` at every call site, and a face the
+machine lacks is NAMED on the run line instead of silently substituted. `Text.Align` works on Photon,
+so centred text no longer needs a box around it. A laid-out node knows its `Parent`, so "where am I"
+stops being a parsed path string. And two mysteries became build errors with remedies: one that
+only ever appeared at hydration (`EQ2010`), and one that named a generated file you had never seen
+(`EQ3006`, an adopting app that kept its own `Main`).
+
+Nothing was renamed. One member changed shape. Five behaviours changed under code that still
+compiles, and a compiler cannot help you with those, so each says how to find it.
+
+### `LayoutNode.Children` is read-only — the only source break
+
+```csharp
+public IReadOnlyList<LayoutNode> Children { get; }   // was List<LayoutNode>
+```
+
+`node.Children.Add(child)` no longer compiles. Every laid-out node now carries `Parent`, recursively
+to the root, and attaching is the engine's job so the link cannot be forgotten. Reading is unchanged,
+and `foreach (var child in node)` — iterating the NODE, not the list — allocates nothing on the
+per-frame paths.
+
+### `EQ2010` — a host-only symbol named from a component
+
+A component calling `FaceName.Usable(...)` or reading `FaceResolution.Unresolved` used to compile,
+emit, and die at hydration on "does not provide an export named" while SSR kept answering 200. It is
+a build error now. Move the call to a `[ServerAction]`, a `[ServerOnly]` class, or a realizer. The
+fence is per SYMBOL, so `FaceName.IsWellFormed` still crosses while `Usable` does not.
+
+### A Mac in dark mode opens the app in dark mode
+
+`PhotonOptions.Mode = null` has documented "follows the system" since it existed, and the macOS shell
+answered Light unconditionally — the one target of four that did not honour it.
+
+**How you find it:** open your app on a Mac with dark mode on. If you were relying on the old
+behaviour, say so with `Mode = ThemeMode.Light` rather than relying on a bug.
+
+### Photon honours `Text.Align`
+
+All three text services cut their raster tight to the longest line and drew every line at x=0, so
+`Text.Align` had nowhere to go and was dropped.
+
+**How you find it:** any `Text` that set `Align` and looked left-aligned on Photon now moves. A Row
+or a hand-placed box you added to work around it will now double-centre.
+
+### A regional culture falls back through its parent
+
+The client's flat string catalogue was folded from the NEUTRAL culture alone, so `pt-BR` skipped
+`pt`: a key translated once in `Strings.pt.resx` came back in ENGLISH on the client while the server
+rendered it in Portuguese.
+
+**How you find it:** a regional culture whose parent carries translations shows more of them now. Keys
+you copied down into the regional `.resx` to work around this are now redundant rather than wrong.
+
+### `Variant.Link` carries its ink in `Base` and `Pressed`
+
+The theme had both transparent with the ink in `OnBase`, and the pressed ink did not exist at all, so
+the pressed-text swap `Button` defers had nothing to swap to. A custom theme or realizer reading
+`Colors(Variant.Link).Base` now gets a colour. Nothing FILLS a Link, so the ink sits there without
+painting a rectangle — what a Link never has is a fill, and that is the `Subtle` slot.
+
+### Web styling: the role styles the class, the node styles the element
+
+The face, the slant, the mono stack and a code role's white-space moved from inline styles into the
+`.eq-type-*` class. The client's lowering cannot read the theme's type scale, so a role property
+emitted inline by SSR was dropped on the first re-render — a hydration mismatch, not a cosmetic one.
+
+**How you find it:** hand-written CSS overriding an inline `font-family`, `font-style` or
+`white-space` on our text now competes with a class instead of an inline style, so it wins where it
+used to lose. Entry controls take their face from `.eq-entry.eq-type-*` rather than an inline
+`font-family: inherit`.
 
 ## To 0.2.0-preview.50
 

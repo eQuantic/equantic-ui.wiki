@@ -121,3 +121,64 @@ implementações acompanham: **PhotonTheme** (o padrão) e **MaterialTheme** (Ma
 baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port CAM16/HCT validado
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
+
+## Nomear um tipo de letra
+
+*Desde **0.2.0-preview.51***  <!-- eq:since 0.2.0-preview.51 symbol="string? Family" src="src/eQuantic.UI.Primitives" -->
+
+Um tema nomeia as faces em que compõe o texto. Antes disto o vocabulário não tinha face nenhuma e
+todos os alvos desenhavam a do sistema, portanto um design feito sobre um tipo de letra de marca não
+era construível — nada falhava e nada avisava, a aplicação simplesmente saía noutro tipo de letra.
+
+Duas propriedades, porque respondem a perguntas diferentes. `TypeStyle.Family` é por PAPEL, logo um
+tema pode compor títulos numa face e corpo noutra. `IAppTheme.MonoFamily` é a face de CÓDIGO, e tem
+de ser separada: `Mono` é uma propriedade por NÓ — um nome de branch é monoespaçado e a palavra ao
+lado não é, ambos `TypeRole.Caption` — por isso um papel nunca consegue dizer que texto queria a
+outra face.
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public TypeStyle Type(TypeRole role) => inner.Type(role) with { Family = "IBM Plex Sans" };
+    public string? MonoFamily => "JetBrains Mono";
+    // …o resto delega para inner
+}
+```
+
+Um `Text` também pode nomear a sua, e a especificidade ganha como ganha em todo o resto daqui: um
+estilo que NOMEIA uma família fica com ela, e só um estilo monoespaçado sem nome recebe a face de
+código do tema.
+
+```csharp
+Text("git log", TypeRole.Caption, mono: true)                     // recebe MonoFamily
+Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = "Fira Code", Mono = true } }
+```
+
+### Uma face que não existe é REPORTADA
+
+Todo motor de texto substitui uma família desconhecida em vez de recusar — CoreText, DirectWrite e
+Android, todos — portanto uma face de marca que a máquina não tem seria uma diferença silenciosa
+entre o design e a aplicação a correr. O Photon nomeia-a na linha que o resumo do frame já usa, nos
+quatro shells:
+
+```
+[photon] screenshot: out.png — FACE NOT FOUND: IBM Plex Sans
+```
+
+A web não precisa de relatório e não o tem: o lowering cita a face nomeada à frente da pilha que a
+página usaria de qualquer forma, logo uma família indisponível cai no próprio tipo de letra do
+documento e não no palpite do browser. Nomear PARA ONDE cair é a única coisa que o CSS faz melhor
+aqui.
+
+**Isto não torna uma face disponível.** Registar um tipo de letra que o sistema nunca viu é uma peça
+à parte e ainda não existe; até lá, uma família só resolve se estiver instalada.
+
+### Com o que se pode escrever uma família
+
+O nome de uma família é o único texto livre no pipeline de estilo, e aterra dentro de um elemento
+`<style>` e dentro de JSON num elemento `<script>`. Aspas não são defesa nenhuma aí — nem uma string
+CSS nem uma string JSON neutralizam `</style>` ou `</script>` para o PARSER de HTML — por isso uma
+família é VERIFICADA em vez de escapada: letras e dígitos Unicode, espaço, e `-`, `_`, `.`, `+`. Uma
+família CJK ou cirílica passa; o que significa algo para CSS, JSON ou HTML não passa, e um nome
+recusado é reportado como uma face que esta execução pediu e não obteve, em vez de desaparecer em
+silêncio.

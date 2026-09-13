@@ -8,7 +8,89 @@ encontrar e a resposta de uma linha para cada um.
 Cada entrada aqui foi encontrada por uma app real ao atualizar, não derivada de um changelog. Uma
 quebra que custou uma hora a alguém e nunca foi escrita custa a mesma hora à próxima pessoa.
 
+Cada entrada abre com **o que ficou mais simples**, porque uma página que só lista quebras nunca diz
+se valeu a pena atualizar.
+
 ---
+
+## Para 0.2.0-preview.51
+
+**O que ficou mais simples.** Um tipo de letra de marca é uma propriedade no seu tema
+(`TypeStyle.Family` por papel, `IAppTheme.MonoFamily` para código) em vez de um `StyleOverride` em
+cada chamada, e uma face que a máquina não tem é NOMEADA na linha da execução em vez de substituída
+em silêncio. O `Text.Align` funciona no Photon, logo texto centrado deixa de precisar de uma caixa
+à volta. Um nó disposto conhece o seu `Parent`, logo "onde estou" deixa de ser uma string de caminho
+a ser interpretada. E dois mistérios passam a erros de build com remédio: um que só aparecia na
+hidratação (`EQ2010`) e um que nomeava um ficheiro gerado que você nunca tinha visto (`EQ3006`, uma
+app a adotar o SDK que manteve o seu próprio `Main`).
+
+Nada foi renomeado. Um membro mudou de forma. Cinco comportamentos mudaram debaixo de código que
+continua a compilar, e o compilador não ajuda em nenhum deles — por isso cada um diz como o
+encontrar.
+
+### `LayoutNode.Children` é só de leitura — a única quebra de código
+
+```csharp
+public IReadOnlyList<LayoutNode> Children { get; }   // era List<LayoutNode>
+```
+
+`node.Children.Add(child)` deixa de compilar. Todo nó disposto carrega agora `Parent`, recursivamente
+até à raiz, e anexar é trabalho do motor para que a ligação não possa ser esquecida. Ler não mudou, e
+`foreach (var child in node)` — iterar o NÓ, não a lista — não aloca nada nos caminhos por frame.
+
+### `EQ2010` — um símbolo de host nomeado num componente
+
+Um componente que chamasse `FaceName.Usable(...)` ou lesse `FaceResolution.Unresolved` compilava,
+emitia, e morria na hidratação com "does not provide an export named" enquanto o SSR continuava a
+responder 200. Agora é erro de build. Mova a chamada para um `[ServerAction]`, uma classe
+`[ServerOnly]` ou um realizer. A cerca é por SÍMBOLO, portanto `FaceName.IsWellFormed` continua a
+atravessar e `Usable` não.
+
+### Um Mac em modo escuro abre a app em modo escuro
+
+`PhotonOptions.Mode = null` documenta "segue o sistema" desde que existe, e o shell do macOS
+respondia Light incondicionalmente — o único alvo de quatro que não honrava isso.
+
+**Como encontrar:** abra a sua app num Mac com modo escuro ligado. Se dependia do comportamento
+antigo, diga-o com `Mode = ThemeMode.Light` em vez de depender de um defeito.
+
+### O Photon honra o `Text.Align`
+
+Os três serviços de texto cortavam o raster justo à linha mais longa e desenhavam cada linha em x=0,
+portanto o `Text.Align` não tinha para onde ir e era descartado.
+
+**Como encontrar:** qualquer `Text` que definia `Align` e parecia alinhado à esquerda no Photon
+move-se agora. Um Row ou uma caixa posicionada à mão que tenha acrescentado para contornar isto
+passa a centrar duas vezes.
+
+### Uma cultura regional cai pelo PAI
+
+O catálogo plano de strings do cliente era dobrado apenas a partir da cultura NEUTRA, logo `pt-BR`
+saltava o `pt`: uma chave traduzida uma vez em `Strings.pt.resx` voltava em INGLÊS no cliente
+enquanto o servidor a renderizava em português.
+
+**Como encontrar:** uma cultura regional cujo pai carrega traduções mostra mais delas agora. As
+chaves que copiou para o `.resx` regional para contornar isto ficam redundantes, não erradas.
+
+### `Variant.Link` carrega a tinta em `Base` e `Pressed`
+
+O tema tinha ambos transparentes com a tinta em `OnBase`, e a tinta de pressionado não existia de
+todo — portanto a troca de texto pressionado que o `Button` delega não tinha para onde trocar. Um
+tema ou realizer próprio que leia `Colors(Variant.Link).Base` recebe agora uma cor. Nada PREENCHE um
+Link, logo a tinta fica ali sem pintar retângulo nenhum — o que um Link nunca tem é preenchimento, e
+esse é o slot `Subtle`.
+
+### Estilo web: o papel estiliza a classe, o nó estiliza o elemento
+
+A face, a inclinação, a pilha monoespaçada e o white-space de um papel de código saíram dos estilos
+inline para a classe `.eq-type-*`. O lowering do cliente não consegue ler a escala tipográfica do
+tema, portanto uma propriedade de papel emitida inline pelo SSR era descartada no primeiro
+re-render — uma discrepância de hidratação, não um detalhe cosmético.
+
+**Como encontrar:** CSS escrito à mão que sobrepunha um `font-family`, `font-style` ou `white-space`
+inline no nosso texto compete agora com uma classe em vez de um estilo inline, portanto ganha onde
+antes perdia. Os controlos de entrada recebem a face por `.eq-entry.eq-type-*` em vez de um
+`font-family: inherit` inline.
 
 ## Para 0.2.0-preview.50
 

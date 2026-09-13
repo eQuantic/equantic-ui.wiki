@@ -13,6 +13,38 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.52
+
+**What got simpler.** One thing you can stop working around: a bookmark link lands in the same place
+whether the reader followed it inside your app or pasted it into a fresh tab. If you had a scroll
+nudge of your own in front of that, it can go.
+
+**Nothing breaks.** No API moved, nothing was renamed, and there is no behaviour here you have to go
+looking for — the one change is a fix you would have noticed as a reader.
+
+### A cold load with a fragment lands where a warm one does
+
+Opening a link like `/privacy#rights` in a fresh tab left the target UNDER the sticky header, while
+navigating to the same fragment from inside the app landed it correctly. That pairing is the whole
+diagnosis: `scroll-margin-top` reading the measured chrome height was right, and only the ORDER was
+wrong.
+
+The chrome is measured after a render pass, so on a cold load the browser has already jumped with
+the height still unknown. A correction existed for exactly that and had one chance, which it spent on
+the MEASUREMENT rather than the correction — and because the browser re-runs its jump as late content
+settles the layout, that measurement often landed while the target was still far down the page.
+Nothing to correct, chance gone.
+
+It now spends the chance on the correction, and books a second one on the document's own `load`,
+re-measuring the chrome then rather than trusting the number that booked it — a bar that wraps, or
+grows with a late webfont, is taller at `load` than at first paint.
+
+**How you find it:** open a bookmark link into a long page in a fresh tab, with a sticky header on
+that page. The section heading used to sit behind the header; now it sits below it.
+
+**Nothing to change in your code.** If you added a scroll nudge to work around this, it is redundant
+rather than wrong.
+
 ## To 0.2.0-preview.51
 
 **What got simpler.** A brand typeface is one property on your theme (`TypeStyle.Family` per role,

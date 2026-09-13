@@ -13,6 +13,38 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.52
+
+**O que ficou mais simples.** Uma coisa que pode deixar de contornar: um link de marcador aterra no
+mesmo sítio quer o leitor o tenha seguido dentro da sua app, quer o tenha colado num separador novo.
+Se tinha um empurrãozinho de scroll próprio à frente disso, pode sair.
+
+**Nada quebra.** Nenhuma API se mexeu, nada foi renomeado, e não há aqui comportamento nenhum que
+tenha de ir procurar — a única mudança é uma correcção que teria notado como leitor.
+
+### Um carregamento a frio com fragmento aterra onde um quente aterra
+
+Abrir um link como `/privacy#rights` num separador novo deixava o alvo DEBAIXO do cabeçalho fixo,
+enquanto navegar para o mesmo fragmento de dentro da app o punha no sítio certo. Esse par é o
+diagnóstico inteiro: o `scroll-margin-top` a ler a altura medida da barra estava certo, e só a ORDEM
+estava errada.
+
+A barra é medida depois de um passe de render, portanto num carregamento a frio o browser já saltou
+com a altura ainda por saber. Existia uma correcção exatamente para isso, com uma oportunidade só,
+que era gasta na MEDIÇÃO e não na correcção — e como o browser volta a correr o salto à medida que
+conteúdo tardio assenta o layout, essa medição aterrava muitas vezes com o alvo ainda lá em baixo.
+Nada a corrigir, oportunidade perdida.
+
+Agora gasta a oportunidade na correcção, e marca uma segunda no próprio `load` do documento, medindo
+a barra aí em vez de confiar no número que marcou a segunda volta — uma barra que quebra de linha, ou
+que cresce com uma webfont tardia, é mais alta no `load` do que na primeira pintura.
+
+**Como encontrar:** abra um link de marcador para uma página longa num separador novo, com cabeçalho
+fixo nessa página. O título da secção ficava atrás do cabeçalho; agora fica por baixo dele.
+
+**Nada a mudar no seu código.** Se acrescentou um empurrão de scroll para contornar isto, fica
+redundante, não errado.
+
 ## Para 0.2.0-preview.51
 
 **O que ficou mais simples.** Um tipo de letra de marca é uma propriedade no seu tema

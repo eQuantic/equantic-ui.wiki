@@ -43,7 +43,7 @@ nada o faz. São os códigos que encolhem conforme o compilador cresce.
 | `EQ1005` | Dois tipos dividem o mesmo nome de arquivo do twin — o mesmo nome duas vezes, ou dois nomes que diferem só em maiúsculas (um arquivo só no Windows e no macOS). Os twins seriam UM arquivo e o segundo sobrescreveria o primeiro. | Renomeie um dos tipos. |
 | `EQ1006` | *(aviso)* Um tipo está declarado em mais de um lugar e o eqc emite um módulo por declaração, então o twin fica só com os membros da primeira. | Junte numa declaração só, ou mantenha juntos os membros que um componente usa. Inofensivo quando as outras metades são server-only, e é por isso que não para a build. |
 
-## EQ2001–EQ2009 — o construto não atravessa
+## EQ2001–EQ2010 — o construto não atravessa
 
 Não é lacuna: não há equivalente no browser, ou a tradução teria de ser um palpite. Estes não
 encolhem com trabalho no compilador — são o formato do alvo.
@@ -59,6 +59,7 @@ encolhem com trabalho no compilador — são o formato do alvo.
 | `EQ2007` | Um argumento `with(…)` de collection expression além da dica de capacidade — um array ou `Set` de JS não recebe comparador no construtor. | Remova o argumento, ou construa a coleção explicitamente. |
 | `EQ2008` | Query syntax com `join`, `let`, um segundo `from` ou `into` — a tradução em C# passa por identificadores transparentes gerados pelo compilador. Também as formas cercadas de inicializador. | Reescreva em method syntax, onde todo operador é suportado. |
 | `EQ2009` | Um componente declarado mais de uma vez num arquivo (declarações parciais). O eqc emite um módulo por declaração e não sabe fundi-las. | Junte os membros numa declaração só. |
+| `EQ2010` | Um símbolo que o framework mantém no HOST — um tipo ou um único membro marcado `[ServerOnly]` — nomeado a partir de código do cliente. O runtime não traz gêmeo, portanto a referência compilaria, seria emitida e falharia na hidratação com "does not provide an export named", enquanto o SSR continuava a responder 200. | Chame-o de código de servidor: um `[ServerAction]`, uma classe `[ServerOnly]` ou um realizador. Nunca do `Build` de um componente. Ao contrário do `EQ2004`, isto é uma DECISÃO e não uma lacuna — acrescentar uma estratégia não é a resposta. |
 
 ## EQ2100–EQ2101 — templates resx
 

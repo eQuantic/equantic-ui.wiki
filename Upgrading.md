@@ -13,6 +13,82 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.53
+
+**What got simpler.** A brand code face works for the theme that has one — `IAppTheme.MonoFamily`
+shipped in `.51` and was inert for exactly the themes it was built for, so if you named the face at
+every call site to work around that, you can stop. A bookmark link lands in the same place cold and
+warm. A spreadsheet exists in the server's HTML. And the native layout engine carries no mutable
+state, which changes nothing you write and a good deal of what anyone reading it has to hold.
+
+**Nothing breaks.** No API moved, nothing was renamed, and the one source change is inside the
+native layout track whose only caller is the SDK itself.
+
+### A role's face is a default, not a choice
+
+`MonoFamily` did nothing for the normal way of branding type:
+
+```csharp
+public TypeStyle Type(TypeRole role) => Base.Type(role) with { Family = "IBM Plex Sans" };
+```
+
+Every role names a face, so the theme's code face always found `Family` already set and stepped
+aside on the rule that a style which NAMES a family keeps it. Nothing about that family was chosen
+for the text in question — it came from the ROLE. So the feature worked for a theme that leaves
+`Family` null and was inert for one that does not, which is backwards.
+
+**What changes for you:** if you named the code face at each call site to work around this, those
+lines are now redundant rather than wrong.
+
+### A cold load with a fragment lands where a warm one does
+
+`.52` fixed this and the fix did not work. The measurement that explains it is worth keeping:
+
+```
+cold, loadEventEnd 1310 ms  →  correct
+warm, loadEventEnd   36 ms  →  wrong
+```
+
+**The faster the page, the more reliably it failed.** The `.52` correction took its one chance at
+`load`, and `load` can fire BEFORE the browser performs its fragment jump. A returning visitor is
+almost everyone, and was always in the broken column.
+
+It watches frames now, bounded by a budget once the document completes and by a wall clock whatever
+the page does — and it retires when the reader navigates, so it cannot follow them into another
+page.
+
+**Nothing to change in your code.** A scroll nudge you added to work around this is now redundant.
+
+### A spreadsheet exists in the server's HTML
+
+`SheetSurface` had no arm in the web realizer, so SSR wrote an empty `<span>` where the browser
+draws a grid. Since the day it shipped: a crawler never saw the data, a reader without scripts saw a
+hole. The server now writes the grid, its child, `role="grid"`, its name and a `tabindex`.
+
+`CodeSurface` is deliberately not included yet — the client appends a caret to every editor, so a
+server tree with only the child is one element short of what hydration expects, and that shape is a
+decision still to take.
+
+### A cut line ends one way
+
+`ITextMeasurer` has promised a trailing ellipsis since it was written, and a cut line ended four
+different ways. CoreText truncates in its own layout now, so the width reported includes the mark
+and the glyphs drawn are that same line.
+
+**How you find it:** a truncated label on macOS ends in `…` and measures a little wider than before,
+because a truncation runs to the character where a wrap stops at the last whole word. If you keep
+pixel goldens of your own over truncated native text, they move once. DirectWrite still cuts without
+a mark.
+
+### `LayoutConstraints`, if you host the layout engine
+
+Native layout only. `LayoutContext` no longer carries `IndeterminateWidth`, `IndeterminateHeight`,
+`StretchWidth` or `StretchHeight` — those are facts about what a parent offered a child, so they
+travel in the child's constraint. `LayoutEngine.Layout` gained an optional `rootStretch`.
+
+Behaviour-neutral and measured that way: the pixel goldens are untouched and allocation is eight
+bytes per frame LOWER on both paths, because the context object is four fields smaller.
+
 ## To 0.2.0-preview.52
 
 **What got simpler.** One thing you can stop working around: a bookmark link lands in the same place

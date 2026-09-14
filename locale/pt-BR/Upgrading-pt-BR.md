@@ -13,6 +13,86 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.53
+
+**O que ficou mais simples.** Uma face de código de marca funciona para o tema que a tem — o
+`IAppTheme.MonoFamily` saiu na `.51` e era inerte precisamente para os temas para que foi feito, por
+isso se nomeava a face em cada chamada para contornar isso, pode parar. Um link de marcador aterra no
+mesmo sítio a frio e a quente. Uma folha de cálculo existe no HTML do servidor. E o motor de layout
+nativo deixou de ter estado mutável, o que não muda nada do que você escreve e muda bastante do que
+quem o lê tem de segurar na cabeça.
+
+**Nada quebra.** Nenhuma API se mexeu, nada foi renomeado, e a única mudança de código é dentro do
+track de layout nativo, cujo único chamador é o próprio SDK.
+
+### A face de um papel é um valor por omissão, não uma escolha
+
+O `MonoFamily` não fazia nada para a forma normal de marcar tipografia:
+
+```csharp
+public TypeStyle Type(TypeRole role) => Base.Type(role) with { Family = "IBM Plex Sans" };
+```
+
+Todos os papéis nomeiam uma face, portanto a face de código do tema encontrava sempre a `Family` já
+preenchida e afastava-se, pela regra de que um estilo que NOMEIA uma família fica com ela. Só que
+nada naquela família tinha sido escolhido para aquele texto — veio do PAPEL. Logo a feature
+funcionava para um tema que deixa a `Family` nula e era inerte para um que não deixa, que é ao
+contrário.
+
+**O que muda para si:** se nomeou a face de código em cada chamada para contornar isto, essas linhas
+ficam redundantes, não erradas.
+
+### Um carregamento a frio com fragmento aterra onde um quente aterra
+
+A `.52` corrigiu isto e a correção não funcionou. A medição que o explica vale a pena guardar:
+
+```
+frio,  loadEventEnd 1310 ms  →  certo
+quente, loadEventEnd   36 ms  →  errado
+```
+
+**Quanto mais rápida a página, mais fiável a falha.** A correção da `.52` gastava a única
+oportunidade no `load`, e o `load` pode disparar ANTES de o browser fazer o salto do fragmento. Um
+visitante que volta é quase toda a gente, e estava sempre na coluna partida.
+
+Agora vigia frames, com limite de orçamento depois de o documento completar e um relógio de parede
+faça a página o que fizer — e reforma-se quando o leitor navega, para não o seguir para outra
+página.
+
+**Nada a mudar no seu código.** Um empurrão de scroll que tenha acrescentado para contornar isto
+fica redundante.
+
+### Uma folha de cálculo existe no HTML do servidor
+
+O `SheetSurface` não tinha braço no realizador web, portanto o SSR escrevia um `<span>` vazio onde o
+browser desenha uma grelha. Desde o dia em que saiu: um crawler nunca via os dados, um leitor sem
+scripts via um buraco. O servidor escreve agora a grelha, o filho, o `role="grid"`, o nome e um
+`tabindex`.
+
+O `CodeSurface` fica deliberadamente de fora por agora — o cliente acrescenta um caret a cada editor,
+portanto uma árvore de servidor só com o filho fica com um elemento a menos do que a hidratação
+espera, e essa forma é uma decisão ainda por tomar.
+
+### Uma linha cortada acaba de uma só maneira
+
+O `ITextMeasurer` promete reticências desde que foi escrito, e uma linha cortada acabava de quatro
+maneiras diferentes. O CoreText passa a truncar no próprio layout, portanto a largura reportada
+inclui a marca e os glifos desenhados são essa mesma linha.
+
+**Como encontrar:** uma etiqueta truncada no macOS acaba em `…` e mede um pouco mais que antes,
+porque uma truncagem vai até ao caráter onde uma quebra pára na última palavra inteira. Se guarda
+goldens de píxeis próprios sobre texto nativo truncado, eles mexem-se uma vez. O DirectWrite continua
+a cortar sem marca.
+
+### `LayoutConstraints`, se hospeda o motor de layout
+
+Só layout nativo. O `LayoutContext` deixou de carregar `IndeterminateWidth`, `IndeterminateHeight`,
+`StretchWidth` e `StretchHeight` — são factos sobre o que um pai ofereceu a um filho, portanto viajam
+na constraint do filho. O `LayoutEngine.Layout` ganhou um `rootStretch` opcional.
+
+Neutro em comportamento e medido assim: os goldens de píxeis intactos e a alocação oito bytes por
+frame MAIS BAIXA nos dois caminhos, porque o objeto de contexto tem menos quatro campos.
+
 ## Para 0.2.0-preview.52
 
 **O que ficou mais simples.** Uma coisa que pode deixar de contornar: um link de marcador aterra no

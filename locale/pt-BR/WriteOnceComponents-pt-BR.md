@@ -285,7 +285,7 @@ Um componente é um valor, então afirmar sobre o que ele renderiza custa um ass
 realizer web é público e os próprios testes do framework usam exatamente isto:
 
 ```csharp
-using eQuantic.UI.Core.Rendering;
+using eQuantic.UI.Primitives;
 using eQuantic.UI.Web;
 
 var html = HtmlRenderer.RenderNode(

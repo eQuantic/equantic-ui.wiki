@@ -184,7 +184,7 @@ on the wrong side of it.
 
 ## 2. The HTML Escape Hatch
 
-The low-level web layer (`eQuantic.UI.Core`) mirrors the DOM 1:1. Every `HtmlElement` exposes the
+The low-level web layer (`eQuantic.UI.Web`) mirrors the DOM 1:1. Every `HtmlElement` exposes the
 attributes the browser has:
 
 ```csharp
@@ -228,5 +228,4 @@ The framework neither generates nor processes that CSS; it is the app's own buil
 | Package                  | Purpose                                                                        |
 | :----------------------- | :----------------------------------------------------------------------------- |
 | **eQuantic.UI.Primitives** | Typed styles, design tokens, the abstract vocabulary: the styling source of truth. |
-| **eQuantic.UI.Core**     | The DOM-mirror layer: `HtmlElement`, `ClassName`, `HtmlStyle`, `DynamicElement`. |
-| **eQuantic.UI.Web**      | The web realizer + atomic style engine (`StyleAtomizer`) + generated stylesheet. |
+| **eQuantic.UI.Web**      | The web realizer + atomic style engine (`StyleAtomizer`) + generated stylesheet, and the DOM-mirror escape hatch: `HtmlElement`, `ClassName`, `HtmlStyle`, `DynamicElement`. |

@@ -2,13 +2,13 @@
 
 > 🌐 Esta página em: **[English](Forms)** · Português
 
-Um formulário no eQuantic.UI é um **modelo**, não um widget. Os valores, as flags, as regras, os
+Um formulário no eQuantic.UI é um **modelo**, não um controle. Os valores, as flags, as regras, os
 erros e o único submit que pode estar em voo vivem todos em `eQuantic.UI.Primitives`, lógica pura com
 zero dependências e **sem pixels**, e os componentes por cima só sabem qual dos dois é dono de quê.
 
 > **Por que uma camada de modelo?** Porque um formulário é quase todo aritmética sobre estado: se um
 > erro já pode ser mostrado, se há algo por salvar, se um segundo clique pode submeter de novo.
-> Costure isso num widget e só dá para testar clicando. Mantenha aqui e testa-se afirmando, e o
+> Costure isso num controle e só dá para testar clicando. Mantenha aqui e testa-se afirmando, e o
 > mesmo C# roda no servidor, no browser pelo gêmeo transpilado, e numa janela nativa.
 
 ---

@@ -55,27 +55,28 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 
 - [Getting Started](GettingStarted) - Three commands and no Node: install the template, create an app, run it. What the template gives you, and where to point a preview feed.
 
-### 📱 Native & Write-Once (Track N)
-
-- [Write-Once Components](WriteOnceComponents) - THE architecture: one vocabulary, two realizers, the same class on web and native.
-- [Declarative Surface](DeclarativeSurface) - Authoring without `new`: the factory surface, your own components joining it automatically, `[UiFactory]`, and the one sharp edge.
-- [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), Metal + Vulkan backends, the macOS/iOS/Android shells.
-- [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
-- [Capabilities](Capabilities) - Camera, location, photos, biometrics, network: services taken by constructor, realized per host, and null where the host has none.
-- [Storage](Storage) - One signature over each platform's own store (localStorage, NSUserDefaults, SharedPreferences) and why secrets are a separate type the browser cannot provide.
-- [Forms](Forms) - A form is a MODEL, not a widget: values, flags, rules, errors and the one in-flight submit live in Primitives, so the same C# runs on the server, in the browser twin and in a native window.
-- [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
-- [Markdown](Markdown) - Markdown rendered as the design system: one parser on every side (SSR, Photon, browser twin), themed by the app's own IAppTheme.
-- [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself, with no mermaid.js; ```mermaid fences in Markdown render natively.
-
 ### 🏗️ Architecture & Concepts
 
-- [Architecture Overview](Architecture) - DDD, CQRS, and the Clean Architecture philosophy in the UI.
+- [Architecture Overview](Architecture) - The map: one vocabulary, two kinds of target, the layers and the two pipelines, Server Actions, routing, and where to read next.
+- [Write-Once Components](WriteOnceComponents) - THE architecture: one vocabulary, two realizers, the same class on web and native.
+- [Declarative Surface](DeclarativeSurface) - Authoring without `new`: the factory surface, your own components joining it automatically, `[UiFactory]`, and the one sharp edge.
 - [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
 - [Components](Components) - The component catalog: actions, surfaces, navigation, overlays, the recycling ListView, the Spreadsheet grid.
 - [Styling](Styling) - Typed C# styling: one engine, atomic CSS on the web, GPU paint on native, plus the low-level HTML escape hatch.
 - [Localization](Localization) - Multi-language the .NET way: the shipped seams (SdkStrings, the Photon culture hand) and the Track L design.
 - [Analytics & GTM](Analytics) - Analytics as a capability the app takes by constructor, with Google Tag Manager as one installer rather than the interface.
+- [Architecture, measured](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) - The repository's `docs/` index: the architecture audit, the Flutter parity audit, the plans in flight.
+
+### 📱 Write-once features
+
+- [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text/icons (CoreText/CoreGraphics), Metal + Vulkan backends, the macOS/iOS/Android shells.
+- [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
+- [Capabilities](Capabilities) - Camera, location, photos, biometrics, network: services taken by constructor, realized per host, and null where the host has none.
+- [Storage](Storage) - One signature over each platform's own store (localStorage, NSUserDefaults, SharedPreferences) and why secrets are a separate type the browser cannot provide.
+- [Forms](Forms) - A form is a MODEL, not a control: values, flags, rules, errors and the one in-flight submit live in Primitives, so the same C# runs on the server, in the browser twin and in a native window.
+- [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for six languages, undo that thinks in words, and the controller behind every editing command.
+- [Markdown](Markdown) - Markdown rendered as the design system: one parser on every side (SSR, Photon, browser twin), themed by the app's own IAppTheme.
+- [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself, with no mermaid.js; ```mermaid fences in Markdown render natively.
 
 ### ⚙️ Compilation Engine
 

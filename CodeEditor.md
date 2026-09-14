@@ -11,7 +11,7 @@ run as GPU pixels on native and as DOM on the web.
 
 > **Why a model layer at all?** Because "an editor" is 90% arithmetic: which column a caret lands
 > on after ↓ through a short line, what Backspace does inside indentation, which brace matches
-> which. Wire that into a widget and it can only be tested by clicking. Keep it here and it is
+> which. Wire that into a control and it can only be tested by clicking. Keep it here and it is
 > tested by asserting.
 
 ---
@@ -128,7 +128,7 @@ other case. It returns how far the colours moved, so a caller can repaint just t
 ## The controller
 
 `CodeEditorController` is the editor's behaviour. An IDE drives it from its own key map, its own
-menu or its own language server; the widget is only what draws it.
+menu or its own language server; the component is only what draws it.
 
 ```csharp
 var editor = new CodeEditorController(text, CodeLanguages.CSharp);
@@ -225,7 +225,7 @@ new CodeBlock(source, "csharp")
 | `Inverse` | A dark slab in BOTH modes: code as a figure in documentation, not a control. |
 | `Highlighter` | Reuse one across frames so colouring stays incremental (an editor does; a snippet does not need to). |
 | `Size` | The code's own size; the gutter follows it. |
-| `Standalone` | Whether the block is the whole widget (its own slab, its own viewport) or bare content something outside frames and scrolls. Default true; `CodeEditor` sets it false. |
+| `Standalone` | Whether the block is the whole component (its own slab, its own viewport) or bare content something outside frames and scrolls. Default true; `CodeEditor` sets it false. |
 | `ViewportWidth` | How wide the viewport turned out to be, handed back from layout. The content is never narrower than this and never wider than it needs to be. |
 
 Two rules the component keeps that are easy to get wrong:

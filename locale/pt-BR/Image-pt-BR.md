@@ -283,15 +283,20 @@ var dataUrl = await generator.GenerateFromFileAsync("wwwroot/images/hero.jpg");
 O pacote `eQuantic.UI.Images` segue o padrão de pacote autocontido:
 
 ```text
-eQuantic.UI.Core
-    └── ImageOptimizationState (ponte estática)
-         ↑ lido por                ↑ escrito por
-eQuantic.UI.Components     eQuantic.UI.Images
-    └── componente Image        ├── ImageOptimizer (SixLabors.ImageSharp)
-                                ├── ImageCache (disco + SemaphoreSlim)
-                                ├── ImageOptimizationMiddleware
-                                ├── BlurPlaceholderGenerator
-                                └── ImageExtensions (DI + endpoint)
+eQuantic.UI.Images
+    ├── ImageOptimizationState (estático: ativo, qualidade, tamanhos de dispositivo e de imagem — preenchido por UseImageOptimization)
+    ├── ImageOptimizer (SixLabors.ImageSharp)
+    ├── ImageCache (disco + SemaphoreSlim)
+    ├── ImageOptimizationMiddleware (GET /_equantic/image)
+    ├── BlurPlaceholderGenerator
+    └── ImageExtensions (DI + endpoint)
 ```
+
+> [!NOTE]
+> A tabela de propriedades acima descreve o elemento `Image` só-web que antecedeu o vocabulário
+> write-once. O nó `Image` write-once (`eQuantic.UI.Primitives`) tem `Source`, `DarkSource`, `Width`,
+> `Height`, `Fit`, `Label` e `CornerRadius`, e hoje não lê o `ImageOptimizationState`: o endpoint do
+> otimizador é servido, mas nenhum componente lhe pede ainda uma imagem redimensionada. Voltar a
+> ligar os dois está na lista da auditoria de arquitetura.
 
 Isso evita dependências circulares: o Core define o estado, o Components o lê, o Images o escreve.

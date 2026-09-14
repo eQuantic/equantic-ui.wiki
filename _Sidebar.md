@@ -7,10 +7,19 @@
 - [Home](Home)
 - [Getting Started](GettingStarted)
 
-**📱 Write-once**
+**🏗️ Architecture**
 
+- [Architecture Overview](Architecture)
 - [Write-Once Components](WriteOnceComponents)
 - [Declarative Surface](DeclarativeSurface)
+- [Package Architecture](PackageArchitecture)
+- [Components](Components)
+- [Styling](Styling)
+- [Localization](Localization)
+- [Analytics & GTM](Analytics)
+
+**📱 Write-once**
+
 - [Photon Engine](Photon)
 - [Design System](DesignSystem)
 - [Capabilities](Capabilities)
@@ -20,15 +29,6 @@
 - [Markdown](Markdown)
 - [Mermaid](Mermaid)
 - [Email Rendering](EmailRealizer)
-
-**🏗️ Architecture**
-
-- [Architecture Overview](Architecture)
-- [Package Architecture](PackageArchitecture)
-- [Components](Components)
-- [Styling](Styling)
-- [Localization](Localization)
-- [Analytics & GTM](Analytics)
 
 **⚙️ Compilation**
 

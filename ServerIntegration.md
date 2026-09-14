@@ -199,7 +199,6 @@ options.WithoutPoweredByHeader();
 | Property           | Type               | Default | Description                                             |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------- |
 | `EnableSsr`        | `bool`             | `true`  | Global SSR toggle                                       |
-| `EnableDefaultCss` | `bool`             | `true`  | Inject default eQuantic CSS (set `false` with Tailwind) |
 | `HtmlShell`        | `HtmlShellOptions` | -       | HTML template configuration                             |
 
 ## HtmlShellOptions

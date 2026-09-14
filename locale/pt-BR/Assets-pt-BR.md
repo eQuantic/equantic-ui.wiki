@@ -14,7 +14,7 @@ Percurso da árvore de componentes → Coleta IRequireAssets → Coleta ICompone
 
 ## Tipos principais
 
-Todos os tipos estão em `eQuantic.UI.Core.Assets`.
+Todos os tipos estão em `eQuantic.UI.Server.Assets`.
 
 ### IAsset
 

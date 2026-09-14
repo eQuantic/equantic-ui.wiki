@@ -32,12 +32,12 @@ boundary is what lets the migration proceed one strategy at a time, and
 
 ### 3. SourceMapGenerator
 
-Generates standard V3 Source Maps with Base64 VLQ encoding, mapping generated JavaScript/TypeScript back to the original `.cs` or `.eqx` source lines.
+Generates standard V3 Source Maps with Base64 VLQ encoding, mapping generated JavaScript/TypeScript back to the original `.cs` source lines.
 
 ### 4. Symbols first, names only where honest
 
 The converter asks the semantic model before it guesses. A member, a local, a parameter, a static —
-each emits from its symbol (`this.name`, `Widget.name`, a bare name), and `Console.WriteLine` is
+each emits from its symbol (`this.name`, `Counter.name`, a bare name), and `Console.WriteLine` is
 `console.log` because the symbol says `System.Console`. Name heuristics (a leading underscore, a
 capitalised property) are legal only where the model cannot be asked — a snippet with no model, a
 node a strategy rewrote. Under an authoritative model an in-tree name that does not bind is a build

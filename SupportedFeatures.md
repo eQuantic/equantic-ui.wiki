@@ -137,7 +137,6 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 | **eQuantic.UI.Charts**                | Charts written once, drawn by every realizer. |   ✅   |
 | **eQuantic.UI.Lottie**                | High-performance animations.    |   ✅   |
 | **eQuantic.UI.Image**                 | Optimized (Lazy/Blur/Priority). |   ✅   |
-| **eQuantic.UI.Tailwind**              | Standard styling integration.   |   ✅   |
 
 ---
 

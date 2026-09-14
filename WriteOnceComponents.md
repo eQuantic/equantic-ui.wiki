@@ -251,7 +251,7 @@ A component is a value, so asserting on what it renders costs an assert, not a p
 realizer is public and the framework's own tests use exactly this:
 
 ```csharp
-using eQuantic.UI.Core.Rendering;
+using eQuantic.UI.Primitives;
 using eQuantic.UI.Web;
 
 var html = HtmlRenderer.RenderNode(

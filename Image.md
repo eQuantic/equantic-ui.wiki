@@ -283,15 +283,18 @@ var dataUrl = await generator.GenerateFromFileAsync("wwwroot/images/hero.jpg");
 The `eQuantic.UI.Images` package follows the self-contained package pattern:
 
 ```text
-eQuantic.UI.Core
-    └── ImageOptimizationState (static bridge)
-         ↑ read by                ↑ written by
-eQuantic.UI.Components     eQuantic.UI.Images
-    └── Image component         ├── ImageOptimizer (SixLabors.ImageSharp)
-                                ├── ImageCache (filesystem + SemaphoreSlim)
-                                ├── ImageOptimizationMiddleware
-                                ├── BlurPlaceholderGenerator
-                                └── ImageExtensions (DI + endpoint)
+eQuantic.UI.Images
+    ├── ImageOptimizationState (static: enabled, quality, device and image sizes — set by UseImageOptimization)
+    ├── ImageOptimizer (SixLabors.ImageSharp)
+    ├── ImageCache (filesystem + SemaphoreSlim)
+    ├── ImageOptimizationMiddleware (GET /_equantic/image)
+    ├── BlurPlaceholderGenerator
+    └── ImageExtensions (DI + endpoint)
 ```
 
-This avoids circular dependencies: Core defines the state, Components reads it, Images writes it.
+> [!NOTE]
+> The properties table above describes the web-only `Image` element that preceded the write-once
+> vocabulary. The write-once `Image` node (`eQuantic.UI.Primitives`) has `Source`, `DarkSource`,
+> `Width`, `Height`, `Fit`, `Label` and `CornerRadius`, and does not read `ImageOptimizationState`
+> today: the optimizer's endpoint is served, but no component asks it for a resized image yet.
+> Reconnecting the two is on the architecture audit's list.

@@ -32,12 +32,12 @@ texto — só encolhe, e uma strategy nova nasce no IR.
 
 ### 3. SourceMapGenerator
 
-Gera Source Maps V3 padrão com codificação Base64 VLQ, mapeando o JavaScript/TypeScript gerado de volta às linhas originais do `.cs` ou `.eqx`.
+Gera Source Maps V3 padrão com codificação Base64 VLQ, mapeando o JavaScript/TypeScript gerado de volta às linhas originais do `.cs`.
 
 ### 4. Símbolos primeiro, nomes só onde é honesto
 
 O conversor pergunta ao modelo semântico antes de adivinhar. Um membro, um local, um parâmetro, um
-estático — cada um emite a partir do seu símbolo (`this.name`, `Widget.name`, um nome puro), e
+estático — cada um emite a partir do seu símbolo (`this.name`, `Counter.name`, um nome puro), e
 `Console.WriteLine` vira `console.log` porque o símbolo diz `System.Console`. Heurísticas por nome
 (um sublinhado inicial, uma propriedade capitalizada) só são legítimas onde o modelo não pode ser
 consultado — um trecho sem modelo, um nó reescrito por uma strategy. Com um modelo autoritativo, um

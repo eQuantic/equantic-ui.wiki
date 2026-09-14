@@ -58,12 +58,26 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
 - [Primeiros Passos](GettingStarted-pt-BR) - Três comandos e sem Node: instale o template, crie um
   app, rode. O que o template te dá, e para onde apontar um feed de preview.
 
-### 📱 Nativo & Write-Once (Track N)
+### 🏗️ Arquitetura & Conceitos
 
+- [Visão geral da arquitetura](Architecture-pt-BR) - O mapa: um vocabulário, dois tipos de alvo, as camadas e os dois
+  pipelines, Server Actions, rotas, e por onde continuar.
 - [Write-Once Components](WriteOnceComponents-pt-BR) - A arquitetura: um vocabulário, dois realizers, a
   mesma classe no web e no nativo.
 - [Declarative Surface](DeclarativeSurface-pt-BR) - Autoria sem `new`: a superfície de factories, seus
   componentes entrando nela automaticamente, `[UiFactory]`.
+- [Componentes](Components-pt-BR) - O catálogo: ações, superfícies, navegação, overlays, o ListView com
+  reciclagem, a planilha.
+- [Estilo](Styling-pt-BR) - Estilo em C# tipado: um engine, CSS atômico no web, paint GPU no nativo.
+- [Localização](Localization-pt-BR) - Multi-idioma do jeito .NET: resx, o acessor tipado, cultures,
+  e como a mesma classe responde no servidor, no browser e numa janela nativa.
+- [Analytics e GTM](Analytics-pt-BR) - Analytics como capacidade que o app recebe por construtor, com o
+  Google Tag Manager como um instalador, não como a interface.
+- [Arquitetura, medida](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) - O índice `docs/` do repositório: a
+  auditoria de arquitetura, a auditoria de paridade com o Flutter, os planos em curso.
+
+### 📱 Funcionalidades write-once
+
 - [Photon Engine](Photon-pt-BR) - O engine GPU nativo: núcleo SDF normativo, texto/ícones reais,
   backends Metal + Vulkan, shells macOS/iOS/Android.
 - [Design System](DesignSystem-pt-BR) - Tokens tipados, o engine de estilo ATÔMICO (estilo sem CSS),
@@ -74,17 +88,6 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
   (SSR, Photon, twin do browser).
 - [Mermaid](Mermaid-pt-BR) - Fluxogramas e diagramas de sequência desenhados pelo próprio design system,
   sem mermaid.js.
-
-### 🏗️ Arquitetura & Conceitos
-
-- [Visão de Arquitetura](Architecture-pt-BR) - DDD, CQRS e a filosofia Clean Architecture na UI.
-- [Componentes](Components-pt-BR) - O catálogo: ações, superfícies, navegação, overlays, o ListView com
-  reciclagem, a planilha.
-- [Estilo](Styling-pt-BR) - Estilo em C# tipado: um engine, CSS atômico no web, paint GPU no nativo.
-- [Localização](Localization-pt-BR) - Multi-idioma do jeito .NET: resx, o acessor tipado, cultures,
-  e como a mesma classe responde no servidor, no browser e numa janela nativa.
-- [Analytics e GTM](Analytics-pt-BR) - Analytics como capacidade que o app recebe por construtor, com o
-  Google Tag Manager como um instalador, não como a interface.
 
 ### ⚙️ Engine de Compilação
 

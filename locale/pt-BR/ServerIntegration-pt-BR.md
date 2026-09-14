@@ -198,7 +198,6 @@ options.WithoutPoweredByHeader();
 | Propriedade        | Tipo               | Padrão  | Descrição                                               |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------- |
 | `EnableSsr`        | `bool`             | `true`  | Interruptor global do SSR                               |
-| `EnableDefaultCss` | `bool`             | `true`  | Injeta o CSS padrão do eQuantic (ponha `false` com Tailwind) |
 | `HtmlShell`        | `HtmlShellOptions` | -       | Configuração do template HTML                           |
 
 ## HtmlShellOptions

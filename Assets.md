@@ -14,7 +14,7 @@ Component Tree Walk → Collect IRequireAssets → Collect IComponentAssetProvid
 
 ## Core Types
 
-All types are in `eQuantic.UI.Core.Assets`.
+All types are in `eQuantic.UI.Server.Assets`.
 
 ### IAsset
 

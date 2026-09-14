@@ -2,14 +2,14 @@
 
 > 🌐 This page in: English · **[Português](Forms-pt-BR)**
 
-A form in eQuantic.UI is a **model**, not a widget. The values, the flags, the rules, the errors and
+A form in eQuantic.UI is a **model**, not a control. The values, the flags, the rules, the errors and
 the one submit that is allowed to be in flight all live in `eQuantic.UI.Primitives`, pure logic with
 zero dependencies and **no pixels**, and the components on top of it only know which of the two owns
 what.
 
 > **Why a model layer at all?** Because a form is mostly arithmetic about state: whether an error
 > may be shown yet, whether anything is unsaved, whether a second click may submit again. Wire that
-> into a widget and it can only be tested by clicking. Keep it here and it is tested by asserting,
+> into a control and it can only be tested by clicking. Keep it here and it is tested by asserting,
 > and the same C# runs on the server, in the browser through its transpiled twin, and in a native
 > window.
 

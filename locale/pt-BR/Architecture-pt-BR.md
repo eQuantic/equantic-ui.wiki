@@ -2,224 +2,256 @@
 
 > 🌐 Esta página em: **[English](Architecture)** · Português
 
-> [!NOTE]
-> Esta página descreve o pipeline **web**. O framework também tem como alvo o **nativo** (macOS/iOS/Android) a partir das mesmas fontes de componente. Veja [Componentes write-once](WriteOnceComponents-pt-BR) para a arquitetura compartilhada e [Photon](Photon-pt-BR) para o motor de GPU.
-
-## Visão geral
-
-O **eQuantic.UI** é um framework de interface autocontido para .NET que compila C# em JavaScript otimizado, eliminando dependências de Node.js, npm, Vite ou qualquer ferramenta de frontend externa.
+O **eQuantic.UI** é um framework de componentes para .NET em que um componente é escrito **uma vez**,
+em C#, e realizado em dois tipos de alvo: a **web**, como DOM e CSS servidos pelo ASP.NET Core e
+conduzidos no browser por JavaScript que o build compilou a partir desse mesmo C#; e janelas e
+telefones **nativos**, como pixels pintados pelo motor GPU [Photon](Photon-pt-BR). Não há uma segunda
+linguagem a aprender nem toolchain externa a instalar: o compilador, o bundler e o motor viajam
+dentro dos próprios pacotes do SDK.
 
 ```mermaid
 graph LR
-  A[componentes C#] --> B{eqc}
-  B -->|casca estatica| C[HTML do SSR]
-  B -->|logica dinamica| D(TypeScript)
-  D --> E{Bun embarcado}
-  E --> F[wwwroot/_equantic]
-  C --> G((Browser))
-  F --> G
+  A[Componentes C#, um vocabulário] --> B{eqc}
+  B -->|TypeScript| C{Bun embarcado}
+  C --> D[wwwroot/_equantic]
+  A --> E[SSR do ASP.NET Core]
+  E --> F((Browser))
+  D --> F
+  A --> G[build .NET, AOT]
+  G --> H[Shell Photon]
+  H --> I((Janela / telefone))
 ```
 
-*O diagrama acima é uma cerca ```` ```mermaid ````: o GitHub o desenha aqui, e o site de documentação desenha a MESMA cerca pelo componente [Mermaid](Mermaid-pt-BR) do próprio SDK.*
+*O diagrama acima é um fence ```` ```mermaid ````: o GitHub desenha-o aqui, e o site da documentação desenha o MESMO fence através do componente [Mermaid](Mermaid-pt-BR) do próprio SDK.*
 
-### Princípios centrais
+Esta página é o mapa. [Componentes write-once](WriteOnceComponents-pt-BR) explica em profundidade o
+vocabulário partilhado e os realizadores, [Photon](Photon-pt-BR) o motor nativo,
+[Compilador](Compiler-pt-BR) e [Fluxo de build](BuildFlow-pt-BR) o pipeline web passo a passo, e
+[Arquitetura de pacotes](PackageArchitecture-pt-BR) o que cada pacote carrega. O repositório guarda as
+auditorias medidas ao lado do código:
+[`docs/README.md`](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) é o índice delas.
 
-1. ✅ **100% .NET** - zero dependências externas (Node.js, npm, etc)
-2. ✅ **Autocontido** - o ASP.NET Core serve e compila tudo
-3. ✅ **Familiar** - roteamento por atributos (como os Controllers)
-4. ✅ **Moderno** - experiência de SPA com SSR quando preciso
-5. ✅ **Performático** - compilação inteligente (estático vs dinâmico)
+### Princípios
+
+1. ✅ **100% .NET** — sem Node.js, npm ou Vite na máquina do developer; a toolchain vem embarcada.
+2. ✅ **Escrever uma vez** — uma classe de componente, realizada no DOM e numa display list de GPU.
+3. ✅ **Autocontido** — o ASP.NET Core serve, renderiza e compila tudo para a web.
+4. ✅ **Familiar** — rotas são atributos, serviços vêm do `IServiceCollection`, configuração do
+   `appsettings.json`; quem faz .NET já conhece os idiomas.
+5. ✅ **Nenhum artefacto de plataforma** — sem Swift, sem manifest, sem plist, sem CSS: o SDK deriva o
+   que cada alvo precisa a partir de declarações em C#.
 
 ---
 
-## 1. Arquitetura do SDK
+## 1. As camadas
 
-### 1.1 Hierarquia do SDK
+| Camada | Pacote | O que contém | Pode referenciar |
+|---|---|---|---|
+| O vocabulário | `eQuantic.UI.Primitives` | os nós visuais abstratos (`Box`, `Row`, `Text`, `Pressable`, …), estilos tipados e tokens de design, o modelo de componente, os atributos de contrato | nada |
+| A biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | os componentes write-once — `Button`, `Card`, `DataTable`, `BarChart`, … — compostos só a partir do vocabulário | Primitives |
+| O realizador web | `eQuantic.UI.Web` | baixa uma árvore de nós para `HtmlElement`/DOM e CSS atómico no servidor; também a saída de escape do DOM (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
+| O host web | `eQuantic.UI.Server` | integração ASP.NET Core: SSR, Server Actions, rotas, metadados, assets, hot reload | Web |
+| O runtime do browser | `@equantic/runtime` (`eQuantic.UI.Runtime`) | o gémeo TypeScript do realizador web, o reconciliador, estado, o router, e os módulos transpilados da própria biblioteca | — |
+| A trilha nativa | `eQuantic.UI.Native.Engine` (+ Metal, Vulkan, Reference), `Native.Framework`, `Native.Components`, `Native.Hosting`, os shells | o motor GPU e os seus backends, o motor de layout, o realizador e o host Photon, o application builder, e um shell por plataforma | Primitives, e uns aos outros para baixo |
+| O compilador | `eQuantic.UI.Compiler` (`eqc`) | o transpilador C# → TypeScript baseado em Roslyn que o SDK web executa | Codegen |
+| Os SDKs | `eQuantic.UI.Sdk`, `eQuantic.UI.Sdk.Native` | SDKs MSBuild: um atributo `Sdk="…"` traz todos os pacotes acima e liga o build | — |
+
+Duas regras seguram a tabela. **O vocabulário não referencia nada**, por isso pode ir para todos os
+alvos, incluindo o bundle do browser e o Native AOT. **Um realizador nunca referencia a biblioteca
+que realiza**: um componente chega a um realizador como a árvore que o seu `Build` produziu, portanto
+`Web`, `Email` e `Native.Components` conhecem o vocabulário e não `Components`. As duas regras são
+testes no repositório (`AssemblyLayeringTests`), não convenções.
+
+---
+
+## 2. O pipeline web
+
+### 2.1 O SDK
+
+O ficheiro de projeto de uma app web nomeia o SDK e mais nada — nenhum `PackageReference`:
 
 ```xml
-<!-- eQuantic.UI.Sdk herda do Microsoft.NET.Sdk.Web -->
-<Project Sdk="eQuantic.UI.Sdk/1.0.0">
+<Project Sdk="eQuantic.UI.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 </Project>
 ```
 
-**Por baixo do capô:**
+A versão vem do `global.json`, como em qualquer SDK MSBuild:
 
-```xml
-<!-- eQuantic.UI.Sdk/Sdk/Sdk.props -->
-<Project>
-  <!-- Herda o Web SDK completo -->
-  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
-
-  <!-- Acrescenta a compilação da interface -->
-  <PropertyGroup>
-    <EnableEQuanticUICompilation>true</EnableEQuanticUICompilation>
-    <EQuanticOutputPath>wwwroot/_equantic/</EQuanticOutputPath>
-  </PropertyGroup>
-</Project>
-```
-
-### 1.2 Integração com o pipeline de build
-
-```
-dotnet build
-    ↓
-Pipeline padrão do MSBuild (Microsoft.NET.Sdk.Web)
-    ↓
-Target próprio: CompileEQuanticUI (BeforeTargets="Build")
-    ↓
-    1. Roslyn faz o parse de /Pages/**/*.cs
-    2. Detecta as classes StatefulComponent/StatelessComponent
-    3. Gera o intermediário TypeScript (arquivos .ts)
-       ├─ Com tipos seguros
-       ├─ Preserva a semântica
-       └─ Legível por humanos (depuração)
-    4. Invoca o Bun embarcado
-       ├─ bun build *.ts --outdir wwwroot/_equantic
-       ├─ Tree-shaking automático
-       ├─ Minificação
-       ├─ Source maps
-       └─ Divisão de código
-    5. Gera o manifest.json
-    ↓
-Continua o build padrão
-    ↓
-Saída: bin/ + wwwroot/_equantic/
-```
-
-**Por que um intermediário TypeScript?**
-
-```
-C# (fonte) → TypeScript (intermediário) → JavaScript (saída)
-     ↓                  ↓                        ↓
- Quem escreve      Tipos seguros            Runtime
-   escreve C#    + fácil de depurar        otimizado
-```
-
-**Benefícios:**
-
-- ✅ Checagem de tipos em duas camadas (C# + TS)
-- ✅ Source maps de C# → TS → JS (depuração completa)
-- ✅ Aproveita o motor de otimização do Bun
-- ✅ Futuro: poderia suportar autoria direta em TS também
-
-**Performance do Bun:**
-
-```bash
-# Build tradicional em Node.js
-$ npm run build
-⏱️  15.3s
-
-# Build com o Bun embarcado
-$ dotnet build
-⏱️  1.8s  ✅ (8,5x mais rápido)
-```
-
----
-
-## 2. Estratégia de compilação: estático vs dinâmico
-
-### 2.1 Problema: bundle único vs divisão de código
-
-**Desafio:** não queremos um `bundle.js` gigante, mas também não queremos centenas de arquivinhos.
-
-**Solução: estratégia de compilação híbrida**
-
-#### A. Casca estática (compilada em tempo de build)
-
-**O que compila estaticamente:**
-
-- A estrutura do componente (a árvore de componentes)
-- A estrutura de layout/interface
-- Os estilos
-- O estado inicial
-- Os metadados de roteamento
-
-**Saída:** `{ComponentName}.static.js`
-
-```javascript
-// Counter.static.js (gerado no build)
-export const CounterStatic = {
-  name: "Counter",
-  route: "/counter",
-
-  // Estrutura do template (não precisa de runtime)
-  template: {
-    type: "Container",
-    props: { className: "counter" },
-    children: [
-      { type: "Heading", props: { text: "Counter" } },
-      { type: "TextInput", props: { id: "msg", placeholder: "..." } },
-      {
-        type: "Row",
-        props: { gap: "8px" },
-        children: [
-          { type: "Button", props: { id: "dec", text: "-" } },
-          { type: "Text", props: { id: "count", text: "0" } },
-          { type: "Button", props: { id: "inc", text: "+" } },
-        ],
-      },
-    ],
-  },
-
-  // Estilo (CSS-in-JS compilado)
-  styles: `
-    .counter { padding: 20px; }
-    .count-display { font-size: 24px; font-weight: bold; }
-  `,
-};
-```
-
-#### B. Lógica dinâmica (compilada no build, executa no cliente)
-
-**O que compila como lógica dinâmica:**
-
-- Handlers de evento
-- Mutações de estado
-- Propriedades computadas
-- Ganchos de ciclo de vida
-
-**Saída:** `{ComponentName}.logic.js`
-
-```javascript
-// Counter.logic.js (gerado no build)
-export class CounterLogic {
-  constructor(component) {
-    this._component = component;
-    this._count = 0;
-    this._message = "";
-  }
-
-  // Handlers compilados
-  _increment() {
-    this._count++;
-    this._component.update({ count: this._count });
-  }
-
-  _decrement() {
-    this._count--;
-    this._component.update({ count: this._count });
-  }
-
-  _onMessageChange(value) {
-    this._message = value;
-    // Sem update se não reflete na interface
+```json
+{
+  "msbuild-sdks": {
+    "eQuantic.UI.Sdk": "0.2.0-preview.52"
   }
 }
 ```
 
-#### C. Server Actions (executam no servidor)
+O `Sdk.props` importa o `Microsoft.NET.Sdk.Web`, acrescenta os pacotes do framework (Primitives,
+Components, Charts, Web, Server, Runtime, o source generator e o pacote do Bun embarcado para o SO e a
+arquitetura da máquina que constrói), põe a superfície declarativa em scope em todos os ficheiros
+(`eQuantic.UI.Components.UI` e `eQuantic.UI.Charts.ChartsUI` como usings estáticos), e inclui
+`Pages/**/*.cs` como os componentes que o build compila para o browser. Ao lado de um checkout do
+código-fonte do framework troca cada pacote pelo projeto correspondente, para os samples construírem
+contra a árvore — veja [Fluxo de build](BuildFlow-pt-BR).
 
-**O que NÃO compila para JS:**
+Reduzido às partes que interessam, esse ficheiro lê-se assim:
 
-- Consultas ao banco de dados
-- Lógica de negócio complexa
-- Chamadas a APIs internas
-- Autenticação/autorização
+```xml
+<!-- eQuantic.UI.Sdk/Sdk/Sdk.props -->
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
 
-**Solução: o padrão Server Actions**
+  <PropertyGroup>
+    <EnableEQuanticUICompilation>true</EnableEQuanticUICompilation>
+    <EQuanticOutputPath>wwwroot/_equantic/</EQuanticOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- a superfície declarativa, em scope em todos os ficheiros -->
+    <Using Include="eQuantic.UI.Components.UI" Static="true" />
+    <Using Include="eQuantic.UI.Charts.ChartsUI" Static="true" />
+    <!-- o que o build compila para o browser -->
+    <UIComponent Include="Pages/**/*.cs" Exclude="obj/**;bin/**" />
+  </ItemGroup>
+</Project>
+```
+
+### 2.2 O que o `dotnet build` faz
+
+```text
+dotnet build
+    ↓
+Microsoft.NET.Sdk.Web — o pipeline normal
+    ↓
+ResolveBunPath        o Bun embarcado para esta máquina, extraído uma vez do seu pacote
+    ↓
+CompileEQuanticUI     (BeforeTargets="Build")
+    1. o eqc lê as fontes do projeto e as fontes distribuídas da biblioteca
+    2. o Roslyn liga-as — o modelo semântico é autoritativo; uma chamada que não liga é erro de build
+    3. um módulo TypeScript por página ou componente
+    4. o Bun empacota cada módulo, com um source map de volta ao C#
+    ↓
+CopyEQuanticRuntime   runtime.js e equantic.css, do pacote Runtime
+    ↓
+Saída: wwwroot/_equantic/
+```
+
+O intermediário TypeScript é deliberado: o código emitido é legível, tipado uma segunda vez pelo
+compilador TypeScript, e mapeado de volta à linha C# para o depurador do browser. O bundler é o Bun,
+porque é um executável único que empacota TypeScript sem configuração, e viaja como um pacote por
+sistema operativo e arquitetura (`eQuantic.UI.Runtime.OsxArm64`, `.Win64`, `.Linux64`, …) escolhido
+pelo SDK — ninguém o instala.
+
+Isto é o que o eqc emite para um dos componentes da própria biblioteca, o `Divider`, exatamente como
+viaja dentro do `runtime.js`. O C# de onde veio é o `Divider.cs` em `eQuantic.UI.Components`: a mesma
+classe, o mesmo `Build`, os enums baixados para os seus nomes em camelCase, o object initializer a
+chegar como o `props` final:
+
+```typescript
+import { Box, BoxStyle, BuildContext, EdgeInsets, SizeValue, StatelessComponent } from "../runtime-exports";
+
+export class Divider extends StatelessComponent {
+    declare inset: string;
+    declare axis: string;
+    declare leadingInset: any;
+
+    constructor(inset: any = 'none', axis: any = 'horizontal', props?: any) {
+        super();
+        if (inset !== undefined) this.inset = inset;
+        if (axis !== undefined) this.axis = axis;
+        if (this.inset === undefined) this.inset = 'none';
+        if (this.axis === undefined) this.axis = 'horizontal';
+        this.inset = inset;
+        this.axis = axis;
+        if (props && typeof props === 'object') Object.assign(this, props);
+    }
+
+    build(context: BuildContext) {
+        let line = new Box(new BoxStyle({ width: this.axis === 'vertical' ? SizeValue.fixed(1) : SizeValue.fill, height: this.axis === 'vertical' ? SizeValue.fill : SizeValue.fixed(1), background: context.theme.border }));
+        if (this.inset === 'none') return line;
+        let padding = this.inset === 'leading' ? new EdgeInsets(this.leadingInset ?? 16, 0, 0, 0) : EdgeInsets.symmetric(16, 0);
+        return new Box(new BoxStyle({ width: SizeValue.fill, padding: padding }), line);
+    }
+}
+```
+
+### 2.3 O que um build escreve
+
+Os tamanhos são medidos pelo build do site e não são citados aqui; mudam a cada release.
+
+| Ficheiro | O que é |
+|---|---|
+| `runtime.js` | o runtime do browser: o reconciliador, eventos, estado, a ponte de Server Actions, o router, E a biblioteca de componentes partilhada, cujos módulos transpilados viajam dentro dele. A página chega a ele como o módulo `@equantic/runtime` através do import map do shell |
+| `<Componente>.js` + `.js.map` | um módulo por página ou componente, plano — um sufixo de hash desambigua tipos com o mesmo nome. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/` nem divisão em chunks |
+| `equantic.css` | os estilos base, copiados ao lado do `runtime.js` |
+| `strings/<cultura>.json` | os catálogos de cultura, quando a app tem `.resx` |
+| `icons/` | os tamanhos do ícone da app e o manifesto web, quando um `AppIcon` é declarado |
+
+### 2.4 Renderização no servidor e hidratação
+
+O servidor renderiza o primeiro HTML a partir do MESMO C#: o `WebRealizer` baixa a árvore do
+componente para `HtmlElement`s, e as classes de estilo atómicas que escreve têm o mesmo hash das que o
+`lowering.ts` do browser escreve, portanto a hidratação compara nomes de classe e não repinta nada.
+Uma página que implementa `IServerPrefetch` tem os dados carregados no servidor ANTES do primeiro
+build, e a resposta viaja para o browser com a página — a primeira pintura já tem dados, e não há
+estado de carregamento para desenhar. Veja [Componentes write-once](WriteOnceComponents-pt-BR) para o
+contrato de paridade e [Integração com o servidor](ServerIntegration-pt-BR) para as opções do pipeline.
+
+---
+
+## 3. O pipeline nativo
+
+A mesma classe de componente, construída pelo `dotnet build` numa aplicação .NET comum (Native AOT no
+publish), hospedada pelo [Photon](Photon-pt-BR):
+
+```text
+PhotonApplication.CreateBuilder(args) … .Build().UseRoot<Shell>()
+    ↓
+LayoutEngine        as constraints descem, os tamanhos sobem, os pais posicionam — uma passagem
+    ↓
+PhotonRealizer      a árvore disposta vira uma display list: caixas arredondadas, sombras, texto, imagens, ícones
+    ↓
+RHI                 um renderer sobre IRhiDevice; Metal na Apple, Vulkan no Windows e no Android, um backend Reference em CPU em todo o lado
+    ↓
+Shell               macOS, iOS, Android ou Windows: a janela, o input, os serviços de texto, a ponte de acessibilidade, as capacidades
+```
+
+O texto é moldado pela plataforma (CoreText, DirectWrite, o layout de texto do Android) atrás de um
+só contrato `ITextMeasurer`; as capacidades (câmara, localização, armazenamento, biometria, …) são
+interfaces tipadas que o shell implementa e que um componente recebe pelo construtor ou por
+`GetService<T>()`. O hot reload é o `dotnet watch`: o runtime aplica a edição no processo e a janela
+redesenha.
+
+---
+
+## 4. Server Actions
+
+### 4.1 O problema
+
+Uma página que precisa de dados não devia precisar de um controller, um DTO, um `fetch` e um contrato
+JSON mantidos à mão em sintonia. Precisa de um método.
+
+Sem isso, a mesma funcionalidade espalha-se por quatro sítios que só concordam por disciplina:
+
+```csharp
+[ApiController]
+public class TodoController : ControllerBase
+{
+    [HttpPost("/api/todos")]
+    public Task<Todo> AddTodo([FromBody] AddTodoRequest request) { /* … */ }
+}
+```
+
+```javascript
+async function addTodo(title) {
+  const response = await fetch("/api/todos", { method: "POST", body: JSON.stringify({ title }) });
+  return await response.json();
+}
+```
+
+### 4.2 A forma
 
 ```csharp
 // Pages/TodoList.cs
@@ -246,20 +278,18 @@ public class TodoList : StatefulComponent
         return todo;
     }
 
-    // O estado e o ciclo de vida vivem no COMPONENTE. Não há classe de estado separada:
-    // o `ComponentState<T>` e o modelo a que pertencia foram removidos na 0.2.0-preview.48.
     protected override async void OnMount() => await Load();
 
     private async Task Load()
     {
-        var carregados = await LoadTodos();
-        SetState(() => _todos = carregados);
+        var loaded = await LoadTodos();
+        SetState(() => _todos = loaded);
     }
 
     private async Task Add(string title)
     {
-        var novo = await AddTodo(title);
-        SetState(() => _todos.Add(novo));
+        var added = await AddTodo(title);   // tipado, serializado por si
+        SetState(() => _todos.Add(added));
     }
 
     public override VisualNode Build(ComponentContext context) =>
@@ -267,237 +297,36 @@ public class TodoList : StatefulComponent
 }
 ```
 
-**Compilação:**
+O compilador substitui o corpo de cada `[ServerAction]` por uma chamada à ponte:
 
 ```javascript
-// TodoList.logic.js
-export class TodoListLogic {
-  async onMounted() {
-    // Gera a chamada ao server action
-    this._todos = await this._serverActions.invoke("LoadTodos", []);
-  }
-
-  async handleAdd(title) {
-    const newTodo = await this._serverActions.invoke("AddTodo", [title]);
-    this._todos.push(newTodo);
-    this._component.update({ todos: this._todos });
-  }
+async loadTodos() {
+  return await this._serverActions.invoke("TodoList/LoadTodos", []);
 }
 ```
 
-### 2.2 Estratégia de bundles
+### 4.3 A ponte
 
-**Objetivo:** otimizar o carregamento sem explodir a contagem de requisições.
+O `app.UseServerActions()` responde em `POST /api/_equantic/actions`. Só métodos marcados com
+`[ServerAction]` são chamáveis — uma whitelist, não uma convenção — e `[Authorize]` é aplicado antes
+de o método correr. O tamanho do payload e os tipos dos argumentos são validados; veja
+[Segurança](Security-pt-BR). Push em tempo real não faz parte da release atual; Server Actions são
+pedido/resposta.
 
-#### Nível 1: núcleo do runtime (carrega em todas as páginas)
+No fio é um POST por chamada, o que vale saber quando se lê a aba de rede:
 
-```
-/_equantic/runtime.js (~15kb gzipado)
-  - DOM virtual mínimo
-  - Sistema de eventos
-  - Gestão de estado
-  - Ponte dos server actions
-```
-
-#### Nível 2: biblioteca de componentes (carregada sob demanda por rota)
-
-```
-/_equantic/components.js (~30kb gzipado)
-  - Button, TextBox, Container, etc
-  - Componentes usados por várias páginas
+```json
+{ "actionId": "TodoList/LoadTodos", "arguments": [] }
 ```
 
-#### Nível 3: bundles de página (carregados sob demanda por rota)
-
-```
-/_equantic/pages/Counter.js
-  - Counter.static.js (estrutura)
-  - Counter.logic.js (comportamento)
-  - Componentes específicos do Counter
+```json
+{ "success": true, "result": [ { "id": 1, "title": "Comprar leite" } ] }
 ```
 
-#### Nível 4: assets externos (CDNs/scripts compartilhados)
+### 4.4 Assets
 
-```
-https://cdn.example.com/library.js
-  - Declarados via IRequireAssets
-  - Deduplicados pela AssetCollection
-  - Injetados no <head>
-```
-
-#### Nível 4: chunks compartilhados (divisão automática de código)
-
-```
-/_equantic/chunks/
-  - auth.chunk.js (se várias páginas usam auth)
-  - api.chunk.js (lógica de API compartilhada)
-```
-
-**Exemplo de carregamento:**
-
-```html
-<!-- Requisição: GET /counter -->
-<script src="/_equantic/runtime.js"></script>
-<script src="/_equantic/components.js"></script>
-<script src="/_equantic/pages/Counter.js"></script>
-
-<!-- Navegação SPA: /counter → /todos -->
-<!-- Só carrega: -->
-<script src="/_equantic/pages/TodoList.js"></script>
-```
-
----
-
-## 3. Server Actions: comunicação cliente ↔ servidor
-
-### 3.1 Problema: evitar endpoints manuais
-
-**Antipadrão (que queremos evitar):**
-
-```csharp
-// Backend
-[ApiController]
-public class TodoController : ControllerBase
-{
-    [HttpPost("/api/todos")]
-    public Task<Todo> AddTodo([FromBody] AddTodoRequest req) { }
-}
-
-// Frontend (JS)
-async function addTodo(title) {
-    const response = await fetch('/api/todos', {
-        method: 'POST',
-        body: JSON.stringify({ title })
-    });
-    return await response.json();
-}
-```
-
-**O que queremos (tipos seguros, zero boilerplate):**
-
-```csharp
-[Page("/todos")]
-public class TodoList : StatefulComponent
-{
-    [ServerAction]
-    public async Task<Todo> AddTodo(string title)
-    {
-        // Lógica de backend aqui
-    }
-}
-
-// No frontend:
-private async Task HandleAdd()
-{
-    var todo = await Widget.AddTodo("New item");
-    // ↑ Tipos seguros, serialização automática
-}
-```
-
-### 3.2 Implementação: a ponte dos Server Actions
-
-#### A. Tempo de compilação
-
-O compilador detecta os métodos com `[ServerAction]`:
-
-```csharp
-// Counter.cs
-public class Counter : StatefulComponent
-{
-    [ServerAction]
-    public async Task<int> IncrementOnServer(int current)
-    {
-        // Simula lógica no servidor
-        await Task.Delay(100);
-        return current + 1;
-    }
-}
-```
-
-Gera:
-
-```javascript
-// Counter.logic.js
-export class CounterLogic {
-  async incrementOnServer(current) {
-    return await this._serverActions.invoke(
-      "Counter/IncrementOnServer", // ID da ação
-      [current], // Argumentos
-    );
-  }
-}
-```
-
-#### B. Em execução: o endpoint dos Server Actions
-
-Middleware automático expondo `/api/_equantic/actions`:
-
-```csharp
-// eQuantic.UI.Server/ServerActionsMiddleware.cs
-public class ServerActionsMiddleware
-{
-    private readonly IServerActionRegistry _registry;
-
-    public async Task InvokeAsync(HttpContext context)
-    {
-        if (context.Request.Path == "/api/_equantic/actions")
-        {
-            var request = await JsonSerializer
-                .DeserializeAsync<ServerActionRequest>(context.Request.Body);
-
-            // request.ActionId = "Counter/IncrementOnServer"
-            // request.Arguments = [5]
-
-            var action = _registry.GetAction(request.ActionId);
-
-            // Invoca o método via reflexão (ou expressão compilada)
-            var result = await action.InvokeAsync(request.Arguments);
-
-            await context.Response.WriteAsJsonAsync(new {
-                success = true,
-                result = result
-            });
-
-            return;
-        }
-
-        await _next(context);
-    }
-}
-```
-
-#### C. A ponte no runtime do cliente
-
-```javascript
-// runtime.js - a ponte dos Server Actions
-class ServerActionsClient {
-  async invoke(actionId, args) {
-    const response = await fetch("/api/_equantic/actions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actionId, arguments: args }),
-    });
-
-    const data = await response.json();
-
-    if (!data.success) {
-      throw new Error(data.error);
-    }
-
-    return data.result;
-  }
-}
-```
-
-### 3.3 Push em tempo real: escopo
-
-A versão atual não inclui um modelo de assinatura `[ServerEvent]`: os Server Actions são requisição/resposta. Os serviços do SignalR são registrados e usados internamente pelo framework; o push servidor→cliente em tempo real está no [Roadmap](Roadmap-pt-BR).
-
-### 3.4 Gestão de assets
-
-Os componentes declaram as próprias dependências externas (scripts, folhas de estilo) sem injeção manual no shell HTML. Dois padrões são suportados:
-
-**Padrão 1: `IRequireAssets`**, em que um componente declara os assets dele:
+Um componente que precisa de um script ou de uma folha de estilo externa declara-o, e o servidor
+injeta as tags uma vez por página, sem duplicados:
 
 ```csharp
 public class CodeBlock : StatelessComponent, IRequireAssets
@@ -506,274 +335,172 @@ public class CodeBlock : StatelessComponent, IRequireAssets
     {
         assets.AddStylesheet("https://cdn.example.com/prism.css", id: "prism-theme");
         assets.AddScript("https://cdn.example.com/prism.js");
-        assets.AddInlineScript("function init(){ ... }");
     }
 }
 ```
 
-**Padrão 2: `IComponentAssetProvider<T>`**, um provedor externo para componentes de terceiros:
+`IComponentAssetProvider<T>` faz o mesmo para um componente que não escreveu — registado no DI, ou
+encontrado pela varredura de assemblies do `AddUI()`:
 
 ```csharp
-public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
+public class PrismAssetProvider : IComponentAssetProvider<CodeBlock>
 {
-    public void ConfigureAssets(AssetBuilder assets)
-    {
-        assets.AddScript("https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js");
-    }
+    public void ConfigureAssets(AssetBuilder assets) =>
+        assets.AddScript("https://cdn.example.com/prism.js");
 }
+
+// registo explícito, quando não deve ser a varredura a encontrá-lo
+options.WithAssetProvider<PrismAssetProvider>();
 ```
 
-Os provedores são registrados automaticamente durante o `AddUI()` pela varredura de assemblies, ou explicitamente via `WithAssetProvider<T>()`.
-
-**Fluxo do framework:**
-
-1. O `ServerRenderingService` percorre a árvore de componentes, coletando os assets de `IRequireAssets` e de `IComponentAssetProvider<T>`.
-2. A `AssetCollection` deduplica as entradas por `Key` (CSS primeiro, depois JS).
-3. O `UIExtensions` injeta as tags resultantes no `<head>` da página.
-4. Páginas sem componentes que exigem assets não ganham tag extra nenhuma.
-
-Veja [Gestão de assets](Assets-pt-BR) para a documentação completa.
+O fluxo: o `ServerRenderingService` percorre a árvore renderizada a recolher os dois tipos, o
+`AssetCollection` deduplica por chave (folhas de estilo primeiro, depois scripts), e as tags aterram
+no `<head>` — uma página sem componentes que precisem de assets não recebe nenhuma. Veja
+[Assets](Assets-pt-BR).
 
 ---
 
-## 4. Diferenças em relação ao ASP.NET WebForms
+## 5. Rotas
 
-### 4.1 Aprendizados do WebForms
-
-**O que o WebForms fazia bem:**
-
-- ✅ Modelo de eventos (onClick, onChange)
-- ✅ ViewState automático
-- ✅ Controles de servidor com estado
-- ✅ Postback para lógica de servidor
-
-**O que o WebForms fazia mal:**
-
-- ❌ ViewState gigante (aumenta a carga)
-- ❌ Postback de página inteira (não é SPA)
-- ❌ HTML gerado no servidor (lento)
-- ❌ JavaScript limitado/difícil
-
-### 4.2 Como o eQuantic.UI melhora isso
-
-| Aspecto              | WebForms                       | eQuantic.UI                            |
-| -------------------- | ------------------------------ | -------------------------------------- |
-| **Gestão de estado** | ViewState (campo escondido)    | Estado no cliente + Server Actions     |
-| **Renderização**     | Geração de HTML no servidor    | Renderização no cliente (DOM virtual)  |
-| **Atualizações**     | Postback completo              | Atualizações parciais (SPA)            |
-| **Integração com JS** | UpdatePanel/ScriptManager     | Compilação nativa para JavaScript      |
-| **Tratamento de eventos** | Postback no servidor      | No cliente + Server Actions seletivos  |
-| **Performance**      | Todo clique = ida ao servidor  | Lógica no cliente, servidor quando preciso |
-| **Tamanho do bundle** | N/A (renderizado no servidor) | Mínimo (~15kb de runtime)              |
-
-### 4.3 O melhor dos dois mundos
-
-**Experiência de desenvolvimento parecida com o WebForms:**
+Uma rota é um atributo na página, descoberto em tempo de build — não há tabela de rotas a manter em
+sintonia com as páginas:
 
 ```csharp
-// Familiar para quem vem do WebForms
-public class Counter : StatefulComponent
-{
-    private int _count = 0;
-
-    private void OnButtonClick() // ← Como no WebForms!
-    {
-        _count++;
-        // Mas roda no cliente, sem postback!
-    }
-}
-```
-
-**Performance de SPA moderna:**
-
-```javascript
-// Compilado para JS otimizado
-// Roda no browser, sem postback
-// Só chama o servidor quando realmente preciso
-```
-
----
-
-## 5. Roteamento e sistema de páginas
-
-### 5.1 Roteamento por atributos
-
-```csharp
-// Pages/Counter.cs
 [Page("/counter")]
-[Page("/count")] // Várias rotas
+[Page("/count")]                 // várias rotas, uma página
 public class Counter : StatefulComponent { }
 
-// Pages/UserProfile.cs
-[Page("/user/{id:int}")] // Parâmetros de rota
+[Page("/user/{id:int}")]         // sintaxe de rota do ASP.NET, parâmetros incluídos
 public class UserProfile : StatefulComponent
 {
-    [Parameter]
-    public int Id { get; set; } // Binding automático
+    public override VisualNode Build(ComponentContext context)
+    {
+        var id = context.Route.Param("id");      // o que a rota disse, sem alvo nenhum
+        var page = context.Route.Query("page");  // e a query string
+        …
+    }
 }
 
-// Pages/Admin/Dashboard.cs
 [Page("/admin/dashboard")]
-[Authorize(Roles = "Admin")] // Autorização
+[Authorize(Roles = "Admin")]
 public class AdminDashboard : StatefulComponent { }
 ```
-
-### 5.2 Registro no Program.cs
 
 ```csharp
 // Program.cs
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddUI(options => {
-    options.ScanAssembly(typeof(Program).Assembly);
-});
+builder.Services.AddUI(options => options.ScanAssembly(typeof(Program).Assembly));
 
 var app = builder.Build();
-
 app.UseStaticFiles();
 app.UseServerActions();
-app.MapUI();  // Descoberta automática pelos atributos [Page] + fallback SPA
-
+app.MapUI();   // todos os [Page], mais o fallback SPA
 app.Run();
 ```
 
-### 5.3 Navegação (no cliente)
-
-A navegação no cliente é tratada pelo roteador do runtime: cliques em links e o componente `Link` navegam sem recarga, com parâmetros de rota tipados, guardas, prefetch e restauração de rolagem. Uma API `Navigator` programática e tipada não faz parte da versão atual.
+No browser, o router do runtime trata a navegação sem recarregar: um `Link` é uma âncora real, e
+`Navigator.Go(destination)` é o gémeo programático para as rotas que um componente decide tomar
+sozinho. No Photon, o mesmo `Link` e o mesmo `Navigator` chegam à costura de navegação do host.
 
 ---
 
 ## 6. Experiência de desenvolvimento
 
-### 6.1 Estrutura do projeto
+### 6.1 Um projeto
 
-```
+```text
 MyApp/
-├── MyApp.csproj                    # eQuantic.UI.Sdk
-├── Program.cs                      # Host do ASP.NET Core
-│
-├── Pages/                          # Componentes de página
-│   ├── Home.cs                     # [Page("/")]
-│   ├── Counter.cs                  # [Page("/counter")]
-│   └── Admin/
-│       └── Dashboard.cs            # [Page("/admin/dashboard")]
-│
-├── Components/                     # Componentes de interface reutilizáveis
-│   ├── Button.cs
-│   ├── Card.cs
-│   └── DataGrid.cs
-│
-├── Services/                       # Serviços de backend (DI)
-│   ├── UserService.cs
-│   └── ApiClient.cs
-│
-├── Models/                         # Modelos compartilhados
-│   └── User.cs
-│
-└── wwwroot/                        # Assets estáticos
-    ├── _equantic/                  # Gerado (saída do build)
-    │   ├── runtime.js
-    │   ├── components.js
-    │   └── pages/
-    │       ├── Counter.js
-    │       ├── Home.js
-    └── css/
-        └── site.css
+├── MyApp.csproj                # <Project Sdk="eQuantic.UI.Sdk">
+├── global.json                 # a versão do SDK
+├── Program.cs                  # o host ASP.NET Core
+├── Pages/                      # componentes [Page]
+│   ├── Home.cs
+│   └── Counter.cs
+├── Components/                 # os seus próprios componentes write-once
+├── Assets/                     # AppIcon.cs, *.svg → vetores em tempo de build
+├── Resources/                  # .resx → strings/<cultura>.json
+└── wwwroot/
+    └── _equantic/              # gerado pelo build
+        ├── runtime.js
+        ├── Counter.js  Counter.js.map
+        ├── Home.js     Home.js.map
+        └── equantic.css
 ```
 
-### 6.2 Comandos de linha de comando
+### 6.2 Comandos
 
 ```bash
-# Instala o template
-dotnet new install eQuantic.UI.Templates
-
-# Cria um app novo
-dotnet new equantic-app -n MyApp
-cd MyApp
-
-# Cria uma página nova
-dotnet new equantic-page -n UserProfile -o Pages
-
-# Cria um componente
-dotnet new equantic-component -n DataGrid -o Components
-
-# Desenvolvimento
-dotnet watch run
-# → Hot reload nas mudanças de .cs
-# → Recompilação automática para JS
-# → Atualização automática do browser
-
-# Build
-dotnet build
-# → Compila o C# para JS
-# → Otimiza os bundles
-# → Gera o manifesto
-
-# Publicação
-dotnet publish -c Release
-# → JS minificado
-# → Tree-shaking
-# → Pronto para produção
+dotnet new install eQuantic.UI.Templates   # uma vez
+dotnet new equantic-app -n MyApp           # uma app web
+dotnet new equantic-native -n MyApp        # uma app Photon
+dotnet watch run                           # hot reload, web ou nativo
+dotnet build                               # C# → TypeScript → JavaScript, pronto para SSR
+dotnet publish -c Release                  # uma app publicável; Native AOT no Photon
 ```
 
-### 6.3 Fluxo do hot reload
+### 6.3 Hot reload
 
+```text
+1. Você edita o Counter.cs
+2. o dotnet watch reconstrói; o eqc emite o Counter.js de novo
+3. o servidor empurra um evento em /_equantic/hmr — server-sent events, com heartbeat e reconexão
+4. o browser busca o módulo novo e MONTA a página de novo; a marcação antiga do servidor não é re-hidratada
+5. no Photon não há passo 3: o runtime aplica a edição dentro do processo em execução,
+   e o host redesenha no frame seguinte
 ```
-1. A pessoa edita o Counter.cs
-   ↓
-2. O dotnet watch detecta a mudança
-   ↓
-3. A task do MSBuild recompila Counter.cs → Counter.js
-   ↓
-4. O observador de arquivos avisa o browser (SSE em `/_equantic/hmr`)
-   ↓
-5. O browser busca o Counter.js atualizado
-   ↓
-6. Hot Module Replacement
-   ↓
-7. A interface atualiza sem perder o estado
+
+Veja [Depuração](Debug-pt-BR) para o overlay de erros e os source maps que apontam de volta à linha C#.
+
+---
+
+## 7. Comparado com o WebForms
+
+| Aspeto | WebForms | eQuantic.UI |
+| --- | --- | --- |
+| **Estado** | ViewState num campo escondido | estado na instância do componente, mantido pelo reconciliador; o servidor guarda dados, não estado de vista |
+| **Renderização** | HTML gerado no servidor a cada postback | primeira pintura renderizada no servidor, depois um reconciliador no cliente |
+| **Atualizações** | postback da página inteira | no lugar, no browser ou na janela |
+| **Lógica de servidor** | handlers de postback | métodos `[ServerAction]`, chamados como métodos |
+| **Alvos** | o browser | o browser, e janelas e telefones nativos a partir da mesma classe |
+
+O que guarda do WebForms é a parte que estava certa: um componente é uma classe C# com estado e
+handlers, e é o framework, não o developer, que decide como ela chega ao ecrã.
+
+```csharp
+public class Counter : StatefulComponent
+{
+    private int _count;
+
+    // lê-se como um handler do WebForms — e corre no browser, sem postback
+    private void Increment() => SetState(() => _count++);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Row(gap: Space.S2, children: [
+            Text($"{_count}", TypeRole.Title),
+            Button("+", onPressed: Increment),
+        ]);
+}
 ```
 
 ---
 
-## 7. Decisões técnicas
+## 8. Decisões técnicas
 
-### 7.1 Bun embarcado para a compilação de TypeScript
+- **TypeScript como intermediário** — saída legível, uma segunda verificação de tipos, e source maps
+  de volta ao C#.
+- **Bun, embarcado por plataforma** — um executável de bundler por SO e arquitetura, entregue como um
+  pacote que o SDK escolhe; sem `package.json`, nada instalado.
 
-**Decisão: usar o Bun como ferramenta de build embarcada**
-
-**Por que o Bun:**
-
-- ✅ **Executável único** - distribui junto com o SDK
-- ✅ **Ultrarrápido** - 10 a 100x mais rápido que o Node.js
-- ✅ **TypeScript nativo** - compila TS sem configuração
-- ✅ **Bundler embutido** - não precisa de Webpack/Vite
-- ✅ **Autocontido** - nenhum npm install é necessário
-- ✅ **Pegada pequena** - ~90MB (contra ~200MB do Node.js)
-
-**Arquitetura:**
-
-```
-eQuantic.UI.Sdk/
-├── tools/
-│   ├── bun.exe (Windows)
-│   ├── bun (Linux)
-│   ├── bun (macOS)
-│   └── eqc-compiler.ts    # Wrapper do compilador TypeScript
-└── build/
-    └── eQuantic.UI.Build.targets
-```
-
-**Pipeline de build com o Bun:**
-
-```
-dotnet build
-    ↓
-Task do MSBuild: CompileEQuanticUI
-    ↓
-1. Parse do Roslyn no C# (Pages/**/*.cs + fontes da biblioteca)
-2. Gera o intermediário TypeScript
-3. O Bun embarcado empacota → wwwroot/_equantic/
-```
-
-Veja [Fluxo de build](BuildFlow-pt-BR) para o pipeline completo, passo a passo.
+  ```text
+  eQuantic.UI.Runtime.OsxArm64/          um pacote por SO e arquitetura
+  ├── tools/bun/bun-darwin.zip           o executável, extraído uma vez no primeiro build
+  └── build/                             as props que o SDK lê para o encontrar
+  ```
+- **Um só motor de estilo** — estilos C# tipados baixam para CSS atómico deduplicado na web e para
+  pintura em GPU no Photon; não há plano CSS para escrever. Veja [Design System](DesignSystem-pt-BR).
+- **Escrever uma vez, realizar por alvo** — o vocabulário é fechado e fica abaixo de todos os
+  realizadores; os realizadores são o ponto de extensão, não os nós. Os trade-offs que isto custa,
+  medidos, estão na
+  [auditoria de arquitetura](https://github.com/eQuantic/equantic-ui/blob/main/docs/ARCHITECTURE-AUDIT.md)
+  do repositório e no seu companheiro,
+  [como o Flutter resolve cada um destes pontos](https://github.com/eQuantic/equantic-ui/blob/main/docs/FLUTTER-PARITY.md).

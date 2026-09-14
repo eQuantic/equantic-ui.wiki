@@ -2,224 +2,254 @@
 
 > 🌐 This page in: English · **[Português](Architecture-pt-BR)**
 
-> [!NOTE]
-> This page describes the **web** pipeline. The framework also targets **native** (macOS/iOS/Android) through the same component sources. See [Write-Once Components](WriteOnceComponents) for the shared architecture and [Photon](Photon) for the GPU engine.
-
-## Overview
-
-**eQuantic.UI** is a self-contained UI framework for .NET that compiles C# into optimized JavaScript, eliminating dependencies on Node.js, npm, Vite, or any external frontend tool.
+**eQuantic.UI** is a component framework for .NET in which a component is written **once**, in C#,
+and realized on two kinds of target: the **web**, as DOM and CSS served by ASP.NET Core and driven in
+the browser by JavaScript that the build compiled from that same C#; and **native** windows and
+phones, as pixels painted by the [Photon](Photon) GPU engine. There is no second language to learn
+and no external toolchain to install: the compiler, the bundler and the engine ship inside the SDK's
+own packages.
 
 ```mermaid
 graph LR
-  A[C# components] --> B{eqc}
-  B -->|static shell| C[SSR HTML]
-  B -->|dynamic logic| D(TypeScript)
-  D --> E{Embedded Bun}
-  E --> F[wwwroot/_equantic]
-  C --> G((Browser))
-  F --> G
+  A[C# components, one vocabulary] --> B{eqc}
+  B -->|TypeScript| C{Embedded Bun}
+  C --> D[wwwroot/_equantic]
+  A --> E[ASP.NET Core SSR]
+  E --> F((Browser))
+  D --> F
+  A --> G[.NET build, AOT]
+  G --> H[Photon shell]
+  H --> I((Window / phone))
 ```
 
 *The diagram above is a ```` ```mermaid ```` fence: GitHub draws it here, and the documentation site draws the SAME fence through the SDK's own [Mermaid](Mermaid) component.*
 
-### Core Principles
+This page is the map. [Write-Once Components](WriteOnceComponents) explains the shared vocabulary and
+the realizers in depth, [Photon](Photon) the native engine, [Compiler](Compiler) and
+[Build Flow](BuildFlow) the web pipeline step by step, and [Package Architecture](PackageArchitecture)
+what each package carries. The repository keeps the measured audits beside the code:
+[`docs/README.md`](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) is their index.
 
-1. ✅ **100% .NET** - Zero external dependencies (Node.js, npm, etc)
-2. ✅ **Self-Contained** - ASP.NET Core serves and compiles everything
-3. ✅ **Familiar** - Routing via attributes (like Controllers)
-4. ✅ **Modern** - SPA experience with SSR when needed
-5. ✅ **Performant** - Intelligent compilation (static vs dynamic)
+### Core principles
+
+1. ✅ **100% .NET** — no Node.js, npm or Vite on the developer's machine; the toolchain is embedded.
+2. ✅ **Write once** — one component class, realized on the DOM and on a GPU display list.
+3. ✅ **Self-contained** — ASP.NET Core serves, renders and compiles everything for the web.
+4. ✅ **Familiar** — routes are attributes, services come from `IServiceCollection`, settings from
+   `appsettings.json`; a .NET developer already knows the idioms.
+5. ✅ **No platform artifact** — no Swift, no manifest, no plist, no CSS: the SDK derives what each
+   target needs from C# declarations.
 
 ---
 
-## 1. SDK Architecture
+## 1. The layers
 
-### 1.1 SDK Hierarchy
+| Layer | Package | What it holds | May reference |
+|---|---|---|---|
+| The vocabulary | `eQuantic.UI.Primitives` | the abstract visual nodes (`Box`, `Row`, `Text`, `Pressable`, …), typed styles and design tokens, the component model, the contract attributes | nothing |
+| The library | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | the write-once components — `Button`, `Card`, `DataTable`, `BarChart`, … — composed only from the vocabulary | Primitives |
+| The web realizer | `eQuantic.UI.Web` | lowers a node tree to `HtmlElement`/DOM and atomic CSS on the server; also the DOM escape hatch (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
+| The web host | `eQuantic.UI.Server` | ASP.NET Core integration: SSR, Server Actions, routing, metadata, assets, hot reload | Web |
+| The browser runtime | `@equantic/runtime` (`eQuantic.UI.Runtime`) | the TypeScript twin of the web realizer, the reconciler, state, the router, and the library's own transpiled modules | — |
+| The native track | `eQuantic.UI.Native.Engine` (+ Metal, Vulkan, Reference), `Native.Framework`, `Native.Components`, `Native.Hosting`, the shells | the GPU engine and its backends, the layout engine, the Photon realizer and host, the application builder, and one shell per platform | Primitives, and each other downward |
+| The compiler | `eQuantic.UI.Compiler` (`eqc`) | the Roslyn-based C# → TypeScript transpiler the web SDK runs | Codegen |
+| The SDKs | `eQuantic.UI.Sdk`, `eQuantic.UI.Sdk.Native` | MSBuild SDKs: one `Sdk="…"` attribute brings every package above and wires the build | — |
+
+Two rules hold the table together. **The vocabulary references nothing**, so it can ship to every
+target, including the browser bundle and Native AOT. **A realizer never references the library it
+realizes**: a component reaches a realizer as the tree its `Build` produced, so `Web`, `Email` and
+`Native.Components` know the vocabulary and not `Components`. Both rules are tests in the repository
+(`AssemblyLayeringTests`), not conventions.
+
+---
+
+## 2. The web pipeline
+
+### 2.1 The SDK
+
+A web app's project file names the SDK and nothing else — no `PackageReference`:
 
 ```xml
-<!-- eQuantic.UI.Sdk inherits Microsoft.NET.Sdk.Web -->
-<Project Sdk="eQuantic.UI.Sdk/1.0.0">
+<Project Sdk="eQuantic.UI.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 </Project>
 ```
 
-**Under the hood:**
+The version comes from `global.json`, the way every MSBuild SDK is versioned:
 
-```xml
-<!-- eQuantic.UI.Sdk/Sdk/Sdk.props -->
-<Project>
-  <!-- Inherits full Web SDK -->
-  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
-
-  <!-- Adds UI compilation -->
-  <PropertyGroup>
-    <EnableEQuanticUICompilation>true</EnableEQuanticUICompilation>
-    <EQuanticOutputPath>wwwroot/_equantic/</EQuanticOutputPath>
-  </PropertyGroup>
-</Project>
-```
-
-### 1.2 Build Pipeline Integration
-
-```
-dotnet build
-    ↓
-MSBuild Standard Pipeline (Microsoft.NET.Sdk.Web)
-    ↓
-Custom Target: CompileEQuanticUI (BeforeTargets="Build")
-    ↓
-    1. Roslyn parse /Pages/**/*.cs
-    2. Detect StatefulComponent/StatelessComponent classes
-    3. Generate TypeScript intermediate (.ts files)
-       ├─ Type-safe
-       ├─ Preserves semantics
-       └─ Human-readable (debugging)
-    4. Invoke embedded Bun
-       ├─ bun build *.ts --outdir wwwroot/_equantic
-       ├─ Automatic Tree-shaking
-       ├─ Minification
-       ├─ Source maps
-       └─ Code splitting
-    5. Generate manifest.json
-    ↓
-Continue standard build
-    ↓
-Output: bin/ + wwwroot/_equantic/
-```
-
-**Why TypeScript Intermediate?**
-
-```
-C# (source) → TypeScript (intermediate) → JavaScript (output)
-     ↓                  ↓                        ↓
-  Developer        Type Safety              Runtime
-  writes C#      + Debug-friendly          Optimized
-```
-
-**Benefits:**
-
-- ✅ Two-layer type checking (C# + TS)
-- ✅ Source maps from C# → TS → JS (full debugging)
-- ✅ Leverage Bun's optimization engine
-- ✅ Future: could support direct TS authoring too
-
-**Bun Performance:**
-
-```bash
-# Traditional Node.js build
-$ npm run build
-⏱️  15.3s
-
-# Bun embedded build
-$ dotnet build
-⏱️  1.8s  ✅ (8.5x faster)
-```
-
----
-
-## 2. Compilation Strategy: Static vs Dynamic
-
-### 2.1 Problem: Single Bundle vs Code Splitting
-
-**Challenge:** We don't want a giant `bundle.js`, but we also don't want hundreds of small files.
-
-**Solution: Hybrid Compilation Strategy**
-
-#### A. Static Shell (Compiled at Build-Time)
-
-**What compiles statically:**
-
-- Component structure (Component tree)
-- Layout/UI structure
-- Styles
-- Initial state
-- Routing metadata
-
-**Output:** `{ComponentName}.static.js`
-
-```javascript
-// Counter.static.js (generated at build)
-export const CounterStatic = {
-  name: "Counter",
-  route: "/counter",
-
-  // Template structure (no runtime needed)
-  template: {
-    type: "Container",
-    props: { className: "counter" },
-    children: [
-      { type: "Heading", props: { text: "Counter" } },
-      { type: "TextInput", props: { id: "msg", placeholder: "..." } },
-      {
-        type: "Row",
-        props: { gap: "8px" },
-        children: [
-          { type: "Button", props: { id: "dec", text: "-" } },
-          { type: "Text", props: { id: "count", text: "0" } },
-          { type: "Button", props: { id: "inc", text: "+" } },
-        ],
-      },
-    ],
-  },
-
-  // Style (CSS-in-JS compiled)
-  styles: `
-    .counter { padding: 20px; }
-    .count-display { font-size: 24px; font-weight: bold; }
-  `,
-};
-```
-
-#### B. Dynamic Logic (Compiled at Build-Time, runs Client-Side)
-
-**What compiles as dynamic logic:**
-
-- Event handlers
-- State mutations
-- Computed properties
-- Lifecycle hooks
-
-**Output:** `{ComponentName}.logic.js`
-
-```javascript
-// Counter.logic.js (generated at build)
-export class CounterLogic {
-  constructor(component) {
-    this._component = component;
-    this._count = 0;
-    this._message = "";
-  }
-
-  // Compiled handlers
-  _increment() {
-    this._count++;
-    this._component.update({ count: this._count });
-  }
-
-  _decrement() {
-    this._count--;
-    this._component.update({ count: this._count });
-  }
-
-  _onMessageChange(value) {
-    this._message = value;
-    // No update needed if doesn't reflect in UI
+```json
+{
+  "msbuild-sdks": {
+    "eQuantic.UI.Sdk": "0.2.0-preview.52"
   }
 }
 ```
 
-#### C. Server Actions (Run Server-Side)
+`Sdk.props` imports `Microsoft.NET.Sdk.Web`, adds the framework packages (Primitives, Components,
+Charts, Web, Server, Runtime, the source generator, and the embedded Bun package for the building
+machine's OS and architecture), puts the declarative surface in scope in every file
+(`eQuantic.UI.Components.UI` and `eQuantic.UI.Charts.ChartsUI` as static usings), and includes
+`Pages/**/*.cs` as the components the build compiles for the browser. Beside a source checkout of the
+framework it swaps each package for the corresponding project, so the samples build against the
+tree — see [Build Flow](BuildFlow).
 
-**What does NOT compile to JS:**
+Trimmed to the parts that matter, that file reads:
 
-- Database queries
-- Complex business logic
-- Internal API calls
-- Authentication/Authorization
+```xml
+<!-- eQuantic.UI.Sdk/Sdk/Sdk.props -->
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
 
-**Solution: Server Actions Pattern**
+  <PropertyGroup>
+    <EnableEQuanticUICompilation>true</EnableEQuanticUICompilation>
+    <EQuanticOutputPath>wwwroot/_equantic/</EQuanticOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- the declarative surface, in scope in every file -->
+    <Using Include="eQuantic.UI.Components.UI" Static="true" />
+    <Using Include="eQuantic.UI.Charts.ChartsUI" Static="true" />
+    <!-- what the build compiles for the browser -->
+    <UIComponent Include="Pages/**/*.cs" Exclude="obj/**;bin/**" />
+  </ItemGroup>
+</Project>
+```
+
+### 2.2 What `dotnet build` does
+
+```text
+dotnet build
+    ↓
+Microsoft.NET.Sdk.Web — the ordinary pipeline
+    ↓
+ResolveBunPath        the embedded Bun for this machine, extracted once from its package
+    ↓
+CompileEQuanticUI     (BeforeTargets="Build")
+    1. eqc reads the project's sources and the library's shipped sources
+    2. Roslyn binds them — the semantic model is authoritative; an unbindable call is a build error
+    3. one TypeScript module per page or component
+    4. Bun bundles each module, with a source map back to the C#
+    ↓
+CopyEQuanticRuntime   runtime.js and equantic.css, from the Runtime package
+    ↓
+Output: wwwroot/_equantic/
+```
+
+The TypeScript intermediate is deliberate: the emitted code is readable, typed a second time by the
+TypeScript compiler, and mapped back to the C# line for the browser's debugger. The bundler is Bun,
+because it is a single executable that bundles TypeScript with no configuration, and it ships as one
+package per operating system and architecture (`eQuantic.UI.Runtime.OsxArm64`, `.Win64`,
+`.Linux64`, …) selected by the SDK — nobody installs it.
+
+This is what eqc emits for one of the library's own components, `Divider`, exactly as it ships inside
+`runtime.js`. The C# it came from is `Divider.cs` in `eQuantic.UI.Components`: the same class, the
+same `Build`, the enums lowered to their camelCase names, the object initializer arriving as the
+trailing `props`:
+
+```typescript
+import { Box, BoxStyle, BuildContext, EdgeInsets, SizeValue, StatelessComponent } from "../runtime-exports";
+
+export class Divider extends StatelessComponent {
+    declare inset: string;
+    declare axis: string;
+    declare leadingInset: any;
+
+    constructor(inset: any = 'none', axis: any = 'horizontal', props?: any) {
+        super();
+        if (inset !== undefined) this.inset = inset;
+        if (axis !== undefined) this.axis = axis;
+        if (this.inset === undefined) this.inset = 'none';
+        if (this.axis === undefined) this.axis = 'horizontal';
+        this.inset = inset;
+        this.axis = axis;
+        if (props && typeof props === 'object') Object.assign(this, props);
+    }
+
+    build(context: BuildContext) {
+        let line = new Box(new BoxStyle({ width: this.axis === 'vertical' ? SizeValue.fixed(1) : SizeValue.fill, height: this.axis === 'vertical' ? SizeValue.fill : SizeValue.fixed(1), background: context.theme.border }));
+        if (this.inset === 'none') return line;
+        let padding = this.inset === 'leading' ? new EdgeInsets(this.leadingInset ?? 16, 0, 0, 0) : EdgeInsets.symmetric(16, 0);
+        return new Box(new BoxStyle({ width: SizeValue.fill, padding: padding }), line);
+    }
+}
+```
+
+### 2.3 What a build writes
+
+Sizes are measured by the site's build and not quoted here; they change every release.
+
+| File | What it is |
+|---|---|
+| `runtime.js` | the browser runtime: the reconciler, events, state, the Server Actions bridge, the router, AND the shared component library, whose transpiled modules ship inside it. The page reaches it as the bare module `@equantic/runtime` through the shell's import map |
+| `<Component>.js` + `.js.map` | one module per page or component, flat — a hash suffix disambiguates types that share a name. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder and no chunk splitting |
+| `equantic.css` | the base styles, copied beside `runtime.js` |
+| `strings/<culture>.json` | the culture catalogs, when the app has `.resx` |
+| `icons/` | the app icon sizes and the web manifest, when an `AppIcon` is declared |
+
+### 2.4 Server rendering and hydration
+
+The server renders the first HTML from the SAME C#: `WebRealizer` lowers the component's tree to
+`HtmlElement`s, and the atomic style classes it writes hash identically to the ones the browser's
+`lowering.ts` writes, so hydration compares class names and repaints nothing. A page that implements
+`IServerPrefetch` has its data loaded on the server BEFORE the first build, and the answer rides to
+the browser with the page — the first paint already has data, and there is no loading state to
+design. See [Write-Once Components](WriteOnceComponents) for the parity contract and
+[Server Integration](ServerIntegration) for the pipeline's options.
+
+---
+
+## 3. The native pipeline
+
+The same component class, built by `dotnet build` into an ordinary .NET application (Native AOT on
+publish), hosted by [Photon](Photon):
+
+```text
+PhotonApplication.CreateBuilder(args) … .Build().UseRoot<Shell>()
+    ↓
+LayoutEngine        constraints go down, sizes come up, parents set positions — one pass
+    ↓
+PhotonRealizer      the laid-out tree becomes a display list: rounded boxes, shadows, text, images, icons
+    ↓
+RHI                 one renderer over IRhiDevice; Metal on Apple, Vulkan on Windows and Android, a CPU Reference backend everywhere
+    ↓
+Shell               macOS, iOS, Android or Windows: the window, input, text services, accessibility bridge, capabilities
+```
+
+Text is shaped by the platform (CoreText, DirectWrite, Android's text layout) behind one
+`ITextMeasurer` contract; capabilities (camera, location, storage, biometrics, …) are typed
+interfaces the shell implements and a component takes through its constructor or `GetService<T>()`.
+Hot reload is `dotnet watch`: the runtime applies the edit in process and the window redraws.
+
+---
+
+## 4. Server Actions
+
+### 4.1 The problem
+
+A page that needs data should not need a controller, a DTO, a `fetch` and a JSON contract kept in
+step by hand. It needs a method.
+
+Without it, the same feature is spread over four places that agree only by discipline:
+
+```csharp
+[ApiController]
+public class TodoController : ControllerBase
+{
+    [HttpPost("/api/todos")]
+    public Task<Todo> AddTodo([FromBody] AddTodoRequest request) { /* … */ }
+}
+```
+
+```javascript
+async function addTodo(title) {
+  const response = await fetch("/api/todos", { method: "POST", body: JSON.stringify({ title }) });
+  return await response.json();
+}
+```
+
+### 4.2 The shape
 
 ```csharp
 // Pages/TodoList.cs
@@ -246,8 +276,6 @@ public class TodoList : StatefulComponent
         return todo;
     }
 
-    // State and lifecycle live on the COMPONENT. There is no separate state class:
-    // `ComponentState<T>` and the model it belonged to were removed in 0.2.0-preview.48.
     protected override async void OnMount() => await Load();
 
     private async Task Load()
@@ -258,7 +286,7 @@ public class TodoList : StatefulComponent
 
     private async Task Add(string title)
     {
-        var added = await AddTodo(title);
+        var added = await AddTodo(title);   // type-safe, serialized for you
         SetState(() => _todos.Add(added));
     }
 
@@ -267,237 +295,35 @@ public class TodoList : StatefulComponent
 }
 ```
 
-**Compilation:**
+The compiler replaces the body of every `[ServerAction]` with a call to the bridge:
 
 ```javascript
-// TodoList.logic.js
-export class TodoListLogic {
-  async onMounted() {
-    // Generates call to server action
-    this._todos = await this._serverActions.invoke("LoadTodos", []);
-  }
-
-  async handleAdd(title) {
-    const newTodo = await this._serverActions.invoke("AddTodo", [title]);
-    this._todos.push(newTodo);
-    this._component.update({ todos: this._todos });
-  }
+async loadTodos() {
+  return await this._serverActions.invoke("TodoList/LoadTodos", []);
 }
 ```
 
-### 2.2 Bundle Strategy
+### 4.3 The bridge
 
-**Goal:** Optimize loading without exploding request count.
+`app.UseServerActions()` answers `POST /api/_equantic/actions`. Only methods marked `[ServerAction]`
+are callable — a whitelist, not a convention — and `[Authorize]` is enforced before the method runs.
+Payload size and argument types are validated; see [Security](Security). Real-time push is not part
+of the current release; Server Actions are request/response.
 
-#### Level 1: Core Runtime (loads on all pages)
+On the wire it is one POST per call, which is worth knowing when you read the network tab:
 
-```
-/_equantic/runtime.js (~15kb gzipped)
-  - Minimal Virtual DOM
-  - Event system
-  - State management
-  - Server actions bridge
-```
-
-#### Level 2: Component Library (lazy load per route)
-
-```
-/_equantic/components.js (~30kb gzipped)
-  - Button, TextBox, Container, etc
-  - Components used by multiple pages
+```json
+{ "actionId": "TodoList/LoadTodos", "arguments": [] }
 ```
 
-#### Level 3: Page Bundles (lazy load per route)
-
-```
-/_equantic/pages/Counter.js
-  - Counter.static.js (structure)
-  - Counter.logic.js (behavior)
-  - Counter-specific widgets
+```json
+{ "success": true, "result": [ { "id": 1, "title": "Buy milk" } ] }
 ```
 
-#### Level 4: External Assets (CDNs/Shared Scripts)
+### 4.4 Assets
 
-```
-https://cdn.example.com/library.js
-  - Declared via IRequireAssets
-  - Deduplicated by AssetCollection
-  - Injected into <head>
-```
-
-#### Level 4: Shared Chunks (automatic code splitting)
-
-```
-/_equantic/chunks/
-  - auth.chunk.js (if multiple pages use auth)
-  - api.chunk.js (shared API logic)
-```
-
-**Loading Example:**
-
-```html
-<!-- Request: GET /counter -->
-<script src="/_equantic/runtime.js"></script>
-<script src="/_equantic/components.js"></script>
-<script src="/_equantic/pages/Counter.js"></script>
-
-<!-- SPA Navigation: /counter → /todos -->
-<!-- Only loads: -->
-<script src="/_equantic/pages/TodoList.js"></script>
-```
-
----
-
-## 3. Server Actions: Client ↔ Server Communication
-
-### 3.1 Problem: Avoiding Manual Endpoints
-
-**Anti-pattern (we want to avoid):**
-
-```csharp
-// Backend
-[ApiController]
-public class TodoController : ControllerBase
-{
-    [HttpPost("/api/todos")]
-    public Task<Todo> AddTodo([FromBody] AddTodoRequest req) { }
-}
-
-// Frontend (JS)
-async function addTodo(title) {
-    const response = await fetch('/api/todos', {
-        method: 'POST',
-        body: JSON.stringify({ title })
-    });
-    return await response.json();
-}
-```
-
-**We Want (type-safe, zero boilerplate):**
-
-```csharp
-[Page("/todos")]
-public class TodoList : StatefulComponent
-{
-    [ServerAction]
-    public async Task<Todo> AddTodo(string title)
-    {
-        // Backend logic here
-    }
-}
-
-// In frontend:
-private async Task HandleAdd()
-{
-    var todo = await Widget.AddTodo("New item");
-    // ↑ Type-safe, auto-serialization
-}
-```
-
-### 3.2 Implementation: Server Actions Bridge
-
-#### A. Compilation Time
-
-Compiler detects methods with `[ServerAction]`:
-
-```csharp
-// Counter.cs
-public class Counter : StatefulComponent
-{
-    [ServerAction]
-    public async Task<int> IncrementOnServer(int current)
-    {
-        // Simulate server-side logic
-        await Task.Delay(100);
-        return current + 1;
-    }
-}
-```
-
-Generates:
-
-```javascript
-// Counter.logic.js
-export class CounterLogic {
-  async incrementOnServer(current) {
-    return await this._serverActions.invoke(
-      "Counter/IncrementOnServer", // Action ID
-      [current], // Arguments
-    );
-  }
-}
-```
-
-#### B. Runtime: Server Actions Endpoint
-
-Automatic middleware exposing `/api/_equantic/actions`:
-
-```csharp
-// eQuantic.UI.Server/ServerActionsMiddleware.cs
-public class ServerActionsMiddleware
-{
-    private readonly IServerActionRegistry _registry;
-
-    public async Task InvokeAsync(HttpContext context)
-    {
-        if (context.Request.Path == "/api/_equantic/actions")
-        {
-            var request = await JsonSerializer
-                .DeserializeAsync<ServerActionRequest>(context.Request.Body);
-
-            // request.ActionId = "Counter/IncrementOnServer"
-            // request.Arguments = [5]
-
-            var action = _registry.GetAction(request.ActionId);
-
-            // Invoke method via reflection (or compiled expression)
-            var result = await action.InvokeAsync(request.Arguments);
-
-            await context.Response.WriteAsJsonAsync(new {
-                success = true,
-                result = result
-            });
-
-            return;
-        }
-
-        await _next(context);
-    }
-}
-```
-
-#### C. Client Runtime Bridge
-
-```javascript
-// runtime.js - Server Actions Bridge
-class ServerActionsClient {
-  async invoke(actionId, args) {
-    const response = await fetch("/api/_equantic/actions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actionId, arguments: args }),
-    });
-
-    const data = await response.json();
-
-    if (!data.success) {
-      throw new Error(data.error);
-    }
-
-    return data.result;
-  }
-}
-```
-
-### 3.3 Real-Time Push: Scope
-
-The current release does not include a `[ServerEvent]` subscription model: Server Actions are request/response. SignalR services are registered and used internally by the framework; real-time server→client push is on the [Roadmap](Roadmap).
-
-### 3.4 Asset Management
-
-Components declare their own external dependencies (scripts, stylesheets) without manual injection in the HTML shell. Two patterns are supported:
-
-**Pattern 1: `IRequireAssets`**, where a component declares its own assets:
+A component that needs an external script or stylesheet declares it, and the server injects the tags
+once per page, deduplicated:
 
 ```csharp
 public class CodeBlock : StatelessComponent, IRequireAssets
@@ -506,274 +332,168 @@ public class CodeBlock : StatelessComponent, IRequireAssets
     {
         assets.AddStylesheet("https://cdn.example.com/prism.css", id: "prism-theme");
         assets.AddScript("https://cdn.example.com/prism.js");
-        assets.AddInlineScript("function init(){ ... }");
     }
 }
 ```
 
-**Pattern 2: `IComponentAssetProvider<T>`**, an external provider for third-party components:
+`IComponentAssetProvider<T>` does the same for a component you did not write — registered in DI, or
+found by `AddUI()`'s assembly scan:
 
 ```csharp
-public class ChartJsAssetProvider : IComponentAssetProvider<ChartCanvas>
+public class PrismAssetProvider : IComponentAssetProvider<CodeBlock>
 {
-    public void ConfigureAssets(AssetBuilder assets)
-    {
-        assets.AddScript("https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js");
-    }
+    public void ConfigureAssets(AssetBuilder assets) =>
+        assets.AddScript("https://cdn.example.com/prism.js");
 }
+
+// explicit registration, when the scan should not be the one to find it
+options.WithAssetProvider<PrismAssetProvider>();
 ```
 
-Providers are auto-registered during `AddUI()` via assembly scanning, or explicitly via `WithAssetProvider<T>()`.
-
-**Framework Flow:**
-
-1. `ServerRenderingService` walks the component tree, collecting `IRequireAssets` and `IComponentAssetProvider<T>` assets.
-2. `AssetCollection` deduplicates entries by `Key` (CSS first, then JS).
-3. `UIExtensions` injects the resulting tags into the `<head>` of the page.
-4. Pages without asset-requiring components get zero extra tags.
-
-See [Asset Management](Assets) for full documentation.
+The flow: `ServerRenderingService` walks the rendered tree collecting both kinds, `AssetCollection`
+deduplicates by key (stylesheets first, then scripts), and the tags land in `<head>` — a page with no
+asset-requiring component gets none. See [Assets](Assets).
 
 ---
 
-## 4. Diff vs ASP.NET WebForms
+## 5. Routing
 
-### 4.1 Learnings from WebForms
-
-**What WebForms did well:**
-
-- ✅ Event model (onClick, onChange)
-- ✅ Automatic ViewState
-- ✅ Server controls with state
-- ✅ Postback for server logic
-
-**What WebForms did poorly:**
-
-- ❌ Giant ViewState (increases payload)
-- ❌ Full-page postback (not SPA)
-- ❌ HTML generated server-side (slow)
-- ❌ Limited/Difficult JavaScript
-
-### 4.2 How eQuantic.UI Improves This
-
-| Aspect               | WebForms                       | eQuantic.UI                            |
-| -------------------- | ------------------------------ | -------------------------------------- |
-| **State Management** | ViewState (hidden field)       | Client-side state + Server Actions     |
-| **Rendering**        | Server-side HTML generation    | Client-side rendering (Virtual DOM)    |
-| **Updates**          | Full postback                  | Partial updates (SPA)                  |
-| **JS Integration**   | UpdatePanel/ScriptManager      | Native JavaScript compilation          |
-| **Event Handling**   | Server postback                | Client-side + Server Actions selective |
-| **Performance**      | Every click = server roundtrip | Client-side logic, server when needed  |
-| **Bundle Size**      | N/A (server-rendered)          | Minimal (~15kb runtime)                |
-
-### 4.3 Best of Both Worlds
-
-**WebForms-like DX:**
+A route is an attribute on the page, discovered at build time — there is no route table to keep in
+step with the pages:
 
 ```csharp
-// Familiar for WebForms devs
-public class Counter : StatefulComponent
-{
-    private int _count = 0;
-
-    private void OnButtonClick() // ← Like WebForms!
-    {
-        _count++;
-        // But runs client-side, no postback!
-    }
-}
-```
-
-**Modern SPA Performance:**
-
-```javascript
-// Compiled to optimized JS
-// Runs in browser, no postback
-// Only calls server when really needed
-```
-
----
-
-## 5. Routing & Page System
-
-### 5.1 Routing via Attributes
-
-```csharp
-// Pages/Counter.cs
 [Page("/counter")]
-[Page("/count")] // Multiple routes
+[Page("/count")]                 // several routes, one page
 public class Counter : StatefulComponent { }
 
-// Pages/UserProfile.cs
-[Page("/user/{id:int}")] // Route parameters
+[Page("/user/{id:int}")]         // ASP.NET route syntax, parameters included
 public class UserProfile : StatefulComponent
 {
-    [Parameter]
-    public int Id { get; set; } // Auto-binding
+    public override VisualNode Build(ComponentContext context)
+    {
+        var id = context.Route.Param("id");      // what the route said, with no target in it
+        var page = context.Route.Query("page");  // and the query string
+        …
+    }
 }
 
-// Pages/Admin/Dashboard.cs
 [Page("/admin/dashboard")]
-[Authorize(Roles = "Admin")] // Authorization
+[Authorize(Roles = "Admin")]
 public class AdminDashboard : StatefulComponent { }
 ```
-
-### 5.2 Program.cs Registration
 
 ```csharp
 // Program.cs
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddUI(options => {
-    options.ScanAssembly(typeof(Program).Assembly);
-});
+builder.Services.AddUI(options => options.ScanAssembly(typeof(Program).Assembly));
 
 var app = builder.Build();
-
 app.UseStaticFiles();
 app.UseServerActions();
-app.MapUI();  // Auto-discovery via [Page] attributes + SPA fallback
-
+app.MapUI();   // every [Page], plus the SPA fallback
 app.Run();
 ```
 
-### 5.3 Navigation (Client-Side)
-
-Client-side navigation is handled by the runtime router: link clicks and the `Link` component navigate without a reload, with typed route params, guards, prefetch and scroll restoration. A typed programmatic `Navigator` API is not part of the current release.
+In the browser the runtime's router handles navigation without a reload: a `Link` is a real anchor,
+and `Navigator.Go(destination)` is the programmatic twin for the routes a component decides to take
+itself. On Photon the same `Link` and `Navigator` reach the host's navigation seam.
 
 ---
 
-## 6. Developer Experience
+## 6. Developer experience
 
-### 6.1 Project Structure
+### 6.1 A project
 
-```
+```text
 MyApp/
-├── MyApp.csproj                    # eQuantic.UI.Sdk
-├── Program.cs                      # ASP.NET Core host
-│
-├── Pages/                          # Page components
-│   ├── Home.cs                     # [Page("/")]
-│   ├── Counter.cs                  # [Page("/counter")]
-│   └── Admin/
-│       └── Dashboard.cs            # [Page("/admin/dashboard")]
-│
-├── Components/                     # Reusable UI components
-│   ├── Button.cs
-│   ├── Card.cs
-│   └── DataGrid.cs
-│
-├── Services/                       # Backend services (DI)
-│   ├── UserService.cs
-│   └── ApiClient.cs
-│
-├── Models/                         # Shared models
-│   └── User.cs
-│
-└── wwwroot/                        # Static assets
-    ├── _equantic/                  # Generated (build output)
-    │   ├── runtime.js
-    │   ├── components.js
-    │   └── pages/
-    │       ├── Counter.js
-    │       ├── Home.js
-    └── css/
-        └── site.css
+├── MyApp.csproj                # <Project Sdk="eQuantic.UI.Sdk">
+├── global.json                 # the SDK version
+├── Program.cs                  # the ASP.NET Core host
+├── Pages/                      # [Page] components
+│   ├── Home.cs
+│   └── Counter.cs
+├── Components/                 # your own write-once components
+├── Assets/                     # AppIcon.cs, *.svg → vectors at build time
+├── Resources/                  # .resx → strings/<culture>.json
+└── wwwroot/
+    └── _equantic/              # generated by the build
+        ├── runtime.js
+        ├── Counter.js  Counter.js.map
+        ├── Home.js     Home.js.map
+        └── equantic.css
 ```
 
-### 6.2 CLI Commands
+### 6.2 Commands
 
 ```bash
-# Install template
-dotnet new install eQuantic.UI.Templates
-
-# Create new app
-dotnet new equantic-app -n MyApp
-cd MyApp
-
-# Create new page
-dotnet new equantic-page -n UserProfile -o Pages
-
-# Create component
-dotnet new equantic-component -n DataGrid -o Components
-
-# Development
-dotnet watch run
-# → Hot reload on .cs changes
-# → Auto-recompile to JS
-# → Browser auto-refresh
-
-# Build
-dotnet build
-# → Compiles C# to JS
-# → Optimizes bundles
-# → Generates manifest
-
-# Publish
-dotnet publish -c Release
-# → Minified JS
-# → Tree-shaking
-# → Ready for production
+dotnet new install eQuantic.UI.Templates   # once
+dotnet new equantic-app -n MyApp           # a web app
+dotnet new equantic-native -n MyApp        # a Photon app
+dotnet watch run                           # hot reload, web or native
+dotnet build                               # C# → TypeScript → JavaScript, SSR ready
+dotnet publish -c Release                  # a publishable app; Native AOT for Photon
 ```
 
-### 6.3 Hot Reload Flow
+### 6.3 Hot reload
 
+```text
+1. You edit Counter.cs
+2. dotnet watch rebuilds; eqc emits Counter.js again
+3. the server pushes an event on /_equantic/hmr — server-sent events, with a heartbeat and reconnection
+4. the browser fetches the new module and MOUNTS the page again; the old server markup is not re-hydrated
+5. on Photon there is no step 3: the runtime applies the edit inside the running process,
+   and the host redraws on the next frame
 ```
-1. Developer edits Counter.cs
-   ↓
-2. dotnet watch detects change
-   ↓
-3. MSBuild task recompiles Counter.cs → Counter.js
-   ↓
-4. File watcher notifies browser (SSE at `/_equantic/hmr`)
-   ↓
-5. Browser fetches updated Counter.js
-   ↓
-6. Hot Module Replacement
-   ↓
-7. UI updates without losing state
+
+See [Debug](Debug) for the error overlay and the source maps that point back to the C# line.
+
+---
+
+## 7. Compared with WebForms
+
+| Aspect | WebForms | eQuantic.UI |
+| --- | --- | --- |
+| **State** | ViewState in a hidden field | state on the component instance, kept by the reconciler; the server holds data, not view state |
+| **Rendering** | server-generated HTML on every postback | server-rendered first paint, then a client-side reconciler |
+| **Updates** | full-page postback | in-place, in the browser or in the window |
+| **Server logic** | postback handlers | `[ServerAction]` methods, called like methods |
+| **Targets** | the browser | the browser, and native windows and phones from the same class |
+
+What it keeps from WebForms is the part that was right: a component is a C# class with state and
+handlers, and the framework, not the developer, decides how it reaches the screen.
+
+```csharp
+public class Counter : StatefulComponent
+{
+    private int _count;
+
+    // reads like a WebForms handler — and runs in the browser, with no postback
+    private void Increment() => SetState(() => _count++);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Row(gap: Space.S2, children: [
+            Text($"{_count}", TypeRole.Title),
+            Button("+", onPressed: Increment),
+        ]);
+}
 ```
 
 ---
 
-## 7. Technical Decisions
+## 8. Technical decisions
 
-### 7.1 Embedded Bun for TypeScript Compilation
+- **TypeScript as the intermediate** — readable output, a second type check, and source maps back to C#.
+- **Bun, embedded per platform** — one bundler executable per OS and architecture, delivered as a
+  package the SDK selects; no `package.json`, nothing installed.
 
-**Decision: Use Bun as Embedded Build Tool**
-
-**Why Bun:**
-
-- ✅ **Single executable** - distributes with SDK
-- ✅ **Ultra fast** - 10-100x faster than Node.js
-- ✅ **Native TypeScript** - compiles TS without config
-- ✅ **Embedded Bundler** - no need for Webpack/Vite
-- ✅ **Self-contained** - no npm install needed
-- ✅ **Small footprint** - ~90MB (vs Node.js ~200MB)
-
-**Architecture:**
-
-```
-eQuantic.UI.Sdk/
-├── tools/
-│   ├── bun.exe (Windows)
-│   ├── bun (Linux)
-│   ├── bun (macOS)
-│   └── eqc-compiler.ts    # TypeScript compiler wrapper
-└── build/
-    └── eQuantic.UI.Build.targets
-```
-
-**Build Pipeline with Bun:**
-
-```
-dotnet build
-    ↓
-MSBuild Task: CompileEQuanticUI
-    ↓
-1. C# Roslyn parse (Pages/**/*.cs + library sources)
-2. Generate TypeScript intermediate
-3. Embedded Bun bundles → wwwroot/_equantic/
-```
-
-See [Build Flow](BuildFlow) for the full pipeline, step by step.
+  ```text
+  eQuantic.UI.Runtime.OsxArm64/          one package per OS and architecture
+  ├── tools/bun/bun-darwin.zip           the executable, extracted once on the first build
+  └── build/                             the props the SDK reads to find it
+  ```
+- **One styling engine** — typed C# styles lower to deduplicated atomic CSS on the web and to GPU
+  paint on Photon; there is no CSS plane to author. See [Design System](DesignSystem).
+- **Write once, realize per target** — the vocabulary is closed and sits below every realizer; the
+  realizers are the extension point, not the nodes. The trade-offs this costs, measured, are in the
+  repository's [architecture audit](https://github.com/eQuantic/equantic-ui/blob/main/docs/ARCHITECTURE-AUDIT.md)
+  and its companion, [how Flutter solves each of these](https://github.com/eQuantic/equantic-ui/blob/main/docs/FLUTTER-PARITY.md).

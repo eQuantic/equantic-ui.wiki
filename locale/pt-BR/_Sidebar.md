@@ -7,10 +7,19 @@
 - [Início](Home-pt-BR)
 - [Primeiros passos](GettingStarted-pt-BR)
 
-**📱 Write-once**
+**🏗️ Arquitetura**
 
+- [Visão geral da arquitetura](Architecture-pt-BR)
 - [Componentes write-once](WriteOnceComponents-pt-BR)
 - [Superfície declarativa](DeclarativeSurface-pt-BR)
+- [Arquitetura de pacotes](PackageArchitecture-pt-BR)
+- [Componentes](Components-pt-BR)
+- [Estilo](Styling-pt-BR)
+- [Localização](Localization-pt-BR)
+- [Analytics e GTM](Analytics-pt-BR)
+
+**📱 Write-once**
+
 - [Motor Photon](Photon-pt-BR)
 - [Design System](DesignSystem-pt-BR)
 - [Capacidades](Capabilities-pt-BR)
@@ -20,15 +29,6 @@
 - [Markdown](Markdown-pt-BR)
 - [Mermaid](Mermaid-pt-BR)
 - [Renderização de Email](EmailRealizer-pt-BR)
-
-**🏗️ Arquitetura**
-
-- [Visão geral da arquitetura](Architecture-pt-BR)
-- [Arquitetura de pacotes](PackageArchitecture-pt-BR)
-- [Componentes](Components-pt-BR)
-- [Estilo](Styling-pt-BR)
-- [Localização](Localization-pt-BR)
-- [Analytics e GTM](Analytics-pt-BR)
 
 **⚙️ Compilação**
 

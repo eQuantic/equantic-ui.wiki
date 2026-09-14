@@ -11,7 +11,7 @@ permite ao mesmo editor rodar como pixels de GPU no nativo e como DOM no web.
 
 > **Por que uma camada de modelo?** Porque "um editor" é 90% aritmética: em qual coluna um cursor cai
 > depois de ↓ por uma linha curta, o que o Backspace faz dentro da indentação, qual chave casa com
-> qual. Costure isso num widget e só dá para testar clicando. Mantenha aqui e testa-se afirmando.
+> qual. Costure isso num controle e só dá para testar clicando. Mantenha aqui e testa-se afirmando.
 
 ---
 
@@ -128,7 +128,7 @@ e em nenhum outro caso. Ele devolve até onde as cores se moveram, para que quem
 ## O controller
 
 O `CodeEditorController` é o comportamento do editor. Uma IDE o dirige a partir do mapa de teclas
-dela, do menu dela ou do language server dela; o widget é só o que o desenha.
+dela, do menu dela ou do language server dela; o componente é só o que o desenha.
 
 ```csharp
 var editor = new CodeEditorController(text, CodeLanguages.CSharp);
@@ -226,7 +226,7 @@ new CodeBlock(source, "csharp")
 | `Inverse` | Uma laje escura nos DOIS modos: código como figura numa documentação, não como controle. |
 | `Highlighter` | Reuse um entre frames para que a coloração continue incremental (um editor reusa; um trecho isolado não precisa). |
 | `Size` | O tamanho do próprio código; a calha o segue. |
-| `Standalone` | Se o bloco é o widget inteiro (laje própria, viewport próprio) ou conteúdo cru que algo de fora enquadra e rola. Verdadeiro por padrão; o `CodeEditor` o põe como falso. |
+| `Standalone` | Se o bloco é o componente inteiro (laje própria, viewport próprio) ou conteúdo cru que algo de fora enquadra e rola. Verdadeiro por padrão; o `CodeEditor` o põe como falso. |
 | `ViewportWidth` | Quão largo o viewport acabou sendo, devolvido pelo layout. O conteúdo nunca é mais estreito que isso e nunca mais largo do que precisa. |
 
 Duas regras que o componente mantém e que é fácil errar:

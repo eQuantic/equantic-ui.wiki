@@ -193,7 +193,7 @@ lado está do lado errado dele.
 
 ## 2. A saída de emergência do HTML
 
-A camada web de baixo nível (`eQuantic.UI.Core`) espelha o DOM 1:1. Todo `HtmlElement` expõe os
+A camada web de baixo nível (`eQuantic.UI.Web`) espelha o DOM 1:1. Todo `HtmlElement` expõe os
 atributos que o browser tem:
 
 ```csharp
@@ -238,5 +238,4 @@ O framework não gera nem processa esse CSS; é assunto do build do próprio app
 | Pacote                  | Propósito                                                                        |
 | :----------------------- | :----------------------------------------------------------------------------- |
 | **eQuantic.UI.Primitives** | Estilos tipados, tokens de design, o vocabulário abstrato: a fonte da verdade do estilo. |
-| **eQuantic.UI.Core**     | A camada espelho do DOM: `HtmlElement`, `ClassName`, `HtmlStyle`, `DynamicElement`. |
-| **eQuantic.UI.Web**      | O realizador web + o motor de estilo atômico (`StyleAtomizer`) + a folha de estilo gerada. |
+| **eQuantic.UI.Web**      | O realizador web + o motor de estilo atômico (`StyleAtomizer`) + a folha de estilo gerada., e a saída de escape espelho do DOM: `HtmlElement`, `ClassName`, `HtmlStyle`, `DynamicElement`. |

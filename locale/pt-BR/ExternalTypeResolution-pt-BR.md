@@ -63,7 +63,7 @@ var sourceFiles = ProjectCompilationHelper
 // Obtém as referências de assembly
 var assemblyPaths = new[]
 {
-    "path/to/eQuantic.UI.Core.dll",
+    "path/to/eQuantic.UI.Primitives.dll",
     "path/to/other-dependencies.dll"
 };
 

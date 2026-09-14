@@ -84,6 +84,14 @@ porque uma truncagem vai até ao caráter onde uma quebra pára na última palav
 goldens de píxeis próprios sobre texto nativo truncado, eles mexem-se uma vez. O DirectWrite continua
 a cortar sem marca.
 
+> **Correção, e é a `0.2.0-preview.53` que está errada.** Essa versão corta o MEIO de uma etiqueta
+> truncada no macOS — `Replace hardco…with IAppTheme` — e não o fim. Passámos a constante de
+> truncagem do CoreText `2` com um comentário a chamar-lhe `kCTLineTruncationEnd`, e o `CTLine.h`
+> diz que 2 é `kCTLineTruncationMiddle`. Portanto a marca lá está, no sítio errado, e o realizador
+> web ao lado corta no fim como o design system pede. Corrigido depois da `.53`, com a afirmação que
+> faltava: duas strings com a mesma cabeça têm de cortar à mesma largura. Só o texto nativo é
+> afetado — a web sempre esteve certa.
+
 ### `LayoutConstraints`, se hospeda o motor de layout
 
 Só layout nativo. O `LayoutContext` deixou de carregar `IndeterminateWidth`, `IndeterminateHeight`,

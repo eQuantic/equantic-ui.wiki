@@ -80,6 +80,14 @@ because a truncation runs to the character where a wrap stops at the last whole 
 pixel goldens of your own over truncated native text, they move once. DirectWrite still cuts without
 a mark.
 
+> **Correction, and it is `0.2.0-preview.53` that is wrong.** That release cuts the MIDDLE out of a
+> truncated label on macOS — `Replace hardco…with IAppTheme` — not the end. We passed CoreText's
+> truncation constant `2` with a comment calling it `kCTLineTruncationEnd`, and `CTLine.h` says 2 is
+> `kCTLineTruncationMiddle`. So the mark is there, in the wrong place, and the web realizer beside
+> it cuts at the end as the design system asks. Fixed after `.53`, with the assertion that was
+> missing: two strings that share a head must cut to the same width. Only native text is affected —
+> the web was always right.
+
 ### `LayoutConstraints`, if you host the layout engine
 
 Native layout only. `LayoutContext` no longer carries `IndeterminateWidth`, `IndeterminateHeight`,

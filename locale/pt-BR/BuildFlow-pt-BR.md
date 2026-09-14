@@ -500,7 +500,7 @@ Durante o `dotnet build`, o target **CompileEQuanticUI** do SDK executa:
 ### Estratégia de bundle único do runtime
 
 O runtime é UM arquivo, seja qual for a ferramenta que o empacota. O target do csproj entrega ao bun um
-único `--outfile`; o caminho do `npm run build` (tsc + Vite, o que o CI roda no job `build-runtime`) usa
+único `--outfile`; o script `build` (tsc + Vite, que o CI roda pelo bun embutido no job `build-runtime`) usa
 o **`inlineDynamicImports: true`** do Vite pela mesma razão:
 
 ```typescript

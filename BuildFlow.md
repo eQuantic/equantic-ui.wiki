@@ -499,7 +499,7 @@ During `dotnet build`, the SDK's **CompileEQuanticUI** target executes:
 ### Runtime Single Bundle Strategy
 
 The runtime is ONE file whichever tool bundles it. The csproj target hands bun a single `--outfile`;
-the `npm run build` path (tsc + Vite, what CI runs in its `build-runtime` job) uses Vite's
+the `build` script (tsc + Vite, which CI runs through the embedded bun in its `build-runtime` job) uses Vite's
 **`inlineDynamicImports: true`** for the same reason:
 
 ```typescript

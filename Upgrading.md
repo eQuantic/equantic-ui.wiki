@@ -80,8 +80,42 @@ import. Two behaviours changed with it:
 - A repeated query key answers its FIRST value on both sides. `?tag=a&tag=b` reached a page as
   `"a,b"` from the server and `"a"` in the browser; now both say `"a"`.
 
-`RenderContext.TryGetService` is gone and `GetService<T>()` returns `T?`. It never had a twin — the
-transpiler emitted `context.tryGetService(...)`, a method the runtime has never had.
+### `RenderContext`'s service surface is one method
+
+Five members went, not one: `ServiceProvider`, `SetGlobalServiceProvider`, `SetScopedServiceProvider`,
+`RegisterService<T>` and `TryGetService<T>`. What remains is `GetService<T>()`, and it returns `T?`
+where it used to return `T`.
+
+```csharp
+context.RegisterService(new Clock());        // gone — register with the app's own container
+var clock = context.TryGetService<IClock>(); // gone
+var clock = context.GetService<IClock>();    // now T?, so the null check is yours
+```
+
+`TryGetService` never had a twin at all — the transpiler emitted `context.tryGetService(...)`, a
+method the runtime has never had, so any component calling it was already broken in the browser.
+
+### `Navigator.Go`'s parameter is `destination`
+
+```csharp
+Navigator.Go(href: "/reports");   // no longer compiles
+Navigator.Go("/reports");         // always fine
+Navigator.Go(destination: "/reports");
+```
+
+A positional call is untouched. Only a NAMED argument breaks, which is the kind of break a compiler
+reports clearly and a reader of release notes never expects.
+
+### `BarRect` carries a `Rect`
+
+```csharp
+public sealed record BarRect(int Category, int Series, Rect Box, bool Negative, bool DataEnd);
+```
+
+It was eight positional parameters with `X`, `Y`, `Width` and `Height` spelled out. The generated
+constructor, the `Deconstruct` and those four properties went with the change: read `bar.Box.X`
+rather than `bar.X`, and construct with a `Rect`. Only code that reads the solved chart geometry
+directly is affected — `BarChart` itself is untouched.
 
 ## To 0.2.0-preview.53
 

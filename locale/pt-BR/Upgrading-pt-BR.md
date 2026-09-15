@@ -83,8 +83,43 @@ um import. Dois comportamentos mudaram com isso:
 - Uma chave de query repetida responde o PRIMEIRO valor dos dois lados. `?tag=a&tag=b` chegava a uma
   página como `"a,b"` vindo do servidor e `"a"` no browser; agora ambos dizem `"a"`.
 
-O `RenderContext.TryGetService` desapareceu e o `GetService<T>()` devolve `T?`. Nunca teve gémeo — o
-transpilador emitia `context.tryGetService(...)`, um método que o runtime nunca teve.
+### A superfície de serviços do `RenderContext` é um método só
+
+Foram-se cinco membros, não um: `ServiceProvider`, `SetGlobalServiceProvider`,
+`SetScopedServiceProvider`, `RegisterService<T>` e `TryGetService<T>`. Fica o `GetService<T>()`, e
+devolve `T?` onde devolvia `T`.
+
+```csharp
+context.RegisterService(new Clock());        // desapareceu — registe no container da própria app
+var clock = context.TryGetService<IClock>(); // desapareceu
+var clock = context.GetService<IClock>();    // agora T?, portanto a verificação de nulo é sua
+```
+
+O `TryGetService` nunca teve gémeo nenhum — o transpilador emitia `context.tryGetService(...)`, um
+método que o runtime nunca teve, portanto qualquer componente que o chamasse já estava partido no
+browser.
+
+### O parâmetro do `Navigator.Go` é `destination`
+
+```csharp
+Navigator.Go(href: "/relatorios");   // deixa de compilar
+Navigator.Go("/relatorios");         // continua bem
+Navigator.Go(destination: "/relatorios");
+```
+
+Uma chamada posicional fica intacta. Só quebra com argumento NOMEADO, que é o tipo de quebra que o
+compilador reporta com clareza e que ninguém espera encontrar nas notas de versão.
+
+### O `BarRect` leva um `Rect`
+
+```csharp
+public sealed record BarRect(int Category, int Series, Rect Box, bool Negative, bool DataEnd);
+```
+
+Eram oito parâmetros posicionais com `X`, `Y`, `Width` e `Height` soletrados. O construtor gerado, o
+`Deconstruct` e essas quatro propriedades foram com a mudança: leia `bar.Box.X` em vez de `bar.X`, e
+construa com um `Rect`. Só afeta código que lê diretamente a geometria resolvida do gráfico — o
+`BarChart` em si fica intacto.
 
 ## Para 0.2.0-preview.53
 

@@ -481,6 +481,15 @@ Só o loop de desktop é um comando hoje (`dotnet run`, `dotnet watch run`); os 
 receita manual até o W7 do Trilho W a dobrar para dentro do SDK como `dotnet build -t:RunIos` /
 `-t:RunAndroid`. O que funciona agora, e as armadilhas que custaram uma sessão cada:
 
+- **A verificação de versão do Xcode vem desligada.** O .NET para iOS recusa o build (E0191) a menos
+  que o `MAJOR.MINOR` do Xcode instalado seja igual ao que o pack do seu SDK recomenda — uma
+  comparação de versão, não uma verificação de capacidade. Instalar o Xcode "certo" também não
+  resolve: QUAL pack resolve é decidido pelo manifesto do workload, não pelo Xcode que você tem, e
+  uma máquina com o Xcode 27.0 e os packs 26.0, 26.5 e 27.0 ainda resolve o 26.5 e é mandada buscar
+  o Xcode 26.6. O SDK define `ValidateXcodeVersion=false` para o TFM iOS, e só quando você não
+  definiu: ponha `<ValidateXcodeVersion>true</ValidateXcodeVersion>` no seu csproj para ter a
+  comparação de volta. Uma toolchain que genuinamente não consegue construir continua a falhar, com
+  o erro da coisa que falhou.
 - **Simulador iOS**: `xcrun simctl boot <udid>`, depois
   `dotnet build -f net10.0-ios -r iossimulator-arm64 -c Release` (um build Debug instala um `.app`
   sem assemblies e crasha ao abrir), `xcrun simctl install booted <caminho>.app`,

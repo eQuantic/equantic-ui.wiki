@@ -13,6 +13,76 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.54
+
+**What got simpler.** Geometry has one home. `Rect`, `Point` and `Size` were declared in the native
+engine and copied four times to reach the places that needed them; they now live in
+`eQuantic.UI.Primitives` beside the rest of the vocabulary, so a component, a chart and a realizer
+all name the same type. A painter takes that box instead of four loose floats. And the node
+hierarchy is closed, which means a realizer missing a case is a build error rather than a node that
+silently fails to draw.
+
+**Correction to `.53` first, because it shipped wrong.** `.53`'s entry said a truncated native label
+"now ends in `…`". The mark was right and the PLACE was not: we passed CoreText the constant `2`
+believing it meant truncate-at-end, and `2` is `kCTLineTruncationMiddle`. So on macOS `.53` cut
+labels in the MIDDLE — "Documents and Settings" became "Docum…ttings". `.54` puts the ellipsis at
+the end, where the entry always claimed it was. Found by a consumer, not by us.
+
+### Geometry moved to Primitives
+
+`Rect`, `Point`, `Size`, `RRect` and `Matrix2D` moved from `eQuantic.UI.Native.Engine` to
+`eQuantic.UI.Primitives`. A source rebuild is the whole migration — both assemblies ship in the same
+SDK at the same version — and only a consumer holding a compiled reference relinks. No type
+forwarders: in preview a break is free, and a forwarder is a second name for the one type we just
+finished removing four copies of.
+
+The same move, same reason, for `SemanticRole`, `SemanticCheck` and `SemanticNode`, out of
+`eQuantic.UI.Native.Components`.
+
+### `Point`'s operators are host-only, and so are `RRect` and `Matrix2D`
+
+```csharp
+var middle = a + b;          // EQ2010 in a component
+```
+
+JavaScript cannot overload an operator, so `a + b` on two `Point`s emitted JavaScript's own `+` and
+concatenated two objects into `"[object Object][object Object]"`; `a * 2` produced `NaN`. It did
+this silently, which is why it is now a build error instead of a page that renders the wrong number.
+On the server and in the native track they work as before. In a component, write the arithmetic out:
+
+```csharp
+var middle = new Point(a.X + b.X, a.Y + b.Y);
+```
+
+`RRect` and `Matrix2D` are fenced whole — they are what a rasterizer consumes, and a page naming
+`Matrix2D` was emitting an import for a symbol the runtime does not export.
+
+### `ICanvasPainter` takes a box and a point
+
+```csharp
+void FillRect(Rect box, ColorToken color, float cornerRadius = 0);
+void FillCircle(Point center, float radius, ColorToken color);
+void Line(Point from, Point to, ColorToken color, float strokeWidth);
+Size Size { get; }
+```
+
+Only an author of a CUSTOM painter changes anything. Code that draws on the painter we hand it is
+untouched. The four floats were always the four a `Rect` is, spelled out at every call.
+
+### The runtime's route surface
+
+`routeData()` and the `RouteData` type are gone. `RouteValues.from(params, query)` and `RouteValues`
+replace them, and `getCurrentRoute()` still exists and answers a `RouteValues` — one rename and one
+import. Two behaviours changed with it:
+
+- `param` and `query` answer `null` where the TypeScript answered `undefined`, because C#'s `Param`
+  returns `string?`. `??` is unaffected; an `=== undefined` comparison is not.
+- A repeated query key answers its FIRST value on both sides. `?tag=a&tag=b` reached a page as
+  `"a,b"` from the server and `"a"` in the browser; now both say `"a"`.
+
+`RenderContext.TryGetService` is gone and `GetService<T>()` returns `T?`. It never had a twin — the
+transpiler emitted `context.tryGetService(...)`, a method the runtime has never had.
+
 ## To 0.2.0-preview.53
 
 **What got simpler.** A brand code face works for the theme that has one — `IAppTheme.MonoFamily`

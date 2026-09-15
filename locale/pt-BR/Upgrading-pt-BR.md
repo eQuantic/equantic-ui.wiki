@@ -13,6 +13,79 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.54
+
+**O que ficou mais simples.** A geometria tem uma casa só. `Rect`, `Point` e `Size` eram declarados
+no motor nativo e copiados quatro vezes para chegar aos sítios que precisavam deles; agora vivem em
+`eQuantic.UI.Primitives`, ao lado do resto do vocabulário, portanto um componente, um gráfico e um
+realizador nomeiam o mesmo tipo. Um pintor recebe essa caixa em vez de quatro floats soltos. E a
+hierarquia de nós é fechada, o que significa que um realizador a quem falta um caso é um erro de
+compilação em vez de um nó que silenciosamente não desenha.
+
+**Primeiro uma correção à `.53`, porque saiu errada.** A entrada da `.53` dizia que um rótulo nativo
+truncado "agora acaba em `…`". A marca estava certa e o SÍTIO não: passámos ao CoreText a constante
+`2` a acreditar que significava truncar-no-fim, e `2` é `kCTLineTruncationMiddle`. Ou seja, no macOS
+a `.53` cortava os rótulos ao MEIO — "Documentos e Definições" ficava "Docum…nições". A `.54` põe as
+reticências no fim, onde a entrada sempre afirmou que estavam. Encontrado por um consumidor, não por
+nós.
+
+### A geometria mudou para Primitives
+
+`Rect`, `Point`, `Size`, `RRect` e `Matrix2D` mudaram de `eQuantic.UI.Native.Engine` para
+`eQuantic.UI.Primitives`. Recompilar a partir do source é a migração toda — os dois assemblies saem
+no mesmo SDK e na mesma versão — e só um consumidor que segure uma referência compilada é que
+religa. Sem type forwarders: em preview uma quebra é de graça, e um forwarder é um segundo nome para
+o tipo de que acabámos de remover quatro cópias.
+
+A mesma mudança, pela mesma razão, para `SemanticRole`, `SemanticCheck` e `SemanticNode`, que saem
+de `eQuantic.UI.Native.Components`.
+
+### Os operadores do `Point` são só-do-host, e o `RRect` e o `Matrix2D` também
+
+```csharp
+var meio = a + b;            // EQ2010 num componente
+```
+
+O JavaScript não sobrecarrega operadores, portanto `a + b` em dois `Point` emitia o `+` do próprio
+JavaScript e concatenava dois objetos em `"[object Object][object Object]"`; `a * 2` dava `NaN`.
+Fazia isto **em silêncio**, que é a razão de agora ser um erro de compilação em vez de uma página a
+mostrar o número errado. No servidor e na track nativa funcionam como antes. Num componente, escreva
+a aritmética:
+
+```csharp
+var meio = new Point(a.X + b.X, a.Y + b.Y);
+```
+
+`RRect` e `Matrix2D` estão cercados inteiros — são o que um rasterizador consome, e uma página que
+nomeasse `Matrix2D` estava a emitir um import para um símbolo que o runtime não exporta.
+
+### O `ICanvasPainter` recebe uma caixa e um ponto
+
+```csharp
+void FillRect(Rect box, ColorToken color, float cornerRadius = 0);
+void FillCircle(Point center, float radius, ColorToken color);
+void Line(Point from, Point to, ColorToken color, float strokeWidth);
+Size Size { get; }
+```
+
+Só quem escreveu um pintor PRÓPRIO é que muda alguma coisa. Código que desenha no pintor que nós
+entregamos fica igual. Os quatro floats eram sempre os quatro que um `Rect` é, soletrados em cada
+chamada.
+
+### A superfície de rotas do runtime
+
+`routeData()` e o tipo `RouteData` desapareceram. `RouteValues.from(params, query)` e `RouteValues`
+substituem-nos, e o `getCurrentRoute()` continua a existir e responde um `RouteValues` — um rename e
+um import. Dois comportamentos mudaram com isso:
+
+- `param` e `query` respondem `null` onde o TypeScript respondia `undefined`, porque o `Param` do C#
+  devolve `string?`. O `??` não é afetado; uma comparação `=== undefined` é.
+- Uma chave de query repetida responde o PRIMEIRO valor dos dois lados. `?tag=a&tag=b` chegava a uma
+  página como `"a,b"` vindo do servidor e `"a"` no browser; agora ambos dizem `"a"`.
+
+O `RenderContext.TryGetService` desapareceu e o `GetService<T>()` devolve `T?`. Nunca teve gémeo — o
+transpilador emitia `context.tryGetService(...)`, um método que o runtime nunca teve.
+
 ## Para 0.2.0-preview.53
 
 **O que ficou mais simples.** Uma face de código de marca funciona para o tema que a tem — o

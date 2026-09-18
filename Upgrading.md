@@ -13,6 +13,67 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.55
+
+**What got simpler.** Every dispatch over the vocabulary is a visitor now: the layout engine, the
+Photon paint pass, the web realizer, the server's DOM, the semantics walk and both email
+alternatives. A node that a realizer forgot is a compile error instead of a default arm, which is
+how `Navigable` and `WebFrame` were found measuring as a silent zero box. The twenty wrappers that
+hold one child share a base, `SingleChildNode`, where four hand-kept lists used to disagree in eight
+places. It shows on a native screen: a `Text` inside a `Pressable`, a `Link` or a `Hoverable`, in a
+`Row` too narrow for it, now truncates like a bare `Text` instead of running 128dp past the row's
+edge. And a slider says what it holds, on the web and to VoiceOver and TalkBack.
+
+### `ButtonStyles` is gone
+
+It was a view over `Sizing`, and the ladder is now the only statement of a control's metrics. Each
+field of `Metrics(size, density)` was already produced by the rung it now names, so no number moves:
+
+```csharp
+ButtonStyles.MinWidth                          // → Sizing.ButtonMinWidth
+ButtonStyles.Metrics(size, density).Height     // → Sizing.Height(size, density)
+ButtonStyles.Metrics(size, density).PadX       // → Sizing.PaddingX(size, density)
+ButtonStyles.Metrics(size, density).Gap        // → Sizing.Gap(size)
+ButtonStyles.Metrics(size, density).LabelSize  // → Sizing.LabelSize(size, density)
+ButtonStyles.Metrics(size, density).IconSize   // → Sizing.Icon(size)
+ButtonStyles.Metrics(size, density).Radius     // → Sizing.Radius(size)
+ButtonStyles.Metrics(size, density).Hit        // → Sizing.HitTarget(size, density)
+```
+
+### `FlexNode` is host-only
+
+```csharp
+FlexNode container = row;      // EQ2010 in a component
+```
+
+The runtime never exported a twin for `FlexNode`, so a client component that named it compiled and
+then died at hydration on "does not provide an export named". eqc now says so at the call site.
+Name the concrete node, `Row` or `Column`, instead. `Row(...).With(child)` keeps compiling, because
+the fence asks what a member was reached through. Server code and the native track are unchanged.
+
+### EQ2111 where a service lookup has nothing to key on
+
+A `GetService` call with neither a type argument nor an argument used to emit `getService()`, which
+the runtime cannot answer, because its registry is keyed by the interface NAME. Nothing reported
+it. It is now EQ2111, the error the other path to the same situation already gave. If your build
+stops here, that call was already returning nothing in the browser on `.54`: pass the type.
+
+### An `Adjustable` with no value announces `group`
+
+ARIA requires `role="slider"` to carry `aria-valuenow`, and every slider the SDK shipped carried
+the role without the value. The role is derived from the value now. An `Adjustable` at its default
+role is a slider when it has a `Value` and a `group` when it has none, which is what a focusable
+container the arrow keys adjust is. A value on `Tablist` or `Radiogroup`, roles that carry none, is
+not emitted.
+
+```csharp
+Adjustable(track, onAdjust, value: new AdjustableValue(now, 0, 1000) { Text = "R$ 400" });
+Slider(budget, onBudget, valueText: "R$ 400");
+```
+
+The shipped `Slider` hands over the value its thumb is drawn from, and `valueText` gives words in
+place of the number, because only the app knows what its numbers mean.
+
 ## To 0.2.0-preview.54
 
 **What got simpler.** Geometry has one home. `Rect`, `Point` and `Size` were declared in the native

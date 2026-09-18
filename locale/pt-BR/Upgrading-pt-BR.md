@@ -13,6 +13,69 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.55
+
+**O que ficou mais simples.** Todo despacho sobre o vocabulário agora é um visitor: o motor de
+layout, a passada de pintura do Photon, o realizador web, o DOM do servidor, a passada de semântica
+e as duas alternativas do email. Um nó que um realizador esqueceu vira erro de compilação em vez de
+cair num braço `default`, e foi assim que `Navigable` e `WebFrame` apareceram, medidos em silêncio
+como uma caixa de tamanho zero. Os vinte wrappers que envolvem um único filho compartilham uma base,
+`SingleChildNode`, onde antes quatro listas mantidas à mão discordavam em oito lugares. Isso aparece
+numa tela nativa: um `Text` dentro de um `Pressable`, um `Link` ou um `Hoverable`, numa `Row`
+estreita demais para ele, agora trunca como um `Text` solto em vez de passar 128dp da borda da
+linha. E um slider diz o valor que tem, na web e para o VoiceOver e o TalkBack.
+
+### `ButtonStyles` saiu
+
+Era só uma visão sobre o `Sizing`, e a escada agora é a única declaração das métricas de um
+controle. Cada campo de `Metrics(size, density)` já era produzido pelo degrau que ele agora nomeia,
+então nenhum número muda:
+
+```csharp
+ButtonStyles.MinWidth                          // → Sizing.ButtonMinWidth
+ButtonStyles.Metrics(size, density).Height     // → Sizing.Height(size, density)
+ButtonStyles.Metrics(size, density).PadX       // → Sizing.PaddingX(size, density)
+ButtonStyles.Metrics(size, density).Gap        // → Sizing.Gap(size)
+ButtonStyles.Metrics(size, density).LabelSize  // → Sizing.LabelSize(size, density)
+ButtonStyles.Metrics(size, density).IconSize   // → Sizing.Icon(size)
+ButtonStyles.Metrics(size, density).Radius     // → Sizing.Radius(size)
+ButtonStyles.Metrics(size, density).Hit        // → Sizing.HitTarget(size, density)
+```
+
+### `FlexNode` é só do host
+
+```csharp
+FlexNode container = row;      // EQ2010 num componente
+```
+
+O runtime nunca exportou um gêmeo do `FlexNode`, então um componente cliente que o nomeava
+compilava e depois morria na hidratação com "does not provide an export named". Agora o eqc avisa no
+ponto da chamada. Nomeie o nó concreto, `Row` ou `Column`. `Row(...).With(child)` continua
+compilando, porque a cerca pergunta por onde o membro foi alcançado. O código do servidor e a track
+nativa não mudam.
+
+### EQ2111 quando uma busca de serviço não tem por onde chavear
+
+Uma chamada `GetService` sem argumento de tipo e sem argumento emitia `getService()`, que o runtime
+não consegue responder, porque o registro dele é indexado pelo NOME da interface. Nada avisava.
+Agora é EQ2111, o mesmo erro que o outro caminho até essa situação já dava. Se o seu build parar
+aqui, essa chamada já não devolvia nada no browser na `.54`: passe o tipo.
+
+### Um `Adjustable` sem valor se anuncia como `group`
+
+O ARIA exige que `role="slider"` traga `aria-valuenow`, e todo slider que o SDK entregou trazia o
+papel sem o valor. Agora o papel é derivado do valor. Um `Adjustable` no papel padrão é um slider
+quando tem um `Value` e um `group` quando não tem, que é o que um contêiner focável ajustado pelas
+setas é. Um valor em `Tablist` ou `Radiogroup`, papéis que não carregam valor, não é emitido.
+
+```csharp
+Adjustable(track, onAdjust, value: new AdjustableValue(now, 0, 1000) { Text = "R$ 400" });
+Slider(budget, onBudget, valueText: "R$ 400");
+```
+
+O `Slider` do SDK já entrega o valor a partir do qual o thumb é desenhado, e `valueText` troca o
+número por palavras, porque só o app sabe o que os números dele significam.
+
 ## Para 0.2.0-preview.54
 
 **O que ficou mais simples.** A geometria tem uma casa só. `Rect`, `Point` e `Size` eram declarados

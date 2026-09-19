@@ -26,7 +26,7 @@ It reaches components through `ComponentContext.Density`, the same door the them
 
 - Token values are pinned; **WCAG contrast is recomputed in tests** for every claimed pair.
 - Component metrics come from the spec tables (e.g. Button's size table: 32/40/48/56 heights) and are asserted on every axis: C# web realizer pins, native golden images (light + dark), transpiled-fixture execution in vitest.
-- The style resolver rules (derived Outline/Ghost/Link variants, pressed-as-token-swap, focus double-ring) live in target-neutral C# (`ButtonStyles`).
+- The style resolver rules live in target-neutral C#: every variant's colours, the derived Outline/Ghost/Link included, come from `IAppTheme.Colors(variant)`, and the write-once `Button` derives its pressed and hover fills from them (a filled variant swaps Base for Pressed on the same shape, Outline and Ghost take `SurfaceSubtle`).
 
 ## The "generated, never hand-written" rule
 

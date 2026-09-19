@@ -60,8 +60,10 @@ boot do web lê `(pointer: fine)`.
 - Métricas de componente vêm das tabelas da spec (ex.: a tabela de tamanhos do Button: alturas
   32/40/48/56) e são afirmadas em todos os eixos: pins do realizer web em C#, imagens golden
   nativas (claro + escuro), execução de fixture transpilada no vitest.
-- As regras do resolvedor de estilo (variantes derivadas Outline/Ghost/Link, pressed como troca de
-  token, anel duplo de foco) vivem em C# neutro de alvo (`ButtonStyles`).
+- As regras do resolvedor de estilo vivem em C# neutro de alvo: as cores de cada variante, as
+  derivadas Outline/Ghost/Link incluídas, vêm de `IAppTheme.Colors(variant)`, e o `Button` escrito
+  uma vez só deriva delas os preenchimentos de pressed e de hover (uma variante preenchida troca Base
+  por Pressed na mesma forma, Outline e Ghost ficam com `SurfaceSubtle`).
 
 ## A regra "gerado, nunca escrito à mão"
 

@@ -112,6 +112,10 @@ The slice went through five review rounds (32 findings) and the survivors are ru
 - **A broken component fails the SEND.** Components expand via `Build`, not the web's
   `BuildContained`: a describe-box is right on a live page a developer is watching and wrong in a
   message about to reach a reader's inbox dressed as content.
+  Since 0.2.0-preview.55 a cycle fails it the same way: the walk shares the seam's depth count
+  through `ComponentBoundary.Enter`, and past the bound it throws `InvalidOperationException`
+  instead of containing. Before, a component that built itself was a `StackOverflowException`,
+  which nothing can catch, and the sending process died without reporting anything.
 - **Addresses are parsed, not prefix-checked**; attribute values are attribute-encoded; a `Link`
   around linked runs refuses to nest anchors, naming the choice.
 

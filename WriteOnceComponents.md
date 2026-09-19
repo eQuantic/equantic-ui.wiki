@@ -88,6 +88,17 @@ wired stays yours, and a gate that looks for its literal mark keeps finding it.
 Nothing is remembered. A component that stops throwing (a retry, new props, a hot reload) simply
 builds again on the next pass.
 
+*Since **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
+
+A component whose `Build` returns itself, or two that return each other, is contained the same way.
+Every realizer expands what `Build` returned, so a cycle walked back into `Build` until the stack
+overflowed, and .NET does not let anyone catch a `StackOverflowException`: the request, the frame or
+the window went with it. The seam now counts how deeply components nest, and past 64 it treats the
+walk as one that never ends: the same panel, the same entry in `ComponentBoundary.Contained`, the
+same report. A finite tree nested deeper than that looks identical from inside, so the panel names
+what it observed (a component still building components after 64 expansions) rather than calling
+it a cycle.
+
 A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
 mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an
 exception at the line that got it wrong instead of a red panel once per frame.

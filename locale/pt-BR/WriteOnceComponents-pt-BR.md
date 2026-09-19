@@ -110,6 +110,17 @@ ligou continua sendo o seu, e um gate que procura a marca literal dele continua 
 Nada é lembrado. Um componente que para de lançar (uma nova tentativa, novas props, um hot reload)
 simplesmente constrói de novo na próxima passada.
 
+*Desde **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
+
+Um componente cujo `Build` devolve ele mesmo, ou dois que devolvem um ao outro, é contido do mesmo
+jeito. Todo realizador expande o que o `Build` devolveu, então um ciclo voltava ao `Build` até
+estourar a pilha, e o .NET não deixa ninguém capturar um `StackOverflowException`: a requisição, o
+frame ou a janela iam junto. A costura agora conta a profundidade de aninhamento dos componentes, e
+depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma entrada em
+`ComponentBoundary.Contained`, o mesmo relatório. Uma árvore finita aninhada mais fundo que isso
+parece idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda
+construindo componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
+
 O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
 é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
 na linha que errou em vez de um painel vermelho uma vez por frame.

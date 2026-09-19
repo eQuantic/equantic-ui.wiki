@@ -199,6 +199,25 @@ lê como outro controle aparecendo). No nativo a árvore de semântica carrega a
 anuncia o estado **na língua do usuário**, e foi por isso que as antigas strings "Marcado"/"Ativado"
 saíram do SDK por inteiro.
 
+### Um slider diz o valor que tem
+
+*Desde **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="record struct AdjustableValue" src="src/eQuantic.UI.Primitives" -->
+
+Um `Slider` declara o VALOR, não só o nome: `aria-valuenow`, `aria-valuemin` e `aria-valuemax` na
+web, e o valor do nó semântico no Photon, para o VoiceOver e o TalkBack anunciarem a mesma string. O
+ARIA exige que `role="slider"` traga `aria-valuenow`, e todo slider antes desta versão anunciava o
+rótulo e mais nada. Quando o número não é o que uma pessoa diria, `valueText` diz em palavras, e um
+leitor de tela anuncia essas palavras EM VEZ do número:
+
+```csharp
+Slider(budget, onBudget, valueText: "R$ 400");
+```
+
+No vocabulário é o `Adjustable.Value`, um `AdjustableValue(Now, Min, Max)` com um `Text` opcional, e
+o papel segue o valor: um `Adjustable` no papel padrão é um slider quando tem valor e um `group`
+quando não tem, que é o que um contêiner focável ajustado pelas setas é. Um valor em `Tablist` ou
+`Radiogroup`, papéis que não carregam valor, não é emitido.
+
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

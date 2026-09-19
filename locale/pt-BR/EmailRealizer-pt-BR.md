@@ -113,6 +113,11 @@ ditas:
 - **Um componente quebrado falha o ENVIO.** Componentes expandem via `Build`, não o
   `BuildContained` do web: uma caixa de erro é certa numa página viva que um developer está olhando
   e errada numa mensagem prestes a chegar à caixa de entrada de um leitor vestida de conteúdo.
+  Desde a 0.2.0-preview.55 um ciclo falha o envio do mesmo jeito: o percurso compartilha a contagem
+  de profundidade da costura através de `ComponentBoundary.Enter`, e depois do limite lança
+  `InvalidOperationException` em vez de conter. Antes, um componente que construía a si mesmo era um
+  `StackOverflowException`, que nada consegue capturar, e o processo que enviava morria sem relatar
+  nada.
 - **Endereços são parseados, não checados por prefixo**; valores de atributo são codificados; um
   `Link` em volta de runs com link recusa aninhar âncoras, nomeando a escolha.
 

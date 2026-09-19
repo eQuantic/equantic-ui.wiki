@@ -195,6 +195,25 @@ answer (`SemanticCheck` Off/On/Mixed), which macOS maps onto `AXCheckBox`'s nume
 VoiceOver announces the state **in the user's language**, which is why the old "Checked"/"On"
 strings left the SDK entirely.
 
+### A slider says what it holds
+
+*Since **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="record struct AdjustableValue" src="src/eQuantic.UI.Primitives" -->
+
+A `Slider` states its VALUE, not only its name: `aria-valuenow`, `aria-valuemin` and
+`aria-valuemax` on the web, and the semantic node's value on Photon, so VoiceOver and TalkBack
+announce the same string. ARIA requires `role="slider"` to carry `aria-valuenow`, and every slider
+before this release announced its label and nothing else. When the number is not what a person
+would say, `valueText` says it in words, and a reader announces those words INSTEAD of the number:
+
+```csharp
+Slider(budget, onBudget, valueText: "R$ 400");
+```
+
+On the vocabulary it is `Adjustable.Value`, an `AdjustableValue(Now, Min, Max)` with an optional
+`Text`, and the role follows the value: an `Adjustable` at its default role is a slider when it has
+one and a `group` when it has none, which is what a focusable container the arrow keys adjust is. A
+value on `Tablist` or `Radiogroup`, roles that carry none, is not emitted.
+
 ### A navigation says WHERE YOU ARE
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

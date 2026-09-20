@@ -13,6 +13,82 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.56
+
+**O que ficou mais simples.** Nenhum membro sobrevive para manter viva uma forma antiga. O
+`TypeStyle` e o `SemanticNode` carregavam um construtor e um `Deconstruct` acrescentados para que um
+assembly compilado contra um pacote mais velho ainda ligasse, e os dois saíram junto com o parágrafo
+que os explicava. Uma extensão sobre o vocabulário agora é transpilada como qualquer outra, então
+`node.Centered()` vira `VisualNodeExtensions.centered(node)`, e os dois espelhos mais a costura que
+aquela exceção exigia foram junto. Isso também fecha um buraco que nenhum autor em C# conseguia ver:
+um parâmetro de componente com o nome de um membro do runtime sobrescrevia esse membro e derrubava a
+página no browser com `centered is not a function`.
+
+### O `AdjustableValue` virou `RangeValue`
+
+```csharp
+Value = new AdjustableValue(now, min, max)   // não compila mais
+Value = new RangeValue(now, min, max)
+```
+
+Os mesmos três números e o mesmo `Text` opcional. O nome mudou porque um segundo nó passou a carregar
+o trio: o `Progress.Value` também é um `RangeValue`, e uma barra de progresso não é ajustável.
+
+### O `WebFrame` recebe o conteúdo como um valor só
+
+```csharp
+new WebFrame { Source = "https://example.com", Title = "Docs" }   // não compila mais
+new WebFrame { Document = "<p>hello</p>" }                        // não compila mais
+WebFrame(WebContent.Url("https://example.com"), "Docs")
+WebFrame(WebContent.Document("<p>hello</p>"), "Note")
+```
+
+Um frame mostra uma URL ou marcação embutida, nunca as duas, e duas propriedades `init` não conseguiam
+dizer isso. O título é argumento do construtor pela razão de ele existir: um frame que ninguém
+consegue nomear é um que o leitor de tela não consegue anunciar.
+
+### O `Navigable` recebe o manipulador primeiro
+
+```csharp
+new Navigable(rows, onMove)   // não compila mais
+new Navigable(onMove, rows)
+```
+
+Os filhos vão por último, como em todo contêiner do vocabulário.
+
+### As factories de gráficos espelham os seus records
+
+```csharp
+ChartSeries(name: "2026", values: [15, 21])   // não compila mais
+ChartSeries(Name: "2026", Values: [15, 21])
+```
+
+Os parâmetros de um record posicional SÃO as propriedades dele, então `new ChartSeries(Name: …)` e a
+factory passam a ter uma grafia só entre as duas. Só quebra quem usa argumento NOMEADO, e o
+`CategoryAxis` e o `ValueAxis` mudaram do mesmo jeito.
+
+### O `TypeStyle` e o `SemanticNode` se desmontam na forma real
+
+```csharp
+var (size, line, weight, tracking, maxScale, mono, italic) = style;            // não compila mais
+var (size, line, weight, tracking, maxScale, mono, italic, family) = style;
+```
+
+Os dois carregavam um `Deconstruct` mais curto (e o `TypeStyle` um construtor a condizer) para que
+código compilado contra um pacote mais velho ainda ligasse. Construir não muda, porque os parâmetros
+novos têm valor padrão. Só a desmontagem muda, e o compilador diz a aridade que ele quer.
+
+### O `LinkRegion` e o `RealizeResult` carregam mais
+
+```csharp
+var (bounds, destination) = region;          // não compila mais
+var (bounds, destination, path) = region;
+```
+
+Uma região de link agora sabe o caminho de layout de onde veio, e é isso que permite chegar nela pelo
+Tab e ativá-la no Photon. Só afeta um host que leia as regiões realizadas, e o construtor do
+`RealizeResult` cresceu pela mesma passada.
+
 ## Para 0.2.0-preview.55
 
 **O que ficou mais simples.** Todo despacho sobre o vocabulário agora é um visitor: o motor de

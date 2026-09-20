@@ -209,10 +209,30 @@ would say, `valueText` says it in words, and a reader announces those words INST
 Slider(budget, onBudget, valueText: "R$ 400");
 ```
 
-On the vocabulary it is `Adjustable.Value`, an `AdjustableValue(Now, Min, Max)` with an optional
+On the vocabulary it is `Adjustable.Value`, a `RangeValue(Now, Min, Max)` with an optional
 `Text`, and the role follows the value: an `Adjustable` at its default role is a slider when it has
 one and a `group` when it has none, which is what a focusable container the arrow keys adjust is. A
 value on `Tablist` or `Radiogroup`, roles that carry none, is not emitted.
+
+### A live region says what just changed
+
+*Since **0.2.0-preview.56***  <!-- eq:since 0.2.0-preview.56 symbol="class LiveRegion" src="src/eQuantic.UI.Primitives" -->
+
+Some changes have no focus to carry them: a toast appears, a banner swaps its text, a filter leaves
+three results where there were forty. A screen reader says nothing about any of it unless the region
+that changed announces itself. `LiveRegion` wraps the part that changes, and both realizers speak it:
+`aria-live` on the web (`polite`, or `assertive` for `LiveRegionUrgency.Assertive`), and the
+announcement slot of the native semantics on Photon, which is what VoiceOver and TalkBack read.
+
+```csharp
+LiveRegion(results, label: "Results");
+```
+
+`Banner` and `Toast` carry one already, so what they say is announced without the caller asking. The
+announcement is computed ONCE PER CHANGE, from the frame the content is drawn in rather than from the
+semantics walk: that walk answers a platform bridge whenever assistive tech is curious, which may be
+never, once or three times in the same frame, and an announcement hung off it would repeat itself a
+number of times nobody chose.
 
 ### A navigation says WHERE YOU ARE
 

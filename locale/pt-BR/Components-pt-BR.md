@@ -213,10 +213,30 @@ leitor de tela anuncia essas palavras EM VEZ do número:
 Slider(budget, onBudget, valueText: "R$ 400");
 ```
 
-No vocabulário é o `Adjustable.Value`, um `AdjustableValue(Now, Min, Max)` com um `Text` opcional, e
+No vocabulário é o `Adjustable.Value`, um `RangeValue(Now, Min, Max)` com um `Text` opcional, e
 o papel segue o valor: um `Adjustable` no papel padrão é um slider quando tem valor e um `group`
 quando não tem, que é o que um contêiner focável ajustado pelas setas é. Um valor em `Tablist` ou
 `Radiogroup`, papéis que não carregam valor, não é emitido.
+
+### Uma região viva diz o que acabou de mudar
+
+*Desde **0.2.0-preview.56***  <!-- eq:since 0.2.0-preview.56 symbol="class LiveRegion" src="src/eQuantic.UI.Primitives" -->
+
+Algumas mudanças não têm foco que as carregue: um toast aparece, um banner troca o texto, um filtro
+deixa três resultados onde havia quarenta. Um leitor de tela não diz nada sobre isso, a menos que a
+região que mudou se anuncie. O `LiveRegion` envolve a parte que muda, e os dois realizadores a falam:
+`aria-live` na web (`polite`, ou `assertive` para `LiveRegionUrgency.Assertive`) e o campo de anúncio
+da semântica nativa no Photon, que é o que o VoiceOver e o TalkBack leem.
+
+```csharp
+LiveRegion(results, label: "Results");
+```
+
+O `Banner` e o `Toast` já trazem um, então o que eles dizem é anunciado sem o chamador pedir. O
+anúncio é calculado UMA VEZ POR MUDANÇA, a partir do frame em que o conteúdo é desenhado, e não da
+passada de semântica: essa passada responde a uma ponte da plataforma sempre que a tecnologia
+assistiva pergunta, o que pode ser nunca, uma vez ou três vezes no mesmo frame, e um anúncio pendurado
+nela se repetiria um número de vezes que ninguém escolheu.
 
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 

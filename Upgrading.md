@@ -13,6 +13,81 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.56
+
+**What got simpler.** No member survives to keep an old shape alive. `TypeStyle` and `SemanticNode`
+carried a constructor and a `Deconstruct` added so an assembly compiled against an older package
+would still bind, and both are gone with the paragraph that explained them. An extension over the
+vocabulary lowers like every other extension, so `node.Centered()` is `VisualNodeExtensions.centered(node)`
+and the two mirrors plus the import-cycle seam that exemption needed went with it. That also closes a
+hole no C# author could see: a component parameter named like a runtime member used to overwrite it
+and take the page down in the browser with `centered is not a function`.
+
+### `AdjustableValue` is `RangeValue`
+
+```csharp
+Value = new AdjustableValue(now, min, max)   // no longer compiles
+Value = new RangeValue(now, min, max)
+```
+
+The same three numbers, the same optional `Text`. The name moved because a second node carries the
+trio now: `Progress.Value` is a `RangeValue` too, and a progress bar is not adjustable.
+
+### `WebFrame` takes its content as one value
+
+```csharp
+new WebFrame { Source = "https://example.com", Title = "Docs" }   // no longer compiles
+new WebFrame { Document = "<p>hello</p>" }                        // no longer compiles
+WebFrame(WebContent.Url("https://example.com"), "Docs")
+WebFrame(WebContent.Document("<p>hello</p>"), "Note")
+```
+
+A frame shows a URL or inline markup and never both, which two `init` properties could not say. The
+title is a constructor argument for the reason it exists at all: a frame nobody can name is one a
+screen reader cannot announce.
+
+### `Navigable` takes its handler first
+
+```csharp
+new Navigable(rows, onMove)   // no longer compiles
+new Navigable(onMove, rows)
+```
+
+Children go last, the way every container in the vocabulary takes them.
+
+### The chart factories mirror their records
+
+```csharp
+ChartSeries(name: "2026", values: [15, 21])   // no longer compiles
+ChartSeries(Name: "2026", Values: [15, 21])
+```
+
+A positional record's parameters ARE its properties, so `new ChartSeries(Name: …)` and the factory
+take one spelling between them. Only a NAMED argument breaks, and `CategoryAxis` and `ValueAxis`
+changed the same way.
+
+### `TypeStyle` and `SemanticNode` deconstruct into their real shape
+
+```csharp
+var (size, line, weight, tracking, maxScale, mono, italic) = style;            // no longer compiles
+var (size, line, weight, tracking, maxScale, mono, italic, family) = style;
+```
+
+Both carried a shorter `Deconstruct` (and `TypeStyle` a matching constructor) so code compiled
+against an older package would still bind. Constructing is untouched, since the new parameters have
+defaults. Only the deconstruction changes, and the compiler names the arity it wants.
+
+### `LinkRegion` and `RealizeResult` carry more
+
+```csharp
+var (bounds, destination) = region;          // no longer compiles
+var (bounds, destination, path) = region;
+```
+
+A link region now knows the layout path it came from, which is what lets Tab reach it and activate
+it on Photon. Only a host reading the realized regions is affected, and `RealizeResult`'s constructor
+grew for the same walk.
+
 ## To 0.2.0-preview.55
 
 **What got simpler.** Every dispatch over the vocabulary is a visitor now: the layout engine, the

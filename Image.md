@@ -1,300 +1,147 @@
-# Image Component
+# Image
 
-> 🌐 This page in: English · **[Português](Image-pt-BR)**
-
-The `Image` component is a high-performance alternative to the standard HTML `<img>` tag, heavily inspired by Next.js. It helps optimize images for speed and search engine ranking.
-
-## Features
-
-- **Lazy Loading**: Images are only loaded when they enter the viewport by default.
-- **CLS Prevention**: Automatically sets width and height to prevent layout shifts.
-- **Layout Modes**: Supports standard fixed sizing or a `Fill` mode for responsive containers.
-- **Blur-up Placeholders**: Support for low-resolution placeholders while the full image loads.
-- **LCP Optimization**: Use the `Priority` flag for critical above-the-fold images.
-- **Server-Side Optimization**: Auto resize, format conversion (WebP/AVIF), and quality control via `eQuantic.UI.Images`.
-
-## Basic Usage
+A bitmap in an **explicitly sized slot**. The size is a constructor argument and not a hint,
+because layout can never infer extent from a source it has not decoded — a slot that waits for the
+network is a page that reflows in front of the reader.
 
 ```csharp
-new Image
+Image("/images/hero.jpg", 640, 360, label: "The team at the 2026 offsite")
+```
+
+Written with the factory, like the rest of the vocabulary. The same call realizes on the web and on
+Photon; nothing in it names a target.
+
+## The slot
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `source` | `string` | Where the artwork is. A path the target can fetch. |
+| `width` | `float` | The slot's width, in density-independent pixels. |
+| `height` | `float` | The slot's height. |
+| `fit` | `ImageFit` | How the artwork fills the slot. `Cover` by default. |
+| `label` | `string` | What a screen reader says. **Empty means decorative**, which is the HTML rule and holds on both targets. |
+
+Three more are set as properties, because they are the exception rather than the shape:
+
+| Property | Type | Meaning |
+| --- | --- | --- |
+| `DarkSource` | `string?` | The artwork for DARK mode, when one image cannot serve both. |
+| `CornerRadius` | `CornerRadii` | Per-corner radius; the artwork is clipped to it. |
+| `Fit` | `ImageFit` | Also settable here, for a tree built without the factory. |
+
+```csharp
+new Image("/brand/wordmark.svg", 180, 40)
 {
-    Src = "/path/to/image.jpg",
-    Label = "Description",
-    Width = 800,
-    Height = 600
+    DarkSource = "/brand/wordmark-white.svg",
+    CornerRadius = new CornerRadii(8),
+    Label = "",           // decorative: the name beside it already says it
 }
 ```
 
-## Layout Modes
+## Fit
 
-### Fixed (Default)
+| `ImageFit` | What it does |
+| --- | --- |
+| `Cover` | Center-crop fill. The default, and what a photograph wants. |
+| `Contain` | Letterboxed inside the slot, whole source visible. |
+| `Stretch` | Distorting fill. Reserved for art that tolerates it. |
 
-Requires `Width` and `Height`. The image maintains these dimensions.
+## Dark artwork is a PAIR, not a branch
 
-### Fill
+A wordmark drawn in ink for light surfaces and in white for dark ones cannot be one file. Colors
+solve this with a [`ColorToken`](DesignSystem) pair; artwork cannot, so the pair lives on the node
+and the realizer resolves it the same way — **no branch in app code, and no mode question asked at
+paint time**.
 
-The image will fill its parent container. The parent MUST have `relative` positioning.
+On the web both sources ship and CSS shows one, following the OS preference *and* the app's own
+forced mode, which the theme controller stamps as `data-theme`.
 
-```csharp
-new Container
-{
-    ClassName = "relative h-64",
-    Children =
-    {
-        new Image { Src = "/hero.webp", Fill = true }
-    }
-}
-```
+## What each target draws
 
-## Placeholders
+**Web**: an `<img>` with the slot's width and height, `object-fit` from `Fit`, `border-radius` from
+`CornerRadius`, `src` from `Source` and `alt` from `Label`.
 
-Use `Blur` placeholders for a smoother loading experience.
+**Photon**: the engine draws a `SurfaceSubtle` placeholder box under the same radius until texture
+upload lands — the documented degradation pattern, stated here so the shape of the page is the same
+on both targets even while the pixels are not.
 
-```csharp
-new Image
-{
-    Src = "/large.jpg",
-    Width = 800,
-    Height = 600,
-    Placeholder = ImagePlaceholder.Blur,
-    BlurDataURL = "data:image/webp;base64,..."
-}
-```
+v1 fences, shared by both: nine-slice, the loading and error states, and the decode crossfade join
+with the asset and animation systems rather than arriving on this node.
 
-## Server-Side Optimization
+---
 
-The `eQuantic.UI.Images` package enables Next.js-style server-side image optimization. When enabled, local images are automatically resized, converted to WebP, and served via an optimized endpoint.
+# Server-side image optimization
 
-### How It Works
+`eQuantic.UI.Images` adds an **endpoint**: a standalone service that resizes, re-encodes and caches
+images on demand.
 
-```text
-Image Component (Optimize = true)
-    │
-    ▼ Generates srcset URLs
-/_equantic/image?url=/images/hero.jpg&w=640&q=80
-    │
-    ▼ Image Optimization Endpoint
-    ├── Validates parameters (width in allowed sizes, quality 1-100)
-    ├── Checks filesystem cache (obj/eQuantic/image-cache/)
-    ├── On miss: resize → format convert → cache → serve
-    └── Content negotiation: Accept header → WebP or JPEG fallback
-```
+**Read this first, because the shape of the feature is not what it looks like.** The endpoint is
+not wired to the `Image` node. Nothing in the vocabulary asks it for a resized variant, and the node
+has no quality, srcset or opt-in property — the page you are reading used to say otherwise, and it
+described a web-only element that preceded the vocabulary. What ships is the service; pointing
+something at it is the caller's move today.
 
-### Setup
-
-#### 1. Install the package
-
-```xml
-<PackageReference Include="eQuantic.UI.Images" />
-```
-
-#### 2. Register services
+## Enabling it
 
 ```csharp
-// Program.cs
 builder.Services.AddUI(options =>
 {
     options.UseImageOptimization(opts =>
     {
-        opts.DefaultQuality = 80;              // 1-100, default: 75
-        opts.Formats = ["image/webp"];         // Preferred output formats
-        opts.CacheTtlSeconds = 14400;          // Cache TTL (default: 4 hours)
-        opts.MaxSourceSize = 10 * 1024 * 1024; // Max source size (default: 10MB)
+        opts.DefaultQuality = 80;              // 1-100, default 75
+        opts.Formats = ["image/webp"];         // preferred output formats
+        opts.CacheTtlSeconds = 14400;          // default 4 hours
+        opts.MaxSourceSize = 10 * 1024 * 1024; // default 10 MB
     });
 });
-```
 
-#### 3. Map the endpoint
-
-```csharp
 app.UseStaticFiles();
-app.MapUI(); // Automatically maps /_equantic/image endpoint via UIOptions
+app.MapUI();   // maps /_equantic/image
 ```
 
-### Optimization Modes
-
-#### Fixed-Size Images (1x/2x Density Descriptors)
-
-When `Width` is set and `Fill` is false, the component generates 1x and 2x density descriptors for retina displays:
-
-```csharp
-new Image
-{
-    Src = "/images/hero.jpg",
-    Label = "Hero",
-    Width = 800,
-    Height = 600
-}
-```
-
-Generated HTML:
-
-```html
-<img
-  src="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=828&q=80"
-  srcset="
-    /_equantic/image?url=%2Fimages%2Fhero.jpg&w=828&q=80  1x,
-    /_equantic/image?url=%2Fimages%2Fhero.jpg&w=1920&q=80 2x
-  "
-  width="800"
-  height="600"
-  loading="lazy"
-  decoding="async"
-/>
-```
-
-#### Responsive Images (Width Descriptors)
-
-When using `Fill` mode or without `Width`, the component generates a full `srcset` with all configured sizes:
-
-```csharp
-new Image
-{
-    Src = "/images/hero.jpg",
-    Label = "Full-width hero",
-    Fill = true
-}
-```
-
-Generated HTML:
-
-```html
-<img
-  src="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=3840&q=80"
-  srcset="/_equantic/image?url=%2Fimages%2Fhero.jpg&w=32&q=80 32w,
-            /_equantic/image?url=%2Fimages%2Fhero.jpg&w=48&q=80 48w,
-            ... (all configured sizes) ...
-            /_equantic/image?url=%2Fimages%2Fhero.jpg&w=3840&q=80 3840w"
-  sizes="100vw"
-  loading="lazy"
-  decoding="async"
-/>
-```
-
-### Custom Quality
-
-Override the global quality setting per image:
-
-```csharp
-new Image
-{
-    Src = "/images/background.jpg",
-    Label = "Background",
-    Width = 1200,
-    Height = 800,
-    Quality = 50  // Lower quality for background images
-}
-```
-
-### Opt-In / Opt-Out
-
-Optimization is controlled at two levels:
-
-| Global (`UseImageOptimization()`) | Per-Image (`Optimize`) | Result            |
-| :-------------------------------- | :--------------------- | :---------------- |
-| Enabled                           | `null` (default)       | Optimized         |
-| Enabled                           | `true`                 | Optimized         |
-| Enabled                           | `false`                | **Not** optimized |
-| Not called                        | `null` (default)       | Not optimized     |
-| Not called                        | `true`                 | Optimized\*       |
-
-\*Requires the endpoint to be mapped; otherwise, URLs will be generated but won't resolve.
-
-```csharp
-// Explicit opt-out (e.g., SVGs don't need optimization)
-new Image
-{
-    Src = "/images/logo.svg",
-    Label = "Logo",
-    Optimize = false
-}
-```
-
-### Security
-
-- Only local images (paths starting with `/`) are optimized. External URLs are never proxied.
-- Path traversal attacks (`..`) are blocked.
-- Width must be in the configured allowed sizes (`DeviceSizes` + `ImageSizes`).
-- Quality must be 1-100.
-- Source file size is limited by `MaxSourceSize` (default 10MB).
-
-### Content Negotiation
-
-The endpoint reads the browser's `Accept` header and serves the best supported format:
-
-1. Checks configured `Formats` (e.g., `["image/avif", "image/webp"]`)
-2. Returns the first format the browser supports
-3. Falls back to JPEG if no match
-
-### Caching
-
-- **Filesystem cache**: Optimized images are cached in `obj/eQuantic/image-cache/` (configurable)
-- **Cache key**: SHA256 of `(url, width, quality, format)`
-- **TTL**: Configurable via `CacheTtlSeconds` (default: 4 hours)
-- **Thread-safe**: Concurrent requests for the same image are deduplicated
-- **Response headers**: `Cache-Control: public, max-age={ttl}`, `Vary: Accept`
-
-### Blur Placeholder Generator
-
-The `BlurPlaceholderGenerator` service creates tiny 8px-wide JPEG placeholders as base64 data URLs:
-
-```csharp
-// Inject from DI
-var generator = app.Services.GetRequiredService<BlurPlaceholderGenerator>();
-
-// Generate from file
-var dataUrl = await generator.GenerateFromFileAsync("wwwroot/images/hero.jpg");
-// Returns: "data:image/jpeg;base64,/9j/4AAQ..."
-```
-
-## Configuration Options
-
-| Property            | Type       | Default                                         | Description                                     |
-| :------------------ | :--------- | :---------------------------------------------- | :---------------------------------------------- |
-| **DeviceSizes**     | `int[]`    | `[640, 750, 828, 1080, 1200, 1920, 2048, 3840]` | Allowed widths for viewport-sized images.       |
-| **ImageSizes**      | `int[]`    | `[32, 48, 64, 96, 128, 256, 384]`               | Allowed widths for smaller images.              |
-| **Formats**         | `string[]` | `["image/webp"]`                                | Preferred output formats (ordered by priority). |
-| **DefaultQuality**  | `int`      | `75`                                            | Default quality (1-100).                        |
-| **CacheTtlSeconds** | `int`      | `14400`                                         | Cache TTL in seconds (4 hours).                 |
-| **CacheDirectory**  | `string`   | `"obj/eQuantic/image-cache"`                    | Filesystem cache directory.                     |
-| **MaxSourceSize**   | `long`     | `10485760`                                      | Max source image size in bytes (10MB).          |
-
-## Properties
-
-| Property        | Type               | Default   | Description                                    |
-| :-------------- | :----------------- | :-------- | :--------------------------------------------- |
-| **Src**         | `string`           | -         | Image source URL.                              |
-| **Label**         | `string`           | -         | Alternative text for accessibility.            |
-| **Width**       | `int?`             | -         | Width in pixels.                               |
-| **Height**      | `int?`             | -         | Height in pixels.                              |
-| **Fill**        | `bool`             | `false`   | If true, fills the parent container.           |
-| **Loading**     | `ImageLoading`     | `Lazy`    | `Lazy` or `Eager`.                             |
-| **Priority**    | `bool`             | `false`   | High priority for preloading (LCP).            |
-| **Placeholder** | `ImagePlaceholder` | `None`    | `Blur` or `Empty`.                             |
-| **BlurDataURL** | `string?`          | -         | Small Data URL for blurred background.         |
-| **ObjectFit**   | `string?`          | `"cover"` | CSS `object-fit` property (for Fill).          |
-| **Optimize**    | `bool?`            | `null`    | Override global optimization setting.          |
-| **Quality**     | `int`              | `0`       | Image quality (1-100). 0 = use global default. |
-| **SrcSet**      | `string?`          | -         | Manual srcset (ignored when optimized).        |
-| **Sizes**       | `string?`          | -         | Manual sizes attribute.                        |
-
-## Architecture
-
-The `eQuantic.UI.Images` package follows the self-contained package pattern:
+## The contract
 
 ```text
-eQuantic.UI.Images
-    ├── ImageOptimizationState (static: enabled, quality, device and image sizes — set by UseImageOptimization)
-    ├── ImageOptimizer (SixLabors.ImageSharp)
-    ├── ImageCache (filesystem + SemaphoreSlim)
-    ├── ImageOptimizationMiddleware (GET /_equantic/image)
-    ├── BlurPlaceholderGenerator
-    └── ImageExtensions (DI + endpoint)
+GET /_equantic/image?url=<path>&w=<width>&q=<quality>
 ```
 
-> [!NOTE]
-> The properties table above describes the web-only `Image` element that preceded the write-once
-> vocabulary. The write-once `Image` node (`eQuantic.UI.Primitives`) has `Source`, `DarkSource`,
-> `Width`, `Height`, `Fit`, `Label` and `CornerRadius`, and does not read `ImageOptimizationState`
-> today: the optimizer's endpoint is served, but no component asks it for a resized image yet.
-> Reconnecting the two is on the architecture audit's list.
+| Parameter | Rule |
+| --- | --- |
+| `url` | Required. Must start with `/` and must not contain `..`, so it cannot leave the content root. |
+| `w` | Required. Must be one of `AllowedWidths`, or the answer is **400** naming the allowed values. |
+| `q` | Optional, 1–100. Falls back to `DefaultQuality`. |
+
+The response format is negotiated from the request's `Accept` header against `Formats`, with a
+fallback the browser can always read. A miss resizes, converts and writes the result to
+`CacheDirectory`; a hit serves the cached bytes with `Cache-Control: public, max-age=<CacheTtlSeconds>`.
+A source larger than `MaxSourceSize` is refused rather than decoded.
+
+## Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `DefaultQuality` | `75` | Quality when the request does not say. |
+| `DeviceSizes` | `640, 750, 828, 1080, 1200, 1920, 2048, 3840` | Widths for full-width images. |
+| `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Widths for smaller-than-viewport images. |
+| `AllowedWidths` | derived | `DeviceSizes` and `ImageSizes`, deduplicated and sorted. The validation list. |
+| `Formats` | `image/webp` | Output formats, best first. |
+| `CacheTtlSeconds` | `14400` | What the response tells the browser. |
+| `CacheDirectory` | `obj/eQuantic/image-cache` | Where the encoded results live. |
+| `MaxSourceSize` | `10 MB` | Above this the request is refused. |
+
+## Blur placeholders
+
+`BlurPlaceholderGenerator` turns a stream or a file into a tiny base64 data URL:
+
+```csharp
+var placeholder = await new BlurPlaceholderGenerator().GenerateFromFileAsync("wwwroot/images/hero.jpg");
+```
+
+It is a standalone helper for the same reason the endpoint is: the vocabulary has no placeholder
+property to hand the result to.
+
+## See Also
+
+- [Components](Components) — the rest of the vocabulary
+- [Design System](DesignSystem) — tokens, including the `ColorToken` pair `DarkSource` mirrors
+- [Styling](Styling) — `HtmlElement` and the web-only escape hatch

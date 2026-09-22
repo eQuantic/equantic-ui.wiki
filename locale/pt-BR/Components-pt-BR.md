@@ -27,6 +27,47 @@ delegates C#; o mesmo handler roda nos dois alvos.
 > A camada web de baixo nível (`HtmlElement`, `ClassName`, `DynamicElement`) continua existindo para
 > as saídas de emergência só-web. Veja [Estilo](Styling-pt-BR).
 
+## Um componente pode ser escrito sobre uma base sua
+
+A base de um componente não precisa ser `StatelessComponent` ou `StatefulComponent` diretamente. Uma
+base sua, guardando uma moldura compartilhada, um padding compartilhado ou um prefetch que várias
+páginas repetem, é uma coisa normal de escrever, e tudo que a subclasse declara atravessa para o
+gêmeo dela: construtores, campos, propriedades, métodos de instância, métodos estáticos e os stubs
+de `[ServerAction]`.
+
+```csharp
+public abstract class CardBase : StatelessComponent
+{
+    protected VisualNode Frame(VisualNode child) =>
+        Box(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, child);
+}
+
+public sealed class Tile : CardBase
+{
+    public Tile(string caption) => Caption = caption;
+
+    public string Caption { get; init; }
+
+    public override VisualNode Build(ComponentContext context) => Frame(Text(Caption));
+}
+```
+
+São dois casos de `Build`, e o leitor encontra os dois de imediato:
+
+- **A filha sobrescreve o `Build`.** O gêmeo dela carrega esse `build` e todo membro que o corpo
+  alcança, os herdados inclusive.
+- **A filha não sobrescreve e herda o da base.** O gêmeo dela não carrega `build` nenhum, e a cadeia
+  de protótipos responde — quem roda é o da base.
+
+Uma base abstrata que declara membros e nenhum `Build` é emitida com esses membros, então a filha que
+chama neles os encontra lá.
+
+O que uma base NÃO pode carregar é um `[ServerAction]`. O servidor registra uma ação sob o nome do
+componente CONCRETO, porque ele pula os tipos abstratos e percorre os métodos herdados, então uma
+ação declarada na base seria invocada sob um id que nada serve, e a página receberia "action not
+found" sem erro de nenhum dos lados. O `EQ2012` recusa a forma: declare a ação no componente
+concreto. No componente em si o `[ServerAction]` vale igual, stateful ou stateless.
+
 ## Catálogo
 
 **Ações e entradas**: `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,

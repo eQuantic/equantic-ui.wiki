@@ -26,6 +26,46 @@ delegates; the same handler runs on both targets.
 > The low-level web layer (`HtmlElement`, `ClassName`, `DynamicElement`) still exists for
 > web-only escape hatches. See [Styling](Styling).
 
+## A component may be written over a base of your own
+
+A component's base does not have to be `StatelessComponent` or `StatefulComponent` directly. A base
+of your own — holding a shared frame, shared padding, a prefetch several pages repeat — is an
+ordinary thing to write, and everything the subclass declares crosses into its twin: constructors,
+fields, properties, instance methods, static methods and `[ServerAction]` stubs.
+
+```csharp
+public abstract class CardBase : StatelessComponent
+{
+    protected VisualNode Frame(VisualNode child) =>
+        Box(new BoxStyle { Padding = EdgeInsets.All(Space.S4) }, child);
+}
+
+public sealed class Tile : CardBase
+{
+    public Tile(string caption) => Caption = caption;
+
+    public string Caption { get; init; }
+
+    public override VisualNode Build(ComponentContext context) => Frame(Text(Caption));
+}
+```
+
+Two `Build` cases, and a reader meets both immediately:
+
+- **The child overrides `Build`.** Its twin carries that `build` and every member the body reaches,
+  inherited ones included.
+- **The child does not, and inherits the base's.** Its twin carries no `build` at all, and the
+  prototype chain answers — the base's is the one that runs.
+
+An abstract base that declares members and no `Build` is emitted with those members, so a child
+calling into it finds them there.
+
+What a base may NOT carry is a `[ServerAction]`. The server registers an action under the name of
+the CONCRETE component — it skips abstract types and walks inherited methods — so an action declared
+on the base would be invoked under an id nothing serves, and the page would get "action not found"
+with no error on either side. `EQ2012` refuses the shape: declare the action on the concrete
+component. On the component itself a `[ServerAction]` is fine whether it is stateful or stateless.
+
 ## Catalog
 
 **Actions & inputs**: `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,

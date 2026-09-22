@@ -13,6 +13,83 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.57
+
+**O que ficou mais simples.** Um componente pode ser escrito sobre uma base sua, e um componente que
+a página compõe pode carregar os próprios dados de servidor. As duas coisas eram prometidas e
+nenhuma valia: a subclasse de uma base do app só levava o `Build` e morria no browser, e um
+`IServerPrefetch` abaixo da página nunca era chamado. O runtime também passa a ter uma cópia
+committed de cada módulo transpilado, em vez de duas.
+
+### As declarações nativas foram para `eQuantic.UI.Native.Hosting`
+
+```csharp
+using eQuantic.UI.Primitives;       // PhotonEntitlements, AppCategory… não estão mais aqui
+using eQuantic.UI.Native.Hosting;   // acrescente este
+```
+
+`PhotonCapabilityAttribute`, `PhotonEntitlementAttribute`, `PhotonEntitlements`,
+`PhotonBundleKeyAttribute`, `PhotonBundleValueKind` e `AppCategory`. Um app Photon já referencia a
+assembly de hosting — é de lá que vem o `CreateApp` —, então é um `using` só. Um app web nunca
+conseguiria usá-los de verdade e não é afetado.
+
+### `RangeValue` carrega só números
+
+```csharp
+Progress(child, value: new RangeValue(0.45f, 0, 1) { Text = "Estimando" })   // não compila mais
+Progress(child, value: new RangeValue(0.45f, 0, 1), valueText: "Estimando")
+```
+
+As palavras foram para o nó — `Progress.ValueText` e `Adjustable.ValueText` —, porque uma barra
+indeterminada não tem número e perdia as palavras junto com ele. **Vindo da .55**, é a segunda
+mudança no tipo: a `.56` renomeou `AdjustableValue` para `RangeValue`, e a `.57` tira o `Text` dele.
+
+### `SemanticNode` se desconstrói em treze partes
+
+```csharp
+var (role, path, bounds, label, value, disabled, isChecked, expanded,
+     current, selected, heading, live) = node;          // não compila mais
+var (role, path, bounds, label, value, disabled, isChecked, expanded,
+     current, selected, heading, live, range) = node;
+```
+
+Construir não muda: `Range` é um parâmetro com valor padrão.
+
+### `ImageOptimizationState` não existe mais
+
+Ele era escrito pelo `UseImageOptimization` e lido por nada. Leia `ImageOptimizationOptions` do DI
+em vez disso, que é o que o endpoint `/_equantic/image` faz a cada requisição.
+
+### Quatro overloads viraram um cada, e a maioria das chamadas continua compilando
+
+- `UI.Glyph(glyph)` vira `UI.Icon(glyph)`. `UI.Icon` e `new Icon` recebem um `IconGlyph`, com uma
+  conversão implícita a partir de `Icons`, então `UI.Icon(Icons.Check)` fica igual.
+- `EmailRenderer.Render(component, theme)` liga na forma de `VisualNode`, que um componente já é,
+  com os mesmos parâmetros.
+- `WebRealizer.Lower(node, theme, scale, styles)` é um método só, com `StyleSink? styles = null`.
+- `CodeWriter.BeginScope(line, opener, closer)` saiu; a forma de abertura e fechamento fica.
+
+### `EQ2012`: um `[ServerAction]` num componente abstrato
+
+```csharp
+public abstract class CardBase : StatelessComponent
+{
+    [ServerAction] public Task<string> Load() => …;   // EQ2012
+}
+```
+
+O servidor registra uma ação sob o nome do componente CONCRETO, então um stub na base invocava um id
+que nada servia. Declare a ação no componente concreto.
+
+### Um `IServerPrefetch` composto agora roda
+
+Não é erro de compilação, mas muda o que acontece: um componente que implementa `IServerPrefetch`
+abaixo da página era pulado, e agora o `PrefetchAsync` dele roda e os campos chegam ao payload de
+hidratação. Um componente que implementava esperando que nada acontecesse vai descobrir que algo
+acontece.
+
+---
+
 ## Para 0.2.0-preview.56
 
 **O que ficou mais simples.** Nenhum membro sobrevive para manter viva uma forma antiga. O

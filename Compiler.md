@@ -266,6 +266,11 @@ runtime mirrors a `MathF.Round` it uses the .NET rule, so a value computed in th
 value the server computed — this is what keeps a type scale's line height, and any layout derived
 from one, identical across hydration rather than a fraction off.
 
+It is .NET's arithmetic, not an approximation of it. The midpoint is EXACT: `Math.Round(0.5015, 3)`
+is 0.501, because `0.5015 * 1000` is 501.49999999999994 — a value near a half is not a half. Every
+`MidpointRounding` mode is honoured, a digit count past 15 (6 for a `float`) throws as .NET's does,
+and `MathF.Round(x, digits)` scales and divides in single precision.
+
 ### The LINQ surface is a table, and the numeric BCL is another
 
 Most LINQ operators are one shape each — `Where` is `filter`, `Aggregate` is `reduce` with its
@@ -290,9 +295,12 @@ values and hashes rely on it, so `h *= 16777619` on a `uint` is the FNV step it 
 carry a `| 0` for an overflow that is a bug anywhere else — so a plain `int.MaxValue + 1` keeps the
 double's count, a documented limit. A `checked` context — the block, the expression, or the
 project-wide setting, read from the bound tree's `IsChecked` rather than from the syntax — throws an
-overflow exactly where C# throws it. A `float` result is rounded to single precision (`Math.fround`)
-and prints as the shortest decimal that reads back as the same single, so `0.1f + 0.2f` is "0.3" on
-both sides. `char++` steps the character; an enum in arithmetic (`day + 1`, `a.CompareTo(b)`) computes
+overflow exactly where C# throws it. A `float` is a single wherever it is PRODUCED — every
+`+ - * /`, every increment and compound assignment on a `float` target (a `float?` one is not rounded
+yet), an `int` past 2^24 on its way in, a `float` constant, a
+value hydrated from the server — because RyuJIT rounds each float operation, and so `a*x - b*x`
+answers the server's last bit in the browser too. It prints as the shortest decimal that reads back
+as the same single, so `0.1f + 0.2f` is "0.3" on both sides. `char++` steps the character; an enum in arithmetic (`day + 1`, `a.CompareTo(b)`) computes
 on the value behind the member name.
 
 ### Implicit conversions are settled by the bound tree

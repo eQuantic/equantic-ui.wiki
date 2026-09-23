@@ -166,8 +166,9 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
     - Use **Server Actions** para lidar com operações de arquivo.
 
 4.  **Números**:
-    - ✅ `int`/`double`/`float` mapeiam para números do JS. A **divisão inteira** trunca (`Math.trunc`) e
-      o **`Math.Round`** usa arredondamento bancário (MidpointRounding.ToEven) pelo helper compatível `round`.
+    - ✅ `int`/`double`/`float` mapeiam para números do JS. A **divisão inteira** trunca (`Math.trunc`),
+      um **`float`** é arredondado para precisão simples em todo lugar onde é produzido, exatamente como
+      o RyuJIT arredonda (a atribuição composta e o incremento de um alvo `float?` ainda não), e o **`Math.Round`** é o do .NET: meio exato, todo modo de `MidpointRounding`.
     - ✅ **`decimal` é exato de ponta a ponta**: compilado para o tipo compatível `Decimal` do runtime
       (mantissa BigInt + escala), então `0.1m + 0.2m == 0.3m` é `true`. Decimais também atravessam o fio como
       **strings JSON** (`EqJson`) e são **hidratados de volta em `Decimal`** no cliente (o padrão `Decimal` do
@@ -234,7 +235,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
 | Área | Status | Notas |
 | :--- | :----: | :--- |
 | Aritmética / bitwise / comparação | ✅ | a divisão inteira trunca; `%`, deslocamentos, `& | ^ ~` nativos; `checked(expr)` lança `OverflowException`, `unchecked(expr)` dá a volta em 32 bits (`\| 0`/`>>> 0`). Estouro de int no contexto padrão **não** dá a volta (float64 do JS). |
-| `Math.*` | ✅ | `Truncate`→`trunc`, `Ceiling`→`ceil`, `Round` bancário pelo helper `round` |
+| `Math.*` / `MathF.*` | ✅ | a mesma tabela de `double.*` / `float.*`, com as composições do próprio .NET; o `Round` é o do .NET (meio exato, todo modo) |
 | `decimal` | ✅ | exato via `Decimal` (literais + `+ - * / == != < > <= >=`) |
 | Constantes numéricas | ✅ | `int.MaxValue`, `double.Epsilon`, … → literais |
 | Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |

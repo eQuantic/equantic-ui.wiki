@@ -165,8 +165,10 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
     - Use **Server Actions** to handle file operations.
 
 4.  **Numbers**:
-    - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`) and
-      **`Math.Round`** uses banker's rounding (MidpointRounding.ToEven) via the `round` compat helper.
+    - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`), a
+      **`float`** is rounded to single precision wherever it is produced, exactly as RyuJIT rounds it
+      (a `float?` target's compound assignment and increment excepted, for now),
+      and **`Math.Round`** is .NET's: an exact midpoint, every `MidpointRounding` mode.
     - ✅ **`decimal` is exact end-to-end**: compiled to the runtime `Decimal` compat type (BigInt
       mantissa + scale), so `0.1m + 0.2m == 0.3m` is `true`. Decimals also cross the wire as **JSON
       strings** (`EqJson`) and are **hydrated back into `Decimal`** on the client (the field's `Decimal`
@@ -233,7 +235,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | Area | Status | Notes |
 | :--- | :----: | :--- |
 | Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native; `checked(expr)` throws `OverflowException`, `unchecked(expr)` wraps to 32 bits (`\| 0`/`>>> 0`). Default-context int overflow does **not** wrap (JS float64). |
-| `Math.*` | ✅ | `Truncate`→`trunc`, `Ceiling`→`ceil`, `Round` banker's via `round` helper |
+| `Math.*` / `MathF.*` | ✅ | the same table as `double.*` / `float.*`, with .NET's own compositions; `Round` is .NET's (exact midpoint, every mode) |
 | `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / == != < > <= >=`) |
 | Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |
 | Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |

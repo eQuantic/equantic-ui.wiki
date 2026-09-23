@@ -269,6 +269,11 @@ sítio onde o runtime espelha um `MathF.Round` usa a regra do .NET, para que um 
 browser seja o valor que o servidor calculou — é isso que mantém a altura de linha de uma escala
 tipográfica, e qualquer layout derivado dela, idêntica na hidratação em vez de meio pixel ao lado.
 
+É a aritmética do .NET, não uma aproximação dela. O meio é EXATO: `Math.Round(0.5015, 3)` dá 0.501,
+porque `0.5015 * 1000` é 501.49999999999994 — um valor perto da metade não é a metade. Todo modo de
+`MidpointRounding` é respeitado, uma contagem de dígitos acima de 15 (6 para um `float`) lança como
+no .NET, e o `MathF.Round(x, digits)` escala e divide em precisão simples.
+
 ### A superfície do LINQ é uma tabela, e a numérica da BCL é outra
 
 A maioria dos operadores LINQ é uma forma só — `Where` é `filter`, `Aggregate` é `reduce` com os
@@ -294,9 +299,13 @@ que é no .NET, via `Math.imul`). `int` e `long` só envolvem onde você escreve
 comum numa UI carregaria um `| 0` por um overflow que é bug em qualquer outro lugar — então um
 `int.MaxValue + 1` sem mais continua a contagem do double, um limite documentado. Um contexto `checked`
 — o bloco, a expressão ou a configuração do projeto inteiro, lida do `IsChecked` da árvore vinculada e
-não da sintaxe — lança overflow exatamente onde o C# lança. Um resultado `float` é arredondado para
-precisão simples (`Math.fround`) e imprime como o decimal mais curto que lê de volta o mesmo single,
-então `0.1f + 0.2f` é "0.3" dos dois lados. `char++` avança o caractere; um enum em aritmética
+não da sintaxe — lança overflow exatamente onde o C# lança. Um `float` é um single em todo lugar onde
+é PRODUZIDO — cada `+ - * /`, cada incremento e atribuição composta num alvo `float` (num `float?`
+ainda não arredonda), um `int` acima de 2^24 entrando, uma
+constante `float`, um valor hidratado do servidor —, porque o RyuJIT arredonda cada operação de
+float, e assim `a*x - b*x` dá no browser o mesmo último bit do servidor. Ele imprime como o decimal
+mais curto que lê de volta o mesmo single, então `0.1f + 0.2f` é "0.3" dos dois lados.
+`char++` avança o caractere; um enum em aritmética
 (`day + 1`, `a.CompareTo(b)`) computa no valor por trás do nome do membro.
 
 ### Conversões implícitas assentam pela árvore vinculada

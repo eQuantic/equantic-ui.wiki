@@ -264,9 +264,11 @@ enxerga, ou a chamada resolve para nada e o JavaScript emitido degrada em silên
 transpilada num módulo como qualquer outra classe, então `AppUI.statTile(…)` existe no bundle ao lado
 de `UI.column(…)`.
 
-> **Se você renomear ou remover um gerador**, rode `dotnet clean`. Arquivos gerados pelo compilador
-> não são removidos quando o gerador que os escreveu some, e o eqc continuaria lendo o resto: um tipo
-> fantasma, ou uma segunda cópia de um vivo.
+> **O que um gerador deixa vai com ele.** O compilador não remove arquivo gerado nenhum, então um
+> componente que você apaga, ou um gerador que você renomeia ou remove, deixaria a última saída para
+> o eqc ler: um tipo fantasma, ou uma segunda cópia de um vivo. O SDK remove isso sozinho: depois de
+> uma compilação que roda, um arquivo gerado que ela não escreveu é apagado, e o log do build diz
+> qual. Não é preciso `dotnet clean`.
 
 ## Veja também
 

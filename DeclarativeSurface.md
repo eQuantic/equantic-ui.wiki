@@ -262,9 +262,11 @@ the call resolves to nothing and the emitted JavaScript degrades silently. It is
 into a module like any other class, so `AppUI.statTile(…)` exists in the bundle beside
 `UI.column(…)`.
 
-> **If you rename or remove a generator**, run `dotnet clean`. Compiler-generated files are not
-> removed when the generator that wrote them goes away, and eqc would still read the leftovers:
-> a phantom type, or a second copy of a live one.
+> **A generator's leftovers go with it.** The compiler removes no generated file, so a component you
+> delete, or a generator you rename or remove, would leave its last output behind for eqc to read:
+> a phantom type, or a second copy of a live one. The SDK removes them itself: after a compile that
+> runs, a generated file that compile did not write is deleted, and the build log names it. No
+> `dotnet clean` is needed.
 
 ## See also
 

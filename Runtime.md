@@ -17,25 +17,30 @@ The runtime is distributed as a single bundled file (`runtime.js`; its size is m
 
 ### Packaging & Deployment
 
-The runtime is **self-contained** in the **eQuantic.UI.Runtime** package at `tools/runtime/runtime.js`. The SDK references this package and copies the runtime during build via the `CopyEQuanticRuntime` MSBuild target.
+The runtime ships inside the package that serves it, **eQuantic.UI.Server**: the Server embeds the
+bundle and answers `/_equantic/runtime.js` with it, and carries the same bytes as a file at
+`tools/runtime/runtime.js`. The SDK copies that file into the app's `wwwroot/_equantic/` during the
+build (the `CopyEQuanticRuntime` MSBuild target) for the tools that load an app's modules outside a
+server, such as the VS Code preview; a running app is always answered with the embedded bundle.
 
 **Build Flow:**
 
 ```text
 TypeScript source (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
-    ↓ GenerateRuntimeBundle target (embedded bun; CI runs tsc + vite once instead)
-dist/index.js (ONE bundle)
-    ↓ CollectRuntimeBundle target, at pack time
-eQuantic.UI.Runtime.nupkg/tools/runtime/runtime.js (+ equantic.css)
-    ↓ SDK resolves via $(PkgeQuantic_UI_Runtime)
+    ↓ BundleRuntime target of eQuantic.UI.Server (embedded bun), before every build
+src/eQuantic.UI.Server/wwwroot/runtime.js (ONE bundle, and its one writer)
+    ├─ embedded in eQuantic.UI.Server.dll → served at /_equantic/runtime.js
+    ↓ CollectServedRuntime target, at pack time
+eQuantic.UI.Server.nupkg/tools/runtime/runtime.js
+    ↓ SDK resolves via $(PkgeQuantic_UI_Server)
     ↓ MSBuild CopyEQuanticRuntime target
-Consumer's wwwroot/_equantic/runtime.js
+Consumer's wwwroot/_equantic/runtime.js (the same bytes)
 ```
 
 **Architecture Benefits:**
 
-- ✅ **Decoupling**: Runtime manages its own artifacts, SDK only references
-- ✅ **Correct Versioning**: Consumer can use different Runtime versions than SDK
+- ✅ **One Writer**: the bundle is written once, by the package that serves it; the SDK only references it
+- ✅ **The Copy Is the Served Runtime**: what an app finds in `wwwroot/_equantic/runtime.js` is byte for byte what `/_equantic/runtime.js` answers
 - ✅ **No Duplication**: Single source of truth for runtime.js
 - ✅ **Zero Dependencies**: Consumers get the runtime automatically without Node.js/npm
 

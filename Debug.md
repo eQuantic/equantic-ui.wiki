@@ -358,15 +358,15 @@ Look for:
 
 **Symptom**: `boot()` never executes, `GET /_equantic/runtime.js` returns 404
 
-**Solution**: Ensure the **eQuantic.UI.Runtime** package carries runtime.js and the `CopyEQuanticRuntime` target executes. The SDK package does not contain runtime.js — the Runtime package does (see [Package Architecture](PackageArchitecture))
+**Solution**: the browser is answered by the Server, not by the file in `wwwroot/_equantic/`: `app.MapUI()` maps `/_equantic/runtime.js` to the bundle the **eQuantic.UI.Server** assembly embeds. A 404 comes either from that endpoint, whose response then names the resources the assembly does carry, or from no endpoint at all, so check that `app.MapUI()` runs. The build's own copy, `wwwroot/_equantic/runtime.js`, is the same bytes for the tools that load the modules outside a server; the `CopyEQuanticRuntime` target takes it from the Server package, and the build fails with "the served runtime was not found" when it cannot (see [Package Architecture](PackageArchitecture))
 
 ```bash
-# Check that the runtime is in the Runtime package (not the SDK's)
-ls ~/.nuget/packages/equantic.ui.runtime/<version>/tools/runtime/
+# The copy comes from the Server package (not the SDK's)
+ls ~/.nuget/packages/equantic.ui.server/<version>/tools/runtime/
 
 # Force rebuild
 dotnet clean
-dotnet build -v:n  # Check for "Copying runtime.js" message
+dotnet build -v:n
 ```
 
 ### Theme Tokens Missing in CSR

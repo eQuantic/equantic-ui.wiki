@@ -51,7 +51,7 @@ auditorias medidas ao lado do código:
 | A biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | os componentes write-once — `Button`, `Card`, `DataTable`, `BarChart`, … — compostos só a partir do vocabulário | Primitives |
 | O realizador web | `eQuantic.UI.Web` | baixa uma árvore de nós para `HtmlElement`/DOM e CSS atómico no servidor; também a saída de escape do DOM (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
 | O host web | `eQuantic.UI.Server` | integração ASP.NET Core: SSR, Server Actions, rotas, metadados, assets, hot reload | Web |
-| O runtime do browser | `@equantic/runtime` (`eQuantic.UI.Runtime`) | o gémeo TypeScript do realizador web, o reconciliador, estado, o router, e os módulos transpilados da própria biblioteca | — |
+| O runtime do browser | `@equantic/runtime`, empacotado pelo `eQuantic.UI.Server` a partir do TypeScript do `eQuantic.UI.Runtime` | o gémeo TypeScript do realizador web, o reconciliador, estado, o router, e os módulos transpilados da própria biblioteca | — |
 | A trilha nativa | `eQuantic.UI.Native.Engine` (+ Metal, Vulkan, Reference), `Native.Framework`, `Native.Components`, `Native.Hosting`, os shells | o motor GPU e os seus backends, o motor de layout, o realizador e o host Photon, o application builder, e um shell por plataforma | Primitives, e uns aos outros para baixo |
 | O compilador | `eQuantic.UI.Compiler` (`eqc`) | o transpilador C# → TypeScript baseado em Roslyn que o SDK web executa | Codegen |
 | Os SDKs | `eQuantic.UI.Sdk`, `eQuantic.UI.Sdk.Native` | SDKs MSBuild: um atributo `Sdk="…"` traz todos os pacotes acima e liga o build | — |
@@ -89,7 +89,7 @@ A versão vem do `global.json`, como em qualquer SDK MSBuild:
 ```
 
 O `Sdk.props` importa o `Microsoft.NET.Sdk.Web`, acrescenta os pacotes do framework (Primitives,
-Components, Charts, Web, Server, Runtime, o source generator e o pacote do Bun embarcado para o SO e a
+Code, Components, Charts, Web, Server, o source generator e o pacote do Bun embarcado para o SO e a
 arquitetura da máquina que constrói), põe a superfície declarativa em scope em todos os ficheiros
 (`eQuantic.UI.Components.UI` e `eQuantic.UI.Charts.ChartsUI` como usings estáticos), e inclui
 `Pages/**/*.cs` como os componentes que o build compila para o browser. Ao lado de um checkout do
@@ -133,7 +133,7 @@ CompileEQuanticUI     (BeforeTargets="Build")
     3. um módulo TypeScript por página ou componente
     4. o Bun empacota cada módulo, com um source map de volta ao C#
     ↓
-CopyEQuanticRuntime   runtime.js e equantic.css, do pacote Runtime
+CopyEQuanticRuntime   o runtime.js servido, do pacote Server
     ↓
 Saída: wwwroot/_equantic/
 ```
@@ -183,11 +183,13 @@ Os tamanhos são medidos pelo build do site e não são citados aqui; mudam a ca
 
 | Ficheiro | O que é |
 |---|---|
-| `runtime.js` | o runtime do browser: o reconciliador, eventos, estado, a ponte de Server Actions, o router, E a biblioteca de componentes partilhada, cujos módulos transpilados viajam dentro dele. A página chega a ele como o módulo `@equantic/runtime` através do import map do shell |
+| `runtime.js` | o runtime do browser: o reconciliador, eventos, estado, a ponte de Server Actions, o router, E a biblioteca de componentes partilhada, cujos módulos transpilados viajam dentro dele. A página chega a ele como o módulo `@equantic/runtime` através do import map do shell, e o Server responde essa URL com o bundle que embarca; este arquivo tem os mesmos bytes, para as ferramentas que carregam os módulos fora de um servidor (o preview do VS Code o lê) |
 | `<Componente>.js` + `.js.map` | um módulo por página ou componente, plano — um sufixo de hash desambigua tipos com o mesmo nome. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/` nem divisão em chunks |
-| `equantic.css` | os estilos base, copiados ao lado do `runtime.js` |
 | `strings/<cultura>.json` | os catálogos de cultura, quando a app tem `.resx` |
 | `icons/` | os tamanhos do ícone da app e o manifesto web, quando um `AppIcon` é declarado |
+
+Os estilos não são um arquivo: o servidor os escreve na própria página, entre eles a folha de tokens
+gerada e as classes atômicas (`<style id="eq-atomic">`).
 
 ### 2.4 Renderização no servidor e hidratação
 
@@ -423,8 +425,7 @@ MyApp/
     └── _equantic/              # gerado pelo build
         ├── runtime.js
         ├── Counter.js  Counter.js.map
-        ├── Home.js     Home.js.map
-        └── equantic.css
+        └── Home.js     Home.js.map
 ```
 
 ### 6.2 Comandos

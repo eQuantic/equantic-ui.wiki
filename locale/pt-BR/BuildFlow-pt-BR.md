@@ -15,32 +15,32 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
          │                                              │
          └──────────────────┬───────────────────────────┘
                             ▼
-  ┌──────────────────────────────────┐    ┌──────────────────────────────────┐
-  │  dotnet build                    │    │  dotnet build                    │
-  │  (eQuantic.UI.Runtime)           │    │  (eQuantic.UI.Server)            │
-  │                                  │    │                                  │
-  │  Target ResolveBunForRuntime:    │    │  Target ResolveBunForServer:     │
-  │  └─ o bun embarcado do projeto   │    │  └─ o mesmo bun embarcado        │
-  │     Runtime.{Os}{Arch}           │    │                                  │
-  │     (extraído do .zip, +x)       │    │  Target BundleRuntime:           │
-  │                                  │    │  └─ "$(_BunPath)" build boot.ts  │
-  │  Target GenerateRuntimeBundle:   │    │     --outfile wwwroot/runtime.js │
-  │  └─ "$(_BunPath)" build boot.ts  │    └──────────────────────────────────┘
-  │     --outfile dist/index.js      │                   │
-  │     (incremental: só quando uma  │                   ▼
-  │      fonte é mais nova)          │      wwwroot/runtime.js
-  └──────────────────────────────────┘      (embarcado no Server.dll, servido em
-         │                                   /_equantic/runtime.js)
-         ▼
-  dist/index.js  ──── também a alternativa que o SDK copia num build da árvore
+  ┌──────────────────────────────────┐
+  │  dotnet build                    │
+  │  (eQuantic.UI.Server)            │
+  │                                  │
+  │  Target ResolveBunForServer:     │
+  │  └─ o bun embarcado do projeto   │
+  │     Runtime.{Os}{Arch}           │
+  │     (extraído do .zip, +x)       │
+  │                                  │
+  │  Target BundleRuntime, antes de  │
+  │  todo build:                     │
+  │  └─ "$(_BunPath)" build boot.ts  │
+  │     --outfile wwwroot/runtime.js │
+  └──────────────────────────────────┘
          │
+         ▼
+  wwwroot/runtime.js  ──── o ÚNICO bundle: embarcado no Server.dll e servido em
+         │                 /_equantic/runtime.js, e o arquivo que um build da árvore
+         │                 copia ao lado dos módulos de um app
          ▼
   ┌──────────────────────────────────┐
   │  dotnet pack                     │
   │  (todo projeto empacotável)      │
   │                                  │
-  │  Runtime: CollectRuntimeBundle   │
-  │  └─ dist/index.js →              │
+  │  Server: CollectServedRuntime    │
+  │  └─ wwwroot/runtime.js →         │
   │     tools/runtime/runtime.js     │
   │  Sdk: CollectBuildOutput         │
   │  └─ eqc + eqicon →               │
@@ -70,11 +70,12 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
   │  O NuGet instala os pacotes:     │
   │  ├─ eQuantic.UI.Sdk              │
   │  ├─ eQuantic.UI.Primitives       │
+  │  ├─ eQuantic.UI.Code             │
   │  ├─ eQuantic.UI.Components       │
+  │  ├─ eQuantic.UI.Charts           │
   │  ├─ eQuantic.UI.Web              │
-  │  ├─ eQuantic.UI.Server           │
-  │  ├─ eQuantic.UI.Runtime          │
-  │  │  └─ (metapacote)              │
+  │  ├─ eQuantic.UI.Server           │  ◄── o runtime que ele serve, também
+  │  │  └─ tools/runtime/runtime.js  │      como arquivo para o SDK copiar
   │  ├─ eQuantic.UI.Generators       │  (analisador)
   │  └─ eQuantic.UI.Runtime.OsxArm64 │  ◄── o Bun vem embarcado aqui! UM pacote,
   │     └─ tools/bun/bun-darwin.zip  │      escolhido por sistema + arquitetura
@@ -125,8 +126,8 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
   │        --bun "$(BunPath)"        │
   │                                  │
   │  8. CopyEQuanticRuntime          │  ◄── entrega do runtime.js
-  │     └─ runtime.js + equantic.css │
-  │        do pacote Runtime         │
+  │     └─ o runtime.js servido,     │
+  │        do pacote Server,         │
   │        para wwwroot/_equantic/   │
   │                                  │
   │  9. EQuanticWebAppIcon           │  (quando há um AppIcon declarado)
@@ -135,8 +136,7 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
          │
          ▼
   wwwroot/_equantic/
-  ├─ runtime.js (do pacote Runtime)
-  ├─ equantic.css
+  ├─ runtime.js (o bundle do Server, byte a byte)
   └─ *.js (componentes compilados)
          │
          ▼
@@ -156,7 +156,7 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
 
 | Componente                      | Origem do Bun                                                        |
 | ------------------------------- | -------------------------------------------------------------------- |
-| **Runtime** (build do pacote)   | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` (árvore de código)       |
+| **Runtime** (`-t:TestRuntime`)  | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` (árvore de código)       |
 | **Server** (build do pacote)    | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` (árvore de código)       |
 | **SDK** (consumidor)            | `$(PkgeQuantic_UI_Runtime_{Os}{Arch})/tools/bun/` (cache do NuGet)   |
 | **SDK** (árvore de código)      | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` ao lado dos arquivos do SDK |
@@ -177,7 +177,8 @@ passa por um pacote. (O site JÁ NÃO é um destes: o `equantic-web` consome pac
 `global.json`, como qualquer outro consumidor. A secção depois da próxima é como um repo fora desta
 árvore consegue o loop sem pacote mesmo assim.) O `Sdk.props` vê a árvore de código ao lado dele e troca cada `PackageReference`
 por um `ProjectReference`; o `Sdk.targets` executa o `eqc` e o `eqicon` que o grafo acabou de
-construir, e copia o `runtime.js` de `src/eQuantic.UI.Runtime/dist/index.js`. Não há feed local para
+construir, e copia o `runtime.js` de `src/eQuantic.UI.Server/wwwroot/runtime.js`, que o
+`BundleRuntime` do projeto Server escreve antes de todo build do Server. Não há feed local para
 encher, nem cache para limpar, nem passo de pack entre uma edição e o sample que a mostra:
 
 ```bash
@@ -328,8 +329,8 @@ Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`
 | --------------------- | ---------------------------------------------------------------- |
 | `Sdk/Sdk.props`       | Adiciona os pacotes do framework — ou, ao lado de uma árvore de código, os PROJETOS do framework e as duas arestas das ferramentas (`IsEQuanticDevMode`) |
 | `Sdk/Sdk.targets`     | Encontra as ferramentas (`_EqSourceTree`: o build da árvore ou o `tools/` do pacote), resolve o Bun, instala os itens `<BunPackage>`, compila os componentes, copia o runtime.js, escreve os vetores e o ícone do app; falha pelo nome quando uma ferramenta falta (EQ4001, EQ4002) |
-| `Runtime.csproj`      | Empacota `boot.ts` → `dist/index.js` com o bun embarcado e o publica como `tools/runtime/runtime.js` |
-| `Server.csproj`       | Empacota o mesmo `boot.ts` → `wwwroot/runtime.js`, embarcado e servido em `/_equantic/runtime.js` |
+| `Runtime.csproj`      | O TypeScript do runtime e a prova dele: o `-t:TestRuntime` roda `bun install --frozen-lockfile`, `tsc` e `vitest run` pelo bun embarcado. Não empacota nada e não é empacotado (`IsPackable=false`) |
+| `Server.csproj`       | O único escritor do runtime: empacota `boot.ts` → `wwwroot/runtime.js` antes de todo build, embarca o arquivo (servido em `/_equantic/runtime.js`) e publica o mesmo arquivo como `tools/runtime/runtime.js` |
 | `Runtime.{Os}{Arch}.csproj` | Empacota o executável compactado do Bun para um sistema e arquitetura |
 | `Sdk.csproj`          | Empacota `Sdk/`, e recolhe `eqc` e `eqicon` em `tools/net10.0/` a partir dos projetos de ferramenta que referencia como arestas |
 
@@ -344,19 +345,19 @@ Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`
 5. **EQuanticRequireCompiler** - falha com `EQ4002` quando o `eqc.dll` não está onde o `EqcCliPath` diz
 6. **EQuanticRequireIconTool** / **EQuanticVectors** - quando `Assets/` existe: falha com `EQ4001` se o `eqicon.dll` falta, senão escreve `Assets/**/*.svg` como `Vectors.g.cs`
 7. **CompileEQuanticUI** - transpila C# → TypeScript → JavaScript
-8. **CopyEQuanticRuntime** - copia o runtime.js e o equantic.css do pacote Runtime para wwwroot/\_equantic/
+8. **CopyEQuanticRuntime** - copia o runtime.js servido, do pacote Server (ao lado de uma árvore de código, o `wwwroot/runtime.js` do projeto Server), para wwwroot/\_equantic/, e apaga um `equantic.css` que um SDK anterior tenha deixado ali
 9. **EQuanticWebAppIcon** - quando há um ícone de app declarado: escreve os tamanhos do ícone e o manifesto web
 
-### No Runtime (build do pacote)
+### No Runtime (`-t:TestRuntime`)
 
 1. **ResolveBunForRuntime** - encontra o Bun embarcado na árvore de código
-2. **GenerateRuntimeBundle** - empacota boot.ts → dist/index.js (incremental)
-3. **CollectRuntimeBundle** - na hora do pack, coloca dist/index.js e equantic.css em tools/runtime/
+2. **TestRuntime** - `bun install --frozen-lockfile`, depois `tsc` e `vitest run`. Nada é empacotado aqui
 
 ### No Server (build do pacote)
 
 1. **ResolveBunForServer** - encontra o Bun embarcado na árvore de código
-2. **BundleRuntime** - compila boot.ts → wwwroot/runtime.js
+2. **BundleRuntime** - compila boot.ts → wwwroot/runtime.js, antes de todo build
+3. **CollectServedRuntime** - na hora do pack, coloca em tools/runtime/runtime.js o wwwroot/runtime.js que o build escreveu, e nunca empacota de novo
 
 ## Arquitetura de pacotes e autocontenção
 
@@ -368,7 +369,7 @@ O eQuantic.UI segue uma **arquitetura de pacotes autocontidos**, em que cada pac
 
 ```
 Pacote SDK ❌
-├─ runtime.js embarcado (copiado do Runtime)
+├─ runtime.js embarcado (copiado do Server)
 └─ arquivos *.cs embarcados (copiados do Components)
 ```
 
@@ -377,8 +378,8 @@ Problemas: acoplamento forte, conflitos de versão, duplicação de artefatos
 **Depois (correto):**
 
 ```
-Pacote Runtime ✅
-└─ tools/runtime/runtime.js (autocontido)
+Pacote Server ✅
+└─ tools/runtime/runtime.js (o runtime que ele serve, como arquivo)
 
 Pacote Components ✅
 └─ tools/source/*.cs (autocontido)
@@ -393,28 +394,41 @@ Benefícios: desacoplamento, versionamento correto, sem duplicação
 
 **1. Empacotamento (desenvolvimento)**
 
-Durante o `dotnet pack` do **eQuantic.UI.Runtime**, o bundle é gerado por um target e recolhido na
-hora do pack — um `<Content Condition="Exists(…)">` estático seria avaliado antes de qualquer target
-rodar e deixaria passar um bundle recém-gerado:
+Todo build do **eQuantic.UI.Server** escreve o bundle, e o compilador o embarca; na hora do pack um
+target recolhe o mesmo arquivo. Um `<Content Condition="Exists(…)">` estático seria avaliado antes de
+o bundle existir num build limpo, e o target recolhe o que o build escreveu sem empacotar de novo,
+então um pack sem build não consegue escrever um segundo bundle depois do embarcado:
 
 ```xml
-<!-- eQuantic.UI.Runtime.csproj -->
-<Target Name="GenerateRuntimeBundle" BeforeTargets="Build"
-        Inputs="@(_RuntimeSources);$(_BootEntry);$(MSBuildProjectFullPath)" Outputs="$(_RuntimeDist)">
-  <Exec Command="&quot;$(_BunPath)&quot; build &quot;$(_BootEntry)&quot; --outfile &quot;$(_RuntimeDist)&quot; --minify-syntax --minify-whitespace" />
+<!-- eQuantic.UI.Server.csproj -->
+<PropertyGroup>
+  <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);CollectServedRuntime</TargetsForTfmSpecificContentInPackage>
+</PropertyGroup>
+
+<ItemGroup>
+  <!-- uma SAÍDA DE BUILD, nunca um arquivo comitado -->
+  <None Remove="wwwroot/runtime.js" />
+  <EmbeddedResource Include="wwwroot/runtime.js">
+    <LogicalName>eQuantic.UI.Server.runtime.js</LogicalName>
+  </EmbeddedResource>
+</ItemGroup>
+
+<Target Name="CollectServedRuntime">
+  <ItemGroup>
+    <TfmSpecificPackageFile Include="wwwroot/runtime.js" PackagePath="tools/runtime/runtime.js" />
+  </ItemGroup>
+  <Error Condition="!Exists('wwwroot/runtime.js')"
+    Text="eQuantic.UI.Server: wwwroot/runtime.js was not produced, and the package would ship no runtime." />
 </Target>
 
-<Target Name="CollectRuntimeBundle" DependsOnTargets="GenerateRuntimeBundle">
-  <ItemGroup>
-    <TfmSpecificPackageFile Include="$(_RuntimeDist)" PackagePath="tools/runtime/runtime.js" />
-    <TfmSpecificPackageFile Include="assets/equantic.css" PackagePath="tools/runtime/equantic.css" />
-  </ItemGroup>
-  <Error Condition="!Exists('$(_RuntimeDist)')"
-         Text="eQuantic.UI.Runtime: dist/index.js was not produced — the package would ship without runtime.js." />
+<Target Name="BundleRuntime" BeforeTargets="BeforeBuild" DependsOnTargets="ResolveBunForServer">
+  <MakeDir Directories="wwwroot" />
+  <Exec Command="&quot;$(_BunPath)&quot; build ../eQuantic.UI.Sdk/Resources/boot.ts --outfile wwwroot/runtime.js --minify-syntax --minify-whitespace" />
 </Target>
 ```
 
-O pacote Runtime embarca o próprio artefato JavaScript compilado.
+O pacote que serve o runtime é o mesmo que o entrega, então o que um app recebe do servidor e o que o
+build dele copia são um arquivo só.
 
 **2. Entrega (build do consumidor)**
 
@@ -425,24 +439,29 @@ Durante o `dotnet build`, o target **CopyEQuanticRuntime** do SDK executa:
 <Target Name="CopyEQuanticRuntime" AfterTargets="CompileEQuanticUI"
         Condition="'$(EnableEQuanticUICompilation)' == 'true'">
   <PropertyGroup>
-    <!-- Resolve a partir do pacote Runtime pela propriedade do NuGet -->
-    <_RuntimeSourcePath Condition="'$(PkgeQuantic_UI_Runtime)' != ''">$(PkgeQuantic_UI_Runtime)/tools/runtime/runtime.js</_RuntimeSourcePath>
-    <_CssSourcePath Condition="'$(PkgeQuantic_UI_Runtime)' != ''">$(PkgeQuantic_UI_Runtime)/tools/runtime/equantic.css</_CssSourcePath>
+    <!-- O arquivo do pacote Server, pela propriedade do NuGet -->
+    <_RuntimeSourcePath Condition="'$(PkgeQuantic_UI_Server)' != ''">$(PkgeQuantic_UI_Server)/tools/runtime/runtime.js</_RuntimeSourcePath>
 
-    <!-- Alternativa pela árvore de código (só em desenvolvimento) -->
+    <!-- Ao lado de uma árvore de código: a saída de build do próprio projeto Server -->
     <_RuntimeSourcePath
-        Condition="'$(_RuntimeSourcePath)' == '' And Exists('$(MSBuildThisFileDirectory)../../eQuantic.UI.Runtime/dist/index.js')">
-        $(MSBuildThisFileDirectory)../../eQuantic.UI.Runtime/dist/index.js</_RuntimeSourcePath>
+        Condition="'$(_RuntimeSourcePath)' == '' And Exists('$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js')">$(MSBuildThisFileDirectory)../../eQuantic.UI.Server/wwwroot/runtime.js</_RuntimeSourcePath>
 
     <_RuntimeDestPath>$(MSBuildProjectDirectory)/$(EQuanticOutputPath)runtime.js</_RuntimeDestPath>
   </PropertyGroup>
 
-  <Error Text="eQuantic.UI: Runtime not found. Ensure the eQuantic.UI.Runtime package (version $(Version)) is installed. Try running 'dotnet restore --force'."
+  <Error Text="eQuantic.UI: the served runtime was not found. It ships inside the eQuantic.UI.Server package (version $(EQuanticUIVersion)) at tools/runtime/runtime.js; try 'dotnet restore --force'."
          Condition="'$(_RuntimeSourcePath)' == '' Or !Exists('$(_RuntimeSourcePath)')" />
 
-  <Copy SourceFiles="$(_RuntimeSourcePath)" DestinationFiles="$(_RuntimeDestPath)" />
+  <Copy SourceFiles="$(_RuntimeSourcePath)" DestinationFiles="$(_RuntimeDestPath)" SkipUnchangedFiles="true" />
+  <!-- a folha de estilos base que um SDK anterior copiava para cá, e que nenhuma página linkava -->
+  <Delete Files="$(MSBuildProjectDirectory)/$(EQuanticOutputPath)equantic.css" />
 </Target>
 ```
+
+Um app em execução nunca lê essa cópia: o Server responde `/_equantic/runtime.js` com o bundle que
+embarca, antes dos arquivos estáticos. A cópia é para as ferramentas que carregam os módulos de um app
+fora de um servidor (o preview do VS Code lê `wwwroot/_equantic/runtime.js`), e é por isso que ela é
+esse bundle, byte a byte.
 
 ### Entrega das fontes do Components
 
@@ -499,28 +518,13 @@ Durante o `dotnet build`, o target **CompileEQuanticUI** do SDK executa:
 
 ### Estratégia de bundle único do runtime
 
-O runtime é UM arquivo, seja qual for a ferramenta que o empacota. O target do csproj entrega ao bun um
-único `--outfile`; o script `build` (tsc + Vite, que o CI roda pelo bun embutido no job `build-runtime`) usa
-o **`inlineDynamicImports: true`** do Vite pela mesma razão:
-
-```typescript
-// eQuantic.UI.Runtime/vite.config.ts
-export default defineConfig({
-  build: {
-    rollupOptions: {
-      output: {
-        inlineDynamicImports: true, // ← Cria um bundle único
-      },
-    },
-  },
-});
-```
+O runtime é UM arquivo: o `BundleRuntime` do Server entrega ao bun um único `--outfile`, e uma página
+chega a ele como um único módulo, `@equantic/runtime`, que o import map do shell aponta para
+`/_equantic/runtime.js`.
 
 **Por que um bundle único?**
 
 - **Entrega simplificada**: só um arquivo para copiar (runtime.js)
-- **Sem gestão de chunks**: evita problemas com chunks separados de logger-_.js, error-overlay-_.js
+- **Sem gestão de chunks**: nenhuma parte do runtime é separada num arquivo próprio que uma página teria de encontrar
 - **Distribuição confiável**: garante que todos os recursos do runtime (logger, overlay de erro) estejam incluídos
 - **Tamanho**: medido pelo build do site a cada release, não citado aqui
-
-Sem isso, o Vite criaria chunks separados para os imports dinâmicos, e o SDK precisaria copiar vários arquivos com nomes baseados em hash.

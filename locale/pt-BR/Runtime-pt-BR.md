@@ -17,25 +17,31 @@ O runtime é distribuído como um único arquivo empacotado (`runtime.js`; o tam
 
 ### Empacotamento e entrega
 
-O runtime é **autocontido** no pacote **eQuantic.UI.Runtime**, em `tools/runtime/runtime.js`. O SDK referencia esse pacote e copia o runtime durante o build pelo target MSBuild `CopyEQuanticRuntime`.
+O runtime vai dentro do pacote que o serve, o **eQuantic.UI.Server**: o Server embarca o bundle e
+responde `/_equantic/runtime.js` com ele, e carrega os mesmos bytes como arquivo em
+`tools/runtime/runtime.js`. O SDK copia esse arquivo para o `wwwroot/_equantic/` do app durante o
+build (o target MSBuild `CopyEQuanticRuntime`) para as ferramentas que carregam os módulos de um app
+fora de um servidor, como o preview do VS Code; um app em execução é sempre respondido com o bundle
+embarcado.
 
 **Fluxo de build:**
 
 ```text
 Fonte TypeScript (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
-    ↓ target GenerateRuntimeBundle (bun embarcado; no CI, tsc + vite rodam uma vez no lugar dele)
-dist/index.js (UM bundle)
-    ↓ target CollectRuntimeBundle, na hora do pack
-eQuantic.UI.Runtime.nupkg/tools/runtime/runtime.js (+ equantic.css)
-    ↓ o SDK resolve via $(PkgeQuantic_UI_Runtime)
+    ↓ target BundleRuntime do eQuantic.UI.Server (bun embarcado), antes de todo build
+src/eQuantic.UI.Server/wwwroot/runtime.js (UM bundle, e o único escritor dele)
+    ├─ embarcado no eQuantic.UI.Server.dll → servido em /_equantic/runtime.js
+    ↓ target CollectServedRuntime, na hora do pack
+eQuantic.UI.Server.nupkg/tools/runtime/runtime.js
+    ↓ o SDK resolve via $(PkgeQuantic_UI_Server)
     ↓ target MSBuild CopyEQuanticRuntime
-wwwroot/_equantic/runtime.js do consumidor
+wwwroot/_equantic/runtime.js do consumidor (os mesmos bytes)
 ```
 
 **Benefícios da arquitetura:**
 
-- ✅ **Desacoplamento**: o runtime gerencia os próprios artefatos, o SDK apenas referencia
-- ✅ **Versionamento correto**: o consumidor pode usar versões do Runtime diferentes das do SDK
+- ✅ **Um escritor**: o bundle é escrito uma vez, pelo pacote que o serve; o SDK apenas o referencia
+- ✅ **A cópia é o runtime servido**: o que um app encontra em `wwwroot/_equantic/runtime.js` é, byte a byte, o que `/_equantic/runtime.js` responde
 - ✅ **Sem duplicação**: uma única fonte da verdade para o runtime.js
 - ✅ **Zero dependências**: os consumidores recebem o runtime automaticamente, sem Node.js/npm
 

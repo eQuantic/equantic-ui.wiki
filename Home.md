@@ -81,7 +81,6 @@ written inside a sentence or in a table cell are prose only, and nothing filters
 ### ⚙️ Compilation Engine
 
 - [Compiler (CSharpToJs)](Compiler) - How we convert C# into performant TypeScript.
-- [Compile-Time Evaluation](CompileTimeEvaluation) - Zero-overhead abstractions with symbolic compilation.
 - [Supported C# Features](SupportedFeatures) - Detailed matrix of supported language features and APIs.
 - [External Type Resolution](ExternalTypeResolution) - How the compiler resolves classes defined in external files.
 - [Build Flow](BuildFlow) - How the compilation pipeline works with zero external dependencies.

@@ -33,7 +33,6 @@
 **⚙️ Compilation**
 
 - [Compiler](Compiler)
-- [Compile-Time Evaluation](CompileTimeEvaluation)
 - [Supported C# Features](SupportedFeatures)
 - [External Type Resolution](ExternalTypeResolution)
 - [Build Flow](BuildFlow)

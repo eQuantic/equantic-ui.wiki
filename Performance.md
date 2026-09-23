@@ -38,13 +38,19 @@ The SDK uses an embedded **Bun** binary to process the final output.
 - **Tree-shaking**: Dead code is automatically removed during build.
 - **Minification**: Scripts are delivered compressed.
 
-### Zero-runtime CSS Extraction
+### Atomic CSS, named the same on both sides
 
-The compiler analyzes `StyleClass` definitions and extracts them into static `.css` files at build time.
+A style is an abstract C# value (`BoxStyle`, layout props, roles), never CSS. The web realizer turns
+each property into a deduplicated ATOMIC class, named by a hash of the value — the same FNV rule on
+the server (`StyleAtomizer`) and in the browser (`style-atomizer.ts`) — so the markup SSR wrote and
+the tree the client builds name one class for one style, and hydration rewrites nothing.
 
-- **No CSS-in-JS Overhead**: Unlike modern web frameworks that compute styles at runtime, eQuantic.UI delivers static CSS, reducing the CPU work in the browser.
-- **Cacheability**: CSS files can be cached independently of the logic bundles.
-- **LCP Optimization**: Layout is applied as soon as the CSS is loaded, preventing Layout Shift (CLS).
+- **One rule per distinct value**: a hundred cards with one style share its classes instead of
+  repeating a hundred inline style strings.
+- **No stylesheet to fetch**: the server writes the rules a page uses into the page itself
+  (`<style id="eq-atomic">`), and the browser adds a rule to that same sheet the first time its tree
+  needs a class the page did not have.
+- **No layout shift from styling**: the classes the server rendered are the ones the client keeps.
 
 ### Code Splitting
 

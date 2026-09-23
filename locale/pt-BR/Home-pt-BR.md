@@ -91,8 +91,8 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
 
 ### ⚙️ Engine de Compilação
 
-- [Compiler (CSharpToJs)](Compiler-pt-BR) · [Avaliação em Compile-Time](CompileTimeEvaluation-pt-BR) ·
-  [Features C# Suportadas](SupportedFeatures-pt-BR) · [Build Flow](BuildFlow-pt-BR)
+- [Compiler (CSharpToJs)](Compiler-pt-BR) · [Features C# Suportadas](SupportedFeatures-pt-BR) ·
+  [Build Flow](BuildFlow-pt-BR)
 
 ### ⚡ Runtime & Performance
 

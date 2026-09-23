@@ -49,15 +49,20 @@ O SDK usa um binário **Bun** embarcado para processar a saída final.
 - **Tree-shaking**: código morto é removido automaticamente durante o build.
 - **Minificação**: os scripts são entregues comprimidos.
 
-### Extração de CSS sem runtime
+### CSS atômico, com o mesmo nome dos dois lados
 
-O compilador analisa as definições de `StyleClass` e as extrai para arquivos `.css` estáticos em
-tempo de build.
+Um estilo é um valor abstrato em C# (`BoxStyle`, props de layout, papéis), nunca CSS. O realizador web
+transforma cada propriedade numa classe ATÔMICA deduplicada, nomeada por um hash do valor — a mesma
+regra FNV no servidor (`StyleAtomizer`) e no browser (`style-atomizer.ts`) —, então a marcação que o
+SSR escreveu e a árvore que o cliente monta nomeiam uma classe para um estilo, e a hidratação não
+reescreve nada.
 
-- **Sem overhead de CSS-in-JS**: diferente de frameworks web modernos que calculam estilos em tempo
-  de execução, o eQuantic.UI entrega CSS estático, reduzindo o trabalho de CPU no browser.
-- **Cacheabilidade**: os arquivos CSS podem ser cacheados independentemente dos bundles de lógica.
-- **Otimização de LCP**: o layout é aplicado assim que o CSS carrega, evitando Layout Shift (CLS).
+- **Uma regra por valor distinto**: cem cards com um estilo compartilham as classes dele em vez de
+  repetir cem strings de estilo inline.
+- **Nenhuma folha para buscar**: o servidor escreve as regras que a página usa na própria página
+  (`<style id="eq-atomic">`), e o browser acrescenta uma regra a essa mesma folha na primeira vez que a
+  árvore precisa de uma classe que a página não tinha.
+- **Sem layout shift vindo do estilo**: as classes que o servidor renderizou são as que o cliente mantém.
 
 ### Code splitting
 

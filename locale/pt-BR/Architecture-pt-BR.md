@@ -123,11 +123,11 @@ Reduzido às partes que interessam, esse ficheiro lê-se assim:
 ```text
 dotnet build
     ↓
-Microsoft.NET.Sdk.Web — o pipeline normal
+Microsoft.NET.Sdk.Web — o pipeline normal, até o CoreCompile (o C# do projeto)
     ↓
 ResolveBunPath        o Bun embarcado para esta máquina, extraído uma vez do seu pacote
     ↓
-CompileEQuanticUI     (BeforeTargets="Build")
+CompileEQuanticUI     depois do CoreCompile, e antes de os static web assets serem definidos
     1. o eqc lê as fontes do projeto e as fontes distribuídas da biblioteca
     2. o Roslyn liga-as — o modelo semântico é autoritativo; uma chamada que não liga é erro de build
     3. um módulo TypeScript por página ou componente
@@ -135,7 +135,8 @@ CompileEQuanticUI     (BeforeTargets="Build")
     ↓
 CopyEQuanticRuntime   o runtime.js servido, do pacote Server
     ↓
-Saída: wwwroot/_equantic/
+Saída: wwwroot/_equantic/, definida como static web assets a partir do que está no disco, para
+       que a compressão, os manifestos e o publish vejam os arquivos deste build
 ```
 
 O intermediário TypeScript é deliberado: o código emitido é legível, tipado uma segunda vez pelo

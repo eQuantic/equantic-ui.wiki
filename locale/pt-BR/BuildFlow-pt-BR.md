@@ -95,46 +95,64 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
 
          │
          ▼
-  ┌──────────────────────────────────┐
-  │  dotnet build                    │
-  │                                  │
-  │  O Sdk.targets executa:          │
-  │                                  │
-  │  1. ResolveBunZipPath            │
-  │     └─ $(PkgeQuantic_UI_Runtime_ │
-  │        OsxArm64)/tools/bun/*.zip │
-  │                                  │
-  │  2. EnsureBunExtracted           │
-  │     ├─ Descompacta se preciso    │
-  │     └─ chmod +x (Unix)           │
-  │                                  │
-  │  3. ResolveBunPath               │
-  │     └─ Define $(BunPath)         │
-  │                                  │
-  │  4. InstallBunPackages           │
-  │     ├─ <BunPackage> → bun add   │
-  │     └─ Symlink node_modules      │
-  │                                  │
-  │  5. EQuanticRequireCompiler      │
-  │     └─ eqc faltando → EQ4002    │
-  │                                  │
-  │  6. EQuanticVectors              │  (quando Assets/ existe)
-  │     └─ eqicon: *.svg → C#        │
-  │                                  │
-  │  7. CompileEQuanticUI            │
-  │     └─ dotnet eqc.dll ... --refs │
-  │        --bun "$(BunPath)"        │
-  │        --source-maps             │
-  │        $(EQuanticSourceMaps)     │
-  │                                  │
-  │  8. CopyEQuanticRuntime          │  ◄── entrega do runtime.js
-  │     └─ o runtime.js servido,     │
-  │        do pacote Server,         │
-  │        para wwwroot/_equantic/   │
-  │                                  │
-  │  9. EQuanticWebAppIcon           │  (quando há um AppIcon declarado)
-  │     └─ eqicon → wwwroot/icons    │
-  └──────────────────────────────────┘
+  ┌────────────────────────────────────────┐
+  │  dotnet build                          │
+  │                                        │
+  │  wwwroot/_equantic/** não é Content:   │
+  │  este build o escreve (passo 11)       │
+  │                                        │
+  │  Na ordem em que os targets rodam:     │
+  │                                        │
+  │  1. EQuanticVectors                    │  (quando Assets/ existe)
+  │     └─ eqicon: *.svg → C#, antes que a │
+  │        compilação o leia               │
+  │                                        │
+  │  2. CoreCompile                        │
+  │     └─ o C# do app, target do .NET     │
+  │                                        │
+  │  3. ResolveBunZipPath                  │
+  │     └─ $(PkgeQuantic_UI_Runtime_       │
+  │        OsxArm64)/tools/bun/*.zip       │
+  │                                        │
+  │  4. EnsureBunExtracted                 │
+  │     ├─ Descompacta se preciso          │
+  │     └─ chmod +x (Unix)                 │
+  │                                        │
+  │  5. ResolveBunPath                     │
+  │     └─ Define $(BunPath)               │
+  │                                        │
+  │  6. InstallBunPackages                 │
+  │     ├─ <BunPackage> → bun add          │
+  │     └─ Symlink node_modules            │
+  │                                        │
+  │  7. EQuanticRequireCompiler            │
+  │     └─ eqc faltando → EQ4002           │
+  │                                        │
+  │  8. CompileEQuanticUI                  │
+  │     └─ dotnet eqc.dll ... --refs       │
+  │        --bun "$(BunPath)"              │
+  │        --source-maps                   │
+  │        $(EQuanticSourceMaps)           │
+  │                                        │
+  │  9. CopyEQuanticRuntime                │  ◄── entrega do runtime.js
+  │     └─ o runtime.js servido,           │
+  │        do pacote Server,               │
+  │        para wwwroot/_equantic/         │
+  │                                        │
+  │ 10. EQuanticWebAppIcon                 │  (quando há um AppIcon declarado)
+  │     └─ eqicon →                        │
+  │        wwwroot/_equantic/icons         │
+  │                                        │
+  │ 11. _EQuanticOutputAsStaticWebAssets   │  ◄── o gancho dos static web assets
+  │     └─ wwwroot/_equantic/ como os      │
+  │        passos 8 a 10 o escreveram, sem │
+  │        os mapas, definido como static  │
+  │        web assets                      │
+  │                                        │
+  │  depois o pipeline de static web       │
+  │  assets comprime e escreve os          │
+  │  manifestos: os arquivos deste build   │
+  └────────────────────────────────────────┘
          │
          ▼
   wwwroot/_equantic/
@@ -331,7 +349,7 @@ Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`
 | Arquivo               | Responsabilidade                                                 |
 | --------------------- | ---------------------------------------------------------------- |
 | `Sdk/Sdk.props`       | Adiciona os pacotes do framework — ou, ao lado de uma árvore de código, os PROJETOS do framework e as duas arestas das ferramentas (`IsEQuanticDevMode`) |
-| `Sdk/Sdk.targets`     | Encontra as ferramentas (`_EqSourceTree`: o build da árvore ou o `tools/` do pacote), resolve o Bun, instala os itens `<BunPackage>`, compila os componentes (com os source maps que o `EQuanticSourceMaps` pede, e nenhum num publish), copia o runtime.js, escreve os vetores e o ícone do app; falha pelo nome quando uma ferramenta falta (EQ4001, EQ4002) |
+| `Sdk/Sdk.targets`     | Encontra as ferramentas (`_EqSourceTree`: o build da árvore ou o `tools/` do pacote), resolve o Bun, instala os itens `<BunPackage>`, compila os componentes (com os source maps que o `EQuanticSourceMaps` pede, e nenhum num publish), copia o runtime.js, escreve os vetores e o ícone do app, define a pasta de saída como static web assets; falha pelo nome quando uma ferramenta falta (EQ4001, EQ4002) |
 | `Runtime.csproj`      | O TypeScript do runtime e a prova dele: o `-t:TestRuntime` roda `bun install --frozen-lockfile`, `tsc` e `vitest run` pelo bun embarcado. Não empacota nada e não é empacotado (`IsPackable=false`) |
 | `Server.csproj`       | O único escritor do runtime: empacota `boot.ts` → `wwwroot/runtime.js` antes de todo build, embarca o arquivo (servido em `/_equantic/runtime.js`) e publica o mesmo arquivo como `tools/runtime/runtime.js` |
 | `Runtime.{Os}{Arch}.csproj` | Empacota o executável compactado do Bun para um sistema e arquitetura |
@@ -341,19 +359,39 @@ Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`
 
 ### No SDK (consumidor)
 
-1. **ResolveBunZipPath** - encontra o .zip do Bun no cache do NuGet (ou ao lado do SDK numa árvore de código)
-2. **EnsureBunExtracted** - extrai o executável se preciso
-3. **ResolveBunPath** - define `$(BunPath)` para uso posterior
-4. **InstallBunPackages** - instala os itens `<BunPackage>` via `bun add` (veja [BunPackage](BunPackage-pt-BR))
-5. **EQuanticRequireCompiler** - falha com `EQ4002` quando o `eqc.dll` não está onde o `EqcCliPath` diz
-6. **EQuanticRequireIconTool** / **EQuanticVectors** - quando `Assets/` existe: falha com `EQ4001` se o `eqicon.dll` falta, senão escreve `Assets/**/*.svg` como `Vectors.g.cs`
-7. **CompileEQuanticUI** - transpila C# → TypeScript → JavaScript
-8. **CopyEQuanticRuntime** - copia o runtime.js servido, do pacote Server (ao lado de uma árvore de código, o `wwwroot/runtime.js` do projeto Server), para wwwroot/\_equantic/, e apaga um `equantic.css` que um SDK anterior tenha deixado ali
-9. **EQuanticWebAppIcon** - quando há um ícone de app declarado: escreve os tamanhos do ícone e o manifesto web
+Na ordem em que rodam num `dotnet build`:
+
+1. **EQuanticRequireIconTool** / **EQuanticVectors** - quando `Assets/` existe, antes da compilação C#: falha com `EQ4001` se o `eqicon.dll` falta, senão escreve `Assets/**/*.svg` como `Vectors.g.cs`
+2. **CoreCompile** - a compilação C# do app, target do próprio SDK do .NET; tudo abaixo roda depois dele
+3. **ResolveBunZipPath** - encontra o .zip do Bun no cache do NuGet (ou ao lado do SDK numa árvore de código)
+4. **EnsureBunExtracted** - extrai o executável se preciso
+5. **ResolveBunPath** - define `$(BunPath)` para uso posterior
+6. **InstallBunPackages** - instala os itens `<BunPackage>` via `bun add` (veja [BunPackage](BunPackage-pt-BR))
+7. **EQuanticRequireCompiler** - falha com `EQ4002` quando o `eqc.dll` não está onde o `EqcCliPath` diz
+8. **CompileEQuanticUI** - transpila C# → TypeScript → JavaScript
+9. **CopyEQuanticRuntime** - copia o runtime.js servido, do pacote Server (ao lado de uma árvore de código, o `wwwroot/runtime.js` do projeto Server), para wwwroot/\_equantic/, e apaga um `equantic.css` que um SDK anterior tenha deixado ali
+10. **EQuanticWebAppIcon** - quando há um ícone de app declarado: escreve os tamanhos do ícone e o manifesto web
+11. **_EQuanticOutputAsStaticWebAssets** - define `wwwroot/_equantic/` como static web assets a partir do que os passos 8 a 10 escreveram, sem os mapas
+
+Os passos 3 a 10 rodam onde rodam por causa do último. O `_EQuanticOutputAsStaticWebAssets` se
+pendura em `$(GenerateComputedBuildStaticWebAssetsDependsOn)`, o gancho do próprio pipeline de static
+web assets para os assets que um build gera, que roda depois do `CoreCompile` e antes de o pipeline
+resolver as entradas dele, e depende do compilador, da cópia do runtime e do ícone do app. O
+`CompileEQuanticUI` continua declarando `BeforeTargets="Build"`, e nessa hora já rodou.
+
+A pasta não é `Content` pela mesma razão. O pipeline registra o que o `wwwroot/` contém enquanto o
+projeto é avaliado, e o build depois reescreve esta pasta: um arquivo registrado e depois apagado
+fazia falhar a compressão do publish seguinte. Foi assim com todo mapa que um build Release remove, e
+com todo chunk compartilhado que o bun renomeia quando muda um componente que duas páginas
+compartilham, na sequência mais comum que existe: editar, depois publicar. Definida a partir do disco
+depois que os escritores dela rodaram, a pasta chega à compressão, aos manifestos e ao publish como
+este build a escreveu, e só isso. Um publish com `--no-build` carrega o manifesto do build em vez
+disso, então leva os arquivos que o último build escreveu. Com `EnableEQuanticUICompilation=false`
+nenhuma das duas metades se aplica, e os arquivos da pasta continuam sendo `Content` comum.
 
 ### No SDK (publish do consumidor)
 
-1. **_EQuanticKeepSourceMapsOutOfPublish** - depois do `ComputeResolvedFilesToPublishList`: tira do `ResolvedFileToPublish` todo `.map` em `wwwroot/_equantic/`, diga o `EQuanticSourceMaps` o que disser
+1. **_EQuanticKeepSourceMapsOutOfPublish** - depois do `ComputeResolvedFilesToPublishList`: tira do `ResolvedFileToPublish` todo `.map` em `wwwroot/_equantic/`, diga o `EQuanticSourceMaps` o que disser. Os mapas também não estão entre os web assets acima, então esta é a segunda linha de defesa
 
 ### No Runtime (`-t:TestRuntime`)
 
@@ -513,6 +551,10 @@ Durante o `dotnet build`, o target **CompileEQuanticUI** do SDK executa:
   <Exec Command="dotnet $(EqcCliPath) &quot;$(_EqcSourceDirs)&quot; $(MSBuildProjectDirectory)/$(EQuanticOutputPath) --refs &quot;$(_EqcRefsFile)&quot; ..." />
 </Target>
 ```
+
+O `BeforeTargets="Build"` é o mais tarde que o target pode rodar. Num build ele roda antes, logo
+depois do `CoreCompile`, porque o target que define a pasta de saída como static web assets depende
+dele (veja a ordem de execução acima).
 
 ### Principais benefícios da arquitetura
 

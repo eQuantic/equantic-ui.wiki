@@ -122,11 +122,11 @@ Trimmed to the parts that matter, that file reads:
 ```text
 dotnet build
     ↓
-Microsoft.NET.Sdk.Web — the ordinary pipeline
+Microsoft.NET.Sdk.Web — the ordinary pipeline, through CoreCompile (the app's C#)
     ↓
 ResolveBunPath        the embedded Bun for this machine, extracted once from its package
     ↓
-CompileEQuanticUI     (BeforeTargets="Build")
+CompileEQuanticUI     after CoreCompile, and before the static web assets are defined
     1. eqc reads the project's sources and the library's shipped sources
     2. Roslyn binds them — the semantic model is authoritative; an unbindable call is a build error
     3. one TypeScript module per page or component
@@ -134,7 +134,8 @@ CompileEQuanticUI     (BeforeTargets="Build")
     ↓
 CopyEQuanticRuntime   the served runtime.js, from the Server package
     ↓
-Output: wwwroot/_equantic/
+Output: wwwroot/_equantic/, defined as static web assets from what is on disk, so the
+        compression, the manifests and the publish see this build's files
 ```
 
 The TypeScript intermediate is deliberate: the emitted code is readable, typed a second time by the

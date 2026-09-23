@@ -96,10 +96,14 @@ escolha; no web um shell é um componente comum que toda página compõe, então
 gerada como qualquer outro e a página escreve `AppShell("/", …)`. Trocar de forma depois é um
 arquivo, nunca o ponto de entrada.
 
-As metades adaptativas não carregam listener nem um segundo estado: o `AdaptiveNode` guarda as duas
-árvores, o web emite as duas atrás de media queries de tempo de build (a certa já está na tela no
-primeiro paint, antes de qualquer JavaScript rodar) e o Photon dispõe só a que cabe na janela. Veja
-[Componentes write-once](WriteOnceComponents-pt-BR).
+As metades adaptativas não carregam listener: o `AdaptiveNode` guarda as duas árvores, o web emite as
+duas atrás de media queries de tempo de build (a certa já está na tela no primeiro paint, antes de
+qualquer JavaScript rodar) e o Photon dispõe só a que cabe na janela. Como o web MONTA as duas
+metades, o que estiver nas duas roda duas vezes, uma instância de componente em dois lugares, então
+um shell mantém a página e o cabeçalho fora das metades e adapta só a navegação em volta deles. A
+página fica na árvore uma vez, no mesmo lugar em qualquer largura. Um `AppShell` criado com
+`--shell dashboard` até a 0.2.0-preview.57 punha a página e o cabeçalho nas duas metades, e vale a
+pena passá-lo para essa forma. Veja [Componentes write-once](WriteOnceComponents-pt-BR).
 
 ## Feeds locais/preview
 

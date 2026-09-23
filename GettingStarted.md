@@ -95,9 +95,13 @@ picked; on the web a shell is an ordinary component every page composes, so it h
 factory like any other and a page writes `AppShell("/", …)`. Swapping the shape later is one file,
 never the entry point.
 
-The adaptive halves carry no listener and no second state: `AdaptiveNode` holds both trees, the web
-emits both behind build-time media queries (the right one is on screen at first paint, before any
-JavaScript runs) and Photon lays out the one that fits the window. See
+The adaptive halves carry no listener: `AdaptiveNode` holds both trees, the web emits both behind
+build-time media queries (the right one is on screen at first paint, before any JavaScript runs) and
+Photon lays out the one that fits the window. Because the web MOUNTS both halves, anything placed in
+both runs twice, one component instance at two places, so a shell keeps the page and the header out
+of the halves and adapts only the navigation around them. The page is then in the tree once, at the
+same place at every width. An `AppShell` scaffolded with `--shell dashboard` up to 0.2.0-preview.57
+put the page and the header in both halves, and is worth moving to that shape. See
 [Write-once components](WriteOnceComponents).
 
 ## Local/preview feeds

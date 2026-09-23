@@ -388,12 +388,15 @@ código, pilha de chamadas), exceto que a pilha que ele mostra é **C#**: `Scree
 com as linhas do arquivo C# que falharam renderizadas e realçadas. Uma pilha de JS minificado é ruído
 de uma máquina que quem desenvolve nunca pediu para conhecer.
 
-Como funciona: o browser percorre a pilha JS do erro por DOIS mapas. O `.js.map` do próprio bundle cai
-no intermediário TS (o Bun não compõe mapas de entrada), e o `.ts.map` gerado pelo eqc ao lado desse
-intermediário cai no C#: arquivo, linha, e o próprio texto do código, embutido no mapa, servido em
-desenvolvimento em `/_equantic/src-map/{name}` e respondendo 404 em produção. Frames que não conseguem
-mapear até o fim ficam rotulados `(js)`, porque uma afirmação verdadeira sobre onde o mapeamento parou
-vence uma linha C# adivinhada.
+Como funciona: o `.js.map` do próprio bundle, que um build Debug escreve, cai no C#: arquivo, linha,
+e o próprio texto do código, embutido no mapa. O Bun mapeia o JavaScript só até o intermediário TS,
+então o eqc compõe esse mapa com o seu próprio `.ts.map` (do TypeScript ao C#) durante o build, em C#,
+sem instalar nada. Um mapa que o eqc não conseguiu compor fica como o bun o escreveu, levando ao
+intermediário, e o eqc o reporta no log do build; para esse caso o browser dá um segundo salto pelo
+`.ts.map` ao lado do intermediário, servido em desenvolvimento em `/_equantic/src-map/{name}` e
+respondendo 404 em produção. Um frame que não mapeia para lugar nenhum fica rotulado `(js)`, e um que
+só chega ao intermediário fica com a resposta em TypeScript, porque uma afirmação verdadeira sobre
+onde o mapeamento parou vence uma linha C# adivinhada.
 
 A precisão é no nível de MEMBRO: o frame cai no arquivo certo e na linha do membro que o contém (o
 emissor registra mapeamentos por membro, não por instrução).

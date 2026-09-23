@@ -209,26 +209,50 @@ if (window.__EQ_DEV__) {
 
 ### Browser DevTools
 
-eQuantic.UI generates source maps for debugging C# code in the browser.
+A Debug build writes a source map beside each module, linked from it and carrying the C# the module
+came from, so the browser's debugger shows the C# itself.
 
 **Chrome DevTools:**
 
 1. Open DevTools (F12)
 2. Go to **Sources** tab
-3. Find `webpack://` or file paths in the tree
-4. Set breakpoints directly in TypeScript/C# source
+3. Find the C# file in the tree, named by its path inside the project (`Pages/Home.cs`), never by the build machine's
+4. Set breakpoints directly in the C# source
 5. Inspect state, props, and local variables
 
 ### Source Maps
 
-The compiler generates V3 source maps that map JavaScript back to original C# source:
+What a module's map carries is the `EQuanticSourceMaps` property, and its default follows the
+configuration:
+
+| `EQuanticSourceMaps` | Default for | What the build writes |
+| --- | --- | --- |
+| `full` | Debug | a map beside each module, linked from it, with the C# inside, for the browser's debugger |
+| `external` | (opt in) | a map without the C# and without the link, for an error reporter that uploads maps itself; bun's `debugId` is kept |
+| `none` | every other configuration | no map, and no link |
+
+A map with the C# inside is the component's source, a `[ServerAction]`'s body included, and the
+output folder is a web root: that is why only Debug writes one. Whatever the property says, a publish
+takes no map from the compiler's output. To keep maps for a deployed build, write them without the C#:
+
+```xml
+<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+  <EQuanticSourceMaps>external</EQuanticSourceMaps>
+</PropertyGroup>
+```
+
+eqc composes each map itself, in C#, with nothing installed: bun maps the JavaScript to the TypeScript
+eqc wrote, eqc's own V3 map leads from that TypeScript to the C#, and the two become one map from the
+JavaScript the browser runs to the C#. Its sources are named relative to the map and inside the
+project, so a debugger shows the project's own path; a file from outside the project (a package's
+sources in the NuGet cache) is named by its file name alone. A `full` map, shortened:
 
 ```json
 {
   "version": 3,
-  "sources": ["Page.cs"],
-  "mappings": "AAAA;AACA;...",
-  "names": ["MyComponent", "Render", "state"]
+  "sources": ["../../Pages/Home.cs"],
+  "sourcesContent": ["…the C# of Pages/Home.cs…"],
+  "mappings": "AAAA;AACA;..."
 }
 ```
 
@@ -387,10 +411,11 @@ dotnet build -v:n
 
 **Solution**:
 
-1. Ensure `sourcemap: true` in vite.config.ts
+1. Build in Debug, or set `EQuanticSourceMaps` to `full`: a build in any other configuration writes no map, and an `external` map is not linked from its module, so the browser does not find it on its own
 2. Check that `.map` files exist in `wwwroot/_equantic/`
 3. Enable source maps in browser DevTools settings
 4. Clear browser cache and rebuild
+5. A frame that stops in the TypeScript intermediate (`obj/eQuantic/ts/…`) comes from a map eqc could not compose, and eqc reports each one in the build log ("… leads to the TypeScript only")
 
 ### Error Overlay Not Appearing
 
@@ -417,7 +442,7 @@ errorOverlay.show({ message: "Test error" });
 1. **Use Logger Liberally**: Add debug logs during development, they're free in production
 2. **Test Both Modes**: Always test with `Development` and `Production` environment
 3. **Monitor Network**: Keep DevTools Network tab open to catch failed Server Actions
-4. **Enable Source Maps**: Always build with source maps in development
+4. **Source Maps Come with Debug**: a Debug build writes them (`EQuanticSourceMaps` is `full` there), so there is nothing to enable
 5. **Use Error Overlay**: Don't suppress errors - let the overlay show them
 
 ### Production Debugging
@@ -427,7 +452,7 @@ For production issues:
 1. **Server Logs**: Check ASP.NET Core logs for Server Action errors
 2. **Browser Console**: Only `warn` and `error` logs appear
 3. **Sentry/AppInsights**: Integrate error tracking services
-4. **Source Maps**: Optionally deploy `.map` files to separate server for production debugging
+4. **Source Maps**: a publish ships none. Build with `EQuanticSourceMaps=external` and upload the maps it writes in `wwwroot/_equantic/` to your error tracker; never serve a `full` map from a web root, since it is the component's source
 
 ### Debugging Checklist
 

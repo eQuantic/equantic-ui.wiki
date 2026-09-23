@@ -124,6 +124,8 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
   │  7. CompileEQuanticUI            │
   │     └─ dotnet eqc.dll ... --refs │
   │        --bun "$(BunPath)"        │
+  │        --source-maps             │
+  │        $(EQuanticSourceMaps)     │
   │                                  │
   │  8. CopyEQuanticRuntime          │  ◄── entrega do runtime.js
   │     └─ o runtime.js servido,     │
@@ -137,7 +139,8 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
          ▼
   wwwroot/_equantic/
   ├─ runtime.js (o bundle do Server, byte a byte)
-  └─ *.js (componentes compilados)
+  ├─ *.js (componentes compilados)
+  └─ *.js.map (só em Debug, por padrão)
          │
          ▼
   ┌──────────────────────────────────┐
@@ -328,7 +331,7 @@ Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`
 | Arquivo               | Responsabilidade                                                 |
 | --------------------- | ---------------------------------------------------------------- |
 | `Sdk/Sdk.props`       | Adiciona os pacotes do framework — ou, ao lado de uma árvore de código, os PROJETOS do framework e as duas arestas das ferramentas (`IsEQuanticDevMode`) |
-| `Sdk/Sdk.targets`     | Encontra as ferramentas (`_EqSourceTree`: o build da árvore ou o `tools/` do pacote), resolve o Bun, instala os itens `<BunPackage>`, compila os componentes, copia o runtime.js, escreve os vetores e o ícone do app; falha pelo nome quando uma ferramenta falta (EQ4001, EQ4002) |
+| `Sdk/Sdk.targets`     | Encontra as ferramentas (`_EqSourceTree`: o build da árvore ou o `tools/` do pacote), resolve o Bun, instala os itens `<BunPackage>`, compila os componentes (com os source maps que o `EQuanticSourceMaps` pede, e nenhum num publish), copia o runtime.js, escreve os vetores e o ícone do app; falha pelo nome quando uma ferramenta falta (EQ4001, EQ4002) |
 | `Runtime.csproj`      | O TypeScript do runtime e a prova dele: o `-t:TestRuntime` roda `bun install --frozen-lockfile`, `tsc` e `vitest run` pelo bun embarcado. Não empacota nada e não é empacotado (`IsPackable=false`) |
 | `Server.csproj`       | O único escritor do runtime: empacota `boot.ts` → `wwwroot/runtime.js` antes de todo build, embarca o arquivo (servido em `/_equantic/runtime.js`) e publica o mesmo arquivo como `tools/runtime/runtime.js` |
 | `Runtime.{Os}{Arch}.csproj` | Empacota o executável compactado do Bun para um sistema e arquitetura |
@@ -347,6 +350,10 @@ Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`
 7. **CompileEQuanticUI** - transpila C# → TypeScript → JavaScript
 8. **CopyEQuanticRuntime** - copia o runtime.js servido, do pacote Server (ao lado de uma árvore de código, o `wwwroot/runtime.js` do projeto Server), para wwwroot/\_equantic/, e apaga um `equantic.css` que um SDK anterior tenha deixado ali
 9. **EQuanticWebAppIcon** - quando há um ícone de app declarado: escreve os tamanhos do ícone e o manifesto web
+
+### No SDK (publish do consumidor)
+
+1. **_EQuanticKeepSourceMapsOutOfPublish** - depois do `ComputeResolvedFilesToPublishList`: tira do `ResolvedFileToPublish` todo `.map` em `wwwroot/_equantic/`, diga o `EQuanticSourceMaps` o que disser
 
 ### No Runtime (`-t:TestRuntime`)
 

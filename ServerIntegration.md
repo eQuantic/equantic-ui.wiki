@@ -387,11 +387,14 @@ except the stack it shows is **C#**: `Screens/PaymentsPage.cs:441`, with the fai
 C# file rendered and highlighted. A minified JS stack is noise from a machine the developer never
 asked to meet.
 
-How it works: the browser walks the error's JS stack through TWO maps. The bundle's own `.js.map`
-lands in the TS intermediate (Bun does not compose input maps), and the eqc-generated `.ts.map`
-beside that intermediate lands in the C#: file, line, and the source text itself, embedded in the
-map, served in development at `/_equantic/src-map/{name}` and 404ing in production. Frames that
-cannot map all the way stay labeled `(js)`, because a true statement about where mapping stopped
+How it works: the bundle's own `.js.map`, which a Debug build writes, lands in the C#: file, line,
+and the source text itself, embedded in the map. Bun maps the JavaScript only as far as the TS
+intermediate, so eqc composes that map with its own `.ts.map` (TypeScript to C#) while it builds, in
+C#, with nothing installed. A map eqc could not compose stays as bun wrote it, leading to the
+intermediate, and eqc reports it in the build log; for that case the browser takes a second hop
+through the `.ts.map` beside the intermediate, served in development at `/_equantic/src-map/{name}`
+and 404ing in production. A frame that maps nowhere stays labeled `(js)`, and one that reaches only
+the intermediate keeps its TypeScript answer, because a true statement about where mapping stopped
 beats a guessed C# line.
 
 Precision is MEMBER-level: the frame lands in the right file and on the containing member's

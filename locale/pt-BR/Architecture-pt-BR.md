@@ -131,7 +131,7 @@ CompileEQuanticUI     (BeforeTargets="Build")
     1. o eqc lê as fontes do projeto e as fontes distribuídas da biblioteca
     2. o Roslyn liga-as — o modelo semântico é autoritativo; uma chamada que não liga é erro de build
     3. um módulo TypeScript por página ou componente
-    4. o Bun empacota cada módulo, com um source map de volta ao C#
+    4. o Bun empacota cada módulo; em Debug, com um source map de volta ao C# (EQuanticSourceMaps)
     ↓
 CopyEQuanticRuntime   o runtime.js servido, do pacote Server
     ↓
@@ -184,7 +184,7 @@ Os tamanhos são medidos pelo build do site e não são citados aqui; mudam a ca
 | Ficheiro | O que é |
 |---|---|
 | `runtime.js` | o runtime do browser: o reconciliador, eventos, estado, a ponte de Server Actions, o router, E a biblioteca de componentes partilhada, cujos módulos transpilados viajam dentro dele. A página chega a ele como o módulo `@equantic/runtime` através do import map do shell, e o Server responde essa URL com o bundle que embarca; este arquivo tem os mesmos bytes, para as ferramentas que carregam os módulos fora de um servidor (o preview do VS Code o lê) |
-| `<Componente>.js` + `.js.map` | um módulo por página ou componente, plano — um sufixo de hash desambigua tipos com o mesmo nome. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/` nem divisão em chunks |
+| `<Componente>.js`, e `.js.map` em Debug | um módulo por página ou componente, plano — um sufixo de hash desambigua tipos com o mesmo nome. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/` nem divisão em chunks. O mapa carrega o C# de onde o módulo veio, por isso o `EQuanticSourceMaps` é `full` em Debug e `none` em todo o resto (`external` escreve um sem o C#, para um serviço de erros), e um publish nunca leva um |
 | `strings/<cultura>.json` | os catálogos de cultura, quando a app tem `.resx` |
 | `icons/` | os tamanhos do ícone da app e o manifesto web, quando um `AppIcon` é declarado |
 
@@ -422,7 +422,7 @@ MyApp/
 ├── Assets/                     # AppIcon.cs, *.svg → vetores em tempo de build
 ├── Resources/                  # .resx → strings/<cultura>.json
 └── wwwroot/
-    └── _equantic/              # gerado pelo build
+    └── _equantic/              # gerado pelo build; os arquivos .map em Debug
         ├── runtime.js
         ├── Counter.js  Counter.js.map
         └── Home.js     Home.js.map

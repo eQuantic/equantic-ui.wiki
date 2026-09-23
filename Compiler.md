@@ -30,9 +30,14 @@ boundary is what lets the migration proceed one strategy at a time, and
 `tests/eQuantic.UI.Compiler.Tests/Coverage/ir-migration.baseline.txt` is the list of text strategies
 — it only ever shrinks, and a new strategy is born on the IR.
 
-### 3. SourceMapGenerator
+### 3. SourceMapGenerator and SourceMapComposer
 
-Generates standard V3 Source Maps with Base64 VLQ encoding, mapping generated JavaScript/TypeScript back to the original `.cs` source lines.
+`SourceMapGenerator` writes a standard V3 map (Base64 VLQ) from each TypeScript module eqc emits back
+to its `.cs` source lines, with the source named inside the project, and with the C# itself inside
+only when the map is `full`. Bun then maps the JavaScript to that TypeScript, and `SourceMapComposer`
+composes the two, in C# and with no npm package, into ONE map from the JavaScript the browser runs to
+the C#, keeping bun's `debugId`. What a map carries (`EQuanticSourceMaps`: `full` in Debug, `none`
+elsewhere, `external` on request) is on [Debug](Debug).
 
 ### 4. Symbols first, names only where honest
 

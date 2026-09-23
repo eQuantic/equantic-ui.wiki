@@ -209,26 +209,52 @@ if (window.__EQ_DEV__) {
 
 ### DevTools do browser
 
-O eQuantic.UI gera source maps para depurar código C# no browser.
+Um build Debug escreve um source map ao lado de cada módulo, linkado a partir dele e com o C# de onde
+o módulo veio, então o depurador do browser mostra o próprio C#.
 
 **Chrome DevTools:**
 
 1. Abra o DevTools (F12)
 2. Vá para a aba **Sources**
-3. Encontre `webpack://` ou os caminhos de arquivo na árvore
-4. Ponha breakpoints direto no código TypeScript/C#
+3. Encontre o arquivo C# na árvore, nomeado pelo caminho dele dentro do projeto (`Pages/Home.cs`), nunca pelo da máquina de build
+4. Ponha breakpoints direto no código C#
 5. Inspecione estado, props e variáveis locais
 
 ### Source maps
 
-O compilador gera source maps V3 que mapeiam o JavaScript de volta ao código C# original:
+O que o mapa de um módulo carrega é a propriedade `EQuanticSourceMaps`, e o padrão dela segue a
+configuração:
+
+| `EQuanticSourceMaps` | Padrão em | O que o build escreve |
+| --- | --- | --- |
+| `full` | Debug | um mapa ao lado de cada módulo, linkado a partir dele, com o C# dentro, para o depurador do browser |
+| `external` | (opcional) | um mapa sem o C# e sem o link, para um serviço de erros que envia os mapas por conta própria; o `debugId` do bun é mantido |
+| `none` | todas as outras configurações | nenhum mapa, e nenhum link |
+
+Um mapa com o C# dentro é o código do componente, o corpo de um `[ServerAction]` incluído, e a pasta
+de saída é uma raiz web: é por isso que só o Debug escreve um. Diga a propriedade o que disser, um
+publish não leva mapa nenhum da saída do compilador. Para guardar mapas de um build publicado,
+escreva-os sem o C#:
+
+```xml
+<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+  <EQuanticSourceMaps>external</EQuanticSourceMaps>
+</PropertyGroup>
+```
+
+O eqc compõe cada mapa ele mesmo, em C#, sem instalar nada: o bun mapeia o JavaScript para o
+TypeScript que o eqc escreveu, o mapa V3 do próprio eqc leva desse TypeScript ao C#, e os dois viram
+um mapa só, do JavaScript que o browser roda até o C#. As fontes dele são nomeadas relativas ao mapa e
+dentro do projeto, então um depurador mostra o caminho do próprio projeto; um arquivo de fora do
+projeto (as fontes de um pacote no cache do NuGet) é nomeado só pelo nome do arquivo. Um mapa `full`,
+resumido:
 
 ```json
 {
   "version": 3,
-  "sources": ["Page.cs"],
-  "mappings": "AAAA;AACA;...",
-  "names": ["MyComponent", "Render", "state"]
+  "sources": ["../../Pages/Home.cs"],
+  "sourcesContent": ["…o C# de Pages/Home.cs…"],
+  "mappings": "AAAA;AACA;..."
 }
 ```
 
@@ -387,10 +413,11 @@ dotnet build -v:n
 
 **Solução**:
 
-1. Garanta `sourcemap: true` no vite.config.ts
+1. Construa em Debug, ou defina `EQuanticSourceMaps` como `full`: um build em qualquer outra configuração não escreve mapa, e um mapa `external` não é linkado a partir do módulo, então o browser não o encontra sozinho
 2. Confira se os arquivos `.map` existem em `wwwroot/_equantic/`
 3. Ligue os source maps nas configurações do DevTools do browser
 4. Limpe o cache do browser e reconstrua
+5. Um frame que para no intermediário TypeScript (`obj/eQuantic/ts/…`) vem de um mapa que o eqc não conseguiu compor, e o eqc reporta cada um no log do build ("… leads to the TypeScript only")
 
 ### O overlay de erro não aparece
 
@@ -417,7 +444,7 @@ errorOverlay.show({ message: "Test error" });
 1. **Use o logger à vontade**: adicione logs de depuração durante o desenvolvimento, eles são de graça em produção
 2. **Teste os dois modos**: sempre teste com o ambiente `Development` e `Production`
 3. **Monitore a rede**: deixe a aba Network do DevTools aberta para pegar Server Actions que falharam
-4. **Ligue os source maps**: sempre construa com source maps em desenvolvimento
+4. **Os source maps vêm com o Debug**: um build Debug os escreve (lá o `EQuanticSourceMaps` é `full`), então não há nada para ligar
 5. **Use o overlay de erro**: não suprima os erros, deixe o overlay mostrá-los
 
 ### Depuração em produção
@@ -427,7 +454,7 @@ Para problemas em produção:
 1. **Logs do servidor**: confira os logs do ASP.NET Core para erros de Server Action
 2. **Console do browser**: só os logs de `warn` e `error` aparecem
 3. **Sentry/AppInsights**: integre serviços de rastreamento de erros
-4. **Source maps**: opcionalmente, publique os arquivos `.map` num servidor separado para depurar em produção
+4. **Source maps**: um publish não leva nenhum. Construa com `EQuanticSourceMaps=external` e envie os mapas que ele escreve em `wwwroot/_equantic/` para o seu serviço de rastreamento de erros; nunca sirva um mapa `full` a partir de uma raiz web, porque ele é o código do componente
 
 ### Checklist de depuração
 

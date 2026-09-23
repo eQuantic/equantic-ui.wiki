@@ -516,13 +516,15 @@ desenvolvedores de app nunca rodam a toolchain de shaders; eles consomem os arte
 O `PerfHarnessTests` mede o que a definição de pronto promete ("120 Hz, zero alocações em regime,
 orçamentos cumpridos") em vez de assumir. Numa cena em formato de dashboard (24 cartões + uma faixa com
 movimento em laço), por frame em regime (baseline série M): **146 comandos de desenho**, **realize p50
-0,23 ms / p95 0,32 ms** contra o orçamento de 8,33 ms, e **alocação em regime abaixo de 72 KB por frame
-com reciclagem de frames ligada** (67,5 KB medidos).
+0,23 ms / p95 0,32 ms** contra o orçamento de 8,33 ms, e **alocação em regime abaixo de 74 KB por frame
+com reciclagem de frames ligada**.
 
 O que mantém o número baixo:
 
 - um **cache de strings de caminho**: um caminho é identidade, então o host empresta um dicionário que
   sobrevive aos frames e o regime para de reconcatená-las;
+- uma **tabela de caminhos de camada**: o caminho raiz de cada camada de overlay é construído uma vez e
+  mantido entre frames, em vez de uma string nova por camada a cada frame;
 - um **`DisplayListBuilder` reutilizado**: o `Reset()` mantém a capacidade do buffer; os shells rodam um
   builder por laço;
 - **reciclagem de frames** (`PhotonHost.RecycleFrames`, opcional, desligado por padrão): o
@@ -533,9 +535,18 @@ O que mantém o número baixo:
   imutáveis.
 
 Os tetos são pinados como CATRACAS de regressão com uma margem acima dos números medidos (152 KB no
-perfil padrão / 72 KB com pool, 200 comandos, alarme de 33 ms, com o tempo deliberadamente frouxo para
+perfil padrão / 74 KB com pool, 200 comandos, alarme de 33 ms, com o tempo deliberadamente frouxo para
 que um CI compartilhado nunca fique instável). A metade de GPU do frame segue coberta por goldens de
 paridade, não por cronometragem no CI.
+
+Uma tela com camadas abertas tem uma régua própria. A cena densa não tem overlay, então o teto com pool
+dela não diz nada sobre um menu, uma sheet e um tooltip abertos; a régua é o que UMA camada acrescenta,
+a diferença entre uma cena com 24 camadas e outra com 32, dividida pelas oito entre elas. A parte densa
+são os mesmos bytes nas duas, e entre 24 e 32 as listas por frame do realizador mantêm uma capacidade
+só, então o que sobra é o custo de uma camada e não o de uma lista. O teto é de 528 bytes por camada,
+o que deixa uma folga menor que o menor objeto que o .NET aloca: um objeto a mais por camada falha. O
+harness roda sozinho (`PerfHarnessCollection`, com a paralelização desligada), porque uma régua de
+bytes por frame medida ao lado do resto da suíte mede um pouco dela também.
 
 ## IME: a composição é o texto da plataforma
 

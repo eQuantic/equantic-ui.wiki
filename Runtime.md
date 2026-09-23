@@ -6,7 +6,7 @@ The **eQuantic.UI Runtime** is the library that brings the application to life i
 
 ## 📦 Runtime Distribution
 
-The runtime is distributed as a single bundled file (`runtime.js`; its size is measured by the site's build on every release, not quoted here) that includes:
+The runtime is distributed as a single bundled file (`runtime.js`; its size is not quoted here, because its gzip size is a budget that `ServedRuntimeBudgetTests` enforces, see [Build Flow](BuildFlow)) that includes:
 
 - **Core Runtime**: Virtual DOM reconciler, component lifecycle
 - **State Management**: Reactive state system
@@ -137,7 +137,7 @@ In production builds:
 - `logger.debug()` and `logger.info()` are silenced
 - Error overlay is never loaded
 - Only `logger.warn()` and `logger.error()` output to console
-- Minimal runtime overhead — one bundle, measured on every release rather than quoted here
+- Minimal runtime overhead — one bundle, whose gzip size is a budget the suite enforces rather than a number quoted here
 
 ## 🎨 Theme Bridge
 

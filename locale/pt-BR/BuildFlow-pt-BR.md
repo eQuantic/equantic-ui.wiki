@@ -157,7 +157,7 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
          ▼
   wwwroot/_equantic/
   ├─ runtime.js (o bundle do Server, byte a byte)
-  ├─ *.js (componentes compilados)
+  ├─ *.js (componentes compilados, e os chunks que eles compartilham)
   └─ *.js.map (só em Debug, por padrão)
          │
          ▼
@@ -576,4 +576,11 @@ chega a ele como um único módulo, `@equantic/runtime`, que o import map do she
 - **Entrega simplificada**: só um arquivo para copiar (runtime.js)
 - **Sem gestão de chunks**: nenhuma parte do runtime é separada num arquivo próprio que uma página teria de encontrar
 - **Distribuição confiável**: garante que todos os recursos do runtime (logger, overlay de erro) estejam incluídos
-- **Tamanho**: medido pelo build do site a cada release, não citado aqui
+- **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip os bytes que o Server embarca (`CompressionLevel.SmallestSize`) e os compara com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. `EQ_UPDATE_RUNTIME_BUDGET=1` reescreve o registro, e o commit que faz isso diz o que o moveu
+
+Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais
+módulos compartilham é um chunk com o nome de um deles e um hash do conteúdo (`NotFoundScreen-<hash>.js`
+no sample do dashboard é o shell do console dele, não um segundo tipo com esse nome), e ele carrega uma
+vez, com a primeira página que precisa dele. Os tamanhos deles são reportados em vez de barrados,
+porque um módulo de página é o código do próprio app: o CI escreve o tamanho de cada um, cru e em gzip,
+no resumo do job de todo pull request.

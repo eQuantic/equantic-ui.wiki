@@ -180,12 +180,15 @@ export class Divider extends StatelessComponent {
 
 ### 2.3 O que um build escreve
 
-Os tamanhos são medidos pelo build do site e não são citados aqui; mudam a cada release.
+Os tamanhos não são citados aqui, porque mudam a cada alteração: o tamanho gzip do runtime servido é um
+orçamento que a suíte de testes impõe (`ServedRuntimeBudgetTests`, contra o registro em
+`tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`), e o CI reporta o tamanho de cada módulo
+de página em todo pull request.
 
 | Ficheiro | O que é |
 |---|---|
 | `runtime.js` | o runtime do browser: o reconciliador, eventos, estado, a ponte de Server Actions, o router, E a biblioteca de componentes partilhada, cujos módulos transpilados viajam dentro dele. A página chega a ele como o módulo `@equantic/runtime` através do import map do shell, e o Server responde essa URL com o bundle que embarca; este arquivo tem os mesmos bytes, para as ferramentas que carregam os módulos fora de um servidor (o preview do VS Code o lê) |
-| `<Componente>.js`, e `.js.map` em Debug | um módulo por página ou componente, plano — um sufixo de hash desambigua tipos com o mesmo nome. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/` nem divisão em chunks. O mapa carrega o C# de onde o módulo veio, por isso o `EQuanticSourceMaps` é `full` em Debug e `none` em todo o resto (`external` escreve um sem o C#, para um serviço de erros), e um publish nunca leva um |
+| `<Componente>.js`, e `.js.map` em Debug | um módulo por página ou componente, plano. O boot importa o módulo da página na navegação, portanto o carregamento preguiçoso por rota sai do grafo de módulos; não há pasta `pages/`. O eqc roda o bun com `--splitting`, então o que dois ou mais módulos compartilham é um chunk com o nome de um deles e um hash do conteúdo: `NotFoundScreen-<hash>.js` no sample do dashboard é o shell do console dele, não um segundo tipo com esse nome. O mapa carrega o C# de onde o módulo veio, por isso o `EQuanticSourceMaps` é `full` em Debug e `none` em todo o resto (`external` escreve um sem o C#, para um serviço de erros), e um publish nunca leva um |
 | `strings/<cultura>.json` | os catálogos de cultura, quando a app tem `.resx` |
 | `icons/` | os tamanhos do ícone da app e o manifesto web, quando um `AppIcon` é declarado |
 

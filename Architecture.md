@@ -179,12 +179,15 @@ export class Divider extends StatelessComponent {
 
 ### 2.3 What a build writes
 
-Sizes are measured by the site's build and not quoted here; they change every release.
+Sizes are not quoted here, since they move with every change: the served runtime's gzip size is a
+budget the suite enforces (`ServedRuntimeBudgetTests`, against the record in
+`tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`), and CI reports each page module's
+size on every pull request.
 
 | File | What it is |
 |---|---|
 | `runtime.js` | the browser runtime: the reconciler, events, state, the Server Actions bridge, the router, AND the shared component library, whose transpiled modules ship inside it. The page reaches it as the bare module `@equantic/runtime` through the shell's import map, and the Server answers that URL with the bundle it embeds; this file is the same bytes, for the tools that load the modules outside a server (the VS Code preview reads it) |
-| `<Component>.js`, and `.js.map` in Debug | one module per page or component, flat — a hash suffix disambiguates types that share a name. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder and no chunk splitting. The map carries the C# the module came from, so `EQuanticSourceMaps` is `full` in Debug and `none` everywhere else (`external` writes one without the C#, for an error reporter), and a publish never takes one |
+| `<Component>.js`, and `.js.map` in Debug | one module per page or component, flat. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder. eqc runs bun with `--splitting`, so what two or more modules share is a chunk named after one of them with a content hash: `NotFoundScreen-<hash>.js` in the dashboard sample is its console shell, not a second type of that name. The map carries the C# the module came from, so `EQuanticSourceMaps` is `full` in Debug and `none` everywhere else (`external` writes one without the C#, for an error reporter), and a publish never takes one |
 | `strings/<culture>.json` | the culture catalogs, when the app has `.resx` |
 | `icons/` | the app icon sizes and the web manifest, when an `AppIcon` is declared |
 

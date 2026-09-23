@@ -6,7 +6,7 @@ O **runtime do eQuantic.UI** é a biblioteca que dá vida à aplicação no brow
 
 ## 📦 Distribuição do runtime
 
-O runtime é distribuído como um único arquivo empacotado (`runtime.js`; o tamanho é medido pelo build do site a cada release, não citado aqui) que inclui:
+O runtime é distribuído como um único arquivo empacotado (`runtime.js`; o tamanho não é citado aqui, porque o tamanho gzip dele é um orçamento que o `ServedRuntimeBudgetTests` impõe, veja [Fluxo de build](BuildFlow-pt-BR)) que inclui:
 
 - **Núcleo do runtime**: reconciliador de DOM virtual, ciclo de vida dos componentes
 - **Gestão de estado**: sistema de estado reativo
@@ -140,7 +140,7 @@ Em builds de produção:
 - `logger.debug()` e `logger.info()` ficam em silêncio
 - O overlay de erro nunca é carregado
 - Só `logger.warn()` e `logger.error()` escrevem no console
-- Custo mínimo de runtime — um bundle, medido a cada release em vez de citado aqui
+- Custo mínimo de runtime — um bundle, cujo tamanho gzip é um orçamento que a suíte de testes impõe, em vez de um número citado aqui
 
 ## 🎨 Ponte de tema
 

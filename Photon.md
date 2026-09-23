@@ -508,13 +508,15 @@ shader toolchain; they consume the committed artifacts.
 `PerfHarnessTests` measures what the definition of done promises ("120 Hz, zero steady-state
 allocations, budgets met") instead of assuming it. On a dashboard-shaped scene (24 cards + a
 loop-motion strip), per steady-state frame (M-series baseline): **146 draw commands**, **realize
-p50 0.23 ms / p95 0.32 ms** against the 8.33 ms budget, and **steady-state allocation under 72 KB
-per frame with frame recycling on** (67.5 KB measured).
+p50 0.23 ms / p95 0.32 ms** against the 8.33 ms budget, and **steady-state allocation under 74 KB
+per frame with frame recycling on**.
 
 What keeps the number down:
 
 - a **path-string cache**: a path is identity, so the host lends a dictionary that survives
   frames and steady state stops re-concatenating them;
+- a **table of layer paths**: each overlay layer's root path is built once and kept across frames,
+  instead of a new string per layer per frame;
 - a **reused `DisplayListBuilder`**: `Reset()` keeps buffer capacity; the shells run one builder
   per loop;
 - **frame recycling** (`PhotonHost.RecycleFrames`, opt-in, default off): `RealizeResult` carries an
@@ -524,8 +526,17 @@ What keeps the number down:
   `RealizeResult`s leave it off and keep immutable trees.
 
 Ceilings are pinned as regression RATCHETS a margin above the measured numbers (152 KB
-default profile / 72 KB pooled, 200 commands, 33 ms alarm, time deliberately loose so shared CI
+default profile / 74 KB pooled, 200 commands, 33 ms alarm, time deliberately loose so shared CI
 never flakes). The GPU half of the frame stays covered by parity goldens, not CI timing.
+
+A screen with layers open has a ruler of its own. The dense scene has no overlay, so its pooled
+ceiling says nothing about a menu, a sheet and a tooltip open; the ruler is what ONE layer adds, the
+difference between a scene with 24 layers and one with 32, over the eight between them. The dense
+part is the same bytes in both, and between 24 and 32 the realizer's per-frame lists keep one
+capacity, so what remains is a layer's cost and not a list's. The ceiling is 528 bytes a layer, which
+leaves less headroom than the smallest object .NET allocates: one more object per layer fails. The
+harness runs alone (`PerfHarnessCollection`, parallelization off), because a ruler of bytes per frame
+measured beside the rest of the suite measures some of it too.
 
 ## IME: composition is the platform's text
 

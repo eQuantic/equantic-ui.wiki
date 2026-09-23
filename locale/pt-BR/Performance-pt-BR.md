@@ -66,6 +66,7 @@ reescreve nada.
 
 ### Code splitting
 
-- **Chunks por página**: cada página gera o próprio bundle JS. O usuário baixa apenas o necessário
-  para a rota atual.
+- **Chunks por página**: cada página é o próprio módulo, que o boot importa na primeira navegação até
+  ela, e o que duas ou mais páginas compartilham é um chunk que o bun separa uma vez. O usuário baixa
+  apenas o necessário para a rota atual.
 - **Lazy loading**: componentes e bibliotecas complexos podem ser carregados sob demanda.

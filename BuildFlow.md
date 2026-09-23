@@ -156,7 +156,7 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
          ▼
   wwwroot/_equantic/
   ├─ runtime.js (the Server's bundle, byte for byte)
-  ├─ *.js (compiled components)
+  ├─ *.js (compiled components, and the chunks they share)
   └─ *.js.map (Debug only, by default)
          │
          ▼
@@ -574,4 +574,10 @@ reaches it as one bare module, `@equantic/runtime`, which the shell's import map
 - **Simplified Deployment**: Only one file to copy (runtime.js)
 - **No Chunk Management**: no part of the runtime is split into a file of its own that a page would have to find
 - **Reliable Distribution**: Guaranteed that all runtime features (logger, error overlay) are included
-- **Size**: measured by the site's build on every release, not quoted here
+- **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips the bytes the Server embeds (`CompressionLevel.SmallestSize`) and compares them with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. `EQ_UPDATE_RUNTIME_BUDGET=1` writes the record, and the commit that does says what moved it
+
+The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules
+share is a chunk named after one of them with a content hash (`NotFoundScreen-<hash>.js` in the
+dashboard sample is its console shell, not a second type of that name), and it loads once, with the
+first page that needs it. Their sizes are reported rather than gated, since a page module is the
+app's own code: CI writes each one's size, raw and gzipped, to the job summary of every pull request.

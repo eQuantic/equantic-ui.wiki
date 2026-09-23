@@ -7,7 +7,8 @@ que está **pela frente**; o que o produto já faz está documentado nas página
 
 ## Trilho web
 
-- **Estado global + orçamentos de performance.**
+- **Estado global** (signals, contexto).
+- **Benchmarks de tempo de hidratação e verificação do tree-shaking**, o resto do pilar de performance: o runtime servido e o frame do Photon já têm orçamentos que falham no CI.
 - **Push em tempo real do servidor** (`[ServerEvent]` sobre SignalR); hoje os Server Actions são requisição/resposta.
 - **API `Navigator` programática e tipada** para navegação no cliente (o roteador em si está completo, e guiado por links).
 - **Densidade de source map por instrução**; hoje o mapeamento de pilha C# é por membro.

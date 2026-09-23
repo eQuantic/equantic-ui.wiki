@@ -304,9 +304,12 @@ inicializadores, argumentos, índices, retornos, comparações. Um char promovid
 sua unidade de código (uma constante dobra: `'A' + col` é `65 + col`); um int a fluir para um
 `long` vira BigInt (`1` → `1n`, e é por isso que `TimeSpan.FromSeconds(90)` emite `90n`: a
 sobrecarga do .NET 9 recebe um long). Dois chars comparados continuam caracteres — o JavaScript
-ordena strings de 1 caractere pelas mesmas unidades de código — e um operador implícito definido
-pelo utilizador passa o valor adiante, porque os wrappers do framework (`SizeValue`, `Index`,
-`ColorToken`) são a sua primitiva deste lado.
+ordena strings de 1 caractere pelas mesmas unidades de código. Uma conversão definida pelo usuário
+atravessa como uma chamada ao estático que o gêmeo carrega — um tipo do próprio app como
+`Money.fromInt(5)`, um tipo do vocabulário como `IconGlyph.fromIcons('search')` para
+`Icon(Icons.Search)` —, a não ser que o gêmeo receba o operando como ele é: o `SizeValue` a partir
+de um número declara exatamente isso, então `Width = 120` continua um simples `120`, e um tipo de fora
+do SDK (`Index`) passa a sua primitiva adiante.
 Um valor a caminho de TEXTO assenta da mesma forma: embalado numa concatenação, operando string
 de uma, ou buraco simples de interpolação, imprime como o C# imprime — null como nada, um bool
 como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática vira.

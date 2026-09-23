@@ -300,8 +300,11 @@ the conversion the bound tree wraps it in is applied (`ValueFlow`), at every sit
 code unit (a constant folds: `'A' + col` is `65 + col`); an int flowing into a `long` becomes a
 BigInt (`1` → `1n`, which is also why `TimeSpan.FromSeconds(90)` emits `90n`: .NET 9's overload
 takes a long). Two chars compared stay characters — JavaScript orders 1-length strings by the same
-code units — and a user-defined implicit operator passes the value through, because the
-framework's wrappers (`SizeValue`, `Index`, `ColorToken`) are their primitive on this side.
+code units. A user-defined conversion crosses as a call to the static its twin carries — an app's
+own type as `Money.fromInt(5)`, a vocabulary type as `IconGlyph.fromIcons('search')` for
+`Icon(Icons.Search)` — unless its twin takes the operand as it is: `SizeValue` from a number
+declares exactly that, so `Width = 120` stays a plain `120`, and a type from outside the SDK
+(`Index`) passes its primitive through.
 A value on its way into TEXT is settled the same way: boxed into a concatenation, a string
 operand of one, or a plain interpolation hole, it prints as C# prints it — null as nothing, a bool
 as "True", an enum by its member name — `s += flag` included, which no syntax rule had seen.

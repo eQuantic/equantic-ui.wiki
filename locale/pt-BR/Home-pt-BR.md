@@ -78,8 +78,9 @@ O site lê essas marcas; um teste falha o build quando o comentário e a linha e
 
 ### 📱 Funcionalidades write-once
 
-- [Photon Engine](Photon-pt-BR) - O engine GPU nativo: núcleo SDF normativo, texto/ícones reais,
-  backends Metal + Vulkan, shells macOS/iOS/Android.
+- [Photon Engine](Photon-pt-BR) - O engine GPU nativo: núcleo SDF normativo, texto e ícones reais em
+  cada plataforma (CoreText, DirectWrite, o layout de texto do Android), backends Metal + Vulkan, shells
+  macOS/iOS/Android/Windows.
 - [Design System](DesignSystem-pt-BR) - Tokens tipados, o engine de estilo ATÔMICO (estilo sem CSS),
   temas IAppTheme/Material 3, densidade.
 - [Formulários](Forms-pt-BR) - Formulários tipados sem biblioteca de formulário: o modelo declara as

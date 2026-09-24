@@ -34,7 +34,7 @@ IRenderBackend
    ├── eQuantic.UI.Native.Engine.Metal      // Apple GPUs (macOS, iOS)
    └── eQuantic.UI.Native.Engine.Vulkan     // Android
 
-eQuantic.UI.Native.Shell.MacOS / .iOS / .Android   // the window/host per platform
+eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // the window/host per platform
 ```
 
 ## The normative core
@@ -618,7 +618,7 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
 
 ## Status
 
-The native suite pins the engine's behavior with **87 committed golden images** (component pairs
+The native suite pins the engine's behavior with **91 committed golden images** (component pairs
 light+dark, mid-drag sheet states, texture coverage) alongside the unit and host suites. The
 window runs the write-once showroom with real text, icons, menus and gestures on macOS, iOS and
 Android shells. Current scope fence: image decode/upload is not included, so `Image` renders its

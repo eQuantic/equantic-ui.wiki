@@ -170,7 +170,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
     - ✅ `typeof(T).Name` e `nameof(...)` são constantes suportadas.
 
 3.  **Sistema de arquivos**:
-    - ❌ `System.IO` (`File`, `Directory`) não é estritamente proibido, mas **vai falhar em tempo de execução** no browser.
+    - ❌ `System.IO` (`File`, `Directory`) num componente de cliente é um **erro de build** (EQ2112): o browser não tem sistema de arquivos para oferecer.
     - Use **Server Actions** para lidar com operações de arquivo.
 
 4.  **Números**:

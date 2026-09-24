@@ -34,7 +34,7 @@ IRenderBackend
    ├── eQuantic.UI.Native.Engine.Metal      // GPUs da Apple (macOS, iOS)
    └── eQuantic.UI.Native.Engine.Vulkan     // Android
 
-eQuantic.UI.Native.Shell.MacOS / .iOS / .Android   // a janela/host de cada plataforma
+eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // a janela/host de cada plataforma
 ```
 
 ## O núcleo normativo
@@ -630,7 +630,7 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
 
 ## Status
 
-A suíte nativa pina o comportamento do motor com **87 imagens golden comitadas** (pares de componentes
+A suíte nativa pina o comportamento do motor com **91 imagens golden comitadas** (pares de componentes
 claro+escuro, estados de folha no meio do arrasto, cobertura de textura) ao lado das suítes de unidade e
 de host. A janela roda o showroom write-once com texto, ícones, menus e gestos de verdade nos shells de
 macOS, iOS e Android. Cerca de escopo atual: decodificação/upload de imagem não está incluída, então o

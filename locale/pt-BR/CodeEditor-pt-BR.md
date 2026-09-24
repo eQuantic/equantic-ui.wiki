@@ -598,7 +598,10 @@ uma quebra de linha entre duas linhas, então uma linha partida em duas se lê c
 
 Dois trechos distantes demais para procurar, depois de 2.000 rodadas, são marcados inteiros: um
 script mais longo que o mais curto, e ainda assim certo. Uma contagem de rodadas e não um relógio,
-para que o .NET e o web parem no mesmo ponto e respondam o mesmo.
+para que o .NET e o web parem no mesmo ponto e respondam o mesmo. Uma região alterada com mais de
+20.000 tokens de um lado também é marcada inteira, sem palavras, e isso se sabe assim que o limite
+é passado: os tokens depois dele nunca são construídos, e uma linha de um milhão de sinais de
+pontuação custa o que custam 20.000.
 
 O que o fixa: as formas que uma vista de diff mostra, à mão; 500 pares aleatórios contra uma maior
 subsequência comum (o script reconstrói o texto modificado, e é tão curto quanto pode ser); as

@@ -590,7 +590,9 @@ line split in two reads as the break it is.
 
 Two ranges too far apart to search, past 2,000 rounds, are marked whole: a longer script than the
 shortest, and still a right one. A count of rounds and not a clock, so .NET and the web stop at the
-same point and answer the same.
+same point and answer the same. A changed region with more than 20,000 tokens on a side is marked
+whole too, with no words, and it is known as soon as the limit is passed: the tokens past it are
+never built, so a line of a million punctuation marks costs what 20,000 do.
 
 What pins it: the shapes a diff view shows, by hand; 500 random pairs against a longest common
 subsequence (the script rebuilds the modified text, and is as short as it can be); git's own

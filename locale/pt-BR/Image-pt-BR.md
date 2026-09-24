@@ -1,5 +1,7 @@
 # Image
 
+> 🌐 Esta página em: **[English](Image)** · Português
+
 Um bitmap num **slot de tamanho explícito**. O tamanho é argumento do construtor e não sugestão,
 porque o layout nunca consegue inferir extensão de uma fonte que ele não decodificou — um slot que
 espera a rede é uma página que se reorganiza na frente do leitor.

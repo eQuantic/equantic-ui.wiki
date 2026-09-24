@@ -1,5 +1,7 @@
 # Image
 
+> 🌐 This page in: English · **[Português](Image-pt-BR)**
+
 A bitmap in an **explicitly sized slot**. The size is a constructor argument and not a hint,
 because layout can never infer extent from a source it has not decoded — a slot that waits for the
 network is a page that reflows in front of the reader.

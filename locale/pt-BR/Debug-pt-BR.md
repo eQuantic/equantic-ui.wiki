@@ -258,6 +258,14 @@ resumido:
 }
 ```
 
+Cada instrução tem um segmento próprio (*Desde 0.2.0-preview.58*): um frame ou um breakpoint cai na
+instrução de C# que lançou ou em que foi posto, não na primeira linha do seu método. Uma linha que o
+compilador escreve por conta própria pertence à instrução que a produziu: o `else if` de um switch
+com padrões aponta para o seu `case`, o dispose de um `using` para o `using`, a condição de um `do`
+para ela mesma, e as instruções de uma função local e a expressão de um membro com corpo de
+expressão para as suas próprias linhas. O bloco de uma lambda aponta, por enquanto, para a instrução
+que a contém.
+
 Isso permite:
 
 - Pôr breakpoints em código C#

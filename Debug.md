@@ -256,6 +256,13 @@ sources in the NuGet cache) is named by its file name alone. A `full` map, short
 }
 ```
 
+Each statement has a segment of its own (*Since 0.2.0-preview.58*): a frame or a breakpoint lands
+on the C# statement that threw or that it was set on, not on its method's first line. A line the
+compiler writes by itself belongs to the statement that produced it: a pattern switch's `else if`
+maps to its `case`, a `using`'s dispose to the `using`, a `do`'s condition to itself, and a local
+function's statements and an expression-bodied member's expression to their own lines. A lambda's
+block maps, for now, to the statement that holds it.
+
 This allows you to:
 
 - Set breakpoints in C# code

@@ -166,9 +166,12 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
     - Use **Server Actions** para lidar com operações de arquivo.
 
 4.  **Números**:
-    - ✅ `int`/`double`/`float` mapeiam para números do JS. A **divisão inteira** trunca (`Math.trunc`),
+    - ✅ `int`/`double`/`float` mapeiam para números do JS. A **divisão inteira** trunca (`Math.trunc`), e
+      uma divisão ou um resto por zero, ou `MinValue` por -1 em `int` e `long`, lança a exceção que o
+      .NET lança (*Desde 0.2.0-preview.58*);
       um **`float`** é arredondado para precisão simples em todo lugar onde é produzido, exatamente como
-      o RyuJIT arredonda (a atribuição composta e o incremento de um alvo `float?` ainda não), e o **`Math.Round`** é o do .NET: meio exato, todo modo de `MidpointRounding`.
+      o RyuJIT arredonda (a atribuição composta e o incremento de um alvo `float?` ainda não), e o
+      **`Math.Round`** é o do .NET: meio exato, todo modo de `MidpointRounding`.
     - ✅ **`decimal` é exato de ponta a ponta**: compilado para o tipo compatível `Decimal` do runtime
       (mantissa BigInt + escala), então `0.1m + 0.2m == 0.3m` é `true`. Decimais também atravessam o fio como
       **strings JSON** (`EqJson`) e são **hidratados de volta em `Decimal`** no cliente (o padrão `Decimal` do

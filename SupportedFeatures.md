@@ -165,7 +165,9 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
     - Use **Server Actions** to handle file operations.
 
 4.  **Numbers**:
-    - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`), a
+    - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`), and
+      a division or remainder by zero, or `MinValue` by -1 on `int` and `long`, throws the exception
+      .NET throws (*Since 0.2.0-preview.58*); a
       **`float`** is rounded to single precision wherever it is produced, exactly as RyuJIT rounds it
       (a `float?` target's compound assignment and increment excepted, for now),
       and **`Math.Round`** is .NET's: an exact midpoint, every `MidpointRounding` mode.

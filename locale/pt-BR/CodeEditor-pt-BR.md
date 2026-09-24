@@ -566,6 +566,45 @@ toda string com largura 0. Um componente cujo próprio `Build` mediu texto no se
 marcação construída sobre larguras que ninguém mediu. A calha de um bloco de código numa página
 renderizada no servidor tem a largura dos números dela por causa disso.
 
+## Comparar dois textos
+
+*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="class CodeDiffer" src="src/eQuantic.UI.Code" -->
+
+O `CodeDiffer` responde o que difere entre dois textos: as linhas, e dentro de cada região alterada
+as palavras. É o que uma vista de diff desenha e o que uma IDE lê para mostrar um arquivo contra o
+seu último commit.
+
+```csharp
+var changes = CodeDiffer.Compare(original, modified);   // dois CodeDocuments
+foreach (var change in changes)
+{
+    // OriginalCount linhas a partir de OriginalStart viraram ModifiedCount linhas a partir de ModifiedStart.
+    // Uma contagem 0 é uma inserção, ou uma remoção, naquela linha.
+    foreach (var inner in change.Inner)
+    {
+        // inner.Original virou inner.Modified: as palavras, nas posições de cada lado.
+    }
+}
+
+CodeDiffer.CompareLines(originalLines, modifiedLines);   // ou duas listas de linhas
+```
+
+O diff de linhas é o script de edição mais curto de Myers, o que o git calcula com `--minimal`: tão
+poucas linhas removidas e adicionadas quanto os dois textos permitem. O começo e o fim em comum são
+aparados primeiro, então o custo acompanha o tamanho da mudança e não o do arquivo. O diff de
+palavras roda o mesmo algoritmo sobre os tokens de uma região alterada (sequências de caracteres de
+palavra, sequências de espaço, qualquer outro caractere sozinho, e um par substituto inteiro), com
+uma quebra de linha entre duas linhas, então uma linha partida em duas se lê como a quebra que é.
+
+Dois trechos distantes demais para procurar, depois de 2.000 rodadas, são marcados inteiros: um
+script mais longo que o mais curto, e ainda assim certo. Uma contagem de rodadas e não um relógio,
+para que o .NET e o web parem no mesmo ponto e respondam o mesmo.
+
+O que o fixa: as formas que uma vista de diff mostra, à mão; 500 pares aleatórios contra uma maior
+subsequência comum (o script reconstrói o texto modificado, e é tão curto quanto pode ser); as
+contagens `--minimal` do próprio git em arquivos reais do histórico do repositório; e o gêmeo no
+runtime servido, comparado mudança a mudança, palavras incluídas, com o C#.
+
 ## A metade web
 
 O `CodeSurface` rebaixa para uma `div` com os cursores como filhos posicionados de forma absoluta e uma
@@ -614,6 +653,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | `Height`: Hug, Fill ou fixa, com tudo que é desenhado restrito às linhas à vista | ✅ |
 | Pedidos de foco (`RequestFocus`) e `Autofocus` uma vez por montagem | ✅ |
 | Renderização no servidor: a superfície escrita pelo servidor, redesenhada onde ele não conseguiu medir | ✅ |
+| Comparar dois textos: linhas e palavras (`CodeDiffer`) | ✅ |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

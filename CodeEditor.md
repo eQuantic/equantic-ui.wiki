@@ -559,6 +559,44 @@ every string as 0 wide. A component whose own `Build` measured text on the serve
 markup built on widths nobody measured. The gutter of a code block on a server-rendered page is as
 wide as its numbers because of it.
 
+## Comparing two texts
+
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="class CodeDiffer" src="src/eQuantic.UI.Code" -->
+
+`CodeDiffer` answers what differs between two texts: the lines, and within each changed region the
+words. It is what a diff view draws and what an IDE reads to show a file against its last commit.
+
+```csharp
+var changes = CodeDiffer.Compare(original, modified);   // two CodeDocuments
+foreach (var change in changes)
+{
+    // OriginalCount lines from OriginalStart became ModifiedCount lines from ModifiedStart.
+    // A count of 0 is an insertion, or a deletion, at that line.
+    foreach (var inner in change.Inner)
+    {
+        // inner.Original became inner.Modified: the words, in each side's own positions.
+    }
+}
+
+CodeDiffer.CompareLines(originalLines, modifiedLines);   // or two lists of lines
+```
+
+The line diff is Myers' shortest edit script, the one git computes with `--minimal`: as few lines
+removed and added as the two texts allow. The common head and tail are trimmed first, so the cost
+follows the size of the change rather than the size of the file. The word diff runs the same
+algorithm over the tokens of a changed region (runs of word characters, runs of whitespace, any
+other character by itself, and a surrogate pair whole), with a line break between two lines, so a
+line split in two reads as the break it is.
+
+Two ranges too far apart to search, past 2,000 rounds, are marked whole: a longer script than the
+shortest, and still a right one. A count of rounds and not a clock, so .NET and the web stop at the
+same point and answer the same.
+
+What pins it: the shapes a diff view shows, by hand; 500 random pairs against a longest common
+subsequence (the script rebuilds the modified text, and is as short as it can be); git's own
+`--minimal` counts on real files of the repository's history; and the twin in the served runtime,
+compared change by change, words included, with the C#.
+
 ## The web half
 
 `CodeSurface` lowers to a `div` with the carets as absolutely positioned children and a TEXTAREA at
@@ -606,6 +644,7 @@ behaviour the native host asserts is exercised on the web path too.
 | `Height`: Hug, Fill or fixed, with everything drawn windowed to the lines in view | ✅ |
 | Focus requests (`RequestFocus`) and `Autofocus` once per mount | ✅ |
 | Server rendering: the surface written by the server, redrawn where it could not measure | ✅ |
+| Comparing two texts: lines and words (`CodeDiffer`) | ✅ |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,

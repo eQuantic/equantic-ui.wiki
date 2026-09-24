@@ -103,7 +103,15 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 - ✅ `Dictionary<TKey, TValue>` → objeto simples `{}` para chaves string/número/enum; **`$eq.collections.valueMap` para chaves de record/struct/tupla** (chaves de igualdade estrutural, então duas chaves iguais por valor colidem como no .NET).
 - ✅ `HashSet<T>` → `Set` do JavaScript.
 - ✅ `ContainsKey` / `TryGetValue` perguntam pela chave **própria** do objeto, então um dicionário nunca responde por
-  `"constructor"`, `"toString"` ou qualquer outra coisa em `Object.prototype`. *Desde 0.2.0-preview.15*.
+  `"constructor"`, `"toString"` ou qualquer outra coisa em `Object.prototype`. *Desde 0.2.0-preview.15*;
+  `GetValueOrDefault` também, *desde 0.2.0-preview.58*.
+- ✅ `TryGetValue` e `GetValueOrDefault` respondem a uma chave ausente com `default(TValue)` em todo dicionário,
+  os ordenados e os de chave por valor incluídos: `0` para um `int`, `false` para um `bool`, `null` para uma
+  referência, então `d.TryGetValue(k, out var n); d[k] = n + 1;` conta. O receptor, a chave e um padrão
+  explícito são avaliados uma vez cada, na ordem em que foram escritos; um `out _` não recebe nada, e um
+  campo ou elemento como `out` é escrito onde o C# o escreve. A forma estática,
+  `CollectionExtensions.GetValueOrDefault(d, key)`, lê o dicionário que o primeiro argumento passa.
+  *Desde 0.2.0-preview.58*.
 - ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → coleções compatíveis do runtime, sob `$eq.collections.*`.
 
 ### `System.Threading.Tasks`

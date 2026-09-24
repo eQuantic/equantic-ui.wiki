@@ -107,12 +107,15 @@ Currently, the compiler supports a wide range of C# constructs:
   - `Enum.GetValues<T>()` → `Object.values(EnumType)` - Get all enum values
   - `Enum.GetNames<T>()` → `Object.keys(EnumType)` - Get all enum member names
   - `Enum.IsDefined(typeof(T), value)` → `(EnumType[value] !== undefined)` - Validate enum value
-- **Dictionary Methods**: Complete Dictionary/IDictionary support
-  - `ContainsKey(key)` → `(key in dict)` - Check if key exists
-  - `TryGetValue(key, out var value)` → `(value = dict[key]) !== undefined` - Safe value retrieval
-  - `Add(key, value)` → `dict[key] = value` - Add or update entry
-  - `Remove(key)` → `delete dict[key]` - Remove entry
-  - `Clear()` → `Object.keys(dict).forEach(k => delete dict[k])` - Remove all entries
+- **Dictionary Methods**: Dictionary/IDictionary as a plain object (a sorted or value-keyed dictionary is a
+  runtime map under `$eq.collections.*`, asked with `has`/`get` instead)
+  - `ContainsKey(key)` → `Object.prototype.hasOwnProperty.call(dict, key)` - the object's own key, never a prototype member
+  - `TryGetValue(key, out var value)` → `(Object.prototype.hasOwnProperty.call(dict, key) ? ((value = dict[key]), true) : ((value = 0), false))` - a miss writes `default(TValue)` (`0` here, for an `int`)
+  - `GetValueOrDefault(key[, defaultValue])` → `(Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : 0)` - an explicit default is evaluated once, whether or not it is needed
+  - A receiver or key read through a member or a call is bound once: `this.cache.TryGetValue(Next(), out var v)` → `(($0, $1) => …)(this.cache, next())`
+  - `Add(key, value)` → `dict[key] = value` - does NOT throw for a key already present, where .NET's does
+  - `Remove(key)` → `delete dict[key]` - answers `true` for a missing key too, where .NET's answers `false`
+  - `Clear()` → `Object.keys(dict).forEach(($k) => delete dict[$k])` - Remove all entries
   - `Keys` (property) → `Object.keys(dict)` - Get all keys as array
   - `Values` (property) → `Object.values(dict)` - Get all values as array
 - **LINQ**: Direct conversion of LINQ methods to JS equivalents:

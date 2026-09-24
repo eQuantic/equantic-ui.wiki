@@ -102,7 +102,14 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 - ✅ `Dictionary<TKey, TValue>` → plain Object `{}` for string/number/enum keys; **`$eq.collections.valueMap` for record/struct/tuple keys** (structural-equality keys, so two equal-by-value keys collide as in .NET).
 - ✅ `HashSet<T>` → Javascript `Set`.
 - ✅ `ContainsKey` / `TryGetValue` ask for the object's **own** key, so a dictionary never answers for
-  `"constructor"`, `"toString"` or anything else on `Object.prototype`. *Since 0.2.0-preview.15*.
+  `"constructor"`, `"toString"` or anything else on `Object.prototype`. *Since 0.2.0-preview.15*;
+  `GetValueOrDefault` too, *since 0.2.0-preview.58*.
+- ✅ `TryGetValue` and `GetValueOrDefault` answer a miss with `default(TValue)` on every dictionary, the
+  sorted and value-keyed ones included: `0` for an `int`, `false` for a `bool`, `null` for a reference, so
+  `d.TryGetValue(k, out var n); d[k] = n + 1;` counts. The receiver, the key and an explicit default are
+  each evaluated once, in the order written; an `out _` receives nothing, and an `out` field or element is
+  written where C# writes it. The static form, `CollectionExtensions.GetValueOrDefault(d, key)`, reads the
+  dictionary its first argument passes. *Since 0.2.0-preview.58*.
 - ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → runtime compat collections under `$eq.collections.*`.
 
 ### `System.Threading.Tasks`

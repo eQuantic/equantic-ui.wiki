@@ -107,12 +107,15 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - `Enum.GetValues<T>()` → `Object.values(EnumType)` - pega todos os valores do enum
   - `Enum.GetNames<T>()` → `Object.keys(EnumType)` - pega todos os nomes dos membros
   - `Enum.IsDefined(typeof(T), value)` → `(EnumType[value] !== undefined)` - valida um valor de enum
-- **Métodos de Dictionary**: suporte completo a Dictionary/IDictionary
-  - `ContainsKey(key)` → `(key in dict)` - confere se a chave existe
-  - `TryGetValue(key, out var value)` → `(value = dict[key]) !== undefined` - obtenção segura do valor
-  - `Add(key, value)` → `dict[key] = value` - acrescenta ou atualiza a entrada
-  - `Remove(key)` → `delete dict[key]` - remove a entrada
-  - `Clear()` → `Object.keys(dict).forEach(k => delete dict[k])` - remove todas as entradas
+- **Métodos de Dictionary**: Dictionary/IDictionary como objeto simples (um dicionário ordenado ou de chave
+  por valor é um mapa do runtime em `$eq.collections.*`, consultado com `has`/`get`)
+  - `ContainsKey(key)` → `Object.prototype.hasOwnProperty.call(dict, key)` - a chave própria do objeto, nunca um membro do protótipo
+  - `TryGetValue(key, out var value)` → `(Object.prototype.hasOwnProperty.call(dict, key) ? ((value = dict[key]), true) : ((value = 0), false))` - uma chave ausente escreve `default(TValue)` (`0` aqui, para um `int`)
+  - `GetValueOrDefault(key[, defaultValue])` → `(Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : 0)` - um padrão explícito é avaliado uma vez, seja ou não necessário
+  - Um receptor ou uma chave lidos por um membro ou por uma chamada são vinculados uma vez: `this.cache.TryGetValue(Next(), out var v)` → `(($0, $1) => …)(this.cache, next())`
+  - `Add(key, value)` → `dict[key] = value` - NÃO lança para uma chave que já existe, onde o do .NET lança
+  - `Remove(key)` → `delete dict[key]` - responde `true` também para uma chave ausente, onde o do .NET responde `false`
+  - `Clear()` → `Object.keys(dict).forEach(($k) => delete dict[$k])` - remove todas as entradas
   - `Keys` (propriedade) → `Object.keys(dict)` - pega todas as chaves como array
   - `Values` (propriedade) → `Object.values(dict)` - pega todos os valores como array
 - **LINQ**: conversão direta dos métodos LINQ para os equivalentes em JS:

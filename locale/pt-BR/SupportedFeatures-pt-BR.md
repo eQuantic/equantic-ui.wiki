@@ -170,7 +170,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       uma divisão ou um resto por zero, ou `MinValue` por -1 em `int` e `long`, lança a exceção que o
       .NET lança (*Desde 0.2.0-preview.58*);
       um **`float`** é arredondado para precisão simples em todo lugar onde é produzido, exatamente como
-      o RyuJIT arredonda (a atribuição composta e o incremento de um alvo `float?` ainda não), e o
+      o RyuJIT arredonda, a atribuição composta e o incremento de um alvo `float?` incluídos (*Desde 0.2.0-preview.58*), e o
       **`Math.Round`** é o do .NET: meio exato, todo modo de `MidpointRounding`.
     - ✅ **`decimal` é exato de ponta a ponta**: compilado para o tipo compatível `Decimal` do runtime
       (mantissa BigInt + escala), então `0.1m + 0.2m == 0.3m` é `true`. Decimais também atravessam o fio como
@@ -190,7 +190,8 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       interpolação; um `float?` ou `double?` nulo não escreve nada. *Desde 0.2.0-preview.58*.
     - ✅ **`long`/`ulong` agora são exatos**: compilados para **BigInt** do JS pelo helper compatível `long`.
       `9007199254740993L + 1L` é `9007199254740994` (um número JS comum arredondaria para `…992`). Literais
-      viram BigInt (`5L` → `5n`); operandos de aritmética/comparação são embrulhados em `long()` (que coage
+      viram BigInt (`5L` → `5n`), e também um literal sem sufixo que só um long comporta
+      (`637000000000000000` → `637000000000000000n`, *Desde 0.2.0-preview.58*); operandos de aritmética/comparação são embrulhados em `long()` (que coage
       `number`/`string` → `bigint`) para que expressões mistas nunca lancem. No fio, inteiros de 64 bits
       atravessam como **strings JSON** (Server Actions + estado do SSR, via `EqJson`) para que valores além de
       2^53 sobrevivam à ida e volta. Outros sufixos de tipo numérico (`1.5f`, `100u`) são removidos.
@@ -224,7 +225,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
    - `$eq.time`: `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
    - `$eq.enums`: `parse` (nome de membro de enum)
    - `$eq.collections`: `queue` (FIFO), `stack` (LIFO), `valueMap` (dicionário com chave estrutural), `linkedList`, `sortedSet`/`sortedDictionary`/`sortedList` (ordenados por chave)
-   - `$eq.nullable`: `arith`, `cmp` (operadores `Nullable<T>` elevados: aritmética que propaga nulo, relacional falso em nulo)
+   - `$eq.nullable`: `arith`, `cmp`, `unary` (operadores `Nullable<T>` elevados: aritmética e operadores unários que propagam nulo, relacional falso em nulo)
    - `$eq.equals`: igualdade estrutural (por valor) para records/structs/tuplas (dá suporte a `==`, `.Equals`, `Contains`, `Distinct`)
    - `$eq.css`: `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (o subsistema de estilo)
 3. **Falhar no que não é suportado**: uma construção sem representação possível em JS agora levanta um **erro de build**
@@ -265,5 +266,5 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
 | `DateOnly` / `TimeOnly` | ✅ | tipos compatíveis (.NET 6+): construtores, componentes, `Add*`(+ volta do TimeOnly), comparações, `.ToString()` invariante (`MM/dd/yyyy` / `HH:mm`); fio ISO + hidratação |
 | `DateTimeOffset` | ✅ | tipo compatível com precisão de tick (hora de parede + deslocamento, comparado pelo instante): construtores, componentes, `Offset`/`UtcDateTime`/`LocalDateTime`, `ToOffset`, `Add*`, `From/ToUnixTime*`, `- `→`TimeSpan`, comparações por instante, `.ToString()` invariante (`MM/dd/yyyy HH:mm:ss zzz`); fio ISO+offset + hidratação |
 | `record` / `struct` / tupla de valor | ✅ | **Semântica de valor.** Records/structs são objetos simples (o posicional `new Point(1,2)` → `{x,y}`, inicializadores de objeto mesclam), tuplas são arrays com acesso a elemento por posição (`t.Item1`) e por nome declarado (`(int X, int Y).X`) → índice. `==`/`!=`, `.Equals`, `Contains`, `Distinct` comparam **estruturalmente** via `$eq.equals`; o `with` copia e substitui. A desconstrução `var (a, b) = …` funciona para tuplas (destructuring de array, com buracos de descarte) e records (destructuring de objeto pela ordem do Deconstruct). **Records são emitidos como classes JS nomeadas**, carregando os **métodos de instância do usuário** + um `equals` estrutural, um `with` que preserva o protótipo, e o `toString` do `.NET`; a semântica de valor não muda. O pipeline de build descobre records por varredura e emite cada um como módulo próprio; componentes que referenciam um record o importam automaticamente (reativo, sem lista fixa). Os valores do SSR são re-hidratados de volta na classe do record no cliente (recursivamente, restaurando records aninhados e membros compatíveis), então métodos/`instanceof` sobrevivem. Cobre records posicionais **e** de corpo **e** structs simples (a construção por inicializador de objeto mapeia para o construtor pela ordem dos membros, com padrões por membro), mais **herança de record** (`extends` + `super`) e **records genéricos** (argumentos de tipo apagados). **Dicionários com chave de record** (`Dictionary<RecordKey, V>`) vão para `$eq.collections.valueMap`, para que chaves iguais por valor colidam como no .NET. |
-| `Nullable<T>` (`T?`) | ✅ | `HasValue`/`Value`, `GetValueOrDefault()` (padrão ciente do tipo: `0`/`false`/`$eq.num.dec(0)`/membro zero do enum/…) e `GetValueOrDefault(fallback)`, `??`; operadores elevados via `$eq.nullable.*`: a aritmética propaga `null`, o relacional (`< > <= >=`) é **falso** quando qualquer lado é nulo (não uma coerção numérica). O `GetValueOrDefault()` sem argumento em `DateTime?`/`Guid?`/struct devolve `null`, então use a forma com fallback ali. |
+| `Nullable<T>` (`T?`) | ✅ | `HasValue`/`Value`, `GetValueOrDefault()` (padrão ciente do tipo: `0`/`false`/`$eq.num.dec(0)`/membro zero do enum/…) e `GetValueOrDefault(fallback)`, `??`; operadores elevados via `$eq.nullable.*`: a aritmética propaga `null`, o relacional (`< > <= >=`) é **falso** quando qualquer lado é nulo (não uma coerção numérica); uma atribuição composta (`+=`, `*=`, …), um incremento e um `-`, `~` ou `+` unário sobre um número nullable também são elevados, um nulo continuando nulo e um valor seguindo a regra do seu tipo (um `float?` arredonda, um `byte?` dá a volta, um `decimal?` continua exato; *Desde 0.2.0-preview.58*). O `GetValueOrDefault()` sem argumento em `DateTime?`/`Guid?`/struct devolve `null`, então use a forma com fallback ali. |
 | `Guid` | ✅ | `Guid.NewGuid()`→`crypto.randomUUID()`, `Guid.Empty`, `Guid.Parse`; fio como string |

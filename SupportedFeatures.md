@@ -168,8 +168,8 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
     - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`), and
       a division or remainder by zero, or `MinValue` by -1 on `int` and `long`, throws the exception
       .NET throws (*Since 0.2.0-preview.58*); a
-      **`float`** is rounded to single precision wherever it is produced, exactly as RyuJIT rounds it
-      (a `float?` target's compound assignment and increment excepted, for now),
+      **`float`** is rounded to single precision wherever it is produced, exactly as RyuJIT rounds it,
+      a `float?` target's compound assignment and increment included (*Since 0.2.0-preview.58*),
       and **`Math.Round`** is .NET's: an exact midpoint, every `MidpointRounding` mode.
     - ✅ **`decimal` is exact end-to-end**: compiled to the runtime `Decimal` compat type (BigInt
       mantissa + scale), so `0.1m + 0.2m == 0.3m` is `true`. Decimals also cross the wire as **JSON
@@ -189,7 +189,8 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       interpolation; a null `float?` or `double?` writes nothing. *Since 0.2.0-preview.58*.
     - ✅ **`long`/`ulong` are now exact**: compiled to JS **BigInt** via the `long` compat helper.
       `9007199254740993L + 1L` is `9007199254740994` (a plain JS number would round to `…992`). Literals
-      become BigInt (`5L` → `5n`); arithmetic/comparison operands are wrapped in `long()` (which coerces
+      become BigInt (`5L` → `5n`), and so does a literal with no suffix that only a long holds
+      (`637000000000000000` → `637000000000000000n`, *Since 0.2.0-preview.58*); arithmetic/comparison operands are wrapped in `long()` (which coerces
       `number`/`string` → `bigint`) so mixed expressions never throw. On the wire, 64-bit ints cross as
       **JSON strings** (Server Actions + SSR state, via `EqJson`) so values beyond 2^53 survive the round
       trip. Other numeric type suffixes (`1.5f`, `100u`) are stripped.
@@ -223,7 +224,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.time`: `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
    - `$eq.enums`: `parse` (enum member-name)
    - `$eq.collections`: `queue` (FIFO), `stack` (LIFO), `valueMap` (structurally-keyed dictionary), `linkedList`, `sortedSet`/`sortedDictionary`/`sortedList` (key-sorted)
-   - `$eq.nullable`: `arith`, `cmp` (lifted `Nullable<T>` operators: null-propagating arithmetic, false-on-null relational)
+   - `$eq.nullable`: `arith`, `cmp`, `unary` (lifted `Nullable<T>` operators: null-propagating arithmetic and unary operators, false-on-null relational)
    - `$eq.equals`: structural (value) equality for records/structs/tuples (backs `==`, `.Equals`, `Contains`, `Distinct`)
    - `$eq.css`: `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
 3. **Fail-on-unsupported**: a construct with no possible JS representation now raises a **build error**
@@ -264,5 +265,5 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `DateOnly` / `TimeOnly` | ✅ | compat types (.NET 6+): ctors, components, `Add*`(+ TimeOnly wrap), comparisons, invariant `.ToString()` (`MM/dd/yyyy` / `HH:mm`); ISO wire + hydration |
 | `DateTimeOffset` | ✅ | tick-precise compat type (wall-clock + offset, compared by the instant): ctors, components, `Offset`/`UtcDateTime`/`LocalDateTime`, `ToOffset`, `Add*`, `From/ToUnixTime*`, `- `→`TimeSpan`, instant comparisons, invariant `.ToString()` (`MM/dd/yyyy HH:mm:ss zzz`); ISO+offset wire + hydration |
 | `record` / `struct` / value tuple | ✅ | **Value semantics.** Records/structs are plain objects (positional `new Point(1,2)` → `{x,y}`, object initializers merge), tuples are arrays with element access by position (`t.Item1`) and by declared name (`(int X, int Y).X`) → index. `==`/`!=`, `.Equals`, `Contains`, `Distinct` compare **structurally** via `$eq.equals`; `with` copies-and-replaces. Deconstruction `var (a, b) = …` works for tuples (array destructuring, discard holes) and records (object destructuring by Deconstruct order). **Records emit as named JS classes** carrying their **user instance methods** + a structural `equals`, prototype-preserving `with`, and `.NET` `toString`; value semantics are unchanged. The build pipeline discovers records by scanning and emits each as its own module; components that reference a record import it automatically (reactive, no hardcoded list). SSR values are re-hydrated back into the record class on the client (recursively, restoring nested records and compat members), so methods/`instanceof` survive. Covers positional **and** body records **and** plain structs (object-initializer construction maps to the constructor by member order, with per-member defaults), plus **record inheritance** (`extends` + `super`) and **generic records** (type args erased). **Record-keyed dictionaries** (`Dictionary<RecordKey, V>`) route to `$eq.collections.valueMap` so equal-by-value keys collide as in .NET. |
-| `Nullable<T>` (`T?`) | ✅ | `HasValue`/`Value`, `GetValueOrDefault()` (type-aware default: `0`/`false`/`$eq.num.dec(0)`/enum zero-member/…) and `GetValueOrDefault(fallback)`, `??`; lifted operators via `$eq.nullable.*`: arithmetic propagates `null`, relational (`< > <= >=`) is **false** when either side is null (not a numeric coercion). No-arg `GetValueOrDefault()` on `DateTime?`/`Guid?`/struct yields `null`, so use the fallback form there. |
+| `Nullable<T>` (`T?`) | ✅ | `HasValue`/`Value`, `GetValueOrDefault()` (type-aware default: `0`/`false`/`$eq.num.dec(0)`/enum zero-member/…) and `GetValueOrDefault(fallback)`, `??`; lifted operators via `$eq.nullable.*`: arithmetic propagates `null`, relational (`< > <= >=`) is **false** when either side is null (not a numeric coercion); a compound assignment (`+=`, `*=`, …), an increment and a unary `-`, `~` or `+` on a nullable number are lifted too, a null staying null and a value following its type's rule (a `float?` rounds, a `byte?` wraps, a `decimal?` stays exact; *Since 0.2.0-preview.58*). No-arg `GetValueOrDefault()` on `DateTime?`/`Guid?`/struct yields `null`, so use the fallback form there. |
 | `Guid` | ✅ | `Guid.NewGuid()`→`crypto.randomUUID()`, `Guid.Empty`, `Guid.Parse`; string wire |

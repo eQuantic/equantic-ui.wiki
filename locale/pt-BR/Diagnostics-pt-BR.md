@@ -97,9 +97,9 @@ por você, o eqc pergunta.
 
 | Código | Significado | O que fazer |
 |---|---|---|
-| `EQ2108` | Um `CultureInfo` que não é `InvariantCulture` nem `CurrentCulture` — só esses dois atravessam. | Formate com especificador explícito (`ToString("N2")` segue a cultura da app nos dois alvos), ou converta com a cultura invariante. |
+| `EQ2108` | Um `CultureInfo` que o browser não consegue seguir: a formatação atravessa `InvariantCulture` e `CurrentCulture`, e a leitura de um número (`decimal.Parse`, `Convert.ToDecimal` de uma string ou de um valor que pode conter uma, como um `object`) só `InvariantCulture`. A cultura é a propriedade a que o provider se liga, seja qual for a grafia: um membro de outro tipo que também se chame `InvariantCulture` é recusado, porque pode retornar qualquer cultura. | Formate com especificador explícito (`ToString("N2")` segue a cultura da app nos dois alvos), ou converta e leia com a cultura invariante. |
 | `EQ2109` | `ToString(CultureInfo.CurrentCulture)` sem especificador — o formato geral está fora do subconjunto de `Intl` testado. | Nomeie o formato: `ToString("N2")`, `ToString("F1")`. |
-| `EQ2110` | Um número fracionário convertido sem cultura nenhuma: o C# segue a cultura da request (vírgula, em `pt`) e o JavaScript é sempre invariante. | Diga qual você quer. |
+| `EQ2110` | Um número fracionário escrito como texto, ou um número lido de texto (ou de um valor que pode conter texto, como um `object`), sem cultura nenhuma: o C# segue a cultura da request (vírgula, em `pt`) e o browser é sempre invariante. | Diga qual você quer. |
 | `EQ2111` | `GetService` sem argumento de tipo para atravessar — o registro é chaveado pelo NOME da interface, e aqui não há nada para chavear. | Chame a sobrecarga genérica. |
 | `EQ2113` | O `ConfigureAwait` é descartado — só existe um contexto onde retomar — e descartá-lo jogaria fora um argumento NÃO-CONSTANTE sem avaliá-lo. | Passe uma constante, ou avalie a expressão numa variável local antes. |
 

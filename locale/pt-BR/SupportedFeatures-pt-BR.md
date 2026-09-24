@@ -176,7 +176,18 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       (mantissa BigInt + escala), então `0.1m + 0.2m == 0.3m` é `true`. Decimais também atravessam o fio como
       **strings JSON** (`EqJson`) e são **hidratados de volta em `Decimal`** no cliente (o padrão `Decimal` do
       campo guia uma coerção que preserva o tipo, veja `hydrate-value.ts`), então os decimais vindos do
-      servidor mantêm todos os 28 dígitos em vez de arredondar por um double.
+      servidor mantêm todos os 28 dígitos em vez de arredondar por um double. Um decimal lido de texto
+      (`decimal.Parse`/`TryParse`, `Convert.ToDecimal("…")`) segue a gramática do .NET sob o
+      `NumberStyles` que a chamada indica e arredonda como o parser do .NET arredonda. É lido na
+      cultura invariante, e a chamada diz isso com `CultureInfo.InvariantCulture`: sem cultura o build
+      avisa (EQ2110) e com outra falha (EQ2108), porque o browser não lê o texto de nenhuma outra
+      cultura. Um `double` ou um `float` convertido em decimal guarda os 15 ou 7 dígitos
+      significativos do .NET: `(decimal)(0.1 + 0.2)` é `0.3`. *Desde 0.2.0-preview.58*.
+    - ✅ **O texto de um `double` e de um `float` é o do .NET**: os dígitos mais curtos que voltam a ler
+      o valor, notação fixa de 1e-4 até 1e16 para um double e 1e8 para um float, científica fora disso
+      (`1E+17`, `1E-05`), `-0` para um zero negativo e `Infinity` para um infinito, o mesmo por
+      `ToString()`, por `ToString(CultureInfo.InvariantCulture)`, por uma concatenação e por uma
+      interpolação; um `float?` ou `double?` nulo não escreve nada. *Desde 0.2.0-preview.58*.
     - ✅ **`long`/`ulong` agora são exatos**: compilados para **BigInt** do JS pelo helper compatível `long`.
       `9007199254740993L + 1L` é `9007199254740994` (um número JS comum arredondaria para `…992`). Literais
       viram BigInt (`5L` → `5n`); operandos de aritmética/comparação são embrulhados em `long()` (que coage
@@ -207,7 +218,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
    esses sob um único namespace **`$eq`** (organizado por domínio), trazido com **um import por
    módulo**, `import { $eq } from "@equantic/runtime"` (resolvido pelo import map da página), em vez
    de N imports soltos de helpers, e `$eq.*` nunca pode colidir com um identificador do usuário no escopo gerado:
-   - `$eq.num`: `dec` (Decimal exato), `long` (Int64 via BigInt)
+   - `$eq.num`: `dec` (Decimal exato), `decParse`/`decTryParse`/`decConvert` (um decimal de texto ou de `Convert`), `decFromDouble`/`decFromSingle` (um número binário em decimal), `long` (Int64 via BigInt), `double`/`single` (o texto de um número)
    - `$eq.math`: `round` (arredondamento bancário)
    - `$eq.text`: `format` (formatação de número/string), `stringBuilder`
    - `$eq.time`: `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
@@ -239,7 +250,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
 | :--- | :----: | :--- |
 | Aritmética / bitwise / comparação | ✅ | a divisão inteira trunca; `%`, deslocamentos, `& | ^ ~` nativos; `checked(expr)` lança `OverflowException`, `unchecked(expr)` dá a volta em 32 bits (`\| 0`/`>>> 0`). Estouro de int no contexto padrão **não** dá a volta (float64 do JS). |
 | `Math.*` / `MathF.*` | ✅ | a mesma tabela de `double.*` / `float.*`, com as composições do próprio .NET; o `Round` é o do .NET (meio exato, todo modo) |
-| `decimal` | ✅ | exato via `Decimal` (literais + `+ - * / == != < > <= >=`) |
+| `decimal` | ✅ | exato via `Decimal` (literais + `+ - * / == != < > <= >=`); `decimal.Parse`/`TryParse` pela gramática e pelo arredondamento do .NET, o `NumberStyles` que a chamada indica incluído; `Convert.ToDecimal` e os casts de `double`/`float` com os 15 e 7 dígitos do .NET |
 | Constantes numéricas | ✅ | `int.MaxValue`, `double.Epsilon`, … → literais |
 | Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |
 | Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` cientes de `StringComparison` (Ordinal + IgnoreCase). Ordenação sensível à cultura (`CompareTo`) está fora de escopo. |

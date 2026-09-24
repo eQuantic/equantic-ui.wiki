@@ -843,9 +843,9 @@ stringManipulation() {
     const text = "  Hello World  ";
 
     // Aparando
-    const trimmed = text.trim();
-    const leftTrim = text.trimStart();
-    const rightTrim = text.trimEnd();
+    const trimmed = $eq.text.trim(text);
+    const leftTrim = $eq.text.trimStart(text);
+    const rightTrim = $eq.text.trimEnd(text);
 
     // Conversão de caixa
     const upper = text.toUpperCase();
@@ -854,6 +854,8 @@ stringManipulation() {
     const lowerInv = text.toLowerCase();
 
     // Encadeando
-    const clean = text.trim().toLowerCase().replaceAll("world", "everyone");
+    const clean = $eq.text.trim(text).toLowerCase().replaceAll("world", "everyone");
 }
 ```
+
+Aparar passa pelo runtime porque o `trim` do JavaScript é um conjunto diferente do do .NET: deixa o U+0085 NEXT LINE, que o .NET apara, e leva o U+FEFF, que o .NET mantém. `char.IsWhiteSpace`, `string.IsNullOrWhiteSpace` e um `Split()` sem separador leem a mesma lista, por isso um texto se apara, se parte e se tokeniza igual dos dois lados (*Desde 0.2.0-preview.58*).

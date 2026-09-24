@@ -836,9 +836,9 @@ stringManipulation() {
     const text = "  Hello World  ";
 
     // Trimming
-    const trimmed = text.trim();
-    const leftTrim = text.trimStart();
-    const rightTrim = text.trimEnd();
+    const trimmed = $eq.text.trim(text);
+    const leftTrim = $eq.text.trimStart(text);
+    const rightTrim = $eq.text.trimEnd(text);
 
     // Case conversion
     const upper = text.toUpperCase();
@@ -847,6 +847,8 @@ stringManipulation() {
     const lowerInv = text.toLowerCase();
 
     // Chaining
-    const clean = text.trim().toLowerCase().replaceAll("world", "everyone");
+    const clean = $eq.text.trim(text).toLowerCase().replaceAll("world", "everyone");
 }
 ```
+
+Trimming goes through the runtime because JavaScript's `trim` is a different set from .NET's: it leaves U+0085 NEXT LINE, which .NET trims, and takes U+FEFF, which .NET keeps. `char.IsWhiteSpace`, `string.IsNullOrWhiteSpace` and a bare `Split()` read the same list, so a text trims, splits and tokenizes alike on both sides (*Since 0.2.0-preview.58*).

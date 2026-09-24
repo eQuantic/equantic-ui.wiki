@@ -138,7 +138,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **Modern C# Operators**: Support for modern C# operators and keywords
   - **Null-coalescing assignment**: `x ??= value` → `x ?? (x = value)` - Assign only if null/undefined
   - **nameof operator**: `nameof(variable)` → `'variable'` - Get name as string at compile time
-  - **default keyword**: `default(int)` → `0`, `default(string)` → `null`, `default` → `undefined` - Get default value for type
+  - **default keyword**: `default(T)` and the `default` literal are the type's default, the literal's type being the one C# converts it to: `default(int)` → `0`, `default(long)` → `0n`, `default(int?)` → `null`, `int x = default` → `0` (*Since 0.2.0-preview.58*)
 
 ---
 
@@ -253,6 +253,15 @@ takes the same default: an `int` is 0, a `bool` false, a `long` 0n, and an ENUM 
 member — which is a member-NAME string on this side, so a field left unset would otherwise render
 nothing at all. One table answers for both, by symbol, so a type reached through an alias
 (`using Amount = decimal;`) is not a different answer from the type itself.
+
+The same table fills a sized array, `new T[n]`, and answers `default(T)` and the `default` literal,
+whose type is the one C# converts it to: a local's, a parameter's, the other arm's of a conditional.
+A struct element is a zero instance of its own, since `fill` would share one object across every
+slot, and the time and identity twins (`DateTime`, `TimeSpan`, `DateOnly`, `TimeOnly`,
+`DateTimeOffset`, `Guid`) start at their `MinValue`, `Zero` or `Empty`. A struct whose hand-written
+twin cannot build its zero keeps the twin's own default in a `default` literal: `undefined`, which
+the twin's constructor turns into its default, where `null` would bypass it.
+*Since 0.2.0-preview.58*.
 
 ### A second OrderBy restarts the ordering
 
@@ -791,11 +800,11 @@ demonstrateModernOperators() {
     let count = 0;
     let text = null;
     let flag = false;
-    let date = null;
+    let date = $eq.time.dateTime.minValue();
 
     // default literal
-    let number = undefined;
-    this.processData(undefined);
+    let number = 0;
+    this.processData(0);
 }
 
 processData(value = 0) {

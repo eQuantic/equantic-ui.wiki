@@ -138,7 +138,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
 - **Operadores modernos do C#**: suporte aos operadores e palavras-chave modernos
   - **Atribuição null-coalescing**: `x ??= value` → `x ?? (x = value)` - atribui só se for nulo/indefinido
   - **Operador nameof**: `nameof(variable)` → `'variable'` - pega o nome como string em tempo de compilação
-  - **Palavra-chave default**: `default(int)` → `0`, `default(string)` → `null`, `default` → `undefined` - pega o valor padrão do tipo
+  - **Palavra-chave default**: `default(T)` e o literal `default` são o default do tipo, e o tipo do literal é aquele para o qual o C# o converte: `default(int)` → `0`, `default(long)` → `0n`, `default(int?)` → `null`, `int x = default` → `0` (*Desde 0.2.0-preview.58*)
 
 ---
 
@@ -256,6 +256,15 @@ o mesmo default: um `int` é 0, um `bool` false, um `long` 0n, e um ENUM o seu m
 que deste lado é uma string com o NOME do membro, portanto um campo por definir renderizaria nada.
 Uma tabela só responde pelos dois casos, por símbolo, para que um tipo alcançado por alias
 (`using Amount = decimal;`) não tenha resposta diferente do próprio tipo.
+
+A mesma tabela preenche um array dimensionado, `new T[n]`, e responde `default(T)` e o literal
+`default`, cujo tipo é aquele para o qual o C# o converte: o de uma variável local, o de um
+parâmetro, o do outro braço de uma condicional. Um elemento struct é uma instância zero própria,
+porque `fill` compartilharia um objeto por todos os slots, e os twins de tempo e de identidade
+(`DateTime`, `TimeSpan`, `DateOnly`, `TimeOnly`, `DateTimeOffset`, `Guid`) começam no seu
+`MinValue`, `Zero` ou `Empty`. Um struct cujo twin escrito à mão não sabe construir o seu zero
+mantém o default do próprio twin num literal `default`: `undefined`, que o construtor do twin
+transforma no seu default, onde `null` o contornaria. *Desde 0.2.0-preview.58*.
 
 ### Um segundo OrderBy reinicia a ordenação
 
@@ -798,11 +807,11 @@ demonstrateModernOperators() {
     let count = 0;
     let text = null;
     let flag = false;
-    let date = null;
+    let date = $eq.time.dateTime.minValue();
 
     // Literal default
-    let number = undefined;
-    this.processData(undefined);
+    let number = 0;
+    this.processData(0);
 }
 
 processData(value = 0) {

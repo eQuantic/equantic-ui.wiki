@@ -4,10 +4,13 @@
 
 The SDK ships the **model of a code editor**, not just a syntax-highlighted box: a document made of
 lines, an incremental highlighter, an undo history that thinks in words, and a controller whose
-methods are the commands an IDE puts on its menus. Everything on this page lives in
-`eQuantic.UI.Primitives`, pure logic with zero dependencies and **no pixels**, which is what lets an
-app built on it unit-test its own editing commands without a screen, and what lets the same editor
-run as GPU pixels on native and as DOM on the web.
+methods are the commands an IDE puts on its menus. The model lives in `eQuantic.UI.Code`, an
+assembly of its own between Primitives and Components that the SDK brings with them: pure logic
+with **no pixels**, which is what lets an app built on it unit-test its own editing commands without
+a screen, and what lets the same editor run as GPU pixels on native and as DOM on the web.
+Primitives keeps only the `CodeSurface` node and the protocol a realizer talks to the editor through
+(`ICodeSurfaceModel`), so a realizer knows nothing about the engine and the engine nothing about any
+realizer.
 
 > **Why a model layer at all?** Because "an editor" is 90% arithmetic: which column a caret lands
 > on after ↓ through a short line, what Backspace does inside indentation, which brace matches
@@ -19,8 +22,8 @@ run as GPU pixels on native and as DOM on the web.
 ## One grid, and a caret you can see
 
 The caret and the selection band are placed by arithmetic (`contentTop + line × lineHeight`,
-`contentLeft + column × columnWidth`), which only works while EVERY part of the editor agrees on
-those numbers. Three rules keep them agreeing, each of them a bug that shipped once:
+`contentLeft + cell × columnWidth`), which only works while EVERY part of the editor agrees on
+those numbers. Four rules keep them agreeing, each of them a bug that shipped once:
 
 - **One measurement.** `CodeEditor` measures the grid and hands it to `CodeBlock` (`Metrics`), which
   never measures its own. Two measurements drift the moment the two halves are built with contexts
@@ -31,6 +34,10 @@ those numbers. Three rules keep them agreeing, each of them a bug that shipped o
   500ms per phase, the same the native host blinks from its own clock.
 - **Measure with a font CSS can parse.** `FontWeight` lowers to a member name; a canvas given
   `regular 11.5px …` keeps `10px sans-serif` and answers with a proportional advance, silently.
+- **One map from a column to its cell** (`CodeLineCells`). A document column counts UTF-16 units and
+  the grid counts cells, and the two part at a tab, a wide character or an emoji. The caret, the
+  selection, the click, the arrows, Backspace and the drawing all read the same map: see
+  [Columns are not cells](#columns-are-not-cells).
 
 
 ## The pieces
@@ -43,6 +50,8 @@ those numbers. Three rules keep them agreeing, each of them a bug that shipped o
 | `CodeHighlighter` | The colours of a document, kept up to date **incrementally**. |
 | `CodeHistory` | Undo/redo that coalesces a run of typing into one step. |
 | `CodeEditorController` | Every editing command, on a document and a selection: the editor minus the pixels. |
+| `CodeLineCells` | Where one line lands on the grid: the cell each text element begins at, and the line's width in cells. |
+| `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint). In Primitives, beside `CodeSurface`. |
 
 ---
 
@@ -89,10 +98,10 @@ int Tokenize(string line, int state, List<CodeToken> into);
 ```
 
 That shape is what makes re-colouring a keystroke cheap, and it is the only way a construct that
-spans lines can work at all: a block comment, a C# verbatim string, a JS template literal, a Python
-docstring. Token kinds are a small closed set (`Keyword`, `Type`, `String`, `Number`, `Comment`,
-`Operator`, `Punctuation`, `Function`, `Attribute`, `Property`, `Constant`, `Plain`), because a
-design system has one palette for code.
+spans lines can work at all: a block comment, a C# verbatim or raw string (`@"…"`, `"""…"""`,
+interpolated or not), a JS template literal, a Python docstring. Token kinds are a small closed set
+(`Keyword`, `Type`, `String`, `Number`, `Comment`, `Operator`, `Punctuation`, `Function`,
+`Attribute`, `Property`, `Constant`, `Plain`), because a design system has one palette for code.
 
 Each language also declares its **rules**, and every behaviour is built from them:
 
@@ -150,12 +159,17 @@ editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
   steps over it instead of doubling it; deleting the opening half takes the closer with it; a quote
   inside a word stays an apostrophe (`don't`).
 - **Indentation**: a new line inherits the current indent and gains a level after `{`; Enter
-  between `{}` opens the block and drops the closer to its own line; Backspace in leading whitespace
-  removes a whole step; Tab goes to the **next stop**, not a fixed number of spaces.
+  between `{}` opens the block and drops the closer to its own line; a closing bracket typed where
+  only indentation stands before it steps back one level, to the block it closes; Backspace in
+  leading whitespace removes a whole step; Tab goes to the **next stop**, not a fixed number of
+  spaces.
+- **A selection survives its edit**: Tab, `⇧`Tab and `⌘/` leave the lines they indented or
+  commented selected, so pressing again does the same again.
 - **Movement**: a run of ↓ through ragged lines remembers the column it started from; word steps
   stop where a reader would; a plain → collapses a selection to its edge.
-- **Undo**: a run of typing is **one** step; moving the caret ends the run; a new edit kills the
-  redo branch.
+- **Undo**: a run of typing is **one** step; moving the caret ends the run; typing over a
+  selection is one step with what replaced it, and a paste is a step of its own; a new edit kills
+  the redo branch.
 
 ### Events
 
@@ -250,6 +264,7 @@ keyboard.
 ```csharp
 new CodeEditor(source, "csharp")
 {
+    Height = SizeValue.Fill,        // as tall as its place: an IDE's pane
     OnChanged = text => _dirty = true,
     OnSelectionChanged = range => _status = $"Ln {range.Focus.Line + 1}, Col {range.Focus.Column + 1}",
     Autofocus = true,
@@ -261,40 +276,91 @@ The component owns a `CodeEditorController` and hands it to a `CodeSurface` node
 for `editor.Editor` to run commands nobody typed (a formatter, a rename, a language server's edit),
 and they undo like anything else, because they go through the same primitive.
 
-### One keymap, two surfaces
+`OnChanged` is raised for an edit and `OnSelectionChanged` for a move, each only when its own
+thing changed: an arrow is not an edit, and a status bar listens to the second. Both were raised
+together for anything the surface did, so an app that re-read the document on every change did it
+for every arrow.
 
-`CodeKeymap.Handle(editor, key, modifiers, clipboard)` is where a key NAME becomes a command. It is
-plain C#, so it transpiles with everything else and both surfaces call the same function: the
-macOS host from its `keyDown`, the browser from its `keydown`. Nothing about what ⌥← or ⇧Tab means
-is decided in a realizer.
+### One keymap, two surfaces, two traditions
 
-| Key | What it does |
-|---|---|
-| ←→↑↓ | character / line; `⌥` steps by word, `⌘` goes to the line's edge |
-| `⌘↑` `⌘↓` `⌘Home` `⌘End` | the whole document |
-| `⇧` + any of them | extends from the anchor |
-| Enter | new line, inheriting the indentation (one level more after `{`) |
-| Tab / `⇧`Tab | indent / outdent: the selection, or to the next tab stop |
-| Backspace / Delete | a character; `⌥` takes the word; leading whitespace goes a whole step |
-| `⌘Z` / `⇧⌘Z` | undo / redo, coalescing a run of typing into one thing |
-| `⌘A` `⌘C` `⌘X` `⌘V` | select all, copy, cut, paste; copy with no selection takes the line |
-| `⌘/` | toggle line comment (nothing in a language that has none) |
-| Escape | LEAVES the editor; one that traps Escape is one you cannot get out of |
+`CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` is where a key NAME becomes a
+command. It is plain C#, so it transpiles with everything else and both surfaces call the same
+function: a Photon host from its key event, the browser from its `keydown`. Nothing about what ⌥← or
+⇧Tab means is decided in a realizer.
 
-Typed characters do not go through the keymap: what a keystroke produces is the platform's business
-(a dead key, an input method, "á" from three events), so text arrives as a string and goes to
-`Type`, where auto-closing pairs and the step-over-the-closer rule live.
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
+It speaks both keyboard traditions, because they disagree on exactly the keys an editor lives on:
+⌘← is "line start" on a Mac and Ctrl+← is "one word back" everywhere else. The host says which one
+its users live in (`KeyboardConvention.Apple` on macOS and iPadOS, `Standard` everywhere else), and
+`KeyModifiers.Command` is ⌘ on the one and Ctrl on the other. A keymap that knew only Apple's had
+Windows and Linux users jumping to the start of the line every time they meant to step over a word.
+
+| Key | Apple | Standard |
+|---|---|---|
+| ← → | a character; `⌥` a word; `⌘` the line's edge | a character; Ctrl a word |
+| ↑ ↓ | a line; `⌘` the document's edge | a line (Ctrl+↑ and Ctrl+↓ scroll a view, and are left to the host) |
+| Home / End | the line's edge; `⌘` the document's | the line's edge; Ctrl the document's |
+| PageUp / PageDown | a page | a page |
+| `⇧` + any of them | extends from the anchor | extends from the anchor |
+| Enter | a new line, inheriting the indentation (one level more after `{`) | the same |
+| Tab / `⇧`Tab | indent / outdent: the selection, or to the next tab stop | the same |
+| Backspace / Delete | a character; `⌥` a word; `⌘`⌫ the line up to the caret; leading whitespace goes a whole step | a character; Ctrl a word |
+| undo / redo | `⌘Z` / `⇧⌘Z`, and `⌘Y` | Ctrl+Z / Ctrl+Shift+Z, and Ctrl+Y |
+| select all, copy, cut, paste | `⌘A` `⌘C` `⌘X` `⌘V`; a copy with nothing selected takes the line | Ctrl+A, C, X, V, the same |
+| comment | `⌘/` toggles line comments (nothing in a language that has none) | Ctrl+/ |
+| Escape | releases Tab (below) | the same |
+
+**Tab is the editor's, and Escape gives it back.** An editor takes Tab, which is the point, and a
+keyboard user must still be able to leave it. Escape releases the trap, so the next Tab moves focus
+on instead of indenting, and any other key sets it again. Escape itself is left unclaimed, so it
+still means what it means around the editor (it closes the dialog the editor sits in), and on
+Photon it also takes the keyboard out of the editor. A read-only editor never takes Tab at all.
+
+**Text comes from the platform, never from a key.** What a keystroke produces is the platform's
+business (a dead key, an input method, AltGr on a European layout, dictation, "á" from three
+events), so text arrives as a string and goes to `HandleText`, where auto-closing pairs and the
+step-over-the-closer rule live. An input method's composition is IN the document while it is being
+built, underlined in the code's own ink, and commits as one edit; cancelling it leaves the document
+as it was. The clipboard is the platform's too: on the web the copy keys are left to the browser's
+own copy, cut and paste events, which carry the text, so a paste from another application lands.
 
 ### Geometry is arithmetic
 
-The face is monospaced, so a (line, column) IS
-`(contentTop + line × lineHeight, contentLeft + column × columnWidth)`, and a caret repaints on
+The face is monospaced, so a (line, cell) IS
+`(contentTop + line × lineHeight, contentLeft + cell × columnWidth)`, and a caret repaints on
 every keystroke without measuring anything or re-laying-out. Both realizers use the same numbers,
 and `CodeBlock.MetricsFor` is the single place they come from; two independent calculations would
-drift by a pixel and then by a character.
+drift by a pixel and then by a character. The engine does the arithmetic (`editor.Grid` holds the
+metrics), so a realizer paints rectangles it is handed and never turns a column into pixels.
 
 A selection is one BAND PER LINE, never one rectangle over the range: a single rectangle would
-cover the indentation of lines the range never touched.
+cover the indentation of lines the range never touched. The component draws the bands under the
+text, in the code's own layers, so they look the same on every target; a realizer paints only the
+carets, which have to blink.
+
+### Columns are not cells
+
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="class CodeLineCells" src="src/eQuantic.UI.Code" -->
+
+A document COLUMN is an offset in the line's UTF-16 text, and a CELL is one advance of the mono face
+on screen. They are the same number only while every character is one unit long and one cell wide,
+and three things are not:
+
+- **A tab** runs to the next stop, a multiple of the language's indent width: with stops of 4,
+  `\tx` puts `x` in cell 4.
+- **A wide character** (East Asian wide or fullwidth, and an emoji) takes two cells.
+- **A text element** (an extended grapheme cluster: 👍🏽, a flag, `e` with a combining accent) is
+  never split: its marks, joiners, modifiers and the second half of a surrogate pair take no cell of
+  their own, and no caret stops inside it.
+
+`CodeLineCells` is the one map from each to the other, and everything reads it: the caret and the
+selection are placed through it, the block draws the cells it names, a click is its inverse (a point
+in the left half of a tab lands before it, in the right half after it), the arrows and Backspace
+step by element, and word steps and double clicks select whole elements. On the web the elements
+come from `Intl.Segmenter`, which splits text as .NET's `StringInfo` does. Which characters are
+wide is a table the engine keeps, and it is compared, on both sides and for every code point, with
+the terminal convention the SDK's embedded Bun follows (`CellWidthOracleTests`).
 
 ### One coordinate space
 
@@ -304,12 +370,22 @@ The marks are drawn against the SURFACE that holds them, so nothing may scroll i
 viewport lives OUTSIDE `CodeSurface` (the editor builds it), and the surface travels with the code:
 
 ```
-Box (the slab, clipped)
- └ ScrollView (vertical, when MaxHeight caps it)
-    └ ScrollView (horizontal)
-       └ CodeSurface          ← moves with the code, so the marks do
-          └ CodeBlock         ← Standalone = false: bare content, no slab, no viewport
+Stack (the layers, always there)
+ ├ Box (the slab, clipped)
+ │  └ ScrollView (vertical, when the editor is bounded)
+ │     └ Row
+ │        ├ the gutter      ← beside the sideways scroll, inside the vertical one
+ │        └ ScrollView (horizontal)
+ │           └ CodeSurface  ← moves with the code, so the marks do
+ │              └ CodeBlock ← Standalone = false: bare content, no slab, no viewport
+ ├ the corner (the caption)
+ └ the find bar, while it is open
 ```
+
+The code is the FIRST layer whether or not anything is over it. Opening find used to wrap the code
+in a `Stack` it did not have before, and a surface that moves in the tree is a new surface to every
+host: the scroll went back to the top, "next" revealed nothing, and on Photon the keyboard pointed at
+a path nothing had any more.
 
 Getting this wrong is not subtle once you look for it, and is invisible until you do: a block that
 scrolls INSIDE the surface puts the code in one space and the caret in another. Scroll a long line
@@ -373,12 +449,23 @@ padding inside the scroll slides away, and the digits ended up touching the firs
 
 ### Find
 
-`⌘F` opens a bar over the top-right corner, over and not above: code that jumps when you open find
-has lost the line you were looking at. Every match is washed and the CURRENT one is outlined,
-because "next match" that moves something invisible has told you nothing. Enter and the chevrons
-step through; the count reads `3/17`.
+`⌘F` (Ctrl+F) opens a bar over the top-right corner, over and not above: code that jumps when you
+open find has lost the line you were looking at. Every match is washed and the CURRENT one is
+outlined, because "next match" that moves something invisible has told you nothing.
 
-An IDE with its own find UI skips all of it and sets `Search` / `SearchMatchCase` directly.
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
+
+- **The field takes the keyboard** when the bar opens, and keeps it: Enter and the chevrons step
+  through the matches, and the count reads `3/17`. It counts what ITS field looks for, so an empty
+  field shows no count.
+- **A step selects the match**, which reveals it, and the app hears the move on
+  `OnSelectionChanged`, as it does when a key moves the caret.
+- **Escape closes the bar** wherever the keyboard is, in the bar or in the code, and gives the
+  keyboard back to the code.
+- The close button is named in the interface's language (`SdkStrings.CloseFind`).
+
+An IDE with its own find UI skips all of it and sets `Search` / `SearchMatchCase` directly: its
+matches are marked while the editor's own bar is closed or its field empty.
 
 ### Brackets
 
@@ -406,9 +493,25 @@ tokens do: a light-mode token over dark code reads as a rendering fault.
 
 ### Virtualization
 
-A `CodeEditor` with a `MaxHeight` builds only the lines the viewport can show, plus a margin either
-side so a scroll of one line builds nothing. Above and below the window sits one spacer each, so the
-content is still as tall as the file and the scrollbar tells the truth.
+A BOUNDED `CodeEditor` builds only the lines the viewport can show, plus a margin either side so a
+scroll of one line builds nothing. Above and below the window sits one spacer each, so the content is
+still as tall as the file and the scrollbar tells the truth.
+
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+`Height` says how tall the editor is. `Hug`, the default, is as tall as the code, up to `MaxHeight`
+when one is set; `Fill` takes the height its place gives it, which is how an IDE's pane uses it; and
+a fixed height is that many dp. Anything but an uncapped `Hug` is bounded, and a bounded editor with a
+`MaxHeight` takes its place's height up to the cap. Without a bound there is no viewport and no
+window: every keystroke built every line, 100 to 213 ms per key on a 3000-line file.
+
+`Fill` follows the layout rule: in a parent with no bound of its own, a page that scrolls for
+instance, it is as tall as the code, on both targets. Give it a place with a height.
+
+Everything else a build draws is windowed with the lines: the selection's bands, the matches of a
+search (found once per search, not per build) and every other mark are made for the lines in view
+only, and the widest line, which sets the code's width, is measured once per document. A scroll step
+over 50,000 lines with everything selected and a search on went from 81 ms to 3.
 
 Both numbers come from layout, through two new channels on `ScrollView`:
 
@@ -422,19 +525,63 @@ new ScrollView(content)
 
 They are the out channel to `Offset`'s in channel, and they are what makes any long list possible:
 without them the offset lives in the host and no component can ask. The first frame has neither and
-builds everything, which is right for a snippet; the second knows both and narrows.
+builds everything, which is right for a snippet; the second knows both and narrows. On the web the
+viewport is measured once the render has been written, and again whenever it changes size with no
+render at all (the window resized, a splitter dragged), so a `Fill` editor in a pane that grew builds
+the rows the pane now shows.
+
+### Asking for the keyboard
+
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="FocusVersion" src="src/eQuantic.UI.Primitives" -->
+
+An IDE puts the keyboard back in the code after a panel over it closes, or when a file opens:
+
+```csharp
+editor.Editor.RequestFocus();
+```
+
+The request belongs to the MODEL (`ICodeSurfaceModel.FocusVersion`), so whichever host draws the
+surface honours it, once: a request made before the first frame is honoured when the surface is
+drawn, and one already honoured is not honoured again when the surface is drawn somewhere else. The
+editor's own find bar uses it as it closes.
+
+`Autofocus` is honoured once per MOUNT, as a browser does: a field or an editor that appears takes the
+keyboard from whatever held it, because it appeared because someone opened it, and one that leaves
+and comes back asks again.
+
+### On a server-rendered page
+
+*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="UNMEASURED_MARK" src="src/eQuantic.UI.Runtime" -->
+
+The server writes the surface (the code, its carets and its input), but it has no fonts: it measures
+every string as 0 wide. A component whose own `Build` measured text on the server is marked
+(`data-eq-unmeasured`), and hydration draws that subtree again on the client instead of adopting
+markup built on widths nobody measured. The gutter of a code block on a server-rendered page is as
+wide as its numbers because of it.
 
 ## The web half
 
-`CodeSurface` lowers to a focusable `div` with the caret and the selection bands as absolutely
-positioned children, and its `keydown` calls the SAME `CodeKeymap.Handle` the macOS host calls. The
-controller, the document, the tokenizers and the undo history underneath it are eqc output from the
-same C#. Nothing in the browser path reimplements an editor behaviour, which is the only way the
-two targets cannot drift.
+`CodeSurface` lowers to a `div` with the carets as absolutely positioned children and a TEXTAREA at
+the primary caret. Every behaviour is the engine's, called through `ICodeSurfaceModel`: the
+controller, the document, the tokenizers and the undo history are eqc output from the same C#, and
+nothing in the browser path reimplements an editor behaviour, which is the only way the two targets
+cannot drift.
 
-`code-editor.spec.ts` drives the surface the way a browser does: a keydown with modifier flags, a
-pointerdown with client coordinates. It is the write-once proof for the editor: every behaviour
-the native host asserts is exercised on the web path too.
+- **`keydown`** carries only what the keymap CLAIMS as a command. A key an app's `Shortcut` claimed
+  reaches no element's own handler, as on Photon.
+- **Text arrives as input**, never from `keydown`: `beforeinput` for typing, dead keys, AltGr and
+  dictation; the composition events for an input method, whose text is drawn in the document while
+  it is built and commits once; and the clipboard's own `copy`, `cut` and `paste` events. A surface
+  that read characters off `keydown` lost every one of those.
+- **The pointer** is mapped by the engine: a press, a drag that extends the selection, Shift+click,
+  double and triple click (the count comes from the press, which Chrome reports as 0 on
+  `pointerdown` and only counts on `mousedown`).
+- **The surface is found by its path** (`data-eq-code`) whenever something has to happen after the
+  render (a reveal, a focus request), because the element a handler ran on is replaced by it.
+
+`code-editor.spec.ts` drives the surface the way a browser does: a keydown with modifier flags, an
+input event, a pointerdown with client coordinates. It is the write-once proof for the editor: every
+behaviour the native host asserts is exercised on the web path too.
 
 ## What the editor includes
 
@@ -453,9 +600,17 @@ the native host asserts is exercised on the web path too.
 | The web surface, driven by its own spec (`code-editor.spec.ts`) | ✅ |
 | Find (⌘F), bracket matching, ranged decorations | ✅ |
 | Virtualization: a window over the lines, both numbers from layout | ✅ |
+| Both keyboard traditions (`KeyboardConvention`), and Escape releasing Tab | ✅ |
+| Text from the platform: input methods, dead keys, the clipboard's own events | ✅ |
+| Columns mapped to cells: tabs, wide characters, text elements whole (`CodeLineCells`) | ✅ |
+| `Height`: Hug, Fill or fixed, with everything drawn windowed to the lines in view | ✅ |
+| Focus requests (`RequestFocus`) and `Autofocus` once per mount | ✅ |
+| Server rendering: the surface written by the server, redrawn where it could not measure | ✅ |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
-(`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`).
+(`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
+`CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`), and the width table on
+both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.
 

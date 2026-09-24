@@ -200,8 +200,9 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       `string.Format` placeholder aligns (`{0,5}`, `{0,-5}`), a null in an aligned hole is padded,
       and a params array passed whole, a `string[]` or a collection expression included, is its
       values. `string.Format`'s provider follows the policy `ToString` has:
-      `CultureInfo.InvariantCulture` formats invariantly, `CultureInfo.CurrentCulture` or a null as a
-      call with none does, and any other is EQ2108. A bool's `ToString()` is `True` or `False`. One
+      `CultureInfo.InvariantCulture` formats invariantly, a date's patterns and the generic `¤` of a
+      currency included, `CultureInfo.CurrentCulture` or a null as a call with none does, and any
+      other is EQ2108. A bool's `ToString()` is `True` or `False`. One
       limit: a float boxed in an `object` the compiler cannot see through (`object o = 0.1f; $"{o}"`,
       or an `object[]` built at run time) is the plain number underneath. *Since 0.2.0-preview.58*.
     - ✅ **`long`/`ulong` are now exact**: compiled to JS **BigInt** via the `long` compat helper.

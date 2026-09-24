@@ -202,8 +202,9 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       marcador de `string.Format` alinha (`{0,5}`, `{0,-5}`), um nulo num espaço alinhado é
       preenchido, e um array params passado inteiro, um `string[]` ou uma collection expression
       incluídos, são os seus valores. O provider do `string.Format` segue a política do `ToString`:
-      `CultureInfo.InvariantCulture` formata de forma invariante, `CultureInfo.CurrentCulture` ou um
-      nulo como uma chamada sem provider, e qualquer outro é EQ2108. O `ToString()` de um bool é
+      `CultureInfo.InvariantCulture` formata de forma invariante, os padrões de data e o `¤` genérico
+      da moeda incluídos, `CultureInfo.CurrentCulture` ou um nulo como uma chamada sem provider, e
+      qualquer outro é EQ2108. O `ToString()` de um bool é
       `True` ou `False`. Um limite: um float encaixotado num `object` que o compilador não enxerga
       (`object o = 0.1f; $"{o}"`, ou um `object[]` montado em tempo de execução) é o número simples
       por baixo. *Desde 0.2.0-preview.58*.

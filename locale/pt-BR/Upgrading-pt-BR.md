@@ -13,6 +13,93 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.58
+
+**O que ficou mais simples.** O C# que uma página roda no browser responde o que o .NET responde: o
+texto de um número nos dois sentidos, uma divisão por zero, os operadores de um nullable, a precisão
+de um float, o default de um valor, uma chave ausente num dicionário. O editor de código ganha um motor próprio e recebe a
+entrada do jeito que cada plataforma a entrega, e um app publicado deixa de levar o C# dentro dos
+source maps.
+
+### Os tipos do editor de código foram para `eQuantic.UI.Code`
+
+```csharp
+using eQuantic.UI.Primitives;   // CodeDocument, CodeEditorController, CSharpLanguage… não estão mais aqui
+using eQuantic.UI.Code;         // acrescente este
+```
+
+Trinta e cinco tipos: o documento, o controlador, posições e intervalos, o realçador, o histórico e o
+keymap, as linguagens e as interfaces de provedor. A assembly chega junto com
+`eQuantic.UI.Components`, então o csproj não muda. `CodeSurface` recebe um `ICodeSurfaceModel` onde
+recebia um `CodeEditorController`, o que só afeta um host que monta a superfície ele mesmo.
+
+### `ListDetail` recebe builders
+
+```csharp
+ListDetail(list: Inbox(), detail: Message())               // não compila mais
+ListDetail(list: () => Inbox(), detail: () => Message())
+```
+
+Cada forma constrói a sua própria cópia dos painéis, então nenhum é montado duas vezes.
+
+### `StyleClass` e o resto de `eQuantic.UI.Web.Styling` não existem mais
+
+`StyleClass`, `Spacing`, `Breakpoint` e `[CompileTimeEvaluate]`, junto com `StyleClass` e
+`StyleClasses` em `HtmlElement` e `IComponent`. Um `StyleClass` acrescentava um nome de classe que
+nenhuma folha de estilo definia, então nada do que ele fazia se perde: estilize um elemento da saída
+de escape com `HtmlStyle` ou `ClassBuilder`.
+
+### Treze ícones adotaram o nome do upstream
+
+| era | é |
+|---|---|
+| `LucideIcons.Trash2` | `LucideIcons.Trash` |
+| `LucideIcons.Building2` | `LucideIcons.BuildingComplex` |
+| `LucideIcons.History` | `LucideIcons.RotateCcwClock` |
+| `TablerIcons.BrandKakoTalk` | `TablerIcons.BrandKakaoTalk` |
+| `TablerIcons.CurrencyRubel` | `TablerIcons.CurrencyRuble` |
+| `TablerIcons.Foodsteps` | `TablerIcons.Footsteps` |
+| `TablerIcons.GenderTrasvesti` | `TablerIcons.GenderTravesti` |
+| `TablerIcons.Ikosaedr` | `TablerIcons.Icosahedron` |
+| `TablerIcons.MoodConfuzed`, `MoodConfuzedFilled` | `TablerIcons.MoodConfused`, `MoodConfusedFilled` |
+| `TablerIcons.SportBillard` | `TablerIcons.SportBilliard` |
+| `TablerIcons.BrandAdobeAfterEffect` | `TablerIcons.BrandAdobeAfterEffects` |
+| `TablerIcons.Physotherapist` | `TablerIcons.Physiotherapist` |
+
+Cada um é o mesmo desenho. O próprio `LucideIcons.Trash` agora desenha o que o `Trash2` desenhava, o
+cesto com duas linhas, e nenhum erro de compilação avisa.
+
+### Um app publicado não escreve source maps
+
+Não é erro de compilação. Um build Release não escreve nenhum e um publish nunca leva um. Um build
+Debug os escreve com o C#, para o depurador do browser. Um relator de erros que envia os mapas ele
+mesmo define `<EQuanticSourceMaps>external</EQuanticSourceMaps>`, que os escreve sem o C#. Até aqui
+todo app publicado levava o C# dos seus componentes nos mapas, corpos de `[ServerAction]` incluídos.
+
+### `equantic.css` não é mais escrito
+
+Um app que ligava `/_equantic/equantic.css` pelo `ConfigureHtmlShell` remove o link: a folha gerada
+já vai inline.
+
+### O browser responde como o .NET, exceções incluídas
+
+Não é erro de compilação, e é o que mais provavelmente aparece numa página rodando: código que se
+apoiava na resposta do JavaScript recebe a do .NET.
+
+- `int.Parse("12abc")` lança `FormatException` onde respondia 12, e um `TryParse` que falha deixa 0,
+  não `NaN`.
+- Uma divisão inteira ou um resto por zero lança `DivideByZeroException` onde a página mostrava
+  `Infinity` ou `NaN`.
+- `x += 1` num `int?` nulo continua nulo onde virava 1.
+- Uma chave ausente num `SortedDictionary`, num `SortedList` ou num `Dictionary` com chave de valor
+  lança `KeyNotFoundException`, e um `TryGetValue` que não acha escreve `default`.
+- `true.ToString()` é `True`.
+- `int x = default` é 0 e `new long[3]` guarda longs, onde eram `undefined` e números comuns, e um
+  filtro escrito `o.Status != default(OrderStatus)` compara com o zero do enum, onde todo item
+  passava.
+
+---
+
 ## Para 0.2.0-preview.57
 
 **O que ficou mais simples.** Um componente pode ser escrito sobre uma base sua, e um componente que

@@ -13,6 +13,91 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.58
+
+**What got simpler.** The C# a page runs in the browser answers what .NET answers: a number's text
+in both directions, a division by zero, a nullable's operators, a float's precision, a value's
+default, a dictionary's miss. The code editor gets an engine of its own and takes its input the way each platform gives it,
+and a published app no longer ships its C# inside its source maps.
+
+### The code editor's types moved to `eQuantic.UI.Code`
+
+```csharp
+using eQuantic.UI.Primitives;   // CodeDocument, CodeEditorController, CSharpLanguage… are no longer found here
+using eQuantic.UI.Code;         // add this
+```
+
+Thirty-five types: the document, the controller, positions and ranges, the highlighter, the history
+and the keymap, the languages and the provider interfaces. The assembly arrives with
+`eQuantic.UI.Components`, so the csproj does not change. `CodeSurface` takes an `ICodeSurfaceModel`
+where it took a `CodeEditorController`, which only a host that builds a surface itself meets.
+
+### `ListDetail` takes builders
+
+```csharp
+ListDetail(list: Inbox(), detail: Message())               // no longer compiles
+ListDetail(list: () => Inbox(), detail: () => Message())
+```
+
+Each shape builds its own copy of the panes, so none is mounted twice.
+
+### `StyleClass` and the rest of `eQuantic.UI.Web.Styling` are gone
+
+`StyleClass`, `Spacing`, `Breakpoint` and `[CompileTimeEvaluate]`, with `StyleClass` and
+`StyleClasses` on `HtmlElement` and `IComponent`. A `StyleClass` added a class name no stylesheet
+defined, so nothing it did is lost: style an escape-hatch element with `HtmlStyle` or `ClassBuilder`.
+
+### Thirteen icons took their upstream names
+
+| was | is |
+|---|---|
+| `LucideIcons.Trash2` | `LucideIcons.Trash` |
+| `LucideIcons.Building2` | `LucideIcons.BuildingComplex` |
+| `LucideIcons.History` | `LucideIcons.RotateCcwClock` |
+| `TablerIcons.BrandKakoTalk` | `TablerIcons.BrandKakaoTalk` |
+| `TablerIcons.CurrencyRubel` | `TablerIcons.CurrencyRuble` |
+| `TablerIcons.Foodsteps` | `TablerIcons.Footsteps` |
+| `TablerIcons.GenderTrasvesti` | `TablerIcons.GenderTravesti` |
+| `TablerIcons.Ikosaedr` | `TablerIcons.Icosahedron` |
+| `TablerIcons.MoodConfuzed`, `MoodConfuzedFilled` | `TablerIcons.MoodConfused`, `MoodConfusedFilled` |
+| `TablerIcons.SportBillard` | `TablerIcons.SportBilliard` |
+| `TablerIcons.BrandAdobeAfterEffect` | `TablerIcons.BrandAdobeAfterEffects` |
+| `TablerIcons.Physotherapist` | `TablerIcons.Physiotherapist` |
+
+Each is the same drawing. `LucideIcons.Trash` itself now draws what `Trash2` drew, the can with two
+lines, and no compile error says so.
+
+### A published app writes no source maps
+
+Not a compile error. A Release build writes none and a publish never takes one. A Debug build writes
+them with the C#, for the browser's debugger. An error reporter that uploads maps itself sets
+`<EQuanticSourceMaps>external</EQuanticSourceMaps>`, which writes them without the C#. Until now
+every published app shipped its components' C# in its maps, `[ServerAction]` bodies included.
+
+### `equantic.css` is no longer written
+
+An app that linked `/_equantic/equantic.css` through `ConfigureHtmlShell` removes the link: the
+generated sheet is inline already.
+
+### The browser answers as .NET does, exceptions included
+
+Not a compile error, and the one most likely to surface in a running page: code that leaned on
+JavaScript's answer gets .NET's.
+
+- `int.Parse("12abc")` throws `FormatException` where it answered 12, and a failed `TryParse` leaves
+  0, not `NaN`.
+- An integer division or remainder by zero throws `DivideByZeroException` where it rendered
+  `Infinity` or `NaN`.
+- `x += 1` on a null `int?` stays null where it became 1.
+- A missing key on a `SortedDictionary`, a `SortedList` or a value-keyed `Dictionary` throws
+  `KeyNotFoundException`, and a `TryGetValue` miss writes `default`.
+- `true.ToString()` is `True`.
+- `int x = default` is 0 and `new long[3]` holds longs, where they were `undefined` and plain
+  numbers, and a filter written `o.Status != default(OrderStatus)` compares with the enum's zero,
+  where every item passed it.
+
+---
+
 ## To 0.2.0-preview.57
 
 **What got simpler.** A component can be written over a base of your own, and a component the page

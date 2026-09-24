@@ -195,7 +195,7 @@ o mesmo ícone em três.
 Duas formas, ambas sem provedor:
 
 - **Um ficheiro `.svg`** em `Assets/` vira um `Vectors.Mark` em tempo de build — veja
-  [Arte de um ficheiro `.svg`](#arte-de-um-ficheiro-svg) acima.
+  [Arte a partir de um arquivo `.svg`](#arte-a-partir-de-um-arquivo-svg) acima.
 - **Um `IconGlyph` que você constrói**, quando já tem os dados do path:
 
 ```csharp

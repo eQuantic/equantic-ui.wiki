@@ -86,7 +86,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
 - **Exceções**: suporte completo a `try-catch-finally` e a instruções `throw` (Exception → Error)
 - **Índices e intervalos**: suporte ao operador de índice a partir do fim (`array[^1]` → `array[array.length - 1]`)
 - **Métodos de string**: métodos de instância (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) e métodos estáticos (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`)
-- **Métodos numéricos**: `int.Parse`, `double.Parse`, `float.Parse`, `decimal.Parse`, `long.Parse`, `int.TryParse`, `double.TryParse`
+- **Métodos numéricos**: `Parse` e `TryParse` de todo tipo numérico (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), lidos pelo runtime com a gramática do .NET
 - **Métodos de List**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`
 - **Métodos estáticos de Array**: suporte completo aos métodos estáticos de Array
   - `Array.Sort(array)` → `array.sort()` - ordena o array no lugar

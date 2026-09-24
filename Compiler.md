@@ -86,7 +86,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **Exceptions**: Full support for `try-catch-finally` and `throw` statements (Exception → Error)
 - **Indexes and Ranges**: Support for index-from-end operator (`array[^1]` → `array[array.length - 1]`)
 - **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`)
-- **Number Methods**: `int.Parse`, `double.Parse`, `float.Parse`, `decimal.Parse`, `long.Parse`, `int.TryParse`, `double.TryParse`
+- **Number Methods**: `Parse` and `TryParse` on every numeric type (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), read by the runtime with .NET's grammar
 - **List Methods**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`
 - **Array Static Methods**: Full support for Array static methods
   - `Array.Sort(array)` → `array.sort()` - Sort array in place

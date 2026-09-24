@@ -191,6 +191,16 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       avisa (EQ2110) e com outra falha (EQ2108), porque o browser não lê o texto de nenhuma outra
       cultura. Um `double` ou um `float` convertido em decimal guarda os 15 ou 7 dígitos
       significativos do .NET: `(decimal)(0.1 + 0.2)` é `0.3`. *Desde 0.2.0-preview.58*.
+    - ✅ **Todo outro tipo numérico também lê texto como o .NET lê**: `Parse`/`TryParse` de `int`,
+      `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `double` e `float`, e
+      `Convert.ToInt32("…")` e seus irmãos, leem o texto inteiro sob o `NumberStyles` do próprio tipo
+      (`Integer`, ou `Float | AllowThousands` para um real) ou o que a chamada indica. Um texto que
+      não é número lança `FormatException` (`"12abc"`, `"1e3"` como int, `"0x1F"` sem `HexNumber`),
+      um valor que o tipo não comporta lança `OverflowException`, um `TryParse` que falha deixa `0`,
+      um estilo hex ou binário lê os bits do tipo (`"FFFFFFFF"` é `-1` num int), o texto de um long é
+      um BigInt, e um float é arredondado uma única vez, a partir dos dígitos. A cultura é a do
+      decimal: EQ2110 sem nenhuma, EQ2108 com qualquer uma que não seja
+      `CultureInfo.InvariantCulture`. *Desde 0.2.0-preview.58*.
     - ✅ **O texto de um `double` e de um `float` é o do .NET**: os dígitos mais curtos que voltam a ler
       o valor, notação fixa de 1e-4 até 1e16 para um double e 1e8 para um float, científica fora disso
       (`1E+17`, `1E-05`), `-0` para um zero negativo e `Infinity` para um infinito, o mesmo por
@@ -239,7 +249,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
    esses sob um único namespace **`$eq`** (organizado por domínio), trazido com **um import por
    módulo**, `import { $eq } from "@equantic/runtime"` (resolvido pelo import map da página), em vez
    de N imports soltos de helpers, e `$eq.*` nunca pode colidir com um identificador do usuário no escopo gerado:
-   - `$eq.num`: `dec` (Decimal exato), `decParse`/`decTryParse`/`decConvert` (um decimal de texto ou de `Convert`), `decFromDouble`/`decFromSingle` (um número binário em decimal), `long` (Int64 via BigInt), `double`/`single` (o texto de um número)
+   - `$eq.num`: `dec` (Decimal exato), `decParse`/`decTryParse`/`decConvert` (um decimal de texto ou de `Convert`), `intParse`/`intTryParse`/`intConvert` e `realParse`/`realTryParse`/`realConvert` (um inteiro, um double ou um float de texto ou de `Convert`), `decFromDouble`/`decFromSingle` (um número binário em decimal), `long` (Int64 via BigInt), `double`/`single` (o texto de um número)
    - `$eq.math`: `round` (arredondamento bancário)
    - `$eq.text`: `format` (formatação de número/string), `stringBuilder`
    - `$eq.time`: `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
@@ -273,7 +283,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
 | `Math.*` / `MathF.*` | ✅ | a mesma tabela de `double.*` / `float.*`, com as composições do próprio .NET; o `Round` é o do .NET (meio exato, todo modo) |
 | `decimal` | ✅ | exato via `Decimal` (literais + `+ - * / % == != < > <= >=`, o resto com o sinal do dividendo, *Desde 0.2.0-preview.58* para `%`); `decimal.Parse`/`TryParse` pela gramática e pelo arredondamento do .NET, o `NumberStyles` que a chamada indica incluído; `Convert.ToDecimal` e os casts de `double`/`float` com os 15 e 7 dígitos do .NET |
 | Constantes numéricas | ✅ | `int.MaxValue`, `double.Epsilon`, … → literais |
-| Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |
+| Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` de todo tipo numérico, e `Convert.ToInt32/ToInt64/ToDouble/…` de texto, pela gramática do .NET (*Desde 0.2.0-preview.58*); `bool.Parse`, `Convert.ToString/ToBoolean/…` |
 | Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim()`, suas duas metades, `IsNullOrWhiteSpace` e um `Split()` sem separador leem o espaço em branco do .NET, onde o do JavaScript deixa o U+0085 e leva o U+FEFF (*Desde 0.2.0-preview.58*); `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` cientes de `StringComparison` (Ordinal + IgnoreCase). Ordenação sensível à cultura (`CompareTo`) está fora de escopo. |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (cientes de Unicode; `IsWhiteSpace` é o conjunto do .NET, com o U+0085 e sem o U+FEFF, *Desde 0.2.0-preview.58*) |
 | `StringBuilder` | ✅ | tipo compatível: `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |

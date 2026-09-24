@@ -189,6 +189,16 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       warns (EQ2110) and with another one it fails (EQ2108), since the browser reads no other
       culture's text. A `double` or a `float` converted to a decimal keeps .NET's 15 or 7
       significant digits: `(decimal)(0.1 + 0.2)` is `0.3`. *Since 0.2.0-preview.58*.
+    - ✅ **Every other numeric type reads text as .NET does too**: `int`, `uint`, `long`, `ulong`,
+      `short`, `ushort`, `byte`, `sbyte`, `double` and `float` `Parse`/`TryParse`, and
+      `Convert.ToInt32("…")` and its siblings, read the whole text under the type's own
+      `NumberStyles` (`Integer`, or `Float | AllowThousands` for a real) or the one the call names.
+      Text that is not a number throws a `FormatException` (`"12abc"`, `"1e3"` as an int, `"0x1F"`
+      without `HexNumber`), a value the type cannot hold an `OverflowException`, a failed `TryParse`
+      leaves `0`, a hex or binary style reads the type's bits (`"FFFFFFFF"` is `-1` for an int), a
+      long's text is a BigInt, and a float is rounded once, from the digits. The culture is
+      decimal's: EQ2110 with none, EQ2108 with any but `CultureInfo.InvariantCulture`.
+      *Since 0.2.0-preview.58*.
     - ✅ **A `double`'s and a `float`'s text is .NET's**: the shortest digits that read back as the
       value, fixed notation from 1e-4 up to 1e16 for a double and 1e8 for a float, scientific
       outside (`1E+17`, `1E-05`), `-0` for a negative zero and `Infinity` for an infinity, the same
@@ -236,7 +246,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    these under a single namespace **`$eq`** (organised by domain), brought in with **one import per
    module**, `import { $eq } from "@equantic/runtime"` (resolved by the page's import map), instead
    of N loose helper imports, and `$eq.*` can never collide with a user identifier in the generated scope:
-   - `$eq.num`: `dec` (exact Decimal), `decParse`/`decTryParse`/`decConvert` (a decimal from text or `Convert`), `decFromDouble`/`decFromSingle` (a binary number into a decimal), `long` (Int64 via BigInt), `double`/`single` (a number's text)
+   - `$eq.num`: `dec` (exact Decimal), `decParse`/`decTryParse`/`decConvert` (a decimal from text or `Convert`), `intParse`/`intTryParse`/`intConvert` and `realParse`/`realTryParse`/`realConvert` (an integer, a double or a float from text or `Convert`), `decFromDouble`/`decFromSingle` (a binary number into a decimal), `long` (Int64 via BigInt), `double`/`single` (a number's text)
    - `$eq.math`: `round` (banker's rounding)
    - `$eq.text`: `format` (number/string formatting), `stringBuilder`
    - `$eq.time`: `dateTime`, `timeSpan`, `dateOnly`, `timeOnly`, `dateTimeOffset`
@@ -270,7 +280,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `Math.*` / `MathF.*` | ✅ | the same table as `double.*` / `float.*`, with .NET's own compositions; `Round` is .NET's (exact midpoint, every mode) |
 | `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / % == != < > <= >=`, the remainder with the dividend's sign, *Since 0.2.0-preview.58* for `%`); `decimal.Parse`/`TryParse` by .NET's grammar and rounding, the `NumberStyles` a call names included; `Convert.ToDecimal` and the casts from `double`/`float` at .NET's 15 and 7 digits |
 | Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |
-| Parsing / `Convert.*` | ✅ | `int/double.Parse`, `bool.Parse`, `Convert.ToInt32/ToDouble/ToString/ToBoolean/…` |
+| Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` on every numeric type, and `Convert.ToInt32/ToInt64/ToDouble/…` of text, by .NET's grammar (*Since 0.2.0-preview.58*); `bool.Parse`, `Convert.ToString/ToBoolean/…` |
 | Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim()`, its two halves, `IsNullOrWhiteSpace` and a bare `Split()` read .NET's white space, where JavaScript's leaves U+0085 and takes U+FEFF (*Since 0.2.0-preview.58*); `StringComparison`-aware `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` (Ordinal + IgnoreCase). Culture-sensitive ordering (`CompareTo`) is out of scope. |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware; `IsWhiteSpace` is .NET's set, U+0085 in and U+FEFF out, *Since 0.2.0-preview.58*) |
 | `StringBuilder` | ✅ | compat type: `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |

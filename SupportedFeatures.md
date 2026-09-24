@@ -194,6 +194,16 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       outside (`1E+17`, `1E-05`), `-0` for a negative zero and `Infinity` for an infinity, the same
       through `ToString()`, `ToString(CultureInfo.InvariantCulture)`, a concatenation and an
       interpolation; a null `float?` or `double?` writes nothing. *Since 0.2.0-preview.58*.
+    - ✅ **Through the formatter too**: a float formatted with an alignment or a specifier
+      (`$"{f,8}"`, `$"{f:G}"`), `ToString("G")`, `ToString("R")` and a float passed to
+      `string.Format` write its own digits, `G` and `R` in .NET's notation (`1E+21`). A
+      `string.Format` placeholder aligns (`{0,5}`, `{0,-5}`), a null in an aligned hole is padded,
+      and a params array passed whole, a `string[]` or a collection expression included, is its
+      values. `string.Format`'s provider follows the policy `ToString` has:
+      `CultureInfo.InvariantCulture` formats invariantly, `CultureInfo.CurrentCulture` or a null as a
+      call with none does, and any other is EQ2108. A bool's `ToString()` is `True` or `False`. One
+      limit: a float boxed in an `object` the compiler cannot see through (`object o = 0.1f; $"{o}"`,
+      or an `object[]` built at run time) is the plain number underneath. *Since 0.2.0-preview.58*.
     - ✅ **`long`/`ulong` are now exact**: compiled to JS **BigInt** via the `long` compat helper.
       `9007199254740993L + 1L` is `9007199254740994` (a plain JS number would round to `…992`). Literals
       become BigInt (`5L` → `5n`), and so does a literal with no suffix that only a long holds

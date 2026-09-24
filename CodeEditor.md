@@ -561,7 +561,7 @@ wide as its numbers because of it.
 
 ## Comparing two texts
 
-*Since **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="class CodeDiffer" src="src/eQuantic.UI.Code" -->
+*Since **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="class CodeDiffer" src="src/eQuantic.UI.Code" -->
 
 `CodeDiffer` answers what differs between two texts: the lines, and within each changed region the
 words. It is what a diff view draws and what an IDE reads to show a file against its last commit.
@@ -646,7 +646,7 @@ behaviour the native host asserts is exercised on the web path too.
 | `Height`: Hug, Fill or fixed, with everything drawn windowed to the lines in view | ✅ |
 | Focus requests (`RequestFocus`) and `Autofocus` once per mount | ✅ |
 | Server rendering: the surface written by the server, redrawn where it could not measure | ✅ |
-| Comparing two texts: lines and words (`CodeDiffer`) | ✅ |
+| Comparing two texts: lines and words (`CodeDiffer`) | ✅ since 0.2.0-preview.59 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,

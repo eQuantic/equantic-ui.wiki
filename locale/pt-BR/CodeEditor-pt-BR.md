@@ -568,7 +568,7 @@ renderizada no servidor tem a largura dos números dela por causa disso.
 
 ## Comparar dois textos
 
-*Desde **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="class CodeDiffer" src="src/eQuantic.UI.Code" -->
+*Desde **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="class CodeDiffer" src="src/eQuantic.UI.Code" -->
 
 O `CodeDiffer` responde o que difere entre dois textos: as linhas, e dentro de cada região alterada
 as palavras. É o que uma vista de diff desenha e o que uma IDE lê para mostrar um arquivo contra o
@@ -656,7 +656,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | `Height`: Hug, Fill ou fixa, com tudo que é desenhado restrito às linhas à vista | ✅ |
 | Pedidos de foco (`RequestFocus`) e `Autofocus` uma vez por montagem | ✅ |
 | Renderização no servidor: a superfície escrita pelo servidor, redesenhada onde ele não conseguiu medir | ✅ |
-| Comparar dois textos: linhas e palavras (`CodeDiffer`) | ✅ |
+| Comparar dois textos: linhas e palavras (`CodeDiffer`) | ✅ desde 0.2.0-preview.59 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

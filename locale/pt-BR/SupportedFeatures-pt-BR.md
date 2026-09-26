@@ -227,7 +227,16 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       arredondada para o par num double e num float e para longe do zero num decimal e num inteiro
       (`(2.5).ToString("F0")` é `2`, `(2.5m).ToString("F0")` é `3`, `125.ToString("E1")` é
       `1.3E+002`). Precisa do `Intl.NumberFormat` v3 (ES2023), que lê o texto de um número como decimal exato e
-      arredonda por um modo: Chrome e Edge 106, Firefox 116 e Safari 15.4 o têm. *Desde 0.2.0-preview.59*.
+      arredonda por um modo: Chrome e Edge 106, Firefox 116 e Safari 15.4 o têm. `X` e `B` (binário)
+      escrevem um inteiro negativo na largura do seu tipo (`((short)-1).ToString("X")` é `FFFF`, o de um
+      int é `FFFFFFFF`). Uma máscara própria é desenhada como o .NET a desenha: seções
+      (`0.00;(0.00);'zero'`), texto entre aspas e escapado, `%` e `‰`, expoentes (`0.00E+00`) e as
+      vírgulas antes do ponto que dividem por mil (`#,##0,`). A precisão pode passar de 100 dígitos,
+      como o .NET permite. Os números são agrupados como o .NET agrupa (es-ES escreve `1.234`) e
+      levam o sinal de menos da cultura (o `−` do sv-SE), e um especificador que o tipo não aceita
+      lança exceção, como no .NET (`(2.5).ToString("D")`). Um limite: um double inteiro com `D`, `X` ou
+      `B` sai como o inteiro que contém onde o .NET lança exceção, porque o formatador não o distingue
+      de um int tipado como `object`. *Desde 0.2.0-preview.59*.
     - ✅ **`long`/`ulong` agora são exatos**: compilados para **BigInt** do JS pelo helper compatível `long`.
       `9007199254740993L + 1L` é `9007199254740994` (um número JS comum arredondaria para `…992`). Literais
       viram BigInt (`5L` → `5n`), e também um literal sem sufixo que só um long comporta

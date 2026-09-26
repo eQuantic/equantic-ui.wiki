@@ -224,7 +224,15 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       even for a double and a float and away from zero for a decimal and an integer
       (`(2.5).ToString("F0")` is `2`, `(2.5m).ToString("F0")` is `3`, `125.ToString("E1")` is
       `1.3E+002`). It needs `Intl.NumberFormat` v3 (ES2023), which reads a number's text as an exact decimal and
-      rounds by a mode: Chrome and Edge 106, Firefox 116 and Safari 15.4 have it. *Since 0.2.0-preview.59*.
+      rounds by a mode: Chrome and Edge 106, Firefox 116 and Safari 15.4 have it. `X` and `B` (binary)
+      write a negative integer at its type's width (`((short)-1).ToString("X")` is `FFFF`, an int's is
+      `FFFFFFFF`). A custom picture is drawn as .NET draws it: sections (`0.00;(0.00);'zero'`), quoted
+      and escaped text, `%` and `‰`, exponents (`0.00E+00`), and the commas before the point that divide
+      by a thousand (`#,##0,`). A precision can pass 100 digits, as .NET allows. Numbers are grouped as
+      .NET groups them (es-ES writes `1.234`) and signed with the culture's minus (sv-SE's `−`), and a
+      specifier the type does not take throws, as in .NET (`(2.5).ToString("D")`). One limit: a whole
+      double under `D`, `X` or `B` prints as the integer it holds where .NET throws, since the formatter
+      cannot tell it from an int typed as `object`. *Since 0.2.0-preview.59*.
     - ✅ **`long`/`ulong` are now exact**: compiled to JS **BigInt** via the `long` compat helper.
       `9007199254740993L + 1L` is `9007199254740994` (a plain JS number would round to `…992`). Literals
       become BigInt (`5L` → `5n`), and so does a literal with no suffix that only a long holds

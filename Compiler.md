@@ -107,17 +107,23 @@ Currently, the compiler supports a wide range of C# constructs:
   - `Enum.GetValues<T>()` → `Object.values(EnumType)` - Get all enum values
   - `Enum.GetNames<T>()` → `Object.keys(EnumType)` - Get all enum member names
   - `Enum.IsDefined(typeof(T), value)` → `(EnumType[value] !== undefined)` - Validate enum value
-- **Dictionary Methods**: Dictionary/IDictionary as a plain object (a sorted or value-keyed dictionary is a
-  runtime map under `$eq.collections.*`, asked with `has`/`get` instead)
-  - `ContainsKey(key)` → `Object.prototype.hasOwnProperty.call(dict, key)` - the object's own key, never a prototype member
-  - `TryGetValue(key, out var value)` → `(Object.prototype.hasOwnProperty.call(dict, key) ? ((value = dict[key]), true) : ((value = 0), false))` - a miss writes `default(TValue)` (`0` here, for an `int`)
-  - `GetValueOrDefault(key[, defaultValue])` → `(Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : 0)` - an explicit default is evaluated once, whether or not it is needed
+- **Dictionary Methods**: every Dictionary, IDictionary and IReadOnlyDictionary, and the sorted ones, is a
+  runtime class under `$eq.collections.*`, asked with `has`/`get` (*Since 0.2.0-preview.60*)
+  - `new Dictionary<K, V>()` → `$eq.collections.dictionary()`, or `$eq.collections.dictionary(null, true)` where
+    the key type compares by value (a record, a struct, a tuple, a decimal, a date, a class that overrides
+    `Equals`); a copy seeds it with its source, and an initializer with `[key, value]` pairs
+  - `dict[key]` → `$eq.mapGet(dict, key)` - throws for a missing key as .NET does; `dict[key] = value` →
+    `$eq.mapSet(dict, key, value)`, which answers the value written
+  - `ContainsKey(key)` → `dict.has(key)` - never answers for a prototype member
+  - `TryGetValue(key, out var value)` → `(dict.has(key) ? ((value = dict.get(key)), true) : ((value = 0), false))` - a miss writes `default(TValue)` (`0` here, for an `int`)
+  - `GetValueOrDefault(key[, defaultValue])` → `(dict.has(key) ? dict.get(key) : 0)` - an explicit default is evaluated once, whether or not it is needed
   - A receiver or key read through a member or a call is bound once: `this.cache.TryGetValue(Next(), out var v)` → `(($0, $1) => …)(this.cache, next())`
-  - `Add(key, value)` → `dict[key] = value` - does NOT throw for a key already present, where .NET's does
-  - `Remove(key)` → `delete dict[key]` - answers `true` for a missing key too, where .NET's answers `false`
-  - `Clear()` → `Object.keys(dict).forEach(($k) => delete dict[$k])` - Remove all entries
-  - `Keys` (property) → `Object.keys(dict)` - Get all keys as array
-  - `Values` (property) → `Object.values(dict)` - Get all values as array
+  - `Add(key, value)` → `dict.set(key, value)` - does NOT throw for a key already present, where .NET's does ([#440](https://github.com/eQuantic/equantic-ui/issues/440))
+  - `Remove(key)` → `dict.delete(key)`, and `Remove(key, out var value)` moves the value into the out
+  - `TryAdd(key, value)` → `dict.tryAdd(key, value)`, `ContainsValue(value)` → `dict.containsValue(value)`
+  - `Clear()` → `dict.clear()`
+  - `Keys` / `Values` (properties) → `dict.keys()` / `dict.values()`, arrays in the dictionary's order; `Count`,
+    `Keys.Count` and `Values.Count` → `dict.size`, and `Keys.Contains(key)` → `dict.has(key)`
 - **LINQ**: Direct conversion of LINQ methods to JS equivalents:
   - **Projection**: `Select` → `map`, `SelectMany` → `flatMap`
   - **Filtering**: `Where` → `filter`, `Distinct` → `[...new Set()]`
@@ -376,14 +382,14 @@ A `using` DECLARATION (`using var r = …;`) owns the rest of its block: what fo
 try whose finally disposes `r` — after a return value is taken, when the body throws, in reverse
 order when several share a block — and `await using` awaits `disposeAsync`.
 
-### Dictionaries enumerate as pairs
+### Dictionaries enumerate as .NET's do
 
-A transpiled primitive-keyed `Dictionary` is a plain object, and not iterable, so `foreach` over one
-(and `new List<KeyValuePair<,>>(dict)`) lowers through `$eq.entries(obj, numericKeys)`: pairs that
-destructure as `[key, value]` AND answer `.key`/`.value` (both C# consumption shapes), with numeric
-keys restored as numbers (`Object.entries` strings them, and a stringified key would turn the next
-`key + 1` into concatenation). Record/struct-keyed dictionaries keep their `valueMap` lowering;
-only primitive keys take this path.
+A dictionary is the runtime's dictionary class, which holds its entries by slot as .NET's `Dictionary`
+does: it enumerates in insertion order while nothing is removed, and an entry added after a removal
+takes the removed one's slot, the last freed first. `foreach` over one (and
+`new List<KeyValuePair<,>>(dict)`, which spreads it) yields pairs that destructure as `[key, value]` AND
+answer `.key`/`.value` (both C# consumption shapes), each key in its own type, so the next `key + 1`
+adds. A sorted dictionary yields the same pairs, in key order. *Since 0.2.0-preview.60*.
 
 ### Generic item annotations defer to inference
 
@@ -530,31 +536,28 @@ private void ManageSettings()
 
 **TypeScript Output:**
 ```typescript
-private _settings: Record<string, number> = {};
+constructor(props?: any) {
+    this._settings = $eq.collections.dictionary();
+    if (props && typeof props === 'object') Object.assign(this, props);
+}
+
+_settings: any;
 
 manageSettings() {
-    // Add entries
-    this._settings['timeout'] = 5000;
-    this._settings['retries'] = 3;
-
-    // Check existence
-    if (('timeout' in this._settings)) {
-        const timeout = this._settings['timeout'];
+    let max: any;
+    this._settings.set('timeout', 5000);
+    this._settings.set('retries', 3);
+    if (this._settings.has('timeout')) {
+        let timeout = $eq.mapGet(this._settings, 'timeout');
         console.log(`Timeout: ${timeout}`);
     }
-
-    // Safe retrieval
-    if ((max = this._settings['maxItems']) !== undefined) {
+    if ((($0: any) => ($0.has('maxItems') ? ((max = $0.get('maxItems')), true) : ((max = 0), false)))(this._settings)) {
         console.log(`Max: ${max}`);
     }
-
-    // Iterate keys
-    for (const key of Object.keys(this._settings)) {
-        console.log(`${key} = ${this._settings[key]}`);
+    for (const key of this._settings.keys()) {
+        console.log(`${key ?? ''} = ${$eq.mapGet(this._settings, key)}`);
     }
-
-    // Clear all
-    Object.keys(this._settings).forEach(k => delete this._settings[k]);
+    this._settings.clear();
 }
 ```
 

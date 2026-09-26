@@ -19,7 +19,7 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | Feature                     | Status | Notes                                                       |
 | :-------------------------- | :----: | :---------------------------------------------------------- |
 | **Classes & Structs**       |   ✅   | Transpiled to ES6 Classes.                                  |
-| **Interfaces**              |   ✅   | Used for TypeScript type checking (erased at runtime).      |
+| **Interfaces**              |   ✅   | Used for TypeScript type checking (erased at runtime). A default member (a property or a method with a body) reaches the twin of every class that takes it without declaring it: converted from the interface's source, or, for the SDK's own interfaces an app implements (a theme, a code language), delegated to the runtime's copy. An interface from any other compiled assembly has neither, and the build refuses the class (EQ1008) (*Since 0.2.0-preview.59*). |
 | **Enums**                   |   ✅   | Cross as their camelCase name (`MainAlign.Start` → `'start'`). `.ToString()` and interpolation give the **C# member name** (`"Start"`), the same text the server prints. *Since 0.2.0-preview.15*. |
 | **Generics**                |   ✅   | Fully supported (erased at runtime).                        |
 | **Extension Methods**       |   ✅   | Resolved via Semantic Model and transpiled to direct calls. |

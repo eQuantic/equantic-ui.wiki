@@ -19,7 +19,7 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | Recurso                     | Status | Notas                                                       |
 | :-------------------------- | :----: | :---------------------------------------------------------- |
 | **Classes e structs**       |   ✅   | Transpilados para classes ES6.                              |
-| **Interfaces**              |   ✅   | Usadas na checagem de tipos do TypeScript (apagadas em runtime). |
+| **Interfaces**              |   ✅   | Usadas na checagem de tipos do TypeScript (apagadas em runtime). Um membro padrão (uma propriedade ou um método com corpo) chega ao twin de toda classe que o herda sem declará-lo: convertido do código-fonte da interface, ou, para as interfaces do próprio SDK que uma app implementa (um tema, uma linguagem de código), delegado à cópia do runtime. A interface de qualquer outro assembly compilado não tem nem um nem outro, e a build recusa a classe (EQ1008) (*Desde 0.2.0-preview.59*). |
 | **Enums**                   |   ✅   | Atravessam como o nome em camelCase (`MainAlign.Start` → `'start'`). `.ToString()` e interpolação dão o **nome do membro C#** (`"Start"`), o mesmo texto que o servidor imprime. *Desde 0.2.0-preview.15*. |
 | **Genéricos**               |   ✅   | Totalmente suportados (apagados em runtime).                |
 | **Extension methods**       |   ✅   | Resolvidos pelo Semantic Model e transpilados para chamadas diretas. |

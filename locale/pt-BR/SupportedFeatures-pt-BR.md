@@ -32,7 +32,8 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **`field` (C# 14)**         |   ✅   | Propriedades guardadas: o gêmeo ganha um slot `$name` (um nome que nenhum campo C# pode ter), um getter e o corpo do próprio acessor. |
 | **Acessores `init`**        |   ✅   | Emitidos como setter JS, porque um corpo de init é onde um tipo declara a invariante dele, e descartá-lo perderia a checagem no cliente. |
 | **Inicializadores de coleção** | ✅  | `new List<int> { 1, 2 }` mapeia para `[1, 2]`.              |
-| **Desconstrução**           |   ✅   | `var (a, b) = tuple` mapeia para `[a, b] = tuple`.          |
+| **Desconstrução**           |   ✅   | `var (a, b) = tuple` mapeia para `[a, b] = tuple`, e também `(var c, var d) = …` e designações aninhadas. |
+| **Variáveis de expressão**  |   ✅   | O que um padrão, um `out var` ou uma desconstrução declara é declarado onde o C# declara, em todo tipo de membro: no bloco que os contém depois de um `if` ou de uma instrução de expressão, dentro de um laço ou de um `using`, e novo a cada iteração e a cada chamada, então um closure guarda o próprio valor. Um nome que o JavaScript reserva (`@class`) é renomeado uma vez, na declaração e em toda referência (*Desde 0.2.0-preview.59*). |
 | **Funções locais**          |   ✅   | Transpiladas para funções internas.                         |
 | **Records (`with`)**        |   ✅   | Mapeia para spread de objeto `{ ...src, prop: val }`.       |
 | **`typeof`**                |   ✅   | Mapeia para o literal de string com o nome do tipo.         |
@@ -43,7 +44,7 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **`params`**                |   ✅   | Um parâmetro REST (`...xs`). As duas formas de chamada do C# funcionam: argumentos expandidos e um array passado inteiro, que é espalhado. *Desde 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Mapeia para typed arrays (ex.: `Int32Array`).               |
 | **`yield return`**          |   ✅   | Mapeia para generator functions do JS (`function*`).        |
-| **`lock`**                  |   ⚠️   | Transpilado para um bloco sem efeito (JS é single-threaded). |
+| **`lock`**                  |   ⚠️   | Transpilado para um bloco sem efeito (JS é single-threaded). A expressão dele roda quando declara uma variável que o corpo lê (*Desde 0.2.0-preview.59*). |
 
 ---
 

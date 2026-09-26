@@ -221,6 +221,30 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 `out` leaves the JS parameter list (it is not passed IN); `ref` stays, because it is read before it
 is written. `out _` assigns nothing.
 
+### Expression variables are declared where C# declares them
+
+A pattern's binding (`x is T t`), an `out var` and a deconstruction's element (`(var c, var d) = …`)
+are assigned inside the expression that declares them, so the statement holding that expression
+declares them, with the scope Roslyn gives them (*Since 0.2.0-preview.59*):
+
+- an expression statement, an `if`, a `return`, a `throw`, a `yield return`, a declaration, a
+  `switch`'s governing expression and a `lock` declare them in front of themselves, where the code
+  after them can read them (`if (!int.TryParse(s, out var n)) return;` and then `n`). Standing
+  directly in a switch section, they leave them to the switch, which declares them once for its
+  whole block, as C# scopes them, so another section can assign them;
+- a `while`, a `do` and a `for` declare them in the loop's own head, `for (let n; …)`, which
+  JavaScript copies for every iteration, as .NET gives a loop's condition a fresh variable: a
+  closure made in one iteration keeps that iteration's value;
+- a `foreach` and a `using` declare them in a block around the statement, which is their scope in
+  C#;
+- a lambda, a local function, a query's clause and a switch expression's arm declare their own,
+  once for every call;
+- a field's or a property's initializer declares them in an arrow of its own.
+
+A name JavaScript refuses, which C#'s verbatim escape allows (`@class`, `@new`, `@default`), becomes
+one legal name at its declaration and at every reference, whichever way it was bound: `class$`, with
+a `$` no C# name can hold.
+
 ### Collections: capacity is not contents
 
 `new List<T>(x)` means two opposite things depending on what `x` is, and only the resolved

@@ -32,7 +32,8 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **`field` (C# 14)**         |   ✅   | Guarded properties: the twin gets a `$name` slot (a name no C# field can take), a getter and the accessor's own body. |
 | **`init` accessors**        |   ✅   | Emitted as a JS setter, because an init body is where a type states its invariant, and dropping it would lose the check on the client. |
 | **Collection Initializers** |   ✅   | `new List<int> { 1, 2 }` maps to `[1, 2]`.                  |
-| **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`.              |
+| **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`, and so do `(var c, var d) = …` and nested designations. |
+| **Expression variables**    |   ✅   | What a pattern, an `out var` or a deconstruction declares is declared where C# declares it, in every kind of member: in the enclosing block after an `if` or an expression statement, inside a loop or a `using`, and fresh on every loop iteration and every call, so a closure keeps its own value. A name JavaScript reserves (`@class`) is renamed once, at its declaration and every reference (*Since 0.2.0-preview.59*). |
 | **Local Functions**         |   ✅   | Transpiled to inner functions.                              |
 | **Records (`with`)**        |   ✅   | Maps to object spread `{ ...src, prop: val }`.              |
 | **`typeof`**                |   ✅   | Maps to type name string literal.                           |
@@ -43,7 +44,7 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **`params`**                |   ✅   | A REST parameter (`...xs`). Both C# call forms work: expanded arguments and an array passed whole, which spreads. *Since 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Maps to Typed Arrays (e.g., `Int32Array`).                  |
 | **`yield return`**          |   ✅   | Maps to JS Generator Functions (`function*`).               |
-| **`lock`**                  |   ⚠️   | Transpiled to a no-op block (JS is single-threaded).        |
+| **`lock`**                  |   ⚠️   | Transpiled to a no-op block (JS is single-threaded). Its expression runs when it declares a variable the body reads (*Since 0.2.0-preview.59*). |
 
 ---
 

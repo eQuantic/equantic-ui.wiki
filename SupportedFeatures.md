@@ -98,7 +98,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 ### `System.Collections.Generic`
 
-- ✅ `List<T>` → Javascript Array `[]`
+- ✅ `List<T>` → Javascript Array `[]`; `Remove` answers the bool .NET does and compares as `EqualityComparer<T>.Default` does, a record by value, a tuple element by element and NaN by NaN (*Since 0.2.0-preview.59*)
 - ✅ `Dictionary<TKey, TValue>` → plain Object `{}` for string/number/enum keys; **`$eq.collections.valueMap` for record/struct/tuple keys** (structural-equality keys, so two equal-by-value keys collide as in .NET).
 - ✅ `HashSet<T>` → Javascript `Set`.
 - ✅ `ContainsKey` / `TryGetValue` ask for the object's **own** key, so a dictionary never answers for
@@ -280,7 +280,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 | `Math.*` / `MathF.*` | ✅ | the same table as `double.*` / `float.*`, with .NET's own compositions; `Round` is .NET's (exact midpoint, every mode) |
 | `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / % == != < > <= >=`, the remainder with the dividend's sign, *Since 0.2.0-preview.58* for `%`); `decimal.Parse`/`TryParse` by .NET's grammar and rounding, the `NumberStyles` a call names included; `Convert.ToDecimal` and the casts from `double`/`float` at .NET's 15 and 7 digits |
 | Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |
-| Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` on every numeric type, and `Convert.ToInt32/ToInt64/ToDouble/…` of text, by .NET's grammar (*Since 0.2.0-preview.58*); `bool.Parse`, `Convert.ToString/ToBoolean/…` |
+| Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` on every numeric type, and `Convert.ToInt32/ToInt64/ToDouble/…` of text, by .NET's grammar (*Since 0.2.0-preview.58*); `bool.Parse`/`TryParse` and `Convert.ToBoolean` of text as .NET's `Boolean.TryParse` reads it: "True" or "False" in any case, trimmed of white space and NULs, and .NET's exceptions, and `Convert.ToBoolean` of a number as whether it is not zero, of a bool as itself, and of a char or a date as .NET's InvalidCastException (*Since 0.2.0-preview.59*); `Convert.ToString/…` |
 | Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim()`, its two halves, `IsNullOrWhiteSpace` and a bare `Split()` read .NET's white space, where JavaScript's leaves U+0085 and takes U+FEFF (*Since 0.2.0-preview.58*); `StringComparison`-aware `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` (Ordinal + IgnoreCase). Culture-sensitive ordering (`CompareTo`) is out of scope. |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware; `IsWhiteSpace` is .NET's set, U+0085 in and U+FEFF out, *Since 0.2.0-preview.58*) |
 | `StringBuilder` | ✅ | compat type: `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |

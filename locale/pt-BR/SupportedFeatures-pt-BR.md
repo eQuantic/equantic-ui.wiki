@@ -99,7 +99,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 
 ### `System.Collections.Generic`
 
-- ✅ `List<T>` → Array `[]` do JavaScript
+- ✅ `List<T>` → Array `[]` do JavaScript; `Remove` responde o bool que o .NET responde e compara como o `EqualityComparer<T>.Default` compara, um record pelo valor, uma tupla elemento a elemento e NaN com NaN (*Desde 0.2.0-preview.59*)
 - ✅ `Dictionary<TKey, TValue>` → objeto simples `{}` para chaves string/número/enum; **`$eq.collections.valueMap` para chaves de record/struct/tupla** (chaves de igualdade estrutural, então duas chaves iguais por valor colidem como no .NET).
 - ✅ `HashSet<T>` → `Set` do JavaScript.
 - ✅ `ContainsKey` / `TryGetValue` perguntam pela chave **própria** do objeto, então um dicionário nunca responde por
@@ -283,7 +283,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
 | `Math.*` / `MathF.*` | ✅ | a mesma tabela de `double.*` / `float.*`, com as composições do próprio .NET; o `Round` é o do .NET (meio exato, todo modo) |
 | `decimal` | ✅ | exato via `Decimal` (literais + `+ - * / % == != < > <= >=`, o resto com o sinal do dividendo, *Desde 0.2.0-preview.58* para `%`); `decimal.Parse`/`TryParse` pela gramática e pelo arredondamento do .NET, o `NumberStyles` que a chamada indica incluído; `Convert.ToDecimal` e os casts de `double`/`float` com os 15 e 7 dígitos do .NET |
 | Constantes numéricas | ✅ | `int.MaxValue`, `double.Epsilon`, … → literais |
-| Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` de todo tipo numérico, e `Convert.ToInt32/ToInt64/ToDouble/…` de texto, pela gramática do .NET (*Desde 0.2.0-preview.58*); `bool.Parse`, `Convert.ToString/ToBoolean/…` |
+| Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` de todo tipo numérico, e `Convert.ToInt32/ToInt64/ToDouble/…` de texto, pela gramática do .NET (*Desde 0.2.0-preview.58*); `bool.Parse`/`TryParse` e `Convert.ToBoolean` de texto como o `Boolean.TryParse` do .NET lê: "True" ou "False" em qualquer caixa, sem espaço em branco nem NULs nas pontas, e as exceções do .NET, e `Convert.ToBoolean` de um número como o fato de ele não ser zero, de um bool como ele mesmo, e de um char ou de uma data como a InvalidCastException do .NET (*Desde 0.2.0-preview.59*); `Convert.ToString/…` |
 | Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim()`, suas duas metades, `IsNullOrWhiteSpace` e um `Split()` sem separador leem o espaço em branco do .NET, onde o do JavaScript deixa o U+0085 e leva o U+FEFF (*Desde 0.2.0-preview.58*); `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` cientes de `StringComparison` (Ordinal + IgnoreCase). Ordenação sensível à cultura (`CompareTo`) está fora de escopo. |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (cientes de Unicode; `IsWhiteSpace` é o conjunto do .NET, com o U+0085 e sem o U+FEFF, *Desde 0.2.0-preview.58*) |
 | `StringBuilder` | ✅ | tipo compatível: `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |

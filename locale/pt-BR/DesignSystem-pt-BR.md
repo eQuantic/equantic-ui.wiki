@@ -56,7 +56,13 @@ boot do web lê `(pointer: fine)`.
 
 ## Fidelidade à spec é testada, não desejada
 
-- Valores de token são pinados; **o contraste WCAG é recalculado nos testes** para cada par afirmado.
+- Valores de token são pinados, e **o contraste é recalculado nos testes** para cada par afirmado,
+  duas vezes: a razão do WCAG 2 e o contraste de luminosidade do APCA (Lc 75 para texto de corpo,
+  60 para texto atenuado, links e rótulos, 15 para a borda de um campo), nos dois temas. O APCA é
+  a razão de os preenchimentos da paleta escura serem mais claros, com texto escuro por cima.
+- As próprias páginas do design system são mantidas contra o SDK: um número impresso numa página
+  é comparado com o seu token, o estado de cada bloco vem da API pública, e todo token público
+  está publicado em `docs/design/tokens.json` ou nomeado como isento.
 - Métricas de componente vêm das tabelas da spec (ex.: a tabela de tamanhos do Button: alturas
   32/40/48/56) e são afirmadas em todos os eixos: pins do realizer web em C#, imagens golden
   nativas (claro + escuro), execução de fixture transpilada no vitest.

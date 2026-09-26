@@ -24,7 +24,13 @@ It reaches components through `ComponentContext.Density`, the same door the them
 
 ## Spec fidelity is tested, not aspired to
 
-- Token values are pinned; **WCAG contrast is recomputed in tests** for every claimed pair.
+- Token values are pinned, and **contrast is recomputed in tests** for every claimed pair, twice: the
+  WCAG 2 ratio and the APCA lightness contrast (Lc 75 for body text, 60 for muted text, links and
+  labels, 15 for a field's boundary), in both themes. APCA is why the dark palette's fills are
+  lighter, with dark text on them.
+- The design system's own pages are held to the SDK: a figure a page prints is compared with its
+  token, a block's status is derived from the public API, and every public token is published in
+  `docs/design/tokens.json` or named as exempt.
 - Component metrics come from the spec tables (e.g. Button's size table: 32/40/48/56 heights) and are asserted on every axis: C# web realizer pins, native golden images (light + dark), transpiled-fixture execution in vitest.
 - The style resolver rules live in target-neutral C#: every variant's colours, the derived Outline/Ghost/Link included, come from `IAppTheme.Colors(variant)`, and the write-once `Button` derives its pressed and hover fills from them (a filled variant swaps Base for Pressed on the same shape, Outline and Ghost take `SurfaceSubtle`).
 

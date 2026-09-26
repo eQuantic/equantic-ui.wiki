@@ -215,6 +215,16 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       other is EQ2108. A bool's `ToString()` is `True` or `False`. One
       limit: a float boxed in an `object` the compiler cannot see through (`object o = 0.1f; $"{o}"`,
       or an `object[]` built at run time) is the plain number underneath. *Since 0.2.0-preview.58*.
+    - ✅ **A number prints through its specifier as .NET prints it**: `E` and `e` write the
+      mantissa's digits, the exponent's sign and at least three exponent digits
+      (`(12345.0).ToString("E2")` is `1.23E+004`). `F`, `N`, `P`, `C`, `G` and a custom picture
+      round the number's EXACT value, a double's binary value included (`(0.1).ToString("F20")` is
+      `0.10000000000000000555`) and a long's and a decimal's every digit
+      (`9007199254740993L.ToString("N0")` is `9,007,199,254,740,993`), with an exact half rounded to
+      even for a double and a float and away from zero for a decimal and an integer
+      (`(2.5).ToString("F0")` is `2`, `(2.5m).ToString("F0")` is `3`, `125.ToString("E1")` is
+      `1.3E+002`). It needs `Intl.NumberFormat` v3 (ES2023), which reads a number's text as an exact decimal and
+      rounds by a mode: Chrome and Edge 106, Firefox 116 and Safari 15.4 have it. *Since 0.2.0-preview.59*.
     - ✅ **`long`/`ulong` are now exact**: compiled to JS **BigInt** via the `long` compat helper.
       `9007199254740993L + 1L` is `9007199254740994` (a plain JS number would round to `…992`). Literals
       become BigInt (`5L` → `5n`), and so does a literal with no suffix that only a long holds

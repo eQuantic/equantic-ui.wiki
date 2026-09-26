@@ -218,6 +218,16 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       `True` ou `False`. Um limite: um float encaixotado num `object` que o compilador não enxerga
       (`object o = 0.1f; $"{o}"`, ou um `object[]` montado em tempo de execução) é o número simples
       por baixo. *Desde 0.2.0-preview.58*.
+    - ✅ **Um número sai pelo seu especificador como o .NET o escreve**: `E` e `e` escrevem os dígitos
+      da mantissa, o sinal do expoente e pelo menos três dígitos de expoente
+      (`(12345.0).ToString("E2")` é `1.23E+004`). `F`, `N`, `P`, `C`, `G` e uma máscara própria
+      arredondam o valor EXATO do número, o valor binário de um double incluído
+      (`(0.1).ToString("F20")` é `0.10000000000000000555`) e todos os dígitos de um long e de um
+      decimal (`9007199254740993L.ToString("N0")` é `9,007,199,254,740,993`), com uma metade exata
+      arredondada para o par num double e num float e para longe do zero num decimal e num inteiro
+      (`(2.5).ToString("F0")` é `2`, `(2.5m).ToString("F0")` é `3`, `125.ToString("E1")` é
+      `1.3E+002`). Precisa do `Intl.NumberFormat` v3 (ES2023), que lê o texto de um número como decimal exato e
+      arredonda por um modo: Chrome e Edge 106, Firefox 116 e Safari 15.4 o têm. *Desde 0.2.0-preview.59*.
     - ✅ **`long`/`ulong` agora são exatos**: compilados para **BigInt** do JS pelo helper compatível `long`.
       `9007199254740993L + 1L` é `9007199254740994` (um número JS comum arredondaria para `…992`). Literais
       viram BigInt (`5L` → `5n`), e também um literal sem sufixo que só um long comporta

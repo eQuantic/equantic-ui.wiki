@@ -13,6 +13,43 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.59
+
+**What got simpler.** The code editor compares two texts: `CodeDiffer` finds what changed, by lines
+and by words, and the diff view shows it side by side or inline, over two texts or one file of a
+patch. A shortcut can answer only while the focus is inside its component, so two of one component on a
+screen no longer answer the same keys.
+And more of the C# a page runs in the browser answers what .NET answers: a number printed through
+its format specifier, a date's fractional `Add*`, a `bool` read from text, `List.Remove`, a record
+member's starting value, a class's default interface members, and the scope of a variable a pattern
+or an `out` declares.
+
+### A positional deconstruction of `CodeGrid` or `ShortcutBinding` takes three variables
+
+```csharp
+var (origin, cell) = grid;              // no longer compiles
+var (origin, cell, _) = grid;           // CodeGrid gained Rows
+var (chord, onPressed, _) = binding;    // ShortcutBinding gained Scope
+```
+
+Each gained a trailing optional member, so building one with two arguments compiles as before.
+
+### `CodeBlock.Gutter(context)` is gone
+
+The block lays out its own line numbers, beside the code and outside its sideways scroll. A layout
+that placed the gutter by hand shows the `CodeBlock` itself, with `ShowLineNumbers`, which is on by
+default.
+
+### The dark palette is lighter
+
+Not a compile error. `PhotonTheme`, the theme the templates start from, re-solved its dark colours
+so that text and controls clear APCA contrast: the primary blue goes from `#5CA2E8` to `#76BAFF`,
+muted text from `#8B95A3` to `#ACB7C5`, and a strong border from `#3D4754` to `#4C5664`, with the
+danger, success and info colours lifted the same way. An app that pins dark-mode screenshots will see
+them move. An app on a theme of its own, or on `MaterialTheme`, is not affected.
+
+---
+
 ## To 0.2.0-preview.58
 
 **What got simpler.** The C# a page runs in the browser answers what .NET answers: a number's text

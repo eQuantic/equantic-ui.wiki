@@ -272,8 +272,8 @@ expressão de coleção (`children: [ … ]`), e para uma guardada numa variáve
 local ou num `delegate`. Nos outros casos, o bloco de uma lambda aponta, por enquanto, para a
 instrução que a contém: dentro de um membro com corpo de expressão, de uma criação de objeto ou de
 um inicializador de objeto, passada a um método de extensão, a um delegate ou por `?.`, dada a
-`First`, `Count`, `Sum`, `OrderBy`, `GroupBy` e os outros operadores com tradução própria, e no
-corpo com um parâmetro `out` ou `ref`.
+`First`, `Count`, `Sum`, `OrderBy`, `GroupBy` e os outros operadores com tradução própria, e num
+corpo que tem um parâmetro `out` ou `ref`.
 
 Isso permite:
 

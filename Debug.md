@@ -261,7 +261,7 @@ on the C# statement that threw or that it was set on, not on its method's first 
 compiler writes by itself belongs to the statement that produced it: a pattern switch's `else if`
 maps to its `case`, a `using`'s dispose to the `using`, a `do`'s condition to itself, and a local
 function's statements and an expression-bodied member's expression to their own lines. A lambda's
-block maps statement by statement too (*Since 0.2.0-preview.59*): passed to a method of the app's
+block maps statement by statement too (*Since 0.2.0-preview.60*): passed to a method of the app's
 own or of a list (`ForEach`, `Find`, `Exists`…), to a LINQ operator (`Where`, `Select`…), or held
 by a local or a `delegate`. A lambda inside a translation that still writes text maps to the
 statement that holds it, and so does the body of a method or a lambda with an `out` or `ref`

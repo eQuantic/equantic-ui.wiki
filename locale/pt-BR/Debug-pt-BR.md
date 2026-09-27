@@ -264,7 +264,7 @@ compilador escreve por conta própria pertence à instrução que a produziu: o 
 com padrões aponta para o seu `case`, o dispose de um `using` para o `using`, a condição de um `do`
 para ela mesma, e as instruções de uma função local e a expressão de um membro com corpo de
 expressão para as suas próprias linhas. O bloco de uma lambda também mapeia instrução por instrução
-(*Desde 0.2.0-preview.59*): passada a um método do próprio app ou de uma lista (`ForEach`, `Find`,
+(*Desde 0.2.0-preview.60*): passada a um método do próprio app ou de uma lista (`ForEach`, `Find`,
 `Exists`…), a um operador LINQ (`Where`, `Select`…), ou guardada numa variável local ou num
 `delegate`. Uma lambda dentro de uma tradução que ainda escreve texto aponta para a instrução que a
 contém, e o mesmo vale para o corpo de um método ou de uma lambda com um parâmetro `out` ou `ref`.

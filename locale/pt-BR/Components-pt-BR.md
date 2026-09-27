@@ -218,6 +218,25 @@ uma confirmação destrutiva é um `role="alertdialog"` anunciado assertivamente
 o foco inicial prefere a ação SEGURA: o `Dialog` marca o botão Ghost dele (`Button.InitialFocus`),
 então Enter apertado por reflexo cancela em vez de destruir.
 
+### As teclas de um componente respondem onde está o teclado
+
+*Desde **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="bool FocusScoped" src="src/eQuantic.UI.Primitives" -->
+
+Um `Shortcut` responde onde quer que esteja o teclado enquanto a sua subárvore está montada, e o
+último montado ganha a combinação: é o que o ⌘K de uma paleta e o Escape de um diálogo precisam. As
+teclas próprias de um componente são o outro tipo, e `FocusScoped` é para elas: a combinação só
+responde enquanto o foco está dentro da subárvore, e uma tecla que nenhum escopo segura fica de fora,
+para o browser no web.
+
+```csharp
+new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+```
+
+O ⌘F do editor de código e o F7 do diff são declarados assim. Com dois editores numa página, o ⌘F
+abria a busca do último montado, onde quer que estivesse o teclado. Agora abre a busca do que está
+sendo digitado, e com o teclado em nenhum deles o browser fica com a sua própria busca. Os
+`Shortcuts` do Flutter respondem sempre ao foco: este é esse tipo, ao lado do da página inteira.
+
 ### Os campos dizem à tecnologia assistiva o nome deles, e o erro
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->

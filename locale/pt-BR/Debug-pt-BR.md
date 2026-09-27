@@ -264,10 +264,16 @@ compilador escreve por conta própria pertence à instrução que a produziu: o 
 com padrões aponta para o seu `case`, o dispose de um `using` para o `using`, a condição de um `do`
 para ela mesma, e as instruções de uma função local e a expressão de um membro com corpo de
 expressão para as suas próprias linhas. O bloco de uma lambda também mapeia instrução por instrução
-(*Desde 0.2.0-preview.60*): passada a um método do próprio app ou de uma lista (`ForEach`, `Find`,
-`Exists`…), a um operador LINQ (`Where`, `Select`…), ou guardada numa variável local ou num
-`delegate`. Uma lambda dentro de uma tradução que ainda escreve texto aponta para a instrução que a
-contém, e o mesmo vale para o corpo de um método ou de uma lambda com um parâmetro `out` ou `ref`.
+(*Desde 0.2.0-preview.60*), e o que vem depois do bloco na linha em que ele fecha volta a apontar
+para a instrução. Isso vale para uma lambda passada a um método de instância ou estático do próprio
+app, a um método da própria lista (`ForEach`, `Find`, `Exists`…) ou a `Where`, `Select`, `Any`,
+`All`, `Aggregate` e os outros operadores LINQ escritos como uma forma só, para uma lambda numa
+expressão de coleção (`children: [ … ]`), e para uma guardada numa variável local, numa função
+local ou num `delegate`. Nos outros casos, o bloco de uma lambda aponta, por enquanto, para a
+instrução que a contém: dentro de um membro com corpo de expressão, de uma criação de objeto ou de
+um inicializador de objeto, passada a um método de extensão, a um delegate ou por `?.`, dada a
+`First`, `Count`, `Sum`, `OrderBy`, `GroupBy` e os outros operadores com tradução própria, e no
+corpo com um parâmetro `out` ou `ref`.
 
 Isso permite:
 

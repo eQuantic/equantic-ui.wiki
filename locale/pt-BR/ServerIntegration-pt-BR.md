@@ -398,8 +398,9 @@ respondendo 404 em produção. Um frame que não mapeia para lugar nenhum fica r
 só chega ao intermediário fica com a resposta em TypeScript, porque uma afirmação verdadeira sobre
 onde o mapeamento parou vence uma linha C# adivinhada.
 
-A precisão é no nível de MEMBRO: o frame cai no arquivo certo e na linha do membro que o contém (o
-emissor registra mapeamentos por membro, não por instrução).
+A precisão é no nível de INSTRUÇÃO: o frame cai na instrução de C# que lançou ou que chamou, o bloco
+de uma lambda incluído (a página [Depuração](Debug-pt-BR) diz o que ainda aponta para a instrução ao
+redor).
 
 ## Renderização no servidor (SSR)
 

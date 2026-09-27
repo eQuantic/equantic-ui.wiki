@@ -397,8 +397,8 @@ and 404ing in production. A frame that maps nowhere stays labeled `(js)`, and on
 the intermediate keeps its TypeScript answer, because a true statement about where mapping stopped
 beats a guessed C# line.
 
-Precision is MEMBER-level: the frame lands in the right file and on the containing member's
-line (the emitter records mappings per member, not per statement).
+Precision is STATEMENT-level: the frame lands on the C# statement that threw or called, a lambda's
+block included (see [Debug](Debug) for what still maps to the statement around it).
 
 ## Server-Side Rendering (SSR)
 

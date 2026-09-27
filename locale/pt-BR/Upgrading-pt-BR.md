@@ -13,6 +13,44 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.59
+
+**O que ficou mais simples.** O editor de código compara dois textos: o `CodeDiffer` acha o que
+mudou, por linhas e por palavras, e a vista de diff mostra isso lado a lado ou em linha, sobre dois
+textos ou sobre um arquivo de um patch. Um atalho pode responder só enquanto o foco está
+dentro do seu componente, então dois do mesmo componente numa tela deixam de responder às mesmas
+teclas. E mais do C# que uma página roda no browser responde o que o .NET responde: um
+número impresso pelo seu especificador de formato, o `Add*` fracionário de uma data, um `bool` lido
+de texto, o `List.Remove`, o valor inicial de um membro de record, os membros de interface
+padrão de uma classe, e o escopo de uma variável que um padrão ou um `out` declara.
+
+### Uma desconstrução posicional de `CodeGrid` ou de `ShortcutBinding` pede três variáveis
+
+```csharp
+var (origin, cell) = grid;              // deixa de compilar
+var (origin, cell, _) = grid;           // o CodeGrid ganhou Rows
+var (chord, onPressed, _) = binding;    // o ShortcutBinding ganhou Scope
+```
+
+Cada um ganhou um membro opcional no fim, por isso construir com dois argumentos compila como antes.
+
+### A busca do editor de código responde dentro do editor
+
+Não é erro de compilação. Cmd/Ctrl+F abre a busca de um `CodeEditor` só enquanto o teclado está
+nesse editor. Em qualquer outro ponto da página abre a busca do próprio browser, onde antes o último
+editor montado pegava as teclas onde quer que estivesse o foco.
+
+### A paleta escura ficou mais clara
+
+Não é erro de compilação. O `PhotonTheme`, o tema de onde os templates partem, recalculou as cores
+escuras para que texto e controles passem no contraste APCA: o azul primário vai de `#5CA2E8` para
+`#76BAFF`, o texto discreto de `#8B95A3` para `#ACB7C5`, e uma borda forte de `#3D4754` para
+`#4C5664`, com as cores de perigo, sucesso e informação levantadas da mesma forma. Um app que fixa
+screenshots do modo escuro vai vê-los mudar. Um app com um tema próprio, ou com o `MaterialTheme`,
+não é afetado.
+
+---
+
 ## Para 0.2.0-preview.58
 
 **O que ficou mais simples.** O C# que uma página roda no browser responde o que o .NET responde: o

@@ -608,6 +608,58 @@ subsequência comum (o script reconstrói o texto modificado, e é tão curto qu
 contagens `--minimal` do próprio git em arquivos reais do histórico do repositório; e o gêmeo no
 runtime servido, comparado mudança a mudança, palavras incluídas, com o C#.
 
+## A vista de diff
+
+*Desde **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="class CodeDiff" src="src/eQuantic.UI.Components" -->
+
+`CodeDiff` desenha duas versões de um texto e o que difere entre elas, como uma revisão faz. É um
+componente write-once: a mesma árvore no web e no Photon.
+
+```csharp
+new CodeDiff(before, after, "csharp")
+{
+    OriginalCaption = "Invoice.cs (main)",
+    ModifiedCaption = "Invoice.cs",
+    MaxHeight = 460,
+    OnChanged = text => Save(text),   // cada edição do lado modificado, com o texto inteiro
+}
+
+// Uma alteração como o git a escreve: um arquivo de um patch, que só se lê.
+CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
+```
+
+- **Lado a lado**, os dois lados ficam nivelados em cada alteração: o lado com menos linhas recebe
+  preenchimento, e a linha depois de uma alteração fica na mesma fileira nos dois. **Em linha**
+  (`Inline = true`, ou o botão da barra), as linhas que uma alteração removeu são desenhadas entre as
+  linhas que as substituíram, com os números do original ao lado dos do modificado.
+- Uma linha alterada ganha um fundo de ponta a ponta, e as palavras que mudaram dentro dela são
+  marcadas, a partir das alterações internas do `CodeDiffer`.
+- Uma sequência de linhas inalteradas maior que `Context` (3 de cada lado de uma alteração) se dobra
+  numa fileira que diz quantas linhas guarda, e abre com um toque. Um passo, uma busca ou um cursor
+  que cai dentro de uma dobra a abre.
+- **F7** e **Shift+F7** vão para a próxima alteração e para a anterior (o Alt+F5 do VS Code também),
+  assim como as setas da barra, voltando ao começo em cada ponta. Um passo move os dois cursores, que
+  é o que revela a alteração dos dois lados. As teclas são do próprio diff: de dois diffs numa
+  página, anda o que tem o teclado.
+- Cada lado é numerado como o seu arquivo. Os lados de um patch são numerados como o patch diz, e as
+  linhas que um patch deixa de fora viram uma fileira com o cabeçalho do seu hunk no lugar delas.
+- O lado modificado EDITA quando o diff é de dois textos e não é `ReadOnly`, e é comparado de novo a
+  cada edição. Como com `CodeEditor.InitialCode`, `Modified` abre o documento, e o documento é do
+  próprio diff desde a primeira tecla. `Editor` é o controlador do lado modificado, que uma IDE
+  conduz como o de qualquer editor.
+- Os dois lados ficam numa só rolagem vertical, para não se desalinharem, cada um com a sua rolagem
+  lateral. `Height` é Hug (até `MaxHeight`), Fill ou fixo, e só as fileiras à vista são construídas.
+
+Por baixo, o `CodeBlock` desenha FILEIRAS em vez de linhas quando recebe um mapa `CodeRows` (`Rows`):
+uma fileira de preenchimento (`CodeFiller`), uma linha de outro documento desenhada entre duas das
+suas (`FillerDocument`), e uma dobra (`CodeCollapse`). Um diff é um uso disso, e uma vista da própria
+app que precise de fileiras que o seu documento não tem é outro.
+
+O que a fixa: o componente no layout do Photon (`CodeDiffComponentTests`: os lados nivelados, a
+ordem em linha, uma dobra que abre com um toque pelo despacho do próprio host, os passos e a volta,
+uma edição comparada de novo, a vista de um patch, as teclas de dois diffs), as fileiras por baixo
+(`CodeBlockRowsTests`), e a página `/diff` do sample, percorrida num browser.
+
 ## A metade web
 
 O `CodeSurface` rebaixa para uma `div` com os cursores como filhos posicionados de forma absoluta e uma
@@ -657,6 +709,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | Pedidos de foco (`RequestFocus`) e `Autofocus` uma vez por montagem | ✅ |
 | Renderização no servidor: a superfície escrita pelo servidor, redesenhada onde ele não conseguiu medir | ✅ |
 | Comparar dois textos: linhas e palavras (`CodeDiffer`) | ✅ desde 0.2.0-preview.59 |
+| A vista de diff: lado a lado e em linha, dobras, passos, edição, patches (`CodeDiff`) | ✅ desde 0.2.0-preview.59 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

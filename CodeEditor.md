@@ -599,6 +599,58 @@ subsequence (the script rebuilds the modified text, and is as short as it can be
 `--minimal` counts on real files of the repository's history; and the twin in the served runtime,
 compared change by change, words included, with the C#.
 
+## The diff view
+
+*Since **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="class CodeDiff" src="src/eQuantic.UI.Components" -->
+
+`CodeDiff` draws two versions of a text and what differs between them, as a review does. It is a
+write-once component: the same tree on the web and on Photon.
+
+```csharp
+new CodeDiff(before, after, "csharp")
+{
+    OriginalCaption = "Invoice.cs (main)",
+    ModifiedCaption = "Invoice.cs",
+    MaxHeight = 460,
+    OnChanged = text => Save(text),   // every edit of the modified side, with its whole text
+}
+
+// A change as git writes it: one file of a patch, which reads only.
+CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
+```
+
+- **Side by side**, the two sides are level at every change: the side with fewer lines is padded, so
+  the line after a change is on the same row on both. **Inline** (`Inline = true`, or the toolbar's
+  switch), the lines a change removed are drawn between the lines that replaced them, with the
+  original's numbers beside the modified's.
+- A changed line is washed across its row, and the words that changed inside it are marked, from
+  `CodeDiffer`'s inner changes.
+- A run of unchanged lines longer than `Context` (3 each side of a change) folds into one row that
+  says how many lines it holds, and opens on a press. A step, a search or a caret that lands inside a
+  fold opens it.
+- **F7** and **Shift+F7** step to the next and the previous change (VS Code's Alt+F5 too), and so do
+  the toolbar's arrows, wrapping at either end. A step moves both carets, which is what reveals the
+  change on both sides. The keys are the diff's own: of two diffs on a page, the one the keyboard is
+  in steps.
+- Each side is numbered as its file is. A patch's sides are numbered as the patch says, and the lines
+  a patch leaves out are a row with its hunk's header in their place.
+- The modified side EDITS when the diff is of two texts and not `ReadOnly`, and it is compared again
+  after every edit. As with `CodeEditor.InitialCode`, `Modified` opens the document, and the document
+  is the diff's own from the first keystroke. `Editor` is the modified side's controller, which an
+  IDE drives like any editor's.
+- Both sides are in one vertical scroll, so they cannot drift apart, each with its own sideways
+  scroll. `Height` is Hug (up to `MaxHeight`), Fill or fixed, and only the rows in view are built.
+
+Under it, `CodeBlock` draws ROWS rather than lines when it is given a `CodeRows` map (`Rows`): a
+padding row (`CodeFiller`), a line of another document drawn between two of its own
+(`FillerDocument`), and a fold (`CodeCollapse`). A diff is one use of it, and a view of an app's own
+that needs rows its document does not have is another.
+
+What pins it: the component on Photon's layout (`CodeDiffComponentTests`: the sides level, the inline
+order, a fold that opens on a press through the host's own dispatch, the steps and their wrap, an
+edit compared again, a patch's view, the keys of two diffs), the rows under it (`CodeBlockRowsTests`),
+and the sample's `/diff` page, walked in a browser.
+
 ## The web half
 
 `CodeSurface` lowers to a `div` with the carets as absolutely positioned children and a TEXTAREA at
@@ -647,6 +699,7 @@ behaviour the native host asserts is exercised on the web path too.
 | Focus requests (`RequestFocus`) and `Autofocus` once per mount | ✅ |
 | Server rendering: the surface written by the server, redrawn where it could not measure | ✅ |
 | Comparing two texts: lines and words (`CodeDiffer`) | ✅ since 0.2.0-preview.59 |
+| The diff view: side by side and inline, folds, steps, editing, patches (`CodeDiff`) | ✅ since 0.2.0-preview.59 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,

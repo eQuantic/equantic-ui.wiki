@@ -32,7 +32,8 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **`field` (C# 14)**         |   ✅   | Propriedades guardadas: o gêmeo ganha um slot `$name` (um nome que nenhum campo C# pode ter), um getter e o corpo do próprio acessor. |
 | **Acessores `init`**        |   ✅   | Emitidos como setter JS, porque um corpo de init é onde um tipo declara a invariante dele, e descartá-lo perderia a checagem no cliente. |
 | **Inicializadores de coleção** | ✅  | `new List<int> { 1, 2 }` mapeia para `[1, 2]`.              |
-| **Desconstrução**           |   ✅   | `var (a, b) = tuple` mapeia para `[a, b] = tuple`.          |
+| **Desconstrução**           |   ✅   | `var (a, b) = tuple` mapeia para `[a, b] = tuple`, e também `(var c, var d) = …` e designações aninhadas. |
+| **Variáveis de expressão**  |   ✅   | O que um padrão, um `out var` ou uma desconstrução declara é declarado onde o C# declara, em todo tipo de membro: no bloco que os contém depois de um `if` ou de uma instrução de expressão, dentro de um laço ou de um `using`, e novo a cada iteração e a cada chamada, então um closure guarda o próprio valor. Um nome que o JavaScript reserva (`@class`) é renomeado uma vez, na declaração e em toda referência (*Desde 0.2.0-preview.59*). |
 | **Funções locais**          |   ✅   | Transpiladas para funções internas.                         |
 | **Records (`with`)**        |   ✅   | Mapeia para spread de objeto `{ ...src, prop: val }`.       |
 | **`typeof`**                |   ✅   | Mapeia para o literal de string com o nome do tipo.         |
@@ -43,7 +44,7 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **`params`**                |   ✅   | Um parâmetro REST (`...xs`). As duas formas de chamada do C# funcionam: argumentos expandidos e um array passado inteiro, que é espalhado. *Desde 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Mapeia para typed arrays (ex.: `Int32Array`).               |
 | **`yield return`**          |   ✅   | Mapeia para generator functions do JS (`function*`).        |
-| **`lock`**                  |   ⚠️   | Transpilado para um bloco sem efeito (JS é single-threaded). |
+| **`lock`**                  |   ⚠️   | Transpilado para um bloco sem efeito (JS é single-threaded). A expressão dele roda quando declara uma variável que o corpo lê (*Desde 0.2.0-preview.59*). |
 
 ---
 
@@ -218,6 +219,25 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       `True` ou `False`. Um limite: um float encaixotado num `object` que o compilador não enxerga
       (`object o = 0.1f; $"{o}"`, ou um `object[]` montado em tempo de execução) é o número simples
       por baixo. *Desde 0.2.0-preview.58*.
+    - ✅ **Um número sai pelo seu especificador como o .NET o escreve**: `E` e `e` escrevem os dígitos
+      da mantissa, o sinal do expoente e pelo menos três dígitos de expoente
+      (`(12345.0).ToString("E2")` é `1.23E+004`). `F`, `N`, `P`, `C`, `G` e uma máscara própria
+      arredondam o valor EXATO do número, o valor binário de um double incluído
+      (`(0.1).ToString("F20")` é `0.10000000000000000555`) e todos os dígitos de um long e de um
+      decimal (`9007199254740993L.ToString("N0")` é `9,007,199,254,740,993`), com uma metade exata
+      arredondada para o par num double e num float e para longe do zero num decimal e num inteiro
+      (`(2.5).ToString("F0")` é `2`, `(2.5m).ToString("F0")` é `3`, `125.ToString("E1")` é
+      `1.3E+002`). Precisa do `Intl.NumberFormat` v3 (ES2023), que lê o texto de um número como decimal exato e
+      arredonda por um modo: Chrome e Edge 106, Firefox 116 e Safari 15.4 o têm. `X` e `B` (binário)
+      escrevem um inteiro negativo na largura do seu tipo (`((short)-1).ToString("X")` é `FFFF`, o de um
+      int é `FFFFFFFF`). Uma máscara própria é desenhada como o .NET a desenha: seções
+      (`0.00;(0.00);'zero'`), texto entre aspas e escapado, `%` e `‰`, expoentes (`0.00E+00`) e as
+      vírgulas antes do ponto que dividem por mil (`#,##0,`). A precisão pode passar de 100 dígitos,
+      como o .NET permite. Os números são agrupados como o .NET agrupa (es-ES escreve `1.234`) e
+      levam o sinal de menos da cultura (o `−` do sv-SE), e um especificador que o tipo não aceita
+      lança exceção, como no .NET (`(2.5).ToString("D")`). Um limite: um double inteiro com `D`, `X` ou
+      `B` sai como o inteiro que contém onde o .NET lança exceção, porque o formatador não o distingue
+      de um int tipado como `object`. *Desde 0.2.0-preview.59*.
     - ✅ **`long`/`ulong` agora são exatos**: compilados para **BigInt** do JS pelo helper compatível `long`.
       `9007199254740993L + 1L` é `9007199254740994` (um número JS comum arredondaria para `…992`). Literais
       viram BigInt (`5L` → `5n`), e também um literal sem sufixo que só um long comporta

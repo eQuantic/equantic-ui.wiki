@@ -222,6 +222,29 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 O `out` sai da lista de parâmetros do JS (ele não é passado PARA DENTRO); o `ref` fica, porque é lido
 antes de ser escrito. `out _` não atribui nada.
 
+### Variáveis de expressão são declaradas onde o C# as declara
+
+A variável de um padrão (`x is T t`), um `out var` e o elemento de uma desconstrução
+(`(var c, var d) = …`) são atribuídos dentro da expressão que os declara, então a instrução que contém
+essa expressão os declara, com o escopo que o Roslyn dá a eles (*Desde 0.2.0-preview.59*):
+
+- uma instrução de expressão, um `if`, um `return`, um `throw`, um `yield return`, uma declaração, a
+  expressão governante de um `switch` e um `lock` os declaram na frente de si mesmos, onde o código
+  seguinte pode lê-los (`if (!int.TryParse(s, out var n)) return;` e depois `n`). Quando estão direto
+  numa seção de um switch, deixam-nos para o switch, que os declara uma vez para o bloco inteiro, como
+  o C# os escopa, e assim outra seção pode atribuí-los;
+- um `while`, um `do` e um `for` os declaram no cabeçalho do próprio laço, `for (let n; …)`, que o
+  JavaScript copia a cada iteração, como o .NET dá à condição de um laço uma variável nova: um closure
+  criado numa iteração guarda o valor daquela iteração;
+- um `foreach` e um `using` os declaram num bloco em volta da instrução, que é o escopo deles no C#;
+- uma lambda, uma função local, a cláusula de uma consulta e o braço de uma expressão switch declaram
+  os seus, uma vez a cada chamada;
+- o inicializador de um campo ou de uma propriedade os declara numa arrow só dele.
+
+Um nome que o JavaScript recusa e que o escape verbatim do C# permite (`@class`, `@new`, `@default`)
+vira um único nome legal na declaração e em toda referência, qualquer que seja a forma como foi
+ligado: `class$`, com um `$` que nenhum nome C# tem.
+
 ### Coleções: capacidade não é conteúdo
 
 `new List<T>(x)` significa duas coisas opostas dependendo do que `x` é, e só o construtor resolvido

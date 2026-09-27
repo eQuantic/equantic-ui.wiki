@@ -32,7 +32,8 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **`field` (C# 14)**         |   ✅   | Guarded properties: the twin gets a `$name` slot (a name no C# field can take), a getter and the accessor's own body. |
 | **`init` accessors**        |   ✅   | Emitted as a JS setter, because an init body is where a type states its invariant, and dropping it would lose the check on the client. |
 | **Collection Initializers** |   ✅   | `new List<int> { 1, 2 }` maps to `[1, 2]`.                  |
-| **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`.              |
+| **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`, and so do `(var c, var d) = …` and nested designations. |
+| **Expression variables**    |   ✅   | What a pattern, an `out var` or a deconstruction declares is declared where C# declares it, in every kind of member: in the enclosing block after an `if` or an expression statement, inside a loop or a `using`, and fresh on every loop iteration and every call, so a closure keeps its own value. A name JavaScript reserves (`@class`) is renamed once, at its declaration and every reference (*Since 0.2.0-preview.59*). |
 | **Local Functions**         |   ✅   | Transpiled to inner functions.                              |
 | **Records (`with`)**        |   ✅   | Maps to object spread `{ ...src, prop: val }`.              |
 | **`typeof`**                |   ✅   | Maps to type name string literal.                           |
@@ -43,7 +44,7 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **`params`**                |   ✅   | A REST parameter (`...xs`). Both C# call forms work: expanded arguments and an array passed whole, which spreads. *Since 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Maps to Typed Arrays (e.g., `Int32Array`).                  |
 | **`yield return`**          |   ✅   | Maps to JS Generator Functions (`function*`).               |
-| **`lock`**                  |   ⚠️   | Transpiled to a no-op block (JS is single-threaded).        |
+| **`lock`**                  |   ⚠️   | Transpiled to a no-op block (JS is single-threaded). Its expression runs when it declares a variable the body reads (*Since 0.2.0-preview.59*). |
 
 ---
 
@@ -215,6 +216,24 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       other is EQ2108. A bool's `ToString()` is `True` or `False`. One
       limit: a float boxed in an `object` the compiler cannot see through (`object o = 0.1f; $"{o}"`,
       or an `object[]` built at run time) is the plain number underneath. *Since 0.2.0-preview.58*.
+    - ✅ **A number prints through its specifier as .NET prints it**: `E` and `e` write the
+      mantissa's digits, the exponent's sign and at least three exponent digits
+      (`(12345.0).ToString("E2")` is `1.23E+004`). `F`, `N`, `P`, `C`, `G` and a custom picture
+      round the number's EXACT value, a double's binary value included (`(0.1).ToString("F20")` is
+      `0.10000000000000000555`) and a long's and a decimal's every digit
+      (`9007199254740993L.ToString("N0")` is `9,007,199,254,740,993`), with an exact half rounded to
+      even for a double and a float and away from zero for a decimal and an integer
+      (`(2.5).ToString("F0")` is `2`, `(2.5m).ToString("F0")` is `3`, `125.ToString("E1")` is
+      `1.3E+002`). It needs `Intl.NumberFormat` v3 (ES2023), which reads a number's text as an exact decimal and
+      rounds by a mode: Chrome and Edge 106, Firefox 116 and Safari 15.4 have it. `X` and `B` (binary)
+      write a negative integer at its type's width (`((short)-1).ToString("X")` is `FFFF`, an int's is
+      `FFFFFFFF`). A custom picture is drawn as .NET draws it: sections (`0.00;(0.00);'zero'`), quoted
+      and escaped text, `%` and `‰`, exponents (`0.00E+00`), and the commas before the point that divide
+      by a thousand (`#,##0,`). A precision can pass 100 digits, as .NET allows. Numbers are grouped as
+      .NET groups them (es-ES writes `1.234`) and signed with the culture's minus (sv-SE's `−`), and a
+      specifier the type does not take throws, as in .NET (`(2.5).ToString("D")`). One limit: a whole
+      double under `D`, `X` or `B` prints as the integer it holds where .NET throws, since the formatter
+      cannot tell it from an int typed as `object`. *Since 0.2.0-preview.59*.
     - ✅ **`long`/`ulong` are now exact**: compiled to JS **BigInt** via the `long` compat helper.
       `9007199254740993L + 1L` is `9007199254740994` (a plain JS number would round to `…992`). Literals
       become BigInt (`5L` → `5n`), and so does a literal with no suffix that only a long holds

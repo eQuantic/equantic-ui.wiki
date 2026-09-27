@@ -213,6 +213,24 @@ destructive confirm is a `role="alertdialog"` announced assertively (`Overlay.Al
 initial focus prefers the SAFE action: the `Dialog` marks its Ghost button
 (`Button.InitialFocus`), so Enter pressed on reflex cancels instead of destroying.
 
+### A component's own keys answer where the keyboard is
+
+*Since **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="bool FocusScoped" src="src/eQuantic.UI.Primitives" -->
+
+A `Shortcut` answers wherever the keyboard is while its subtree is mounted, and the last one mounted
+wins a chord: what a palette's ⌘K and a dialog's Escape need. A component's own keys are the other
+kind, and `FocusScoped` is for them: the chord answers only while the focus is inside the subtree,
+and a key no scope holds is left alone, to the browser on the web.
+
+```csharp
+new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+```
+
+The code editor's ⌘F and the diff's F7 are declared this way. With two editors on a page, ⌘F opened
+the find of the last one mounted, wherever the keyboard was. It opens the find of the one being
+typed into now, and with the keyboard in neither the browser keeps its own find. Flutter's
+`Shortcuts` always answer for the focus: this is that kind, beside the page-wide one.
+
 ### Fields tell assistive tech their name, and their error
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->

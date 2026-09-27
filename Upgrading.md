@@ -34,11 +34,11 @@ var (chord, onPressed, _) = binding;    // ShortcutBinding gained Scope
 
 Each gained a trailing optional member, so building one with two arguments compiles as before.
 
-### `CodeBlock.Gutter(context)` is gone
+### The code editor's find answers inside the editor
 
-The block lays out its own line numbers, beside the code and outside its sideways scroll. A layout
-that placed the gutter by hand shows the `CodeBlock` itself, with `ShowLineNumbers`, which is on by
-default.
+Not a compile error. Cmd/Ctrl+F opens a `CodeEditor`'s find only while the keyboard is in that
+editor. Anywhere else on the page the browser's own find opens, where the last editor mounted used
+to take the keys wherever the focus was.
 
 ### The dark palette is lighter
 

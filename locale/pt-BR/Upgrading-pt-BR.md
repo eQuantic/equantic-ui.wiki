@@ -34,11 +34,11 @@ var (chord, onPressed, _) = binding;    // o ShortcutBinding ganhou Scope
 
 Cada um ganhou um membro opcional no fim, por isso construir com dois argumentos compila como antes.
 
-### `CodeBlock.Gutter(context)` deixou de existir
+### A busca do editor de código responde dentro do editor
 
-O bloco monta os seus próprios números de linha, ao lado do código e fora da rolagem lateral. Um
-layout que punha o gutter à mão mostra o próprio `CodeBlock`, com `ShowLineNumbers`, que já vem
-ligado.
+Não é erro de compilação. Cmd/Ctrl+F abre a busca de um `CodeEditor` só enquanto o teclado está
+nesse editor. Em qualquer outro ponto da página abre a busca do próprio browser, onde antes o último
+editor montado pegava as teclas onde quer que estivesse o foco.
 
 ### A paleta escura ficou mais clara
 

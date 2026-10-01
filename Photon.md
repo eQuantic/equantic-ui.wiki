@@ -570,7 +570,8 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
 
 - **`SemanticsTree.Collect(frame)`** (shared, target-neutral) derives reading-order semantics from
   the realized layout, page AND overlay layers both, so dialogs are seen. Roles: StaticText, Button,
-  Link, TextField, CodeField, Slider (Adjustable), Image (labelled Icon). A control's inner text is
+  Link, TextField, CodeField, Slider (Adjustable), Image (labelled Icon), Checkbox, Switch, GridCell,
+  ProgressIndicator, Group, and one for each pressable role (below). A control's inner text is
   its accessible name (the web's `<button>text</button>` rule); a labelled `Icon` announces, an
   unlabelled one is decoration; `TextEntry.Label` names a field. Identity is the layout PATH, the
   same identity presses, focus and scroll use, because the tree is rebuilt every frame and
@@ -581,7 +582,8 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   the way a tap does (resolved out of the current frame's regions, refusing disabled); adjustable
   elements answer increment/decrement actions.
 - **macOS bridge** (`PhotonAccessibility`): the content view answers `accessibilityChildren` with
-  `EQAXElement`s (an `NSAccessibilityElement` that can be pressed): role, label, value, enabled,
+  `EQAXElement`s (an `NSAccessibilityElement` that can be pressed): role and subrole, label, value,
+  enabled,
   y-flipped `accessibilityFrameInParentSpace`, the path as `accessibilityIdentifier`, and
   `accessibilityPerformPress` routed through `ActivatePath`. Elements rebuild per query; the
   previous batch is released.
@@ -597,8 +599,8 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   while VoiceOver is running.
 - **Android bridge** (`PhotonAccessibility`, an `AccessibilityNodeProvider`): the `PhotonSurfaceView`
   answers for a VIRTUAL hierarchy: one child per semantics node, the role as the platform's class
-  name (`android.widget.Button`, `CheckBox`, `Switch`, `SeekBar`, `EditText`, `ImageView`,
-  `TextView`), bounds in screen pixels, `ACTION_CLICK` through `ActivatePath`, scroll forward/back
+  name (`android.widget.Button`, `CheckBox`, `RadioButton`, `Switch`, `SeekBar`, `EditText`,
+  `ImageView`, `TextView`), bounds in screen pixels, `ACTION_CLICK` through `ActivatePath`, scroll forward/back
   through `AdjustPath`, and explore-by-touch answered from `dispatchHoverEvent`. Disclosure is an
   ACTION there rather than a flag: offering expand is how a node says it is closed. The view must
   declare itself `IMPORTANT_FOR_ACCESSIBILITY_YES`, since it is the only view in the window, and
@@ -615,6 +617,37 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   three.
 - Web parity is native to the web realizer (real `<button>`/`aria-label`/placeholder), so nothing
   is owed there. The tree is target-neutral and every shell now has its bridge.
+
+### Each pressable role, in each platform's words
+
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->
+
+A radio, a tab, a menu item, an option and a navigation destination each reach the tree as their
+own role, with their state where the web puts it, and each bridge says it in the platform's own
+words. Until this release all five were announced as a button.
+
+| `PressableRole` | macOS (AppKit) | Android class | iOS (UIKit) | State |
+|---|---|---|---|---|
+| `Radio` | `AXRadioButton` | `RadioButton` | button | checked, as `aria-checked` |
+| `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | button | selected, as `aria-selected` |
+| `MenuItem` | `AXMenuItem` | `MenuItem` | button | none |
+| `Option` | `AXMenuItem` | `View` | button | selected, as `aria-selected` |
+| `Destination` | `AXButton` | `Button` | button | current, as `aria-current` |
+
+AppKit's and Android's words follow the W3C Core-AAM for the same ARIA role, which is what Safari
+and Chrome expose for the web half of the same component, with two departures. An option is
+`AXMenuItem`, the word for a choice in macOS's own popups, where Core-AAM's `AXStaticText` would read
+it as a paragraph. A destination keeps a button's words on all three, as the web's
+`<button aria-current="page">` does, because a `ListItem` is a destination only while it is the
+current row. Android has no class for a single tab, option or menu item, so TalkBack reads the
+item's words and its state, the way Android's own menus sound, and UIKit has a role for none of
+the five.
+
+Where they are heard: a menu's items, a select's and a time picker's options, a navigation bar's
+and a rail's destinations, a list's current row. A `Tabs` and a `RadioGroup` are one adjustable stop
+on Photon, so their tabs and radios are not yet read one by one
+([#500](https://github.com/eQuantic/equantic-ui/issues/500)), and no item says yet where it sits in
+its set ([#502](https://github.com/eQuantic/equantic-ui/issues/502)).
 
 ## Status
 

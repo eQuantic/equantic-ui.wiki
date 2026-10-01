@@ -582,7 +582,8 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
 - **`SemanticsTree.Collect(frame)`** (compartilhado, neutro em relação ao alvo) deriva a semântica em
   ordem de leitura a partir do layout realizado, tanto da página QUANTO das camadas de overlay, então
   diálogos são vistos. Papéis: StaticText, Button, Link, TextField, CodeField, Slider (Adjustable),
-  Image (Icon rotulado). O texto interno de um controle é o nome acessível dele (a regra
+  Image (Icon rotulado), Checkbox, Switch, GridCell, ProgressIndicator, Group, e um para cada papel de
+  pressionável (abaixo). O texto interno de um controle é o nome acessível dele (a regra
   `<button>texto</button>` do web); um `Icon` rotulado anuncia, um sem rótulo é decoração; o
   `TextEntry.Label` nomeia um campo. A identidade é o CAMINHO de layout, a mesma identidade que toques,
   foco e rolagem usam, porque a árvore é reconstruída a cada frame e referências envelhecem.
@@ -593,7 +594,7 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   jeito que um toque aciona (resolvido a partir das regiões do frame atual, recusando desabilitados);
   elementos ajustáveis respondem a ações de incremento/decremento.
 - **Ponte do macOS** (`PhotonAccessibility`): a view de conteúdo responde `accessibilityChildren` com
-  `EQAXElement`s (um `NSAccessibilityElement` que pode ser pressionado): papel, rótulo, valor,
+  `EQAXElement`s (um `NSAccessibilityElement` que pode ser pressionado): papel e subrole, rótulo, valor,
   habilitação, `accessibilityFrameInParentSpace` com y invertido, o caminho como
   `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `ActivatePath`. Os elementos são
   reconstruídos a cada consulta; o lote anterior é liberado.
@@ -609,8 +610,8 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   enquanto o VoiceOver está ligado.
 - **Ponte do Android** (`PhotonAccessibility`, um `AccessibilityNodeProvider`): a `PhotonSurfaceView`
   responde por uma hierarquia VIRTUAL: um filho por nó de semântica, o papel como o nome de classe da
-  plataforma (`android.widget.Button`, `CheckBox`, `Switch`, `SeekBar`, `EditText`, `ImageView`,
-  `TextView`), limites em pixels de tela, `ACTION_CLICK` por `ActivatePath`, rolagem para frente/trás
+  plataforma (`android.widget.Button`, `CheckBox`, `RadioButton`, `Switch`, `SeekBar`, `EditText`,
+  `ImageView`, `TextView`), limites em pixels de tela, `ACTION_CLICK` por `ActivatePath`, rolagem para frente/trás
   por `AdjustPath`, e a exploração por toque respondida no `dispatchHoverEvent`. Lá a divulgação é uma
   AÇÃO em vez de um sinalizador: oferecer expandir é como um nó diz que está fechado. A view precisa se
   declarar `IMPORTANT_FOR_ACCESSIBILITY_YES`, já que ela é a única view da janela, e sem isso a janela
@@ -627,6 +628,37 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   responde com os mesmos 26 elementos nos três.
 - A paridade no web é nativa do realizador web (`<button>`/`aria-label`/placeholder de verdade), então
   nada é devido lá. A árvore é neutra em relação ao alvo e agora todo shell tem a sua ponte.
+
+### Cada papel de pressionável, nas palavras de cada plataforma
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->
+
+Um radio, uma aba, um item de menu, uma opção e um destino de navegação chegam à árvore cada um com o
+seu próprio papel, com o estado onde o web o coloca, e cada ponte o diz nas palavras da própria
+plataforma. Até esta versão, os cinco eram anunciados como botão.
+
+| `PressableRole` | macOS (AppKit) | Classe no Android | iOS (UIKit) | Estado |
+|---|---|---|---|---|
+| `Radio` | `AXRadioButton` | `RadioButton` | botão | marcado, como `aria-checked` |
+| `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | botão | selecionado, como `aria-selected` |
+| `MenuItem` | `AXMenuItem` | `MenuItem` | botão | nenhum |
+| `Option` | `AXMenuItem` | `View` | botão | selecionado, como `aria-selected` |
+| `Destination` | `AXButton` | `Button` | botão | atual, como `aria-current` |
+
+As palavras do AppKit e do Android seguem o Core-AAM do W3C para o mesmo papel ARIA, que é o que o
+Safari e o Chrome expõem para a metade web do mesmo componente, com dois desvios. Uma opção é
+`AXMenuItem`, a palavra de uma escolha nos popups do próprio macOS, onde o `AXStaticText` do Core-AAM a
+leria como um parágrafo. Um destino mantém as palavras de um botão nas três, como o
+`<button aria-current="page">` do web, porque um `ListItem` só é destino enquanto é a linha atual. O
+Android não tem classe para uma aba, uma opção ou um item de menu sozinhos, então o TalkBack lê as
+palavras do item e o estado dele, do jeito que soam os menus do próprio Android, e o UIKit não tem
+papel para nenhum dos cinco.
+
+Onde são ouvidos: os itens de um menu, as opções de um select e de um seletor de horário, os destinos
+de uma barra de navegação e de um rail, a linha atual de uma lista. Um `Tabs` e um `RadioGroup` são
+uma única parada ajustável no Photon, então as abas e os radios deles ainda não são lidos um a um
+([#500](https://github.com/eQuantic/equantic-ui/issues/500)), e nenhum item diz ainda onde fica no
+seu conjunto ([#502](https://github.com/eQuantic/equantic-ui/issues/502)).
 
 ## Status
 

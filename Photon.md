@@ -628,7 +628,7 @@ words. Until this release all five were announced as a button.
 
 | `PressableRole` | macOS (AppKit) | Android class | iOS (UIKit) | State |
 |---|---|---|---|---|
-| `Radio` | `AXRadioButton` | `RadioButton` | button | checked, as `aria-checked` |
+| `Radio` | `AXRadioButton` | `RadioButton` | button, selected when chosen | checked, as `aria-checked` |
 | `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | button | selected, as `aria-selected` |
 | `MenuItem` | `AXMenuItem` | `MenuItem` | button | none |
 | `Option` | `AXMenuItem` | `View` | button | selected, as `aria-selected` |
@@ -640,8 +640,9 @@ and Chrome expose for the web half of the same component, with two departures. A
 it as a paragraph. A destination keeps a button's words on all three, as the web's
 `<button aria-current="page">` does, because a `ListItem` is a destination only while it is the
 current row. Android has no class for a single tab, option or menu item, so TalkBack reads the
-item's words and its state, the way Android's own menus sound, and UIKit has a role for none of
-the five.
+item's words and its state, the way Android's own menus sound. UIKit has a role for none of the
+five, and says a chosen radio the way its segmented controls do, with the Selected trait, rather
+than with a toggle's "1" or "0".
 
 Where they are heard: a menu's items, a select's and a time picker's options, a navigation bar's
 and a rail's destinations, a list's current row. A `Tabs` and a `RadioGroup` are one adjustable stop

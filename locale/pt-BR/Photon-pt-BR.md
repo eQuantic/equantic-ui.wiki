@@ -639,7 +639,7 @@ plataforma. Até esta versão, os cinco eram anunciados como botão.
 
 | `PressableRole` | macOS (AppKit) | Classe no Android | iOS (UIKit) | Estado |
 |---|---|---|---|---|
-| `Radio` | `AXRadioButton` | `RadioButton` | botão | marcado, como `aria-checked` |
+| `Radio` | `AXRadioButton` | `RadioButton` | botão, selecionado quando escolhido | marcado, como `aria-checked` |
 | `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | botão | selecionado, como `aria-selected` |
 | `MenuItem` | `AXMenuItem` | `MenuItem` | botão | nenhum |
 | `Option` | `AXMenuItem` | `View` | botão | selecionado, como `aria-selected` |
@@ -651,8 +651,9 @@ Safari e o Chrome expõem para a metade web do mesmo componente, com dois desvio
 leria como um parágrafo. Um destino mantém as palavras de um botão nas três, como o
 `<button aria-current="page">` do web, porque um `ListItem` só é destino enquanto é a linha atual. O
 Android não tem classe para uma aba, uma opção ou um item de menu sozinhos, então o TalkBack lê as
-palavras do item e o estado dele, do jeito que soam os menus do próprio Android, e o UIKit não tem
-papel para nenhum dos cinco.
+palavras do item e o estado dele, do jeito que soam os menus do próprio Android. O UIKit não tem
+papel para nenhum dos cinco, e diz um radio escolhido do jeito que os segmented controls dele dizem,
+com o trait Selected, em vez do "1" ou "0" de um alternador.
 
 Onde são ouvidos: os itens de um menu, as opções de um select e de um seletor de horário, os destinos
 de uma barra de navegação e de um rail, a linha atual de uma lista. Um `Tabs` e um `RadioGroup` são

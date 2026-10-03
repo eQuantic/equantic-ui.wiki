@@ -738,6 +738,24 @@ O `AddHeadTag` continua sendo a saída de emergência para markup genuinamente c
 um bloco JSON-LD). Qualquer coisa com uma chave de metadado pertence ao `ConfigureMetadata`, ou não
 pode ser sobreposta.
 
+#### O título e a descrição de uma rota
+
+Uma rota declara o título e a descrição do documento onde ela é declarada, e uma página que sabe mais
+diz isso no `ConfigureMetadata`. A ordem é: as palavras da própria página, depois as da rota, depois as
+do app, a mesma num carregamento completo e numa navegação no cliente (*Desde 0.2.0-preview.60*):
+
+```csharp
+[Page("/orders", Title = "Orders | Acme", Description = "Every order, newest first")]
+[Page("/orders/archive", Title = "Archive | Acme")]
+public sealed class OrdersPage : StatelessComponent { … }
+
+app.MapPage<ReportPage>("/report", title: "Report | Acme");
+```
+
+Cada rota dá o seu próprio título, então uma página declarada em duas rotas leva o título daquela por
+onde foi alcançada. Antes desta versão o título da rota nunca chegava ao documento: ele só valia quando
+nada tinha definido um, e o `SetTitle` do app sempre tinha.
+
 #### hreflang: uma política, todas as páginas
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->

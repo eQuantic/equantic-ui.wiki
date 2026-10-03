@@ -730,6 +730,30 @@ seeds the same collection the page writes into.
 `AddHeadTag` is still the escape hatch for genuinely raw markup (a `<link rel="icon">`, a JSON-LD
 block). Anything with a metadata key belongs in `ConfigureMetadata`, or it cannot be overridden.
 
+#### A route's title and description
+
+A route states its document's title and description where it is declared, and a page that knows
+better says so in `ConfigureMetadata`. The order is the page's own words, then its route's, then the
+app's, the same on a full load and on a client navigation (*Since 0.2.0-preview.60*):
+
+```csharp
+[Page("/orders", Title = "Orders | Acme", Description = "Every order, newest first")]
+[Page("/orders/archive", Title = "Archive | Acme")]
+public sealed class OrdersPage : StatelessComponent { … }
+
+app.MapPage<ReportPage>("/report", title: "Report | Acme");
+```
+
+Each route gives its own title, so a page declared at two routes is titled by the one it was reached
+at. Before this version the route's title never reached the document: it applied only when nothing
+had set one, and the app's `SetTitle` always had.
+
+A client navigation replaces the head's metadata as a set: every tag the metadata writes is marked,
+and the next page's set takes the place of the previous one's, its translation group included, so a
+description or a canonical the next page does not have does not stay behind. A page the server does
+not render still answers its route's title and description on a navigation, and so does a page that
+answers with a status of its own (a 404 through `IHandleStatus` for content that does not exist).
+
 #### hreflang: one policy, every page
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->

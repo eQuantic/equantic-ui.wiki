@@ -536,7 +536,9 @@ crosses whole. It crosses as what the page's browser-side code reads of it: whet
 members it reads, down to a scalar (a number, a string, a date, an enum, a GUID) or to a list, a
 dictionary, a set, a sorted set, a queue, a stack or a linked list of scalars, which cross whole and
 arrive as the browser's own collections. A struct and a pair are read member by member as well, since
-what the server's serializer writes of one is not what the browser's code reads.
+what the server's serializer writes of one is not what the browser's code reads. And a collection
+holding a comparer of its own, a case-insensitive set say, does not cross at all: the browser's copy
+compares with the element type's default, so the server leaves it out and logs the member.
 
 ```csharp
 [Page("/login")]

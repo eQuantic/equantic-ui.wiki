@@ -42,6 +42,21 @@ que está sob o ponteiro, porque o `:hover` do CSS casa com todo ancestral: pass
 um tooltip também faz hover no tooltip, e uma reconstrução de componente, que troca cada instância
 de nó, deixou de perder o hover que ela mesma repintou.
 
+### Uma cor que o componente deriva roda no browser
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="TwinIsDataAttribute" src="src/eQuantic.UI.Primitives" -->
+
+O browser guarda um `Color` como dado simples, `{ r, g, b, a }`, porque os estilos do runtime, o
+design system gerado e um payload de hidratação criam um sem construtor. O código do componente que
+roda no browser continua escrevendo em C#: `Brand.WithOpacity(0.8f)`, `a.MidpointWith(b)`,
+`new Color(…)`, `default(Color)`, `$"{color}"`, e um grupo de método como
+`Func<float, Color> fade = Brand.WithOpacity`. O eqc traduz cada um para o `Color` do runtime, e o
+texto é o texto de record que o .NET escreve, `Color { R = 248, G = 113, B = 113, A = 204 }`.
+
+Antes da 0.2.0-preview.60 isso renderizava no servidor e quebrava no browser depois da hidratação
+(`withOpacity is not a function`), e um tipo do próprio app chamado `Color` era construído como o do
+vocabulário.
+
 ### O que fica por cima
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->

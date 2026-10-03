@@ -38,6 +38,21 @@ Photon, hover is tracked by layout PATH as a CHAIN of everything under the point
 `:hover` matches every ancestor: hovering a tooltip's trigger hovers the tooltip too, and a
 component rebuild, which replaces every node instance, no longer drops the hover it repainted.
 
+### A colour a component derives runs in the browser
+
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="TwinIsDataAttribute" src="src/eQuantic.UI.Primitives" -->
+
+The browser holds a `Color` as plain data, `{ r, g, b, a }`, because the runtime's styles, the
+generated design system and a hydration payload all make one without a constructor. A component's
+browser-side code still writes it as C#: `Brand.WithOpacity(0.8f)`, `a.MidpointWith(b)`,
+`new Color(…)`, `default(Color)`, `$"{color}"`, and a method group such as
+`Func<float, Color> fade = Brand.WithOpacity`. eqc lowers each one to the runtime's `Color`, and the
+text is the record text .NET writes, `Color { R = 248, G = 113, B = 113, A = 204 }`.
+
+Before 0.2.0-preview.60 these rendered on the server and threw in the browser once the page
+hydrated (`withOpacity is not a function`), and an app's own type named `Color` was built as the
+vocabulary's.
+
 ### What is on top
 
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->

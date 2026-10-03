@@ -756,6 +756,11 @@ Cada rota dá o seu próprio título, então uma página declarada em duas rotas
 onde foi alcançada. Antes desta versão o título da rota nunca chegava ao documento: ele só valia quando
 nada tinha definido um, e o `SetTitle` do app sempre tinha.
 
+Uma navegação no cliente substitui os metadados do head como um conjunto: toda tag que os metadados
+escrevem é marcada, e o conjunto da próxima página toma o lugar do da anterior, o grupo de traduções
+incluído, então uma descrição ou um canonical que a próxima página não tem não fica para trás. Uma
+página que o servidor não renderiza continua respondendo o título e a descrição da rota numa navegação.
+
 #### hreflang: uma política, todas as páginas
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->

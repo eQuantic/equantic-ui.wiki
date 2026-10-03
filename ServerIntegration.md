@@ -748,6 +748,11 @@ Each route gives its own title, so a page declared at two routes is titled by th
 at. Before this version the route's title never reached the document: it applied only when nothing
 had set one, and the app's `SetTitle` always had.
 
+A client navigation replaces the head's metadata as a set: every tag the metadata writes is marked,
+and the next page's set takes the place of the previous one's, its translation group included, so a
+description or a canonical the next page does not have does not stay behind. A page the server does
+not render still answers its route's title and description on a navigation.
+
 #### hreflang: one policy, every page
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->

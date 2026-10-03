@@ -542,9 +542,13 @@ dele: se é nulo, e os membros que lê, até chegar a um escalar (um número, um
 um GUID) ou a uma lista, um dicionário, um conjunto, um conjunto ordenado, uma fila, uma pilha ou uma
 lista encadeada de escalares, que atravessam inteiros e chegam como as coleções do próprio browser. Um
 struct e um par também são lidos membro a membro, porque o que o serializador do servidor escreve
-deles não é o que o código do browser lê. E uma coleção com um comparador próprio, um conjunto que
-ignora maiúsculas por exemplo, não atravessa: a cópia do browser compara com o padrão do tipo do
-elemento, então o servidor a deixa de fora e registra o membro no log.
+deles não é o que o código do browser lê. Uma coleção ordenada chega na ordem do tipo do elemento,
+como o comparador padrão do .NET a ordena: um texto na cultura atual, um decimal ou uma data pelo
+valor. E um conjunto ou um dicionário que a cópia do browser responderia de outro jeito não atravessa:
+um com um comparador próprio (um conjunto que ignora maiúsculas, lido também através de um
+`ReadOnlyDictionary` ou de um `ImmutableHashSet`), um ordenado por qualquer comparador que não o
+padrão do tipo do elemento, e um conjunto de uma classe sua, cuja igualdade nada consegue ler. O
+servidor deixa essa leitura de fora, mantém o resto do valor e registra no log.
 
 ```csharp
 [Page("/login")]

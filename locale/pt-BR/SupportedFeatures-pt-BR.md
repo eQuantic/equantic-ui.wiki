@@ -113,7 +113,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
   campo ou elemento como `out` é escrito onde o C# o escreve. A forma estática,
   `CollectionExtensions.GetValueOrDefault(d, key)`, lê o dicionário que o primeiro argumento passa.
   *Desde 0.2.0-preview.58*.
-- ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → coleções compatíveis do runtime, sob `$eq.collections.*`.
+- ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → coleções compatíveis do runtime, sob `$eq.collections.*`. Uma ordenada ordena como o `Comparer<T>.Default` ordena o tipo do elemento: um texto na cultura atual, um double com o NaN primeiro, um decimal, uma data e um tipo seu que implementa `IComparable` pelo `CompareTo`, e o `StringComparer.Ordinal` por unidade de código (*Desde 0.2.0-preview.60*).
 
 ### `System.Threading.Tasks`
 

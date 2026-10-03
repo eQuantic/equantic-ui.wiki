@@ -536,9 +536,13 @@ crosses whole. It crosses as what the page's browser-side code reads of it: whet
 members it reads, down to a scalar (a number, a string, a date, an enum, a GUID) or to a list, a
 dictionary, a set, a sorted set, a queue, a stack or a linked list of scalars, which cross whole and
 arrive as the browser's own collections. A struct and a pair are read member by member as well, since
-what the server's serializer writes of one is not what the browser's code reads. And a collection
-holding a comparer of its own, a case-insensitive set say, does not cross at all: the browser's copy
-compares with the element type's default, so the server leaves it out and logs the member.
+what the server's serializer writes of one is not what the browser's code reads. A sorted one
+arrives in its element type's order, as .NET's default comparer orders it: a string in the current
+culture, a decimal or a date by its value. And a set or a dictionary the browser's copy would answer
+differently does not cross: one holding a comparer of its own (a case-insensitive set, read through a
+`ReadOnlyDictionary` or from an `ImmutableHashSet` as well), a sorted one ordered by any comparer but
+its element type's default, and a set of a class of your own, whose equality nothing can read. The
+server leaves that read out, keeps the rest of the value, and logs it.
 
 ```csharp
 [Page("/login")]

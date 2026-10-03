@@ -40,7 +40,9 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **Delegates**               |   ✅   | Chamados como valores, pelo nome, por um membro ou a partir de qualquer expressão (`handlers[0](x)`, `Make()(x)`, *desde 0.2.0-preview.60*). |
 | **Records (`with`)**        |   ✅   | Mapeia para spread de objeto `{ ...src, prop: val }`.       |
 | **`typeof`**                |   ✅   | Mapeia para o literal de string com o nome do tipo.         |
+| **Tipos base**              |   ✅   | Uma classe estende o gêmeo da base como quer que a base esteja escrita: sem qualificação, com o namespace, por um alias ou com `global::` (*Desde 0.2.0-preview.60*). |
 | **Chamadas `base`**         |   ✅   | Mapeiam para a palavra-chave `super`.                       |
+| **`using static`**          |   ✅   | Um membro alcançado pelo nome simples responde o que a forma qualificada responde: `PI` é `Math.PI`, `Join(…)` é `string.Join(…)`, o `High` de um enum é `Level.High`. Um membro do .NET que nenhuma tradução cobre falha o build (EQ2004) em vez de chegar ao browser (*Desde 0.2.0-preview.60*). |
 | **`cast` e `as`**           |   ✅   | Mapeiam para passagem/truncamento em JS.                    |
 | **`sizeof`**                |   ✅   | Mapeia para os tamanhos dos primitivos C#.                  |
 | **Métodos anônimos**        |   ✅   | `delegate(...) { ... }` mapeia para arrow functions.        |

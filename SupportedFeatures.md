@@ -40,7 +40,9 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **Delegates**               |   ✅   | Called as values, by name, through a member, or from any expression (`handlers[0](x)`, `Make()(x)`, *since 0.2.0-preview.60*). |
 | **Records (`with`)**        |   ✅   | Maps to object spread `{ ...src, prop: val }`.              |
 | **`typeof`**                |   ✅   | Maps to type name string literal.                           |
+| **Base types**              |   ✅   | A class extends its base's twin however the base is written: bare, with its namespace, through an alias or with `global::` (*Since 0.2.0-preview.60*). |
 | **`base` calls**            |   ✅   | Maps to `super` keyword.                                    |
+| **`using static`**          |   ✅   | A member reached by its simple name answers what its qualified spelling answers: `PI` is `Math.PI`, `Join(…)` is `string.Join(…)`, an enum's `High` is `Level.High`. A .NET member no translation covers fails the build (EQ2004) instead of reaching the browser (*Since 0.2.0-preview.60*). |
 | **`cast` & `as`**           |   ✅   | Maps to JS passthrough/truncation.                          |
 | **`sizeof`**                |   ✅   | Maps to C# primitive sizes.                                 |
 | **Anonymous Methods**       |   ✅   | `delegate(...) { ... }` maps to arrow functions.            |

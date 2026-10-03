@@ -101,12 +101,25 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - confere se todos os elementos casam
   - `Array.Clear(array)` → `array.splice(0)` - limpa todos os elementos
   - `Array.Resize(ref array, size)` → `array.length = size` - redimensiona o array
-- **Métodos de enum**: suporte completo às operações de enum
-  - `Enum.Parse<T>(string)` → `parseEnum(value, EnumType)` (sem diferenciar maiúsculas)
-  - `Enum.TryParse<T>(string, out var result)` → `(result = parseEnum(value, EnumType), result !== undefined)`
-  - `Enum.GetValues<T>()` → `Object.values(EnumType)` - pega todos os valores do enum
-  - `Enum.GetNames<T>()` → `Object.keys(EnumType)` - pega todos os nomes dos membros
-  - `Enum.IsDefined(typeof(T), value)` → `(EnumType[value] !== undefined)` - valida um valor de enum
+- **Métodos de enum**: um enum não tem objeto próprio no navegador, então os estáticos de `Enum` chamam
+  as funções de enum do runtime, `$eq.enums`, com a forma do enum escrita na chamada: os nomes, os nomes
+  em camelCase que o navegador guarda, os valores e se é um enum `[Flags]` (*Desde 0.2.0-preview.60*;
+  nomeavam um objeto que nenhum módulo declara, e lançavam)
+  - `Enum.Parse<T>(texto)` e `Enum.Parse(typeof(T), texto)` → `$eq.enums.parse(texto, forma)`: um nome,
+    nomes separados por vírgulas ou um número, a caixa mantida a menos que `ignoreCase` seja true, e um
+    erro onde o .NET lança um
+  - `Enum.TryParse<T>(texto, out var result)` → true com o valor, ou false com o padrão do enum em
+    `result`, e null na sobrecarga que recebe um `Type`
+  - `Enum.GetNames<T>()` e `Enum.GetValues<T>()` → os nomes e os valores, na ordem dos valores
+  - `Enum.IsDefined(typeof(T), value)` → se algum membro tem esse valor, dado como o enum, um número, um
+    nome declarado, ou um `object` que guarde qualquer um deles
+  - `value.ToString()`, uma interpolação e uma concatenação escrevem o nome do membro, as flags ligadas de
+    uma combinação (`Read, Write`), um valor que nenhum membro nomeia como os seus dígitos, e nada para um
+    enum anulável nulo. `ToString("D")`, `"X"`, `"F"` e `"G"`, e o formato de uma interpolação, escrevem o
+    que o .NET escreve, e um alinhamento preenche esse texto
+  - Um cast de um `object` que guarda o enum mantém o valor (`(Status)Enum.Parse(typeof(Status), texto)`),
+    um cast entre dois enums passa pelos valores, e um valor que nenhum membro nomeia fica guardado como
+    o seu número
 - **Métodos de Dictionary**: todo Dictionary, IDictionary e IReadOnlyDictionary, e os ordenados, é uma classe
   do runtime em `$eq.collections.*`, consultada com `has`/`get` (*Desde 0.2.0-preview.60*)
   - `new Dictionary<K, V>()` → `$eq.collections.dictionary()`, ou `$eq.collections.dictionary(null, true)` quando
@@ -463,7 +476,7 @@ public enum OrderStatus { Pending, Processing, Shipped, Delivered }
 private void HandleStatusChange(string input)
 {
     // Faz o parse do enum a partir de uma string (sem diferenciar maiúsculas)
-    if (Enum.TryParse<OrderStatus>(input, out var status))
+    if (Enum.TryParse<OrderStatus>(input, ignoreCase: true, out var status))
     {
         Console.WriteLine($"Status changed to: {status}");
     }
@@ -483,22 +496,24 @@ private void HandleStatusChange(string input)
 }
 ```
 
-**Saída TypeScript:**
+**Saída TypeScript** (`shape` está no lugar da forma do enum, que o eqc escreve em cada chamada:
+`{ names: ['Pending', 'Processing', 'Shipped', 'Delivered'], keys: ['pending', 'processing', 'shipped', 'delivered'], values: [0, 1, 2, 3], flags: false, digits: 8 }`):
 ```typescript
 handleStatusChange(input: string) {
-    // Parse com TryParse
-    if ((status = parseEnum(input, OrderStatus), status !== undefined)) {
-        console.log(`Status changed to: ${status}`);
+    let status: any;
+    // Parse com TryParse: o padrão do enum quando falha, como o .NET deixa
+    if (((status = $eq.enums.tryParse(input, shape, true)) !== undefined || ((status = $eq.enums.zero(shape)), false))) {
+        console.log(`Status changed to: ${$eq.enums.text(status, shape)}`);
     }
 
-    // Pega todos os valores
-    const allStatuses = Object.values(OrderStatus);
+    // Pega todos os valores, na ordem dos valores
+    let allStatuses = $eq.enums.values(shape);
     for (const s of allStatuses) {
-        console.log(`Available status: ${s}`);
+        console.log(`Available status: ${$eq.enums.text(s, shape)}`);
     }
 
-    // Valida
-    if ((OrderStatus['Shipped'] !== undefined)) {
+    // Valida um nome declarado
+    if ($eq.enums.isDefined('Shipped', shape, 'name')) {
         console.log('Valid status');
     }
 }

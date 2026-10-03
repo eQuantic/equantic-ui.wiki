@@ -101,12 +101,24 @@ Currently, the compiler supports a wide range of C# constructs:
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Check if all elements match
   - `Array.Clear(array)` → `array.splice(0)` - Clear all elements
   - `Array.Resize(ref array, size)` → `array.length = size` - Resize array
-- **Enum Methods**: Full enum operations support
-  - `Enum.Parse<T>(string)` → `parseEnum(value, EnumType)` (case-insensitive)
-  - `Enum.TryParse<T>(string, out var result)` → `(result = parseEnum(value, EnumType), result !== undefined)`
-  - `Enum.GetValues<T>()` → `Object.values(EnumType)` - Get all enum values
-  - `Enum.GetNames<T>()` → `Object.keys(EnumType)` - Get all enum member names
-  - `Enum.IsDefined(typeof(T), value)` → `(EnumType[value] !== undefined)` - Validate enum value
+- **Enum Methods**: an enum has no object of its own in the browser, so the statics of `Enum` call the
+  runtime's enum functions, `$eq.enums`, with the enum's shape written at the call: its names, the
+  camelCase names the browser holds, its values and whether it is a `[Flags]` enum (*Since 0.2.0-preview.60*;
+  they named an object no module declares, and threw)
+  - `Enum.Parse<T>(text)` and `Enum.Parse(typeof(T), text)` → `$eq.enums.parse(text, shape)`: a name,
+    names joined by commas or a number, the case kept unless `ignoreCase` is true, and an error where
+    .NET throws one
+  - `Enum.TryParse<T>(text, out var result)` → true with the value, or false with the enum's default in
+    `result`, and null for the overload that takes a `Type`
+  - `Enum.GetNames<T>()` and `Enum.GetValues<T>()` → the names and the values, in the order of the values
+  - `Enum.IsDefined(typeof(T), value)` → whether a member has that value, given as the enum, a number, a
+    declared name, or an `object` holding any of them
+  - `value.ToString()`, an interpolation and a concatenation write the member's name, a flags
+    combination's set flags (`Read, Write`), a value no member names as its digits, and nothing for a
+    null nullable enum. `ToString("D")`, `"X"`, `"F"` and `"G"`, and an interpolation's format, write
+    what .NET writes, and an alignment pads that text
+  - A cast from an `object` holding the enum keeps it (`(Status)Enum.Parse(typeof(Status), text)`), a
+    cast between two enums goes through their values, and a value no member names is held as its number
 - **Dictionary Methods**: every Dictionary, IDictionary and IReadOnlyDictionary, and the sorted ones, is a
   runtime class under `$eq.collections.*`, asked with `has`/`get` (*Since 0.2.0-preview.60*)
   - `new Dictionary<K, V>()` → `$eq.collections.dictionary()`, or `$eq.collections.dictionary(null, true)` where
@@ -457,7 +469,7 @@ public enum OrderStatus { Pending, Processing, Shipped, Delivered }
 private void HandleStatusChange(string input)
 {
     // Parse enum from string (case-insensitive)
-    if (Enum.TryParse<OrderStatus>(input, out var status))
+    if (Enum.TryParse<OrderStatus>(input, ignoreCase: true, out var status))
     {
         Console.WriteLine($"Status changed to: {status}");
     }
@@ -477,22 +489,24 @@ private void HandleStatusChange(string input)
 }
 ```
 
-**TypeScript Output:**
+**TypeScript Output** (`shape` stands for the enum's shape, which eqc writes at each call:
+`{ names: ['Pending', 'Processing', 'Shipped', 'Delivered'], keys: ['pending', 'processing', 'shipped', 'delivered'], values: [0, 1, 2, 3], flags: false, digits: 8 }`):
 ```typescript
 handleStatusChange(input: string) {
-    // Parse with TryParse
-    if ((status = parseEnum(input, OrderStatus), status !== undefined)) {
-        console.log(`Status changed to: ${status}`);
+    let status: any;
+    // Parse with TryParse: the enum's default when it fails, as .NET leaves it
+    if (((status = $eq.enums.tryParse(input, shape, true)) !== undefined || ((status = $eq.enums.zero(shape)), false))) {
+        console.log(`Status changed to: ${$eq.enums.text(status, shape)}`);
     }
 
-    // Get all values
-    const allStatuses = Object.values(OrderStatus);
+    // Get all values, in the order of the values
+    let allStatuses = $eq.enums.values(shape);
     for (const s of allStatuses) {
-        console.log(`Available status: ${s}`);
+        console.log(`Available status: ${$eq.enums.text(s, shape)}`);
     }
 
-    // Validate
-    if ((OrderStatus['Shipped'] !== undefined)) {
+    // Validate a declared name
+    if ($eq.enums.isDefined('Shipped', shape, 'name')) {
         console.log('Valid status');
     }
 }

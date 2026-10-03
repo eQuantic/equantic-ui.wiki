@@ -533,7 +533,9 @@ value being unserializable to keep it off the page.
 A page is built from the request's services, and the browser builds it with none: the router
 constructs a page with no arguments. So a service the container hands a page as a **class** never
 crosses whole. It crosses as what the page's browser-side code reads of it: whether it is null, and the
-members it reads, down to plain data.
+members it reads, down to scalars: a number, a string, a date, an enum, a GUID, or a collection of them.
+A struct is read member by member as well, since what the server's serializer writes of one is not what
+it holds.
 
 ```csharp
 [Page("/login")]
@@ -554,13 +556,14 @@ another `[ServerOnly]` member alone reads does not cross at all.
 
 Any other use fails the build with [EQ2114](Diagnostics), naming the page, the value and the
 expression: a method called on it, the value passed where the build has no source, converted to text,
-compared, enumerated, stored in a collection, or read while the page is constructed, before the
-browser has it. Decide on the server, in `PrefetchAsync` or a `[ServerOnly]` member, and keep the
+compared, enumerated, stored in a collection, read through a type whose member of that name the
+value's own type hides (`new`), or read while the page is constructed, before the browser has it. Decide on the server, in `PrefetchAsync` or a `[ServerOnly]` member, and keep the
 result in a field; or call a `[ServerAction]` when the browser's state is an input.
 
-The container has the last word as well. A value written whole whose type it registers as a service is
-left out of the page, and the log names the member that held it: a field typed `object` is the one
-place the build cannot see what a value is.
+The container has the last word as well. A value written whole that it hands out as a service,
+registered as its own type or as an interface or a base type the value's type derives from, is left out
+of the page, and the log names the member that held it and the service it is registered as: a field
+typed `object` is the one place the build cannot see what a value is.
 
 Before 0.2.0-preview.60 such a service crossed whole into the HTML of a page that prefetched, and the
 page of one that did not carried nothing, so the browser drew the other branch.

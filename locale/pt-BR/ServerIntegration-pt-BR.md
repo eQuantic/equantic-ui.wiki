@@ -538,7 +538,9 @@ valor ser inserializável para mantê-lo fora da página.
 Uma página é construída com os serviços da requisição, e o browser a constrói sem nenhum: o router
 constrói uma página sem argumentos. Então um serviço que o container entrega a uma página como uma
 **classe** nunca atravessa inteiro. Ele atravessa como o que o código da página que roda no browser lê
-dele: se é nulo, e os membros que lê, até chegar a dados simples.
+dele: se é nulo, e os membros que lê, até chegar a escalares: um número, um texto, uma data, um enum, um
+GUID, ou uma coleção deles. Um struct também é lido membro a membro, porque o que o serializador do
+servidor escreve dele não é o que ele guarda.
 
 ```csharp
 [Page("/login")]
@@ -559,13 +561,14 @@ um valor que só o `PrefetchAsync` ou outro membro `[ServerOnly]` lê não atrav
 
 Qualquer outro uso falha o build com [EQ2114](Diagnostics-pt-BR), com o nome da página, do valor e da
 expressão: um método chamado nele, o valor passado onde o build não tem o fonte, convertido em texto,
-comparado, enumerado, guardado numa coleção, ou lido enquanto a página é construída, antes de o browser
-o ter. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num
+comparado, enumerado, guardado numa coleção, lido através de um tipo cujo membro com esse nome o tipo do
+próprio valor esconde (`new`), ou lido enquanto a página é construída, antes de o browser o ter. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num
 campo; ou chame uma `[ServerAction]` quando o estado do browser é uma entrada.
 
-O container também tem a última palavra. Um valor escrito inteiro cujo tipo ele registra como serviço
-fica fora da página, e o log diz qual membro o guardava: um campo do tipo `object` é o único lugar onde
-o build não consegue ver o que um valor é.
+O container também tem a última palavra. Um valor escrito inteiro que ele entrega como serviço,
+registrado com o próprio tipo ou como uma interface ou um tipo base de que o tipo do valor deriva, fica
+fora da página, e o log diz qual membro o guardava e como que serviço está registrado: um campo do tipo
+`object` é o único lugar onde o build não consegue ver o que um valor é.
 
 Antes da 0.2.0-preview.60 um serviço assim atravessava inteiro para o HTML de uma página que fazia
 prefetch, e a página de uma que não fazia não levava nada, então o browser desenhava o outro ramo.

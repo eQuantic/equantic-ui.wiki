@@ -444,13 +444,63 @@ Três coisas decidem se isso funciona:
   um repositório que vive no projeto web: nenhum módulo é emitido para ela, então suas chamadas
   server-only nunca chegam ao EQ2004 (0.2.0-preview.46). Um componente, ou uma classe que o código do
   cliente instancia, não deve carregá-lo.
-- **Guarde os resultados em CAMPOS.** A carga de hidratação viaja **por nome de campo** para os campos
-  idênticos do gêmeo transpilado. Uma propriedade não atravessa.
+- **Guarde o resultado onde a página o lê.** Um campo, uma auto-property e um parâmetro do construtor
+  primário que o prefetch reescreve atravessam todos, cada um sob o nome pelo qual o código do browser
+  o lê (abaixo).
 - Ele roda **uma vez por requisição, antes do primeiro build**, que é o que o diferencia de carregar
   num handler e chamar `SetState`.
 
 Hosts nativos renderizam localmente e não fazem prefetch nenhum: um shell Photon carrega os mesmos
 dados antes de construir a árvore, como uma chamada explícita.
+
+#### O que atravessa, e sob que nome
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
+
+O build anota o que um componente com prefetch leva ao browser. Um source generator, que o SDK
+adiciona a todo app, lê cada componente como o C# o declara e escreve um **manifesto de hidratação**
+no próprio assembly do app: uma entrada por valor, com o membro nomeado como o C# o declara. O servidor
+escreve a carga só a partir dessas entradas, e o eqc escreve a adoção do gêmeo a partir das mesmas,
+então cada valor atravessa sob o nome com que o gêmeo o declara, e as duas metades não têm como
+discordar.
+
+```csharp
+public sealed class StatsPage : StatelessComponent, IServerPrefetch
+{
+    public long Downloads { get; private set; }
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => Downloads = await services.GetRequiredService<IPackageStats>().CountAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [Text($"{Downloads} downloads"), Quote("acme")]);
+}
+
+public sealed class Quote(string symbol) : StatelessComponent, IServerPrefetch
+{
+    [ServerOnly]
+    public Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        symbol = symbol.ToUpperInvariant();
+        return Task.CompletedTask;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text(symbol);
+}
+```
+
+`Downloads` atravessa como `downloads`, e `symbol` como `symbol`, para dentro de um `Quote` que o
+browser constrói com `"acme"` exatamente como o servidor construiu: o que ele desenha depois da
+hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravessa, nem uma dependência que
+o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
+browser a calcula de novo a partir dos valores que atravessaram.
+
+Antes da 0.2.0-preview.60 só um campo atravessava. O servidor nomeava uma auto-property pelo campo que o
+compilador C# sintetiza para ela, e um parâmetro capturado pelo seu armazenamento, nomes que nenhum
+gêmeo declara: os dois valores desenhavam no servidor e o primeiro build do browser desenhava os
+defaults, o que aparecia depois de uma navegação no cliente ou no primeiro re-render. Uma página que
+passou os resultados para campos para contornar isso pode desfazer a mudança.
 
 #### Todo campo é público
 
@@ -475,10 +525,56 @@ parâmetro de construtor é uma capacidade e não um valor. A exclusão de `Syst
 é um detalhe: `IReadOnlyList<T>` é como um componente *recebe* seus itens, então pular toda
 interface apagaria estado em vez de proteger qualquer coisa.
 
-Todo o resto que **pode ser escrito** viaja, inclusive uma `string` que ninguém quis publicar. Um
-null, um delegate e um valor que falha ao serializar ficam de fora — mas leia isso pelo que é, uma
-regra de robustez para que um campo ruim não esvazie a carga inteira. **Não** é proteção: nunca
-conte com um valor ser inserializável para mantê-lo fora da página.
+Todo o resto que **pode ser escrito** viaja, inclusive uma `string` que ninguém quis publicar, menos
+um serviço que o container entrega a uma página, que atravessa como o que a página lê dele (abaixo).
+Um delegate e um valor que falha ao serializar ficam de fora — mas leia isso pelo que é, uma regra de
+robustez para que um campo ruim não esvazie a carga inteira. **Não** é proteção: nunca conte com um
+valor ser inserializável para mantê-lo fora da página.
+
+#### Um serviço atravessa como o que a página lê dele
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="ServerValueEscapes" src="src/eQuantic.UI.Generators" -->
+
+Uma página é construída com os serviços da requisição, e o browser a constrói sem nenhum: o router
+constrói uma página sem argumentos. Então um serviço que o container entrega a uma página como uma
+**classe** nunca atravessa inteiro. Ele atravessa como o que o código da página que roda no browser lê
+dele: se é nulo, e os membros que lê, até chegar a um escalar (um número, um texto, uma data, um enum,
+um GUID) ou a uma lista ou um dicionário de escalares, que atravessam inteiros e chegam como as coleções
+do próprio browser. Um struct, um conjunto e um par também são lidos membro a membro, porque o que o
+serializador do servidor escreve deles não é o que o código do browser lê.
+
+```csharp
+[Page("/login")]
+public sealed class LoginPage(SiteIdentity? identity) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Link(identity is null ? "/signin" : "/account",
+            Text(identity is null ? "Sign in" : $"Signed in as {identity.DisplayName}"));
+}
+```
+
+`identity` atravessa como `{ "displayName": "Ada" }`, ou como `null`: o browser desenha o ramo que o
+servidor desenhou, e a `Authority` da identidade, que a página nunca lê, não está em lugar nenhum do
+HTML. O build segue o valor por um teste de nulo, uma leitura de membro, um pattern, uma variável
+local, um campo onde a página o guarda, um membro que o devolve, e um componente ou um método do app
+que o recebe, cujas leituras se juntam às da página. Ele lê só os membros que rodam no browser, então
+um valor que só o `PrefetchAsync` ou outro membro `[ServerOnly]` lê não atravessa nada.
+
+Qualquer outro uso falha o build com [EQ2114](Diagnostics-pt-BR), com o nome da página, do valor e da
+expressão: um método chamado nele, o valor passado onde o build não tem o fonte, convertido em texto,
+comparado, enumerado, guardado numa coleção, lido através de um membro que um tipo do .NET declara (o
+`Count` de uma lista, o de um conjunto, o `Value` de um par, que o browser responde pela sua própria forma
+do tipo), lido através de um tipo cujo membro com esse nome o tipo do próprio valor esconde (`new`), ou
+lido enquanto a página é construída, antes de o browser o ter. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num
+campo; ou chame uma `[ServerAction]` quando o estado do browser é uma entrada.
+
+O container também tem a última palavra. Um valor escrito inteiro que ele entrega como serviço,
+registrado com o próprio tipo ou como uma interface ou um tipo base de que o tipo do valor deriva, fica
+fora da página, e o log diz qual membro o guardava e como que serviço está registrado: um campo do tipo
+`object` é o único lugar onde o build não consegue ver o que um valor é.
+
+Antes da 0.2.0-preview.60 um serviço assim atravessava inteiro para o HTML de uma página que fazia
+prefetch, e a página de uma que não fazia não levava nada, então o browser desenhava o outro ramo.
 
 ### …e numa NAVEGAÇÃO do cliente
 
@@ -501,8 +597,8 @@ Ir à rota em vez de a um endpoint lateral é a parte que sustenta tudo: os par�
 a resolução da página são os que uma carga completa teria, porque É a mesma rota. Um endpoint lateral
 recebendo um caminho teria que reimplementar os três.
 
-O estado chega pela mesma porta que a carga do SSR usa, então os campos de `IServerPrefetch` são
-preenchidos antes do primeiro build. O head é remendado **por identidade**, no atributo que nomeia uma
+O estado chega pela mesma porta que a carga do SSR usa, então os valores que um `IServerPrefetch`
+carregou já estão no lugar antes do primeiro build. O head é remendado **por identidade**, no atributo que nomeia uma
 tag (`name`, `property`, `rel`), nunca acrescentando ao fim, ou o canônico da página anterior
 sobreviveria ao lado do novo. Uma falha não é fatal: a página então renderiza exatamente o que
 renderizava antes disto existir.

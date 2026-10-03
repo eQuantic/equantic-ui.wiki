@@ -74,9 +74,10 @@ O contrato de localização, conferido na máquina de build em vez de quando um 
 | `EQ2100` | Sobre **esta chamada**: o template precisa ser um composite format válido cujos especificadores estejam dentro do subconjunto suportado, e a chamada precisa passar todos os buracos declarados. | Corrija a contagem de argumentos, ou tire o especificador fora do subconjunto (alinhamento como `{0,10}` está fora do v1). |
 | `EQ2101` | Sobre as **traduções**: o resx de cada cultura é conferido contra o neutro, que é o contrato de aridade. | Corrija o template da cultura — um `{n}` a mais ou a menos quebra a build, não a página. |
 
-## EQ2102–EQ2107, EQ2112 — a fronteira cliente/servidor
+## EQ2102–EQ2107, EQ2112, EQ2114 — a fronteira cliente/servidor
 
-Um componente cliente buscou uma API que só existe num servidor. A ponte é `[ServerAction]`.
+Um componente cliente buscou uma API que só existe num servidor, ou um valor que só o servidor tem. A
+ponte é `[ServerAction]`.
 
 | Código | Significado |
 |---|---|
@@ -87,6 +88,10 @@ Um componente cliente buscou uma API que só existe num servidor. A ponte é `[S
 | `EQ2106` | Interop nativo / P-Invoke (`System.Runtime.InteropServices`). |
 | `EQ2107` | Geração de IL em runtime (`System.Reflection.Emit`). |
 | `EQ2112` | Acesso ao sistema de arquivos (`System.IO`). |
+| `EQ2114` | Uma página usa um valor que o container do servidor lhe deu (um parâmetro de construtor de tipo classe, ou um membro onde a página o guarda) de um jeito que o build não consegue seguir: um método chamado nele, o valor passado onde o build não tem o fonte, convertido em texto, comparado, enumerado, guardado numa coleção, lido através de um membro que um tipo do .NET declara (o `Count` de uma lista, o de um conjunto, o `Value` de um par), lido através de um tipo cujo membro com esse nome o tipo do próprio valor esconde (`new`), ou lido enquanto a página é construída. Um valor assim atravessa para o browser só como o que o browser lê dele, então um uso que o build não enxerga desenharia outra coisa lá. Reportado pelo source generator, então aparece no editor. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num campo; ou chame uma `[ServerAction]` quando o estado do browser é uma entrada. |
+
+O `EQ2114` chegou na 0.2.0-preview.60, quando um serviço que o container entrega a uma página deixou de
+atravessar inteiro (veja [Integração com o servidor](ServerIntegration-pt-BR)).
 
 O `EQ2112` fica separado da família de propósito: `System.IO` era reportado como `EQ2101` até esse
 código se revelar pertencente à checagem de resx acima, que a wiki já publicava. Não é um deslize

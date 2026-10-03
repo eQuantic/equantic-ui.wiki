@@ -538,9 +538,10 @@ valor ser inserializável para mantê-lo fora da página.
 Uma página é construída com os serviços da requisição, e o browser a constrói sem nenhum: o router
 constrói uma página sem argumentos. Então um serviço que o container entrega a uma página como uma
 **classe** nunca atravessa inteiro. Ele atravessa como o que o código da página que roda no browser lê
-dele: se é nulo, e os membros que lê, até chegar a escalares: um número, um texto, uma data, um enum, um
-GUID, ou uma coleção deles. Um struct também é lido membro a membro, porque o que o serializador do
-servidor escreve dele não é o que ele guarda.
+dele: se é nulo, e os membros que lê, até chegar a um escalar (um número, um texto, uma data, um enum,
+um GUID) ou a uma lista ou um dicionário de escalares, que atravessam inteiros e chegam como as coleções
+do próprio browser. Um struct, um conjunto e um par também são lidos membro a membro, porque o que o
+serializador do servidor escreve deles não é o que o código do browser lê.
 
 ```csharp
 [Page("/login")]
@@ -561,8 +562,10 @@ um valor que só o `PrefetchAsync` ou outro membro `[ServerOnly]` lê não atrav
 
 Qualquer outro uso falha o build com [EQ2114](Diagnostics-pt-BR), com o nome da página, do valor e da
 expressão: um método chamado nele, o valor passado onde o build não tem o fonte, convertido em texto,
-comparado, enumerado, guardado numa coleção, lido através de um tipo cujo membro com esse nome o tipo do
-próprio valor esconde (`new`), ou lido enquanto a página é construída, antes de o browser o ter. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num
+comparado, enumerado, guardado numa coleção, lido através de um membro que um tipo do .NET declara (o
+`Count` de uma lista, o de um conjunto, o `Value` de um par, que o browser responde pela sua própria forma
+do tipo), lido através de um tipo cujo membro com esse nome o tipo do próprio valor esconde (`new`), ou
+lido enquanto a página é construída, antes de o browser o ter. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num
 campo; ou chame uma `[ServerAction]` quando o estado do browser é uma entrada.
 
 O container também tem a última palavra. Um valor escrito inteiro que ele entrega como serviço,

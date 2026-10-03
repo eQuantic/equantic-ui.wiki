@@ -751,7 +751,8 @@ had set one, and the app's `SetTitle` always had.
 A client navigation replaces the head's metadata as a set: every tag the metadata writes is marked,
 and the next page's set takes the place of the previous one's, its translation group included, so a
 description or a canonical the next page does not have does not stay behind. A page the server does
-not render still answers its route's title and description on a navigation.
+not render still answers its route's title and description on a navigation, and so does a page that
+answers with a status of its own (a 404 through `IHandleStatus` for content that does not exist).
 
 #### hreflang: one policy, every page
 

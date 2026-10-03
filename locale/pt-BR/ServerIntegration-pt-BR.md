@@ -759,7 +759,9 @@ nada tinha definido um, e o `SetTitle` do app sempre tinha.
 Uma navegação no cliente substitui os metadados do head como um conjunto: toda tag que os metadados
 escrevem é marcada, e o conjunto da próxima página toma o lugar do da anterior, o grupo de traduções
 incluído, então uma descrição ou um canonical que a próxima página não tem não fica para trás. Uma
-página que o servidor não renderiza continua respondendo o título e a descrição da rota numa navegação.
+página que o servidor não renderiza continua respondendo o título e a descrição da rota numa navegação,
+e o mesmo vale para uma página que responde com um status próprio (um 404 via `IHandleStatus` para um
+conteúdo que não existe).
 
 #### hreflang: uma política, todas as páginas
 

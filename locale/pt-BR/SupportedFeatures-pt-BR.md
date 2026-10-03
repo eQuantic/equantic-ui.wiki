@@ -25,17 +25,19 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **Extension methods**       |   ✅   | Resolvidos pelo Semantic Model e transpilados para chamadas diretas. |
 | **Async / await**           |   ✅   | Mapeiam para `async` / `await` e `Promise`.                 |
 | **Expressões lambda**       |   ✅   | Mapeiam para arrow functions `() => {}`.                    |
-| **Pattern matching**        |   ✅   | Padrões `is`, padrões de propriedade, padrões recursivos.   |
+| **Pattern matching**        |   ✅   | Padrões `is`, padrões de propriedade, padrões recursivos. Um tipo sem nada ligado (`o is int or long`, `int => …`, `case int:`) testa o tipo, um long como BigInt e um inteiro como número inteiro, e `x is Limits.Max` compara com a constante (*Desde 0.2.0-preview.60*). |
 | **Interpolação de string**  |   ✅   | Mapeia para template literals `` `${var}` ``. Um formato com texto entre aspas (`{date:dd 'de' MMMM}`) mantém as aspas, e uma raw string interpolada mantém as chaves (`$$$"""{{x}}"""` é `{{x}}`) (*Desde 0.2.0-preview.60*). |
 | **Literais de string e char** |   ✅   | Uma string ou um char mantém o valor que o C# lê, seja qual for a grafia: um surrogate isolado (`"x\uD83D"`), um caractere de controle e os escapes que só o C# tem (`'\a'`, `'\e'`, `'\x041'`, `'\U00000041'`). Um literal UTF-8 (`"ab"u8`) não tem gêmeo e falha a build (EQ1004) (*Desde 0.2.0-preview.60*). |
 | **Null-coalescing**         |   ✅   | `??` e `??=` mapeados para os equivalentes JS.              |
 | **Inicializadores de objeto** |   ✅ | `new Obj { Prop = 1 }`.                                     |
-| **`field` (C# 14)**         |   ✅   | Propriedades guardadas: o gêmeo ganha um slot `$name` (um nome que nenhum campo C# pode ter), um getter e o corpo do próprio acessor. |
+| **`field` (C# 14)**         |   ✅   | Propriedades guardadas: o gêmeo ganha um slot `$name` (um nome que nenhum campo C# pode ter), um getter e o corpo do próprio acessor. Uma estática guarda o slot no tipo, a de um record inclusive (*Desde 0.2.0-preview.60*). |
 | **Acessores `init`**        |   ✅   | Emitidos como setter JS, porque um corpo de init é onde um tipo declara a invariante dele, e descartá-lo perderia a checagem no cliente. |
 | **Inicializadores de coleção** | ✅  | `new List<int> { 1, 2 }` mapeia para `[1, 2]`.              |
-| **Desconstrução**           |   ✅   | `var (a, b) = tuple` mapeia para `[a, b] = tuple`, e também `(var c, var d) = …` e designações aninhadas. |
+| **Desconstrução**           |   ✅   | `var (a, b) = tuple` mapeia para `[a, b] = tuple`, e também `(var c, var d) = …` e designações aninhadas. Um record ou um struct se desconstrói pelos nomes dos membros, em variáveis novas ou existentes (`(a, b) = point`, *desde 0.2.0-preview.60*). |
 | **Variáveis de expressão**  |   ✅   | O que um padrão, um `out var` ou uma desconstrução declara é declarado onde o C# declara, em todo tipo de membro: no bloco que os contém depois de um `if` ou de uma instrução de expressão, dentro de um laço ou de um `using`, e novo a cada iteração e a cada chamada, então um closure guarda o próprio valor. Um nome que o JavaScript reserva (`@class`) é renomeado uma vez, na declaração e em toda referência (*Desde 0.2.0-preview.59*). |
 | **Funções locais**          |   ✅   | Transpiladas para funções internas.                         |
+| **Laços `for`**             |   ✅   | 1:1. A variável de um laço é uma por laço, como no C#: um closure criado no corpo lê o valor atual dela, nunca uma cópia da própria iteração (*Desde 0.2.0-preview.60*). |
+| **Delegates**               |   ✅   | Chamados como valores, pelo nome, por um membro ou a partir de qualquer expressão (`handlers[0](x)`, `Make()(x)`, *desde 0.2.0-preview.60*). |
 | **Records (`with`)**        |   ✅   | Mapeia para spread de objeto `{ ...src, prop: val }`.       |
 | **`typeof`**                |   ✅   | Mapeia para o literal de string com o nome do tipo.         |
 | **Chamadas `base`**         |   ✅   | Mapeiam para a palavra-chave `super`.                       |
@@ -45,7 +47,7 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **`params`**                |   ✅   | Um parâmetro REST (`...xs`). As duas formas de chamada do C# funcionam: argumentos expandidos e um array passado inteiro, que é espalhado. *Desde 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Mapeia para typed arrays (ex.: `Int32Array`).               |
 | **`yield return`**          |   ✅   | Mapeia para generator functions do JS (`function*`).        |
-| **`lock`**                  |   ⚠️   | Transpilado para um bloco sem efeito (JS é single-threaded). A expressão dele roda quando declara uma variável que o corpo lê (*Desde 0.2.0-preview.59*). |
+| **`lock`**                  |   ⚠️   | Transpilado só para o corpo (JS é single-threaded). A expressão roda uma vez, na frente dele, a menos que só leia uma variável, um campo ou `this` (*Desde 0.2.0-preview.60*; a que declara uma variável, *desde 0.2.0-preview.59*). `new object()`, o portão de costume, é um objeto novo. |
 
 ---
 

@@ -25,17 +25,19 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **Extension Methods**       |   ✅   | Resolved via Semantic Model and transpiled to direct calls. |
 | **Async / Await**           |   ✅   | Maps to `async` / `await` and `Promise`.                    |
 | **Lambda Expressions**      |   ✅   | Maps to Arrow Functions `() => {}`.                         |
-| **Pattern Matching**        |   ✅   | `is` patterns, Property Patterns, Recursive Patterns.       |
+| **Pattern Matching**        |   ✅   | `is` patterns, Property Patterns, Recursive Patterns. A type with nothing bound (`o is int or long`, `int => …`, `case int:`) tests the type, a long as a BigInt and an integer as a whole number, and `x is Limits.Max` compares with the constant (*Since 0.2.0-preview.60*). |
 | **String Interpolation**    |   ✅   | Maps to Template Literals `` `${var}` ``. A format with quoted text (`{date:dd 'de' MMMM}`) keeps its quotes, and a raw interpolated string keeps its braces (`$$$"""{{x}}"""` is `{{x}}`) (*Since 0.2.0-preview.60*). |
 | **String & char literals**  |   ✅   | A string or a char keeps the value C# reads, whatever spells it: a lone surrogate (`"x\uD83D"`), a control character, and the escapes only C# has (`'\a'`, `'\e'`, `'\x041'`, `'\U00000041'`). A UTF-8 literal (`"ab"u8`) has no twin and fails the build (EQ1004) (*Since 0.2.0-preview.60*). |
 | **Null-Coalescing**         |   ✅   | `??` and `??=` mapped to JS equivalents.                    |
 | **Object Initializers**     |   ✅   | `new Obj { Prop = 1 }`.                                     |
-| **`field` (C# 14)**         |   ✅   | Guarded properties: the twin gets a `$name` slot (a name no C# field can take), a getter and the accessor's own body. |
+| **`field` (C# 14)**         |   ✅   | Guarded properties: the twin gets a `$name` slot (a name no C# field can take), a getter and the accessor's own body. A static one keeps its slot on the type, a record's included (*Since 0.2.0-preview.60*). |
 | **`init` accessors**        |   ✅   | Emitted as a JS setter, because an init body is where a type states its invariant, and dropping it would lose the check on the client. |
 | **Collection Initializers** |   ✅   | `new List<int> { 1, 2 }` maps to `[1, 2]`.                  |
-| **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`, and so do `(var c, var d) = …` and nested designations. |
+| **Deconstruction**          |   ✅   | `var (a, b) = tuple` maps to `[a, b] = tuple`, and so do `(var c, var d) = …` and nested designations. A record or a struct deconstructs by its members' names, into new variables or existing ones (`(a, b) = point`, *since 0.2.0-preview.60*). |
 | **Expression variables**    |   ✅   | What a pattern, an `out var` or a deconstruction declares is declared where C# declares it, in every kind of member: in the enclosing block after an `if` or an expression statement, inside a loop or a `using`, and fresh on every loop iteration and every call, so a closure keeps its own value. A name JavaScript reserves (`@class`) is renamed once, at its declaration and every reference (*Since 0.2.0-preview.59*). |
 | **Local Functions**         |   ✅   | Transpiled to inner functions.                              |
+| **`for` loops**             |   ✅   | 1:1. A loop's variable is one per loop, as in C#: a closure made in the body reads its current value, never a copy of its own iteration's (*Since 0.2.0-preview.60*). |
+| **Delegates**               |   ✅   | Called as values, by name, through a member, or from any expression (`handlers[0](x)`, `Make()(x)`, *since 0.2.0-preview.60*). |
 | **Records (`with`)**        |   ✅   | Maps to object spread `{ ...src, prop: val }`.              |
 | **`typeof`**                |   ✅   | Maps to type name string literal.                           |
 | **`base` calls**            |   ✅   | Maps to `super` keyword.                                    |
@@ -45,7 +47,7 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **`params`**                |   ✅   | A REST parameter (`...xs`). Both C# call forms work: expanded arguments and an array passed whole, which spreads. *Since 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Maps to Typed Arrays (e.g., `Int32Array`).                  |
 | **`yield return`**          |   ✅   | Maps to JS Generator Functions (`function*`).               |
-| **`lock`**                  |   ⚠️   | Transpiled to a no-op block (JS is single-threaded). Its expression runs when it declares a variable the body reads (*Since 0.2.0-preview.59*). |
+| **`lock`**                  |   ⚠️   | Transpiled to the body alone (JS is single-threaded). Its expression runs once, in front of it, unless it only reads a variable, a field or `this` (*Since 0.2.0-preview.60*; one that declares a variable, *since 0.2.0-preview.59*). `new object()`, the usual gate, is a fresh object. |
 
 ---
 

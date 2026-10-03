@@ -26,7 +26,8 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **Async / Await**           |   ✅   | Maps to `async` / `await` and `Promise`.                    |
 | **Lambda Expressions**      |   ✅   | Maps to Arrow Functions `() => {}`.                         |
 | **Pattern Matching**        |   ✅   | `is` patterns, Property Patterns, Recursive Patterns.       |
-| **String Interpolation**    |   ✅   | Maps to Template Literals `` `${var}` ``.                   |
+| **String Interpolation**    |   ✅   | Maps to Template Literals `` `${var}` ``. A format with quoted text (`{date:dd 'de' MMMM}`) keeps its quotes, and a raw interpolated string keeps its braces (`$$$"""{{x}}"""` is `{{x}}`) (*Since 0.2.0-preview.60*). |
+| **String & char literals**  |   ✅   | A string or a char keeps the value C# reads, whatever spells it: a lone surrogate (`"x\uD83D"`), a control character, and the escapes only C# has (`'\a'`, `'\e'`, `'\x041'`, `'\U00000041'`). A UTF-8 literal (`"ab"u8`) has no twin and fails the build (EQ1004) (*Since 0.2.0-preview.60*). |
 | **Null-Coalescing**         |   ✅   | `??` and `??=` mapped to JS equivalents.                    |
 | **Object Initializers**     |   ✅   | `new Obj { Prop = 1 }`.                                     |
 | **`field` (C# 14)**         |   ✅   | Guarded properties: the twin gets a `$name` slot (a name no C# field can take), a getter and the accessor's own body. |

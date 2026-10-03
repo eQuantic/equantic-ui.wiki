@@ -26,7 +26,8 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **Async / await**           |   ✅   | Mapeiam para `async` / `await` e `Promise`.                 |
 | **Expressões lambda**       |   ✅   | Mapeiam para arrow functions `() => {}`.                    |
 | **Pattern matching**        |   ✅   | Padrões `is`, padrões de propriedade, padrões recursivos.   |
-| **Interpolação de string**  |   ✅   | Mapeia para template literals `` `${var}` ``.               |
+| **Interpolação de string**  |   ✅   | Mapeia para template literals `` `${var}` ``. Um formato com texto entre aspas (`{date:dd 'de' MMMM}`) mantém as aspas, e uma raw string interpolada mantém as chaves (`$$$"""{{x}}"""` é `{{x}}`) (*Desde 0.2.0-preview.60*). |
+| **Literais de string e char** |   ✅   | Uma string ou um char mantém o valor que o C# lê, seja qual for a grafia: um surrogate isolado (`"x\uD83D"`), um caractere de controle e os escapes que só o C# tem (`'\a'`, `'\e'`, `'\x041'`, `'\U00000041'`). Um literal UTF-8 (`"ab"u8`) não tem gêmeo e falha a build (EQ1004) (*Desde 0.2.0-preview.60*). |
 | **Null-coalescing**         |   ✅   | `??` e `??=` mapeados para os equivalentes JS.              |
 | **Inicializadores de objeto** |   ✅ | `new Obj { Prop = 1 }`.                                     |
 | **`field` (C# 14)**         |   ✅   | Propriedades guardadas: o gêmeo ganha um slot `$name` (um nome que nenhum campo C# pode ter), um getter e o corpo do próprio acessor. |

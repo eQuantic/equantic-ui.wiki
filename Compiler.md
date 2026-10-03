@@ -143,7 +143,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
 - **Modern C# Operators**: Support for modern C# operators and keywords
   - **Null-coalescing assignment**: `x ??= value` → `x ?? (x = value)` - Assign only if null/undefined
-  - **nameof operator**: `nameof(variable)` → `'variable'` - Get name as string at compile time
+  - **nameof operator**: `nameof(variable)` → `'variable'` - Get name as string at compile time. It is the name, not its spelling: `nameof(@class)` → `'class'` (*Since 0.2.0-preview.60*)
   - **default keyword**: `default(T)` and the `default` literal are the type's default, the literal's type being the one C# converts it to: `default(int)` → `0`, `default(long)` → `0n`, `default(int?)` → `null`, `int x = default` → `0` (*Since 0.2.0-preview.58*)
 
 ---

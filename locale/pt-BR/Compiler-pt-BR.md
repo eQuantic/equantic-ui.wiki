@@ -143,7 +143,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
 - **Async/await**: mapeamento de `Task` para `Promise` e suporte nativo a `await`.
 - **Operadores modernos do C#**: suporte aos operadores e palavras-chave modernos
   - **Atribuição null-coalescing**: `x ??= value` → `x ?? (x = value)` - atribui só se for nulo/indefinido
-  - **Operador nameof**: `nameof(variable)` → `'variable'` - pega o nome como string em tempo de compilação
+  - **Operador nameof**: `nameof(variable)` → `'variable'` - pega o nome como string em tempo de compilação. É o nome, não a grafia: `nameof(@class)` → `'class'` (*Desde 0.2.0-preview.60*)
   - **Palavra-chave default**: `default(T)` e o literal `default` são o default do tipo, e o tipo do literal é aquele para o qual o C# o converte: `default(int)` → `0`, `default(long)` → `0n`, `default(int?)` → `null`, `int x = default` → `0` (*Desde 0.2.0-preview.58*)
 
 ---

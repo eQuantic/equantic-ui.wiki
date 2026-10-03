@@ -79,7 +79,7 @@ generated code answers to its writer, not to a style guide.
 
 Currently, the compiler supports a wide range of C# constructs:
 
-- **Expressions**: Arithmetic, Logical, Ternary, String Interpolation, Null-coalescing (`??`), Conditional Access (`?.`, `?[]`)
+- **Expressions**: Arithmetic, Logical, Ternary, String Interpolation, Null-coalescing (`??`), Conditional Access (`?.`, `?[]`). An argument that awaits behind `?.` is awaited where it is written, only when the receiver is not null; behind a receiver that is not a local, a parameter or `this`, it fails the build (EQ1004) until the receiver is bound to a local (*Since 0.2.0-preview.60*)
 - **Control Flow**: `if`, `switch`, `for`, `foreach`, `while`, `do-while`, `break`, `continue`, `throw`
 - **Modern Patterns**: Full support for Recursive, Property, Positional, Relational, and Logical patterns (C# 9.0 - 12.0)
 - **Resource Management**: Support for `using` statements and `using var` declarations

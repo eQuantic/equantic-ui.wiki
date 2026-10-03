@@ -79,7 +79,7 @@ lintados: código gerado responde ao seu escritor, não a um guia de estilo.
 
 Hoje o compilador suporta uma ampla gama de construções do C#:
 
-- **Expressões**: aritméticas, lógicas, ternárias, interpolação de string, null-coalescing (`??`), acesso condicional (`?.`, `?[]`)
+- **Expressões**: aritméticas, lógicas, ternárias, interpolação de string, null-coalescing (`??`), acesso condicional (`?.`, `?[]`). Um argumento que aguarda atrás de `?.` é aguardado onde está escrito, só quando o receptor não é nulo; atrás de um receptor que não é um local, um parâmetro ou `this`, ele falha o build (EQ1004) até o receptor ser ligado a um local (*Desde 0.2.0-preview.60*)
 - **Controle de fluxo**: `if`, `switch`, `for`, `foreach`, `while`, `do-while`, `break`, `continue`, `throw`
 - **Padrões modernos**: suporte completo a padrões recursivos, de propriedade, posicionais, relacionais e lógicos (C# 9.0 - 12.0)
 - **Gestão de recursos**: suporte a instruções `using` e declarações `using var`

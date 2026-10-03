@@ -110,6 +110,7 @@ Currently, the compiler supports a wide range of C# constructs:
     .NET throws one
   - `Enum.TryParse<T>(text, out var result)` → true with the value, or false with the enum's default in
     `result`, and null for the overload that takes a `Type`
+  - `Enum.GetName(value)` → the name of the member with that value, or null where none has it
   - `Enum.GetNames<T>()` and `Enum.GetValues<T>()` → the names and the values, in the order of the values
   - `Enum.IsDefined(typeof(T), value)` → whether a member has that value, given as the enum, a number, a
     declared name, or an `object` holding any of them

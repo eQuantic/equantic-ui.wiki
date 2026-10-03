@@ -110,6 +110,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
     erro onde o .NET lança um
   - `Enum.TryParse<T>(texto, out var result)` → true com o valor, ou false com o padrão do enum em
     `result`, e null na sobrecarga que recebe um `Type`
+  - `Enum.GetName(value)` → o nome do membro com esse valor, ou null onde nenhum o tem
   - `Enum.GetNames<T>()` e `Enum.GetValues<T>()` → os nomes e os valores, na ordem dos valores
   - `Enum.IsDefined(typeof(T), value)` → se algum membro tem esse valor, dado como o enum, um número, um
     nome declarado, ou um `object` que guarde qualquer um deles

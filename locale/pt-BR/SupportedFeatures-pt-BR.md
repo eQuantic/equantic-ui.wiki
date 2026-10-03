@@ -50,6 +50,8 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **`params`**                |   ✅   | Um parâmetro REST (`...xs`). As duas formas de chamada do C# funcionam: argumentos expandidos e um array passado inteiro, que é espalhado. *Desde 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Mapeia para typed arrays (ex.: `Int32Array`).               |
 | **`yield return`**          |   ✅   | Mapeia para generator functions do JS (`function*`).        |
+| **`try` / `catch` / `finally`** | ✅ | As cláusulas catch são UM `catch` JavaScript que as tenta na ordem do C#: cada uma pelo seu tipo de exceção, um tipo derivado dele incluído, e pelo seu filtro `when`, que declara as próprias variáveis (`out var n`, um padrão) e responde false onde lança, como o do .NET. Uma exceção que nenhuma cláusula pega segue adiante, e `throw;` relança a exceção capturada. Uma exceção é um `Error` JavaScript que carrega os seus tipos .NET, uma classe de exceção da própria app e `Exception e = new("…")` incluídas, então `e is ArgumentException`, um switch sobre exceções e `as` também testam o tipo, e uma exceção que o runtime lança é do tipo que o .NET lança ali (um estouro, uma chave ausente, um formato inválido, um cast recusado); um `TypeError` do JavaScript é uma `NullReferenceException`. Uma diferença fica, a da plataforma: o .NET roda um filtro ANTES dos blocos `finally` entre o throw e a cláusula, e o JavaScript depois deles. *Desde 0.2.0-preview.60*. |
+| **Expressões `throw`**      |   ✅   | `x ?? throw …`, `c ? a : throw …` e `=> throw …`, a exceção avaliada só onde é lançada, um `await` nela incluído. *Desde 0.2.0-preview.60*. |
 | **`lock`**                  |   ⚠️   | Transpilado só para o corpo (JS é single-threaded). A expressão roda uma vez, na frente dele, a menos que só leia uma variável, um campo ou `this` (*Desde 0.2.0-preview.60*; a que declara uma variável, *desde 0.2.0-preview.59*). `new object()`, o portão de costume, é um objeto novo, com ou sem um inicializador vazio. |
 
 ---
@@ -69,6 +71,7 @@ O compilador inclui estratégias especializadas para quase todos os métodos LIN
 | **Conjuntos**     | `Distinct`, `DistinctBy`, `Union`, `Intersect`, `Except`, `Concat` |   ✅   |
 | **Elementos**     | `First`, `FirstOrDefault`, `Single`, `Last`, `ElementAt`           |   ✅   |
 | **Utilitários**   | `SequenceEqual`, `DefaultIfEmpty`                                  |   ✅   |
+| **Geração**       | `Enumerable.Range`, `Enumerable.Repeat`, `Enumerable.Empty`        |   ✅   |
 | **Conversão**     | `ToList`, `ToArray`, `ToDictionary`, `ToHashSet`                   |   ✅   |
 | **Agrupamento/Join** | `GroupBy`, `Join`, `Zip`                                        |   ✅   |
 
@@ -81,6 +84,11 @@ pilha a partir do topo), e uma string pelos seus chars, as unidades de código U
 `new string(chars)` e `new string(chars, start, length)` constroem o seu texto, e um método estático de
 char passado como delegate funciona, `"a1b2".Count(char.IsDigit)` e `Count(IsDigit)` sob
 `using static System.Char` igualmente (*Desde 0.2.0-preview.60*).
+
+`Enumerable.Range` e `Repeat` avaliam os seus argumentos uma vez, onde o C# avalia, um `await` entre
+eles incluído: `Range(Start(), 3)` chama `Start` uma vez, e `Repeat(new List<int>(), 3)` repete uma
+lista só. Uma contagem negativa, ou um `Range` além de `int.MaxValue`, lança a
+`ArgumentOutOfRangeException` do .NET (*Desde 0.2.0-preview.60*).
 
 ---
 
@@ -314,12 +322,12 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
 
 | Área | Status | Notas |
 | :--- | :----: | :--- |
-| Aritmética / bitwise / comparação | ✅ | a divisão inteira trunca; `%`, deslocamentos, `& | ^ ~` nativos para um `int`; os `& | ^ >> ~` de um `uint` continuam sem sinal, e os deslocamentos de um `long` mascaram a contagem em seis bits e descartam os bits além de 64, como os do .NET (*Desde 0.2.0-preview.58*); `checked(expr)` lança `OverflowException`, `unchecked(expr)` dá a volta em 32 bits (`\| 0`/`>>> 0`), uma negação incluída. Estouro de int no contexto padrão **não** dá a volta (float64 do JS). |
+| Aritmética / bitwise / comparação | ✅ | a divisão inteira trunca; `%`, deslocamentos, `& | ^ ~` nativos para um `int`; os `& | ^ >> ~` de um `uint` continuam sem sinal, e os deslocamentos de um `long` mascaram a contagem em seis bits e descartam os bits além de 64, como os do .NET (*Desde 0.2.0-preview.58*); `checked(expr)` lança `OverflowException`, `unchecked(expr)` dá a volta em 32 bits (`\| 0`/`>>> 0`), uma negação incluída, e um `await` dentro de qualquer um dos dois é do próprio método (*Desde 0.2.0-preview.60*). Estouro de int no contexto padrão **não** dá a volta (float64 do JS). |
 | `Math.*` / `MathF.*` | ✅ | a mesma tabela de `double.*` / `float.*`, com as composições do próprio .NET; o `Round` é o do .NET (meio exato, todo modo) |
 | `decimal` | ✅ | exato via `Decimal` (literais + `+ - * / % == != < > <= >=`, o resto com o sinal do dividendo, *Desde 0.2.0-preview.58* para `%`); `decimal.Parse`/`TryParse` pela gramática e pelo arredondamento do .NET, o `NumberStyles` que a chamada indica incluído; `Convert.ToDecimal` e os casts de `double`/`float` com os 15 e 7 dígitos do .NET |
 | Constantes numéricas | ✅ | `int.MaxValue`, `double.Epsilon`, … → literais |
 | Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` de todo tipo numérico, e `Convert.ToInt32/ToInt64/ToDouble/…` de texto, pela gramática do .NET (*Desde 0.2.0-preview.58*); `bool.Parse`/`TryParse` e `Convert.ToBoolean` de texto como o `Boolean.TryParse` do .NET lê: "True" ou "False" em qualquer caixa, sem espaço em branco nem NULs nas pontas, e as exceções do .NET, e `Convert.ToBoolean` de um número como o fato de ele não ser zero, de um bool como ele mesmo, e de um char ou de uma data como a InvalidCastException do .NET (*Desde 0.2.0-preview.59*); `Convert.ToString/…` |
-| Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim()`, suas duas metades, `IsNullOrWhiteSpace` e um `Split()` sem separador leem o espaço em branco do .NET, onde o do JavaScript deixa o U+0085 e leva o U+FEFF (*Desde 0.2.0-preview.58*); `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` cientes de `StringComparison` (Ordinal + IgnoreCase). Ordenação sensível à cultura (`CompareTo`) está fora de escopo. |
+| Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim(chars)` e as suas duas metades leem a string e depois os caracteres uma vez, um `await` entre eles incluído, e nenhum caractere (um array vazio ou nulo) apara o espaço em branco, como o .NET (*Desde 0.2.0-preview.60*); `Trim()`, suas duas metades, `IsNullOrWhiteSpace` e um `Split()` sem separador leem o espaço em branco do .NET, onde o do JavaScript deixa o U+0085 e leva o U+FEFF (*Desde 0.2.0-preview.58*); `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` cientes de `StringComparison` (Ordinal + IgnoreCase). Ordenação sensível à cultura (`CompareTo`) está fora de escopo. |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (cientes de Unicode; `IsWhiteSpace` é o conjunto do .NET, com o U+0085 e sem o U+FEFF, *Desde 0.2.0-preview.58*) |
 | `StringBuilder` | ✅ | tipo compatível: `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexado)/OrderBy/Distinct(By)/GroupBy/ToDictionary/ToLookup/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse/Join/GroupJoin/ThenBy/ThenByDescending (Join/GroupJoin = hash join que preserva a ordem sobre chaves primitivas; OrderBy+ThenBy = uma única ordenação composta estável, com a fonte copiada). O IGrouping vindo de GroupBy/ToLookup é usável como sequência (iterar, `g.Select`/`g.Sum`/`g.Count()`) e expõe `g.Key`; o indexador `[key]` de ILookup não é modelado. |

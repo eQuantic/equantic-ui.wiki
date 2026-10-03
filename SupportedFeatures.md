@@ -50,6 +50,8 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **`params`**                |   ✅   | A REST parameter (`...xs`). Both C# call forms work: expanded arguments and an array passed whole, which spreads. *Since 0.2.0-preview.15*. |
 | **`stackalloc`**            |   ✅   | Maps to Typed Arrays (e.g., `Int32Array`).                  |
 | **`yield return`**          |   ✅   | Maps to JS Generator Functions (`function*`).               |
+| **`try` / `catch` / `finally`** | ✅ | The catch clauses are ONE JavaScript `catch` that tries them in C#'s order: each by its exception type, a type derived from it included, and by its `when` filter, which declares its own variables (`out var n`, a pattern) and answers false where it throws, as .NET's does. An exception no clause takes goes on, and `throw;` rethrows the exception caught. An exception is a JavaScript `Error` that carries its .NET types, an exception class of the app's own and `Exception e = new("…")` included, so `e is ArgumentException`, a switch over exceptions and `as` test the type too, and an exception the runtime throws is the type .NET throws there (an overflow, a missing key, a bad format, a refused cast); a JavaScript `TypeError` is a `NullReferenceException`. One difference stays, the platform's: .NET runs a filter BEFORE the `finally` blocks between the throw and the clause, and JavaScript after them. *Since 0.2.0-preview.60*. |
+| **`throw` expressions**     |   ✅   | `x ?? throw …`, `c ? a : throw …` and `=> throw …`, the exception evaluated only where it is thrown, an `await` in it included. *Since 0.2.0-preview.60*. |
 | **`lock`**                  |   ⚠️   | Transpiled to the body alone (JS is single-threaded). Its expression runs once, in front of it, unless it only reads a variable, a field or `this` (*Since 0.2.0-preview.60*; one that declares a variable, *since 0.2.0-preview.59*). `new object()`, the usual gate, is a fresh object, with or without an empty initializer. |
 
 ---
@@ -69,6 +71,7 @@ The compiler includes specialized strategies for nearly all LINQ methods.
 | **Sets**          | `Distinct`, `DistinctBy`, `Union`, `Intersect`, `Except`, `Concat` |   ✅   |
 | **Elements**      | `First`, `FirstOrDefault`, `Single`, `Last`, `ElementAt`           |   ✅   |
 | **Utility**       | `SequenceEqual`, `DefaultIfEmpty`                                  |   ✅   |
+| **Generation**    | `Enumerable.Range`, `Enumerable.Repeat`, `Enumerable.Empty`        |   ✅   |
 | **Conversion**    | `ToList`, `ToArray`, `ToDictionary`, `ToHashSet`                   |   ✅   |
 | **Grouping/Join** | `GroupBy`, `Join`, `Zip`                                           |   ✅   |
 
@@ -80,6 +83,11 @@ copy and its source are two lists. A string's `foreach` and `ToCharArray` give c
 surrogate pair being two chars, `new string(chars)` and `new string(chars, start, length)` build their
 text, and a char static handed over as a delegate works, `"a1b2".Count(char.IsDigit)` and
 `Count(IsDigit)` under `using static System.Char` alike (*Since 0.2.0-preview.60*).
+
+`Enumerable.Range` and `Repeat` evaluate their arguments once, where C# does, an `await` among them
+included: `Range(Start(), 3)` calls `Start` once, and `Repeat(new List<int>(), 3)` repeats one list. A
+negative count, or a `Range` past `int.MaxValue`, throws .NET's `ArgumentOutOfRangeException`
+(*Since 0.2.0-preview.60*).
 
 ---
 
@@ -309,12 +317,12 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 
 | Area | Status | Notes |
 | :--- | :----: | :--- |
-| Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native for an `int`; a `uint`'s `& | ^ >> ~` stay unsigned, and a `long`'s shifts mask their count to six bits and drop the bits past 64, as .NET's do (*Since 0.2.0-preview.58*); `checked(expr)` throws `OverflowException`, `unchecked(expr)` wraps to 32 bits (`\| 0`/`>>> 0`), a negation included. Default-context int overflow does **not** wrap (JS float64). |
+| Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native for an `int`; a `uint`'s `& | ^ >> ~` stay unsigned, and a `long`'s shifts mask their count to six bits and drop the bits past 64, as .NET's do (*Since 0.2.0-preview.58*); `checked(expr)` throws `OverflowException`, `unchecked(expr)` wraps to 32 bits (`\| 0`/`>>> 0`), a negation included, and an `await` inside either is the method's own (*Since 0.2.0-preview.60*). Default-context int overflow does **not** wrap (JS float64). |
 | `Math.*` / `MathF.*` | ✅ | the same table as `double.*` / `float.*`, with .NET's own compositions; `Round` is .NET's (exact midpoint, every mode) |
 | `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / % == != < > <= >=`, the remainder with the dividend's sign, *Since 0.2.0-preview.58* for `%`); `decimal.Parse`/`TryParse` by .NET's grammar and rounding, the `NumberStyles` a call names included; `Convert.ToDecimal` and the casts from `double`/`float` at .NET's 15 and 7 digits |
 | Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |
 | Parsing / `Convert.*` | ✅ | `Parse`/`TryParse` on every numeric type, and `Convert.ToInt32/ToInt64/ToDouble/…` of text, by .NET's grammar (*Since 0.2.0-preview.58*); `bool.Parse`/`TryParse` and `Convert.ToBoolean` of text as .NET's `Boolean.TryParse` reads it: "True" or "False" in any case, trimmed of white space and NULs, and .NET's exceptions, and `Convert.ToBoolean` of a number as whether it is not zero, of a bool as itself, and of a char or a date as .NET's InvalidCastException (*Since 0.2.0-preview.59*); `Convert.ToString/…` |
-| Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim()`, its two halves, `IsNullOrWhiteSpace` and a bare `Split()` read .NET's white space, where JavaScript's leaves U+0085 and takes U+FEFF (*Since 0.2.0-preview.58*); `StringComparison`-aware `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` (Ordinal + IgnoreCase). Culture-sensitive ordering (`CompareTo`) is out of scope. |
+| Strings | ✅ | Substring/IndexOf/Replace/Split/Pad/Trim/Trim(char)/Concat/Format/Join/IsNullOrEmpty/IsNullOrWhiteSpace; `Trim(chars)` and its two halves read the string and then the characters once, an `await` among them included, and no characters (an empty or a null array) trims white space, as .NET does (*Since 0.2.0-preview.60*); `Trim()`, its two halves, `IsNullOrWhiteSpace` and a bare `Split()` read .NET's white space, where JavaScript's leaves U+0085 and takes U+FEFF (*Since 0.2.0-preview.58*); `StringComparison`-aware `Equals`/`StartsWith`/`EndsWith`/`Contains`/`IndexOf` (Ordinal + IgnoreCase). Culture-sensitive ordering (`CompareTo`) is out of scope. |
 | `char.*` | ✅ | `ToUpper/ToLower/IsDigit/IsLetter/IsWhiteSpace/…` (Unicode-aware; `IsWhiteSpace` is .NET's set, U+0085 in and U+FEFF out, *Since 0.2.0-preview.58*) |
 | `StringBuilder` | ✅ | compat type: `Append`(incl. bool→"True"/"False")/`AppendLine`("\n")/`Insert`/`Remove`/`Replace`/`Clear`/`Length`/`ToString` |
 | LINQ | ✅ | Where/Select/SelectMany/Where-Select(indexed)/OrderBy/Distinct(By)/GroupBy/ToDictionary/ToLookup/Zip/Chunk/MinBy/MaxBy/Take(While)/Skip(While)/Aggregate/Sum/Min/Max/Average/Count/Any/All/First/Last/Concat/Reverse/Join/GroupJoin/ThenBy/ThenByDescending (Join/GroupJoin = order-preserving hash join over primitive keys; OrderBy+ThenBy = single stable composite sort, source copied). IGrouping from GroupBy/ToLookup is usable as a sequence (iterate, `g.Select`/`g.Sum`/`g.Count()`) and exposes `g.Key`; ILookup `[key]` indexer is not modelled. |

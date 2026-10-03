@@ -525,10 +525,50 @@ parâmetro de construtor é uma capacidade e não um valor. A exclusão de `Syst
 é um detalhe: `IReadOnlyList<T>` é como um componente *recebe* seus itens, então pular toda
 interface apagaria estado em vez de proteger qualquer coisa.
 
-Todo o resto que **pode ser escrito** viaja, inclusive uma `string` que ninguém quis publicar. Um
-null, um delegate e um valor que falha ao serializar ficam de fora — mas leia isso pelo que é, uma
-regra de robustez para que um campo ruim não esvazie a carga inteira. **Não** é proteção: nunca
-conte com um valor ser inserializável para mantê-lo fora da página.
+Todo o resto que **pode ser escrito** viaja, inclusive uma `string` que ninguém quis publicar, menos
+um serviço que o container entrega a uma página, que atravessa como o que a página lê dele (abaixo).
+Um delegate e um valor que falha ao serializar ficam de fora — mas leia isso pelo que é, uma regra de
+robustez para que um campo ruim não esvazie a carga inteira. **Não** é proteção: nunca conte com um
+valor ser inserializável para mantê-lo fora da página.
+
+#### Um serviço atravessa como o que a página lê dele
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="ServerValueEscapes" src="src/eQuantic.UI.Generators" -->
+
+Uma página é construída com os serviços da requisição, e o browser a constrói sem nenhum: o router
+constrói uma página sem argumentos. Então um serviço que o container entrega a uma página como uma
+**classe** nunca atravessa inteiro. Ele atravessa como o que o código da página que roda no browser lê
+dele: se é nulo, e os membros que lê, até chegar a dados simples.
+
+```csharp
+[Page("/login")]
+public sealed class LoginPage(SiteIdentity? identity) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Link(identity is null ? "/signin" : "/account",
+            Text(identity is null ? "Sign in" : $"Signed in as {identity.DisplayName}"));
+}
+```
+
+`identity` atravessa como `{ "displayName": "Ada" }`, ou como `null`: o browser desenha o ramo que o
+servidor desenhou, e a `Authority` da identidade, que a página nunca lê, não está em lugar nenhum do
+HTML. O build segue o valor por um teste de nulo, uma leitura de membro, um pattern, uma variável
+local, um campo onde a página o guarda, um membro que o devolve, e um componente ou um método do app
+que o recebe, cujas leituras se juntam às da página. Ele lê só os membros que rodam no browser, então
+um valor que só o `PrefetchAsync` ou outro membro `[ServerOnly]` lê não atravessa nada.
+
+Qualquer outro uso falha o build com [EQ2114](Diagnostics-pt-BR), com o nome da página, do valor e da
+expressão: um método chamado nele, o valor passado onde o build não tem o fonte, convertido em texto,
+comparado, enumerado, guardado numa coleção, ou lido enquanto a página é construída, antes de o browser
+o ter. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num
+campo; ou chame uma `[ServerAction]` quando o estado do browser é uma entrada.
+
+O container também tem a última palavra. Um valor escrito inteiro cujo tipo ele registra como serviço
+fica fora da página, e o log diz qual membro o guardava: um campo do tipo `object` é o único lugar onde
+o build não consegue ver o que um valor é.
+
+Antes da 0.2.0-preview.60 um serviço assim atravessava inteiro para o HTML de uma página que fazia
+prefetch, e a página de uma que não fazia não levava nada, então o browser desenhava o outro ramo.
 
 ### …e numa NAVEGAÇÃO do cliente
 

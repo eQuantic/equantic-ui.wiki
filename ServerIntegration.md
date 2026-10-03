@@ -520,10 +520,50 @@ a constructor parameter is a capability rather than a value. The `System` exclus
 and not a detail: `IReadOnlyList<T>` is how a component *receives* its items, so skipping every
 interface would delete state rather than protect anything.
 
-Everything else that **can be written** travels, including a `string` nobody meant to publish. A
-null, a delegate, and a value that fails to serialize are left out — but read that as what it is, a
-robustness rule so one bad field cannot empty the whole payload. It is **not** a protection: never
-rely on a value being unserializable to keep it off the page.
+Everything else that **can be written** travels, including a `string` nobody meant to publish, but
+for a service the container hands a page, which crosses as what the page reads of it (below). A
+delegate and a value that fails to serialize are left out — but read that as what it is, a robustness
+rule so one bad field cannot empty the whole payload. It is **not** a protection: never rely on a
+value being unserializable to keep it off the page.
+
+#### A service crosses as what the page reads of it
+
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="ServerValueEscapes" src="src/eQuantic.UI.Generators" -->
+
+A page is built from the request's services, and the browser builds it with none: the router
+constructs a page with no arguments. So a service the container hands a page as a **class** never
+crosses whole. It crosses as what the page's browser-side code reads of it: whether it is null, and the
+members it reads, down to plain data.
+
+```csharp
+[Page("/login")]
+public sealed class LoginPage(SiteIdentity? identity) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Link(identity is null ? "/signin" : "/account",
+            Text(identity is null ? "Sign in" : $"Signed in as {identity.DisplayName}"));
+}
+```
+
+`identity` crosses as `{ "displayName": "Ada" }`, or as `null`: the browser draws the branch the server
+drew, and the identity's `Authority`, which the page never reads, is nowhere in the HTML. The build
+follows the value through a null test, a member read, a pattern, a local, a field the page keeps it
+in, a member that returns it, and a component or a method of the app that receives it, whose reads
+join the page's. It reads only the members the browser runs, so a value that `PrefetchAsync` or
+another `[ServerOnly]` member alone reads does not cross at all.
+
+Any other use fails the build with [EQ2114](Diagnostics), naming the page, the value and the
+expression: a method called on it, the value passed where the build has no source, converted to text,
+compared, enumerated, stored in a collection, or read while the page is constructed, before the
+browser has it. Decide on the server, in `PrefetchAsync` or a `[ServerOnly]` member, and keep the
+result in a field; or call a `[ServerAction]` when the browser's state is an input.
+
+The container has the last word as well. A value written whole whose type it registers as a service is
+left out of the page, and the log names the member that held it: a field typed `object` is the one
+place the build cannot see what a value is.
+
+Before 0.2.0-preview.60 such a service crossed whole into the HTML of a page that prefetched, and the
+page of one that did not carried nothing, so the browser drew the other branch.
 
 ### …and on a client NAVIGATION
 

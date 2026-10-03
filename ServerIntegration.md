@@ -441,13 +441,62 @@ Three things decide whether this works:
   a repository living in the web project: no module is emitted for it, so its server-only calls never
   reach EQ2004 (0.2.0-preview.46). A component, or a class the client's code instantiates, must not carry
   it.
-- **Store results in FIELDS.** The hydration payload travels **by field name** into the identical
-  fields of the transpiled twin. A property does not cross.
+- **Keep a result where the page reads it.** A field, an auto-property and a primary-constructor
+  parameter the prefetch rewrites all cross, each under the name the browser's code reads it by
+  (below).
 - It runs **once per request, before the first build**, which is what makes it different from
   loading in a handler and calling `SetState`.
 
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
+
+#### What crosses, and under which name
+
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
+
+The build writes down what a prefetching component carries to the browser. A source generator, which
+the SDK adds to every app, reads each component as C# declares it and writes a **hydration manifest**
+into the app's own assembly: one entry per value, naming the member as C# declares it. The server
+writes the payload from those entries alone, and eqc writes the twin's adoption from the same ones, so
+each value crosses under the name the twin declares it under, and the two halves cannot disagree.
+
+```csharp
+public sealed class StatsPage : StatelessComponent, IServerPrefetch
+{
+    public long Downloads { get; private set; }
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => Downloads = await services.GetRequiredService<IPackageStats>().CountAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [Text($"{Downloads} downloads"), Quote("acme")]);
+}
+
+public sealed class Quote(string symbol) : StatelessComponent, IServerPrefetch
+{
+    [ServerOnly]
+    public Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        symbol = symbol.ToUpperInvariant();
+        return Task.CompletedTask;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text(symbol);
+}
+```
+
+`Downloads` crosses as `downloads`, and `symbol` as `symbol`, into a `Quote` the browser builds with
+`"acme"` exactly as the server did: what it draws after hydration is `ACME`, the value the prefetch
+left. A delegate does not cross, and neither does a dependency the browser resolves for itself (see
+below). A property with a body of its own stores nothing, so the browser computes it again from the
+values that did cross.
+
+Before 0.2.0-preview.60 only a field crossed. The server named an auto-property after the field the C#
+compiler synthesizes for it, and a captured parameter after its storage, names no twin declares: both
+values drew on the server and the browser's first build drew their defaults, which showed after a
+client navigation or at the first re-render. A page that moved its results into fields to get around
+that can move them back.
 
 #### Every field is public
 
@@ -496,8 +545,8 @@ Going to the route rather than to a side endpoint is the load-bearing part: the 
 query and the page resolution are the ones a full load would have, because it IS the same route. A
 side endpoint taking a path would have had to reimplement all three.
 
-The state arrives through the same door the SSR payload uses, so `IServerPrefetch` fields are
-populated before the first build. The head is patched **by identity**, on the attribute that names
+The state arrives through the same door the SSR payload uses, so the values an `IServerPrefetch`
+loaded are in place before the first build. The head is patched **by identity**, on the attribute that names
 a tag (`name`, `property`, `rel`), never appended to, or the previous page's canonical would survive
 beside the new one. A failure is not fatal: the page then renders exactly what it rendered before
 this existed.

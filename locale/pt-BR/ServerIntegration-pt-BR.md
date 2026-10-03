@@ -444,13 +444,63 @@ Três coisas decidem se isso funciona:
   um repositório que vive no projeto web: nenhum módulo é emitido para ela, então suas chamadas
   server-only nunca chegam ao EQ2004 (0.2.0-preview.46). Um componente, ou uma classe que o código do
   cliente instancia, não deve carregá-lo.
-- **Guarde os resultados em CAMPOS.** A carga de hidratação viaja **por nome de campo** para os campos
-  idênticos do gêmeo transpilado. Uma propriedade não atravessa.
+- **Guarde o resultado onde a página o lê.** Um campo, uma auto-property e um parâmetro do construtor
+  primário que o prefetch reescreve atravessam todos, cada um sob o nome pelo qual o código do browser
+  o lê (abaixo).
 - Ele roda **uma vez por requisição, antes do primeiro build**, que é o que o diferencia de carregar
   num handler e chamar `SetState`.
 
 Hosts nativos renderizam localmente e não fazem prefetch nenhum: um shell Photon carrega os mesmos
 dados antes de construir a árvore, como uma chamada explícita.
+
+#### O que atravessa, e sob que nome
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
+
+O build anota o que um componente com prefetch leva ao browser. Um source generator, que o SDK
+adiciona a todo app, lê cada componente como o C# o declara e escreve um **manifesto de hidratação**
+no próprio assembly do app: uma entrada por valor, com o membro nomeado como o C# o declara. O servidor
+escreve a carga só a partir dessas entradas, e o eqc escreve a adoção do gêmeo a partir das mesmas,
+então cada valor atravessa sob o nome com que o gêmeo o declara, e as duas metades não têm como
+discordar.
+
+```csharp
+public sealed class StatsPage : StatelessComponent, IServerPrefetch
+{
+    public long Downloads { get; private set; }
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => Downloads = await services.GetRequiredService<IPackageStats>().CountAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [Text($"{Downloads} downloads"), Quote("acme")]);
+}
+
+public sealed class Quote(string symbol) : StatelessComponent, IServerPrefetch
+{
+    [ServerOnly]
+    public Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        symbol = symbol.ToUpperInvariant();
+        return Task.CompletedTask;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text(symbol);
+}
+```
+
+`Downloads` atravessa como `downloads`, e `symbol` como `symbol`, para dentro de um `Quote` que o
+browser constrói com `"acme"` exatamente como o servidor construiu: o que ele desenha depois da
+hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravessa, nem uma dependência que
+o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
+browser a calcula de novo a partir dos valores que atravessaram.
+
+Antes da 0.2.0-preview.60 só um campo atravessava. O servidor nomeava uma auto-property pelo campo que o
+compilador C# sintetiza para ela, e um parâmetro capturado pelo seu armazenamento, nomes que nenhum
+gêmeo declara: os dois valores desenhavam no servidor e o primeiro build do browser desenhava os
+defaults, o que aparecia depois de uma navegação no cliente ou no primeiro re-render. Uma página que
+passou os resultados para campos para contornar isso pode desfazer a mudança.
 
 #### Todo campo é público
 
@@ -501,8 +551,8 @@ Ir à rota em vez de a um endpoint lateral é a parte que sustenta tudo: os par�
 a resolução da página são os que uma carga completa teria, porque É a mesma rota. Um endpoint lateral
 recebendo um caminho teria que reimplementar os três.
 
-O estado chega pela mesma porta que a carga do SSR usa, então os campos de `IServerPrefetch` são
-preenchidos antes do primeiro build. O head é remendado **por identidade**, no atributo que nomeia uma
+O estado chega pela mesma porta que a carga do SSR usa, então os valores que um `IServerPrefetch`
+carregou já estão no lugar antes do primeiro build. O head é remendado **por identidade**, no atributo que nomeia uma
 tag (`name`, `property`, `rel`), nunca acrescentando ao fim, ou o canônico da página anterior
 sobreviveria ao lado do novo. Uma falha não é fatal: a página então renderiza exatamente o que
 renderizava antes disto existir.

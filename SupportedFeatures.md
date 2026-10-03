@@ -43,6 +43,7 @@ This document provides a comprehensive list of C# features, .NET APIs, and patte
 | **Base types**              |   ✅   | A class extends its base's twin however the base is written: bare, with its namespace, through an alias or with `global::` (*Since 0.2.0-preview.60*). |
 | **`base` calls**            |   ✅   | Maps to `super` keyword.                                    |
 | **`using static`**          |   ✅   | A member reached by its simple name answers what its qualified spelling answers: `PI` is `Math.PI`, `Join(…)` is `string.Join(…)`, an enum's `High` is `Level.High`. A .NET member no translation covers fails the build (EQ2004) instead of reaching the browser (*Since 0.2.0-preview.60*). |
+| **A type's own `Count`**    |   ✅   | A type the app or a library it references declares reads its own `Count`: a library's domain model read it as an array's `length`, `undefined` (*Since 0.2.0-preview.60*). |
 | **`cast` & `as`**           |   ✅   | Maps to JS passthrough/truncation.                          |
 | **`sizeof`**                |   ✅   | Maps to C# primitive sizes.                                 |
 | **Anonymous Methods**       |   ✅   | `delegate(...) { ... }` maps to arrow functions.            |

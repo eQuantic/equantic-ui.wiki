@@ -43,6 +43,7 @@ Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrõe
 | **Tipos base**              |   ✅   | Uma classe estende o gêmeo da base como quer que a base esteja escrita: sem qualificação, com o namespace, por um alias ou com `global::` (*Desde 0.2.0-preview.60*). |
 | **Chamadas `base`**         |   ✅   | Mapeiam para a palavra-chave `super`.                       |
 | **`using static`**          |   ✅   | Um membro alcançado pelo nome simples responde o que a forma qualificada responde: `PI` é `Math.PI`, `Join(…)` é `string.Join(…)`, o `High` de um enum é `Level.High`. Um membro do .NET que nenhuma tradução cobre falha o build (EQ2004) em vez de chegar ao browser (*Desde 0.2.0-preview.60*). |
+| **O `Count` de um tipo**    |   ✅   | Um tipo que a app ou uma biblioteca que ela referencia declara lê o próprio `Count`: o modelo de domínio de uma biblioteca o lia como o `length` de um array, `undefined` (*Desde 0.2.0-preview.60*). |
 | **`cast` e `as`**           |   ✅   | Mapeiam para passagem/truncamento em JS.                    |
 | **`sizeof`**                |   ✅   | Mapeia para os tamanhos dos primitivos C#.                  |
 | **Métodos anônimos**        |   ✅   | `delegate(...) { ... }` mapeia para arrow functions.        |

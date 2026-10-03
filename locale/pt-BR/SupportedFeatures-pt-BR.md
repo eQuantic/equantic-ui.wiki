@@ -67,6 +67,16 @@ O compilador inclui estratégias especializadas para quase todos os métodos LIN
 | **Conversão**     | `ToList`, `ToArray`, `ToDictionary`, `ToHashSet`                   |   ✅   |
 | **Agrupamento/Join** | `GroupBy`, `Join`, `Zip`                                        |   ✅   |
 
+Todo operador lê a sua fonte como a sequência que o .NET enumera, seja como for que o navegador a
+guarde: um array ou uma lista como são, um `HashSet`, os pares de um dicionário e o sorted set, o sorted
+dictionary, a sorted list, a fila, a pilha e a lista ligada do runtime pela própria enumeração (uma
+pilha a partir do topo), e uma string pelos seus chars, as unidades de código UTF-16. `ToList` e
+`ToArray` sempre criam um array novo, então uma cópia e a sua fonte são duas listas. O `foreach` e o
+`ToCharArray` de uma string também dão unidades de código, um par substituto sendo dois chars,
+`new string(chars)` e `new string(chars, start, length)` constroem o seu texto, e um método estático de
+char passado como delegate funciona, `"a1b2".Count(char.IsDigit)` e `Count(IsDigit)` sob
+`using static System.Char` igualmente (*Desde 0.2.0-preview.60*).
+
 ---
 
 ## 📦 Tipos .NET (BCL)

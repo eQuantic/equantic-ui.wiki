@@ -67,6 +67,15 @@ The compiler includes specialized strategies for nearly all LINQ methods.
 | **Conversion**    | `ToList`, `ToArray`, `ToDictionary`, `ToHashSet`                   |   ✅   |
 | **Grouping/Join** | `GroupBy`, `Join`, `Zip`                                           |   ✅   |
 
+Every operator reads its source as the sequence .NET enumerates, whatever the browser holds it as: an
+array or a list as it is, a `HashSet`, a dictionary's pairs and the runtime's sorted set, sorted
+dictionary, sorted list, queue, stack and linked list by their own enumeration (a stack from its top),
+and a string by its chars, the UTF-16 code units. `ToList` and `ToArray` always make a new array, so a
+copy and its source are two lists. A string's `foreach` and `ToCharArray` give code units too, a
+surrogate pair being two chars, `new string(chars)` and `new string(chars, start, length)` build their
+text, and a char static handed over as a delegate works, `"a1b2".Count(char.IsDigit)` and
+`Count(IsDigit)` under `using static System.Char` alike (*Since 0.2.0-preview.60*).
+
 ---
 
 ## 📦 .NET Types (BCL)

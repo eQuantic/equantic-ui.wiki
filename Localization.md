@@ -216,8 +216,10 @@ page (a `[Page]` or a `MapPage<T>`) is also mapped at `/{culture:culture}/…`. 
 - **`/pt-BR/pricing` renders in pt-BR**, and the segment wins over the cookie and `Accept-Language`:
   a URL naming a language is a promise about what the page says.
 - **Every in-app href carries the language** — the author writes `/about` once and the server and
-  the browser both emit `/pt-BR/about` while the reader is in Portuguese. `Link` and Markdown
-  links alike; absolute URLs, anchors and `mailto:` are left alone.
+  the browser both emit `/pt-BR/about` while the reader is in Portuguese. A `Link`, a `TextRun` that
+  links and a Markdown link alike (a run and a Markdown link *since 0.2.0-preview.60*: they kept the
+  destination as written), and each in-app one is warmed on hover. Absolute URLs, protocol-relative
+  ones (`//cdn…`), anchors and `mailto:` are left alone.
 - **`/fr/pricing` is a 404**, not English under a French address: the constraint admits exactly the
   prefixes you named.
 - **A bare `/pricing` asked for in Portuguese** (the cookie `CultureSwitcher` writes, or

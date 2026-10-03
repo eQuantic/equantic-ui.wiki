@@ -211,8 +211,10 @@ da plataforma a partir dessa lista — cultura padrão, culturas suportadas, e o
 - **`/pt-BR/pricing` renderiza em pt-BR**, e o segmento vence o cookie e o `Accept-Language`: uma
   URL que nomeia um idioma é uma promessa sobre o que a página diz.
 - **Todo href interno carrega o idioma** — o autor escreve `/about` uma vez e servidor e navegador
-  emitem `/pt-BR/about` enquanto o leitor está em português. `Link` e links de Markdown igual;
-  URLs absolutas, âncoras e `mailto:` ficam intactos.
+  emitem `/pt-BR/about` enquanto o leitor está em português. Um `Link`, um `TextRun` com link e um
+  link de Markdown igual (o run e o link de Markdown *desde 0.2.0-preview.60*: mantinham o destino
+  como escrito), e cada um interno é aquecido no hover. URLs absolutas, as relativas ao protocolo
+  (`//cdn…`), âncoras e `mailto:` ficam intactas.
 - **`/fr/pricing` é 404**, não inglês num endereço francês: a constraint aceita exatamente os
   prefixos que você nomeou.
 - **Um `/pricing` nu pedido em português** (o cookie que o `CultureSwitcher` grava, ou o

@@ -581,9 +581,10 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
 
 - **`SemanticsTree.Collect(frame)`** (compartilhado, neutro em relação ao alvo) deriva a semântica em
   ordem de leitura a partir do layout realizado, tanto da página QUANTO das camadas de overlay, então
-  diálogos são vistos. Papéis: StaticText, Button, Link, TextField, CodeField, Slider (Adjustable),
-  Image (Icon rotulado), Checkbox, Switch, GridCell, ProgressIndicator, Group, e um para cada papel de
-  pressionável (abaixo). O texto interno de um controle é o nome acessível dele (a regra
+  diálogos são vistos. Papéis: StaticText, Button, Link, TextField, CodeField, Slider (um Adjustable),
+  Image (Icon rotulado), Checkbox, Switch, GridCell, ProgressIndicator, Group, um para cada papel de
+  pressionável, e a barra de abas, o grupo de radios, o combobox e os diálogos (ambos abaixo). O texto
+  interno de um controle é o nome acessível dele (a regra
   `<button>texto</button>` do web); um `Icon` rotulado anuncia, um sem rótulo é decoração; o
   `TextEntry.Label` nomeia um campo. A identidade é o CAMINHO de layout, a mesma identidade que toques,
   foco e rolagem usam, porque a árvore é reconstruída a cada frame e referências envelhecem.
@@ -656,10 +657,49 @@ papel para nenhum dos cinco, e diz um radio escolhido do jeito que os segmented 
 com o trait Selected, em vez do "1" ou "0" de um alternador.
 
 Onde são ouvidos: os itens de um menu, as opções de um select e de um seletor de horário, os destinos
-de uma barra de navegação e de um rail, a linha atual de uma lista. Um `Tabs` e um `RadioGroup` são
-uma única parada ajustável no Photon, então as abas e os radios deles ainda não são lidos um a um
-([#500](https://github.com/eQuantic/equantic-ui/issues/500)), e nenhum item diz ainda onde fica no
-seu conjunto ([#502](https://github.com/eQuantic/equantic-ui/issues/502)).
+de uma barra de navegação e de um rail, a linha atual de uma lista, e as abas e os radios de um
+`Tabs`, de um `RadioGroup` e de um `SegmentedControl`, cada um lido sozinho dentro do seu grupo
+(abaixo). Nenhum item diz ainda onde fica no seu conjunto
+([#502](https://github.com/eQuantic/equantic-ui/issues/502)).
+
+### Barras de abas, grupos de radios, comboboxes e diálogos
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="TabBar" src="src/eQuantic.UI.Primitives" -->
+
+Uma faixa de abas, um grupo de radios, o campo de um select e um diálogo aberto chegam à árvore como
+o que são, com as palavras que o web dá a eles: `tablist`, `radiogroup`, `combobox`, `dialog` e
+`alertdialog`. Até esta versão, um `Tabs` e um `RadioGroup` eram um único slider sem nome cujas abas e
+radios nunca eram lidos ([#500](https://github.com/eQuantic/equantic-ui/issues/500)), o campo de um
+select era um botão que expande, e um diálogo era um grupo comum com nome
+([#501](https://github.com/eQuantic/equantic-ui/issues/501)).
+
+| `SemanticRole` | macOS (AppKit) | Classe no Android | iOS (UIKit) | Onde |
+|---|---|---|---|---|
+| `TabBar` | `AXTabGroup` | `TabWidget` | um grupo | a faixa de um `Tabs` |
+| `RadioGroup` | `AXRadioGroup` | `RadioGroup` | um grupo | um `RadioGroup`, um `SegmentedControl` |
+| `ComboBox` | `AXPopUpButton` | `Spinner` | botão, expandido ou recolhido | o campo de um `Select`, o de um `TimePicker` |
+| `Dialog` | `AXGroup`, subrole `AXApplicationDialog` | `Dialog` | um grupo | um `Overlay` modal aberto, o calendário de um `DatePicker` |
+| `AlertDialog` | `AXGroup`, subrole `AXApplicationAlertDialog` | `AlertDialog` | um grupo | um `Dialog` cuja ação é destrutiva |
+
+- **Uma barra de abas e um grupo de radios são contêineres.** Um leitor para na barra ou no grupo, ouve
+  o nome dele quando o autor deu um (o rótulo de um `RadioGroup`), e depois cada aba ou radio por vez,
+  com o fato de estar escolhido ou marcado; ativar um deles roda o mesmo handler que um toque roda. O
+  teclado não mudou: a barra continua sendo uma única parada de Tab, e as setas dela continuam mudando a
+  escolha. O grupo em si não aceita o gesto de ajuste em nenhuma plataforma, assim como os grupos de
+  abas do macOS e os grupos de radios do Android não aceitam.
+- **O combobox é o campo de onde uma lista abre**: o pressionável de onde pende um painel de listbox,
+  como no web, dizendo se a lista está aberta. O gatilho de um menu continua sendo um botão. Todo
+  combobox que a biblioteca constrói é só de seleção, então ele usa as palavras do dropdown de cada
+  plataforma, o `AXPopUpButton` do NSPopUpButton e o `Spinner` do Android, que o TalkBack chama de
+  "lista suspensa", em vez das de um combobox editável que o Core-AAM dá.
+- **Um diálogo é uma camada modal aberta**, nomeada pelo seu rótulo; uma confirmação destrutiva é um
+  diálogo de alerta. O próprio AppKit descreve o `AXGroup` do diálogo como "group", então é o subrole
+  que o marca como diálogo. A camada que um menu, um select ou um tooltip abertos abrem no Photon não é
+  diálogo nem parada: o web não tem camada ali. O calendário de um seletor de data é um diálogo, como
+  é no web.
+- **O UIKit não tem trait para nenhum dos quatro contêineres.** Ele diz uma barra de abas e uma view
+  modal com uma propriedade de um CONTÊINER que não é ele mesmo um elemento, que a ponte do iOS não
+  constrói, então ele os ouve como um grupo que carrega o nome.
 
 ## Status
 

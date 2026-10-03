@@ -570,8 +570,9 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
 
 - **`SemanticsTree.Collect(frame)`** (shared, target-neutral) derives reading-order semantics from
   the realized layout, page AND overlay layers both, so dialogs are seen. Roles: StaticText, Button,
-  Link, TextField, CodeField, Slider (Adjustable), Image (labelled Icon), Checkbox, Switch, GridCell,
-  ProgressIndicator, Group, and one for each pressable role (below). A control's inner text is
+  Link, TextField, CodeField, Slider (an Adjustable), Image (labelled Icon), Checkbox, Switch,
+  GridCell, ProgressIndicator, Group, one for each pressable role, and the tab bar, the radio group,
+  the combobox and the dialogs (both below). A control's inner text is
   its accessible name (the web's `<button>text</button>` rule); a labelled `Icon` announces, an
   unlabelled one is decoration; `TextEntry.Label` names a field. Identity is the layout PATH, the
   same identity presses, focus and scroll use, because the tree is rebuilt every frame and
@@ -645,10 +646,46 @@ five, and says a chosen radio the way its segmented controls do, with the Select
 than with a toggle's "1" or "0".
 
 Where they are heard: a menu's items, a select's and a time picker's options, a navigation bar's
-and a rail's destinations, a list's current row. A `Tabs` and a `RadioGroup` are one adjustable stop
-on Photon, so their tabs and radios are not yet read one by one
-([#500](https://github.com/eQuantic/equantic-ui/issues/500)), and no item says yet where it sits in
-its set ([#502](https://github.com/eQuantic/equantic-ui/issues/502)).
+and a rail's destinations, a list's current row, and the tabs and radios of a `Tabs`, a `RadioGroup`
+and a `SegmentedControl`, each read on its own inside its group (below). No item says yet where it
+sits in its set ([#502](https://github.com/eQuantic/equantic-ui/issues/502)).
+
+### Tab bars, radio groups, comboboxes and dialogs
+
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="TabBar" src="src/eQuantic.UI.Primitives" -->
+
+A tab strip, a radio group, a select's field and an open dialog reach the tree as what they are,
+with the words the web gives them: `tablist`, `radiogroup`, `combobox`, `dialog` and `alertdialog`.
+Until this release a `Tabs` and a `RadioGroup` were one unnamed slider whose tabs and radios were
+never read ([#500](https://github.com/eQuantic/equantic-ui/issues/500)), a select's field was a button
+that expands, and a dialog a plain group with a name
+([#501](https://github.com/eQuantic/equantic-ui/issues/501)).
+
+| `SemanticRole` | macOS (AppKit) | Android class | iOS (UIKit) | Where |
+|---|---|---|---|---|
+| `TabBar` | `AXTabGroup` | `TabWidget` | a group | a `Tabs` strip |
+| `RadioGroup` | `AXRadioGroup` | `RadioGroup` | a group | a `RadioGroup`, a `SegmentedControl` |
+| `ComboBox` | `AXPopUpButton` | `Spinner` | button, expanded or collapsed | a `Select`'s field, a `TimePicker`'s |
+| `Dialog` | `AXGroup`, subrole `AXApplicationDialog` | `Dialog` | a group | an open modal `Overlay`, a `DatePicker`'s calendar |
+| `AlertDialog` | `AXGroup`, subrole `AXApplicationAlertDialog` | `AlertDialog` | a group | a `Dialog` whose action is destructive |
+
+- **A tab bar and a radio group are containers.** A reader lands on the bar or the group, hears its
+  name when the author gave one (a `RadioGroup`'s label), and then each tab or radio in turn, with
+  whether it is picked or checked; activating one runs the handler a tap runs. The keyboard did not
+  change: the bar is still one Tab stop, and its arrows still move the pick. The group itself takes
+  no adjust gesture on any platform, as macOS's tab groups and Android's radio groups take none.
+- **The combobox is the field a list opens from**: the pressable a listbox panel hangs from, as on
+  the web, saying whether its list is open. A menu's trigger stays a button. Every combobox the library
+  builds is select-only, so it takes each platform's own drop-down words, NSPopUpButton's
+  `AXPopUpButton` and Android's `Spinner`, which TalkBack calls a "drop-down list", rather than the
+  editable combo box's that Core-AAM gives.
+- **A dialog is an open modal layer**, named by its label; a destructive confirm is an alert dialog.
+  AppKit itself describes the dialog's `AXGroup` as "group", so the subrole is what marks it a dialog.
+  The layer an open menu, select or tooltip opens on Photon is no dialog and no stop: the web has no
+  layer there. A date picker's calendar is a dialog, as it is on the web.
+- **UIKit has no trait for any of the four containers.** It says a tab bar and a modal view with a
+  property of a CONTAINER that is not itself an element, which the iOS bridge does not build, so it
+  hears them as a group carrying the name.
 
 ## Status
 

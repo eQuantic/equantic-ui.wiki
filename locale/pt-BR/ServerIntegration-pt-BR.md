@@ -539,9 +539,16 @@ Uma página é construída com os serviços da requisição, e o browser a const
 constrói uma página sem argumentos. Então um serviço que o container entrega a uma página como uma
 **classe** nunca atravessa inteiro. Ele atravessa como o que o código da página que roda no browser lê
 dele: se é nulo, e os membros que lê, até chegar a um escalar (um número, um texto, uma data, um enum,
-um GUID) ou a uma lista ou um dicionário de escalares, que atravessam inteiros e chegam como as coleções
-do próprio browser. Um struct, um conjunto e um par também são lidos membro a membro, porque o que o
-serializador do servidor escreve deles não é o que o código do browser lê.
+um GUID) ou a uma lista, um dicionário, um conjunto, um conjunto ordenado, uma fila, uma pilha ou uma
+lista encadeada de escalares, que atravessam inteiros e chegam como as coleções do próprio browser. Um
+struct e um par também são lidos membro a membro, porque o que o serializador do servidor escreve
+deles não é o que o código do browser lê. Uma coleção ordenada chega na ordem do tipo do elemento,
+como o comparador padrão do .NET a ordena: um texto na cultura atual, um decimal ou uma data pelo
+valor. E um conjunto ou um dicionário que a cópia do browser responderia de outro jeito não atravessa:
+um com um comparador próprio (um conjunto que ignora maiúsculas, lido também através de um
+`ReadOnlyDictionary` ou de um `ImmutableHashSet`), um ordenado por qualquer comparador que não o
+padrão do tipo do elemento, e um conjunto de uma classe sua, cuja igualdade nada consegue ler. O
+servidor deixa essa leitura de fora, mantém o resto do valor e registra no log.
 
 ```csharp
 [Page("/login")]
@@ -562,9 +569,9 @@ um valor que só o `PrefetchAsync` ou outro membro `[ServerOnly]` lê não atrav
 
 Qualquer outro uso falha o build com [EQ2114](Diagnostics-pt-BR), com o nome da página, do valor e da
 expressão: um método chamado nele, o valor passado onde o build não tem o fonte, convertido em texto,
-comparado, enumerado, guardado numa coleção, lido através de um membro que um tipo do .NET declara (o
-`Count` de uma lista, o de um conjunto, o `Value` de um par, que o browser responde pela sua própria forma
-do tipo), lido através de um tipo cujo membro com esse nome o tipo do próprio valor esconde (`new`), ou
+comparado, enumerado, guardado numa coleção, lido através de um membro que um tipo do .NET declara num
+valor que não atravessa inteiro (o `Count` de uma lista ou de um conjunto de objetos, o `Value` de um
+par, que o browser responde pela sua própria forma do tipo), lido através de um tipo cujo membro com esse nome o tipo do próprio valor esconde (`new`), ou
 lido enquanto a página é construída, antes de o browser o ter. Decida no servidor, no `PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num
 campo; ou chame uma `[ServerAction]` quando o estado do browser é uma entrada.
 

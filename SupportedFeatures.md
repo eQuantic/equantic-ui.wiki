@@ -111,7 +111,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
   each evaluated once, in the order written; an `out _` receives nothing, and an `out` field or element is
   written where C# writes it. The static form, `CollectionExtensions.GetValueOrDefault(d, key)`, reads the
   dictionary its first argument passes. *Since 0.2.0-preview.58*.
-- ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → runtime compat collections under `$eq.collections.*`.
+- ✅ `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `SortedSet<T>`, `SortedDictionary<K,V>`, `SortedList<K,V>` → runtime compat collections under `$eq.collections.*`. A sorted one orders as `Comparer<T>.Default` orders its element type: a string in the current culture, a double with its NaN first, an enum by its value, a decimal, a date and a type of your own that implements `IComparable` by its `CompareTo`, and `StringComparer.Ordinal` by code unit. A queue's and a stack's `Contains` find a decimal, a date or a record by its value (*Since 0.2.0-preview.60*).
 
 ### `System.Threading.Tasks`
 

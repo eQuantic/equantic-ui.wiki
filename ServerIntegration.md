@@ -533,10 +533,16 @@ value being unserializable to keep it off the page.
 A page is built from the request's services, and the browser builds it with none: the router
 constructs a page with no arguments. So a service the container hands a page as a **class** never
 crosses whole. It crosses as what the page's browser-side code reads of it: whether it is null, and the
-members it reads, down to a scalar (a number, a string, a date, an enum, a GUID) or to a list or a
-dictionary of scalars, which cross whole and arrive as the browser's own collections. A struct, a set
-and a pair are read member by member as well, since what the server's serializer writes of one is not
-what the browser's code reads.
+members it reads, down to a scalar (a number, a string, a date, an enum, a GUID) or to a list, a
+dictionary, a set, a sorted set, a queue, a stack or a linked list of scalars, which cross whole and
+arrive as the browser's own collections. A struct and a pair are read member by member as well, since
+what the server's serializer writes of one is not what the browser's code reads. A sorted one
+arrives in its element type's order, as .NET's default comparer orders it: a string in the current
+culture, a decimal or a date by its value. And a set or a dictionary the browser's copy would answer
+differently does not cross: one holding a comparer of its own (a case-insensitive set, read through a
+`ReadOnlyDictionary` or from an `ImmutableHashSet` as well), a sorted one ordered by any comparer but
+its element type's default, and a set of a class of your own, whose equality nothing can read. The
+server leaves that read out, keeps the rest of the value, and logs it.
 
 ```csharp
 [Page("/login")]
@@ -557,8 +563,9 @@ another `[ServerOnly]` member alone reads does not cross at all.
 
 Any other use fails the build with [EQ2114](Diagnostics), naming the page, the value and the
 expression: a method called on it, the value passed where the build has no source, converted to text,
-compared, enumerated, stored in a collection, read through a member a .NET type declares (a list's
-`Count`, a set's, a pair's `Value`, which the browser answers from its own form of the type), read
+compared, enumerated, stored in a collection, read through a member a .NET type declares on a value
+that does not cross whole (the `Count` of a list or a set of objects, a pair's `Value`, which the
+browser answers from its own form of the type), read
 through a type whose member of that name the value's own type hides (`new`), or read while the page is
 constructed, before the browser has it. Decide on the server, in `PrefetchAsync` or a `[ServerOnly]` member, and keep the
 result in a field; or call a `[ServerAction]` when the browser's state is an input.

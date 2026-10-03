@@ -301,6 +301,7 @@ Toda construção resolve por um de três mecanismos (veja `docs/DOTNET-COVERAGE
    - `$eq.collections`: `queue` (FIFO), `stack` (LIFO), `dictionary` (guardado por posição como o do .NET, chaves encontradas por identidade ou por valor), `linkedList`, `sortedSet`/`sortedDictionary`/`sortedList` (ordenados por chave)
    - `$eq.nullable`: `arith`, `cmp`, `unary` (operadores `Nullable<T>` elevados: aritmética e operadores unários que propagam nulo, relacional falso em nulo)
    - `$eq.equals`: igualdade estrutural (por valor) para records/structs/tuplas (dá suporte a `==`, `.Equals`, `Contains`, `Distinct`)
+   - `$eq.hash`: `of` (`GetHashCode()`, que concorda com `$eq.equals`, então valores que `Equals` acha iguais têm o mesmo hash, e um tipo que o sobrescreve responde o seu), `combine` (`HashCode.Combine`) e `identity` (o `object.GetHashCode` de uma classe que não o sobrescreve). Os números do próprio .NET não são estáveis entre processos, então o browser mantém o contrato, nunca o número do servidor (*Desde 0.2.0-preview.60*)
    - `$eq.css`: `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (o subsistema de estilo)
 3. **Falhar no que não é suportado**: uma construção sem representação possível em JS agora levanta um **erro de build**
    (com um código `EQ` estável) em vez de ser emitida verbatim em silêncio. Duas camadas:

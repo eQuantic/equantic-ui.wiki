@@ -296,6 +296,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - `$eq.collections`: `queue` (FIFO), `stack` (LIFO), `dictionary` (held by slot as .NET's, keys found by identity or by value), `linkedList`, `sortedSet`/`sortedDictionary`/`sortedList` (key-sorted)
    - `$eq.nullable`: `arith`, `cmp`, `unary` (lifted `Nullable<T>` operators: null-propagating arithmetic and unary operators, false-on-null relational)
    - `$eq.equals`: structural (value) equality for records/structs/tuples (backs `==`, `.Equals`, `Contains`, `Distinct`)
+   - `$eq.hash`: `of` (`GetHashCode()`, which agrees with `$eq.equals`, so values `Equals` finds equal hash equal, and a type that overrides it answers its own), `combine` (`HashCode.Combine`) and `identity` (`object.GetHashCode` of a class that does not override it). .NET's own numbers are not stable across processes, so the browser keeps the contract, never the server's number (*Since 0.2.0-preview.60*)
    - `$eq.css`: `styleBuilder`, `classBuilder`, `joinClasses`, `whenClass` (the styling subsystem)
 3. **Fail-on-unsupported**: a construct with no possible JS representation now raises a **build error**
    (with a stable `EQ` code) instead of being silently emitted verbatim. Two layers:

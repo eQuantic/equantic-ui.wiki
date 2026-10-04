@@ -33,11 +33,15 @@ texto — só encolhe, e uma strategy nova nasce no IR.
 ### 3. SourceMapGenerator e SourceMapComposer
 
 O `SourceMapGenerator` escreve um mapa V3 padrão (Base64 VLQ) de cada módulo TypeScript que o eqc
-emite de volta às linhas do `.cs` original, com a fonte nomeada dentro do projeto, e com o próprio C#
-dentro só quando o mapa é `full`. O bun então mapeia o JavaScript para esse TypeScript, e o
-`SourceMapComposer` compõe os dois, em C# e sem pacote npm nenhum, num ÚNICO mapa do JavaScript que o
-browser roda até o C#, mantendo o `debugId` do bun. O que um mapa carrega (`EQuanticSourceMaps`: `full`
-em Debug, `none` no resto, `external` quando pedido) está em [Depuração](Debug-pt-BR).
+emite de volta às linhas do `.cs` de onde ele veio, nomeando cada arquivo a partir do qual o módulo foi
+escrito (uma classe que adota o padrão de uma interface leva esse padrão ao arquivo da interface), cada
+um dentro do projeto, e com o próprio C# dentro só quando o mapa é `full`. O bun então mapeia o
+JavaScript para esse TypeScript, e o `SourceMapComposer` compõe os dois, em C# e sem pacote npm
+nenhum, num ÚNICO mapa do JavaScript que o browser roda até o C#, mantendo o `debugId` do bun. Os dois
+mapas passam por um só escritor de mapa, e esse escritor, como todo arquivo JSON que o build escreve,
+por um só escritor de JSON cujo escape é o do System.Text.Json, então um arquivo C# com um caractere de
+controle continua tendo mapa. O que um mapa carrega (`EQuanticSourceMaps`: `full` em Debug, `none` no
+resto, `external` quando pedido) está em [Depuração](Debug-pt-BR).
 
 ### 4. Símbolos primeiro, nomes só onde é honesto
 

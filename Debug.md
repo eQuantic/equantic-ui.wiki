@@ -245,7 +245,11 @@ eqc composes each map itself, in C#, with nothing installed: bun maps the JavaSc
 eqc wrote, eqc's own V3 map leads from that TypeScript to the C#, and the two become one map from the
 JavaScript the browser runs to the C#. Its sources are named relative to the map and inside the
 project, so a debugger shows the project's own path; a file from outside the project (a package's
-sources in the NuGet cache) is named by its file name alone. A `full` map, shortened:
+sources in the NuGet cache) is named by its file name alone. A module written from more than one file
+names each one, with its own C#: a class that takes the default an interface supplies leads the
+default's lines to the interface's file, where the debugger shows them (*Since 0.2.0-preview.60*).
+A map is JSON whatever the C# holds, a form feed or any other control in a comment included
+(*Since 0.2.0-preview.60*). A `full` map, shortened:
 
 ```json
 {
@@ -266,11 +270,13 @@ closing line maps to the statement again. That holds for a lambda passed to an i
 method of the app's own, to a list's own method (`ForEach`, `Find`, `Exists`…) or to `Where`,
 `Select`, `Any`, `All`, `Aggregate` and the other LINQ operators written as one shape, for one in a
 collection expression (`children: [ … ]`), and for one held by a local, a local function or a
-`delegate`. Elsewhere a lambda's block maps, for now, to the statement that holds it: inside an
-expression-bodied member, an object creation or an object initializer, passed to an extension
-method, to a delegate or through `?.`, given to `First`, `Count`, `Sum`, `OrderBy`, `GroupBy` and
-the other operators with a translation of their own, and in a body with an `out` or `ref`
-parameter.
+`delegate`; and, since the same release, for one inside an expression-bodied member, an object
+creation, an object or collection initializer or an anonymous object. Every statement of a body with
+an `out` or `ref` parameter maps to its own line as well. That body runs inside an arrow the compiler
+adds, so a stack read in the browser has one frame more than .NET's between the throw and the
+caller. Elsewhere a lambda's block maps, for now, to the statement that holds it: passed to an
+extension method, to a delegate or through `?.`, given to `First`, `Count`, `Sum`, `OrderBy`,
+`GroupBy` and the other operators with a translation of their own.
 
 This allows you to:
 

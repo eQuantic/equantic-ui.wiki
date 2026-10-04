@@ -246,8 +246,12 @@ O eqc compõe cada mapa ele mesmo, em C#, sem instalar nada: o bun mapeia o Java
 TypeScript que o eqc escreveu, o mapa V3 do próprio eqc leva desse TypeScript ao C#, e os dois viram
 um mapa só, do JavaScript que o browser roda até o C#. As fontes dele são nomeadas relativas ao mapa e
 dentro do projeto, então um depurador mostra o caminho do próprio projeto; um arquivo de fora do
-projeto (as fontes de um pacote no cache do NuGet) é nomeado só pelo nome do arquivo. Um mapa `full`,
-resumido:
+projeto (as fontes de um pacote no cache do NuGet) é nomeado só pelo nome do arquivo. Um módulo
+escrito a partir de mais de um arquivo nomeia cada um, com o seu próprio C#: uma classe que adota o
+padrão que uma interface fornece leva as linhas desse padrão ao arquivo da interface, onde o depurador
+as mostra (*Desde 0.2.0-preview.60*). Um mapa é JSON seja o que for que o C# tenha, um form feed ou
+qualquer outro caractere de controle num comentário inclusive (*Desde 0.2.0-preview.60*). Um mapa
+`full`, resumido:
 
 ```json
 {
@@ -269,11 +273,14 @@ para a instrução. Isso vale para uma lambda passada a um método de instância
 app, a um método da própria lista (`ForEach`, `Find`, `Exists`…) ou a `Where`, `Select`, `Any`,
 `All`, `Aggregate` e os outros operadores LINQ escritos como uma forma só, para uma lambda numa
 expressão de coleção (`children: [ … ]`), e para uma guardada numa variável local, numa função
-local ou num `delegate`. Nos outros casos, o bloco de uma lambda aponta, por enquanto, para a
-instrução que a contém: dentro de um membro com corpo de expressão, de uma criação de objeto ou de
-um inicializador de objeto, passada a um método de extensão, a um delegate ou por `?.`, dada a
-`First`, `Count`, `Sum`, `OrderBy`, `GroupBy` e os outros operadores com tradução própria, e num
-corpo que tem um parâmetro `out` ou `ref`.
+local ou num `delegate`; e, desde a mesma versão, para uma dentro de um membro com corpo de
+expressão, de uma criação de objeto, de um inicializador de objeto ou de coleção ou de um objeto
+anônimo. Cada instrução de um corpo que tem um parâmetro `out` ou `ref` também aponta para a sua
+própria linha. Esse corpo roda dentro de uma arrow que o compilador acrescenta, então uma pilha lida
+no browser tem um frame a mais que a do .NET entre o lançamento e quem chamou. Nos outros casos, o
+bloco de uma lambda aponta, por enquanto, para a instrução que a contém: passada a um método de
+extensão, a um delegate ou por `?.`, dada a `First`, `Count`, `Sum`, `OrderBy`, `GroupBy` e os
+outros operadores com tradução própria.
 
 Isso permite:
 

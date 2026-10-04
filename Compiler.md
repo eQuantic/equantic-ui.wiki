@@ -33,11 +33,14 @@ boundary is what lets the migration proceed one strategy at a time, and
 ### 3. SourceMapGenerator and SourceMapComposer
 
 `SourceMapGenerator` writes a standard V3 map (Base64 VLQ) from each TypeScript module eqc emits back
-to its `.cs` source lines, with the source named inside the project, and with the C# itself inside
-only when the map is `full`. Bun then maps the JavaScript to that TypeScript, and `SourceMapComposer`
-composes the two, in C# and with no npm package, into ONE map from the JavaScript the browser runs to
-the C#, keeping bun's `debugId`. What a map carries (`EQuanticSourceMaps`: `full` in Debug, `none`
-elsewhere, `external` on request) is on [Debug](Debug).
+to the `.cs` lines it came from, naming every file the module was written from (a class that takes an
+interface's default leads that default to the interface's file), each inside the project, and with
+the C# itself inside only when the map is `full`. Bun then maps the JavaScript to that TypeScript, and
+`SourceMapComposer` composes the two, in C# and with no npm package, into ONE map from the JavaScript
+the browser runs to the C#, keeping bun's `debugId`. Both maps go through one map writer, and that
+writer, like every JSON file the build writes, through one JSON writer whose escape is
+System.Text.Json's, so a C# file holding a control character still has a map. What a map carries
+(`EQuanticSourceMaps`: `full` in Debug, `none` elsewhere, `external` on request) is on [Debug](Debug).
 
 ### 4. Symbols first, names only where honest
 

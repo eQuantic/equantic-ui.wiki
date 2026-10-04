@@ -77,7 +77,9 @@ name.Contains(term, StringComparison.OrdinalIgnoreCase)
 
 The same holds for `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` and `Replace` given a culture
 comparison or a `CultureInfo`. The browser has no culture-aware search, and the answer it gave was
-the ordinal one. `Equals` and `string.Compare` by a culture compare whole strings and keep working.
+the ordinal one. A comparison held in a variable passes the build, and a culture one throws
+`NotSupportedException` when the call runs. `Equals` and `string.Compare` by a culture compare
+whole strings and keep working.
 
 Two more forms that compiled and broke in the browser now stop the build: a UTF-8 literal
 (`"ab"u8`, `EQ1004`), and a .NET member reached bare through `using static` that has no translation
@@ -98,6 +100,9 @@ Not a compile error. Code that leaned on JavaScript's answer gets .NET's:
 - `o is int` over an `object` holding `2.5` is false.
 - `CompareTo(string)`, and a sorted collection of strings built in the browser, order by the
   current culture (`a, A, b, B`), where they ordered by code unit.
+- `IndexOf` and `LastIndexOf` given a `StringComparison` check a start and a count as .NET does,
+  and one past the end throws `ArgumentOutOfRangeException`, where the browser clamped it and
+  answered.
 - A Guid parsed from text is lowercase, as .NET writes it.
 - An enum value no member names, sent to a Server Action, is refused with a JSON error, where it
   was read as the enum's first member.

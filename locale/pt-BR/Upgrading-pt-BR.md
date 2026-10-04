@@ -78,8 +78,9 @@ name.Contains(term, StringComparison.OrdinalIgnoreCase)
 
 O mesmo vale para `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` e `Replace` com uma
 comparação de cultura ou um `CultureInfo`. O browser não tem busca sensível à cultura, e a resposta
-que dava era a ordinal. `Equals` e `string.Compare` por uma cultura comparam strings inteiras e
-continuam funcionando.
+que dava era a ordinal. Uma comparação guardada numa variável passa no build, e uma de cultura lança
+`NotSupportedException` quando a chamada roda. `Equals` e `string.Compare` por uma cultura comparam
+strings inteiras e continuam funcionando.
 
 Mais duas formas que compilavam e quebravam no browser agora param o build: um literal UTF-8
 (`"ab"u8`, `EQ1004`), e um membro do .NET alcançado sem qualificação por um `using static` que não
@@ -102,6 +103,9 @@ Não é erro de compilação. O código que se apoiava na resposta do JavaScript
 - `o is int` sobre um `object` com `2.5` é falso.
 - O `CompareTo(string)`, e uma coleção ordenada de strings montada no browser, ordenam pela cultura
   atual (`a, A, b, B`), onde ordenavam por unidade de código.
+- `IndexOf` e `LastIndexOf` com um `StringComparison` checam um início e uma contagem como o .NET
+  checa, e um que passa do fim lança `ArgumentOutOfRangeException`, onde o browser o limitava e
+  respondia.
 - Um Guid lido de texto fica em minúsculas, como o .NET o escreve.
 - Um valor de enum que nenhum membro nomeia, enviado a uma Server Action, é recusado com um erro de
   JSON, onde era lido como o primeiro membro do enum.

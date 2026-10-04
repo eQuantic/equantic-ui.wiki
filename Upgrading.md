@@ -85,6 +85,18 @@ Two more forms that compiled and broke in the browser now stop the build: a UTF-
 (`"ab"u8`, `EQ1004`), and a .NET member reached bare through `using static` that has no translation
 (`EQ2004`). Write the member qualified where that form translates, or keep it on the server.
 
+### A dictionary built with `StringComparer.Ordinal` fails the build
+
+```csharp
+Dictionary<string, Job> jobs = new(StringComparer.Ordinal) { ["a"] = a };   // EQ1004 on .60
+Dictionary<string, Job> jobs = new() { ["a"] = a };
+```
+
+A regression of this release ([#577](https://github.com/eQuantic/equantic-ui/issues/577)), fixed in
+the next. A string key compares ordinally by default, in .NET and in the browser, so dropping the
+comparer changes nothing. A comparer that changes equality, such as
+`StringComparer.OrdinalIgnoreCase`, was refused before and still is, with `EQ2007`.
+
 ### The browser answers as .NET does
 
 Not a compile error. Code that leaned on JavaScript's answer gets .NET's:

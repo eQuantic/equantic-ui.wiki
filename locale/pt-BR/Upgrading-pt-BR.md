@@ -87,6 +87,18 @@ Mais duas formas que compilavam e quebravam no browser agora param o build: um l
 tem tradução (`EQ2004`). Escreva o membro qualificado onde essa forma traduz, ou deixe-o no
 servidor.
 
+### Um dicionário construído com `StringComparer.Ordinal` falha o build
+
+```csharp
+Dictionary<string, Job> jobs = new(StringComparer.Ordinal) { ["a"] = a };   // EQ1004 na .60
+Dictionary<string, Job> jobs = new() { ["a"] = a };
+```
+
+Uma regressão desta release ([#577](https://github.com/eQuantic/equantic-ui/issues/577)), corrigida
+na próxima. Uma chave string compara de forma ordinal por padrão, no .NET e no browser, então tirar
+o comparador não muda nada. Um comparador que muda a igualdade, como
+`StringComparer.OrdinalIgnoreCase`, já era recusado e continua sendo, com `EQ2007`.
+
 ### O browser responde como o .NET
 
 Não é erro de compilação. O código que se apoiava na resposta do JavaScript recebe a do .NET:

@@ -53,6 +53,58 @@ Before 0.2.0-preview.60 these rendered on the server and threw in the browser on
 hydrated (`withOpacity is not a function`), and an app's own type named `Color` was built as the
 vocabulary's.
 
+### A state changes any member of the style
+
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
+
+A `StyleDiff` is what a box looks like while a state is active: `BoxStyle.Hover` under the pointer,
+`BoxStyle.Focus` under keyboard focus (`:focus-visible` on the web). Every member it sets applies, on
+the web and on Photon, and every member it leaves unset keeps the base's value. Until this release a
+hover on Photon applied only its background and border, and on the web it could not move a box or
+change its own shadows.
+
+```csharp
+Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 1,
+    Shadows = [new ShadowSpec(12, 30, -12, glow)],
+    Transition = new TransitionSpec(StyleChannels.Transform | StyleChannels.Shadow),
+    Hover = new StyleDiff
+    {
+        Transform = Transform2D.Translate(0, -2),
+        Elevation = 3,
+        Shadows = [new ShadowSpec(16, 36, -12, glow)],
+    },
+}, content)
+```
+
+That card lifts 2dp and deepens its glow under the pointer, and glides both ways. What each member
+does while the state is active:
+
+- `Background`, `BorderColor`, `BorderWidth`, `Opacity` and `BackdropBlur` replace the base's.
+- `Transform` replaces the base's `Transform`, the way a CSS rule replaces `transform`: a card rotated
+  at rest and lifted on hover states both in its hover, `Transform2D.Rotate(2).WithTranslate(0, -2)`,
+  and `Transform2D.Scale(1)` undoes the resting one.
+- `Elevation` and `Shadows` change their part of ONE shadow list, and the rest of the list stays: the
+  elevation's shadow, then the custom shadows (the state's replace both of the base's `Shadow` and
+  `Shadows`), then the inset highlight. A state that leaves nothing to draw writes `box-shadow: none`.
+- `Gradient` replaces the base's gradient and keeps the base's glow and grid pattern under it.
+
+A shadow with no offset, blur or spread draws nothing, so it is left out of the list on both targets.
+Where the targets still differ: Photon glides the opacity, the transform, the colours and the
+elevation's shadow under a `Transition`, and a custom shadow snaps there; it draws the focus ring but
+not yet a `Focus` diff; and a pressed box swaps only its fill (`Pressable.PressedBackground`). All
+three are [#508](https://github.com/eQuantic/equantic-ui/issues/508).
+A lifted box also takes its hit area with it on the web, as any CSS transform does, so a pointer
+resting on the edge the box moves away from can lift it off and drop it back. Photon still hit-tests a
+transformed box where it was laid out, its resting transform included
+([#513](https://github.com/eQuantic/equantic-ui/issues/513)). Keep a lift small, or put the hover on a
+box that does not move.
+
+`StyleDiff` is a class since this release (it was a struct): `Hover!.Value.Background` becomes
+`Hover!.Background`, and a box that declares no state carries a null in its place.
+
 ### What is on top
 
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->

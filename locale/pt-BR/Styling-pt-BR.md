@@ -57,6 +57,59 @@ Antes da 0.2.0-preview.60 isso renderizava no servidor e quebrava no browser dep
 (`withOpacity is not a function`), e um tipo do próprio app chamado `Color` era construído como o do
 vocabulário.
 
+### Um estado muda qualquer membro do estilo
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
+
+Um `StyleDiff` é a aparência de uma caixa enquanto um estado está ativo: `BoxStyle.Hover` sob o
+ponteiro, `BoxStyle.Focus` sob o foco de teclado (`:focus-visible` na web). Todo membro que ele define
+vale, na web e no Photon, e todo membro que ele deixa sem valor mantém o da base. Até esta release, um
+hover no Photon aplicava só o fundo e a borda, e na web não conseguia mover uma caixa nem mudar as
+próprias sombras.
+
+```csharp
+Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 1,
+    Shadows = [new ShadowSpec(12, 30, -12, glow)],
+    Transition = new TransitionSpec(StyleChannels.Transform | StyleChannels.Shadow),
+    Hover = new StyleDiff
+    {
+        Transform = Transform2D.Translate(0, -2),
+        Elevation = 3,
+        Shadows = [new ShadowSpec(16, 36, -12, glow)],
+    },
+}, content)
+```
+
+Esse card sobe 2dp e aprofunda o brilho sob o ponteiro, e desliza nos dois sentidos. O que cada
+membro faz enquanto o estado está ativo:
+
+- `Background`, `BorderColor`, `BorderWidth`, `Opacity` e `BackdropBlur` substituem os da base.
+- `Transform` substitui o `Transform` da base, como uma regra CSS substitui `transform`: um card
+  girado em repouso e erguido no hover diz as duas coisas no hover,
+  `Transform2D.Rotate(2).WithTranslate(0, -2)`, e `Transform2D.Scale(1)` desfaz o de repouso.
+- `Elevation` e `Shadows` mudam a sua parte de UMA lista de sombras, e o resto da lista fica: a sombra
+  da elevação, depois as sombras próprias (as do estado substituem tanto o `Shadow` quanto o `Shadows`
+  da base), depois o realce interno. Um estado que não deixa nada para desenhar escreve
+  `box-shadow: none`.
+- `Gradient` substitui o gradiente da base e mantém por baixo o brilho e o padrão de grade dela.
+
+Uma sombra sem deslocamento, desfoque nem expansão não desenha nada, então fica fora da lista nos dois
+alvos. Onde os alvos ainda diferem: o Photon desliza a opacidade, o transform, as cores e a sombra da
+elevação sob um `Transition`, e uma sombra própria salta ali; ele desenha o anel de foco, mas ainda não
+um diff de `Focus`; e uma caixa pressionada troca só o preenchimento (`Pressable.PressedBackground`).
+Os três são o [#508](https://github.com/eQuantic/equantic-ui/issues/508).
+Uma caixa erguida também leva a sua área de clique junto na web, como qualquer transform de CSS, então
+um ponteiro parado na borda de onde a caixa se afasta pode erguê-la e soltá-la de volta. O Photon ainda
+testa o clique de uma caixa transformada onde ela foi disposta, inclusive o transform de repouso
+([#513](https://github.com/eQuantic/equantic-ui/issues/513)). Mantenha o deslocamento pequeno, ou
+ponha o hover numa caixa que não se move.
+
+O `StyleDiff` é uma classe desde esta release (era um struct): `Hover!.Value.Background` passa a ser
+`Hover!.Background`, e uma caixa que não declara estado carrega um nulo no lugar dele.
+
 ### O que fica por cima
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->

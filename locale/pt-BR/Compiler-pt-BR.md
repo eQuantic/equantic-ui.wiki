@@ -419,13 +419,23 @@ respondem `.key`/`.value` (as duas formas de consumo do C#), cada chave no seu t
 `new List<KeyValuePair<int,float>>(…)` não consegue anotar o `let` dele com o nome C# cru
 (`KeyValuePair[]` não nomeia nada em TS); itens genéricos deixam a anotação para a inferência.
 
-### Statics inicializam PREGUIÇOSAMENTE
+### Statics inicializam como um TIPO, no primeiro uso
 
-Os módulos da biblioteca compartilhada se importam por um barril só, então um campo estático
-inicializado no momento da avaliação do módulo pode ver a classe de outro módulo como `undefined`.
-Qualquer inicializador que nomeie outro módulo vira um getter preguiçoso respaldado por um slot privado,
-que também é a tradução fiel, já que o C# inicializa os statics de um tipo no primeiro uso. Literais
-puros continuam campos.
+O C# inicializa os statics de um tipo juntos: cada um começa no seu zero, depois os inicializadores
+rodam na ordem da declaração, depois o construtor estático, uma vez, no primeiro uso. Um tipo cujos
+statics podem observar uns aos outros (um inicializador que não é constante, ou um construtor
+estático) guarda todos num objeto `$slots` que o `$init()` monta na primeira vez que um deles é lido ou
+escrito, e cada static é um par de acessores sobre o seu slot, então `static int A = B + 1;` acima de
+`static int B = 2;` lê o zero de B e responde 1, como o .NET, e dois tipos cujos statics leem um ao
+outro veem o zero que o .NET vê. O mesmo mecanismo serve a um record, a uma struct, a uma classe, a uma
+classe estática e a um componente. Por ser preguiçoso, ele também sobrevive aos ciclos de import da
+biblioteca compartilhada (os seus módulos se importam por um barril só, e o que carrega primeiro vê a
+classe do outro como `undefined`), que era para o que servia o getter preguiçoso por static que ele
+substitui; esse getter inicializava cada static na sua própria primeira leitura, sem ordem nenhuma. Um
+tipo cujos inicializadores são constantes continua com campos simples. Um tipo que declara um construtor
+estático também inicia a inicialização primeiro no seu construtor de instância e em cada método,
+acessor e operador estático, já que o C# roda esse construtor antes da primeira instância e do primeiro
+uso de qualquer membro estático. *Desde 0.2.0-preview.60*.
 
 ### O que uma ANOTAÇÃO de tipo pode nomear
 

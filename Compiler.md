@@ -412,12 +412,22 @@ adds. A sorted dictionary yields the same pairs, in key order. *Since 0.2.0-prev
 `new List<KeyValuePair<int,float>>(…)` cannot annotate its `let` with the bare C# name
 (`KeyValuePair[]` names nothing in TS); generic items leave the annotation to inference.
 
-### Statics initialise LAZILY
+### Statics initialise as a TYPE, on first use
 
-The shared library's modules import each other through one barrel, so a static field initialised at
-module-evaluation time can see another module's class as `undefined`. Any initialiser that names
-another module becomes a lazy getter backed by a private slot, which is also the faithful
-translation, since C# initialises a type's statics on first use. Pure literals stay fields.
+C# initialises a type's statics together: each starts at its zero, then the initialisers run in
+declaration order, then the static constructor, once, on first use. A type whose statics can observe
+one another (an initialiser that is not a constant, or a static constructor) holds them all in one
+`$slots` object that `$init()` builds the first time one of them is read or written, and each static
+is an accessor pair over its slot, so `static int A = B + 1;` above `static int B = 2;` reads B's
+zero and answers 1, as .NET does, and two types whose statics read each other see the zero .NET sees.
+The same mechanism serves a record, a struct, a class, a static class and a component. Being lazy, it
+also survives the shared library's import cycles (its modules import each other through one barrel,
+and whichever loads first sees the other's class as `undefined`), which is what the lazy getter per
+static it replaces was for; that getter initialised each static on its own first read, in no order.
+A type whose initialisers are constants keeps plain fields. A type that declares a static constructor
+also starts the initialisation first in its instance constructor and in every static method, accessor
+and operator, since C# runs that constructor before the first instance and the first use of any static
+member. *Since 0.2.0-preview.60*.
 
 ### What a type ANNOTATION may name
 

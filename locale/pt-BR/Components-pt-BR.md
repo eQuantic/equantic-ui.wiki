@@ -250,7 +250,8 @@ new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled =
 
 A barra de busca do editor de código fecha assim: o Escape fecha a barra do editor onde está o
 teclado, na barra ou no código, e com a barra fechada um diálogo em volta do editor fica com o seu
-próprio Escape.
+próprio Escape. `Select`, `Menu`, `TimePicker` e `DatePicker` guardam as teclas do seu painel do
+mesmo jeito, então abrir um painel não move nada na árvore e o foco do teclado fica onde estava.
 
 De dois atalhos da mesma combinação em que um envolve o outro, responde o de dentro, na web e no
 Photon, como no Flutter respondem primeiro os atalhos mais perto do foco: num diálogo, o Escape da

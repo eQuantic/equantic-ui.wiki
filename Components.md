@@ -244,6 +244,8 @@ new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled =
 
 The code editor's find bar closes this way: Escape closes the bar of the editor the keyboard is in,
 the bar or the code, and while the bar is closed a dialog around the editor keeps its own Escape.
+`Select`, `Menu`, `TimePicker` and `DatePicker` hold their panel's keys the same way, so opening a
+panel moves nothing in the tree and the keyboard focus stays where it was.
 
 Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
 Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's

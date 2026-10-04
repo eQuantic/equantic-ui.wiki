@@ -237,6 +237,21 @@ abria a busca do último montado, onde quer que estivesse o teclado. Agora abre 
 sendo digitado, e com o teclado em nenhum deles o browser fica com a sua própria busca. Os
 `Shortcuts` do Flutter respondem sempre ao foco: este é esse tipo, ao lado do da página inteira.
 
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
+
+Uma combinação que só vale enquanto algo está na tela fica na árvore e diz se está ativa com
+`Enabled`: desligada, ela não liga nada, e a tecla segue para o que mais a pegaria, como uma `Action`
+desabilitada a deixa passar no Flutter. Montada e desmontada em volta da sua subárvore, ela moveria
+essa subárvore na árvore.
+
+```csharp
+new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+```
+
+A barra de busca do editor de código fecha assim: o Escape fecha a barra do editor onde está o
+teclado, na barra ou no código, e com a barra fechada um diálogo em volta do editor fica com o seu
+próprio Escape.
+
 ### Os campos dizem à tecnologia assistiva o nome deles, e o erro
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->

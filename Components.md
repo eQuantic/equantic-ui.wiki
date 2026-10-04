@@ -231,6 +231,20 @@ the find of the last one mounted, wherever the keyboard was. It opens the find o
 typed into now, and with the keyboard in neither the browser keeps its own find. Flutter's
 `Shortcuts` always answer for the focus: this is that kind, beside the page-wide one.
 
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="bool Enabled" src="src/eQuantic.UI.Primitives" -->
+
+A chord that holds only while something is on screen stays in the tree and says whether it is live
+with `Enabled`: not, and it binds nothing, so the key goes on to whatever else would take it, as an
+`Action` that is not enabled lets it go in Flutter. Mounted and unmounted around its subtree instead,
+it would move that subtree in the tree.
+
+```csharp
+new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+```
+
+The code editor's find bar closes this way: Escape closes the bar of the editor the keyboard is in,
+the bar or the code, and while the bar is closed a dialog around the editor keeps its own Escape.
+
 ### Fields tell assistive tech their name, and their error
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->

@@ -252,6 +252,10 @@ A barra de busca do editor de código fecha assim: o Escape fecha a barra do edi
 teclado, na barra ou no código, e com a barra fechada um diálogo em volta do editor fica com o seu
 próprio Escape.
 
+De dois atalhos da mesma combinação em que um envolve o outro, responde o de dentro, na web e no
+Photon, como no Flutter respondem primeiro os atalhos mais perto do foco: num diálogo, o Escape da
+barra de busca fecha a barra, e o Escape seguinte fecha o diálogo.
+
 ### Os campos dizem à tecnologia assistiva o nome deles, e o erro
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->

@@ -245,6 +245,10 @@ new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled =
 The code editor's find bar closes this way: Escape closes the bar of the editor the keyboard is in,
 the bar or the code, and while the bar is closed a dialog around the editor keeps its own Escape.
 
+Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
+Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
+Escape closes the bar, and the next Escape closes the dialog.
+
 ### Fields tell assistive tech their name, and their error
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->

@@ -239,6 +239,14 @@ primeiro link no cliente para ela recarrega o documento inteiro sem razão visí
 Um tipo que não é componente lança no arranque se nomeando, em vez de na primeira requisição a uma
 rota que ninguém consegue servir.
 
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
+
+Uma rota renderiza a sua página pelo TIPO da página, seja como for que a rota foi declarada, então
+duas páginas com um mesmo nome em dois namespaces respondem cada uma na sua rota: o `Dashboard` do
+app e um que uma biblioteca roteia, por exemplo. O servidor guardava as páginas pelo nome simples, e a
+página registrada por último respondia nas duas rotas, sem erro. Dentro de um projeto o build ainda
+recusa dois tipos de um mesmo nome (EQ1005), já que cada um vira um módulo com o nome dele.
+
 ## Uma página é construída a partir dos serviços da REQUISIÇÃO
 
 *Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="CreateComponentInstance(Type componentType, IServiceProvider services)" -->

@@ -240,6 +240,14 @@ it reloads the whole document for no visible reason.
 A type that is not a component throws at startup naming itself, rather than on the first request to
 a route nobody can serve.
 
+*Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
+
+A route renders its page by the page's TYPE, however the route was declared, so two pages with one
+name in two namespaces each answer at their own route: the app's `Dashboard` and one a library
+routes, say. The server held its pages by their simple name, and the page registered last answered
+at both routes, with no error. Inside one project the build still refuses two types of one name
+(EQ1005), since each becomes a module named after it.
+
 ## A page is built from the REQUEST's services
 
 *Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="CreateComponentInstance(Type componentType, IServiceProvider services)" -->

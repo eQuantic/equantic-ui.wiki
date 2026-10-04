@@ -13,6 +13,105 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.60
+
+**What got simpler.** A page's server data reaches the browser by itself: a field, an
+auto-property and a captured primary-constructor parameter all hydrate, and a service the page only
+reads crosses as what it reads, never whole. A hover can move a box and change its shadow, on the
+web and on Photon. A route's title reaches the browser's tab, and two pages of one name each serve
+their own route. On Photon a screen reader hears a radio, a tab, a menu item, an option and a
+navigation destination as what they are, where each was a button. And more of the C# a page runs in
+the browser answers what .NET answers: a dictionary's order and its `Add`, LINQ over any sequence, a
+string's chars, an enum's text and casts, a `catch` by its type and its filter, `GetHashCode`, a
+Guid's text, a date printed through its specifier, a string search by its comparison, and a
+constant in its own type. A breakpoint inside a lambda, an initializer or a body with an `out`
+parameter binds on its own line.
+
+### `IServerRenderingService` takes the page's `Type`
+
+```csharp
+await rendering.RenderPageAsync("HomePage", context);          // no longer compiles
+await rendering.RenderPageAsync(typeof(HomePage), context);
+```
+
+`PreparePageAsync` and `IsSsrEnabled` change the same way. The server holds a page by its type, so
+two pages of one name in two namespaces each answer at their own route.
+
+### `StyleDiff` is a class
+
+```csharp
+var background = style.Hover!.Value.Background;   // no longer compiles
+var background = style.Hover!.Background;
+```
+
+`BoxStyle.Hover`, `BoxStyle.Focus` and `Pinned.ScrolledStyle` were nullable structs and are nullable
+references now, so `.HasValue` becomes `is not null`. Building one with `new StyleDiff { … }`
+compiles as before.
+
+### `EQ2114`: a service the page's browser code uses in a way the build cannot follow
+
+A page whose browser-side code uses a service the container hands it, in a way the build cannot
+follow, fails the build with `EQ2114`, which names the page, the value and the expression: a method
+called on it, the value converted to text, compared, enumerated or stored in a collection, a member
+a .NET type declares (a list's `Count`), or a read while the page is constructed. Until now the
+whole service went into the page's HTML. Decide on the server, in `PrefetchAsync` or a
+`[ServerOnly]` member, and keep the result in a field, or call a `[ServerAction]` when the
+browser's state is an input.
+
+The null check in a constructor is the common case:
+
+```csharp
+_options = options ?? throw new ArgumentNullException(nameof(options));   // EQ2114
+_options = options;
+```
+
+The browser constructs the page without the value, so the check threw there, and the container
+already refuses to build a page without a service it requires.
+
+### A search by a culture comparison fails the build
+
+```csharp
+name.Contains(term, StringComparison.CurrentCultureIgnoreCase)   // EQ1004
+name.Contains(term, StringComparison.OrdinalIgnoreCase)
+```
+
+The same holds for `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` and `Replace` given a culture
+comparison or a `CultureInfo`. The browser has no culture-aware search, and the answer it gave was
+the ordinal one. `Equals` and `string.Compare` by a culture compare whole strings and keep working.
+
+Two more forms that compiled and broke in the browser now stop the build: a UTF-8 literal
+(`"ab"u8`, `EQ1004`), and a .NET member reached bare through `using static` that has no translation
+(`EQ2004`). Write the member qualified where that form translates, or keep it on the server.
+
+### The browser answers as .NET does
+
+Not a compile error. Code that leaned on JavaScript's answer gets .NET's:
+
+- `Dictionary.Add` of a key already there throws `ArgumentException`, as it does on the server.
+  `d[key] = value` keeps replacing.
+- A dictionary enumerates in .NET's order, the order of insertion while nothing is removed
+  (`d[3] = 30; d[1] = 10;` lists `3, 1` where it listed `1, 3`), and adding a key while a `foreach`
+  walks it throws `InvalidOperationException`.
+- An exception's `name` is its .NET type, so the console and a contained component print
+  `InvalidOperationException: …` where they printed `Error: …`.
+- A string's `foreach` and `ToCharArray` give UTF-16 code units, so an emoji is two chars.
+- `o is int` over an `object` holding `2.5` is false.
+- `CompareTo(string)`, and a sorted collection of strings built in the browser, order by the
+  current culture (`a, A, b, B`), where they ordered by code unit.
+- A Guid parsed from text is lowercase, as .NET writes it.
+- An enum value no member names, sent to a Server Action, is refused with a JSON error, where it
+  was read as the enum's first member.
+- A route's title, `[Page(Title = …)]` or `MapPage<T>(route, title)`, titles the document, where
+  the app's `SetTitle` always won.
+- A set or a dictionary the browser would answer differently stays out of the page: one with a
+  comparer of its own, a sorted one in ordinal order, or one holding a class whose equality nothing
+  can read. Decide on the server and keep the result.
+- Hand-written JavaScript that reads a transpiled value meets its C# type: a dictionary is the
+  runtime's class (`get`, `keys()`, `for...of`), a `long` constant is a BigInt, and the hydration
+  payload's keys are the names the twin declares (`downloads`, not `Downloads`).
+
+---
+
 ## To 0.2.0-preview.59
 
 **What got simpler.** The code editor compares two texts: `CodeDiffer` finds what changed, by lines

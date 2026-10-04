@@ -13,6 +13,109 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.60
+
+**O que ficou mais simples.** Os dados de servidor de uma página chegam ao browser sozinhos: um
+campo, uma auto-property e um parâmetro capturado de um construtor primário hidratam, e um serviço
+que a página só lê atravessa como aquilo que ela lê, nunca inteiro. Um hover pode mover uma caixa e
+mudar a sua sombra, na web e no Photon. O título de uma rota chega à aba do browser, e duas páginas
+com o mesmo nome servem cada uma a sua rota. No Photon um leitor de tela ouve um radio, uma aba, um
+item de menu, uma opção e um destino de navegação como o que eles são, onde cada um era um botão. E
+mais do C# que uma página roda no browser responde o que o .NET responde: a ordem e o `Add` de um
+dicionário, o LINQ sobre qualquer sequência, os chars de uma string, o texto e os casts de um enum,
+um `catch` pelo seu tipo e pelo seu filtro, o `GetHashCode`, o texto de um Guid, uma data impressa
+pelo seu especificador, uma busca numa string pela sua comparação, e uma constante no seu próprio
+tipo. Um breakpoint dentro de uma lambda, de um inicializador ou de um corpo com parâmetro `out`
+para na sua própria linha.
+
+### O `IServerRenderingService` recebe o `Type` da página
+
+```csharp
+await rendering.RenderPageAsync("HomePage", context);          // deixa de compilar
+await rendering.RenderPageAsync(typeof(HomePage), context);
+```
+
+O `PreparePageAsync` e o `IsSsrEnabled` mudam da mesma forma. O servidor guarda uma página pelo seu
+tipo, por isso duas páginas com o mesmo nome em dois namespaces respondem cada uma na sua rota.
+
+### O `StyleDiff` é uma classe
+
+```csharp
+var background = style.Hover!.Value.Background;   // deixa de compilar
+var background = style.Hover!.Background;
+```
+
+`BoxStyle.Hover`, `BoxStyle.Focus` e `Pinned.ScrolledStyle` eram structs anuláveis e agora são
+referências anuláveis, então `.HasValue` vira `is not null`. Construir um com
+`new StyleDiff { … }` compila como antes.
+
+### `EQ2114`: um serviço que o código de browser da página usa de um jeito que o build não segue
+
+Uma página cujo código de browser usa um serviço que o contêiner lhe entrega, de um jeito que o
+build não consegue seguir, falha o build com `EQ2114`, que nomeia a página, o valor e a expressão:
+um método chamado nele, o valor convertido em texto, comparado, enumerado ou guardado numa coleção,
+um membro que um tipo do .NET declara (o `Count` de uma lista), ou uma leitura enquanto a página é
+construída. Até aqui o serviço inteiro ia para o HTML da página. Decida no servidor, no
+`PrefetchAsync` ou num membro `[ServerOnly]`, e guarde o resultado num campo, ou chame uma
+`[ServerAction]` quando o estado do browser é uma entrada.
+
+A checagem de null num construtor é o caso comum:
+
+```csharp
+_options = options ?? throw new ArgumentNullException(nameof(options));   // EQ2114
+_options = options;
+```
+
+O browser constrói a página sem o valor, então a checagem lançava ali, e o contêiner já se recusa a
+construir uma página sem um serviço que ela exige.
+
+### Uma busca por uma comparação de cultura falha o build
+
+```csharp
+name.Contains(term, StringComparison.CurrentCultureIgnoreCase)   // EQ1004
+name.Contains(term, StringComparison.OrdinalIgnoreCase)
+```
+
+O mesmo vale para `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` e `Replace` com uma
+comparação de cultura ou um `CultureInfo`. O browser não tem busca sensível à cultura, e a resposta
+que dava era a ordinal. `Equals` e `string.Compare` por uma cultura comparam strings inteiras e
+continuam funcionando.
+
+Mais duas formas que compilavam e quebravam no browser agora param o build: um literal UTF-8
+(`"ab"u8`, `EQ1004`), e um membro do .NET alcançado sem qualificação por um `using static` que não
+tem tradução (`EQ2004`). Escreva o membro qualificado onde essa forma traduz, ou deixe-o no
+servidor.
+
+### O browser responde como o .NET
+
+Não é erro de compilação. O código que se apoiava na resposta do JavaScript recebe a do .NET:
+
+- O `Dictionary.Add` de uma chave que já existe lança `ArgumentException`, como no servidor.
+  `d[key] = value` continua substituindo.
+- Um dicionário enumera na ordem do .NET, a de inserção enquanto nada é removido
+  (`d[3] = 30; d[1] = 10;` lista `3, 1` onde listava `1, 3`), e acrescentar uma chave enquanto um
+  `foreach` o percorre lança `InvalidOperationException`.
+- O `name` de uma exceção é o seu tipo .NET, então o console e um componente contido imprimem
+  `InvalidOperationException: …` onde imprimiam `Error: …`.
+- O `foreach` e o `ToCharArray` de uma string dão unidades de código UTF-16, então um emoji são
+  dois chars.
+- `o is int` sobre um `object` com `2.5` é falso.
+- O `CompareTo(string)`, e uma coleção ordenada de strings montada no browser, ordenam pela cultura
+  atual (`a, A, b, B`), onde ordenavam por unidade de código.
+- Um Guid lido de texto fica em minúsculas, como o .NET o escreve.
+- Um valor de enum que nenhum membro nomeia, enviado a uma Server Action, é recusado com um erro de
+  JSON, onde era lido como o primeiro membro do enum.
+- O título de uma rota, `[Page(Title = …)]` ou `MapPage<T>(route, title)`, dá título ao documento,
+  onde o `SetTitle` do app sempre ganhava.
+- Um set ou um dicionário que o browser responderia de outro jeito fica fora da página: um com
+  comparador próprio, um ordenado em ordem ordinal, ou um que guarda uma classe cuja igualdade nada
+  consegue ler. Decida no servidor e guarde o resultado.
+- JavaScript escrito à mão que lê um valor transpilado encontra o seu tipo C#: um dicionário é a
+  classe do runtime (`get`, `keys()`, `for...of`), uma constante `long` é um BigInt, e as chaves do
+  payload de hidratação são os nomes que o gêmeo declara (`downloads`, não `Downloads`).
+
+---
+
 ## Para 0.2.0-preview.59
 
 **O que ficou mais simples.** O editor de código compara dois textos: o `CodeDiffer` acha o que

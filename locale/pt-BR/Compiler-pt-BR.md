@@ -435,7 +435,7 @@ substitui; esse getter inicializava cada static na sua própria primeira leitura
 tipo cujos inicializadores são constantes continua com campos simples. Um tipo que declara um construtor
 estático também inicia a inicialização primeiro no seu construtor de instância e em cada método,
 acessor e operador estático, já que o C# roda esse construtor antes da primeira instância e do primeiro
-uso de qualquer membro estático. *Desde 0.2.0-preview.60*.
+uso de qualquer membro estático. *Desde 0.2.0-preview.61*.
 
 ### O que uma ANOTAÇÃO de tipo pode nomear
 

@@ -427,7 +427,7 @@ static it replaces was for; that getter initialised each static on its own first
 A type whose initialisers are constants keeps plain fields. A type that declares a static constructor
 also starts the initialisation first in its instance constructor and in every static method, accessor
 and operator, since C# runs that constructor before the first instance and the first use of any static
-member. *Since 0.2.0-preview.60*.
+member. *Since 0.2.0-preview.61*.
 
 ### What a type ANNOTATION may name
 

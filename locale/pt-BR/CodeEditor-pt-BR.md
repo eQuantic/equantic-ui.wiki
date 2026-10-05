@@ -117,6 +117,11 @@ public CodeLanguageRules Rules { get; } = new()
 };
 ```
 
+E as suas **palavras**, `IReadOnlyList<string> Keywords`: as palavras reservadas, os tipos embutidos e
+as constantes, que uma completion oferece onde quer que uma palavra comece. Uma linguagem derivada de
+`CurlyBraceLanguage` as tira das tabelas com que colore (`ReservedWords`, `TypeWords`,
+`ConstantWords`), então as cores e a completion leem uma lista só. *Desde 0.2.0-preview.61*.
+
 ---
 
 ## Realce incremental
@@ -191,9 +196,11 @@ Estes são contratos que o **app** implementa; o trabalho do editor é posiciona
 ```csharp
 public interface ICodeCompletionProvider
 {
-    IReadOnlyList<char> TriggerCharacters => ['.'];
-    Task<IReadOnlyList<CodeCompletionItem>> CompleteAsync(
-        CodeDocument document, CodePosition position, CancellationToken cancellation);
+    IReadOnlyList<char> TriggerCharacters => [];
+    Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation);
+    Task<CodeCompletionItem> ResolveAsync(CodeCompletionItem item, CancellationToken cancellation) =>
+        Task.FromResult(item);
 }
 
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
@@ -211,6 +218,86 @@ Dados que um app entrega por frame:
 | `CodeDiagnostic` | O rabisco sob o código **e** a linha na lista de problemas. Um record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). |
 | `CodeDecoration` | Qualquer marca extra sobre um intervalo: resultados de busca, o símbolo sob o cursor, uma chave casada, um trecho de diff. `Highlight`/`Squiggle`/`Outline`/`Strike`. |
 | `CodeGutterMarker` | Breakpoints, status do git, a instrução em que um depurador parou. |
+
+---
+
+## Completion
+
+*Desde 0.2.0-preview.61*. `CodeEditorController.Completion` é a completion do editor: os provedores
+que ele consulta, e a lista enquanto uma está aberta, como um modelo que um teste dirige com teclas e
+que qualquer host desenha. A lista em si é desenhada pelo `CodeEditor` na próxima fatia
+([#297](https://github.com/eQuantic/equantic-ui/issues/297)); uma IDE que desenha a sua lê `IsOpen`,
+`IsLoading`, `Items`, `Selected` e `Start`, e escuta `Changed`.
+
+```csharp
+var editor = new CodeEditorController(source, CodeLanguages.CSharp);
+editor.Completion.Providers.Add(languageService);                   // o que uma IDE sabe
+editor.Completion.Providers.Add(new CodeKeywordCompletionProvider()); // as palavras da própria linguagem
+editor.Completion.Providers.Add(new CodeWordCompletionProvider());    // as palavras que já estão no arquivo
+```
+
+Um editor começa **sem** provedor, e sem nenhum nenhuma lista abre e nenhuma tecla vai para uma: uma
+lista que nada desenha nunca pode tomar o Enter.
+
+### Quando ela consulta
+
+Uma lista consulta os seus provedores **uma vez**, quando uma palavra começa, e filtra o que eles
+responderam a cada tecla depois disso, aqui e na hora: um serviço de linguagem é consultado por
+palavra, nunca por tecla.
+
+| O quê | Consulta | Para a palavra que começa |
+|---|---|---|
+| Um dos `TriggerCharacters` de um provedor (o `.` depois de um nome) | só esse provedor | depois do caractere |
+| Uma palavra começada ao digitar, fora de um comentário ou de uma string, e que não é um número | todos os provedores | no início da palavra |
+| ⌃Space (Ctrl+Space no Windows e no Linux) | todos os provedores | na palavra antes do cursor, ou no cursor |
+
+Um provedor que responde `IsIncomplete` é consultado de novo sempre que a palavra muda, com o gatilho
+`Incomplete`; os outros guardam as suas respostas. Uma resposta que chega depois que a sua palavra foi
+deixada, ou depois de um pedido mais novo, é descartada, e o token do seu pedido é cancelado. Uma
+resposta que termina em outra thread é aplicada na thread de UI, como o `SetState` é.
+
+### As teclas, enquanto uma lista aparece
+
+| Tecla | Faz |
+|---|---|
+| ↓ ↑ | Percorrem a lista, dando a volta da última entrada para a primeira. Com uma entrada só, movem o cursor. |
+| PageDown PageUp | Uma página (`PageSize`), parando em cada ponta. |
+| Tab | Aceita a entrada selecionada. |
+| Enter | Aceita quando isso muda o texto; uma palavra digitada por inteiro termina a sua linha em vez disso. |
+| Escape | Fecha a lista, e só a lista: a armadilha do Tab continua armada e um diálogo em volta do editor continua aberto. |
+| Um caractere de commit (`CommitCharacters`) | Aceita, e depois digita o caractere: `Console.` pega `Console` e segue para os seus membros. |
+
+Aceitar escreve sobre a palavra digitada, ou sobre o intervalo do próprio provedor (`Replacing`) com o
+fim movido pelo que foi digitado depois da resposta, deixa o cursor depois do texto, e é um passo de
+desfazer. A lista fecha quando o cursor deixa a palavra (outra linha, antes do seu início, uma
+seleção, um caractere que termina uma palavra), quando o editor perde o teclado e quando o seu
+documento é trocado.
+
+### Ordenação
+
+`CodeFuzzyMatch` é o filtro, e é público para qualquer outra coisa que estreita enquanto alguém
+digita: os caracteres do padrão em ordem, sem ligar para maiúsculas, o primeiro onde uma parte da
+palavra começa (`bc` acha `BarChart`, `col` acha `Column`, `lum` não acha nada), e o melhor jeito de
+pôr um sobre o outro, uma sequência acima dos mesmos caracteres separados. Casamentos iguais vão pelo
+`SortText` do provedor, depois pelo rótulo. Entre os melhores casamentos, uma entrada que um provedor
+marca com `Preselect` é a selecionada.
+
+### Escrevendo um provedor
+
+```csharp
+public sealed class ColumnNames(IReadOnlyList<string> columns) : ICodeCompletionProvider
+{
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList(
+            columns.Select(name => new CodeCompletionItem(name, CodeCompletionKind.Field)).ToList()));
+}
+```
+
+Os contratos são os do Language Server Protocol, tipados, então um cliente LSP é um adaptador: o
+gatilho `Typing` do contexto é o `Invoked` do LSP, `IsIncomplete` o seu `isIncomplete`, `Replacing` o
+seu intervalo de edição, `ResolveAsync` o seu `completionItem/resolve`, e o token o seu
+`$/cancelRequest`. `CodeCompletionKind` tem todos os tipos que o LSP tem.
 
 ---
 
@@ -710,6 +797,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | Renderização no servidor: a superfície escrita pelo servidor, redesenhada onde ele não conseguiu medir | ✅ |
 | Comparar dois textos: linhas e palavras (`CodeDiffer`) | ✅ desde 0.2.0-preview.59 |
 | A vista de diff: lado a lado e em linha, dobras, passos, edição, patches (`CodeDiff`) | ✅ desde 0.2.0-preview.59 |
+| Completion: a sessão, o seu filtro, as suas teclas, as palavras da linguagem e do documento (`CodeCompletion`) | ✅ desde 0.2.0-preview.61 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

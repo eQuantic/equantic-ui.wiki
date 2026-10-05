@@ -424,10 +424,17 @@ The same mechanism serves a record, a struct, a class, a static class and a comp
 also survives the shared library's import cycles (its modules import each other through one barrel,
 and whichever loads first sees the other's class as `undefined`), which is what the lazy getter per
 static it replaces was for; that getter initialised each static on its own first read, in no order.
-A type whose initialisers are constants keeps plain fields. A type that declares a static constructor
-also starts the initialisation first in its instance constructor and in every static method, accessor
-and operator, since C# runs that constructor before the first instance and the first use of any static
-member. *Since 0.2.0-preview.61*.
+A type whose initialisers are constants keeps plain fields, each written as the VALUE C# folds it to
+(`static readonly int Max = Default * 2;` above `const int Default = 50;` is `100`, where the expression
+read `Default` before its declaration defined it), and a static whose zero builds a twin is built on
+first use too, never while its module is evaluated. A type that declares a static constructor also
+starts the initialisation first in its instance constructor and in every static method, accessor and
+operator, since C# runs that constructor before the first instance and the first use of any static
+member. The statics initialise in declaration order across fields, properties and field-like events;
+`$slots` exists before anything runs, so a re-entrant read sees the zero C# sees; the static
+constructor's body runs in a function of its own after the initialisers, so a `return` in it ends it
+alone; and a failure is kept, every use of the type then throwing a TypeInitializationException whose
+inner exception is the original, as .NET does. *Since 0.2.0-preview.61*.
 
 ### What a type ANNOTATION may name
 

@@ -432,10 +432,17 @@ classe estática e a um componente. Por ser preguiçoso, ele também sobrevive a
 biblioteca compartilhada (os seus módulos se importam por um barril só, e o que carrega primeiro vê a
 classe do outro como `undefined`), que era para o que servia o getter preguiçoso por static que ele
 substitui; esse getter inicializava cada static na sua própria primeira leitura, sem ordem nenhuma. Um
-tipo cujos inicializadores são constantes continua com campos simples. Um tipo que declara um construtor
+tipo cujos inicializadores são constantes continua com campos simples, cada um escrito como o VALOR a que
+o C# o reduz (`static readonly int Max = Default * 2;` acima de `const int Default = 50;` é `100`, onde a
+expressão lia `Default` antes de a sua declaração o definir), e um static cujo zero monta um twin também
+é montado no primeiro uso, nunca enquanto o seu módulo é avaliado. Um tipo que declara um construtor
 estático também inicia a inicialização primeiro no seu construtor de instância e em cada método,
 acessor e operador estático, já que o C# roda esse construtor antes da primeira instância e do primeiro
-uso de qualquer membro estático. *Desde 0.2.0-preview.61*.
+uso de qualquer membro estático. Os statics inicializam na ordem da declaração entre campos, propriedades
+e eventos de campo; o `$slots` existe antes de qualquer coisa rodar, então uma leitura reentrante vê o
+zero que o C# vê; o corpo do construtor estático roda numa função própria depois dos inicializadores,
+então um `return` nele termina só ele; e uma falha fica guardada, e todo uso do tipo passa a lançar uma
+TypeInitializationException cuja exceção interna é a original, como o .NET faz. *Desde 0.2.0-preview.61*.
 
 ### O que uma ANOTAÇÃO de tipo pode nomear
 

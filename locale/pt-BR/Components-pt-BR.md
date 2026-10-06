@@ -511,6 +511,39 @@ Stack(children: [
 > Um filho posicionado continua não participando do tamanho de CONTEÚDO do stack, ou um selo de canto
 > faria crescer a laje sobre a qual ele se apoia.
 
+### Posicionado por fração, deslocado pelo próprio tamanho
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->
+
+Uma borda é um deslocamento em pontos, uma FRAÇÃO da pilha, ou as duas somadas; depois `ShiftX` e
+`ShiftY` movem o filho por frações do PRÓPRIO tamanho (o `FractionalTranslation` do Flutter). É assim
+que se põe algo sobre uma caixa cujo tamanho o app nunca fica sabendo: um tooltip centrado 16 acima do
+ponto a 50% / 25% de um mapa, seja qual for a largura que o mapa acabe tendo.
+
+```csharp
+Positioned(tooltip, top: -16, startFraction: 0.5f, topFraction: 0.25f, shiftX: -0.5f, shiftY: -1f)
+```
+
+A web escreve `left: 50%; top: calc(25% - 16px); transform: translate(-50%, -100%)`. O Photon
+posiciona pela mesma aritmética na passada de layout, então a região de toque fica onde o filho é
+desenhado, como um transform CSS a deixa no browser.
+
+## Uma grade que repete uma trilha quantas vezes couber
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public static GridTrack AutoFill" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.AutoFill(min)` são tantas colunas quanto cabem trilhas de pelo menos `min` de largura, com
+o gap da grade entre elas, dividindo o que sobra: a grade de cards que todo handoff desenha como
+`repeat(auto-fill, minmax(210px, 1fr))`, que a web escreve literalmente.
+
+```csharp
+Grid([GridTrack.AutoFill(210)], gap: 10, width: SizeValue.Fill, children: [.. cards])
+```
+
+Ela é a lista inteira de colunas da grade: ao lado de outra trilha precisaria de um solver para
+dividir a largura, e o construtor a recusa dizendo o motivo. Numa largura que a grade dimensiona
+pelo próprio conteúdo não há o que dividir, então é uma coluna na largura mínima, como o CSS responde ali.
+
 ## Saber quando algo está na tela
 
 *Desde **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->

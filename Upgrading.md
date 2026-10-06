@@ -13,6 +13,25 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.61
+
+**What got simpler.** A layout follows the box it lands in: a `Drawing` fills its column with
+`SizeValue.Fill`, a `Positioned` child is placed by fractions of its stack and shifted by fractions
+of itself, and `GridTrack.AutoFill(min)` repeats a track as often as fits.
+
+### `Drawing.Width` is a `SizeValue`
+
+```csharp
+float w = drawing.Width;          // no longer compiles
+float w = drawing.Width.Value;    // the dp width; check Width.Kind for a fill
+```
+
+A drawing's width can be a fill now. `drawing.Height` is the height you gave, 0 when the artwork's
+aspect decides it, and `drawing.HeightAt(width)` answers the height at a width. Construction is
+unchanged: `new Drawing(art, 240)` converts.
+
+---
+
 ## To 0.2.0-preview.60
 
 **What got simpler.** A page's server data reaches the browser by itself: a field, an

@@ -13,6 +13,25 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.61
+
+**O que ficou mais simples.** Um layout segue a caixa onde cai: um `Drawing` preenche a coluna com
+`SizeValue.Fill`, um filho `Positioned` é posicionado por frações da pilha e deslocado por frações de
+si mesmo, e `GridTrack.AutoFill(min)` repete uma trilha quantas vezes couber.
+
+### `Drawing.Width` é um `SizeValue`
+
+```csharp
+float w = drawing.Width;          // não compila mais
+float w = drawing.Width.Value;    // a largura em dp; confira Width.Kind para um fill
+```
+
+A largura de um desenho agora pode ser um fill. `drawing.Height` é a altura que você deu, 0 quando o
+aspecto da arte a decide, e `drawing.HeightAt(width)` responde a altura numa largura. A construção não
+muda: `new Drawing(art, 240)` converte.
+
+---
+
 ## Para 0.2.0-preview.60
 
 **O que ficou mais simples.** Os dados de servidor de uma página chegam ao browser sozinhos: um

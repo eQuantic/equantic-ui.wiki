@@ -248,6 +248,15 @@ routes, say. The server held its pages by their simple name, and the page regist
 at both routes, with no error. Inside one project the build still refuses two types of one name
 (EQ1005), since each becomes a module named after it.
 
+## A page answers HEAD as it answers GET
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="MapGetAndHead" src="src/eQuantic.UI.Server" -->
+
+Every page route, a `[Page]` or a `MapPage<T>`, and the modules under `/_equantic/` answer a HEAD as
+they answer a GET: the same status and headers, and no body (RFC 9110, section 9.3.2). A HEAD used
+to fall through to the fallback and answer 404, so an uptime monitor, a link checker or a crawler
+that asks with HEAD read every page as missing.
+
 ## A page is built from the REQUEST's services
 
 *Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="CreateComponentInstance(Type componentType, IServiceProvider services)" -->

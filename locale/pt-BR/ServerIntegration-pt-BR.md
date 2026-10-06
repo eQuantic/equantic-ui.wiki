@@ -247,6 +247,15 @@ app e um que uma biblioteca roteia, por exemplo. O servidor guardava as páginas
 página registrada por último respondia nas duas rotas, sem erro. Dentro de um projeto o build ainda
 recusa dois tipos de um mesmo nome (EQ1005), já que cada um vira um módulo com o nome dele.
 
+## Uma página responde a HEAD como responde a GET
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="MapGetAndHead" src="src/eQuantic.UI.Server" -->
+
+Toda rota de página, um `[Page]` ou um `MapPage<T>`, e os módulos sob `/_equantic/` respondem a um
+HEAD como respondem a um GET: o mesmo status e os mesmos headers, e nenhum corpo (RFC 9110, seção
+9.3.2). Um HEAD caía no fallback e respondia 404, então um monitor de disponibilidade, um verificador
+de links ou um crawler que pergunta com HEAD lia toda página como inexistente.
+
 ## Uma página é construída a partir dos serviços da REQUISIÇÃO
 
 *Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="CreateComponentInstance(Type componentType, IServiceProvider services)" -->

@@ -327,11 +327,12 @@ new CodeEditor(source, "csharp")
 }
 ```
 
-A read-only editor completes nothing, whatever it is given. The editor hands the providers to its
-controller once, and again only when the list holds other providers, so a parent that rebuilds with
-the same ones changes nothing, and a list already showing goes on with the providers it was asked of.
-It takes out only what it put in: a provider an app added to `Editor.Completion.Providers` itself
-stays beside them.
+A read-only editor completes nothing, whatever it is given, and turning an editor read-only closes
+the list it shows and drops an answer still on its way. The editor hands the providers to its
+controller once, and again only when the list holds other providers (a list the parent changed in
+place included), so a parent that rebuilds with the same ones changes nothing, and a list already
+showing goes on with the providers it was asked of. It takes out only what it put in: a provider an
+app added to `Editor.Completion.Providers` itself stays beside them.
 
 - **Where it stands.** One line under the word, with its labels lined up with what was typed. When a
   page of rows does not fit below inside the editor's viewport and fits above, it stands over the
@@ -342,10 +343,12 @@ stays beside them.
 - **What a row says.** The rows are the code's own lines, the editor's line height in its code face:
   the entry's kind as a letter, in the colour the code gives what it names, its label with what the
   word matched in the accent colour, and its detail, muted. The selected entry is washed, and its
-  documentation shows under the list (over it, when the list stands above the line) once its provider
-  resolved it, as up to four lines of plain text. A row longer than the list cuts its detail first
-  and its label after it, each ending in an ellipsis, and its name for assistive technology keeps both
-  whole.
+  documentation shows under the list (over it, when the list stands above the line) once its
+  provider resolved it, as up to four lines of plain text. It takes the room the rows leave on that
+  side and no more, as many of its lines as fit or none: the rows never yield to it, so the list
+  does not jump as the selection moves between entries with and without documentation. A row longer
+  than the list cuts its detail first and its label after it, each ending in an ellipsis, and its
+  name for assistive technology keeps both whole.
 - **A page.** The list shows up to twelve rows and builds only those, the first following the
   selection past either end. PageUp and PageDown step by the rows shown, and a mark on the right says
   where the page is in the whole.

@@ -23,6 +23,12 @@ the contract: `Subscribe` hands the component an `Action<RoomMessage>`, `Publish
 `RoomMessage`, so a payload of the wrong type is a compile error rather than an `undefined` in the
 browser. Declare it once, in the app's C#, and use the same value on both sides.
 
+Build a topic where its payload type is concrete, as above. A topic built where that type is a type
+parameter, in a helper like `static ServerTopic<T> Topic<T>(string name)`, fails the build with
+[EQ2013](Diagnostics): JavaScript erases the type there, and the topic could not revive what it
+receives. A topic the page receives from the server, a Server Action's result or a page's state,
+keeps its payload's type.
+
 ## Hearing a topic
 
 `IServerEvents` is a [capability](Capabilities), taken through the constructor like
@@ -70,8 +76,8 @@ public sealed class RoomScreen(IServerEvents? events) : StatefulComponent
 - **A refusal says why.** `onRefused` receives a `ServerTopicRefusal(Topic, Reason)`: `Forbidden`
   (a rule matched and refused this request), `Unknown` (no rule matches the topic), `LimitReached`
   (the page holds as many topics as the server allows) or `Failed` (the server, or the network, did
-  not answer). The subscription then receives nothing. Without a handler, the browser's console
-  says which topic and why.
+  not answer, asked four times). The subscription then receives nothing. Without a handler, the
+  browser's console says which topic and why.
 
 ### The connection
 
@@ -84,6 +90,11 @@ again by itself and every live subscription is bound again. `Connected` is repor
 bound, with the id of the last event the page received, so a page that asks the server for what it
 missed, through a [Server Action](ServerIntegration), asks when nothing more can be missed in
 between. Delivery is at most once; the id is how a page catches up.
+
+A bind the server cannot answer for is asked again before the page is told: a stream that has just
+ended is unknown to the server a moment before the browser sees it end, and a proxy answers for an
+instance a deploy is taking away. The page asks again after half a second, a second and two
+seconds, on whatever connection it has by then, and only a fourth miss in a row refuses the topic.
 
 ## Publishing
 
@@ -134,6 +145,11 @@ builder.Services.AddUI(options => options
 - **The events endpoints admit anonymous requests**, so an app's fallback authorization policy does
   not refuse the connection itself: each topic's rule decides, and a connection carries nothing
   until a topic is bound to it.
+- **`UseServerEvents` may be called more than once.** A library and the app may each declare their
+  topics: every call adds to one configuration, served by one set of endpoints.
+- **An app that never calls `UseServerEvents` says so to its pages.** A subscription there is
+  refused at once as `Unknown`, and the browser's console names `UseServerEvents`, rather than the
+  page opening a stream nothing answers.
 
 ## What happens around a subscription
 
@@ -167,8 +183,9 @@ over Redis pub/sub or a service bus, with `UseBackplane<T>()`: it publishes a `S
 (the topic, the payload already written, the id) and hands each one it receives to the instance.
 
 A page binds its topics with requests that name its connection, so behind a load balancer they must
-reach the instance that holds its stream: **session affinity**, as SignalR asks. A bind that reaches
-another instance is reported as `Failed`, and the browser's console names the cause.
+reach the instance that holds its stream: **session affinity**, as SignalR asks. A bind that keeps
+reaching another instance is reported as `Failed` after four tries, and the browser's console names
+the cause.
 
 ## Limits
 
@@ -191,6 +208,9 @@ Bound from `EQuantic:ServerEvents` in `appsettings.json`, or set with `Configure
 }
 ```
 
+A value the connections cannot run with, a heartbeat of zero or less or a limit below one, stops the
+app from starting, and the error names the key and the value it was given.
+
 ## On the wire
 
 - `GET /_equantic/events` is a Server-Sent Events stream: its first event hands the page its
@@ -200,6 +220,10 @@ Bound from `EQuantic:ServerEvents` in `appsettings.json`, or set with `Configure
 - `POST /_equantic/events/{connection}/subscribe` and `…/release`, with `{ "topic": "…" }`, bind and
   release a topic: `204` when done, `403` with the reason, `404` for a connection the server does not
   know. Nothing a page sends publishes; the way from the page to the server is a Server Action.
+- Their body must be JSON (`415` otherwise) of at most 8 KB (`413`). A topic is authorized as the
+  request that binds it, cookies included, so a body another site could send, a form's or a
+  `no-cors` fetch's, would let that site bind its visitors' topics to a stream it opened; a JSON one
+  from another origin needs the browser's preflight, which the app's CORS policy refuses.
 - Over HTTP/1.1 a browser opens six connections per origin, and each tab holds one stream. HTTP/2,
   Kestrel's default over TLS, carries them all on one.
 - When the app stops, every stream ends, and each page connects again: to this instance once it is

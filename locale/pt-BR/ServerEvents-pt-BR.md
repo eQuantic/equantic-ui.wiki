@@ -23,6 +23,12 @@ Um tópico é um valor. O nome é do app, sem convenção imposta, e o parâmetr
 `RoomMessage`, então um payload do tipo errado é um erro de compilação, e não um `undefined` no
 browser. Declare uma vez, no C# do app, e use o mesmo valor dos dois lados.
 
+Construa um tópico onde o tipo do payload é concreto, como acima. Um tópico construído onde esse tipo
+é um parâmetro de tipo, num helper como `static ServerTopic<T> Topic<T>(string name)`, falha o build
+com [EQ2013](Diagnostics-pt-BR): o JavaScript apaga o tipo ali, e o tópico não conseguiria reviver o
+que recebe. Um tópico que a página recebe do servidor, o resultado de um Server Action ou o estado
+de uma página, mantém o tipo do seu payload.
+
 ## Ouvir um tópico
 
 `IServerEvents` é uma [capacidade](Capabilities-pt-BR), recebida pelo construtor como o
@@ -70,8 +76,8 @@ public sealed class RoomScreen(IServerEvents? events) : StatefulComponent
 - **Uma recusa diz o porquê.** O `onRefused` recebe um `ServerTopicRefusal(Topic, Reason)`:
   `Forbidden` (uma regra casou e recusou este pedido), `Unknown` (nenhuma regra casa com o tópico),
   `LimitReached` (a página já tem tantos tópicos quanto o servidor permite) ou `Failed` (o servidor,
-  ou a rede, não respondeu). A assinatura então não recebe nada. Sem um handler, o console do
-  browser diz qual tópico e por quê.
+  ou a rede, não respondeu, perguntado quatro vezes). A assinatura então não recebe nada. Sem um
+  handler, o console do browser diz qual tópico e por quê.
 
 ### A conexão
 
@@ -84,6 +90,12 @@ novo sozinha e toda assinatura viva é ligada de novo. O `Connected` é avisado 
 ligadas, com o id do último evento que a página recebeu, então uma página que pede ao servidor o que
 perdeu, por um [Server Action](ServerIntegration-pt-BR), pede quando nada mais pode se perder no
 meio. A entrega é no máximo uma vez; o id é como uma página alcança o que perdeu.
+
+Um bind a que o servidor não consegue responder é pedido de novo antes de a página ser avisada: um
+stream que acabou de terminar é desconhecido do servidor um instante antes de o browser o ver
+terminar, e um proxy responde por uma instância que um deploy está tirando. A página pede de novo
+depois de meio segundo, um segundo e dois segundos, na conexão que tiver até lá, e só uma quarta
+falha seguida recusa o tópico.
 
 ## Publicar
 
@@ -133,6 +145,12 @@ builder.Services.AddUI(options => options
 - **Os endpoints de eventos admitem pedidos anônimos**, então a fallback policy de autorização de um
   app não recusa a própria conexão: decide a regra de cada tópico, e uma conexão não leva nada até um
   tópico ser ligado a ela.
+- **O `UseServerEvents` pode ser chamado mais de uma vez.** Uma biblioteca e o app podem declarar
+  cada um os seus tópicos: toda chamada soma a uma configuração, servida por um só conjunto de
+  endpoints.
+- **Um app que nunca chama `UseServerEvents` diz isso às suas páginas.** Uma assinatura ali é
+  recusada na hora como `Unknown`, e o console do browser nomeia o `UseServerEvents`, em vez de a
+  página abrir um stream a que nada responde.
 
 ## O que acontece em volta de uma assinatura
 
@@ -168,7 +186,8 @@ tópico, o payload já escrito, o id) e entrega à instância cada um que recebe
 
 Uma página liga os tópicos com pedidos que nomeiam a sua conexão, então, atrás de um load balancer,
 eles precisam chegar à instância que tem o seu stream: **afinidade de sessão**, como o SignalR pede.
-Um bind que chega a outra instância é avisado como `Failed`, e o console do browser nomeia a causa.
+Um bind que continua chegando a outra instância é avisado como `Failed` depois de quatro tentativas,
+e o console do browser nomeia a causa.
 
 ## Limites
 
@@ -192,6 +211,9 @@ builder:
 }
 ```
 
+Um valor com que as conexões não conseguem rodar, um heartbeat de zero ou menos ou um limite abaixo
+de um, impede o app de iniciar, e o erro nomeia a chave e o valor que recebeu.
+
 ## No fio
 
 - `GET /_equantic/events` é um stream de Server-Sent Events: o primeiro evento entrega à página o id
@@ -202,6 +224,11 @@ builder:
   liberam um tópico: `204` quando feito, `403` com o motivo, `404` para uma conexão que o servidor
   não conhece. Nada que uma página envia publica; o caminho da página até o servidor é um Server
   Action.
+- O corpo deles precisa ser JSON (`415` senão) de no máximo 8 KB (`413`). Um tópico é autorizado
+  como o pedido que o liga, cookies incluídos, então um corpo que outro site conseguisse enviar, o de
+  um formulário ou de um fetch `no-cors`, deixaria esse site ligar os tópicos dos seus visitantes a
+  um stream que ele abriu; um JSON de outra origem precisa do preflight do browser, que a política
+  de CORS do app recusa.
 - Em HTTP/1.1 um browser abre seis conexões por origem, e cada aba tem um stream. O HTTP/2, padrão
   do Kestrel sobre TLS, leva todos numa só.
 - Quando o app para, todo stream termina, e cada página conecta de novo: a esta instância quando ela

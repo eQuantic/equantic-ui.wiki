@@ -95,7 +95,9 @@ Um bind a que o servidor não consegue responder é pedido de novo antes de a p�
 stream que acabou de terminar é desconhecido do servidor um instante antes de o browser o ver
 terminar, e um proxy responde por uma instância que um deploy está tirando. A página pede de novo
 depois de meio segundo, um segundo e dois segundos, na conexão que tiver até lá, e só uma quarta
-falha seguida recusa o tópico.
+falha seguida recusa o tópico. Um release sem resposta é pedido de novo do mesmo jeito, e na última
+falha a página abre o seu stream de novo, o que libera tudo o que o antigo tinha. Cada pedido tem dez
+segundos, com a resposta incluída, e termina na hora quando o seu stream cai.
 
 ## Publicar
 
@@ -175,7 +177,10 @@ public sealed class RoomPresence(IRoomRegistry rooms) : IServerEventHandler
 ```
 
 Um tópico liberado pela página, e todo tópico de uma conexão que termina, é ouvido como liberado. Um
-handler que lança é registrado no log, e os outros ouvem do mesmo jeito.
+handler que lança é registrado no log, e os outros ouvem do mesmo jeito. Os handlers de uma conexão
+ouvem as suas transições em ordem: uma entrada ainda aguardada quando o stream fecha é ouvida antes
+da saída daquele tópico e da desconexão, então um handler que nunca retorna segura o fechamento da sua
+conexão.
 
 ## Várias instâncias
 

@@ -95,6 +95,9 @@ A bind the server cannot answer for is asked again before the page is told: a st
 ended is unknown to the server a moment before the browser sees it end, and a proxy answers for an
 instance a deploy is taking away. The page asks again after half a second, a second and two
 seconds, on whatever connection it has by then, and only a fourth miss in a row refuses the topic.
+A release that goes unanswered is asked again the same way, and at the last miss the page opens its
+stream again, which releases everything the old one held. Each request gets ten seconds, its answer
+included, and ends at once when its stream drops.
 
 ## Publishing
 
@@ -173,7 +176,9 @@ public sealed class RoomPresence(IRoomRegistry rooms) : IServerEventHandler
 ```
 
 A topic released by the page, and every topic of a connection that ends, is heard as released. A
-handler that throws is logged, and the others still hear it.
+handler that throws is logged, and the others still hear it. A connection's handlers hear its
+transitions in order: a join still being awaited when the stream closes is heard before that topic's
+release and the disconnection, so a handler that never returns holds its connection's close.
 
 ## Several instances
 

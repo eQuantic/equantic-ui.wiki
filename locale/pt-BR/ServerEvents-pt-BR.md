@@ -72,7 +72,8 @@ public sealed class RoomScreen(IServerEvents? events) : StatefulComponent
 - **Uma conexão por página.** A primeira assinatura a abre e a última a fecha, e todo tópico que a
   página tem passa por ela, seja qual for o componente que assinou.
 - **O payload chega revivido.** Ele é escrito no formato de fio do resultado de um Server Action e
-  revivido do mesmo jeito, então um record, um enum, um `decimal` e um `long` leem como leem em C#.
+  revivido do mesmo jeito, então um record, um enum, um `decimal` e um `long` leem como leem em C#, e
+  o argumento de tipo de um record genérico também (o `Value` de um `Box<long>` chega como `long`).
 - **Uma recusa diz o porquê.** O `onRefused` recebe um `ServerTopicRefusal(Topic, Reason)`:
   `Forbidden` (uma regra casou e recusou este pedido), `Unknown` (nenhuma regra casa com o tópico),
   `LimitReached` (a página já tem tantos tópicos quanto o servidor permite) ou `Failed` (o servidor,
@@ -97,7 +98,8 @@ terminar, e um proxy responde por uma instância que um deploy está tirando. A 
 depois de meio segundo, um segundo e dois segundos, na conexão que tiver até lá, e só uma quarta
 falha seguida recusa o tópico. Um release sem resposta é pedido de novo do mesmo jeito, e na última
 falha a página abre o seu stream de novo, o que libera tudo o que o antigo tinha. Cada pedido tem dez
-segundos, com a resposta incluída, e termina na hora quando o seu stream cai.
+segundos, com a resposta incluída, e termina na hora quando o seu stream cai. Um bind que ficou sem
+resposta pode ter ligado o tópico mesmo assim, então a página também o libera quando o solta.
 
 ## Publicar
 
@@ -135,11 +137,15 @@ builder.Services.AddUI(options => options
 - **Templates são rotas.** Um tópico é comparado com cada template na sintaxe de rotas do ASP.NET
   Core, e decide o template cujo texto literal fixa mais do tópico: `room:{roomId}` e
   `room:{roomId}:participant:{participantId}` casam os dois com `room:a:participant:7`, e o segundo
-  decide. Um tópico com que nenhum template casa é recusado como `Unknown`: fechado por padrão.
-- **`RequireAuthorization()`** sem policy pede um usuário autenticado. Com policies, cada uma roda
-  pelo `IAuthorizationService` do ASP.NET Core, com o tópico como recurso: um
-  `AuthorizationHandler<TRequirement, ServerTopicContext>` lê os valores do template
-  (`topic.Values["roomId"]`), o nome do tópico, o id da conexão e o pedido.
+  decide. O default de um parâmetro preenche um tópico que o deixa de fora: `room/{roomId=lobby}` casa
+  com `room`. Um tópico com que nenhum template casa é recusado como `Unknown`: fechado por padrão.
+- **`RequireAuthorization()`** sem policy pede a policy padrão do app, um usuário autenticado a menos
+  que o app a tenha mudado. Com policies, elas são avaliadas como o middleware de autorização do
+  ASP.NET Core avalia as de um endpoint: combinadas, com os schemes de autenticação delas autenticados
+  antes, então uma policy restrita a um token bearer só é atendida pelo usuário desse token, nunca
+  pelo do cookie. O tópico é o recurso delas: um `AuthorizationHandler<TRequirement,
+  ServerTopicContext>` lê os valores do template (`topic.Values["roomId"]`), o nome do tópico, o id
+  da conexão e o pedido.
 - **`Authorize(…)`** recebe um delegate, síncrono ou assíncrono, para uma verificação em que uma
   policy seria pesada.
 - **Na inicialização, uma regra que não diz nada falha**, e um parâmetro com restrição (`{id:int}`)

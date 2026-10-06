@@ -72,7 +72,8 @@ public sealed class RoomScreen(IServerEvents? events) : StatefulComponent
 - **One connection per page.** The first subscription opens it and the last one closes it, and every
   topic the page holds rides on it, whichever component subscribed.
 - **The payload arrives revived.** It is written in the wire format of a Server Action's result and
-  revived the same way, so a record, an enum, a `decimal` and a `long` read as they read in C#.
+  revived the same way, so a record, an enum, a `decimal` and a `long` read as they read in C#, and
+  so does a generic record's type argument (`Box<long>`'s `Value` arrives as a `long`).
 - **A refusal says why.** `onRefused` receives a `ServerTopicRefusal(Topic, Reason)`: `Forbidden`
   (a rule matched and refused this request), `Unknown` (no rule matches the topic), `LimitReached`
   (the page holds as many topics as the server allows) or `Failed` (the server, or the network, did
@@ -97,7 +98,8 @@ instance a deploy is taking away. The page asks again after half a second, a sec
 seconds, on whatever connection it has by then, and only a fourth miss in a row refuses the topic.
 A release that goes unanswered is asked again the same way, and at the last miss the page opens its
 stream again, which releases everything the old one held. Each request gets ten seconds, its answer
-included, and ends at once when its stream drops.
+included, and ends at once when its stream drops. A bind that went unanswered may still have bound
+the topic, so the page releases that one too when it lets go of it.
 
 ## Publishing
 
@@ -136,11 +138,15 @@ builder.Services.AddUI(options => options
 - **Templates are routes.** A topic is matched against each template with ASP.NET Core's route
   syntax, and the template whose literal text fixes more of the topic rules: `room:{roomId}` and
   `room:{roomId}:participant:{participantId}` both match `room:a:participant:7`, and the second
-  decides. A topic no template matches is refused as `Unknown`: closed by default.
-- **`RequireAuthorization()`** with no policy asks for a signed-in user. With policies, each one runs
-  through ASP.NET Core's `IAuthorizationService`, with the topic as its resource: an
-  `AuthorizationHandler<TRequirement, ServerTopicContext>` reads the template's values
-  (`topic.Values["roomId"]`), the topic's name, the connection's id and the request.
+  decides. A parameter's default fills a topic that leaves it out: `room/{roomId=lobby}` matches
+  `room`. A topic no template matches is refused as `Unknown`: closed by default.
+- **`RequireAuthorization()`** with no policy asks for the app's default policy, a signed-in user
+  unless the app changed it. With policies, they are evaluated as ASP.NET Core's authorization
+  middleware evaluates an endpoint's: combined, their authentication schemes authenticated first, so a
+  policy restricted to a bearer token is met only by that token's user, never by the cookie's. The
+  topic is their resource: an `AuthorizationHandler<TRequirement, ServerTopicContext>` reads the
+  template's values (`topic.Values["roomId"]`), the topic's name, the connection's id and the
+  request.
 - **`Authorize(…)`** takes a delegate, synchronous or asynchronous, for a check a policy would be
   heavy for.
 - **At startup, a rule that says nothing fails**, and so does a constrained parameter

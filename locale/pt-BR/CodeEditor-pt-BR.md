@@ -332,7 +332,8 @@ new CodeEditor(source, "csharp")
 Um editor somente leitura não completa nada, seja o que for que lhe derem. O editor entrega os
 provedores ao seu controller uma vez, e de novo só quando a lista traz outros provedores, então um pai
 que reconstrói com os mesmos não muda nada, e uma lista que já está aparecendo segue com os provedores
-a que foi pedida.
+a que foi pedida. Ele só tira o que pôs: um provedor que a app acrescentou ao próprio
+`Editor.Completion.Providers` fica ao lado deles.
 
 - **Onde ela fica.** Uma linha abaixo da palavra, com os rótulos alinhados com o que foi digitado.
   Quando uma página de linhas não cabe abaixo dentro do viewport do editor e cabe acima, ela fica acima
@@ -345,7 +346,9 @@ a que foi pedida.
   fonte de código: o tipo da entrada como uma letra, na cor que o código dá ao que ela nomeia, o rótulo
   com o que a palavra casou na cor de destaque, e o detalhe, esmaecido. A entrada selecionada fica
   realçada, e a documentação dela aparece abaixo da lista (acima, quando a lista fica acima da linha)
-  assim que o provedor a resolve, em até quatro linhas de texto simples.
+  assim que o provedor a resolve, em até quatro linhas de texto simples. Uma linha mais longa que a
+  lista corta primeiro o detalhe e depois o rótulo, cada um terminando em reticências, e o nome dela
+  para a tecnologia assistiva guarda os dois inteiros.
 - **Uma página.** A lista mostra até doze linhas e constrói só essas, a primeira seguindo a seleção
   quando ela passa de qualquer ponta. PageUp e PageDown andam pelas linhas mostradas, e uma marca à
   direita diz onde a página está no todo.

@@ -78,8 +78,11 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
   já ACHATADO contra a cadeia de fallback do .NET: o servidor escolhe um arquivo, nunca mescla.
 - **O servidor embute a resposta.** O `UseRequestLocalization` (o APP liga a negociação, o SDK só
   lê o que o middleware definiu) alimenta o `<html lang>` e um slot
-  `window.__EQ_CULTURE__ = { name, formatName, strings }`; o boot o instala ANTES da hidratação,
-  então o cliente resolve exatamente as strings que o servidor renderizou.
+  `window.__EQ_CULTURE__ = { name, formatName, format, strings }`; o boot o instala ANTES da
+  hidratação, então o cliente resolve exatamente as strings que o servidor renderizou. O `format` é o
+  `NumberFormatInfo` e o `DateTimeFormatInfo` da própria cultura de formatação, escritos pelo .NET em
+  toda página, tenha o app strings para traduzir ou não: o browser escreve cada número e cada data, e
+  nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*).
 
 ## Trocar de idioma re-renderiza, nunca recarrega
 
@@ -91,8 +94,9 @@ Ele fala **nomes** BCP-47, nunca `CultureInfo`: o contrato atravessa para um bro
 não existe, e um nome é a única moeda que .NET, web e as duas plataformas móveis compartilham.
 
 - **Web**: o `setCulture` busca o catálogo da cultura só quando ele ainda não está em memória,
-  escolhendo o arquivo do mesmo jeito que o SERVIDOR escolhe (exata → pais → neutra), troca, e
-  re-renderiza pelo mesmo agendador que o `SetState` usa. O estado sobrevive; só o texto que mudou
+  escolhendo o arquivo do mesmo jeito que o SERVIDOR escolhe (exata → pais → neutra), e os dados da
+  cultura de formatação em `/_equantic/culture/{nome}.json` (*Desde 0.2.0-preview.61*), troca os
+  dois, e re-renderiza pelo mesmo agendador que o `SetState` usa. O estado sobrevive; só o texto que mudou
   é tocado. A troca também sobrevive à página: o controller escreve o cookie de cultura **do
   próprio ASP.NET**, no formato dele, então o próximo request já chega traduzido.
 - **Nativo**: o `PhotonCultureController` realiza a mesma interface: os statics do processo mudam
@@ -118,17 +122,25 @@ com SSR e cliente concordando caractere por caractere, e uma troca de cultura re
 junto com as strings.
 
 A prova é o método: a fixture pinada é **gerada do .NET real** (`value.ToString(spec, culture)`,
-três culturas escolhidas para discordar) e o runtime transpilado precisa reproduzi-la exatamente.
-Essa direção pegou todas as divergências em tempo de build. O `Intl` arredonda o meio para longe
-do zero onde o .NET arredonda para o par, então o formatador pré-arredonda com o helper banqueiro;
-os presets do `Intl` derrubam a data curta de en-US para ano de dois dígitos, então os **padrões
-próprios** de cada cultura viajam no catálogo dela, junto com o código ISO da moeda (o `Intl` exige
-um código, e nenhuma API do browser deriva um a partir do locale).
+sete culturas escolhidas para discordar) e o runtime transpilado precisa reproduzi-la byte a byte,
+espaço inquebrável incluído. Essa direção pegou todas as divergências em tempo de build. O `Intl` e
+o .NET leem builds diferentes do ICU e dispõem um número por tabelas diferentes: o `Intl` escrevia
+os dígitos próprios de ar-EG onde o .NET escreve ASCII, um espaço inquebrável onde o padrão de moeda
+do .NET tem um espaço comum, e dois dígitos para `N` onde o .NET lê três no ICU. Por isso o browser
+desenha cada número e cada data a partir do `NumberFormatInfo` e do `DateTimeFormatInfo` da própria
+cultura, que o servidor manda com a página, e o `Intl` só dispõe uma cultura trocada sem servidor a
+quem perguntar (*Desde 0.2.0-preview.61*).
 
 O que não consegue concordar é recusado no build, nunca aproximado: **EQ2100** rejeita alinhamento
 e especificadores fora do subconjunto num template resx; **EQ2101** confere os placeholders de cada
 TRADUÇÃO contra o resx neutro, então uma string pt-BR que pede `{2}` onde a neutra tem `{0}`/`{1}`
 falha o build em vez de estourar só para os leitores brasileiros.
+
+Escopo, dito com clareza: a promessa de concordância exata das STRINGS cobre as culturas que o app
+entrega, e uma cultura negociada em runtime sem catálogo autorado degrada para as strings neutras.
+Os FORMATOS dela são os da cultura da request, existam catálogos ou não, escritos a partir dos dados
+que o servidor manda, determinísticos e nunca dependentes do browser; uma página sem cultura instalada
+formata na cultura invariante (*Desde 0.2.0-preview.61*).
 
 ## Nativo: satélites provados sob AOT
 

@@ -58,7 +58,7 @@ vocabulary's.
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
 
 A `StyleDiff` is what a box looks like while a state is active: `BoxStyle.Hover` under the pointer,
-`BoxStyle.Focus` under keyboard focus (`:focus-visible` on the web). Every member it sets applies, on
+and `BoxStyle.Focus` and `BoxStyle.Pressed` while its control is focused or pressed (below). Every member it sets applies, on
 the web and on Photon, and every member it leaves unset keeps the base's value. Until this release a
 hover on Photon applied only its background and border, and on the web it could not move a box or
 change its own shadows.
@@ -88,15 +88,14 @@ does while the state is active:
   and `Transform2D.Scale(1)` undoes the resting one.
 - `Elevation` and `Shadows` change their part of ONE shadow list, and the rest of the list stays: the
   elevation's shadow, then the custom shadows (the state's replace both of the base's `Shadow` and
-  `Shadows`), then the inset highlight. A state that leaves nothing to draw writes `box-shadow: none`.
+  `Shadows`), then the inset highlight. A state that leaves nothing to draw writes a list that draws
+  nothing.
 - `Gradient` replaces the base's gradient and keeps the base's glow and grid pattern under it.
 
 A shadow with no offset, blur or spread draws nothing, so it is left out of the list on both targets.
-Where the targets still differ: Photon glides the opacity, the transform, the colours and the
-elevation's shadow under a `Transition`, and a custom shadow snaps there; it draws the focus ring but
-not yet a `Focus` diff; and a pressed box swaps only its fill (`Pressable.PressedBackground`). All
-three are [#508](https://github.com/eQuantic/equantic-ui/issues/508).
-A lifted box also takes its hit area with it on the web, as any CSS transform does, so a pointer
+Under a `Transition`, both targets glide the opacity, the transform, the colours and every shadow,
+custom ones included, and a shadow a state adds or takes away fades in or out (Photon since
+0.2.0-preview.61). A lifted box also takes its hit area with it on the web, as any CSS transform does, so a pointer
 resting on the edge the box moves away from can lift it off and drop it back. Photon still hit-tests a
 transformed box where it was laid out, its resting transform included
 ([#513](https://github.com/eQuantic/equantic-ui/issues/513)). Keep a lift small, or put the hover on a
@@ -104,6 +103,45 @@ box that does not move.
 
 `StyleDiff` is a class since this release (it was a struct): `Hover!.Value.Background` becomes
 `Hover!.Background`, and a box that declares no state carries a null in its place.
+
+### A control's press and focus
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
+
+A hover is the box's own state: the pointer is over it. A press and a keyboard focus happen to a
+CONTROL, the `Pressable`, so `Pressed` and `Focus` apply to every box inside the control while it is
+pressed or focused: the surface, and anything in it that says how it looks then.
+
+```csharp
+Pressable(Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 2,
+    Transition = new TransitionSpec(StyleChannels.Transform, Motion.BaseMs),
+    Pressed = new StyleDiff { Transform = Transform2D.Scale(0.985f) },
+    Focus = new StyleDiff { BorderColor = theme.FocusRing, BorderWidth = 2 },
+}, label), onPressed: save)
+```
+
+That control presses in to 98.5% and back, and takes a focus border from the keyboard, on both
+targets. The rules:
+
+- When states meet, a press beats a focus and a focus beats a hover, member by member, as the
+  handoff's §10 orders them. `Pressable.PressedBackground` stays the strongest fill.
+- The focus ring is drawn beside the box's shadows: a raised or glowing control keeps its elevation
+  and its glow while it has focus. On the web the ring used to replace them.
+- A `Simulated` press or focus draws what a real one does, the ring included.
+- A control with no `PressedBackground` keeps its own fill while pressed. On the web it went
+  transparent.
+
+Where the targets differ: Photon has no held key, a key activates its control on the way down, so a
+`Pressed` diff shows for a held key on the web only. And for a control inside a control, the web
+presses the outer one too while the inner one is pressed, as CSS's `:active` rises through the
+ancestors, where Photon presses only the control the pointer hit.
+
+`Focus` changed its meaning in this release, from the box's own `:focus-visible`, which a box never
+has, to its control's focus: a `Focus` written before applied nowhere on the web and nowhere on
+Photon, and now applies.
 
 ### What is on top
 

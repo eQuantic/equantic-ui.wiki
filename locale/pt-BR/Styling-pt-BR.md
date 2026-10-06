@@ -140,6 +140,11 @@ regras:
 - Um pressionar ou um foco de `Simulated` desenha o mesmo que um real, inclusive o anel.
 - Um controle sem `PressedBackground` mantém o próprio preenchimento enquanto pressionado. Na web, ele
   ficava transparente.
+- Uma transição que a superfície declara é dela: o esmaecer do preenchimento pressionado é um padrão
+  que um `Transition` na caixa substitui, então um pressionar que escala desliza. Na web, o esmaecer a
+  substituía.
+- Um controle desabilitado não mostra pressionado nem foco, nos dois alvos, mesmo se foi desabilitado
+  enquanto estava seguro.
 
 Onde os alvos diferem: o Photon não tem tecla segura, uma tecla ativa o controle na descida, então um
 diff de `Pressed` aparece com uma tecla segura só na web. E para um controle dentro de outro, a web

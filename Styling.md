@@ -136,8 +136,8 @@ targets. The rules:
 - A transition the surface declares is its own: the pressed fill's fade is a default that a
   `Transition` on the box overrides, so a press that scales glides. On the web the fade used to
   replace it.
-- A disabled control shows no press and no focus, on both targets, even when it was disabled while
-  held.
+- A disabled control shows no press and no focus, on both targets: not when it was disabled while
+  held, not in a `Simulated` picture, and not when an enabled control around it is pressed.
 
 Where the targets differ: Photon has no held key, a key activates its control on the way down, so a
 `Pressed` diff shows for a held key on the web only. And for a control inside a control, the web

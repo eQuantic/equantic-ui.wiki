@@ -352,7 +352,7 @@ a que foi pedida.
 - **Um toque** numa linha a aceita, e o teclado fica no código (`Pressable.CanRequestFocus`). Um toque
   na lista que nenhuma linha pega não move cursor nenhum.
 - **Tecnologia assistiva.** Na web a lista é o listbox do input do código: enquanto ela aparece, o
-  input diz `aria-autocomplete="list"` e `aria-expanded`, nomeia a lista em `aria-controls` e a opção
+  input diz `aria-autocomplete="list"`, nomeia a lista em `aria-controls` e a opção
   selecionada em `aria-activedescendant`. No Photon as linhas são anunciadas como opções depois do
   campo de código, a selecionada como selecionada.
 

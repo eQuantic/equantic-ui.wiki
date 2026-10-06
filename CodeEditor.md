@@ -348,7 +348,7 @@ the same ones changes nothing, and a list already showing goes on with the provi
 - **A press** on a row accepts it, and the keyboard stays in the code (`Pressable.CanRequestFocus`).
   A press on the list that no row takes moves no caret.
 - **Assistive technology.** On the web the list is the code input's listbox: while it shows, the input
-  says `aria-autocomplete="list"` and `aria-expanded`, names the list in `aria-controls` and the
+  says `aria-autocomplete="list"`, names the list in `aria-controls` and the
   selected option in `aria-activedescendant`. On Photon the rows announce as options after the code
   field, the selected one selected.
 

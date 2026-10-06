@@ -579,12 +579,11 @@ private void ManageSettings()
 
 **Saída TypeScript:**
 ```typescript
-constructor(props?: any) {
+constructor() {
     this._settings = $eq.collections.dictionary();
-    if (props && typeof props === 'object') Object.assign(this, props);
 }
 
-_settings: any;
+declare _settings: any;
 
 manageSettings() {
     let max: any;

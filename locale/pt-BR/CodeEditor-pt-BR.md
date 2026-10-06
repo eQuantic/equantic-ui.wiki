@@ -310,7 +310,8 @@ seu intervalo de edição, `ResolveAsync` o seu `completionItem/resolve`, e o to
 
 A falha de um provedor é dele: um que lança exceção, cuja resposta falha, ou cujo callback no token
 lança quando a lista o cancela (uma conexão que caiu) é reportado por `Failed`, e a lista segue com o
-que os outros ofereceram. Nenhuma tecla falha por causa dele.
+que os outros ofereceram. Nenhuma tecla falha por causa dele. Uma `OperationCanceledException` é o
+cancelamento do próprio pedido só quando a lista o cancelou, e a falha do provedor nos outros casos.
 
 ---
 

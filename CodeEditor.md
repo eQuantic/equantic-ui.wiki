@@ -308,7 +308,8 @@ has every kind LSP has.
 
 A provider's failure is its own: one that throws, whose answer faults, or whose callback on the token
 throws when the list cancels it (a connection that dropped) is reported through `Failed`, and the list
-goes on with what the others offered. No keystroke fails for it.
+goes on with what the others offered. No keystroke fails for it. An `OperationCanceledException` is
+the request's own cancellation only when the list cancelled it, and the provider's failure otherwise.
 
 ---
 

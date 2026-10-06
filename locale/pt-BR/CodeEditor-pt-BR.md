@@ -239,6 +239,11 @@ editor.Completion.Providers.Add(new CodeWordCompletionProvider());    // as pala
 Um editor começa **sem** provedor, e sem nenhum nenhuma lista abre e nenhuma tecla vai para uma: uma
 lista que nada desenha nunca pode tomar o Enter.
 
+O `CodeWordCompletionProvider` responde antes de a tecla voltar, então lê primeiro as linhas mais
+perto do cursor, e não mais que 50.000 caracteres delas: uma palavra começada custa o mesmo num arquivo
+de qualquer tamanho, e o que um arquivo longo deixa de fora é o que fica mais longe da palavra que está
+sendo digitada.
+
 ### Quando ela consulta
 
 Uma lista consulta os seus provedores **uma vez**, quando uma palavra começa, e filtra o que eles
@@ -267,6 +272,9 @@ resposta que termina em outra thread é aplicada na thread de UI, como o `SetSta
 | Escape | Fecha a lista, e só a lista: a armadilha do Tab continua armada e um diálogo em volta do editor continua aberto. |
 | Um caractere de commit (`CommitCharacters`) | Aceita, e depois digita o caractere: `Console.` pega `Console` e segue para os seus membros. |
 
+Qualquer outra tecla, o ⌃Space e as da própria lista entre elas, arma de novo a armadilha do Tab:
+depois de Escape, ⌃Space e Escape, o Tab ainda indenta.
+
 Aceitar escreve sobre a palavra digitada, ou sobre o intervalo do próprio provedor (`Replacing`) com o
 fim movido pelo que foi digitado depois da resposta, deixa o cursor depois do texto, e é um passo de
 desfazer. A lista fecha quando o cursor deixa a palavra (outra linha, antes do seu início, uma
@@ -280,7 +288,8 @@ digita: os caracteres do padrão em ordem, sem ligar para maiúsculas, o primeir
 palavra começa (`bc` acha `BarChart`, `col` acha `Column`, `lum` não acha nada), e o melhor jeito de
 pôr um sobre o outro, uma sequência acima dos mesmos caracteres separados. Casamentos iguais vão pelo
 `SortText` do provedor, depois pelo rótulo. Entre os melhores casamentos, uma entrada que um provedor
-marca com `Preselect` é a selecionada.
+marca com `Preselect` é a selecionada. Dois provedores que oferecem a mesma entrada (um rótulo, um
+texto inserido) a listam uma vez, como a cópia do primeiro provedor que casa com a palavra.
 
 ### Escrevendo um provedor
 
@@ -298,6 +307,10 @@ Os contratos são os do Language Server Protocol, tipados, então um cliente LSP
 gatilho `Typing` do contexto é o `Invoked` do LSP, `IsIncomplete` o seu `isIncomplete`, `Replacing` o
 seu intervalo de edição, `ResolveAsync` o seu `completionItem/resolve`, e o token o seu
 `$/cancelRequest`. `CodeCompletionKind` tem todos os tipos que o LSP tem.
+
+A falha de um provedor é dele: um que lança exceção, cuja resposta falha, ou cujo callback no token
+lança quando a lista o cancela (uma conexão que caiu) é reportado por `Failed`, e a lista segue com o
+que os outros ofereceram. Nenhuma tecla falha por causa dele.
 
 ---
 

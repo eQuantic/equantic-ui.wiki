@@ -238,6 +238,10 @@ editor.Completion.Providers.Add(new CodeWordCompletionProvider());    // the wor
 An editor starts with **no** provider, and with none no list opens and no key goes to one: a list
 nothing draws must never take Enter.
 
+`CodeWordCompletionProvider` answers before the keystroke returns, so it reads the lines nearest the
+caret first, and no more than 50,000 characters of them: a word started costs the same in a file of
+any length, and what a long file leaves out is what lies farthest from the word being typed.
+
 ### When it asks
 
 A list asks its providers **once**, when a word starts, and filters what they answered on every
@@ -265,6 +269,9 @@ another thread is applied on the UI thread, as `SetState` is.
 | Escape | Close the list, and only the list: the trap on Tab stays armed and a dialog around the editor stays open. |
 | A commit character (`CommitCharacters`) | Accept, then type the character: `Console.` takes `Console` and goes on to its members. |
 
+Every other key, ⌃Space and the list's own among them, arms the trap on Tab again: after Escape,
+⌃Space and Escape, Tab still indents.
+
 Accepting writes over the word typed, or over the provider's own range (`Replacing`) with its end
 moved by what was typed after the answer, leaves the caret after the text, and is one undo step. The
 list closes when the caret leaves the word (another line, before its start, a selection, a character
@@ -276,7 +283,9 @@ that ends a word), when the editor loses the keyboard and when its document is r
 the pattern's characters in order, case aside, the first where a part of the word starts (`bc` finds
 `BarChart`, `col` finds `Column`, `lum` finds nothing), and the best way to lay one over the other,
 a run above the same characters apart. Equal matches go by the provider's `SortText`, then the label.
-Among the best matches, an entry a provider marks `Preselect` is selected.
+Among the best matches, an entry a provider marks `Preselect` is selected. Two providers offering one
+entry (one label, one inserted text) list it once, as the first provider's copy that matches the
+word.
 
 ### Writing a provider
 
@@ -294,6 +303,10 @@ The contracts are the Language Server Protocol's, typed, so an LSP client is an 
 `Typing` trigger is LSP's `Invoked`, `IsIncomplete` its `isIncomplete`, `Replacing` its edit range,
 `ResolveAsync` its `completionItem/resolve`, and the token its `$/cancelRequest`. `CodeCompletionKind`
 has every kind LSP has.
+
+A provider's failure is its own: one that throws, whose answer faults, or whose callback on the token
+throws when the list cancels it (a connection that dropped) is reported through `Failed`, and the list
+goes on with what the others offered. No keystroke fails for it.
 
 ---
 

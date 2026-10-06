@@ -116,6 +116,11 @@ public CodeLanguageRules Rules { get; } = new()
 };
 ```
 
+And its **words**, `IReadOnlyList<string> Keywords`: the reserved words, the built-in types and the
+constants, which a completion offers wherever a word starts. A language derived from
+`CurlyBraceLanguage` gets them from the tables it colours with (`ReservedWords`, `TypeWords`,
+`ConstantWords`), so the colours and the completion read one list. *Since 0.2.0-preview.61*.
+
 ---
 
 ## Incremental highlighting
@@ -190,9 +195,11 @@ These are contracts the **app** implements; the editor's job is to place what th
 ```csharp
 public interface ICodeCompletionProvider
 {
-    IReadOnlyList<char> TriggerCharacters => ['.'];
-    Task<IReadOnlyList<CodeCompletionItem>> CompleteAsync(
-        CodeDocument document, CodePosition position, CancellationToken cancellation);
+    IReadOnlyList<char> TriggerCharacters => [];
+    Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation);
+    Task<CodeCompletionItem> ResolveAsync(CodeCompletionItem item, CancellationToken cancellation) =>
+        Task.FromResult(item);
 }
 
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
@@ -210,6 +217,99 @@ Data an app hands in per frame:
 | `CodeDiagnostic` | The squiggle under the code **and** the row in the problems list. One record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). |
 | `CodeDecoration` | Any extra mark over a range: search matches, the symbol under the caret, a matching bracket, a diff hunk. `Highlight`/`Squiggle`/`Outline`/`Strike`. |
 | `CodeGutterMarker` | Breakpoints, git status, the statement a debugger stopped on. |
+
+---
+
+## Completion
+
+*Since 0.2.0-preview.61*. `CodeEditorController.Completion` is the editor's completion: the
+providers it asks, and the list while one is open, as a model a test drives with keystrokes and any
+host draws. The list itself is drawn by `CodeEditor` in the next slice
+([#297](https://github.com/eQuantic/equantic-ui/issues/297)); an IDE that draws its own reads
+`IsOpen`, `IsLoading`, `Items`, `Selected` and `Start`, and listens to `Changed`.
+
+```csharp
+var editor = new CodeEditorController(source, CodeLanguages.CSharp);
+editor.Completion.Providers.Add(languageService);                   // what an IDE knows
+editor.Completion.Providers.Add(new CodeKeywordCompletionProvider()); // the language's own words
+editor.Completion.Providers.Add(new CodeWordCompletionProvider());    // the words already in the file
+```
+
+An editor starts with **no** provider, and with none no list opens and no key goes to one: a list
+nothing draws must never take Enter.
+
+`CodeWordCompletionProvider` answers before the keystroke returns, so it reads the lines nearest the
+caret first, and no more than 50,000 characters of them, the caret's own line around the caret: a word
+started costs the same in a file of any length, and what a long file (or a minified line) leaves out
+is what lies farthest from the word being typed.
+
+### When it asks
+
+A list asks its providers **once**, when a word starts, and filters what they answered on every
+keystroke after that, here and at once: a language service is asked per word, never per key.
+
+| What | Asks | For the word that starts |
+|---|---|---|
+| One of a provider's `TriggerCharacters` (the `.` after a name) | that provider alone | after the character |
+| A word started by typing, outside a comment or a string, and not a number | every provider | at the word's start |
+| ⌃Space (Ctrl+Space on Windows and Linux) | every provider | at the word before the caret, or at the caret |
+
+A provider that answers `IsIncomplete` is asked again whenever the word changes, with the trigger
+`Incomplete`; the others keep their answers. An answer that arrives after its word was left, or
+after a newer request, is dropped, and its request's token is cancelled. An answer that finishes on
+another thread is applied on the UI thread, as `SetState` is.
+
+### The keys, while a list shows
+
+| Key | Does |
+|---|---|
+| ↓ ↑ | Walk the list, round from the last entry to the first. With one entry showing, they move the caret. |
+| PageDown PageUp | A page (`PageSize`), stopping at either end. |
+| Tab | Accept the selected entry. |
+| Enter | Accept it when that changes the text; a word typed out in full ends its line instead. |
+| Escape | Close the list, and only the list: the trap on Tab stays armed and a dialog around the editor stays open. |
+| A commit character (`CommitCharacters`) | Accept, then type the character: `Console.` takes `Console` and goes on to its members. |
+
+Every other key, ⌃Space and the list's own among them, arms the trap on Tab again: after Escape,
+⌃Space and Escape, Tab still indents.
+
+Accepting writes over the word typed, or over the provider's own range (`Replacing`), whose end keeps
+its distance from the end of the line: what is typed or deleted at the caret moves it, and a move of
+the caret does not. It leaves the caret after the text, and is one undo step. The
+list closes when the caret leaves the word (another line, before its start, a selection, a character
+that ends a word), when the editor loses the keyboard and when its document is replaced.
+
+### Ranking
+
+`CodeFuzzyMatch` is the filter, and it is public for anything else that narrows as a person types:
+the pattern's characters in order, case aside, the first where a part of the word starts (`bc` finds
+`BarChart`, `col` finds `Column`, `lum` finds nothing), and the best way to lay one over the other,
+a run above the same characters apart. Equal matches go by the provider's `SortText`, then the label.
+Among the best matches, an entry a provider marks `Preselect` is selected. Two providers offering one
+entry (one label, one inserted text) list it once, as the first provider's copy that matches the
+word.
+
+### Writing a provider
+
+```csharp
+public sealed class ColumnNames(IReadOnlyList<string> columns) : ICodeCompletionProvider
+{
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList(
+            columns.Select(name => new CodeCompletionItem(name, CodeCompletionKind.Field)).ToList()));
+}
+```
+
+The contracts are the Language Server Protocol's, typed, so an LSP client is an adapter: the context's
+`Typing` trigger is LSP's `Invoked`, `IsIncomplete` its `isIncomplete`, `Replacing` its edit range,
+`ResolveAsync` its `completionItem/resolve`, and the token its `$/cancelRequest`. `CodeCompletionKind`
+has every kind LSP has.
+
+A provider's failure is its own: one that throws, whose answer faults, or whose callback on the token
+throws when the list cancels it (a connection that dropped) is reported through `Failed`, and the list
+goes on with what the others offered. No keystroke fails for it. An `OperationCanceledException` is
+the request's own cancellation only when the list cancelled it, and the provider's failure otherwise.
 
 ---
 
@@ -700,6 +800,7 @@ behaviour the native host asserts is exercised on the web path too.
 | Server rendering: the surface written by the server, redrawn where it could not measure | ✅ |
 | Comparing two texts: lines and words (`CodeDiffer`) | ✅ since 0.2.0-preview.59 |
 | The diff view: side by side and inline, folds, steps, editing, patches (`CodeDiff`) | ✅ since 0.2.0-preview.59 |
+| Completion: the session, its filter, its keys, the language's and the document's words (`CodeCompletion`) | ✅ since 0.2.0-preview.61 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,

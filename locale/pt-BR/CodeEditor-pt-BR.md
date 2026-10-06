@@ -240,9 +240,9 @@ Um editor começa **sem** provedor, e sem nenhum nenhuma lista abre e nenhuma te
 lista que nada desenha nunca pode tomar o Enter.
 
 O `CodeWordCompletionProvider` responde antes de a tecla voltar, então lê primeiro as linhas mais
-perto do cursor, e não mais que 50.000 caracteres delas: uma palavra começada custa o mesmo num arquivo
-de qualquer tamanho, e o que um arquivo longo deixa de fora é o que fica mais longe da palavra que está
-sendo digitada.
+perto do cursor, e não mais que 50.000 caracteres delas, a própria linha do cursor em volta do cursor:
+uma palavra começada custa o mesmo num arquivo de qualquer tamanho, e o que um arquivo longo (ou uma
+linha minificada) deixa de fora é o que fica mais longe da palavra que está sendo digitada.
 
 ### Quando ela consulta
 
@@ -275,9 +275,9 @@ resposta que termina em outra thread é aplicada na thread de UI, como o `SetSta
 Qualquer outra tecla, o ⌃Space e as da própria lista entre elas, arma de novo a armadilha do Tab:
 depois de Escape, ⌃Space e Escape, o Tab ainda indenta.
 
-Aceitar escreve sobre a palavra digitada, ou sobre o intervalo do próprio provedor (`Replacing`) com o
-fim movido pelo que foi digitado depois da resposta, deixa o cursor depois do texto, e é um passo de
-desfazer. A lista fecha quando o cursor deixa a palavra (outra linha, antes do seu início, uma
+Aceitar escreve sobre a palavra digitada, ou sobre o intervalo do próprio provedor (`Replacing`), cujo
+fim guarda a sua distância do fim da linha: o que é digitado ou apagado no cursor o move, e um
+movimento do cursor não. Deixa o cursor depois do texto, e é um passo de desfazer. A lista fecha quando o cursor deixa a palavra (outra linha, antes do seu início, uma
 seleção, um caractere que termina uma palavra), quando o editor perde o teclado e quando o seu
 documento é trocado.
 

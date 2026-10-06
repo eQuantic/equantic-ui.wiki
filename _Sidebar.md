@@ -46,6 +46,7 @@
 **🔌 Server**
 
 - [Server Integration](ServerIntegration)
+- [Server Events](ServerEvents)
 - [Assets](Assets)
 - [BunPackage](BunPackage)
 - [Security](Security)

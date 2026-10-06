@@ -50,7 +50,7 @@ builder.Services.AddUI(options => { ... });
 - `IAppTheme` - o tema write-once selecionado (`UseTheme(...)`; PhotonTheme por padrão, veja [DesignSystem](DesignSystem-pt-BR))
 - `IComponentAssetProvider<T>` - varrido automaticamente dos assemblies (veja [Assets](Assets-pt-BR))
 - `IThemeController` - a mão do claro/escuro durante o SSR (`UseInitialThemeMode(...)`); a do browser assume na hidratação
-- Serviços do SignalR
+- `IServerEvents` - uma capacidade que nunca conecta enquanto o servidor renderiza; o `UseServerEvents(...)` acrescenta os endpoints que a conexão de uma página usa (veja [Eventos do servidor](ServerEvents-pt-BR))
 
 ## UIOptions
 
@@ -356,6 +356,23 @@ em vez de adivinhar:
 - **Os ícones** são catálogos, não provedores: você nomeia o glifo (`Glyph(LucideIcons.Search)`) e o
   compilador embute aquele. Não há registro para acrescentar e nenhum nome para resolver em tempo de
   execução. Veja [Ícones](Icons-pt-BR).
+
+### UseServerEvents
+
+Deixa um componente ouvir o que o servidor publica num tópico tipado, por uma conexão por página, e
+diz quem pode ouvir cada tópico. O `MapUI()` mapeia os endpoints. Veja
+[Eventos do servidor](ServerEvents-pt-BR).
+
+```csharp
+builder.Services.AddUI(options =>
+{
+    options.UseServerEvents(events => events
+        .Topic("prices", rule => rule.AllowAnonymous())
+        .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
+});
+```
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 

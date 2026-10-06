@@ -63,6 +63,16 @@ Link("/scan", Icon(Icons.Home), label: "Home", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+A control pressed while the keyboard stays where it is, a formatting toolbar's button beside the text
+it formats or a row of suggestions under a field, says so with `canRequestFocus: false`: the press
+runs, and the focus stays where it was.
+
+```csharp
+Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
+```
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 ### Layout is parameters too
 
 A container that fills its parent — the most common layout there is — no longer needs `new`:

@@ -39,6 +39,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: os URLs com que esta app é aberta. Photon | **0.2.0-preview.47** |
 | `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: pedir um ficheiro a uma PESSOA. Desktop | **0.2.0-preview.47** |
 | `IWorkspace` | `Reveal(caminho)`, `OpenFile(caminho)`, `OpenUrl(url)`, `CanOpen(url)`: entregar um caminho ou um link ao SISTEMA, pelos esquemas que a app abre. Desktop | **0.2.0-preview.49** |
+| `IServerEvents` | `Subscribe(tópico, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: o que o servidor publica num tópico tipado, por uma conexão por página. Web. Veja [Eventos do servidor](ServerEvents-pt-BR) | **0.2.0-preview.61** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 

@@ -351,8 +351,9 @@ pôs: um provedor que a app acrescentou ao próprio `Editor.Completion.Providers
   que as linhas deixam desse lado e nada mais, tantas linhas dela quantas couberem ou nenhuma: as
   linhas da lista nunca cedem a ela, então a lista não pula quando a seleção passa entre entradas
   com e sem documentação. Uma linha mais longa que a lista corta primeiro o detalhe e depois o
-  rótulo, cada um terminando em reticências, e o nome dela para a tecnologia assistiva guarda os
-  dois inteiros.
+  rótulo, cada um terminando em reticências, contando as células que a grade do código dá a cada
+  caractere (um caractere largo ou um emoji ocupa duas) e nunca cortando dentro de um, e o nome dela
+  para a tecnologia assistiva guarda os dois inteiros.
 - **Uma página.** A lista mostra até doze linhas e constrói só essas, a primeira seguindo a seleção
   quando ela passa de qualquer ponta. PageUp e PageDown andam pelas linhas mostradas, e uma marca à
   direita diz onde a página está no todo.
@@ -686,8 +687,10 @@ nem janela: cada toque de tecla construía todas as linhas, de 100 a 213 ms por 
 3000 linhas.
 
 O código de um editor limitado preenche o viewport por mais curto que seja o arquivo: um toque abaixo
-da última linha põe o cursor no fim do documento, como em qualquer editor de código, e um arrasto a
-partir dali seleciona de volta até onde ele para. *Desde 0.2.0-preview.61*.
+da última fileira põe o cursor no fim do documento, como em qualquer editor de código, e um arrasto a
+partir dali seleciona de volta até onde ele para. Os preenchimentos de um diff depois da última linha
+também são fileiras, e um toque num deles cai nessa linha, na coluna dele, como em qualquer
+preenchimento. *Desde 0.2.0-preview.61*.
 
 O `Fill` segue a regra do layout: num pai sem limite próprio, uma página que rola por exemplo, ele é tão
 alto quanto o código, nos dois alvos. Dê a ele um lugar com altura.

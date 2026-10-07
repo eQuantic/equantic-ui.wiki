@@ -347,8 +347,9 @@ app added to `Editor.Completion.Providers` itself stays beside them.
   provider resolved it, as up to four lines of plain text. It takes the room the rows leave on that
   side and no more, as many of its lines as fit or none: the rows never yield to it, so the list
   does not jump as the selection moves between entries with and without documentation. A row longer
-  than the list cuts its detail first and its label after it, each ending in an ellipsis, and its
-  name for assistive technology keeps both whole.
+  than the list cuts its detail first and its label after it, each ending in an ellipsis, counting
+  the cells the code's grid gives each character (a wide character or an emoji takes two) and never
+  cutting inside one, and its name for assistive technology keeps both whole.
 - **A page.** The list shows up to twelve rows and builds only those, the first following the
   selection past either end. PageUp and PageDown step by the rows shown, and a mark on the right says
   where the page is in the whole.
@@ -675,9 +676,10 @@ a fixed height is that many dp. Anything but an uncapped `Hug` is bounded, and a
 `MaxHeight` takes its place's height up to the cap. Without a bound there is no viewport and no
 window: every keystroke built every line, 100 to 213 ms per key on a 3000-line file.
 
-A bounded editor's code fills its viewport however short the file: a press under the last line puts the
+A bounded editor's code fills its viewport however short the file: a press under the last row puts the
 caret at the end of the document, as in any code editor, and a drag from there selects back to where
-it stops. *Since 0.2.0-preview.61*.
+it stops. A diff's fillers after its last line are rows too, and a press on one lands on that line at
+its column, as on any filler. *Since 0.2.0-preview.61*.
 
 `Fill` follows the layout rule: in a parent with no bound of its own, a page that scrolls for
 instance, it is as tall as the code, on both targets. Give it a place with a height.

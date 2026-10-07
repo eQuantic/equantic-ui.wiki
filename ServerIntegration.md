@@ -391,6 +391,9 @@ Behaviors that make the circuit reliable:
 - A reload triggered by hot reload **MOUNTS** (renders client-side with the new code) instead of
   hydrating, because the SSR still comes from the server's running assembly, so adopting the old
   DOM would show the old pixels.
+- The page keeps its state: the fields its C# declares cross the reload and reach the new page
+  before it builds, each in the shape its initializer gives it. A field the edit removed is left
+  behind, and one it added keeps its initializer.
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - The rebuild reads its output pipes concurrently and logs its duration.

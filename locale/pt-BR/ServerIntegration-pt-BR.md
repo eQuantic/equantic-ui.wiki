@@ -392,6 +392,9 @@ Comportamentos que tornam o circuito confiável:
 - Um reload disparado pelo hot reload **MONTA** (renderiza no cliente com o código novo) em vez de
   hidratar, porque o SSR ainda vem do assembly em execução do servidor, então adotar o DOM velho
   mostraria os pixels velhos.
+- A página mantém o estado: os campos que o C# dela declara atravessam o reload e chegam à página
+  nova antes de ela construir, cada um no formato que o inicializador dele dá. Um campo que a edição
+  removeu fica para trás, e um que ela adicionou mantém o inicializador.
 - O canal SSE manda um comentário `: ping` a cada 20s para que proxies que derrubam conexões ociosas e
   o Kestrel mantenham a requisição estacionada viva; a reconexão do próprio `EventSource` do browser
   trata quedas transitórias.

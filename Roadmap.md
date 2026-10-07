@@ -9,7 +9,7 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 
 - **Global state** (signals, context).
 - **Hydration-time benchmarks and tree-shaking verification**, the rest of the performance pillar: the served runtime and the Photon frame already have budgets that fail in CI.
-- **Real-time server push** (`[ServerEvent]` over SignalR); Server Actions are request/response today.
+- **Server events, the next slices**: a Server Action that streams (`IAsyncEnumerable<T>`), presence, replay from the last event's id, a WebSocket transport, a Redis backplane package and the Photon realization. Typed topics over one stream per page are on [Server events](ServerEvents).
 - **Typed programmatic `Navigator` API** for client-side navigation (the router itself is complete, and link-driven).
 
 ## Native track (Photon)

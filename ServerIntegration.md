@@ -50,7 +50,7 @@ builder.Services.AddUI(options => { ... });
 - `IAppTheme` - The selected write-once theme (`UseTheme(...)`; PhotonTheme by default, see [DesignSystem](DesignSystem))
 - `IComponentAssetProvider<T>` - Auto-scanned from assemblies (see [Assets](Assets))
 - `IThemeController` - The light/dark hand during SSR (`UseInitialThemeMode(...)`); the browser's own takes over at hydration
-- SignalR services
+- `IServerEvents` - A capability that never connects while the server renders; `UseServerEvents(...)` adds the endpoints a page's connection uses (see [Server events](ServerEvents))
 
 ## UIOptions
 
@@ -365,6 +365,22 @@ reason is worth knowing rather than guessing at:
 - **Icons** are catalogs, not providers: you name the glyph (`Glyph(LucideIcons.Search)`) and the
   compiler inlines that one. There is no registry to add to and no name to resolve at run time.
   See [Icons](Icons).
+
+### UseServerEvents
+
+Lets a component hear what the server publishes to a typed topic, over one connection per page, and
+says who may hear each topic. `MapUI()` maps the endpoints. See [Server events](ServerEvents).
+
+```csharp
+builder.Services.AddUI(options =>
+{
+    options.UseServerEvents(events => events
+        .Topic("prices", rule => rule.AllowAnonymous())
+        .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
+});
+```
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
 
 ### UseChartJs / UseApexCharts
 

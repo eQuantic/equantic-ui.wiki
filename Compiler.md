@@ -64,7 +64,9 @@ hand-write:
   and the whole bundle failed to parse.
 - **Single evaluation**: a `JsTemplate` names what it computes (`{0} === {0}.normalize()`) and the
   writer binds a part used more than once exactly once — a plain name or literal is inlined, a
-  member read is not (a getter may count).
+  member read is not (a getter may count). A part inside a function the template defines is bound
+  too, a plain name included, since that function runs once per element: only a literal, `this` and
+  a lambda written in place stay inside, and so does a part that reads a name the function declares.
 - **Layout**: one statement per line, blocks indented (`JsLayout.Pretty`); `Compact` reproduces
   the former string world byte for byte, which is how each migration step is proven. A class has
   one layout rule — a blank line before a member with a body, fields contiguous — and a module is

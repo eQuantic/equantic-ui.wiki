@@ -65,7 +65,9 @@ nunca deve escrever à mão:
   nua, e o bundle inteiro deixava de parsear.
 - **Avaliação única**: um `JsTemplate` diz o que computa (`{0} === {0}.normalize()`) e o escritor
   liga uma parte usada mais de uma vez exatamente uma vez — nome puro ou literal é inlined, leitura
-  de membro não (um getter pode contar).
+  de membro não (um getter pode contar). Uma parte dentro de uma função que o template define também
+  é ligada, nome puro incluído, porque essa função roda uma vez por elemento: só um literal, `this` e
+  uma lambda escrita no lugar ficam dentro, e também uma parte que lê um nome que a função declara.
 - **Layout**: um statement por linha, blocos indentados (`JsLayout.Pretty`); `Compact` reproduz o
   antigo mundo de string byte a byte, e é assim que cada passo da migração é provado. Uma classe tem
   uma regra só de layout — linha em branco antes de um membro com corpo, campos contíguos — e um

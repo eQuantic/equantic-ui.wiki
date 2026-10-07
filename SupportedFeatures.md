@@ -271,7 +271,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 | ------------------------------------- | ------------------------------- | :----: |
 | **eQuantic.UI.Charts**                | Charts written once, drawn by every realizer. |   ✅   |
 | **eQuantic.UI.Lottie**                | High-performance animations.    |   ✅   |
-| **eQuantic.UI.Image**                 | Optimized (Lazy/Blur/Priority). |   ✅   |
+| **eQuantic.UI.Images**                | A server endpoint that resizes, re-encodes and caches images on demand, and a blur placeholder helper. Neither is wired to the `Image` node: see [Image](Image). |   ✅   |
 
 ---
 

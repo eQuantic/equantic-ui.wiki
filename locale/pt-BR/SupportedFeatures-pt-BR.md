@@ -279,7 +279,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 | ------------------------------------- | ------------------------------- | :----: |
 | **eQuantic.UI.Charts**                | Gráficos escritos uma vez, desenhados por todos os realizers. |   ✅   |
 | **eQuantic.UI.Lottie**                | Animações de alta performance.  |   ✅   |
-| **eQuantic.UI.Image**                 | Otimizada (Lazy/Blur/Priority). |   ✅   |
+| **eQuantic.UI.Images**                | Um endpoint no servidor que redimensiona, recodifica e guarda imagens em cache sob demanda, e um gerador de placeholders desfocados. Nenhum dos dois está ligado ao nó `Image`: veja [Image](Image-pt-BR). |   ✅   |
 
 ---
 

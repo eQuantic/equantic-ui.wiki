@@ -56,7 +56,7 @@ public sealed class WelcomeEmail(string name) : StatelessComponent
 {
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S4, children: [
-            Image(Assets.Logo, width: 132),
+            Image(Assets.Logo, width: 132, height: 26),
             Text($"Bem-vindo, {name}", TypeRole.Heading),
             Button("Confirme seu endereço", href: "https://…"),
         ]);

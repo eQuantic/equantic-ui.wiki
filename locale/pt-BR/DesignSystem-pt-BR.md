@@ -34,6 +34,8 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   web escreve o clamp e uma altura de linha sem unidade, o Photon resolve o tamanho pela janela
   contra a qual faz o layout (`TypeStyle.AtWindow`), e um alvo que não conhece janela (um e-mail)
   usa o teto, que é o que `Size` guarda. Um tamanho dado com `WithSize` volta a ser um tamanho em dp.
+  Vale para um parágrafo ou um papel: um `TextRun` só leva o tamanho do seu override, então uma run
+  fluida fica no teto, e uma run que deve crescer com a janela cresce com o seu parágrafo.
 
   ```csharp
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);

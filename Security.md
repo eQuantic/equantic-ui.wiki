@@ -45,6 +45,11 @@ page marked `[AllowAnonymous]` (the sign-in page) still serves, and so do the ru
 modules it needs. A class-level `[Authorize]` used to guard only the page's Server Actions; it guards
 the page now too.
 
+The 404 and 500 pages an app registers are asked the same question before they are drawn in place of
+a route, as their own routes ask it: a page that names no requirement is under the `FallbackPolicy`,
+the request is the policy's resource, and a page the visitor may not see is not drawn, nor does its
+`IServerPrefetch` run.
+
 ## 🛡️ Protection Layers
 
 ### 1. Authorization (RBAC)

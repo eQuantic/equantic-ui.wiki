@@ -49,6 +49,11 @@ uma página marcada com `[AllowAnonymous]` (a página de entrada) continua servi
 módulos de página de que ela precisa também. Um `[Authorize]` na classe protegia só as Server
 Actions da página; agora protege a página também.
 
+As páginas de 404 e de 500 que um app registra respondem à mesma pergunta antes de serem desenhadas
+no lugar de uma rota, como as rotas delas respondem: uma página que não declara requisito fica sob a
+`FallbackPolicy`, o pedido é o recurso da política, e uma página que o visitante não pode ver não é
+desenhada, nem o `IServerPrefetch` dela roda.
+
 ## 🛡️ Camadas de proteção
 
 ### 1. Autorização (RBAC)

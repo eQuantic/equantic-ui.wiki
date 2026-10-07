@@ -62,7 +62,8 @@ vocabulário.
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
 
 Um `StyleDiff` é a aparência de uma caixa enquanto um estado está ativo: `BoxStyle.Hover` sob o
-ponteiro, `BoxStyle.Focus` sob o foco de teclado (`:focus-visible` na web). Todo membro que ele define
+ponteiro, e `BoxStyle.Focus` e `BoxStyle.Pressed` enquanto o controle dela está focado ou pressionado
+(abaixo). Todo membro que ele define
 vale, na web e no Photon, e todo membro que ele deixa sem valor mantém o da base. Até esta release, um
 hover no Photon aplicava só o fundo e a borda, e na web não conseguia mover uma caixa nem mudar as
 próprias sombras.
@@ -92,16 +93,14 @@ membro faz enquanto o estado está ativo:
   `Transform2D.Rotate(2).WithTranslate(0, -2)`, e `Transform2D.Scale(1)` desfaz o de repouso.
 - `Elevation` e `Shadows` mudam a sua parte de UMA lista de sombras, e o resto da lista fica: a sombra
   da elevação, depois as sombras próprias (as do estado substituem tanto o `Shadow` quanto o `Shadows`
-  da base), depois o realce interno. Um estado que não deixa nada para desenhar escreve
-  `box-shadow: none`.
+  da base), depois o realce interno. Um estado que não deixa nada para desenhar escreve uma lista que
+  não desenha nada.
 - `Gradient` substitui o gradiente da base e mantém por baixo o brilho e o padrão de grade dela.
 
 Uma sombra sem deslocamento, desfoque nem expansão não desenha nada, então fica fora da lista nos dois
-alvos. Onde os alvos ainda diferem: o Photon desliza a opacidade, o transform, as cores e a sombra da
-elevação sob um `Transition`, e uma sombra própria salta ali; ele desenha o anel de foco, mas ainda não
-um diff de `Focus`; e uma caixa pressionada troca só o preenchimento (`Pressable.PressedBackground`).
-Os três são o [#508](https://github.com/eQuantic/equantic-ui/issues/508).
-Uma caixa erguida também leva a sua área de clique junto na web, como qualquer transform de CSS, então
+alvos. Sob um `Transition`, os dois alvos deslizam a opacidade, o transform, as cores e todas as
+sombras, inclusive as próprias, e uma sombra que um estado acrescenta ou tira entra ou sai esmaecendo
+(no Photon desde a 0.2.0-preview.61). Uma caixa erguida também leva a sua área de clique junto na web, como qualquer transform de CSS, então
 um ponteiro parado na borda de onde a caixa se afasta pode erguê-la e soltá-la de volta. O Photon ainda
 testa o clique de uma caixa transformada onde ela foi disposta, inclusive o transform de repouso
 ([#513](https://github.com/eQuantic/equantic-ui/issues/513)). Mantenha o deslocamento pequeno, ou
@@ -109,6 +108,53 @@ ponha o hover numa caixa que não se move.
 
 O `StyleDiff` é uma classe desde esta release (era um struct): `Hover!.Value.Background` passa a ser
 `Hover!.Background`, e uma caixa que não declara estado carrega um nulo no lugar dele.
+
+### O pressionado e o foco de um controle
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
+
+O hover é o estado da própria caixa: o ponteiro está sobre ela. Um pressionar e um foco de teclado
+acontecem a um CONTROLE, o `Pressable`, então `Pressed` e `Focus` valem para toda caixa dentro do
+controle enquanto ele está pressionado ou focado: a superfície, e qualquer coisa nela que diga como
+fica nesse momento.
+
+```csharp
+Pressable(Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Elevation = 2,
+    Transition = new TransitionSpec(StyleChannels.Transform, Motion.BaseMs),
+    Pressed = new StyleDiff { Transform = Transform2D.Scale(0.985f) },
+    Focus = new StyleDiff { BorderColor = theme.FocusRing, BorderWidth = 2 },
+}, label), onPressed: save)
+```
+
+Esse controle afunda para 98,5% e volta, e ganha uma borda de foco pelo teclado, nos dois alvos. As
+regras:
+
+- Quando estados se encontram, o pressionado vence o foco e o foco vence o hover, membro a membro,
+  na ordem do §10 do handoff. O `Pressable.PressedBackground` continua sendo o preenchimento mais
+  forte.
+- O anel de foco é desenhado ao lado das sombras da caixa: um controle elevado ou com brilho mantém a
+  elevação e o brilho enquanto está focado. Na web, o anel as substituía.
+- Um pressionar ou um foco de `Simulated` desenha o mesmo que um real, inclusive o anel.
+- Um controle sem `PressedBackground` mantém o próprio preenchimento enquanto pressionado. Na web, ele
+  ficava transparente.
+- Uma transição que a superfície declara é dela: o esmaecer do preenchimento pressionado é um padrão
+  que um `Transition` na caixa substitui, então um pressionar que escala desliza. Na web, o esmaecer a
+  substituía.
+- Um controle desabilitado não mostra pressionado nem foco, nos dois alvos: nem quando foi desabilitado
+  enquanto estava seguro, nem numa imagem de `Simulated`, nem quando um controle habilitado em volta
+  dele é pressionado.
+
+Onde os alvos diferem: o Photon não tem tecla segura, uma tecla ativa o controle na descida, então um
+diff de `Pressed` aparece com uma tecla segura só na web. E para um controle dentro de outro, a web
+pressiona também o de fora enquanto o de dentro está pressionado, como o `:active` do CSS sobe pelos
+ancestrais, onde o Photon pressiona só o controle que o ponteiro atingiu.
+
+O `Focus` mudou de sentido nesta release, do `:focus-visible` da própria caixa, que uma caixa nunca
+tem, para o foco do controle dela: um `Focus` escrito antes não valia nem na web nem no Photon, e
+agora vale.
 
 ### O que fica por cima
 

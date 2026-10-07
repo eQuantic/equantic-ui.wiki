@@ -383,9 +383,9 @@ Cercado, de propósito: a roda do mouse sobre a lista rola o código e não a li
 teclas de página percorrem; a documentação é texto simples até o cartão de hover renderizar Markdown; e
 no Photon a lista fica à distância da largura de uma borda da sua gêmea da web até uma caixa com borda
 manter o filho dentro da borda ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), enquanto
-na densidade Comfortable (a de um telefone) a margem de toque de uma linha pode pegar um toque destinado
-à linha acima dela ([#630](https://github.com/eQuantic/equantic-ui/issues/630)). Os shells de desktop
-rodam em Compact.
+a margem de toque de uma linha pode pegar um toque destinado à linha acima dela
+([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp dela sob um dedo, e 3dp sob um
+ponteiro, cujo alvo guarda um piso de 24dp.
 
 ---
 

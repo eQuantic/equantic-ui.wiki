@@ -30,7 +30,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   que uma descendente termina fora da linha dela.
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
   (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (whitelist §07 16/20/24/32;
-  tamanhos arbitrários lançam), **toque** (contrato de alvo ≥48dp), **elevação** (uma sombra
+  tamanhos arbitrários lançam), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
   analítica por nó), **movimento** (durações + curvas + mola).
 
 ## Densidade: o mesmo botão, 32dp sob um polegar e 26dp sob um mouse
@@ -43,7 +43,12 @@ e o control size da Apple, e é o que mantém UMA árvore honesta num telefone e
 Large 48→40, XLarge 56→48), e a escada de seleção também (`SwitchWidth`/`SwitchHeight`/
 `SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Sob um ponteiro o **alvo de toque para
 de inflar**: o mínimo do §08 é um contrato de dedo, e numa toolbar de botões de 26dp aquelas
-margens invisíveis se sobreporiam umas às outras.
+margens invisíveis se sobreporiam umas às outras. Ele guarda um piso no lugar,
+`Touch.MinPointerTarget` (24dp), o mínimo que o WCAG 2.2 SC 2.5.8 pede de um alvo: os degraus
+Compact já passam dele e não crescem, e uma Checkbox ou um Radio sem rótulo, uma caixa de 20dp, é um
+alvo de 24 × 24. No web a folga fica por baixo do conteúdo do próprio controle, então um botão
+mantém o seu hover e um controle dentro de um Pressable mantém os seus próprios hits (*desde
+0.2.0-preview.61*).
 
 Ela chega aos componentes por `ComponentContext.Density`, a mesma porta pela qual o tema chega,
 então nenhuma assinatura de `Build` mudou. Quem decide é o alvo: o shell do macOS diz `Compact`; o

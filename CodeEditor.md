@@ -378,9 +378,9 @@ app added to `Editor.Completion.Providers` itself stays beside them.
 Fenced, on purpose: a wheel over the list scrolls the code and not the list, which the arrows and the
 page keys walk; the documentation is plain text until the hover card renders Markdown; and on Photon
 the list stands one border's width off its web twin until a bordered box keeps its child inside the
-border ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), while under Comfortable density (a
-phone's) a row's touch margin can take a press meant for the row above it
-([#630](https://github.com/eQuantic/equantic-ui/issues/630)). The desktop shells run Compact.
+border ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), while a row's touch margin can take
+a press meant for the row above it ([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp of
+it under a finger, and 3dp under a pointer, whose target keeps a 24dp floor.
 
 ---
 

@@ -39,6 +39,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: the URLs this app is opened WITH. Photon | **0.2.0-preview.47** |
 | `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: asking a PERSON for a file. Desktop | **0.2.0-preview.47** |
 | `IWorkspace` | `Reveal(path)`, `OpenFile(path)`, `OpenUrl(url)`, `CanOpen(url)`: handing a path or a link to the SYSTEM, by the schemes the app opens. Desktop | **0.2.0-preview.49** |
+| `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: what the server publishes to a typed topic, over one connection per page. Web. See [Server events](ServerEvents) | **0.2.0-preview.61** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 

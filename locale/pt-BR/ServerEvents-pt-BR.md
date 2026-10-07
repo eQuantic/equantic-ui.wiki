@@ -137,7 +137,7 @@ builder.Services.AddUI(options => options
 - **Templates são rotas.** Um tópico é comparado com cada template na sintaxe de rotas do ASP.NET
   Core, e decide o template cujo texto literal fixa mais do tópico: `room:{roomId}` e
   `room:{roomId}:participant:{participantId}` casam os dois com `room:a:participant:7`, e o segundo
-  decide. O default de um parâmetro preenche um tópico que o deixa de fora: `room/{roomId=lobby}` casa
+  decide. Templates que fixam o mesmo tanto decidem todos, e cada um precisa permitir a assinatura. O default de um parâmetro preenche um tópico que o deixa de fora: `room/{roomId=lobby}` casa
   com `room`. Um tópico com que nenhum template casa é recusado como `Unknown`: fechado por padrão.
 - **`RequireAuthorization()`** sem policy pede a policy padrão do app, um usuário autenticado a menos
   que o app a tenha mudado. Com policies, elas são avaliadas como o middleware de autorização do
@@ -155,7 +155,8 @@ builder.Services.AddUI(options => options
   tópico ser ligado a ela.
 - **O `UseServerEvents` pode ser chamado mais de uma vez.** Uma biblioteca e o app podem declarar
   cada um os seus tópicos: toda chamada soma a uma configuração, servida por um só conjunto de
-  endpoints.
+  endpoints. Um tópico que os dois declaram é decidido pelos dois, cada regra permitindo ou não, então
+  o app aperta um tópico que uma biblioteca declarou, e nada o afrouxa.
 - **Um app que nunca chama `UseServerEvents` diz isso às suas páginas.** Uma assinatura ali é
   recusada na hora como `Unknown`, e o console do browser nomeia o `UseServerEvents`, em vez de a
   página abrir um stream a que nada responde.

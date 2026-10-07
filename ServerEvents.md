@@ -138,7 +138,7 @@ builder.Services.AddUI(options => options
 - **Templates are routes.** A topic is matched against each template with ASP.NET Core's route
   syntax, and the template whose literal text fixes more of the topic rules: `room:{roomId}` and
   `room:{roomId}:participant:{participantId}` both match `room:a:participant:7`, and the second
-  decides. A parameter's default fills a topic that leaves it out: `room/{roomId=lobby}` matches
+  decides. Templates that fix as much all rule, and each must allow the subscription. A parameter's default fills a topic that leaves it out: `room/{roomId=lobby}` matches
   `room`. A topic no template matches is refused as `Unknown`: closed by default.
 - **`RequireAuthorization()`** with no policy asks for the app's default policy, a signed-in user
   unless the app changed it. With policies, they are evaluated as ASP.NET Core's authorization
@@ -155,7 +155,9 @@ builder.Services.AddUI(options => options
   not refuse the connection itself: each topic's rule decides, and a connection carries nothing
   until a topic is bound to it.
 - **`UseServerEvents` may be called more than once.** A library and the app may each declare their
-  topics: every call adds to one configuration, served by one set of endpoints.
+  topics: every call adds to one configuration, served by one set of endpoints. A topic both declare
+  is ruled by both, each rule allowing it or not, so the app tightens a topic a library declared, and
+  nothing loosens it.
 - **An app that never calls `UseServerEvents` says so to its pages.** A subscription there is
   refused at once as `Unknown`, and the browser's console names `UseServerEvents`, rather than the
   page opening a stream nothing answers.

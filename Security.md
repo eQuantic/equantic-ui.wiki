@@ -18,6 +18,33 @@ public async Task<bool> DeleteUser(Guid userId) {
 }
 ```
 
+## 🔒 A page that requires authorization
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="WithPageAuthorization" src="src/eQuantic.UI.Server" -->
+
+```csharp
+[Page("/backoffice/queue")]
+[Authorize(Policy = "Backoffice")]
+public sealed class VerificationQueuePage : StatefulComponent, IServerPrefetch { … }
+```
+
+The same `[Authorize]` and `[AllowAnonymous]` a Server Action takes guard a page. Its route carries
+them as endpoint metadata, as `RequireAuthorization` would, so ASP.NET Core's authorization decides
+with the schemes and policies the app configured (`AddAuthentication`, `AddAuthorization`):
+
+- an anonymous full load is challenged by the default scheme, the OpenID Connect redirect to sign in,
+  for example;
+- a signed-in visitor without the policy gets 403;
+- a client navigation into the page gets a 401 or a 403 instead of the page, and the router then
+  loads the route in full, so the challenge or the 403 happens as it would on any visit;
+- a refused request never reaches the page: its `IServerPrefetch` does not run, and none of its fields
+  are written into the HTML.
+
+`[Authorize]` with no policy asks only for a signed-in visitor. Under an app-wide `FallbackPolicy`, a
+page marked `[AllowAnonymous]` (the sign-in page) still serves, and so do the runtime and the page
+modules it needs. A class-level `[Authorize]` used to guard only the page's Server Actions; it guards
+the page now too.
+
 ## 🛡️ Protection Layers
 
 ### 1. Authorization (RBAC)

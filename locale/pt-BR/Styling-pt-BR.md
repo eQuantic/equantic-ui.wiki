@@ -246,6 +246,10 @@ new BoxStyle
 `BorderSides.All` por padrão, então toda caixa escrita antes disso renderiza byte por byte igual: uma
 borda completa continua emitindo o atalho de uma declaração e a sua classe atômica única.
 
+A borda fica dentro da caixa, e o filho também: a caixa guarda o filho dentro do padding e da borda
+nos lados em que a borda é desenhada, e uma caixa que abraça o filho conta os dois no seu tamanho,
+nos dois alvos (o Photon punha o filho por cima da borda até a 0.2.0-preview.61).
+
 Nenhuma dessas é um `Divider`. Um `Divider` é um irmão **entre** duas coisas; estas pertencem à
 própria caixa, e o único jeito de desenhar uma era um `Row` embrulhando um `Box` de um dp, o que é
 uma mentira de layout sobre o que o design queria dizer.

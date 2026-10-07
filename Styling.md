@@ -236,6 +236,10 @@ new BoxStyle
 `BorderSides.All` by default, so every box written before this renders byte for byte the same: a
 full border still emits the one-declaration shorthand and its single atomic class.
 
+A border is inside the box, and so is the child: the box keeps its child inside its padding and its
+border on the sides the border is drawn on, and a box that hugs its child counts both in its size,
+on both targets (Photon laid the child over the border until 0.2.0-preview.61).
+
 None of these is a `Divider`. A `Divider` is a sibling **between** two things; these belong to the
 box itself, and the only way to draw one was a `Row` wrapping a one-dp `Box`, which is a layout lie
 about what the design meant.

@@ -58,7 +58,13 @@ public sealed class WelcomeEmail(string name) : StatelessComponent
         Column(gap: Space.S4, children: [
             Image(Assets.Logo, width: 132, height: 26),
             Text($"Welcome, {name}", TypeRole.Heading),
-            Button("Confirm your address", href: "https://…"),
+            // The bulletproof button: a Link around a painted Box. A Button is a Pressable,
+            // which no email can realize.
+            Link("https://…", Box(new BoxStyle
+            {
+                Background = context.Theme.Colors(Variant.Primary).Base,
+                Padding = EdgeInsets.Symmetric(Space.S4, Space.S2),
+            }, Text("Confirm your address", TypeRole.Label, context.Theme.Colors(Variant.Primary).OnBase))),
         ]);
 }
 
@@ -97,9 +103,10 @@ render.
 preheader line, and the dark-mode meta clients honour.
 
 **M4: vocabulary fence.** *Done.* Diagnostics naming what an email cannot do: `ScrollView`, `Pressable`,
-`Draggable`, hover and focus styling, `position: absolute`. A `Link` becomes `<a>`; a `Button`
-becomes a bulletproof `<a>` styled as a button. An `Image` without an absolute URL is an error, not a
-broken picture in someone's inbox.
+`Draggable`, hover and focus styling, `position: absolute`. A `Link` becomes `<a>`: around a `Text`
+an underlined one, and around a painted `Box` the bulletproof button, an anchor the box's own size
+with no underline. A `Button` is a `Pressable`, so it is refused like one. An `Image` without an
+absolute URL is an error, not a broken picture in someone's inbox.
 
 **M5: plain-text alternative.** *Done.* Walk the same tree for the `text/plain` part.
 

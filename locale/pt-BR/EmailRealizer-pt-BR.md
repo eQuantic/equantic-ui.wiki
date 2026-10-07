@@ -58,7 +58,13 @@ public sealed class WelcomeEmail(string name) : StatelessComponent
         Column(gap: Space.S4, children: [
             Image(Assets.Logo, width: 132, height: 26),
             Text($"Bem-vindo, {name}", TypeRole.Heading),
-            Button("Confirme seu endereço", href: "https://…"),
+            // O botão à prova de balas: um Link em volta de um Box pintado. Um Button é um
+            // Pressable, que nenhum email consegue realizar.
+            Link("https://…", Box(new BoxStyle
+            {
+                Background = context.Theme.Colors(Variant.Primary).Base,
+                Padding = EdgeInsets.Symmetric(Space.S4, Space.S2),
+            }, Text("Confirme seu endereço", TypeRole.Label, context.Theme.Colors(Variant.Primary).OnBase))),
         ]);
 }
 
@@ -98,9 +104,11 @@ resolvem uma vez, na renderização.
 a linha invisível de preheader, e o meta de modo escuro que os clientes honram.
 
 **M4: cerca do vocabulário.** *Feita.* Diagnósticos nomeando o que um email não faz: `ScrollView`,
-`Pressable`, `Draggable`, estilo de hover e foco, `position: absolute`. Um `Link` vira `<a>`; um
-`Button` vira um `<a>` à prova de balas estilizado como botão. Uma `Image` sem URL absoluta é um
-erro, não uma figura quebrada na caixa de entrada de alguém.
+`Pressable`, `Draggable`, estilo de hover e foco, `position: absolute`. Um `Link` vira `<a>`: em
+volta de um `Text`, um sublinhado, e em volta de um `Box` pintado, o botão à prova de balas, uma
+âncora do tamanho da própria caixa e sem sublinhado. Um `Button` é um `Pressable`, então é recusado
+como um. Uma `Image` sem URL absoluta é um erro, não uma figura quebrada na caixa de entrada de
+alguém.
 
 **M5: alternativa em texto puro.** *Feita.* Percorrer a mesma árvore para a parte `text/plain`.
 

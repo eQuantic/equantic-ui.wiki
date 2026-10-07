@@ -97,11 +97,13 @@ o torna afirmável sem nenhum serviço de texto de plataforma no meio.
 
 Duas consequências que interessa conhecer ao usar:
 
-- **Um `Text` no Photon tem sempre a largura do conteúdo** — medido dentro de uma `Column` com
-  largura, sob `CrossAlign.Stretch` e embrulhado num `Flexible`, sempre igual. Portanto o bloco onde
-  uma linha centra é a linha mais comprida do parágrafo, e o parágrafo inteiro é colocado pelo seu
-  container. Centrar o bloco e centrar as linhas dele são dois trabalhos diferentes, e um rótulo de
-  duas linhas dentro de uma forma (os nós do `Mermaid`, por exemplo) quer os dois.
+- **Um `Text` no Photon toma a largura que o pai decide**, como um bloco na web e como o do Flutter
+  sob uma restrição justa: uma `Box` com largura, uma `Row` ou uma `Column` que estica os filhos, a
+  própria página. As linhas dele alinham-se nessa largura, a mais comprida incluída. Onde nada decide
+  uma (ao longo de uma `Row`, dentro de um botão), o texto tem a largura do conteúdo, portanto o bloco
+  onde uma linha centra é a linha mais comprida do parágrafo, e o parágrafo inteiro é colocado pelo
+  seu container. Centrar o bloco e centrar as linhas dele são dois trabalhos diferentes, e um rótulo
+  de duas linhas dentro de uma forma (os nós do `Mermaid`, por exemplo) quer os dois.
 - **Um parágrafo rico também alinha**, e as suas peças movem-se com a linha e não com o raster, por
   isso um run com link continua clicável onde é desenhado. São dois cálculos separados no código e
   passam por uma função só de propósito: um link que se move no ecrã e não no teste de acerto é um

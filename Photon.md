@@ -96,11 +96,13 @@ text service in the loop.
 
 Two consequences worth knowing when you use it:
 
-- **A Photon `Text` is always its content's width** — measured inside a `Column` with a width, under
-  `CrossAlign.Stretch` and wrapped in a `Flexible`, all the same. So the block a line centres in is
-  the paragraph's longest line, and the paragraph as a whole is placed by its container. Centring
-  the block and centring its lines are two different jobs, and a two-line label inside a shape
-  (`Mermaid`'s nodes, for one) wants both.
+- **A Photon `Text` takes the width its parent decides**, as a block does on the web and as
+  Flutter's does under a tight constraint: a `Box` with a width, a `Row` or a `Column` that stretches
+  its children, the page itself. Its lines align across that width, the longest one included. Where
+  nothing decides one (along a `Row`, inside a button), the text is its content's width, so the block
+  a line centres in is the paragraph's longest line, and the paragraph as a whole is placed by its
+  container. Centring the block and centring its lines are two different jobs, and a two-line label
+  inside a shape (`Mermaid`'s nodes, for one) wants both.
 - **A rich paragraph aligns too**, and its pieces move with the line rather than the raster, so a
   linked run stays pressable where it is drawn. Those are two separate calculations in the code and
   they go through one function on purpose: a link that moves on screen and not in the hit test is a

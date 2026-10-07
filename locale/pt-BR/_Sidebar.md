@@ -46,6 +46,7 @@
 **🔌 Servidor**
 
 - [Integração com o servidor](ServerIntegration-pt-BR)
+- [Eventos do servidor](ServerEvents-pt-BR)
 - [Assets](Assets-pt-BR)
 - [BunPackage](BunPackage-pt-BR)
 - [Segurança](Security-pt-BR)

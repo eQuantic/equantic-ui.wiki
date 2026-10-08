@@ -185,6 +185,8 @@ editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 
 `Changed` carries the `CodeEdit`: range, removed text, inserted text, selection on each side. An
 IDE subscribes to **edits, not keystrokes**, because a paste and a refactor are edits nobody typed.
+The inserted text is the text the document holds, its lines broken where the document breaks them:
+a paste that held CR or CRLF arrives with LF, and undo after it restores the document exactly.
 
 ---
 
@@ -416,6 +418,8 @@ keyboard user must still be able to leave it. Escape releases the trap, so the n
 on instead of indenting, and any other key sets it again. Escape itself is left unclaimed, so it
 still means what it means around the editor (it closes the dialog the editor sits in), and on
 Photon it also takes the keyboard out of the editor. A read-only editor never takes Tab at all.
+Inside a dialog it is the same: the dialog cycles only a Tab the editor did not take, so an editor at
+either end of a dialog still indents, and after Escape the next Tab moves on as the dialog cycles.
 
 **Text comes from the platform, never from a key.** What a keystroke produces is the platform's
 business (a dead key, an input method, AltGr on a European layout, dictation, "á" from three

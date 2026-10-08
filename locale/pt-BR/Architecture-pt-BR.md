@@ -316,8 +316,8 @@ async loadTodos() {
 O `app.UseServerActions()` responde em `POST /api/_equantic/actions`. Só métodos marcados com
 `[ServerAction]` são chamáveis — uma whitelist, não uma convenção — e `[Authorize]` é aplicado antes
 de o método correr. O tamanho do payload e os tipos dos argumentos são validados; veja
-[Segurança](Security-pt-BR). Push em tempo real não faz parte da release atual; Server Actions são
-pedido/resposta.
+[Segurança](Security-pt-BR). Um Server Action é pedido/resposta; o que o servidor publica enquanto
+uma página está aberta chega a ela pelos [eventos do servidor](ServerEvents-pt-BR).
 
 No fio é um POST por chamada, o que vale saber quando se lê a aba de rede:
 

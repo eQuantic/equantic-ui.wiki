@@ -118,6 +118,22 @@ fallback the browser can always read. A miss resizes, converts and writes the re
 `CacheDirectory`; a hit serves the cached bytes with `Cache-Control: public, max-age=<CacheTtlSeconds>`.
 A source larger than `MaxSourceSize` is refused rather than decoded.
 
+### What it reads, and what comes back
+
+A source is read when its bytes are a JPEG, PNG, GIF, WebP or BMP, whatever its name says. A
+`.tiff` is refused before it is opened, and a file the optimizer cannot read, or one whose header
+asks for more than 16,383 × 16,383 pixels, is answered **400** with no pixel decoded. The optimizer
+runs on SkiaSharp, and its natives for Linux, macOS and Windows come with the package, so there is
+nothing to install and no license key to set.
+
+- **Orientation.** The orientation a camera recorded is applied to the pixels, so `w` is the width
+  as displayed, and `ImageOptimizer.GetDimensionsAsync` answers the size as displayed.
+- **Animation.** An animated GIF or WebP is served as it is, with its own content type, as the
+  Next.js optimizer serves one: no encoder here writes frames.
+- **The response.** It is one of the formats an encoder here writes, so `Formats` takes
+  `image/webp`, `image/png` and `image/jpeg`, and any other, `image/avif` included, stops the app at
+  startup. The pixels are sRGB and carry no colour profile, which a browser reads as sRGB.
+
 ## Options
 
 | Option | Default | Meaning |
@@ -126,7 +142,7 @@ A source larger than `MaxSourceSize` is refused rather than decoded.
 | `DeviceSizes` | `640, 750, 828, 1080, 1200, 1920, 2048, 3840` | Widths for full-width images. |
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Widths for smaller-than-viewport images. |
 | `AllowedWidths` | derived | `DeviceSizes` and `ImageSizes`, deduplicated and sorted. The validation list. |
-| `Formats` | `image/webp` | Output formats, best first. |
+| `Formats` | `image/webp` | Output formats, best first: `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | What the response tells the browser. |
 | `CacheDirectory` | `obj/eQuantic/image-cache` | Where the encoded results live. |
 | `MaxSourceSize` | `10 MB` | Above this the request is refused. |

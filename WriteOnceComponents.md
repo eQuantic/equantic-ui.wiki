@@ -74,6 +74,9 @@ Until 0.2.0-preview.60 the constructor raised a zero to 1 without a word, so the
 squeezed the text beside it. A negative weight, basis or shrink is now refused where it is written,
 with an `ArgumentOutOfRangeException`, instead of being clamped into a number nobody wrote.
 
+A `Spacer` has no child to keep a size for, so its weight is 1 or more, as Flutter's is:
+`Spacer(0)` is refused the same way, where it used to be raised to 1, and a rigid gap is `Gap(dp)`.
+
 ## How the same class reaches both targets
 
 **Native**: `PhotonHost` expands `Build()` inline during layout and the realizer emits draw commands.

@@ -90,6 +90,9 @@ Até a 0.2.0-preview.60 o construtor elevava um zero para 1 sem avisar, então a
 espremia o texto ao lado. Um peso, uma base ou um shrink negativos agora são recusados onde são
 escritos, com uma `ArgumentOutOfRangeException`, em vez de virarem um número que ninguém escreveu.
 
+Um `Spacer` não tem filho que guarde um tamanho, então o seu peso é 1 ou mais, como o do Flutter:
+`Spacer(0)` é recusado do mesmo jeito, onde antes virava 1, e um espaço rígido é `Gap(dp)`.
+
 ## Como a mesma classe alcança os dois alvos
 
 **Nativo**: o `PhotonHost` expande `Build()` inline durante o layout e o realizer emite comandos de

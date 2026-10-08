@@ -54,7 +54,7 @@ Uma Server Action recusa a requisição que a página de outro site envia, antes
 - o `Origin` não é o host da própria app nem uma origem que a app permite, incluindo o `Origin: null` opaco;
 - não há `Origin`, e o `Sec-Fetch-Site` diz `cross-site` ou `same-site`.
 
-Uma requisição sem nenhum dos dois cabeçalhos não vem de um navegador, e é executada. O host da própria app é o `Host` da requisição, ou o primeiro `X-Forwarded-Host` que um proxy define. Comparam-se só o host e a porta, não o esquema, então uma app atrás de um proxy que termina o TLS não precisa de configuração.
+Uma requisição sem nenhum dos dois cabeçalhos não vem de um navegador, e é executada. O host da própria app é o `Host` da requisição: atrás de um proxy que o reescreve, o `app.UseForwardedHeaders()` o restaura a partir dos proxies em que a app confia, e um `X-Forwarded-Host` cru nunca é lido. Comparam-se só o host e a porta, não o esquema, então uma app atrás de um proxy que termina o TLS não precisa de configuração.
 
 Uma página servida de outro domínio que não o das suas ações lista essa origem, no `appsettings.json`:
 

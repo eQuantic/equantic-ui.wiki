@@ -48,8 +48,10 @@ panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
 Wide enough for both bases, the panes share a line and split the leftover by weight. Too narrow,
 each takes a line of its own **and grows to fill it**, rather than sitting at 440 with the rest of
 the line empty. That second part is a real pass, not a side effect of line-breaking: leftover goes
-to the growers by weight, an overflowing line is taken back from the shrinkers weighted by basis
-(as CSS scales it), and nothing crosses the min-content floor.
+to the growers by weight, and an overflowing line is taken back from the shrinkers weighted by basis
+(as CSS scales it). A Flexible's minimum width is zero, so on the web a shrinking one goes past what
+its child needs and the child overflows it; Photon's wrapping pass still stops it at its child's
+min-content.
 
 A basis of `0`, the default, is no basis: a weighted child contributes nothing of its own and is
 sized purely from its weight, the historical behaviour. `shrink: 0` refuses to give space back, so

@@ -64,8 +64,10 @@ panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
 Largo o bastante para as duas bases, os painéis dividem a linha e repartem a sobra por peso.
 Estreito demais, cada um toma uma linha própria **e cresce para preenchê-la**, em vez de ficar em
 440 com o resto da linha vazio. Essa segunda parte é uma passada de verdade, não efeito colateral da
-quebra de linha: a sobra vai para quem cresce, por peso; uma linha que transborda é retomada de quem
-encolhe, ponderada pela base (como o CSS faz); e nada cruza o piso de min-content.
+quebra de linha: a sobra vai para quem cresce, por peso, e uma linha que transborda é retomada de
+quem encolhe, ponderada pela base (como o CSS faz). A largura mínima de um Flexible é zero, então na
+web um que encolhe passa do que o filho precisa e o filho transborda dele; a passada de quebra de
+linha do Photon ainda o para no min-content do filho.
 
 Uma base `0`, o padrão, é nenhuma base: um filho com peso não contribui com nada próprio e é
 dimensionado puramente pelo peso, o comportamento histórico. `shrink: 0` recusa devolver espaço,

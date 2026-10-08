@@ -45,9 +45,40 @@ Para prevenir ataques de injeção e consumo excessivo de recursos:
 Apenas métodos explicitamente marcados com `[ServerAction]` podem ser invocados. Não é possível
 chamar qualquer método público arbitrário via API, o que mantém a superfície de ataque controlada.
 
+### 4. De onde veio a requisição
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="AllowServerActionOrigins" src="src/eQuantic.UI.Server" -->
+
+Uma Server Action recusa a requisição que a página de outro site envia, antes de ler qualquer parte dela. O navegador diz de onde veio a requisição, e o endpoint responde `403 Forbidden` quando:
+
+- o `Origin` não é o host da própria app nem uma origem que a app permite, incluindo o `Origin: null` opaco;
+- não há `Origin`, e o `Sec-Fetch-Site` diz `cross-site` ou `same-site`.
+
+Uma requisição sem nenhum dos dois cabeçalhos não vem de um navegador, e é executada. O host da própria app é o `Host` da requisição, ou o primeiro `X-Forwarded-Host` que um proxy define. Comparam-se só o host e a porta, não o esquema, então uma app atrás de um proxy que termina o TLS não precisa de configuração.
+
+Uma página servida de outro domínio que não o das suas ações lista essa origem, no `appsettings.json`:
+
+```json
+{
+  "EQuantic": {
+    "ServerActions": {
+      "AllowedOrigins": [ "https://admin.example.com" ]
+    }
+  }
+}
+```
+
+ou no `Program.cs`:
+
+```csharp
+builder.Services.AddUI(options => options.AllowServerActionOrigins("https://admin.example.com"));
+```
+
+Cada origem é `scheme://host[:port]`, sem caminho nem query. Uma que não seja impede a app de iniciar, nomeando o valor.
+
 ## 📡 Protocolo de comunicação
 
-A comunicação é feita via HTTP POST no endpoint reservado `/_equantic/action`.
+A comunicação é feita via HTTP POST no endpoint reservado `/api/_equantic/actions`.
 
 - **Payload**: contém o ID único da ação e a lista de argumentos serializados.
 - **Resposta**: devolve o objeto de resultado ou um erro estruturado.

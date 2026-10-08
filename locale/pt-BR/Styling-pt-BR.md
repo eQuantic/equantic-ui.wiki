@@ -57,6 +57,34 @@ Antes da 0.2.0-preview.60 isso renderizava no servidor e quebrava no browser dep
 (`withOpacity is not a function`), e um tipo do próprio app chamado `Color` era construído como o do
 vocabulário.
 
+### Uma curva que o componente cria roda no browser
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="[TwinIsData(" src="src/eQuantic.UI.Primitives/Theme/Tokens.cs" -->
+
+Um `Curve` também é dado simples no browser, `{ x1, y1, x2, y2 }`, onde quer que o browser encontre
+um: um preset, a curva de um papel de movimento, o easing de uma transição, uma curva que o
+componente cria, uma curva no estado de uma página. Por isso o código do componente que roda no
+browser lê e cria uma curva como o C#: `Curve.Standard.X1`, `Motion.Press.Curve`,
+`new Curve(0.2f, 0.9f, 0.3f, 1.25f)` como `Easing` de um `TransitionSpec`, `==`, `with`, uma
+desconstrução, e `$"{curve}"`, que escreve `Curve { X1 = 0.2, Y1 = 0, X2 = 0, Y2 = 1 }` como o .NET.
+
+```csharp
+var easing = new Curve(0.2f, 0.9f, 0.3f, 1.25f);
+var style = new BoxStyle
+{
+    Transition = new TransitionSpec(StyleChannels.Colors, 150) { Easing = easing },
+};
+```
+
+O avaliador fica no servidor e nos shells nativos. Uma transição na web é uma função de tempo do
+CSS, então o próprio browser avalia a curva, e um componente que chama `curve.Ease(t)` ou
+`CurveEvaluator.Ease(curve, t)` falha o build com `EQ2010`. Entregue a curva a um `TransitionSpec`,
+ou chame o avaliador de código de servidor.
+
+Antes da 0.2.0-preview.61 um preset era um array no browser e a curva de um papel de movimento era
+um nome, então um ponto lia `undefined`, `new Curve(…)` quebrava com "is not a constructor" depois da
+hidratação, e `curve.Ease(t)` compilava e quebrava.
+
 ### Um estado muda qualquer membro do estilo
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->

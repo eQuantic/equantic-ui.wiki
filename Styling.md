@@ -311,6 +311,10 @@ new BoxStyle
 `BorderSides.All` by default, so every box written before this renders byte for byte the same: a
 full border still emits the one-declaration shorthand and its single atomic class.
 
+A border is inside the box, and so is the child: the box keeps its child inside its padding and its
+border on the sides the border is drawn on, and a box that hugs its child counts both in its size,
+on both targets (Photon laid the child over the border until 0.2.0-preview.61).
+
 A state's border follows the same edges: a `Hover` with `BorderWidth = 2` on a box that draws its
 bottom edge thickens that edge alone, in the base's colour when the state names none. The web drew
 it on all four edges, and wrote nothing for a width alone (*since 0.2.0-preview.61*).

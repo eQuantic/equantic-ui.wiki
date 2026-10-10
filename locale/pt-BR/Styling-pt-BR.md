@@ -326,6 +326,10 @@ new BoxStyle
 `BorderSides.All` por padrão, então toda caixa escrita antes disso renderiza byte por byte igual: uma
 borda completa continua emitindo o atalho de uma declaração e a sua classe atômica única.
 
+A borda fica dentro da caixa, e o filho também: a caixa guarda o filho dentro do padding e da borda
+nos lados em que a borda é desenhada, e uma caixa que abraça o filho conta os dois no seu tamanho,
+nos dois alvos (o Photon punha o filho por cima da borda até a 0.2.0-preview.61).
+
 A borda de um estado segue as mesmas arestas: um `Hover` com `BorderWidth = 2` numa caixa que
 desenha a aresta de baixo engrossa só essa aresta, na cor da base quando o estado não nomeia
 nenhuma. A web a desenhava nas quatro arestas, e não escrevia nada para uma largura sozinha

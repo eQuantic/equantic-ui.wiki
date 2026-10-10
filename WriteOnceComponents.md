@@ -153,6 +153,13 @@ escape hatch `Text.StyleOverride` is. Inline code at 13.5 inside a 16 paragraph 
 run keeps the paragraph's line box: setting its own line-height would open a gap above and below,
 which is a line, not a run. *Since 0.2.0-preview.15.*
 
+A `Text` itself is never inline: on the web it is a block wherever it sits, with its own line box at
+the line height its type style says (*since 0.2.0-preview.61*). As an inline span inside a padded
+`Box` it sat on the box's line, whose strut is the page's body font, and a 10/15 label in a pill came
+out 26.5px tall where its parts add up to 21. As a block it takes the width its parent gives, as
+Flutter's `Text` does under a tight width, so its alignment reads across that width. A sentence is
+one `Text` with `Spans`: several `Text`s inside an `HtmlElement` take a line each.
+
 The SHAPE is universal: an Apple `NSAttributedString` carries a `.link` attribute on a range, an
 Android `Spannable` carries a `URLSpan`. An inline link is a run with an attribute everywhere, and
 cannot be a separate node, because a separate node is what breaks the line.

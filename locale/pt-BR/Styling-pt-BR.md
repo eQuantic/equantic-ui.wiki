@@ -57,6 +57,34 @@ Antes da 0.2.0-preview.60 isso renderizava no servidor e quebrava no browser dep
 (`withOpacity is not a function`), e um tipo do próprio app chamado `Color` era construído como o do
 vocabulário.
 
+### Uma curva que o componente cria roda no browser
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="[TwinIsData(" src="src/eQuantic.UI.Primitives/Theme/Tokens.cs" -->
+
+Um `Curve` também é dado simples no browser, `{ x1, y1, x2, y2 }`, onde quer que o browser encontre
+um: um preset, a curva de um papel de movimento, o easing de uma transição, uma curva que o
+componente cria, uma curva no estado de uma página. Por isso o código do componente que roda no
+browser lê e cria uma curva como o C#: `Curve.Standard.X1`, `Motion.Press.Curve`,
+`new Curve(0.2f, 0.9f, 0.3f, 1.25f)` como `Easing` de um `TransitionSpec`, `==`, `with`, uma
+desconstrução, e `$"{curve}"`, que escreve `Curve { X1 = 0.2, Y1 = 0, X2 = 0, Y2 = 1 }` como o .NET.
+
+```csharp
+var easing = new Curve(0.2f, 0.9f, 0.3f, 1.25f);
+var style = new BoxStyle
+{
+    Transition = new TransitionSpec(StyleChannels.Colors, 150) { Easing = easing },
+};
+```
+
+O avaliador fica no servidor e nos shells nativos. Uma transição na web é uma função de tempo do
+CSS, então o próprio browser avalia a curva, e um componente que chama `curve.Ease(t)` ou
+`CurveEvaluator.Ease(curve, t)` falha o build com `EQ2010`. Entregue a curva a um `TransitionSpec`,
+ou chame o avaliador de código de servidor.
+
+Antes da 0.2.0-preview.61 um preset era um array no browser e a curva de um papel de movimento era
+um nome, então um ponto lia `undefined`, `new Curve(…)` quebrava com "is not a constructor" depois da
+hidratação, e `curve.Ease(t)` compilava e quebrava.
+
 ### Um estado muda qualquer membro do estilo
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
@@ -155,6 +183,40 @@ ancestrais, onde o Photon pressiona só o controle que o ponteiro atingiu.
 O `Focus` mudou de sentido nesta release, do `:focus-visible` da própria caixa, que uma caixa nunca
 tem, para o foco do controle dela: um `Focus` escrito antes não valia nem na web nem no Photon, e
 agora vale.
+
+### Um cabeçalho sob o qual o conteúdo rola
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Pinned(header)
+{
+    Float = true,
+    ScrolledStyle = new StyleDiff
+    {
+        Background = theme.Surface,
+        Elevation = 2,                  // o scrolledUnderElevation do Flutter
+        BorderWidth = 1,
+        BorderColor = theme.Border,     // o fio ao longo da aresta de baixo do cabeçalho
+        BackdropBlur = 24,
+    },
+    Transition = new TransitionSpec(StyleChannels.Colors | StyleChannels.Shadow),
+}
+```
+
+Todo membro de `ScrolledStyle` se aplica, na web e no Photon, enquanto a superfície em que o
+cabeçalho se fixa tiver rolado além de `Pinned.ScrolledThreshold` (8dp). O diff é aplicado sobre
+`Pinned.ScrolledBase`: um cabeçalho não desenha nada próprio, e a borda dele é o fio ao longo da
+aresta de baixo, a aresta sob a qual o conteúdo rola. Sob a `Transition` do cabeçalho ele entra e sai
+deslizando nos dois alvos.
+
+A superfície é aquela em que o `position: sticky` se fixa: o `ScrollView` mais próximo em volta do
+cabeçalho, ou a página quando não há nenhum. Um cabeçalho dentro de um painel que rola segue o
+painel, não a janela. No Photon a página em si nunca rola, então um cabeçalho fora de todo
+`ScrollView` nunca fica rolado lá.
+
+Antes disso a web escrevia quatro dos sete membros e uma borda sozinha, então um `Elevation`, um
+`Gradient`, um `Transform` e as `Shadows` não faziam nada, e o Photon não desenhava nada disso.
 
 ### O que fica por cima
 
@@ -291,6 +353,15 @@ new BoxStyle
 
 `BorderSides.All` por padrão, então toda caixa escrita antes disso renderiza byte por byte igual: uma
 borda completa continua emitindo o atalho de uma declaração e a sua classe atômica única.
+
+A borda fica dentro da caixa, e o filho também: a caixa guarda o filho dentro do padding e da borda
+nos lados em que a borda é desenhada, e uma caixa que abraça o filho conta os dois no seu tamanho,
+nos dois alvos (o Photon punha o filho por cima da borda até a 0.2.0-preview.61).
+
+A borda de um estado segue as mesmas arestas: um `Hover` com `BorderWidth = 2` numa caixa que
+desenha a aresta de baixo engrossa só essa aresta, na cor da base quando o estado não nomeia
+nenhuma. A web a desenhava nas quatro arestas, e não escrevia nada para uma largura sozinha
+(*desde 0.2.0-preview.61*).
 
 Nenhuma dessas é um `Divider`. Um `Divider` é um irmão **entre** duas coisas; estas pertencem à
 própria caixa, e o único jeito de desenhar uma era um `Row` embrulhando um `Box` de um dp, o que é

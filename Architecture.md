@@ -313,8 +313,9 @@ async loadTodos() {
 
 `app.UseServerActions()` answers `POST /api/_equantic/actions`. Only methods marked `[ServerAction]`
 are callable — a whitelist, not a convention — and `[Authorize]` is enforced before the method runs.
-Payload size and argument types are validated; see [Security](Security). Real-time push is not part
-of the current release; Server Actions are request/response.
+Payload size and argument types are validated; see [Security](Security). A Server Action is
+request/response; what the server publishes while a page is open reaches it over
+[server events](ServerEvents).
 
 On the wire it is one POST per call, which is worth knowing when you read the network tab:
 

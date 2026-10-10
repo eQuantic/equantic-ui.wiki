@@ -30,7 +30,7 @@ listeners), `ScrollView` (+`Pinned`), `Overlay` (camada de viewport, flag `Modal
 Conteúdo: `Text` (papéis de tipo), `TextEntry`, `Icon` (curado + glifo de qualquer pack), `Image`,
 `Spinner`, [`Markdown`](Markdown-pt-BR) (um documento renderizado como o design system),
 [`Mermaid`](Mermaid-pt-BR) (diagramas desenhados por ele).
-Interação e movimento: `Pressable` (contrato de alvo ≥48dp), `Link` (âncoras reais no web, a costura
+Interação e movimento: `Pressable` (contrato de alvo ≥48dp sob um dedo, 24dp sob um ponteiro), `Link` (âncoras reais no web, a costura
 de navegação do host no nativo), `DragDismiss` (o gesto da folha), `LoopMotion`, `Presence`
 (movimento de entrada/saída).
 Mais os tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` em

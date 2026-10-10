@@ -64,7 +64,9 @@ hand-write:
   and the whole bundle failed to parse.
 - **Single evaluation**: a `JsTemplate` names what it computes (`{0} === {0}.normalize()`) and the
   writer binds a part used more than once exactly once — a plain name or literal is inlined, a
-  member read is not (a getter may count).
+  member read is not (a getter may count). A part inside a function the template defines is bound
+  too, a plain name included, since that function runs once per element: only a literal, `this` and
+  a lambda written in place stay inside, and so does a part that reads a name the function declares.
 - **Layout**: one statement per line, blocks indented (`JsLayout.Pretty`); `Compact` reproduces
   the former string world byte for byte, which is how each migration step is proven. A class has
   one layout rule — a blank line before a member with a body, fields contiguous — and a module is
@@ -147,15 +149,16 @@ Currently, the compiler supports a wide range of C# constructs:
   - **Partitioning**: `Skip` → `slice(n)`, `Take` → `slice(0, n)`
   - **Element**: `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]`
   - **Quantifiers**: `Any` → `some/length > 0`, `All` → `every`, `Contains` → `includes`
-  - **Aggregation**: `Count` → `length/filter().length`, `Sum` → `reduce((a,b) => a+b, 0)`, `Average` → `reduce()/length`, `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
+  - **Aggregation**: `Count` → `length/filter().length`, `Sum` → `reduce(($a, $b) => $a + $b, 0)`, `Average` → `reduce()/length`, `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
   - **Set Operations**:
     - `Concat(other)` → `[...source, ...other]` - Concatenate two sequences
     - `Union(other)` → `[...new Set([...source, ...other])]` - Unique elements from both sequences
-    - `Intersect(other)` → `[...new Set(source)].filter(x => other.includes(x))` - Common elements
-    - `Except(other)` → `[...new Set(source)].filter(x => !other.includes(x))` - Elements in source but not in other
+    - `Intersect(other)` → `[...new Set(source)].filter(($x) => other.includes($x))` - Common elements
+    - `Except(other)` → `[...new Set(source)].filter(($x) => !other.includes($x))` - Elements in source but not in other
+    - `other`, like every argument of a LINQ call that is not a lambda written in place, is evaluated once, in C#'s order, before the lowering runs: it ran once per element (*Since 0.2.0-preview.61*)
   - **Type Filtering**:
     - `Cast<T>()` → passthrough (JavaScript is dynamically typed)
-    - `OfType<T>()` → `filter(x => typeof x === 'type')` for primitives, `filter(x => x instanceof Type)` for objects
+    - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` for primitives, `filter(($x) => $x instanceof Type)` for objects
 - **Async/Await**: Mapping of `Task` to `Promise` and native `await` support.
 - **Modern C# Operators**: Support for modern C# operators and keywords
   - **Null-coalescing assignment**: `x ??= value` → `x ?? (x = value)` - Assign only if null/undefined
@@ -265,7 +268,13 @@ declares them, with the scope Roslyn gives them (*Since 0.2.0-preview.59*):
 
 A name JavaScript refuses, which C#'s verbatim escape allows (`@class`, `@new`, `@default`), becomes
 one legal name at its declaration and at every reference, whichever way it was bound: `class$`, with
-a `$` no C# name can hold.
+a `$` no C# name can hold. A label and a method's type parameter written that way take the same name,
+and a member or a `with` key is the name itself: `r.class`, `{ class: 5 }` (*Since 0.2.0-preview.61*).
+
+A local named like a global the emitted code reads (`crypto`, `undefined`, `Math`, `Number`, `console`)
+takes the same `$`, so the global stays visible to the code beside it, and every name the emitted code
+declares for itself starts with a `$`, so it never meets a local the code around it reads
+(*Since 0.2.0-preview.61*).
 
 ### Collections: capacity is not contents
 

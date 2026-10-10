@@ -224,9 +224,8 @@ Data an app hands in per frame:
 
 *Since 0.2.0-preview.61*. `CodeEditorController.Completion` is the editor's completion: the
 providers it asks, and the list while one is open, as a model a test drives with keystrokes and any
-host draws. The list itself is drawn by `CodeEditor` in the next slice
-([#297](https://github.com/eQuantic/equantic-ui/issues/297)); an IDE that draws its own reads
-`IsOpen`, `IsLoading`, `Items`, `Selected` and `Start`, and listens to `Changed`.
+host draws. `CodeEditor` draws the list ([below](#the-list-codeeditor-draws)); an IDE that draws
+its own reads `IsOpen`, `IsLoading`, `Items`, `Selected` and `Start`, and listens to `Changed`.
 
 ```csharp
 var editor = new CodeEditorController(source, CodeLanguages.CSharp);
@@ -235,8 +234,9 @@ editor.Completion.Providers.Add(new CodeKeywordCompletionProvider()); // the lan
 editor.Completion.Providers.Add(new CodeWordCompletionProvider());    // the words already in the file
 ```
 
-An editor starts with **no** provider, and with none no list opens and no key goes to one: a list
-nothing draws must never take Enter.
+A controller starts with **no** provider, and with none no list opens and no key goes to one: a
+list nothing draws must never take Enter. `CodeEditor` hands its controller the language's words and
+the document's unless it is told otherwise (`Completions`).
 
 `CodeWordCompletionProvider` answers before the keystroke returns, so it reads the lines nearest the
 caret first, and no more than 50,000 characters of them, the caret's own line around the caret: a word
@@ -310,6 +310,77 @@ A provider's failure is its own: one that throws, whose answer faults, or whose 
 throws when the list cancels it (a connection that dropped) is reported through `Failed`, and the list
 goes on with what the others offered. No keystroke fails for it. An `OperationCanceledException` is
 the request's own cancellation only when the list cancelled it, and the provider's failure otherwise.
+
+### The list `CodeEditor` draws
+
+*Since 0.2.0-preview.61*. While its completion shows a list, `CodeEditor` draws it at the word it
+completes, through the code surface and in the code's own coordinates, so the list moves with the code
+as the code scrolls.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    // What it completes from, in this order. Null, the default, is the language's words and the
+    // document's; an empty list is no completion at all.
+    Completions = [languageService, new CodeKeywordCompletionProvider(), new CodeWordCompletionProvider()],
+}
+```
+
+A read-only editor completes nothing, whatever it is given, and turning an editor read-only closes
+the list it shows and drops an answer still on its way. The editor hands the providers to its
+controller once, and again only when the list holds other providers (a list the parent changed in
+place included), so a parent that rebuilds with the same ones changes nothing, and a list already
+showing goes on with the providers it was asked of. It takes out only what it put in: a provider an
+app added to `Editor.Completion.Providers` itself stays beside them.
+
+- **Where it stands.** One line under the word, with its labels lined up with what was typed. When a
+  page of rows does not fit below inside the editor's viewport and fits above, it stands over the
+  line; when neither side holds a page, it takes the roomier one and shows as many rows as fit, never
+  fewer than one. Its right edge stays inside the viewport. An editor that hugs its code has the
+  code's height as its viewport, so a two-line editor shows a short list; a bounded editor's code fills
+  its viewport, so a short file in a tall pane has the pane's room.
+- **What a row says.** The rows are the code's own lines, the editor's line height in its code face:
+  the entry's kind as a letter, in the colour the code gives what it names, its label with what the
+  word matched in the accent colour, and its detail, muted. The selected entry is washed, and its
+  documentation shows under the list (over it, when the list stands above the line) once its
+  provider resolved it, as up to four lines of plain text. It takes the room the rows leave on that
+  side and no more, as many of its lines as fit or none: the rows never yield to it, so the list
+  does not jump as the selection moves between entries with and without documentation. A row longer
+  than the list cuts its detail first and its label after it, each ending in an ellipsis, counting
+  the cells the code's grid gives each character (a wide character or an emoji takes two) and never
+  cutting inside one, and its name for assistive technology keeps both whole.
+- **A page.** The list shows up to twelve rows and builds only those, the first following the
+  selection past either end. PageUp and PageDown step by the rows shown, and a mark on the right says
+  where the page is in the whole.
+- **A press** on a row accepts it, and the keyboard stays in the code (`Pressable.CanRequestFocus`).
+  A press on the list that no row takes moves no caret.
+- **Assistive technology.** On the web the list is the code input's listbox: while it shows, the input
+  says `aria-autocomplete="list"`, names the list in `aria-controls` and the
+  selected option in `aria-activedescendant`. On Photon the rows announce as options after the code
+  field, the selected one selected.
+
+| Letter | Kinds |
+|---|---|
+| `m` | method, function, constructor |
+| `v` | field, variable |
+| `p` | property |
+| `e` | event |
+| `C` `S` `I` `E` `T` `N` | class, struct, interface, enum, type parameter, module |
+| `c` | constant, enum member |
+| `#` | value, unit, colour |
+| `k` | keyword |
+| `s` | snippet |
+| `o` | operator |
+| `r` `f` `d` | reference, file, folder |
+| `a` | text (a word of the document) |
+
+Fenced, on purpose: a wheel over the list scrolls the code and not the list, which the arrows and the
+page keys walk; the documentation is plain text until the hover card renders Markdown; and on Photon
+the list stands one border's width off its web twin until a bordered box keeps its child inside the
+border ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), while a row's touch margin can take
+a press meant for the row above it ([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp of
+it under a finger, and 3dp under a pointer, whose target keeps a 24dp floor.
 
 ---
 
@@ -605,6 +676,11 @@ a fixed height is that many dp. Anything but an uncapped `Hug` is bounded, and a
 `MaxHeight` takes its place's height up to the cap. Without a bound there is no viewport and no
 window: every keystroke built every line, 100 to 213 ms per key on a 3000-line file.
 
+A bounded editor's code fills its viewport however short the file: a press under the last row puts the
+caret at the end of the document, as in any code editor, and a drag from there selects back to where
+it stops. A diff's fillers after its last line are rows too, and a press on one lands on that line at
+its column, as on any filler. *Since 0.2.0-preview.61*.
+
 `Fill` follows the layout rule: in a parent with no bound of its own, a page that scrolls for
 instance, it is as tall as the code, on both targets. Give it a place with a height.
 
@@ -801,6 +877,7 @@ behaviour the native host asserts is exercised on the web path too.
 | Comparing two texts: lines and words (`CodeDiffer`) | ✅ since 0.2.0-preview.59 |
 | The diff view: side by side and inline, folds, steps, editing, patches (`CodeDiff`) | ✅ since 0.2.0-preview.59 |
 | Completion: the session, its filter, its keys, the language's and the document's words (`CodeCompletion`) | ✅ since 0.2.0-preview.61 |
+| The completion list, at the word it completes (`CodeEditor.Completions`) | ✅ since 0.2.0-preview.61 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,

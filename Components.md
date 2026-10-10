@@ -519,7 +519,7 @@ as a CSS transform leaves it in the browser.
 
 `GridTrack.AutoFill(min)` is as many columns as fit tracks at least `min` wide, the grid's gap
 between them, sharing what is left: the card grid every handoff draws as
-`repeat(auto-fill, minmax(210px, 1fr))`, which the web writes verbatim.
+`repeat(auto-fill, minmax(210px, 1fr))`, which the web writes as `minmax(min(210px, 100%), 1fr)` so that a grid narrower than one track is one column of its own width rather than an overflow, as Photon draws it. The minimum is at least 1dp and the weight at least 1.
 
 ```csharp
 Grid([GridTrack.AutoFill(210)], gap: 10, width: SizeValue.Fill, children: [.. cards])

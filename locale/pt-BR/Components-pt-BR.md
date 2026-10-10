@@ -534,7 +534,7 @@ desenhado, como um transform CSS a deixa no browser.
 
 `GridTrack.AutoFill(min)` são tantas colunas quanto cabem trilhas de pelo menos `min` de largura, com
 o gap da grade entre elas, dividindo o que sobra: a grade de cards que todo handoff desenha como
-`repeat(auto-fill, minmax(210px, 1fr))`, que a web escreve literalmente.
+`repeat(auto-fill, minmax(210px, 1fr))`, que a web escreve como `minmax(min(210px, 100%), 1fr)` para que uma grade mais estreita que uma trilha seja uma coluna da própria largura em vez de transbordar, como o Photon desenha. O mínimo é de pelo menos 1dp e o peso de pelo menos 1.
 
 ```csharp
 Grid([GridTrack.AutoFill(210)], gap: 10, width: SizeValue.Fill, children: [.. cards])

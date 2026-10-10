@@ -225,9 +225,8 @@ Dados que um app entrega por frame:
 
 *Desde 0.2.0-preview.61*. `CodeEditorController.Completion` é a completion do editor: os provedores
 que ele consulta, e a lista enquanto uma está aberta, como um modelo que um teste dirige com teclas e
-que qualquer host desenha. A lista em si é desenhada pelo `CodeEditor` na próxima fatia
-([#297](https://github.com/eQuantic/equantic-ui/issues/297)); uma IDE que desenha a sua lê `IsOpen`,
-`IsLoading`, `Items`, `Selected` e `Start`, e escuta `Changed`.
+que qualquer host desenha. O `CodeEditor` desenha a lista ([abaixo](#a-lista-que-o-codeeditor-desenha));
+uma IDE que desenha a sua lê `IsOpen`, `IsLoading`, `Items`, `Selected` e `Start`, e escuta `Changed`.
 
 ```csharp
 var editor = new CodeEditorController(source, CodeLanguages.CSharp);
@@ -236,8 +235,9 @@ editor.Completion.Providers.Add(new CodeKeywordCompletionProvider()); // as pala
 editor.Completion.Providers.Add(new CodeWordCompletionProvider());    // as palavras que já estão no arquivo
 ```
 
-Um editor começa **sem** provedor, e sem nenhum nenhuma lista abre e nenhuma tecla vai para uma: uma
-lista que nada desenha nunca pode tomar o Enter.
+Um controller começa **sem** provedor, e sem nenhum nenhuma lista abre e nenhuma tecla vai para uma:
+uma lista que nada desenha nunca pode tomar o Enter. O `CodeEditor` entrega ao seu controller as
+palavras da linguagem e as do documento, a menos que lhe digam outra coisa (`Completions`).
 
 O `CodeWordCompletionProvider` responde antes de a tecla voltar, então lê primeiro as linhas mais
 perto do cursor, e não mais que 50.000 caracteres delas, a própria linha do cursor em volta do cursor:
@@ -312,6 +312,80 @@ A falha de um provedor é dele: um que lança exceção, cuja resposta falha, ou
 lança quando a lista o cancela (uma conexão que caiu) é reportado por `Failed`, e a lista segue com o
 que os outros ofereceram. Nenhuma tecla falha por causa dele. Uma `OperationCanceledException` é o
 cancelamento do próprio pedido só quando a lista o cancelou, e a falha do provedor nos outros casos.
+
+### A lista que o `CodeEditor` desenha
+
+*Desde 0.2.0-preview.61*. Enquanto a completion mostra uma lista, o `CodeEditor` a desenha na palavra
+que ela completa, pela superfície do código e nas coordenadas do próprio código, então a lista se move
+com o código quando o código rola.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    // De onde ele completa, nesta ordem. Null, o padrão, são as palavras da linguagem e as do
+    // documento; uma lista vazia é nenhuma completion.
+    Completions = [languageService, new CodeKeywordCompletionProvider(), new CodeWordCompletionProvider()],
+}
+```
+
+Um editor somente leitura não completa nada, seja o que for que lhe derem, e tornar um editor
+somente leitura fecha a lista que ele mostra e descarta uma resposta ainda a caminho. O editor
+entrega os provedores ao seu controller uma vez, e de novo só quando a lista traz outros provedores
+(inclusive uma lista que o pai mudou no lugar), então um pai que reconstrói com os mesmos não muda
+nada, e uma lista que já está aparecendo segue com os provedores a que foi pedida. Ele só tira o que
+pôs: um provedor que a app acrescentou ao próprio `Editor.Completion.Providers` fica ao lado deles.
+
+- **Onde ela fica.** Uma linha abaixo da palavra, com os rótulos alinhados com o que foi digitado.
+  Quando uma página de linhas não cabe abaixo dentro do viewport do editor e cabe acima, ela fica acima
+  da linha; quando nenhum dos lados comporta uma página, ela fica no lado com mais espaço e mostra
+  tantas linhas quantas couberem, nunca menos de uma. A borda direita fica dentro do viewport. Um
+  editor que abraça o código tem a altura do código como viewport, então um editor de duas linhas
+  mostra uma lista curta; o código de um editor limitado preenche o viewport, então um arquivo curto
+  num painel alto tem o espaço do painel.
+- **O que uma linha diz.** As linhas são as do próprio código, a altura de linha do editor na sua
+  fonte de código: o tipo da entrada como uma letra, na cor que o código dá ao que ela nomeia, o
+  rótulo com o que a palavra casou na cor de destaque, e o detalhe, esmaecido. A entrada selecionada
+  fica realçada, e a documentação dela aparece abaixo da lista (acima, quando a lista fica acima da
+  linha) assim que o provedor a resolve, em até quatro linhas de texto simples. Ela ocupa o espaço
+  que as linhas deixam desse lado e nada mais, tantas linhas dela quantas couberem ou nenhuma: as
+  linhas da lista nunca cedem a ela, então a lista não pula quando a seleção passa entre entradas
+  com e sem documentação. Uma linha mais longa que a lista corta primeiro o detalhe e depois o
+  rótulo, cada um terminando em reticências, contando as células que a grade do código dá a cada
+  caractere (um caractere largo ou um emoji ocupa duas) e nunca cortando dentro de um, e o nome dela
+  para a tecnologia assistiva guarda os dois inteiros.
+- **Uma página.** A lista mostra até doze linhas e constrói só essas, a primeira seguindo a seleção
+  quando ela passa de qualquer ponta. PageUp e PageDown andam pelas linhas mostradas, e uma marca à
+  direita diz onde a página está no todo.
+- **Um toque** numa linha a aceita, e o teclado fica no código (`Pressable.CanRequestFocus`). Um toque
+  na lista que nenhuma linha pega não move cursor nenhum.
+- **Tecnologia assistiva.** Na web a lista é o listbox do input do código: enquanto ela aparece, o
+  input diz `aria-autocomplete="list"`, nomeia a lista em `aria-controls` e a opção
+  selecionada em `aria-activedescendant`. No Photon as linhas são anunciadas como opções depois do
+  campo de código, a selecionada como selecionada.
+
+| Letra | Tipos |
+|---|---|
+| `m` | método, função, construtor |
+| `v` | campo, variável |
+| `p` | propriedade |
+| `e` | evento |
+| `C` `S` `I` `E` `T` `N` | classe, struct, interface, enum, parâmetro de tipo, módulo |
+| `c` | constante, membro de enum |
+| `#` | valor, unidade, cor |
+| `k` | palavra-chave |
+| `s` | snippet |
+| `o` | operador |
+| `r` `f` `d` | referência, arquivo, pasta |
+| `a` | texto (uma palavra do documento) |
+
+Cercado, de propósito: a roda do mouse sobre a lista rola o código e não a lista, que as setas e as
+teclas de página percorrem; a documentação é texto simples até o cartão de hover renderizar Markdown; e
+no Photon a lista fica à distância da largura de uma borda da sua gêmea da web até uma caixa com borda
+manter o filho dentro da borda ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), enquanto
+a margem de toque de uma linha pode pegar um toque destinado à linha acima dela
+([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp dela sob um dedo, e 3dp sob um
+ponteiro, cujo alvo guarda um piso de 24dp.
 
 ---
 
@@ -612,6 +686,12 @@ editor limitado com um `MaxHeight` pega a altura do lugar dele até o teto. Sem 
 nem janela: cada toque de tecla construía todas as linhas, de 100 a 213 ms por tecla num arquivo de
 3000 linhas.
 
+O código de um editor limitado preenche o viewport por mais curto que seja o arquivo: um toque abaixo
+da última fileira põe o cursor no fim do documento, como em qualquer editor de código, e um arrasto a
+partir dali seleciona de volta até onde ele para. Os preenchimentos de um diff depois da última linha
+também são fileiras, e um toque num deles cai nessa linha, na coluna dele, como em qualquer
+preenchimento. *Desde 0.2.0-preview.61*.
+
 O `Fill` segue a regra do layout: num pai sem limite próprio, uma página que rola por exemplo, ele é tão
 alto quanto o código, nos dois alvos. Dê a ele um lugar com altura.
 
@@ -812,6 +892,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | Comparar dois textos: linhas e palavras (`CodeDiffer`) | ✅ desde 0.2.0-preview.59 |
 | A vista de diff: lado a lado e em linha, dobras, passos, edição, patches (`CodeDiff`) | ✅ desde 0.2.0-preview.59 |
 | Completion: a sessão, o seu filtro, as suas teclas, as palavras da linguagem e do documento (`CodeCompletion`) | ✅ desde 0.2.0-preview.61 |
+| A lista de completion, na palavra que ela completa (`CodeEditor.Completions`) | ✅ desde 0.2.0-preview.61 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

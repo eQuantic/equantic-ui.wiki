@@ -62,6 +62,16 @@ Link("/scan", Icon(Icons.Home), label: "Home", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
+Um controle tocado enquanto o teclado fica onde está, o botão de uma barra de formatação ao lado do
+texto que ele formata ou uma linha de sugestões debaixo de um campo, diz isso com
+`canRequestFocus: false`: o toque roda, e o foco fica onde estava.
+
+```csharp
+Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
+```
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+
 ### Layout também é parâmetro
 
 Um contêiner que preenche o pai — o layout mais comum que existe — já não precisa de `new`:

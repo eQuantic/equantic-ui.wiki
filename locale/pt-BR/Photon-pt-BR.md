@@ -175,7 +175,7 @@ Uma caixa cuja altura foi DECIDIDA (fixa, preenchida ou limitada) a entrega ao f
 dois alvos. Esta é a regra que aposentou a família recorrente da "toolbar colada no topo da barra
 de altura fixa", em que toda Row dentro de um Box de 64dp precisava de um `Height = Fill` manual
 para alcançar o fundo da própria barra.
-- **flex-shrink com piso de min-content**: uma linha que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha), exceto um `Flexible` de peso zero, cujo mínimo é zero como o `min-width: 0` da web o faz: ele devolve espaço além do min-content do filho, e um filho de largura fixa transborda dele. O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada.
+- **flex-shrink com piso de min-content**: uma Row que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha), exceto um `Flexible` de peso zero, cujo mínimo é zero como o `min-width: 0` da web o faz: ele devolve espaço além do min-content do filho, e um filho de largura fixa transborda dele. O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada. Uma Column de uma linha só ainda não encolhe os itens no Photon: o conteúdo passa do fim da coluna, onde um navegador o encolhe (um peso zero com base 540 depois de um fixo de 100, numa coluna de 400 de altura, fica com 300 lá e continua com 540 no Photon).
 - **Refluxo de Min/Max**: quando um limite muda a extensão de uma caixa, o filho dela se remede contra o tamanho final.
 
 ## Os shells: o Photon numa janela de verdade

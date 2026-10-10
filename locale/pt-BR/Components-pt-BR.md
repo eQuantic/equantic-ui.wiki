@@ -154,7 +154,10 @@ declara `aria-current="page"` (destino de navegação) e não `aria-selected` nu
 que caminha pertence ao contêiner, e até a `List` compô-la, uma linha `option` sairia da ordem de Tab
 sem nada para recolocá-la.
 
-**Interação por toque**: `PullToRefresh`, `SwipeableRow`.
+**Interação por toque**: `PullToRefresh`, `SwipeableRow`. Uma linha que descansa aberta guarda o
+transform que a sua própria caixa desenha, o do hover incluído: o deslocamento é o `translate`
+individual que o browser aplica junto com o `transform`, como o Photon compõe os dois, e um gesto
+que termina antes de abrir desliza de volta (*desde 0.2.0-preview.61*).
 
 **Código**: `CodeBlock` (só leitura) e `CodeEditor` (cursor, seleção, teclado). O modelo completo e as
 duas superfícies estão documentados na página do [Editor de código](CodeEditor-pt-BR).

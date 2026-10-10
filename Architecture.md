@@ -444,7 +444,8 @@ dotnet publish -c Release                  # a publishable app; Native AOT for P
 
 ```text
 1. You edit Counter.cs
-2. dotnet watch rebuilds; eqc emits Counter.js again
+2. the server, watching the app's .cs, runs eqc again and Counter.js is rewritten in place;
+   dotnet watch applies the same edit to the running server meanwhile
 3. the server pushes an event on /_equantic/hmr — server-sent events, with a heartbeat and reconnection
 4. the browser fetches the new module and MOUNTS the page again; the old server markup is not re-hydrated
 5. on Photon there is no step 3: the runtime applies the edit inside the running process,

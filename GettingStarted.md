@@ -54,8 +54,7 @@ MyApp/
   `Program.cs` and every component rebrands, server and client.
 - **Server data** goes through `[ServerAction]` methods, called from the browser as ordinary
   C# `await`s.
-- **Hot reload**: run with `dotnet watch` and save a file, and the browser updates with your page
-  state replayed.
+- **Hot reload**: run with `dotnet watch` and save a file, and the browser updates with your page.
 - The same component source realizes NATIVELY on the Photon engine (macOS/iOS/Android shells).
   See [Photon](Photon).
 

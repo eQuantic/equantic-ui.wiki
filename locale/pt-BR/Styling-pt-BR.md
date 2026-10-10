@@ -184,6 +184,40 @@ O `Focus` mudou de sentido nesta release, do `:focus-visible` da própria caixa,
 tem, para o foco do controle dela: um `Focus` escrito antes não valia nem na web nem no Photon, e
 agora vale.
 
+### Um cabeçalho sob o qual o conteúdo rola
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Pinned(header)
+{
+    Float = true,
+    ScrolledStyle = new StyleDiff
+    {
+        Background = theme.Surface,
+        Elevation = 2,                  // o scrolledUnderElevation do Flutter
+        BorderWidth = 1,
+        BorderColor = theme.Border,     // o fio ao longo da aresta de baixo do cabeçalho
+        BackdropBlur = 24,
+    },
+    Transition = new TransitionSpec(StyleChannels.Colors | StyleChannels.Shadow),
+}
+```
+
+Todo membro de `ScrolledStyle` se aplica, na web e no Photon, enquanto a superfície em que o
+cabeçalho se fixa tiver rolado além de `Pinned.ScrolledThreshold` (8dp). O diff é aplicado sobre
+`Pinned.ScrolledBase`: um cabeçalho não desenha nada próprio, e a borda dele é o fio ao longo da
+aresta de baixo, a aresta sob a qual o conteúdo rola. Sob a `Transition` do cabeçalho ele entra e sai
+deslizando nos dois alvos.
+
+A superfície é aquela em que o `position: sticky` se fixa: o `ScrollView` mais próximo em volta do
+cabeçalho, ou a página quando não há nenhum. Um cabeçalho dentro de um painel que rola segue o
+painel, não a janela. No Photon a página em si nunca rola, então um cabeçalho fora de todo
+`ScrollView` nunca fica rolado lá.
+
+Antes disso a web escrevia quatro dos sete membros e uma borda sozinha, então um `Elevation`, um
+`Gradient`, um `Transform` e as `Shadows` não faziam nada, e o Photon não desenhava nada disso.
+
 ### O que fica por cima
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->
@@ -319,6 +353,15 @@ new BoxStyle
 
 `BorderSides.All` por padrão, então toda caixa escrita antes disso renderiza byte por byte igual: uma
 borda completa continua emitindo o atalho de uma declaração e a sua classe atômica única.
+
+A borda fica dentro da caixa, e o filho também: a caixa guarda o filho dentro do padding e da borda
+nos lados em que a borda é desenhada, e uma caixa que abraça o filho conta os dois no seu tamanho,
+nos dois alvos (o Photon punha o filho por cima da borda até a 0.2.0-preview.61).
+
+A borda de um estado segue as mesmas arestas: um `Hover` com `BorderWidth = 2` numa caixa que
+desenha a aresta de baixo engrossa só essa aresta, na cor da base quando o estado não nomeia
+nenhuma. A web a desenhava nas quatro arestas, e não escrevia nada para uma largura sozinha
+(*desde 0.2.0-preview.61*).
 
 Nenhuma dessas é um `Divider`. Um `Divider` é um irmão **entre** duas coisas; estas pertencem à
 própria caixa, e o único jeito de desenhar uma era um `Row` embrulhando um `Box` de um dp, o que é

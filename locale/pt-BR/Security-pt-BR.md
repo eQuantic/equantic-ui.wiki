@@ -21,6 +21,39 @@ public async Task<bool> DeleteUser(Guid userId) {
 }
 ```
 
+## 🔒 Uma página que exige autorização
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="WithPageAuthorization" src="src/eQuantic.UI.Server" -->
+
+```csharp
+[Page("/backoffice/queue")]
+[Authorize(Policy = "Backoffice")]
+public sealed class VerificationQueuePage : StatefulComponent, IServerPrefetch { … }
+```
+
+Os mesmos `[Authorize]` e `[AllowAnonymous]` que uma Server Action recebe protegem uma página. A rota
+dela os leva como metadados do endpoint, como o `RequireAuthorization` faria, então a autorização do
+ASP.NET Core decide com os esquemas e as políticas que o app configurou (`AddAuthentication`,
+`AddAuthorization`):
+
+- um carregamento completo anônimo é desafiado pelo esquema padrão, o redirecionamento do OpenID
+  Connect para entrar, por exemplo;
+- um visitante autenticado sem a política recebe 403;
+- uma navegação cliente para a página recebe um 401 ou um 403 no lugar da página, e o roteador então
+  carrega a rota por inteiro, para que o desafio ou o 403 aconteça como em qualquer visita;
+- um pedido recusado nunca chega à página: o `IServerPrefetch` dela não roda, e nenhum dos seus
+  campos é escrito no HTML.
+
+`[Authorize]` sem política pede só um visitante autenticado. Sob uma `FallbackPolicy` do app inteiro,
+uma página marcada com `[AllowAnonymous]` (a página de entrada) continua servindo, e o runtime e os
+módulos de página de que ela precisa também. Um `[Authorize]` na classe protegia só as Server
+Actions da página; agora protege a página também.
+
+As páginas de 404 e de 500 que um app registra respondem à mesma pergunta antes de serem desenhadas
+no lugar de uma rota, como as rotas delas respondem: uma página que não declara requisito fica sob a
+`FallbackPolicy`, o pedido é o recurso da política, e uma página que o visitante não pode ver não é
+desenhada, nem o `IServerPrefetch` dela roda.
+
 ## 🛡️ Camadas de proteção
 
 ### 1. Autorização (RBAC)

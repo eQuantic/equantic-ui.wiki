@@ -79,7 +79,7 @@ A Server Action refuses a request that another site's page sends, before anythin
 - the `Origin` is neither the app's own host nor an origin the app allows, the opaque `Origin: null` included;
 - there is no `Origin`, and `Sec-Fetch-Site` says `cross-site` or `same-site`.
 
-A request with neither header is not a browser's, and runs. The app's own host is the request's `Host`: behind a proxy that rewrites it, `app.UseForwardedHeaders()` restores it from the proxies the app trusts, and a raw `X-Forwarded-Host` is never read. Only the host and the port are compared, not the scheme, so an app behind a proxy that ends TLS needs no setting.
+A request with neither header is not a browser's, and runs. The app's own host is the request's `Host`: behind a proxy that rewrites it, `app.UseForwardedHeaders()` restores it from the proxies the app trusts, and a raw `X-Forwarded-Host` is never read. The host and the port are compared, not the scheme, and a `Host` without a port stands for the origin's default one, so an app behind a proxy that ends TLS needs no setting.
 
 A page served from another domain than its actions lists that origin, in `appsettings.json`:
 

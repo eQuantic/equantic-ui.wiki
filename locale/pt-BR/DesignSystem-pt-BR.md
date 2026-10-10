@@ -47,12 +47,29 @@ margens invisíveis se sobreporiam umas às outras. Ele guarda um piso no lugar,
 `Touch.MinPointerTarget` (24dp), o mínimo que o WCAG 2.2 SC 2.5.8 pede de um alvo: os degraus
 Compact já passam dele e não crescem, e uma Checkbox ou um Radio sem rótulo, uma caixa de 20dp, é um
 alvo de 24 × 24. No web a folga fica por baixo do conteúdo do próprio controle, então um botão
-mantém o seu hover e um controle dentro de um Pressable mantém os seus próprios hits (*desde
+mantém o seu hover e um controle dentro de um Pressable mantém os seus próprios hits, também quando
+o filho do controle não desenha caixa própria (um `InView`, um `Adaptive`, uma `Image` clara e
+escura): as primeiras coisas abaixo dele que desenham uma são erguidas acima da folga (*desde
 0.2.0-preview.61*).
 
 Ela chega aos componentes por `ComponentContext.Density`, a mesma porta pela qual o tema chega,
 então nenhuma assinatura de `Build` mudou. Quem decide é o alvo: o shell do macOS diz `Compact`; o
 boot do web lê `(pointer: fine)`.
+
+### O servidor renderiza na densidade do browser
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="DENSITY_COOKIE" src="src/eQuantic.UI.Runtime" -->
+
+O servidor não vê o ponteiro, então o browser conta a ele: o runtime deixa a densidade que o seu
+ponteiro pede num cookie de sessão (`eq-density`), e todo pedido seguinte da sessão é montado nela,
+desde o primeiro byte. A página diz em que densidade foi montada, e a hidratação baixa nessa, então
+adota a marcação servida como ela é. No primeiro pedido de uma sessão o servidor ainda não sabe e
+monta `Comfortable`; sob um mouse a página inteira passa então a `Compact` de uma vez, logo depois da
+hidratação. Antes ela guardava a densidade servida até cada componente renderizar de novo, e uma
+página sob um mouse mostrava uma mistura das duas.
+
+O cookie guarda um fato de exibição sobre o aparelho e some quando o browser fecha; não há nada a
+configurar.
 
 > **A escada vive na camada de tokens, sempre.** Um componente nunca guarda uma cópia privada da
 > própria tabela de tamanhos, porque uma cópia não consegue seguir a densidade que o alvo pede.

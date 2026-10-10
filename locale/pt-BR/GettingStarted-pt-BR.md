@@ -55,8 +55,8 @@ MeuApp/
   `Program.cs` e todo componente se rebrandiza, servidor e cliente.
 - **Dados do servidor** passam por métodos `[ServerAction]`, chamados do browser como `await` C#
   comum.
-- **Hot reload**: rode com `dotnet watch`, salve um arquivo, e o browser atualiza com o estado da
-  sua página preservado.
+- **Hot reload**: rode com `dotnet watch`, salve um arquivo, e o browser atualiza com a sua página,
+  com o estado dela mantido.
 - O mesmo componente realiza NATIVAMENTE no engine Photon (shells macOS/iOS/Android). Veja
   [Photon](Photon-pt-BR).
 

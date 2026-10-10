@@ -408,11 +408,16 @@ Behaviors that make the circuit reliable:
   hydrating, because the SSR still comes from the server's running assembly, so adopting the old
   DOM would show the old pixels.
 - The page keeps its state: the fields its C# declares cross the reload and reach the new page
-  before it builds, each as the type it was at every depth (a `long` in a list, a dictionary's keys
-  and values, a `Point`), rebuilt the way the server's state is. A field the edit removed is left
-  behind, and one it added keeps its initializer. So does a field the reload cannot give back as it
-  was: one holding a NaN, a controller or a service, a sorted dictionary, a list of the app's own
-  records, or a type the edit changed.
+  before it builds, each exactly as the type it was at every depth (a `long` in a list, a
+  dictionary's keys and values, a `Point`, a record's own stores), rebuilt the way the server's state
+  is, and only into a field the new page still types the same way. The server's payload for the page
+  never writes over a field the reload decided. A field the edit removed is left behind, and one it
+  added keeps its initializer. So does a field the reload cannot give back exactly: one holding a NaN
+  or a negative zero, a controller or a service, a sorted dictionary, a list of the app's own
+  records, or a type the edit changed. A page that prefetches declares its fields' types to the
+  browser; on any other page a `long`, a date, a dictionary or a record crosses into a field whose
+  initializer is empty or null only where the page declares it, since nothing else says the edited
+  code still expects it.
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - The rebuild reads its output pipes concurrently and logs its duration.

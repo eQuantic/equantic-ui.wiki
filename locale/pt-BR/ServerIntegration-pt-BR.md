@@ -410,12 +410,17 @@ Comportamentos que tornam o circuito confiável:
   hidratar, porque o SSR ainda vem do assembly em execução do servidor, então adotar o DOM velho
   mostraria os pixels velhos.
 - A página mantém o estado: os campos que o C# dela declara atravessam o reload e chegam à página
-  nova antes de ela construir, cada um como o tipo que era em qualquer profundidade (um `long` numa
-  lista, as chaves e os valores de um dicionário, um `Point`), reconstruído como o estado que vem do
-  servidor. Um campo que a edição removeu fica para trás, e um que ela adicionou mantém o
-  inicializador. O mesmo vale para um campo que o reload não consegue devolver como era: um que guarda
-  um NaN, um controlador ou um serviço, um dicionário ordenado, uma lista de records do próprio app,
-  ou um tipo que a edição mudou.
+  nova antes de ela construir, cada um exatamente como o tipo que era em qualquer profundidade (um
+  `long` numa lista, as chaves e os valores de um dicionário, um `Point`, os stores de um record),
+  reconstruído como o estado que vem do servidor, e só num campo que a página nova ainda tipa do mesmo
+  jeito. O payload do servidor para a página nunca sobrescreve um campo que o reload decidiu. Um campo
+  que a edição removeu fica para trás, e um que ela adicionou mantém o inicializador. O mesmo vale para
+  um campo que o reload não consegue devolver exatamente: um que guarda um NaN ou um zero negativo, um
+  controlador ou um serviço, um dicionário ordenado, uma lista de records do próprio app, ou um tipo
+  que a edição mudou. Uma página que faz prefetch declara ao browser os tipos dos seus campos; em
+  qualquer outra página, um `long`, uma data, um dicionário ou um record só entra num campo cujo
+  inicializador é vazio ou nulo onde a página o declara, já que nada mais diz que o código editado
+  ainda o espera.
 - O canal SSE manda um comentário `: ping` a cada 20s para que proxies que derrubam conexões ociosas e
   o Kestrel mantenham a requisição estacionada viva; a reconexão do próprio `EventSource` do browser
   trata quedas transitórias.

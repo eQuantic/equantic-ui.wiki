@@ -150,7 +150,10 @@ individual tab stops, not one stop with ↑/↓ and Space. `ListItem.Selected` t
 stop belongs to the container, and until `List` composes it, an `option` row would leave the tab
 order with nothing to put it back.
 
-**Touch interaction**: `PullToRefresh`, `SwipeableRow`.
+**Touch interaction**: `PullToRefresh`, `SwipeableRow`. A row that rests open keeps the transform
+its own box draws, its hover's included: the offset is the individual `translate` the browser applies
+together with `transform`, as Photon composes the two, and a swipe that ends short of opening glides
+home (*since 0.2.0-preview.61*).
 
 **Code**: `CodeBlock` (read-only) and `CodeEditor` (caret, selection, keyboard). The full model
 and both surfaces are documented on the [Code Editor](CodeEditor) page.
@@ -495,6 +498,39 @@ Stack(children: [
 
 > A positioned child still takes no part in the stack's CONTENT size, or a corner badge
 > would grow the slab it sits on.
+
+### Placed by fraction, shifted by its own size
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->
+
+An edge is a point offset, a FRACTION of the stack, or both added; then `ShiftX` and `ShiftY` move
+the child by fractions of its OWN size (Flutter's `FractionalTranslation`). That is how something
+is placed on a box whose size the app never learns: a tooltip centred 16 above the point at 50% /
+25% of a map, whatever width the map ends up.
+
+```csharp
+Positioned(tooltip, top: -16, startFraction: 0.5f, topFraction: 0.25f, shiftX: -0.5f, shiftY: -1f)
+```
+
+The web writes `left: 50%; top: calc(25% - 16px); transform: translate(-50%, -100%)`. Photon
+places by the same arithmetic in its layout pass, so the hit region is where the child is drawn,
+as a CSS transform leaves it in the browser.
+
+## A grid that repeats a track as often as fits
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public static GridTrack AutoFill" src="src/eQuantic.UI.Primitives" -->
+
+`GridTrack.AutoFill(min)` is as many columns as fit tracks at least `min` wide, the grid's gap
+between them, sharing what is left: the card grid every handoff draws as
+`repeat(auto-fill, minmax(210px, 1fr))`, which the web writes as `minmax(min(210px, 100%), 1fr)` so that a grid narrower than one track is one column of its own width rather than an overflow, as Photon draws it. The minimum is at least 1dp and the weight at least 1.
+
+```csharp
+Grid([GridTrack.AutoFill(210)], gap: 10, width: SizeValue.Fill, children: [.. cards])
+```
+
+It is the grid's whole column list: beside another track it would need a solver to share the
+width, and the constructor refuses it with the reason. On a width the grid sizes from its own
+content there is nothing to divide, so it is one column at its minimum, as CSS answers there.
 
 ## Knowing when something is on screen
 

@@ -150,7 +150,10 @@ individual tab stops, not one stop with ↑/↓ and Space. `ListItem.Selected` t
 stop belongs to the container, and until `List` composes it, an `option` row would leave the tab
 order with nothing to put it back.
 
-**Touch interaction**: `PullToRefresh`, `SwipeableRow`.
+**Touch interaction**: `PullToRefresh`, `SwipeableRow`. A row that rests open keeps the transform
+its own box draws, its hover's included: the offset is the individual `translate` the browser applies
+together with `transform`, as Photon composes the two, and a swipe that ends short of opening glides
+home (*since 0.2.0-preview.61*).
 
 **Code**: `CodeBlock` (read-only) and `CodeEditor` (caret, selection, keyboard). The full model
 and both surfaces are documented on the [Code Editor](CodeEditor) page.

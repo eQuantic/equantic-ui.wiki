@@ -65,7 +65,9 @@ nunca deve escrever à mão:
   nua, e o bundle inteiro deixava de parsear.
 - **Avaliação única**: um `JsTemplate` diz o que computa (`{0} === {0}.normalize()`) e o escritor
   liga uma parte usada mais de uma vez exatamente uma vez — nome puro ou literal é inlined, leitura
-  de membro não (um getter pode contar).
+  de membro não (um getter pode contar). Uma parte dentro de uma função que o template define também
+  é ligada, nome puro incluído, porque essa função roda uma vez por elemento: só um literal, `this` e
+  uma lambda escrita no lugar ficam dentro, e também uma parte que lê um nome que a função declara.
 - **Layout**: um statement por linha, blocos indentados (`JsLayout.Pretty`); `Compact` reproduz o
   antigo mundo de string byte a byte, e é assim que cada passo da migração é provado. Uma classe tem
   uma regra só de layout — linha em branco antes de um membro com corpo, campos contíguos — e um
@@ -150,16 +152,17 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - **Particionamento**: `Skip` → `slice(n)`, `Take` → `slice(0, n)`
   - **Elemento**: `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]`
   - **Quantificadores**: `Any` → `some/length > 0`, `All` → `every`, `Contains` → `includes`
-  - **Agregação**: `Count` → `length/filter().length`, `Sum` → `reduce((a,b) => a+b, 0)`, `Average` → `reduce()/length`, `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
+  - **Agregação**: `Count` → `length/filter().length`, `Sum` → `reduce(($a, $b) => $a + $b, 0)`, `Average` → `reduce()/length`, `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
   - **Operações de conjunto**:
     - `Concat(other)` → `[...source, ...other]` - concatena duas sequências
     - `Union(other)` → `[...new Set([...source, ...other])]` - elementos únicos das duas sequências
-    - `Intersect(other)` → `[...new Set(source)].filter(x => other.includes(x))` - elementos em comum
-    - `Except(other)` → `[...new Set(source)].filter(x => !other.includes(x))` - elementos na origem mas não na outra
+    - `Intersect(other)` → `[...new Set(source)].filter(($x) => other.includes($x))` - elementos em comum
+    - `Except(other)` → `[...new Set(source)].filter(($x) => !other.includes($x))` - elementos na origem mas não na outra
+    - `other`, como todo argumento de uma chamada LINQ que não é uma lambda escrita no lugar, é avaliado uma vez, na ordem do C#, antes de o lowering rodar: rodava uma vez por elemento (*Desde 0.2.0-preview.61*)
   - **Comparadores**: um comparador passado a `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct` ou `ToHashSet` que pede o padrão (`EqualityComparer<T>.Default`, `null`, `StringComparer.Ordinal`) é descartado, já que o rebaixamento acha as chaves desse jeito, e qualquer outro faz a build falhar com EQ2007 (*Desde 0.2.0-preview.61*)
   - **Filtragem por tipo**:
     - `Cast<T>()` → repasse (o JavaScript tem tipagem dinâmica)
-    - `OfType<T>()` → `filter(x => typeof x === 'type')` para primitivos, `filter(x => x instanceof Type)` para objetos
+    - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` para primitivos, `filter(($x) => $x instanceof Type)` para objetos
 - **Async/await**: mapeamento de `Task` para `Promise` e suporte nativo a `await`.
 - **Operadores modernos do C#**: suporte aos operadores e palavras-chave modernos
   - **Atribuição null-coalescing**: `x ??= value` → `x ?? (x = value)` - atribui só se for nulo/indefinido
@@ -282,7 +285,14 @@ essa expressão os declara, com o escopo que o Roslyn dá a eles (*Desde 0.2.0-p
 
 Um nome que o JavaScript recusa e que o escape verbatim do C# permite (`@class`, `@new`, `@default`)
 vira um único nome legal na declaração e em toda referência, qualquer que seja a forma como foi
-ligado: `class$`, com um `$` que nenhum nome C# tem.
+ligado: `class$`, com um `$` que nenhum nome C# tem. Um label e o parâmetro de tipo de um método
+escritos assim recebem o mesmo nome, e um membro ou uma chave de `with` é o próprio nome: `r.class`,
+`{ class: 5 }` (*Desde 0.2.0-preview.61*).
+
+Um local com o nome de um global que o código emitido lê (`crypto`, `undefined`, `Math`, `Number`,
+`console`) recebe o mesmo `$`, então o global continua visível para o código ao lado, e todo nome que o
+código emitido declara para si começa com `$`, então nunca encontra um local que o código em volta lê
+(*Desde 0.2.0-preview.61*).
 
 ### Coleções: capacidade não é conteúdo
 

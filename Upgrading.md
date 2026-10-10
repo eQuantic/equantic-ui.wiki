@@ -30,6 +30,14 @@ A drawing's width can be a fill now. `drawing.Height` is the height you gave, 0 
 aspect decides it, and `drawing.HeightAt(width)` answers the height at a width. Construction is
 unchanged: `new Drawing(art, 240)` converts.
 
+### A filling child placed on one side fills to the other, on Photon too
+
+A `Positioned` child that fills an axis and is anchored on one side of a stack whose size is known
+now fills from that edge to the opposite one on Photon, as the web always drew it (`left: 100px;
+right: 0`): in a 400dp stack, `Start = 100` with a `SizeValue.Fill` box gives a box 300 wide at x 100,
+where Photon used to lay it out 400 wide and let it overhang. Nothing to change unless a native
+layout relied on the overhang.
+
 ---
 
 ## To 0.2.0-preview.60

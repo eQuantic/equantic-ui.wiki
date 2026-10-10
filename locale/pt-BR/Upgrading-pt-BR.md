@@ -30,6 +30,14 @@ A largura de um desenho agora pode ser um fill. `drawing.Height` é a altura que
 aspecto da arte a decide, e `drawing.HeightAt(width)` responde a altura numa largura. A construção não
 muda: `new Drawing(art, 240)` converte.
 
+### Um filho que preenche, ancorado de um lado, preenche até o outro, no Photon também
+
+Um filho `Positioned` que preenche um eixo e está ancorado de um lado de uma pilha de tamanho
+conhecido agora preenche dessa borda até a oposta no Photon, como a web sempre desenhou (`left: 100px;
+right: 0`): numa pilha de 400dp, `Start = 100` com uma caixa `SizeValue.Fill` dá uma caixa de 300 de
+largura em x 100, onde o Photon a punha com 400 e a deixava transbordar. Nada a mudar, a não ser que um
+layout nativo dependesse do transbordo.
+
 ---
 
 ## Para 0.2.0-preview.60

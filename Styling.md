@@ -53,6 +53,34 @@ Before 0.2.0-preview.60 these rendered on the server and threw in the browser on
 hydrated (`withOpacity is not a function`), and an app's own type named `Color` was built as the
 vocabulary's.
 
+### A curve a component makes runs in the browser
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="[TwinIsData(" src="src/eQuantic.UI.Primitives/Theme/Tokens.cs" -->
+
+A `Curve` is plain data in the browser too, `{ x1, y1, x2, y2 }`, wherever the browser meets one: a
+preset, a motion role's curve, a transition's easing, a curve a component makes, a curve in a page's
+state. So a component's browser-side code reads and makes a curve as C# does: `Curve.Standard.X1`,
+`Motion.Press.Curve`, `new Curve(0.2f, 0.9f, 0.3f, 1.25f)` as a `TransitionSpec`'s `Easing`, `==`,
+`with`, a deconstruction, and `$"{curve}"`, which prints `Curve { X1 = 0.2, Y1 = 0, X2 = 0, Y2 = 1 }`
+as .NET does.
+
+```csharp
+var easing = new Curve(0.2f, 0.9f, 0.3f, 1.25f);
+var style = new BoxStyle
+{
+    Transition = new TransitionSpec(StyleChannels.Colors, 150) { Easing = easing },
+};
+```
+
+The evaluator stays on the server and in the native shells. A web transition is a CSS timing
+function, so the browser evaluates the curve itself, and a component that calls `curve.Ease(t)` or
+`CurveEvaluator.Ease(curve, t)` fails the build with `EQ2010`. Hand the curve to a `TransitionSpec`,
+or call the evaluator from server code.
+
+Before 0.2.0-preview.61 a preset was an array in the browser and a motion role's curve a name, so a
+point read `undefined`, `new Curve(…)` threw "is not a constructor" once the page hydrated, and
+`curve.Ease(t)` built and threw.
+
 ### A state changes any member of the style
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
@@ -310,6 +338,10 @@ new BoxStyle
 
 `BorderSides.All` by default, so every box written before this renders byte for byte the same: a
 full border still emits the one-declaration shorthand and its single atomic class.
+
+A border is inside the box, and so is the child: the box keeps its child inside its padding and its
+border on the sides the border is drawn on, and a box that hugs its child counts both in its size,
+on both targets (Photon laid the child over the border until 0.2.0-preview.61).
 
 A state's border follows the same edges: a `Hover` with `BorderWidth = 2` on a box that draws its
 bottom edge thickens that edge alone, in the base's colour when the state names none. The web drew

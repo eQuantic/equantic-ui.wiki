@@ -107,7 +107,7 @@ Duas consequências que interessa conhecer ao usar:
   passam por uma função só de propósito: um link que se move no ecrã e não no teste de acerto é um
   link que deixa de funcionar.
 
-A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` invalida, os toques despacham para as regiões de hit (o de cima vence, o desabilitado engole; ≥48dp sob um dedo, o tamanho próprio do controle sob um ponteiro e nunca menos de 24dp, veja [Densidade](DesignSystem-pt-BR)). O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
+A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` invalida, os toques despacham para as regiões de hit: vence a caixa desenhada sob o ponto, e o alvo que um controle guarda além da caixa (≥48dp sob um dedo, pelo menos 24dp sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)) só responde onde nenhuma caixa ao lado está desenhada, ou na frente da caixa em que ele está, então uma lista de linhas baixas dá a cada linha os seus próprios toques; um controle desabilitado engole. Uma caixa transformada recebe o ponteiro onde é desenhada, uma rodada na sua forma, e um toque num campo, numa superfície de código, numa planilha ou num canvas desenhado em escala ou girado cai no cursor, na célula ou no ponto sob ele; uma scroll view desenhada em escala ou girada revela um controle focado e um cursor tão longe quanto revelaria sem transformação. Um campo de texto, uma superfície de código ou uma planilha só recebe toques onde está na tela dentro da scroll view que a mostra. O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
 
 #### Dedos nunca fazem hover, e o hover sobrevive à reconstrução
 
@@ -213,7 +213,9 @@ Duas consequências que vale enunciar, porque nenhuma é óbvia:
 As curvas agora são reais também. O `Curve` eram quatro pontos de controlo sem avaliador, então o
 store nativo usava um smoothstep para todas: o `Motion.Press` produzia o `cubic-bezier(.2,0,0,1)` do
 CSS na web e outra coisa no Photon — uma intenção autoral, dois movimentos. O solucionador faz o que
-os navegadores fazem, então uma curva nomeada significa o mesmo nos dois alvos.
+os navegadores fazem, então uma curva nomeada significa o mesmo nos dois alvos. O solucionador, o
+`CurveEvaluator`, é do host: na web uma transição é uma timing function do CSS, então o runtime não
+traz gêmeo dele, e um componente que o nomeie falha o build com `EQ2010` (*desde 0.2.0-preview.61*).
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
 

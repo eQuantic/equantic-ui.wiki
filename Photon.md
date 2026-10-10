@@ -106,7 +106,7 @@ Two consequences worth knowing when you use it:
   they go through one function on purpose: a link that moves on screen and not in the hit test is a
   link that stops working.
 
-Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions (topmost wins, disabled swallows; ≥48dp under a finger, the control's own size under a pointer and never less than 24dp, see [Density](DesignSystem)). The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
+Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions: the box drawn under the point wins, and the target a control keeps beyond its box (≥48dp under a finger, at least 24dp under a pointer, see [Density](DesignSystem)) answers only where no box beside it is drawn, or in front of the box it stands in, so a list of short rows gives each row its own presses; a disabled control swallows. A transformed box takes the pointer where it is drawn, a rotated one in its shape, and a press on a field, a code surface, a sheet or a canvas drawn scaled or turned lands on the caret, the cell or the point under it; a scroll view drawn scaled or turned reveals a focused control and a caret as far as it would untransformed. A text field, a code surface or a sheet takes presses only where it is on screen inside the scroll view showing it. The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
 
 #### Fingers never hover, and hover survives the rebuild
 
@@ -210,7 +210,9 @@ Two consequences worth stating, because neither is obvious:
 The curves are real now too. `Curve` was four control points with no evaluator, so the native store
 stood in a smoothstep for every one of them: `Motion.Press` produced CSS's `cubic-bezier(.2,0,0,1)`
 on the web and something else on Photon — one authored intent, two motions. The solver does what
-browsers do, so a named curve means the same thing on both targets.
+browsers do, so a named curve means the same thing on both targets. The solver, `CurveEvaluator`, is
+the host's: on the web a transition is a CSS timing function, so the runtime ships no twin of it, and
+a component that names it fails the build with `EQ2010` (*since 0.2.0-preview.61*).
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
 

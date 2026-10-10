@@ -396,9 +396,11 @@ builder.Services.AddUI(options =>
 
 ## Hot reload (web)
 
-On in Development (or forced with `options.HotReload = true`): the server watches the app's `*.cs`,
-re-runs the SDK's own eqc target on a save, and tells every connected browser to refresh over SSE
-(`/_equantic/hmr`). ~5s from save to pixels with a warm MSBuild.
+On in Development and under `dotnet watch`, whatever the environment (an app run with no launch
+profile is a Production one); `options.HotReload` set to `true` or `false` decides instead. The server
+watches the app's `*.cs`, re-runs the SDK's own eqc target on a save, and tells every connected browser
+to refresh over SSE (`/_equantic/hmr`). A page listens exactly when its server streams: the server
+says so in the page's configuration. ~5s from save to pixels with a warm MSBuild.
 
 Behaviors that make the circuit reliable:
 
@@ -408,6 +410,13 @@ Behaviors that make the circuit reliable:
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - The rebuild reads its output pipes concurrently and logs its duration.
+- eqc rewrites its output in place, and removes what it stopped writing only after it wrote the rest,
+  and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
+  ignores: a rebuild neither leaves the page without its modules nor adds a file `dotnet watch` would
+  stop on.
+- Stopping the app stops a rebuild still running and ends every stream, so a restart (the one
+  `dotnet watch` makes after an edit hot reload cannot apply) neither leaves eqc writing beside the
+  next build nor waits on an open tab.
 
 Scope: this pipeline refreshes the CLIENT, while the server's own C# (server actions, SSR bodies)
 runs the loaded assembly. For server-side edits, run under `dotnet watch run`: .NET hot reload

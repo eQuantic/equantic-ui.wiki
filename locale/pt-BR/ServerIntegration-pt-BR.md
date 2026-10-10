@@ -397,9 +397,12 @@ builder.Services.AddUI(options =>
 
 ## Hot reload (web)
 
-Ligado em Development (ou forçado com `options.HotReload = true`): o servidor observa os `*.cs` do
-app, roda de novo o próprio target eqc do SDK ao salvar, e manda todo browser conectado atualizar por
-SSE (`/_equantic/hmr`). ~5s de salvar até os pixels com um MSBuild quente.
+Ligado em Development e sob o `dotnet watch`, qualquer que seja o ambiente (um app rodado sem perfil de
+lançamento é um app de Production); `options.HotReload` com `true` ou `false` decide no lugar. O
+servidor observa os `*.cs` do app, roda de novo o próprio target eqc do SDK ao salvar, e manda todo
+browser conectado atualizar por SSE (`/_equantic/hmr`). A página escuta exatamente quando o servidor
+dela transmite: o servidor diz isso na configuração da página. ~5s de salvar até os pixels com um
+MSBuild quente.
 
 Comportamentos que tornam o circuito confiável:
 
@@ -410,6 +413,13 @@ Comportamentos que tornam o circuito confiável:
   o Kestrel mantenham a requisição estacionada viva; a reconexão do próprio `EventSource` do browser
   trata quedas transitórias.
 - A reconstrução lê os pipes de saída dela concorrentemente e loga a duração.
+- O eqc reescreve a saída no lugar, e remove o que deixou de escrever só depois de escrever o resto, e
+  `wwwroot/_equantic` é declarada como saída de build (`DefaultItemExcludes`), que o `dotnet watch`
+  ignora: uma reconstrução nem deixa a página sem os módulos, nem adiciona um arquivo em que o
+  `dotnet watch` pararia.
+- Parar o app para uma reconstrução ainda em curso e encerra todo stream, então um reinício (o que o
+  `dotnet watch` faz depois de uma edição que o hot reload não consegue aplicar) nem deixa o eqc
+  escrevendo ao lado do build seguinte, nem espera por uma aba aberta.
 
 Escopo: este pipeline atualiza o CLIENTE, enquanto o C# do próprio servidor (server actions, corpos de
 SSR) roda o assembly carregado. Para edições no servidor, rode sob `dotnet watch run`: o hot reload do

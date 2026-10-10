@@ -116,7 +116,9 @@ GET /_equantic/image?url=<caminho>&w=<largura>&q=<qualidade>
 O formato da resposta é negociado a partir do cabeçalho `Accept` contra os `Formats`, com um
 fallback que o browser sempre consegue ler. Um miss redimensiona, converte e grava o resultado em
 `CacheDirectory`; um hit serve os bytes do cache com `Cache-Control: public, max-age=<CacheTtlSeconds>`.
-Uma fonte maior que `MaxSourceSize` é recusada em vez de decodificada.
+Uma fonte maior que `MaxSourceSize` é recusada em vez de decodificada, venha de onde vier: o
+otimizador e o gerador de placeholder param de ler no limite, então um stream aberto por quem chama
+segue o mesmo limite de um arquivo em `wwwroot`.
 
 ### O que ele lê, e o que volta
 
@@ -145,14 +147,17 @@ então não há nada para instalar nem chave de licença para configurar.
 | `Formats` | `image/webp` | Formatos de saída, melhor primeiro: `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | O que a resposta diz ao browser. |
 | `CacheDirectory` | `obj/eQuantic/image-cache` | Onde os resultados codificados ficam. |
-| `MaxSourceSize` | `10 MB` | Acima disso a requisição é recusada. |
+| `MaxSourceSize` | `10 MB` | Acima disso a fonte é recusada, lida pelo endpoint ou entregue por quem chama. |
 
 ## Placeholders desfocados
 
-O `BlurPlaceholderGenerator` transforma um stream ou um arquivo numa data URL base64 minúscula:
+O `BlurPlaceholderGenerator` transforma um stream ou um arquivo numa data URL base64 minúscula.
+Obtido dos serviços que o `UseImageOptimization` registra, ou injetado, ele não lê nenhuma fonte
+além do `MaxSourceSize` do app:
 
 ```csharp
-var placeholder = await new BlurPlaceholderGenerator().GenerateFromFileAsync("wwwroot/images/hero.jpg");
+var placeholders = app.Services.GetRequiredService<BlurPlaceholderGenerator>();
+var placeholder = await placeholders.GenerateFromFileAsync("wwwroot/images/hero.jpg");
 ```
 
 É um utilitário autônomo pelo mesmo motivo que o endpoint é: o vocabulário não tem propriedade de

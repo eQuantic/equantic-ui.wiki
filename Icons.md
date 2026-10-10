@@ -133,6 +133,19 @@ compile error when it is wrong, and `Drawing("mark.svg")` is a blank space at ru
 One number keeps the **artwork's own aspect** (an icon defaults to a square because that is what an
 icon is; a squashed logo is a wrong logo). Give both to letterbox or stretch deliberately.
 
+**At the width of its column.** The width is a `SizeValue`, so `SizeValue.Fill` takes the width
+the parent offers and the artwork's aspect decides the height: a map in a responsive column, which
+no number says for every window. The web writes `width: 100%` and `aspect-ratio`; Photon resolves
+the width as it resolves a canvas's and paints at the box it laid out. A height you give still wins.
+A fill on a width the parent sizes from its own content has nothing to fill and is zero wide, as a
+canvas is, and a drawing refuses `SizeValue.Hug`, since it has no content to hug.
+
+```csharp
+column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
+```
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
+
 **Tinting.** A shape the file left as `currentColor` is the artwork asking to be tinted, so pass
 `tint:` and it follows, while every shape that chose its own colour ignores it. On the web the word
 `currentColor` reaches the markup and the tint is set as CSS `color`, so the cascade can answer it;

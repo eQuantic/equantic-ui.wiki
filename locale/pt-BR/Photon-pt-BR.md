@@ -213,7 +213,9 @@ Duas consequências que vale enunciar, porque nenhuma é óbvia:
 As curvas agora são reais também. O `Curve` eram quatro pontos de controlo sem avaliador, então o
 store nativo usava um smoothstep para todas: o `Motion.Press` produzia o `cubic-bezier(.2,0,0,1)` do
 CSS na web e outra coisa no Photon — uma intenção autoral, dois movimentos. O solucionador faz o que
-os navegadores fazem, então uma curva nomeada significa o mesmo nos dois alvos.
+os navegadores fazem, então uma curva nomeada significa o mesmo nos dois alvos. O solucionador, o
+`CurveEvaluator`, é do host: na web uma transição é uma timing function do CSS, então o runtime não
+traz gêmeo dele, e um componente que o nomeie falha o build com `EQ2010` (*desde 0.2.0-preview.61*).
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
 

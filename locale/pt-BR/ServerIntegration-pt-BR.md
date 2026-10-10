@@ -397,19 +397,41 @@ builder.Services.AddUI(options =>
 
 ## Hot reload (web)
 
-Ligado em Development (ou forçado com `options.HotReload = true`): o servidor observa os `*.cs` do
-app, roda de novo o próprio target eqc do SDK ao salvar, e manda todo browser conectado atualizar por
-SSE (`/_equantic/hmr`). ~5s de salvar até os pixels com um MSBuild quente.
+Ligado em Development e sob o `dotnet watch`, qualquer que seja o ambiente (um app rodado sem perfil de
+lançamento é um app de Production); `options.HotReload` com `true` ou `false` decide no lugar. O
+servidor observa os `*.cs` do app, roda de novo o próprio target eqc do SDK ao salvar, e manda todo
+browser conectado atualizar por SSE (`/_equantic/hmr`). A página escuta exatamente quando o servidor
+dela transmite: o servidor diz isso na configuração da página. ~5s de salvar até os pixels com um
+MSBuild quente.
 
 Comportamentos que tornam o circuito confiável:
 
 - Um reload disparado pelo hot reload **MONTA** (renderiza no cliente com o código novo) em vez de
   hidratar, porque o SSR ainda vem do assembly em execução do servidor, então adotar o DOM velho
   mostraria os pixels velhos.
+- A página mantém o estado: os campos que o C# dela declara atravessam o reload e chegam à página
+  nova antes de ela construir, cada um exatamente como o tipo que era em qualquer profundidade (um
+  `long` numa lista, as chaves e os valores de um dicionário, um `Point`, os stores de um record),
+  reconstruído como o estado que vem do servidor, e só num campo que a página nova ainda tipa do mesmo
+  jeito. O payload do servidor para a página nunca sobrescreve um campo que o reload decidiu. Um campo
+  que a edição removeu fica para trás, e um que ela adicionou mantém o inicializador. O mesmo vale para
+  um campo que o reload não consegue devolver exatamente: um que guarda um NaN ou um zero negativo, um
+  controlador ou um serviço, um dicionário ordenado, uma lista de records do próprio app, ou um tipo
+  que a edição mudou. Uma página que faz prefetch declara ao browser os tipos dos seus campos; em
+  qualquer outra página, um `long`, uma data, um dicionário ou um record só entra num campo cujo
+  inicializador é vazio ou nulo onde a página o declara, já que nada mais diz que o código editado
+  ainda o espera.
 - O canal SSE manda um comentário `: ping` a cada 20s para que proxies que derrubam conexões ociosas e
   o Kestrel mantenham a requisição estacionada viva; a reconexão do próprio `EventSource` do browser
   trata quedas transitórias.
 - A reconstrução lê os pipes de saída dela concorrentemente e loga a duração.
+- O eqc reescreve a saída no lugar, e remove o que deixou de escrever só depois de escrever o resto, e
+  `wwwroot/_equantic` é declarada como saída de build (`DefaultItemExcludes`), que o `dotnet watch`
+  ignora: uma reconstrução nem deixa a página sem os módulos, nem adiciona um arquivo em que o
+  `dotnet watch` pararia.
+- Parar o app para uma reconstrução ainda em curso e encerra todo stream, então um reinício (o que o
+  `dotnet watch` faz depois de uma edição que o hot reload não consegue aplicar) nem deixa o eqc
+  escrevendo ao lado do build seguinte, nem espera por uma aba aberta.
 
 Escopo: este pipeline atualiza o CLIENTE, enquanto o C# do próprio servidor (server actions, corpos de
 SSR) roda o assembly carregado. Para edições no servidor, rode sob `dotnet watch run`: o hot reload do

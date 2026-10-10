@@ -298,10 +298,13 @@ código emitido declara para si começa com `$`, então nunca encontra um local 
 
 `new List<T>(x)` significa duas coisas opostas dependendo do que `x` é, e só o construtor resolvido
 consegue dizer qual: `new List<string>(other.Count)` é uma lista vazia dimensionada de antemão,
-`new List<string>(other)` é uma cópia. O primeiro emite `[]`, o segundo `[...other]`.
+`new List<string>(other)` é uma cópia. O primeiro emite um array vazio, o segundo `[...other]`.
 Com um inicializador de coleção, a lista é o que o construtor pôs nela, e depois cada elemento em
 ordem: `new List<string>(other) { "x" }` é `[...other, "x"]` e `new List<string>(8) { "x" }` é
-`["x"]`, escrita por extenso ou com o tipo do alvo (*Desde 0.2.0-preview.61*).
+`["x"]`, escrita por extenso ou com o tipo do alvo. Uma capacidade que não é uma constante que a
+lista aceita ainda é avaliada, antes dos elementos, e uma negativa é recusada como o construtor de
+`List<T>` a recusa: `new List<string>(Size()) { "x" }` é
+`($eq.collections.listCapacity(this.size()), ["x"])` (*Desde 0.2.0-preview.61*).
 
 ### Aritmética de char computa em unidades de código
 

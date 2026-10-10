@@ -295,10 +295,13 @@ declares for itself starts with a `$`, so it never meets a local the code around
 
 `new List<T>(x)` means two opposite things depending on what `x` is, and only the resolved
 constructor can say which: `new List<string>(other.Count)` is an empty list sized ahead,
-`new List<string>(other)` is a copy. The first emits `[]`, the second `[...other]`.
+`new List<string>(other)` is a copy. The first emits an empty array, the second `[...other]`.
 With a collection initializer, the list is what its constructor put in it, then each element in
 order: `new List<string>(other) { "x" }` is `[...other, "x"]` and `new List<string>(8) { "x" }` is
-`["x"]`, written out or target-typed (*Since 0.2.0-preview.61*).
+`["x"]`, written out or target-typed. A capacity that is not a constant the list takes is still
+evaluated, before the elements, and a negative one is refused as `List<T>`'s constructor refuses it:
+`new List<string>(Size()) { "x" }` is `($eq.collections.listCapacity(this.size()), ["x"])`
+(*Since 0.2.0-preview.61*).
 
 ### Char arithmetic computes on code units
 

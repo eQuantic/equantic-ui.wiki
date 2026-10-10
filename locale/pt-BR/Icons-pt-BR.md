@@ -137,6 +137,19 @@ erro de compilação quando está errado, e `Drawing("mark.svg")` é um espaço 
 Um número só mantém o **aspecto da própria arte** (um ícone assume quadrado porque é isso que um
 ícone é; um logo espremido é um logo errado). Dê os dois para letterbox ou esticar de propósito.
 
+**Na largura da coluna.** A largura é um `SizeValue`, então `SizeValue.Fill` toma a largura que o
+pai oferece e o aspecto da arte decide a altura: um mapa numa coluna responsiva, que nenhum número
+diz para toda janela. A web escreve `width: 100%` e `aspect-ratio`; o Photon resolve a largura como
+resolve a de um canvas e pinta na caixa que diagramou. Uma altura que você der continua vencendo.
+Um fill numa largura que o pai dimensiona pelo próprio conteúdo não tem o que preencher e fica com
+largura zero, como um canvas, e um desenho recusa `SizeValue.Hug`, já que não tem conteúdo para abraçar.
+
+```csharp
+column.Add(new Drawing(Vectors.Mark, SizeValue.Fill, label: "eQuantic"));
+```
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public Drawing(VectorDrawing artwork, SizeValue width" src="src/eQuantic.UI.Primitives" -->
+
 **Tingir.** Uma forma que o arquivo deixou como `currentColor` é a arte pedindo para ser tingida, então
 passe `tint:` e ela segue, enquanto toda forma que escolheu a própria cor ignora. Na web a palavra
 `currentColor` chega ao markup e o tint vai como `color` do CSS, então a cascata pode responder; no

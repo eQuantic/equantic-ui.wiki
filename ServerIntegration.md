@@ -396,18 +396,38 @@ builder.Services.AddUI(options =>
 
 ## Hot reload (web)
 
-On in Development (or forced with `options.HotReload = true`): the server watches the app's `*.cs`,
-re-runs the SDK's own eqc target on a save, and tells every connected browser to refresh over SSE
-(`/_equantic/hmr`). ~5s from save to pixels with a warm MSBuild.
+On in Development and under `dotnet watch`, whatever the environment (an app run with no launch
+profile is a Production one); `options.HotReload` set to `true` or `false` decides instead. The server
+watches the app's `*.cs`, re-runs the SDK's own eqc target on a save, and tells every connected browser
+to refresh over SSE (`/_equantic/hmr`). A page listens exactly when its server streams: the server
+says so in the page's configuration. ~5s from save to pixels with a warm MSBuild.
 
 Behaviors that make the circuit reliable:
 
 - A reload triggered by hot reload **MOUNTS** (renders client-side with the new code) instead of
   hydrating, because the SSR still comes from the server's running assembly, so adopting the old
   DOM would show the old pixels.
+- The page keeps its state: the fields its C# declares cross the reload and reach the new page
+  before it builds, each exactly as the type it was at every depth (a `long` in a list, a
+  dictionary's keys and values, a `Point`, a record's own stores), rebuilt the way the server's state
+  is, and only into a field the new page still types the same way. The server's payload for the page
+  never writes over a field the reload decided. A field the edit removed is left behind, and one it
+  added keeps its initializer. So does a field the reload cannot give back exactly: one holding a NaN
+  or a negative zero, a controller or a service, a sorted dictionary, a list of the app's own
+  records, or a type the edit changed. A page that prefetches declares its fields' types to the
+  browser; on any other page a `long`, a date, a dictionary or a record crosses into a field whose
+  initializer is empty or null only where the page declares it, since nothing else says the edited
+  code still expects it.
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - The rebuild reads its output pipes concurrently and logs its duration.
+- eqc rewrites its output in place, and removes what it stopped writing only after it wrote the rest,
+  and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
+  ignores: a rebuild neither leaves the page without its modules nor adds a file `dotnet watch` would
+  stop on.
+- Stopping the app stops a rebuild still running and ends every stream, so a restart (the one
+  `dotnet watch` makes after an edit hot reload cannot apply) neither leaves eqc writing beside the
+  next build nor waits on an open tab.
 
 Scope: this pipeline refreshes the CLIENT, while the server's own C# (server actions, SSR bodies)
 runs the loaded assembly. For server-side edits, run under `dotnet watch run`: .NET hot reload

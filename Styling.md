@@ -148,6 +148,38 @@ ancestors, where Photon presses only the control the pointer hit.
 has, to its control's focus: a `Focus` written before applied nowhere on the web and nowhere on
 Photon, and now applies.
 
+### A header the content scrolls under
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Pinned(header)
+{
+    Float = true,
+    ScrolledStyle = new StyleDiff
+    {
+        Background = theme.Surface,
+        Elevation = 2,                  // Flutter's scrolledUnderElevation
+        BorderWidth = 1,
+        BorderColor = theme.Border,     // the hairline along the header's bottom edge
+        BackdropBlur = 24,
+    },
+    Transition = new TransitionSpec(StyleChannels.Colors | StyleChannels.Shadow),
+}
+```
+
+Every member of `ScrolledStyle` applies, on the web and on Photon, while the surface the header pins
+to has scrolled past `Pinned.ScrolledThreshold` (8dp). The diff is laid over `Pinned.ScrolledBase`: a
+header draws nothing of its own, and its border is the hairline along its bottom edge, the edge the
+content scrolls under. Under the header's `Transition` it glides in and out on both targets.
+
+The surface is the one `position: sticky` pins to: the nearest `ScrollView` around the header, or the
+page when it is in none. A header inside a scrolling panel follows the panel, not the window. On
+Photon the page itself never scrolls, so a header outside every `ScrollView` is never scrolled there.
+
+Before this the web wrote four members of seven and a border alone, so an `Elevation`, a `Gradient`,
+a `Transform` and the `Shadows` did nothing, and Photon drew none of it.
+
 ### What is on top
 
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->
@@ -278,6 +310,10 @@ new BoxStyle
 
 `BorderSides.All` by default, so every box written before this renders byte for byte the same: a
 full border still emits the one-declaration shorthand and its single atomic class.
+
+A state's border follows the same edges: a `Hover` with `BorderWidth = 2` on a box that draws its
+bottom edge thickens that edge alone, in the base's colour when the state names none. The web drew
+it on all four edges, and wrote nothing for a width alone (*since 0.2.0-preview.61*).
 
 None of these is a `Divider`. A `Divider` is a sibling **between** two things; these belong to the
 box itself, and the only way to draw one was a `Row` wrapping a one-dp `Box`, which is a layout lie

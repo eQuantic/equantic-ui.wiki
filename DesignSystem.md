@@ -16,9 +16,17 @@ The design system behind the [write-once components](WriteOnceComponents): a com
 
 `Density` (`Comfortable` | `Compact`) is a property of the **target**, never of the call site: an app never asks for a smaller button on the Mac; the Mac asks for a denser app. It is Material's density and Apple's control size, and it is what keeps ONE tree honest on a phone and on a desktop.
 
-`Sizing.Height`, `PaddingX`, `LabelSize` and `HitTarget` resolve by it (Small 32→26, Medium 40→32, Large 48→40, XLarge 56→48), and so does the selection ladder (`SwitchWidth`/`SwitchHeight`/`SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Under a pointer the **hit target stops inflating**: the §08 minimum is a finger's contract, and on a toolbar of 26dp buttons those invisible margins would overlap each other. It keeps a floor instead, `Touch.MinPointerTarget` (24dp), the minimum WCAG 2.2 SC 2.5.8 asks of a target: the Compact rungs are past it and grow nothing, and a Checkbox or a Radio without a label, a 20dp box, is a 24 × 24 target. On the web the slop lies under the control's own content, so a button keeps its hover and a control inside a Pressable keeps its own hits (*since 0.2.0-preview.61*).
+`Sizing.Height`, `PaddingX`, `LabelSize` and `HitTarget` resolve by it (Small 32→26, Medium 40→32, Large 48→40, XLarge 56→48), and so does the selection ladder (`SwitchWidth`/`SwitchHeight`/`SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Under a pointer the **hit target stops inflating**: the §08 minimum is a finger's contract, and on a toolbar of 26dp buttons those invisible margins would overlap each other. It keeps a floor instead, `Touch.MinPointerTarget` (24dp), the minimum WCAG 2.2 SC 2.5.8 asks of a target: the Compact rungs are past it and grow nothing, and a Checkbox or a Radio without a label, a 20dp box, is a 24 × 24 target. On the web the slop lies under the control's own content, so a button keeps its hover and a control inside a Pressable keeps its own hits, also when the control's child draws no box of its own (an `InView`, an `Adaptive`, a light and dark `Image`): the first things under it that draw one are lifted above the slop (*since 0.2.0-preview.61*).
 
 It reaches components through `ComponentContext.Density`, the same door the theme comes through, so no `Build` signature changed. Who decides is the target: the macOS shell says `Compact`; the web boot reads `(pointer: fine)`.
+
+### The server renders at the browser's density
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="DENSITY_COOKIE" src="src/eQuantic.UI.Runtime" -->
+
+The server cannot see the pointer, so the browser tells it: the runtime leaves the density its pointer asks for in a session cookie (`eq-density`), and every later request of the session is built at it, from its first byte. The page says which density it was built at, and hydration lowers at that one, so it adopts the served markup as it is. On the first request of a session the server does not know yet and builds `Comfortable`; under a mouse the whole page then switches to `Compact` at once, right after hydration. It used to keep the served density until each component next re-rendered, and a page under a mouse showed a mix of both.
+
+The cookie holds a display fact about the device and goes when the browser closes; there is nothing to configure.
 
 > **The ladder lives in the token layer, always.** A component never keeps a private copy of its own size table, because a copy cannot follow the density the target asks for. `Sizing.Avatar(size)` and the selection rungs exist so a caller reads the same number the component draws.
 

@@ -186,6 +186,14 @@ de escape que `Text.StyleOverride` é. Código inline em 13,5 dentro de um pará
 run mantém a caixa de linha do parágrafo: definir a própria altura de linha abriria um vão acima e
 abaixo: isso é uma linha, não um run. *Desde 0.2.0-preview.15.*
 
+Um `Text` em si nunca é inline: na web ele é um bloco onde quer que esteja, com a própria caixa de
+linha na altura de linha que o seu estilo de tipo diz (*desde 0.2.0-preview.61*). Como um span inline
+dentro de um `Box` com padding ele ficava na linha da caixa, cujo strut é a fonte do corpo da
+página, e um rótulo 10/15 numa pílula saía com 26,5px de altura onde as partes somam 21. Como bloco
+ele pega a largura que o pai dá, como o `Text` do Flutter faz sob uma largura justa, então o
+alinhamento dele se lê ao longo dessa largura. Uma frase é um `Text` com `Spans`: vários `Text`s
+dentro de um `HtmlElement` ocupam uma linha cada.
+
 A FORMA é universal: um `NSAttributedString` da Apple carrega um atributo `.link` num intervalo, um
 `Spannable` do Android carrega um `URLSpan`. Um link inline é um run com um atributo em todo lugar, e
 não pode ser um nó separado, porque um nó separado é o que quebra a linha.

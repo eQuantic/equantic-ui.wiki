@@ -185,7 +185,9 @@ editor.SelectionChanged += range => { /* barra de status: Ln 12, Col 4 */ };
 
 O `Changed` carrega o `CodeEdit`: intervalo, texto removido, texto inserido, seleção de cada lado. Uma
 IDE assina **edições, não toques de tecla**, porque uma colagem e um refactor são edições que ninguém
-digitou.
+digitou. O texto inserido é o texto que o documento guarda, com as linhas quebradas onde o documento as
+quebra: uma colagem que tinha CR ou CRLF chega com LF, e o desfazer depois dela restaura o documento
+exatamente.
 
 ---
 
@@ -493,6 +495,9 @@ teclado ainda tem que conseguir sair dele. O Escape solta a armadilha, então o 
 adiante em vez de indentar, e qualquer outra tecla a arma de novo. O próprio Escape não é reivindicado,
 então continua significando o que significa em volta do editor (ele fecha o diálogo em que o editor
 está), e no Photon ele também tira o teclado do editor. Um editor somente leitura nunca fica com o Tab.
+Dentro de um diálogo é igual: o diálogo só cicla um Tab que o editor não pegou, então um editor em
+qualquer ponta de um diálogo continua indentando, e depois do Escape o próximo Tab segue como o diálogo
+cicla.
 
 **O texto vem da plataforma, nunca de uma tecla.** O que um toque de tecla produz é assunto da
 plataforma (uma tecla morta, um método de entrada, o AltGr num layout europeu, ditado, "á" a partir de

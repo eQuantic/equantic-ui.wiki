@@ -86,8 +86,11 @@ The pieces, mirroring the theme bridge shape for shape:
   FLATTENED against the .NET fallback chain at emit time: the server picks a file, it never merges.
 - **The server inlines the answer.** `UseRequestLocalization` (the APP wires negotiation, the SDK
   only reads what the middleware set) drives `<html lang>` and a `window.__EQ_CULTURE__ =
-  { name, formatName, strings }` shell slot; boot installs it BEFORE hydration, so the client
-  resolves exactly the strings the server rendered.
+  { name, formatName, format, strings }` shell slot; boot installs it BEFORE hydration, so the client
+  resolves exactly the strings the server rendered. `format` is the format culture's own
+  `NumberFormatInfo` and `DateTimeFormatInfo`, written from .NET on every page, whether or not the app
+  has a string to translate: the browser writes every number and date, and names every month of a
+  calendar, from it (*Since 0.2.0-preview.61*).
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
 
@@ -102,7 +105,8 @@ type exists, and a name is the one currency .NET, the web and both mobile platfo
 
 - **Web**: `setCulture` fetches the culture's catalog only when it is not already in memory,
   picking the file the way the SERVER picks it (exact → parents → neutral; the chain was
-  flattened at build, so the lookup stays flat), swaps it, and re-renders through the same
+  flattened at build, so the lookup stays flat), and the format culture's data from
+  `/_equantic/culture/{name}.json` (*Since 0.2.0-preview.61*), swaps them, and re-renders through the same
   scheduler `SetState` uses. State survives; only changed text is touched. The switch also
   outlives the page: the controller writes ASP.NET's **own** culture cookie, in ASP.NET's own
   format, so the next request arrives already translated.
@@ -131,21 +135,25 @@ custom digit and date pictures, and the bare `{0}` (which is NOT invariant in .N
 not in the browser either).
 
 The proof is the method: the pinned fixture is **generated from real .NET**
-(`value.ToString(spec, culture)`, three cultures chosen to disagree) and the transpiled runtime
-must reproduce it exactly. That direction caught every divergence at build time. Intl rounds
-midpoints away from zero where .NET banks them, so the formatter pre-rounds with the banker's
-helper; Intl's presets drop en-US's short date to a two-digit year, so each culture's **own
-patterns** travel in its catalog as `$`-facts beside the strings, with the ISO currency code
-(`Intl` demands a code, and no browser API derives one from a locale).
+(`value.ToString(spec, culture)`, seven cultures chosen to disagree) and the transpiled runtime
+must reproduce it byte for byte, a no-break space included. That direction caught every divergence
+at build time. `Intl` and .NET read different ICU builds and lay a number out by different tables:
+`Intl` wrote ar-EG's own digits where .NET writes ASCII ones, a no-break space where .NET's currency
+pattern has a plain one, and two digits for `N` where .NET reads three on ICU. So the browser draws
+every number and date from the culture's own `NumberFormatInfo` and `DateTimeFormatInfo`, which the
+server sends with the page, and `Intl` only lays out a culture switched to with no server to ask
+(*Since 0.2.0-preview.61*).
 
 What cannot agree is refused at build, never approximated: **EQ2100** rejects alignment and
 out-of-subset specifiers in a resx template; **EQ2101** holds every translation's placeholders
 against the neutral resx, so a pt-BR string asking for `{2}` where neutral has `{0}`/`{1}` fails
 the build instead of throwing for Brazilian readers only.
 
-Scope, stated plainly: the exact-agreement promise covers the cultures the app SHIPS. A culture
-negotiated at runtime with no authored catalog degrades to neutral strings and neutral (invariant)
-formats, deterministic and never browser-dependent.
+Scope, stated plainly: the exact-agreement promise for STRINGS covers the cultures the app ships,
+and a culture negotiated at runtime with no authored catalog degrades to the neutral strings. Its
+FORMATS are the request's culture's whatever catalogs exist, written from the data the server sends,
+deterministic and never browser-dependent; a page with no culture installed formats in the invariant
+culture (*Since 0.2.0-preview.61*).
 
 ### Two cultures in one window
 

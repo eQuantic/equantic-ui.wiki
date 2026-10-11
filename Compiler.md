@@ -93,6 +93,7 @@ Currently, the compiler supports a wide range of C# constructs:
 - **String Methods**: Instance methods (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) and static methods (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). A method given a `StringComparison` answers by it, through the runtime, and a search by a culture comparison fails the build (EQ1004): the browser has no culture-aware search (*Since 0.2.0-preview.60*)
 - **Number Methods**: `Parse` and `TryParse` on every numeric type (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), read by the runtime with .NET's grammar
 - **List Methods**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`
+- **List faces**: an element read or written through `IList<T>`, `IReadOnlyList<T>` or `IList` → `$eq.collections.item(list, i)` and `$eq.collections.setItem(list, i, value)`, its `Count` → `$eq.collections.count(list)`, and `ICollection<T>`'s own `Add` and `Clear` → `$eq.collections.add(collection, item)` and `$eq.collections.clear(collection)`. Each answers for whichever collection the face holds when it runs: an array by its subscript, the runtime's set, linked list or dictionary by its own members, and a type of your own by its indexer, its `Count`, its `Add` and its `Clear` (*Since 0.2.0-preview.61*)
 - **Array Static Methods**: Full support for Array static methods
   - `Array.Sort(array)` → `array.sort()` - Sort array in place
   - `Array.Sort(array, comparison)` → `array.sort(comparison)` - Sort with custom comparer
@@ -156,6 +157,7 @@ Currently, the compiler supports a wide range of C# constructs:
     - `Intersect(other)` → `[...new Set(source)].filter(($x) => other.includes($x))` - Common elements
     - `Except(other)` → `[...new Set(source)].filter(($x) => !other.includes($x))` - Elements in source but not in other
     - `other`, like every argument of a LINQ call that is not a lambda written in place, is evaluated once, in C#'s order, before the lowering runs: it ran once per element (*Since 0.2.0-preview.61*)
+  - **Comparers**: a comparer handed to `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct` or `ToHashSet` that asks for the default (`EqualityComparer<T>.Default`, `null`, `StringComparer.Ordinal`) is dropped, since the lowering already finds its keys that way, and any other fails the build with EQ2007 (*Since 0.2.0-preview.61*)
   - **Type Filtering**:
     - `Cast<T>()` → passthrough (JavaScript is dynamically typed)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` for primitives, `filter(($x) => $x instanceof Type)` for objects
@@ -228,6 +230,19 @@ is `slice(0, 0)`, which is empty. Anything but a positive literal after `^` ther
 length the way `Index.GetOffset` does. A `Range` stored as a VALUE is reported (EQ2004): nothing on
 the other side receives one, and indexing at the point of use is what it is for.
 
+A range over a type of your own with a `Length` (or a `Count`) and a `Slice(int start, int length)` is
+not an array's slice: C# lowers it to that `Slice`, which takes a start and a LENGTH where JavaScript's
+`slice` takes an end, and so does the twin (*Since 0.2.0-preview.61*):
+
+```csharp
+strip[1..3]    →  strip.slice(1, 3 - 1)
+```
+
+The receiver is read once, then the endpoints in the order they are written, then the `Length` or
+`Count`, read only where an endpoint counts from the end or the end is left open, as .NET reads them.
+A range handed to an indexer that takes the `Range` itself would hand it a `Range` value, and fails the
+build (EQ2004) for the same reason a stored one does.
+
 ### `out` and `ref`
 
 JavaScript has neither. A method that declares them returns an OBJECT (its own value under `$`,
@@ -280,7 +295,13 @@ declares for itself starts with a `$`, so it never meets a local the code around
 
 `new List<T>(x)` means two opposite things depending on what `x` is, and only the resolved
 constructor can say which: `new List<string>(other.Count)` is an empty list sized ahead,
-`new List<string>(other)` is a copy. The first emits `[]`, the second `[...other]`.
+`new List<string>(other)` is a copy. The first emits an empty array, the second `[...other]`.
+With a collection initializer, the list is what its constructor put in it, then each element in
+order: `new List<string>(other) { "x" }` is `[...other, "x"]` and `new List<string>(8) { "x" }` is
+`["x"]`, written out or target-typed. A capacity that is not a constant the list takes is still
+evaluated, before the elements, and a negative one is refused as `List<T>`'s constructor refuses it:
+`new List<string>(Size()) { "x" }` is `($eq.collections.listCapacity(this.size()), ["x"])`
+(*Since 0.2.0-preview.61*).
 
 ### Char arithmetic computes on code units
 

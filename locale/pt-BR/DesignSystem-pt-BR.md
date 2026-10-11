@@ -28,6 +28,19 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   mesma proporção (o `line-height` sem unidade do CSS), e `TypeStyle.OfSize(size, weight)` deriva
   uma no 1.25× tipográfico. Remendar só o tamanho deixa um glifo maior na caixa antiga, e é assim
   que uma descendente termina fora da linha dela.
+- **Um tamanho pode seguir a janela** (*desde 0.2.0-preview.61*):
+  `TypeStyle.WithFluidSize(min, percentOfWindow, max)` é o `clamp(34px, 4.2vw, 54px)` do CSS, um
+  título que cresce com a janela entre um piso e um teto em vez de saltar a cada classe de janela. A
+  web escreve o clamp e uma altura de linha sem unidade, o Photon resolve o tamanho pela janela
+  contra a qual faz o layout (`TypeStyle.AtWindow`), e um alvo que não conhece janela (um e-mail)
+  usa o teto, que é o que `Size` guarda. Um tamanho dado com `WithSize` volta a ser um tamanho em dp.
+  Vale para um parágrafo ou um papel: um `TextRun` só leva o tamanho do seu override, então uma run
+  fluida fica no teto, e uma run que deve crescer com a janela cresce com o seu parágrafo.
+
+  ```csharp
+  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
+  ```
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
   (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (whitelist §07 16/20/24/32;
   tamanhos arbitrários lançam), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra

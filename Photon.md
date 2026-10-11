@@ -212,6 +212,48 @@ deliver the back KEY instead, and so does Android 13, which reads the declaratio
 application, where .NET for Android has no attribute to write it. The shell routes the key to the
 same `Back()`, so one press is never handled twice.
 
+### The phone's keyboard
+
+Tapping a `TextEntry` (a `TextInput`, a `SearchField`), a code surface or a sheet on a phone opens the
+platform's keyboard, and the edit ending closes it. The app writes nothing for it: the field it already
+has is what the keyboard edits.
+
+A phone's keyboard edits a DOCUMENT rather than sending keys: it reads the text around the caret,
+replaces the word it autocorrected, marks the word it is suggesting for, takes a swipe or dictation.
+So the shells hand the host the field's whole new state, a `TextEditingValue` (the text, the selection
+and the composition, Flutter's names), through `PhotonHost.UpdateEditingValue`, and the app hears the
+new text once, through `OnChanged`, as typing does. The word being composed is IN the value and drawn
+underlined, so a search filters as the word is typed. An app that rewrites the value (a mask, a length
+cap) ends the composition, and the keyboard is told. `TextInputSession` keeps the two in step: after
+each frame it says whether the keyboard opens, starts over on another field, closes, or takes a value
+the app changed, and it never sends the keyboard back an edit the keyboard made. A code surface and a
+sheet keep their text to themselves and take the keyboard's keys and committed text, as on a desktop,
+so code is never autocorrected.
+
+The keyboard's area is `PhotonHost.ViewInsets`, Flutter's `MediaQuery.viewInsets`. The tree lays out
+above it, the safe area it covers counts once, and a frame laid out shorter than the last one (the
+keyboard rising, a rotation, a split screen) scrolls the field being edited into what is left. Where
+nothing scrolls (a form that does not fit what the keyboard leaves, a phone on its side), the screen
+is lifted until the field shows, as Android does for a window with nothing to scroll, and comes back
+down with the keyboard. A field inside a `ScrollView` is the scroll view's to bring into view, and one
+the person scrolls under the keyboard stays there, as in Flutter. Put a form in a `ScrollView` when
+its top must stay reachable while a field is edited.
+
+The keyboard's action key on a single line (Done) submits the field, as Enter does, and then puts
+the keyboard away with the edit.
+
+- **Android**: the surface view answers the keyboard with an input connection over a mirror of the
+  field, described to it: a field that hides what is typed is not learned or suggested, a single line
+  ends on the keyboard's Done key, and a code surface or a sheet is not a document. The first back
+  hides the keyboard and the field keeps its caret; a tap on it brings the keyboard back, and back
+  with the keyboard down ends the edit ([The system back](#the-system-back)).
+- **iOS**: an invisible text view at the caret takes the keyboard, so UIKit runs autocorrection,
+  suggestions, dictation and composition against it as it does for its own fields, and the candidate
+  bar appears at the field.
+- A hardware keyboard attached to a phone or a tablet reaches the host as on a desktop: arrows,
+  Tab, Escape and the app's shortcuts, and a dead key's accent combines with the next letter
+  (´ then a is á), which Android leaves to the editor and the shell does.
+
 ## Motion that means what it says
 
 A `BoxStyle.Transition` used to be a web-only glide: native SNAPPED to each new value, and said so
@@ -527,6 +569,9 @@ works now, and the traps that each cost a session:
   accessibility query times out. Build `-c Debug -p:EmbedAssembliesIntoApk=true` (otherwise the APK
   carries no assemblies), then `adb install -r` and `adb shell am start`. Configuration travels
   through an `@(AndroidEnvironment)` file (`Photon__MaxFrames=90`); `setprop debug.mono.env` does not.
+  What the on-screen keyboard and the shell say to each other is logged after
+  `adb shell setprop log.tag.PhotonInput DEBUG`, from the next edit on (`adb logcat -s PhotonInput`).
+  A field that hides what is typed shows only how long its text is there.
 
 ## Shaders: ONE normative Slang source
 
@@ -592,6 +637,9 @@ While a field holds the caret, the macOS shell hands key events to the PLATFORM'
   in any field to see `é` compose.
 - Scope: code surfaces compose blind. Commit works, but the editor's face renders no inline
   marked run.
+
+On a phone the composition is not held apart: the keyboard keeps it inside the field's text, and
+the host only marks it ([The phone's keyboard](#the-phones-keyboard)).
 
 ## Accessibility: the semantics tree
 

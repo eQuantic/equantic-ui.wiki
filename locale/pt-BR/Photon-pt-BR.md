@@ -214,6 +214,49 @@ Android 12 e anteriores entregam a TECLA de voltar, e o Android 13 também, porq
 na application, onde o .NET for Android não tem atributo para escrevê-la. O shell leva a tecla ao
 mesmo `Back()`, de modo que um toque nunca é tratado duas vezes.
 
+### O teclado do telefone
+
+Tocar num `TextEntry` (um `TextInput`, um `SearchField`), numa superfície de código ou numa planilha
+num telefone abre o teclado da plataforma, e o fim da edição o fecha. O app não escreve nada para isso:
+o campo que ele já tem é o que o teclado edita.
+
+O teclado de um telefone edita um DOCUMENTO em vez de mandar teclas: ele lê o texto em volta do cursor,
+troca a palavra que autocorrigiu, marca a palavra para a qual está sugerindo, recebe um deslize ou um
+ditado. Por isso os shells entregam ao host o novo estado inteiro do campo, um `TextEditingValue` (o
+texto, a seleção e a composição, com os nomes do Flutter), pelo `PhotonHost.UpdateEditingValue`, e o
+app ouve o texto novo uma vez, pelo `OnChanged`, como na digitação. A palavra sendo composta está NO
+valor e é desenhada sublinhada, então uma busca filtra enquanto a palavra é digitada. Um app que
+reescreve o valor (uma máscara, um limite de tamanho) encerra a composição, e o teclado é avisado. O
+`TextInputSession` mantém os dois em sincronia: depois de cada quadro ele diz se o teclado abre,
+recomeça em outro campo, fecha ou recebe um valor que o app mudou, e nunca devolve ao teclado uma
+edição que o próprio teclado fez. Uma superfície de código e uma planilha guardam o texto para si e
+recebem as teclas e o texto confirmado do teclado, como num desktop, então código nunca é
+autocorrigido.
+
+A área do teclado é o `PhotonHost.ViewInsets`, o `MediaQuery.viewInsets` do Flutter. A árvore é
+disposta acima dela, a área segura que ela cobre conta uma vez só, e um quadro disposto mais baixo que
+o anterior (o teclado subindo, uma rotação, uma tela dividida) rola o campo sendo editado para o que
+sobrou. Onde nada rola (um formulário que não cabe no que o teclado deixa, um telefone deitado), a tela
+sobe até o campo aparecer, como o Android faz com uma janela sem nada para rolar, e volta quando o
+teclado desce. Um campo dentro de um `ScrollView` é o `ScrollView` que traz à vista, e um campo que a
+pessoa rola para baixo do teclado fica lá, como no Flutter. Coloque um formulário num `ScrollView`
+quando o topo dele precisar continuar ao alcance durante a edição de um campo.
+
+A tecla de ação do teclado numa linha única (Concluído) envia o campo, como o Enter, e depois guarda o
+teclado junto com a edição.
+
+- **Android**: a surface view responde ao teclado com uma conexão de entrada sobre um espelho do campo,
+  descrito a ele: um campo que esconde o que é digitado não é aprendido nem sugerido, uma linha única
+  termina na tecla Concluído do teclado, e uma superfície de código ou uma planilha não é um documento.
+  O primeiro voltar esconde o teclado e o campo mantém o cursor; um toque nele traz o teclado de volta,
+  e o voltar com o teclado abaixado encerra a edição ([O voltar do sistema](#o-voltar-do-sistema)).
+- **iOS**: uma text view invisível no cursor recebe o teclado, então o UIKit roda a autocorreção, as
+  sugestões, o ditado e a composição sobre ela como faz com os próprios campos, e a barra de candidatos
+  aparece no campo.
+- Um teclado físico ligado a um telefone ou a um tablet chega ao host como num desktop: setas, Tab,
+  Escape e os atalhos do app, e o acento de uma tecla morta se junta à letra seguinte (´ e depois a
+  dá á), o que o Android deixa para o editor e o shell faz.
+
 ## Movimento que quer dizer o que diz
 
 Um `BoxStyle.Transition` era um deslize só-web: o nativo SALTAVA para cada valor novo, e dizia isso
@@ -535,6 +578,9 @@ receita manual até o W7 do Trilho W a dobrar para dentro do SDK como `dotnet bu
   acessibilidade expira. Construa `-c Debug -p:EmbedAssembliesIntoApk=true` (senão o APK não leva
   assemblies), depois `adb install -r` e `adb shell am start`. A configuração viaja por um ficheiro
   `@(AndroidEnvironment)` (`Photon__MaxFrames=90`); `setprop debug.mono.env` não funciona.
+  O que o teclado da tela e o shell dizem um ao outro vai para o log depois de
+  `adb shell setprop log.tag.PhotonInput DEBUG`, a partir da próxima edição (`adb logcat -s PhotonInput`).
+  Um campo que esconde o que se digita mostra ali só o tamanho do texto.
 
 ## Shaders: UMA fonte Slang normativa
 
@@ -603,6 +649,9 @@ sobreposição):
   vivo. Digite `option+e e` em qualquer campo para ver o `é` compor.
 - Escopo: superfícies de código compõem às cegas. O commit funciona, mas a face do editor não renderiza
   trecho marcado inline.
+
+Num telefone a composição não fica à parte: o teclado a mantém dentro do texto do campo, e o host só a
+marca ([O teclado do telefone](#o-teclado-do-telefone)).
 
 ## Acessibilidade: a árvore de semântica
 

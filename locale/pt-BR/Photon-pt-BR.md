@@ -186,6 +186,33 @@ utilizador fica a saber disso, e ligado para um self-test ou um portão de CI, o
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): o app fornece o `CreateApp` (sem `Main`); a apresentação vai pelo **Vulkan** (o backend Reference é o fallback).
 
+O host vive com a ACTIVITY, não com a superfície dela. O Android destrói a superfície toda vez que o
+app sai da tela (Home, outro app na frente, a tela apagando), e o shell então libera só o que
+apresentava nela: a swapchain, a janela, o backend. O app volta na tela em que estava, com o seu
+estado. Uma rotação, uma troca para o modo escuro, um teclado conectado ou uma mudança de densidade
+também não recriam a activity: o launcher gerado as declara como suas, e o host segue o novo tamanho,
+a nova paleta e a nova escala. A swapchain é refeita no novo tamanho da janela e declara as suas
+imagens em pé, para que o compositor as gire até o painel: um telefone girado com o app na frente
+mostra a mesma tela, desenhada do lado certo e preenchendo a janela.
+
+### O voltar do sistema
+
+O voltar da plataforma fecha o que está aberto. Toda camada que se dispensa já liga o Escape (um
+`Dialog` dispensável, um `BottomSheet`, um `Drawer`, um menu ou seletor aberto, o detalhe compacto
+de um `ListDetail`), e, sem nenhuma delas aberta, uma edição em andamento termina nele. O
+`PhotonHost.Back()` executa essa ligação, e o `PhotonHost.CanGoBack` diz se existe uma. Um anel de
+foco sozinho não toma o voltar: um telefone não o desenha, e um voltar que não mudasse nada visível
+pareceria um toque engolido.
+
+Um app que declara o voltar preditivo é consultado ANTES de o gesto terminar: o sistema desenha a
+tela inicial sob o dedo quando o app não se registrou para o voltar. Por isso o shell se registra só
+enquanto o `CanGoBack` é verdadeiro, relendo-o depois de cada quadro; sem nada aberto, o voltar é do
+sistema e sai do app, como em todo app Android. A activity de launcher gerada declara o voltar
+preditivo, então o app não escreve nada para isso, e o Android 14 em diante lê essa declaração. O
+Android 12 e anteriores entregam a TECLA de voltar, e o Android 13 também, porque só lê a declaração
+na application, onde o .NET for Android não tem atributo para escrevê-la. O shell leva a tecla ao
+mesmo `Back()`, de modo que um toque nunca é tratado duas vezes.
+
 ## Movimento que quer dizer o que diz
 
 Um `BoxStyle.Transition` era um deslize só-web: o nativo SALTAVA para cada valor novo, e dizia isso

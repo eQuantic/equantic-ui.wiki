@@ -129,10 +129,15 @@ os dois painéis estão visíveis, e um controle que te devolve para algo que vo
 como um layout adaptativo passa a parecer quebrado. O
 `dotnet new equantic-native --shell list-detail` escafolda exatamente a chamada acima.
 
-Cercas honestas, as duas sobre a troca de painel no compacto, que é uma navegação e não só um
-re-layout: o foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabulário
-ainda não tem um "foque esta subárvore" neutro de alvo), e o gesto de voltar da plataforma não está
-ligado ao `OnBack` (uma questão do host, por shell).
+O detalhe compacto responde ao VOLTAR: ele liga o Escape ao `OnBack`, a tecla com que um desktop
+fecha uma camada e a mesma para onde o shell Android do Photon manda o gesto de voltar
+([Photon](Photon-pt-BR#o-voltar-do-sistema)). Assim, num telefone o voltar sai do detalhe para a
+lista, e numa janela estreita do navegador o Escape faz o mesmo. Nada mais o liga: na largura, os dois
+painéis estão na tela, e com a lista na tela o voltar é do sistema, que sai do app.
+
+Uma cerca honesta, sobre a troca de painel no compacto, que é uma navegação e não só um re-layout: o
+foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabulário ainda não tem um
+"foque esta subárvore" neutro de alvo).
 
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (arrastar para dispensar), `Popover`, `Tooltip`
 (revelado por hover, só ponteiro, zero JS).

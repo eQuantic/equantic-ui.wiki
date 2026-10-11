@@ -125,10 +125,15 @@ filled by `Placeholder`. The back affordance is drawn on the compact pane ONLY: 
 visible, and a control returning you to something you can see is how an adaptive layout reads as
 broken. `dotnet new equantic-native --shell list-detail` scaffolds exactly the call above.
 
-Honest fences, both about the compact pane swap, which is a navigation and not just a re-layout:
+The compact detail answers BACK: it binds Escape to `OnBack`, the key a desktop closes a layer with
+and the one Photon's Android shell sends its back gesture to ([Photon](Photon#the-system-back)), so
+on a phone back leaves the detail for the list, and in a narrow browser window Escape does the same.
+Nothing else binds it: wide, both panes are on screen, and with the list on screen back is the
+system's, which leaves the app.
+
+One honest fence, about the compact pane swap, which is a navigation and not just a re-layout:
 keyboard focus stays where it was rather than moving into the pane that arrived (the vocabulary has
-no target-neutral "focus this subtree" yet), and the platform back gesture is not wired to `OnBack`
-(a host concern, per shell).
+no target-neutral "focus this subtree" yet).
 
 **Overlays**: `Dialog`, `Toast`, `BottomSheet` (drag-to-dismiss), `Popover`, `Tooltip`
 (hover-revealed, pointer-only, zero JS).

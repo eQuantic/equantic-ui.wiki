@@ -184,6 +184,32 @@ about it, and on for a self-test or a CI gate, where the opposite is true.
 
 **Android** (`eQuantic.UI.Native.Shell.Android`): the app provides `CreateApp` (no `Main`); presentation goes through **Vulkan** (the Reference backend is the fallback).
 
+The host lives with the ACTIVITY, not with its surface. Android destroys the surface every time the
+app leaves the screen (Home, another app in front, the screen turning off), and the shell then
+releases only what presented to it: the swapchain, the window, the backend. The app comes back on the
+screen it was on, with its state. A rotation, a dark-mode switch, a keyboard attached or a density
+change does not recreate the activity either: the generated launcher declares them as its own, and
+the host follows the new size, palette and scale. The swapchain is rebuilt at the window's new size
+and declares its images upright, so the compositor turns them to the panel: a phone turned with the
+app in front shows the same screen, drawn the right way up and filling the window.
+
+### The system back
+
+The platform's back closes what is open. Every layer that dismisses already binds Escape (a
+dismissible `Dialog`, a `BottomSheet`, a `Drawer`, an open menu or picker, a `ListDetail`'s compact
+detail), and with none of them open an edit in progress ends on it. `PhotonHost.Back()` runs that
+binding, and `PhotonHost.CanGoBack` says whether there is one. A focus ring alone takes no back: a
+phone does not draw one, and a back that changed nothing visible would read as a swallowed press.
+
+An app that declares predictive back is asked BEFORE the gesture ends: the system draws the home
+screen under the finger when the app has not registered for back. So the shell registers only while
+`CanGoBack` is true, re-reading it after every frame; with nothing open, back is the system's and
+leaves the app, as in every Android app. The generated launcher activity declares predictive back, so
+the app writes nothing for it, and Android 14 and later read that declaration. Android 12 and earlier
+deliver the back KEY instead, and so does Android 13, which reads the declaration only from the
+application, where .NET for Android has no attribute to write it. The shell routes the key to the
+same `Back()`, so one press is never handled twice.
+
 ## Motion that means what it says
 
 A `BoxStyle.Transition` used to be a web-only glide: native SNAPPED to each new value, and said so

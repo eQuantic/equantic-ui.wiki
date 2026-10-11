@@ -97,13 +97,29 @@ included: `Range(Start(), 3)` calls `Start` once, and `Repeat(new List<int>(), 3
 negative count, or a `Range` past `int.MaxValue`, throws .NET's `ArgumentOutOfRangeException`
 (*Since 0.2.0-preview.60*).
 
-A comparer handed to `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct` or `ToHashSet` passes the fence a
-collection's constructor passes. One that asks for the key type's default equality
+A comparer handed to `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct`, `ToHashSet` or `SequenceEqual`
+passes the fence a collection's constructor passes. One that asks for the key type's default equality
 (`EqualityComparer<T>.Default`, a null comparer, or `StringComparer.Ordinal` for a string) answers as
 the operator does without it, each selector in its parameter whether it is named or not, and any other,
 such as `StringComparer.OrdinalIgnoreCase`, fails the build with `EQ2007`. `ToDictionary` and `GroupBy`
 refused every comparer, `ToLookup` called one as an element selector and `Distinct` dropped whatever
-it was handed, before 0.2.0-preview.61 (*Since 0.2.0-preview.61*).
+it was handed, before 0.2.0-preview.61 (*Since 0.2.0-preview.61*). `SequenceEqual` answered its first
+sequence when it was handed a comparer, before 0.2.0-preview.62 (*Since 0.2.0-preview.62*).
+
+Each overload answers as its own .NET overload, each argument in the parameter it binds to, named or
+not. `FirstOrDefault(defaultValue)`, `LastOrDefault(defaultValue)` and `SingleOrDefault(defaultValue)`,
+with a predicate or without, answer the element when there is one, a null element included, and the
+value handed otherwise, and `SingleOrDefault` refuses a second element or a second match with .NET's
+`InvalidOperationException`. `Zip(second)` answers pairs and `Zip(second, third)`
+triples, read as `First`, `Second` and `Third` or deconstructed, as many as the shortest sequence holds.
+`Average` computes the mean in the element's type: an `int` or a `long` summed exactly in a long, an
+`OverflowException` past `long.MaxValue`, and divided as a double, a `float` mean rounded to a single, a `decimal` one as a decimal,
+a nullable over its values alone and null when it has none, and an empty sequence refused with an
+`InvalidOperationException` where the answer is not nullable. `SequenceEqual` compares by the element
+type's default equality: a `long` and a `decimal` by value, a record by its members, a class by its own
+`Equals` and by reference where it has none, an array by reference, and `NaN` equal to itself. Before 0.2.0-preview.62 a default value was called as a
+predicate, the third sequence of a `Zip` as a result selector, and a mean of longs threw a `TypeError`
+(*Since 0.2.0-preview.62*).
 
 ---
 

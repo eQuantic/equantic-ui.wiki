@@ -98,13 +98,31 @@ eles incluído: `Range(Start(), 3)` chama `Start` uma vez, e `Repeat(new List<in
 lista só. Uma contagem negativa, ou um `Range` além de `int.MaxValue`, lança a
 `ArgumentOutOfRangeException` do .NET (*Desde 0.2.0-preview.60*).
 
-Um comparador passado a `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct` ou `ToHashSet` passa pela
-cerca por que passa o construtor de uma coleção. Um que pede a igualdade padrão do tipo da chave
+Um comparador passado a `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct`, `ToHashSet` ou
+`SequenceEqual` passa pela cerca por que passa o construtor de uma coleção. Um que pede a igualdade padrão do tipo da chave
 (`EqualityComparer<T>.Default`, um comparador nulo, ou `StringComparer.Ordinal` para uma string)
 responde como o operador responde sem ele, cada seletor no seu parâmetro, nomeado ou não, e qualquer
 outro, como `StringComparer.OrdinalIgnoreCase`, faz a build falhar com `EQ2007`. `ToDictionary` e
 `GroupBy` recusavam todo comparador, `ToLookup` chamava um como seletor de elemento e `Distinct`
-descartava o que recebesse, antes da 0.2.0-preview.61 (*Desde 0.2.0-preview.61*).
+descartava o que recebesse, antes da 0.2.0-preview.61 (*Desde 0.2.0-preview.61*). `SequenceEqual`
+respondia a sua primeira sequência quando recebia um comparador, antes da 0.2.0-preview.62
+(*Desde 0.2.0-preview.62*).
+
+Cada sobrecarga responde como a sua própria sobrecarga do .NET, cada argumento no parâmetro a que se
+liga, nomeado ou não. `FirstOrDefault(defaultValue)`, `LastOrDefault(defaultValue)` e
+`SingleOrDefault(defaultValue)`, com predicado ou sem, respondem o elemento quando há um, um elemento
+nulo incluído, e o valor passado caso contrário, e `SingleOrDefault` recusa um segundo elemento ou uma
+segunda correspondência com a `InvalidOperationException` do .NET. `Zip(second)` responde pares e `Zip(second, third)` triplas,
+lidas como `First`, `Second` e `Third` ou desconstruídas, tantas quantas a sequência mais curta tiver.
+`Average` calcula a média no tipo do elemento: um `int` ou um `long` somado exatamente num long, uma
+`OverflowException` além de `long.MaxValue`, e dividido como double, uma média de `float` arredondada para single, uma de
+`decimal` como decimal, um anulável só sobre os seus valores e nulo quando não tem nenhum, e uma
+sequência vazia recusada com uma `InvalidOperationException` onde a resposta não é anulável.
+`SequenceEqual` compara pela igualdade padrão do tipo do elemento: um `long` e um `decimal` pelo valor,
+um record pelos seus membros, uma classe pelo seu próprio `Equals` e pela referência quando não tem um,
+um array pela referência, e `NaN` igual a si mesmo. Antes da
+0.2.0-preview.62 um valor padrão era chamado como predicado, a terceira sequência de um `Zip` como
+seletor de resultado, e uma média de longs lançava um `TypeError` (*Desde 0.2.0-preview.62*).
 
 ---
 

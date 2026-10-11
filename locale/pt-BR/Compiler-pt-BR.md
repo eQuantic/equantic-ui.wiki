@@ -150,16 +150,18 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - **Filtragem**: `Where` → `filter`, `Distinct` → `[...new Set()]`
   - **Ordenação**: `OrderBy/OrderByDescending` → `sort`, `Reverse` → `[...arr].reverse()`
   - **Particionamento**: `Skip` → `slice(n)`, `Take` → `slice(0, n)`
-  - **Elemento**: `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]`
+  - **Elemento**: `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]`; com um valor padrão, `FirstOrDefault`, `LastOrDefault` e `SingleOrDefault` → `$eq.linq.firstOrDefault`, `$eq.linq.lastOrDefault` e `$eq.linq.singleOrDefault`, que o respondem onde nada casa (*Desde 0.2.0-preview.62*)
   - **Quantificadores**: `Any` → `some/length > 0`, `All` → `every`, `Contains` → `includes`
-  - **Agregação**: `Count` → `length/filter().length`, `Sum` → `reduce(($a, $b) => $a + $b, 0)`, `Average` → `reduce()/length`, `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
+  - **Agregação**: `Count` → `length/filter().length`, `Sum` → `reduce(($a, $b) => $a + $b, 0)`, `Average` → `$eq.linq.average`, que calcula a média no tipo do elemento, um long, um float, um decimal ou um anulável (*Desde 0.2.0-preview.62*), `Min` → `Math.min(...)`, `Max` → `Math.max(...)`
   - **Operações de conjunto**:
     - `Concat(other)` → `[...source, ...other]` - concatena duas sequências
     - `Union(other)` → `[...new Set([...source, ...other])]` - elementos únicos das duas sequências
     - `Intersect(other)` → `[...new Set(source)].filter(($x) => other.includes($x))` - elementos em comum
     - `Except(other)` → `[...new Set(source)].filter(($x) => !other.includes($x))` - elementos na origem mas não na outra
     - `other`, como todo argumento de uma chamada LINQ que não é uma lambda escrita no lugar, é avaliado uma vez, na ordem do C#, antes de o lowering rodar: rodava uma vez por elemento (*Desde 0.2.0-preview.61*)
-  - **Comparadores**: um comparador passado a `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct` ou `ToHashSet` que pede o padrão (`EqualityComparer<T>.Default`, `null`, `StringComparer.Ordinal`) é descartado, já que o rebaixamento acha as chaves desse jeito, e qualquer outro faz a build falhar com EQ2007 (*Desde 0.2.0-preview.61*)
+  - **Pares**: `Zip(second)` e `Zip(second, third)` → `$eq.linq.zipTuples`, que responde os pares e as triplas que o .NET responde (*Desde 0.2.0-preview.62*)
+  - **Igualdade**: `SequenceEqual` → `$eq.linq.sequenceEqual`, que compara pela igualdade padrão do tipo do elemento (*Desde 0.2.0-preview.62*)
+  - **Comparadores**: um comparador passado a `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct`, `ToHashSet` ou `SequenceEqual` que pede o padrão (`EqualityComparer<T>.Default`, `null`, `StringComparer.Ordinal`) é descartado, já que o rebaixamento acha as chaves desse jeito, e qualquer outro faz a build falhar com EQ2007 (*Desde 0.2.0-preview.61*)
   - **Filtragem por tipo**:
     - `Cast<T>()` → repasse (o JavaScript tem tipagem dinâmica)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` para primitivos, `filter(($x) => $x instanceof Type)` para objetos

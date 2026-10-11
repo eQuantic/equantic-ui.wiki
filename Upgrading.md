@@ -15,9 +15,20 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.61
 
-**What got simpler.** A layout follows the box it lands in: a `Drawing` fills its column with
-`SizeValue.Fill`, a `Positioned` child is placed by fractions of its stack and shifted by fractions
-of itself, and `GridTrack.AutoFill(min)` repeats a track as often as fits.
+**What got simpler.** A component hears the server: it subscribes to a typed topic, any code on the
+server publishes to the same `ServerTopic<T>`, and the payload arrives as the C# type it was, over
+one connection per page ([Server events](ServerEvents)). A page requires its authorization with the
+`[Authorize]` a Server Action takes, and a Server Action refuses a request another site's page
+sends. A layout follows the box it lands in: a `Drawing` fills its column with `SizeValue.Fill`, a
+`Positioned` child is placed by fractions of its stack and shifted by fractions of itself, and
+`GridTrack.AutoFill(min)` repeats a track as often as fits. Type follows the window
+(`TypeStyle.WithFluidSize`), a control shows its press and its focus on every target
+(`BoxStyle.Pressed`), and a target under a pointer keeps a 24dp floor. The code editor completes as
+a word is typed. An edit under `dotnet watch` reaches the browser, and the page keeps its state. A
+number and a date print in the page's culture, from the format data .NET itself holds. And more of
+the C# a page runs in the browser answers what .NET answers: a class, a record and a struct are
+built and copied as C# builds and copies them, a nested class and an exception class of the app's
+cross, and a list, a set, an indexer and a null argument answer as .NET's.
 
 ### `Drawing.Width` is a `SizeValue`
 
@@ -37,6 +48,210 @@ now fills from that edge to the opposite one on Photon, as the web always drew i
 right: 0`): in a 400dp stack, `Start = 100` with a `SizeValue.Fill` box gives a box 300 wide at x 100,
 where Photon used to lay it out 400 wide and let it overhang. Nothing to change unless a native
 layout relied on the overhang.
+
+### `ServerActionHub` is gone
+
+```csharp
+public sealed class Notifier(IHubContext<ServerActionHub> hub)     // no longer compiles
+public sealed class Notifier(IServerEventPublisher events)
+```
+
+The hub, its route `/_equantic/hub` and the `AddSignalR()` call `AddUI` made are gone. What the hub
+was reached for is a capability now: declare a `ServerTopic<T>`, say who may hear it in
+`UseServerEvents`, and publish with `await events.PublishAsync(topic, payload)`
+([Server events](ServerEvents)). An app that maps SignalR hubs of its own calls
+`builder.Services.AddSignalR()` itself.
+
+### A Server Action refuses a request from another origin
+
+Not a compile error: a `403 Forbidden` where the action used to run. A page served from another
+domain than its actions lists that origin, in `Program.cs` or under
+`EQuantic:ServerActions:AllowedOrigins` in `appsettings.json`:
+
+```csharp
+builder.Services.AddUI(options => options.AllowServerActionOrigins("https://admin.example.com"));
+```
+
+The app's own host is the request's `Host`, so an app behind a proxy that rewrites it calls
+`app.UseForwardedHeaders()` with the proxies it trusts, or lists its public origin. A proxy that
+only ends TLS needs no setting, since the scheme is not compared. A request with neither an
+`Origin` nor a `Sec-Fetch-Site` header is not a browser's, and runs as before
+([Security](Security)).
+
+### A class-level `[Authorize]` guards the page too
+
+```csharp
+[Page("/orders")]
+[Authorize]                 // guarded the page's Server Actions, and guards the page now too
+public sealed class OrdersPage : StatefulComponent { … }
+```
+
+An anonymous visitor is challenged by the app's default scheme where the page used to render, and a
+signed-in one without the policy gets 403. A page that stays public while its actions are guarded
+carries the attribute on each action instead ([Security](Security)).
+
+### `EQ1009`: two constructors that take the same number of arguments
+
+```csharp
+public sealed class Coded
+{
+    public Coded(int code) { … }
+    public Coded(string text) { … }       // EQ1009
+}
+```
+
+A JavaScript class has one constructor, so a twin takes a branch per C# constructor on how many
+arguments arrived, and two that take one count cannot be told apart. Until now the twin kept one
+constructor, and a `new` that meant another ran it. Give one a count of arguments of its own, or
+say it with a static factory: `static Coded FromText(string text) => new(text.Length)`. It holds
+for every class, record and struct that reaches the browser. A record's copy constructor is not
+counted, nor is the `(SerializationInfo, StreamingContext)` one Visual Studio's exception template
+writes.
+
+### More that stops the build
+
+Forms that compiled and then answered wrongly in the browser, or failed there, stop the build now:
+
+- `EQ2014`: an exception built or tested where a type argument it carries is a type parameter
+  (`new Failed<T>()` in a generic method, `catch (Failed<T>)`, an exception class declared inside a
+  generic class). Build and test it where its type arguments are concrete.
+- `EQ2010`: an extension method of a `[ServerOnly]` class called on a value that crosses
+  (`curve.Ease(t)` is `CurveEvaluator.Ease(curve, t)`), and a type declared inside a `[ServerOnly]`
+  class or an attribute, however the page names it.
+- `EQ2007`: a comparer that changes equality handed to `ToDictionary`, `ToLookup`, `GroupBy` or
+  `Distinct`. Drop it, or normalize the keys on the way in. One that asks for the default passes.
+- `EQ2004`: a `System.Range` kept in a variable or handed to an indexer that takes the `Range`
+  itself, a method group over a .NET extension (`list.Any`), and a .NET collection's own
+  `GetEnumerator()` returned from yours (yield the items instead).
+- `EQ1007`: a second indexer in a type, a member on `Item` or `SetItem` beside one, and a type that
+  implements `IEnumerable<T>` over two types.
+- An exception class of the app's is transpiled like any class, so a typed `catch` finds it and its
+  members answer in the browser. One whose members reach what the browser cannot run fails the
+  build with that member's own diagnostic: mark the class `[ServerOnly]`.
+
+And forms that failed the build pass it now: a dictionary built with `StringComparer.Ordinal` (the
+regression of `.60`), a call, an element or a property in front of `?.`, a .NET member reached bare
+through `using static` where its qualified spelling translates, and a number written as text with
+no culture named (`EQ2110` is about reading one now, and `EQ2109` is retired).
+
+### A completion provider takes a context and answers a list
+
+```csharp
+Task<IReadOnlyList<CodeCompletionItem>> CompleteAsync(
+    CodeDocument document, CodePosition position, CancellationToken cancellation)   // no longer compiles
+
+Task<CodeCompletionList> CompleteAsync(
+    CodeDocument document, CodePosition position, CodeCompletionContext context, CancellationToken cancellation)
+```
+
+Wrap the items: `new CodeCompletionList(items)`. The context says what asked (`Trigger`, and the
+`Character` that opened the list) and in which `Language`, and a list marked `IsIncomplete` is
+asked again whenever the word changes. A language derived from `CurlyBraceLanguage` renames its
+`Keywords` override to `ReservedWords`: `Keywords` is public now, the reserved words, the built-in
+types and the constants in one list, which a completion offers ([Code editor](CodeEditor)).
+
+### The image optimizer takes the formats it encodes
+
+```csharp
+options.UseImageOptimization(images => images.Formats = ["image/avif", "image/webp"]);   // stops the app at startup
+options.UseImageOptimization(images => images.Formats = ["image/webp"]);
+```
+
+`Formats` takes `image/webp`, `image/png` and `image/jpeg`, the formats an encoder here writes.
+AVIF never was one: listed first, it was negotiated with every browser that takes it and answered
+with JPEG. The optimizer runs on SkiaSharp now, its natives in the package: a `.tiff` source is
+refused, an animated GIF or WebP is served as it is, and a source past `MaxSourceSize` is refused
+whoever hands it over. `new ImageOptimizer()` and `new BlurPlaceholderGenerator()` take the
+`ImageOptimizationOptions`: resolve both from the services, where `UseImageOptimization` registers
+them ([Image](Image)).
+
+### A Photon hit region says where its control is drawn
+
+```csharp
+var (bounds, node, path) = hit;             // no longer compiles
+var (bounds, drawn, node, path) = hit;
+```
+
+For a test that reads what `PhotonRealizer.Realize` hands back. `HitRegion` gains `Drawn`, the
+control's own box without the slop that grows its target, after `Bounds`, in its constructor too.
+`TextRegion`, `SheetRegion` and `CodeRegion` gain members at the end (`Visible`, and `Offered` on a
+code region), so a positional deconstruction of one names them, and construction compiles as before.
+
+### A flex weight is refused where it is written
+
+```csharp
+Spacer(flex: 0)      // throws ArgumentOutOfRangeException: a spacer's weight is 1 or more
+Gap(12)              // the rigid gap
+```
+
+Not a compile error. A `Flexible` of weight zero takes no share of the leftover and keeps its
+basis, or its content's size, where the constructor raised a zero to 1 and the item grew. A
+negative weight, basis or shrink throws where it is written, on the server and in the browser.
+
+### What draws differently
+
+Not a compile error, and nothing to change unless a layout leaned on the old drawing:
+
+- On the web a `Text` is a block wherever it sits, with a line box of its own, and takes the width
+  its parent gives. As an inline span in a padded pill, a 10/15 label was 26.5px tall where its
+  parts add up to 21.
+- On Photon a `Text` takes the width its parent decides (a `Box` with a width, a `Row` or a
+  `Column` that stretches it), so a centred line is centred across that width, as on the web. A
+  label that should hug sits in a `Row`, or names its width.
+- `BoxStyle.Focus` is the focus of the control the box is inside, on both targets. On the web it
+  matched nothing, since a box is never focusable, and Photon never drew it.
+- A pinned header's `ScrolledStyle` applies every member on every target, an `Elevation` included.
+- On Photon a press inside a control's own box is that control's, before any neighbour's slop, and
+  a transformed box takes the pointer where it is drawn.
+- A `Checkbox` or a `Radio` without a label takes a pointer on 24dp, where its target was its own
+  20dp box.
+
+### The browser answers as .NET does
+
+Not a compile error. Code that leaned on JavaScript's answer gets .NET's:
+
+- A number and a date print in the culture the page was rendered in, from .NET's own
+  `NumberFormatInfo` and `DateTimeFormatInfo`, where `Intl` laid them out by its own tables. A page
+  with no culture installed formats in the invariant culture, never in the browser's locale.
+- A `DateTime` carries its `Kind`: `Now` is local and the local time is the browser's time zone,
+  `DateTimeOffset.Now` carries the browser's offset, a UTC value crosses the wire with its `Z`, and
+  a component out of range throws as .NET's constructor does.
+- A null-conditional read is `null` where its value is used, never JavaScript's `undefined`.
+- A null handed to a LINQ operator's sequence, to `new Guid(text)` or to a token's `Register` is
+  caught by `catch (ArgumentNullException e)`, and `e.ParamName` is .NET's. `CompareTo(null)`
+  answers 1.
+- A list and an array sort by .NET's sort, unstable as .NET's is, `BinarySearch` answers the
+  complement of the insertion point for a miss, `IndexOf`, `Contains` and `Remove` compare by the
+  element type's equality (a NaN finds a NaN, a record finds its equal), and
+  `List<int> copy = new(source)` is a copy, where it was an empty list.
+- A `HashSet<T>` is the runtime's class, by the element type's equality, and an element added
+  while a `foreach` walks it throws `InvalidOperationException`.
+- A char's `IndexOf` and `LastIndexOf` given a start and a count search that range, and one outside
+  the string throws `ArgumentOutOfRangeException`.
+- `strip[1..3]` over a type of the app's calls `Slice(1, 2)`, as C# does, where it called the
+  twin's `slice(1, 3)`.
+- A framework exception's `Message` is the text .NET writes, a constructor without a message
+  included.
+- A record, a struct and a tuple compare each member by its type's default comparer, as .NET does:
+  an array or a `List<int>` held in one compares by reference.
+- A generic record equals only a value of its own closed type: `new Box<int>(1)` no longer equals
+  `new Box<double>(1)`.
+- `with` copies a record through its own copy constructor when it declares one, and a mutable
+  struct or a value tuple is copied where C# copies it, so a write to one copy no longer shows in
+  the other.
+- A class's twin runs the constructor the `new` names, with its initializers in declaration order
+  and its `: base(…)` arguments, where it kept its widest constructor and called its base's with
+  none.
+- A method declared with `new` and called through the base type reaches the base's method.
+- A dictionary reaches the browser enumerating in the order the server held it (`3, 1` where it
+  arrived as `1, 3`). On the SDK's wire it is its `[key, value]` pairs, so a client outside the SDK
+  that calls a Server Action by hand reads and sends a dictionary as `[[key, value], …]`.
+- A `Queue`, a `Stack`, a `LinkedList` and a `SortedSet` cross as arrays in the order each
+  enumerates, so one sent to a Server Action arrives as the collection.
+- A page answers `HEAD` as it answers `GET`, where a `HEAD` fell through to the fallback and
+  answered 404.
+- Hand-written JavaScript that reads a transpiled value meets its C# shape: a class declared inside
+  another is a module of its own named `Owner$Inner`, and a `HashSet` is the runtime's set.
 
 ---
 

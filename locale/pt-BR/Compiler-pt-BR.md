@@ -94,6 +94,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
 - **Métodos de string**: métodos de instância (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) e métodos estáticos (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). Um método com um `StringComparison` responde por ele, pelo runtime, e uma busca por uma comparação de cultura falha o build (EQ1004): o navegador não tem busca sensível à cultura (*Desde 0.2.0-preview.60*)
 - **Métodos numéricos**: `Parse` e `TryParse` de todo tipo numérico (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), lidos pelo runtime com a gramática do .NET
 - **Métodos de List**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`
+- **Interfaces de lista**: um elemento lido ou escrito por `IList<T>`, `IReadOnlyList<T>` ou `IList` → `$eq.collections.item(list, i)` e `$eq.collections.setItem(list, i, value)`, o seu `Count` → `$eq.collections.count(list)`, e o `Add` e o `Clear` próprios de `ICollection<T>` → `$eq.collections.add(collection, item)` e `$eq.collections.clear(collection)`. Cada um responde pela coleção que a interface guarda quando roda: um array pelo seu subscrito, o set, a lista ligada ou o dicionário do runtime pelos seus próprios membros, e um tipo seu pelo seu indexador, o seu `Count`, o seu `Add` e o seu `Clear` (*Desde 0.2.0-preview.61*)
 - **Métodos estáticos de Array**: suporte completo aos métodos estáticos de Array
   - `Array.Sort(array)` → `array.sort()` - ordena o array no lugar
   - `Array.Sort(array, comparison)` → `array.sort(comparison)` - ordena com comparador próprio
@@ -158,6 +159,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
     - `Intersect(other)` → `[...new Set(source)].filter(($x) => other.includes($x))` - elementos em comum
     - `Except(other)` → `[...new Set(source)].filter(($x) => !other.includes($x))` - elementos na origem mas não na outra
     - `other`, como todo argumento de uma chamada LINQ que não é uma lambda escrita no lugar, é avaliado uma vez, na ordem do C#, antes de o lowering rodar: rodava uma vez por elemento (*Desde 0.2.0-preview.61*)
+  - **Comparadores**: um comparador passado a `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct` ou `ToHashSet` que pede o padrão (`EqualityComparer<T>.Default`, `null`, `StringComparer.Ordinal`) é descartado, já que o rebaixamento acha as chaves desse jeito, e qualquer outro faz a build falhar com EQ2007 (*Desde 0.2.0-preview.61*)
   - **Filtragem por tipo**:
     - `Cast<T>()` → repasse (o JavaScript tem tipagem dinâmica)
     - `OfType<T>()` → `filter(($x) => typeof $x === 'type')` para primitivos, `filter(($x) => $x instanceof Type)` para objetos
@@ -231,6 +233,19 @@ O último formato é o que o JavaScript não consegue dizer diretamente: `^0` si
 como VALOR é reportado (EQ2004): nada do outro lado recebe um, e indexar no ponto de uso é para o que
 ele serve.
 
+Um intervalo sobre um tipo seu com um `Length` (ou um `Count`) e um `Slice(int start, int length)` não é
+a fatia de um array: o C# o rebaixa para esse `Slice`, que recebe um início e um COMPRIMENTO onde o
+`slice` do JavaScript recebe um fim, e o twin também (*Desde 0.2.0-preview.61*):
+
+```csharp
+strip[1..3]    →  strip.slice(1, 3 - 1)
+```
+
+O receptor é lido uma vez, depois os extremos na ordem em que estão escritos, depois o `Length` ou o
+`Count`, lido só onde um extremo conta a partir do fim ou o fim fica aberto, como o .NET os lê. Um
+intervalo passado a um indexador que recebe o próprio `Range` lhe passaria um valor `Range`, e faz a
+build falhar (EQ2004) pelo mesmo motivo que um guardado faz.
+
 ### `out` e `ref`
 
 O JavaScript não tem nenhum dos dois. Um método que os declara devolve um OBJETO (o valor dele sob `$`,
@@ -283,7 +298,13 @@ código emitido declara para si começa com `$`, então nunca encontra um local 
 
 `new List<T>(x)` significa duas coisas opostas dependendo do que `x` é, e só o construtor resolvido
 consegue dizer qual: `new List<string>(other.Count)` é uma lista vazia dimensionada de antemão,
-`new List<string>(other)` é uma cópia. O primeiro emite `[]`, o segundo `[...other]`.
+`new List<string>(other)` é uma cópia. O primeiro emite um array vazio, o segundo `[...other]`.
+Com um inicializador de coleção, a lista é o que o construtor pôs nela, e depois cada elemento em
+ordem: `new List<string>(other) { "x" }` é `[...other, "x"]` e `new List<string>(8) { "x" }` é
+`["x"]`, escrita por extenso ou com o tipo do alvo. Uma capacidade que não é uma constante que a
+lista aceita ainda é avaliada, antes dos elementos, e uma negativa é recusada como o construtor de
+`List<T>` a recusa: `new List<string>(Size()) { "x" }` é
+`($eq.collections.listCapacity(this.size()), ["x"])` (*Desde 0.2.0-preview.61*).
 
 ### Aritmética de char computa em unidades de código
 

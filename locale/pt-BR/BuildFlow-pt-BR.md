@@ -224,7 +224,9 @@ que eles importam, até não sobrar import sem módulo. Uma classe da biblioteca
 nunca é compilada para o browser, então um projeto Domain ou Persistence custa o que as páginas usam dele
 e não reporta nada, tenha o que tiver. O corpo de um Server Action não atravessa, e um método marcado
 `[ServerOnly]` também não, então os dois citam o código de servidor da biblioteca à vontade: um Server
-Action que mapeia o `Order` do Domain para o `Order` do próprio app alcança o do app e nada do Domain.
+Action que mapeia o `Order` do Domain para o `Order` do próprio app alcança o do app e nada do Domain. Um
+nome para o qual o build não escreve nada também não alcança nada: dentro de um `nameof`, num atributo, e
+uma constante, que é escrita como o seu valor.
 
 Um tipo alcançado segue as regras que os tipos do próprio app seguem:
 
@@ -242,7 +244,10 @@ fora de um twin ([#826](https://github.com/eQuantic/equantic-ui/issues/826)), ma
 tipo que a página lê: um método de extensão numa classe própria é chamado do mesmo jeito.
 
 Cada projeto mantém o seu próprio escopo de C#: as diretivas `global using` e os tipos internos de uma
-biblioteca são dela, e os do app são do app.
+biblioteca são dela, e os do app são do app. Um tipo interno que a biblioteca abre para o app com
+`InternalsVisibleTo` atravessa como um público. Essa declaração cita o ASSEMBLY do app, e o build conhece
+o app pelo nome que o projeto dele avalia, então um app cujo arquivo de projeto define `<AssemblyName>`
+diferente do próprio nome é o amigo que a biblioteca citou.
 
 ### As strings dela
 

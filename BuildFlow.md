@@ -223,7 +223,9 @@ they import, until no import is unmet. A class of the library that no page names
 browser, so a Domain or a Persistence project costs what the pages use of it and reports nothing,
 whatever else it holds. A Server Action's body does not cross, and neither does a method marked
 `[ServerOnly]`, so both name the library's server code freely: a Server Action that maps the Domain's
-`Order` into the app's own `Order` reaches the app's and nothing of the Domain.
+`Order` into the app's own `Order` reaches the app's and nothing of the Domain. A name the build writes
+nothing for reaches nothing either: one inside `nameof`, one in an attribute, and a constant, which is
+written as its value.
 
 A reached type is held to the rules the app's own types are held to:
 
@@ -241,7 +243,10 @@ method, though no page calls it. Until one member can be left out of a twin
 reads: an extension method in a class of its own is called the same way.
 
 Each project keeps its own C# scope: a library's `global using` directives and its internal types are
-its own, and the app's are the app's.
+its own, and the app's are the app's. An internal type the library opens to the app with
+`InternalsVisibleTo` crosses as a public one does. That declaration names the app's ASSEMBLY, and the
+build knows the app by the name its project evaluates to, so an app whose project file sets
+`<AssemblyName>` apart from its own name is the friend the library named.
 
 ### Its strings
 

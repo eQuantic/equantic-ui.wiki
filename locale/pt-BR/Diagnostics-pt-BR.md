@@ -26,7 +26,7 @@ O próprio processo `eqc`, antes ou em volta de uma compilação.
 | Código | Significado | O que fazer |
 |---|---|---|
 | `EQ0000` | Um erro de compilação chegou sem código próprio. | Leia a mensagem — o que falta é o código, não o diagnóstico. |
-| `EQ0001` | O eqc quebrou. | É bug do compilador. A mensagem traz a exceção; reporte com o fonte que a provocou. Um caso não é do compilador: os projetos que o app referencia não puderam ser lidos do fonte, porque a lista que o SDK escreveu para o build, ou um assembly ou um projeto que ela cita, não está lá. A mensagem diz o que não se sustentou, e o build para ali, porque seguir escreveria uma página que cita tipos que nada importa (*Desde 0.2.0-preview.62*). Faça o build de novo, e reporte se continuar. |
+| `EQ0001` | O eqc quebrou. | É bug do compilador. A mensagem traz a exceção; reporte com o fonte que a provocou. Um caso não é do compilador: os projetos que o app referencia não puderam ser lidos do fonte, porque a lista que o SDK escreveu para o build não está lá ou não tem nenhum projeto, ou um assembly ou um projeto que ela cita não está lá. A mensagem diz o que não se sustentou, e o build para ali, porque seguir escreveria uma página que cita tipos que nada importa (*Desde 0.2.0-preview.62*). Faça o build de novo, e reporte se continuar. |
 | `EQ0002` | A lista de referências do MSBuild está vazia, então o modelo semântico viria de uma compilação incompleta e argumentos nomeados poderiam sair na ordem errada. | Reconstrua (`dotnet build`). Se persistir, o alvo `CompileEQuanticUI` rodou sem `FindReferenceAssembliesForReferences`. |
 
 ## EQ1xxx — a tradução ainda não existe

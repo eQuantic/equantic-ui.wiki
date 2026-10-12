@@ -22,6 +22,32 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 - **Spreadsheet**: 2D scroll (wide sheets), formula engine, per-cell formatting, merges, frozen panes, all outside v1 scope.
 - **Inline marked-text rendering in code surfaces** during IME composition.
 
+## Track D: a phone's capabilities in C#
+
+A capability is a service: a contract in the vocabulary, a declaration such as
+`builder.Capabilities.UseCamera("why")` that the SDK writes into the Info.plist and the Android
+manifest, a realization per shell, and `null` where a host has none ([Capabilities](Capabilities)).
+That model is in place; what is ahead is the rest of what a phone offers. Measured against what the
+platforms offer a developer today (355 capabilities on iOS 26 and 27, and 323 on Android 16 and 17
+with Jetpack and Play services, 129 of them AI), half of iOS and 60% of Android are already bound by
+the .NET workloads and need only a contract.
+
+- **The contracts that need no bridge**: the camera on Android, deep links on the phones, opening a
+  link, sharing, notifications, a document picker, device and power information, the full camera,
+  barcodes, faces and text, saving to the library, contacts, sound, the other sensors and haptics.
+  Four declarations that write a permission no API uses yet come back with the API that uses them.
+- **The bridge**: Swift connectors the SDK compiles into a framework, and Kotlin connectors into an
+  `.aar`, both shipped inside the SDK's own packages. Your machine needs nothing new, and nothing comes
+  from MAUI.
+- **On-device AI and agents**: one contract over Apple's Foundation Models and Gemini Nano; speech,
+  translation and text tools; App Intents and AppFunctions from one C# declaration; Home Screen and
+  Lock Screen surfaces, Live Activities and Live Updates fed from C#.
+- **Upkeep**: reaching Android 17's API 37 from .NET 10, every capability run on physical devices, and
+  the platform catalog refreshed after each WWDC and Google I/O.
+- **Fence, with the reason**: what the system draws in another process (WidgetKit, the Dynamic Island,
+  Glance) and what exists only at compile time (App Intents, `@Generable`, KSP, Compose) cannot run C#;
+  the plan names the route for each.
+
 ## Track F: form factors (tablet, watch, TV)
 
 A form factor is not a second project here: the same C# already runs on macOS, iOS and Android from

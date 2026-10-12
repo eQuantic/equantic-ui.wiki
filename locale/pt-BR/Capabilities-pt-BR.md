@@ -24,7 +24,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | Capacidade | O que responde | Desde |
 |---|---|---|
 | `IPhotoLibrary` | `GetPermissionAsync()`, `PickImageAsync()`, uma foto que o usuário escolheu | 0.2.0-preview.1 |
-| `ICamera` | `Capture()` para uma foto, `StartPreviewAsync()` para uma `ICameraSession` (textura ao vivo) | 0.2.0-preview.1 |
+| `ICamera` | `StartPreviewAsync()` para uma `ICameraSession`: uma textura ao vivo, e o `Capture()` dela para uma foto | 0.2.0-preview.1 |
 | `ILocation` | `GetCurrentAsync()`, e `Subscribe(…)` para o fluxo de mudanças | 0.2.0-preview.1 |
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / o da plataforma | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` para leituras de movimento do dispositivo | 0.2.0-preview.1 |
@@ -267,6 +267,71 @@ que o usuário lê é declarada uma vez, no app, ao lado do código que precisa 
 > **Cruza por NOME, nunca por ordinal.** O manifesto casa pela string da capacidade. Inserir um valor
 > no meio de um enum uma vez transformou Location em Motion num manifesto publicado: o build ficou
 > verde e o app pediu a permissão errada.
+
+## Qual shell responde
+
+Um componente nunca pergunta em que alvo está. Quem escolhe os alvos ainda precisa saber o que cada
+um entrega, então esta é a resposta por contrato, para os shells nativos:
+
+<!-- eq:shell-realizations -->
+| Contrato | macOS | iOS | Android | Windows |
+|---|---|---|---|---|
+| `IPhotoLibrary` | ✓ | ✓ | ✓ | ✓ |
+| `ICamera` | ✓ | ✓ | ✓ | indisponível |
+| `ILocation` | ✓ | ✓ | ✓ | indisponível |
+| `IBiometrics` | ✓ | ✓ | ✓ | indisponível |
+| `IMotionSensor` | ✓ | ✓ | ✓ | indisponível |
+| `INetworkStatus` | ✓ | ✓ | ✓ | ✓ |
+| `ITextClipboard` | ✓ | ✓ | ✓ | ✓ |
+| `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
+| `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
+| `IDeepLinks` | ✓ | `null` | `null` | ✓ |
+| `IFileDialogs` | ✓ | `null` | `null` | ✓ |
+| `IWorkspace` | ✓ | `null` | `null` | ✓ |
+
+- **✓**: o shell tem uma realização. Se ESTA máquina tem o hardware continua sendo a resposta do
+  próprio contrato: `IMotionSensor.IsAvailable` é `false` num Mac, que tem a API e não tem o sensor.
+- **indisponível**: o shell registra um objeto cujo `IsAvailable` é sempre `false`, então uma página
+  escrita para um telefone ainda se constrói ali e mostra o seu ramo "não neste dispositivo".
+- **`null`**: o shell não registra nada, e o serviço resolve para `null`. `IFileDialogs` e
+  `IWorkspace` são contratos de desktop, e esta é a resposta deles num telefone.
+
+O navegador é [a próxima seção](#o-web).
+
+### A câmera num telefone
+
+`ICamera` responde no Android como responde no iOS (*Desde 0.2.0-preview.62*). Até então
+`UseCamera(reason)` escrevia a permissão no manifesto e o shell não registrava nada, então um
+`CameraPreview` desenhava o seu estado de indisponível no único telefone que não a tinha.
+
+```csharp
+public sealed class ScanPage(ICamera? camera) : StatefulComponent
+{
+    private ICameraSession? _session;
+
+    private async void StartAsync()
+    {
+        if (camera is null) return;
+        var session = await camera.StartPreviewAsync();   // pergunta quando nunca perguntou, null quando recusado
+        SetState(() => _session = session);
+    }
+
+    public override VisualNode Build(ComponentContext context) =>
+        CameraPreview(_session, 320, 320, cornerRadius: new CornerRadii(24), label: "Scanner");
+}
+```
+
+- **A permissão está dentro de `StartPreviewAsync`.** Ele mostra o aviso do sistema na primeira vez
+  e responde `null` quando a pessoa recusa, e `Permission` passa a ler `Denied`. O Android só diz
+  "concedida" ou "não": o shell lembra que perguntou, e é isso que separa "nunca perguntou" de
+  "recusou".
+- **Os quadros chegam como pixels**, em pé para o jeito como o dispositivo está sendo segurado. O
+  preview é um nó comum: ele recorta, aceita raio de canto e fica por baixo do que for desenhado
+  sobre ele.
+- **`Capture()`** devolve o quadro que está na tela como uma imagem codificada (`image/jpeg` no
+  Android).
+- **A câmera fecha quando a app sai do primeiro plano** e abre de novo quando ela volta, na mesma
+  sessão.
 
 ## O web
 

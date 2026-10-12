@@ -24,7 +24,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | Capability | What it answers | Since |
 |---|---|---|
 | `IPhotoLibrary` | `GetPermissionAsync()`, `PickImageAsync()`, one picture the user chose | 0.2.0-preview.1 |
-| `ICamera` | `Capture()` for a still, `StartPreviewAsync()` for an `ICameraSession` (a live texture) | 0.2.0-preview.1 |
+| `ICamera` | `StartPreviewAsync()` for an `ICameraSession`: a live texture, and its `Capture()` for a still | 0.2.0-preview.1 |
 | `ILocation` | `GetCurrentAsync()`, and `Subscribe(…)` for the stream of changes | 0.2.0-preview.1 |
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / the platform's own | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` for device motion readings | 0.2.0-preview.1 |
@@ -261,6 +261,69 @@ reason a user reads is stated once, in the app, next to the code that needs it.
 > **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. Inserting a
 > value into the middle of an enum once turned Location into Motion in a shipped manifest: the
 > build was green and the app asked for the wrong permission.
+
+## Which shell answers
+
+A component never asks which target it is on. Someone choosing targets still needs to know what each
+one hands over, so this is the answer per contract, for the native shells:
+
+<!-- eq:shell-realizations -->
+| Contract | macOS | iOS | Android | Windows |
+|---|---|---|---|---|
+| `IPhotoLibrary` | ✓ | ✓ | ✓ | ✓ |
+| `ICamera` | ✓ | ✓ | ✓ | unavailable |
+| `ILocation` | ✓ | ✓ | ✓ | unavailable |
+| `IBiometrics` | ✓ | ✓ | ✓ | unavailable |
+| `IMotionSensor` | ✓ | ✓ | ✓ | unavailable |
+| `INetworkStatus` | ✓ | ✓ | ✓ | ✓ |
+| `ITextClipboard` | ✓ | ✓ | ✓ | ✓ |
+| `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
+| `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
+| `IDeepLinks` | ✓ | `null` | `null` | ✓ |
+| `IFileDialogs` | ✓ | `null` | `null` | ✓ |
+| `IWorkspace` | ✓ | `null` | `null` | ✓ |
+
+- **✓**: the shell has a realization. Whether THIS machine has the hardware is still the contract's
+  own answer: `IMotionSensor.IsAvailable` is `false` on a Mac, which has the API and no sensor.
+- **unavailable**: the shell registers an object whose `IsAvailable` is always `false`, so a page
+  written for a phone still constructs there and shows its "not on this device" branch.
+- **`null`**: the shell registers nothing, and the service resolves to `null`. `IFileDialogs` and
+  `IWorkspace` are desktop contracts, and this is their answer on a phone.
+
+The browser is [the next section](#the-web).
+
+### The camera on a phone
+
+`ICamera` answers on Android as it does on iOS (*Since 0.2.0-preview.62*). Until then `UseCamera(reason)`
+wrote the permission into the manifest and the shell registered nothing, so a `CameraPreview` drew its
+unavailable state on the one phone that lacked it.
+
+```csharp
+public sealed class ScanPage(ICamera? camera) : StatefulComponent
+{
+    private ICameraSession? _session;
+
+    private async void StartAsync()
+    {
+        if (camera is null) return;
+        var session = await camera.StartPreviewAsync();   // prompts when never asked, null when refused
+        SetState(() => _session = session);
+    }
+
+    public override VisualNode Build(ComponentContext context) =>
+        CameraPreview(_session, 320, 320, cornerRadius: new CornerRadii(24), label: "Scanner");
+}
+```
+
+- **The permission is inside `StartPreviewAsync`.** It shows the system prompt the first time and
+  answers `null` when the person refuses, and `Permission` then reads `Denied`. Android itself only
+  says "granted" or "not": the shell remembers that it asked, which is what tells "never asked" from
+  "refused".
+- **Frames arrive as pixels**, upright for the way the device is held. The preview is an ordinary
+  node: it clips, takes a corner radius and sits under whatever is drawn over it.
+- **`Capture()`** returns the frame on screen as an encoded still (`image/jpeg` on Android).
+- **The camera closes when the app leaves the foreground** and opens again when it comes back, in
+  the same session.
 
 ## The web
 

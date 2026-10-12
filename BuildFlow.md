@@ -129,10 +129,10 @@ This document describes the eQuantic.UI build flow, demonstrating how the framew
   │     └─ eqc missing → EQ4002            │
   │                                        │
   │  8. CompileEQuanticUI                  │
-  │     └─ dotnet eqc.dll ... --refs       │
-  │        --bun "$(BunPath)"              │
-  │        --source-maps                   │
-  │        $(EQuanticSourceMaps)           │
+  │     └─ arguments, one a line, in       │
+  │        obj/…/equantic.eqc.rsp          │
+  │     └─ dotnet eqc.dll                  │
+  │        @obj/…/equantic.eqc.rsp         │
   │                                        │
   │  9. CopyEQuanticRuntime                │  ◄── runtime.js deployment
   │     └─ the served runtime.js,          │
@@ -639,10 +639,18 @@ During `dotnet build`, the SDK's **CompileEQuanticUI** target executes:
   <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(EQuanticUIVersion)) is installed."
          Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
 
-  <!-- --refs: the exact assemblies csc compiles against, so eqc's semantic model matches the real build -->
-  <Exec Command="dotnet $(EqcCliPath) &quot;$(_EqcSourceDirs)&quot; $(MSBuildProjectDirectory)/$(EQuanticOutputPath) --refs &quot;$(_EqcRefsFile)&quot; ..." />
+  <!-- What eqc is handed is a file, one argument a line, among them the exact assemblies csc
+       compiles against (refs), so eqc's semantic model matches the real build -->
+  <WriteLinesToFile File="$(_EqcArgumentsFile)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
+  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
 </Target>
 ```
+
+In `Sdk.targets` this is three targets, chained: what eqc reads (its source roots and the lists of the
+references, the icon packs and the referenced projects), the response file, and eqc itself. The
+command names the compiler and the response file, by its path under `obj`, and no value of the
+project: a shell reads the command first, and it read an assembly name `Cash$Flow` as `Cash`. So a
+name or a folder holding a `$`, a backtick or a bar reaches eqc as it is (*Since 0.2.0-preview.62*).
 
 `BeforeTargets="Build"` is the latest the target can run. In a build it runs earlier, right after
 `CoreCompile`, because the target that defines the output folder as static web assets depends on it

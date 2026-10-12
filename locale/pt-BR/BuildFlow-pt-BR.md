@@ -129,10 +129,10 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
   │     └─ eqc faltando → EQ4002           │
   │                                        │
   │  8. CompileEQuanticUI                  │
-  │     └─ dotnet eqc.dll ... --refs       │
-  │        --bun "$(BunPath)"              │
-  │        --source-maps                   │
-  │        $(EQuanticSourceMaps)           │
+  │     └─ argumentos, um por linha, em    │
+  │        obj/…/equantic.eqc.rsp          │
+  │     └─ dotnet eqc.dll                  │
+  │        @obj/…/equantic.eqc.rsp         │
   │                                        │
   │  9. CopyEQuanticRuntime                │  ◄── entrega do runtime.js
   │     └─ o runtime.js servido,           │
@@ -642,10 +642,18 @@ Durante o `dotnet build`, o target **CompileEQuanticUI** do SDK executa:
   <Error Text="eQuantic.UI: Standard components not found. Ensure the eQuantic.UI.Components package (version $(EQuanticUIVersion)) is installed."
          Condition="'$(_StandardComponentsDir)' == '' Or !Exists('$(_StandardComponentsDir)')" />
 
-  <!-- --refs: os mesmos assemblies contra os quais o csc compila, para o modelo semântico do eqc bater com o build real -->
-  <Exec Command="dotnet $(EqcCliPath) &quot;$(_EqcSourceDirs)&quot; $(MSBuildProjectDirectory)/$(EQuanticOutputPath) --refs &quot;$(_EqcRefsFile)&quot; ..." />
+  <!-- O que o eqc recebe é um arquivo, um argumento por linha, entre eles os mesmos assemblies
+       contra os quais o csc compila (refs), para o modelo semântico do eqc bater com o build real -->
+  <WriteLinesToFile File="$(_EqcArgumentsFile)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
+  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
 </Target>
 ```
+
+No `Sdk.targets` isso são três targets, encadeados: o que o eqc lê (as raízes de código e as listas das
+referências, dos pacotes de ícones e dos projetos referenciados), o arquivo de resposta, e o próprio
+eqc. O comando cita o compilador e o arquivo de resposta, pelo caminho dele sob `obj`, e nenhum valor do
+projeto: um shell lê o comando primeiro, e lia um nome de assembly `Cash$Flow` como `Cash`. Então um nome
+ou uma pasta com `$`, crase ou barra vertical chega ao eqc como é (*Desde 0.2.0-preview.62*).
 
 O `BeforeTargets="Build"` é o mais tarde que o target pode rodar. Num build ele roda antes, logo
 depois do `CoreCompile`, porque o target que define a pasta de saída como static web assets depende

@@ -115,8 +115,9 @@ módulos transpilados vêm dentro do `runtime.js`, e o eqc encaminha para lá os
 <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
 <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
 
-<!-- Passado ao compilador, com os mesmos assemblies contra os quais o csc compila (--refs) -->
-<Exec Command="dotnet $(EqcCliPath) &quot;$(_EqcSourceDirs)&quot; $(MSBuildProjectDirectory)/$(EQuanticOutputPath) --refs &quot;$(_EqcRefsFile)&quot; ..." />
+<!-- Entregue ao compilador num arquivo de resposta, um argumento por linha, com os mesmos
+     assemblies contra os quais o csc compila (refs), para nenhum shell ler um caminho ou um nome -->
+<Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
 ```
 
 ### eQuantic.UI.Runtime

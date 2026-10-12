@@ -114,8 +114,9 @@ ship inside `runtime.js`, and eqc routes `using eQuantic.UI.Components` imports 
 <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
 <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
 
-<!-- Passed to the compiler, with the exact assemblies csc compiles against (--refs) -->
-<Exec Command="dotnet $(EqcCliPath) &quot;$(_EqcSourceDirs)&quot; $(MSBuildProjectDirectory)/$(EQuanticOutputPath) --refs &quot;$(_EqcRefsFile)&quot; ..." />
+<!-- Handed to the compiler in a response file, one argument a line, with the exact assemblies
+     csc compiles against (refs), so no shell reads a path or a name on the way -->
+<Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
 ```
 
 ### eQuantic.UI.Runtime

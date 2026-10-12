@@ -197,9 +197,11 @@ app in front shows the same screen, drawn the right way up and filling the windo
 
 The platform's back closes what is open. Every layer that dismisses already binds Escape (a
 dismissible `Dialog`, a `BottomSheet`, a `Drawer`, an open menu or picker, a `ListDetail`'s compact
-detail), and with none of them open an edit in progress ends on it. `PhotonHost.Back()` runs that
-binding, and `PhotonHost.CanGoBack` says whether there is one. A focus ring alone takes no back: a
-phone does not draw one, and a back that changed nothing visible would read as a swallowed press.
+detail). `PhotonHost.Back()` runs that binding, and `PhotonHost.CanGoBack` says whether there is one.
+A field inside a layer leaves with it. An edit in progress takes no back, and neither does a focus
+ring alone, as a focused `TextField` holds no back in Flutter: on a phone the keyboard has already
+spent the first back going down, keeping the caret, and a back that then only took the caret or a
+ring away would read as a swallowed press.
 
 An app that declares predictive back is asked BEFORE the gesture ends: the system draws the home
 screen under the finger when the app has not registered for back. So the shell registers only while

@@ -199,10 +199,11 @@ mostra a mesma tela, desenhada do lado certo e preenchendo a janela.
 
 O voltar da plataforma fecha o que está aberto. Toda camada que se dispensa já liga o Escape (um
 `Dialog` dispensável, um `BottomSheet`, um `Drawer`, um menu ou seletor aberto, o detalhe compacto
-de um `ListDetail`), e, sem nenhuma delas aberta, uma edição em andamento termina nele. O
-`PhotonHost.Back()` executa essa ligação, e o `PhotonHost.CanGoBack` diz se existe uma. Um anel de
-foco sozinho não toma o voltar: um telefone não o desenha, e um voltar que não mudasse nada visível
-pareceria um toque engolido.
+de um `ListDetail`). O `PhotonHost.Back()` executa essa ligação, e o `PhotonHost.CanGoBack` diz se
+existe uma. Um campo dentro de uma camada sai junto com ela. Uma edição em andamento não toma o
+voltar, e um anel de foco sozinho também não, como um `TextField` focado não segura o voltar no
+Flutter: num telefone o teclado já gastou o primeiro voltar para descer, mantendo o cursor, e um
+voltar que depois só tirasse o cursor ou o anel pareceria um toque engolido.
 
 Um app que declara o voltar preditivo é consultado ANTES de o gesto terminar: o sistema desenha a
 tela inicial sob o dedo quando o app não se registrou para o voltar. Por isso o shell se registra só

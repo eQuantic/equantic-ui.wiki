@@ -213,6 +213,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 | **Asset Management**    | `IRequireAssets`  | Dynamic script/style injection.   |   ✅   |
 | **Server Actions**      | `[ServerAction]`  | Secure RPC from Client to Server. |   ✅   |
 | **Compound Components** | N/A               | Semantic sub-component patterns.  |   ✅   |
+| **Shared class library** | `ProjectReference` | A type of a referenced project that a page uses is a module of the bundle: a static class, a record, a component and its strings. See [Build Flow](BuildFlow#a-class-library-shared-by-a-solutions-projects) (*Since 0.2.0-preview.62*). | ✅ |
 
 ---
 

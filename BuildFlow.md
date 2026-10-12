@@ -190,6 +190,94 @@ The consumer only needs:
 
 **No Node.js, npm, or global Bun installation required.**
 
+## A class library shared by a solution's projects
+
+*Since 0.2.0-preview.62*
+
+An app that outgrows one project shares code through a class library: its brand's tokens, a record, a
+component two apps place. The app references the library with a `ProjectReference` and writes nothing
+else about it.
+
+```xml
+<Project Sdk="eQuantic.UI.Sdk">
+    <ItemGroup>
+        <ProjectReference Include="../Shop.Common/Shop.Common.csproj" />
+    </ItemGroup>
+</Project>
+```
+
+What a page USES of the library reaches the browser, as the app's own types do:
+
+| The page                                     | The bundle holds                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| reads `Palette.Cobalt`, a static member      | a module `Palette`                                                              |
+| runs `new Cursor(3)`, a record               | a module `Cursor`, equal by value there too                                     |
+| places `new Wordmark()`, a component         | a module `Wordmark`, rendered on the server and rebuilt at hydration            |
+| is answered a `Receipt` by a Server Action   | the record's own twin, which reads a `long`, a date and a `Guid` as what they are |
+
+A type those types name crosses with them, in whichever project it is declared. A record of a `Domain`
+project that the library references and the app does not is a module too.
+
+**Only what the browser code reaches is compiled.** The build writes the app's own types and follows what
+they import, until no import is unmet. A class of the library that no page names is never compiled for the
+browser, so a Domain or a Persistence project costs what the pages use of it and reports nothing,
+whatever else it holds. A Server Action's body does not cross, so it names the library's server code
+freely.
+
+A reached type is held to the rules the app's own types are held to:
+
+- What a browser cannot run is refused at the library's OWN file, with the diagnostic the same code
+  raises in the app. A class that reads a file is `EQ2004`.
+- A type or a member marked `[ServerOnly]` is refused where the page names it (`EQ2010`).
+- A module is named for its type, so two REACHED types of one name are refused, naming both files
+  (`EQ1005`). A type nothing reaches collides with nothing.
+
+One case is stricter than it was. A record of a referenced project that a Server Action answers used to
+cross as data alone, whatever else it held, because it had no twin at all. Its twin is the whole record
+now, as an app's own record's is, so a method of it that a browser cannot run fails the build at that
+method, though no page calls it. Until one member can be left out of a twin
+([#826](https://github.com/eQuantic/equantic-ui/issues/826)), keep that method out of the type the page
+reads: an extension method in a class of its own is called the same way.
+
+Each project keeps its own C# scope: a library's `global using` directives and its internal types are
+its own, and the app's are the app's.
+
+### Its strings
+
+A component of the library reads its strings from the library's own `.resx`. The app's catalogs hold the
+keys it read, in every culture the library has a `.resx` for, and no other key of that catalogue. The
+app and the library may each have a `Strings` with a `Title`: each read shows its own project's text.
+
+### Writing the library
+
+The library is an ordinary .NET project. One that holds components references the component library, at
+the version the app's SDK has, and brings the factories into scope:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="eQuantic.UI.Components" Version="(the SDK's version)" />
+        <Using Include="eQuantic.UI.Components.UI" Static="true" />
+    </ItemGroup>
+</Project>
+```
+
+A project that holds no component, a Domain, references nothing of eQuantic.UI.
+
+### What is not there yet
+
+- A component of the library has no factory, so a page writes `new Wordmark()`
+  ([#818](https://github.com/eQuantic/equantic-ui/issues/818)).
+- A `[Page]` or a `[ServerAction]` declared in the library
+  ([#819](https://github.com/eQuantic/equantic-ui/issues/819)).
+- What a source generator writes in the library does not reach the build
+  ([#820](https://github.com/eQuantic/equantic-ui/issues/820)).
+- A type of a PACKAGE, which the build has no source for, is still a name nothing defines when a page
+  reads a member of it ([#822](https://github.com/eQuantic/equantic-ui/issues/822)).
+
+`samples/SharedLibrary` is this section as three projects: a web app, the library it references and the
+project that library references.
+
 ## Developing the framework: no packages at all
 
 A build from the repository's own tree — the samples, a scaffold under test — never goes

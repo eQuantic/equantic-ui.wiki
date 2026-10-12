@@ -218,6 +218,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 | **Gestão de assets**    | `IRequireAssets`  | Injeção dinâmica de script/estilo. |   ✅   |
 | **Server Actions**      | `[ServerAction]`  | RPC seguro do cliente para o servidor. |   ✅   |
 | **Componentes compostos** | N/A             | Padrões de subcomponentes semânticos. |   ✅   |
+| **Biblioteca de classes compartilhada** | `ProjectReference` | Um tipo de um projeto referenciado que uma página usa é um módulo do bundle: uma classe estática, um record, um componente e as strings dele. Veja [Fluxo de build](BuildFlow-pt-BR#uma-biblioteca-de-classes-compartilhada-pelos-projetos-de-uma-solução) (*Desde 0.2.0-preview.62*). | ✅ |
 
 ---
 

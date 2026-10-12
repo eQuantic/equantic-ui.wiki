@@ -191,6 +191,95 @@ O consumidor só precisa de:
 
 **Nenhuma instalação de Node.js, npm ou Bun global é necessária.**
 
+## Uma biblioteca de classes compartilhada pelos projetos de uma solução
+
+*Desde 0.2.0-preview.62*
+
+Um app que cresce além de um projeto compartilha código por uma biblioteca de classes: os tokens da
+marca, um record, um componente que dois apps usam. O app referencia a biblioteca com um
+`ProjectReference` e não escreve mais nada sobre ela.
+
+```xml
+<Project Sdk="eQuantic.UI.Sdk">
+    <ItemGroup>
+        <ProjectReference Include="../Shop.Common/Shop.Common.csproj" />
+    </ItemGroup>
+</Project>
+```
+
+O que uma página USA da biblioteca chega ao browser, como os tipos do próprio app:
+
+| A página                                         | O bundle contém                                                                   |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| lê `Palette.Cobalt`, um membro estático          | um módulo `Palette`                                                               |
+| executa `new Cursor(3)`, um record               | um módulo `Cursor`, igual por valor lá também                                     |
+| usa `new Wordmark()`, um componente              | um módulo `Wordmark`, renderizado no servidor e reconstruído na hidratação        |
+| recebe um `Receipt` como resposta de um Server Action | o twin do próprio record, que lê um `long`, uma data e um `Guid` como o que são |
+
+Um tipo que esses tipos citam atravessa com eles, seja qual for o projeto que o declara. Um record de um
+projeto `Domain` que a biblioteca referencia e o app não também é um módulo.
+
+**Só o que o código do browser alcança é compilado.** O build escreve os tipos do próprio app e segue o
+que eles importam, até não sobrar import sem módulo. Uma classe da biblioteca que nenhuma página cita
+nunca é compilada para o browser, então um projeto Domain ou Persistence custa o que as páginas usam dele
+e não reporta nada, tenha o que tiver. O corpo de um Server Action não atravessa, então ele cita o
+código de servidor da biblioteca à vontade.
+
+Um tipo alcançado segue as regras que os tipos do próprio app seguem:
+
+- O que um browser não consegue executar é recusado no PRÓPRIO arquivo da biblioteca, com o diagnóstico
+  que o mesmo código gera no app. Uma classe que lê um arquivo é `EQ2004`.
+- Um tipo ou um membro marcado `[ServerOnly]` é recusado onde a página o cita (`EQ2010`).
+- Um módulo tem o nome do seu tipo, então dois tipos ALCANÇADOS com o mesmo nome são recusados, com os
+  dois arquivos na mensagem (`EQ1005`). Um tipo que nada alcança não colide com nada.
+
+Um caso ficou mais rígido do que era. Um record de um projeto referenciado que um Server Action responde
+atravessava só como dado, tivesse o que tivesse, porque não tinha twin nenhum. O twin dele agora é o
+record inteiro, como o de um record do próprio app, então um método dele que um browser não consegue
+executar falha o build naquele método, mesmo que nenhuma página o chame. Até que um membro possa ficar
+fora de um twin ([#826](https://github.com/eQuantic/equantic-ui/issues/826)), mantenha esse método fora do
+tipo que a página lê: um método de extensão numa classe própria é chamado do mesmo jeito.
+
+Cada projeto mantém o seu próprio escopo de C#: as diretivas `global using` e os tipos internos de uma
+biblioteca são dela, e os do app são do app.
+
+### As strings dela
+
+Um componente da biblioteca lê as suas strings do `.resx` da própria biblioteca. Os catálogos do app
+trazem as chaves que ele leu, em cada cultura para a qual a biblioteca tem um `.resx`, e nenhuma outra
+chave daquele catálogo. O app e a biblioteca podem ter, cada um, um `Strings` com um `Title`: cada
+leitura mostra o texto do seu próprio projeto.
+
+### Escrever a biblioteca
+
+A biblioteca é um projeto .NET comum. Uma que contém componentes referencia a biblioteca de componentes,
+na versão do SDK do app, e traz as factories para o escopo:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="eQuantic.UI.Components" Version="(a versão do SDK)" />
+        <Using Include="eQuantic.UI.Components.UI" Static="true" />
+    </ItemGroup>
+</Project>
+```
+
+Um projeto que não contém componente, um Domain, não referencia nada do eQuantic.UI.
+
+### O que ainda não existe
+
+- Um componente da biblioteca não tem factory, então a página escreve `new Wordmark()`
+  ([#818](https://github.com/eQuantic/equantic-ui/issues/818)).
+- Uma `[Page]` ou um `[ServerAction]` declarados na biblioteca
+  ([#819](https://github.com/eQuantic/equantic-ui/issues/819)).
+- O que um source generator escreve na biblioteca não chega ao build
+  ([#820](https://github.com/eQuantic/equantic-ui/issues/820)).
+- Um tipo de um PACOTE, do qual o build não tem a fonte, continua sendo um nome que nada define quando
+  uma página lê um membro dele ([#822](https://github.com/eQuantic/equantic-ui/issues/822)).
+
+`samples/SharedLibrary` é esta seção em três projetos: um app web, a biblioteca que ele referencia e o
+projeto que essa biblioteca referencia.
+
 ## Desenvolver o framework: sem pacote nenhum
 
 Um build a partir da própria árvore do repositório — os samples, um scaffold em teste — nunca

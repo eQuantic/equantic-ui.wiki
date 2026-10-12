@@ -222,8 +222,9 @@ projeto `Domain` que a biblioteca referencia e o app não também é um módulo.
 **Só o que o código do browser alcança é compilado.** O build escreve os tipos do próprio app e segue o
 que eles importam, até não sobrar import sem módulo. Uma classe da biblioteca que nenhuma página cita
 nunca é compilada para o browser, então um projeto Domain ou Persistence custa o que as páginas usam dele
-e não reporta nada, tenha o que tiver. O corpo de um Server Action não atravessa, então ele cita o
-código de servidor da biblioteca à vontade.
+e não reporta nada, tenha o que tiver. O corpo de um Server Action não atravessa, e um método marcado
+`[ServerOnly]` também não, então os dois citam o código de servidor da biblioteca à vontade: um Server
+Action que mapeia o `Order` do Domain para o `Order` do próprio app alcança o do app e nada do Domain.
 
 Um tipo alcançado segue as regras que os tipos do próprio app seguem:
 

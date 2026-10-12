@@ -221,8 +221,9 @@ project that the library references and the app does not is a module too.
 **Only what the browser code reaches is compiled.** The build writes the app's own types and follows what
 they import, until no import is unmet. A class of the library that no page names is never compiled for the
 browser, so a Domain or a Persistence project costs what the pages use of it and reports nothing,
-whatever else it holds. A Server Action's body does not cross, so it names the library's server code
-freely.
+whatever else it holds. A Server Action's body does not cross, and neither does a method marked
+`[ServerOnly]`, so both name the library's server code freely: a Server Action that maps the Domain's
+`Order` into the app's own `Order` reaches the app's and nothing of the Domain.
 
 A reached type is held to the rules the app's own types are held to:
 

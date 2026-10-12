@@ -245,14 +245,17 @@ the keyboard away with the edit.
 - **Android**: the surface view answers the keyboard with an input connection over a mirror of the
   field, described to it: a field that hides what is typed is not learned or suggested, a single line
   ends on the keyboard's Done key, and a code surface or a sheet is not a document. The first back
-  hides the keyboard and the field keeps its caret; a tap on it brings the keyboard back, and back
-  with the keyboard down ends the edit ([The system back](#the-system-back)).
+  hides the keyboard and the field keeps its caret, and a tap on it brings the keyboard back. Back
+  with the keyboard down closes an open layer or leaves the app, as it does from a native field
+  ([The system back](#the-system-back)).
 - **iOS**: an invisible text view at the caret takes the keyboard, so UIKit runs autocorrection,
   suggestions, dictation and composition against it as it does for its own fields, and the candidate
   bar appears at the field.
 - A hardware keyboard attached to a phone or a tablet reaches the host as on a desktop: arrows,
   Tab, Escape and the app's shortcuts, and a dead key's accent combines with the next letter
-  (´ then a is á), which Android leaves to the editor and the shell does.
+  (´ then a is á), which Android leaves to the editor and the shell does. Its copy, cut and paste go
+  through the system clipboard, the same `ITextClipboard` a page's own Copy button asks for
+  ([Capabilities](Capabilities)).
 
 ## Motion that means what it says
 

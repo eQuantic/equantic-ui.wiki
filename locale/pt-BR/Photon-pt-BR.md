@@ -248,14 +248,17 @@ teclado junto com a edição.
 - **Android**: a surface view responde ao teclado com uma conexão de entrada sobre um espelho do campo,
   descrito a ele: um campo que esconde o que é digitado não é aprendido nem sugerido, uma linha única
   termina na tecla Concluído do teclado, e uma superfície de código ou uma planilha não é um documento.
-  O primeiro voltar esconde o teclado e o campo mantém o cursor; um toque nele traz o teclado de volta,
-  e o voltar com o teclado abaixado encerra a edição ([O voltar do sistema](#o-voltar-do-sistema)).
+  O primeiro voltar esconde o teclado e o campo mantém o cursor, e um toque nele traz o teclado de
+  volta. O voltar com o teclado abaixado fecha uma camada aberta ou sai do app, como faz a partir de um
+  campo nativo ([O voltar do sistema](#o-voltar-do-sistema)).
 - **iOS**: uma text view invisível no cursor recebe o teclado, então o UIKit roda a autocorreção, as
   sugestões, o ditado e a composição sobre ela como faz com os próprios campos, e a barra de candidatos
   aparece no campo.
 - Um teclado físico ligado a um telefone ou a um tablet chega ao host como num desktop: setas, Tab,
   Escape e os atalhos do app, e o acento de uma tecla morta se junta à letra seguinte (´ e depois a
-  dá á), o que o Android deixa para o editor e o shell faz.
+  dá á), o que o Android deixa para o editor e o shell faz. Copiar, recortar e colar dele passam pela
+  área de transferência do sistema, o mesmo `ITextClipboard` que o botão de copiar de uma página pede
+  ([Capacidades](Capabilities-pt-BR)).
 
 ## Movimento que quer dizer o que diz
 

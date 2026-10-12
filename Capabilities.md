@@ -29,7 +29,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / the platform's own | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` for device motion readings | 0.2.0-preview.1 |
 | `INetworkStatus` | `Current`, and `Subscribe(…)`: reachability and what carries it | 0.2.0-preview.1 |
-| `ITextClipboard` | `Read()` / `Write(text)`, for a page's own Copy button | 0.2.0-preview.1 |
+| `ITextClipboard` | `Read()` / `Write(text)`, for a page's own Copy button and what a native field copies, cuts and pastes through. Every target, the phones included | 0.2.0-preview.1 |
 | `IThemeController` | The light/dark switch. See [ServerIntegration](ServerIntegration) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Durable preferences and secrets. See [Storage](Storage) | **0.2.0-preview.10** |
 | `IClock` | `Every(interval, onTick)`: time itself, as something a component can subscribe to | **0.2.0-preview.31** |

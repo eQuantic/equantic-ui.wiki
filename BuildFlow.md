@@ -650,7 +650,7 @@ In `Sdk.targets` this is three targets, chained: what eqc reads (its source root
 references, the icon packs and the referenced projects), the response file, and eqc itself. The
 command names the compiler and the response file, by its path under `obj`, and no value of the
 project: a shell reads the command first, and it read an assembly name `Cash$Flow` as `Cash`. So a
-name or a folder holding a `$`, a backtick or a bar reaches eqc as it is (*Since 0.2.0-preview.62*).
+name or a folder holding a `$`, a backtick or a quote reaches eqc as it is (*Since 0.2.0-preview.62*).
 
 `BeforeTargets="Build"` is the latest the target can run. In a build it runs earlier, right after
 `CoreCompile`, because the target that defines the output folder as static web assets depends on it

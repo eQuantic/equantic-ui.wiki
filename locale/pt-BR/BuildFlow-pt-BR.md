@@ -653,7 +653,7 @@ No `Sdk.targets` isso são três targets, encadeados: o que o eqc lê (as raíze
 referências, dos pacotes de ícones e dos projetos referenciados), o arquivo de resposta, e o próprio
 eqc. O comando cita o compilador e o arquivo de resposta, pelo caminho dele sob `obj`, e nenhum valor do
 projeto: um shell lê o comando primeiro, e lia um nome de assembly `Cash$Flow` como `Cash`. Então um nome
-ou uma pasta com `$`, crase ou barra vertical chega ao eqc como é (*Desde 0.2.0-preview.62*).
+ou uma pasta com `$`, crase ou aspas chega ao eqc como é (*Desde 0.2.0-preview.62*).
 
 O `BeforeTargets="Build"` é o mais tarde que o target pode rodar. Num build ele roda antes, logo
 depois do `CoreCompile`, porque o target que define a pasta de saída como static web assets depende

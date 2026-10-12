@@ -184,6 +184,13 @@ utilizador fica a saber disso, e ligado para um self-test ou um portão de CI, o
 
 **iOS** (`eQuantic.UI.Native.Shell.iOS`): o `PhotonApp.Run` é o ponto de entrada; o mesmo motor apresenta pelo Metal.
 
+O app roda sob o ciclo de vida de cenas, sem o qual um app compilado com o SDK do iOS 27 não abre, e no
+Xcode 27 todo app é compilado com esse SDK, seja qual for o pack do .NET resolvido. O SDK declara o
+manifesto de cenas no Info.plist do app e o `PhotonSceneDelegate` do shell é dono da janela, então o
+app não escreve delegate nem chave de plist. A tela vive com o processo, não com a cena: quando o
+sistema desconecta uma cena em segundo plano e conecta outra, o app volta na página em que estava, com
+o seu estado. Em segundo plano o shell não desenha nada, e o primeiro quadro na volta é novo.
+
 **Android** (`eQuantic.UI.Native.Shell.Android`): o app fornece o `CreateApp` (sem `Main`); a apresentação vai pelo **Vulkan** (o backend Reference é o fallback).
 
 O host vive com a ACTIVITY, não com a superfície dela. O Android destrói a superfície toda vez que o

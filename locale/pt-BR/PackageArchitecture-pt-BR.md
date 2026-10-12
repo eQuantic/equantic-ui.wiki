@@ -117,7 +117,7 @@ módulos transpilados vêm dentro do `runtime.js`, e o eqc encaminha para lá os
 
 <!-- Entregue ao compilador num arquivo de resposta, um argumento por linha, com os mesmos
      assemblies contra os quais o csc compila (refs), para nenhum shell ler um caminho ou um nome -->
-<Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
+<Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
 ```
 
 ### eQuantic.UI.Runtime

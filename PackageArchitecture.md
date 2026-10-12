@@ -116,7 +116,7 @@ ship inside `runtime.js`, and eqc routes `using eQuantic.UI.Components` imports 
 
 <!-- Handed to the compiler in a response file, one argument a line, with the exact assemblies
      csc compiles against (refs), so no shell reads a path or a name on the way -->
-<Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
+<Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
 ```
 
 ### eQuantic.UI.Runtime

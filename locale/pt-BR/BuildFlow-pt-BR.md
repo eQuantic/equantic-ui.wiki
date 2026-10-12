@@ -644,16 +644,17 @@ Durante o `dotnet build`, o target **CompileEQuanticUI** do SDK executa:
 
   <!-- O que o eqc recebe é um arquivo, um argumento por linha, entre eles os mesmos assemblies
        contra os quais o csc compila (refs), para o modelo semântico do eqc bater com o build real -->
-  <WriteLinesToFile File="$(_EqcArgumentsFile)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
-  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
+  <WriteLinesToFile File="$(_EqcArgumentsPath)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
+  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
 </Target>
 ```
 
 No `Sdk.targets` isso são três targets, encadeados: o que o eqc lê (as raízes de código e as listas das
 referências, dos pacotes de ícones e dos projetos referenciados), o arquivo de resposta, e o próprio
-eqc. O comando cita o compilador e o arquivo de resposta, pelo caminho dele sob `obj`, e nenhum valor do
-projeto: um shell lê o comando primeiro, e lia um nome de assembly `Cash$Flow` como `Cash`. Então um nome
-ou uma pasta com `$`, crase ou aspas chega ao eqc como é (*Desde 0.2.0-preview.62*).
+eqc. O comando cita o compilador e o arquivo de resposta pelo nome, e o eqc roda na pasta que guarda o
+arquivo, que o MSBuild define: nenhum valor do projeto vai no comando. Um shell lê o comando primeiro, e
+lia um nome de assembly `Cash$Flow` como `Cash`. Então um nome ou uma pasta com `$`, crase ou aspas
+chega ao eqc como é (*Desde 0.2.0-preview.62*).
 
 O `BeforeTargets="Build"` é o mais tarde que o target pode rodar. Num build ele roda antes, logo
 depois do `CoreCompile`, porque o target que define a pasta de saída como static web assets depende

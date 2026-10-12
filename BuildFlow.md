@@ -641,16 +641,17 @@ During `dotnet build`, the SDK's **CompileEQuanticUI** target executes:
 
   <!-- What eqc is handed is a file, one argument a line, among them the exact assemblies csc
        compiles against (refs), so eqc's semantic model matches the real build -->
-  <WriteLinesToFile File="$(_EqcArgumentsFile)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
-  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; &quot;@$(_EqcArgumentsFile)&quot;" />
+  <WriteLinesToFile File="$(_EqcArgumentsPath)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
+  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
 </Target>
 ```
 
 In `Sdk.targets` this is three targets, chained: what eqc reads (its source roots and the lists of the
-references, the icon packs and the referenced projects), the response file, and eqc itself. The
-command names the compiler and the response file, by its path under `obj`, and no value of the
-project: a shell reads the command first, and it read an assembly name `Cash$Flow` as `Cash`. So a
-name or a folder holding a `$`, a backtick or a quote reaches eqc as it is (*Since 0.2.0-preview.62*).
+references, the icon packs and the referenced projects), the response file, and eqc itself. The command
+names the compiler and the response file by its name, and eqc runs in the folder that holds it, which
+MSBuild sets: no value of the project is in the command. A shell reads the command first, and it read an
+assembly name `Cash$Flow` as `Cash`. So a name or a folder holding a `$`, a backtick or a quote reaches
+eqc as it is (*Since 0.2.0-preview.62*).
 
 `BeforeTargets="Build"` is the latest the target can run. In a build it runs earlier, right after
 `CoreCompile`, because the target that defines the output folder as static web assets depends on it

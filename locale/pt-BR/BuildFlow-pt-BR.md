@@ -653,8 +653,9 @@ No `Sdk.targets` isso são três targets, encadeados: o que o eqc lê (as raíze
 referências, dos pacotes de ícones e dos projetos referenciados), o arquivo de resposta, e o próprio
 eqc. O comando cita o compilador e o arquivo de resposta pelo nome, e o eqc roda na pasta que guarda o
 arquivo, que o MSBuild define: nenhum valor do projeto vai no comando. Um shell lê o comando primeiro, e
-lia um nome de assembly `Cash$Flow` como `Cash`. Então um nome ou uma pasta com `$`, crase ou aspas
-chega ao eqc como é (*Desde 0.2.0-preview.62*).
+lia um nome de assembly `Cash$Flow` como `Cash`. Então um nome ou uma pasta com `$`, crase ou aspas,
+simples ou duplas, chega ao eqc como é, e ao bun depois dele, a quem o eqc entrega cada caminho como um
+argumento à parte (*Desde 0.2.0-preview.62*).
 
 O `BeforeTargets="Build"` é o mais tarde que o target pode rodar. Num build ele roda antes, logo
 depois do `CoreCompile`, porque o target que define a pasta de saída como static web assets depende
@@ -683,8 +684,12 @@ chega a ele como um único módulo, `@equantic/runtime`, que o import map do she
 - **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip os bytes que o Server embarca (`CompressionLevel.SmallestSize`) e os compara com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. `EQ_UPDATE_RUNTIME_BUDGET=1` reescreve o registro, e o commit que faz isso diz o que o moveu
 
 Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais
-módulos compartilham é um chunk com o nome de um deles e um hash do conteúdo (`NotFoundScreen-<hash>.js`
+módulos compartilham é um chunk com o nome de um deles e um hash (`NotFoundScreen-<hash>.js`
 no sample do dashboard é o shell do console dele, não um segundo tipo com esse nome), e ele carrega uma
 vez, com a primeira página que precisa dele. Os tamanhos deles são reportados em vez de barrados,
 porque um módulo de página é o código do próprio app: o CI escreve o tamanho de cada um, cru e em gzip,
 no resumo do job de todo pull request.
+
+O bun calcula esse hash a partir do que o chunk contém e do caminho de cada módulo dele, contado da
+pasta em que o bun roda. Por isso o eqc roda o bun na pasta do projeto, onde quer que o próprio eqc
+rode, e um chunk mantém o nome de um build para o outro enquanto o que ele contém não muda.

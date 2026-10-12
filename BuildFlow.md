@@ -650,8 +650,9 @@ In `Sdk.targets` this is three targets, chained: what eqc reads (its source root
 references, the icon packs and the referenced projects), the response file, and eqc itself. The command
 names the compiler and the response file by its name, and eqc runs in the folder that holds it, which
 MSBuild sets: no value of the project is in the command. A shell reads the command first, and it read an
-assembly name `Cash$Flow` as `Cash`. So a name or a folder holding a `$`, a backtick or a quote reaches
-eqc as it is (*Since 0.2.0-preview.62*).
+assembly name `Cash$Flow` as `Cash`. So a name or a folder holding a `$`, a backtick or a quote, single
+or double, reaches eqc as it is, and bun after it, which eqc hands each path as an argument of its own
+(*Since 0.2.0-preview.62*).
 
 `BeforeTargets="Build"` is the latest the target can run. In a build it runs earlier, right after
 `CoreCompile`, because the target that defines the output folder as static web assets depends on it
@@ -680,7 +681,11 @@ reaches it as one bare module, `@equantic/runtime`, which the shell's import map
 - **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips the bytes the Server embeds (`CompressionLevel.SmallestSize`) and compares them with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. `EQ_UPDATE_RUNTIME_BUDGET=1` writes the record, and the commit that does says what moved it
 
 The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules
-share is a chunk named after one of them with a content hash (`NotFoundScreen-<hash>.js` in the
+share is a chunk named after one of them with a hash (`NotFoundScreen-<hash>.js` in the
 dashboard sample is its console shell, not a second type of that name), and it loads once, with the
 first page that needs it. Their sizes are reported rather than gated, since a page module is the
 app's own code: CI writes each one's size, raw and gzipped, to the job summary of every pull request.
+
+bun computes that hash from what the chunk holds and from each of its modules' paths, taken from the
+folder bun runs in. So eqc runs bun in the project's folder, wherever eqc itself runs, and a chunk
+keeps its name from one build to the next as long as what it holds stays the same.

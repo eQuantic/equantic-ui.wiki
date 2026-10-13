@@ -218,6 +218,12 @@ What a page USES of the library reaches the browser, as the app's own types do:
 A type those types name crosses with them, in whichever project it is declared. A record of a `Domain`
 project that the library references and the app does not is a module too.
 
+The library's own code reads the projects the library references as the C# compiler reads them, whatever
+it reads of them: a constant, or a type it uses only inside a method. Which project references which is
+taken from what restore wrote for the app, and the assemblies cannot say it: a constant is copied into the
+code that reads it, so a library that reads only a constant of a project names no reference to that
+project ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
+
 **Only what the browser code reaches is compiled.** The build writes the app's own types and follows what
 they import, until no import is unmet. A class of the library that no page names is never compiled for the
 browser, so a Domain or a Persistence project costs what the pages use of it and reports nothing,

@@ -1,9 +1,9 @@
 # Image
 
-> 🌐 Esta página em: **[English](Image)** · Português
+> 🌐 Esta página em: [English](Image) · **Português** · [Español](Image-es) · [Français](Image-fr) · [Deutsch](Image-de)
 
 Um bitmap num **slot de tamanho explícito**. O tamanho é argumento do construtor e não sugestão,
-porque o layout nunca consegue inferir extensão de uma fonte que ele não decodificou — um slot que
+porque o layout nunca consegue inferir extensão de uma fonte que ele não decodificou, e um slot que
 espera a rede é uma página que se reorganiza na frente do leitor.
 
 ```csharp
@@ -52,7 +52,7 @@ new Image("/brand/wordmark.svg", 180, 40)
 
 Um wordmark desenhado em tinta para superfícies claras e em branco para escuras não cabe num
 arquivo só. Para cores isso se resolve com um par de [`ColorToken`](DesignSystem-pt-BR); para arte
-não, então o par mora no nó e o realizador resolve do mesmo jeito — **sem desvio no código do app e
+não, então o par mora no nó e o realizador resolve do mesmo jeito: **sem desvio no código do app e
 sem ninguém perguntar o modo na hora de pintar**.
 
 Na web as duas fontes são entregues e o CSS mostra uma, seguindo a preferência do sistema **e** o
@@ -64,7 +64,7 @@ modo forçado pelo próprio app, que o controlador de tema carimba como `data-th
 vindo do `CornerRadius`, `src` do `Source` e `alt` do `Label`.
 
 **Photon**: o engine desenha uma caixa de placeholder `SurfaceSubtle` sob o mesmo raio até a carga
-de textura chegar — o padrão de degradação documentado, dito aqui para a forma da página ser a mesma
+de textura chegar: o padrão de degradação documentado, dito aqui para a forma da página ser a mesma
 nos dois alvos mesmo enquanto os pixels não são.
 
 Cercas do v1, iguais nos dois: nine-slice, os estados de carregamento e de erro, e o crossfade de
@@ -79,7 +79,7 @@ e guarda imagens em cache sob demanda.
 
 **Leia isto primeiro, porque a forma do recurso não é a que parece.** O endpoint não está ligado ao
 nó `Image`. Nada no vocabulário pede uma variante redimensionada a ele, e o nó não tem propriedade
-de qualidade, de srcset nem de opt-in — esta página dizia o contrário, e descrevia um elemento
+de qualidade, de srcset nem de opt-in, e esta página dizia o contrário, e descrevia um elemento
 só-web que precedeu o vocabulário. O que existe é o serviço; apontar alguma coisa para ele é jogada
 de quem chama, hoje.
 
@@ -165,6 +165,6 @@ placeholder para receber o resultado.
 
 ## Veja também
 
-- [Componentes](Components-pt-BR) — o resto do vocabulário
-- [Design System](DesignSystem-pt-BR) — tokens, incluindo o par de `ColorToken` que o `DarkSource` espelha
-- [Estilo](Styling-pt-BR) — o `HtmlElement` e a saída de emergência só-web
+- [Componentes](Components-pt-BR): o resto do vocabulário
+- [Design System](DesignSystem-pt-BR): tokens, incluindo o par de `ColorToken` que o `DarkSource` espelha
+- [Estilo](Styling-pt-BR): o `HtmlElement` e a saída de emergência só-web

@@ -1,6 +1,6 @@
 # The Compiler (CSharpToJs)
 
-> 🌐 This page in: English · **[Português](Compiler-pt-BR)**
+> 🌐 This page in: **English** · [Português](Compiler-pt-BR)
 
 The compiler is the core component that enables the magic of **eQuantic.UI**. It transforms C# semantics into efficient and readable TypeScript code.
 

@@ -1,6 +1,6 @@
 # Localização
 
-> 🌐 Esta página em: **[English](Localization)** · Português
+> 🌐 Esta página em: [English](Localization) · **Português** · [Español](Localization-es) · [Français](Localization-fr) · [Deutsch](Localization-de)
 
 Multi-idioma no eQuantic.UI segue uma lei: o desenvolvedor localiza com **o que o próprio .NET
 oferece**: `.resx`, o acessor fortemente tipado, `CultureInfo`. Ele nunca vê um catálogo
@@ -20,7 +20,7 @@ catálogo de toda cultura que o app emite.
 
 **Quais idiomas viajam, e como levar menos.** As strings do SDK estão traduzidas hoje para `pt-BR`
 e `es`, e vão DENTRO do pacote como assemblies satélite
-(`lib/net10.0/<cultura>/eQuantic.UI.Components.resources.dll`, cerca de 8 KB cada) — um pacote
+(`lib/net10.0/<cultura>/eQuantic.UI.Components.resources.dll`, cerca de 8 KB cada): um pacote
 levando os seus idiomas, como o Roslyn e a plataforma de testes fazem, em vez de um pacote por
 idioma. Um app que quer só alguns deles não precisa de outro pacote, porque o .NET já é dono dessa
 decisão:
@@ -30,7 +30,7 @@ decisão:
 ```
 
 Medido num consumidor do pacote publicado: sem isso a saída do app leva `es/` e `pt-BR/`; com isso,
-nenhum dos dois. O único sítio onde não se aplica é uma referência de PROJETO — os samples deste
+nenhum dos dois. O único sítio onde não se aplica é uma referência de PROJETO: os samples deste
 repositório mantêm os satélites de qualquer forma, porque a propriedade filtra o que chega por
 pacote.
 
@@ -201,7 +201,7 @@ reciprocidade e de URL absoluta garantidas em vez de deixadas para o app. Veja
 
 *Desde **0.2.0-preview.36***  <!-- eq:since 0.2.0-preview.36 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
 
-Um site público quer cada tradução no seu próprio endereço — `/pt-BR/pricing` — porque é a única
+Um site público quer cada tradução no seu próprio endereço (`/pt-BR/pricing`) porque é a única
 forma que um buscador indexa como tradução e que um leitor consegue compartilhar. Uma declaração
 resolve:
 
@@ -215,14 +215,14 @@ app.MapUI();
 ```
 
 Nada ali é maquinaria própria do SDK. `UseCultureRoutes` preenche as `RequestLocalizationOptions`
-da plataforma a partir dessa lista — cultura padrão, culturas suportadas, e o
-`RouteDataRequestCultureProvider` do ASP.NET em primeiro lugar — e registra uma route constraint
+da plataforma a partir dessa lista (cultura padrão, culturas suportadas, e o
+`RouteDataRequestCultureProvider` do ASP.NET em primeiro lugar), e registra uma route constraint
 `culture`, de modo que toda página (um `[Page]` ou um `MapPage<T>`) também é mapeada em
 `/{culture:culture}/…`. A partir daí:
 
 - **`/pt-BR/pricing` renderiza em pt-BR**, e o segmento vence o cookie e o `Accept-Language`: uma
   URL que nomeia um idioma é uma promessa sobre o que a página diz.
-- **Todo href interno carrega o idioma** — o autor escreve `/about` uma vez e servidor e navegador
+- **Todo href interno carrega o idioma**: o autor escreve `/about` uma vez e servidor e navegador
   emitem `/pt-BR/about` enquanto o leitor está em português. Um `Link`, um `TextRun` com link e um
   link de Markdown igual (o run e o link de Markdown *desde 0.2.0-preview.60*: mantinham o destino
   como escrito), e cada um interno é aquecido no hover. URLs absolutas, as relativas ao protocolo
@@ -239,7 +239,7 @@ da plataforma a partir dessa lista — cultura padrão, culturas suportadas, e o
   errada.
 
 Um app que configura o middleware pela sobrecarga com lambda (`app.UseRequestLocalization(o =>
-…)`) monta as opções inline e não vê nada da DI — passe a mesma lista ali com
+…)`) monta as opções inline e não vê nada da DI, então passe a mesma lista ali com
 `o.UseCultureRoutes("en", "pt-BR", "es")`.
 
 ## Cercas honestas

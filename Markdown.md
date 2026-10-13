@@ -1,6 +1,6 @@
 # Markdown
 
-> 🌐 This page in: English · **[Português](Markdown-pt-BR)**
+> 🌐 This page in: **English** · [Português](Markdown-pt-BR) · [Español](Markdown-es) · [Français](Markdown-fr) · [Deutsch](Markdown-de)
 
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="MarkdownParser" -->
 

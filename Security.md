@@ -1,6 +1,6 @@
 # Security & Server Actions
 
-> 🌐 This page in: English · **[Português](Security-pt-BR)**
+> 🌐 This page in: **English** · [Português](Security-pt-BR) · [Español](Security-es) · [Français](Security-fr) · [Deutsch](Security-de)
 
 eQuantic.UI facilitates communication between the client and the server through **Server Actions**, while ensuring that this bridge is secure by default.
 

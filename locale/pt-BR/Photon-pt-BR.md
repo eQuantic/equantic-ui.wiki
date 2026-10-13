@@ -1,6 +1,6 @@
 # Photon: o motor GPU nativo
 
-> 🌐 Esta página em: **[English](Photon)** · Português
+> 🌐 Esta página em: [English](Photon) · **Português**
 
 O **Photon** é o motor de renderização GPU proprietário do eQuantic.UI para alvos nativos: um
 renderizador escrito do zero, inspirado no Impeller, que desenha a árvore de componentes **pixel a

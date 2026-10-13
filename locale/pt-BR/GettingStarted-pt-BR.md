@@ -1,6 +1,6 @@
 # Primeiros Passos
 
-> 🌐 Esta página em: **[English](GettingStarted)** · Português
+> 🌐 Esta página em: [English](GettingStarted) · **Português** · [Español](GettingStarted-es) · [Français](GettingStarted-fr) · [Deutsch](GettingStarted-de)
 
 > Não quer instalar nada ainda? **[Experimente no playground](https://ui.equantic.tech/playground)**
 > o mesmo compilador, no seu browser.

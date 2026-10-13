@@ -1,6 +1,6 @@
 # Segurança & Server Actions
 
-> 🌐 Esta página em: **[English](Security)** · Português
+> 🌐 Esta página em: [English](Security) · **Português** · [Español](Security-es) · [Français](Security-fr) · [Deutsch](Security-de)
 
 O eQuantic.UI facilita a comunicação entre cliente e servidor através das **Server Actions**,
 garantindo que essa ponte seja segura por padrão.

@@ -1,6 +1,6 @@
 # Performance e Otimização
 
-> 🌐 Esta página em: **[English](Performance)** · Português
+> 🌐 Esta página em: [English](Performance) · **Português** · [Español](Performance-es) · [Français](Performance-fr) · [Deutsch](Performance-de)
 
 O foco do **eQuantic.UI** é entregar uma experiência de Single Page Application (SPA) com overhead
 mínimo, aproveitando o poder do C# para gerar código de frontend altamente otimizado.
@@ -52,8 +52,8 @@ O SDK usa um binário **Bun** embarcado para processar a saída final.
 ### CSS atômico, com o mesmo nome dos dois lados
 
 Um estilo é um valor abstrato em C# (`BoxStyle`, props de layout, papéis), nunca CSS. O realizador web
-transforma cada propriedade numa classe ATÔMICA deduplicada, nomeada por um hash do valor — a mesma
-regra FNV no servidor (`StyleAtomizer`) e no browser (`style-atomizer.ts`) —, então a marcação que o
+transforma cada propriedade numa classe ATÔMICA deduplicada, nomeada por um hash do valor (a mesma
+regra FNV no servidor (`StyleAtomizer`) e no browser (`style-atomizer.ts`)), então a marcação que o
 SSR escreveu e a árvore que o cliente monta nomeiam uma classe para um estilo, e a hidratação não
 reescreve nada.
 

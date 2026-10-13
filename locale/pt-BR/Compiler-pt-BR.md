@@ -1,6 +1,6 @@
 # O compilador (CSharpToJs)
 
-> 🌐 Esta página em: **[English](Compiler)** · Português
+> 🌐 Esta página em: [English](Compiler) · **Português**
 
 O compilador é o componente central que torna possível a mágica do **eQuantic.UI**. Ele transforma a semântica do C# em código TypeScript eficiente e legível.
 

@@ -1,6 +1,6 @@
 # Storage
 
-> 🌐 Esta página em: **[English](Storage)** · Português
+> 🌐 Esta página em: [English](Storage) · **Português** · [Español](Storage-es) · [Français](Storage-fr) · [Deutsch](Storage-de)
 
 Uma assinatura sobre o armazenamento nativo de cada plataforma. Um app escreve o mesmo C# em todo
 lugar, e o valor aterrissa onde aquela plataforma já guarda esse tipo de coisa, então o backup dela,

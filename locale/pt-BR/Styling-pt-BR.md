@@ -1,6 +1,6 @@
 # Arquitetura de estilo do eQuantic.UI
 
-> 🌐 Esta página em: **[English](Styling)** · Português
+> 🌐 Esta página em: [English](Styling) · **Português** · [Español](Styling-es) · [Français](Styling-fr) · [Deutsch](Styling-de)
 
 ## Filosofia central
 
@@ -248,7 +248,7 @@ o `-webkit-backdrop-filter` é descartado inteiro por um motor que só aceita o 
 emitida, posta no elemento, e não fazia nada. *Desde 0.2.0-preview.21.*
 
 **Uma classe atômica é o seletor mais fraco que existe.** Uma classe é especificidade (0,1,0),
-portanto toda regra da folha gerada que nomeie um elemento — `.eq-spinner rect` é (0,1,1) — passa
+portanto toda regra da folha gerada que nomeie um elemento (`.eq-spinner rect` é (0,1,1)) passa
 por cima da classe que o nó carrega. A restrição é de mão única: a folha gerada nunca pode declarar
 uma propriedade que um nó consiga carregar atomicamente, e um **shorthand conta**, porque ele
 escreve todo longhand que omite.
@@ -256,7 +256,7 @@ escreve todo longhand que omite.
 O spinner é o caso medido. Cada uma das oito barras carrega o seu `animation-delay` negativo, e essa
 fase É a rotação; o fade ao lado delas estava escrito como
 `animation: eq-spinner-fade 800ms linear infinite`, que escrevia `animation-delay: 0s` por cima das
-oito em silêncio. Renderizado no servidor, o anel pulsava no lugar em vez de girar — enquanto o
+oito em silêncio. Renderizado no servidor, o anel pulsava no lugar em vez de girar, enquanto o
 cliente girava certo pelo motivo errado, com um estilo inline a vencer todo seletor. Aquela regra
 agora é de longhands, e uma guarda afirma que nada além do Reduce Motion declara o delay de uma
 barra. A mesma forma do prefixo de fabricante acima: a classe era computada, hasheada, emitida,
@@ -306,12 +306,12 @@ rebranda, servidor e cliente, web e nativo. A troca claro/escuro em tempo de exe
 (`IThemeController`); veja [DesignSystem](DesignSystem-pt-BR).
 
 Um tema também responde com que cores um **gráfico** desenha os dados: `IAppTheme.Data` é uma
-`DataPalette` — oito cores de série numa ordem fixa (identidade), uma rampa sequencial de um só matiz
+`DataPalette`: oito cores de série numa ordem fixa (identidade), uma rampa sequencial de um só matiz
 (magnitude), um par divergente sobre um ponto médio neutro (polaridade), quatro degraus de estado
 reservados (estado) e um cinza de desênfase. Vem com uma paleta de referência validada por omissão,
 então um tema que nunca pensou em gráficos ainda serve um corretamente; um tema com rampas da marca
-sobrescreve `Data` e submete o resultado à mesma auditoria, `PaletteAudit` — luminosidade e croma em
-OKLab, separação para daltonismo, contraste — que é o que torna uma paleta segura de mudar. Uma nona
+sobrescreve `Data` e submete o resultado à mesma auditoria, `PaletteAudit` (luminosidade e croma em
+OKLab, separação para daltonismo, contraste), que é o que torna uma paleta segura de mudar. Uma nona
 série é recusada pelo nome, nunca recebe um matiz gerado. O plano por trás disso é o
 `docs/CHARTS-PLAN.md` no repositório.
 
@@ -319,13 +319,13 @@ série é recusada pelo nome, nunca recebe um matiz gerado. O plano por trás di
 
 #### E quando NÃO usar um token
 
-Um token INVERTE com o modo — é esse o objetivo dele, e é por isso que quase tudo devia ser um. A
+Um token INVERTE com o modo, e é esse o objetivo dele, e é por isso que quase tudo devia ser um. A
 exceção é, portanto, tudo aquilo cujo significado não inverte.
 
 O caso que descobriu isto: um brilho especular numa bolha, pintado com `TextInverse` porque no modo
 claro esse token é branco e um brilho é branco. No modo escuro o mesmo token é navy, então a app
 desenhou uma mancha escura exatamente onde devia estar um reflexo. **Luz é branco explícito, nunca
-um token** — um reflexo é luz e não primeiro plano, e a luz não fica escura quando a interface fica.
+um token**: um reflexo é luz e não primeiro plano, e a luz não fica escura quando a interface fica.
 O mesmo raciocínio cobre uma sombra que tem de continuar escura, e a cor de uma marca que a empresa
 não muda ao anoitecer.
 

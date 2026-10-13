@@ -1,6 +1,6 @@
 # Runtime (TypeScript)
 
-> 🌐 Esta página em: **[English](Runtime)** · Português
+> 🌐 Esta página em: [English](Runtime) · **Português** · [Español](Runtime-es) · [Français](Runtime-fr) · [Deutsch](Runtime-de)
 
 O **runtime do eQuantic.UI** é a biblioteca que dá vida à aplicação no browser. Ele é responsável por transformar a árvore virtual gerada pelo código compilado em elementos DOM reais e por reagir a mudanças de estado.
 
@@ -140,7 +140,7 @@ Em builds de produção:
 - `logger.debug()` e `logger.info()` ficam em silêncio
 - O overlay de erro nunca é carregado
 - Só `logger.warn()` e `logger.error()` escrevem no console
-- Custo mínimo de runtime — um bundle, cujo tamanho gzip é um orçamento que a suíte de testes impõe, em vez de um número citado aqui
+- Custo mínimo de runtime: um bundle, cujo tamanho gzip é um orçamento que a suíte de testes impõe, em vez de um número citado aqui
 
 ## 🎨 Ponte de tema
 

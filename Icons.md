@@ -1,6 +1,6 @@
 # Icons Ecosystem
 
-> 🌐 This page in: English · **[Português](Icons-pt-BR)**
+> 🌐 This page in: **English** · [Português](Icons-pt-BR)
 
 eQuantic.UI provides a comprehensive and extensible icon ecosystem. It supports multiple popular icon sets out of the box, all integrated through a unified component model.
 

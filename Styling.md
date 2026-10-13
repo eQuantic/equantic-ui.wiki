@@ -1,6 +1,6 @@
 # eQuantic.UI Styling Architecture
 
-> 🌐 This page in: English · **[Português](Styling-pt-BR)**
+> 🌐 This page in: **English** · [Português](Styling-pt-BR) · [Español](Styling-es) · [Français](Styling-fr) · [Deutsch](Styling-de)
 
 ## Core Philosophy
 
@@ -237,7 +237,7 @@ The pair shares a class whose rule names both, standard property last. Alone in 
 emitted, put on the element, and did nothing. *Since 0.2.0-preview.21.*
 
 **An atomic class is the weakest selector there is.** One class is specificity (0,1,0), so every
-rule in the generated stylesheet that names an element — `.eq-spinner rect` is (0,1,1) — outranks
+rule in the generated stylesheet that names an element (`.eq-spinner rect` is (0,1,1)) outranks
 the class a node carries. That makes the constraint one-directional: the generated stylesheet must
 never declare a property a node can carry atomically, and a **shorthand counts**, because it writes
 every longhand it leaves out.
@@ -245,7 +245,7 @@ every longhand it leaves out.
 The spinner is the measured case. Its eight bars each carry their own negative `animation-delay`,
 and that phase IS the rotation; the fade beside them was written as
 `animation: eq-spinner-fade 800ms linear infinite`, which quietly wrote `animation-delay: 0s` over
-all eight. Server-rendered, the ring pulsed in place instead of turning — while the client turned
+all eight. Server-rendered, the ring pulsed in place instead of turning, while the client turned
 correctly for the wrong reason, an inline style outranking every selector. That rule is longhands
 now, and a guard asserts nothing but Reduce Motion declares a bar's delay. The same shape as the
 vendor prefix above: the class was computed, hashed, emitted, put on the element, and something
@@ -293,23 +293,23 @@ including dynamic color from a seed). Swap the theme and every component rebrand
 client, web and native. Runtime light/dark switching is a service (`IThemeController`); see
 [DesignSystem](DesignSystem).
 
-A theme also answers what a **chart** draws data with: `IAppTheme.Data` is a `DataPalette` — eight
+A theme also answers what a **chart** draws data with: `IAppTheme.Data` is a `DataPalette`: eight
 series colours in a fixed order (identity), a one-hue sequential ramp (magnitude), a diverging pair
 on a neutral midpoint (polarity), four reserved status steps (state) and one de-emphasis gray. It is
 defaulted to a validated reference palette, so a theme that never thought about charts still serves
 one correctly; a theme with brand ramps overrides `Data` and holds the result to the same audit,
-`PaletteAudit` — OKLab lightness and chroma, colour-vision separation, contrast — which is what makes
+`PaletteAudit` (OKLab lightness and chroma, colour-vision separation, contrast), which is what makes
 a palette safe to change. A ninth series is refused by name, never given a generated hue. The plan
 behind it is `docs/CHARTS-PLAN.md` in the repository.
 
 #### And when NOT to reach for a token
 
-A token INVERTS with the mode — that is the whole point of it, and it is why almost everything
+A token INVERTS with the mode, and that is the whole point of it, and it is why almost everything
 should be one. So the exception is anything whose meaning does not invert.
 
 The case that found this: a specular highlight on a bubble, painted with `TextInverse` because in
 light mode that is white and a highlight is white. In dark mode the same token is navy, so the app
-drew a dark smudge exactly where a reflection belongs. **Light is explicit white, never a token** —
+drew a dark smudge exactly where a reflection belongs. **Light is explicit white, never a token**:
 a reflection is light rather than foreground, and light does not become dark when the interface
 does. The same reasoning covers a shadow that must stay dark, and a brand colour a company does not
 restyle after sunset.

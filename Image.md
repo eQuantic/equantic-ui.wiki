@@ -1,9 +1,9 @@
 # Image
 
-> 🌐 This page in: English · **[Português](Image-pt-BR)**
+> 🌐 This page in: **English** · [Português](Image-pt-BR) · [Español](Image-es) · [Français](Image-fr) · [Deutsch](Image-de)
 
 A bitmap in an **explicitly sized slot**. The size is a constructor argument and not a hint,
-because layout can never infer extent from a source it has not decoded — a slot that waits for the
+because layout can never infer extent from a source it has not decoded, and a slot that waits for the
 network is a page that reflows in front of the reader.
 
 ```csharp
@@ -52,7 +52,7 @@ new Image("/brand/wordmark.svg", 180, 40)
 
 A wordmark drawn in ink for light surfaces and in white for dark ones cannot be one file. Colors
 solve this with a [`ColorToken`](DesignSystem) pair; artwork cannot, so the pair lives on the node
-and the realizer resolves it the same way — **no branch in app code, and no mode question asked at
+and the realizer resolves it the same way: **no branch in app code, and no mode question asked at
 paint time**.
 
 On the web both sources ship and CSS shows one, following the OS preference *and* the app's own
@@ -64,7 +64,7 @@ forced mode, which the theme controller stamps as `data-theme`.
 `CornerRadius`, `src` from `Source` and `alt` from `Label`.
 
 **Photon**: the engine draws a `SurfaceSubtle` placeholder box under the same radius until texture
-upload lands — the documented degradation pattern, stated here so the shape of the page is the same
+upload lands: the documented degradation pattern, stated here so the shape of the page is the same
 on both targets even while the pixels are not.
 
 v1 fences, shared by both: nine-slice, the loading and error states, and the decode crossfade join
@@ -79,7 +79,7 @@ images on demand.
 
 **Read this first, because the shape of the feature is not what it looks like.** The endpoint is
 not wired to the `Image` node. Nothing in the vocabulary asks it for a resized variant, and the node
-has no quality, srcset or opt-in property — the page you are reading used to say otherwise, and it
+has no quality, srcset or opt-in property, and the page you are reading used to say otherwise, and it
 described a web-only element that preceded the vocabulary. What ships is the service; pointing
 something at it is the caller's move today.
 
@@ -165,6 +165,6 @@ property to hand the result to.
 
 ## See Also
 
-- [Components](Components) — the rest of the vocabulary
-- [Design System](DesignSystem) — tokens, including the `ColorToken` pair `DarkSource` mirrors
-- [Styling](Styling) — `HtmlElement` and the web-only escape hatch
+- [Components](Components): the rest of the vocabulary
+- [Design System](DesignSystem): tokens, including the `ColorToken` pair `DarkSource` mirrors
+- [Styling](Styling): `HtmlElement` and the web-only escape hatch

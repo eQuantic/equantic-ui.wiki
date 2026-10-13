@@ -1,6 +1,6 @@
 # Server events
 
-> 🌐 This page in: English · **[Português](ServerEvents-pt-BR)**
+> 🌐 This page in: **English** · [Português](ServerEvents-pt-BR)
 
 What the server publishes, heard by a component while the person watches: a price that moves, a
 message in a room, an order that changed state. The component subscribes to a **typed topic**, any

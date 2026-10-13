@@ -1,6 +1,6 @@
 # Ecossistema de ícones
 
-> 🌐 Esta página em: **[English](Icons)** · Português
+> 🌐 Esta página em: [English](Icons) · **Português**
 
 O eQuantic.UI oferece um ecossistema de ícones abrangente e extensível. Ele suporta vários conjuntos de ícones populares prontos para uso, todos integrados por um modelo de componente unificado.
 

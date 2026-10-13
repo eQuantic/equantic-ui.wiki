@@ -1,6 +1,6 @@
 # Diagnósticos
 
-> 🌐 Esta página em: **[English](Diagnostics)** · Português
+> 🌐 Esta página em: [English](Diagnostics) · **Português**
 
 Todo erro e aviso de build que o eqc pode imprimir, com o que significa e o que fazer. Os códigos
 são estáveis: são por eles que você busca, e são eles que uma supressão nomeia.

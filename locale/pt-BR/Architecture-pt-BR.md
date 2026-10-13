@@ -1,6 +1,6 @@
 # eQuantic.UI - Arquitetura
 
-> 🌐 Esta página em: **[English](Architecture)** · Português
+> 🌐 Esta página em: [English](Architecture) · **Português** · [Español](Architecture-es) · [Français](Architecture-fr) · [Deutsch](Architecture-de)
 
 O **eQuantic.UI** é um framework de componentes para .NET em que um componente é escrito **uma vez**,
 em C#, e realizado em dois tipos de alvo: a **web**, como DOM e CSS servidos pelo ASP.NET Core e
@@ -33,12 +33,12 @@ auditorias medidas ao lado do código:
 
 ### Princípios
 
-1. ✅ **100% .NET** — sem Node.js, npm ou Vite na máquina do developer; a toolchain vem embarcada.
-2. ✅ **Escrever uma vez** — uma classe de componente, realizada no DOM e numa display list de GPU.
-3. ✅ **Autocontido** — o ASP.NET Core serve, renderiza e compila tudo para a web.
-4. ✅ **Familiar** — rotas são atributos, serviços vêm do `IServiceCollection`, configuração do
+1. ✅ **100% .NET**: sem Node.js, npm ou Vite na máquina do developer; a toolchain vem embarcada.
+2. ✅ **Escrever uma vez**: uma classe de componente, realizada no DOM e numa display list de GPU.
+3. ✅ **Autocontido**: o ASP.NET Core serve, renderiza e compila tudo para a web.
+4. ✅ **Familiar**: rotas são atributos, serviços vêm do `IServiceCollection`, configuração do
    `appsettings.json`; quem faz .NET já conhece os idiomas.
-5. ✅ **Nenhum artefacto de plataforma** — sem Swift, sem manifest, sem plist, sem CSS: o SDK deriva o
+5. ✅ **Nenhum artefacto de plataforma**: sem Swift, sem manifest, sem plist, sem CSS. O SDK deriva o
    que cada alvo precisa a partir de declarações em C#.
 
 ---
@@ -48,13 +48,13 @@ auditorias medidas ao lado do código:
 | Camada | Pacote | O que contém | Pode referenciar |
 |---|---|---|---|
 | O vocabulário | `eQuantic.UI.Primitives` | os nós visuais abstratos (`Box`, `Row`, `Text`, `Pressable`, …), estilos tipados e tokens de design, o modelo de componente, os atributos de contrato | nada |
-| A biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | os componentes write-once — `Button`, `Card`, `DataTable`, `BarChart`, … — compostos só a partir do vocabulário | Primitives |
+| A biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | os componentes write-once (`Button`, `Card`, `DataTable`, `BarChart`, …), compostos só a partir do vocabulário | Primitives |
 | O realizador web | `eQuantic.UI.Web` | baixa uma árvore de nós para `HtmlElement`/DOM e CSS atómico no servidor; também a saída de escape do DOM (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
 | O host web | `eQuantic.UI.Server` | integração ASP.NET Core: SSR, Server Actions, rotas, metadados, assets, hot reload | Web |
-| O runtime do browser | `@equantic/runtime`, empacotado pelo `eQuantic.UI.Server` a partir do TypeScript do `eQuantic.UI.Runtime` | o gémeo TypeScript do realizador web, o reconciliador, estado, o router, e os módulos transpilados da própria biblioteca | — |
+| O runtime do browser | `@equantic/runtime`, empacotado pelo `eQuantic.UI.Server` a partir do TypeScript do `eQuantic.UI.Runtime` | o gémeo TypeScript do realizador web, o reconciliador, estado, o router, e os módulos transpilados da própria biblioteca | nada |
 | A trilha nativa | `eQuantic.UI.Native.Engine` (+ Metal, Vulkan, Reference), `Native.Framework`, `Native.Components`, `Native.Hosting`, os shells | o motor GPU e os seus backends, o motor de layout, o realizador e o host Photon, o application builder, e um shell por plataforma | Primitives, e uns aos outros para baixo |
 | O compilador | `eQuantic.UI.Compiler` (`eqc`) | o transpilador C# → TypeScript baseado em Roslyn que o SDK web executa | Codegen |
-| Os SDKs | `eQuantic.UI.Sdk`, `eQuantic.UI.Sdk.Native` | SDKs MSBuild: um atributo `Sdk="…"` traz todos os pacotes acima e liga o build | — |
+| Os SDKs | `eQuantic.UI.Sdk`, `eQuantic.UI.Sdk.Native` | SDKs MSBuild: um atributo `Sdk="…"` traz todos os pacotes acima e liga o build | nada |
 
 Duas regras seguram a tabela. **O vocabulário não referencia nada**, por isso pode ir para todos os
 alvos, incluindo o bundle do browser e o Native AOT. **Um realizador nunca referencia a biblioteca
@@ -68,7 +68,7 @@ testes no repositório (`AssemblyLayeringTests`), não convenções.
 
 ### 2.1 O SDK
 
-O ficheiro de projeto de uma app web nomeia o SDK e mais nada — nenhum `PackageReference`:
+O ficheiro de projeto de uma app web nomeia o SDK e mais nada, sem nenhum `PackageReference`:
 
 ```xml
 <Project Sdk="eQuantic.UI.Sdk">
@@ -94,7 +94,7 @@ arquitetura da máquina que constrói), põe a superfície declarativa em scope 
 (`eQuantic.UI.Components.UI` e `eQuantic.UI.Charts.ChartsUI` como usings estáticos), e inclui
 `Pages/**/*.cs` como os componentes que o build compila para o browser. Ao lado de um checkout do
 código-fonte do framework troca cada pacote pelo projeto correspondente, para os samples construírem
-contra a árvore — veja [Fluxo de build](BuildFlow-pt-BR).
+contra a árvore. Veja [Fluxo de build](BuildFlow-pt-BR).
 
 Reduzido às partes que interessam, esse ficheiro lê-se assim:
 
@@ -123,13 +123,13 @@ Reduzido às partes que interessam, esse ficheiro lê-se assim:
 ```text
 dotnet build
     ↓
-Microsoft.NET.Sdk.Web — o pipeline normal, até o CoreCompile (o C# do projeto)
+Microsoft.NET.Sdk.Web, o pipeline normal, até o CoreCompile (o C# do projeto)
     ↓
 ResolveBunPath        o Bun embarcado para esta máquina, extraído uma vez do seu pacote
     ↓
 CompileEQuanticUI     depois do CoreCompile, e antes de os static web assets serem definidos
     1. o eqc lê as fontes do projeto e as fontes distribuídas da biblioteca
-    2. o Roslyn liga-as — o modelo semântico é autoritativo; uma chamada que não liga é erro de build
+    2. o Roslyn liga-as. O modelo semântico é autoritativo; uma chamada que não liga é erro de build
     3. um módulo TypeScript por página ou componente
     4. o Bun empacota cada módulo; em Debug, com um source map de volta ao C# (EQuanticSourceMaps)
     ↓
@@ -143,7 +143,7 @@ O intermediário TypeScript é deliberado: o código emitido é legível, tipado
 compilador TypeScript, e mapeado de volta à linha C# para o depurador do browser. O bundler é o Bun,
 porque é um executável único que empacota TypeScript sem configuração, e viaja como um pacote por
 sistema operativo e arquitetura (`eQuantic.UI.Runtime.OsxArm64`, `.Win64`, `.Linux64`, …) escolhido
-pelo SDK — ninguém o instala.
+pelo SDK. Ninguém o instala.
 
 Isto é o que o eqc emite para um dos componentes da própria biblioteca, o `Divider`, exatamente como
 viaja dentro do `runtime.js`. O C# de onde veio é o `Divider.cs` em `eQuantic.UI.Components`: a mesma
@@ -201,7 +201,7 @@ O servidor renderiza o primeiro HTML a partir do MESMO C#: o `WebRealizer` baixa
 componente para `HtmlElement`s, e as classes de estilo atómicas que escreve têm o mesmo hash das que o
 `lowering.ts` do browser escreve, portanto a hidratação compara nomes de classe e não repinta nada.
 Uma página que implementa `IServerPrefetch` tem os dados carregados no servidor ANTES do primeiro
-build, e a resposta viaja para o browser com a página — a primeira pintura já tem dados, e não há
+build, e a resposta viaja para o browser com a página: a primeira pintura já tem dados, e não há
 estado de carregamento para desenhar. Veja [Componentes write-once](WriteOnceComponents-pt-BR) para o
 contrato de paridade e [Integração com o servidor](ServerIntegration-pt-BR) para as opções do pipeline.
 
@@ -215,7 +215,7 @@ publish), hospedada pelo [Photon](Photon-pt-BR):
 ```text
 PhotonApplication.CreateBuilder(args) … .Build().UseRoot<Shell>()
     ↓
-LayoutEngine        as constraints descem, os tamanhos sobem, os pais posicionam — uma passagem
+LayoutEngine        as constraints descem, os tamanhos sobem, os pais posicionam, tudo numa passagem
     ↓
 PhotonRealizer      a árvore disposta vira uma display list: caixas arredondadas, sombras, texto, imagens, ícones
     ↓
@@ -314,7 +314,7 @@ async loadTodos() {
 ### 4.3 A ponte
 
 O `app.UseServerActions()` responde em `POST /api/_equantic/actions`. Só métodos marcados com
-`[ServerAction]` são chamáveis — uma whitelist, não uma convenção — e `[Authorize]` é aplicado antes
+`[ServerAction]` são chamáveis (uma whitelist, não uma convenção), e `[Authorize]` é aplicado antes
 de o método correr. O tamanho do payload e os tipos dos argumentos são validados; veja
 [Segurança](Security-pt-BR). Um Server Action é pedido/resposta; o que o servidor publica enquanto
 uma página está aberta chega a ela pelos [eventos do servidor](ServerEvents-pt-BR).
@@ -345,7 +345,7 @@ public class CodeBlock : StatelessComponent, IRequireAssets
 }
 ```
 
-`IComponentAssetProvider<T>` faz o mesmo para um componente que não escreveu — registado no DI, ou
+`IComponentAssetProvider<T>` faz o mesmo para um componente que não escreveu, registado no DI ou
 encontrado pela varredura de assemblies do `AddUI()`:
 
 ```csharp
@@ -361,14 +361,14 @@ options.WithAssetProvider<PrismAssetProvider>();
 
 O fluxo: o `ServerRenderingService` percorre a árvore renderizada a recolher os dois tipos, o
 `AssetCollection` deduplica por chave (folhas de estilo primeiro, depois scripts), e as tags aterram
-no `<head>` — uma página sem componentes que precisem de assets não recebe nenhuma. Veja
+no `<head>`. Uma página sem componentes que precisem de assets não recebe nenhuma. Veja
 [Assets](Assets-pt-BR).
 
 ---
 
 ## 5. Rotas
 
-Uma rota é um atributo na página, descoberto em tempo de build — não há tabela de rotas a manter em
+Uma rota é um atributo na página, descoberto em tempo de build, então não há tabela de rotas a manter em
 sintonia com as páginas:
 
 ```csharp
@@ -449,7 +449,7 @@ dotnet publish -c Release                  # uma app publicável; Native AOT no 
 1. Você edita o Counter.cs
 2. o servidor, que observa os .cs do app, roda o eqc de novo e o Counter.js é reescrito no lugar;
    enquanto isso, o dotnet watch aplica a mesma edição ao servidor em execução
-3. o servidor empurra um evento em /_equantic/hmr — server-sent events, com heartbeat e reconexão
+3. o servidor empurra um evento em /_equantic/hmr, server-sent events com heartbeat e reconexão
 4. o browser busca o módulo novo e MONTA a página de novo, com os campos que a página tinha;
    a marcação antiga do servidor não é re-hidratada
 5. no Photon não há passo 3: o runtime aplica a edição dentro do processo em execução,
@@ -478,7 +478,7 @@ public class Counter : StatefulComponent
 {
     private int _count;
 
-    // lê-se como um handler do WebForms — e corre no browser, sem postback
+    // lê-se como um handler do WebForms, e corre no browser, sem postback
     private void Increment() => SetState(() => _count++);
 
     public override VisualNode Build(ComponentContext context) =>
@@ -493,9 +493,9 @@ public class Counter : StatefulComponent
 
 ## 8. Decisões técnicas
 
-- **TypeScript como intermediário** — saída legível, uma segunda verificação de tipos, e source maps
+- **TypeScript como intermediário**: saída legível, uma segunda verificação de tipos, e source maps
   de volta ao C#.
-- **Bun, embarcado por plataforma** — um executável de bundler por SO e arquitetura, entregue como um
+- **Bun, embarcado por plataforma**: um executável de bundler por SO e arquitetura, entregue como um
   pacote que o SDK escolhe; sem `package.json`, nada instalado.
 
   ```text
@@ -503,9 +503,9 @@ public class Counter : StatefulComponent
   ├── tools/bun/bun-darwin.zip           o executável, extraído uma vez no primeiro build
   └── build/                             as props que o SDK lê para o encontrar
   ```
-- **Um só motor de estilo** — estilos C# tipados baixam para CSS atómico deduplicado na web e para
+- **Um só motor de estilo**: estilos C# tipados baixam para CSS atómico deduplicado na web e para
   pintura em GPU no Photon; não há plano CSS para escrever. Veja [Design System](DesignSystem-pt-BR).
-- **Escrever uma vez, realizar por alvo** — o vocabulário é fechado e fica abaixo de todos os
+- **Escrever uma vez, realizar por alvo**: o vocabulário é fechado e fica abaixo de todos os
   realizadores; os realizadores são o ponto de extensão, não os nós. Os trade-offs que isto custa,
   medidos, estão na
   [auditoria de arquitetura](https://github.com/eQuantic/equantic-ui/blob/main/docs/ARCHITECTURE-AUDIT.md)

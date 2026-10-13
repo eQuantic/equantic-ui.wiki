@@ -1,6 +1,6 @@
 # Forms
 
-> 🌐 This page in: English · **[Português](Forms-pt-BR)**
+> 🌐 This page in: **English** · [Português](Forms-pt-BR) · [Español](Forms-es) · [Français](Forms-fr) · [Deutsch](Forms-de)
 
 A form in eQuantic.UI is a **model**, not a control. The values, the flags, the rules, the errors and
 the one submit that is allowed to be in flight all live in `eQuantic.UI.Primitives`, pure logic with

@@ -1,6 +1,6 @@
 # Localization
 
-> 🌐 This page in: English · **[Português](Localization-pt-BR)**
+> 🌐 This page in: **English** · [Português](Localization-pt-BR) · [Español](Localization-es) · [Français](Localization-fr) · [Deutsch](Localization-de)
 
 Multi-language in eQuantic.UI follows one law: the developer localizes with **what .NET itself
 offers**: `.resx`, the strongly-typed accessor, `CultureInfo`. It never sees a JavaScript
@@ -28,7 +28,7 @@ every culture the app emits, so a screen reader hears "Marcado" on a pt-BR page 
 
 **Which languages ship, and how to ship fewer.** The SDK's strings are translated to `pt-BR` and
 `es` today, and they travel INSIDE the package as satellite assemblies
-(`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, about 8 KB each) — one package
+(`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, about 8 KB each): one package
 carrying its languages, the way Roslyn and the test platform ship theirs, rather than a package per
 language. An app that wants only some of them does not need a different package, because .NET
 already owns that decision:
@@ -38,7 +38,7 @@ already owns that decision:
 ```
 
 Measured on a consumer of the published package: without it the app's output carries `es/` and
-`pt-BR/`; with it, neither. The one place it does not apply is a PROJECT reference — this
+`pt-BR/`; with it, neither. The one place it does not apply is a PROJECT reference: this
 repository's own samples keep the satellites either way, because the property filters what arrives
 through a package.
 
@@ -195,8 +195,8 @@ the full scaffold.
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->
 
 Translating a site and never declaring the translation group is how a localized site quietly ranks
-against itself. One app-wide policy — `options.UseAlternateLinks(AlternateUrls.PathPrefix(), "en",
-"pt-BR", "es")` — puts the whole `rel="alternate" hreflang` set plus `x-default` in every page's
+against itself. One app-wide policy, `options.UseAlternateLinks(AlternateUrls.PathPrefix(), "en",
+"pt-BR", "es")`, puts the whole `rel="alternate" hreflang` set plus `x-default` in every page's
 head, with the reciprocity and absolute-URL rules enforced rather than left to the app. See
 [Server Integration](ServerIntegration#hreflang-one-policy-every-page).
 
@@ -204,7 +204,7 @@ head, with the reciprocity and absolute-URL rules enforced rather than left to t
 
 *Since **0.2.0-preview.36***  <!-- eq:since 0.2.0-preview.36 symbol="UseCultureRoutes" src="src/eQuantic.UI.Server" -->
 
-A public site wants every translation at its own address — `/pt-BR/pricing` — because that is the
+A public site wants every translation at its own address (`/pt-BR/pricing`) because that is the
 only shape a crawler indexes as a translation and a reader can share. One declaration does it:
 
 ```csharp
@@ -217,13 +217,13 @@ app.MapUI();
 ```
 
 Nothing in it is the SDK's own machinery. `UseCultureRoutes` fills the platform's
-`RequestLocalizationOptions` from that list — default culture, supported cultures, and ASP.NET's
-`RouteDataRequestCultureProvider` put first — and registers a `culture` route constraint, so every
+`RequestLocalizationOptions` from that list (default culture, supported cultures, and ASP.NET's
+`RouteDataRequestCultureProvider` put first), and registers a `culture` route constraint, so every
 page (a `[Page]` or a `MapPage<T>`) is also mapped at `/{culture:culture}/…`. From there:
 
 - **`/pt-BR/pricing` renders in pt-BR**, and the segment wins over the cookie and `Accept-Language`:
   a URL naming a language is a promise about what the page says.
-- **Every in-app href carries the language** — the author writes `/about` once and the server and
+- **Every in-app href carries the language**: the author writes `/about` once and the server and
   the browser both emit `/pt-BR/about` while the reader is in Portuguese. A `Link`, a `TextRun` that
   links and a Markdown link alike (a run and a Markdown link *since 0.2.0-preview.60*: they kept the
   destination as written), and each in-app one is warmed on hover. Absolute URLs, protocol-relative
@@ -240,7 +240,7 @@ page (a `[Page]` or a `MapPage<T>`) is also mapped at `/{culture:culture}/…`. 
   the wrong translation.
 
 An app that configures the middleware with the lambda overload (`app.UseRequestLocalization(o =>
-…)`) builds its options inline and sees nothing from DI — give it the same list there with
+…)`) builds its options inline and sees nothing from DI, so give it the same list there with
 `o.UseCultureRoutes("en", "pt-BR", "es")`.
 
 ## Still design (Track L, `docs/I18N-PLAN.md`)

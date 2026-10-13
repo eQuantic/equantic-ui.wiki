@@ -1,6 +1,6 @@
 # Editor de código
 
-> 🌐 Esta página em: **[English](CodeEditor)** · Português
+> 🌐 Esta página em: [English](CodeEditor) · **Português**
 
 O SDK publica o **modelo de um editor de código**, não só uma caixa com realce de sintaxe: um
 documento feito de linhas, um realçador incremental, um histórico de desfazer que pensa em palavras, e

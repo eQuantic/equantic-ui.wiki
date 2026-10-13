@@ -1,6 +1,6 @@
 # eQuantic.UI.Lottie
 
-> 🌐 Esta página em: **[English](Lottie)** · Português
+> 🌐 Esta página em: [English](Lottie) · **Português** · [Español](Lottie-es) · [Français](Lottie-fr) · [Deutsch](Lottie-de)
 
 O pacote `eQuantic.UI.Lottie` oferece suporte a animações de alta performance usando os formatos `.lottie` e `.json` através do web component **@dotlottie/player-component**.
 

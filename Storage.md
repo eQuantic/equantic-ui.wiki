@@ -1,6 +1,6 @@
 # Storage
 
-> 🌐 This page in: English · **[Português](Storage-pt-BR)**
+> 🌐 This page in: **English** · [Português](Storage-pt-BR) · [Español](Storage-es) · [Français](Storage-fr) · [Deutsch](Storage-de)
 
 One signature over each platform's own native store. An app writes the same C# everywhere, and the
 value lands where that platform already keeps this kind of thing, so its backup, its migration and

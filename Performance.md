@@ -1,6 +1,6 @@
 # Performance and Optimization
 
-> 🌐 This page in: English · **[Português](Performance-pt-BR)**
+> 🌐 This page in: **English** · [Português](Performance-pt-BR) · [Español](Performance-es) · [Français](Performance-fr) · [Deutsch](Performance-de)
 
 The focus of **eQuantic.UI** is to deliver a Single Page Application (SPA) experience with minimal overhead, leveraging the power of C# to generate highly optimized frontend code.
 
@@ -41,8 +41,8 @@ The SDK uses an embedded **Bun** binary to process the final output.
 ### Atomic CSS, named the same on both sides
 
 A style is an abstract C# value (`BoxStyle`, layout props, roles), never CSS. The web realizer turns
-each property into a deduplicated ATOMIC class, named by a hash of the value — the same FNV rule on
-the server (`StyleAtomizer`) and in the browser (`style-atomizer.ts`) — so the markup SSR wrote and
+each property into a deduplicated ATOMIC class, named by a hash of the value (the same FNV rule on
+the server (`StyleAtomizer`) and in the browser (`style-atomizer.ts`)), so the markup SSR wrote and
 the tree the client builds name one class for one style, and hydration rewrites nothing.
 
 - **One rule per distinct value**: a hundred cards with one style share its classes instead of

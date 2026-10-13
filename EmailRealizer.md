@@ -1,6 +1,6 @@
 # Email Rendering (Track M)
 
-> 🌐 This page in: English · **[Português](EmailRealizer-pt-BR)**
+> 🌐 This page in: **English** · [Português](EmailRealizer-pt-BR) · [Español](EmailRealizer-es) · [Français](EmailRealizer-fr) · [Deutsch](EmailRealizer-de)
 
 *Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="public static class EmailRealizer" -->
 
@@ -15,7 +15,7 @@ client will actually render.
 ## Why this fits the architecture rather than fighting it
 
 A component here is a `VisualNode` tree that knows nothing about its target. The web realizer turns
-it into DOM and CSS; Photon turns it into GPU paint. **Email is a third realizer** — a target whose
+it into DOM and CSS; Photon turns it into GPU paint. **Email is a third realizer**: a target whose
 rendering engine happens to be very restrictive, which is architecturally the same shape as a target
 with no DOM at all.
 
@@ -26,7 +26,7 @@ same `Build(context)`.
 
 Two pieces are in the tree today, verified by reading them:
 
-- **`WebRealizer.Lower(node, theme, typeScale, styles: null)`** — without a style sink, styles stay
+- **`WebRealizer.Lower(node, theme, typeScale, styles: null)`**: without a style sink, styles stay
   **inline** on the element instead of becoming deduplicated atomic classes. Inline style is email's
   hardest constraint, and this path already produces it.
 - **`HtmlRenderer.RenderNode(...)`** turns the lowered tree into an HTML string.
@@ -47,7 +47,7 @@ about the medium.
 
 ## Design
 
-A new package, `eQuantic.UI.Email`, depending only on **Primitives** and **Core** — never on
+A new package, `eQuantic.UI.Email`, depending only on **Primitives** and **Core**, never on
 `eQuantic.UI.Web`, so the two realizers cannot drift into each other.
 
 ```csharp
@@ -64,8 +64,8 @@ public sealed class WelcomeEmail(string name) : StatelessComponent
 
 // Rendered where it is sent.
 EmailMessage message = EmailRenderer.Render(new WelcomeEmail("Edgar"), theme);
-// message.Html          — table-lowered, fully inline
-// message.PlainText     — generated from the SAME tree, not written twice
+// message.Html          table-lowered, fully inline
+// message.PlainText     generated from the SAME tree, not written twice
 ```
 
 `EmailMessage` carries both parts because a multipart message needs both, and generating the text
@@ -73,41 +73,41 @@ alternative from the tree is the only way it stays in step with the HTML.
 
 ## Slices
 
-**M0 — Measure before building.** *Done — and it changed the plan.* Besides the two expected
+**M0: measure before building.** *Done, and it changed the plan.* Besides the two expected
 findings (flex layout, `light-dark()` colors), a third the plan did not have: **typography lives in
 `eq-type-*` classes**, and an email has no stylesheet, so every text rendered at one size. M2 grew
 to inline the theme's ramp onto every text. The remaining half of M0 is human: the generated sample
 against real mailboxes.
 
-**M1 — Table lowering.** *Done.* `Box`, `Row`, `Column` and `Gap` become nested `<table>`/`<tr>`/`<td>` with
+**M1: table lowering.** *Done.* `Box`, `Row`, `Column` and `Gap` become nested `<table>`/`<tr>`/`<td>` with
 cell padding and spacer rows. Alignment maps to `align`/`valign`. This is the bulk of the track.
 
-**M2 — Inline styles and literal theming.** *Done (plus the inlined type ramp).* Reuse the no-sink path; resolve every token to a literal
+**M2: inline styles and literal theming.** *Done (plus the inlined type ramp).* Reuse the no-sink path; resolve every token to a literal
 color and length so nothing depends on custom properties. Density and type scale resolve once, at
 render.
 
-**M3 — Document shell.** *Done.* `EmailDocument`: doctype, `<meta>` set, the 600px container, the invisible
+**M3: document shell.** *Done.* `EmailDocument`: doctype, `<meta>` set, the 600px container, the invisible
 preheader line, and the dark-mode meta clients honour.
 
-**M4 — Vocabulary fence.** *Done.* Diagnostics naming what an email cannot do — `ScrollView`, `Pressable`,
+**M4: vocabulary fence.** *Done.* Diagnostics naming what an email cannot do: `ScrollView`, `Pressable`,
 `Draggable`, hover and focus styling, `position: absolute`. A `Link` becomes `<a>`; a `Button`
 becomes a bulletproof `<a>` styled as a button. An `Image` without an absolute URL is an error, not a
 broken picture in someone's inbox.
 
-**M5 — Plain-text alternative.** *Done.* Walk the same tree for the `text/plain` part.
+**M5: plain-text alternative.** *Done.* Walk the same tree for the `text/plain` part.
 
 ## What the review taught the contract
 
 The slice went through five review rounds (32 findings) and the survivors are rules worth stating:
 
 - **A property the medium cannot express is fenced, not approximated**: gradient ink and `MaxLines`
-  throw naming the way out — a solid stand-in is a different ink nobody chose, and showing more
+  throw naming the way out, because a solid stand-in is a different ink nobody chose, and showing more
   text than the author bounded is a content divergence.
 - **A property the medium expresses differently is honoured**: container padding (a one-cell
   wrapper table), `Cross` and per-child `AlignSelf` (cell alignment), per-corner radii, borders,
   heading elements, `aria-label` from `Link.Label`.
 - **`MainAlign` is vacuous here, documented rather than fenced**: an email table sizes to its
-  content, so there is no free space to distribute — every value renders identically, which is
+  content, so there is no free space to distribute, so every value renders identically, which is
   faithful.
 - **A broken component fails the SEND.** Components expand via `Build`, not the web's
   `BuildContained`: a describe-box is right on a live page a developer is watching and wrong in a
@@ -135,6 +135,6 @@ The same two nets the rest of the framework uses:
 
 - **HTML pins**, regenerated on purpose like the transpiled fixtures, so a layout change is visible
   as a diff rather than a surprise.
-- **A client matrix as conformance**, run against real clients and recorded — the browser-is-the-
+- **A client matrix as conformance**, run against real clients and recorded: the browser-is-the-
   arbiter rule applies here even harder, because email clients are further from a spec than browsers
   are.

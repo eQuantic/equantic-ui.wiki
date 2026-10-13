@@ -1,6 +1,6 @@
 # Formulários
 
-> 🌐 Esta página em: **[English](Forms)** · Português
+> 🌐 Esta página em: [English](Forms) · **Português** · [Español](Forms-es) · [Français](Forms-fr) · [Deutsch](Forms-de)
 
 Um formulário no eQuantic.UI é um **modelo**, não um controle. Os valores, as flags, as regras, os
 erros e o único submit que pode estar em voo vivem todos em `eQuantic.UI.Primitives`, lógica pura com

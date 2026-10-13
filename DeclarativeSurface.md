@@ -1,6 +1,6 @@
 # The Declarative Surface (authoring without `new`)
 
-> 🌐 This page in: English · **[Português](DeclarativeSurface-pt-BR)**
+> 🌐 This page in: **English** · [Português](DeclarativeSurface-pt-BR) · [Español](DeclarativeSurface-es) · [Français](DeclarativeSurface-fr) · [Deutsch](DeclarativeSurface-de)
 
 A screen is plain C# expressions: no markup language, no builder ceremony, and no `new`:
 
@@ -31,7 +31,7 @@ through [Photon](Photon).
 - After the mirrored parameters, a factory may take an optional **semantic tail**: parameters that
   each match a public *init-only* property of the node (same name, same type) and are applied via
   an object initializer. This is how a declarative screen states what constructors deliberately do
-  not carry — `Pressable(child, onPressed, label:, selected:, disabled:, pressedBackground:,
+  not carry: `Pressable(child, onPressed, label:, selected:, disabled:, pressedBackground:,
   expanded:)`, `Link(destination, child, label:, current:)`, and `TextEntry(value, onChanged,
   label:, placeholder:, disabled:, obscure:)`. Composite and modal machinery (`Role`, `Mixed`,
   `InitialFocus`) stays initializer-only on purpose: it belongs to the components that own those
@@ -55,7 +55,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 *Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
 
 An icon-only button VoiceOver can name, a nav item that STATES it is selected, the link to the
-page the reader is on — all reachable without leaving the factory form:
+page the reader is on, all reachable without leaving the factory form:
 
 ```csharp
 Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
@@ -75,7 +75,7 @@ Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: 
 
 ### Layout is parameters too
 
-A container that fills its parent — the most common layout there is — no longer needs `new`:
+A container that fills its parent (the most common layout there is) no longer needs `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` and `ListView` take `width` and `height` before
 `children` (a `SizeValue`; leaving them out is Hug, exactly what an initializer without them means),
 and `Pressable` takes its composite `role`. Counted by a real app after migrating its whole UI: 49
@@ -108,7 +108,7 @@ why `label` is the first of them.
 
 ### A link needs somewhere to arrive
 
-`Bookmark` names a place in a screen that a link can reach — `Link("#features", …)` arrives at the
+`Bookmark` names a place in a screen that a link can reach: `Link("#features", …)` arrives at the
 node that says `Bookmark = "features"`.
 
 ```csharp
@@ -117,23 +117,23 @@ Box(SectionStyle, children: [ … ]) with { Bookmark = "features" }
 
 It is deliberately **not** `Key`, and the confusion cost a site its whole landing nav plus the "On
 this page" rail of its docs: a Key is reconciler identity, unique among SIBLINGS only, and in a list
-it is typically "1", "2", "3" — projecting that onto a screen-wide name collides on the first
+it is typically "1", "2", "3", and projecting that onto a screen-wide name collides on the first
 repeated list. A node can carry both.
 
 Nothing validates the value beyond emptiness, on purpose: bookmarks are frequently GENERATED (a docs
 rail slugs the headings it finds), and refusing a duplicate at build time would fail a page because
 the source it renders grew a repeated heading.
 
-On the web it becomes the element's `id`, and the realizer gives it **room to land** — a browser
+On the web it becomes the element's `id`, and the realizer gives it **room to land**: a browser
 scrolls a target to the very top, so under a sticky header it would arrive hidden. The offset is
 measured from the sticky the app already declared, never a number repeated in the page: one site has
 a 60dp nav on its landing and a 56dp topbar in its docs and states neither. On Photon it is inert
-today — a bookmark is somewhere to scroll to, and programmatic scrolling is still ahead.
+today: a bookmark is somewhere to scroll to, and programmatic scrolling is still ahead.
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
-Because `Stack` gained two knobs before `children`, its children is named — `Stack(Alignment.Center,
-children: [ … ])` — the rule every other container already followed.
+Because `Stack` gained two knobs before `children`, its children is named, `Stack(Alignment.Center,
+children: [ … ])`, the rule every other container already followed.
 
 `Row` and `Column` take `main`, `cross`, `wrap`, `runGap` and `padding`; `Text` takes `align`,
 `mono`, `tabular` and `styleOverride`. These were init-only properties, so setting one meant an

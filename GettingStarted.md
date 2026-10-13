@@ -1,6 +1,6 @@
 # Getting Started
 
-> 🌐 This page in: English · **[Português](GettingStarted-pt-BR)**
+> 🌐 This page in: **English** · [Português](GettingStarted-pt-BR) · [Español](GettingStarted-es) · [Français](GettingStarted-fr) · [Deutsch](GettingStarted-de)
 
 > Not ready to install anything? **[Try it in the playground](https://ui.equantic.tech/playground)**,
 > the same compiler, in your browser.
@@ -64,7 +64,7 @@ MyApp/
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="AppShell" src="src/eQuantic.UI.Templates" -->
 
 The layout above is `--shell blank`, the default. Both templates take the parameter, and every
-shape it offers is ADAPTIVE — which is the point: a form factor is not a second project here, so
+shape it offers is ADAPTIVE, which is the point: a form factor is not a second project here, so
 the first screen a newcomer sees had better say so.
 
 ```bash
@@ -89,8 +89,8 @@ dotnet new equantic-native -n MyApp --shell tabs
 | `list-detail` | One pane at a time on a phone, two side by side on a tablet. |
 
 A template per form factor would deny the write-once thesis on the first file a developer opens, so
-this is a `dotnet new` CHOICE on the two templates instead. The shape lives in ONE file — `AppShell`
-— and nothing else names it: on native, `Program.cs` says `UseRoot<AppShell>()` whichever you
+this is a `dotnet new` CHOICE on the two templates instead. The shape lives in ONE file, `AppShell`,
+and nothing else names it: on native, `Program.cs` says `UseRoot<AppShell>()` whichever you
 picked; on the web a shell is an ordinary component every page composes, so it has a generated
 factory like any other and a page writes `AppShell("/", …)`. Swapping the shape later is one file,
 never the entry point.

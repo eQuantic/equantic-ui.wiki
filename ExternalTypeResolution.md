@@ -1,6 +1,6 @@
 # External Type Resolution in eQuantic.UI Compiler
 
-> 🌐 This page in: English · **[Português](ExternalTypeResolution-pt-BR)**
+> 🌐 This page in: **English** · [Português](ExternalTypeResolution-pt-BR) · [Español](ExternalTypeResolution-es) · [Français](ExternalTypeResolution-fr) · [Deutsch](ExternalTypeResolution-de)
 
 ## Overview
 

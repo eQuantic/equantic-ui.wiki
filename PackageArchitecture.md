@@ -1,6 +1,6 @@
 # Package Architecture
 
-> 🌐 This page in: English · **[Português](PackageArchitecture-pt-BR)**
+> 🌐 This page in: **English** · [Português](PackageArchitecture-pt-BR) · [Español](PackageArchitecture-es) · [Français](PackageArchitecture-fr) · [Deutsch](PackageArchitecture-de)
 
 This document explains eQuantic.UI's package architecture and the principles behind its self-contained design.
 
@@ -39,7 +39,7 @@ eQuantic.UI.Sdk.nupkg ✅
 ├─ Sdk/Sdk.props   (auto-includes Primitives, Code, Components, Charts, Web, Server,
 │                   the platform bun package and the Generators analyzer)
 ├─ Sdk/Sdk.targets (resolves the other packages' artifacts via $(Pkg*) properties)
-├─ tools/net10.0/  (eqc and eqicon — the two build tools the SDK runs)
+├─ tools/net10.0/  (eqc and eqicon, the two build tools the SDK runs)
 └─ tools/netstandard2.0/  (the tasks that start them, and every other program, with no shell)
 ```
 
@@ -56,7 +56,7 @@ eQuantic.UI.Sdk.nupkg ✅
 There is no `eQuantic.UI.Core` package. It was dissolved into the assemblies that owned its parts:
 the DOM surface went to **Web**, the contract attributes to **Primitives**, metadata and assets to
 **Server**, image optimization state to **Images**. A page that imported `eQuantic.UI.Core` for
-`[Page]` or `[ServerAction]` deletes the line — the namespace it already imports for the vocabulary
+`[Page]` or `[ServerAction]` deletes the line: the namespace it already imports for the vocabulary
 carries them.
 
 ### eQuantic.UI.Primitives
@@ -105,7 +105,7 @@ carries them.
 
 The compiler (`eqc.dll`) builds a semantic model of the page it transpiles, and that model needs the
 component definitions: when a page composes `Button(…)`, the compiler reads the `Button` class from
-the Components sources. The library's JavaScript is NOT compiled per app — the transpiled modules
+the Components sources. The library's JavaScript is NOT compiled per app: the transpiled modules
 ship inside `runtime.js`, and eqc routes `using eQuantic.UI.Components` imports there.
 
 **SDK Usage:**
@@ -138,13 +138,13 @@ pinned, type-checks with `tsc` and runs vitest once.
 **Contains:**
 
 - The Bun executable, zipped (`tools/bun/bun-darwin.zip`, `bun-linux.zip` or `bun.exe.zip`); the SDK extracts it on the first build
-- Nothing else — the packages declare no dependencies
+- Nothing else. The packages declare no dependencies
 
 **Why Separate Packages?**
 
-- `Sdk.props` references exactly ONE of them, chosen by `[MSBuild]::IsOSPlatform` and the machine's `OSArchitecture` — a consumer downloads one binary, never six
+- `Sdk.props` references exactly ONE of them, chosen by `[MSBuild]::IsOSPlatform` and the machine's `OSArchitecture`, so a consumer downloads one binary, never six
 - Clean separation of runtime logic vs. build tools
-- The version and the SHA-256 of every zip are pinned in `bun-toolchain.json` and checked by the tests — see [Build Flow](BuildFlow)
+- The version and the SHA-256 of every zip are pinned in `bun-toolchain.json` and checked by the tests. See [Build Flow](BuildFlow)
 
 ### eQuantic.UI.Server
 
@@ -171,7 +171,7 @@ same file at `tools/runtime/runtime.js`. The consumer's build-time copy is that 
 **Contains:**
 
 - The generator only. `Sdk.props` delivers it as an analyzer (`PrivateAssets="all"`), so it is a build-time dependency and nothing of it ships with the app
-- Opt out with `<EQuanticGenerateFactorySurface>false</EQuanticGenerateFactorySurface>` — see [Declarative Surface](DeclarativeSurface)
+- Opt out with `<EQuanticGenerateFactorySurface>false</EQuanticGenerateFactorySurface>`. See [Declarative Surface](DeclarativeSurface)
 
 ### eQuantic.UI.Sdk
 
@@ -203,7 +203,7 @@ target `CollectBuildOutput` collects. Nothing links against them and the package
 
 ### eQuantic.UI.Sdk.Native
 
-**Purpose**: The same SDK for devices (macOS, iOS, Android) — see [Photon](Photon)
+**Purpose**: The same SDK for devices (macOS, iOS, Android). See [Photon](Photon)
 
 It answers the two questions above the same way: the sibling packages resolve at the SDK's own
 version, and the tool it runs (`eqicon`, for the app icon, the bundle and the capability manifest)
@@ -215,9 +215,9 @@ is either what the source tree just built or what the package shipped under `too
 
 **Contains:**
 
-- A generated `IconGlyph` per icon, as a property so the trimmer can drop the ones nobody names — write-once data, used on web and native alike
+- A generated `IconGlyph` per icon, as a property so the trimmer can drop the ones nobody names: write-once data, used on web and native alike
 - An `EQuanticIconPack.marker` at the source root. The SDK discovers a referenced pack by that marker and hands its sources to eqc as reference sources, so a glyph is inlined at the use site and no per-pack JavaScript module is shipped
-- No registration call: referencing the package is the whole setup — see [Icons](Icons)
+- No registration call: referencing the package is the whole setup. See [Icons](Icons)
 
 ### eQuantic.UI.Charts.ChartJs / ApexCharts
 
@@ -233,7 +233,7 @@ is either what the source tree just built or what the package shipped under `too
 
 NuGet generates a `$(Pkg*)` property for an installed package ONLY when its `PackageReference`
 carries `GeneratePathProperty="true"`. `Sdk.props` sets it on exactly the packages whose CONTENT
-the targets read — Components, Charts, Server and the platform bun package:
+the targets read, namely Components, Charts, Server and the platform bun package:
 
 ```xml
 <!-- Auto-generated in obj/*.nuget.g.props -->
@@ -270,7 +270,7 @@ the targets read — Components, Charts, Server and the platform bun package:
 
 Every package is versioned from ONE line in the repository's `Directory.Build.props`, and a release
 tag publishes them all at that version. The current number is not quoted here on purpose: it changes
-every release, and a stale number in the docs is how a reader is misled — read the file.
+every release, and a stale number in the docs is how a reader is misled. Read the file.
 
 ### The SDK Pins Its Siblings to Its Own Version
 
@@ -299,8 +299,8 @@ at that version. The fallback is a wildcard, so a build never fails for lack of 
 </ItemGroup>
 ```
 
-So the consumer states the version ONCE — the `msbuild-sdks` entry in `global.json` that the
-template stamps — and the siblings follow. The native SDK does the same with a `*-*` fallback, so a
+So the consumer states the version ONCE, in the `msbuild-sdks` entry in `global.json` that the
+template stamps, and the siblings follow. The native SDK does the same with a `*-*` fallback, so a
 preview SDK can restore its own preview siblings.
 
 **Users can override:**
@@ -336,7 +336,7 @@ Sdk.targets uses $(PkgeQuantic_UI_Server)/tools/runtime/runtime.js
 
 ### Development Scenario (Source Tree)
 
-A build from the repository's own tree — the samples, the site, a scaffold under test — goes through
+A build from the repository's own tree (the samples, the site, a scaffold under test) goes through
 NO package. The same `Sdk.props` and `Sdk.targets` detect the tree beside them and switch to project
 references; there is no local feed, no cache to clear, and no pack step between an edit and its
 effect. `dotnet build samples/DefaultUIDashboard` is the whole loop.
@@ -389,13 +389,13 @@ the two build tools as edges of the build graph:
 
 Why edges and not an inline `<MSBuild>` task: an inline build ran a SECOND instance of each tool
 project under its own global properties, racing the solution's own build into the same `bin/`, and
-every target that ran the tool was guarded by `Exists(eqicon.dll)` — which answered "no" on a cold
+every target that ran the tool was guarded by `Exists(eqicon.dll)`, which answered "no" on a cold
 build and "yes" on the second. It passed for months by the accident of where the projects sat in the
 `.sln`. An edge is ordered and serialized by MSBuild itself. `Private="false"` keeps an exe's
 apphost and json out of the app's `bin/`; `GlobalPropertiesToRemove` keeps a device head from handing
 a plain `net10.0` tool its framework or runtime identifier.
 
-`Sdk.targets` then asks ONE question — is there a source tree beside me? — to decide where both
+`Sdk.targets` then asks ONE question (is there a source tree beside me?) to decide where both
 tools are, and where the artifacts come from when no `$(Pkg*)` property is set:
 
 ```xml
@@ -417,19 +417,19 @@ tools are, and where the artifacts come from when no `$(Pkg*)` property is set:
 ```
 
 A tool that is missing anyway fails by name before anything runs: `EQ4002` for eqc, `EQ4001` for
-eqicon — a broken graph in a source tree, a broken package from NuGet, a wrong path under an explicit
+eqicon: a broken graph in a source tree, a broken package from NuGet, a wrong path under an explicit
 `EqcCliPath`. None of them is fixed by building twice. See [Diagnostics](Diagnostics).
 
 The `artifacts/packages` directory the repository's `nuget.config` still declares as a local source
 is NOT part of this flow: nothing in a source-tree build writes to it or reads from it. To validate a
-change through the REAL consumer path — packages, `global.json`, restore — use the local-feed recipe
+change through the REAL consumer path (packages, `global.json`, restore), use the local-feed recipe
 in [Build Flow](BuildFlow#consuming-an-unreleased-sdk-from-local-packages).
 
 **Benefits:**
 
 - Framework developers work directly with source; an edit is visible on the next `dotnet build`
 - No pack, no restore, no cache step between an edit and the sample that shows it
-- Same `Sdk.props` and `Sdk.targets` work for both scenarios — the consumer path is never a different code path, only a different answer to "is there a tree beside me?"
+- Same `Sdk.props` and `Sdk.targets` work for both scenarios: the consumer path is never a different code path, only a different answer to "is there a tree beside me?"
 
 ## Best Practices
 
@@ -505,11 +505,11 @@ error EQ4002: The eQuantic compiler (eqc) is missing at '…/tools/net10.0/eqc.d
 ```
 
 **Cause:** in a source tree, the tool's project did not build before this one (a broken build
-graph — read the errors ABOVE this one); from a package, the package shipped without `tools/net10.0/`;
+graph, read the errors ABOVE this one); from a package, the package shipped without `tools/net10.0/`;
 with an explicit `EqcCliPath`, the path names a file that is not there
 
 **Fix:** none of them is fixed by building twice. Fix the graph, clear the eQuantic packages from the
-cache and restore again, or fix the path — see [Diagnostics](Diagnostics)
+cache and restore again, or fix the path. See [Diagnostics](Diagnostics)
 
 ### Using wrong version
 

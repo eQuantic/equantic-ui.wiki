@@ -1,6 +1,6 @@
 # Mermaid
 
-> 🌐 Esta página em: **[English](Mermaid)** · Português
+> 🌐 Esta página em: [English](Mermaid) · **Português** · [Español](Mermaid-es) · [Français](Mermaid-fr) · [Deutsch](Mermaid-de)
 
 *Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="MermaidParser" -->
 

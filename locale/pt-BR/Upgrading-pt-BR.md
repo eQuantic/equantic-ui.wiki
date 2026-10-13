@@ -1,6 +1,6 @@
 # Atualizar de versão
 
-> 🌐 Esta página em: **[English](Upgrading)** · Português
+> 🌐 Esta página em: [English](Upgrading) · **Português**
 
 O que cada release MUDOU debaixo de você, versão a versão — os erros de compilação que vai
 encontrar e a resposta de uma linha para cada um.

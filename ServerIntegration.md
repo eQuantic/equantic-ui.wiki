@@ -1,6 +1,6 @@
 # Server Integration
 
-> 🌐 This page in: English · **[Português](ServerIntegration-pt-BR)**
+> 🌐 This page in: **English** · [Português](ServerIntegration-pt-BR)
 
 eQuantic.UI integrates with ASP.NET Core through a fluent API for service registration, middleware configuration, and HTML shell customization.
 

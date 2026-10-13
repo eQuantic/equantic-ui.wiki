@@ -1,6 +1,6 @@
 # Componentes
 
-> 🌐 Esta página em: **[English](Components)** · Português
+> 🌐 Esta página em: [English](Components) · **Português** · [Español](Components-es) · [Français](Components-fr) · [Deutsch](Components-de)
 
 A biblioteca de componentes (`eQuantic.UI.Components`) é **write-once**: cada componente é autorado
 uma vez em C# contra o vocabulário abstrato do `eQuantic.UI.Primitives`, e realizado por alvo, DOM +
@@ -57,7 +57,7 @@ São dois casos de `Build`, e o leitor encontra os dois de imediato:
 - **A filha sobrescreve o `Build`.** O gêmeo dela carrega esse `build` e todo membro que o corpo
   alcança, os herdados inclusive.
 - **A filha não sobrescreve e herda o da base.** O gêmeo dela não carrega `build` nenhum, e a cadeia
-  de protótipos responde — quem roda é o da base.
+  de protótipos responde: quem roda é o da base.
 
 Uma base abstrata que declara membros e nenhum `Build` é emitida com esses membros, então a filha que
 chama neles os encontra lá.
@@ -85,7 +85,7 @@ larga); passando disso a resposta é um `Drawer` nas duas.
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
-A barra e o rail compartilham o MODELO de destino, não as métricas — o handoff dá métricas próprias
+A barra e o rail compartilham o MODELO de destino, não as métricas: o handoff dá métricas próprias
 a cada um (B4: pílula 56×26, glifo Md 24, rótulo 11/700; C16: pílula 52×30 numa célula 80×56, Dense
 20, um Caption 12 que vai a 700 quando selecionado, e uma borda de 1dp na aresta final). O rail tinha
 sido construído a partir da barra, então era a barra de lado, e três shells desenhavam a borda que

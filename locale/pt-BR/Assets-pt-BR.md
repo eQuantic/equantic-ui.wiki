@@ -1,6 +1,6 @@
 # Sistema de gestão de assets
 
-> 🌐 Esta página em: **[English](Assets)** · Português
+> 🌐 Esta página em: [English](Assets) · **Português** · [Español](Assets-es) · [Français](Assets-fr) · [Deutsch](Assets-de)
 
 O eQuantic.UI oferece um sistema declarativo de dependências de assets que permite aos componentes declararem os scripts e folhas de estilo de que precisam. Os assets são coletados automaticamente durante o SSR, deduplicados e injetados no `<head>` da página.
 

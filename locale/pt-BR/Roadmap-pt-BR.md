@@ -1,6 +1,6 @@
 # Roadmap do projeto
 
-> 🌐 Esta página em: **[English](Roadmap)** · Português
+> 🌐 Esta página em: [English](Roadmap) · **Português** · [Español](Roadmap-es) · [Français](Roadmap-fr) · [Deutsch](Roadmap-de)
 
 Sincronizado com o `ROADMAP.md` do repositório principal (a fonte da verdade). Esta página lista o
 que está **pela frente**; o que o produto já faz está documentado nas páginas de produto.
@@ -61,7 +61,7 @@ telefone não faz.
 de `NavItem`, uma barra embaixo no telefone e uma rail na borda inicial do tablet; o `ListDetail` é o
 padrão de duas colunas como componente (o primeiro adaptativo do catálogo).
 
-- **Shells prontos nos templates — entregues**: `dotnet new equantic-native --shell blank|tabs|drawer|
+- **Shells prontos nos templates, entregues**: `dotnet new equantic-native --shell blank|tabs|drawer|
   list-detail` (e `--shell blank|topnav|dashboard` no template web), parâmetro de ESCOLHA nos dois
   templates que já existem, em vez de um template por formato; todo formato é adaptativo.
 - **Wear OS**: safe area redonda, uma classe de tamanho abaixo de Compact (um relógio tem ~200dp),
@@ -76,7 +76,7 @@ padrão de duas colunas como componente (o primeiro adaptativo do catálogo).
 ## Trilho W: Photon no desktop
 
 As cercas entre o Photon de hoje e uma plataforma de **app desktop** publicável, cada uma
-verificada no código: sem paths arbitrários no engine (nove comandos SDF/textura — o nono,
+verificada no código: sem paths arbitrários no engine (nove comandos SDF/textura, e o nono,
 `FillAnnularSector`, saiu na 0.2.0-preview.45), um `IClock`
 deliberadamente periódico cuja própria cerca nomeia o relógio de frames como a coisa por
 construir, hit-testing só por retângulo, sem superfície de shell desktop (menus, tray, diálogos de
@@ -85,14 +85,14 @@ build, e uma janela por processo.
 
 O que encolhe o trabalho, achado na mesma varredura: um canal de tempo determinístico já corre
 pelo layout nativo (`TransitionStore`), o driver de 120 Hz e os gradientes radiais de 2 stops
-existem, e a toolchain de shaders resolve-se sozinha — e a primeira forma do engine, o setor anular,
+existem, e a toolchain de shaders resolve-se sozinha, e a primeira forma do engine, o setor anular,
 está FEITA: um SDF exato com paridade Reference↔Metal↔Vulkan, provado por um consumidor real num
 sunburst de 5,38 milhões de ficheiros.
 
-Sete workstreams — formas no engine (o setor saiu; a decisão polígono-vs-textura espera o benchmark
+Sete workstreams: formas no engine (o setor saiu; a decisão polígono-vs-textura espera o benchmark
 do blob do consumidor), relógio de frames + animação + um dispatcher de UI, um nó de desenho custom
 com eventos de ponteiro em coordenadas locais, a superfície de shell do macOS, empacotamento de
-verdade (assinatura, notarização, bundle a partir do publish, um updater mínimo — sequenciado
+verdade (assinatura, notarização, bundle a partir do publish, um updater mínimo, sequenciado
 primeiro; o bundle ad hoc já se reconstrói do payload, allowlista RIDs e falha o build numa
 assinatura má, veja [Photon](Photon-pt-BR)), o loop do desenvolvedor (correr no simulador/emulador
 com um comando, perfis de IDE, redeploy ao salvar), e os shells Windows/Linux que continuam pós-M5.
@@ -104,10 +104,10 @@ build](BuildFlow-pt-BR)) e renderiza byte-idêntico por pacotes e por source. Pl
 ## Trilho M: renderização de email
 
 Escreva um e-mail em C# com os mesmos componentes com que uma página é escrita, e receba HTML que um
-cliente de e-mail realmente renderiza. E-mail é um **terceiro realizer** ao lado da web e do Photon —
+cliente de e-mail realmente renderiza. E-mail é um **terceiro realizer** ao lado da web e do Photon:
 um alvo cujo motor é apenas muito restritivo, que é a mesma forma arquitetural de um alvo sem DOM.
 
-**Saiu na 0.2.0-preview.45** — `eQuantic.UI.Email`: tabelas aninhadas com células espaçadoras para os
+**Saiu na 0.2.0-preview.45**: `eQuantic.UI.Email`, tabelas aninhadas com células espaçadoras para os
 gaps, estilos inline, cores literais, guarda de URL absoluta, shell de 600px, gêmeo em texto puro a
 partir da mesma árvore, e recusas em tempo de build para tudo que um e-mail não consegue fazer. À
 frente: a matriz de clientes reais (um sample gerado contra Gmail, Outlook e Apple Mail) e os pins de
@@ -144,7 +144,7 @@ código C# por rewrites do Roslyn, até a edição visual completa. Marcos E1 (p
 
 **Correção (2026-08-14): os source maps V3 não conseguem carregar a seleção.** O corpo inteiro do
 `Build` é emitido por uma única chamada, então a posição mais fina que um mapa consegue nomear é o
-início do método — um módulo publicado tem uma linha de 942 caracteres. A identidade vem, em vez
+início do método, e um módulo publicado tem uma linha de 942 caracteres. A identidade vem, em vez
 disso, de um `VisualNode.Origin` neutro de alvo carimbado por uma emissão em modo de design, que é
 exato em vez de correlacionado, e que o track nativo herda de graça.
 

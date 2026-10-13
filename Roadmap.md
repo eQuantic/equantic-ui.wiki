@@ -1,6 +1,6 @@
 # Project Roadmap
 
-> 🌐 This page in: English · **[Português](Roadmap-pt-BR)**
+> 🌐 This page in: **English** · [Português](Roadmap-pt-BR) · [Español](Roadmap-es) · [Français](Roadmap-fr) · [Deutsch](Roadmap-de)
 
 Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page lists what is
 **ahead**; what the product already does is documented on the product pages.
@@ -59,7 +59,7 @@ phone cannot.
 `NavItem` list, a bar under a phone and a rail down the leading edge of a tablet; `ListDetail` is the
 two-pane pattern as a component (the first adaptive one in the catalog).
 
-- **Pre-built shells in the templates — shipped**: `dotnet new equantic-native --shell blank|tabs|drawer|
+- **Pre-built shells in the templates, shipped**: `dotnet new equantic-native --shell blank|tabs|drawer|
   list-detail` (and `--shell blank|topnav|dashboard` on the web template), a CHOICE parameter on the
   two existing templates rather than one template per shape; every shape is adaptive.
 - **Wear OS**: round safe area, a size class below Compact (a watch is ~200dp), rotary input from the
@@ -74,7 +74,7 @@ two-pane pattern as a component (the first adaptive one in the catalog).
 ## Track W: Photon on the desktop
 
 The fences between Photon today and a shippable **desktop app** platform, each verified in code:
-no arbitrary paths in the engine (nine SDF/texture commands — the ninth, `FillAnnularSector`,
+no arbitrary paths in the engine (nine SDF/texture commands, and the ninth, `FillAnnularSector`,
 shipped in 0.2.0-preview.45), a deliberately periodic `IClock` whose
 own fence names the frame clock as the thing not yet built, rectangle-only hit-testing, no desktop
 shell surface (menus, tray, file dialogs, notifications, deep links), ad-hoc signing that breaks
@@ -82,13 +82,13 @@ macOS TCC grants on every build, and one window per process.
 
 What shrinks the work, found in the same sweep: a deterministic time channel already runs through
 native layout (`TransitionStore`), the 120 Hz driver and two-stop radial gradients exist, and the
-shader toolchain self-resolves — and the first engine shape, the annular sector, is DONE: an exact
+shader toolchain self-resolves, and the first engine shape, the annular sector, is DONE: an exact
 SDF with Reference↔Metal↔Vulkan parity, consumer-proven on a real 5.38-million-file sunburst.
 
-Seven workstreams — engine shapes (the sector shipped; the polygon-vs-texture decision waits on the
+Seven workstreams: engine shapes (the sector shipped; the polygon-vs-texture decision waits on the
 consumer's blob benchmark), frame clock + animation + a UI dispatcher, a custom drawing node with
 local-coordinate pointer events, the macOS shell surface, real packaging (signing, notarization,
-publish-based bundles, a minimal updater — sequenced first; the ad-hoc bundle already rebuilds from
+publish-based bundles, a minimal updater, sequenced first; the ad-hoc bundle already rebuilds from
 the payload, allowlists RIDs and fails the build on a bad signature, see [Photon](Photon)), the
 developer loop (one-command simulator/emulator runs, IDE profiles, redeploy-on-save), and the
 Windows/Linux shells that stay post-M5. Born from a real app migration (an Electron desktop
@@ -99,10 +99,10 @@ plan: `docs/DESKTOP-PLAN.md` in the main repo.
 ## Track M: email rendering
 
 Author an email in C# with the same components a page is written with, and get HTML an email client
-will actually render. Email is a **third realizer** beside web and Photon — a target whose engine is
+will actually render. Email is a **third realizer** beside web and Photon: a target whose engine is
 merely very restrictive, which is the same architectural shape as a target with no DOM.
 
-**Shipped in 0.2.0-preview.45** — `eQuantic.UI.Email`: nested tables with spacer cells for gaps,
+**Shipped in 0.2.0-preview.45**: `eQuantic.UI.Email`, nested tables with spacer cells for gaps,
 inline styles, literal colors, an absolute-URL guard, a 600px shell, a plain-text twin from the same
 tree, and build-time refusals for everything an email cannot do. Ahead: the real-client matrix (a
 generated sample against Gmail, Outlook and Apple Mail) and HTML pins once the output settles. The
@@ -132,7 +132,7 @@ are the same shape.
 
 A first-party visual editor on the SDK itself: live screen preview (the REAL web realizer in a webview), click-to-select in the viewer, a property panel that edits the C# source through Roslyn rewrites, up to full visual editing. Milestones E1 (live preview) → E4 (full editing).
 
-**Correction (2026-08-14): the V3 source maps cannot carry the selection.** The whole `Build` body is emitted through a single call, so the finest position a map can name is the start of the method — one shipped module has a 942-character line. Identity comes instead from a target-neutral `VisualNode.Origin` stamped by a design-mode emission, which is exact rather than correlated, and which the native track inherits for free.
+**Correction (2026-08-14): the V3 source maps cannot carry the selection.** The whole `Build` body is emitted through a single call, so the finest position a map can name is the start of the method, and one shipped module has a 942-character line. Identity comes instead from a target-neutral `VisualNode.Origin` stamped by a design-mode emission, which is exact rather than correlated, and which the native track inherits for free.
 
 E1 (live preview of the **unsaved buffer**), E2 (click-to-select and jump-to-source), E3 (the property panel) and the structural half of E4 (insert, move, remove) have landed. See [Visual Editor](VisualEditor).
 

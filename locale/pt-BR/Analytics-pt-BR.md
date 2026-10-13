@@ -1,6 +1,6 @@
 # Analytics e Google Tag Manager
 
-> 🌐 Esta página em: **[English](Analytics)** · Português
+> 🌐 Esta página em: [English](Analytics) · **Português** · [Español](Analytics-es) · [Français](Analytics-fr) · [Deutsch](Analytics-de)
 
 Analytics no eQuantic.UI é uma **capacidade**, não um script colado: a página pede `IAnalytics`
 como pede uma câmera, e nunca fica sabendo quem está ouvindo. O pacote `eQuantic.UI.Gtm` é um
@@ -90,23 +90,23 @@ mesma navegação conta duas vezes.
 
 > **Estado: saiu na 0.2.0-preview.46.**
 
-<!-- eq:since-pending symbol="public bool RequireConsent" src="src/eQuantic.UI.Gtm" — adicionar a
+<!-- eq:since-pending symbol="public bool RequireConsent" src="src/eQuantic.UI.Gtm", adicionar a
      marca Since quando a release com o gate de consentimento for tagueada -->
 
 As duas regulações dizem a mesma coisa sobre cookies de analytics: **nada é gravado até o visitante
 dizer sim**, e um "não" é lembrado. Três peças tornam isso verdade sem o app escrever uma linha de
 JavaScript:
 
-- **`IConsent`** — uma capacidade como qualquer outra (`context.GetService<IConsent>()`): `State` é
+- **`IConsent`**: uma capacidade como qualquer outra (`context.GetService<IConsent>()`): `State` é
   `Unknown`, `Granted` ou `Denied`; `Grant()` / `Deny()` guardam a resposta. Na web vive num ÚNICO
   cookie, `eq-consent`, por um ano, e uma mudança é anunciada no documento como `eq:consent`. No
   servidor o mesmo cookie é LIDO do request, então a primeira pintura de quem já respondeu não tem
-  banner nenhum — o SSR sabe a resposta que o navegador guarda.
-- **`CookieConsent(policyHref)`** — o cartão que pergunta. Desenhado só enquanto a resposta é
+  banner nenhum, e o SSR sabe a resposta que o navegador guarda.
+- **`CookieConsent(policyHref)`**: o cartão que pergunta. Desenhado só enquanto a resposta é
   desconhecida, some no momento em que ela é dada; dois botões (aceitar / recusar) e o link da
   política de privacidade, tudo localizado (EN, pt-BR, es) e cada peça substituível. É um cartão,
   não uma camada: coloque onde o shell quiser (um `Pinned` no fim da página é o lugar usual).
-- **`UseGtm(id, gtm => gtm.WithConsent())`** — o instalador condiciona o contêiner à resposta. O
+- **`UseGtm(id, gtm => gtm.WithConsent())`**: o instalador condiciona o contêiner à resposta. O
   head declara os padrões do Google Consent Mode como `denied`, e o script do contêiner só é
   baixado quando o cookie diz `granted`, ou no instante em que o `eq:consent` disser. Quem recusa ou
   nunca responde **não baixa tag manager nenhum**. Chamadas `Track()` feitas nesse meio-tempo ficam
@@ -121,7 +121,7 @@ Pinned(CookieConsent("/privacy"))
 ```
 
 Desligado por padrão: um instalador que já rodava sem perguntar continua rodando. Ligar é decisão
-do app, junto com o cartão e uma página de política atrás do link — um cartão de consentimento sem
+do app, junto com o cartão e uma página de política atrás do link, porque um cartão de consentimento sem
 política atrás é uma promessa que o site não consegue cumprir.
 
 ## O que está ausente de propósito

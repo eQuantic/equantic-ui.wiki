@@ -1,6 +1,6 @@
 # Componentes Write-Once (arquitetura compartilhada)
 
-> 🌐 Esta página em: **[English](WriteOnceComponents)** · Português
+> 🌐 Esta página em: [English](WriteOnceComponents) · **Português** · [Español](WriteOnceComponents-es) · [Français](WriteOnceComponents-fr) · [Deutsch](WriteOnceComponents-de)
 
 A promessa central da história multi-alvo do eQuantic.UI: **componentes são escritos uma vez, em C#,
 contra um vocabulário abstrato, e realizados por alvo**: DOM + CSS no web, pixels de GPU através do
@@ -103,8 +103,8 @@ desenvolvimento ele nomeia o componente e cita o que foi lançado; em produção
 seção não pôde ser exibida, porque uma mensagem de exceção é escrita para quem escreveu o código e
 pode citar um id, um caminho ou uma query. De qualquer forma a falha chega ao log do host por
 `ComponentBoundary.Report`: uma fronteira que só engole troca um crash barulhento por um silencioso.
-Desde a 0.2.0-preview.49 o host Photon arma-o por omissão — o seu logger se tiver um, stderr caso
-contrário — e uma atribuição feita antes de a app arrancar vence (`??=`): um report que você já
+Desde a 0.2.0-preview.49 o host Photon arma-o por omissão (o seu logger se tiver um, stderr caso
+contrário), e uma atribuição feita antes de a app arrancar vence (`??=`): um report que você já
 ligou continua sendo o seu, e um gate que procura a marca literal dele continua a encontrá-la.
 
 Nada é lembrado. Um componente que para de lançar (uma nova tentativa, novas props, um hot reload)

@@ -1,4 +1,4 @@
-**🌐 [English](Home) · Português**
+🌐 [EN](Home) · **PT** · [ES](Home-es) · [FR](Home-fr) · [DE](Home-de)
 
 ---
 

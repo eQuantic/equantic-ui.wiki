@@ -1,6 +1,6 @@
 # Components
 
-> 🌐 This page in: English · **[Português](Components-pt-BR)**
+> 🌐 This page in: **English** · [Português](Components-pt-BR) · [Español](Components-es) · [Français](Components-fr) · [Deutsch](Components-de)
 
 The component library (`eQuantic.UI.Components`) is **write-once**: every component is authored
 once in C# against the abstract vocabulary in `eQuantic.UI.Primitives`, and realized per target,
@@ -29,7 +29,7 @@ delegates; the same handler runs on both targets.
 ## A component may be written over a base of your own
 
 A component's base does not have to be `StatelessComponent` or `StatefulComponent` directly. A base
-of your own — holding a shared frame, shared padding, a prefetch several pages repeat — is an
+of your own (holding a shared frame, shared padding, a prefetch several pages repeat) is an
 ordinary thing to write, and everything the subclass declares crosses into its twin: constructors,
 fields, properties, instance methods, static methods and `[ServerAction]` stubs.
 
@@ -55,13 +55,13 @@ Two `Build` cases, and a reader meets both immediately:
 - **The child overrides `Build`.** Its twin carries that `build` and every member the body reaches,
   inherited ones included.
 - **The child does not, and inherits the base's.** Its twin carries no `build` at all, and the
-  prototype chain answers — the base's is the one that runs.
+  prototype chain answers: the base's is the one that runs.
 
 An abstract base that declares members and no `Build` is emitted with those members, so a child
 calling into it finds them there.
 
 What a base may NOT carry is a `[ServerAction]`. The server registers an action under the name of
-the CONCRETE component — it skips abstract types and walks inherited methods — so an action declared
+the CONCRETE component (it skips abstract types and walks inherited methods), so an action declared
 on the base would be invoked under an id nothing serves, and the page would get "action not found"
 with no error on either side. `EQ2012` refuses the shape: declare the action on the concrete
 component. On the component itself a `[ServerAction]` is fine whether it is stateful or stateless.
@@ -83,7 +83,7 @@ is a `Drawer` on either.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
-The bar and the rail share the destination MODEL and not their metrics — the handoff gives each its
+The bar and the rail share the destination MODEL and not their metrics: the handoff gives each its
 own (B4: a 56×26 pill, a Md 24 glyph, an 11/700 label; C16: a 52×30 pill in an 80×56 cell, Dense 20,
 a Caption 12 that goes to 700 when selected, and a 1dp border on the trailing edge). The rail had
 been built from the bar, so it was the bar stood on its side, and three shells drew the edge it now
@@ -103,7 +103,7 @@ list beside a detail on a wide window, one pane at a time on a phone.
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
-The app owns the DATA — a list node, and a detail node once something is chosen. The component owns
+The app owns the DATA: a list node, and a detail node once something is chosen. The component owns
 the RULE, which is the part every app was about to write again, and would have written twice,
 because the two widths look like two different screens and are not:
 
@@ -119,7 +119,7 @@ new ListDetail(
 }
 ```
 
-One field answers both shapes. On a phone `Detail` being null is a PLACE — the list is the screen,
+One field answers both shapes. On a phone `Detail` being null is a PLACE: the list is the screen,
 and back un-chooses; past `TwoPaneFrom` (840dp, the spec's Expanded class) it is only an absence,
 filled by `Placeholder`. The back affordance is drawn on the compact pane ONLY: wide, both panes are
 visible, and a control returning you to something you can see is how an adaptive layout reads as
@@ -143,7 +143,7 @@ no target-neutral "focus this subtree" yet).
 
 A row is 52 / 68 / 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third,
 which exists so a settings subtitle can take a second sentence), and the `List` insets each divider
-to where the row ABOVE starts its text — 16 + leading + gap, so a hairline never cuts across an
+to where the row ABOVE starts its text, 16 + leading + gap, so a hairline never cuts across an
 icon. It derives that from the slot: an `Icon` carries its size and an `Avatar` its tier, and only a
 slot the app built itself has to state a `LeadingWidth`.
 
@@ -151,7 +151,7 @@ slot the app built itself has to state a `LeadingWidth`.
 
 One fence, named because it is a gap and not a preference: a SELECTABLE list is still a row of
 individual tab stops, not one stop with ↑/↓ and Space. `ListItem.Selected` therefore states
-`aria-current="page"` (a navigation destination) and not `aria-selected` on a `listbox` — the roving
+`aria-current="page"` (a navigation destination) and not `aria-selected` on a `listbox`: the roving
 stop belongs to the container, and until `List` composes it, an `option` row would leave the tab
 order with nothing to put it back.
 
@@ -324,8 +324,8 @@ number of times nobody chose.
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-A bar announced its three destinations identically — "Activity, button", "Search, button",
-"Profile, button" — because the active one was a pill and a tint, which is nothing at all to a
+A bar announced its three destinations identically, "Activity, button", "Search, button",
+"Profile, button", because the active one was a pill and a tint, which is nothing at all to a
 screen reader. It is the one piece of state a navigation exists to carry, and none of the three
 spellings the vocabulary had could say it: a destination is not PRESSED (it does not toggle), not
 CHECKED (nothing is being chosen), and not SELECTED (a tab switches a panel; a destination changes
@@ -335,7 +335,7 @@ So `PressableRole.Destination` joined the set, and `Link.Current` beside it for 
 navigation idiom. `BottomNavigation`, `NavigationRail` and a `ListItem` marked `Selected` state it
 for you; a hand-built sidebar of `Link`s says `Current = true` on the one that matches the route.
 
-- **Web**: `aria-current="page"` — and only on the current one. `aria-current="false"` is legal,
+- **Web**: `aria-current="page"`, and only on the current one. `aria-current="false"` is legal,
   useless, and read out loud, so nine links announcing "not current" is worse than silence.
 - **Native**: the semantics tree carries the bit, and each bridge reports it with the nearest word
   its platform has: the `Selected` trait on iOS, `accessibilitySelected` on macOS, `Selected` on

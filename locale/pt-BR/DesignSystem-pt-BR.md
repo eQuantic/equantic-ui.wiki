@@ -1,6 +1,6 @@
 # Photon Design System
 
-> 🌐 Esta página em: **[English](DesignSystem)** · Português
+> 🌐 Esta página em: [English](DesignSystem) · **Português**
 
 O design system por trás dos [componentes write-once](WriteOnceComponents-pt-BR): uma especificação
 completa de tokens/componentes (preservada no repositório em

@@ -1,6 +1,6 @@
 # Eventos do servidor
 
-> 🌐 Esta página em: **[English](ServerEvents)** · Português
+> 🌐 Esta página em: [English](ServerEvents) · **Português**
 
 O que o servidor publica, ouvido por um componente enquanto a pessoa olha: um preço que se mexe, uma
 mensagem numa sala, um pedido que mudou de estado. O componente assina um **tópico tipado**,

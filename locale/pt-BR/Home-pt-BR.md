@@ -1,6 +1,6 @@
 # Wiki de Documentação do eQuantic.UI
 
-> 🌐 Esta página em: **[English](Home)** · Português
+> 🌐 Esta página em: [English](Home) · **Português** · [Español](Home-es) · [Français](Home-fr) · [Deutsch](Home-de)
 
 Bem-vindo à wiki oficial do **eQuantic.UI**, um framework C# para desenvolvimento ultrarrápido de
 interfaces: os componentes são escritos uma única vez em C# e realizados como **DOM + CSS no web**

@@ -1,6 +1,6 @@
 # Write-Once Components (Shared Architecture)
 
-> 🌐 This page in: English · **[Português](WriteOnceComponents-pt-BR)**
+> 🌐 This page in: **English** · [Português](WriteOnceComponents-pt-BR) · [Español](WriteOnceComponents-es) · [Français](WriteOnceComponents-fr) · [Deutsch](WriteOnceComponents-de)
 
 The core promise of eQuantic.UI's multi-target story: **components are authored once, in C#, against an abstract vocabulary, and realized per target**: DOM + CSS on the web, GPU pixels through [Photon](Photon) on native. Not "two similar APIs", literally the same class.
 
@@ -81,8 +81,8 @@ development it names the component and quotes the throw; in production it says o
 could not be displayed, because an exception message is written for whoever wrote the code, and can
 name an id, a path or a query. Either way the failure reaches the host's log through
 `ComponentBoundary.Report`: a boundary that only swallows trades a loud crash for a silent one.
-Since 0.2.0-preview.49 the Photon host arms it by default — your logger if you have one, stderr
-otherwise — and an assignment made before the app starts wins (`??=`): a report you already
+Since 0.2.0-preview.49 the Photon host arms it by default (your logger if you have one, stderr
+otherwise), and an assignment made before the app starts wins (`??=`): a report you already
 wired stays yours, and a gate that looks for its literal mark keeps finding it.
 
 Nothing is remembered. A component that stops throwing (a retry, new props, a hot reload) simply

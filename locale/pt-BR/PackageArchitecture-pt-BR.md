@@ -1,6 +1,6 @@
 # Arquitetura de pacotes
 
-> 🌐 Esta página em: **[English](PackageArchitecture)** · Português
+> 🌐 Esta página em: [English](PackageArchitecture) · **Português** · [Español](PackageArchitecture-es) · [Français](PackageArchitecture-fr) · [Deutsch](PackageArchitecture-de)
 
 Este documento explica a arquitetura de pacotes do eQuantic.UI e os princípios por trás do design autocontido dela.
 
@@ -39,7 +39,7 @@ eQuantic.UI.Sdk.nupkg ✅
 ├─ Sdk/Sdk.props   (inclui automaticamente Primitives, Code, Components, Charts, Web, Server,
 │                   o pacote do bun da plataforma e o analisador Generators)
 ├─ Sdk/Sdk.targets (resolve os artefatos dos outros pacotes pelas propriedades $(Pkg*))
-├─ tools/net10.0/  (eqc e eqicon — as duas ferramentas de build que o SDK executa)
+├─ tools/net10.0/  (eqc e eqicon, as duas ferramentas de build que o SDK executa)
 └─ tools/netstandard2.0/  (as tasks que as iniciam, e a todo outro programa, sem shell)
 ```
 
@@ -56,7 +56,7 @@ eQuantic.UI.Sdk.nupkg ✅
 Não existe um pacote `eQuantic.UI.Core`. Ele foi dissolvido nos assemblies que eram donos das suas
 partes: a superfície do DOM foi para o **Web**, os atributos de contrato para o **Primitives**,
 metadados e assets para o **Server**, o estado de otimização de imagens para o **Images**. Uma página
-que importava `eQuantic.UI.Core` por causa de `[Page]` ou `[ServerAction]` apaga a linha — o namespace
+que importava `eQuantic.UI.Core` por causa de `[Page]` ou `[ServerAction]` apaga a linha: o namespace
 que ela já importa para o vocabulário os carrega.
 
 ### eQuantic.UI.Primitives
@@ -105,7 +105,7 @@ que ela já importa para o vocabulário os carrega.
 
 O compilador (`eqc.dll`) constrói um modelo semântico da página que transpila, e esse modelo precisa
 das definições dos componentes: quando uma página compõe `Button(…)`, o compilador lê a classe
-`Button` a partir das fontes do Components. O JavaScript da biblioteca NÃO é compilado por app — os
+`Button` a partir das fontes do Components. O JavaScript da biblioteca NÃO é compilado por app: os
 módulos transpilados vêm dentro do `runtime.js`, e o eqc encaminha para lá os imports de
 `using eQuantic.UI.Components`.
 
@@ -139,13 +139,13 @@ estão fixadas, verifica os tipos com o `tsc` e roda o vitest uma vez.
 **Contém:**
 
 - O executável do Bun, compactado (`tools/bun/bun-darwin.zip`, `bun-linux.zip` ou `bun.exe.zip`); o SDK o extrai no primeiro build
-- Nada mais — os pacotes não declaram dependências
+- Nada mais. Os pacotes não declaram dependências
 
 **Por que pacotes separados?**
 
-- O `Sdk.props` referencia exatamente UM deles, escolhido por `[MSBuild]::IsOSPlatform` e pela `OSArchitecture` da máquina — o consumidor baixa um binário, nunca seis
+- O `Sdk.props` referencia exatamente UM deles, escolhido por `[MSBuild]::IsOSPlatform` e pela `OSArchitecture` da máquina, então o consumidor baixa um binário, nunca seis
 - Separação limpa entre a lógica de runtime e as ferramentas de build
-- A versão e o SHA-256 de cada zip estão fixados no `bun-toolchain.json` e conferidos pelos testes — veja [Fluxo de build](BuildFlow-pt-BR)
+- A versão e o SHA-256 de cada zip estão fixados no `bun-toolchain.json` e conferidos pelos testes. Veja [Fluxo de build](BuildFlow-pt-BR)
 
 ### eQuantic.UI.Server
 
@@ -173,7 +173,7 @@ do consumidor é esse arquivo, byte a byte.
 **Contém:**
 
 - Só o gerador. O `Sdk.props` o entrega como analisador (`PrivateAssets="all"`), então é uma dependência de tempo de build e nada dele viaja com o app
-- Desligue com `<EQuanticGenerateFactorySurface>false</EQuanticGenerateFactorySurface>` — veja [Superfície declarativa](DeclarativeSurface-pt-BR)
+- Desligue com `<EQuanticGenerateFactorySurface>false</EQuanticGenerateFactorySurface>`. Veja [Superfície declarativa](DeclarativeSurface-pt-BR)
 
 ### eQuantic.UI.Sdk
 
@@ -205,7 +205,7 @@ target de pack `CollectBuildOutput` recolhe. Nada linka contra elas e o pacote n
 
 ### eQuantic.UI.Sdk.Native
 
-**Propósito**: o mesmo SDK para dispositivos (macOS, iOS, Android) — veja [Photon](Photon-pt-BR)
+**Propósito**: o mesmo SDK para dispositivos (macOS, iOS, Android). Veja [Photon](Photon-pt-BR)
 
 Ele responde às duas perguntas acima do mesmo jeito: os pacotes irmãos resolvem na versão do próprio
 SDK, e a ferramenta que ele executa (`eqicon`, para o ícone do app, o bundle e o manifesto de
@@ -218,9 +218,9 @@ capacidades) é ou o que a árvore de código acabou de construir, ou o que o pa
 
 **Contêm:**
 
-- Um `IconGlyph` gerado por ícone, como propriedade para o trimmer poder descartar os que ninguém nomeia — dados write-once, usados igual na web e no nativo
+- Um `IconGlyph` gerado por ícone, como propriedade para o trimmer poder descartar os que ninguém nomeia: dados write-once, usados igual na web e no nativo
 - Um `EQuanticIconPack.marker` na raiz do código. O SDK descobre um pacote referenciado por esse marcador e entrega as fontes dele ao eqc como fontes de referência, então um glifo é inserido no ponto de uso e nenhum módulo JavaScript por pacote é enviado
-- Nenhuma chamada de registro: referenciar o pacote é toda a configuração — veja [Ícones](Icons-pt-BR)
+- Nenhuma chamada de registro: referenciar o pacote é toda a configuração. Veja [Ícones](Icons-pt-BR)
 
 ### eQuantic.UI.Charts.ChartJs / ApexCharts
 
@@ -236,7 +236,7 @@ capacidades) é ou o que a árvore de código acabou de construir, ou o que o pa
 
 O NuGet gera uma propriedade `$(Pkg*)` para um pacote instalado SÓ quando o `PackageReference` dele
 carrega `GeneratePathProperty="true"`. O `Sdk.props` a coloca exatamente nos pacotes cujo CONTEÚDO os
-targets leem — Components, Charts, Server e o pacote do bun da plataforma:
+targets leem, a saber Components, Charts, Server e o pacote do bun da plataforma:
 
 ```xml
 <!-- Autogerado em obj/*.nuget.g.props -->
@@ -273,7 +273,7 @@ targets leem — Components, Charts, Server e o pacote do bun da plataforma:
 
 Todo pacote é versionado a partir de UMA linha no `Directory.Build.props` do repositório, e uma tag de
 release publica todos nessa versão. O número atual não é citado aqui de propósito: ele muda a cada
-release, e um número velho na documentação é como se engana quem lê — leia o arquivo.
+release, e um número velho na documentação é como se engana quem lê. Leia o arquivo.
 
 ### O SDK fixa os irmãos na própria versão
 
@@ -302,8 +302,8 @@ A alternativa é um curinga, para um build nunca falhar por falta de um número:
 </ItemGroup>
 ```
 
-Assim o consumidor declara a versão UMA vez — a entrada `msbuild-sdks` do `global.json` que o template
-carimba — e os irmãos seguem. O SDK nativo faz o mesmo com a alternativa `*-*`, para um SDK preview
+Assim o consumidor declara a versão UMA vez, na entrada `msbuild-sdks` do `global.json` que o template
+carimba, e os irmãos seguem. O SDK nativo faz o mesmo com a alternativa `*-*`, para um SDK preview
 conseguir restaurar os próprios irmãos preview.
 
 **Os usuários podem sobrepor:**
@@ -339,7 +339,7 @@ O Sdk.targets usa $(PkgeQuantic_UI_Server)/tools/runtime/runtime.js
 
 ### Cenário de desenvolvimento (árvore de código)
 
-Um build a partir da própria árvore do repositório — os samples, o site, um scaffold em teste — não
+Um build a partir da própria árvore do repositório (os samples, o site, um scaffold em teste) não
 passa por pacote NENHUM. Os mesmos `Sdk.props` e `Sdk.targets` detectam a árvore ao lado deles e
 trocam para referências de projeto; não há feed local, nem cache para limpar, nem passo de pack entre
 uma edição e o efeito dela. `dotnet build samples/DefaultUIDashboard` é o ciclo inteiro.
@@ -394,13 +394,13 @@ duas ferramentas de build como arestas do grafo de build:
 Por que arestas e não uma tarefa `<MSBuild>` inline: um build inline rodava uma SEGUNDA instância de
 cada projeto de ferramenta sob as próprias propriedades globais, correndo contra o build da própria
 solução para o mesmo `bin/`, e todo target que executava a ferramenta estava guardado por
-`Exists(eqicon.dll)` — que respondia "não" num build frio e "sim" no segundo. Passou durante meses
+`Exists(eqicon.dll)`, que respondia "não" num build frio e "sim" no segundo. Passou durante meses
 pelo acidente de onde os projetos estavam na `.sln`. Uma aresta é ordenada e serializada pelo próprio
 MSBuild. `Private="false"` mantém o apphost e os json de um exe fora do `bin/` do app;
 `GlobalPropertiesToRemove` impede que uma cabeça de dispositivo entregue a uma ferramenta `net10.0`
 comum o seu framework ou identificador de runtime.
 
-O `Sdk.targets` então faz UMA pergunta — existe uma árvore de código ao meu lado? — para decidir onde
+O `Sdk.targets` então faz UMA pergunta (existe uma árvore de código ao meu lado?) para decidir onde
 estão as duas ferramentas, e de onde vêm os artefatos quando nenhuma propriedade `$(Pkg*)` está
 definida:
 
@@ -423,20 +423,20 @@ definida:
 ```
 
 Uma ferramenta que mesmo assim esteja faltando falha pelo nome antes de qualquer coisa rodar:
-`EQ4002` para o eqc, `EQ4001` para o eqicon — um grafo quebrado numa árvore de código, um pacote
+`EQ4002` para o eqc, `EQ4001` para o eqicon: um grafo quebrado numa árvore de código, um pacote
 quebrado vindo do NuGet, um caminho errado sob um `EqcCliPath` explícito. Nenhum dos três se resolve
 construindo duas vezes. Veja [Diagnósticos](Diagnostics-pt-BR).
 
 O diretório `artifacts/packages`, que o `nuget.config` do repositório ainda declara como fonte local,
 NÃO faz parte deste fluxo: nada num build da árvore de código escreve nele ou lê dele. Para validar
-uma mudança pelo caminho REAL do consumidor — pacotes, `global.json`, restore — use a receita do feed
+uma mudança pelo caminho REAL do consumidor (pacotes, `global.json`, restore), use a receita do feed
 local em [Fluxo de build](BuildFlow-pt-BR#consumir-um-sdk-não-lançado-a-partir-de-pacotes-locais).
 
 **Benefícios:**
 
 - Quem desenvolve o framework trabalha direto no código; uma edição aparece no próximo `dotnet build`
 - Sem pack, sem restore, sem passo de cache entre uma edição e o sample que a mostra
-- Os mesmos `Sdk.props` e `Sdk.targets` funcionam nos dois cenários — o caminho do consumidor nunca é outro código, só outra resposta a "existe uma árvore ao meu lado?"
+- Os mesmos `Sdk.props` e `Sdk.targets` funcionam nos dois cenários: o caminho do consumidor nunca é outro código, só outra resposta a "existe uma árvore ao meu lado?"
 
 ## Boas práticas
 
@@ -512,11 +512,11 @@ error EQ4002: The eQuantic compiler (eqc) is missing at '…/tools/net10.0/eqc.d
 ```
 
 **Causa:** numa árvore de código, o projeto da ferramenta não foi construído antes deste (um grafo de
-build quebrado — leia os erros ACIMA deste); a partir de um pacote, o pacote saiu sem `tools/net10.0/`;
+build quebrado, leia os erros ACIMA deste); a partir de um pacote, o pacote saiu sem `tools/net10.0/`;
 com um `EqcCliPath` explícito, o caminho aponta para um arquivo que não está lá
 
 **Correção:** nenhum dos três se resolve construindo duas vezes. Corrija o grafo, limpe os pacotes do
-eQuantic do cache e restaure de novo, ou corrija o caminho — veja [Diagnósticos](Diagnostics-pt-BR)
+eQuantic do cache e restaure de novo, ou corrija o caminho. Veja [Diagnósticos](Diagnostics-pt-BR)
 
 ### Usando a versão errada
 

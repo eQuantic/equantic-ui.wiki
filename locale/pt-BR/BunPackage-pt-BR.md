@@ -1,6 +1,6 @@
 # BunPackage: pacotes npm pelo .csproj
 
-> 🌐 Esta página em: **[English](BunPackage)** · Português
+> 🌐 Esta página em: [English](BunPackage) · **Português** · [Español](BunPackage-es) · [Français](BunPackage-fr) · [Deutsch](BunPackage-de)
 
 O eQuantic.UI permite declarar dependências de pacotes npm diretamente nos arquivos `.csproj`, mantendo a experiência de desenvolvimento **100% .NET**, com zero `package.json`, zero `npm` e zero Node.js.
 

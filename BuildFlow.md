@@ -1,6 +1,6 @@
 # eQuantic.UI Build Flow
 
-> 🌐 This page in: English · **[Português](BuildFlow-pt-BR)**
+> 🌐 This page in: **English** · [Português](BuildFlow-pt-BR)
 
 This document describes the eQuantic.UI build flow, demonstrating how the framework maintains **zero external dependencies** for the consumer.
 

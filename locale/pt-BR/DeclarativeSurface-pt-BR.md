@@ -1,6 +1,6 @@
 # A superfície declarativa (autoria sem `new`)
 
-> 🌐 Esta página em: **[English](DeclarativeSurface)** · Português
+> 🌐 Esta página em: [English](DeclarativeSurface) · **Português** · [Español](DeclarativeSurface-es) · [Français](DeclarativeSurface-fr) · [Deutsch](DeclarativeSurface-de)
 
 Uma tela é C# puro em expressões: sem linguagem de marcação, sem cerimônia de builder, e sem `new`:
 
@@ -30,7 +30,7 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
 - Depois dos parâmetros espelhados, uma factory pode receber uma **cauda semântica** opcional:
   parâmetros que correspondem, um a um, a uma propriedade *init-only* pública do nó (mesmo nome,
   mesmo tipo), aplicados via object initializer. É assim que uma tela declarativa afirma o que os
-  construtores deliberadamente não carregam — `Pressable(child, onPressed, label:, selected:,
+  construtores deliberadamente não carregam: `Pressable(child, onPressed, label:, selected:,
   disabled:, pressedBackground:, expanded:)`, `Link(destination, child, label:, current:)` e
   `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. A maquinaria de
   compostos e modais (`Role`, `Mixed`, `InitialFocus`) fica só no initializer de propósito:
@@ -54,7 +54,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 *Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
 
 Um botão só-ícone que o VoiceOver sabe nomear, um item de navegação que AFIRMA estar selecionado,
-o link da página em que o leitor está — tudo alcançável sem sair da forma de factory:
+o link da página em que o leitor está, tudo alcançável sem sair da forma de factory:
 
 ```csharp
 Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
@@ -74,7 +74,7 @@ Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: 
 
 ### Layout também é parâmetro
 
-Um contêiner que preenche o pai — o layout mais comum que existe — já não precisa de `new`:
+Um contêiner que preenche o pai (o layout mais comum que existe) já não precisa de `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` e `ListView` recebem `width` e `height` antes de
 `children` (um `SizeValue`; omitir é Hug, exatamente o que um initializer sem eles significa), e
 `Pressable` recebe seu `role` de composto. Contado por um app real depois de migrar a UI inteira:
@@ -86,8 +86,8 @@ Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fi
 Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 ```
 
-Como `Stack` ganhou dois knobs antes de `children`, o children dele passa a ser nomeado —
-`Stack(Alignment.Center, children: [ … ])` — a regra que todo outro contêiner já seguia.
+Como `Stack` ganhou dois knobs antes de `children`, o children dele passa a ser nomeado,
+`Stack(Alignment.Center, children: [ … ])`, a regra que todo outro contêiner já seguia.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
@@ -110,7 +110,7 @@ porque o `label` vem primeiro deles.
 
 ### Um link precisa de um sítio onde chegar
 
-O `Bookmark` nomeia um lugar da tela que um link consegue alcançar — o `Link("#features", …)` chega
+O `Bookmark` nomeia um lugar da tela que um link consegue alcançar: o `Link("#features", …)` chega
 ao nó que diz `Bookmark = "features"`.
 
 ```csharp
@@ -119,17 +119,17 @@ Box(EstiloDaSeccao, children: [ … ]) with { Bookmark = "features" }
 
 Deliberadamente **não** é o `Key`, e a confusão custou a um site a navegação inteira da landing mais o
 rail "nesta página" das docs: um Key é identidade de reconciliação, única só entre IRMÃOS, e numa
-lista é tipicamente "1", "2", "3" — projetar isso num nome de tela inteira colide na primeira lista
+lista é tipicamente "1", "2", "3", e projetar isso num nome de tela inteira colide na primeira lista
 repetida. Um nó pode ter os dois.
 
 Nada valida o valor além de vazio, de propósito: bookmarks são frequentemente GERADOS (um rail de
 documentação faz slug dos títulos que encontra), e recusar um duplicado em tempo de build faria uma
 página falhar porque a fonte que ela renderiza ganhou um título repetido.
 
-Na web vira o `id` do elemento, e o realizador dá-lhe **espaço para aterrar** — um navegador rola o
+Na web vira o `id` do elemento, e o realizador dá-lhe **espaço para aterrar**: um navegador rola o
 alvo até ao topo, então debaixo de um cabeçalho fixo ele chegaria escondido. O offset é medido do
 sticky que a app já declarou, nunca um número repetido na página: um site tem 60dp de nav na landing
-e 56dp de topbar nas docs e não declara nenhum. No Photon fica inerte hoje — um bookmark é um sítio
+e 56dp de topbar nas docs e não declara nenhum. No Photon fica inerte hoje: um bookmark é um sítio
 para onde rolar, e rolagem programática ainda está à frente.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->

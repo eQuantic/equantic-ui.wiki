@@ -1,6 +1,6 @@
 # Depuração e ferramentas de desenvolvimento
 
-> 🌐 Esta página em: **[English](Debug)** · Português
+> 🌐 Esta página em: [English](Debug) · **Português**
 
 O eQuantic.UI oferece ferramentas de depuração profissionais parecidas com as do Next.js, com recursos exclusivos de desenvolvimento que ajudam a identificar e corrigir problemas rapidamente.
 

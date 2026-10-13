@@ -13,6 +13,58 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.63
+
+**O que ficou mais simples.** Um link abre a app num telefone a partir da linha que já fazia isso
+num Mac: `builder.Bundle.UrlScheme("acme")` escreve o tipo de URL que um iPhone lê e o filtro de
+links que o Android casa, e o `IDeepLinks` responde nos dois telefones
+([Capacidades](Capabilities-pt-BR#um-link-para-dentro-da-app)). O que uma app de iPhone declara em
+C# chega ao `Info.plist` dela, as descrições de uso incluídas. O código de uma biblioteca lê os
+projetos que ela referencia, uma constante inclusive, o que a 0.2.0-preview.62 recusava com `EQ2006`
+([Fluxo de build](BuildFlow-pt-BR#uma-biblioteca-de-classes-compartilhada-pelos-projetos-de-uma-solução)).
+Uma classe com o nome que o .NET dá a um dos seus tipos, um `Type` ou um `Math` seu, é um módulo que
+a página importa. Uma fila e uma pilha esvaziam-se com `TryDequeue` e `TryPop`. E o readme de cada
+pacote mostra os samples rodando.
+
+### `EQ2004`: um membro de fila, pilha, lista ligada ou conjunto ordenado que o runtime não carrega
+
+```csharp
+var slice = scores.GetViewBetween(10, 20);      // EQ2004
+```
+
+Um membro de `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `LinkedListNode<T>` ou `SortedSet<T>` que o
+runtime não carrega para o build, nomeando o membro. Antes compilava, saía com o nome em camelCase e
+era um `TypeError` no browser. O que o runtime carrega dos cinco cresceu nesta versão, e as vistas de
+um conjunto ordenado são a [#865](https://github.com/eQuantic/equantic-ui/issues/865).
+
+### No Android, uma app que declara um esquema é uma tarefa única
+
+Não é erro de compilação. Um link aberto com a app rodando chega à app que está rodando, onde o
+sistema podia iniciar uma segunda cópia por cima dela, e só é entregue um link num esquema que a app
+declarou, venha de quem vier.
+
+### Para quem hospeda o compilador
+
+O `QueueStackStrategy` escreve a IR: o `Convert` dele, que respondia texto, é o `ConvertIr`, que
+responde um `JsExpr`. Um `AppBuild` que recebe projetos referenciados recebe também o
+`project.assets.json` da app, em `AppBuildOptions.ProjectAssetsFile` (`--project-assets` na linha de
+comando do eqc), e para com `EQ0001` sem ele. O SDK entrega o arquivo sozinho.
+
+### O browser responde como o .NET
+
+```csharp
+list.Remove(node);                       // remove esse nó, onde não removia nada
+var node = new LinkedListNode<int>(1);   // um nó, onde era uma lista ligada
+items.ForEach(queue.Enqueue);            // enfileira, onde a chamada perdia a fila
+```
+
+Não é erro de compilação. Uma lista ligada liga pelos seus nós: um nó pertence a uma lista de cada
+vez e um nó removido a nenhuma, e um nó nulo, de outra lista ou já ligado é recusado como o .NET
+recusa. O `TryDequeue`, o `TryPop` e o `TryPeek` escrevem o elemento, ou o default do tipo, no
+argumento `out`. Um conjunto ordenado responde ao `TryGetValue`, uma fila e uma pilha guardam a
+capacidade do .NET, e uma lista ligada responde a `Find`, `FindLast`, `AddAfter`, `AddBefore` e
+`CopyTo`. Cada um compilava e era um `TypeError` no browser.
+
 ## Para 0.2.0-preview.62
 
 **O que ficou mais simples.** Uma biblioteca de classes compartilhada pelos projetos de uma solução

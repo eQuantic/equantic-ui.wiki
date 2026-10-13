@@ -121,7 +121,7 @@ property is for asking later, on a screen built after. An app that does both is 
 RECOGNISE is still delivered — deciding what an unknown host means is the app's, and swallowing it
 would decide on the app's behalf and leave no evidence. A string that is not a URL is dropped.
 
-**On a phone** (*Since 0.2.0-preview.62*) the same two lines work, and the same
+**On a phone** (*Since 0.2.0-preview.63*) the same two lines work, and the same
 `builder.Bundle.UrlScheme("acme")` is the whole declaration: the build writes the URL type an iPhone
 reads and the link filter Android matches, and nobody opens an `Info.plist` or a manifest.
 

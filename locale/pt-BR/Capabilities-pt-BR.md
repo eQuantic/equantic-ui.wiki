@@ -124,7 +124,7 @@ O `Launch` não é reproduzido para quem subscreve, portanto uma app que faz as 
 URL que a app não RECONHECE é entregue na mesma — decidir o que um host desconhecido significa é da
 app, e engoli-lo seria decidir por ela sem deixar rasto. Uma string que não é um URL é descartada.
 
-**Num telefone** (*Desde 0.2.0-preview.62*) as mesmas duas linhas funcionam, e o mesmo
+**Num telefone** (*Desde 0.2.0-preview.63*) as mesmas duas linhas funcionam, e o mesmo
 `builder.Bundle.UrlScheme("acme")` é a declaração inteira: o build escreve o tipo de URL que um
 iPhone lê e o filtro de links que o Android confere, e ninguém abre um `Info.plist` ou um manifesto.
 

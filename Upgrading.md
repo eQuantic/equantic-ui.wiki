@@ -13,6 +13,58 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.63
+
+**What got simpler.** A link opens the app on a phone from the line that already did it on a Mac:
+`builder.Bundle.UrlScheme("acme")` writes the URL type an iPhone reads and the link filter Android
+matches, and `IDeepLinks` answers on both phones ([Capabilities](Capabilities#a-link-into-the-app)).
+What an iPhone app declares in C# reaches its `Info.plist`, the usage descriptions included. A
+library's code reads the projects it references, a constant included, which 0.2.0-preview.62 refused
+with `EQ2006` ([Build Flow](BuildFlow#a-class-library-shared-by-a-solutions-projects)). A class named
+as .NET names one of its types, a `Type` or a `Math` of your own, is a module the page imports. A
+queue and a stack are drained with `TryDequeue` and `TryPop`. And every package's readme shows the
+samples running.
+
+### `EQ2004`: a member of a queue, a stack, a linked list or a sorted set the runtime does not carry
+
+```csharp
+var slice = scores.GetViewBetween(10, 20);      // EQ2004
+```
+
+A member of `Queue<T>`, `Stack<T>`, `LinkedList<T>`, `LinkedListNode<T>` or `SortedSet<T>` that the
+runtime does not carry stops the build, naming the member. It built before, went out under its
+camel-cased name and was a `TypeError` in the browser. What the runtime carries of the five grew in
+this release, and a sorted set's views are
+[#865](https://github.com/eQuantic/equantic-ui/issues/865).
+
+### On Android, an app that declares a scheme is a single task
+
+Not a compile error. A link opened while the app runs reaches the running app, where the system
+could start a second copy over it, and only a link on a scheme the app declared is delivered,
+whoever sent it.
+
+### For whoever hosts the compiler
+
+`QueueStackStrategy` writes the IR: its `Convert`, which answered text, is `ConvertIr`, which answers
+a `JsExpr`. An `AppBuild` that is handed referenced projects is handed the app's
+`project.assets.json` too, in `AppBuildOptions.ProjectAssetsFile` (`--project-assets` on eqc's
+command line), and stops with `EQ0001` without it. The SDK hands the file itself.
+
+### The browser answers as .NET does
+
+```csharp
+list.Remove(node);                       // removes that node, where it removed nothing
+var node = new LinkedListNode<int>(1);   // a node, where it was a linked list
+items.ForEach(queue.Enqueue);            // enqueues, where the call lost the queue
+```
+
+Not a compile error. A linked list links by its nodes: a node belongs to one list at a time and a
+removed node to none, and a null, a foreign or an attached node is refused as .NET refuses it.
+`TryDequeue`, `TryPop` and `TryPeek` write the element, or the type's default, into their `out`
+argument. A sorted set answers `TryGetValue`, a queue and a stack keep .NET's capacity, and a linked
+list answers `Find`, `FindLast`, `AddAfter`, `AddBefore` and `CopyTo`. Each compiled and was a
+`TypeError` in the browser.
+
 ## To 0.2.0-preview.62
 
 **What got simpler.** A class library shared by a solution's projects is a `ProjectReference` and

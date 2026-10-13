@@ -8,6 +8,25 @@ pixel na GPU** (Metal no macOS/iOS, Vulkan no Android), **sem camada Skia e sem 
 segundo alvo de realização da [arquitetura de componentes write-once](WriteOnceComponents-pt-BR): os
 mesmos componentes C# que rebaixam para DOM+CSS no web são rasterizados nativamente pelo Photon.
 
+## A trilha nativa é experimental na 1.0
+
+A 1.0 promete a trilha web: uma app escrita contra ela continua compilando e respondendo igual por
+toda a linha 1.x. A trilha nativa ainda não é prometida (*Desde 0.2.0-preview.64*). Os assemblies
+dela, todo `eQuantic.UI.Native.*`, levam o `[Experimental("EQX0001")]` do .NET, e a API deles pode
+mudar numa versão minor ([#324](https://github.com/eQuantic/equantic-ui/issues/324)).
+
+Uma app construída com o `eQuantic.UI.Sdk.Native` não escreve nada por isso. Escolher o SDK nativo é
+escolher a trilha, então o SDK suprime o EQX0001, e um publish avisa uma vez. Um projeto que não é
+uma app Photon e usa um assembly nativo falha o build com EQX0001 até dizer, no próprio projeto, que
+é isso mesmo:
+
+```xml
+<NoWarn>$(NoWarn);EQX0001</NoWarn>
+```
+
+Os componentes que uma app Photon coloca são os do contrato, os mesmos que a web desenha. O que a
+promessa ainda não cobre é como a trilha nativa os desenha, e a API própria da trilha.
+
 ## Por que proprietário, por que sem Skia
 
 Ter uma camada nativa própria significa ter a pilha de renderização **inteira**: backends Metal/Vulkan

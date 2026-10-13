@@ -8,6 +8,25 @@ macOS/iOS, Vulkan on Android), with **no Skia tier and no WebView**. It is the s
 target of the [write-once component architecture](WriteOnceComponents): the same C# components
 that lower to DOM+CSS on the web are rasterized by Photon natively.
 
+## The native track is experimental in 1.0
+
+1.0 promises the web track: an app written against it keeps compiling and keeps answering the same
+through the 1.x line. The native track is not promised yet (*Since 0.2.0-preview.64*). Its
+assemblies, every `eQuantic.UI.Native.*`, carry .NET's `[Experimental("EQX0001")]`, and their API
+may change in a minor release ([#324](https://github.com/eQuantic/equantic-ui/issues/324)).
+
+An app built with `eQuantic.UI.Sdk.Native` writes nothing for it. Choosing the native SDK is
+choosing the track, so the SDK suppresses EQX0001, and a publish says it once. A project that is not
+a Photon app and uses a native assembly fails its build with EQX0001 until it says, in its own
+project, that it means to:
+
+```xml
+<NoWarn>$(NoWarn);EQX0001</NoWarn>
+```
+
+The components a Photon app places are the contract's, the same ones the web draws. What the promise
+does not cover yet is how the native track draws them, and the track's own API.
+
 ## Why proprietary, why no Skia
 
 Owning a native tier means owning the **whole** rendering stack: direct Metal/Vulkan backends

@@ -306,7 +306,7 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
     private async void StartAsync()
     {
         if (camera is null) return;
-        var session = await camera.StartPreviewAsync();   // prompts when never asked, null when refused
+        var session = await camera.StartPreviewAsync();   // prompts while the system still does, null when refused
         SetState(() => _session = session);
     }
 
@@ -315,15 +315,19 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
 }
 ```
 
-- **The permission is inside `StartPreviewAsync`.** It shows the system prompt the first time and
-  answers `null` when the person refuses, and `Permission` then reads `Denied`. Android itself only
-  says "granted" or "not": the shell remembers that it asked, which is what tells "never asked" from
-  "refused".
+- **The permission is inside `StartPreviewAsync`.** It shows the system prompt whenever the system
+  still shows one, and answers `null` when the person refuses. `Permission` reads `Denied` only when
+  asking again would show nothing, which is what the word means on every target: on iOS that is the
+  first refusal, and on Android 11 and later it is the second, so after one refusal there it still
+  reads `NotDetermined` and a second ask prompts. Android itself only says "granted" or "not": the
+  shell remembers the last answer, which is what tells a permission never asked for from one refused
+  for good.
 - **Frames arrive as pixels**, upright for the way the device is held. The preview is an ordinary
   node: it clips, takes a corner radius and sits under whatever is drawn over it.
 - **`Capture()`** returns the frame on screen as an encoded still (`image/jpeg` on Android).
-- **The camera closes when the app leaves the foreground** and opens again when it comes back, in
-  the same session.
+- **The camera closes when the app leaves the screen** and opens again when it comes back, in the
+  same session. An app that is only paused and still in view, beside another window or under a
+  system prompt, keeps its preview.
 
 ## The web
 

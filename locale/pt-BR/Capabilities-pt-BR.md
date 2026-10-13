@@ -312,7 +312,7 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
     private async void StartAsync()
     {
         if (camera is null) return;
-        var session = await camera.StartPreviewAsync();   // pergunta quando nunca perguntou, null quando recusado
+        var session = await camera.StartPreviewAsync();   // pergunta enquanto o sistema ainda pergunta, null quando recusado
         SetState(() => _session = session);
     }
 
@@ -321,17 +321,21 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
 }
 ```
 
-- **A permissão está dentro de `StartPreviewAsync`.** Ele mostra o aviso do sistema na primeira vez
-  e responde `null` quando a pessoa recusa, e `Permission` passa a ler `Denied`. O Android só diz
-  "concedida" ou "não": o shell lembra que perguntou, e é isso que separa "nunca perguntou" de
-  "recusou".
+- **A permissão está dentro de `StartPreviewAsync`.** Ele mostra o aviso do sistema sempre que o
+  sistema ainda mostra um, e responde `null` quando a pessoa recusa. `Permission` lê `Denied` só
+  quando perguntar de novo não mostraria nada, que é o que a palavra quer dizer em todo alvo: no iOS
+  isso é a primeira recusa, e no Android 11 em diante é a segunda, então depois de uma recusa ali
+  ele ainda lê `NotDetermined` e uma segunda pergunta mostra o aviso. O Android só diz "concedida"
+  ou "não": o shell lembra a última resposta, e é isso que separa uma permissão nunca pedida de uma
+  recusada de vez.
 - **Os quadros chegam como pixels**, em pé para o jeito como o dispositivo está sendo segurado. O
   preview é um nó comum: ele recorta, aceita raio de canto e fica por baixo do que for desenhado
   sobre ele.
 - **`Capture()`** devolve o quadro que está na tela como uma imagem codificada (`image/jpeg` no
   Android).
-- **A câmera fecha quando a app sai do primeiro plano** e abre de novo quando ela volta, na mesma
-  sessão.
+- **A câmera fecha quando a app sai da tela** e abre de novo quando ela volta, na mesma sessão. Uma
+  app que está só pausada e ainda à vista, ao lado de outra janela ou debaixo de um aviso do
+  sistema, mantém o preview.
 
 ## O web
 

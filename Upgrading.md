@@ -13,6 +13,118 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.62
+
+**What got simpler.** A class library shared by a solution's projects is a `ProjectReference` and
+nothing else: what a page uses of it reaches the browser, a static class, a record, a component and
+its strings ([Build Flow](BuildFlow#a-class-library-shared-by-a-solutions-projects)). A field on a
+phone opens the platform's keyboard with no code of yours, and the screen makes room for it
+([Photon](Photon#the-phones-keyboard)). `ICamera` answers on Android as it does on iOS, through the
+`UseCamera(reason)` and the `CameraPreview` an app already wrote
+([Capabilities](Capabilities#the-camera-on-a-phone)). An Android app keeps its screen when it comes
+back, turns without crashing, and closes what is open on back. An iOS app launches when it is built
+with the iOS 27 SDK, with no delegate and no plist key of yours. An app builds whatever its folders,
+its assembly name and its title hold, a `$`, a backtick or a quote included, and every `BunPackage`
+it declares is installed. And more of the C# a page runs in the browser answers what .NET answers: a
+date and a time span read and written in the page's culture, a text's case, `Split`, LINQ's
+overloads, `Convert`'s encodings, and a queue, a stack and a sorted set.
+
+### `EQ2010`: a component calls its own `[ServerOnly]` member
+
+```csharp
+[ServerOnly]
+private string Secret() => _vault.Read();
+
+public override VisualNode Build(ComponentContext context) =>
+    Text(Secret());                          // EQ2010
+```
+
+A member marked `[ServerOnly]` is refused in the code of its own type too. It built before, and the
+page's module called a member its twin does not have. Call it from a `[ServerAction]`, whose body
+does not cross.
+
+### A culture a call names is the page's or the invariant one
+
+```csharp
+DateTime.Parse(text, new CultureInfo("pt-BR"));     // EQ2108
+name.ToUpper(new CultureInfo("tr-TR"));             // EQ2108
+
+DateTime.Parse(text);                               // the page's culture
+DateTime.Parse(text, CultureInfo.InvariantCulture);
+```
+
+A culture handed to `Parse` or `TryParse` of a date, a time or a time span, or to `ToUpper` or
+`ToLower`, crosses as `CultureInfo.CurrentCulture`, a null one or `CultureInfo.InvariantCulture`.
+Each built before: the reader failed the page, and the casing dropped the culture it was handed. The
+page's culture is the one the server installed, so a tr-TR page upper-cases `i` to `İ` with no
+culture named.
+
+### A date is read in the page's culture
+
+```csharp
+DateTime.Parse("01/02/2024");                                 // the 1st of February on a pt-BR page
+DateTime.Parse("01/02/2024", CultureInfo.InvariantCulture);   // the 2nd of January on every page
+```
+
+Not a compile error. `Parse` and `TryParse` of the five time types read the invariant shapes whatever
+the page was, so a value written with `ToString()` did not read back. Name
+`CultureInfo.InvariantCulture` where a text is in the invariant form whatever the page: a value from
+an API, a query string, a file.
+
+### A record of a referenced project crosses whole
+
+A record of another project that a Server Action answers has a twin now, the whole record, as an
+app's own record has. A method of it that a browser cannot run fails the build at that method,
+though no page calls it. Keep that method out of the type the page reads: an extension method in a
+class of its own is called the same way
+([#826](https://github.com/eQuantic/equantic-ui/issues/826)).
+
+### More that stops the build
+
+Forms that compiled and then answered wrongly in the browser, or failed there, stop the build now:
+
+- `EQ1004`: a `DateOnly` constructor that takes a `Calendar`, as a `DateTime`'s already was, a
+  reader's styles other than white space, a span handed to `Parse` or `TryParse`, and one handed to
+  `Convert.ToBase64String` or `Convert.ToHexString` that is not a collection expression.
+- `EQ2004`: `ParseExact`, `TryParseExact` and `GetDateTimeFormats`, which built and failed the page.
+
+### For whoever hosts the compiler or writes against a shell
+
+An app that writes pages meets none of these.
+
+- `ModuleBundler.Bundle` takes the folder bun runs in, after the path of bun.
+- `Eq.SplitOnWhiteSpace` is gone: a `Split` is `Eq.StringSplit` or `Eq.StringSplitAny`.
+- `PhotonRealizer.Realize` takes `composing` after `markedText`, so a call that passes `pathCache` or
+  a later argument by position names it now.
+- An `ObjCBlock` is built over a static `[UnmanagedCallersOnly]` entry point and a context, read
+  back with `ObjCBlock.Context<T>(block)`, where it took a delegate.
+- On iOS the window is `PhotonSceneDelegate`'s, and `PhotonAppDelegate` no longer holds it.
+
+### The browser answers as .NET does
+
+Not compile errors. A page that relied on the old answer gets .NET's now:
+
+- `TimeOnly.Parse("9:30 PM")` is 21:30, where it was half past nine in the morning, and
+  `TryParse(text, out value)` of the five time types answers true or false.
+- A `TimeSpan` writes the format it is given (`ToString(@"hh\:mm")` is `01:02`, where every format
+  wrote `01:02:00`) and is read as .NET reads one: `10` is ten days, `24:00:00` twenty-four, and
+  `00:60:00` throws.
+- `ToUpper` and `ToLower` change each code unit to exactly one other: `ß` stays `ß`, where the
+  browser wrote `SS`.
+- `Split` answers as the overload C# binds: an array of separators splits at any of them, an empty
+  separator splits nothing, and the count and the options apply. `LastIndexOf` of a string reads its
+  start as the last char a match may cover.
+- `FirstOrDefault`, `LastOrDefault` and `SingleOrDefault` handed a default value answer it, where it
+  was called as a predicate. `Zip(second, third)` answers triples, `Average` computes in the
+  element's type, and `SequenceEqual` handed a comparer compares.
+- A `foreach` over a queue, a stack, a linked list or a sorted set that changes under it ends with
+  .NET's `InvalidOperationException`, where `foreach (var x in set) set.Add(x + 10);` never ended.
+  Their `CopyTo` and a sorted set's set operations answer, where each was a `TypeError`, and a null
+  source handed to a collection's constructor throws .NET's `ArgumentNullException`.
+- `Convert.ToBase64String` and `ToHexString` write .NET's encoding, where each wrote `1,2,255`.
+- An interpolation hole's alignment pads: `{name,Widths.Name}` named a member the twin does not have.
+- On Android, back closes an open dialog, sheet, drawer or menu before it leaves the app.
+
 ## To 0.2.0-preview.61
 
 **What got simpler.** A component hears the server: it subscribes to a typed topic, any code on the

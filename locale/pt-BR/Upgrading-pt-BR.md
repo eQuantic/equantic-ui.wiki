@@ -13,6 +13,125 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.62
+
+**O que ficou mais simples.** Uma biblioteca de classes compartilhada pelos projetos de uma solução
+é um `ProjectReference` e mais nada: o que uma página usa dela chega ao browser, uma classe
+estática, um record, um componente e as strings dele
+([Fluxo de build](BuildFlow-pt-BR#uma-biblioteca-de-classes-compartilhada-pelos-projetos-de-uma-solução)).
+Um campo num telefone abre o teclado da plataforma sem código seu, e a tela abre espaço para ele
+([Photon](Photon-pt-BR#o-teclado-do-telefone)). O `ICamera` responde no Android como responde no
+iOS, pelo `UseCamera(reason)` e pelo `CameraPreview` que a app já escreveu
+([Capacidades](Capabilities-pt-BR#a-câmera-num-telefone)). Uma app Android mantém a tela quando
+volta, gira sem cair, e o voltar fecha o que está aberto. Uma app iOS abre quando é compilada com o
+SDK do iOS 27, sem delegate e sem chave de plist sua. Uma app compila o que quer que as pastas, o
+nome do assembly e o título dela tenham, um `$`, uma crase ou uma aspa incluídos, e todo
+`BunPackage` que ela declara é instalado. E mais do C# que uma página roda no browser responde o
+que o .NET responde: uma data e um intervalo de tempo lidos e escritos na cultura da página, a
+caixa de um texto, o `Split`, as sobrecargas do LINQ, as codificações do `Convert`, e uma fila, uma
+pilha e um conjunto ordenado.
+
+### `EQ2010`: um componente chama o seu próprio membro `[ServerOnly]`
+
+```csharp
+[ServerOnly]
+private string Secret() => _vault.Read();
+
+public override VisualNode Build(ComponentContext context) =>
+    Text(Secret());                          // EQ2010
+```
+
+Um membro marcado `[ServerOnly]` é recusado no código do seu próprio tipo também. Compilava antes,
+e o módulo da página chamava um membro que o gêmeo não tem. Chame-o de uma `[ServerAction]`, cujo
+corpo não atravessa.
+
+### Uma cultura que a chamada nomeia é a da página ou a invariante
+
+```csharp
+DateTime.Parse(text, new CultureInfo("pt-BR"));     // EQ2108
+name.ToUpper(new CultureInfo("tr-TR"));             // EQ2108
+
+DateTime.Parse(text);                               // a cultura da página
+DateTime.Parse(text, CultureInfo.InvariantCulture);
+```
+
+Uma cultura entregue ao `Parse` ou ao `TryParse` de uma data, de uma hora ou de um intervalo de
+tempo, ou ao `ToUpper` ou ao `ToLower`, atravessa como `CultureInfo.CurrentCulture`, uma nula ou
+`CultureInfo.InvariantCulture`. Cada uma compilava antes: o leitor falhava a página, e a mudança de
+caixa largava a cultura que recebia. A cultura da página é a que o servidor instalou, então uma
+página tr-TR põe `i` em maiúscula como `İ` sem nomear cultura nenhuma.
+
+### Uma data é lida na cultura da página
+
+```csharp
+DateTime.Parse("01/02/2024");                                 // 1º de fevereiro numa página pt-BR
+DateTime.Parse("01/02/2024", CultureInfo.InvariantCulture);   // 2 de janeiro em toda página
+```
+
+Não é erro de compilação. O `Parse` e o `TryParse` dos cinco tipos de tempo liam as formas
+invariantes qualquer que fosse a página, então um valor escrito com `ToString()` não era lido de
+volta. Nomeie `CultureInfo.InvariantCulture` onde um texto está na forma invariante qualquer que
+seja a página: um valor de uma API, uma query string, um arquivo.
+
+### Um record de um projeto referenciado atravessa inteiro
+
+Um record de outro projeto que uma Server Action responde tem um gêmeo agora, o record inteiro, como
+tem um record da própria app. Um método dele que um browser não consegue rodar para o build nesse
+método, mesmo que nenhuma página o chame. Deixe esse método fora do tipo que a página lê: um método
+de extensão numa classe própria é chamado do mesmo jeito
+([#826](https://github.com/eQuantic/equantic-ui/issues/826)).
+
+### Mais formas que param o build
+
+Formas que compilavam e depois respondiam errado no browser, ou falhavam lá, agora param o build:
+
+- `EQ1004`: um construtor de `DateOnly` que recebe um `Calendar`, como o de um `DateTime` já era,
+  os estilos de um leitor que não sejam os de espaço em branco, um span entregue ao `Parse` ou ao
+  `TryParse`, e um entregue ao `Convert.ToBase64String` ou ao `Convert.ToHexString` que não seja uma
+  expressão de coleção.
+- `EQ2004`: `ParseExact`, `TryParseExact` e `GetDateTimeFormats`, que compilavam e falhavam a página.
+
+### Para quem hospeda o compilador ou escreve contra um shell
+
+Uma app que escreve páginas não encontra nenhuma destas.
+
+- O `ModuleBundler.Bundle` recebe a pasta em que o bun roda, depois do caminho do bun.
+- O `Eq.SplitOnWhiteSpace` deixou de existir: um `Split` é `Eq.StringSplit` ou `Eq.StringSplitAny`.
+- O `PhotonRealizer.Realize` recebe `composing` depois de `markedText`, então uma chamada que passa
+  `pathCache` ou um argumento posterior por posição passa a nomeá-lo.
+- Um `ObjCBlock` é construído sobre um ponto de entrada estático `[UnmanagedCallersOnly]` e um
+  contexto, lido de volta com `ObjCBlock.Context<T>(block)`, onde recebia um delegate.
+- No iOS a janela é do `PhotonSceneDelegate`, e o `PhotonAppDelegate` não a guarda mais.
+
+### O browser responde como o .NET
+
+Não são erros de compilação. Uma página que dependia da resposta antiga recebe a do .NET agora:
+
+- `TimeOnly.Parse("9:30 PM")` é 21:30, onde eram nove e meia da manhã, e o
+  `TryParse(text, out value)` dos cinco tipos de tempo responde true ou false.
+- Um `TimeSpan` escreve o formato que recebe (`ToString(@"hh\:mm")` é `01:02`, onde todo formato
+  escrevia `01:02:00`) e é lido como o .NET lê um: `10` são dez dias, `24:00:00` vinte e quatro, e
+  `00:60:00` lança.
+- O `ToUpper` e o `ToLower` mudam cada unidade de código para exatamente uma outra: `ß` continua
+  `ß`, onde o browser escrevia `SS`.
+- O `Split` responde como a sobrecarga que o C# liga: um array de separadores divide em qualquer um
+  deles, um separador vazio não divide nada, e a contagem e as opções valem. O `LastIndexOf` de uma
+  string lê o início como o último char que uma ocorrência pode cobrir.
+- `FirstOrDefault`, `LastOrDefault` e `SingleOrDefault` com um valor padrão respondem esse valor,
+  onde ele era chamado como predicado. `Zip(second, third)` responde triplas, o `Average` calcula no
+  tipo do elemento, e o `SequenceEqual` com um comparador compara.
+- Um `foreach` sobre uma fila, uma pilha, uma lista ligada ou um conjunto ordenado que muda debaixo
+  dele termina com a `InvalidOperationException` do .NET, onde
+  `foreach (var x in set) set.Add(x + 10);` nunca terminava. O `CopyTo` deles e as operações de
+  conjunto de um conjunto ordenado respondem, onde cada um era um `TypeError`, e uma origem nula
+  entregue ao construtor de uma coleção lança a `ArgumentNullException` do .NET.
+- O `Convert.ToBase64String` e o `ToHexString` escrevem a codificação do .NET, onde cada um
+  escrevia `1,2,255`.
+- O alinhamento de um buraco de interpolação preenche: `{name,Widths.Name}` nomeava um membro que o
+  gêmeo não tem.
+- No Android, o voltar fecha um diálogo, uma folha, uma gaveta ou um menu aberto antes de sair da
+  app.
+
 ## Para 0.2.0-preview.61
 
 **O que ficou mais simples.** Um componente ouve o servidor: ele assina um tópico tipado, qualquer

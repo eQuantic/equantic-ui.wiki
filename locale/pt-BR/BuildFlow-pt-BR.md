@@ -219,6 +219,12 @@ O que uma página USA da biblioteca chega ao browser, como os tipos do próprio 
 Um tipo que esses tipos citam atravessa com eles, seja qual for o projeto que o declara. Um record de um
 projeto `Domain` que a biblioteca referencia e o app não também é um módulo.
 
+O código da própria biblioteca lê os projetos que ela referencia como o compilador de C# os lê, seja o que
+for que leia deles: uma constante, ou um tipo que ela usa só dentro de um método. Qual projeto referencia
+qual sai do que o restore escreveu para o app, e os assemblies não sabem dizer: uma constante é copiada para
+o código que a lê, então uma biblioteca que lê só uma constante de um projeto não cita nenhuma referência a
+ele ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
+
 **Só o que o código do browser alcança é compilado.** O build escreve os tipos do próprio app e segue o
 que eles importam, até não sobrar import sem módulo. Uma classe da biblioteca que nenhuma página cita
 nunca é compilada para o browser, então um projeto Domain ou Persistence custa o que as páginas usam dele

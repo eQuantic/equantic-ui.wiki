@@ -645,17 +645,27 @@ Durante o `dotnet build`, o target **CompileEQuanticUI** do SDK executa:
   <!-- O que o eqc recebe é um arquivo, um argumento por linha, entre eles os mesmos assemblies
        contra os quais o csc compila (refs), para o modelo semântico do eqc bater com o build real -->
   <WriteLinesToFile File="$(_EqcArgumentsPath)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
-  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
+  <!-- Dois argumentos: o compilador, e aquele arquivo pelo caminho completo -->
+  <RunProgram Program="dotnet" Arguments="@(_EqcStartArgument)" />
 </Target>
 ```
 
 No `Sdk.targets` isso são três targets, encadeados: o que o eqc lê (as raízes de código e as listas das
 referências, dos pacotes de ícones e dos projetos referenciados), o arquivo de resposta, e o próprio
-eqc. O comando cita o compilador e o arquivo de resposta pelo nome, e o eqc roda na pasta que guarda o
-arquivo, que o MSBuild define: nenhum valor do projeto vai no comando. Um shell lê o comando primeiro, e
-lia um nome de assembly `Cash$Flow` como `Cash`. Então um nome ou uma pasta com `$`, crase ou aspas,
+eqc. O eqc é iniciado com a `RunProgram`, a task com que o SDK inicia todo programa: o compilador e o
+arquivo de resposta pelo caminho completo, como uma lista de argumentos, sem shell entre o build e o
+programa. O `Exec` do próprio MSBuild escreve o comando num script que um shell lê primeiro, e ele lia
+um nome de assembly `Cash$Flow` como `Cash`. Então um nome ou uma pasta com `$`, crase ou aspas,
 simples ou duplas, chega ao eqc como é, e ao bun depois dele, a quem o eqc entrega cada caminho como um
 argumento à parte (*Desde 0.2.0-preview.62*).
+
+O mesmo vale para todo outro programa que os dois SDKs iniciam: o `chmod` e o `bun add` do bun, o
+`eqicon`, o `git` numa árvore de fontes e, no macOS, `codesign`, `ditto`, `notarytool`, `stapler` e
+`hdiutil`. Um argumento é um item cujo metadado `Value` guarda o texto, depois do metadado `Option`
+quando ele nomeia uma opção, então o MSBuild nem o divide num ponto e vírgula nem expande um curinga
+nele. Com a pasta de pacotes do NuGet sob uma pasta chamada `nuget $b`, um build parava no `chmod +x`
+do caminho do próprio bun. As tasks viajam dentro dos pacotes dos SDKs, em `tools/netstandard2.0/`, e
+um programa que falha sem um erro próprio é o `EQ4004`, que nomeia os argumentos com que foi iniciado.
 
 O `BeforeTargets="Build"` é o mais tarde que o target pode rodar. Num build ele roda antes, logo
 depois do `CoreCompile`, porque o target que define a pasta de saída como static web assets depende

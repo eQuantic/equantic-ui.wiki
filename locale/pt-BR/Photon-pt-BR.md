@@ -477,7 +477,10 @@ o bilhete dentro do bundle para que ele verifique sem rede nenhuma.
 
 As credenciais nunca vivem no projeto: ou um perfil de keychain do `notarytool`, ou
 `EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` vindos dos segredos de um
-CI — um portátil tem keychain e um agente de build não tem. A imagem de disco é construída a partir
+CI — um portátil tem keychain e um agente de build não tem. Cada um deles chega ao `notarytool` como um
+argumento à parte, sem nenhum shell a lê-lo, e o build não ecoa a linha de comando que carrega a senha
+(*Desde 0.2.0-preview.62*). Um log de diagnóstico ou um log binário ainda regista os parâmetros de toda
+task, por isso o de uma publicação notarizada não é ficheiro para partilhar. A imagem de disco é construída a partir
 do bundle JÁ GRAMPEADO, portanto o bilhete viaja lá dentro e a app verifica offline no momento em que
 é arrastada para fora.
 

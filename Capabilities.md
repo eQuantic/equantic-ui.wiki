@@ -121,6 +121,19 @@ property is for asking later, on a screen built after. An app that does both is 
 RECOGNISE is still delivered — deciding what an unknown host means is the app's, and swallowing it
 would decide on the app's behalf and leave no evidence. A string that is not a URL is dropped.
 
+**On a phone** (*Since 0.2.0-preview.62*) the same two lines work, and the same
+`builder.Bundle.UrlScheme("acme")` is the whole declaration: the build writes the URL type an iPhone
+reads and the link filter Android matches, and nobody opens an `Info.plist` or a manifest.
+
+- A phone hands the link over WITH the launch, so there `Launch` is already set when the first tree
+  is built, and it is exact: an app opened from its icon answers `null`, and a link tapped an hour
+  later is heard by a subscriber and does not become it.
+- A link opened while the app runs reaches the running app. On Android the app is a single task, so
+  the system hands it the link instead of starting a second copy over it.
+- These are the app's own schemes. An `https` link that opens the app with no question asked
+  (Universal Links, App Links) needs the site's word as well, and is
+  [not there yet](https://github.com/eQuantic/equantic-ui/issues/873).
+
 Photon only: on the web a deep link is the address bar and the router already owns it.
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
@@ -279,7 +292,7 @@ one hands over, so this is the answer per contract, for the native shells:
 | `ITextClipboard` | ✓ | ✓ | ✓ | ✓ |
 | `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
-| `IDeepLinks` | ✓ | `null` | `null` | ✓ |
+| `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 

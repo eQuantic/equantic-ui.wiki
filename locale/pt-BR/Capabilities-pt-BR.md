@@ -124,6 +124,19 @@ O `Launch` não é reproduzido para quem subscreve, portanto uma app que faz as 
 URL que a app não RECONHECE é entregue na mesma — decidir o que um host desconhecido significa é da
 app, e engoli-lo seria decidir por ela sem deixar rasto. Uma string que não é um URL é descartada.
 
+**Num telefone** (*Desde 0.2.0-preview.62*) as mesmas duas linhas funcionam, e o mesmo
+`builder.Bundle.UrlScheme("acme")` é a declaração inteira: o build escreve o tipo de URL que um
+iPhone lê e o filtro de links que o Android confere, e ninguém abre um `Info.plist` ou um manifesto.
+
+- Um telefone entrega o link JUNTO com a partida, então ali o `Launch` já está preenchido quando a
+  primeira árvore é construída, e é exato: uma app aberta pelo ícone responde `null`, e um link
+  tocado uma hora depois é ouvido por quem subscreveu e não passa a ser ele.
+- Um link aberto com a app em execução chega à app que está rodando. No Android a app é uma tarefa
+  única, então o sistema entrega o link a ela em vez de abrir uma segunda cópia por cima.
+- Estes são os esquemas da própria app. Um link `https` que abre a app sem perguntar nada
+  (Universal Links, App Links) precisa também da palavra do site, e
+  [ainda não existe](https://github.com/eQuantic/equantic-ui/issues/873).
+
 Só Photon: na web um deep link é a barra de endereço e o router já é dono dela.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
@@ -285,7 +298,7 @@ um entrega, então esta é a resposta por contrato, para os shells nativos:
 | `ITextClipboard` | ✓ | ✓ | ✓ | ✓ |
 | `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
-| `IDeepLinks` | ✓ | `null` | `null` | ✓ |
+| `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 

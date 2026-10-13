@@ -537,6 +537,13 @@ come from `Intl.Segmenter`, which splits text as .NET's `StringInfo` does. Which
 wide is a table the engine keeps, and it is compared, on both sides and for every code point, with
 the terminal convention the SDK's embedded Bun follows (`CellWidthOracleTests`).
 
+The table follows the Unicode that Bun follows, which is 17 since the SDK embeds Bun 1.4.3 (*Since
+0.2.0-preview.62*). The Yijing and Tai Xuan Jing symbols, the counting rods and the emoji Unicode 16
+and 17 added take two cells, and a directional embedding, override or isolate takes none. A Hangul
+syllable written in conjoining jamo takes the two cells of its consonant: the vowel and the final
+are part of its element. A vowel or a final with no consonant before it keeps one cell, since a font
+draws it standing alone.
+
 ### One coordinate space
 
 *Since **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->

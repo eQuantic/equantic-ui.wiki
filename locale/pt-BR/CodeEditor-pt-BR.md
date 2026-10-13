@@ -545,6 +545,13 @@ vêm do `Intl.Segmenter`, que divide o texto como o `StringInfo` do .NET divide.
 largos é uma tabela que o motor mantém, e ela é comparada, nos dois lados e para todo ponto de código,
 com a convenção de terminal que o Bun embarcado do SDK segue (`CellWidthOracleTests`).
 
+A tabela segue o Unicode que o Bun segue, que é o 17 desde que o SDK embarca o Bun 1.4.3 (*Desde
+0.2.0-preview.62*). Os símbolos do I Ching e do Tai Xuan Jing, os numerais de varetas e os emojis que o
+Unicode 16 e o 17 acrescentaram ocupam duas células, e um embedding, um override ou um isolate
+direcional não ocupa nenhuma. Uma sílaba do Hangul escrita em jamos conjugáveis ocupa as duas células
+da consoante: a vogal e a final fazem parte do elemento dela. Uma vogal ou uma final sem consoante
+antes mantém uma célula, porque a fonte a desenha sozinha.
+
 ### Um espaço de coordenadas
 
 *Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->

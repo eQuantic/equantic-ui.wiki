@@ -1,6 +1,6 @@
 # Capacidades de dispositivo
 
-> 🌐 Esta página em: [English](Capabilities) · **Português**
+> 🌐 Esta página em: [English](Capabilities) · **Português** · [Español](Capabilities-es) · [Français](Capabilities-fr) · [Deutsch](Capabilities-de)
 
 O que a máquina consegue fazer (câmera, localização, fotos, biometria, a rede) como **serviços
 tomados por construtor**, realizados por host. Um componente pede uma capacidade e nunca aprende qual

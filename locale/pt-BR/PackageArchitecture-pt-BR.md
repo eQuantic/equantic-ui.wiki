@@ -39,7 +39,8 @@ eQuantic.UI.Sdk.nupkg ✅
 ├─ Sdk/Sdk.props   (inclui automaticamente Primitives, Code, Components, Charts, Web, Server,
 │                   o pacote do bun da plataforma e o analisador Generators)
 ├─ Sdk/Sdk.targets (resolve os artefatos dos outros pacotes pelas propriedades $(Pkg*))
-└─ tools/net10.0/  (eqc e eqicon — as duas ferramentas de build que o SDK executa)
+├─ tools/net10.0/  (eqc e eqicon — as duas ferramentas de build que o SDK executa)
+└─ tools/netstandard2.0/  (as tasks que as iniciam, e a todo outro programa, sem shell)
 ```
 
 **Benefícios:**
@@ -116,8 +117,9 @@ módulos transpilados vêm dentro do `runtime.js`, e o eqc encaminha para lá os
 <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
 
 <!-- Entregue ao compilador num arquivo de resposta, um argumento por linha, com os mesmos
-     assemblies contra os quais o csc compila (refs), para nenhum shell ler um caminho ou um nome -->
-<Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
+     assemblies contra os quais o csc compila (refs). O eqc é iniciado com a RunProgram, o compilador
+     e aquele arquivo como uma lista de argumentos, para nenhum shell ler um caminho ou um nome -->
+<RunProgram Program="dotnet" Arguments="@(_EqcStartArgument)" />
 ```
 
 ### eQuantic.UI.Runtime
@@ -183,8 +185,9 @@ do consumidor é esse arquivo, byte a byte.
 - `Sdk.targets` - os targets MSBuild de compilação, da cópia do runtime.js, do catálogo de vetores e do ícone web do app
 - `tools/net10.0/eqc.dll` - o executável do compilador (projeto `eQuantic.Build`)
 - `tools/net10.0/eqicon.dll` - a ferramenta de ícones (projeto `eQuantic.UI.Native.Build`): `Assets/**/*.svg` → `Vectors.g.cs`, e o ícone do app → `wwwroot/_equantic/icons`
+- `tools/netstandard2.0/eQuantic.UI.Sdk.Tasks.dll` - as tasks do MSBuild com que o SDK inicia todo programa (projeto `eQuantic.UI.Sdk.Tasks`): a `RunProgram`, um programa e uma lista de argumentos sem shell, e a `LinkDirectory`, o link do `node_modules` que um `BunPackage` precisa. netstandard2.0 é o que todo MSBuild carrega, o do .NET SDK e o do Visual Studio (*Desde 0.2.0-preview.62*)
 
-As duas ferramentas chegam a `tools/` como **arestas do grafo de build do próprio projeto do SDK**:
+As duas ferramentas e as tasks chegam a `tools/` como **arestas do grafo de build do próprio projeto do SDK**:
 itens `ProjectReference` com `ReferenceOutputAssembly="false"` e `PrivateAssets="All"`, cuja saída o
 target de pack `CollectBuildOutput` recolhe. Nada linka contra elas e o pacote não ganha dependência.
 

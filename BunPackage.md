@@ -71,6 +71,9 @@ Multiple `BunPackage` items are supported. Each runs as a separate `bun add`:
 </ItemGroup>
 ```
 
+Every one of them is installed (*Since 0.2.0-preview.62*). Before that only the first was: the install
+asked "is there a `node_modules` yet?" again before each package, and the first `bun add` had made it.
+
 ### CSS-Only Packages
 
 Works equally well with CSS-only packages imported via `@import`:
@@ -103,7 +106,7 @@ The `InstallBunPackages` target lives in `Sdk.targets`:
 |----------|---------|
 | **Incremental** | Skips if `obj/eQuantic/npm/node_modules/` already exists |
 | **Clean build** | Runs `bun add` for each package on first build or after `dotnet clean` |
-| **Cross-platform** | Symlink on macOS/Linux, `mklink /D` on Windows |
+| **Cross-platform** | A symbolic link on every system, made by the SDK through the system's own call and no shell (*Since 0.2.0-preview.62*). Windows asks for Developer Mode or elevation to make one, as `mklink /D` did. What is already at `node_modules` stays: a link of an earlier build, or a folder of your own |
 | **Isolation** | Packages live in `obj/`, not project root |
 | **No pollution** | No `package.json`, `bun.lockb`, or `node_modules` committed to git |
 

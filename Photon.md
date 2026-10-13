@@ -474,7 +474,10 @@ the bundle so it verifies with no network at all.
 
 Credentials never live in the project: either a `notarytool` keychain profile, or
 `EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` from a CI's secrets —
-a laptop has a keychain and a build agent does not. The disk image is built from the STAPLED bundle,
+a laptop has a keychain and a build agent does not. Each of them reaches `notarytool` as an argument of
+its own, with no shell reading it, and the build does not echo the command line that carries the
+password (*Since 0.2.0-preview.62*). A diagnostic or a binary log still records every task's
+parameters, so the one of a notarized publish is not a file to share. The disk image is built from the STAPLED bundle,
 so the ticket travels inside it and the app verifies offline the moment it is dragged out.
 
 **Not yet proven end to end.** The steps run in order and fail loudly on a credential that does not

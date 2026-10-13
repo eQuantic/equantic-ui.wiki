@@ -642,17 +642,27 @@ During `dotnet build`, the SDK's **CompileEQuanticUI** target executes:
   <!-- What eqc is handed is a file, one argument a line, among them the exact assemblies csc
        compiles against (refs), so eqc's semantic model matches the real build -->
   <WriteLinesToFile File="$(_EqcArgumentsPath)" Lines="@(_EqcArgument->'%(Value)')" Overwrite="true" />
-  <Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
+  <!-- Two arguments: the compiler, and that file by its full path -->
+  <RunProgram Program="dotnet" Arguments="@(_EqcStartArgument)" />
 </Target>
 ```
 
 In `Sdk.targets` this is three targets, chained: what eqc reads (its source roots and the lists of the
-references, the icon packs and the referenced projects), the response file, and eqc itself. The command
-names the compiler and the response file by its name, and eqc runs in the folder that holds it, which
-MSBuild sets: no value of the project is in the command. A shell reads the command first, and it read an
-assembly name `Cash$Flow` as `Cash`. So a name or a folder holding a `$`, a backtick or a quote, single
-or double, reaches eqc as it is, and bun after it, which eqc hands each path as an argument of its own
-(*Since 0.2.0-preview.62*).
+references, the icon packs and the referenced projects), the response file, and eqc itself. eqc is
+started with `RunProgram`, the task the SDK starts every program with: the compiler and the response
+file by its full path, as a list of arguments, with no shell between the build and the program.
+MSBuild's own `Exec` writes its command into a script a shell reads first, and it read an assembly name
+`Cash$Flow` as `Cash`. So a name or a folder holding a `$`, a backtick or a quote, single or double,
+reaches eqc as it is, and bun after it, which eqc hands each path as an argument of its own (*Since
+0.2.0-preview.62*).
+
+The same holds for every other program the two SDKs start: bun's `chmod` and `bun add`, `eqicon`, `git`
+in a source tree, and on macOS `codesign`, `ditto`, `notarytool`, `stapler` and `hdiutil`. An argument
+is an item whose `Value` metadata holds the text, after its `Option` metadata when it names one, so
+MSBuild neither splits it at a semicolon nor expands a wildcard in it. With the NuGet package folder
+under a folder named `nuget $b`, a build used to stop at `chmod +x` on bun's own path. The tasks ship
+inside the SDK packages, under `tools/netstandard2.0/`, and a program that fails without an error of its
+own is `EQ4004`, naming the arguments it was started with.
 
 `BeforeTargets="Build"` is the latest the target can run. In a build it runs earlier, right after
 `CoreCompile`, because the target that defines the output folder as static web assets depends on it

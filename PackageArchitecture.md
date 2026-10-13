@@ -39,7 +39,8 @@ eQuantic.UI.Sdk.nupkg ✅
 ├─ Sdk/Sdk.props   (auto-includes Primitives, Code, Components, Charts, Web, Server,
 │                   the platform bun package and the Generators analyzer)
 ├─ Sdk/Sdk.targets (resolves the other packages' artifacts via $(Pkg*) properties)
-└─ tools/net10.0/  (eqc and eqicon — the two build tools the SDK runs)
+├─ tools/net10.0/  (eqc and eqicon — the two build tools the SDK runs)
+└─ tools/netstandard2.0/  (the tasks that start them, and every other program, with no shell)
 ```
 
 **Benefits:**
@@ -115,8 +116,9 @@ ship inside `runtime.js`, and eqc routes `using eQuantic.UI.Components` imports 
 <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
 
 <!-- Handed to the compiler in a response file, one argument a line, with the exact assemblies
-     csc compiles against (refs), so no shell reads a path or a name on the way -->
-<Exec Command="dotnet &quot;$(EqcCliPath)&quot; @equantic.eqc.rsp" WorkingDirectory="$(_EqcArgumentsDirectory)" />
+     csc compiles against (refs). eqc is started with RunProgram, the compiler and that file as a
+     list of arguments, so no shell reads a path or a name on the way -->
+<RunProgram Program="dotnet" Arguments="@(_EqcStartArgument)" />
 ```
 
 ### eQuantic.UI.Runtime
@@ -181,8 +183,9 @@ same file at `tools/runtime/runtime.js`. The consumer's build-time copy is that 
 - `Sdk.targets` - MSBuild targets for compilation, the runtime.js copy, the vector catalog and the web app icon
 - `tools/net10.0/eqc.dll` - The compiler executable (project `eQuantic.Build`)
 - `tools/net10.0/eqicon.dll` - The icon tool (project `eQuantic.UI.Native.Build`): `Assets/**/*.svg` → `Vectors.g.cs`, and the app icon → `wwwroot/_equantic/icons`
+- `tools/netstandard2.0/eQuantic.UI.Sdk.Tasks.dll` - The MSBuild tasks the SDK starts every program with (project `eQuantic.UI.Sdk.Tasks`): `RunProgram`, a program and a list of arguments with no shell, and `LinkDirectory`, the `node_modules` link a `BunPackage` needs. netstandard2.0 is what every MSBuild loads, the .NET SDK's and Visual Studio's (*Since 0.2.0-preview.62*)
 
-The two tools reach `tools/` as **edges of the SDK project's own build graph**: `ProjectReference`
+The two tools and the tasks reach `tools/` as **edges of the SDK project's own build graph**: `ProjectReference`
 items with `ReferenceOutputAssembly="false"` and `PrivateAssets="All"`, whose output the pack
 target `CollectBuildOutput` collects. Nothing links against them and the package gains no dependency.
 

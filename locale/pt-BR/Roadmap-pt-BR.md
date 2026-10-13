@@ -22,6 +22,34 @@ que está **pela frente**; o que o produto já faz está documentado nas página
 - **Planilha**: rolagem 2D (folhas largas), motor de fórmulas, formatação por célula, mesclas, painéis congelados, tudo fora do escopo da v1.
 - **Renderização de texto marcado inline** nas superfícies de código durante a composição por IME.
 
+## Trilho D: as capacidades de um telefone em C#
+
+Uma capacidade é um serviço: um contrato no vocabulário, uma declaração como
+`builder.Capabilities.UseCamera("why")` que o SDK escreve no Info.plist e no manifesto do Android,
+uma realização por shell, e `null` onde o host não tem nenhuma ([Capacidades](Capabilities-pt-BR)).
+Esse modelo está de pé; o que vem pela frente é o resto do que um telefone oferece. Medido contra o
+que as plataformas oferecem hoje a quem desenvolve (355 capacidades no iOS 26 e 27, e 323 no Android
+16 e 17 com Jetpack e Play services, 129 delas de IA), metade do iOS e 60% do Android já estão
+vinculados pelos workloads do .NET e só precisam de um contrato.
+
+- **Os contratos que não precisam de ponte**: a câmera no Android, deep links nos telefones, abrir um
+  link, compartilhar, notificações, um seletor de documentos, informações do aparelho e de energia, a
+  câmera completa, códigos de barras, rostos e texto, salvar na biblioteca, contatos, som, os outros
+  sensores e háptica. Quatro declarações que escrevem uma permissão que nenhuma API usa ainda voltam
+  junto com a API que as usa.
+- **A ponte**: conectores Swift que o SDK compila num framework, e conectores Kotlin num `.aar`, os
+  dois entregues dentro dos pacotes do próprio SDK. A sua máquina não precisa de nada novo, e nada vem
+  do MAUI.
+- **IA no aparelho e agentes**: um contrato sobre os Foundation Models da Apple e o Gemini Nano; fala,
+  tradução e ferramentas de texto; App Intents e AppFunctions a partir de uma declaração em C#;
+  superfícies da Tela de Início e da Tela Bloqueada, Live Activities e Live Updates alimentadas pelo
+  C#.
+- **Manutenção**: chegar à API 37 do Android 17 a partir do .NET 10, toda capacidade rodada em
+  aparelhos físicos, e o catálogo de plataforma atualizado depois de cada WWDC e de cada Google I/O.
+- **Cerca, com a razão**: o que o sistema desenha em outro processo (WidgetKit, a Dynamic Island,
+  Glance) e o que só existe em tempo de compilação (App Intents, `@Generable`, KSP, Compose) não roda
+  C#; o plano nomeia a rota de cada um.
+
 ## Trilho F: fatores de forma (tablet, relógio, TV)
 
 Um fator de forma não é um segundo projeto aqui: o mesmo C# já roda em macOS, iOS e Android a partir

@@ -1,6 +1,6 @@
 # Matriz de recursos C# suportados
 
-> 🌐 Esta página em: [English](SupportedFeatures) · **Português**
+> 🌐 Esta página em: [English](SupportedFeatures) · **Português** · [Español](SupportedFeatures-es) · [Français](SupportedFeatures-fr) · [Deutsch](SupportedFeatures-de)
 
 Este documento traz uma lista abrangente dos recursos de C#, APIs .NET e padrões suportados pelo compilador do **eQuantic.UI**.
 

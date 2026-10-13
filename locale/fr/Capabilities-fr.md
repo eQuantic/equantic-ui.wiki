@@ -132,7 +132,7 @@ Une URL que l'application ne RECONNAÎT pas est livrée quand même : décider d
 hôte inconnu revient à l'application, et l'avaler reviendrait à décider à sa place sans laisser de
 trace. Une chaîne qui n'est pas une URL est écartée.
 
-**Sur un téléphone** (*Depuis 0.2.0-preview.62*) les deux mêmes lignes fonctionnent, et le même
+**Sur un téléphone** (*Depuis 0.2.0-preview.63*) les deux mêmes lignes fonctionnent, et le même
 `builder.Bundle.UrlScheme("acme")` est toute la déclaration : le build écrit le type d'URL qu'un
 iPhone lit et le filtre de liens qu'Android compare, et personne n'ouvre un `Info.plist` ni un
 manifeste.

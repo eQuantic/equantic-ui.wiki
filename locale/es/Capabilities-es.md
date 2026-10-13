@@ -131,7 +131,7 @@ actúa una vez. Una URL que la aplicación no RECONOCE se entrega igual: decidir
 desconocido es cosa de la aplicación, y tragársela sería decidir en su nombre sin dejar rastro. Una
 cadena que no es una URL se descarta.
 
-**En un teléfono** (*Desde 0.2.0-preview.62*) las mismas dos líneas funcionan, y el mismo
+**En un teléfono** (*Desde 0.2.0-preview.63*) las mismas dos líneas funcionan, y el mismo
 `builder.Bundle.UrlScheme("acme")` es la declaración entera: el build escribe el tipo de URL que un
 iPhone lee y el filtro de enlaces que Android compara, y nadie abre un `Info.plist` ni un
 manifiesto.

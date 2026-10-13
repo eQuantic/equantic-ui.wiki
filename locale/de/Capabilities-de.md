@@ -133,7 +133,7 @@ einmal. Eine URL, die die Anwendung nicht ERKENNT, wird trotzdem zugestellt: Zu 
 unbekannter Host bedeutet, ist Sache der Anwendung, und sie zu verschlucken hieße, an ihrer Stelle
 zu entscheiden und keine Spur zu hinterlassen. Ein String, der keine URL ist, wird verworfen.
 
-**Auf einem Telefon** (*Seit 0.2.0-preview.62*) funktionieren dieselben zwei Zeilen, und dasselbe
+**Auf einem Telefon** (*Seit 0.2.0-preview.63*) funktionieren dieselben zwei Zeilen, und dasselbe
 `builder.Bundle.UrlScheme("acme")` ist die ganze Deklaration: Der Build schreibt den URL-Typ, den
 ein iPhone liest, und den Link-Filter, den Android abgleicht, und niemand öffnet eine `Info.plist`
 oder ein Manifest.

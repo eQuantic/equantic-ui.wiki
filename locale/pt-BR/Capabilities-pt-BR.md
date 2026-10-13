@@ -131,8 +131,9 @@ iPhone lê e o filtro de links que o Android confere, e ninguém abre um `Info.p
 - Um telefone entrega o link JUNTO com a partida, então ali o `Launch` já está preenchido quando a
   primeira árvore é construída, e é exato: uma app aberta pelo ícone responde `null`, e um link
   tocado uma hora depois é ouvido por quem subscreveu e não passa a ser ele.
-- Um link aberto com a app em execução chega à app que está rodando. No Android a app é uma tarefa
-  única, então o sistema entrega o link a ela em vez de abrir uma segunda cópia por cima.
+- Um link aberto com a app em execução chega à app que está rodando. No Android uma app que declara
+  um esquema é uma tarefa única, então o sistema entrega o link a ela em vez de abrir uma segunda
+  cópia por cima, e só um link num esquema que a app declarou é entregue, venha de quem vier.
 - Estes são os esquemas da própria app. Um link `https` que abre a app sem perguntar nada
   (Universal Links, App Links) precisa também da palavra do site, e
   [ainda não existe](https://github.com/eQuantic/equantic-ui/issues/873).

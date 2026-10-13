@@ -128,8 +128,9 @@ reads and the link filter Android matches, and nobody opens an `Info.plist` or a
 - A phone hands the link over WITH the launch, so there `Launch` is already set when the first tree
   is built, and it is exact: an app opened from its icon answers `null`, and a link tapped an hour
   later is heard by a subscriber and does not become it.
-- A link opened while the app runs reaches the running app. On Android the app is a single task, so
-  the system hands it the link instead of starting a second copy over it.
+- A link opened while the app runs reaches the running app. On Android an app that declares a scheme
+  is a single task, so the system hands it the link instead of starting a second copy over it, and
+  only a link on a scheme the app declared is delivered, whoever sent it.
 - These are the app's own schemes. An `https` link that opens the app with no question asked
   (Universal Links, App Links) needs the site's word as well, and is
   [not there yet](https://github.com/eQuantic/equantic-ui/issues/873).

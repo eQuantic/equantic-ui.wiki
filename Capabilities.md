@@ -1,6 +1,6 @@
 # Device capabilities
 
-> 🌐 This page in: **English** · [Português](Capabilities-pt-BR)
+> 🌐 This page in: **English** · [Português](Capabilities-pt-BR) · [Español](Capabilities-es) · [Français](Capabilities-fr) · [Deutsch](Capabilities-de)
 
 What the machine can do (camera, location, photos, biometrics, the network) as **services taken
 through a constructor**, realized per host. A component asks for a capability and never learns which

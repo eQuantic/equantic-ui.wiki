@@ -329,6 +329,13 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
       wie .NET 10 sie vergleicht: ein getipptes Leerzeichen liest ein geschütztes (die Tausender von
       fr-FR), und ein Bindestrich liest das Minus von sv-SE, U+2212. *Seit 0.2.0-preview.66*. Ein in einen decimal konvertierter `double` oder `float` behält die 15 bzw. 7
       signifikanten Stellen von .NET: `(decimal)(0.1 + 0.2)` ist `0.3`. *Seit 0.2.0-preview.58*.
+      Seine Arithmetik ist die von .NET, samt Skala: Jenseits von 96 Bit oder 28 Nachkommastellen
+      rundet eine Summe, eine Differenz oder ein Produkt die Hälfte zur geraden Zahl auf die
+      Stellen, die passen, oder wirft die `OverflowException` von .NET, sodass `decimal.MaxValue +
+      decimal.MaxValue` und eine `Sum` davon wie auf dem Server werfen; ein Quotient behält die 28
+      oder 29 Stellen, die ein decimal fasst, ein exakter seine Skala (`4.00m / 2m` ist `2.00`); und
+      ein Rest, der kleiner als sein Divisor ist, ist der Dividend, wie er ist (*Seit
+      0.2.0-preview.64*, [#764](https://github.com/eQuantic/equantic-ui/issues/764)).
     - ✅ **Eine Konstante ist ihr Wert in ihrem C#-Typ**: `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       und `MinusOne` sind exakte Decimals, geschrieben als `decimal` oder `Decimal`, und eine `long`-Konstante wie
       `TimeSpan.TicksPerSecond` ist ein BigInt, sodass sie auf jeden anderen long trifft. Ein decimal-Literal ist sein

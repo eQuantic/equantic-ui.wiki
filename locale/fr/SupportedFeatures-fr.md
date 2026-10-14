@@ -328,6 +328,13 @@ Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le 
       comme .NET 10 les compare : une espace tapée lit une insécable (les milliers de fr-FR), et un trait
       d'union lit le moins de sv-SE, U+2212. *Depuis 0.2.0-preview.66*. Un `double` ou un `float` converti en decimal garde les 15 ou 7 chiffres significatifs
       de .NET : `(decimal)(0.1 + 0.2)` est `0.3`. *Depuis 0.2.0-preview.58*.
+      Son arithmétique est celle de .NET, échelle comprise : au-delà de 96 bits ou de 28 décimales,
+      une somme, une différence ou un produit arrondit la moitié au pair aux décimales qui tiennent,
+      ou lève l'`OverflowException` de .NET, donc `decimal.MaxValue + decimal.MaxValue` et un `Sum`
+      de ces valeurs lèvent comme sur le serveur ; un quotient garde les 28 ou 29 chiffres qu'un
+      decimal contient, un quotient exact son échelle (`4.00m / 2m` vaut `2.00`) ; et un reste plus
+      petit que son diviseur est le dividende tel quel (*Depuis 0.2.0-preview.64*,
+      [#764](https://github.com/eQuantic/equantic-ui/issues/764)).
     - ✅ **Une constante est sa valeur dans son type C#** : `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       et `MinusOne` sont des decimals exacts, écrits `decimal` ou `Decimal`, et une constante `long` comme
       `TimeSpan.TicksPerSecond` est un BigInt, donc elle rencontre n'importe quel autre long. Un littéral decimal est sa

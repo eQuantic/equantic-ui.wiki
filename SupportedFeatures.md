@@ -325,6 +325,12 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       matches them: a typed space reads a no-break space (fr-FR's thousands), and a hyphen reads
       sv-SE's minus, U+2212. *Since 0.2.0-preview.66*. A `double` or a `float` converted to a decimal keeps .NET's 15 or 7
       significant digits: `(decimal)(0.1 + 0.2)` is `0.3`. *Since 0.2.0-preview.58*.
+      Its arithmetic is .NET's, its scale included: past 96 bits or 28 places a sum, a difference or
+      a product rounds half to even to the places that fit, or throws .NET's `OverflowException`, so
+      `decimal.MaxValue + decimal.MaxValue` and a `Sum` of them throw as on the server; a quotient
+      keeps the 28 or 29 digits a decimal holds, an exact one its scale (`4.00m / 2m` is `2.00`);
+      and a remainder smaller than its divisor is the dividend as it is (*Since 0.2.0-preview.64*,
+      [#764](https://github.com/eQuantic/equantic-ui/issues/764)).
     - ✅ **A constant is its value in its C# type**: `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       and `MinusOne` are exact decimals, spelled `decimal` or `Decimal`, and a `long` constant such
       as `TimeSpan.TicksPerSecond` is a BigInt, so it meets any other long. A decimal literal is its

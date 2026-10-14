@@ -13,8 +13,10 @@ written against 1.0 keeps compiling and keeps answering the same through the 1.x
 changes does so through a deprecation window. Photon ships in it as experimental (see
 [Photon](Photon#the-native-track-is-experimental-in-10)). What stands between today and that release:
 
-- **Three decisions** that can change a shape an app writes: the Element, where the editors' models
-  live, and per-component theme slots on `IAppTheme`.
+- **Three decisions, taken on 2026-10-14 and now 1.0 work**: the Element tree (one instance per
+  position on every target, inherited components, a theme found per position), the spreadsheet's
+  engine in an assembly of its own, as the code editor's is, and per-component theme slots on
+  `IAppTheme`. The design is `docs/ELEMENT-TREE-PLAN.md` in the main repo.
 - **The bar for production-ready**: an accessibility checklist and a variant matrix for every shipped
   component, through a test harness an app can use too; a security review and a CSP the SDK writes;
   an edit reaching the screen in under a second, measured.

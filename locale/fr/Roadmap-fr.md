@@ -11,11 +11,14 @@ La première version stable est le SDK web, avec la voie native expérimentale
 ([#898](https://github.com/eQuantic/equantic-ui/issues/898)). Ce qu'elle promet est un contrat : une
 application écrite contre la 1.0 continue de compiler et de répondre de la même façon sur toute la
 ligne 1.x, et ce qui change le fait à travers une fenêtre de dépréciation. Photon y entre comme
-expérimental (voir [Photon](Photon#the-native-track-is-experimental-in-10)). Ce qui sépare
+expérimental (voir [Photon](Photon-fr#la-piste-native-est-expérimentale-en-10)). Ce qui sépare
 aujourd'hui de cette version :
 
-- **Trois décisions** qui peuvent changer une forme qu'une application écrit : l'Element, l'endroit
-  où vivent les modèles des éditeurs, et des emplacements de thème par composant dans `IAppTheme`.
+- **Trois décisions, prises le 2026-10-14 et devenues du travail pour la 1.0** : l'arbre des Elements
+  (une instance par position sur chaque cible, des composants hérités, un thème trouvé par la
+  position), le moteur du tableur dans un assembly à lui, comme celui de l'éditeur de code, et des
+  emplacements de thème par composant dans `IAppTheme`. La conception est dans
+  `docs/ELEMENT-TREE-PLAN.md` du dépôt principal.
 - **La barre du prêt pour la production** : une liste de contrôle d'accessibilité et une matrice de
   variantes pour chaque composant livré, à travers un harnais de test qu'une application peut aussi
   utiliser ; une revue de sécurité et une CSP que le SDK écrit ; une modification qui atteint l'écran
@@ -29,7 +32,7 @@ aujourd'hui de cette version :
 
 - **État global** (signaux, contexte).
 - **Benchmarks au moment de l'hydratation et vérification du tree-shaking**, le reste du pilier performance : le runtime servi et la frame Photon ont déjà des budgets qui échouent en CI.
-- **Événements serveur, les tranches suivantes** : une Server Action qui diffuse en flux (`IAsyncEnumerable<T>`), la présence, le rejeu depuis l'id du dernier événement, un transport WebSocket, un paquet de backplane Redis et la réalisation sur Photon. Les topics typés sur un seul flux par page sont sur [Événements serveur](ServerEvents).
+- **Événements serveur, les tranches suivantes** : une Server Action qui diffuse en flux (`IAsyncEnumerable<T>`), la présence, le rejeu depuis l'id du dernier événement, un transport WebSocket, un paquet de backplane Redis et la réalisation sur Photon. Les topics typés sur un seul flux par page sont sur [Événements serveur](ServerEvents-fr).
 - **API `Navigator` programmatique et typée** pour la navigation côté client (le routeur lui-même est complet, et piloté par les liens).
 
 ## Voie native (Photon)
@@ -116,13 +119,13 @@ attend le benchmark de blobs du consommateur), l'horloge de frames + l'animation
 d'UI, un nœud de dessin personnalisé avec des événements de pointeur en coordonnées locales, la
 surface de shell macOS, l'empaquetage réel (livré : une identité de signature, des entitlements, la
 notarisation, des bundles à partir du publish et un DMG ; dû : un bundle notarisé réellement produit,
-qui demande un Developer ID, et l'updater minimal ; voir [Photon](Photon)), la boucle de
+qui demande un Developer ID, et l'updater minimal ; voir [Photon](Photon-fr)), la boucle de
 développement (lancements simulateur/émulateur en une commande, profils d'IDE, redéploiement à la
 sauvegarde), et les shells au-delà de macOS : Windows a sa première tranche (une vraie fenêtre avec
 le DPI par écran, Vulkan ou le backend Reference, DirectWrite, Direct2D et WIC), et Linux reste après
 M5. Né d'une vraie migration d'application (un produit de bureau en Electron), et chaque pièce est
 générique : le premier consommateur compile contre le SDK depuis des paquets LOCAUX (voir [Flux de
-build](BuildFlow)) et rend de façon identique octet pour octet depuis les paquets et depuis les
+build](BuildFlow-fr)) et rend de façon identique octet pour octet depuis les paquets et depuis les
 sources.
 
 Plan complet : `docs/DESKTOP-PLAN.md` dans le dépôt principal.
@@ -180,7 +183,7 @@ une map est corrélée, et que la voie native hérite gratuitement.
 
 E1 (aperçu en direct du **buffer non enregistré**), E2 (clic pour sélectionner et saut vers la
 source), E3 (le panneau de propriétés) et la moitié structurelle d'E4 (insérer, déplacer, retirer)
-ont atterri. Voir [Éditeur visuel](VisualEditor).
+ont atterri. Voir [Éditeur visuel](VisualEditor-fr).
 
 ## Directives permanentes
 

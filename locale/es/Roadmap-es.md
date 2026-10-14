@@ -11,10 +11,13 @@ La primera versión estable es el SDK web, con la vía nativa experimental
 ([#898](https://github.com/eQuantic/equantic-ui/issues/898)). Lo que promete es un contrato: una
 aplicación escrita contra la 1.0 sigue compilando y respondiendo igual durante toda la línea 1.x, y lo
 que cambie lo hará a través de una ventana de deprecación. Photon entra en ella como experimental
-(vea [Photon](Photon#the-native-track-is-experimental-in-10)). Lo que separa el hoy de esa versión:
+(vea [Photon](Photon-es#la-pista-nativa-es-experimental-en-10)). Lo que separa el hoy de esa versión:
 
-- **Tres decisiones** que pueden cambiar una forma que una aplicación escribe: el Element, dónde viven
-  los modelos de los editores, y slots de tema por componente en `IAppTheme`.
+- **Tres decisiones, tomadas el 2026-10-14 y ahora trabajo de la 1.0**: el árbol de Elements (una
+  instancia por posición en todos los destinos, componentes heredados, un tema encontrado por la
+  posición), el motor de la hoja de cálculo en un assembly propio, como el del editor de código, y
+  slots de tema por componente en `IAppTheme`. El diseño está en `docs/ELEMENT-TREE-PLAN.md` en el
+  repositorio principal.
 - **El listón de listo para producción**: una lista de comprobación de accesibilidad y una matriz de
   variantes para cada componente entregado, a través de un harness de pruebas que una aplicación
   también pueda usar; una revisión de seguridad y una CSP que escribe el SDK; una edición que llega a
@@ -28,7 +31,7 @@ que cambie lo hará a través de una ventana de deprecación. Photon entra en el
 
 - **Estado global** (señales, contexto).
 - **Benchmarks en el momento de la hidratación y verificación del tree-shaking**, el resto del pilar de rendimiento: el runtime servido y el frame de Photon ya tienen presupuestos que fallan en CI.
-- **Eventos de servidor, las siguientes porciones**: una Server Action que hace streaming (`IAsyncEnumerable<T>`), la presencia, el replay desde el id del último evento, un transporte por WebSocket, un paquete de backplane con Redis y la realización en Photon. Los topics tipados sobre un solo stream por página están en [Eventos del servidor](ServerEvents).
+- **Eventos de servidor, las siguientes porciones**: una Server Action que hace streaming (`IAsyncEnumerable<T>`), la presencia, el replay desde el id del último evento, un transporte por WebSocket, un paquete de backplane con Redis y la realización en Photon. Los topics tipados sobre un solo stream por página están en [Eventos del servidor](ServerEvents-es).
 - **API `Navigator` programática y tipada** para la navegación en el cliente (el router mismo está completo, y es conducido por enlaces).
 
 ## Vía nativa (Photon)
@@ -113,12 +116,12 @@ el benchmark de blobs del consumidor), el reloj de frames + la animación + un d
 nodo de dibujo personalizado con eventos de puntero en coordenadas locales, la superficie de shell de
 macOS, el empaquetado real (entregado: una identidad de firma, entitlements, notarización, bundles a
 partir del publish y un DMG; pendiente: un bundle notarizado producido de verdad, que necesita un
-Developer ID, y el updater mínimo; vea [Photon](Photon)), el ciclo de desarrollo (ejecuciones en
+Developer ID, y el updater mínimo; vea [Photon](Photon-es)), el ciclo de desarrollo (ejecuciones en
 simulador y emulador con un comando, perfiles de IDE, redespliegue al guardar), y los shells más allá
 de macOS: Windows tiene su primera porción (una ventana real con DPI por monitor, Vulkan o el backend
 Reference, DirectWrite, Direct2D y WIC), y Linux queda después de M5. Nacido de una migración de
 aplicación real (un producto de escritorio en Electron), y cada pieza es genérica: el primer
-consumidor compila contra el SDK desde paquetes LOCALES (vea [Flujo de build](BuildFlow)) y renderiza
+consumidor compila contra el SDK desde paquetes LOCALES (vea [Flujo de build](BuildFlow-es)) y renderiza
 byte a byte igual desde los paquetes y desde el código.
 
 Plan completo: `docs/DESKTOP-PLAN.md` en el repositorio principal.
@@ -176,7 +179,7 @@ exacta donde un mapa es correlacionado, y que la vía nativa hereda gratis.
 
 E1 (vista previa en vivo del **buffer sin guardar**), E2 (clic para seleccionar y salto al código), E3
 (el panel de propiedades) y la mitad estructural de E4 (insertar, mover, quitar) ya aterrizaron. Vea
-[Editor visual](VisualEditor).
+[Editor visual](VisualEditor-es).
 
 ## Directivas permanentes
 

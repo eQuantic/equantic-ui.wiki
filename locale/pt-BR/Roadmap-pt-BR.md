@@ -13,8 +13,10 @@ escrito contra a 1.0 continua compilando e respondendo igual por toda a linha 1.
 por uma janela de depreciação. O Photon entra nela como experimental (veja [Photon](Photon-pt-BR)).
 O que separa o hoje dessa versão:
 
-- **Três decisões** que podem mudar uma forma que um app escreve: o Element, onde vivem os modelos dos
-  editores, e slots de tema por componente no `IAppTheme`.
+- **Três decisões, tomadas em 2026-10-14 e agora trabalho da 1.0**: a árvore de Elements (uma
+  instância por posição em todos os alvos, componentes herdados, um tema encontrado pela posição), o
+  motor da planilha num assembly próprio, como o do editor de código, e slots de tema por componente
+  no `IAppTheme`. O desenho está em `docs/ELEMENT-TREE-PLAN.md` no repositório principal.
 - **A barra de pronto para produção**: um checklist de acessibilidade e uma matriz de variantes para
   cada componente entregue, por um harness de teste que um app também possa usar; uma revisão de
   segurança e uma CSP que o SDK escreve; uma edição chegando à tela em menos de um segundo, medida.

@@ -11,11 +11,14 @@ Die erste stabile Version ist das Web-SDK, mit der nativen Spur als experimentel
 ([#898](https://github.com/eQuantic/equantic-ui/issues/898)). Was sie verspricht, ist ein Vertrag:
 Eine gegen 1.0 geschriebene Anwendung kompiliert weiter und antwortet gleich über die ganze
 1.x-Linie, und was sich ändert, ändert sich über ein Abkündigungsfenster. Photon ist darin
-experimentell (siehe [Photon](Photon#the-native-track-is-experimental-in-10)). Was zwischen heute und
+experimentell (siehe [Photon](Photon-de#die-native-spur-ist-in-10-experimentell)). Was zwischen heute und
 dieser Version steht:
 
-- **Drei Entscheidungen**, die eine Form ändern können, die eine Anwendung schreibt: das Element, wo
-  die Modelle der Editoren leben, und Theme-Slots pro Komponente in `IAppTheme`.
+- **Drei Entscheidungen, am 2026-10-14 getroffen und jetzt Arbeit für 1.0**: der Element-Baum (eine
+  Instanz pro Position auf jedem Ziel, geerbte Komponenten, ein Theme, das über die Position gefunden
+  wird), die Engine der Tabellenkalkulation in einer eigenen Assembly, wie die des Code-Editors, und
+  Theme-Slots pro Komponente in `IAppTheme`. Der Entwurf steht in `docs/ELEMENT-TREE-PLAN.md` im
+  Haupt-Repository.
 - **Die Latte für produktionsreif**: eine Barrierefreiheits-Checkliste und eine Variantenmatrix für
   jede ausgelieferte Komponente, über ein Test-Harness, das auch eine Anwendung nutzen kann; eine
   Sicherheitsprüfung und eine CSP, die das SDK schreibt; eine Änderung, die den Bildschirm in unter
@@ -29,7 +32,7 @@ dieser Version steht:
 
 - **Globaler Zustand** (Signale, Kontext).
 - **Benchmarks zur Hydrationszeit und Verifikation des Tree-Shakings**, der Rest der Performance-Säule: Die ausgelieferte Runtime und der Photon-Frame haben schon Budgets, die in der CI scheitern.
-- **Server-Events, die nächsten Scheiben**: eine Server Action, die streamt (`IAsyncEnumerable<T>`), Präsenz, Wiederholung ab der Id des letzten Events, ein WebSocket-Transport, ein Redis-Backplane-Paket und die Realisierung auf Photon. Typisierte Topics über einen Strom je Seite stehen auf [Server-Events](ServerEvents).
+- **Server-Events, die nächsten Scheiben**: eine Server Action, die streamt (`IAsyncEnumerable<T>`), Präsenz, Wiederholung ab der Id des letzten Events, ein WebSocket-Transport, ein Redis-Backplane-Paket und die Realisierung auf Photon. Typisierte Topics über einen Strom je Seite stehen auf [Server-Events](ServerEvents-de).
 - **Typisierte programmatische `Navigator`-API** für die clientseitige Navigation (der Router selbst ist vollständig und linkgetrieben).
 
 ## Native Spur (Photon)
@@ -116,13 +119,13 @@ Textur wartet auf den Blob-Benchmark des Konsumenten), die Frame-Uhr + Animation
 UI-Dispatcher, ein eigener Zeichenknoten mit Zeiger-Events in lokalen Koordinaten, die
 macOS-Shell-Fläche, echtes Paketieren (geliefert: eine Signieridentität, Entitlements,
 Notarisierung, Bundles aus dem Publish und ein DMG; offen: ein tatsächlich erzeugtes notarisiertes
-Bundle, das eine Developer ID braucht, und der minimale Updater; siehe [Photon](Photon)), die
+Bundle, das eine Developer ID braucht, und der minimale Updater; siehe [Photon](Photon-de)), die
 Entwicklungsschleife (Simulator-/Emulator-Läufe mit einem Befehl, IDE-Profile, erneutes Ausliefern
 beim Speichern), und die Shells jenseits von macOS: Windows hat seinen ersten Schnitt (ein echtes
 Fenster mit DPI pro Monitor, Vulkan oder das Reference-Backend, DirectWrite, Direct2D und WIC), und
 Linux bleibt nach M5. Aus einer echten Anwendungsmigration geboren (ein Desktop-Produkt in Electron),
 und jedes Stück ist allgemein: Der erste Konsument baut gegen das SDK aus LOKALEN Paketen (siehe
-[Build-Ablauf](BuildFlow)) und rendert aus den Paketen und aus dem Quellcode byte-identisch.
+[Build-Ablauf](BuildFlow-de)) und rendert aus den Paketen und aus dem Quellcode byte-identisch.
 
 Vollständiger Plan: `docs/DESKTOP-PLAN.md` im Haupt-Repository.
 
@@ -179,7 +182,7 @@ ist, wo eine Map korreliert, und die die native Spur umsonst erbt.
 
 E1 (lebende Vorschau des **nicht gespeicherten Puffers**), E2 (Klicken zum Auswählen und Sprung zum
 Quellcode), E3 (das Eigenschaftenpanel) und die strukturelle Hälfte von E4 (einfügen, bewegen,
-entfernen) sind gelandet. Siehe [Visueller Editor](VisualEditor).
+entfernen) sind gelandet. Siehe [Visueller Editor](VisualEditor-de).
 
 ## Dauerhafte Direktiven
 

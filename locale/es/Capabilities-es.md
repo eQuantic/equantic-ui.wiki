@@ -39,7 +39,8 @@ momento peor.
 | `IConsent` | `State`, `Grant()`, `Deny()`: la respuesta de quien visita al seguimiento no esencial, la cookie de la que depende el instalador de GTM. Vea [Analytics](Analytics-es) | **0.2.0-preview.46** |
 | `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: las URL CON las que se abre esta aplicación. Photon | **0.2.0-preview.47** |
 | `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: pedirle un archivo a una PERSONA. Escritorio | **0.2.0-preview.47** |
-| `IWorkspace` | `Reveal(path)`, `OpenFile(path)`, `OpenUrl(url)`, `CanOpen(url)`: entregar una ruta o un enlace al SISTEMA, por los esquemas que la aplicación abre. Escritorio | **0.2.0-preview.49** |
+| `IWorkspace` | `Reveal(path)`, `OpenFile(path)`: entregar un ARCHIVO al sistema. Escritorio | **0.2.0-preview.49** |
+| `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)`: entregar un ENLACE al sistema, por los esquemas que la aplicación abre. Photon, los teléfonos incluidos | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: lo que el servidor publica en un tópico tipado, sobre una conexión por página. Web. Vea [Eventos del servidor](ServerEvents-es) | **0.2.0-preview.61** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
@@ -179,30 +180,51 @@ selector de un teléfono responde con una URL con ámbito y no con una ruta.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
-### Entregarle algo al sistema
+### Entregarle un archivo al sistema
 
-La otra mitad de `IFileDialogs`: aquel le pide una ruta a una persona, este le devuelve una ruta (o
-un enlace) al sistema. Lo que hace un escáner de disco después de encontrar al culpable, lo que hace
-una pantalla de ajustes con un enlace a su propia página de privacidad, lo que hace una aplicación
+La otra mitad de `IFileDialogs`: aquel le pide una ruta a una persona, este le devuelve una ruta al
+sistema. Lo que hace un escáner de disco después de encontrar al culpable, lo que hace una aplicación
 con el informe que acaba de escribir y que la persona quiere en su hoja de cálculo.
 
 ```csharp
 Workspace.Reveal(folder);                    // mostrar dónde ESTÁ, seleccionado, sin abrir
 Workspace.OpenFile(reportPath);              // entregarlo a quien sea dueño de ese tipo de archivo
-Workspace.OpenUrl(new Uri("https://…"));     // un navegador, para esta
-if (Workspace.CanOpen(acmeLink)) …           // una PREGUNTA: sin diálogo, sin efecto secundario
 ```
 
 Cada uno responde si el sistema lo aceptó. `false` es una respuesta corriente y no una excepción:
-una ruta puede desaparecer entre un escaneo y un clic, y un esquema puede no tener nada detrás en
-esta máquina. La línea es QUIÉN se equivocó: que el sistema rechace algo que se podía haber
-preguntado es `false`; una ruta relativa o una URL relativa, que a ningún sistema se le podría haber
-entregado, es error de quien llama y lanza. `Reveal` muestra un archivo o una carpeta seleccionados
-en el explorador de archivos sin abrirlos; `OpenFile` toma un ARCHIVO y lo entrega a quien es dueño
-de su tipo. Solo escritorio, por la misma razón que los diálogos: un teléfono tiene una hoja de
-compartir y un proveedor de documentos, que no son esto.
+una ruta puede desaparecer entre un escaneo y un clic. La línea es QUIÉN se equivocó: que el sistema
+rechace algo que se podía haber preguntado es `false`; una ruta relativa, que a ningún sistema se le
+podría haber entregado, es error de quien llama y lanza. `Reveal` muestra un archivo o una carpeta
+seleccionados en el explorador de archivos sin abrirlos; `OpenFile` toma un ARCHIVO y lo entrega a
+quien es dueño de su tipo. Solo escritorio, por la misma razón que los diálogos: un teléfono tiene
+una hoja de compartir y un proveedor de documentos, que no son esto.
 
 *Desde **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
+
+### Abrir un enlace
+
+Un enlace se le entrega al sistema igual en un escritorio y en un teléfono: una pantalla de ajustes
+con un enlace a su propia página de privacidad, un botón "Contactar con soporte", la dirección de una
+tienda abierta en el mapa de la persona.
+
+```csharp
+await Links.OpenUrlAsync(new Uri("https://acme.example/privacy"));   // un navegador
+await Links.OpenUrlAsync(new Uri("mailto:support@acme.example"));    // la app de correo, una vez que Program.cs abre mailto
+if (Links.CanOpen(acmeLink)) …                                       // una PREGUNTA: sin diálogo, sin efecto secundario
+```
+
+Cada uno responde si el sistema lo aceptó, y `false` es una respuesta corriente: un esquema puede no
+tener nada detrás en esta máquina. Una URL relativa, que a ningún sistema se le podría haber
+entregado, es error de quien llama y lanza. Abrir es asíncrono porque un iPhone dice si abrió el
+enlace en un callback, más tarde; un escritorio y Android responden en el acto, y la tarea ya viene
+terminada.
+
+Cada shell de Photon lo realiza. El navegador no registra ninguno: allí un enlace es un ancla, y el
+navegador ya lo enruta. Eran `IWorkspace.OpenUrl` e `IWorkspace.CanOpen` hasta que un teléfono los
+necesitó, y un contrato que también muestra un archivo en un explorador de archivos es uno que un
+teléfono nunca podría registrar.
+
+*Desde **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
 #### Qué enlaces abre
 
@@ -225,12 +247,34 @@ Una URL rechazada responde `false`, exactamente como hace el sistema con un esqu
 reclama, y la realización registra el esquema y la única línea que lo abriría. No es una excepción,
 porque la política existe para las URL que la aplicación no escribió, y un enlace hostil tiene que
 ser algo que un manejador de clic pueda entregar sin un `try/catch`. `CanOpen` aplica la misma
-política, así que un botón condicionado por él desaparece justo para los enlaces que `OpenUrl`
+política, así que un botón condicionado por él desaparece justo para los enlaces que `OpenUrlAsync`
 rechazaría. `file` no se puede habilitar: un archivo tiene puertas tipadas, `OpenFile` y `Reveal`,
 que comprueban que la ruta existe y nunca lanzan una carpeta. Una aplicación con reglas propias
 registra su propia `OpenUrlPolicy` antes de `Build()`, y la del builder se aparta.
 
 *Desde **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
+
+#### En un teléfono
+
+Un teléfono responde `CanOpen` solo para los esquemas por los que el manifiesto de la aplicación dice
+que puede preguntar: `LSApplicationQueriesSchemes` en iOS, y `queries` desde Android 11, donde a una
+aplicación que no enumera nada se le dice que nada abre ni siquiera un enlace `https`. El build
+escribe los dos a partir de las mismas líneas `builder.Workspace.Opens…` con las que se construye la
+política (con los dos esquemas de la web en Android), así que la pregunta dice la verdad y nadie abre
+un `Info.plist` ni un manifiesto. Por eso también un esquema abierto ahí es una constante: uno
+construido en tiempo de ejecución no alcanza un manifiesto escrito en tiempo de build, y el build se
+detiene en esa línea ([`EQ3007`](Diagnostics)).
+
+Lo que abre cada uno:
+
+- `tel:` el marcador del teléfono, con el número en él. La llamada la hace la persona.
+- `sms:` la app de mensajes, y `mailto:` la app de correo.
+- Un lugar, como enlace de mapa: `https://maps.apple.com/?q=…` abre Mapas en un iPhone, y
+  `geo:0,0?q=…` (con `Opens("geo")`) la app de mapas en Android. Una llamada que abra un lugar en
+  cualquier sistema [todavía no existe](https://github.com/eQuantic/equantic-ui/issues/916).
+
+El simulador de iOS no tiene la app Teléfono ni Mail, así que allí `tel:` y `mailto:` responden
+`false`.
 
 ## Respuestas que no se quedan quietas
 
@@ -316,6 +360,7 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
+| `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 
 - **✓**: el shell tiene una realización. Si ESTA máquina tiene el hardware sigue siendo la respuesta
   propia del contrato: `IMotionSensor.IsAvailable` es `false` en un Mac, que tiene la API y ningún

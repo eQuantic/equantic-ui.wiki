@@ -112,7 +112,7 @@ por você, o eqc pergunta.
 | `EQ2111` | `GetService` sem argumento de tipo para atravessar — o registro é chaveado pelo NOME da interface, e aqui não há nada para chavear. | Chame a sobrecarga genérica. |
 | `EQ2113` | O `ConfigureAwait` é descartado — só existe um contexto onde retomar — e descartá-lo jogaria fora um argumento NÃO-CONSTANTE sem avaliá-lo. | Passe uma constante, ou avalie a expressão numa variável local antes. |
 
-## EQ3001–EQ3005 — o gerador de app Photon
+## EQ3001–EQ3007 — o gerador de app Photon
 
 | Código | Significado |
 |---|---|
@@ -122,6 +122,7 @@ por você, o eqc pergunta.
 | `EQ3004` | A chave de um entitlement precisa ser constante — ela é assinada no app em tempo de build, então uma chave construída em runtime nunca chega à assinatura. |
 | `EQ3005` | Um fato do bundle precisa ser constante — o Info.plist é escrito em tempo de build, então um argumento construído em runtime nunca chega ao manifesto do app. Qualquer argumento conta, e seja o que for que o método receba: uma string, um bool, um `AppCategory`. |
 | `EQ3006` | Um app Photon escreve o próprio entry point. O SDK gera um a partir do `CreateApp`, então um app que manteve o `Main` dele (ou as instruções de nível superior) tem dois — o que o compilador reporta como `CS0017` contra um arquivo gerado que o app nunca viu. Apague o do app: o que ele fazia primeiro pertence ao `CreateApp`, que é a única metade que o Android roda. |
+| `EQ3007` | Um esquema que um app de telefone abre precisa ser uma constante. Um telefone responde `CanOpen` só para os esquemas que o manifesto dele lista (`LSApplicationQueriesSchemes` no iOS, `queries` no Android), e o manifesto é escrito em tempo de build, então um esquema passado a `builder.Workspace.Opens(…)` construído em runtime abriria os links dele e ainda ouviria que nada os abre. Reportado só onde um manifesto é escrito: um app de desktop lê a linha só em runtime. |
 
 ## EQ3101–EQ3105 — os source generators
 

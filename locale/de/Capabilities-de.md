@@ -39,7 +39,8 @@ einem schlechteren Moment.
 | `IConsent` | `State`, `Grant()`, `Deny()`: die Antwort der Besucherin auf nicht notwendiges Tracking, der Cookie, von dem der GTM-Installer abhängt. Siehe [Analytics](Analytics-de) | **0.2.0-preview.46** |
 | `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: die URLs, MIT denen diese Anwendung geöffnet wird. Photon | **0.2.0-preview.47** |
 | `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: eine PERSON nach einer Datei fragen. Desktop | **0.2.0-preview.47** |
-| `IWorkspace` | `Reveal(path)`, `OpenFile(path)`, `OpenUrl(url)`, `CanOpen(url)`: einen Pfad oder einen Link dem SYSTEM übergeben, nach den Schemata, die die Anwendung öffnet. Desktop | **0.2.0-preview.49** |
+| `IWorkspace` | `Reveal(path)`, `OpenFile(path)`: eine DATEI dem System übergeben. Desktop | **0.2.0-preview.49** |
+| `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)`: einen LINK dem System übergeben, nach den Schemata, die die Anwendung öffnet. Photon, die Telefone eingeschlossen | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: was der Server auf einem typisierten Topic veröffentlicht, über eine Verbindung je Seite. Web. Siehe [Server-Events](ServerEvents-de) | **0.2.0-preview.61** |
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
@@ -183,31 +184,53 @@ Desktop: Der Picker eines Telefons antwortet mit einer Scoped URL und nicht mit 
 
 *Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
-### Etwas dem System übergeben
+### Eine Datei dem System übergeben
 
 Die andere Hälfte von `IFileDialogs`: Jener fragt eine Person nach einem Pfad, dieser gibt einen
-Pfad (oder einen Link) an das System zurück. Was ein Festplatten-Scanner tut, nachdem er den
-Übeltäter gefunden hat, was ein Einstellungsbildschirm mit einem Link auf seine eigene
-Datenschutzseite tut, was eine Anwendung mit dem Bericht tut, den sie gerade geschrieben hat und den
-die Person in ihrer Tabellenkalkulation haben will.
+Pfad an das System zurück. Was ein Festplatten-Scanner tut, nachdem er den Übeltäter gefunden hat,
+was eine Anwendung mit dem Bericht tut, den sie gerade geschrieben hat und den die Person in ihrer
+Tabellenkalkulation haben will.
 
 ```csharp
 Workspace.Reveal(folder);                    // zeigen, wo es IST, ausgewählt, nicht geöffnet
 Workspace.OpenFile(reportPath);              // dem übergeben, dem diese Art Datei gehört
-Workspace.OpenUrl(new Uri("https://…"));     // ein Browser, für diese hier
-if (Workspace.CanOpen(acmeLink)) …           // eine FRAGE: kein Dialog, kein Nebeneffekt
 ```
 
 Jede Methode antwortet, ob das System es angenommen hat. `false` ist eine gewöhnliche Antwort und
-keine Ausnahme: Ein Pfad kann zwischen einem Scan und einem Klick verschwinden, und hinter einem
-Schema kann auf dieser Maschine nichts stehen. Die Linie ist, WER falsch lag: Dass das System etwas
-ablehnt, wonach man hätte fragen können, ist `false`; ein relativer Pfad oder eine relative URL, die
-man keinem System hätte übergeben können, ist der Fehler des Aufrufers und wirft. `Reveal` zeigt
-eine Datei oder einen Ordner ausgewählt im Dateibrowser, ohne sie zu öffnen; `OpenFile` nimmt eine
-DATEI und übergibt sie dem, dem ihre Art gehört. Nur Desktop, aus demselben Grund wie die Dialoge:
-Ein Telefon hat ein Share Sheet und einen Document Provider, und das sind nicht diese.
+keine Ausnahme: Ein Pfad kann zwischen einem Scan und einem Klick verschwinden. Die Linie ist, WER
+falsch lag: Dass das System etwas ablehnt, wonach man hätte fragen können, ist `false`; ein
+relativer Pfad, den man keinem System hätte übergeben können, ist der Fehler des Aufrufers und
+wirft. `Reveal` zeigt eine Datei oder einen Ordner ausgewählt im Dateibrowser, ohne sie zu öffnen;
+`OpenFile` nimmt eine DATEI und übergibt sie dem, dem ihre Art gehört. Nur Desktop, aus demselben
+Grund wie die Dialoge: Ein Telefon hat ein Share Sheet und einen Document Provider, und das sind
+nicht diese.
 
 *Seit **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
+
+### Einen Link öffnen
+
+Ein Link wird dem System auf einem Desktop und auf einem Telefon gleich übergeben: ein
+Einstellungsbildschirm mit einem Link auf seine eigene Datenschutzseite, ein Button "Support
+kontaktieren", die Adresse eines Geschäfts, geöffnet in der Karte der Person.
+
+```csharp
+await Links.OpenUrlAsync(new Uri("https://acme.example/privacy"));   // ein Browser
+await Links.OpenUrlAsync(new Uri("mailto:support@acme.example"));    // die Mail-App, sobald Program.cs mailto öffnet
+if (Links.CanOpen(acmeLink)) …                                       // eine FRAGE: kein Dialog, kein Nebeneffekt
+```
+
+Jede Methode antwortet, ob das System es angenommen hat, und `false` ist eine gewöhnliche Antwort:
+Hinter einem Schema kann auf dieser Maschine nichts stehen. Eine relative URL, die man keinem System
+hätte übergeben können, ist der Fehler des Aufrufers und wirft. Das Öffnen ist asynchron, weil ein
+iPhone erst später in einem Callback sagt, ob es den Link geöffnet hat; ein Desktop und Android
+antworten sofort, und der Task ist schon erledigt.
+
+Jede Photon-Shell realisiert ihn. Der Browser registriert keinen: Dort ist ein Link ein Anker, und
+der Browser leitet ihn bereits weiter. Es waren `IWorkspace.OpenUrl` und `IWorkspace.CanOpen`, bis
+ein Telefon sie brauchte, und einen Kontrakt, der auch eine Datei im Dateibrowser zeigt, könnte ein
+Telefon nie registrieren.
+
+*Seit **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
 #### Welche Links es öffnet
 
@@ -216,7 +239,7 @@ URL dem Betriebssystem zu übergeben übergibt sie dem, der ihr Schema beanspruc
 einen Browser, was "diesen Link öffnen" bedeutet; `file` startet, was der Pfad benennt; andere
 Schemata öffnen Sitzungen oder führen die Anwendung aus, die sie registriert hat. Ein Link, der in
 Inhalten ankam (ein Feed-Eintrag, ein Wert, mit dem ein Server geantwortet hat), darf unter diesen
-nie wählen dürfen, jede Realisierung befragt also eine `OpenUrlPolicy` vor der Plattform.
+nie wählen, jede Realisierung befragt also eine `OpenUrlPolicy` vor der Plattform.
 Standardmäßig übergibt sie `http`, `https` und jedes Schema, von dem die Anwendung mit
 `builder.Bundle.UrlScheme(…)` deklariert hat, dass sie darauf antwortet: Das SDK kennt diese,
 niemand sagt sie also zweimal. Alles andere ist eine Zeile in `Program.cs`:
@@ -232,12 +255,34 @@ beansprucht, und die Realisierung protokolliert das Schema und die eine Zeile, d
 Keine Ausnahme, denn die Policy existiert für URLs, die die Anwendung nicht geschrieben hat, und ein
 feindseliger Link muss etwas sein, das ein Klick-Handler ohne `try/catch` übergeben kann. `CanOpen`
 wendet dieselbe Policy an, ein davon abhängiger Button verschwindet also genau für die Links, die
-`OpenUrl` ablehnen würde. `file` lässt sich nicht freischalten: Eine Datei hat typisierte Türen,
+`OpenUrlAsync` ablehnen würde. `file` lässt sich nicht freischalten: Eine Datei hat typisierte Türen,
 `OpenFile` und `Reveal`, die prüfen, dass der Pfad existiert, und nie einen Ordner starten. Eine
 Anwendung mit eigenen Regeln registriert ihre eigene `OpenUrlPolicy` vor `Build()`, und die des
 Builders tritt zurück.
 
 *Seit **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
+
+#### Auf einem Telefon
+
+Ein Telefon beantwortet `CanOpen` nur für die Schemata, nach denen die Anwendung laut ihrem Manifest
+fragen darf: `LSApplicationQueriesSchemes` auf iOS und `queries` ab Android 11, wo eine Anwendung,
+die nichts auflistet, zu hören bekommt, dass nichts auch nur einen `https`-Link öffnet. Der Build
+schreibt beide aus denselben Zeilen `builder.Workspace.Opens…`, aus denen die Policy gebaut wird
+(auf Android mit den beiden Schemata des Webs), also sagt die Frage die Wahrheit, und niemand öffnet
+eine `Info.plist` oder ein Manifest. Deshalb ist ein dort geöffnetes Schema auch eine Konstante: Eines,
+das zur Laufzeit gebaut wird, erreicht kein Manifest, das beim Build geschrieben wird, und der Build
+hält an dieser Zeile an ([`EQ3007`](Diagnostics)).
+
+Was jedes davon öffnet:
+
+- `tel:` die Telefon-App mit der Nummer darin. Den Anruf tätigt die Person.
+- `sms:` die Nachrichten-App, und `mailto:` die Mail-App.
+- Einen Ort, als Kartenlink: `https://maps.apple.com/?q=…` öffnet Karten auf einem iPhone, und
+  `geo:0,0?q=…` (mit `Opens("geo")`) die Karten-App auf Android. Ein Aufruf, der einen Ort auf
+  jedem System öffnet, [gibt es noch nicht](https://github.com/eQuantic/equantic-ui/issues/916).
+
+Der iOS-Simulator hat weder die Telefon-App noch Mail, deshalb antworten `tel:` und `mailto:` dort
+`false`.
 
 ## Antworten, die nicht stillhalten
 
@@ -323,6 +368,7 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
+| `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 
 - **✓**: Die Shell hat eine Realisierung. Ob DIESE Maschine die Hardware hat, bleibt die eigene
   Antwort des Kontrakts: `IMotionSensor.IsAvailable` ist `false` auf einem Mac, der die API hat und

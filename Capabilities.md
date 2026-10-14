@@ -38,7 +38,8 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IConsent` | `State`, `Grant()`, `Deny()`: the visitor's answer to non-essential tracking, the cookie the GTM installer gates on. See [Analytics](Analytics) | **0.2.0-preview.46** |
 | `IDeepLinks` | `Launch`, `Subscribe(onOpened)`: the URLs this app is opened WITH. Photon | **0.2.0-preview.47** |
 | `IFileDialogs` | `PickFile`, `PickFiles`, `PickFolder`, `PickSavePath`: asking a PERSON for a file. Desktop | **0.2.0-preview.47** |
-| `IWorkspace` | `Reveal(path)`, `OpenFile(path)`, `OpenUrl(url)`, `CanOpen(url)`: handing a path or a link to the SYSTEM, by the schemes the app opens. Desktop | **0.2.0-preview.49** |
+| `IWorkspace` | `Reveal(path)`, `OpenFile(path)`: handing a FILE to the system. Desktop | **0.2.0-preview.49** |
+| `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)`: handing a LINK to the system, by the schemes the app opens. Photon, the phones included | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: what the server publishes to a typed topic, over one connection per page. Web. See [Server events](ServerEvents) | **0.2.0-preview.61** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
@@ -166,29 +167,47 @@ with no explanation. Desktop only: a phone's picker answers with a scoped URL an
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IFileDialogs" src="src/eQuantic.UI.Primitives" -->
 
-### Handing something to the system
+### Handing a file to the system
 
-The other half of `IFileDialogs`: that one asks a person for a path, this one hands a path — or a
-link — back to the system. What a disk scanner does after it found the offender, what a settings
-screen does with a link to its own privacy page, what an app does with the report it just wrote and
-the person wants in their spreadsheet.
+The other half of `IFileDialogs`: that one asks a person for a path, this one hands a path back to
+the system. What a disk scanner does after it found the offender, what an app does with the report it
+just wrote and the person wants in their spreadsheet.
 
 ```csharp
 Workspace.Reveal(folder);                    // show where it IS, selected, not opened
 Workspace.OpenFile(reportPath);              // hand it to whatever owns that kind of file
-Workspace.OpenUrl(new Uri("https://…"));     // a browser, for this one
-if (Workspace.CanOpen(acmeLink)) …           // a QUESTION: no dialog, no side effect
 ```
 
 Each answers whether the system took it. `false` is an ordinary answer and not an exception: a path
-can vanish between a scan and a click, and a scheme can have nothing behind it on this machine. The
-line is WHO was wrong — the system declining something that could have been asked is `false`; a
-relative path or a relative URL, which no system could have been handed, is the caller's mistake and
-throws. `Reveal` shows a file or folder selected in the file browser without opening it; `OpenFile`
-takes a FILE and hands it to what owns its kind. Desktop only, for the same reason as the dialogs: a
-phone has a share sheet and a document provider, which are not these.
+can vanish between a scan and a click. The line is WHO was wrong: the system declining something
+that could have been asked is `false`; a relative path, which no system could have been handed, is
+the caller's mistake and throws. `Reveal` shows a file or folder selected in the file browser without
+opening it; `OpenFile` takes a FILE and hands it to what owns its kind. Desktop only, for the same
+reason as the dialogs: a phone has a share sheet and a document provider, which are not these.
 
 *Since **0.2.0-preview.49***  <!-- eq:since 0.2.0-preview.49 symbol="interface IWorkspace" src="src/eQuantic.UI.Primitives" -->
+
+### Opening a link
+
+A link is handed to the system the same way on a desktop and on a phone: a settings screen linking to
+its own privacy page, a "Contact support" button, a shop's address opened in the person's map.
+
+```csharp
+await Links.OpenUrlAsync(new Uri("https://acme.example/privacy"));   // a browser
+await Links.OpenUrlAsync(new Uri("mailto:support@acme.example"));    // the mail app, once Program.cs opens mailto
+if (Links.CanOpen(acmeLink)) …                                       // a QUESTION: no dialog, no side effect
+```
+
+Each answers whether the system took it, and `false` is an ordinary answer: a scheme can have nothing
+behind it on this machine. A relative URL, which no system could have been handed, is the caller's
+mistake and throws. Opening is asynchronous because an iPhone says whether it opened the link in a
+callback, later; a desktop and Android answer at once, and the task is already done.
+
+Every Photon shell realizes it. The browser registers none: a link there is an anchor, and the
+browser already routes it. It was `IWorkspace.OpenUrl` and `IWorkspace.CanOpen` until a phone needed
+it, and a contract that also reveals a file in a file browser is one a phone could never register.
+
+*Since **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
 #### Which links it opens
 
@@ -211,11 +230,31 @@ A refused URL answers `false`, exactly as the system does for a scheme nothing c
 realization logs the scheme and the one line that would open it — not an exception, because the
 policy exists for URLs the app did not write, and a hostile link has to be something a click handler
 can hand over without a `try/catch`. `CanOpen` applies the same policy, so a button gated by it
-disappears for exactly the links `OpenUrl` would refuse. `file` cannot be opted in: a file has typed
+disappears for exactly the links `OpenUrlAsync` would refuse. `file` cannot be opted in: a file has typed
 doors, `OpenFile` and `Reveal`, which check that the path exists and never launch a folder. An app
 with its own rules registers its own `OpenUrlPolicy` before `Build()`, and the builder's steps aside.
 
 *Since **0.2.0-preview.50***  <!-- eq:since 0.2.0-preview.50 symbol="class OpenUrlPolicy" src="src/eQuantic.UI.Primitives" -->
+
+#### On a phone
+
+A phone answers `CanOpen` only for the schemes the app's manifest says it may ask about:
+`LSApplicationQueriesSchemes` on iOS, and `queries` on Android 11 and later, where an app that lists
+nothing is told that nothing opens even an `https` link. The build writes both from the same
+`builder.Workspace.Opens…` lines the policy is built from (with the web's two schemes on Android), so
+the question tells the truth and nobody opens an `Info.plist` or a manifest. That is also why a
+scheme opened there is a constant: one built at run time cannot reach a manifest written at build
+time, and the build stops at that line ([`EQ3007`](Diagnostics)).
+
+What each one opens:
+
+- `tel:` the phone's dialer, with the number in it. The person places the call.
+- `sms:` the messages app, and `mailto:` the mail app.
+- A place, as a map link: `https://maps.apple.com/?q=…` opens Maps on an iPhone, and `geo:0,0?q=…`
+  (with `Opens("geo")`) the map app on Android. One call that opens a place on every system is
+  [not there yet](https://github.com/eQuantic/equantic-ui/issues/916).
+
+The iOS simulator has no Phone and no Mail app, so there `tel:` and `mailto:` answer `false`.
 
 ## Answers that do not hold still
 
@@ -296,6 +335,7 @@ one hands over, so this is the answer per contract, for the native shells:
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
+| `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 
 - **✓**: the shell has a realization. Whether THIS machine has the hardware is still the contract's
   own answer: `IMotionSensor.IsAvailable` is `false` on a Mac, which has the API and no sensor.

@@ -376,7 +376,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 
 A fidelidade da transpilação é imposta por um **arnês de conformidade** (`tests/eQuantic.UI.Conformance.Tests`):
 cada caso roda a mesma expressão C# de dois jeitos, transpilada para JS (executada pelo Bun embarcado) e
-avaliada diretamente em .NET (Roslyn scripting), e afirma resultados idênticos. A suíte conta seus próprios casos (mais de mil quando isto foi escrito, e crescendo a cada construção); todos estão verdes.
+avaliada diretamente em .NET (Roslyn scripting), e afirma resultados idênticos. Um caso cujo C# o build recusa (um erro `EQ`, como o EQ2008 para uma cláusula de query que o eqc não traduz) falha antes de qualquer um dos lados rodar, nomeando cada recusa, a menos que tenha sido escrito para fixar essa recusa: então ele afirma o id do diagnóstico e não roda nada. A suíte conta seus próprios casos (mais de mil quando isto foi escrito, e crescendo a cada construção); todos estão verdes.
 
 (Mais recente: todo dicionário pela classe de dicionário do runtime, `$eq.collections.dictionary`.)
 Isso cobre tanto **expressões** quanto **blocos de instruções** (controle de fluxo: if/for/foreach/while/switch/

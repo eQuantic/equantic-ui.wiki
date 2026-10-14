@@ -365,7 +365,7 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
 
 Die Treue der Transpilation wird durch ein **Konformitäts-Harness** (`tests/eQuantic.UI.Conformance.Tests`) erzwungen:
 Jeder Fall führt denselben C#-Ausdruck auf zwei Wegen aus, nach JS transpiliert (über das eingebettete Bun ausgeführt) und
-direkt in .NET ausgewertet (Roslyn Scripting), und prüft, dass die Ergebnisse identisch sind. Die Suite zählt ihre Fälle (zum Zeitpunkt des Schreibens über tausend, und mit jedem Konstrukt wachsend); alle sind grün.
+direkt in .NET ausgewertet (Roslyn Scripting), und prüft, dass die Ergebnisse identisch sind. Ein Fall, dessen C# der Build ablehnt (ein `EQ`-Fehler, etwa EQ2008 für eine Abfrageklausel, die eqc nicht übersetzt), schlägt fehl, bevor eine der beiden Seiten läuft, und nennt jede Ablehnung, es sei denn, er ist geschrieben, um genau diese Ablehnung festzuhalten: Dann prüft er die ID der Diagnose und führt nichts aus. Die Suite zählt ihre Fälle (zum Zeitpunkt des Schreibens über tausend, und mit jedem Konstrukt wachsend); alle sind grün.
 
 (Zuletzt: jedes Dictionary über die Dictionary-Klasse der Runtime, `$eq.collections.dictionary`.)
 Das deckt sowohl **Ausdrücke** als auch **Anweisungsblöcke** ab (Kontrollfluss: if/for/foreach/while/switch/

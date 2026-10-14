@@ -1,6 +1,6 @@
 # Photon Design System
 
-> 🌐 This page in: **English** · [Português](DesignSystem-pt-BR)
+> 🌐 This page in: **English** · [Português](DesignSystem-pt-BR) · [Español](DesignSystem-es) · [Français](DesignSystem-fr) · [Deutsch](DesignSystem-de)
 
 The design system behind the [write-once components](WriteOnceComponents): a complete token/component specification (preserved in-repo at `docs/design/Photon-Design-System.dc.html`, the source of truth) implemented as **typed C# tokens** in `eQuantic.UI.Primitives` and consumed by every realization target.
 

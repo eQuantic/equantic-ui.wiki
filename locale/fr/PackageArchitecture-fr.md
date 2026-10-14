@@ -433,7 +433,7 @@ Le répertoire `artifacts/packages` que le `nuget.config` du dépôt déclare en
 ne fait PAS partie de ce flux : rien dans un build depuis l'arbre de sources n'y écrit ni n'y lit.
 Pour valider une modification par le VRAI chemin du consommateur (paquets, `global.json`, restore),
 utilisez la recette de feed local dans
-[Flux de build](BuildFlow-fr#consuming-an-unreleased-sdk-from-local-packages).
+[Flux de build](BuildFlow-fr#consommer-un-sdk-non-publié-depuis-des-paquets-locaux).
 
 **Bénéfices :**
 

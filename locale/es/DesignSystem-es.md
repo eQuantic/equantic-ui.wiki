@@ -1,0 +1,145 @@
+# Sistema de diseño Photon
+
+> 🌐 Esta página en: [English](DesignSystem) · [Português](DesignSystem-pt-BR) · **Español** · [Français](DesignSystem-fr) · [Deutsch](DesignSystem-de)
+
+El sistema de diseño detrás de los [componentes de escritura única](WriteOnceComponents): una especificación completa de tokens y componentes (conservada en el repositorio en `docs/design/Photon-Design-System.dc.html`, la fuente de verdad) implementada como **tokens de C# tipados** en `eQuantic.UI.Primitives` y consumida por cada destino de realización.
+
+## Capas de tokens (§01–§09)
+
+- **Colores**: todo color es un `ColorToken` emparejado claro/oscuro; los componentes nunca guardan colores crudos. Las variantes interactivas resuelven cinco subtokens (`Base`, `OnBase`, `Pressed`, un token real y no una superposición, `Subtle`, `OnSubtle`). Deshabilitado no es un color: es un grupo al 38 % de opacidad.
+- **Colores de datos**: con qué dibuja datos un gráfico también vive en el tema, `IAppTheme.Data`, una `DataPalette` de ocho ranuras fijas de serie, una rampa secuencial, un par divergente, los pasos de estado y un gris de atenuación, auditada por `PaletteAudit` (ver [Estilos](Styling)).
+- **Escala tipográfica**: guiada por el rol (`Display` … `BodyM`, `Caption`, `Label`) con límites de Dynamic Type por rol, más el **extremo denso** donde vive todo cromo de escritorio: `TitleSmall` (15/700, el peldaño entre `Label` 13 y `Title` 20), `LabelSmall` (11, para barras de estado, lecturas de inspector, leyendas de muestra) y `Overline` (10/800, con tracking, el antetítulo en mayúsculas sobre un grupo). Una escala que se detiene en 12dp es una escala táctil; una barra lateral, una barra de herramientas y una barra de estado viven todas por debajo, y sin estos peldaños cada una sale un quinto más grande. Un estilo también lleva su **tipo**: `TypeStyle.Mono` selecciona el monoespaciado (el del propio sistema, SF Mono en un Mac), y `TypeStyle.Italic` el corte inclinado (desde 0.2.0-preview.28 es un EJE, así que existen tanto la negrita cursiva como el código en cursiva), que el medidor, el rasterizador y la caché de rasterizado respetan porque ya se indexan por el estilo.
+- **Las cajas de línea siguen al tamaño**: `TypeStyle.WithSize(size)` escala la altura de línea en la misma proporción (el `line-height` sin unidades de CSS), y `TypeStyle.OfSize(size, weight)` deriva una con el 1,25× tipográfico. Parchear solo el tamaño deja un glifo mayor en la caja antigua, que es como un descendente acaba fuera de su línea.
+- **Un tamaño puede seguir a la ventana** (*desde 0.2.0-preview.61*): `TypeStyle.WithFluidSize(min, percentOfWindow, max)` es el `clamp(34px, 4.2vw, 54px)` de CSS, un titular que crece con la ventana entre un suelo y un techo en lugar de saltar en cada clase de ventana. La web escribe el clamp y una altura de línea sin unidades, Photon resuelve el tamaño desde la ventana contra la que maqueta (`TypeStyle.AtWindow`), y un destino que no conoce ventana (un correo) fija el techo, que es lo que guarda `Size`. Un tamaño dado con `WithSize` vuelve a ser un tamaño en dp. Es para un párrafo o un rol: un `TextRun` solo toma un tamaño de su anulación, así que una serie fluida se fija en su techo, y una serie que deba crecer con la ventana crece con su párrafo.
+
+  ```csharp
+  var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
+  Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
+  ```
+- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (lista blanca §07 de 16/20/24/32; los tamaños arbitrarios lanzan), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+
+## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
+
+`Density` (`Comfortable` | `Compact`) es una propiedad del **destino**, nunca del lugar de llamada: una app nunca pide un botón más pequeño en el Mac; el Mac pide una app más densa. Es la densidad de Material y el tamaño de control de Apple, y es lo que mantiene honesto UN árbol en un teléfono y en un escritorio.
+
+`Sizing.Height`, `PaddingX`, `LabelSize` y `HitTarget` se resuelven por ella (Small 32→26, Medium 40→32, Large 48→40, XLarge 56→48), y también la escalera de selección (`SwitchWidth`/`SwitchHeight`/`SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Bajo un puntero el **área de acierto deja de inflarse**: el mínimo de §08 es el contrato de un dedo, y en una barra de herramientas de botones de 26dp esos márgenes invisibles se solaparían entre sí. En su lugar mantiene un suelo, `Touch.MinPointerTarget` (24dp), el mínimo que la SC 2.5.8 de WCAG 2.2 pide de un objetivo: los peldaños Compact ya lo superan y no crecen nada, y un Checkbox o un Radio sin etiqueta, una caja de 20dp, es un objetivo de 24 × 24. En la web el holgura queda bajo el contenido propio del control, así que un botón conserva su hover y un control dentro de un Pressable conserva sus propios aciertos, también cuando el hijo del control no dibuja caja propia (un `InView`, un `Adaptive`, una `Image` clara y oscura): las primeras cosas bajo él que dibujan una se elevan por encima de la holgura (*desde 0.2.0-preview.61*).
+
+Llega a los componentes por `ComponentContext.Density`, la misma puerta por la que entra el tema, así que ninguna firma de `Build` cambió. Quien decide es el destino: el shell de macOS dice `Compact`; el arranque web lee `(pointer: fine)`.
+
+### El servidor renderiza a la densidad del navegador
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="DENSITY_COOKIE" src="src/eQuantic.UI.Runtime" -->
+
+El servidor no puede ver el puntero, así que el navegador se lo dice: el runtime deja la densidad que pide su puntero en una cookie de sesión (`eq-density`), y toda petición posterior de la sesión se construye con ella, desde su primer byte. La página dice a qué densidad fue construida, y la hidratación baja a esa misma, así que adopta el marcado servido tal cual. En la primera petición de una sesión el servidor aún no lo sabe y construye `Comfortable`; bajo un ratón la página entera cambia entonces a `Compact` de una vez, justo después de la hidratación. Antes mantenía la densidad servida hasta que cada componente se volviera a renderizar, y una página bajo un ratón mostraba una mezcla de ambas.
+
+La cookie guarda un hecho de presentación sobre el dispositivo y se va cuando el navegador se cierra; no hay nada que configurar.
+
+> **La escalera vive en la capa de tokens, siempre.** Un componente nunca guarda una copia privada de su propia tabla de tamaños, porque una copia no puede seguir la densidad que pide el destino. `Sizing.Avatar(size)` y los peldaños de selección existen para que quien llama lea el mismo número que dibuja el componente.
+
+## La fidelidad a la especificación se prueba, no se aspira a ella
+
+- Los valores de los tokens están fijados, y **el contraste se recalcula en las pruebas** para cada
+  par declarado, dos veces: la razón de WCAG 2 y el contraste de luminosidad de APCA (Lc 75 para
+  texto de cuerpo, 60 para texto atenuado, enlaces y etiquetas, 15 para el límite de un campo), en
+  ambos temas. APCA es la razón de que los rellenos de la paleta oscura sean más claros, con texto
+  oscuro encima.
+- Las propias páginas del sistema de diseño se sujetan al SDK: una cifra que imprime una página se
+  compara con su token, el estado de un bloque se deriva de la API pública, y todo token público se
+  publica en `docs/design/tokens.json` o se declara exento.
+- Las métricas de componente vienen de las tablas de la especificación (p. ej. la tabla de tamaños de Button: alturas 32/40/48/56) y se verifican en todos los ejes: fijaciones del realizador web en C#, imágenes golden nativas (claro y oscuro), ejecución de fixtures transpiladas en vitest.
+- Las reglas del resolvedor de estilos viven en C# neutral al destino: los colores de cada variante, incluidos los Outline/Ghost/Link derivados, vienen de `IAppTheme.Colors(variant)`, y el `Button` de escritura única deriva de ellos sus rellenos de pulsado y hover (una variante rellena cambia Base por Pressed sobre la misma forma, Outline y Ghost toman `SurfaceSubtle`).
+
+## La regla de «generado, nunca escrito a mano»
+
+Los artefactos de cliente que llevan **valores** del sistema de diseño se generan desde la fuente única de C# y se fijan byte a byte en CI (una desviación rompe la compilación; los flujos por variable de entorno regeneran):
+
+| Artefacto | Generador | Regenerar con |
+|---|---|---|
+| Hoja de estilos normativa (propiedades personalizadas, `.eq-type-*`, `.eq-elevation-*`, variables de movimiento) | `PhotonCssGenerator` | (función pura, probada por valor) |
+| `design-system.generated.ts` (tokens, objeto de tema, tabla de tamaños de Button) | `DesignSystemTsGenerator` | `EQ_UPDATE_DESIGN_TS=1` |
+| `icons.generated.ts` (datos de trazado de glifos) | `IconTsGenerator` | `EQ_UPDATE_ICONS_TS=1` |
+| Módulos de componente transpilados e incrustados | salida viva de eqc | `EQ_UPDATE_TRANSPILED=1` |
+
+La misma regla impulsa la hidratación: el SSR (realizador de C#) y el lowering de cliente (TS) se mantienen idénticos byte a byte mediante literales fijados cruzadamente en ambas suites de pruebas.
+
+## Cadena de iconos (especificación A10)
+
+Un enum `Icons` curado (23 glifos y creciendo: `Menu`, el disparador de navegación del shell compacto, llegó en 0.2.0-preview.26) con los datos de trazado viviendo **una sola vez** en el `IconRegistry` de C# (máscaras alfa de trazado único 24×24): la web emite `<svg fill="currentColor">` en línea (el tinte viaja con el token de color exactamente como el texto), el lado TS consume el módulo generado, y el futuro atlas nativo de glifos rasteriza desde el mismo registro. Contorno y relleno son glifos distintos; los iconos ignoran Dynamic Type.
+
+## Estilos sin CSS: el motor atómico
+
+La autoría es 100 % C# tipado (`BoxStyle`, `StyleDiff`, tokens), y no hay plano de CSS. Tres leyes gobiernan la realización web:
+
+1. **Una semántica**: el mismo vocabulario de estilo impulsa valores en dp en Photon y CSS en la web.
+2. **Sin techo de expresividad**: Wrap, Grid, AspectRatio, AlignSelf, Opacity de grupo, Transform2D estático, diffs de estado Hover/Focus, adaptabilidad por clase de tamaño de ventana (`AdaptiveNode`), Pinned, Layer, scroll en ambos ejes.
+3. **Sin reescritura por construcción**: toda declaración regular baja a UNA clase atómica deduplicada (`eq-` + hash FNV-1a de `prop:value`); los colores de tema referencian `var(--eq-color-*)`; el SSR recoge las reglas de la página en un único `<style id="eq-atomic">` que el cliente **adopta por identidad** (hidratación = igualdad de clases, impuesta de extremo a extremo por la prueba e2e de identidad). ~118 reglas / 4,8 KB cubrieron el showroom completo.
+
+Los pseudoestados bajan a reglas atómicas de pseudovariante (`:hover`/`:focus-visible`, cero JS); las clases de tamaño a clases fijas de compuerta de medios. El `StyleAtomizer` de C# y el `style-atomizer.ts` de TS son gemelos idénticos byte a byte (fixture fijada cruzadamente).
+
+## Tematizar = proveer un `IAppTheme`
+
+Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos, escala de forma, especificaciones de elevación, opacidad de deshabilitado), seleccionada vía `AddUI(...).UseTheme(...)` y puenteada de SSR a cliente.
+
+**Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
+
+## Nombrar una tipografía
+
+*Desde **0.2.0-preview.51***  <!-- eq:since 0.2.0-preview.51 symbol="string? Family" src="src/eQuantic.UI.Primitives" -->
+
+Un tema nombra las tipografías en las que compone el texto. Antes de esto el vocabulario no tenía
+tipografía alguna y todo destino renderizaba la del sistema, así que un diseño dibujado contra una
+tipografía de marca no podía construirse: nada fallaba y nada avisaba, la app simplemente salía en
+otra tipografía.
+
+Dos propiedades, porque responden preguntas distintas. `TypeStyle.Family` es por ROL, así que un tema
+puede componer los titulares en una tipografía y el cuerpo en otra. `IAppTheme.MonoFamily` es la
+tipografía de CÓDIGO, y tiene que ser aparte: `Mono` es una propiedad por NODO, el nombre de una rama
+es monoespaciado y la palabra junto a él no, ambos `TypeRole.Caption`, así que un rol nunca puede
+decirte qué texto quería la otra tipografía.
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public TypeStyle Type(TypeRole role) => inner.Type(role) with { Family = "IBM Plex Sans" };
+    public string? MonoFamily => "JetBrains Mono";
+    // …el resto delega en inner
+}
+```
+
+Un `Text` también puede nombrar una para sí, y la especificidad gana como gana en todo lo demás aquí:
+un estilo que NOMBRA una familia la conserva, y solo un estilo monoespaciado sin nombre toma la
+tipografía de código del tema.
+
+```csharp
+Text("git log", TypeRole.Caption, mono: true)                     // toma MonoFamily
+Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = "Fira Code", Mono = true } }
+```
+
+### Una tipografía que no está se REPORTA
+
+Todo motor de texto sustituye una familia desconocida en lugar de negarse, CoreText, DirectWrite y
+Android lo hacen, así que una tipografía de marca que la máquina no tenga sería por lo demás una
+diferencia silenciosa entre el diseño y la app en ejecución. Photon la nombra en la línea que el
+resumen de fotograma ya usa, en los cuatro shells:
+
+```
+[photon] screenshot: out.png — FACE NOT FOUND: IBM Plex Sans
+```
+
+La web no necesita reporte y no lo recibe: el lowering cita la familia nombrada delante de la pila
+que la página habría usado de todos modos, así que una familia no disponible cae en la tipografía
+propia del documento y no en la conjetura del navegador. Nombrar HACIA QUÉ caer es lo único que CSS
+hace mejor aquí.
+
+**Esto no hace disponible una tipografía.** Registrar una fuente que el sistema nunca ha visto es una
+pieza aparte y todavía no existe; hasta que exista, una familia solo se resuelve si está instalada.
+
+### Con qué puede escribirse una familia
+
+El nombre de una familia es el único texto de forma libre en la cadena de estilos, y aterriza dentro
+de un elemento `<style>` y dentro de JSON en un elemento `<script>`. Las comillas no son defensa ahí,
+ni una cadena de CSS ni una de JSON neutralizan `</style>` ni `</script>` para el parser de HTML, así
+que una familia se COMPRUEBA en lugar de escaparse: letras y dígitos Unicode, espacio, y `-`, `_`,
+`.`, `+`. Una familia CJK o cirílica pasa; cualquier cosa que signifique algo para CSS, JSON o HTML
+no, y un nombre rechazado se reporta como una tipografía que esta ejecución pidió y no obtuvo, en vez
+de descartarse en silencio.

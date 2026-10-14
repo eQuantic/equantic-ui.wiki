@@ -377,7 +377,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 Transpilation fidelity is enforced by a **conformance harness** (`tests/eQuantic.UI.Conformance.Tests`):
 each case runs the same C# expression two ways, transpiled to JS (executed via the embedded Bun) and
-evaluated directly in .NET (Roslyn scripting), and asserts identical results. The suite counts its cases (over a thousand at the time of writing, and growing with every construct); all of them are green.
+evaluated directly in .NET (Roslyn scripting), and asserts identical results. A case whose C# the build refuses (an `EQ` error, such as EQ2008 for a query clause eqc does not lower) fails before either side runs, naming each refusal, unless it is written to pin that refusal: then it asserts the diagnostic's id and runs nothing. The suite counts its cases (over a thousand at the time of writing, and growing with every construct); all of them are green.
 
 (Most recent: every dictionary through the runtime's dictionary class, `$eq.collections.dictionary`.)
 This covers both **expressions** and **statement blocks** (control flow: if/for/foreach/while/switch/

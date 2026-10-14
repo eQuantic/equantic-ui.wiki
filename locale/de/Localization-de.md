@@ -213,7 +213,7 @@ Website stillschweigend gegen sich selbst. Eine anwendungsweite Richtlinie,
 `options.UseAlternateLinks(AlternateUrls.PathPrefix(), "en", "pt-BR", "es")`, setzt den ganzen
 `rel="alternate" hreflang`-Satz plus `x-default` in den Head jeder Seite, mit erzwungenen Regeln für
 Gegenseitigkeit und absolute URLs, statt sie der Anwendung zu überlassen. Siehe
-[Server-Integration](ServerIntegration-de#hreflang-one-policy-every-page).
+[Server-Integration](ServerIntegration-de#hreflang-eine-richtlinie-jede-seite).
 
 ### Die Sprache reitet auf der URL
 

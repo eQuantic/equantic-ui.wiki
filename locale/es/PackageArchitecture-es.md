@@ -434,7 +434,7 @@ Vea [Diagnósticos](Diagnostics-es).
 El directorio `artifacts/packages` que el `nuget.config` del repositorio todavía declara como fuente
 local NO es parte de este flujo: nada en un build desde el árbol de código escribe en él ni lo lee.
 Para validar un cambio por el camino REAL del consumidor (paquetes, `global.json`, restore), use la
-receta de feed local en [Flujo de build](BuildFlow-es#consuming-an-unreleased-sdk-from-local-packages).
+receta de feed local en [Flujo de build](BuildFlow-es#consumir-un-sdk-no-publicado-desde-paquetes-locales).
 
 **Beneficios:**
 

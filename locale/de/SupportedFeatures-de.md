@@ -260,7 +260,7 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
 | **Asset-Verwaltung**    | `IRequireAssets`  | Dynamische Script-/Style-Injektion. |   ✅   |
 | **Server Actions**      | `[ServerAction]`  | Sicheres RPC vom Client zum Server. |   ✅   |
 | **Zusammengesetzte Komponenten** | entfällt | Semantische Muster für Unterkomponenten. |   ✅   |
-| **Gemeinsame Klassenbibliothek** | `ProjectReference` | Ein Typ eines referenzierten Projekts, den eine Seite verwendet, ist ein Modul des Bundles: eine statische Klasse, ein Record, eine Komponente und ihre Strings. Siehe [Build-Ablauf](BuildFlow-de#a-class-library-shared-by-a-solutions-projects) (*Seit 0.2.0-preview.62*). | ✅ |
+| **Gemeinsame Klassenbibliothek** | `ProjectReference` | Ein Typ eines referenzierten Projekts, den eine Seite verwendet, ist ein Modul des Bundles: eine statische Klasse, ein Record, eine Komponente und ihre Strings. Siehe [Build-Ablauf](BuildFlow-de#eine-klassenbibliothek-die-die-projekte-einer-lösung-teilen) (*Seit 0.2.0-preview.62*). | ✅ |
 
 ---
 
@@ -378,7 +378,7 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
 
 Die Treue der Transpilation wird durch ein **Konformitäts-Harness** (`tests/eQuantic.UI.Conformance.Tests`) erzwungen:
 Jeder Fall führt denselben C#-Ausdruck auf zwei Wegen aus, nach JS transpiliert (über das eingebettete Bun ausgeführt) und
-direkt in .NET ausgewertet (Roslyn Scripting), und prüft, dass die Ergebnisse identisch sind. Die Suite zählt ihre Fälle (zum Zeitpunkt des Schreibens über tausend, und mit jedem Konstrukt wachsend); alle sind grün.
+direkt in .NET ausgewertet (Roslyn Scripting), und prüft, dass die Ergebnisse identisch sind. Ein Fall, dessen C# der Build ablehnt (ein `EQ`-Fehler, etwa EQ2008 für eine Abfrageklausel, die eqc nicht übersetzt), schlägt fehl, bevor eine der beiden Seiten läuft, und nennt jede Ablehnung, es sei denn, er ist geschrieben, um genau diese Ablehnung festzuhalten: Dann prüft er die ID der Diagnose und führt nichts aus. Die Suite zählt ihre Fälle (zum Zeitpunkt des Schreibens über tausend, und mit jedem Konstrukt wachsend); alle sind grün.
 
 (Zuletzt: jedes Dictionary über die Dictionary-Klasse der Runtime, `$eq.collections.dictionary`.)
 Das deckt sowohl **Ausdrücke** als auch **Anweisungsblöcke** ab (Kontrollfluss: if/for/foreach/while/switch/

@@ -213,7 +213,7 @@ classe en silence contre lui-même. Une seule politique pour toute l'application
 `options.UseAlternateLinks(AlternateUrls.PathPrefix(), "en", "pt-BR", "es")`, met tout l'ensemble
 `rel="alternate" hreflang` plus `x-default` dans le head de chaque page, avec les règles de
 réciprocité et d'URL absolue appliquées plutôt que laissées à l'application. Voir
-[Intégration serveur](ServerIntegration-fr#hreflang-one-policy-every-page).
+[Intégration serveur](ServerIntegration-fr#hreflang-une-politique-pour-chaque-page).
 
 ### La langue voyage dans l'URL
 

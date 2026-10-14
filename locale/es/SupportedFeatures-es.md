@@ -259,7 +259,7 @@ Vea la tabla **Cobertura y conformidad de la BCL de .NET** más abajo para el de
 | **Gestión de assets**   | `IRequireAssets`  | Inyección dinámica de script/estilo. |   ✅   |
 | **Server Actions**      | `[ServerAction]`  | RPC seguro del cliente al servidor. |   ✅   |
 | **Componentes compuestos** | N/A            | Patrones semánticos de subcomponentes. |   ✅   |
-| **Biblioteca de clases compartida** | `ProjectReference` | Un tipo de un proyecto referenciado que usa una página es un módulo del bundle: una clase estática, un record, un componente y sus cadenas. Vea [Flujo de build](BuildFlow-es#a-class-library-shared-by-a-solutions-projects) (*Desde 0.2.0-preview.62*). | ✅ |
+| **Biblioteca de clases compartida** | `ProjectReference` | Un tipo de un proyecto referenciado que usa una página es un módulo del bundle: una clase estática, un record, un componente y sus cadenas. Vea [Flujo de build](BuildFlow-es#una-biblioteca-de-clases-compartida-por-los-proyectos-de-una-solución) (*Desde 0.2.0-preview.62*). | ✅ |
 
 ---
 
@@ -377,7 +377,7 @@ Vea la tabla **Cobertura y conformidad de la BCL de .NET** más abajo para el de
 
 La fidelidad de la transpilación la garantiza un **arnés de conformidad** (`tests/eQuantic.UI.Conformance.Tests`):
 cada caso ejecuta la misma expresión de C# de dos maneras, transpilada a JS (ejecutada mediante el Bun embebido) y
-evaluada directamente en .NET (scripting de Roslyn), y comprueba que los resultados son idénticos. La suite cuenta sus casos (más de mil en el momento de escribir esto, y creciendo con cada construcción); todos están en verde.
+evaluada directamente en .NET (scripting de Roslyn), y comprueba que los resultados son idénticos. Un caso cuyo C# rechaza el build (un error `EQ`, como EQ2008 para una cláusula de consulta que eqc no traduce) falla antes de que se ejecute ninguno de los dos lados, nombrando cada rechazo, salvo que esté escrito para fijar ese rechazo: entonces comprueba el id del diagnóstico y no ejecuta nada. La suite cuenta sus casos (más de mil en el momento de escribir esto, y creciendo con cada construcción); todos están en verde.
 
 (Lo más reciente: todos los diccionarios a través de la clase de diccionario del runtime, `$eq.collections.dictionary`.)
 Esto cubre tanto **expresiones** como **bloques de sentencias** (flujo de control: if/for/foreach/while/switch/

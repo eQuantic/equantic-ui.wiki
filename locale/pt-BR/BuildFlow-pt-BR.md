@@ -1,6 +1,6 @@
 # Fluxo de build do eQuantic.UI
 
-> 🌐 Esta página em: [English](BuildFlow) · **Português**
+> 🌐 Esta página em: [English](BuildFlow) · **Português** · [Español](BuildFlow-es) · [Français](BuildFlow-fr) · [Deutsch](BuildFlow-de)
 
 Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o framework mantém **zero dependências externas** para o consumidor.
 

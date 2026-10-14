@@ -268,7 +268,8 @@ où une application qui n'en liste aucun s'entend dire que rien n'ouvre même un
 les deux schémas du web sur Android), donc la question dit la vérité et personne n'ouvre un
 `Info.plist` ni un manifeste. C'est aussi pourquoi un schéma ouvert là est une constante : un schéma
 construit à l'exécution n'atteint pas un manifeste écrit au moment du build, et le build s'arrête à
-cette ligne ([`EQ3007`](Diagnostics)).
+cette ligne ([`EQ3007`](Diagnostics)). Une application qui enregistre sa propre `OpenUrlPolicy`
+voit ses lignes `Allowing(…)` lues de la même façon.
 
 Ce que chacun ouvre :
 

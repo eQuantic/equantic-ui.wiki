@@ -271,7 +271,8 @@ schreibt beide aus denselben Zeilen `builder.Workspace.Opens…`, aus denen die 
 (auf Android mit den beiden Schemata des Webs), also sagt die Frage die Wahrheit, und niemand öffnet
 eine `Info.plist` oder ein Manifest. Deshalb ist ein dort geöffnetes Schema auch eine Konstante: Eines,
 das zur Laufzeit gebaut wird, erreicht kein Manifest, das beim Build geschrieben wird, und der Build
-hält an dieser Zeile an ([`EQ3007`](Diagnostics)).
+hält an dieser Zeile an ([`EQ3007`](Diagnostics)). Bei einer Anwendung, die ihre eigene
+`OpenUrlPolicy` registriert, werden deren `Allowing(…)`-Zeilen genauso gelesen.
 
 Was jedes davon öffnet:
 

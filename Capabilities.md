@@ -244,7 +244,8 @@ nothing is told that nothing opens even an `https` link. The build writes both f
 `builder.Workspace.Opens…` lines the policy is built from (with the web's two schemes on Android), so
 the question tells the truth and nobody opens an `Info.plist` or a manifest. That is also why a
 scheme opened there is a constant: one built at run time cannot reach a manifest written at build
-time, and the build stops at that line ([`EQ3007`](Diagnostics)).
+time, and the build stops at that line ([`EQ3007`](Diagnostics)). An app that registers its own
+`OpenUrlPolicy` has its `Allowing(…)` lines read the same way.
 
 What each one opens:
 

@@ -252,7 +252,8 @@ nada ouve que nada abre nem um link `https`. O build escreve os dois a partir da
 `builder.Workspace.Opens…` de que a política é feita (com os dois esquemas da web no Android), então
 a pergunta diz a verdade e ninguém abre um `Info.plist` ou um manifesto. É também por isso que um
 esquema aberto ali é uma constante: um construído em runtime não alcança um manifesto escrito em
-tempo de build, e o build para nessa linha ([`EQ3007`](Diagnostics-pt-BR)).
+tempo de build, e o build para nessa linha ([`EQ3007`](Diagnostics-pt-BR)). Um app que registra a
+própria `OpenUrlPolicy` tem as linhas `Allowing(…)` dela lidas do mesmo jeito.
 
 O que cada um abre:
 

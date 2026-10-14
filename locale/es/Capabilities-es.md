@@ -263,7 +263,8 @@ escribe los dos a partir de las mismas líneas `builder.Workspace.Opens…` con 
 política (con los dos esquemas de la web en Android), así que la pregunta dice la verdad y nadie abre
 un `Info.plist` ni un manifiesto. Por eso también un esquema abierto ahí es una constante: uno
 construido en tiempo de ejecución no alcanza un manifiesto escrito en tiempo de build, y el build se
-detiene en esa línea ([`EQ3007`](Diagnostics)).
+detiene en esa línea ([`EQ3007`](Diagnostics)). Una aplicación que registra su propia
+`OpenUrlPolicy` tiene sus líneas `Allowing(…)` leídas de la misma manera.
 
 Lo que abre cada uno:
 

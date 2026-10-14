@@ -1,0 +1,955 @@
+# Éditeur de code
+
+> 🌐 Cette page en : [English](CodeEditor) · [Português](CodeEditor-pt-BR) · [Español](CodeEditor-es) · **Français** · [Deutsch](CodeEditor-de)
+
+Le SDK livre le **modèle d'un éditeur de code**, pas seulement une boîte à syntaxe colorée : un
+document fait de lignes, un surligneur incrémental, un historique d'annulation qui pense en mots, et
+un contrôleur dont les méthodes sont les commandes qu'un IDE met dans ses menus. Le modèle vit dans
+`eQuantic.UI.Code`, un assemblage à lui entre Primitives et Components que le SDK amène avec eux : de
+la logique pure **sans pixels**, et c'est ce qui laisse une app bâtie dessus tester unitairement ses
+propres commandes d'édition sans écran, et ce qui laisse le même éditeur tourner en pixels GPU sur le
+natif et en DOM sur le web. Primitives ne garde que le nœud `CodeSurface` et le protocole par lequel
+un réalisateur parle à l'éditeur (`ICodeSurfaceModel`), donc un réalisateur ne sait rien du moteur et
+le moteur rien d'aucun réalisateur.
+
+> **Pourquoi une couche de modèle ?** Parce qu'« un éditeur » est à 90 % de l'arithmétique : sur
+> quelle colonne un caret atterrit après ↓ à travers une ligne courte, ce que fait Backspace dans
+> l'indentation, quelle accolade correspond à laquelle. Branchez cela dans un contrôle et cela ne
+> peut se tester qu'en cliquant. Gardez-le ici et cela se teste en affirmant.
+
+---
+
+## Une seule grille, et un caret que vous pouvez voir
+
+Le caret et la bande de sélection sont placés par arithmétique (`contentTop + line × lineHeight`,
+`contentLeft + cell × columnWidth`), ce qui ne marche que pendant que CHAQUE partie de l'éditeur
+s'accorde sur ces nombres. Quatre règles les gardent d'accord, chacune d'elles un bug qui a été livré
+une fois :
+
+- **Une seule mesure.** `CodeEditor` mesure la grille et la remet à `CodeBlock` (`Metrics`), qui ne
+  mesure jamais la sienne. Deux mesures divergent dès que les deux moitiés sont bâties avec des
+  contextes qui diffèrent, et un caret se pose alors entre deux lignes.
+- **L'encre des marques voyage sur le nœud** (`CaretColor` / `SelectionColor`), pas sur le
+  réalisateur. Un éditeur sur une dalle inverse écrit avec une encre à lui ; peint depuis le thème de
+  la page, un caret est invisible exactement sur la surface dans laquelle les gens tapent. Seuls le
+  clignotement et la porte de focus sont de la mécanique de feuille de styles : 500 ms par phase, la
+  même que l'hôte natif fait clignoter depuis sa propre horloge.
+- **Mesurez avec une police que CSS peut analyser.** `FontWeight` s'abaisse en nom de membre ; un
+  canevas auquel on donne `regular 11.5px …` garde `10px sans-serif` et répond avec une avance
+  proportionnelle, en silence.
+- **Une seule carte d'une colonne vers sa cellule** (`CodeLineCells`). Une colonne de document compte
+  des unités UTF-16 et la grille compte des cellules, et les deux se séparent à une tabulation, un
+  caractère large ou un emoji. Le caret, la sélection, le clic, les flèches, Backspace et le dessin
+  lisent tous la même carte : voir
+  [Les colonnes ne sont pas des cellules](#les-colonnes-ne-sont-pas-des-cellules).
+
+
+## Les pièces
+
+| Type | Ce que c'est |
+|---|---|
+| `CodeDocument` | Le texte, gardé en **lignes**. Immuable : chaque édition renvoie un nouveau document (c'est ce que l'annulation garde). |
+| `CodePosition` / `CodeRange` | Une ligne+colonne, et une paire **dirigée** (ancre → focus) pour que maj+flèche sache quel bout elle tire. |
+| `ICodeLanguage` | Un tokeniseur ligne par ligne avec un état qui se reporte, plus les `Rules` du langage. |
+| `CodeHighlighter` | Les couleurs d'un document, tenues à jour **incrémentalement**. |
+| `CodeHistory` | Annuler et refaire, qui fusionne une suite de frappes en une étape. |
+| `CodeEditorController` | Chaque commande d'édition, sur un document et une sélection : l'éditeur moins les pixels. |
+| `CodeLineCells` | Où une ligne atterrit sur la grille : la cellule où commence chaque élément de texte, et la largeur de la ligne en cellules. |
+| `ICodeSurfaceModel` | Ce qu'un réalisateur peut dire à l'éditeur (une touche, du texte, une composition, le pointeur, le presse-papiers, le focus) et lui demander (les carets à peindre). Dans Primitives, à côté de `CodeSurface`. |
+
+---
+
+## Les documents sont des lignes
+
+```csharp
+var document = CodeDocument.FromText(File.ReadAllText(path));   // CRLF, CR and LF all accepted
+document.LineCount;                    // 42
+document.Line(7);                      // "    public void Run()"
+document.OffsetOf(new CodePosition(7, 4));   // ↔ PositionOf(offset)
+```
+
+Des lignes plutôt qu'une seule chaîne parce que tout ce que fait un éditeur a la forme d'une ligne : la
+gouttière les numérote, le tokeniseur les colore une par une, le caret se déplace entre elles, et une
+frappe ne doit pas recopier un mégaoctet.
+
+Une seule primitive d'édition, **remplacer une plage par du texte**, couvre l'insertion (plage vide),
+la suppression (texte vide) et la frappe par-dessus une sélection (les deux) :
+
+```csharp
+var next = document.Replace(range, "renamed", out var caret);
+```
+
+`Clamp` fixe toute position dans le document, et c'est pourquoi aucune navigation n'a à penser aux
+bords. `LineStart` met en œuvre le Home que tout éditeur a : le **premier caractère non blanc**, et la
+colonne zéro seulement quand le caret y est déjà.
+
+---
+
+## Langages
+
+Inclus : **C#**, **TypeScript/JavaScript**, **Python**, **JSON**, **XML** (et `.csproj`/`.plist` avec
+lui), et le texte brut comme le repli qui rend toujours.
+
+```csharp
+var language = CodeLanguages.For("cs");          // by name or extension; PlainText when unknown
+CodeLanguages.Register("sql", new SqlLanguage()); // an app brings its own dialect
+```
+
+Un tokeniseur lit **une ligne** et renvoie l'état dans lequel la suivante commence :
+
+```csharp
+int Tokenize(string line, int state, List<CodeToken> into);
+```
+
+Cette forme est ce qui rend la recoloration d'une frappe peu coûteuse, et c'est la seule façon pour
+qu'une construction qui s'étend sur plusieurs lignes puisse fonctionner du tout : un commentaire de
+bloc, une chaîne verbatim ou brute de C# (`@"…"`, `"""…"""`, interpolée ou non), un littéral de
+gabarit JS, une docstring Python. Les sortes de token sont un petit ensemble fermé (`Keyword`, `Type`,
+`String`, `Number`, `Comment`, `Operator`, `Punctuation`, `Function`, `Attribute`, `Property`,
+`Constant`, `Plain`), parce qu'un système de design a une seule palette pour le code.
+
+Chaque langage déclare aussi ses **règles**, et chaque comportement est bâti depuis elles :
+
+```csharp
+public CodeLanguageRules Rules { get; } = new()
+{
+    LineComment = "#",                       // ⌘/ ; null = la commande ne fait rien (JSON)
+    IndentAfter = [':', '(', '[', '{'],      // ce qui ouvre un niveau (Python indente après un deux-points)
+    OutdentOn  = [')', ']', '}'],
+    IndentWidth = 4,
+    InsertSpaces = true,
+};
+```
+
+Et ses **mots**, `IReadOnlyList<string> Keywords` : les mots réservés, les types intégrés et les
+constantes, qu'une complétion offre là où un mot commence. Un langage dérivé de `CurlyBraceLanguage`
+les obtient des tables avec lesquelles il colore (`ReservedWords`, `TypeWords`, `ConstantWords`), donc
+les couleurs et la complétion lisent une seule liste. *Depuis 0.2.0-preview.61*.
+
+---
+
+## Surlignage incrémental
+
+```csharp
+var highlighter = new CodeHighlighter(CodeLanguages.CSharp);
+var tokens = highlighter.TokensFor(document, line);
+
+// après une édition
+int repaintThrough = highlighter.LineChanged(document, line);
+```
+
+`LineChanged` retokenise cette ligne et continue **seulement tant que l'état final continue de sortir
+différent**, ce qui arrive quand un commentaire de bloc ou une chaîne multiligne ouvre ou ferme, et
+dans aucun autre cas. Il renvoie jusqu'où les couleurs ont bougé, donc un appelant peut ne repeindre
+que cela.
+
+---
+
+## Le contrôleur
+
+`CodeEditorController` est le comportement de l'éditeur. Un IDE le pilote depuis sa propre carte de
+touches, son propre menu ou son propre serveur de langage ; le composant n'est que ce qui le dessine.
+
+```csharp
+var editor = new CodeEditorController(text, CodeLanguages.CSharp);
+
+editor.Type('(');                 // se referme, le caret atterrit dedans
+editor.InsertNewLine();           // hérite de l'indentation, ouvre un bloc, pose l'accolade fermante
+editor.Indent();                  // caret → prochain taquet ; sélection → chaque ligne
+editor.ToggleLineComment();       // ⌘/ ajoute, ou retire quand toutes les lignes le sont déjà
+editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
+editor.Undo();  editor.Redo();
+editor.FindNext("needle");
+editor.MatchingBracket(editor.Caret);
+editor.Apply(range, "renamed");   // un refactor : s'annule comme tout ce qui est tapé
+```
+
+### Les comportements que vous obtenez gratuitement
+
+- **Les paires** : une accolade ouvrante se ferme elle-même ; taper la moitié fermante par-dessus le
+  jumeau auto-inséré l'enjambe au lieu de la doubler ; supprimer la moitié ouvrante emporte la
+  fermante ; une apostrophe dans un mot reste une apostrophe (`don't`).
+- **L'indentation** : une nouvelle ligne hérite de l'indentation courante et gagne un niveau après
+  `{` ; Entrée entre `{}` ouvre le bloc et pose la fermante sur sa propre ligne ; une accolade
+  fermante tapée là où seule l'indentation la précède recule d'un niveau, vers le bloc qu'elle
+  ferme ; Backspace dans le blanc initial retire un pas entier ; Tab va au **prochain taquet**, pas à
+  un nombre fixe d'espaces.
+- **Une sélection survit à son édition** : Tab, `⇧`Tab et `⌘/` laissent sélectionnées les lignes
+  qu'elles ont indentées ou commentées, donc appuyer de nouveau refait la même chose.
+- **Le déplacement** : une suite de ↓ à travers des lignes inégales se souvient de la colonne d'où
+  elle est partie ; les pas de mot s'arrêtent là où un lecteur s'arrêterait ; un → simple réduit une
+  sélection à son bord.
+- **Annuler** : une suite de frappes est **une** étape ; déplacer le caret termine la suite ; taper
+  par-dessus une sélection est une étape avec ce qui l'a remplacée, et un collage est une étape à lui ;
+  une nouvelle édition tue la branche de rétablissement.
+
+### Événements
+
+```csharp
+editor.Changed += edit => { /* dirty flag, language server, diff */ };
+editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
+```
+
+`Changed` porte le `CodeEdit` : la plage, le texte retiré, le texte inséré, la sélection de chaque
+côté. Un IDE s'abonne aux **éditions, pas aux frappes**, parce qu'un collage et un refactor sont des
+éditions que personne n'a tapées. Le texte inséré est le texte que le document contient, ses lignes
+coupées là où le document les coupe : un collage qui portait des CR ou des CRLF arrive avec des LF, et
+l'annulation après restaure le document exactement.
+
+---
+
+## Points d'extension pour un IDE
+
+Ce sont des contrats que l'**app** met en œuvre ; le travail de l'éditeur est de placer ce qu'ils
+renvoient.
+
+```csharp
+public interface ICodeCompletionProvider
+{
+    IReadOnlyList<char> TriggerCharacters => [];
+    Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation);
+    Task<CodeCompletionItem> ResolveAsync(CodeCompletionItem item, CancellationToken cancellation) =>
+        Task.FromResult(item);
+}
+
+public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
+public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
+```
+
+Asynchrones parce que la réponse traverse d'ordinaire une frontière de processus, et un éditeur qui s'y
+bloque est un éditeur qui bégaie. `IndentationFoldProvider` est le fournisseur de replis par défaut :
+il marche pour chaque langage, y compris ceux pour lesquels personne n'a écrit d'analyseur.
+
+Les données qu'une app remet par image :
+
+| Type | Pour |
+|---|---|
+| `CodeDiagnostic` | Le soulignement ondulé sous le code **et** la ligne dans la liste des problèmes. Un seul record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). |
+| `CodeDecoration` | Toute marque supplémentaire sur une plage : les correspondances d'une recherche, le symbole sous le caret, une accolade appariée, un morceau de diff. `Highlight`/`Squiggle`/`Outline`/`Strike`. |
+| `CodeGutterMarker` | Les points d'arrêt, l'état git, l'instruction sur laquelle un débogueur s'est arrêté. |
+
+---
+
+## Complétion
+
+*Depuis 0.2.0-preview.61*. `CodeEditorController.Completion` est la complétion de l'éditeur : les
+fournisseurs qu'il interroge, et la liste pendant qu'une est ouverte, comme un modèle qu'un test
+pilote avec des frappes et que n'importe quel hôte dessine. `CodeEditor` dessine la liste
+([plus bas](#la-liste-que-codeeditor-dessine)) ; un IDE qui dessine la sienne lit `IsOpen`,
+`IsLoading`, `Items`, `Selected` et `Start`, et écoute `Changed`.
+
+```csharp
+var editor = new CodeEditorController(source, CodeLanguages.CSharp);
+editor.Completion.Providers.Add(languageService);                   // ce qu'un IDE sait
+editor.Completion.Providers.Add(new CodeKeywordCompletionProvider()); // les mots du langage
+editor.Completion.Providers.Add(new CodeWordCompletionProvider());    // les mots déjà dans le fichier
+```
+
+Un contrôleur démarre **sans** fournisseur, et sans aucun aucune liste ne s'ouvre et aucune touche n'y
+va : une liste que rien ne dessine ne doit jamais prendre Entrée. `CodeEditor` remet à son contrôleur
+les mots du langage et ceux du document sauf si on lui dit autrement (`Completions`).
+
+`CodeWordCompletionProvider` répond avant que la frappe ne revienne, donc il lit d'abord les lignes les
+plus proches du caret, et pas plus de 50 000 caractères d'entre elles, la ligne propre du caret autour
+du caret : un mot commencé coûte la même chose dans un fichier de n'importe quelle longueur, et ce
+qu'un long fichier (ou une ligne minifiée) laisse de côté est ce qui se trouve le plus loin du mot qui
+est tapé.
+
+### Quand elle demande
+
+Une liste interroge ses fournisseurs **une fois**, quand un mot commence, et filtre ce qu'ils ont
+répondu à chaque frappe ensuite, ici et aussitôt : un service de langage est interrogé par mot, jamais
+par touche.
+
+| Quoi | Interroge | Pour le mot qui commence |
+|---|---|---|
+| Un des `TriggerCharacters` d'un fournisseur (le `.` après un nom) | ce fournisseur seul | après le caractère |
+| Un mot commencé en tapant, hors d'un commentaire ou d'une chaîne, et qui n'est pas un nombre | chaque fournisseur | au début du mot |
+| ⌃Espace (Ctrl+Espace sur Windows et Linux) | chaque fournisseur | au mot avant le caret, ou au caret |
+
+Un fournisseur qui répond `IsIncomplete` est interrogé de nouveau dès que le mot change, avec le
+déclencheur `Incomplete` ; les autres gardent leurs réponses. Une réponse qui arrive après que son mot
+a été quitté, ou après une requête plus récente, est jetée, et le jeton de sa requête est annulé. Une
+réponse qui se termine sur un autre fil est appliquée sur le fil d'UI, comme `SetState` l'est.
+
+### Les touches, pendant qu'une liste s'affiche
+
+| Touche | Fait |
+|---|---|
+| ↓ ↑ | Parcourent la liste, en boucle de la dernière entrée à la première. Avec une seule entrée affichée, elles déplacent le caret. |
+| PageDown PageUp | Une page (`PageSize`), en s'arrêtant à chaque bout. |
+| Tab | Accepte l'entrée sélectionnée. |
+| Entrée | L'accepte quand cela change le texte ; un mot tapé en entier termine sa ligne à la place. |
+| Échap | Ferme la liste, et seulement la liste : le piège sur Tab reste armé et un dialogue autour de l'éditeur reste ouvert. |
+| Un caractère de validation (`CommitCharacters`) | Accepte, puis tape le caractère : `Console.` prend `Console` et continue vers ses membres. |
+
+Chaque autre touche, ⌃Espace et celles de la liste comprises, réarme le piège sur Tab : après Échap,
+⌃Espace et Échap, Tab indente toujours.
+
+Accepter écrit par-dessus le mot tapé, ou par-dessus la plage propre du fournisseur (`Replacing`), dont
+la fin garde sa distance par rapport à la fin de la ligne : ce qui est tapé ou supprimé au caret la
+déplace, et un déplacement du caret non. Cela laisse le caret après le texte, et c'est une étape
+d'annulation. La liste se ferme quand le caret quitte le mot (une autre ligne, avant son début, une
+sélection, un caractère qui termine un mot), quand l'éditeur perd le clavier et quand son document est
+remplacé.
+
+### Le classement
+
+`CodeFuzzyMatch` est le filtre, et il est public pour tout ce qui d'autre réduit pendant qu'une
+personne tape : les caractères du motif dans l'ordre, la casse de côté, le premier là où une partie du
+mot commence (`bc` trouve `BarChart`, `col` trouve `Column`, `lum` ne trouve rien), et la meilleure
+façon de poser l'un sur l'autre, une suite au-dessus des mêmes caractères séparés. Les correspondances
+égales passent par le `SortText` du fournisseur, puis par le libellé. Parmi les meilleures
+correspondances, une entrée qu'un fournisseur marque `Preselect` est sélectionnée. Deux fournisseurs
+qui offrent une entrée (un libellé, un texte inséré) la listent une fois, comme la copie du premier
+fournisseur qui correspond au mot.
+
+### Écrire un fournisseur
+
+```csharp
+public sealed class ColumnNames(IReadOnlyList<string> columns) : ICodeCompletionProvider
+{
+    public Task<CodeCompletionList> CompleteAsync(CodeDocument document, CodePosition position,
+        CodeCompletionContext context, CancellationToken cancellation) =>
+        Task.FromResult(new CodeCompletionList(
+            columns.Select(name => new CodeCompletionItem(name, CodeCompletionKind.Field)).ToList()));
+}
+```
+
+Les contrats sont ceux du Language Server Protocol, typés, donc un client LSP est un adaptateur : le
+déclencheur `Typing` du contexte est l'`Invoked` de LSP, `IsIncomplete` son `isIncomplete`, `Replacing`
+sa plage d'édition, `ResolveAsync` son `completionItem/resolve`, et le jeton son `$/cancelRequest`.
+`CodeCompletionKind` a chaque sorte que LSP a.
+
+L'échec d'un fournisseur est le sien : un qui lève, dont la réponse échoue, ou dont le callback sur le
+jeton lève quand la liste l'annule (une connexion qui a lâché) est signalé par `Failed`, et la liste
+continue avec ce que les autres ont offert. Aucune frappe n'échoue pour lui. Une
+`OperationCanceledException` est l'annulation propre de la requête seulement quand la liste l'a
+annulée, et l'échec du fournisseur sinon.
+
+### La liste que `CodeEditor` dessine
+
+*Depuis 0.2.0-preview.61*. Pendant que sa complétion affiche une liste, `CodeEditor` la dessine au mot
+qu'elle complète, par la surface de code et dans les coordonnées propres du code, donc la liste se
+déplace avec le code à mesure que le code défile.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    // D'où elle complète, dans cet ordre. Null, la valeur par défaut, ce sont les mots du langage et
+    // ceux du document ; une liste vide, c'est aucune complétion.
+    Completions = [languageService, new CodeKeywordCompletionProvider(), new CodeWordCompletionProvider()],
+}
+```
+
+Un éditeur en lecture seule ne complète rien, quoi qu'on lui donne, et rendre un éditeur en lecture
+seule ferme la liste qu'il affiche et jette une réponse encore en chemin. L'éditeur remet les
+fournisseurs à son contrôleur une fois, et de nouveau seulement quand la liste contient d'autres
+fournisseurs (une liste que le parent a changée sur place comprise), donc un parent qui reconstruit
+avec les mêmes ne change rien, et une liste déjà affichée continue avec les fournisseurs avec lesquels
+elle a été demandée. Il ne retire que ce qu'il a mis : un fournisseur qu'une app a ajouté elle-même à
+`Editor.Completion.Providers` reste à côté d'eux.
+
+- **Où elle se tient.** Une ligne sous le mot, ses libellés alignés avec ce qui a été tapé. Quand une
+  page de rangées ne tient pas en dessous à l'intérieur du viewport de l'éditeur et tient au-dessus,
+  elle se tient par-dessus la ligne ; quand aucun côté ne tient une page, elle prend le plus large et
+  montre autant de rangées qu'il en tient, jamais moins d'une. Son bord droit reste dans le viewport.
+  Un éditeur qui épouse son code a la hauteur du code comme viewport, donc un éditeur de deux lignes
+  montre une liste courte ; le code d'un éditeur borné remplit son viewport, donc un fichier court
+  dans un panneau haut a la place du panneau.
+- **Ce qu'une rangée dit.** Les rangées sont les lignes propres du code, la hauteur de ligne de
+  l'éditeur dans sa police de code : la sorte de l'entrée en une lettre, dans la couleur que le code
+  donne à ce qu'elle nomme, son libellé avec ce que le mot a fait correspondre dans la couleur
+  d'accent, et son détail, atténué. L'entrée sélectionnée est lavée, et sa documentation s'affiche sous
+  la liste (au-dessus, quand la liste se tient par-dessus la ligne) dès que son fournisseur l'a
+  résolue, en jusqu'à quatre lignes de texte brut. Elle prend la place que les rangées laissent de ce
+  côté et pas plus, autant de ses lignes qu'il en tient ou aucune : les rangées ne lui cèdent jamais,
+  donc la liste ne saute pas à mesure que la sélection se déplace entre des entrées avec et sans
+  documentation. Une rangée plus longue que la liste coupe d'abord son détail puis son libellé, chacun
+  finissant par des points de suspension, en comptant les cellules que la grille du code donne à chaque
+  caractère (un caractère large ou un emoji en prend deux) et sans jamais couper dans l'un, et son nom
+  pour les technologies d'assistance garde les deux entiers.
+- **Une page.** La liste affiche jusqu'à douze rangées et ne bâtit que celles-là, la première suivant
+  la sélection au-delà de chaque bout. PageUp et PageDown avancent des rangées affichées, et une marque
+  à droite dit où la page se situe dans l'ensemble.
+- **Une pression** sur une rangée l'accepte, et le clavier reste dans le code
+  (`Pressable.CanRequestFocus`). Une pression sur la liste qu'aucune rangée ne prend ne déplace aucun
+  caret.
+- **Technologies d'assistance.** Sur le web la liste est la listbox de l'input de code : pendant
+  qu'elle s'affiche, l'input dit `aria-autocomplete="list"`, nomme la liste dans `aria-controls` et
+  l'option sélectionnée dans `aria-activedescendant`. Sur Photon les rangées s'annoncent comme des
+  options après le champ de code, la sélectionnée sélectionnée.
+
+| Lettre | Sortes |
+|---|---|
+| `m` | méthode, fonction, constructeur |
+| `v` | champ, variable |
+| `p` | propriété |
+| `e` | événement |
+| `C` `S` `I` `E` `T` `N` | classe, struct, interface, enum, paramètre de type, module |
+| `c` | constante, membre d'enum |
+| `#` | valeur, unité, couleur |
+| `k` | mot-clé |
+| `s` | extrait |
+| `o` | opérateur |
+| `r` `f` `d` | référence, fichier, dossier |
+| `a` | texte (un mot du document) |
+
+Clôturé, exprès : une molette sur la liste fait défiler le code et non la liste, que les flèches et les
+touches de page parcourent ; la documentation est du texte brut jusqu'à ce que la carte de survol rende
+du Markdown ; et sur Photon la liste se tient à la largeur d'une bordure de sa jumelle web jusqu'à ce
+qu'une boîte bordée garde son enfant dans la bordure
+([#629](https://github.com/eQuantic/equantic-ui/issues/629)), tandis que la marge de toucher d'une
+rangée peut prendre une pression destinée à la rangée au-dessus
+([#630](https://github.com/eQuantic/equantic-ui/issues/630)) : 13dp de celle-ci sous un doigt, et 3dp
+sous un pointeur, dont la cible garde un plancher de 24dp.
+
+---
+
+## `CodeBlock` : la surface en lecture seule
+
+Le modèle se dessine par un seul composant. Chaque ligne devient une `Row` de suites de `Text`
+colorées, et c'est pourquoi il n'a besoin d'aucun support du moteur au-delà de la police monospace : le
+même arbre rend en pixels GPU et en DOM.
+
+```csharp
+new CodeBlock(source, "csharp")
+{
+    ShowLineNumbers = true,
+    FirstLineNumber = 120,          // un extrait cité depuis la ligne 120 dit 120
+    MaxHeight = 320,                // borne la hauteur et défile au-delà
+    ActiveLine = 4,                 // la ligne courante du débogueur
+    GutterMarkers = [new CodeGutterMarker(4, CodeGutterKind.Breakpoint)],
+    Decorations  = [new CodeDecoration(range, CodeDecorationKind.Search)],
+    OnGutterPressed = line => ToggleBreakpoint(line),
+    OnCopy = () => clipboard.Write(source),
+    Caption = "Program.cs",
+}
+```
+
+| Propriété | À quoi elle sert |
+|---|---|
+| `Inverse` | Une dalle sombre dans les DEUX modes : du code comme figure dans une documentation, pas comme contrôle. |
+| `Highlighter` | Réutilisez-en un d'une image à l'autre pour que la coloration reste incrémentale (un éditeur le fait ; un extrait n'en a pas besoin). |
+| `Size` | La taille propre du code ; la gouttière la suit. |
+| `Standalone` | Si le bloc est le composant entier (sa propre dalle, son propre viewport) ou du contenu nu que quelque chose d'extérieur encadre et fait défiler. True par défaut ; `CodeEditor` le met à false. |
+| `ViewportWidth` | La largeur qu'a finalement le viewport, rendue par la mise en page. Le contenu n'est jamais plus étroit que cela et jamais plus large qu'il n'en a besoin. |
+
+Deux règles que le composant garde et qu'il est facile de rater :
+
+- **La gouttière est MESURÉE, pas devinée** : `context.MeasureText(lastNumber + "0", style)`. Un
+  fichier de 1000 lignes a besoin d'une colonne qu'un fichier de 10 n'a pas.
+- **Les longues lignes défilent latéralement, elles ne reviennent jamais à la ligne.** Une ligne de
+  code revenue à la ligne a perdu la seule chose que son indentation vous disait.
+
+### Mesurer fait partie du contexte
+
+`ComponentContext.MeasureText(text, style)` et `MonoAdvance(style)` répondent quelle largeur une chaîne
+AURAIT, en dp, avant qu'elle ne soit mise en page. Le natif interroge le service de texte de la
+plateforme ; le web interroge le navigateur par un contexte 2D de canevas en utilisant les mêmes piles
+de polices que le CSS, donc les deux répondent avec les mêmes nombres avec lesquels chaque cible mettra
+le texte en page, et c'est de cela que dépend la mise en correspondance d'un clic avec une colonne.
+
+## `CodeEditor` : la surface éditable
+
+Le même dessin, plus les trois choses qui en font un éditeur : un caret, une sélection et un clavier.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,        // aussi haut que sa place : le panneau d'un IDE
+    OnChanged = text => _dirty = true,
+    OnSelectionChanged = range => _status = $"Ln {range.Focus.Line + 1}, Col {range.Focus.Column + 1}",
+    Autofocus = true,
+    ReadOnly = false,
+}
+```
+
+Le composant possède un `CodeEditorController` et le remet à un nœud `CodeSurface`. Un IDE atteint
+`editor.Editor` pour lancer des commandes que personne n'a tapées (un formateur, un renommage,
+l'édition d'un serveur de langage), et elles s'annulent comme tout le reste, parce qu'elles passent par
+la même primitive.
+
+`OnChanged` est levé pour une édition et `OnSelectionChanged` pour un déplacement, chacun seulement
+quand sa propre chose a changé : une flèche n'est pas une édition, et une barre d'état écoute le
+second. Les deux étaient levés ensemble pour tout ce que la surface faisait, donc une app qui relisait
+le document à chaque changement le faisait à chaque flèche.
+
+### Une carte de touches, deux surfaces, deux traditions
+
+`CodeKeymap.Handle(editor, key, modifiers, convention, clipboard)` est là où un NOM de touche devient
+une commande. C'est du C# ordinaire, donc cela transpile avec tout le reste et les deux surfaces
+appellent la même fonction : un hôte Photon depuis son événement de touche, le navigateur depuis son
+`keydown`. Rien de ce que signifient ⌥← ou ⇧Tab n'est décidé dans un réalisateur.
+
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="enum KeyboardConvention" src="src/eQuantic.UI.Primitives" -->
+
+Elle parle les deux traditions de clavier, parce qu'elles sont en désaccord exactement sur les touches
+dont un éditeur vit : ⌘← est « début de ligne » sur un Mac et Ctrl+← est « un mot en arrière » partout
+ailleurs. L'hôte dit dans laquelle ses utilisateurs vivent (`KeyboardConvention.Apple` sur macOS et
+iPadOS, `Standard` partout ailleurs), et `KeyModifiers.Command` est ⌘ sur l'une et Ctrl sur l'autre.
+Une carte de touches qui ne connaissait que celle d'Apple faisait sauter les utilisateurs Windows et
+Linux au début de la ligne chaque fois qu'ils voulaient enjamber un mot.
+
+| Touche | Apple | Standard |
+|---|---|---|
+| ← → | un caractère ; `⌥` un mot ; `⌘` le bord de la ligne | un caractère ; Ctrl un mot |
+| ↑ ↓ | une ligne ; `⌘` le bord du document | une ligne (Ctrl+↑ et Ctrl+↓ font défiler une vue, et sont laissés à l'hôte) |
+| Home / End | le bord de la ligne ; `⌘` celui du document | le bord de la ligne ; Ctrl celui du document |
+| PageUp / PageDown | une page | une page |
+| `⇧` + n'importe laquelle | étend depuis l'ancre | étend depuis l'ancre |
+| Entrée | une nouvelle ligne, héritant de l'indentation (un niveau de plus après `{`) | la même |
+| Tab / `⇧`Tab | indenter / désindenter : la sélection, ou jusqu'au prochain taquet | la même |
+| Backspace / Delete | un caractère ; `⌥` un mot ; `⌘`⌫ la ligne jusqu'au caret ; le blanc initial part d'un pas entier | un caractère ; Ctrl un mot |
+| annuler / refaire | `⌘Z` / `⇧⌘Z`, et `⌘Y` | Ctrl+Z / Ctrl+Shift+Z, et Ctrl+Y |
+| tout sélectionner, copier, couper, coller | `⌘A` `⌘C` `⌘X` `⌘V` ; une copie sans rien de sélectionné prend la ligne | Ctrl+A, C, X, V, la même |
+| commenter | `⌘/` bascule les commentaires de ligne (rien dans un langage qui n'en a pas) | Ctrl+/ |
+| Échap | relâche Tab (plus bas) | la même |
+
+**Tab est à l'éditeur, et Échap le rend.** Un éditeur prend Tab, c'est le but, et un utilisateur de
+clavier doit toujours pouvoir en sortir. Échap relâche le piège, donc le Tab suivant déplace le focus
+au lieu d'indenter, et toute autre touche le remet. Échap lui-même est laissé non réclamé, donc il veut
+toujours dire ce qu'il veut dire autour de l'éditeur (il ferme le dialogue dans lequel l'éditeur se
+trouve), et sur Photon il sort aussi le clavier de l'éditeur. Un éditeur en lecture seule ne prend
+jamais Tab du tout. À l'intérieur d'un dialogue c'est pareil : le dialogue ne fait cycler qu'un Tab que
+l'éditeur n'a pas pris, donc un éditeur à l'un ou l'autre bout d'un dialogue indente toujours, et après
+Échap le Tab suivant avance comme le dialogue cycle.
+
+**Le texte vient de la plateforme, jamais d'une touche.** Ce qu'une frappe produit est l'affaire de la
+plateforme (une touche morte, une méthode d'entrée, AltGr sur une disposition européenne, la dictée,
+« á » depuis trois événements), donc le texte arrive comme une chaîne et va à `HandleText`, où vivent
+les paires qui se referment et la règle d'enjambement de la fermante. La composition d'une méthode
+d'entrée est DANS le document pendant qu'elle est bâtie, soulignée dans l'encre propre du code, et se
+valide en une seule édition ; l'annuler laisse le document tel qu'il était. Le presse-papiers est
+celui de la plateforme aussi : sur le web les touches de copie sont laissées aux propres événements de
+copie, coupe et collage du navigateur, qui portent le texte, donc un collage venu d'une autre
+application atterrit.
+
+### La géométrie est de l'arithmétique
+
+La police est monospace, donc une (ligne, cellule) EST
+`(contentTop + line × lineHeight, contentLeft + cell × columnWidth)`, et un caret se repeint à chaque
+frappe sans rien mesurer ni remettre en page. Les deux réalisateurs utilisent les mêmes nombres, et
+`CodeBlock.MetricsFor` est le seul endroit d'où ils viennent ; deux calculs indépendants divergeraient
+d'un pixel puis d'un caractère. Le moteur fait l'arithmétique (`editor.Grid` tient les métriques), donc
+un réalisateur peint des rectangles qu'on lui remet et ne transforme jamais une colonne en pixels.
+
+Une sélection est une BANDE PAR LIGNE, jamais un rectangle sur la plage : un rectangle unique
+couvrirait l'indentation de lignes que la plage n'a jamais touchées. Le composant dessine les bandes
+sous le texte, dans les couches propres du code, donc elles se ressemblent sur chaque cible ; un
+réalisateur ne peint que les carets, qui doivent clignoter.
+
+### Les colonnes ne sont pas des cellules
+
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="class CodeLineCells" src="src/eQuantic.UI.Code" -->
+
+Une COLONNE de document est un décalage dans le texte UTF-16 de la ligne, et une CELLULE est une avance
+de la police mono à l'écran. Ce sont le même nombre seulement tant que chaque caractère fait une unité
+de long et une cellule de large, et trois choses ne le font pas :
+
+- **Une tabulation** court jusqu'au prochain taquet, un multiple de la largeur d'indentation du
+  langage : avec des taquets de 4, `\tx` met `x` dans la cellule 4.
+- **Un caractère large** (large ou pleine largeur d'Asie orientale, et un emoji) prend deux cellules.
+- **Un élément de texte** (un groupe de graphèmes étendu : 👍🏽, un drapeau, `e` avec un accent
+  combinant) n'est jamais coupé : ses marques, jointures, modificateurs et la seconde moitié d'une
+  paire de substitution ne prennent aucune cellule à eux, et aucun caret ne s'arrête dedans.
+
+`CodeLineCells` est la seule carte de l'un vers l'autre, et tout la lit : le caret et la sélection sont
+placés par elle, le bloc dessine les cellules qu'elle nomme, un clic est son inverse (un point dans la
+moitié gauche d'une tabulation atterrit avant elle, dans la moitié droite après), les flèches et
+Backspace avancent par élément, et les pas de mot et les doubles clics sélectionnent des éléments
+entiers. Sur le web les éléments viennent d'`Intl.Segmenter`, qui découpe le texte comme le
+`StringInfo` de .NET. Quels caractères sont larges est une table que le moteur garde, et elle est
+comparée, des deux côtés et pour chaque point de code, avec la convention de terminal que suit le Bun
+embarqué du SDK (`CellWidthOracleTests`).
+
+La table suit l'Unicode que suit Bun, qui est 17 puisque le SDK embarque Bun 1.4.3 (*Depuis
+0.2.0-preview.62*). Les symboles du Yijing et du Tai Xuan Jing, les bâtons de comptage et les emoji
+qu'Unicode 16 et 17 ont ajoutés prennent deux cellules, et une incorporation, un remplacement ou un
+isolat directionnel n'en prend aucune. Une syllabe hangul écrite en jamo conjoints prend les deux
+cellules de sa consonne : la voyelle et la finale font partie de son élément. Une voyelle ou une finale
+sans consonne devant garde une cellule, puisqu'une police la dessine seule.
+
+### Un seul espace de coordonnées
+
+*Depuis **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="bool Standalone" src="src/eQuantic.UI.Components" -->
+
+Les marques sont dessinées contre la SURFACE qui les contient, donc rien ne peut défiler dedans. Le
+viewport vit À L'EXTÉRIEUR de `CodeSurface` (l'éditeur le bâtit), et la surface voyage avec le code :
+
+```
+Stack (les couches, toujours là)
+ ├ Box (la dalle, découpée)
+ │  └ ScrollView (vertical, quand l'éditeur est borné)
+ │     └ Row
+ │        ├ la gouttière    ← à côté du défilement latéral, dans le vertical
+ │        └ ScrollView (horizontal)
+ │           └ CodeSurface  ← bouge avec le code, donc les marques aussi
+ │              └ CodeBlock ← Standalone = false : contenu nu, pas de dalle, pas de viewport
+ ├ le coin (le titre)
+ └ la barre de recherche, pendant qu'elle est ouverte
+```
+
+Le code est la PREMIÈRE couche, qu'il y ait quelque chose au-dessus ou non. Ouvrir la recherche
+enveloppait autrefois le code dans un `Stack` qu'il n'avait pas avant, et une surface qui bouge dans
+l'arbre est une nouvelle surface pour chaque hôte : le défilement revenait en haut, « suivant » ne
+révélait rien, et sur Photon le clavier pointait vers un chemin que rien n'avait plus.
+
+Se tromper là-dessus n'est pas subtil dès qu'on le cherche, et c'est invisible tant qu'on ne le fait
+pas : un bloc qui défile À L'INTÉRIEUR de la surface met le code dans un espace et le caret dans un
+autre. Faites défiler une longue ligne latéralement et le texte voyage tandis que le caret reste
+derrière ; cliquez, et la colonne est lue comme si rien n'avait défilé. Mettre le viewport à
+l'extérieur rend chacune de ces sommes vraie par construction : il ne reste rien à garder synchronisé.
+
+Deux conséquences à énoncer, parce que chacune a été un bug :
+
+- **Le contenu fait la largeur du VIEWPORT, jamais moins que la plus longue ligne.** Remplir seul est
+  la raison pour laquelle le défilement latéral ne défilait jamais : une vue de défilement dont le
+  contenu fait exactement sa propre taille n'a rien à déplacer. Dimensionner au code seul est l'erreur
+  inverse : un clic dans l'espace vide à droite d'une ligne courte atterrirait sur rien.
+- **La largeur revient DE la mise en page** (`ViewportWidth`), comme la hauteur le faisait déjà. Les
+  deux cibles sont en désaccord sur ce que remplir veut dire dans une vue de défilement latérale (une
+  page résout 100 % contre le défileur, Photon mesure le contenu sans borne sur l'axe de défilement),
+  et un nombre rapporté est la seule arithmétique sur laquelle les deux réalisateurs s'accordent.
+
+### Le caret revient dans la vue
+
+*Depuis **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="revealCaret" src="src/eQuantic.UI.Runtime" -->
+
+Sortir aux flèches du bord d'une longue ligne, ou descendre au-delà de la dernière visible, laissait
+autrefois le caret là où l'arithmétique l'avait mis : hors de la boîte. Deux choses doivent être
+justes, et chacune est facile à rater d'une façon qui a l'air implémentée :
+
+- **Quel élément.** Chaque frappe reconstruit l'arbre, donc la surface sur laquelle le gestionnaire a
+  tourné est détachée le temps que quoi que ce soit tourne après, et `scrollIntoView` sur un caret
+  détaché réussit en silence. La surface porte son chemin (`data-eq-code`), et la révélation se résout
+  par lui.
+- **Quand.** Le rendu se vide sur une image d'animation, donc une microtâche trouve un caret qui n'a
+  pas encore bougé et décide correctement qu'il est déjà à l'écran. Elle attend l'image après le vidage,
+  et AUSSI un délai, la même paire que garde l'ordonnanceur de rendu, parce qu'un onglet caché ou
+  bridé cesse de livrer des images et le rendu arrive quand même.
+
+### La gouttière reste où elle est
+
+*Depuis **0.2.0-preview.25***  <!-- eq:since 0.2.0-preview.25 symbol="GutterCell" src="src/eQuantic.UI.Components" -->
+
+Les numéros sont une colonne à eux, À CÔTÉ du défilement latéral et dans le vertical : ils descendent
+le fichier avec le code et restent en place pendant qu'il glisse en travers.
+
+Deux autres dispositions ont été essayées d'abord et les deux étaient fausses de la même façon. Dans le
+défilement, les numéros partaient avec le code et un lecteur perdait le numéro de la ligne qu'il
+lisait. Posés par-dessus, le code glissait SOUS une colonne opaque et de vrais caractères
+disparaissaient : `using` devenait `eQuantic.UI.Core;`, ce qui ressemble à un bug de rendu et est en
+réalité un bug de couches.
+
+À côté, les deux restent vrais et aucun ne compense l'autre. Le prix est énoncé dans les métriques :
+
+```
+ContentLeft  =  le padding gauche propre du code       ← où la colonne 0 commence
+             ≠  gouttière + padding                     ← ce que c'était avant
+```
+
+Cette seule ligne est la raison pour laquelle cela a demandé un changement délibéré plutôt qu'un
+ajustement. La colonne zéro est là où le caret, la bande de sélection et chaque décoration commencent à
+compter, donc déplacer son origine déplace les trois d'un coup, et c'est exactement pourquoi c'est une
+propriété et non trois, et pourquoi elles ont toutes pu être déplacées en une édition. L'ÉCART entre
+les numéros et le code appartient à la gouttière maintenant, pas au code : le padding dans le
+défilement glisse au loin, et les chiffres finissaient par toucher le premier caractère.
+
+## Chercher, apparier, et des fichiers trop longs à bâtir
+
+### Chercher
+
+`⌘F` (Ctrl+F) ouvre une barre par-dessus le coin supérieur droit, par-dessus et non au-dessus : du code
+qui saute quand vous ouvrez la recherche a perdu la ligne que vous regardiez. Chaque correspondance est
+lavée et la COURANTE est encadrée, parce qu'un « suivant » qui déplace quelque chose d'invisible ne vous
+a rien dit.
+
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="CloseFind" src="src/eQuantic.UI.Components" -->
+
+- **Le champ prend le clavier** quand la barre s'ouvre, et le garde : Entrée et les chevrons avancent
+  dans les correspondances, et le compte lit `3/17`. Il compte ce que SON champ cherche, donc un champ
+  vide n'affiche aucun compte.
+- **Un pas sélectionne la correspondance**, ce qui la révèle, et l'app entend le déplacement sur
+  `OnSelectionChanged`, comme elle le fait quand une touche déplace le caret.
+- **Échap ferme la barre** où que soit le clavier, dans la barre ou dans le code, et rend le clavier au
+  code.
+- Le bouton de fermeture est nommé dans la langue de l'interface (`SdkStrings.CloseFind`).
+
+Un IDE avec sa propre interface de recherche saute tout cela et pose `Search` / `SearchMatchCase`
+directement : ses correspondances sont marquées pendant que la barre propre de l'éditeur est fermée ou
+son champ vide.
+
+### Les accolades
+
+`MatchBrackets` (actif par défaut) encadre l'accolade contre laquelle le caret est posé et celle avec
+laquelle elle s'apparie. Un caret se tient ENTRE les caractères, donc il appartient à l'accolade de
+chaque côté de lui, et celle DERRIÈRE gagne : venant de taper `)`, c'est celle que vous voulez dire.
+
+Les deux marques sont `CodeDecorationKind.Outline`, pas un lavage : un lavage cacherait le caractère
+que la marque désigne.
+
+### Les décorations sont des plages
+
+Une décoration est une PLAGE, et elle se dessine en un rectangle par ligne qu'elle couvre, la même
+arithmétique que la bande de sélection utilise.
+
+| Sorte | Ce qu'elle dessine |
+|---|---|
+| `Highlight` | un lavage de fond : une correspondance de recherche, un symbole sous le caret |
+| `Outline` | une boîte autour de la plage : une accolade appariée |
+| `Squiggle` | un filet dessous : un diagnostic |
+| `Strike` | un filet à travers : supprimé dans un diff, du code inatteignable |
+
+Sur une dalle `Inverse` chacune d'elles prend la moitié SOMBRE de sa couleur, pour la même raison que
+les tokens : un token de mode clair sur du code sombre se lit comme une faute de rendu.
+
+### Virtualisation
+
+Un `CodeEditor` BORNÉ ne bâtit que les lignes que le viewport peut montrer, plus une marge de chaque
+côté pour qu'un défilement d'une ligne ne bâtisse rien. Au-dessus et en dessous de la fenêtre se tient
+une entretoise chacune, donc le contenu est toujours aussi haut que le fichier et la barre de
+défilement dit la vérité.
+
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="public SizeValue Height" src="src/eQuantic.UI.Components/CodeEditor.cs" -->
+
+`Height` dit quelle hauteur a l'éditeur. `Hug`, la valeur par défaut, c'est aussi haut que le code,
+jusqu'à `MaxHeight` quand on en pose une ; `Fill` prend la hauteur que sa place lui donne, et c'est
+ainsi que le panneau d'un IDE l'utilise ; et une hauteur fixe fait ce nombre de dp. Tout sauf un `Hug`
+sans plafond est borné, et un éditeur borné avec un `MaxHeight` prend la hauteur de sa place jusqu'au
+plafond. Sans borne il n'y a ni viewport ni fenêtre : chaque frappe bâtissait chaque ligne, de 100 à
+213 ms par touche sur un fichier de 3000 lignes.
+
+Le code d'un éditeur borné remplit son viewport, aussi court que soit le fichier : une pression sous la
+dernière rangée met le caret à la fin du document, comme dans tout éditeur de code, et un glisser
+depuis là sélectionne en arrière jusqu'où il s'arrête. Les remplissages d'un diff après sa dernière
+ligne sont des rangées aussi, et une pression sur l'un atterrit sur cette ligne à sa colonne, comme sur
+tout remplissage. *Depuis 0.2.0-preview.61*.
+
+`Fill` suit la règle de la mise en page : dans un parent sans borne à lui, une page qui défile par
+exemple, c'est aussi haut que le code, sur les deux cibles. Donnez-lui une place avec une hauteur.
+
+Tout le reste qu'une construction dessine est fenêtré avec les lignes : les bandes de la sélection, les
+correspondances d'une recherche (trouvées une fois par recherche, pas par construction) et chaque autre
+marque ne sont faites que pour les lignes en vue, et la plus longue ligne, qui fixe la largeur du code,
+est mesurée une fois par document. Un pas de défilement sur 50 000 lignes avec tout sélectionné et une
+recherche active est passé de 81 ms à 3.
+
+Les deux nombres viennent de la mise en page, par deux nouveaux canaux sur `ScrollView` :
+
+```csharp
+new ScrollView(content)
+{
+    OnScrolled = offset => …,          // où il EST, dès que cela change
+    OnViewportChanged = height => …,   // quelle hauteur il a finalement
+}
+```
+
+Ils sont le canal de sortie du canal d'entrée d'`Offset`, et ils sont ce qui rend toute longue liste
+possible : sans eux le décalage vit dans l'hôte et aucun composant ne peut demander. La première image
+n'a ni l'un ni l'autre et bâtit tout, ce qui est juste pour un extrait ; la seconde connaît les deux et
+réduit. Sur le web le viewport est mesuré une fois le rendu écrit, et de nouveau dès qu'il change de
+taille sans aucun rendu (la fenêtre redimensionnée, un séparateur tiré), donc un éditeur `Fill` dans un
+panneau qui a grandi bâtit les rangées que le panneau montre maintenant.
+
+### Demander le clavier
+
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="FocusVersion" src="src/eQuantic.UI.Primitives" -->
+
+Un IDE remet le clavier dans le code après qu'un panneau par-dessus se ferme, ou quand un fichier
+s'ouvre :
+
+```csharp
+editor.Editor.RequestFocus();
+```
+
+La demande appartient au MODÈLE (`ICodeSurfaceModel.FocusVersion`), donc quel que soit l'hôte qui
+dessine la surface, il l'honore, une fois : une demande faite avant la première image est honorée quand
+la surface est dessinée, et une déjà honorée ne l'est pas de nouveau quand la surface est dessinée
+ailleurs. La barre de recherche propre de l'éditeur s'en sert en se fermant.
+
+`Autofocus` est honoré une fois par MONTAGE, comme un navigateur le fait : un champ ou un éditeur qui
+apparaît prend le clavier à ce qui le tenait, parce qu'il est apparu parce que quelqu'un l'a ouvert, et
+un qui part et revient le demande de nouveau.
+
+### Sur une page rendue par le serveur
+
+*Depuis **0.2.0-preview.58***  <!-- eq:since 0.2.0-preview.58 symbol="UNMEASURED_MARK" src="src/eQuantic.UI.Runtime" -->
+
+Le serveur écrit la surface (le code, ses carets et son input), mais il n'a pas de polices : il mesure
+chaque chaîne comme large de 0. Un composant dont le propre `Build` a mesuré du texte sur le serveur est
+marqué (`data-eq-unmeasured`), et l'hydratation dessine ce sous-arbre de nouveau sur le client au lieu
+d'adopter un balisage bâti sur des largeurs que personne n'a mesurées. La gouttière d'un bloc de code
+sur une page rendue par le serveur est aussi large que ses numéros grâce à cela.
+
+## Comparer deux textes
+
+*Depuis **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="class CodeDiffer" src="src/eQuantic.UI.Code" -->
+
+`CodeDiffer` répond ce qui diffère entre deux textes : les lignes, et dans chaque région changée les
+mots. C'est ce qu'une vue de diff dessine et ce qu'un IDE lit pour montrer un fichier face à son dernier
+commit.
+
+```csharp
+var changes = CodeDiffer.Compare(original, modified);   // two CodeDocuments
+foreach (var change in changes)
+{
+    // OriginalCount lignes depuis OriginalStart sont devenues ModifiedCount lignes depuis ModifiedStart.
+    // Un compte de 0 est une insertion, ou une suppression, à cette ligne.
+    foreach (var inner in change.Inner)
+    {
+        // inner.Original est devenu inner.Modified : les mots, dans les positions de chaque côté.
+    }
+}
+
+CodeDiffer.CompareLines(originalLines, modifiedLines);   // or two lists of lines
+```
+
+Le diff de lignes est le plus court script d'édition de Myers, celui que git calcule avec
+`--minimal` : aussi peu de lignes retirées et ajoutées que les deux textes le permettent. La tête et la
+queue communes sont coupées d'abord, donc le coût suit la taille du changement plutôt que la taille du
+fichier. Le diff de mots lance le même algorithme sur les tokens d'une région changée (suites de
+caractères de mot, suites de blancs, tout autre caractère pour lui-même, et une paire de substitution
+entière), avec un saut de ligne entre deux lignes, donc une ligne coupée en deux se lit comme la coupure
+qu'elle est.
+
+Deux plages trop éloignées pour être cherchées, passé 2 000 tours, sont marquées entières : un script
+plus long que le plus court, et encore un bon. Un compte de tours et non une horloge, donc .NET et le
+web s'arrêtent au même point et répondent pareil. Une région changée avec plus de 20 000 tokens d'un
+côté est marquée entière aussi, sans mots, et cela se sait dès que la limite est passée : les tokens
+au-delà ne sont jamais bâtis, donc une ligne d'un million de signes de ponctuation coûte ce que 20 000
+coûtent.
+
+Ce qui l'épingle : les formes qu'une vue de diff montre, à la main ; 500 paires aléatoires contre une
+plus longue sous-séquence commune (le script reconstruit le texte modifié, et il est aussi court qu'il
+peut l'être) ; les comptes propres de `--minimal` de git sur de vrais fichiers de l'histoire du dépôt ;
+et le jumeau dans le runtime servi, comparé changement par changement, mots compris, avec le C#.
+
+## La vue de diff
+
+*Depuis **0.2.0-preview.59***  <!-- eq:since 0.2.0-preview.59 symbol="class CodeDiff" src="src/eQuantic.UI.Components" -->
+
+`CodeDiff` dessine deux versions d'un texte et ce qui diffère entre elles, comme une revue le fait.
+C'est un composant à écriture unique : le même arbre sur le web et sur Photon.
+
+```csharp
+new CodeDiff(before, after, "csharp")
+{
+    OriginalCaption = "Invoice.cs (main)",
+    ModifiedCaption = "Invoice.cs",
+    MaxHeight = 460,
+    OnChanged = text => Save(text),   // chaque édition du côté modifié, avec son texte entier
+}
+
+// Un changement tel que git l'écrit : un fichier d'un patch, qui ne fait que se lire.
+CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
+```
+
+- **Côte à côte**, les deux côtés sont de niveau à chaque changement : le côté avec moins de lignes est
+  rempli, donc la ligne après un changement est sur la même rangée des deux côtés. **En ligne**
+  (`Inline = true`, ou le commutateur de la barre d'outils), les lignes qu'un changement a retirées sont
+  dessinées entre les lignes qui les ont remplacées, avec les numéros de l'original à côté de ceux du
+  modifié.
+- Une ligne changée est lavée sur toute sa rangée, et les mots qui ont changé dedans sont marqués, à
+  partir des changements internes de `CodeDiffer`.
+- Une suite de lignes inchangées plus longue que `Context` (3 de chaque côté d'un changement) se replie
+  en une rangée qui dit combien de lignes elle contient, et s'ouvre sur une pression. Un pas, une
+  recherche ou un caret qui atterrit dans un repli l'ouvre.
+- **F7** et **Maj+F7** avancent au changement suivant et au précédent (l'Alt+F5 de VS Code aussi), et
+  les flèches de la barre d'outils aussi, en bouclant à chaque bout. Un pas déplace les deux carets, et
+  c'est ce qui révèle le changement des deux côtés. Les touches sont celles du diff : de deux diffs sur
+  une page, celui où est le clavier avance.
+- Chaque côté est numéroté comme son fichier l'est. Les côtés d'un patch sont numérotés comme le patch
+  le dit, et les lignes qu'un patch laisse de côté sont une rangée avec l'en-tête de son morceau à leur
+  place.
+- Le côté modifié ÉDITE quand le diff est de deux textes et non `ReadOnly`, et il est comparé de nouveau
+  après chaque édition. Comme avec `CodeEditor.InitialCode`, `Modified` ouvre le document, et le
+  document est celui du diff dès la première frappe. `Editor` est le contrôleur du côté modifié, qu'un
+  IDE pilote comme celui de n'importe quel éditeur.
+- Les deux côtés sont dans un seul défilement vertical, donc ils ne peuvent pas se désaligner, chacun
+  avec son propre défilement latéral. `Height` est Hug (jusqu'à `MaxHeight`), Fill ou fixe, et seules
+  les rangées en vue sont bâties.
+
+En dessous, `CodeBlock` dessine des RANGÉES plutôt que des lignes quand on lui donne une carte
+`CodeRows` (`Rows`) : une rangée de remplissage (`CodeFiller`), une ligne d'un autre document dessinée
+entre deux des siennes (`FillerDocument`), et un repli (`CodeCollapse`). Un diff est un usage de cela,
+et une vue propre d'une app qui a besoin de rangées que son document n'a pas en est un autre.
+
+Ce qui l'épingle : le composant sur la mise en page de Photon (`CodeDiffComponentTests` : les côtés de
+niveau, l'ordre en ligne, un repli qui s'ouvre sur une pression par la répartition propre de l'hôte,
+les pas et leur bouclage, une édition comparée de nouveau, la vue d'un patch, les touches de deux
+diffs), les rangées en dessous (`CodeBlockRowsTests`), et la page `/diff` du sample, parcourue dans un
+navigateur.
+
+## La moitié web
+
+`CodeSurface` s'abaisse en un `div` avec les carets comme enfants positionnés absolument et un TEXTAREA
+au caret principal. Chaque comportement est celui du moteur, appelé par `ICodeSurfaceModel` : le
+contrôleur, le document, les tokeniseurs et l'historique d'annulation sont de la sortie d'eqc du même
+C#, et rien dans le chemin du navigateur ne réimplémente un comportement d'éditeur, et c'est la seule
+façon pour que les deux cibles ne puissent pas diverger.
+
+- **`keydown`** ne porte que ce que la carte de touches RÉCLAME comme commande. Une touche que le
+  `Shortcut` d'une app a réclamée n'atteint le gestionnaire propre d'aucun élément, comme sur Photon.
+- **Le texte arrive comme input**, jamais depuis `keydown` : `beforeinput` pour la frappe, les touches
+  mortes, AltGr et la dictée ; les événements de composition pour une méthode d'entrée, dont le texte
+  est dessiné dans le document pendant qu'il est bâti et se valide une fois ; et les propres événements
+  `copy`, `cut` et `paste` du presse-papiers. Une surface qui lisait des caractères sur `keydown`
+  perdait chacun de ceux-là.
+- **Le pointeur** est mis en correspondance par le moteur : une pression, un glisser qui étend la
+  sélection, Maj+clic, les doubles et triples clics (le compte vient de la pression, que Chrome
+  rapporte comme 0 sur `pointerdown` et ne compte que sur `mousedown`).
+- **La surface est trouvée par son chemin** (`data-eq-code`) dès que quelque chose doit arriver après
+  le rendu (une révélation, une demande de focus), parce que l'élément sur lequel un gestionnaire a
+  tourné est remplacé par lui.
+
+`code-editor.spec.ts` pilote la surface comme un navigateur le fait : un keydown avec des drapeaux de
+modificateur, un événement d'input, un pointerdown avec des coordonnées client. C'est la preuve à
+écriture unique de l'éditeur : chaque comportement que l'hôte natif affirme est exercé sur le chemin web
+aussi.
+
+## Ce que l'éditeur comprend
+
+| Couche | |
+|---|---|
+| Document, positions, plages | ✅ |
+| Tokeniseurs (C#, TS/JS, Python, JSON, XML, texte) | ✅ |
+| Surligneur incrémental | ✅ |
+| Annuler et refaire avec fusion | ✅ |
+| Contrôleur : frappe, paires, indentation, commentaire, déplacement, recherche, appariement d'accolades | ✅ |
+| Contrats d'IDE : complétion, survol, replis, diagnostics, décorations, gouttière | ✅ |
+| Composant `CodeBlock` (pixels en lecture seule, gouttière, marqueurs, décorations) | ✅ |
+| `MeasureText` / `MonoAdvance` sur le contexte (les deux cibles) | ✅ |
+| Composant `CodeEditor` (caret, sélection, clavier, souris) | ✅ |
+| `CodeKeymap`, une mise en correspondance des touches que les deux cibles appellent | ✅ |
+| La surface web, pilotée par sa propre spec (`code-editor.spec.ts`) | ✅ |
+| Recherche (⌘F), appariement d'accolades, décorations par plage | ✅ |
+| Virtualisation : une fenêtre sur les lignes, les deux nombres depuis la mise en page | ✅ |
+| Les deux traditions de clavier (`KeyboardConvention`), et Échap relâchant Tab | ✅ |
+| Le texte depuis la plateforme : méthodes d'entrée, touches mortes, les propres événements du presse-papiers | ✅ |
+| Colonnes mises en correspondance avec les cellules : tabulations, caractères larges, éléments de texte entiers (`CodeLineCells`) | ✅ |
+| `Height` : Hug, Fill ou fixe, avec tout dessiné fenêtré sur les lignes en vue | ✅ |
+| Demandes de focus (`RequestFocus`) et `Autofocus` une fois par montage | ✅ |
+| Rendu par le serveur : la surface écrite par le serveur, redessinée là où il n'a pas pu mesurer | ✅ |
+| Comparer deux textes : lignes et mots (`CodeDiffer`) | ✅ depuis 0.2.0-preview.59 |
+| La vue de diff : côte à côte et en ligne, replis, pas, édition, patchs (`CodeDiff`) | ✅ depuis 0.2.0-preview.59 |
+| Complétion : la session, son filtre, ses touches, les mots du langage et du document (`CodeCompletion`) | ✅ depuis 0.2.0-preview.61 |
+| La liste de complétion, au mot qu'elle complète (`CodeEditor.Completions`) | ✅ depuis 0.2.0-preview.61 |
+
+Le modèle, la surface et les comportements de finition sont couverts dans
+`eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
+`CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
+`CodeEditorPerfTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
+l'éditeur promet.
+
+---
+
+## Lié
+
+- [Système de design](DesignSystem-fr) : l'échelle typographique (la police mono comprise) et la
+  palette de tokens avec laquelle l'éditeur colore.
+- [Composants à écriture unique](WriteOnceComponents-fr) : comment la couche de composants au-dessus de
+  ce modèle atteint les deux cibles.

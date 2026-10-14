@@ -237,7 +237,7 @@ uma constante, que é escrita como o seu valor.
 Um tipo alcançado segue as regras que os tipos do próprio app seguem:
 
 - O que um browser não consegue executar é recusado no PRÓPRIO arquivo da biblioteca, com o diagnóstico
-  que o mesmo código gera no app. Uma classe que lê um arquivo é `EQ2004`.
+  que o mesmo código gera no app. Uma classe que lê um arquivo é `EQ2112`.
 - Um tipo ou um membro marcado `[ServerOnly]` é recusado onde a página o cita (`EQ2010`).
 - Um módulo tem o nome do seu tipo, então dois tipos ALCANÇADOS com o mesmo nome são recusados, com os
   dois arquivos na mensagem (`EQ1005`). Um tipo que nada alcança não colide com nada.

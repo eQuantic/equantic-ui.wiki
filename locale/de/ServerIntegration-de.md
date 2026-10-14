@@ -508,12 +508,15 @@ public sealed class HomePage : StatelessComponent, IServerPrefetch
 
 Drei Dinge entscheiden, ob das funktioniert:
 
-- **`[ServerOnly]`** hält die Implementierung aus dem Client-Bundle, sie darf also die ganze Fläche des
-  Servers verwenden: `HttpClient`, EF, die eigenen Dienste der Anfrage.
+- **`[ServerOnly]`** hält die Implementierung aus dem Client-Bundle, welcher Typ die Methode auch
+  deklariert, sie darf also die ganze Fläche des Servers verwenden: `HttpClient`, EF, die eigenen Dienste
+  der Anfrage.
   An einer **Klasse** sagt es dasselbe über den ganzen Typ, einen Roslyn-Kompilierungsdienst, ein
   gehostetes Aufwärmen, ein Repository, das im Webprojekt lebt: es wird kein Modul dafür ausgegeben,
-  also erreichen seine nur-Server-Aufrufe nie EQ2004 (0.2.0-preview.46). Eine Komponente, oder eine
-  Klasse, die der Code des Clients instanziiert, darf es nicht tragen.
+  also werden seine nur-Server-Aufrufe nie als Client-Code gelesen (0.2.0-preview.46). Eine Komponente
+  gelangt in den Browser, wie auch immer sie markiert ist, und eine Klasse, die der Code des Clients
+  benennt, darf es nicht tragen: Der Build lehnt diesen Code ab (`EQ2010`), für die Klasse der App selbst
+  wie für die eines referenzierten Projekts.
 - **Halte ein Ergebnis dort, wo die Seite es liest.** Ein Feld, eine automatische Eigenschaft und ein
   Parameter eines primären Konstruktors, den der Prefetch neu schreibt, gehen alle hinüber, jedes unter
   dem Namen, unter dem der Code des Browsers es liest (unten).

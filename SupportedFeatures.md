@@ -261,8 +261,8 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
     - ✅ `typeof(T).Name` and `nameof(...)` are supported constants.
 
 3.  **File System**:
-    - ❌ `System.IO` (`File`, `Directory`) in a client component is a **build error** (EQ2112): the browser has no file system to give it.
-    - Use **Server Actions** to handle file operations.
+    - ❌ `System.IO` (`File`, `Directory`) in code that crosses to the browser, a component's members on a stateful or a stateless page and every class a page reaches, is a **build error** (EQ2112): the browser has no file system to give it.
+    - Use **Server Actions** to handle file operations: a Server Action's body and a `[ServerOnly]` member never cross, so they may read files.
 
 4.  **Numbers**:
     - ✅ `int`/`double`/`float` map to JS numbers. **Integer division** truncates (`Math.trunc`), and
@@ -396,10 +396,13 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
    - **`goto`/`goto case`/`goto default`** (`EQ2002`): no JS equivalent; restructure with loops/conditionals.
      (`unsafe`/`fixed`/`lock` blocks unwrap to their body, `lock` being a single-threaded no-op, and a bare
      label drops to its inner statement.)
-   - **`SemanticValidator`** client/server boundary (`EQ21xx`): calls into `System.IO`, `System.Net.Http`,
-     `System.Net.Sockets`, EF Core / `System.Data`, OS threading (`Thread`/`Monitor`/`Mutex`), `Process`,
-     `InteropServices` (P/Invoke), `Reflection.Emit` from a client component. (`System.Threading.Tasks` is
-     **not** forbidden: async maps to Promise.) The fix is to move the call into a `[ServerAction]`.
+   - The client/server boundary (`EQ21xx`): a call, a read, a construction, a method group or an
+     extension of `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core / `System.Data`, OS threading
+     (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) or `Reflection.Emit` in code that
+     crosses, told once where the compiler writes it. (`System.Threading.Tasks` is **not** forbidden: async
+     maps to Promise, and an exception of these namespaces is a value a page may throw and catch.) A Server
+     Action's body and a `[ServerOnly]` member are never read as client code. The fix is to move the call
+     into a `[ServerAction]`.
 
    Any other construct that hits no strategy is an **error** (`EQ1001` for an expression, `EQ1002`
    for a statement, `EQ1003` for anything else) and nothing is emitted for it. It used to pass

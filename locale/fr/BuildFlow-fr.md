@@ -239,7 +239,7 @@ constante, qui est écrite comme sa valeur.
 Un type atteint est tenu aux règles auxquelles les types propres de l'app sont tenus :
 
 - Ce qu'un navigateur ne peut pas exécuter est refusé au fichier PROPRE de la bibliothèque, avec le
-  diagnostic que le même code lève dans l'app. Une classe qui lit un fichier est `EQ2004`.
+  diagnostic que le même code lève dans l'app. Une classe qui lit un fichier est `EQ2112`.
 - Un type ou un membre marqué `[ServerOnly]` est refusé là où la page le nomme (`EQ2010`).
 - Un module est nommé d'après son type, donc deux types ATTEINTS d'un même nom sont refusés, en
   nommant les deux fichiers (`EQ1005`). Un type que rien n'atteint n'entre en collision avec rien.

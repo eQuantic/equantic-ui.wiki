@@ -236,7 +236,7 @@ written as its value.
 A reached type is held to the rules the app's own types are held to:
 
 - What a browser cannot run is refused at the library's OWN file, with the diagnostic the same code
-  raises in the app. A class that reads a file is `EQ2004`.
+  raises in the app. A class that reads a file is `EQ2112`.
 - A type or a member marked `[ServerOnly]` is refused where the page names it (`EQ2010`).
 - A module is named for its type, so two REACHED types of one name are refused, naming both files
   (`EQ1005`). A type nothing reaches collides with nothing.

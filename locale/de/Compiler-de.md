@@ -8,11 +8,11 @@ Die Richtigkeit wird von einer **differenziellen Konformitätssuite** gehalten: 
 
 ## 🛡️ Grenzen (Server gegen Client)
 
-Um den Browser-Code ehrlich zu halten, setzt der Compiler strenge Grenzen durch, inspiriert von **Next.js** (der Server-Client-Trennung) und **Flutter** (den Beschränkungen), und prüft sie, _bevor_ er JS ausgibt:
+Um den Browser-Code ehrlich zu halten, setzt der Compiler strenge Grenzen durch, inspiriert von **Next.js** (der Server-Client-Trennung) und **Flutter** (den Beschränkungen), und lehnt ab, was sie verletzt, dort wo er den Code schreibt, der in den Browser gelangt, bevor er irgendein JS des Moduls schreibt:
 
-- **Client-Komponenten** (`StatefulComponent` / `StatelessComponent`): UI-Logik, Zustandsverwaltung, `System.Linq`, Grundtypen (`string`, `int`, `DateTime`).
-- **Auf dem Client verboten**: `System.IO`, direktes `System.Net.Http`, ein blockierendes `.Wait()`. `File.ReadAllText()` im Körper einer Komponente ist ein Build-Fehler.
-- **Die Brücke**: das Holen von Daten geht über Methoden, die mit `[ServerAction]` versehen sind (im RPC-Stil). Siehe [Sicherheit und Server Actions](Security).
+- **Client-Code** ist, was in den Browser gelangt: jedes Mitglied einer Komponente, das ihr Modul enthält (`StatefulComponent` und `StatelessComponent` gleichermaßen), und jede Klasse, jeder Record und jede statische Klasse, die eine Seite erreicht. Er enthält UI-Logik, Zustandsverwaltung, `System.Linq`, Grundtypen (`string`, `int`, `DateTime`).
+- **Auf dem Client verboten**: `System.IO`, direktes `System.Net.Http`, ein blockierendes `.Wait()`. `File.ReadAllText()` im `Build` einer Komponente, im Initialisierer eines Felds oder in einer Klasse, die eine Seite erreicht, ist ein Build-Fehler (`EQ2112`), und ein dort benannter Typ der App, der mit `[ServerOnly]` markiert ist, ebenfalls (`EQ2010`).
+- **Die Brücke**: das Holen von Daten geht über Methoden, die mit `[ServerAction]` versehen sind (im RPC-Stil). Der Rumpf einer Server Action und ein `[ServerOnly]`-Mitglied gelangen nie in den Browser und dürfen daher eine Datei, eine Datenbank oder das Netzwerk lesen. Siehe [Sicherheit und Server Actions](Security).
 
 ## 🛠️ Bestandteile des Compilers
 

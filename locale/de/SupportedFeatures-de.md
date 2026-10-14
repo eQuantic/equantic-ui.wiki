@@ -261,8 +261,8 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
     - ✅ `typeof(T).Name` und `nameof(...)` sind unterstützte Konstanten.
 
 3.  **Dateisystem**:
-    - ❌ `System.IO` (`File`, `Directory`) in einer Client-Komponente ist ein **Build-Fehler** (EQ2112): Der Browser hat kein Dateisystem, das er ihm geben könnte.
-    - Verwenden Sie **Server Actions**, um Dateioperationen abzuwickeln.
+    - ❌ `System.IO` (`File`, `Directory`) in Code, der in den Browser gelangt, den Membern einer Komponente auf einer Seite mit oder ohne Zustand und jeder Klasse, die eine Seite erreicht, ist ein **Build-Fehler** (EQ2112): Der Browser hat kein Dateisystem, das er ihm geben könnte.
+    - Verwenden Sie **Server Actions**, um Dateioperationen abzuwickeln: Der Rumpf einer Server Action und ein `[ServerOnly]`-Member gelangen nie in den Browser und dürfen daher Dateien lesen.
 
 4.  **Zahlen**:
     - ✅ `int`/`double`/`float` werden auf JS-Zahlen abgebildet. **Ganzzahldivision** schneidet ab (`Math.trunc`), und
@@ -396,10 +396,14 @@ Jedes Konstrukt wird über einen von drei Mechanismen aufgelöst (siehe `docs/DO
    - **`goto`/`goto case`/`goto default`** (`EQ2002`): keine JS-Entsprechung; strukturieren Sie mit Schleifen/Bedingungen um.
      (`unsafe`/`fixed`/`lock`-Blöcke werden zu ihrem Rumpf entpackt, wobei `lock` ein single-threaded No-op ist, und ein nacktes
      Label fällt auf seine innere Anweisung zurück.)
-   - **`SemanticValidator`**, Grenze zwischen Client und Server (`EQ21xx`): Aufrufe in `System.IO`, `System.Net.Http`,
-     `System.Net.Sockets`, EF Core / `System.Data`, OS-Threading (`Thread`/`Monitor`/`Mutex`), `Process`,
-     `InteropServices` (P/Invoke), `Reflection.Emit` aus einer Client-Komponente. (`System.Threading.Tasks` ist
-     **nicht** verboten: async wird auf Promise abgebildet.) Die Lösung ist, den Aufruf in eine `[ServerAction]` zu verschieben.
+   - Die Grenze zwischen Client und Server (`EQ21xx`): ein Aufruf, ein Lesezugriff, eine Konstruktion, eine
+     Methodengruppe oder eine Erweiterung von `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core /
+     `System.Data`, OS-Threading (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) oder
+     `Reflection.Emit` in Code, der in den Browser gelangt, einmal gemeldet, dort wo der Compiler ihn schreibt.
+     (`System.Threading.Tasks` ist **nicht** verboten: async wird auf Promise abgebildet, und eine Exception dieser
+     Namespaces ist ein Wert, den eine Seite werfen und fangen darf.) Der Rumpf einer Server Action und ein
+     `[ServerOnly]`-Member werden nie als Client-Code gelesen. Die Lösung ist, den Aufruf in eine `[ServerAction]`
+     zu verschieben.
 
    Jedes andere Konstrukt, das keine Strategie trifft, ist ein **Fehler** (`EQ1001` für einen Ausdruck, `EQ1002`
    für eine Anweisung, `EQ1003` für alles andere), und nichts wird dafür ausgegeben. Früher ging es

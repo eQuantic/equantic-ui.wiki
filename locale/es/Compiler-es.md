@@ -8,11 +8,11 @@ La corrección se sostiene con una **suite diferencial de conformidad**: el mism
 
 ## 🛡️ Fronteras (servidor frente a cliente)
 
-Para mantener honesto el código del navegador, el compilador impone fronteras estrictas, inspiradas en **Next.js** (la división servidor/cliente) y **Flutter** (las restricciones), y las valida _antes_ de emitir JS:
+Para mantener honesto el código del navegador, el compilador impone fronteras estrictas, inspiradas en **Next.js** (la división servidor/cliente) y **Flutter** (las restricciones), y rechaza lo que las rompe donde escribe el código que cruza, antes de escribir ningún JS del módulo:
 
-- **Componentes de cliente** (`StatefulComponent` / `StatelessComponent`): lógica de UI, gestión de estado, `System.Linq`, tipos básicos (`string`, `int`, `DateTime`).
-- **Prohibido en el cliente**: `System.IO`, `System.Net.Http` directo, un `.Wait()` que bloquea. `File.ReadAllText()` en el cuerpo de un componente es un error de compilación.
-- **El puente**: la obtención de datos pasa por métodos anotados con `[ServerAction]` (al estilo RPC). Ver [Seguridad y Server Actions](Security).
+- **El código de cliente** es lo que cruza al navegador: cada miembro de un componente que su módulo guarda (`StatefulComponent` y `StatelessComponent` por igual), y cada clase, record y clase estática que una página alcanza. Contiene lógica de UI, gestión de estado, `System.Linq`, tipos básicos (`string`, `int`, `DateTime`).
+- **Prohibido en el cliente**: `System.IO`, `System.Net.Http` directo, un `.Wait()` que bloquea. `File.ReadAllText()` en el `Build` de un componente, en el inicializador de un campo o en una clase que una página alcanza es un error de compilación (`EQ2112`), y también lo es un tipo de la app marcado `[ServerOnly]` nombrado allí (`EQ2010`).
+- **El puente**: la obtención de datos pasa por métodos anotados con `[ServerAction]` (al estilo RPC). El cuerpo de una Server Action y un miembro `[ServerOnly]` nunca cruzan, así que pueden leer un archivo, una base de datos o la red. Ver [Seguridad y Server Actions](Security).
 
 ## 🛠️ Componentes del compilador
 

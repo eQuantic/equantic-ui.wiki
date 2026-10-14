@@ -241,7 +241,7 @@ Attribut, und eine Konstante, die als ihr Wert geschrieben wird.
 Ein erreichter Typ wird an die Regeln gehalten, an die die eigenen Typen der App gehalten werden:
 
 - Was ein Browser nicht ausführen kann, wird an der EIGENEN Datei der Bibliothek abgelehnt, mit der
-  Diagnose, die derselbe Code in der App erhebt. Eine Klasse, die eine Datei liest, ist `EQ2004`.
+  Diagnose, die derselbe Code in der App erhebt. Eine Klasse, die eine Datei liest, ist `EQ2112`.
 - Ein Typ oder ein Mitglied mit `[ServerOnly]` wird dort abgelehnt, wo die Seite ihn benennt
   (`EQ2010`).
 - Ein Modul wird nach seinem Typ benannt, also werden zwei ERREICHTE Typen eines Namens abgelehnt,

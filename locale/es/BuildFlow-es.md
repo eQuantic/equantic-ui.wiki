@@ -238,7 +238,7 @@ atributo, y una constante, que se escribe como su valor.
 Un tipo alcanzado se sujeta a las reglas a las que se sujetan los tipos propios de la app:
 
 - Lo que un navegador no puede ejecutar se rechaza en el archivo PROPIO de la biblioteca, con el
-  diagnóstico que el mismo código levanta en la app. Una clase que lee un archivo es `EQ2004`.
+  diagnóstico que el mismo código levanta en la app. Una clase que lee un archivo es `EQ2112`.
 - Un tipo o un miembro marcado `[ServerOnly]` se rechaza donde la página lo nombra (`EQ2010`).
 - Un módulo se nombra por su tipo, así que dos tipos ALCANZADOS de un mismo nombre se rechazan,
   nombrando los dos archivos (`EQ1005`). Un tipo que nada alcanza no choca con nada.

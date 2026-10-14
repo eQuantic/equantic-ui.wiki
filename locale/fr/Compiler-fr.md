@@ -8,11 +8,11 @@ La justesse est tenue par une **suite différentielle de conformité** : le mêm
 
 ## 🛡️ Frontières (serveur contre client)
 
-Pour garder le code du navigateur honnête, le compilateur impose des frontières strictes, inspirées de **Next.js** (la séparation serveur/client) et de **Flutter** (les contraintes), et les valide _avant_ d'émettre du JS :
+Pour garder le code du navigateur honnête, le compilateur impose des frontières strictes, inspirées de **Next.js** (la séparation serveur/client) et de **Flutter** (les contraintes), et refuse ce qui les enfreint là où il écrit le code qui passe au navigateur, avant d'écrire le moindre JS du module :
 
-- **Composants client** (`StatefulComponent` / `StatelessComponent`) : logique d'UI, gestion d'état, `System.Linq`, types de base (`string`, `int`, `DateTime`).
-- **Interdit sur le client** : `System.IO`, `System.Net.Http` direct, un `.Wait()` bloquant. `File.ReadAllText()` dans le corps d'un composant est une erreur de compilation.
-- **Le pont** : la récupération de données passe par des méthodes annotées `[ServerAction]` (style RPC). Voir [Sécurité et Server Actions](Security).
+- **Le code client** est ce qui passe au navigateur : chaque membre d'un composant que son module contient (`StatefulComponent` et `StatelessComponent` de la même façon), et chaque classe, record et classe statique qu'une page atteint. Il porte la logique d'UI, la gestion d'état, `System.Linq`, les types de base (`string`, `int`, `DateTime`).
+- **Interdit sur le client** : `System.IO`, `System.Net.Http` direct, un `.Wait()` bloquant. `File.ReadAllText()` dans le `Build` d'un composant, dans l'initialiseur d'un champ ou dans une classe qu'une page atteint est une erreur de compilation (`EQ2112`), et un type de l'application marqué `[ServerOnly]` nommé là l'est aussi (`EQ2010`).
+- **Le pont** : la récupération de données passe par des méthodes annotées `[ServerAction]` (style RPC). Le corps d'une Server Action et un membre `[ServerOnly]` ne passent jamais au navigateur, ils peuvent donc lire un fichier, une base de données ou le réseau. Voir [Sécurité et Server Actions](Security).
 
 ## 🛠️ Composants du compilateur
 

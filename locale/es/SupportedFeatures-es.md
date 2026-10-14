@@ -261,8 +261,8 @@ Vea la tabla **Cobertura y conformidad de la BCL de .NET** más abajo para el de
     - ✅ `typeof(T).Name` y `nameof(...)` son constantes soportadas.
 
 3.  **Sistema de archivos**:
-    - ❌ `System.IO` (`File`, `Directory`) en un componente de cliente es un **error de build** (EQ2112): el navegador no tiene sistema de archivos que darle.
-    - Usa **Server Actions** para manejar las operaciones con archivos.
+    - ❌ `System.IO` (`File`, `Directory`) en código que cruza al navegador, los miembros de un componente en una página con estado o sin estado y cada clase que una página alcanza, es un **error de build** (EQ2112): el navegador no tiene sistema de archivos que darle.
+    - Usa **Server Actions** para manejar las operaciones con archivos: el cuerpo de una Server Action y un miembro `[ServerOnly]` nunca cruzan, así que pueden leer archivos.
 
 4.  **Números**:
     - ✅ `int`/`double`/`float` se mapean a números de JS. La **división entera** trunca (`Math.trunc`), y
@@ -396,10 +396,13 @@ Cada construcción se resuelve mediante uno de tres mecanismos (vea `docs/DOTNET
    - **`goto`/`goto case`/`goto default`** (`EQ2002`): sin equivalente en JS; reestructura con bucles/condicionales.
      (Los bloques `unsafe`/`fixed`/`lock` se desenvuelven a su cuerpo, siendo `lock` un no-op de un solo hilo, y una
      etiqueta suelta se reduce a su sentencia interior.)
-   - Frontera cliente/servidor de **`SemanticValidator`** (`EQ21xx`): llamadas a `System.IO`, `System.Net.Http`,
-     `System.Net.Sockets`, EF Core / `System.Data`, threading del SO (`Thread`/`Monitor`/`Mutex`), `Process`,
-     `InteropServices` (P/Invoke), `Reflection.Emit` desde un componente de cliente. (`System.Threading.Tasks` **no**
-     está prohibido: async se mapea a Promise.) La solución es mover la llamada a un `[ServerAction]`.
+   - La frontera cliente/servidor (`EQ21xx`): una llamada, una lectura, una construcción, un grupo de métodos o
+     una extensión de `System.IO`, `System.Net.Http`, `System.Net.Sockets`, EF Core / `System.Data`, threading del SO
+     (`Thread`/`Monitor`/`Mutex`), `Process`, `InteropServices` (P/Invoke) o `Reflection.Emit` en código que cruza,
+     dicha una vez donde el compilador la escribe. (`System.Threading.Tasks` **no** está prohibido: async se mapea a
+     Promise, y una excepción de estos namespaces es un valor que una página puede lanzar y capturar.) El cuerpo de
+     una Server Action y un miembro `[ServerOnly]` nunca se leen como código de cliente. La solución es mover la
+     llamada a un `[ServerAction]`.
 
    Cualquier otra construcción que no encuentre ninguna estrategia es un **error** (`EQ1001` para una expresión, `EQ1002`
    para una sentencia, `EQ1003` para cualquier otra cosa) y no se emite nada para ella. Antes pasaba

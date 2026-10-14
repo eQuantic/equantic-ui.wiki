@@ -5,16 +5,36 @@
 Synchronisée avec `ROADMAP.md` dans le dépôt principal (la source de vérité). Cette page liste ce qui
 est **devant** ; ce que le produit fait déjà est documenté sur les pages de produit.
 
+## La suite : la 1.0
+
+La première version stable est le SDK web, avec la voie native expérimentale
+([#898](https://github.com/eQuantic/equantic-ui/issues/898)). Ce qu'elle promet est un contrat : une
+application écrite contre la 1.0 continue de compiler et de répondre de la même façon sur toute la
+ligne 1.x, et ce qui change le fait à travers une fenêtre de dépréciation. Photon y entre comme
+expérimental (voir [Photon](Photon#the-native-track-is-experimental-in-10)). Ce qui sépare
+aujourd'hui de cette version :
+
+- **Trois décisions** qui peuvent changer une forme qu'une application écrit : l'Element, l'endroit
+  où vivent les modèles des éditeurs, et des emplacements de thème par composant dans `IAppTheme`.
+- **La barre du prêt pour la production** : une liste de contrôle d'accessibilité et une matrice de
+  variantes pour chaque composant livré, à travers un harnais de test qu'une application peut aussi
+  utiliser ; une revue de sécurité et une CSP que le SDK écrit ; une modification qui atteint l'écran
+  en moins d'une seconde, mesurée.
+- **Aucune réponse fausse silencieuse du transpileur** : aucun bug ouvert où le code compile et
+  répond autrement, et les nouveaux par semaine en baisse.
+- **Le .NET qu'elle cible**, décidé avant la release candidate, et une release candidate que les
+  applications déjà sur le SDK utilisent pendant deux semaines.
+
 ## Voie web
 
 - **État global** (signaux, contexte).
 - **Benchmarks au moment de l'hydratation et vérification du tree-shaking**, le reste du pilier performance : le runtime servi et la frame Photon ont déjà des budgets qui échouent en CI.
-- **Événements serveur, les tranches suivantes** : une Server Action qui diffuse en flux (`IAsyncEnumerable<T>`), la présence, le rejeu depuis l'id du dernier événement, un transport WebSocket, un paquet de backplane Redis et la réalisation sur Photon. Les topics typés sur un seul flux par page sont sur [Événements serveur](ServerEvents-fr).
+- **Événements serveur, les tranches suivantes** : une Server Action qui diffuse en flux (`IAsyncEnumerable<T>`), la présence, le rejeu depuis l'id du dernier événement, un transport WebSocket, un paquet de backplane Redis et la réalisation sur Photon. Les topics typés sur un seul flux par page sont sur [Événements serveur](ServerEvents).
 - **API `Navigator` programmatique et typée** pour la navigation côté client (le routeur lui-même est complet, et piloté par les liens).
 
 ## Voie native (Photon)
 
-- **Décodage d'images sur le shell Android** (Apple décode aujourd'hui via `CoreGraphicsImageLoader` vers des textures RGBA8).
+- **Décodage d'images sur le shell Android** (Apple décode via `CoreGraphicsImageLoader` et Windows via WIC, vers des textures RGBA8).
 
 ## Voie des composants
 
@@ -81,9 +101,9 @@ Les limites entre le Photon d'aujourd'hui et une plateforme d'**applications de 
 chacune vérifiée dans le code : aucun chemin arbitraire dans le moteur (neuf commandes SDF/texture, et
 la neuvième, `FillAnnularSector`, est sortie en 0.2.0-preview.45), une `IClock` délibérément
 périodique dont la propre limite nomme l'horloge de frames comme la chose encore à construire, un
-hit-testing uniquement rectangulaire, aucune surface de shell de bureau (menus, barre d'état,
-dialogues de fichiers, notifications, liens profonds), la signature ad-hoc qui casse les octrois TCC
-de macOS à chaque build, et une fenêtre par processus.
+hit-testing uniquement rectangulaire, une surface de shell de bureau à peine commencée (dialogues de
+fichiers, liens profonds et l'espace de travail sur macOS ; menus, barre d'état et notifications à
+venir), et une fenêtre par processus.
 
 Ce qui réduit le travail, trouvé dans le même balayage : un canal de temps déterministe traverse déjà
 le layout natif (`TransitionStore`), le pilote 120 Hz et les dégradés radiaux à deux arrêts existent,
@@ -94,14 +114,16 @@ sunburst réel de 5,38 millions de fichiers.
 Sept chantiers : les formes du moteur (le secteur est sorti ; la décision polygone contre texture
 attend le benchmark de blobs du consommateur), l'horloge de frames + l'animation + un dispatcher
 d'UI, un nœud de dessin personnalisé avec des événements de pointeur en coordonnées locales, la
-surface de shell macOS, l'empaquetage réel (signature, notarisation, bundles fondés sur le publish, un
-updater minimal, séquencé en premier ; le bundle ad-hoc se reconstruit déjà depuis le payload, met les
-RID en liste blanche et fait échouer le build sur une mauvaise signature, voir [Photon](Photon-fr)),
-la boucle de développement (lancements simulateur/émulateur en une commande, profils d'IDE,
-redéploiement à la sauvegarde), et les shells Windows et Linux qui restent après M5. Né d'une vraie
-migration d'application (un produit de bureau en Electron), et chaque pièce est générique : le premier
-consommateur compile contre le SDK depuis des paquets LOCAUX (voir [Flux de build](BuildFlow-fr)) et
-rend de façon identique octet pour octet depuis les paquets et depuis les sources.
+surface de shell macOS, l'empaquetage réel (livré : une identité de signature, des entitlements, la
+notarisation, des bundles à partir du publish et un DMG ; dû : un bundle notarisé réellement produit,
+qui demande un Developer ID, et l'updater minimal ; voir [Photon](Photon)), la boucle de
+développement (lancements simulateur/émulateur en une commande, profils d'IDE, redéploiement à la
+sauvegarde), et les shells au-delà de macOS : Windows a sa première tranche (une vraie fenêtre avec
+le DPI par écran, Vulkan ou le backend Reference, DirectWrite, Direct2D et WIC), et Linux reste après
+M5. Né d'une vraie migration d'application (un produit de bureau en Electron), et chaque pièce est
+générique : le premier consommateur compile contre le SDK depuis des paquets LOCAUX (voir [Flux de
+build](BuildFlow)) et rend de façon identique octet pour octet depuis les paquets et depuis les
+sources.
 
 Plan complet : `docs/DESKTOP-PLAN.md` dans le dépôt principal.
 
@@ -149,15 +171,16 @@ réalisateur web dans une webview), clic pour sélectionner dans la visionneuse,
 propriétés qui modifie la source C# par des rewrites Roslyn, jusqu'à l'édition visuelle complète.
 Jalons d'E1 (aperçu en direct) à E4 (édition complète).
 
-**Correction (2026-08-14) : les source maps V3 ne peuvent pas porter la sélection.** Tout le corps de
-`Build` est émis par un seul appel, donc la position la plus fine qu'une map peut nommer est le début
-de la méthode, et un module déjà livré a une ligne de 942 caractères. L'identité vient plutôt d'un
-`VisualNode.Origin` neutre vis-à-vis de la cible, estampillé par une émission en mode conception, qui
-est exacte plutôt que corrélée, et que la voie native hérite gratuitement.
+**Correction (2026-08-14) : les source maps V3 ne pouvaient pas porter la sélection.** Tout le corps
+de `Build` était alors émis par un seul appel, donc la position la plus fine qu'une map pouvait nommer
+était le début de la méthode, et un module déjà livré avait une ligne de 942 caractères. Les maps
+sont maintenant par instruction, et la décision tient : l'identité vient d'un `VisualNode.Origin`
+neutre vis-à-vis de la cible, estampillé par une émission en mode conception, qui est exacte là où
+une map est corrélée, et que la voie native hérite gratuitement.
 
 E1 (aperçu en direct du **buffer non enregistré**), E2 (clic pour sélectionner et saut vers la
 source), E3 (le panneau de propriétés) et la moitié structurelle d'E4 (insérer, déplacer, retirer)
-ont atterri. Voir [Éditeur visuel](VisualEditor-fr).
+ont atterri. Voir [Éditeur visuel](VisualEditor).
 
 ## Directives permanentes
 

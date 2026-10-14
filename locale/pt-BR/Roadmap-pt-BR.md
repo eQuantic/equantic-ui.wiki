@@ -5,6 +5,24 @@
 Sincronizado com o `ROADMAP.md` do repositório principal (a fonte da verdade). Esta página lista o
 que está **pela frente**; o que o produto já faz está documentado nas páginas de produto.
 
+## A seguir: a 1.0
+
+A primeira versão estável é o SDK web, com o trilho nativo experimental
+([#898](https://github.com/eQuantic/equantic-ui/issues/898)). O que ela promete é um contrato: um app
+escrito contra a 1.0 continua compilando e respondendo igual por toda a linha 1.x, e o que mudar muda
+por uma janela de depreciação. O Photon entra nela como experimental (veja [Photon](Photon-pt-BR)).
+O que separa o hoje dessa versão:
+
+- **Três decisões** que podem mudar uma forma que um app escreve: o Element, onde vivem os modelos dos
+  editores, e slots de tema por componente no `IAppTheme`.
+- **A barra de pronto para produção**: um checklist de acessibilidade e uma matriz de variantes para
+  cada componente entregue, por um harness de teste que um app também possa usar; uma revisão de
+  segurança e uma CSP que o SDK escreve; uma edição chegando à tela em menos de um segundo, medida.
+- **Nenhuma resposta errada silenciosa do transpilador**: nenhum bug aberto em que o código compila e
+  responde diferente, e os novos por semana caindo.
+- **O .NET que ela mira**, decidido antes do release candidate, e um release candidate que os apps que
+  já estão no SDK usam por duas semanas.
+
 ## Trilho web
 
 - **Estado global** (signals, contexto).
@@ -14,7 +32,7 @@ que está **pela frente**; o que o produto já faz está documentado nas página
 
 ## Trilho nativo (Photon)
 
-- **Decodificação de imagens no shell Android** (o Apple já decodifica pelo `CoreGraphicsImageLoader` em texturas RGBA8).
+- **Decodificação de imagens no shell Android** (o Apple decodifica pelo `CoreGraphicsImageLoader` e o Windows pelo WIC, em texturas RGBA8).
 
 ## Trilho de componentes
 
@@ -79,9 +97,9 @@ As cercas entre o Photon de hoje e uma plataforma de **app desktop** publicável
 verificada no código: sem paths arbitrários no engine (nove comandos SDF/textura, e o nono,
 `FillAnnularSector`, saiu na 0.2.0-preview.45), um `IClock`
 deliberadamente periódico cuja própria cerca nomeia o relógio de frames como a coisa por
-construir, hit-testing só por retângulo, sem superfície de shell desktop (menus, tray, diálogos de
-ficheiro, notificações, deep links), assinatura ad-hoc que quebra os grants de TCC do macOS a cada
-build, e uma janela por processo.
+construir, hit-testing só por retângulo, uma superfície de shell desktop só começada (diálogos de
+arquivo, deep links e o workspace no macOS; menus, tray e notificações pela frente), e uma janela
+por processo.
 
 O que encolhe o trabalho, achado na mesma varredura: um canal de tempo determinístico já corre
 pelo layout nativo (`TransitionStore`), o driver de 120 Hz e os gradientes radiais de 2 stops
@@ -92,10 +110,12 @@ sunburst de 5,38 milhões de ficheiros.
 Sete workstreams: formas no engine (o setor saiu; a decisão polígono-vs-textura espera o benchmark
 do blob do consumidor), relógio de frames + animação + um dispatcher de UI, um nó de desenho custom
 com eventos de ponteiro em coordenadas locais, a superfície de shell do macOS, empacotamento de
-verdade (assinatura, notarização, bundle a partir do publish, um updater mínimo, sequenciado
-primeiro; o bundle ad hoc já se reconstrói do payload, allowlista RIDs e falha o build numa
-assinatura má, veja [Photon](Photon-pt-BR)), o loop do desenvolvedor (correr no simulador/emulador
-com um comando, perfis de IDE, redeploy ao salvar), e os shells Windows/Linux que continuam pós-M5.
+verdade (entregue: uma identidade de assinatura, entitlements, notarização, bundles a partir do
+publish e um DMG; em aberto: um bundle notarizado de fato produzido, que precisa de um Developer ID,
+e o updater mínimo; veja [Photon](Photon-pt-BR)), o loop do desenvolvedor (rodar no
+simulador/emulador com um comando, perfis de IDE, redeploy ao salvar), e os shells além do macOS: o
+Windows tem a sua primeira fatia (uma janela de verdade com DPI por monitor, Vulkan ou o backend
+Reference, DirectWrite, Direct2D e WIC), e o Linux continua pós-M5.
 Nasceu de uma migração real de app (um produto desktop em Electron), e cada peça é genérica: o
 primeiro consumidor constrói contra o SDK a partir de pacotes LOCAIS (veja [Fluxo de
 build](BuildFlow-pt-BR)) e renderiza byte-idêntico por pacotes e por source. Plano completo:
@@ -142,11 +162,12 @@ VERDADE numa webview), clique para selecionar no visualizador, um painel de prop
 código C# por rewrites do Roslyn, até a edição visual completa. Marcos E1 (preview ao vivo) → E4
 (edição completa).
 
-**Correção (2026-08-14): os source maps V3 não conseguem carregar a seleção.** O corpo inteiro do
-`Build` é emitido por uma única chamada, então a posição mais fina que um mapa consegue nomear é o
-início do método, e um módulo publicado tem uma linha de 942 caracteres. A identidade vem, em vez
-disso, de um `VisualNode.Origin` neutro de alvo carimbado por uma emissão em modo de design, que é
-exato em vez de correlacionado, e que o track nativo herda de graça.
+**Correção (2026-08-14): os source maps V3 não conseguiam carregar a seleção.** O corpo inteiro do
+`Build` era emitido por uma única chamada, então a posição mais fina que um mapa conseguia nomear era
+o início do método, e um módulo publicado tinha uma linha de 942 caracteres. Os mapas agora são por
+instrução, e a decisão continua de pé: a identidade vem de um `VisualNode.Origin` neutro de alvo
+carimbado por uma emissão em modo de design, que é exato onde um mapa é correlacionado, e que o track
+nativo herda de graça.
 
 O E1 (preview ao vivo do buffer **não salvo**), o E2 (clique para selecionar e pular para o código),
 o E3 (o painel de propriedades) e a metade estrutural do E4 (inserir, mover, remover) já saíram. Veja

@@ -5,6 +5,24 @@
 Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page lists what is
 **ahead**; what the product already does is documented on the product pages.
 
+## Next: 1.0
+
+The first stable release is the web SDK, with the native track experimental
+([#898](https://github.com/eQuantic/equantic-ui/issues/898)). What it promises is a contract: an app
+written against 1.0 keeps compiling and keeps answering the same through the 1.x line, and what
+changes does so through a deprecation window. Photon ships in it as experimental (see
+[Photon](Photon#the-native-track-is-experimental-in-10)). What stands between today and that release:
+
+- **Three decisions** that can change a shape an app writes: the Element, where the editors' models
+  live, and per-component theme slots on `IAppTheme`.
+- **The bar for production-ready**: an accessibility checklist and a variant matrix for every shipped
+  component, through a test harness an app can use too; a security review and a CSP the SDK writes;
+  an edit reaching the screen in under a second, measured.
+- **No silent wrong answer from the transpiler**: no bug open where code compiles and answers
+  differently, and the new ones a week falling.
+- **The .NET it targets**, decided before the release candidate, and a release candidate the apps
+  already on the SDK use for two weeks.
+
 ## Web track
 
 - **Global state** (signals, context).
@@ -14,7 +32,7 @@ Synchronized with `ROADMAP.md` in the main repo (the source of truth). This page
 
 ## Native track (Photon)
 
-- **Image decoding on the Android shell** (Apple decodes through `CoreGraphicsImageLoader` into RGBA8 textures today).
+- **Image decoding on the Android shell** (Apple decodes through `CoreGraphicsImageLoader` and Windows through WIC, into RGBA8 textures).
 
 ## Component track
 
@@ -76,9 +94,9 @@ two-pane pattern as a component (the first adaptive one in the catalog).
 The fences between Photon today and a shippable **desktop app** platform, each verified in code:
 no arbitrary paths in the engine (nine SDF/texture commands, and the ninth, `FillAnnularSector`,
 shipped in 0.2.0-preview.45), a deliberately periodic `IClock` whose
-own fence names the frame clock as the thing not yet built, rectangle-only hit-testing, no desktop
-shell surface (menus, tray, file dialogs, notifications, deep links), ad-hoc signing that breaks
-macOS TCC grants on every build, and one window per process.
+own fence names the frame clock as the thing not yet built, rectangle-only hit-testing, a desktop
+shell surface only begun (file dialogs, deep links and the workspace on macOS; menus, tray and
+notifications ahead), and one window per process.
 
 What shrinks the work, found in the same sweep: a deterministic time channel already runs through
 native layout (`TransitionStore`), the 120 Hz driver and two-stop radial gradients exist, and the
@@ -87,14 +105,15 @@ SDF with Reference↔Metal↔Vulkan parity, consumer-proven on a real 5.38-milli
 
 Seven workstreams: engine shapes (the sector shipped; the polygon-vs-texture decision waits on the
 consumer's blob benchmark), frame clock + animation + a UI dispatcher, a custom drawing node with
-local-coordinate pointer events, the macOS shell surface, real packaging (signing, notarization,
-publish-based bundles, a minimal updater, sequenced first; the ad-hoc bundle already rebuilds from
-the payload, allowlists RIDs and fails the build on a bad signature, see [Photon](Photon)), the
-developer loop (one-command simulator/emulator runs, IDE profiles, redeploy-on-save), and the
-Windows/Linux shells that stay post-M5. Born from a real app migration (an Electron desktop
-product), and every piece is generic: the first consumer builds against the SDK from LOCAL packages
-(see [Build Flow](BuildFlow)) and renders byte-identically from packages and from source. Full
-plan: `docs/DESKTOP-PLAN.md` in the main repo.
+local-coordinate pointer events, the macOS shell surface, real packaging (delivered: a signing
+identity, entitlements, notarization, bundles from the publish output and a DMG; owed: a notarized
+bundle actually produced, which needs a Developer ID, and the minimal updater; see [Photon](Photon)),
+the developer loop (one-command simulator/emulator runs, IDE profiles, redeploy-on-save), and the
+shells beyond macOS: Windows has its first slice (a real window with per-monitor DPI, Vulkan or the
+Reference backend, DirectWrite, Direct2D and WIC), and Linux stays post-M5. Born from a real app
+migration (an Electron desktop product), and every piece is generic: the first consumer builds
+against the SDK from LOCAL packages (see [Build Flow](BuildFlow)) and renders byte-identically from
+packages and from source. Full plan: `docs/DESKTOP-PLAN.md` in the main repo.
 
 ## Track M: email rendering
 
@@ -132,7 +151,7 @@ are the same shape.
 
 A first-party visual editor on the SDK itself: live screen preview (the REAL web realizer in a webview), click-to-select in the viewer, a property panel that edits the C# source through Roslyn rewrites, up to full visual editing. Milestones E1 (live preview) → E4 (full editing).
 
-**Correction (2026-08-14): the V3 source maps cannot carry the selection.** The whole `Build` body is emitted through a single call, so the finest position a map can name is the start of the method, and one shipped module has a 942-character line. Identity comes instead from a target-neutral `VisualNode.Origin` stamped by a design-mode emission, which is exact rather than correlated, and which the native track inherits for free.
+**Correction (2026-08-14): the V3 source maps could not carry the selection.** The whole `Build` body was emitted through a single call then, so the finest position a map could name was the start of the method, and one shipped module had a 942-character line. The maps are statement-level now, and the decision stands: identity comes from a target-neutral `VisualNode.Origin` stamped by a design-mode emission, which is exact where a map is correlated, and which the native track inherits for free.
 
 E1 (live preview of the **unsaved buffer**), E2 (click-to-select and jump-to-source), E3 (the property panel) and the structural half of E4 (insert, move, remove) have landed. See [Visual Editor](VisualEditor).
 

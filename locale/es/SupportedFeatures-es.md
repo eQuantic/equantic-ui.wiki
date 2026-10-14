@@ -146,7 +146,10 @@ predicado, la tercera secuencia de un `Zip` como selector de resultado, y una me
 
 ## 📦 Tipos de .NET (BCL)
 
-Mapeamos los tipos comunes de .NET a sus equivalentes en JavaScript.
+Mapeamos los tipos comunes de .NET a sus equivalentes en JavaScript. Un miembro que nada mapea hace
+fallar el build con EQ2004, que lo nombra, tanto si se llama como si se lee: una propiedad o un campo
+como `CultureInfo.CurrentCulture.Name`, `Environment.NewLine` o el `Capacity` de una lista salía como un
+nombre que nada define y leía undefined en el navegador (*Desde 0.2.0-preview.64*).
 
 ### Primitivos
 
@@ -295,7 +298,9 @@ Vea la tabla **Cobertura y conformidad de la BCL de .NET** más abajo para el de
 
 2.  **Reflexión**:
     - ❌ `System.Reflection` en gran parte no está soportado.
-    - ✅ `typeof(T).Name` y `nameof(...)` son constantes soportadas.
+    - ✅ `nameof(...)` es una constante soportada. `typeof(T).Name`, como cualquier propiedad de un
+      `Type`, hace fallar el build con EQ2004 (*Desde 0.2.0-preview.64*, donde leía undefined): escriba
+      `nameof(T)`.
 
 3.  **Sistema de archivos**:
     - ❌ `System.IO` (`File`, `Directory`) en código que cruza al navegador, los miembros de un componente en una página con estado o sin estado y cada clase que una página alcanza, es un **error de build** (EQ2112): el navegador no tiene sistema de archivos que darle.

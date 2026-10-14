@@ -149,7 +149,10 @@ seletor de resultado, e uma média de longs lançava um `TypeError` (*Desde 0.2.
 
 ## 📦 Tipos .NET (BCL)
 
-Mapeamos os tipos .NET comuns para os equivalentes em JavaScript.
+Mapeamos os tipos .NET comuns para os equivalentes em JavaScript. Um membro que nada mapeia falha o
+build com EQ2004, que o nomeia, seja chamado ou lido: uma propriedade ou um campo como
+`CultureInfo.CurrentCulture.Name`, `Environment.NewLine` ou o `Capacity` de uma lista saía como um nome
+que nada define e lia undefined no navegador (*Desde 0.2.0-preview.64*).
 
 ### Primitivos
 
@@ -302,7 +305,8 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 
 2.  **Reflexão**:
     - ❌ `System.Reflection` é largamente sem suporte.
-    - ✅ `typeof(T).Name` e `nameof(...)` são constantes suportadas.
+    - ✅ `nameof(...)` é uma constante suportada. `typeof(T).Name`, como qualquer propriedade de um
+      `Type`, falha o build com EQ2004 (*Desde 0.2.0-preview.64*, onde lia undefined): escreva `nameof(T)`.
 
 3.  **Sistema de arquivos**:
     - ❌ `System.IO` (`File`, `Directory`) em código que atravessa para o browser, os membros de um componente numa página com estado ou sem estado e cada classe que uma página alcança, é um **erro de build** (EQ2112): o browser não tem sistema de arquivos para oferecer.

@@ -147,7 +147,11 @@ Prädikat aufgerufen, die dritte Sequenz eines `Zip` als Ergebnisselektor, und e
 
 ## 📦 .NET-Typen (BCL)
 
-Wir bilden gängige .NET-Typen auf ihre JavaScript-Entsprechungen ab.
+Wir bilden gängige .NET-Typen auf ihre JavaScript-Entsprechungen ab. Ein Member, den nichts abbildet,
+lässt den Build mit EQ2004 fehlschlagen, das ihn nennt, ob er aufgerufen oder gelesen wird: eine
+Eigenschaft oder ein Feld wie `CultureInfo.CurrentCulture.Name`, `Environment.NewLine` oder die
+`Capacity` einer Liste ging als Name hinaus, den nichts definiert, und las im Browser undefined
+(*Seit 0.2.0-preview.64*).
 
 ### Primitive
 
@@ -296,7 +300,9 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
 
 2.  **Reflection**:
     - ❌ `System.Reflection` wird weitgehend nicht unterstützt.
-    - ✅ `typeof(T).Name` und `nameof(...)` sind unterstützte Konstanten.
+    - ✅ `nameof(...)` ist eine unterstützte Konstante. `typeof(T).Name` lässt, wie jede Eigenschaft
+      eines `Type`, den Build mit EQ2004 fehlschlagen (*Seit 0.2.0-preview.64*, wo es undefined las):
+      schreiben Sie `nameof(T)`.
 
 3.  **Dateisystem**:
     - ❌ `System.IO` (`File`, `Directory`) in Code, der in den Browser gelangt, den Membern einer Komponente auf einer Seite mit oder ohne Zustand und jeder Klasse, die eine Seite erreicht, ist ein **Build-Fehler** (EQ2112): Der Browser hat kein Dateisystem, das er ihm geben könnte.

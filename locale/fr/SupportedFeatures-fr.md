@@ -146,7 +146,11 @@ prédicat, la troisième séquence d'un `Zip` comme un sélecteur de résultat, 
 
 ## 📦 Types .NET (BCL)
 
-Nous faisons correspondre les types .NET courants à leurs équivalents JavaScript.
+Nous faisons correspondre les types .NET courants à leurs équivalents JavaScript. Un membre que rien
+ne fait correspondre fait échouer le build avec EQ2004, qui le nomme, qu'il soit appelé ou lu : une
+propriété ou un champ comme `CultureInfo.CurrentCulture.Name`, `Environment.NewLine` ou le `Capacity`
+d'une liste sortait sous un nom que rien ne définit et lisait undefined dans le navigateur
+(*Depuis 0.2.0-preview.64*).
 
 ### Primitifs
 
@@ -295,7 +299,9 @@ Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le 
 
 2.  **Réflexion** :
     - ❌ `System.Reflection` n'est en grande partie pas pris en charge.
-    - ✅ `typeof(T).Name` et `nameof(...)` sont des constantes prises en charge.
+    - ✅ `nameof(...)` est une constante prise en charge. `typeof(T).Name`, comme toute propriété d'un
+      `Type`, fait échouer le build avec EQ2004 (*Depuis 0.2.0-preview.64*, où il lisait undefined) :
+      écrivez `nameof(T)`.
 
 3.  **Système de fichiers** :
     - ❌ `System.IO` (`File`, `Directory`) dans le code qui passe au navigateur, les membres d'un composant sur une page avec état ou sans état et chaque classe qu'une page atteint, est une **erreur de build** (EQ2112) : le navigateur n'a pas de système de fichiers à lui donner.

@@ -146,7 +146,10 @@ predicate, the third sequence of a `Zip` as a result selector, and a mean of lon
 
 ## 📦 .NET Types (BCL)
 
-We map common .NET types to their JavaScript equivalents.
+We map common .NET types to their JavaScript equivalents. A member nothing maps fails the build
+with EQ2004, naming it, whether it is called or read: a property or a field such as
+`CultureInfo.CurrentCulture.Name`, `Environment.NewLine` or a list's `Capacity` went out as a name
+nothing defines and read undefined in the browser (*Since 0.2.0-preview.64*).
 
 ### Primitives
 
@@ -294,7 +297,8 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 2.  **Reflection**:
     - ❌ `System.Reflection` is largely unsupported.
-    - ✅ `typeof(T).Name` and `nameof(...)` are supported constants.
+    - ✅ `nameof(...)` is a supported constant. `typeof(T).Name`, like any property of a `Type`, fails
+      the build with EQ2004 (*Since 0.2.0-preview.64*, where it read undefined): write `nameof(T)`.
 
 3.  **File System**:
     - ❌ `System.IO` (`File`, `Directory`) in code that crosses to the browser, a component's members on a stateful or a stateless page and every class a page reaches, is a **build error** (EQ2112): the browser has no file system to give it.

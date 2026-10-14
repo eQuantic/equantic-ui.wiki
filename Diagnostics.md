@@ -1,6 +1,6 @@
 # Diagnostics
 
-> 🌐 This page in: **English** · [Português](Diagnostics-pt-BR)
+> 🌐 This page in: **English** · [Português](Diagnostics-pt-BR) · [Español](Diagnostics-es) · [Français](Diagnostics-fr) · [Deutsch](Diagnostics-de)
 
 Every build error and warning eqc can print, with what it means and what to do about it. The
 codes are stable: they are what you search for, and what a suppression would name.

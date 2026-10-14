@@ -436,7 +436,7 @@ Das Verzeichnis `artifacts/packages`, das die `nuget.config` des Repositorys noc
 deklariert, ist NICHT Teil dieses Ablaufs: Nichts in einem Build aus dem Quellbaum schreibt dorthin
 oder liest daraus. Um eine Änderung über den ECHTEN Konsumentenweg zu prüfen (Pakete, `global.json`,
 Restore), nutzen Sie das Rezept für den lokalen Feed in
-[Build-Ablauf](BuildFlow-de#consuming-an-unreleased-sdk-from-local-packages).
+[Build-Ablauf](BuildFlow-de#ein-unveröffentlichtes-sdk-aus-lokalen-paketen-verbrauchen).
 
 **Vorteile:**
 

@@ -247,7 +247,7 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
 | **Asset-Verwaltung**    | `IRequireAssets`  | Dynamische Script-/Style-Injektion. |   ✅   |
 | **Server Actions**      | `[ServerAction]`  | Sicheres RPC vom Client zum Server. |   ✅   |
 | **Zusammengesetzte Komponenten** | entfällt | Semantische Muster für Unterkomponenten. |   ✅   |
-| **Gemeinsame Klassenbibliothek** | `ProjectReference` | Ein Typ eines referenzierten Projekts, den eine Seite verwendet, ist ein Modul des Bundles: eine statische Klasse, ein Record, eine Komponente und ihre Strings. Siehe [Build-Ablauf](BuildFlow-de#a-class-library-shared-by-a-solutions-projects) (*Seit 0.2.0-preview.62*). | ✅ |
+| **Gemeinsame Klassenbibliothek** | `ProjectReference` | Ein Typ eines referenzierten Projekts, den eine Seite verwendet, ist ein Modul des Bundles: eine statische Klasse, ein Record, eine Komponente und ihre Strings. Siehe [Build-Ablauf](BuildFlow-de#eine-klassenbibliothek-die-die-projekte-einer-lösung-teilen) (*Seit 0.2.0-preview.62*). | ✅ |
 
 ---
 

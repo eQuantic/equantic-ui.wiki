@@ -1,6 +1,6 @@
 # Visual Editor (VS Code)
 
-> 🌐 This page in: **English** · [Português](VisualEditor-pt-BR)
+> 🌐 This page in: **English** · [Português](VisualEditor-pt-BR) · [Español](VisualEditor-es) · [Français](VisualEditor-fr) · [Deutsch](VisualEditor-de)
 
 A first-party VS Code extension that turns the SDK into a **visual** development environment: a
 screen renders beside the file that produces it, from the buffer you are typing in, every rendered

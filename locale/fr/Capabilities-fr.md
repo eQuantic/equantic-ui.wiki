@@ -95,7 +95,7 @@ mouvement s'arrête. Sur un serveur il n'y a pas de frames, donc s'abonner réus
 jamais.
 
 **La plupart des mouvements n'ont besoin de rien de tout cela.** Un changement de style glisse tout
-seul désormais (voir [Photon](Photon-fr#motion-that-means-what-it-says)) ; le ticker est pour ce
+seul désormais (voir [Photon](Photon-fr#un-mouvement-qui-veut-dire-ce-quil-dit)) ; le ticker est pour ce
 qu'un style ne peut pas exprimer : de la physique, une simulation, une géométrie recalculée à chaque
 frame à partir de données qui ne s'arrêtent jamais.
 
@@ -106,7 +106,7 @@ frame à partir de données qui ne s'arrêtent jamais.
 Le `acme://activate?key=…` d'un e-mail de licence, un lien de retour depuis une connexion dans le
 navigateur, une collègue qui colle un lien vers un écran. Déclarer le schéma, c'est
 `builder.Bundle.UrlScheme("acme")` (voir
-[Photon](Photon-fr#saying-what-the-system-reads-about-your-app)) ; `IDeepLinks`, c'est l'application
+[Photon](Photon-fr#dire-ce-que-le-système-lit-de-votre-app)) ; `IDeepLinks`, c'est l'application
 qui LIT ce avec quoi elle a été ouverte. Sans les deux moitiés un lien profond ouvre l'application à
 sa porte d'entrée et laisse tomber ce qu'il portait, ce qui pour la personne qui a cliqué ressemble
 exactement à un lien cassé.

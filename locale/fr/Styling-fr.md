@@ -55,7 +55,7 @@ constructeur. Le code côté navigateur d'un composant l'écrit toujours comme d
 `Brand.WithOpacity(0.8f)`, `a.MidpointWith(b)`, `new Color(…)`, `default(Color)`, `$"{color}"`, et un
 groupe de méthodes tel que `Func<float, Color> fade = Brand.WithOpacity`. eqc abaisse chacun vers la
 `Color` du runtime, et le texte est le texte de record qu'écrit .NET,
-`Color { R = 248, G = 113, B = 113, A = 204 }`.
+`Color { R = 248, G = 113, B = 113, A = 204 }`. Un trou d'interpolation aligné, un avec un format et `string.Format` écrivent le même texte, aligné, là où ils écrivaient `[object Object]`, et un `Curve` aussi (*Depuis 0.2.0-preview.64*).
 
 Avant la 0.2.0-preview.60 ceux-ci se rendaient sur le serveur et levaient dans le navigateur dès que
 la page s'hydratait (`withOpacity is not a function`), et un type propre à l'application nommé

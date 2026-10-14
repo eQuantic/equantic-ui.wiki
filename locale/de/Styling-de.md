@@ -54,7 +54,7 @@ browserseitige Code einer Komponente schreibt sie weiterhin als C#: `Brand.WithO
 `a.MidpointWith(b)`, `new Color(…)`, `default(Color)`, `$"{color}"` und eine Methodengruppe wie
 `Func<float, Color> fade = Brand.WithOpacity`. eqc senkt jede davon auf die `Color` der Runtime ab,
 und der Text ist der Record-Text, den .NET schreibt,
-`Color { R = 248, G = 113, B = 113, A = 204 }`.
+`Color { R = 248, G = 113, B = 113, A = 204 }`. Ein ausgerichtetes Interpolationsloch, eines mit Format und `string.Format` schreiben denselben Text, ausgerichtet, wo sie `[object Object]` schrieben, und ein `Curve` ebenso (*Seit 0.2.0-preview.64*).
 
 Vor 0.2.0-preview.60 rendeten diese auf dem Server und warfen im Browser, sobald die Seite hydrierte
 (`withOpacity is not a function`), und ein eigener Typ der Anwendung mit dem Namen `Color` wurde als

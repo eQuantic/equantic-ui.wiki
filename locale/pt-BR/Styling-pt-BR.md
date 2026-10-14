@@ -51,7 +51,7 @@ design system gerado e um payload de hidratação criam um sem construtor. O có
 roda no browser continua escrevendo em C#: `Brand.WithOpacity(0.8f)`, `a.MidpointWith(b)`,
 `new Color(…)`, `default(Color)`, `$"{color}"`, e um grupo de método como
 `Func<float, Color> fade = Brand.WithOpacity`. O eqc traduz cada um para o `Color` do runtime, e o
-texto é o texto de record que o .NET escreve, `Color { R = 248, G = 113, B = 113, A = 204 }`.
+texto é o texto de record que o .NET escreve, `Color { R = 248, G = 113, B = 113, A = 204 }`. Um buraco de interpolação alinhado, um com formato e o `string.Format` escrevem o mesmo texto, com o alinhamento, onde escreviam `[object Object]`, e um `Curve` também (*Desde 0.2.0-preview.64*).
 
 Antes da 0.2.0-preview.60 isso renderizava no servidor e quebrava no browser depois da hidratação
 (`withOpacity is not a function`), e um tipo do próprio app chamado `Color` era construído como o do

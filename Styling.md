@@ -47,7 +47,7 @@ generated design system and a hydration payload all make one without a construct
 browser-side code still writes it as C#: `Brand.WithOpacity(0.8f)`, `a.MidpointWith(b)`,
 `new Color(…)`, `default(Color)`, `$"{color}"`, and a method group such as
 `Func<float, Color> fade = Brand.WithOpacity`. eqc lowers each one to the runtime's `Color`, and the
-text is the record text .NET writes, `Color { R = 248, G = 113, B = 113, A = 204 }`.
+text is the record text .NET writes, `Color { R = 248, G = 113, B = 113, A = 204 }`. An aligned hole, a hole with a format and `string.Format` write the same text, padded, where they wrote `[object Object]`, and so does a `Curve` (*Since 0.2.0-preview.64*).
 
 Before 0.2.0-preview.60 these rendered on the server and threw in the browser once the page
 hydrated (`withOpacity is not a function`), and an app's own type named `Color` was built as the

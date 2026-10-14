@@ -55,7 +55,7 @@ el design system generado y un payload de hidratación lo construyen todos sin u
 código del lado del navegador de un componente sigue escribiéndolo como C#: `Brand.WithOpacity(0.8f)`,
 `a.MidpointWith(b)`, `new Color(…)`, `default(Color)`, `$"{color}"`, y un grupo de métodos como
 `Func<float, Color> fade = Brand.WithOpacity`. eqc baja cada uno al `Color` del runtime, y el texto es
-el texto de record que escribe .NET, `Color { R = 248, G = 113, B = 113, A = 204 }`.
+el texto de record que escribe .NET, `Color { R = 248, G = 113, B = 113, A = 204 }`. Un hueco de interpolación alineado, uno con formato y `string.Format` escriben el mismo texto, alineado, donde escribían `[object Object]`, y un `Curve` también (*Desde 0.2.0-preview.64*).
 
 Antes de la 0.2.0-preview.60 estos se renderizaban en el servidor y lanzaban en el navegador una vez
 que la página hidrataba (`withOpacity is not a function`), y un tipo propio de la aplicación llamado

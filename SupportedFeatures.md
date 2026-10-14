@@ -98,7 +98,7 @@ anonymous object and a tuple by their members, an array they hold by reference, 
 `Equals` where it or a subclass overrides one and by reference otherwise. That holds for `Join` and
 `GroupJoin` by their key, `Distinct`, `Union`, `Intersect` and `Except` by their element, `DistinctBy`,
 `UnionBy`, `IntersectBy` and `ExceptBy` by their key, and `GroupBy`, `ToLookup` and a lookup's indexer
-by their key, a NaN key equal to itself. A join by a composite key (`new { x.K }` or `(x.K, 0)`) matched
+by their key, a NaN key equal to itself, and a null key matches nothing in `Join` and `GroupJoin`, as .NET skips it. A join by a composite key (`new { x.K }` or `(x.K, 0)`) matched
 nothing, `Union`, `Intersect` and `Except` kept every anonymous object, tuple, record, decimal and date, a class's own
 `Equals` was never asked, two records holding different arrays of the same items were one to
 `Distinct`, and `GroupBy` made each NaN a group of its own, before 0.2.0-preview.64

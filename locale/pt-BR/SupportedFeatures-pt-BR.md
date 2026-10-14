@@ -99,7 +99,7 @@ decimal e uma data por valor, um objeto anônimo e uma tupla pelos seus membros,
 guardem por referência, e uma classe pelo seu próprio `Equals` quando ela ou uma subclasse o sobrescreve,
 e por referência nos outros casos. Isso vale para `Join` e `GroupJoin` pela chave, `Distinct`, `Union`,
 `Intersect` e `Except` pelo elemento, `DistinctBy`, `UnionBy`, `IntersectBy` e `ExceptBy` pela chave, e
-`GroupBy`, `ToLookup` e o indexador de um lookup pela chave, com uma chave NaN igual a si mesma. Um join
+`GroupBy`, `ToLookup` e o indexador de um lookup pela chave, com uma chave NaN igual a si mesma, e uma chave nula não casa nada em `Join` e `GroupJoin`, como o .NET a pula. Um join
 por uma chave composta (`new { x.K }` ou `(x.K, 0)`) não casava nada, `Union`, `Intersect` e `Except`
 guardavam todo objeto anônimo, tupla, record, decimal e data, o `Equals` de uma classe nunca era
 consultado, dois records com arrays diferentes dos mesmos itens eram um só para o `Distinct`, e o

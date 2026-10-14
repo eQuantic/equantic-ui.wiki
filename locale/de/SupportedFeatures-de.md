@@ -99,7 +99,7 @@ ein Array, das sie halten, nach Referenz, und eine Klasse nach ihrem eigenen `Eq
 eine Unterklasse es überschreibt, sonst nach Referenz. Das gilt für `Join` und `GroupJoin` nach ihrem
 Schlüssel, `Distinct`, `Union`, `Intersect` und `Except` nach ihrem Element, `DistinctBy`, `UnionBy`,
 `IntersectBy` und `ExceptBy` nach ihrem Schlüssel, und `GroupBy`, `ToLookup` und den Indexer eines
-Lookups nach ihrem Schlüssel, ein NaN-Schlüssel gleich sich selbst. Ein Join nach einem zusammengesetzten
+Lookups nach ihrem Schlüssel, ein NaN-Schlüssel gleich sich selbst, und ein Null-Schlüssel findet in `Join` und `GroupJoin` nichts, da .NET ihn überspringt. Ein Join nach einem zusammengesetzten
 Schlüssel (`new { x.K }` oder `(x.K, 0)`) fand nichts, `Union`, `Intersect` und `Except` behielten jedes anonyme
 Objekt, Tupel, jeden Record, jede Dezimalzahl und jedes Datum, das `Equals` einer Klasse wurde nie
 gefragt, zwei Records mit verschiedenen Arrays derselben Elemente waren für `Distinct` einer, und

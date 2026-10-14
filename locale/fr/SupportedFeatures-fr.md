@@ -98,7 +98,7 @@ et une date par valeur, un objet anonyme et un tuple par leurs membres, un table
 référence, et une classe par son propre `Equals` quand elle ou une sous-classe le redéfinit, et par
 référence sinon. Cela vaut pour `Join` et `GroupJoin` par leur clé, `Distinct`, `Union`, `Intersect` et
 `Except` par leur élément, `DistinctBy`, `UnionBy`, `IntersectBy` et `ExceptBy` par leur clé, et
-`GroupBy`, `ToLookup` et l'indexeur d'un lookup par leur clé, une clé NaN égale à elle-même. Une jointure
+`GroupBy`, `ToLookup` et l'indexeur d'un lookup par leur clé, une clé NaN égale à elle-même, et une clé nulle n'apparie rien dans `Join` et `GroupJoin`, comme .NET l'ignore. Une jointure
 par une clé composée (`new { x.K }` ou `(x.K, 0)`) n'appariait rien, `Union`, `Intersect` et `Except` gardaient
 chaque objet anonyme, tuple, record, décimal et date, le `Equals` d'une classe n'était jamais consulté,
 deux records tenant des tableaux différents des mêmes éléments n'en faisaient qu'un pour `Distinct`, et

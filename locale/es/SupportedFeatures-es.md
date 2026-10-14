@@ -98,8 +98,7 @@ record, una struct, un decimal y una fecha por valor, un objeto anónimo y una t
 array que guarden por referencia, y una clase por su propio `Equals` cuando ella o una subclase lo
 sobrescribe, y por referencia en los demás casos. Eso vale para `Join` y `GroupJoin` por su clave,
 `Distinct`, `Union`, `Intersect` y `Except` por su elemento, `DistinctBy`, `UnionBy`, `IntersectBy` y
-`ExceptBy` por su clave, y `GroupBy`, `ToLookup` y el indexador de un lookup por su clave, con una clave
-NaN igual a sí misma. Un join por una clave compuesta (`new { x.K }` o `(x.K, 0)`) no emparejaba nada,
+`ExceptBy` por su clave, y `GroupBy`, `ToLookup` y el indexador de un lookup por su clave, con una clave NaN igual a sí misma, y una clave nula no empareja nada en `Join` y `GroupJoin`, como .NET la omite. Un join por una clave compuesta (`new { x.K }` o `(x.K, 0)`) no emparejaba nada,
 `Union`, `Intersect` y `Except` guardaban todo objeto anónimo, tupla, record, decimal y fecha, el `Equals`
 de una clase nunca se consultaba, dos records con arrays distintos de los mismos elementos eran uno para
 `Distinct`, y `GroupBy` hacía de cada NaN un grupo propio, antes de 0.2.0-preview.64

@@ -1,0 +1,926 @@
+# Integración con el servidor
+
+> 🌐 Esta página en: [English](ServerIntegration) · [Português](ServerIntegration-pt-BR) · **Español** · [Français](ServerIntegration-fr) · [Deutsch](ServerIntegration-de)
+
+eQuantic.UI se integra con ASP.NET Core por una API fluida para el registro de servicios, la configuración de middleware y la personalización del shell de HTML.
+
+## Inicio rápido
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddUI(options =>
+{
+    options.ScanAssembly(typeof(Program).Assembly)
+           .WithSsr()
+           .UseTheme(PhotonTheme.Instance)  // Tema de escritura única
+           .UseChartJs()               // Gráficos
+           .UseApexCharts()            // Gráficos
+           .ConfigureHtmlShell(shell =>
+           {
+               shell.SetTitle("My App")
+                    .SetHtmlClass("dark")
+                    .AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");
+           });
+});
+
+var app = builder.Build();
+
+app.UseStaticFiles();
+app.UseServerActions();                // Middleware de Server Actions
+app.MapUI();                           // Rutas SPA y endpoints de paquetes
+
+app.Run();
+```
+
+## AddUI
+
+`AddUI()` es el punto de entrada principal que registra todos los servicios base:
+
+```csharp
+builder.Services.AddUI(options => { ... });
+```
+
+**Lo que registra:**
+
+- `UIOptions` (singleton) - La configuración
+- `IServerActionRegistry` - Escanea ensamblados buscando métodos `[ServerAction]`
+- `IServerActionAuthorizationService` - Autorización para las server actions
+- `IServerRenderingService` - El motor de renderizado de SSR
+- `IAppTheme` - El tema de escritura única seleccionado (`UseTheme(...)`; PhotonTheme por defecto, ver [DesignSystem](DesignSystem-es))
+- `IComponentAssetProvider<T>` - Autoescaneado de los ensamblados (ver [Activos](Assets-es))
+- `IThemeController` - La mano de claro/oscuro durante el SSR (`UseInitialThemeMode(...)`); la propia del navegador toma el relevo en la hidratación
+- `IServerEvents` - Una capacidad que nunca conecta mientras el servidor renderiza; `UseServerEvents(...)` agrega los endpoints que usa la conexión de una página (ver [Eventos de servidor](ServerEvents-es))
+
+## UIOptions
+
+API de configuración fluida para el framework de UI.
+
+### ScanAssembly
+
+Escanea un ensamblado buscando componentes `[Page]`, métodos `[ServerAction]` e implementaciones de `IComponentAssetProvider<T>`.
+
+```csharp
+options.ScanAssembly(typeof(Program).Assembly);
+```
+
+Se pueden escanear varios ensamblados:
+
+```csharp
+options.ScanAssembly(typeof(Program).Assembly)
+       .ScanAssembly(typeof(SharedComponents).Assembly);
+```
+
+### WithSsr
+
+Activa o desactiva el renderizado del lado del servidor globalmente. Por defecto es `true`.
+
+```csharp
+options.WithSsr();           // Activar (por defecto)
+options.WithSsr(false);      // Desactivar
+```
+
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="WithSsr" -->
+
+### UseInitialThemeMode
+
+El modo claro u oscuro en el que renderiza el **servidor**, que es lo que el navegador pinta antes de
+que corra cualquier JavaScript. `Light` salvo que se fije.
+
+```csharp
+options.UseInitialThemeMode(ThemeMode.Dark);
+```
+
+Es un VALOR POR DEFECTO, no un valor fijo: un visitante que ha cambiado el tema lleva una cookie
+(`eq-theme`), y esa gana. El controlador propio del navegador la escribe desde `document.cookie`, lo
+cual no cuesta nada y no necesita ida y vuelta por cada cambio, y el servidor la lee, que es toda la
+razón de que sea una cookie y no `localStorage`: el requisito no es «recordar» sino **decírselo al
+servidor**. Recordar en `localStorage` funciona perfectamente y el servidor no puede ver una palabra
+de ello, así que la página llegaría en el modo por defecto y se corregiría en la hidratación, que es
+el destello que esto quita.
+
+Un valor de cookie no reconocido se ignora en vez de confiarse: es texto provisto por el usuario, y
+esta pregunta tiene exactamente dos respuestas.
+
+*Desde **0.2.0-preview.11***  <!-- eq:since 0.2.0-preview.11 symbol="ThemeCookie.Resolve" -->
+
+### La cookie de tema es configurable, incluido apagarla
+
+```csharp
+options.UseThemeCookie(name: "acme-theme", days: 30);   // renombrar / acortar
+options.WithoutThemeCookie();                            // no escribir ninguna
+```
+
+Es UN solo ajuste porque las dos mitades deben coincidir: el controlador del navegador escribe esta
+cookie y el servidor la lee. Configúralos por separado y se separan, momento en el que el servidor lee
+un nombre que nadie escribe: la persistencia deja de funcionar mientras cada parte de ella sigue
+pareciendo correcta. El ajuste cruza al navegador en la configuración propia de la página
+precisamente por eso.
+
+Vale la pena renombrarla cuando dos apps de eQuantic comparten un dominio y no deberían heredar el
+tema de la otra, o cuando un sitio ya tiene una convención de cookies.
+
+**`WithoutThemeCookie()` y el consentimiento.** Si una cookie de preferencia necesita consentimiento
+bajo el RGPD o la LGPD depende de tu jurisdicción y de tu propia evaluación. El framework no toma esa
+decisión por ti, te da el interruptor. Con él apagado no se escribe nada y el cambio sigue
+funcionando: el modo se aplica a la página que está delante del visitante, simplemente no la
+sobrevive, así que cada visita empieza desde `UseInitialThemeMode` o desde el SO.
+
+Nota la cerca: esto es un interruptor de **tiempo de compilación**. Una app que quiera empezar a
+persistir en el momento en que un visitante acepta un banner necesita su propia mano en la escritura:
+el framework todavía no expone un gancho de consentimiento en tiempo de ejecución.
+
+Esto existe para que nada tenga que adivinar. Un componente que ofrece un cambio de tema resuelve
+`IThemeController`; en el navegador ese es el controlador que estampa `data-theme`, pero durante el
+SSR no hay navegador, y un componente que no resolvía nada tenía que asumir un modo, una suposición
+que decide el marcado que el lector ve primero, así que adivinar mal significa que la primera pintura
+es el tema equivocado y la hidratación lo corrige delante de él.
+
+> **Lo que el cambio LEE importa tanto como lo que escribe.** Un cambio pide al controlador el modo
+> actual y aplica el otro, así que un controlador que reporta el modo equivocado aplica el modo en el
+> que la página ya está: el primer clic no hace nada y el visitante hace clic dos veces. El
+> controlador del navegador lee por tanto, en orden: su propio estilo en línea (una elección viva),
+> luego el `color-scheme` **computado** (que es como llega un modo declarado por el servidor, como
+> una regla de hoja de estilos que nunca aparece en `element.style`), y luego el SO.
+> *Desde **0.2.0-preview.12***
+
+Aplicar un modo en el servidor es deliberadamente inerte, y el modo se lee **por petición** en vez de
+capturarse: el controlador es un **singleton**, así que un valor capturado entregaría la elección de
+un visitante a la primera pintura del siguiente.
+Una app que quiera memoria por petición (una cookie, un encabezado) registra su propio
+`IThemeController`, y este se registra con `TryAdd`, así que el tuyo gana.
+
+Páginas individuales pueden quedarse fuera:
+
+```csharp
+[Page("/interactive", DisableSsr = true)]
+public class InteractivePage : StatefulComponent { }
+```
+
+### WithAssetProvider\<T\>
+
+Registra explícitamente una implementación de `IComponentAssetProvider<T>`. Útil para proveedores de ensamblados externos no cubiertos por `ScanAssembly`.
+
+```csharp
+options.WithAssetProvider<ChartJsAssetProvider>();
+```
+
+Ver [Activos](Assets-es) para los detalles del sistema de proveedores de activos.
+
+### ConfigureHtmlShell
+
+Configura la plantilla de HTML que envuelve todas las páginas.
+
+```csharp
+options.ConfigureHtmlShell(shell =>
+{
+    shell.SetTitle("My App")
+         .SetHtmlClass("dark")
+         .SetBaseStyles("body { margin: 0; }")
+         .AddHeadTag("<link rel=\"icon\" href=\"/favicon.ico\">")
+         .AddHeadTag("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
+});
+```
+
+### El encabezado de procedencia
+
+*Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
+
+Toda respuesta que la app envía (páginas, Server Actions, bundles estáticos, incluso el 404) lleva
+`x-powered-by: eQuantic.UI`. Se instala solo: `AddUI` registra un filtro de arranque, así que ningún
+Program.cs lo menciona. El valor es el nombre y nada más (una versión en un encabezado de respuesta es
+un regalo para los escáneres de vulnerabilidades), y nunca sobrescribe un `x-powered-by` que algo más
+ya haya puesto.
+
+```csharp
+// Para la app cuya lista de endurecimiento marca cualquier x-powered-by:
+options.WithoutPoweredByHeader();
+```
+
+### Propiedades
+
+| Propiedad          | Tipo               | Por defecto | Descripción                                        |
+| ------------------ | ------------------ | ------- | ------------------------------------------------------- |
+| `EnableSsr`        | `bool`             | `true`  | Interruptor global de SSR                               |
+| `HtmlShell`        | `HtmlShellOptions` | -       | Configuración de la plantilla de HTML                   |
+
+## HtmlShellOptions
+
+| Método                  | Descripción                                |
+| ----------------------- | ------------------------------------------ |
+| `SetTitle(string)`      | El `<title>` de la página                  |
+| `SetHtmlClass(string)`  | Clase en el elemento `<html>` (p. ej. `"dark"`) |
+| `SetBaseStyles(string)` | Bloque `<style>` base                      |
+| `AddHeadTag(string)`    | Etiqueta de HTML cruda inyectada en `<head>` |
+
+`SetBaseStyles` reemplaza solo los valores por defecto COSMÉTICOS. El invariante estructural (`#app`
+como marco determinado: `height: 100dvh; display: grid`, hijos con `min-height: 0`, el espejo web de
+la ventana nativa) lo emite la propia plantilla del shell, antes de los estilos de la app. Una página
+de APP (raíz con `Height = Fill`) obtiene exactamente un viewport y hace scroll internamente; una
+página de DOCUMENTO (raíz de altura automática) desborda el marco y el body hace scroll como siempre
+lo hizo. Una app todavía puede sobrescribir la regla a propósito; no puede borrarla por accidente.
+
+## MapPage: una ruta declarada al lado de cualquier otro endpoint
+
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="public static IEndpointRouteBuilder MapPage<TPage>" -->
+
+```csharp
+app.MapPage<HomePage>("/");
+app.MapPage<DocPage>("/docs/{slug}", title: "Docs");
+```
+
+El atributo `[Page("/route")]` se queda, y para una página cuya ruta es parte de lo que ES (un 404, un
+login) sigue siendo la mejor respuesta. `MapPage<T>` es para el resto: rutas que una app quiere leer
+en un solo lugar, rutas que difieren entre hosts, una página montada en una ruta que su propio archivo
+no tiene por qué conocer. Es además la **única** manera de enrutar una página de un ensamblado que no
+es tuyo.
+
+Declárala donde se declara cualquier otro endpoint, antes de `app.Run()`. La ruta se registra en los
+tres lugares en los que una ruta tiene que existir (la tabla de endpoints, el índice de páginas del
+SSR y la tabla del cliente para la navegación SPA) así que nada más abajo puede distinguir las dos
+maneras de declarar una ruta. Una ruta que solo se registra a medias es peor que ninguna: la página
+sirve, y luego el primer enlace del lado del cliente hacia ella recarga el documento entero sin razón
+visible.
+
+Un tipo que no es un componente lanza al arrancar nombrándose a sí mismo, en vez de en la primera
+petición a una ruta que nadie puede servir.
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="Task<ServerRenderResult> RenderPageAsync(Type pageType" src="src/eQuantic.UI.Server" -->
+
+Una ruta renderiza su página por el TIPO de la página, como sea que la ruta se declarara, así que dos
+páginas con un mismo nombre en dos namespaces responden cada una en su propia ruta: el `Dashboard` de
+la app y uno que enruta una biblioteca, digamos. El servidor guardaba sus páginas por su nombre
+simple, y la página registrada en último lugar respondía en las dos rutas, sin error. Dentro de un
+proyecto la compilación sigue rechazando dos tipos de un nombre (EQ1005), ya que cada uno se vuelve un
+módulo nombrado por él.
+
+## Una página responde a HEAD como responde a GET
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="MapGetAndHead" src="src/eQuantic.UI.Server" -->
+
+Toda ruta de página, un `[Page]` o un `MapPage<T>`, y los módulos bajo `/_equantic/` responden a un
+HEAD como responden a un GET: el mismo estado y los mismos encabezados, y sin cuerpo (RFC 9110,
+sección 9.3.2). Un HEAD solía caer al camino de reserva y responder 404, así que un monitor de
+disponibilidad, un verificador de enlaces o un rastreador que pregunta con HEAD leía toda página como
+faltante.
+
+## Una página se construye con los servicios de la PETICIÓN
+
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="CreateComponentInstance(Type componentType, IServiceProvider services)" -->
+
+```csharp
+builder.Services.AddScoped<IOrders, Orders>();   // un DbContext, una unidad de trabajo, el tenant actual
+
+public sealed class OrdersPage(IOrders orders) : StatelessComponent { … }
+```
+
+Las páginas y las server actions se construyen desde `context.RequestServices`. Esto es un arreglo, no
+una función: las dos se construían desde el contenedor raíz de la aplicación, y .NET se niega a
+entregar un servicio con ámbito desde la raíz por diseño, porque un servicio con ámbito resuelto allí
+sobrevive a la petición y queda compartido por todas las siguientes.
+
+El camino de las server actions es donde más dolía, ya que es precisamente donde viven las cosas con
+ámbito. Salía a la superficie como un 500 que decía *«An error occurred while processing the
+request.»*
+
+> Invisible hasta que se le pide al contenedor que compruebe: un contenedor construido con las
+> opciones por defecto entrega servicios con ámbito desde la raíz con toda tranquilidad, y ASP.NET
+> Core solo valida en Development.
+
+Una página cuyo propio constructor lanza ahora lo dice. Ese fallo solía tragarse y la página se
+reconstruía en silencio sin nada inyectado: renderizaba su estado vacío como si no hubiera pedido
+nada, la dependencia era nula, y la excepción que lo explicaba se había ido.
+
+## Middleware
+
+### UseServerActions
+
+Registra el middleware de Server Actions para manejar llamadas RPC desde el navegador.
+
+```csharp
+app.UseServerActions();
+```
+
+Las Server Actions son métodos marcados con `[ServerAction]` que se ejecutan en el servidor y devuelven resultados al cliente:
+
+```csharp
+[ServerAction]
+public async Task<List<Todo>> LoadTodos()
+{
+    using var db = new AppDbContext();
+    return await db.Todos.ToListAsync();
+}
+```
+
+### MapUI
+
+Mapea el enrutamiento SPA: toda ruta `[Page]` obtiene un endpoint, y un camino de reserva sirve el
+shell de HTML para todo lo demás.
+
+```csharp
+app.MapUI();
+```
+
+En el cliente, la navegación es un router SPA completo: navegación sin recarga, parámetros de ruta
+tipados, layout persistente por reconciliación al navegar, guardas, prefetch y restauración del
+scroll, verificado de extremo a extremo por la suite de Playwright.
+
+El camino de reserva responde a una ruta desconocida con un **HTTP 404 de verdad**, nunca con un 200
+que solo lo parezca, así que los rastreadores y los monitores se enteran de la verdad. Lo que se
+renderiza con ese estado:
+
+- **La página 404 propia de la app, cuando se declara una.** Enruta una página ordinaria de escritura
+  única en `"/404"` y se vuelve la página de no encontrado: con SSR y montada en el cliente para toda
+  URL desconocida, con el tema de la app, transpilada al bundle propio de la app como cualquier
+  página:
+
+  ```csharp
+  [Page("/404", Title = "Not found | My App")]
+  public sealed class NotFoundScreen : StatelessComponent
+  {
+      public override VisualNode Build(ComponentContext context) => /* cualquier página */;
+  }
+  ```
+
+  Una página enrutada en `"/500"` se registra del mismo modo: en producción, cuando el SSR de la
+  página pedida falla, esa página se renderiza con estado 500.
+
+- **Una incorporada con estilo, si no.** El runtime pinta una página de no encontrado mínima y
+  consciente del tema (tokens por `var(--eq-color-*)`, reserva de claro u oscuro del SO cuando la app
+  no seleccionó tema). El mismo renderizador compartido respalda la página de error de arranque y la
+  pantalla de bienvenida sin páginas, y ninguna de ellas depende de que exista ninguna hoja de
+  estilos.
+
+Navegar directo a `/404` da con una página mapeada y responde 200; solo el camino de reserva habla
+404.
+
+### RegisterServices / RegisterEndpoints
+
+La costura por la que un PAQUETE extiende la app, que es cómo están hechos `UseChartJs()` y
+compañía, en vez de algo que una app llame normalmente:
+
+```csharp
+options.RegisterServices(services => services.AddSingleton<IMyThing, MyThing>());
+options.RegisterEndpoints(endpoints => endpoints.MapGet("/_mine/thing.js", …));
+```
+
+El primero corre dentro de `AddUI()`, el segundo dentro de `MapUI()`, así que un paquete entrega un
+método de extensión y una app gana tanto sus servicios como sus rutas de una sola línea.
+
+### Los estilos y los iconos no necesitan registro
+
+No hay `UseTailwind()` ni `UseLucideIcons()`. Los dos fueron reales una vez y se han ido, y la razón
+vale conocerla en vez de adivinarla:
+
+- **Los estilos** son un solo motor ahora: C# tipado bajado a clases atómicas deduplicadas, descrito
+  en [Estilos](Styling-es). No se registra nada y no se trae ninguna hoja de estilos de utilidades.
+  Cualquier CSS externo que traigas es asunto de tu propia compilación.
+- **Los iconos** son catálogos, no proveedores: nombras el glifo (`Glyph(LucideIcons.Search)`) y el
+  compilador incorpora ese. No hay registro al que agregar ni nombre que resolver en tiempo de
+  ejecución. Ver [Iconos](Icons-es).
+
+### UseServerEvents
+
+Deja que un componente oiga lo que el servidor publica en un topic tipado, por una conexión por
+página, y dice quién puede oír cada topic. `MapUI()` mapea los endpoints. Ver
+[Eventos de servidor](ServerEvents-es).
+
+```csharp
+builder.Services.AddUI(options =>
+{
+    options.UseServerEvents(events => events
+        .Topic("prices", rule => rule.AllowAnonymous())
+        .Topic("room:{roomId}", rule => rule.RequireAuthorization("RoomMember")));
+});
+```
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="UseServerEvents" src="src/eQuantic.UI.Server" -->
+
+### UseChartJs / UseApexCharts
+
+Activa los servicios y los endpoints de scripts de CDN para las bibliotecas de gráficos.
+
+```csharp
+builder.Services.AddUI(options =>
+{
+    options.UseChartJs()
+           .UseApexCharts();
+});
+```
+
+## Recarga en caliente (web)
+
+Activa en Development y bajo `dotnet watch`, sea cual sea el entorno (una app ejecutada sin perfil de
+lanzamiento es una de Producción); `options.HotReload` puesto en `true` o `false` decide en su lugar.
+El servidor vigila los `*.cs` de la app, vuelve a ejecutar el target propio de eqc del SDK al guardar,
+y le dice a todo navegador conectado que refresque por SSE (`/_equantic/hmr`). Una página escucha
+exactamente cuando su servidor transmite: el servidor lo dice en la configuración de la página. ~5 s
+de guardar a píxeles con un MSBuild caliente.
+
+Comportamientos que hacen fiable el circuito:
+
+- Una recarga disparada por la recarga en caliente **MONTA** (renderiza del lado del cliente con el
+  código nuevo) en vez de hidratar, porque el SSR todavía viene del ensamblado en ejecución del
+  servidor, así que adoptar el DOM viejo mostraría los píxeles viejos.
+- La página conserva su estado: los campos que su C# declara cruzan la recarga y alcanzan la página
+  nueva antes de que construya, cada uno exactamente como el tipo que era a toda profundidad (un
+  `long` en una lista, las claves y los valores de un diccionario, un `Point`, los almacenes propios
+  de un record), reconstruido como se reconstruye el estado del servidor, y solo en un campo que la
+  página nueva sigue tipando igual. La carga del servidor para la página nunca escribe sobre un campo
+  que la recarga decidió. Un campo que la edición quitó se deja atrás, y uno que agregó conserva su
+  inicializador. Lo mismo un campo que la recarga no puede devolver exacto: uno que guarda un NaN o un
+  cero negativo, un controlador o un servicio, un diccionario ordenado, una lista de records propios
+  de la app, o un tipo que la edición cambió. Una página que hace prefetch declara los tipos de sus
+  campos al navegador; en cualquier otra página un `long`, una fecha, un diccionario o un record cruza
+  a un campo cuyo inicializador está vacío o es nulo solo donde la página lo declara, ya que nada más
+  dice que el código editado todavía lo espera.
+- El canal SSE envía un comentario `: ping` cada 20 s para que los proxies que cortan por inactividad
+  y Kestrel mantengan viva la petición aparcada; la propia reconexión del `EventSource` del navegador
+  se encarga de las caídas pasajeras.
+- La recompilación lee sus tuberías de salida de forma concurrente y registra su duración.
+- eqc reescribe su salida en el sitio, y quita lo que dejó de escribir solo después de escribir el
+  resto, y `wwwroot/_equantic` se declara como salida de compilación (`DefaultItemExcludes`), lo cual
+  `dotnet watch` ignora: una recompilación ni deja a la página sin sus módulos ni agrega un archivo en
+  el que `dotnet watch` se detendría.
+- Detener la app detiene una recompilación todavía en curso y termina todo flujo, así que un reinicio
+  (el que `dotnet watch` hace después de una edición que la recarga en caliente no puede aplicar) ni
+  deja a eqc escribiendo al lado de la siguiente compilación ni espera a una pestaña abierta.
+
+Alcance: esta cadena refresca el CLIENTE, mientras que el C# propio del servidor (server actions,
+cuerpos de SSR) ejecuta el ensamblado cargado. Para las ediciones del lado del servidor, ejecuta bajo
+`dotnet watch run`: la recarga en caliente de .NET parchea el servidor en ejecución en proceso, y esta
+cadena sigue manejando la mitad del cliente.
+
+## La superposición de errores: una pila de C#, porque el desarrollador escribió C#
+
+Un error no atrapado en desarrollo levanta el modal al estilo de Next.js (mensaje, marco de código,
+pila de llamadas), excepto que la pila que muestra es **C#**: `Screens/PaymentsPage.cs:441`, con las
+líneas que fallan del archivo de C# renderizadas y resaltadas. Una pila de JS minificado es ruido de
+una máquina que el desarrollador nunca pidió conocer.
+
+Cómo funciona: el propio `.js.map` del bundle, que una compilación en Debug escribe, aterriza en el
+C#: archivo, línea, y el texto de la fuente mismo, incrustado en el mapa. Bun mapea el JavaScript solo
+hasta el intermedio de TS, así que eqc compone ese mapa con su propio `.ts.map` (de TypeScript a C#)
+mientras compila, en C#, sin nada instalado. Un mapa que eqc no pudo componer se queda como bun lo
+escribió, llevando al intermedio, y eqc lo reporta en el registro de la compilación; para ese caso el
+navegador da un segundo salto por el `.ts.map` que está al lado del intermedio, servido en desarrollo
+en `/_equantic/src-map/{name}` y devolviendo 404 en producción. Un marco que no mapea a ninguna parte
+se queda etiquetado `(js)`, y uno que alcanza solo el intermedio conserva su respuesta de TypeScript,
+porque una afirmación verdadera sobre dónde se detuvo el mapeo le gana a una línea de C# adivinada.
+
+La precisión es a nivel de SENTENCIA: el marco aterriza en la sentencia de C# que lanzó o que llamó,
+el bloque de una lambda incluido (ver [Depuración](Debug-es) para lo que todavía mapea a la sentencia
+que lo rodea).
+
+## Renderizado del lado del servidor (SSR)
+
+Cuando el SSR está activo, el framework:
+
+1. Encuentra el componente `[Page]` que coincide con la ruta
+2. Crea la instancia del componente (con soporte de DI)
+3. Reúne las dependencias de activos (ver [Activos](Assets-es))
+4. Reúne los metadatos de SEO (ver abajo)
+5. Renderiza el árbol de componentes a HTML
+6. Serializa el estado para la hidratación del lado del cliente
+7. Sirve la página de HTML completa
+
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IServerPrefetch" -->
+
+### Datos del servidor en el primer renderizado (`IServerPrefetch`)
+
+Una página declara los datos que necesita, la cadena de SSR **los espera antes de construir el
+árbol**, y los valores viajan al navegador para que la hidratación vea exactamente lo que el servidor
+renderizó. El marcado lleva números reales para los rastreadores, y el cliente nunca destella un
+estado vacío hacia uno lleno.
+
+```csharp
+public sealed class HomePage : StatelessComponent, IServerPrefetch
+{
+    private PackageStats _stats = PackageStats.Empty;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _stats = await services.GetRequiredService<IPackageStats>().LoadAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => new HeroSection(_stats);
+}
+```
+
+Tres cosas deciden si esto funciona:
+
+- **`[ServerOnly]`** mantiene la implementación fuera del bundle del cliente, así que puede usar toda
+  la superficie del servidor: `HttpClient`, EF, los servicios propios de la petición.
+  En una **clase** dice lo mismo del tipo entero, un servicio de compilación de Roslyn, un calentado
+  hospedado, un repositorio que vive en el proyecto web: no se emite módulo para él, así que sus
+  llamadas de solo servidor nunca llegan a EQ2004 (0.2.0-preview.46). Un componente, o una clase que el
+  código del cliente instancia, no debe llevarlo.
+- **Guarda un resultado donde la página lo lea.** Un campo, una propiedad automática y un parámetro de
+  constructor primario que el prefetch reescribe cruzan todos, cada uno bajo el nombre por el que lo
+  lee el código del navegador (abajo).
+- Corre **una vez por petición, antes del primer build**, que es lo que lo hace distinto de cargar en
+  un manejador y llamar a `SetState`.
+
+Los hosts nativos renderizan localmente y no hacen prefetch de nada: un shell de Photon carga los
+mismos datos antes de construir el árbol, como una llamada explícita.
+
+#### Qué cruza, y bajo qué nombre
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="HydratedMemberAttribute" src="src/eQuantic.UI.Primitives" -->
+
+La compilación anota lo que un componente que hace prefetch lleva al navegador. Un generador de código
+fuente, que el SDK agrega a toda app, lee cada componente como el C# lo declara y escribe un
+**manifiesto de hidratación** en el ensamblado propio de la app: una entrada por valor, nombrando el
+miembro como el C# lo declara. El servidor escribe la carga solo desde esas entradas, y eqc escribe la
+adopción del gemelo desde esas mismas, así que cada valor cruza bajo el nombre con el que el gemelo lo
+declara, y las dos mitades no pueden discrepar.
+
+```csharp
+public sealed class StatsPage : StatelessComponent, IServerPrefetch
+{
+    public long Downloads { get; private set; }
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => Downloads = await services.GetRequiredService<IPackageStats>().CountAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [Text($"{Downloads} downloads"), Quote("acme")]);
+}
+
+public sealed class Quote(string symbol) : StatelessComponent, IServerPrefetch
+{
+    [ServerOnly]
+    public Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        symbol = symbol.ToUpperInvariant();
+        return Task.CompletedTask;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text(symbol);
+}
+```
+
+`Downloads` cruza como `downloads`, y `symbol` como `symbol`, a un `Quote` que el navegador construye
+con `"acme"` exactamente como lo hizo el servidor: lo que dibuja después de la hidratación es `ACME`,
+el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia que el navegador
+resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
+navegador la computa otra vez desde los valores que sí cruzaron.
+
+Antes de 0.2.0-preview.60 solo cruzaba un campo. El servidor nombraba una propiedad automática por el
+campo que el compilador de C# sintetiza para ella, y un parámetro capturado por su almacenamiento,
+nombres que ningún gemelo declara: los dos valores dibujaban en el servidor y el primer build del
+navegador dibujaba sus valores por defecto, lo cual se veía después de una navegación del cliente o en
+el primer re-renderizado. Una página que movió sus resultados a campos para esquivar eso puede
+devolverlos.
+
+#### Todo campo es público
+
+*Desde **0.2.0-preview.43***  <!-- eq:since 0.2.0-preview.43 symbol="IsDependency" src="src/eQuantic.UI.Server" -->
+
+La carga se escribe en el HTML servido. Un valor que un prefetch guarda es legible por cualquiera que
+vea el código fuente de la página: deja de ser «datos del servidor» en el momento en que aterriza en
+un campo.
+
+Carga lo que la página **muestra**, y nada más. El token de acceso usado para traer, la cadena de
+conexión detrás de la consulta, el id interno que solo necesitabas mientras cargabas: ninguno de esos
+pertenece a un campo.
+
+Un secreto no pertenece a ninguno de los dos lugares. Un `[ServerAction]` corre en el servidor y puede
+**usar** uno, leer un token, abrir una conexión, llamar a una API con él, pero su valor de retorno se
+serializa al navegador exactamente como un campo, así que devuelve la **respuesta** y nunca el secreto
+que la produjo. La regla es la misma en los dos lados: lo que cruza es lo que la página puede mostrar.
+
+Lo que **no** viaja es una **dependencia**: un campo cuyo tipo es una interfaz de fuera de `System`,
+que el cliente resuelve por sí mismo, la misma regla que el compilador aplica cuando decide que un
+parámetro de constructor es una capacidad y no un valor. La exclusión de `System` es deliberada y no un
+detalle: `IReadOnlyList<T>` es cómo un componente *recibe* sus elementos, así que saltarse toda interfaz
+borraría estado en vez de proteger nada.
+
+Todo lo demás que **se puede escribir** viaja, incluida una `string` que nadie quiso publicar, salvo un
+servicio que el contenedor entrega a una página, que cruza como lo que la página lee de él (abajo). Un
+delegado y un valor que no logra serializarse se dejan fuera, pero lee eso como lo que es, una regla de
+robustez para que un campo malo no pueda vaciar la carga entera. **No** es una protección: nunca
+confíes en que un valor no sea serializable para mantenerlo fuera de la página.
+
+#### Un servicio cruza como lo que la página lee de él
+
+*Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="ServerValueEscapes" src="src/eQuantic.UI.Generators" -->
+
+Una página se construye con los servicios de la petición, y el navegador la construye sin ninguno: el
+router construye una página sin argumentos. Así que un servicio que el contenedor entrega a una página
+como **clase** nunca cruza entero. Cruza como lo que lee de él el código del lado del navegador de la
+página: si es nulo, y los miembros que lee, hasta un escalar (un número, una cadena, una fecha, un
+enum, un GUID) o hasta una lista, un diccionario, un conjunto, un conjunto ordenado, una cola, una
+pila o una lista enlazada de escalares, que cruzan enteros y llegan como las colecciones propias del
+navegador. Un struct y un par se leen miembro por miembro también, ya que lo que el serializador del
+servidor escribe de uno no es lo que lee el código del navegador. Uno ordenado llega en el orden de su
+tipo de elemento, como lo ordena el comparador por defecto de .NET: una cadena en la cultura actual, un
+decimal o una fecha por su valor. Y un conjunto o un diccionario que la copia del navegador respondería
+distinto no cruza: uno que lleva un comparador propio (un conjunto que ignora mayúsculas, leído por un
+`ReadOnlyDictionary` o desde un `ImmutableHashSet` también), uno ordenado por cualquier comparador que
+no sea el por defecto de su tipo de elemento, y un conjunto de una clase propia tuya, cuya igualdad
+nada puede leer. El servidor deja esa lectura fuera, conserva el resto del valor, y lo registra.
+
+```csharp
+[Page("/login")]
+public sealed class LoginPage(SiteIdentity? identity) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Link(identity is null ? "/signin" : "/account",
+            Text(identity is null ? "Sign in" : $"Signed in as {identity.DisplayName}"));
+}
+```
+
+`identity` cruza como `{ "displayName": "Ada" }`, o como `null`: el navegador dibuja la rama que
+dibujó el servidor, y el `Authority` de la identidad, que la página nunca lee, no está en ninguna
+parte del HTML. La compilación sigue el valor por una prueba de nulidad, una lectura de miembro, un
+patrón, una variable local, un campo en el que la página lo guarda, un miembro que lo devuelve, y un
+componente o un método de la app que lo recibe, cuyas lecturas se suman a las de la página. Lee solo
+los miembros que el navegador ejecuta, así que un valor que solo `PrefetchAsync` u otro miembro
+`[ServerOnly]` lee no cruza en absoluto.
+
+Cualquier otro uso rompe la compilación con [EQ2114](Diagnostics-es), nombrando la página, el valor y
+la expresión: un método llamado sobre él, el valor pasado donde la compilación no tiene fuente,
+convertido a texto, comparado, enumerado, guardado en una colección, leído por un miembro que un tipo
+de .NET declara sobre un valor que no cruza entero (el `Count` de una lista o de un conjunto de
+objetos, el `Value` de un par, que el navegador responde desde su propia forma del tipo), leído por un
+tipo cuyo miembro de ese nombre el propio tipo del valor oculta (`new`), o leído mientras la página se
+construye, antes de que el navegador lo tenga. Decide en el servidor, en `PrefetchAsync` o en un
+miembro `[ServerOnly]`, y guarda el resultado en un campo; o llama a un `[ServerAction]` cuando el
+estado del navegador es una entrada.
+
+El contenedor tiene la última palabra también. Un valor escrito entero que él entrega como servicio,
+registrado como su propio tipo o como una interfaz o un tipo base del que el tipo del valor deriva, se
+deja fuera de la página, y el registro nombra el miembro que lo guardaba y el servicio con el que está
+registrado: un campo tipado `object` es el único lugar donde la compilación no puede ver qué es un
+valor.
+
+Antes de 0.2.0-preview.60 tal servicio cruzaba entero al HTML de una página que hacía prefetch, y la
+página de una que no lo hacía no llevaba nada, así que el navegador dibujaba la otra rama.
+
+### …y en una NAVEGACIÓN del cliente
+
+*Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
+
+Un enlace dentro de una app arrancada nunca llega al servidor, así que por un tiempo cambiaba el
+componente y nada más: el prefetch no corría, y toda página a la que se navegaba renderizaba el estado
+vacío que estaba escrita para mostrar mientras los datos cargan, sin nada cargándolos. El head
+conservaba el título y el canónico del documento anterior, lo cual para un rastreador es una página
+afirmando que dos URL son el mismo documento.
+
+El router ahora le pide a la **ruta de destino misma** los datos de la página, llevando un encabezado:
+
+```
+GET /docs/Photon        X-EQ-Navigate: 1
+→ { "title": "Photon | …", "head": "<link rel=canonical …>", "state": { … } }
+```
+
+Ir a la ruta en vez de a un endpoint aparte es la parte que carga el peso: los parámetros de ruta, la
+consulta y la resolución de la página son los que una carga completa habría tenido, porque ES la misma
+ruta. Un endpoint aparte que tomara una ruta habría tenido que reimplementar los tres.
+
+El estado llega por la misma puerta que usa la carga del SSR, así que los valores que un
+`IServerPrefetch` cargó están en su lugar antes del primer build. El head se parchea **por
+identidad**, en el atributo que nombra una etiqueta (`name`, `property`, `rel`), nunca añadiendo, o el
+canónico de la página anterior sobreviviría al lado del nuevo. Un fallo no es fatal: la página
+entonces renderiza exactamente lo que renderizaba antes de que esto existiera.
+
+**No dibuja.** `PreparePageAsync` corre el mismo código que corre el shell menos el marcado: una
+navegación del cliente ya tiene el componente y construye el árbol ella misma, así que el HTML
+renderizado aquí sería HTML tirado. Asumible una vez por navegación, y nada por cada enlace señalado,
+que es de lo que trata la sección siguiente.
+
+### Un enlace señalado llega caliente
+
+*Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->
+
+Apuntar a un enlace de la app calienta las dos mitades de la navegación que sugiere: el bundle de la
+página, y la carga de arriba. El clic que sigue no hace **ninguna petición**.
+
+Medido en el sitio propio de este wiki, en un documento grande: **172 ms → 28 ms** al primer parche de
+DOM.
+
+Tres cosas tenían que ser verdad, y dos de ellas eran falsas en silencio desde hacía mucho:
+
+- **Un enlace tiene que invitarlo.** El router ha calentado rutas al pasar por encima desde que se
+  escribió, condicionado a `data-prefetch`, y nada en el framework marcaba nunca un enlace: código
+  muerto, y toda navegación pagaba por todo en el momento del clic. Los destinos internos de la app lo
+  llevan ahora; una URL absoluta es el servidor de alguien más y no lo lleva.
+- **La respuesta calentada tiene que ser ENCONTRADA.** Medido primero, y la navegación calentada salió
+  *más lenta* que la fría: el paso por encima guardaba la carga bajo una cadena y el clic la buscaba
+  con un objeto URL. Una caché a la que nadie acierta es peor que ninguna caché, porque cuesta la
+  petición que estaba ahí para ahorrar, y parece estar funcionando.
+- **El router pregunta una vez por enlace** y se traga los fallos, así que el peor caso es trabajo que
+  el clic estaba a punto de hacer de todos modos, hecho un poco antes.
+
+Lo que queda es el build propio de la página. En un documento grande eso es la mayor parte del tiempo,
+y ninguna palanca del framework lo acorta: lo decide el contenido.
+
+### Una página que no encontró nada (`IHandleStatus`)
+
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="interface IHandleStatus" -->
+
+Una ruta como `/docs/{slug}` coincide con todo slug, incluidos los que no nombran documento. La página
+renderiza «no encontrado», y sin esto el servidor todavía responde **200 OK**, así que el lector ve lo
+correcto mientras a toda máquina se le dice lo incorrecto. Un rastreador indexa la página vacía, un
+verificador de enlaces llama al sitio sano, y una sonda de disponibilidad nunca lo nota. El fallo es
+invisible exactamente para las cosas cuyo trabajo es notarlo.
+
+```csharp
+public sealed class DocPage : StatelessComponent, IServerPrefetch, IHandleStatus
+{
+    private Doc? _doc;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
+        => _doc = await services.GetRequiredService<IDocs>().FindAsync(Slug, cancellationToken);
+
+    public int StatusCode => _doc is null ? 404 : 200;
+}
+```
+
+Se lee **después** del prefetch, porque «existe esto» es algo que una página normalmente aprende
+cargándolo. Una página que no lo implementa responde 200, así que nada escrito antes de esto cambia.
+Los hosts nativos no tienen estado con el que responder y lo ignoran; el árbol es el mismo de
+cualquier manera.
+
+### SEO y metadatos
+
+Los componentes implementan `IHandleMetadata` para SEO dinámico:
+
+```csharp
+public class BlogPost : StatelessComponent, IHandleMetadata
+{
+    public void ConfigureMetadata(SeoBuilder seo)
+    {
+        seo.Title("Blog Post Title")
+           .Description("A summary of the post...")
+           .Canonical("https://example.com/blog/post")
+           .OpenGraph("type", "article")
+           .Twitter("card", "summary_large_image");
+    }
+}
+```
+
+**Métodos de SeoBuilder:**
+
+| Método                      | Descripción             |
+| --------------------------- | ----------------------- |
+| `Title(string)`             | Título de la página     |
+| `Description(string)`       | Meta descripción        |
+| `Canonical(string)`         | URL canónica            |
+| `Alternate(string, string)` | La URL de un idioma en el grupo de traducción (`hreflang`). Escribir el mismo idioma dos veces lo REEMPLAZA, así que una página sobrescribe la política de toda la app solo para ese idioma |
+| `AlternateDefault(string)`  | La URL `x-default`: dónde aterriza un visitante cuyo idioma no coincidió con nada |
+| `Image(string, string?)`    | La imagen para compartir. Escribe `og:image` Y `twitter:image`, más las dos variantes `:alt` cuando pasas una. Olvidar la mitad de Twitter es por lo que una tarjeta sale en blanco en la mitad de los lugares donde se pega |
+| `Keywords(string)`          | Meta palabras clave     |
+| `Robots(bool, bool)`        | Directivas de indexar y seguir |
+| `OpenGraph(string, string)` | Propiedad de OG         |
+| `Twitter(string, string)`   | Propiedad de tarjeta de Twitter |
+
+*Desde **0.2.0-preview.1***  <!-- eq:since 0.2.0-preview.1 symbol="interface IHandleMetadata" -->
+
+#### Valores por defecto de toda la app, y una página sobrescribiéndolos
+
+El shell declara lo que toda página debería decir salvo que diga otra cosa; el `ConfigureMetadata`
+propio de una página lo sobrescribe **por clave**, así que los dos nunca aparecen juntos.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ConfigureHtmlShell(shell => shell
+        .SetTitle("Acme")
+        .ConfigureMetadata(seo => seo
+            .Image("https://acme.test/og-default.png", "Acme")
+            .Twitter("card", "summary_large_image"))));
+```
+
+Una página entonces vuelve a declarar solo lo que difiere, y el tipo de tarjeta y la imagen de reserva
+de arriba sobreviven intactos:
+
+```csharp
+public void ConfigureMetadata(SeoBuilder seo) =>
+    seo.Title("Playground")
+       .Description("Write a component in C#, press Run…")
+       .Canonical("https://acme.test/playground")
+       .Image("https://acme.test/og-playground.png");
+```
+
+Vale la pena decirlo con claridad porque antes no funcionaba. `AddDescription` escribía HTML crudo en
+el head, y el HTML crudo no comparte clave con nada, así que una app con una descripción global y una
+página con la suya entregaban **dos** `<meta name="description">`, y ninguna página podía ganar. La
+única salida era dejar la global vacía, lo cual la hacía inútil para lo único para lo que una global
+sirve. Los metadatos del shell ahora siembran la misma colección en la que escribe la página.
+
+`AddHeadTag` sigue siendo la salida de emergencia para marcado genuinamente crudo (un
+`<link rel="icon">`, un bloque de JSON-LD). Cualquier cosa con una clave de metadatos pertenece a
+`ConfigureMetadata`, o no se puede sobrescribir.
+
+#### El título y la descripción de una ruta
+
+Una ruta declara el título y la descripción de su documento donde se declara, y una página que sabe
+más lo dice en `ConfigureMetadata`. El orden es las palabras propias de la página, luego las de su
+ruta, luego las de la app, lo mismo en una carga completa y en una navegación del cliente (*Desde
+0.2.0-preview.60*):
+
+```csharp
+[Page("/orders", Title = "Orders | Acme", Description = "Every order, newest first")]
+[Page("/orders/archive", Title = "Archive | Acme")]
+public sealed class OrdersPage : StatelessComponent { … }
+
+app.MapPage<ReportPage>("/report", title: "Report | Acme");
+```
+
+Cada ruta da su propio título, así que una página declarada en dos rutas se titula por la por la que
+se alcanzó. Antes de esta versión el título de la ruta nunca llegaba al documento: se aplicaba solo
+cuando nada había puesto uno, y el `SetTitle` de la app siempre lo había hecho.
+
+Una navegación del cliente reemplaza los metadatos del head como conjunto: toda etiqueta que los
+metadatos escriben queda marcada, y el conjunto de la página siguiente toma el lugar del de la
+anterior, su grupo de traducción incluido, así que una descripción o un canónico que la página
+siguiente no tiene no se queda atrás. Una página que el servidor no renderiza todavía responde el
+título y la descripción de su ruta en una navegación, y lo mismo una página que responde con un estado
+propio (un 404 por `IHandleStatus` para contenido que no existe).
+
+#### hreflang: una política, toda página
+
+*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="UseAlternateLinks" src="src/eQuantic.UI.Server" -->
+
+Un sitio localizado que nunca dice qué URL es qué idioma es un sitio que un rastreador indexa como
+duplicados unos de otros, y nunca se queja: las páginas compiten entre sí y la traducción que nadie
+pidió es la que aparece. El arreglo es `rel="alternate" hreflang`, y es un hecho de TODA LA APP, no uno
+por página, así que la app declara la política de URL una vez:
+
+```csharp
+builder.Services.AddUI(options => options
+    .UseAlternateLinks(AlternateUrls.PathPrefix(), "en", "pt-BR", "es"));
+```
+
+Toda página entonces lleva el grupo entero:
+
+```html
+<link rel="alternate" hreflang="en" href="https://acme.test/en/pricing">
+<link rel="alternate" hreflang="pt-BR" href="https://acme.test/pt-BR/pricing">
+<link rel="alternate" hreflang="es" href="https://acme.test/es/pricing">
+<link rel="alternate" hreflang="x-default" href="https://acme.test/en/pricing">
+```
+
+Las tres reglas que el estándar impone se hacen cumplir aquí en vez de dejarse a la app, porque cada
+una falla en silencio cuando se rompe:
+
+- **El conjunto incluye la página MISMA.** Un grupo que omite la página actual se descarta entero, así
+  que una página siempre anuncia también su propio idioma, y toda traducción lleva el conjunto
+  idéntico.
+- **Toda URL es absoluta.** Un `hreflang` relativo parece correcto en el marcado y lo descarta todo
+  rastreador, así que una política que responde `/es/pricing` recibe el esquema y el host de la
+  petición.
+- **`x-default` nombra dónde aterriza un visitante que no coincidió con nada.** Sigue la cultura por
+  defecto propia de la app cuando el middleware compartió una, y si no el primer idioma nombrado.
+
+Dos formas de URL vienen listas, y cualquiera puede cambiarse por una lambda cuando un sitio lo
+escribe a su manera (un subdominio, o un slug que es simplemente otra página):
+
+| Política                            | Forma                        |
+| ----------------------------------- | ---------------------------- |
+| `AlternateUrls.PathPrefix()`        | `/pt-BR/pricing`, la forma que Google recomienda; un segmento que ya nombra una cultura se REEMPLAZA, no se apila |
+| `AlternateUrls.QueryString()`       | `/pricing?culture=pt-BR`, el resto de la consulta sobrevive, solo la clave de cultura se reemplaza |
+| `r => …`                            | Cualquier cosa, desde `r.Culture` y `r.Request`; una respuesta relativa igual se vuelve absoluta |
+
+```csharp
+options.UseAlternateLinks(r => $"https://{r.Culture.ToLowerInvariant()}.acme.test{r.Request.Path}");
+```
+
+**Nombra los idiomas** salvo que la app comparta sus opciones de localización por DI. La sobrecarga
+que casi toda app usa, `app.UseRequestLocalization(o => …)`, construye sus opciones en línea y no
+registra nada, así que preguntar al contenedor responde con el valor invariante por defecto y el head
+sale vacío. Una app que llama a `services.Configure<RequestLocalizationOptions>(…)` y luego al
+`app.UseRequestLocalization()` sin argumentos conserva una sola lista y puede dejar los nombres
+fuera.
+
+Una página todavía puede sobrescribir un idioma por su cuenta: `seo.Alternate("pt-BR", "…/precos")`
+reemplaza la respuesta de la app para ese idioma y deja el resto del grupo intacto, que es lo que hace
+que una política de toda la app sea segura de activar para un sitio con un puñado de slugs
+traducidos.
+
+No se emite nada cuando la app no declaró política, o cuando tiene un solo idioma: un grupo de
+traducción de uno afirma que la página no existe en ningún otro idioma, lo cual es una afirmación, no
+una ausencia.
+
+La manera recomendada de registrar funciones de UI es dentro del bloque fluido de `AddUI`:
+
+```csharp
+builder.Services.AddUI(options =>
+{
+    options
+        .UseChartJs()
+        .UseApexCharts()
+        .ScanAssembly(typeof(Program).Assembly);
+});
+```
+
+Orden del middleware:
+
+```csharp
+app.UseStaticFiles();
+app.UseRouting();
+app.UseServerActions();    // Antes de MapUI
+app.MapUI();               // Reserva de SPA + endpoints de paquetes (al final)
+```

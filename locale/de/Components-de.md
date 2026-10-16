@@ -133,7 +133,7 @@ kaputt liest. `dotnet new equantic-native --shell list-detail` erzeugt genau den
 
 Das kompakte Detail antwortet auf ZURÜCK: Es bindet Escape an `OnBack`, die Taste, mit der ein
 Desktop eine Ebene schließt, und die, an die Photons Android-Shell ihre Zurück-Gestik schickt
-([Photon](Photon-de#the-system-back)), also verlässt zurück auf einem Telefon das Detail für die
+([Photon](Photon-de#das-zurück-des-systems)), also verlässt zurück auf einem Telefon das Detail für die
 Liste, und in einem schmalen Browserfenster tut Escape dasselbe. Nichts sonst bindet sie: In der
 Breite sind beide Bereiche auf dem Bildschirm, und mit der Liste auf dem Bildschirm gehört zurück dem
 System, das die Anwendung verlässt.

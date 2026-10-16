@@ -96,7 +96,7 @@ wenn die Bewegung aufhört. Auf einem Server gibt es keine Frames, das Abonniere
 feuert nie.
 
 **Die meiste Bewegung braucht nichts davon.** Eine Stiländerung gleitet inzwischen von selbst (siehe
-[Photon](Photon-de#motion-that-means-what-it-says)); der Ticker ist für das, was ein Stil nicht
+[Photon](Photon-de#bewegung-die-meint-was-sie-sagt)); der Ticker ist für das, was ein Stil nicht
 ausdrücken kann: Physik, eine Simulation, Geometrie, die in jedem Frame aus Daten neu berechnet
 wird, die nie stillstehen.
 
@@ -107,7 +107,7 @@ wird, die nie stillstehen.
 Das `acme://activate?key=…` einer Lizenz-E-Mail, ein Link zurück von einer Anmeldung im Browser,
 eine Kollegin, die einen Link auf einen Bildschirm einfügt. Das Schema zu deklarieren ist
 `builder.Bundle.UrlScheme("acme")` (siehe
-[Photon](Photon-de#saying-what-the-system-reads-about-your-app)); `IDeepLinks` ist die Anwendung,
+[Photon](Photon-de#sagen-was-das-system-über-deine-app-liest)); `IDeepLinks` ist die Anwendung,
 die LIEST, womit sie geöffnet wurde. Ohne beide Hälften öffnet ein Deep Link die Anwendung an ihrer
 Haustür und lässt fallen, was er trug, was für die Person, die geklickt hat, genau wie ein kaputter
 Link aussieht.

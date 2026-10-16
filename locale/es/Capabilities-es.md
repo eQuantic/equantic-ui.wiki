@@ -95,7 +95,7 @@ cuando el movimiento se detenga. En un servidor no hay frames, así que suscribi
 se dispara.
 
 **La mayor parte del movimiento no necesita nada de esto.** Un cambio de estilo ahora se desliza
-solo (vea [Photon](Photon-es#motion-that-means-what-it-says)); el ticker es para lo que un estilo no
+solo (vea [Photon](Photon-es#movimiento-que-significa-lo-que-dice)); el ticker es para lo que un estilo no
 puede expresar: física, una simulación, geometría recalculada en cada frame a partir de datos que
 nunca se detienen.
 
@@ -106,7 +106,7 @@ nunca se detienen.
 El `acme://activate?key=…` de un correo de licencia, un enlace de vuelta desde un inicio de sesión
 en el navegador, un colega que pega un enlace a una pantalla. Declarar el esquema es
 `builder.Bundle.UrlScheme("acme")` (vea
-[Photon](Photon-es#saying-what-the-system-reads-about-your-app)); `IDeepLinks` es la aplicación
+[Photon](Photon-es#decir-lo-que-el-sistema-lee-sobre-tu-app)); `IDeepLinks` es la aplicación
 LEYENDO con qué se abrió. Sin las dos mitades un deep link abre la aplicación por su puerta
 principal y suelta lo que traía, lo que para quien hizo clic se ve exactamente como un enlace roto.
 

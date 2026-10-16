@@ -133,7 +133,7 @@ algo que ya ves es la forma en la que un layout adaptativo se lee como roto.
 
 El detalle compacto responde a ATRÁS: liga Escape a `OnBack`, la tecla con la que un escritorio
 cierra una capa y aquella a la que el shell de Android de Photon envía su gesto de volver
-([Photon](Photon-es#the-system-back)), así que en un teléfono atrás deja el detalle por la lista, y
+([Photon](Photon-es#el-atrás-del-sistema)), así que en un teléfono atrás deja el detalle por la lista, y
 en una ventana de navegador estrecha Escape hace lo mismo. Nada más la liga: en ancho los dos
 paneles están en pantalla, y con la lista en pantalla atrás es del sistema, que sale de la
 aplicación.

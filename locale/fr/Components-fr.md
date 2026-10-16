@@ -133,7 +133,7 @@ ramène à quelque chose que vous voyez déjà, c'est ainsi qu'un layout adaptat
 
 Le détail compact répond à RETOUR : il lie Escape à `OnBack`, la touche avec laquelle un bureau ferme
 une couche et celle à laquelle le shell Android de Photon envoie son geste de retour
-([Photon](Photon-fr#the-system-back)), donc sur un téléphone retour quitte le détail pour la liste,
+([Photon](Photon-fr#le-retour-du-système)), donc sur un téléphone retour quitte le détail pour la liste,
 et dans une fenêtre de navigateur étroite Escape fait de même. Rien d'autre ne la lie : en large les
 deux volets sont à l'écran, et avec la liste à l'écran retour appartient au système, qui quitte
 l'application.

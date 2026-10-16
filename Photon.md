@@ -1,6 +1,6 @@
 # Photon: The Native GPU Engine
 
-> 🌐 This page in: **English** · [Português](Photon-pt-BR)
+> 🌐 This page in: **English** · [Português](Photon-pt-BR) · [Español](Photon-es) · [Français](Photon-fr) · [Deutsch](Photon-de)
 
 **Photon** is eQuantic.UI's proprietary GPU rendering engine for native targets: a from-scratch,
 Impeller-inspired renderer that draws the component tree **pixel by pixel on the GPU** (Metal on

@@ -511,6 +511,10 @@ Drei Dinge entscheiden, ob das funktioniert:
 - **`[ServerOnly]`** hält die Implementierung aus dem Client-Bundle, welcher Typ die Methode auch
   deklariert, sie darf also die ganze Fläche des Servers verwenden: `HttpClient`, EF, die eigenen Dienste
   der Anfrage.
+  Client-Code, der eine solche Methode über das Schnittstellenmitglied erreicht, das sie implementiert,
+  oder über die Methode, die sie überschreibt, wird abgelehnt (`EQ2010`): der Browser würde ein Mitglied
+  aufrufen, das der Zwilling nicht hat. `PrefetchAsync` erfüllt `IServerPrefetch`, das nur der Server
+  aufruft, also kompiliert es.
   An einer **Klasse** sagt es dasselbe über den ganzen Typ, einen Roslyn-Kompilierungsdienst, ein
   gehostetes Aufwärmen, ein Repository, das im Webprojekt lebt: es wird kein Modul dafür ausgegeben,
   also werden seine nur-Server-Aufrufe nie als Client-Code gelesen (0.2.0-preview.46). Eine Komponente

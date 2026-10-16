@@ -509,6 +509,9 @@ Trois choses décident si cela marche :
 - **`[ServerOnly]`** garde l'implémentation hors du bundle client, quel que soit le type qui déclare la
   méthode, donc elle peut utiliser toute la surface du serveur : `HttpClient`, EF, les services propres de
   la requête.
+  Le code client qui atteint une telle méthode à travers le membre d'interface qu'elle implémente, ou la
+  méthode qu'elle redéfinit, est refusé (`EQ2010`) : le navigateur appellerait un membre que le jumeau
+  n'a pas. `PrefetchAsync` remplit `IServerPrefetch`, que seul le serveur appelle, donc il compile.
   Sur une **classe** cela dit la même chose du type entier, un service de compilation Roslyn, un
   préchauffage hébergé, un dépôt vivant dans le projet web : aucun module n'est émis pour lui, donc ses
   appels réservés au serveur ne sont jamais lus comme du code client (0.2.0-preview.46). Un composant passe

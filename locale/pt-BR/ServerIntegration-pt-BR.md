@@ -497,6 +497,9 @@ Três coisas decidem se isso funciona:
 - **O `[ServerOnly]`** mantém a implementação fora do bundle do cliente, seja qual for o tipo que
   declara o método, então ela pode usar a superfície inteira do servidor: `HttpClient`, EF, os serviços
   da própria requisição.
+  Código do cliente que alcança um método assim através do membro de interface que ele implementa, ou
+  do método que ele sobrescreve, é recusado (`EQ2010`): o navegador chamaria um membro que o gêmeo não
+  tem. `PrefetchAsync` cumpre `IServerPrefetch`, que só o servidor chama, então compila.
   Numa **classe** diz o mesmo do tipo inteiro — um serviço de compilação Roslyn, um warm-up hospedado,
   um repositório que vive no projeto web: nenhum módulo é emitido para ela, então suas chamadas
   server-only nunca são lidas como código do cliente (0.2.0-preview.46). Um componente atravessa como

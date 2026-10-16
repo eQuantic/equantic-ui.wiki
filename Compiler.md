@@ -11,7 +11,7 @@ Correctness is held by a **differential conformance suite**: the same C# is eval
 To keep browser code honest, the compiler enforces strict boundaries, inspired by **Next.js** (Server/Client split) and **Flutter** (constraints), and refuses what breaks them where it writes the code that crosses, before any JS is written for the module:
 
 - **Client code** is what crosses to the browser: every member of a component its module holds (`StatefulComponent` and `StatelessComponent` alike), and every class, record and static class a page reaches. It holds UI logic, state management, `System.Linq`, basic types (`string`, `int`, `DateTime`).
-- **Forbidden on the client**: `System.IO`, direct `System.Net.Http`, blocking `.Wait()`. `File.ReadAllText()` in a component's `Build`, in a field's initializer or in a class a page reaches is a build error (`EQ2112`), and so is a type of the app marked `[ServerOnly]` named there (`EQ2010`).
+- **Forbidden on the client**: `System.IO`, direct `System.Net.Http`, blocking `.Wait()`. `File.ReadAllText()` in a component's `Build`, in a field's initializer or in a class a page reaches is a build error (`EQ2112`), and so is a type of the app marked `[ServerOnly]` named there, or a `[ServerOnly]` method reached through the interface member it implements or the method it overrides (`EQ2010`).
 - **The bridge**: data fetching goes through methods annotated with `[ServerAction]` (RPC style). A Server Action's body and a `[ServerOnly]` member never cross, so they may read a file, a database or the network. See [Security & Server Actions](Security).
 
 ## 🛠️ Compiler Components

@@ -11,7 +11,7 @@ A correção é sustentada por uma **suíte diferencial de conformidade**: o mes
 Para manter o código do browser honesto, o compilador impõe fronteiras estritas, inspiradas no **Next.js** (a divisão servidor/cliente) e no **Flutter** (restrições), e recusa o que as quebra onde escreve o código que atravessa, antes de escrever qualquer JS do módulo:
 
 - **Código do cliente** é o que atravessa para o browser: cada membro de um componente que o seu módulo guarda (`StatefulComponent` e `StatelessComponent` igualmente), e cada classe, record e classe estática que uma página alcança. Nele ficam a lógica de interface, a gestão de estado, `System.Linq`, os tipos básicos (`string`, `int`, `DateTime`).
-- **Proibido no cliente**: `System.IO`, `System.Net.Http` direto, `.Wait()` bloqueante. Um `File.ReadAllText()` no `Build` de um componente, no inicializador de um campo ou numa classe que uma página alcança é erro de build (`EQ2112`), e um tipo da app marcado `[ServerOnly]` nomeado ali também (`EQ2010`).
+- **Proibido no cliente**: `System.IO`, `System.Net.Http` direto, `.Wait()` bloqueante. Um `File.ReadAllText()` no `Build` de um componente, no inicializador de um campo ou numa classe que uma página alcança é erro de build (`EQ2112`), e um tipo da app marcado `[ServerOnly]` nomeado ali também, ou um método `[ServerOnly]` alcançado através do membro de interface que ele implementa ou do método que ele sobrescreve (`EQ2010`).
 - **A ponte**: a busca de dados passa por métodos anotados com `[ServerAction]` (estilo RPC). O corpo de uma Server Action e um membro `[ServerOnly]` nunca atravessam, então podem ler um arquivo, um banco de dados ou a rede. Veja [Segurança e Server Actions](Security-pt-BR).
 
 ## 🛠️ Componentes do compilador

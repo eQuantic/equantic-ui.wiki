@@ -490,6 +490,9 @@ Three things decide whether this works:
 
 - **`[ServerOnly]`** keeps the implementation out of the client bundle, whatever type declares the
   method, so it may use the whole server surface: `HttpClient`, EF, the request's own services.
+  Client code that reaches such a method through the interface member it implements, or the method it
+  overrides, is refused (`EQ2010`): the browser would call a member the twin does not have.
+  `PrefetchAsync` fulfils `IServerPrefetch`, which only the server calls, so it builds.
   On a **class** it says the same of the whole type — a Roslyn compilation service, a hosted warm-up,
   a repository living in the web project: no module is emitted for it, so its server-only calls are
   never read as client code (0.2.0-preview.46). A component crosses whatever it is marked, and a class

@@ -243,7 +243,9 @@ Ein erreichter Typ wird an die Regeln gehalten, an die die eigenen Typen der App
 - Was ein Browser nicht ausführen kann, wird an der EIGENEN Datei der Bibliothek abgelehnt, mit der
   Diagnose, die derselbe Code in der App erhebt. Eine Klasse, die eine Datei liest, ist `EQ2112`.
 - Ein Typ oder ein Mitglied mit `[ServerOnly]` wird dort abgelehnt, wo die Seite ihn benennt
-  (`EQ2010`).
+  (`EQ2010`), ebenso ein Aufruf über das Schnittstellenmitglied, das eine solche Methode implementiert,
+  oder über die Methode, die sie überschreibt, einschließlich des eigenen Aufrufs der Bibliothek, wenn
+  die App diesen Vertrag auf dem Server erfüllt.
 - Ein Modul wird nach seinem Typ benannt, also werden zwei ERREICHTE Typen eines Namens abgelehnt,
   wobei beide Dateien benannt werden (`EQ1005`). Ein Typ, den nichts erreicht, stößt mit nichts
   zusammen.

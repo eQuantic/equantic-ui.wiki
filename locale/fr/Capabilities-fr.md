@@ -543,12 +543,14 @@ sens qu'il a toujours eu.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var section = new PairLoop();
-section.NotifyMounted();
+var host = new PhotonHost(new PairLoop(), PhotonTheme.Instance, ThemeMode.Light, 400, 300);
+host.RenderFrame(new DisplayListBuilder());
 ```
 
 Une capacité, par-dessus ce qui est déjà en vigueur, remise en place à la libération. L'imbrication
-se compose. La cérémonie que cela remplace était un résolveur écrit à la main, qui répondait `null`
+se compose. La section se monte quand l'image qui l'a dessinée se termine, donc son `OnMount` demande
+l'horloge dans la portée (*Depuis 0.2.0-preview.64* : un test appelait lui-même `NotifyMounted`, que
+seul le propriétaire de l'arbre appelle désormais). La cérémonie que cela remplace était un résolveur écrit à la main, qui répondait `null`
 à toute AUTRE capacité que le composant pouvait demander et devait être défait dans un `finally`
 qu'un test pouvait oublier.
 

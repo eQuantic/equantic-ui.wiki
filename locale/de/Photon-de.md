@@ -132,7 +132,7 @@ Zwei Folgen, die man kennen sollte, wenn man es verwendet:
   Berechnungen im Code und sie gehen absichtlich durch eine Funktion: ein Link, der sich auf dem
   Bildschirm bewegt und nicht im Treffertest, ist ein Link, der aufhört zu funktionieren.
 
-Die Interaktion ist verdrahtet: `PhotonHost` hält eine zurückbehaltene Wurzel, `SetState` entwertet, Berührungen werden an Trefferregionen verteilt: der unter dem Punkt gezeichnete Kasten gewinnt, und das Ziel, das ein Steuerelement über seinen Kasten hinaus behält (≥48dp unter einem Finger, mindestens 24dp unter einem Zeiger, siehe [Dichte](DesignSystem-de)), antwortet nur dort, wo kein Kasten daneben gezeichnet ist, oder vor dem Kasten, in dem es steht, also gibt eine Liste kurzer Zeilen jeder Zeile ihre eigenen Drücke; ein deaktiviertes Steuerelement verschluckt sie. Ein transformierter Kasten nimmt den Zeiger dort, wo er gezeichnet ist, ein gedrehter in seiner Form, und ein Druck auf ein Feld, eine Code-Oberfläche, ein Blatt oder ein skaliert oder gedreht gezeichnetes Canvas landet auf dem Caret, der Zelle oder dem Punkt darunter; eine skaliert oder gedreht gezeichnete Scroll-Ansicht holt ein fokussiertes Steuerelement und ein Caret so weit hervor, wie sie es untransformiert täte. Ein Textfeld, eine Code-Oberfläche oder ein Blatt nimmt Drücke nur dort, wo es innerhalb der es zeigenden Scroll-Ansicht auf dem Bildschirm ist. Der native Counter läuft in den Tests Berührung → SetState → Neubau von Ende zu Ende. `PhotonHost.FocusedPath` meldet, was die Tastatur hält, **einschließlich eines Feldes, das bearbeitet wird** (das Caret ist der eigene Fokusanzeiger dieses Feldes), denn eine Plattform-Accessibility-Brücke braucht eine ehrliche Antwort, nicht die Hälfte des Rings.
+Die Interaktion ist verdrahtet: `PhotonHost` behält seinen Baum zwischen den Bildern, `SetState` markiert seine Komponente für das nächste Bild, Berührungen werden an Trefferregionen verteilt: der unter dem Punkt gezeichnete Kasten gewinnt, und das Ziel, das ein Steuerelement über seinen Kasten hinaus behält (≥48dp unter einem Finger, mindestens 24dp unter einem Zeiger, siehe [Dichte](DesignSystem-de)), antwortet nur dort, wo kein Kasten daneben gezeichnet ist, oder vor dem Kasten, in dem es steht, also gibt eine Liste kurzer Zeilen jeder Zeile ihre eigenen Drücke; ein deaktiviertes Steuerelement verschluckt sie. Ein transformierter Kasten nimmt den Zeiger dort, wo er gezeichnet ist, ein gedrehter in seiner Form, und ein Druck auf ein Feld, eine Code-Oberfläche, ein Blatt oder ein skaliert oder gedreht gezeichnetes Canvas landet auf dem Caret, der Zelle oder dem Punkt darunter; eine skaliert oder gedreht gezeichnete Scroll-Ansicht holt ein fokussiertes Steuerelement und ein Caret so weit hervor, wie sie es untransformiert täte. Ein Textfeld, eine Code-Oberfläche oder ein Blatt nimmt Drücke nur dort, wo es innerhalb der es zeigenden Scroll-Ansicht auf dem Bildschirm ist. Der native Counter läuft in den Tests Berührung → SetState → Neubau von Ende zu Ende. `PhotonHost.FocusedPath` meldet, was die Tastatur hält, **einschließlich eines Feldes, das bearbeitet wird** (das Caret ist der eigene Fokusanzeiger dieses Feldes), denn eine Plattform-Accessibility-Brücke braucht eine ehrliche Antwort, nicht die Hälfte des Rings.
 
 #### Finger schweben nie, und der Hover überlebt den Neubau
 
@@ -577,6 +577,29 @@ simulierte Sekunden eines fokussierten Feldes: 20 Präsentationen, jede das Blin
 Das Web braucht nichts davon: der Browser besitzt das Caret des `<input>`, und das Caret-div der
 Editor-Oberfläche kann auf dem Compositor blinken.
 
+## Was ein Bild baut
+
+Ein Photon-Host behält zwischen den Bildern ein Element pro Knoten seines Baums, den mittleren Baum,
+den Flutter Elementbaum nennt (der Plan ist `docs/ELEMENT-TREE-PLAN.md`). Ein Bild BAUT zuerst und
+legt dann das Gebaute aus und malt es, also misst ein Container, der ein Kind zweimal misst, einen
+einmal gebauten Teilbaum (*Seit 0.2.0-preview.64*):
+
+- ein `SetState` baut seine eigene Komponente, und was sie baut, im nächsten Bild, und sonst nichts;
+- ein Bild, das nur gezeichnet wird, um etwas zu bewegen (eine Schleife, ein Gleiten, ein Übergang,
+  eine Präsenz, ein Abonnent des Bild-Tickers), baut nichts;
+- Eingaben, `PhotonHost.Invalidate()`, eine Größenänderung, eine Dichteänderung und ein Hot Reload
+  bauen jede Komponente neu, weil Eingaben Modelle erreichen, die ein Build ohne `SetState` liest
+  (das eines Code-Editors, das einer Tabelle).
+
+Eine Komponente ändert also, was sie zeigt, über `SetState`, wie im Web. Ein Modell, das außerhalb
+des Baums lebt, ein Controller, den eine App von einem Timer oder aus dem Netz steuert, wird von der
+Komponente beobachtet, die es zeigt und `SetState` aufruft, oder dem Host mit `Invalidate()` gemeldet.
+
+Eine zustandsbehaftete Instanz gehört zu ihrer POSITION: derselbe Typ und derselbe Schlüssel an
+derselben Stelle behalten sie, die Mitglieder einer Liste mit Schlüssel behalten sie, wohin sie sich
+auch bewegen, und die anderen behalten sie nach Index. Das Kind eines Overlays und das Panel eines
+Anchored werden gebaut, wenn ihre Ebene gezeigt wird, und verlassen den Baum, wenn sie sich schließt.
+
 ## Hot Reload: `dotnet watch run`, und die App folgt
 
 Lass eine beliebige Photon-App unter `dotnet watch run` laufen, ändere einen `Build`-Körper, speichere,
@@ -586,9 +609,9 @@ Ticks. Kein SDK-Befehl, keine Konfiguration: die Verrohrung wird in
 
 Die Architektur hat durch Konstruktion die Gestalt von Hot Reload:
 
-- der Baum wird in jedem Bild aus der zurückbehaltenen Wurzel NEU AUFGESPANNT (`Build` läuft während
-  des Messens), also wirkt ein geflickter Methodenkörper einfach im nächsten Bild;
-- der Zustand der Komponente lebt in einem nach PFAD geschlüsselten Speicher, nicht in den Objekten,
+- ein Hot Reload baut im nächsten Bild jede Komponente neu, also wirkt ein geflickter `Build`-Körper
+  einfach dort;
+- der Zustand der Komponente lebt auf der Instanz, die ihre Position behält, nicht in den Objekten,
   die eine Änderung ersetzt, also muss nichts migriert werden. Drei Klicks Zählerzustand überleben ein
   Neuladen, weil nichts sie angefasst hat.
 
@@ -739,7 +762,7 @@ Klasse:
   Steuerelements ist sein zugänglicher Name (die `<button>text</button>`-Regel des Webs); ein
   beschriftetes `Icon` meldet sich, ein unbeschriftetes ist Dekoration; `TextEntry.Label` benennt ein
   Feld. Die Identität ist der Layout-PFAD, dieselbe Identität, die Drücke, Fokus und Scrollen
-  verwenden, denn der Baum wird in jedem Bild neu gebaut und Referenzen veralten.
+  verwenden, denn ein Neubau ersetzt die Knoten und Referenzen veralten.
 - **Aus dem Blick gescrollter Inhalt ist eingeschlossen**, genau wie bei `FocusStop` und absichtlich
   anders als bei den Trefferregionen des Zeigers: die lineare Navigation reicht unter den Falz; der
   Zuschnitt bewacht den Zeiger, nicht den Leser.

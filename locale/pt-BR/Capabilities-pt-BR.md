@@ -511,12 +511,14 @@ Um arquivo com nullable desligado não dá sinal nenhum, e mantém o significado
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var section = new PairLoop();
-section.NotifyMounted();
+var host = new PhotonHost(new PairLoop(), PhotonTheme.Instance, ThemeMode.Light, 400, 300);
+host.RenderFrame(new DisplayListBuilder());
 ```
 
-Uma capability, sobre o que já estiver em vigor, devolvida no dispose. Aninhar compõe. A cerimônia
-que ela substitui era um resolver escrito à mão, que respondia `null` a toda OUTRA capability que o
+Uma capability, sobre o que já estiver em vigor, devolvida no dispose. Aninhar compõe. A seção
+monta quando o frame que a desenhou termina, então o `OnMount` dela pede o relógio dentro do escopo
+(*Desde 0.2.0-preview.64*: um teste chamava o `NotifyMounted` ele mesmo, que agora só o dono da árvore
+chama). A cerimônia que ela substitui era um resolver escrito à mão, que respondia `null` a toda OUTRA capability que o
 componente pudesse pedir e precisava ser desfeito num `finally` que um teste podia esquecer.
 
 ## Renderizando no servidor

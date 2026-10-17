@@ -502,12 +502,14 @@ A file with nullable disabled gives no signal either way, and keeps the meaning 
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var section = new PairLoop();
-section.NotifyMounted();
+var host = new PhotonHost(new PairLoop(), PhotonTheme.Instance, ThemeMode.Light, 400, 300);
+host.RenderFrame(new DisplayListBuilder());
 ```
 
 One capability, over whatever is already in force, put back on dispose. Nesting composes. The
-ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
+section mounts when the frame that drew it ends, so its `OnMount` asks for the clock inside the
+scope (*Since 0.2.0-preview.64*: a test called `NotifyMounted` itself, which only the tree's owner
+calls now). The ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
 the component might ask for and had to be undone in a `finally` that a test could forget.
 
 ## Rendering on the server

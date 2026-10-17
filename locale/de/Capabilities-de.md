@@ -546,12 +546,14 @@ die sie immer hatte.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var section = new PairLoop();
-section.NotifyMounted();
+var host = new PhotonHost(new PairLoop(), PhotonTheme.Instance, ThemeMode.Light, 400, 300);
+host.RenderFrame(new DisplayListBuilder());
 ```
 
 Eine Fähigkeit, über dem, was schon gilt, bei Dispose zurückgestellt. Verschachtelung setzt sich
-zusammen. Die Zeremonie, die es ersetzt, war ein von Hand geschriebener Resolver, der auf jede
+zusammen. Die Sektion wird gemountet, wenn das Bild endet, das sie gezeichnet hat, also fragt ihr
+`OnMount` innerhalb des Bereichs nach der Uhr (*Seit 0.2.0-preview.64*: ein Test rief `NotifyMounted`
+selbst auf, das jetzt nur der Besitzer des Baums aufruft). Die Zeremonie, die es ersetzt, war ein von Hand geschriebener Resolver, der auf jede
 ANDERE Fähigkeit, nach der die Komponente fragen könnte, `null` antwortete und in einem `finally`
 rückgängig gemacht werden musste, das ein Test vergessen konnte.
 

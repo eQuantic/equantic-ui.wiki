@@ -277,26 +277,29 @@ public sealed class LiveRates : StatefulComponent
 ```
 
 Um construtor não pode ser o lugar de carregar estado guardado, assinar um dispositivo ou iniciar uma
-requisição: o reconciliador constrói instâncias **novas** a cada passada e mantém a retida, então
+requisição: o build de um pai faz instâncias **novas** a cada vez e a posição do componente mantém a retida, então
 qualquer coisa que um construtor inicie é iniciada de novo para uma instância que é jogada fora. O
 `OnMount` roda uma vez, na instância que fica.
 
 O `OnUnmount` veio junto, e não depois, porque sem o segundo todo mount é um vazamento.
 
-Três coisas que vale saber:
+Quatro coisas que vale saber:
 
-- **Entregue quando a passada fecha**, não no meio do build. Um hook rodando dentro do reconcile roda
+- **Entregue quando o frame termina**, não no meio do build. Um hook rodando dentro do build roda
   enquanto o próprio pai ainda está construindo, então um `SetState` dali mutaria uma árvore no meio
   da produção.
 - **O que sai desmonta antes de o que entra montar**: a ordem que permite dois componentes
   compartilharem um recurso exclusivo durante uma troca.
 - **Não significa "os pixels existem".** O Photon não tem DOM de onde ler geometria, então um hook que
   prometesse isso não poderia ser write-once. Significa: este componente está na árvore, o build dele
-  está prestes a ser mostrado, e um `SetState` daqui agenda a próxima passada em vez de brigar com a
+  está prestes a ser mostrado, e um `SetState` daqui agenda o próximo frame em vez de brigar com o
   atual.
+- **Um frame mostra o que um `SetState` disse.** Um frame constrói os componentes que um `SetState`
+  marcou, então um campo mudado sem um só aparece quando outra coisa reconstrói o componente dele, em
+  qualquer alvo (*Desde 0.2.0-preview.64* no Photon, que reconstruía a árvore inteira a cada frame).
 
-A RAIZ de uma página não tem pai para montá-la, então a superfície monta: o `PhotonHost` depois do
-primeiro frame, a base web no mount/hydrate.
+A RAIZ de uma página não tem pai para montá-la: no Photon ela é uma posição como as outras e monta
+quando o primeiro frame termina, e na web a base a monta no mount/hydrate.
 
 ## Testar uma árvore sem servidor
 

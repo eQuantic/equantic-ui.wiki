@@ -250,26 +250,30 @@ public sealed class LiveRates : StatefulComponent
 ```
 
 Un constructor no puede ser el lugar donde cargar estado guardado, suscribirse a un dispositivo o
-lanzar una petición: el reconciliador construye instancias **nuevas** en cada pasada y conserva la
+lanzar una petición: el build de un padre hace instancias **nuevas** cada vez y la posición del componente conserva la
 retenida, así que todo lo que arranca un constructor arranca otra vez para una instancia que luego
 se tira. `OnMount` corre una vez, en la instancia que se queda.
 
 `OnUnmount` se entrega con él y no después, porque sin el segundo cada mount es una fuga.
 
-Tres cosas que vale saber:
+Cuatro cosas que vale saber:
 
-- **Se entrega cuando la pasada se cierra**, no a mitad del build. Un hook que corriera dentro del
-  reconcile correría mientras su propio padre todavía se construye, así que un `SetState` desde ahí
+- **Se entrega cuando termina el fotograma**, no a mitad del build. Un hook que corriera dentro del
+  build correría mientras su propio padre todavía se construye, así que un `SetState` desde ahí
   mutaría un árbol a medio producir.
 - **El que sale se desmonta antes de que el que entra se monte**: el orden que permite a dos
   componentes compartir un recurso exclusivo a través de un cambio.
 - **No significa "los píxeles existen".** Photon no tiene DOM del que leer geometría, así que un
   hook que lo prometiera no podría ser write-once. Significa: este componente está en el árbol, su
-  build está a punto de mostrarse, y un `SetState` desde aquí agenda la siguiente pasada en lugar de
-  pelearse con la actual.
+  build está a punto de mostrarse, y un `SetState` desde aquí agenda el siguiente fotograma en lugar de
+  pelearse con el actual.
+- **Un fotograma muestra lo que dijo un `SetState`.** Un fotograma construye los componentes que un
+  `SetState` marcó, así que un campo cambiado sin uno solo aparece cuando otra cosa reconstruye su
+  componente, en cualquier destino (*Desde 0.2.0-preview.64* en Photon, que reconstruía el árbol
+  entero en cada fotograma).
 
-Una RAÍZ de página no tiene padre que la monte, así que lo hace la superficie: `PhotonHost` tras su
-primer frame, la base web en mount/hydrate.
+Una RAÍZ de página no tiene padre que la monte: en Photon es una posición como las demás y se monta
+cuando termina el primer fotograma, y en la web la base la monta en mount/hydrate.
 
 ## Probar un árbol sin servidor
 

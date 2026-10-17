@@ -537,12 +537,14 @@ siempre tuvo.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var section = new PairLoop();
-section.NotifyMounted();
+var host = new PhotonHost(new PairLoop(), PhotonTheme.Instance, ThemeMode.Light, 400, 300);
+host.RenderFrame(new DisplayListBuilder());
 ```
 
 Una capacidad, por encima de lo que ya esté en vigor, devuelta a su sitio al liberar. El anidamiento
-compone. La ceremonia que reemplaza era un resolver escrito a mano, que respondía `null` a
+compone. La sección se monta cuando termina el fotograma que la dibujó, así que su `OnMount` pide el
+reloj dentro del ámbito (*Desde 0.2.0-preview.64*: una prueba llamaba ella misma a `NotifyMounted`,
+que ahora solo llama el dueño del árbol). La ceremonia que reemplaza era un resolver escrito a mano, que respondía `null` a
 cualquier OTRA capacidad que el componente pudiera pedir y había que deshacer en un `finally` que
 una prueba podía olvidar.
 

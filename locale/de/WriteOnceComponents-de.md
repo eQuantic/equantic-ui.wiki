@@ -251,15 +251,15 @@ public sealed class LiveRates : StatefulComponent
 ```
 
 Ein Konstruktor kann nicht die Stelle sein, an der gespeicherter Zustand geladen, ein Gerät
-abonniert oder eine Anfrage gestartet wird: Der Reconciler baut in jedem Durchgang **frische**
-Instanzen und behält die aufbewahrte, also wird alles, was ein Konstruktor startet, erneut für eine
+abonniert oder eine Anfrage gestartet wird: Der Build eines Elternteils macht jedes Mal **frische**
+Instanzen und die Position der Komponente behält die aufbewahrte, also wird alles, was ein Konstruktor startet, erneut für eine
 Instanz gestartet, die dann weggeworfen wird. `OnMount` läuft einmal, auf der Instanz, die bleibt.
 
 `OnUnmount` kommt mit ihm statt nach ihm, denn ohne das Zweite ist jeder Mount ein Leck.
 
-Drei Dinge, die man wissen sollte:
+Vier Dinge, die man wissen sollte:
 
-- **Geliefert, wenn der Durchgang schließt**, nicht mitten im Build. Ein Hook, der im Reconcile
+- **Geliefert, wenn das Bild endet**, nicht mitten im Build. Ein Hook, der im Build
   liefe, liefe, während sein eigenes Elternteil noch baut, also würde ein `SetState` von dort einen
   halb fertigen Baum mutieren.
 - **Das Abgehende unmountet, bevor das Eingehende mountet**: die Reihenfolge, die zwei Komponenten
@@ -267,10 +267,15 @@ Drei Dinge, die man wissen sollte:
 - **Es bedeutet nicht "die Pixel existieren".** Photon hat kein DOM, aus dem Geometrie gelesen werden
   könnte, also könnte ein Hook, der das verspricht, nicht write-once sein. Es bedeutet: Diese
   Komponente ist im Baum, ihr Build ist kurz davor gezeigt zu werden, und ein `SetState` von hier
-  plant den nächsten Durchgang, statt mit dem aktuellen zu kämpfen.
+  plant das nächste Bild, statt mit dem aktuellen zu kämpfen.
+- **Ein Bild zeigt, was ein `SetState` gesagt hat.** Ein Bild baut die Komponenten, die ein
+  `SetState` markiert hat, also erscheint ein ohne es geändertes Feld erst, wenn etwas anderes seine
+  Komponente neu baut, auf jedem Ziel (*Seit 0.2.0-preview.64* auf Photon, das bei jedem Bild den
+  ganzen Baum neu baute).
 
-Eine Seiten-WURZEL hat kein Elternteil, das sie mountet, also tut es die Fläche: `PhotonHost` nach
-seinem ersten Frame, die Web-Basis bei Mount/Hydrate.
+Eine Seiten-WURZEL hat kein Elternteil, das sie mountet: auf Photon ist sie eine Position wie die
+anderen und wird gemountet, wenn das erste Bild endet, und im Web mountet die Basis sie bei
+Mount/Hydrate.
 
 ## Einen Baum ohne Server testen
 

@@ -452,7 +452,8 @@ Una hoja de cálculo con usabilidad de Excel, construida sobre el mismo principi
 modelo en C# + un componente en C# se renderizan en Photon y en el DOM; el build del navegador
 transpila exactamente las mismas fuentes.
 
-**El modelo** (`eQuantic.UI.Primitives/Sheet`, compartido literalmente):
+**El motor** (`eQuantic.UI.Sheet`, un ensamblado propio que el SDK añade, compartido literalmente; un
+archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
 
 - `SheetDocument`: celdas dispersas (vacío es ausente), tamaños por fila y por columna, extensión
   lógica. `SetCell`/`SetRowHeight`/`SetColWidth` son el camino de carga y de previsualización,
@@ -469,7 +470,16 @@ transpila exactamente las mismas fuentes.
   editan de forma idéntica y un borrador confirmado se deshace como un solo paso.
 - `SheetKeymap`: el ÚNICO teclado. Escribir reemplaza (la entrada rápida de Excel), F2 edita en el
   sitio, Enter/Tab confirman y avanzan, Escape descarta, las flechas confirman y luego mueven, ⌘A/⌘Z.
-  El host nativo y el lowering web delegan los dos aquí; el dialecto no puede bifurcarse.
+  Ningún host lo llama: cada uno entrega la tecla al controlador, que responde por este teclado, así
+  que el dialecto no puede bifurcarse. ⌘C/⌘X/⌘V solo los toma un host que entrega un portapapeles
+  (Photon); en el navegador quedan para sus propios eventos de copiar, cortar y pegar, que llevan el
+  mismo TSV.
+- `ISheetSurfaceModel` (en `Primitives`, implementado por `SheetController`): todo lo que un host
+  puede decirle al motor, una tecla, texto escrito, un puntero en un punto de las coordenadas de la
+  propia superficie y los eventos del portapapeles. La ventana que dibuja la superficie también es del
+  motor: el componente entrega `SheetController.Grid` (un `SheetGrid`, la primera celda de la ventana
+  y dónde se dibuja) mientras construye, así que el motor convierte una pulsación en una celda, un
+  estiramiento, una edición o un relleno, una sola vez para los dos destinos.
 
 **El componente** (`eQuantic.UI.Components/Spreadsheet.cs`):
 
@@ -499,11 +509,12 @@ transpila exactamente las mismas fuentes.
   no en el `Min`/`Max` del nodo (esos reconstruyen a mitad del arrastre). Dentro del ScrollView el
   asidero le gana al scroll: una superficie de arrastre es el gesto más específico (regla del host,
   `PressDown`).
-- Conexión de la interacción: el host nativo encamina clics, arrastre de selección, teclas,
-  portapapeles TSV y texto a prueba de IME al controlador; el lowering web (`lowerSheetSurface`) es
-  un div `role="grid"` enfocable con `user-select: none` (un arrastre de selección pinta la banda, no
-  el barrido azul del navegador), keydown → el `SheetKeymap` transpilado, doble clic edita, y
-  copiar/cortar/pegar van sobre los eventos de portapapeles propios del navegador en TSV.
+- Conexión de la interacción: los dos hosts entregan los eventos de la plataforma al modelo y no
+  deciden nada. El host nativo le entrega pulsaciones, movimientos, teclas, texto y su portapapeles; el
+  lowering web (`lowerSheetSurface`), un div `role="grid"` enfocable con `user-select: none` (un
+  arrastre de selección pinta la banda, no el barrido azul del navegador), le entrega el keydown, la
+  pulsación con el número de clics de la plataforma (un doble clic edita), los movimientos y la
+  liberación de esa pulsación, y los eventos de copiar/cortar/pegar del propio navegador en TSV.
 - **Los cursores de puntero son vocabulario** (`BoxStyle.Cursor`, el espejo del `cursor` de CSS): la
   web emite la declaración, Photon registra una `CursorRegion` que el `CursorAt` del host responde de
   arriba hacia abajo, y el shell de macOS mapea a `NSCursor`. Los asideros de redimensionado dicen

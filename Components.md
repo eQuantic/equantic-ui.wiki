@@ -427,7 +427,8 @@ An Excel-usability spreadsheet, built on the same principle as the [Code Editor]
 **the controller carries everything, the pixels are arithmetic**. One C# model + one C# component
 render on Photon and the DOM; the browser build transpiles the very same sources.
 
-**The model** (`eQuantic.UI.Primitives/Sheet`, shared verbatim):
+**The engine** (`eQuantic.UI.Sheet`, an assembly of its own that the SDK adds, shared verbatim; a file
+that names its types says `using eQuantic.UI.Sheet;`):
 
 - `SheetDocument`: sparse cells (empty is absent), per-row/column sizes, logical extent.
   `SetCell`/`SetRowHeight`/`SetColWidth` are the load/preview path, deliberately not undoable.
@@ -440,8 +441,16 @@ render on Photon and the DOM; the browser build transpiles the very same sources
   quoting, and the **in-cell editing draft**: `BeginEdit`/`TypeIntoDraft`/`CommitEdit` live in the
   controller, so both targets edit identically and a committed draft undoes as one step.
 - `SheetKeymap`: the ONE keyboard. Typing replaces (Excel's quick-entry), F2 edits in place,
-  Enter/Tab commit-and-step, Escape discards, arrows commit-then-move, ⌘A/⌘Z. The native host and
-  the web lowering both delegate here; the dialect cannot fork.
+  Enter/Tab commit-and-step, Escape discards, arrows commit-then-move, ⌘A/⌘Z. Neither host calls it:
+  each hands the key to the controller, which answers through this keymap, so the dialect cannot
+  fork. ⌘C/⌘X/⌘V are claimed only by a host that hands a clipboard (Photon); in the browser they are
+  left for its own copy, cut and paste events, which carry the same TSV.
+- `ISheetSurfaceModel` (in `Primitives`, implemented by `SheetController`): everything a host may
+  tell the engine, a key, typed text, a pointer at a point in the surface's own coordinates and the
+  clipboard's events. The window the surface draws is the engine's too: the component hands
+  `SheetController.Grid` (a `SheetGrid`, the window's first cell and where it is drawn) over as it
+  builds, so the engine turns a press into a cell, a stretch, an edit or a fill, once for both
+  targets.
 
 **The component** (`eQuantic.UI.Components/Spreadsheet.cs`):
 
@@ -467,11 +476,12 @@ render on Photon and the DOM; the browser build transpiles the very same sources
   grabbable, clamped in the component, not in the node's `Min`/`Max` (those rebuild mid-drag).
   Inside the ScrollView the grip wins over the scroll: a drag surface is the more specific
   gesture (host rule, `PressDown`).
-- Interaction wiring: the native host routes clicks/drag-select/keys/TSV clipboard/IME-safe text
-  to the controller; the web lowering (`lowerSheetSurface`) is a focusable `role="grid"` div with
-  `user-select: none` (a selection drag paints the band, not the browser's blue sweep), keydown →
-  the transpiled `SheetKeymap`, dblclick edits, copy/cut/paste ride the browser's own clipboard
-  events in TSV.
+- Interaction wiring: both hosts hand the platform's events to the model and decide nothing. The
+  native host hands it presses, moves, keys, text and its clipboard; the web lowering
+  (`lowerSheetSurface`), a focusable `role="grid"` div with `user-select: none` (a selection drag
+  paints the band, not the browser's blue sweep), hands it keydown, the press with the platform's
+  click count (a double click edits), that press's moves and release, and the browser's own
+  copy/cut/paste events in TSV.
 - **Pointer cursors are vocabulary** (`BoxStyle.Cursor`, the CSS `cursor` mirror): web emits the
   declaration, Photon registers a `CursorRegion` the host's `CursorAt` answers topmost-first, and
   the macOS shell maps to `NSCursor`. The resize grips say col-resize/row-resize and the fill

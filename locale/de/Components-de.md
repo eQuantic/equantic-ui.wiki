@@ -456,7 +456,8 @@ Eine Tabellenkalkulation mit Excel-Bedienbarkeit, auf demselben Prinzip gebaut w
 C#-Modell + eine C#-Komponente rendern auf Photon und im DOM; der Browser-Build transpiliert genau
 dieselben Quellen.
 
-**Das Modell** (`eQuantic.UI.Primitives/Sheet`, wörtlich geteilt):
+**Die Engine** (`eQuantic.UI.Sheet`, eine eigene Assembly, die das SDK hinzufügt, wörtlich geteilt;
+eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
 
 - `SheetDocument`: spärliche Zellen (leer ist abwesend), Größen je Zeile und Spalte, logische
   Ausdehnung. `SetCell`/`SetRowHeight`/`SetColWidth` sind der Lade- und Vorschauweg, absichtlich
@@ -473,8 +474,16 @@ dieselben Quellen.
   editieren und ein bestätigter Entwurf als ein Schritt rückgängig geht.
 - `SheetKeymap`: DIE eine Tastatur. Tippen ersetzt (Excels Schnelleingabe), F2 editiert an Ort und
   Stelle, Enter/Tab bestätigen und rücken weiter, Escape verwirft, Pfeile bestätigen und bewegen
-  dann, ⌘A/⌘Z. Der native Host und das Web-Lowering delegieren beide hierher; der Dialekt kann nicht
-  abzweigen.
+  dann, ⌘A/⌘Z. Kein Host ruft sie auf: Jeder gibt die Taste an den Controller, der über diese Tastatur
+  antwortet, also kann der Dialekt nicht abzweigen. ⌘C/⌘X/⌘V nimmt nur ein Host, der eine
+  Zwischenablage übergibt (Photon); im Browser bleiben sie seinen eigenen Kopieren-, Ausschneiden-
+  und Einfügen-Events, die dasselbe TSV tragen.
+- `ISheetSurfaceModel` (in `Primitives`, implementiert von `SheetController`): alles, was ein Host
+  der Engine sagen darf, eine Taste, getippten Text, einen Zeiger an einem Punkt in den eigenen
+  Koordinaten der Fläche und die Events der Zwischenablage. Auch das Fenster, das die Fläche zeichnet,
+  gehört der Engine: Die Komponente übergibt `SheetController.Grid` (ein `SheetGrid`, die erste Zelle
+  des Fensters und wo sie gezeichnet wird), während sie baut, also macht die Engine aus einem Druck
+  eine Zelle, eine Streckung, eine Bearbeitung oder ein Füllen, einmal für beide Ziele.
 
 **Die Komponente** (`eQuantic.UI.Components/Spreadsheet.cs`):
 
@@ -502,11 +511,12 @@ dieselben Quellen.
   halten einen Splitter greifbar, in der Komponente begrenzt und nicht im `Min`/`Max` des Knotens
   (die bauen mitten im Ziehen neu). Innerhalb der ScrollView gewinnt der Griff über das Scrollen:
   Eine Ziehfläche ist die spezifischere Gestik (Host-Regel, `PressDown`).
-- Verdrahtung der Interaktion: Der native Host leitet Klicks, Auswahlziehen, Tasten,
-  TSV-Zwischenablage und IME-sicheren Text an den Controller; das Web-Lowering (`lowerSheetSurface`)
-  ist ein fokussierbares `role="grid"`-div mit `user-select: none` (ein Auswahlziehen malt das Band,
-  nicht den blauen Strich des Browsers), keydown → die transpilierte `SheetKeymap`, Doppelklick
-  editiert, und Kopieren/Ausschneiden/Einfügen reiten auf den eigenen Zwischenablage-Events des
+- Verdrahtung der Interaktion: Beide Hosts geben die Events der Plattform an das Modell und
+  entscheiden nichts. Der native Host gibt ihm Drücke, Bewegungen, Tasten, Text und seine
+  Zwischenablage; das Web-Lowering (`lowerSheetSurface`), ein fokussierbares `role="grid"`-div mit
+  `user-select: none` (ein Auswahlziehen malt das Band, nicht den blauen Strich des Browsers), gibt
+  ihm keydown, den Druck mit der Klickzahl der Plattform (ein Doppelklick editiert), die Bewegungen
+  und das Loslassen dieses Drucks und die eigenen Kopieren-/Ausschneiden-/Einfügen-Events des
   Browsers in TSV.
 - **Zeigercursor sind Vokabular** (`BoxStyle.Cursor`, der Spiegel des CSS-`cursor`): Das Web gibt die
   Deklaration aus, Photon registriert eine `CursorRegion`, die das `CursorAt` des Hosts von oben nach

@@ -446,6 +446,17 @@ composé, et `explicit operator int(Money m)` devient `Money.toInt`, appelé par
 les types de votre source : une enveloppe du framework comme `SizeValue` ou `Index` est son primitif
 de ce côté, et ses opérateurs passent la valeur directement.
 
+Sur des valeurs NULLABLE, chacun est levé comme C# le lève : le statique ne s'exécute que sur des
+valeurs, et une valeur absente répond sans lui, `==` trouvant égales deux valeurs absentes et une
+absente différente de toute valeur, une relation fausse, et tout autre opérateur null, un composé, un
+pas, un opérateur unaire et une conversion entre deux types nullable compris (`Money? a = null; a + b`
+est null, là où le statique recevait le null lui-même et levait une exception). Un opérateur déclaré
+sur les valeurs nullable elles-mêmes, `operator ==(Money? a, Money? b)`, est appelé tel qu'il est
+écrit, un null compris. Le `==` et le `!=` d'un record struct, que C# écrit, et ceux d'une valeur du
+vocabulaire, un `Color?`, comparent deux valeurs nullable par valeur, donc deux valeurs égales
+construites à part sont égales, là où le navigateur comparait deux références
+(*Depuis 0.2.0-preview.64*).
+
 L'ÉLÉMENT d'un `foreach` se convertit de la même façon, un élément à la fois :
 `foreach (long l in ints)` fait de chaque int un BigInt, `foreach (int code in chars)` de chaque char
 son unité de code, `foreach (Money m in ints)` appelle la conversion du type : la boucle lie un `$l`

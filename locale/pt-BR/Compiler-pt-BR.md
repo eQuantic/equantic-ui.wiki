@@ -431,6 +431,16 @@ declaração, um argumento, o operando de um compound — e `explicit operator i
 `Money.toInt`, chamado pelo cast. Só para tipos no seu código: um wrapper do framework como
 `SizeValue` ou `Index` é a sua primitiva deste lado, e os operadores dele passam o valor adiante.
 
+Sobre valores NULLABLE cada um é elevado como o C# o eleva: o estático só roda sobre valores, e um
+ausente responde sem ele, o `==` achando iguais dois valores ausentes e um ausente diferente de
+qualquer valor, uma relação falsa, e todo outro operador null, um compound, um passo, um operador
+unário e uma conversão entre dois tipos nullable incluídos (`Money? a = null; a + b` é null, onde o
+estático recebia o próprio null e lançava). Um operador declarado sobre os próprios valores nullable,
+`operator ==(Money? a, Money? b)`, é chamado como está escrito, um null incluído. O `==` e o `!=` de um
+record struct, que o C# escreve, e os de um valor do vocabulário, de um `Color?`, comparam dois valores
+nullable pelo valor, então dois valores iguais construídos à parte são iguais, onde o navegador
+comparava duas referências (*Desde 0.2.0-preview.64*).
+
 O ELEMENTO de um `foreach` converte da mesma forma, um item de cada vez: `foreach (long l in ints)`
 faz de cada int um BigInt, `foreach (int code in chars)` de cada char a sua unidade de código,
 `foreach (Money m in ints)` chama a conversão do tipo — o laço liga um `$l` cru e declara `l` a partir dele.

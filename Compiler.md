@@ -423,6 +423,16 @@ declaration, an argument, the operand of a compound — and `explicit operator i
 `Money.toInt`, called by the cast. Only for types in your source: a framework wrapper such as
 `SizeValue` or `Index` is its primitive on this side, and its operators pass the value through.
 
+Over NULLABLE values each one is lifted as C# lifts it: the static runs only over values, and an
+absent one answers without it, `==` finding two absent values equal and an absent one unequal to any
+value, a relation false, and every other operator null, a compound, a step, a unary operator and a
+conversion between two nullable types included (`Money? a = null; a + b` is null, where the static
+was handed the null and threw). An operator declared over the nullable values themselves,
+`operator ==(Money? a, Money? b)`, is called as it is written, a null included. A record struct's `==`
+and `!=`, which C# writes, and a vocabulary value's, a `Color?`'s, compare two nullable values by
+value, so two equal values built apart are equal, where the browser compared two references
+(*Since 0.2.0-preview.64*).
+
 The ELEMENT of a `foreach` converts the same way, one item at a time: `foreach (long l in ints)`
 makes each int a BigInt, `foreach (int code in chars)` each char its code unit, `foreach (Money m
 in ints)` calls the type's conversion — the loop binds a raw `$l` and declares `l` from it.

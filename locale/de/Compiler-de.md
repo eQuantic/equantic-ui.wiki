@@ -457,6 +457,17 @@ Deklaration, ein Argument, der Operand eines Zusammengesetzten, und `explicit op
 wird `Money.toInt`, vom Cast aufgerufen. Nur für Typen in deiner Quelle: eine Framework-Hülle wie
 `SizeValue` oder `Index` ist auf dieser Seite ihr Primitiv, und ihre Operatoren geben den Wert durch.
 
+Auf nullbare Werte angewendet wird jeder gehoben, wie C# ihn hebt: die statische Methode läuft nur
+über Werte, und ein fehlender Wert antwortet ohne sie, `==` findet zwei fehlende Werte gleich und einen
+fehlenden ungleich jedem Wert, ein Vergleich ist false, und jeder andere Operator null, ein
+Zusammengesetzter, ein Schritt, ein unärer Operator und eine Konvertierung zwischen zwei nullbaren
+Typen eingeschlossen (`Money? a = null; a + b` ist null, wo die statische Methode das null selbst
+bekam und warf). Ein Operator, der über den nullbaren Werten selbst deklariert ist,
+`operator ==(Money? a, Money? b)`, wird aufgerufen, wie er geschrieben ist, ein null eingeschlossen.
+Das `==` und das `!=` eines Record Structs, die C# schreibt, und die eines Werts des Vokabulars, eines
+`Color?`, vergleichen zwei nullbare Werte nach Wert, sodass zwei gleiche, getrennt gebaute Werte gleich
+sind, wo der Browser zwei Referenzen verglich (*Seit 0.2.0-preview.64*).
+
 Das ELEMENT eines `foreach` konvertiert genauso, eines auf einmal:
 `foreach (long l in ints)` macht aus jedem int ein BigInt, `foreach (int code in chars)` aus jedem
 char seine Codeeinheit, `foreach (Money m in ints)` ruft die Konvertierung des Typs auf: die Schleife

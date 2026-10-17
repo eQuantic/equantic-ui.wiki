@@ -251,27 +251,32 @@ public sealed class LiveRates : StatefulComponent
 ```
 
 Un constructeur ne peut pas être l'endroit où charger un état stocké, s'abonner à un périphérique ou
-lancer une requête : le réconciliateur construit des instances **neuves** à chaque passe et garde
+lancer une requête : le build d'un parent fait des instances **neuves** à chaque fois et la position du composant garde
 celle qui est retenue, donc tout ce qu'un constructeur démarre est démarré de nouveau pour une
 instance qui est ensuite jetée. `OnMount` tourne une fois, sur l'instance qui reste.
 
 `OnUnmount` est livré avec lui plutôt qu'après lui, parce que sans le second chaque mount est une
 fuite.
 
-Trois choses à savoir :
+Quatre choses à savoir :
 
-- **Livré quand la passe se ferme**, pas au milieu du build. Un hook qui tournerait dans le
-  réconcile tournerait pendant que son propre parent est encore en construction, donc un `SetState`
+- **Livré quand l'image se termine**, pas au milieu du build. Un hook qui tournerait dans le
+  build tournerait pendant que son propre parent est encore en construction, donc un `SetState`
   depuis là muterait un arbre à moitié produit.
 - **Le sortant se démonte avant que l'entrant ne se monte** : l'ordre qui permet à deux composants de
   partager une ressource exclusive à travers un échange.
 - **Cela ne veut pas dire "les pixels existent".** Photon n'a pas de DOM dont lire la géométrie, donc
   un hook qui le promettrait ne pourrait pas être write-once. Cela veut dire : ce composant est dans
-  l'arbre, son build est sur le point d'être montré, et un `SetState` d'ici planifie la passe
+  l'arbre, son build est sur le point d'être montré, et un `SetState` d'ici planifie l'image
   suivante au lieu de se battre avec l'actuelle.
+- **Une image montre ce qu'un `SetState` a dit.** Une image construit les composants qu'un
+  `SetState` a marqués, donc un champ changé sans lui n'apparaît que quand autre chose reconstruit son
+  composant, sur toute cible (*Depuis 0.2.0-preview.64* sur Photon, qui reconstruisait l'arbre entier
+  à chaque image).
 
-Une RACINE de page n'a pas de parent pour la monter, donc la surface s'en charge : `PhotonHost` après
-sa première frame, la base web au mount/hydrate.
+Une RACINE de page n'a pas de parent pour la monter : sur Photon elle est une position comme les
+autres et se monte quand la première image se termine, et sur le web la base la monte au
+mount/hydrate.
 
 ## Tester un arbre sans serveur
 

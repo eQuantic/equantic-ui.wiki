@@ -242,26 +242,29 @@ public sealed class LiveRates : StatefulComponent
 ```
 
 A constructor cannot be the place to load stored state, subscribe to a device, or start a request:
-the reconciler builds **fresh** instances every pass and keeps the retained one, so anything a
+a parent's build makes **fresh** instances every time and the component's position keeps the retained one, so anything a
 constructor starts is started again for an instance that is then thrown away. `OnMount` runs once,
 on the instance that stays.
 
 `OnUnmount` ships with it rather than after it, because without the second every mount is a leak.
 
-Three things worth knowing:
+Four things worth knowing:
 
-- **Delivered when the pass closes**, not mid-build. A hook running inside the reconcile runs while
+- **Delivered when the frame ends**, not mid-build. A hook running inside the build runs while
   its own parent is still building, so a `SetState` from there would mutate a tree half-way through
   being produced.
 - **Outgoing unmounts before incoming mounts**: the order that lets two components share one
   exclusive resource across a swap.
 - **It does not mean "the pixels exist."** Photon has no DOM to read geometry from, so a hook
   promising it could not be write-once. It means: this component is in the tree, its build is about
-  to be shown, and a `SetState` from here schedules the next pass instead of fighting the current
+  to be shown, and a `SetState` from here schedules the next frame instead of fighting the current
   one.
+- **A frame shows what a `SetState` said.** A frame builds the components a `SetState` marked, so a
+  field changed without one shows only when something else rebuilds its component, on either target
+  (*Since 0.2.0-preview.64* on Photon, which used to rebuild the whole tree on every frame).
 
-A page ROOT has no parent to mount it, so the surface does: `PhotonHost` after its first frame, the
-web base on mount/hydrate.
+A page ROOT has no parent to mount it: on Photon it is a position like the others and mounts when
+the first frame ends, and on the web the base mounts it on mount/hydrate.
 
 ## Testing a tree without a server
 

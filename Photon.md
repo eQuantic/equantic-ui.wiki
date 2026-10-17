@@ -127,7 +127,7 @@ Two consequences worth knowing when you use it:
   they go through one function on purpose: a link that moves on screen and not in the hit test is a
   link that stops working.
 
-Interaction is wired: `PhotonHost` holds a retained root, `SetState` invalidates, taps dispatch to hit regions: the box drawn under the point wins, and the target a control keeps beyond its box (≥48dp under a finger, at least 24dp under a pointer, see [Density](DesignSystem)) answers only where no box beside it is drawn, or in front of the box it stands in, so a list of short rows gives each row its own presses; a disabled control swallows. A transformed box takes the pointer where it is drawn, a rotated one in its shape, and a press on a field, a code surface, a sheet or a canvas drawn scaled or turned lands on the caret, the cell or the point under it; a scroll view drawn scaled or turned reveals a focused control and a caret as far as it would untransformed. A text field, a code surface or a sheet takes presses only where it is on screen inside the scroll view showing it. The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
+Interaction is wired: `PhotonHost` keeps its tree across frames, `SetState` marks its component for the next frame, taps dispatch to hit regions: the box drawn under the point wins, and the target a control keeps beyond its box (≥48dp under a finger, at least 24dp under a pointer, see [Density](DesignSystem)) answers only where no box beside it is drawn, or in front of the box it stands in, so a list of short rows gives each row its own presses; a disabled control swallows. A transformed box takes the pointer where it is drawn, a rotated one in its shape, and a press on a field, a code surface, a sheet or a canvas drawn scaled or turned lands on the caret, the cell or the point under it; a scroll view drawn scaled or turned reveals a focused control and a caret as far as it would untransformed. A text field, a code surface or a sheet takes presses only where it is on screen inside the scroll view showing it. The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
 
 #### Fingers never hover, and hover survives the rebuild
 
@@ -544,6 +544,29 @@ solid and the pointer's own movement drives the frames. Ten simulated seconds of
 The web needs none of this: the browser owns the `<input>` caret, and the editor surface's caret
 div can blink on the compositor.
 
+## What a frame builds
+
+A Photon host keeps one element per node of its tree across frames, the middle tree Flutter calls
+the element tree (the plan is `docs/ELEMENT-TREE-PLAN.md`). A frame BUILDS first and then lays out
+and paints what was built, so a container that measures a child twice measures one subtree, built
+once (*Since 0.2.0-preview.64*):
+
+- a `SetState` builds its own component, and what that builds, in the next frame, and nothing else;
+- a frame drawn only to move something (a loop, a glide, a transition, a presence, a frame ticker's
+  subscriber) builds nothing;
+- input, `PhotonHost.Invalidate()`, a resize, a density change and a hot reload rebuild every
+  component, because input reaches models a build reads without a `SetState` (a code editor's, a
+  spreadsheet's).
+
+So a component changes what it shows through `SetState`, as it does on the web. A model that lives
+outside the tree, a controller an app drives from a timer or the network, is observed by the
+component that shows it, which calls `SetState`, or reported to the host with `Invalidate()`.
+
+A stateful instance belongs to its POSITION: the same type and key at the same place keep it, the
+members of a list with a key keep it wherever they move, and the others keep it by index. An
+overlay's child and an anchored panel build when their layer is shown, and leave the tree when it
+closes.
+
 ## Hot reload: `dotnet watch run`, and the app follows
 
 Run any Photon app under `dotnet watch run`, edit a `Build` body, save, and the window redraws with
@@ -552,10 +575,11 @@ ships in `eQuantic.UI.Native.Components` and every host signs up at construction
 
 The architecture is hot-reload-shaped by construction:
 
-- the tree is RE-EXPANDED from the retained root on every frame (`Build` runs during measure), so a
-  patched method body simply takes effect on the next frame;
-- component state lives in a PATH-keyed store, not in the objects an edit replaces, so nothing has
-  to be migrated. Three clicks of counter state survive a reload because nothing touched them.
+- a hot reload rebuilds every component on the next frame, so a patched `Build` body simply takes
+  effect there;
+- component state lives on the instance its position keeps, not in the objects an edit replaces, so
+  nothing has to be migrated. Three clicks of counter state survive a reload because nothing touched
+  them.
 
 `PhotonHotReload` (the `[MetadataUpdateHandler]`) supplies the missing piece, the next frame
 itself, because an idle window presents nothing and a metadata update arrives with no input event
@@ -688,8 +712,8 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   the combobox and the dialogs (both below). A control's inner text is
   its accessible name (the web's `<button>text</button>` rule); a labelled `Icon` announces, an
   unlabelled one is decoration; `TextEntry.Label` names a field. Identity is the layout PATH, the
-  same identity presses, focus and scroll use, because the tree is rebuilt every frame and
-  references go stale.
+  same identity presses, focus and scroll use, because a rebuild replaces the nodes and references
+  go stale.
 - **Scrolled-out content is included**, exactly like `FocusStop` and deliberately unlike pointer
   hit regions: linear navigation reaches below the fold; clipping guards the pointer, not the reader.
 - **`PhotonHost.Semantics()`** exposes the tree; **`PhotonHost.ActivatePath(path)`** runs a control

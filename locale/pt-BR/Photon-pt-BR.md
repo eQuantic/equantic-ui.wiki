@@ -128,7 +128,7 @@ Duas consequências que interessa conhecer ao usar:
   passam por uma função só de propósito: um link que se move no ecrã e não no teste de acerto é um
   link que deixa de funcionar.
 
-A interação está ligada: o `PhotonHost` guarda uma raiz retida, o `SetState` invalida, os toques despacham para as regiões de hit: vence a caixa desenhada sob o ponto, e o alvo que um controle guarda além da caixa (≥48dp sob um dedo, pelo menos 24dp sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)) só responde onde nenhuma caixa ao lado está desenhada, ou na frente da caixa em que ele está, então uma lista de linhas baixas dá a cada linha os seus próprios toques; um controle desabilitado engole. Uma caixa transformada recebe o ponteiro onde é desenhada, uma rodada na sua forma, e um toque num campo, numa superfície de código, numa planilha ou num canvas desenhado em escala ou girado cai no cursor, na célula ou no ponto sob ele; uma scroll view desenhada em escala ou girada revela um controle focado e um cursor tão longe quanto revelaria sem transformação. Um campo de texto, uma superfície de código ou uma planilha só recebe toques onde está na tela dentro da scroll view que a mostra. O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
+A interação está ligada: o `PhotonHost` mantém a sua árvore entre frames, o `SetState` marca o seu componente para o frame seguinte, os toques despacham para as regiões de hit: vence a caixa desenhada sob o ponto, e o alvo que um controle guarda além da caixa (≥48dp sob um dedo, pelo menos 24dp sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)) só responde onde nenhuma caixa ao lado está desenhada, ou na frente da caixa em que ele está, então uma lista de linhas baixas dá a cada linha os seus próprios toques; um controle desabilitado engole. Uma caixa transformada recebe o ponteiro onde é desenhada, uma rodada na sua forma, e um toque num campo, numa superfície de código, numa planilha ou num canvas desenhado em escala ou girado cai no cursor, na célula ou no ponto sob ele; uma scroll view desenhada em escala ou girada revela um controle focado e um cursor tão longe quanto revelaria sem transformação. Um campo de texto, uma superfície de código ou uma planilha só recebe toques onde está na tela dentro da scroll view que a mostra. O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
 
 #### Dedos nunca fazem hover, e o hover sobrevive à reconstrução
 
@@ -549,6 +549,29 @@ focado: 20 apresentações, cada uma virando o piscar, afirmado em `CaretPacingT
 O web não precisa de nada disso: o browser é dono do cursor do `<input>`, e a div de cursor da
 superfície de editor pode piscar no compositor.
 
+## O que um frame constrói
+
+Um host Photon mantém um elemento por nó da sua árvore entre frames, a árvore do meio que o Flutter
+chama de árvore de elementos (o plano é `docs/ELEMENT-TREE-PLAN.md`). Um frame CONSTRÓI primeiro e
+depois faz o layout e pinta o que foi construído, então um contêiner que mede um filho duas vezes mede
+uma subárvore, construída uma vez (*Desde 0.2.0-preview.64*):
+
+- um `SetState` constrói o próprio componente, e o que ele constrói, no frame seguinte, e nada mais;
+- um frame desenhado só para mover algo (um loop, um deslize, uma transição, uma presença, um
+  assinante do ticker de frames) não constrói nada;
+- a entrada, `PhotonHost.Invalidate()`, um redimensionamento, uma mudança de densidade e um hot reload
+  reconstroem todo componente, porque a entrada chega a modelos que um build lê sem um `SetState` (o
+  de um editor de código, o de uma planilha).
+
+Então um componente muda o que mostra por `SetState`, como faz na web. Um modelo que vive fora da
+árvore, um controlador que um app dirige por um timer ou pela rede, é observado pelo componente que o
+mostra, que chama `SetState`, ou comunicado ao host com `Invalidate()`.
+
+Uma instância com estado pertence à sua POSIÇÃO: o mesmo tipo e a mesma chave no mesmo lugar a
+mantêm, os membros de uma lista com chave a mantêm aonde quer que se movam, e os outros a mantêm pelo
+índice. O filho de um overlay e o painel de um anchored são construídos quando a camada deles é
+mostrada, e saem da árvore quando ela fecha.
+
 ## Hot reload: `dotnet watch run`, e o app acompanha
 
 Rode qualquer app Photon sob `dotnet watch run`, edite um corpo de `Build`, salve, e a janela redesenha
@@ -557,9 +580,9 @@ encanamento vem em `eQuantic.UI.Native.Components` e todo host se inscreve na co
 
 A arquitetura tem formato de hot reload por construção:
 
-- a árvore é RE-EXPANDIDA a partir da raiz retida a cada frame (o `Build` roda durante a medição), então
-  um corpo de método remendado simplesmente passa a valer no frame seguinte;
-- o estado do componente vive num armazenamento com chave de CAMINHO, não nos objetos que uma edição
+- um hot reload reconstrói todo componente no frame seguinte, então um corpo de `Build` remendado
+  simplesmente passa a valer ali;
+- o estado do componente vive na instância que a posição dele guarda, não nos objetos que uma edição
   substitui, então nada precisa ser migrado. Três cliques de estado de contador sobrevivem a um reload
   porque nada os tocou.
 
@@ -700,7 +723,7 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   interno de um controle é o nome acessível dele (a regra
   `<button>texto</button>` do web); um `Icon` rotulado anuncia, um sem rótulo é decoração; o
   `TextEntry.Label` nomeia um campo. A identidade é o CAMINHO de layout, a mesma identidade que toques,
-  foco e rolagem usam, porque a árvore é reconstruída a cada frame e referências envelhecem.
+  foco e rolagem usam, porque uma reconstrução substitui os nós e referências envelhecem.
 - **Conteúdo rolado para fora é incluído**, exatamente como o `FocusStop` e deliberadamente ao
   contrário das regiões de hit de ponteiro: a navegação linear alcança abaixo da dobra; o corte guarda o
   ponteiro, não o leitor.

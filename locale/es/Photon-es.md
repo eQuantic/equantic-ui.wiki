@@ -129,7 +129,7 @@ Dos consecuencias que vale conocer cuando lo usas:
   el código y pasan por una sola función a propósito: un enlace que se mueve en pantalla y no en la
   prueba de impacto es un enlace que deja de funcionar.
 
-La interacción está conectada: `PhotonHost` tiene una raíz retenida, `SetState` invalida, los toques se despachan a regiones de impacto: gana la caja dibujada bajo el punto, y el objetivo que un control conserva más allá de su caja (≥48dp bajo un dedo, al menos 24dp bajo un puntero, ver [Densidad](DesignSystem-es)) responde solo donde no hay caja dibujada a su lado, o delante de la caja en la que está, así que una lista de filas cortas le da a cada fila sus propias presiones; un control deshabilitado se la traga. Una caja transformada toma el puntero donde se dibuja, una rotada en su forma, y una presión sobre un campo, una superficie de código, una hoja o un lienzo dibujado a escala o girado aterriza en el caret, la celda o el punto bajo él; una vista de scroll dibujada a escala o girada revela un control enfocado y un caret tan lejos como lo haría sin transformar. Un campo de texto, una superficie de código o una hoja toma presiones solo donde está en pantalla dentro de la vista de scroll que la muestra. El Counter nativo corre toque → SetState → reconstrucción de extremo a extremo en las pruebas. `PhotonHost.FocusedPath` reporta qué tiene el teclado, **incluido un campo en edición** (el caret es el indicador de foco propio de ese campo), porque un puente de accesibilidad de plataforma necesita una respuesta honesta, no la mitad del anillo.
+La interacción está conectada: `PhotonHost` mantiene su árbol entre fotogramas, `SetState` marca su componente para el siguiente fotograma, los toques se despachan a regiones de impacto: gana la caja dibujada bajo el punto, y el objetivo que un control conserva más allá de su caja (≥48dp bajo un dedo, al menos 24dp bajo un puntero, ver [Densidad](DesignSystem-es)) responde solo donde no hay caja dibujada a su lado, o delante de la caja en la que está, así que una lista de filas cortas le da a cada fila sus propias presiones; un control deshabilitado se la traga. Una caja transformada toma el puntero donde se dibuja, una rotada en su forma, y una presión sobre un campo, una superficie de código, una hoja o un lienzo dibujado a escala o girado aterriza en el caret, la celda o el punto bajo él; una vista de scroll dibujada a escala o girada revela un control enfocado y un caret tan lejos como lo haría sin transformar. Un campo de texto, una superficie de código o una hoja toma presiones solo donde está en pantalla dentro de la vista de scroll que la muestra. El Counter nativo corre toque → SetState → reconstrucción de extremo a extremo en las pruebas. `PhotonHost.FocusedPath` reporta qué tiene el teclado, **incluido un campo en edición** (el caret es el indicador de foco propio de ese campo), porque un puente de accesibilidad de plataforma necesita una respuesta honesta, no la mitad del anillo.
 
 #### Los dedos nunca pasan por encima, y el hover sobrevive a la reconstrucción
 
@@ -565,6 +565,30 @@ afirmado en `CaretPacingTests`, la cuenta incluida.
 La web no necesita nada de esto: el navegador es dueño del caret del `<input>`, y el div del caret de
 la superficie de editor puede parpadear en el compositor.
 
+## Lo que construye un fotograma
+
+Un host Photon mantiene un elemento por nodo de su árbol entre fotogramas, el árbol del medio que
+Flutter llama árbol de elementos (el plan es `docs/ELEMENT-TREE-PLAN.md`). Un fotograma CONSTRUYE
+primero y luego maqueta y pinta lo construido, así que un contenedor que mide un hijo dos veces mide un
+subárbol, construido una vez (*Desde 0.2.0-preview.64*):
+
+- un `SetState` construye su propio componente, y lo que este construye, en el siguiente fotograma, y
+  nada más;
+- un fotograma dibujado solo para mover algo (un bucle, un deslizamiento, una transición, una
+  presencia, un suscriptor del ticker de fotogramas) no construye nada;
+- la entrada, `PhotonHost.Invalidate()`, un cambio de tamaño, un cambio de densidad y una recarga en
+  caliente reconstruyen todos los componentes, porque la entrada llega a modelos que un build lee sin
+  un `SetState` (el de un editor de código, el de una hoja de cálculo).
+
+Así que un componente cambia lo que muestra con `SetState`, como en la web. Un modelo que vive fuera
+del árbol, un controlador que una app maneja desde un temporizador o la red, lo observa el componente
+que lo muestra, que llama a `SetState`, o se le comunica al host con `Invalidate()`.
+
+Una instancia con estado pertenece a su POSICIÓN: el mismo tipo y la misma clave en el mismo lugar la
+conservan, los miembros de una lista con clave la conservan dondequiera que se muevan, y los demás la
+conservan por índice. El hijo de un overlay y el panel de un anchored se construyen cuando su capa se
+muestra, y salen del árbol cuando se cierra.
+
 ## Recarga en caliente: `dotnet watch run`, y la app sigue
 
 Ejecuta cualquier app Photon bajo `dotnet watch run`, edita un cuerpo de `Build`, guarda, y la ventana
@@ -574,10 +598,10 @@ en su construcción.
 
 La arquitectura tiene forma de recarga en caliente por construcción:
 
-- el árbol se RE-EXPANDE desde la raíz retenida en cada fotograma (`Build` corre durante la medición),
-  así que un cuerpo de método parcheado simplemente toma efecto en el próximo fotograma;
-- el estado del componente vive en un almacén indexado por RUTA, no en los objetos que una edición
-  reemplaza, así que nada hay que migrar. Tres clics de estado de contador sobreviven a una recarga
+- una recarga en caliente reconstruye todos los componentes en el próximo fotograma, así que un
+  cuerpo de `Build` parcheado simplemente toma efecto ahí;
+- el estado del componente vive en la instancia que conserva su posición, no en los objetos que una
+  edición reemplaza, así que nada hay que migrar. Tres clics de estado de contador sobreviven a una recarga
   porque nada los tocó.
 
 `PhotonHotReload` (el `[MetadataUpdateHandler]`) provee la pieza que falta, el próximo fotograma
@@ -723,7 +747,7 @@ app es INVISIBLE para un lector de pantalla. El árbol es un artefacto de fotogr
   El texto interior de un control es su nombre accesible (la regla `<button>text</button>` de la web);
   un `Icon` etiquetado anuncia, uno sin etiqueta es decoración; `TextEntry.Label` nombra un campo. La
   identidad es la RUTA de maquetación, la misma identidad que usan las presiones, el foco y el scroll,
-  porque el árbol se reconstruye en cada fotograma y las referencias se vuelven rancias.
+  porque una reconstrucción reemplaza los nodos y las referencias se vuelven rancias.
 - **El contenido desplazado fuera se incluye**, exactamente como `FocusStop` y deliberadamente al
   contrario de las regiones de impacto del puntero: la navegación lineal alcanza bajo el pliegue; el
   recorte guarda el puntero, no al lector.

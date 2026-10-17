@@ -133,7 +133,7 @@ Deux conséquences à connaître quand vous l'utilisez :
   dans le code et ils passent par une seule fonction exprès : un lien qui bouge à l'écran et pas dans
   le test de contact est un lien qui cesse de fonctionner.
 
-L'interaction est branchée : `PhotonHost` tient une racine retenue, `SetState` invalide, les touches se répartissent vers des régions de contact : la boîte dessinée sous le point gagne, et la cible qu'un contrôle garde au-delà de sa boîte (≥48dp sous un doigt, au moins 24dp sous un pointeur, voir [Densité](DesignSystem-fr)) ne répond que là où aucune boîte à côté d'elle n'est dessinée, ou devant la boîte dans laquelle elle se tient, donc une liste de rangées courtes donne à chaque rangée ses propres pressions ; un contrôle désactivé l'avale. Une boîte transformée prend le pointeur là où elle est dessinée, une boîte tournée dans sa forme, et une pression sur un champ, une surface de code, une feuille ou un canevas dessiné à l'échelle ou tourné atterrit sur le caret, la cellule ou le point sous elle ; une vue de défilement dessinée à l'échelle ou tournée révèle un contrôle focalisé et un caret aussi loin qu'elle le ferait sans transformation. Un champ de texte, une surface de code ou une feuille ne prend des pressions que là où elle est à l'écran dans la vue de défilement qui la montre. Le Counter natif fait touche → SetState → reconstruction de bout en bout dans les tests. `PhotonHost.FocusedPath` rapporte ce qui tient le clavier, **y compris un champ en cours d'édition** (le caret est l'indicateur de focus propre de ce champ), parce qu'un pont d'accessibilité de plateforme a besoin d'une réponse honnête, pas de la moitié de l'anneau.
+L'interaction est branchée : `PhotonHost` garde son arbre d'une image à l'autre, `SetState` marque son composant pour l'image suivante, les touches se répartissent vers des régions de contact : la boîte dessinée sous le point gagne, et la cible qu'un contrôle garde au-delà de sa boîte (≥48dp sous un doigt, au moins 24dp sous un pointeur, voir [Densité](DesignSystem-fr)) ne répond que là où aucune boîte à côté d'elle n'est dessinée, ou devant la boîte dans laquelle elle se tient, donc une liste de rangées courtes donne à chaque rangée ses propres pressions ; un contrôle désactivé l'avale. Une boîte transformée prend le pointeur là où elle est dessinée, une boîte tournée dans sa forme, et une pression sur un champ, une surface de code, une feuille ou un canevas dessiné à l'échelle ou tourné atterrit sur le caret, la cellule ou le point sous elle ; une vue de défilement dessinée à l'échelle ou tournée révèle un contrôle focalisé et un caret aussi loin qu'elle le ferait sans transformation. Un champ de texte, une surface de code ou une feuille ne prend des pressions que là où elle est à l'écran dans la vue de défilement qui la montre. Le Counter natif fait touche → SetState → reconstruction de bout en bout dans les tests. `PhotonHost.FocusedPath` rapporte ce qui tient le clavier, **y compris un champ en cours d'édition** (le caret est l'indicateur de focus propre de ce champ), parce qu'un pont d'accessibilité de plateforme a besoin d'une réponse honnête, pas de la moitié de l'anneau.
 
 #### Les doigts ne survolent jamais, et le survol survit à la reconstruction
 
@@ -572,6 +572,30 @@ dans `CaretPacingTests`, le compte compris.
 Le web n'a besoin de rien de tout cela : le navigateur possède le caret de l'`<input>`, et le div du
 caret de la surface d'éditeur peut clignoter sur le compositeur.
 
+## Ce qu'une image construit
+
+Un hôte Photon garde un élément par nœud de son arbre d'une image à l'autre, l'arbre du milieu que
+Flutter appelle l'arbre d'éléments (le plan est `docs/ELEMENT-TREE-PLAN.md`). Une image CONSTRUIT
+d'abord, puis met en page et peint ce qui a été construit, donc un conteneur qui mesure un enfant deux
+fois mesure un sous-arbre, construit une fois (*Depuis 0.2.0-preview.64*) :
+
+- un `SetState` construit son propre composant, et ce qu'il construit, à l'image suivante, et rien
+  d'autre ;
+- une image dessinée seulement pour faire bouger quelque chose (une boucle, un glissement, une
+  transition, une présence, un abonné du ticker d'images) ne construit rien ;
+- une entrée, `PhotonHost.Invalidate()`, un redimensionnement, un changement de densité et un
+  rechargement à chaud reconstruisent tous les composants, parce qu'une entrée atteint des modèles
+  qu'un build lit sans `SetState` (celui d'un éditeur de code, celui d'une feuille de calcul).
+
+Un composant change donc ce qu'il montre par `SetState`, comme sur le web. Un modèle qui vit hors de
+l'arbre, un contrôleur qu'une app pilote depuis un minuteur ou le réseau, est observé par le composant
+qui le montre, qui appelle `SetState`, ou signalé à l'hôte avec `Invalidate()`.
+
+Une instance avec état appartient à sa POSITION : le même type et la même clé au même endroit la
+gardent, les membres d'une liste avec une clé la gardent où qu'ils se déplacent, et les autres la
+gardent par index. L'enfant d'un overlay et le panneau d'un anchored se construisent quand leur couche
+est montrée, et quittent l'arbre quand elle se ferme.
+
 ## Rechargement à chaud : `dotnet watch run`, et l'app suit
 
 Lancez n'importe quelle app Photon sous `dotnet watch run`, modifiez un corps de `Build`,
@@ -581,10 +605,10 @@ commande de SDK, aucune configuration : la plomberie est livrée dans
 
 L'architecture a la forme du rechargement à chaud par construction :
 
-- l'arbre est RÉ-ÉTENDU depuis la racine retenue à chaque image (`Build` tourne pendant la mesure),
-  donc un corps de méthode corrigé prend simplement effet à l'image suivante ;
-- l'état du composant vit dans un magasin indexé par CHEMIN, pas dans les objets qu'une modification
-  remplace, donc rien n'a à être migré. Trois clics d'état de compteur survivent à un rechargement
+- un rechargement à chaud reconstruit tous les composants à l'image suivante, donc un corps de
+  `Build` corrigé prend simplement effet là ;
+- l'état du composant vit sur l'instance que sa position garde, pas dans les objets qu'une
+  modification remplace, donc rien n'a à être migré. Trois clics d'état de compteur survivent à un rechargement
   parce que rien ne les a touchés.
 
 `PhotonHotReload` (le `[MetadataUpdateHandler]`) fournit la pièce manquante, l'image suivante
@@ -732,8 +756,8 @@ l'app est INVISIBLE pour un lecteur d'écran. L'arbre est un artefact d'image de
   deux plus bas). Le texte intérieur d'un contrôle est son nom accessible (la règle
   `<button>text</button>` du web) ; une `Icon` étiquetée annonce, une sans étiquette est décorative ;
   `TextEntry.Label` nomme un champ. L'identité est le CHEMIN de mise en page, la même identité
-  qu'utilisent les pressions, le focus et le défilement, parce que l'arbre est rebâti à chaque image et
-  que les références périment.
+  qu'utilisent les pressions, le focus et le défilement, parce qu'une reconstruction remplace les
+  nœuds et que les références périment.
 - **Le contenu défilé hors vue est inclus**, exactement comme `FocusStop` et délibérément à l'inverse
   des régions de contact du pointeur : la navigation linéaire atteint sous le pli ; la découpe garde le
   pointeur, pas le lecteur.

@@ -438,7 +438,8 @@ Uma planilha com usabilidade de Excel, construída sobre o mesmo princípio do
 [Editor de código](CodeEditor-pt-BR): **o controller carrega tudo, os pixels são aritmética**. Um modelo C# +
 um componente C# renderizam no Photon e no DOM; o build do browser transpila exatamente as mesmas fontes.
 
-**O modelo** (`eQuantic.UI.Primitives/Sheet`, compartilhado verbatim):
+**O motor** (`eQuantic.UI.Sheet`, um assembly próprio que o SDK adiciona, compartilhado verbatim; um
+arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
 
 - `SheetDocument`: células esparsas (vazia é ausente), tamanhos por linha/coluna, extensão lógica. O
   `SetCell`/`SetRowHeight`/`SetColWidth` é o caminho de carga/preview, deliberadamente não desfazível.
@@ -452,8 +453,16 @@ um componente C# renderizam no Photon e no DOM; o build do browser transpila exa
   `BeginEdit`/`TypeIntoDraft`/`CommitEdit` vivem no controller, então os dois alvos editam de forma
   idêntica e um rascunho comitado desfaz como um passo só.
 - `SheetKeymap`: O teclado ÚNICO. Digitar substitui (a entrada rápida do Excel), F2 edita no lugar,
-  Enter/Tab comitam e avançam, Escape descarta, as setas comitam e movem, ⌘A/⌘Z. O host nativo e o
-  rebaixamento web delegam os dois aqui; o dialeto não pode bifurcar.
+  Enter/Tab comitam e avançam, Escape descarta, as setas comitam e movem, ⌘A/⌘Z. Nenhum host o chama:
+  cada um entrega a tecla ao controller, que responde por este keymap, então o dialeto não pode
+  bifurcar. ⌘C/⌘X/⌘V só são tomados por um host que entrega uma área de transferência (Photon); no
+  browser ficam para os eventos de copiar, recortar e colar do próprio browser, que levam o mesmo TSV.
+- `ISheetSurfaceModel` (no `Primitives`, implementado pelo `SheetController`): tudo o que um host pode
+  dizer ao motor, uma tecla, texto digitado, um ponteiro num ponto das coordenadas da própria
+  superfície e os eventos da área de transferência. A janela que a superfície desenha também é do
+  motor: o componente entrega o `SheetController.Grid` (um `SheetGrid`, a primeira célula da janela e
+  onde ela é desenhada) enquanto constrói, então o motor transforma um toque numa célula, num
+  esticamento, numa edição ou num preenchimento, uma vez só para os dois alvos.
 
 **O componente** (`eQuantic.UI.Components/Spreadsheet.cs`):
 
@@ -480,11 +489,12 @@ um componente C# renderizam no Photon e no DOM; o build do browser transpila exa
   agarrável, limitados no componente, não no `Min`/`Max` do nó (esses reconstroem no meio do arrasto).
   Dentro do ScrollView a pega vence a rolagem: uma superfície de arrasto é o gesto mais específico
   (regra do host, `PressDown`).
-- Ligação da interação: o host nativo roteia cliques/seleção por arrasto/teclas/área de transferência
-  TSV/texto seguro para IME ao controller; o rebaixamento web (`lowerSheetSurface`) é uma div focável com
-  `role="grid"` e `user-select: none` (um arrasto de seleção pinta a faixa, não a varredura azul do
-  browser), keydown → o `SheetKeymap` transpilado, duplo clique edita, copiar/recortar/colar pegam carona
-  nos eventos de área de transferência do próprio browser, em TSV.
+- Ligação da interação: os dois hosts entregam os eventos da plataforma ao modelo e não decidem nada.
+  O host nativo entrega toques, movimentos, teclas, texto e a sua área de transferência; o rebaixamento
+  web (`lowerSheetSurface`), uma div focável com `role="grid"` e `user-select: none` (um arrasto de
+  seleção pinta a faixa, não a varredura azul do browser), entrega o keydown, o toque com a contagem de
+  cliques da plataforma (um duplo clique edita), os movimentos e a soltura desse toque, e os eventos de
+  copiar/recortar/colar do próprio browser, em TSV.
 - **Cursores de ponteiro são vocabulário** (`BoxStyle.Cursor`, o espelho do `cursor` do CSS): o web emite
   a declaração, o Photon registra uma `CursorRegion` que o `CursorAt` do host responde do topo para
   baixo, e o shell do macOS mapeia para `NSCursor`. As pegas de redimensionamento dizem

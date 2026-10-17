@@ -456,7 +456,8 @@ Un tableur à l'ergonomie d'Excel, bâti sur le même principe que l'[Éditeur d
 **le contrôleur porte tout, les pixels sont de l'arithmétique**. Un modèle C# + un composant C# se
 rendent sur Photon et sur le DOM ; le build du navigateur transpile exactement les mêmes sources.
 
-**Le modèle** (`eQuantic.UI.Primitives/Sheet`, partagé mot pour mot) :
+**Le moteur** (`eQuantic.UI.Sheet`, un assembly à lui que le SDK ajoute, partagé mot pour mot ; un
+fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
 
 - `SheetDocument` : cellules creuses (vide est absent), tailles par ligne et par colonne, étendue
   logique. `SetCell`/`SetRowHeight`/`SetColWidth` sont le chemin de chargement et d'aperçu,
@@ -472,7 +473,16 @@ rendent sur Photon et sur le DOM ; le build du navigateur transpile exactement l
   cibles éditent à l'identique et un brouillon validé s'annule en une seule étape.
 - `SheetKeymap` : LE clavier unique. Taper remplace (la saisie rapide d'Excel), F2 édite sur place,
   Entrée/Tab valident et avancent, Escape abandonne, les flèches valident puis déplacent, ⌘A/⌘Z.
-  L'hôte natif et le lowering web délèguent tous deux ici ; le dialecte ne peut pas bifurquer.
+  Aucun hôte ne l'appelle : chacun remet la touche au contrôleur, qui répond par ce clavier, donc le
+  dialecte ne peut pas bifurquer. ⌘C/⌘X/⌘V ne sont pris que par un hôte qui remet un presse-papiers
+  (Photon) ; dans le navigateur, ils restent à ses propres événements copier, couper et coller, qui
+  portent le même TSV.
+- `ISheetSurfaceModel` (dans `Primitives`, implémenté par `SheetController`) : tout ce qu'un hôte
+  peut dire au moteur, une touche, du texte tapé, un pointeur en un point des coordonnées de la
+  surface elle-même et les événements du presse-papiers. La fenêtre que la surface dessine est aussi
+  au moteur : le composant remet `SheetController.Grid` (un `SheetGrid`, la première cellule de la
+  fenêtre et l'endroit où elle est dessinée) pendant qu'il construit, donc le moteur fait d'un appui
+  une cellule, un étirement, une édition ou un remplissage, une seule fois pour les deux cibles.
 
 **Le composant** (`eQuantic.UI.Components/Spreadsheet.cs`) :
 
@@ -502,12 +512,13 @@ rendent sur Photon et sur le DOM ; le build du navigateur transpile exactement l
   `Min`/`Max` du nœud (ceux-là reconstruisent au milieu du glissement). Dans le ScrollView la poignée
   gagne sur le défilement : une surface de glissement est le geste le plus spécifique (règle de
   l'hôte, `PressDown`).
-- Câblage de l'interaction : l'hôte natif achemine les clics, le glissement de sélection, les
-  touches, le presse-papiers TSV et le texte compatible IME vers le contrôleur ; le lowering web
-  (`lowerSheetSurface`) est une div `role="grid"` focalisable avec `user-select: none` (un glissement
-  de sélection peint la bande, pas le balayage bleu du navigateur), keydown → le `SheetKeymap`
-  transpilé, le double-clic édite, et copier/couper/coller passent par les événements de
-  presse-papiers du navigateur en TSV.
+- Câblage de l'interaction : les deux hôtes remettent les événements de la plateforme au modèle et
+  ne décident rien. L'hôte natif lui remet les appuis, les déplacements, les touches, le texte et son
+  presse-papiers ; le lowering web (`lowerSheetSurface`), une div `role="grid"` focalisable avec
+  `user-select: none` (un glissement de sélection peint la bande, pas le balayage bleu du navigateur),
+  lui remet le keydown, l'appui avec le nombre de clics de la plateforme (un double-clic édite), les
+  déplacements et le relâchement de cet appui, et les événements copier/couper/coller du navigateur
+  en TSV.
 - **Les curseurs de pointeur sont du vocabulaire** (`BoxStyle.Cursor`, le miroir du `cursor` CSS) :
   le web émet la déclaration, Photon enregistre une `CursorRegion` à laquelle le `CursorAt` de l'hôte
   répond du plus haut au plus bas, et le shell macOS fait correspondre à `NSCursor`. Les poignées de

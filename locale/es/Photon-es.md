@@ -80,7 +80,7 @@ El realizador nativo dibuja cromo de componente de verdad (rellenos resueltos po
 | **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinte) + `ITextRasterizer` de plataforma; macOS = **CoreText** (solo frameworks del sistema, sin HarfBuzz ni FreeType donde la plataforma tiene motor de texto). Un solo motor mide Y rasteriza, así que los cortes de línea coinciden por construcción. Dos tipografías: la proporcional del sistema y su **monoespaciada** (`TypeStyle.Mono`). **Ningún glifo se recorta nunca**: el bitmap se dimensiona desde la caja de TINTA de la línea (`CTLineGetImageBounds`, no las métricas declaradas de la fuente, ya que la cola de una `g` profunda pasa más allá de ellas) y reporta cuánto por encima de la caja de línea tuvo que llegar, así que el realizador eleva el dibujo exactamente eso y la caja de línea igual aterriza donde la maquetación la puso |
 | **Iconos** | ✅ REAL. Parser de trazados SVG en C# puro (juego completo de comandos, arcos por F.6.5) + rasterizador de CoreGraphics, la misma primitiva Texture |
 | Opacidad de grupo / transformaciones | ✅ Capas del motor |
-| Compositor de scroll | ✅ Desplazamientos indexados por ruta, fijado `Pinned` real (vertical) |
+| Compositor de scroll | ✅ El desplazamiento de cada vista guardado en su posición, fijado `Pinned` real (vertical) |
 | Movimiento | ✅ Movimiento en bucle, entrada y salida de Presence con repetición de instantánea de comandos, y **todo canal de estilo se desliza**, ver abajo |
 | Dibujo propio | ✅ `Canvas`: la app pinta las formas propias del motor en su caja, y el puntero llega en sus coordenadas |
 | Gestos | ✅ Cadena de hover, presión con cancelación por holgura, arrastrar para descartar (seguir + deslizar) |
@@ -588,6 +588,13 @@ Una instancia con estado pertenece a su POSICIÓN: el mismo tipo y la misma clav
 conservan, los miembros de una lista con clave la conservan dondequiera que se muevan, y los demás la
 conservan por índice. El hijo de un overlay y el panel de un anchored se construyen cuando su capa se
 muestra, y salen del árbol cuando se cierra.
+
+Lo que un nodo guarda entre frames también pertenece a su posición: el desplazamiento de un scroll
+view, un arrastre, lo que un `InView` informó por última vez, la entrada de un `Presence` y el avance
+de una transición. Un nodo dibujado en el lugar de otro, porque una página reemplazó a otra o cambió
+una key, empieza con lo suyo: su lista en su propio desplazamiento, su caja en su propio tamaño, su
+`InView` informando lo que ve, y su `Presence` entrando mientras el anterior se desvanece, como en la
+web.
 
 ## Recarga en caliente: `dotnet watch run`, y la app sigue
 

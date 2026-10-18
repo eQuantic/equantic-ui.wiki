@@ -83,7 +83,7 @@ Der native Realisierer zeichnet echtes Komponenten-Chrom (über Tokens aufgelös
 | **Text** | ✅ ECHT. `Texture`-Primitive (A8-Deckung × Tönung) + `ITextRasterizer` der Plattform; macOS = **CoreText** (nur Systemframeworks, kein HarfBuzz und kein FreeType, wo die Plattform eine Text-Engine hat). Eine Engine misst UND rasterisiert, also stimmen die Zeilenumbrüche durch Konstruktion überein. Zwei Schnitte: der proportionale des Systems und sein **nichtproportionaler** (`TypeStyle.Mono`). **Keine Glyphe wird je abgeschnitten**: die Bitmap wird aus dem TINTEN-Kasten der Zeile bemessen (`CTLineGetImageBounds`, nicht aus den deklarierten Metriken der Schrift, da die Unterlänge eines tiefen `g` darüber hinausgeht) und meldet, wie weit über den Zeilenkasten sie reichen musste, also hebt der Realisierer die Zeichnung um genau das und der Zeilenkasten landet dennoch dort, wo das Layout ihn hingelegt hat |
 | **Icons** | ✅ ECHT. SVG-Pfadparser in reinem C# (vollständiger Befehlssatz, Bögen nach F.6.5) + CoreGraphics-Rasterisierer, dieselbe Texture-Primitive |
 | Gruppendeckkraft / Transformationen | ✅ Schichten der Engine |
-| Scroll-Compositor | ✅ Nach Pfad geschlüsselte Versätze, echtes `Pinned`-Anheften (vertikal) |
+| Scroll-Compositor | ✅ Der Versatz jeder View an ihrer Position gehalten, echtes `Pinned`-Anheften (vertikal) |
 | Bewegung | ✅ Schleifenbewegung, Eintritt und Austritt von Presence mit Wiedergabe eines Befehls-Schnappschusses, und **jeder Stilkanal gleitet**, siehe unten |
 | Eigenes Zeichnen | ✅ `Canvas`: die App malt die eigenen Formen der Engine in ihren Kasten, und der Zeiger kommt in ihren Koordinaten an |
 | Gesten | ✅ Hover-Kette, Druck mit Abbruch durch Spiel, Ziehen zum Verwerfen (folgen + gleiten) |
@@ -599,6 +599,13 @@ Eine zustandsbehaftete Instanz gehört zu ihrer POSITION: derselbe Typ und derse
 derselben Stelle behalten sie, die Mitglieder einer Liste mit Schlüssel behalten sie, wohin sie sich
 auch bewegen, und die anderen behalten sie nach Index. Das Kind eines Overlays und das Panel eines
 Anchored werden gebaut, wenn ihre Ebene gezeigt wird, und verlassen den Baum, wenn sie sich schließt.
+
+Was ein Knoten von einem Frame zum nächsten behält, gehört ebenfalls zu seiner Position: der Versatz
+einer Scroll-View, ein Ziehen, was ein `InView` zuletzt gemeldet hat, der Auftritt einer `Presence` und
+der Fortschritt einer Transition. Ein Knoten, der an der Stelle eines anderen gezeichnet wird, weil
+eine Seite eine andere ersetzt oder sich ein Key geändert hat, beginnt mit seinem eigenen: seine Liste
+bei ihrem eigenen Versatz, seine Box in ihrer eigenen Größe, sein `InView` meldet, was es sieht, und
+seine `Presence` tritt auf, während die alte ausblendet, wie im Web.
 
 ## Hot Reload: `dotnet watch run`, und die App folgt
 

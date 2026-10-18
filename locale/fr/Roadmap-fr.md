@@ -109,7 +109,7 @@ fichiers, liens profonds et l'espace de travail sur macOS ; menus, barre d'état
 venir), et une fenêtre par processus.
 
 Ce qui réduit le travail, trouvé dans le même balayage : un canal de temps déterministe traverse déjà
-le layout natif (`TransitionStore`), le pilote 120 Hz et les dégradés radiaux à deux arrêts existent,
+le layout natif (`TransitionClock`), le pilote 120 Hz et les dégradés radiaux à deux arrêts existent,
 et la toolchain de shaders se résout elle-même, et la première forme du moteur, le secteur annulaire,
 est FAITE : un SDF exact avec la parité Reference↔Metal↔Vulkan, éprouvée chez un consommateur sur un
 sunburst réel de 5,38 millions de fichiers.

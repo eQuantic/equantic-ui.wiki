@@ -106,7 +106,7 @@ rectangular, una superficie de shell de escritorio apenas empezada (diálogos de
 el workspace en macOS; menús, bandeja y notificaciones por delante), y una ventana por proceso.
 
 Lo que encoge el trabajo, encontrado en el mismo barrido: un canal de tiempo determinista ya corre a
-través del layout nativo (`TransitionStore`), el driver de 120 Hz y los degradados radiales de dos
+través del layout nativo (`TransitionClock`), el driver de 120 Hz y los degradados radiales de dos
 paradas existen, y la toolchain de shaders se resuelve sola, y la primera forma del motor, el sector
 anular, está HECHA: un SDF exacto con paridad Reference↔Metal↔Vulkan, probada con un consumidor en un
 sunburst real de 5,38 millones de archivos.

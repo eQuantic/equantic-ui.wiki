@@ -101,7 +101,7 @@ shell surface only begun (file dialogs, deep links and the workspace on macOS; m
 notifications ahead), and one window per process.
 
 What shrinks the work, found in the same sweep: a deterministic time channel already runs through
-native layout (`TransitionStore`), the 120 Hz driver and two-stop radial gradients exist, and the
+native layout (`TransitionClock`), the 120 Hz driver and two-stop radial gradients exist, and the
 shader toolchain self-resolves, and the first engine shape, the annular sector, is DONE: an exact
 SDF with Reference↔Metal↔Vulkan parity, consumer-proven on a real 5.38-million-file sunburst.
 

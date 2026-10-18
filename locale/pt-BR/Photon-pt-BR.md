@@ -80,7 +80,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinta) + `ITextRasterizer` da plataforma; no macOS = **CoreText** (só frameworks do sistema, sem HarfBuzz/FreeType onde a plataforma tem um motor de texto). Um motor mede E rasteriza, então as quebras de linha concordam por construção. Duas faces: a proporcional do sistema e a **monoespaçada** dele (`TypeStyle.Mono`). **Nenhum glifo é jamais cortado**: o bitmap é dimensionado pela caixa de TINTA da linha (`CTLineGetImageBounds`, não as métricas declaradas da fonte, já que a cauda profunda de um `g` passa além delas) e reporta o quanto acima da caixa de linha ele precisou alcançar, então o realizador levanta o desenho exatamente por isso e a caixa de linha continua caindo onde o layout a colocou |
 | **Ícones** | ✅ REAL. Parser de caminho SVG em C# puro (conjunto completo de comandos, arcos via F.6.5) + rasterizador CoreGraphics, a mesma primitiva Texture |
 | Opacidade/transforms de grupo | ✅ Camadas do motor |
-| Compositor de rolagem | ✅ Deslocamentos por caminho, fixação `Pinned` de verdade (vertical) |
+| Compositor de rolagem | ✅ O deslocamento de cada view guardado na posição dela, fixação `Pinned` de verdade (vertical) |
 | Movimento | ✅ Movimento em laço, entrada/saída de Presence com replay de snapshot, e **todo canal de estilo desliza** — ver abaixo |
 | Desenho próprio | ✅ `Canvas`: a app pinta as formas do próprio engine na sua caixa, e o ponteiro chega nas coordenadas dela |
 | Gestos | ✅ Pipeline de hover, toque com cancelamento por folga, arrastar-para-dispensar (seguir + deslizar) |
@@ -571,6 +571,12 @@ Uma instância com estado pertence à sua POSIÇÃO: o mesmo tipo e a mesma chav
 mantêm, os membros de uma lista com chave a mantêm aonde quer que se movam, e os outros a mantêm pelo
 índice. O filho de um overlay e o painel de um anchored são construídos quando a camada deles é
 mostrada, e saem da árvore quando ela fecha.
+
+O que um nó guarda entre frames também pertence à posição dele: o deslocamento de um scroll view, um
+arrasto, o que um `InView` informou por último, a entrada de um `Presence` e o andamento de uma
+transição. Um nó desenhado no lugar de outro, porque uma página substituiu outra ou uma key mudou,
+começa com o seu: a lista no deslocamento dela, a caixa no tamanho dela, o `InView` informando o que
+vê, e o `Presence` entrando enquanto o antigo some, como na web.
 
 ## Hot reload: `dotnet watch run`, e o app acompanha
 

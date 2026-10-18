@@ -109,7 +109,7 @@ und der Workspace auf macOS; Menüs, Taskleiste und Benachrichtigungen stehen au
 Prozess.
 
 Was die Arbeit kleiner macht, im selben Durchgang gefunden: Ein deterministischer Zeitkanal läuft
-schon durch das native Layout (`TransitionStore`), der 120-Hz-Treiber und radiale Gradienten mit zwei
+schon durch das native Layout (`TransitionClock`), der 120-Hz-Treiber und radiale Gradienten mit zwei
 Stops existieren, und die Shader-Toolchain löst sich selbst auf, und die erste Form der Engine, der
 Ringsektor, ist FERTIG: ein exaktes SDF mit Reference↔Metal↔Vulkan-Parität, bei einem Konsumenten an
 einem echten Sunburst mit 5,38 Millionen Dateien bewiesen.

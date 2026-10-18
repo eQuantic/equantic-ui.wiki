@@ -80,7 +80,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | **Text** | ✅ REAL. `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only, no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction. Two faces: the system's proportional one and its **monospaced** one (`TypeStyle.Mono`). **No glyph is ever clipped**: the bitmap is sized from the line's INK box (`CTLineGetImageBounds`, not the font's declared metrics, since a deep `g` tail passes beyond them) and reports how far above the line box it had to reach, so the realizer raises the draw by exactly that and the line box still lands where layout put it |
 | **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
 | Group opacity / transforms | ✅ Engine layers |
-| Scroll compositor | ✅ Path-keyed offsets, real `Pinned` pinning (vertical) |
+| Scroll compositor | ✅ Each view's offset kept on its position, real `Pinned` pinning (vertical) |
 | Motion | ✅ Loop motion, Presence enter/exit with command-snapshot replay, and **every style channel glides** — see below |
 | Custom drawing | ✅ `Canvas`: the app paints the engine's own shapes in its box, and the pointer arrives in its coordinates |
 | Gestures | ✅ Hover pipeline, press with slop-cancel, drag-to-dismiss (follow + glide) |
@@ -566,6 +566,12 @@ A stateful instance belongs to its POSITION: the same type and key at the same p
 members of a list with a key keep it wherever they move, and the others keep it by index. An
 overlay's child and an anchored panel build when their layer is shown, and leave the tree when it
 closes.
+
+What a node keeps between frames belongs to its position too: a scroll view's offset, a drag, what an
+`InView` last reported, a `Presence`'s entrance and a transition's progress. A node drawn at the place
+of another, because a page replaced another or a key changed, starts with its own: its list at its own
+offset, its box at its own size, its `InView` reporting what it sees, and its `Presence` entering while
+the old one fades out, as on the web.
 
 ## Hot reload: `dotnet watch run`, and the app follows
 

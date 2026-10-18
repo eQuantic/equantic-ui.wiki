@@ -82,7 +82,7 @@ Le réalisateur natif dessine du vrai habillage de composant (remplissages réso
 | **Texte** | ✅ RÉEL. Primitive `Texture` (couverture A8 × teinte) + `ITextRasterizer` de plateforme ; macOS = **CoreText** (frameworks du système seulement, pas de HarfBuzz ni de FreeType là où la plateforme a un moteur de texte). Un seul moteur mesure ET rastérise, donc les coupures de ligne s'accordent par construction. Deux fontes : la proportionnelle du système et sa **monospace** (`TypeStyle.Mono`). **Aucun glyphe n'est jamais coupé** : le bitmap est dimensionné depuis la boîte d'ENCRE de la ligne (`CTLineGetImageBounds`, pas les métriques déclarées de la police, puisque la queue d'un `g` profond passe au-delà) et rapporte de combien au-dessus de la boîte de ligne il a dû aller, donc le réalisateur relève le dessin d'exactement cela et la boîte de ligne atterrit quand même là où la mise en page l'a mise |
 | **Icônes** | ✅ RÉEL. Analyseur de tracés SVG en C# pur (jeu complet de commandes, arcs par F.6.5) + rastériseur CoreGraphics, la même primitive Texture |
 | Opacité de groupe / transformations | ✅ Couches du moteur |
-| Compositeur de défilement | ✅ Décalages indexés par chemin, épinglage `Pinned` réel (vertical) |
+| Compositeur de défilement | ✅ Le décalage de chaque vue gardé sur sa position, épinglage `Pinned` réel (vertical) |
 | Mouvement | ✅ Mouvement en boucle, entrée et sortie de Presence avec relecture d'instantané de commandes, et **chaque canal de style glisse**, voir plus bas |
 | Dessin personnalisé | ✅ `Canvas` : l'app peint les formes propres du moteur dans sa boîte, et le pointeur arrive dans ses coordonnées |
 | Gestes | ✅ Chaîne de survol, pression avec annulation par jeu, glisser pour écarter (suivre + glisser) |
@@ -595,6 +595,13 @@ Une instance avec état appartient à sa POSITION : le même type et la même cl
 gardent, les membres d'une liste avec une clé la gardent où qu'ils se déplacent, et les autres la
 gardent par index. L'enfant d'un overlay et le panneau d'un anchored se construisent quand leur couche
 est montrée, et quittent l'arbre quand elle se ferme.
+
+Ce qu'un nœud garde d'une frame à l'autre appartient aussi à sa position : le défilement d'un scroll
+view, un glissement, ce qu'un `InView` a signalé en dernier, l'entrée d'un `Presence` et l'avancement
+d'une transition. Un nœud dessiné à la place d'un autre, parce qu'une page en a remplacé une autre ou
+qu'une clé a changé, commence avec les siens : sa liste à son propre défilement, sa boîte à sa propre
+taille, son `InView` qui signale ce qu'il voit, et son `Presence` qui entre pendant que l'ancien
+s'efface, comme sur le web.
 
 ## Rechargement à chaud : `dotnet watch run`, et l'app suit
 

@@ -104,7 +104,7 @@ arquivo, deep links e o workspace no macOS; menus, tray e notificações pela fr
 por processo.
 
 O que encolhe o trabalho, achado na mesma varredura: um canal de tempo determinístico já corre
-pelo layout nativo (`TransitionStore`), o driver de 120 Hz e os gradientes radiais de 2 stops
+pelo layout nativo (`TransitionClock`), o driver de 120 Hz e os gradientes radiais de 2 stops
 existem, e a toolchain de shaders resolve-se sozinha, e a primeira forma do engine, o setor anular,
 está FEITA: um SDF exato com paridade Reference↔Metal↔Vulkan, provado por um consumidor real num
 sunburst de 5,38 milhões de ficheiros.

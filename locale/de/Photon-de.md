@@ -587,9 +587,10 @@ einmal gebauten Teilbaum (*Seit 0.2.0-preview.64*):
 - ein `SetState` baut seine eigene Komponente, und was sie baut, im nächsten Bild, und sonst nichts;
 - ein Bild, das nur gezeichnet wird, um etwas zu bewegen (eine Schleife, ein Gleiten, ein Übergang,
   eine Präsenz, ein Abonnent des Bild-Tickers), baut nichts;
-- ein Bild nach einer Eingabe baut, was ihre Handler mit `SetState` markiert haben, und die
-  zustandsbehaftete Komponente, die ein Feld, eine Code-Oberfläche oder eine Tabelle hält, in die der
-  Host getippt hat, weil der Wert oder das Modell, das ein Build liest, dort lebt;
+- ein Bild nach einer Eingabe baut, was ihre Handler mit `SetState` markiert haben, und ein Handler
+  eines Feldes oder einer Oberfläche, der kein `SetState` aufruft, bekommt ein Bild, das jede
+  Komponente neu baut, weil ein Feld den Wert zeigt, den die App ihm gibt, und der Host nicht sieht,
+  wo er lebt;
 - Arbeit, die an den zeichnenden Thread gesendet wird, baut, was sie markiert;
 - `PhotonHost.Invalidate()`, eine Größenänderung, eine Dichteänderung und ein Hot Reload bauen jede
   Komponente neu, weil jedes davon ändert, was jeder Build liest.

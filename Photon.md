@@ -554,9 +554,9 @@ once (*Since 0.2.0-preview.64*):
 - a `SetState` builds its own component, and what that builds, in the next frame, and nothing else;
 - a frame drawn only to move something (a loop, a glide, a transition, a presence, a frame ticker's
   subscriber) builds nothing;
-- a frame after input builds what its handlers marked with `SetState`, and the stateful component
-  that holds a field, a code surface or a sheet the host typed into, because the value or the model
-  a build reads lives there;
+- a frame after input builds what its handlers marked with `SetState`, and a field's or a surface's
+  handler that calls no `SetState` gets a frame that rebuilds every component, because a field shows
+  the value the app hands it and the host cannot see where that lives;
 - work posted to the thread that draws builds what it marks;
 - `PhotonHost.Invalidate()`, a resize, a density change and a hot reload rebuild every component,
   because each changes what every build reads.

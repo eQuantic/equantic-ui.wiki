@@ -576,9 +576,9 @@ subárbol, construido una vez (*Desde 0.2.0-preview.64*):
   nada más;
 - un fotograma dibujado solo para mover algo (un bucle, un deslizamiento, una transición, una
   presencia, un suscriptor del ticker de fotogramas) no construye nada;
-- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`, y el
-  componente con estado que sostiene un campo, una superficie de código o una hoja de cálculo en la
-  que el host escribió, porque el valor o el modelo que un build lee vive allí;
+- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`, y el handler
+  de un campo o de una superficie que no llama a `SetState` recibe un fotograma que reconstruye todos
+  los componentes, porque un campo muestra el valor que la app le entrega y el host no ve dónde vive;
 - el trabajo publicado para el hilo que dibuja construye lo que marca;
 - `PhotonHost.Invalidate()`, un cambio de tamaño, un cambio de densidad y una recarga en caliente
   reconstruyen todos los componentes, porque cada uno cambia lo que lee todo build.

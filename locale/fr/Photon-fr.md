@@ -583,9 +583,10 @@ fois mesure un sous-arbre, construit une fois (*Depuis 0.2.0-preview.64*) :
   d'autre ;
 - une image dessinée seulement pour faire bouger quelque chose (une boucle, un glissement, une
   transition, une présence, un abonné du ticker d'images) ne construit rien ;
-- une image après une entrée bâtit ce que ses handlers ont marqué avec `SetState`, et le composant à
-  état qui tient un champ, une surface de code ou une feuille de calcul où l'hôte a tapé, parce que la
-  valeur ou le modèle qu'un build lit y vit ;
+- une image après une entrée bâtit ce que ses handlers ont marqué avec `SetState`, et le handler d'un
+  champ ou d'une surface qui n'appelle pas `SetState` reçoit une image qui reconstruit tous les
+  composants, parce qu'un champ affiche la valeur que l'app lui donne et que l'hôte ne voit pas où
+  elle vit ;
 - le travail posté pour le fil qui dessine bâtit ce qu'il marque ;
 - `PhotonHost.Invalidate()`, un redimensionnement, un changement de densité et un rechargement à
   chaud reconstruisent tous les composants, parce que chacun change ce que lit tout build.

@@ -439,7 +439,11 @@ estático recebia o próprio null e lançava). Um operador declarado sobre os pr
 `operator ==(Money? a, Money? b)`, é chamado como está escrito, um null incluído. O `==` e o `!=` de um
 record struct, que o C# escreve, e os de um valor do vocabulário, de um `Color?`, comparam dois valores
 nullable pelo valor, então dois valores iguais construídos à parte são iguais, onde o navegador
-comparava duas referências (*Desde 0.2.0-preview.64*).
+comparava duas referências (*Desde 0.2.0-preview.64*). Uma conversão de um valor nullable para uma
+struct, por um operador declarado sobre o valor (`(Money)n` com `int? n` e
+`explicit operator Money(int v)`), não é elevada: o C# lê o valor primeiro, então um vazio lança
+`InvalidOperationException` antes de o operador rodar, no navegador como no .NET, onde construía um
+`Money` com null dentro (*Desde 0.2.0-preview.64*).
 
 O ELEMENTO de um `foreach` converte da mesma forma, um item de cada vez: `foreach (long l in ints)`
 faz de cada int um BigInt, `foreach (int code in chars)` de cada char a sua unidade de código,

@@ -455,7 +455,11 @@ sur les valeurs nullable elles-mêmes, `operator ==(Money? a, Money? b)`, est ap
 écrit, un null compris. Le `==` et le `!=` d'un record struct, que C# écrit, et ceux d'une valeur du
 vocabulaire, un `Color?`, comparent deux valeurs nullable par valeur, donc deux valeurs égales
 construites à part sont égales, là où le navigateur comparait deux références
-(*Depuis 0.2.0-preview.64*).
+(*Depuis 0.2.0-preview.64*). Une conversion d'une valeur nullable vers un struct, par un opérateur
+déclaré sur la valeur (`(Money)n` avec `int? n` et `explicit operator Money(int v)`), n'est pas
+levée : C# lit la valeur d'abord, donc une valeur vide lève `InvalidOperationException` avant que
+l'opérateur ne s'exécute, dans le navigateur comme dans .NET, là où il construisait un `Money`
+contenant null (*Depuis 0.2.0-preview.64*).
 
 L'ÉLÉMENT d'un `foreach` se convertit de la même façon, un élément à la fois :
 `foreach (long l in ints)` fait de chaque int un BigInt, `foreach (int code in chars)` de chaque char

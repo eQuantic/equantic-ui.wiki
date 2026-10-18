@@ -431,6 +431,10 @@ was handed the null and threw). An operator declared over the nullable values th
 `operator ==(Money? a, Money? b)`, is called as it is written, a null included. A record struct's `==`
 and `!=`, which C# writes, and a vocabulary value's, a `Color?`'s, compare two nullable values by
 value, so two equal values built apart are equal, where the browser compared two references
+(*Since 0.2.0-preview.64*). A conversion from a nullable value into a struct, through an operator
+declared over the value (`(Money)n` with `int? n` and `explicit operator Money(int v)`), is not
+lifted: C# reads the value first, so an empty one throws `InvalidOperationException` before the
+operator runs, in the browser as in .NET, where it built a `Money` holding null
 (*Since 0.2.0-preview.64*).
 
 The ELEMENT of a `foreach` converts the same way, one item at a time: `foreach (long l in ints)`

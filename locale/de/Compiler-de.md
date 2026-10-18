@@ -466,7 +466,11 @@ bekam und warf). Ein Operator, der über den nullbaren Werten selbst deklariert 
 `operator ==(Money? a, Money? b)`, wird aufgerufen, wie er geschrieben ist, ein null eingeschlossen.
 Das `==` und das `!=` eines Record Structs, die C# schreibt, und die eines Werts des Vokabulars, eines
 `Color?`, vergleichen zwei nullbare Werte nach Wert, sodass zwei gleiche, getrennt gebaute Werte gleich
-sind, wo der Browser zwei Referenzen verglich (*Seit 0.2.0-preview.64*).
+sind, wo der Browser zwei Referenzen verglich (*Seit 0.2.0-preview.64*). Eine Konvertierung eines
+nullbaren Werts in einen Struct über einen Operator, der über dem Wert deklariert ist (`(Money)n` mit
+`int? n` und `explicit operator Money(int v)`), wird nicht gehoben: C# liest zuerst den Wert, also
+wirft ein leerer Wert `InvalidOperationException`, bevor der Operator läuft, im Browser wie in .NET,
+wo sie ein `Money` baute, das null hielt (*Seit 0.2.0-preview.64*).
 
 Das ELEMENT eines `foreach` konvertiert genauso, eines auf einmal:
 `foreach (long l in ints)` macht aus jedem int ein BigInt, `foreach (int code in chars)` aus jedem

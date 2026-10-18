@@ -128,7 +128,7 @@ Duas consequências que interessa conhecer ao usar:
   passam por uma função só de propósito: um link que se move no ecrã e não no teste de acerto é um
   link que deixa de funcionar.
 
-A interação está ligada: o `PhotonHost` mantém a sua árvore entre frames, o `SetState` marca o seu componente para o frame seguinte, os toques despacham para as regiões de hit: vence a caixa desenhada sob o ponto, e o alvo que um controle guarda além da caixa (≥48dp sob um dedo, pelo menos 24dp sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)) só responde onde nenhuma caixa ao lado está desenhada, ou na frente da caixa em que ele está, então uma lista de linhas baixas dá a cada linha os seus próprios toques; um controle desabilitado engole. Uma caixa transformada recebe o ponteiro onde é desenhada, uma rodada na sua forma, e um toque num campo, numa superfície de código, numa planilha ou num canvas desenhado em escala ou girado cai no cursor, na célula ou no ponto sob ele; uma scroll view desenhada em escala ou girada revela um controle focado e um cursor tão longe quanto revelaria sem transformação. Um campo de texto, uma superfície de código ou uma planilha só recebe toques onde está na tela dentro da scroll view que a mostra. O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedPath` reporta o que segura o teclado, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
+A interação está ligada: o `PhotonHost` mantém a sua árvore entre frames, o `SetState` marca o seu componente para o frame seguinte, os toques despacham para as regiões de hit: vence a caixa desenhada sob o ponto, e o alvo que um controle guarda além da caixa (≥48dp sob um dedo, pelo menos 24dp sob um ponteiro, veja [Densidade](DesignSystem-pt-BR)) só responde onde nenhuma caixa ao lado está desenhada, ou na frente da caixa em que ele está, então uma lista de linhas baixas dá a cada linha os seus próprios toques; um controle desabilitado engole. Uma caixa transformada recebe o ponteiro onde é desenhada, uma rodada na sua forma, e um toque num campo, numa superfície de código, numa planilha ou num canvas desenhado em escala ou girado cai no cursor, na célula ou no ponto sob ele; uma scroll view desenhada em escala ou girada revela um controle focado e um cursor tão longe quanto revelaria sem transformação. Um campo de texto, uma superfície de código ou uma planilha só recebe toques onde está na tela dentro da scroll view que a mostra. O Counter nativo roda toque → SetState → reconstrução de ponta a ponta nos testes. O `PhotonHost.FocusedId` reporta o que segura o teclado, pelo id da posição dele, **incluindo um campo em edição** (o cursor é o indicador de foco daquele campo), porque uma ponte de acessibilidade da plataforma precisa de uma resposta honesta, não de metade dela.
 
 #### Dedos nunca fazem hover, e o hover sobrevive à reconstrução
 
@@ -142,7 +142,7 @@ sessão de entrada mista tenha deixado para trás, enquanto um mouse mantém o h
 clique. O shell do macOS instala uma `NSTrackingArea` e roteia `MouseExited` para `PointerLeave()`,
 então cruzar a borda da janela limpa o hover em vez de travá-lo.
 
-A identidade do hover é o CAMINHO de layout, não a referência do nó, e o toque aprendeu isso primeiro:
+A identidade do hover é a POSIÇÃO do nó, não a referência do nó, e o toque aprendeu isso primeiro:
 uma reconstrução de componente substitui cada instância, e um hover que só conhecia a referência
 antiga pintava exatamente um frame. Ele também é uma CADEIA de toda região sob o ponteiro (o `:hover`
 do CSS casa com todo ancestral, e o realizador nativo responde a mesma pergunta que o gêmeo web
@@ -559,9 +559,12 @@ uma subárvore, construída uma vez (*Desde 0.2.0-preview.64*):
 - um `SetState` constrói o próprio componente, e o que ele constrói, no frame seguinte, e nada mais;
 - um frame desenhado só para mover algo (um loop, um deslize, uma transição, uma presença, um
   assinante do ticker de frames) não constrói nada;
-- a entrada, `PhotonHost.Invalidate()`, um redimensionamento, uma mudança de densidade e um hot reload
-  reconstroem todo componente, porque a entrada chega a modelos que um build lê sem um `SetState` (o
-  de um editor de código, o de uma planilha).
+- um frame depois de uma entrada constrói o que os handlers dela marcaram com `SetState`, e o
+  componente com estado que segura um campo, uma superfície de código ou uma planilha em que o host
+  digitou, porque o valor ou o modelo que um build lê vive ali;
+- o trabalho postado para a thread que desenha constrói o que ele marca;
+- `PhotonHost.Invalidate()`, um redimensionamento, uma mudança de densidade e um hot reload
+  reconstroem todo componente, porque cada um muda o que todo build lê.
 
 Então um componente muda o que mostra por `SetState`, como faz na web. Um modelo que vive fora da
 árvore, um controlador que um app dirige por um timer ou pela rede, é observado pelo componente que o
@@ -577,6 +580,14 @@ arrasto, o que um `InView` informou por último, a entrada de um `Presence` e o 
 transição. Um nó desenhado no lugar de outro, porque uma página substituiu outra ou uma key mudou,
 começa com o seu: a lista no deslocamento dela, a caixa no tamanho dela, o `InView` informando o que
 vê, e o `Presence` entrando enquanto o antigo some, como na web.
+
+O host também encontra um controle pela posição dele. Um toque, o foco do teclado, o campo em edição
+e o hover seguem o elemento do controle entre reconstruções, e nenhum deles passa para um nó desenhado
+no lugar dele: uma página que substitui outra sob o foco não o entrega ao botão da página nova, um
+toque cujo controle é substituído antes de o dedo subir não aciona nada, e um foco cujo controle sai
+da árvore é solto, como o de um navegador. Cada posição carrega um id inteiro desde que é montada e
+enquanto vive (`Element.Id`), e é por esse id que o `PhotonHost.FocusedId` e as pontes de
+acessibilidade nomeiam um nó.
 
 ## Hot reload: `dotnet watch run`, e o app acompanha
 
@@ -660,10 +671,8 @@ com reciclagem de frames ligada**.
 
 O que mantém o número baixo:
 
-- um **cache de strings de caminho**: um caminho é identidade, então o host empresta um dicionário que
-  sobrevive aos frames e o regime para de reconcatená-las;
-- uma **tabela de caminhos de camada**: o caminho raiz de cada camada de overlay é construído uma vez e
-  mantido entre frames, em vez de uma string nova por camada a cada frame;
+- **nenhuma string de identidade**: o host encontra um nó pelo elemento dele, então um frame não forma
+  caminho nenhum para encontrá-lo nem guarda cache deles;
 - um **`DisplayListBuilder` reutilizado**: o `Reset()` mantém a capacidade do buffer; os shells rodam um
   builder por laço;
 - **reciclagem de frames** (`PhotonHost.RecycleFrames`, opcional, desligado por padrão): o
@@ -728,24 +737,26 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   pressionável, e a barra de abas, o grupo de radios, o combobox e os diálogos (ambos abaixo). O texto
   interno de um controle é o nome acessível dele (a regra
   `<button>texto</button>` do web); um `Icon` rotulado anuncia, um sem rótulo é decoração; o
-  `TextEntry.Label` nomeia um campo. A identidade é o CAMINHO de layout, a mesma identidade que toques,
-  foco e rolagem usam, porque uma reconstrução substitui os nós e referências envelhecem.
+  `TextEntry.Label` nomeia um campo. A identidade é a POSIÇÃO do nó, um id inteiro que o elemento dele
+  guarda da montagem à desmontagem (`SemanticNode.Id`), a mesma identidade que toques, foco e rolagem
+  usam, porque uma reconstrução substitui os nós e referências envelhecem. Um link dentro de um
+  parágrafo tem um id próprio, que a posição do parágrafo guarda.
 - **Conteúdo rolado para fora é incluído**, exatamente como o `FocusStop` e deliberadamente ao
   contrário das regiões de hit de ponteiro: a navegação linear alcança abaixo da dobra; o corte guarda o
   ponteiro, não o leitor.
-- **`PhotonHost.Semantics()`** expõe a árvore; **`PhotonHost.ActivatePath(path)`** aciona um controle do
+- **`PhotonHost.Semantics()`** expõe a árvore; **`PhotonHost.Activate(id)`** aciona um controle do
   jeito que um toque aciona (resolvido a partir das regiões do frame atual, recusando desabilitados);
-  elementos ajustáveis respondem a ações de incremento/decremento.
+  elementos ajustáveis respondem a ações de incremento/decremento por `Adjust(id, direction)`.
 - **Ponte do macOS** (`PhotonAccessibility`): a view de conteúdo responde `accessibilityChildren` com
   `EQAXElement`s (um `NSAccessibilityElement` que pode ser pressionado): papel e subrole, rótulo, valor,
-  habilitação, `accessibilityFrameInParentSpace` com y invertido, o caminho como
-  `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `ActivatePath`. Os elementos são
+  habilitação, `accessibilityFrameInParentSpace` com y invertido, o id do nó como
+  `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `Activate`. Os elementos são
   reconstruídos a cada consulta; o lote anterior é liberado.
 - **Ponte do iOS** (`PhotonAccessibility`): a `PhotonView` é um CONTÊINER de acessibilidade cujos
   elementos são construídos da árvore em ordem de leitura: papel mapeado em `UIAccessibilityTrait`s,
-  frames convertidos para o espaço da tela, o caminho como `accessibilityIdentifier`, e o toque duplo e
-  o gesto de ajuste exportados como `accessibilityActivate` / `accessibilityIncrement` /
-  `accessibilityDecrement`, roteados por `ActivatePath` e `AdjustPath`. Uma marcação é um botão cujo
+  frames convertidos para o espaço da tela, o id do nó como `accessibilityIdentifier`, e o toque duplo
+  e o gesto de ajuste exportados como `accessibilityActivate` / `accessibilityIncrement` /
+  `accessibilityDecrement`, roteados por `Activate` e `Adjust`. Uma marcação é um botão cujo
   VALOR é `"1"`/`"0"`, o contrato do próprio UIKit para um alternador, e por isso o estado é anunciado
   no idioma do usuário sem o framework publicar nenhuma dessas palavras. A divulgação anda no
   `accessibilityExpandedStatus` do iOS 17. Os elementos são reconstruídos quando a árvore MUDA, e não a
@@ -754,8 +765,8 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
 - **Ponte do Android** (`PhotonAccessibility`, um `AccessibilityNodeProvider`): a `PhotonSurfaceView`
   responde por uma hierarquia VIRTUAL: um filho por nó de semântica, o papel como o nome de classe da
   plataforma (`android.widget.Button`, `CheckBox`, `RadioButton`, `Switch`, `SeekBar`, `EditText`,
-  `ImageView`, `TextView`), limites em pixels de tela, `ACTION_CLICK` por `ActivatePath`, rolagem para frente/trás
-  por `AdjustPath`, e a exploração por toque respondida no `dispatchHoverEvent`. Lá a divulgação é uma
+  `ImageView`, `TextView`), limites em pixels de tela, `ACTION_CLICK` por `Activate`, rolagem para frente/trás
+  por `Adjust`, e a exploração por toque respondida no `dispatchHoverEvent`. Lá a divulgação é uma
   AÇÃO em vez de um sinalizador: oferecer expandir é como um nó diz que está fechado. A view precisa se
   declarar `IMPORTANT_FOR_ACCESSIBILITY_YES`, já que ela é a única view da janela, e sem isso a janela
   fica sem raiz acessível nenhuma.

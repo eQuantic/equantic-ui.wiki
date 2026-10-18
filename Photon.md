@@ -127,7 +127,7 @@ Two consequences worth knowing when you use it:
   they go through one function on purpose: a link that moves on screen and not in the hit test is a
   link that stops working.
 
-Interaction is wired: `PhotonHost` keeps its tree across frames, `SetState` marks its component for the next frame, taps dispatch to hit regions: the box drawn under the point wins, and the target a control keeps beyond its box (≥48dp under a finger, at least 24dp under a pointer, see [Density](DesignSystem)) answers only where no box beside it is drawn, or in front of the box it stands in, so a list of short rows gives each row its own presses; a disabled control swallows. A transformed box takes the pointer where it is drawn, a rotated one in its shape, and a press on a field, a code surface, a sheet or a canvas drawn scaled or turned lands on the caret, the cell or the point under it; a scroll view drawn scaled or turned reveals a focused control and a caret as far as it would untransformed. A text field, a code surface or a sheet takes presses only where it is on screen inside the scroll view showing it. The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedPath` reports what holds the keyboard, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
+Interaction is wired: `PhotonHost` keeps its tree across frames, `SetState` marks its component for the next frame, taps dispatch to hit regions: the box drawn under the point wins, and the target a control keeps beyond its box (≥48dp under a finger, at least 24dp under a pointer, see [Density](DesignSystem)) answers only where no box beside it is drawn, or in front of the box it stands in, so a list of short rows gives each row its own presses; a disabled control swallows. A transformed box takes the pointer where it is drawn, a rotated one in its shape, and a press on a field, a code surface, a sheet or a canvas drawn scaled or turned lands on the caret, the cell or the point under it; a scroll view drawn scaled or turned reveals a focused control and a caret as far as it would untransformed. A text field, a code surface or a sheet takes presses only where it is on screen inside the scroll view showing it. The native Counter runs tap → SetState → rebuild end-to-end in tests. `PhotonHost.FocusedId` reports what holds the keyboard, by the id of its position, **including a field being edited** (the caret is that field's own focus indicator), because a platform accessibility bridge needs one honest answer, not the ring's half of it.
 
 #### Fingers never hover, and hover survives the rebuild
 
@@ -141,7 +141,7 @@ behind, while a mouse keeps its hover through a click. The macOS shell installs 
 `NSTrackingArea` and routes `MouseExited` to `PointerLeave()`, so crossing the window edge clears
 the hover instead of latching it.
 
-Hover identity is the layout PATH, not the node reference, and the press learned this first: a
+Hover identity is the node's POSITION, not the node reference, and the press learned this first: a
 component rebuild replaces every instance, and a hover that only knew the old reference painted
 exactly one frame. It is also a CHAIN of every region under the pointer (CSS `:hover` matches
 every ancestor, and the native realizer answers the same question the web twin answers), which is
@@ -554,9 +554,12 @@ once (*Since 0.2.0-preview.64*):
 - a `SetState` builds its own component, and what that builds, in the next frame, and nothing else;
 - a frame drawn only to move something (a loop, a glide, a transition, a presence, a frame ticker's
   subscriber) builds nothing;
-- input, `PhotonHost.Invalidate()`, a resize, a density change and a hot reload rebuild every
-  component, because input reaches models a build reads without a `SetState` (a code editor's, a
-  spreadsheet's).
+- a frame after input builds what its handlers marked with `SetState`, and the stateful component
+  that holds a field, a code surface or a sheet the host typed into, because the value or the model
+  a build reads lives there;
+- work posted to the thread that draws builds what it marks;
+- `PhotonHost.Invalidate()`, a resize, a density change and a hot reload rebuild every component,
+  because each changes what every build reads.
 
 So a component changes what it shows through `SetState`, as it does on the web. A model that lives
 outside the tree, a controller an app drives from a timer or the network, is observed by the
@@ -572,6 +575,14 @@ What a node keeps between frames belongs to its position too: a scroll view's of
 of another, because a page replaced another or a key changed, starts with its own: its list at its own
 offset, its box at its own size, its `InView` reporting what it sees, and its `Presence` entering while
 the old one fades out, as on the web.
+
+The host finds a control by its position as well. A press, the keyboard focus, the field being
+edited and the hover follow the control's element across rebuilds, and none of them passes to a node
+drawn at its place: a page that replaces another under the focus does not hand it to the new page's
+button, a press whose control is replaced before the finger lifts runs nothing, and a focus whose
+control leaves the tree is let go, as a browser's is. Each position carries an integer id from the
+moment it mounts for as long as it lives (`Element.Id`), and that id is what `PhotonHost.FocusedId`
+and the accessibility bridges name a node by.
 
 ## Hot reload: `dotnet watch run`, and the app follows
 
@@ -653,10 +664,8 @@ per frame with frame recycling on**.
 
 What keeps the number down:
 
-- a **path-string cache**: a path is identity, so the host lends a dictionary that survives
-  frames and steady state stops re-concatenating them;
-- a **table of layer paths**: each overlay layer's root path is built once and kept across frames,
-  instead of a new string per layer per frame;
+- **no identity strings**: the host finds a node by its element, so a frame forms no path to find
+  it by and keeps no cache of them;
 - a **reused `DisplayListBuilder`**: `Reset()` keeps buffer capacity; the shells run one builder
   per loop;
 - **frame recycling** (`PhotonHost.RecycleFrames`, opt-in, default off): `RealizeResult` carries an
@@ -717,25 +726,26 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   GridCell, ProgressIndicator, Group, one for each pressable role, and the tab bar, the radio group,
   the combobox and the dialogs (both below). A control's inner text is
   its accessible name (the web's `<button>text</button>` rule); a labelled `Icon` announces, an
-  unlabelled one is decoration; `TextEntry.Label` names a field. Identity is the layout PATH, the
-  same identity presses, focus and scroll use, because a rebuild replaces the nodes and references
-  go stale.
+  unlabelled one is decoration; `TextEntry.Label` names a field. Identity is the node's POSITION,
+  an integer id its element keeps from mount to unmount (`SemanticNode.Id`), the same identity
+  presses, focus and scroll use, because a rebuild replaces the nodes and references go stale. A
+  link inside a paragraph has an id of its own, which the paragraph's position keeps.
 - **Scrolled-out content is included**, exactly like `FocusStop` and deliberately unlike pointer
   hit regions: linear navigation reaches below the fold; clipping guards the pointer, not the reader.
-- **`PhotonHost.Semantics()`** exposes the tree; **`PhotonHost.ActivatePath(path)`** runs a control
+- **`PhotonHost.Semantics()`** exposes the tree; **`PhotonHost.Activate(id)`** runs a control
   the way a tap does (resolved out of the current frame's regions, refusing disabled); adjustable
-  elements answer increment/decrement actions.
+  elements answer increment/decrement actions through `Adjust(id, direction)`.
 - **macOS bridge** (`PhotonAccessibility`): the content view answers `accessibilityChildren` with
   `EQAXElement`s (an `NSAccessibilityElement` that can be pressed): role and subrole, label, value,
   enabled,
-  y-flipped `accessibilityFrameInParentSpace`, the path as `accessibilityIdentifier`, and
-  `accessibilityPerformPress` routed through `ActivatePath`. Elements rebuild per query; the
+  y-flipped `accessibilityFrameInParentSpace`, the node's id as `accessibilityIdentifier`, and
+  `accessibilityPerformPress` routed through `Activate`. Elements rebuild per query; the
   previous batch is released.
 - **iOS bridge** (`PhotonAccessibility`): the `PhotonView` is an accessibility CONTAINER whose
   elements are built from the tree in reading order: role mapped onto `UIAccessibilityTrait`s,
-  frames converted into screen space, the path as `accessibilityIdentifier`, and the double tap and
-  the adjust swipe exported as `accessibilityActivate` / `accessibilityIncrement` /
-  `accessibilityDecrement`, routed through `ActivatePath` and `AdjustPath`. A check is a button
+  frames converted into screen space, the node's id as `accessibilityIdentifier`, and the double tap
+  and the adjust swipe exported as `accessibilityActivate` / `accessibilityIncrement` /
+  `accessibilityDecrement`, routed through `Activate` and `Adjust`. A check is a button
   whose VALUE is `"1"`/`"0"`, UIKit's own contract for a toggle, which is why the state is
   announced in the user's language without the framework shipping either word. Disclosure rides
   iOS 17's `accessibilityExpandedStatus`. Elements are rebuilt when the tree CHANGES rather
@@ -744,8 +754,8 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
 - **Android bridge** (`PhotonAccessibility`, an `AccessibilityNodeProvider`): the `PhotonSurfaceView`
   answers for a VIRTUAL hierarchy: one child per semantics node, the role as the platform's class
   name (`android.widget.Button`, `CheckBox`, `RadioButton`, `Switch`, `SeekBar`, `EditText`,
-  `ImageView`, `TextView`), bounds in screen pixels, `ACTION_CLICK` through `ActivatePath`, scroll forward/back
-  through `AdjustPath`, and explore-by-touch answered from `dispatchHoverEvent`. Disclosure is an
+  `ImageView`, `TextView`), bounds in screen pixels, `ACTION_CLICK` through `Activate`, scroll forward/back
+  through `Adjust`, and explore-by-touch answered from `dispatchHoverEvent`. Disclosure is an
   ACTION there rather than a flag: offering expand is how a node says it is closed. The view must
   declare itself `IMPORTANT_FOR_ACCESSIBILITY_YES`, since it is the only view in the window, and
   without that the window has no accessible root at all.

@@ -39,7 +39,7 @@ Photon via la pipeline de pointeur.
 Deux règles voyagent dans l'émission elle-même. Chaque règle atomique `:hover` est enveloppée dans
 `@media (hover: hover)`, si bien que le survol émulé et collant d'un navigateur tactile ne trouve
 aucune règle, et la porte enveloppe la règle, jamais le hash, donc le SSR et l'hydratation comparent
-toujours des chaînes de classes identiques. Et sur Photon, le survol est suivi par CHEMIN de layout
+toujours des chaînes de classes identiques. Et sur Photon, le survol est suivi par la POSITION du nœud
 comme une CHAÎNE de tout ce qui se trouve sous le pointeur, parce que le `:hover` de CSS correspond à
 chaque ancêtre : survoler le déclencheur d'une infobulle survole aussi l'infobulle, et une
 reconstruction de composant, qui remplace chaque instance de nœud, ne perd plus le survol qu'elle a

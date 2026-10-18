@@ -129,7 +129,7 @@ Dos consecuencias que vale conocer cuando lo usas:
   el código y pasan por una sola función a propósito: un enlace que se mueve en pantalla y no en la
   prueba de impacto es un enlace que deja de funcionar.
 
-La interacción está conectada: `PhotonHost` mantiene su árbol entre fotogramas, `SetState` marca su componente para el siguiente fotograma, los toques se despachan a regiones de impacto: gana la caja dibujada bajo el punto, y el objetivo que un control conserva más allá de su caja (≥48dp bajo un dedo, al menos 24dp bajo un puntero, ver [Densidad](DesignSystem-es)) responde solo donde no hay caja dibujada a su lado, o delante de la caja en la que está, así que una lista de filas cortas le da a cada fila sus propias presiones; un control deshabilitado se la traga. Una caja transformada toma el puntero donde se dibuja, una rotada en su forma, y una presión sobre un campo, una superficie de código, una hoja o un lienzo dibujado a escala o girado aterriza en el caret, la celda o el punto bajo él; una vista de scroll dibujada a escala o girada revela un control enfocado y un caret tan lejos como lo haría sin transformar. Un campo de texto, una superficie de código o una hoja toma presiones solo donde está en pantalla dentro de la vista de scroll que la muestra. El Counter nativo corre toque → SetState → reconstrucción de extremo a extremo en las pruebas. `PhotonHost.FocusedPath` reporta qué tiene el teclado, **incluido un campo en edición** (el caret es el indicador de foco propio de ese campo), porque un puente de accesibilidad de plataforma necesita una respuesta honesta, no la mitad del anillo.
+La interacción está conectada: `PhotonHost` mantiene su árbol entre fotogramas, `SetState` marca su componente para el siguiente fotograma, los toques se despachan a regiones de impacto: gana la caja dibujada bajo el punto, y el objetivo que un control conserva más allá de su caja (≥48dp bajo un dedo, al menos 24dp bajo un puntero, ver [Densidad](DesignSystem-es)) responde solo donde no hay caja dibujada a su lado, o delante de la caja en la que está, así que una lista de filas cortas le da a cada fila sus propias presiones; un control deshabilitado se la traga. Una caja transformada toma el puntero donde se dibuja, una rotada en su forma, y una presión sobre un campo, una superficie de código, una hoja o un lienzo dibujado a escala o girado aterriza en el caret, la celda o el punto bajo él; una vista de scroll dibujada a escala o girada revela un control enfocado y un caret tan lejos como lo haría sin transformar. Un campo de texto, una superficie de código o una hoja toma presiones solo donde está en pantalla dentro de la vista de scroll que la muestra. El Counter nativo corre toque → SetState → reconstrucción de extremo a extremo en las pruebas. `PhotonHost.FocusedId` reporta qué tiene el teclado, por el id de su posición, **incluido un campo en edición** (el caret es el indicador de foco propio de ese campo), porque un puente de accesibilidad de plataforma necesita una respuesta honesta, no la mitad del anillo.
 
 #### Los dedos nunca pasan por encima, y el hover sobrevive a la reconstrucción
 
@@ -143,7 +143,7 @@ hover que una sesión de entrada mixta haya dejado atrás, mientras que un rató
 largo de un clic. El shell de macOS instala un `NSTrackingArea` y enruta `MouseExited` a
 `PointerLeave()`, así que cruzar el borde de la ventana limpia el hover en vez de dejarlo trabado.
 
-La identidad del hover es la RUTA de maquetación, no la referencia al nodo, y la presión lo aprendió
+La identidad del hover es la POSICIÓN del nodo, no la referencia al nodo, y la presión lo aprendió
 primero: una reconstrucción de componente reemplaza toda instancia, y un hover que solo conocía la
 referencia vieja pintaba exactamente un fotograma. Es además una CADENA de toda región bajo el
 puntero (el `:hover` de CSS coincide con todo ancestro, y el realizador nativo responde la misma
@@ -576,9 +576,12 @@ subárbol, construido una vez (*Desde 0.2.0-preview.64*):
   nada más;
 - un fotograma dibujado solo para mover algo (un bucle, un deslizamiento, una transición, una
   presencia, un suscriptor del ticker de fotogramas) no construye nada;
-- la entrada, `PhotonHost.Invalidate()`, un cambio de tamaño, un cambio de densidad y una recarga en
-  caliente reconstruyen todos los componentes, porque la entrada llega a modelos que un build lee sin
-  un `SetState` (el de un editor de código, el de una hoja de cálculo).
+- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`, y el
+  componente con estado que sostiene un campo, una superficie de código o una hoja de cálculo en la
+  que el host escribió, porque el valor o el modelo que un build lee vive allí;
+- el trabajo publicado para el hilo que dibuja construye lo que marca;
+- `PhotonHost.Invalidate()`, un cambio de tamaño, un cambio de densidad y una recarga en caliente
+  reconstruyen todos los componentes, porque cada uno cambia lo que lee todo build.
 
 Así que un componente cambia lo que muestra con `SetState`, como en la web. Un modelo que vive fuera
 del árbol, un controlador que una app maneja desde un temporizador o la red, lo observa el componente
@@ -595,6 +598,14 @@ de una transición. Un nodo dibujado en el lugar de otro, porque una página ree
 una key, empieza con lo suyo: su lista en su propio desplazamiento, su caja en su propio tamaño, su
 `InView` informando lo que ve, y su `Presence` entrando mientras el anterior se desvanece, como en la
 web.
+
+El host también encuentra un control por su posición. Una presión, el foco del teclado, el campo en
+edición y el hover siguen al elemento del control entre reconstrucciones, y ninguno pasa a un nodo
+dibujado en su lugar: una página que reemplaza a otra bajo el foco no se lo entrega al botón de la
+página nueva, una presión cuyo control se reemplaza antes de que el dedo se levante no ejecuta nada, y
+un foco cuyo control sale del árbol se suelta, como el de un navegador. Cada posición lleva un id
+entero desde que se monta y mientras vive (`Element.Id`), y es por ese id que `PhotonHost.FocusedId`
+y los puentes de accesibilidad nombran un nodo.
 
 ## Recarga en caliente: `dotnet watch run`, y la app sigue
 
@@ -683,10 +694,8 @@ encendido**.
 
 Lo que mantiene el número bajo:
 
-- una **caché de cadenas de ruta**: una ruta es identidad, así que el host presta un diccionario que
-  sobrevive a los fotogramas y el estado estable deja de reconcatenarlas;
-- una **tabla de rutas de capa**: la ruta raíz de cada capa de superposición se construye una vez y se
-  conserva entre fotogramas, en vez de una cadena nueva por capa por fotograma;
+- **ninguna cadena de identidad**: el host encuentra un nodo por su elemento, así que un fotograma no
+  forma ninguna ruta para encontrarlo ni guarda caché de ellas;
 - un **`DisplayListBuilder` reusado**: `Reset()` conserva la capacidad del búfer; los shells corren un
   builder por bucle;
 - **reciclaje de fotogramas** (`PhotonHost.RecycleFrames`, hay que pedirlo, apagado por defecto):
@@ -753,24 +762,27 @@ app es INVISIBLE para un lector de pantalla. El árbol es un artefacto de fotogr
   presionable, y la barra de pestañas, el grupo de radios, el combobox y los diálogos (los dos abajo).
   El texto interior de un control es su nombre accesible (la regla `<button>text</button>` de la web);
   un `Icon` etiquetado anuncia, uno sin etiqueta es decoración; `TextEntry.Label` nombra un campo. La
-  identidad es la RUTA de maquetación, la misma identidad que usan las presiones, el foco y el scroll,
-  porque una reconstrucción reemplaza los nodos y las referencias se vuelven rancias.
+  identidad es la POSICIÓN del nodo, un id entero que su elemento conserva del montaje al desmontaje
+  (`SemanticNode.Id`), la misma identidad que usan las presiones, el foco y el scroll, porque una
+  reconstrucción reemplaza los nodos y las referencias se vuelven rancias. Un enlace dentro de un
+  párrafo tiene un id propio, que la posición del párrafo conserva.
 - **El contenido desplazado fuera se incluye**, exactamente como `FocusStop` y deliberadamente al
   contrario de las regiones de impacto del puntero: la navegación lineal alcanza bajo el pliegue; el
   recorte guarda el puntero, no al lector.
-- **`PhotonHost.Semantics()`** expone el árbol; **`PhotonHost.ActivatePath(path)`** corre un control
+- **`PhotonHost.Semantics()`** expone el árbol; **`PhotonHost.Activate(id)`** corre un control
   como lo hace un toque (resuelto desde las regiones del fotograma actual, rechazando los
-  deshabilitados); los elementos ajustables responden a acciones de incremento y decremento.
+  deshabilitados); los elementos ajustables responden a acciones de incremento y decremento por
+  `Adjust(id, direction)`.
 - **Puente de macOS** (`PhotonAccessibility`): la vista de contenido responde `accessibilityChildren`
   con `EQAXElement`s (un `NSAccessibilityElement` que se puede presionar): rol y subrol, etiqueta,
-  valor, habilitado, `accessibilityFrameInParentSpace` volteado en y, la ruta como
-  `accessibilityIdentifier`, y `accessibilityPerformPress` enrutado por `ActivatePath`. Los elementos
+  valor, habilitado, `accessibilityFrameInParentSpace` volteado en y, el id del nodo como
+  `accessibilityIdentifier`, y `accessibilityPerformPress` enrutado por `Activate`. Los elementos
   se reconstruyen por consulta; el lote anterior se libera.
 - **Puente de iOS** (`PhotonAccessibility`): el `PhotonView` es un CONTENEDOR de accesibilidad cuyos
   elementos se construyen desde el árbol en orden de lectura: el rol mapeado a `UIAccessibilityTrait`s,
-  los marcos convertidos a espacio de pantalla, la ruta como `accessibilityIdentifier`, y el doble
-  toque y el deslizado de ajuste exportados como `accessibilityActivate` / `accessibilityIncrement` /
-  `accessibilityDecrement`, enrutados por `ActivatePath` y `AdjustPath`. Una casilla es un botón cuyo
+  los marcos convertidos a espacio de pantalla, el id del nodo como `accessibilityIdentifier`, y el
+  doble toque y el deslizado de ajuste exportados como `accessibilityActivate` /
+  `accessibilityIncrement` / `accessibilityDecrement`, enrutados por `Activate` y `Adjust`. Una casilla es un botón cuyo
   VALOR es `"1"`/`"0"`, el contrato propio de UIKit para un interruptor, que es por lo que el estado se
   anuncia en el idioma del usuario sin que el framework entregue ninguna de las dos palabras. El
   despliegue va sobre el `accessibilityExpandedStatus` de iOS 17. Los elementos se reconstruyen cuando
@@ -780,7 +792,7 @@ app es INVISIBLE para un lector de pantalla. El árbol es un artefacto de fotogr
   `PhotonSurfaceView` responde por una jerarquía VIRTUAL: un hijo por nodo de semántica, el rol como el
   nombre de clase de la plataforma (`android.widget.Button`, `CheckBox`, `RadioButton`, `Switch`,
   `SeekBar`, `EditText`, `ImageView`, `TextView`), límites en píxeles de pantalla, `ACTION_CLICK` por
-  `ActivatePath`, scroll adelante y atrás por `AdjustPath`, y explorar por toque respondido desde
+  `Activate`, scroll adelante y atrás por `Adjust`, y explorar por toque respondido desde
   `dispatchHoverEvent`. El despliegue es una ACCIÓN allí en vez de una bandera: ofrecer expandir es
   cómo un nodo dice que está cerrado. La vista tiene que declararse
   `IMPORTANT_FOR_ACCESSIBILITY_YES`, ya que es la única vista en la ventana, y sin eso la ventana no

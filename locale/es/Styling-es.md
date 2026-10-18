@@ -40,7 +40,7 @@ pipeline de puntero.
 Dos reglas van en la emisión misma. Cada regla atómica `:hover` se envuelve en
 `@media (hover: hover)`, así que el hover emulado y pegajoso de un navegador táctil no encuentra
 ninguna regla, y la puerta envuelve la regla, nunca el hash, así que SSR e hidratación siguen
-comparando cadenas de clase idénticas. Y en Photon el hover se rastrea por RUTA de layout como una
+comparando cadenas de clase idénticas. Y en Photon el hover se rastrea por la POSICIÓN del nodo como una
 CADENA de todo lo que está bajo el puntero, porque el `:hover` de CSS coincide con cada ancestro:
 hacer hover sobre el disparador de un tooltip hace hover sobre el tooltip también, y una
 reconstrucción de componente, que reemplaza cada instancia de nodo, ya no pierde el hover que

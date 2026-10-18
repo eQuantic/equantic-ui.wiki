@@ -132,7 +132,7 @@ Zwei Folgen, die man kennen sollte, wenn man es verwendet:
   Berechnungen im Code und sie gehen absichtlich durch eine Funktion: ein Link, der sich auf dem
   Bildschirm bewegt und nicht im Treffertest, ist ein Link, der aufhört zu funktionieren.
 
-Die Interaktion ist verdrahtet: `PhotonHost` behält seinen Baum zwischen den Bildern, `SetState` markiert seine Komponente für das nächste Bild, Berührungen werden an Trefferregionen verteilt: der unter dem Punkt gezeichnete Kasten gewinnt, und das Ziel, das ein Steuerelement über seinen Kasten hinaus behält (≥48dp unter einem Finger, mindestens 24dp unter einem Zeiger, siehe [Dichte](DesignSystem-de)), antwortet nur dort, wo kein Kasten daneben gezeichnet ist, oder vor dem Kasten, in dem es steht, also gibt eine Liste kurzer Zeilen jeder Zeile ihre eigenen Drücke; ein deaktiviertes Steuerelement verschluckt sie. Ein transformierter Kasten nimmt den Zeiger dort, wo er gezeichnet ist, ein gedrehter in seiner Form, und ein Druck auf ein Feld, eine Code-Oberfläche, ein Blatt oder ein skaliert oder gedreht gezeichnetes Canvas landet auf dem Caret, der Zelle oder dem Punkt darunter; eine skaliert oder gedreht gezeichnete Scroll-Ansicht holt ein fokussiertes Steuerelement und ein Caret so weit hervor, wie sie es untransformiert täte. Ein Textfeld, eine Code-Oberfläche oder ein Blatt nimmt Drücke nur dort, wo es innerhalb der es zeigenden Scroll-Ansicht auf dem Bildschirm ist. Der native Counter läuft in den Tests Berührung → SetState → Neubau von Ende zu Ende. `PhotonHost.FocusedPath` meldet, was die Tastatur hält, **einschließlich eines Feldes, das bearbeitet wird** (das Caret ist der eigene Fokusanzeiger dieses Feldes), denn eine Plattform-Accessibility-Brücke braucht eine ehrliche Antwort, nicht die Hälfte des Rings.
+Die Interaktion ist verdrahtet: `PhotonHost` behält seinen Baum zwischen den Bildern, `SetState` markiert seine Komponente für das nächste Bild, Berührungen werden an Trefferregionen verteilt: der unter dem Punkt gezeichnete Kasten gewinnt, und das Ziel, das ein Steuerelement über seinen Kasten hinaus behält (≥48dp unter einem Finger, mindestens 24dp unter einem Zeiger, siehe [Dichte](DesignSystem-de)), antwortet nur dort, wo kein Kasten daneben gezeichnet ist, oder vor dem Kasten, in dem es steht, also gibt eine Liste kurzer Zeilen jeder Zeile ihre eigenen Drücke; ein deaktiviertes Steuerelement verschluckt sie. Ein transformierter Kasten nimmt den Zeiger dort, wo er gezeichnet ist, ein gedrehter in seiner Form, und ein Druck auf ein Feld, eine Code-Oberfläche, ein Blatt oder ein skaliert oder gedreht gezeichnetes Canvas landet auf dem Caret, der Zelle oder dem Punkt darunter; eine skaliert oder gedreht gezeichnete Scroll-Ansicht holt ein fokussiertes Steuerelement und ein Caret so weit hervor, wie sie es untransformiert täte. Ein Textfeld, eine Code-Oberfläche oder ein Blatt nimmt Drücke nur dort, wo es innerhalb der es zeigenden Scroll-Ansicht auf dem Bildschirm ist. Der native Counter läuft in den Tests Berührung → SetState → Neubau von Ende zu Ende. `PhotonHost.FocusedId` meldet, was die Tastatur hält, über die Id seiner Position, **einschließlich eines Feldes, das bearbeitet wird** (das Caret ist der eigene Fokusanzeiger dieses Feldes), denn eine Plattform-Accessibility-Brücke braucht eine ehrliche Antwort, nicht die Hälfte des Rings.
 
 #### Finger schweben nie, und der Hover überlebt den Neubau
 
@@ -146,7 +146,7 @@ eine Sitzung mit gemischter Eingabe hinterlassen hat, während eine Maus ihren H
 hinweg behält. Die macOS-Shell installiert eine `NSTrackingArea` und routet `MouseExited` zu
 `PointerLeave()`, also löscht das Überqueren des Fensterrands den Hover, statt ihn einzurasten.
 
-Die Identität des Hovers ist der Layout-PFAD, nicht die Knotenreferenz, und der Druck hat das zuerst
+Die Identität des Hovers ist die POSITION des Knotens, nicht die Knotenreferenz, und der Druck hat das zuerst
 gelernt: ein Komponenten-Neubau ersetzt jede Instanz, und ein Hover, der nur die alte Referenz kannte,
 malte genau ein Bild. Es ist außerdem eine KETTE jeder Region unter dem Zeiger (CSS' `:hover` passt auf
 jeden Vorfahren, und der native Realisierer antwortet auf dieselbe Frage, die der Web-Zwilling
@@ -587,9 +587,12 @@ einmal gebauten Teilbaum (*Seit 0.2.0-preview.64*):
 - ein `SetState` baut seine eigene Komponente, und was sie baut, im nächsten Bild, und sonst nichts;
 - ein Bild, das nur gezeichnet wird, um etwas zu bewegen (eine Schleife, ein Gleiten, ein Übergang,
   eine Präsenz, ein Abonnent des Bild-Tickers), baut nichts;
-- Eingaben, `PhotonHost.Invalidate()`, eine Größenänderung, eine Dichteänderung und ein Hot Reload
-  bauen jede Komponente neu, weil Eingaben Modelle erreichen, die ein Build ohne `SetState` liest
-  (das eines Code-Editors, das einer Tabelle).
+- ein Bild nach einer Eingabe baut, was ihre Handler mit `SetState` markiert haben, und die
+  zustandsbehaftete Komponente, die ein Feld, eine Code-Oberfläche oder eine Tabelle hält, in die der
+  Host getippt hat, weil der Wert oder das Modell, das ein Build liest, dort lebt;
+- Arbeit, die an den zeichnenden Thread gesendet wird, baut, was sie markiert;
+- `PhotonHost.Invalidate()`, eine Größenänderung, eine Dichteänderung und ein Hot Reload bauen jede
+  Komponente neu, weil jedes davon ändert, was jeder Build liest.
 
 Eine Komponente ändert also, was sie zeigt, über `SetState`, wie im Web. Ein Modell, das außerhalb
 des Baums lebt, ein Controller, den eine App von einem Timer oder aus dem Netz steuert, wird von der
@@ -606,6 +609,15 @@ der Fortschritt einer Transition. Ein Knoten, der an der Stelle eines anderen ge
 eine Seite eine andere ersetzt oder sich ein Key geändert hat, beginnt mit seinem eigenen: seine Liste
 bei ihrem eigenen Versatz, seine Box in ihrer eigenen Größe, sein `InView` meldet, was es sieht, und
 seine `Presence` tritt auf, während die alte ausblendet, wie im Web.
+
+Auch ein Steuerelement findet der Host über seine Position. Ein Druck, der Tastaturfokus, das Feld in
+Bearbeitung und der Hover folgen dem Element des Steuerelements über Neubauten hinweg, und keines geht
+auf einen Knoten über, der an seiner Stelle gezeichnet wird: Eine Seite, die eine andere unter dem
+Fokus ersetzt, gibt ihn nicht an den Button der neuen Seite weiter, ein Druck, dessen Steuerelement
+ersetzt wird, bevor sich der Finger hebt, führt nichts aus, und ein Fokus, dessen Steuerelement den
+Baum verlässt, wird losgelassen, wie der eines Browsers. Jede Position trägt eine ganzzahlige Id, von
+ihrem Einhängen an und solange sie lebt (`Element.Id`), und über diese Id benennen
+`PhotonHost.FocusedId` und die Accessibility-Brücken einen Knoten.
 
 ## Hot Reload: `dotnet watch run`, und die App folgt
 
@@ -695,10 +707,8 @@ unter 74 KB je Bild mit eingeschaltetem Bildrecycling**.
 
 Was die Zahl niedrig hält:
 
-- ein **Cache für Pfadzeichenketten**: ein Pfad ist Identität, also leiht der Host ein Wörterbuch, das
-  Bilder überlebt, und der Dauerzustand hört auf, sie neu zu verketten;
-- eine **Tabelle von Schichtpfaden**: der Wurzelpfad jeder Überlagerungsschicht wird einmal gebaut und
-  über Bilder hinweg behalten, statt einer neuen Zeichenkette je Schicht je Bild;
+- **keine Identitätszeichenketten**: der Host findet einen Knoten über sein Element, also bildet ein
+  Bild keinen Pfad, um ihn zu finden, und hält keinen Cache davon;
 - ein **wiederverwendeter `DisplayListBuilder`**: `Reset()` behält die Pufferkapazität; die Shells
   betreiben einen Builder je Schleife;
 - **Bildrecycling** (`PhotonHost.RecycleFrames`, auf Wunsch, standardmäßig aus): `RealizeResult` trägt
@@ -768,24 +778,28 @@ Klasse:
   Tab-Leiste, die Radiogruppe, die Combobox und die Dialoge (beide unten). Der innere Text eines
   Steuerelements ist sein zugänglicher Name (die `<button>text</button>`-Regel des Webs); ein
   beschriftetes `Icon` meldet sich, ein unbeschriftetes ist Dekoration; `TextEntry.Label` benennt ein
-  Feld. Die Identität ist der Layout-PFAD, dieselbe Identität, die Drücke, Fokus und Scrollen
-  verwenden, denn ein Neubau ersetzt die Knoten und Referenzen veralten.
+  Feld. Die Identität ist die POSITION des Knotens, eine ganzzahlige Id, die sein Element vom
+  Einhängen bis zum Aushängen behält (`SemanticNode.Id`), dieselbe Identität, die Drücke, Fokus und
+  Scrollen verwenden, denn ein Neubau ersetzt die Knoten und Referenzen veralten. Ein Link in einem
+  Absatz hat eine eigene Id, die die Position des Absatzes behält.
 - **Aus dem Blick gescrollter Inhalt ist eingeschlossen**, genau wie bei `FocusStop` und absichtlich
   anders als bei den Trefferregionen des Zeigers: die lineare Navigation reicht unter den Falz; der
   Zuschnitt bewacht den Zeiger, nicht den Leser.
-- **`PhotonHost.Semantics()`** legt den Baum offen; **`PhotonHost.ActivatePath(path)`** führt ein
+- **`PhotonHost.Semantics()`** legt den Baum offen; **`PhotonHost.Activate(id)`** führt ein
   Steuerelement so aus, wie eine Berührung es tut (aus den Regionen des aktuellen Bildes aufgelöst,
-  deaktivierte abweisend); verstellbare Elemente antworten auf Erhöhungs- und Verringerungsaktionen.
+  deaktivierte abweisend); verstellbare Elemente antworten auf Erhöhungs- und Verringerungsaktionen
+  über `Adjust(id, direction)`.
 - **macOS-Brücke** (`PhotonAccessibility`): die Inhaltsansicht antwortet auf `accessibilityChildren`
   mit `EQAXElement`s (ein `NSAccessibilityElement`, das gedrückt werden kann): Rolle und Unterrolle,
-  Beschriftung, Wert, aktiviert, y-gespiegeltes `accessibilityFrameInParentSpace`, der Pfad als
-  `accessibilityIdentifier`, und `accessibilityPerformPress` über `ActivatePath` geroutet. Die Elemente
+  Beschriftung, Wert, aktiviert, y-gespiegeltes `accessibilityFrameInParentSpace`, die Id des Knotens
+  als `accessibilityIdentifier`, und `accessibilityPerformPress` über `Activate` geroutet. Die Elemente
   werden je Abfrage neu gebaut; der vorige Satz wird freigegeben.
 - **iOS-Brücke** (`PhotonAccessibility`): die `PhotonView` ist ein Accessibility-CONTAINER, dessen
   Elemente aus dem Baum in Leserichtung gebaut werden: die Rolle auf `UIAccessibilityTrait`s abgebildet,
-  die Rahmen in den Bildschirmraum umgerechnet, der Pfad als `accessibilityIdentifier`, und der
-  Doppeltipp und die Verstellwischbewegung als `accessibilityActivate` / `accessibilityIncrement` /
-  `accessibilityDecrement` exportiert, über `ActivatePath` und `AdjustPath` geroutet. Ein Häkchen ist
+  die Rahmen in den Bildschirmraum umgerechnet, die Id des Knotens als `accessibilityIdentifier`, und
+  der Doppeltipp und die Verstellwischbewegung als `accessibilityActivate` /
+  `accessibilityIncrement` / `accessibilityDecrement` exportiert, über `Activate` und `Adjust`
+  geroutet. Ein Häkchen ist
   ein Button, dessen WERT `"1"`/`"0"` ist, UIKits eigener Vertrag für einen Umschalter, und darum wird
   der Zustand in der Sprache des Nutzers gemeldet, ohne dass das Framework eines der beiden Wörter
   mitliefert. Das Ausklappen reitet auf iOS 17s `accessibilityExpandedStatus`. Die Elemente werden neu
@@ -795,7 +809,7 @@ Klasse:
   `PhotonSurfaceView` antwortet für eine VIRTUELLE Hierarchie: ein Kind je Semantikknoten, die Rolle
   als Klassenname der Plattform (`android.widget.Button`, `CheckBox`, `RadioButton`, `Switch`,
   `SeekBar`, `EditText`, `ImageView`, `TextView`), Grenzen in Bildschirmpixeln, `ACTION_CLICK` über
-  `ActivatePath`, Scrollen vor und zurück über `AdjustPath`, und das Erkunden durch Berührung aus
+  `Activate`, Scrollen vor und zurück über `Adjust`, und das Erkunden durch Berührung aus
   `dispatchHoverEvent` beantwortet. Das Ausklappen ist dort eine AKTION statt eines Flags: Ausklappen
   anzubieten ist, wie ein Knoten sagt, dass er geschlossen ist. Die Ansicht muss sich als
   `IMPORTANT_FOR_ACCESSIBILITY_YES` deklarieren, da sie die einzige Ansicht im Fenster ist, und ohne

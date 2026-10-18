@@ -133,7 +133,7 @@ Deux conséquences à connaître quand vous l'utilisez :
   dans le code et ils passent par une seule fonction exprès : un lien qui bouge à l'écran et pas dans
   le test de contact est un lien qui cesse de fonctionner.
 
-L'interaction est branchée : `PhotonHost` garde son arbre d'une image à l'autre, `SetState` marque son composant pour l'image suivante, les touches se répartissent vers des régions de contact : la boîte dessinée sous le point gagne, et la cible qu'un contrôle garde au-delà de sa boîte (≥48dp sous un doigt, au moins 24dp sous un pointeur, voir [Densité](DesignSystem-fr)) ne répond que là où aucune boîte à côté d'elle n'est dessinée, ou devant la boîte dans laquelle elle se tient, donc une liste de rangées courtes donne à chaque rangée ses propres pressions ; un contrôle désactivé l'avale. Une boîte transformée prend le pointeur là où elle est dessinée, une boîte tournée dans sa forme, et une pression sur un champ, une surface de code, une feuille ou un canevas dessiné à l'échelle ou tourné atterrit sur le caret, la cellule ou le point sous elle ; une vue de défilement dessinée à l'échelle ou tournée révèle un contrôle focalisé et un caret aussi loin qu'elle le ferait sans transformation. Un champ de texte, une surface de code ou une feuille ne prend des pressions que là où elle est à l'écran dans la vue de défilement qui la montre. Le Counter natif fait touche → SetState → reconstruction de bout en bout dans les tests. `PhotonHost.FocusedPath` rapporte ce qui tient le clavier, **y compris un champ en cours d'édition** (le caret est l'indicateur de focus propre de ce champ), parce qu'un pont d'accessibilité de plateforme a besoin d'une réponse honnête, pas de la moitié de l'anneau.
+L'interaction est branchée : `PhotonHost` garde son arbre d'une image à l'autre, `SetState` marque son composant pour l'image suivante, les touches se répartissent vers des régions de contact : la boîte dessinée sous le point gagne, et la cible qu'un contrôle garde au-delà de sa boîte (≥48dp sous un doigt, au moins 24dp sous un pointeur, voir [Densité](DesignSystem-fr)) ne répond que là où aucune boîte à côté d'elle n'est dessinée, ou devant la boîte dans laquelle elle se tient, donc une liste de rangées courtes donne à chaque rangée ses propres pressions ; un contrôle désactivé l'avale. Une boîte transformée prend le pointeur là où elle est dessinée, une boîte tournée dans sa forme, et une pression sur un champ, une surface de code, une feuille ou un canevas dessiné à l'échelle ou tourné atterrit sur le caret, la cellule ou le point sous elle ; une vue de défilement dessinée à l'échelle ou tournée révèle un contrôle focalisé et un caret aussi loin qu'elle le ferait sans transformation. Un champ de texte, une surface de code ou une feuille ne prend des pressions que là où elle est à l'écran dans la vue de défilement qui la montre. Le Counter natif fait touche → SetState → reconstruction de bout en bout dans les tests. `PhotonHost.FocusedId` rapporte ce qui tient le clavier, par l'id de sa position, **y compris un champ en cours d'édition** (le caret est l'indicateur de focus propre de ce champ), parce qu'un pont d'accessibilité de plateforme a besoin d'une réponse honnête, pas de la moitié de l'anneau.
 
 #### Les doigts ne survolent jamais, et le survol survit à la reconstruction
 
@@ -148,7 +148,7 @@ tandis qu'une souris garde son survol à travers un clic. Le shell macOS install
 et route `MouseExited` vers `PointerLeave()`, donc franchir le bord de la fenêtre efface le survol au
 lieu de le verrouiller.
 
-L'identité du survol est le CHEMIN de mise en page, pas la référence au nœud, et la pression l'a
+L'identité du survol est la POSITION du nœud, pas la référence au nœud, et la pression l'a
 appris d'abord : une reconstruction de composant remplace chaque instance, et un survol qui ne
 connaissait que l'ancienne référence peignait exactement une image. C'est aussi une CHAÎNE de chaque
 région sous le pointeur (le `:hover` de CSS correspond à chaque ancêtre, et le réalisateur natif
@@ -583,9 +583,12 @@ fois mesure un sous-arbre, construit une fois (*Depuis 0.2.0-preview.64*) :
   d'autre ;
 - une image dessinée seulement pour faire bouger quelque chose (une boucle, un glissement, une
   transition, une présence, un abonné du ticker d'images) ne construit rien ;
-- une entrée, `PhotonHost.Invalidate()`, un redimensionnement, un changement de densité et un
-  rechargement à chaud reconstruisent tous les composants, parce qu'une entrée atteint des modèles
-  qu'un build lit sans `SetState` (celui d'un éditeur de code, celui d'une feuille de calcul).
+- une image après une entrée bâtit ce que ses handlers ont marqué avec `SetState`, et le composant à
+  état qui tient un champ, une surface de code ou une feuille de calcul où l'hôte a tapé, parce que la
+  valeur ou le modèle qu'un build lit y vit ;
+- le travail posté pour le fil qui dessine bâtit ce qu'il marque ;
+- `PhotonHost.Invalidate()`, un redimensionnement, un changement de densité et un rechargement à
+  chaud reconstruisent tous les composants, parce que chacun change ce que lit tout build.
 
 Un composant change donc ce qu'il montre par `SetState`, comme sur le web. Un modèle qui vit hors de
 l'arbre, un contrôleur qu'une app pilote depuis un minuteur ou le réseau, est observé par le composant
@@ -602,6 +605,14 @@ d'une transition. Un nœud dessiné à la place d'un autre, parce qu'une page en
 qu'une clé a changé, commence avec les siens : sa liste à son propre défilement, sa boîte à sa propre
 taille, son `InView` qui signale ce qu'il voit, et son `Presence` qui entre pendant que l'ancien
 s'efface, comme sur le web.
+
+L'hôte trouve aussi un contrôle par sa position. Une pression, le focus du clavier, le champ en cours
+d'édition et le survol suivent l'élément du contrôle d'une reconstruction à l'autre, et aucun ne passe
+à un nœud dessiné à sa place : une page qui en remplace une autre sous le focus ne le donne pas au
+bouton de la nouvelle page, une pression dont le contrôle est remplacé avant que le doigt se lève ne
+lance rien, et un focus dont le contrôle quitte l'arbre est lâché, comme celui d'un navigateur. Chaque
+position porte un id entier dès qu'elle est montée et tant qu'elle vit (`Element.Id`), et c'est par
+cet id que `PhotonHost.FocusedId` et les ponts d'accessibilité nomment un nœud.
 
 ## Rechargement à chaud : `dotnet watch run`, et l'app suit
 
@@ -692,10 +703,8 @@ dessin**, **realize p50 0,23 ms / p95 0,32 ms** contre le budget de 8,33 ms, et 
 
 Ce qui garde le nombre bas :
 
-- un **cache de chaînes de chemin** : un chemin est une identité, donc l'hôte prête un dictionnaire
-  qui survit aux images et le régime établi cesse de les reconcaténer ;
-- une **table de chemins de couche** : le chemin racine de chaque couche de surcouche est bâti une
-  fois et gardé d'une image à l'autre, au lieu d'une chaîne nouvelle par couche par image ;
+- **aucune chaîne d'identité** : l'hôte trouve un nœud par son élément, donc une image ne forme aucun
+  chemin pour le trouver et n'en garde aucun cache ;
 - un **`DisplayListBuilder` réutilisé** : `Reset()` garde la capacité du tampon ; les shells font
   tourner un builder par boucle ;
 - le **recyclage d'images** (`PhotonHost.RecycleFrames`, à demander, désactivé par défaut) :
@@ -762,25 +771,27 @@ l'app est INVISIBLE pour un lecteur d'écran. L'arbre est un artefact d'image de
   chaque rôle pressable, et la barre d'onglets, le groupe de radios, le combobox et les dialogues (les
   deux plus bas). Le texte intérieur d'un contrôle est son nom accessible (la règle
   `<button>text</button>` du web) ; une `Icon` étiquetée annonce, une sans étiquette est décorative ;
-  `TextEntry.Label` nomme un champ. L'identité est le CHEMIN de mise en page, la même identité
-  qu'utilisent les pressions, le focus et le défilement, parce qu'une reconstruction remplace les
-  nœuds et que les références périment.
+  `TextEntry.Label` nomme un champ. L'identité est la POSITION du nœud, un id entier que son élément
+  garde du montage au démontage (`SemanticNode.Id`), la même identité qu'utilisent les pressions, le
+  focus et le défilement, parce qu'une reconstruction remplace les nœuds et que les références
+  périment. Un lien dans un paragraphe a un id à lui, que la position du paragraphe garde.
 - **Le contenu défilé hors vue est inclus**, exactement comme `FocusStop` et délibérément à l'inverse
   des régions de contact du pointeur : la navigation linéaire atteint sous le pli ; la découpe garde le
   pointeur, pas le lecteur.
-- **`PhotonHost.Semantics()`** expose l'arbre ; **`PhotonHost.ActivatePath(path)`** lance un contrôle
+- **`PhotonHost.Semantics()`** expose l'arbre ; **`PhotonHost.Activate(id)`** lance un contrôle
   comme une touche le fait (résolu depuis les régions de l'image courante, en refusant les désactivés) ;
-  les éléments ajustables répondent aux actions d'incrément et de décrément.
+  les éléments ajustables répondent aux actions d'incrément et de décrément par
+  `Adjust(id, direction)`.
 - **Pont macOS** (`PhotonAccessibility`) : la vue de contenu répond à `accessibilityChildren` avec des
   `EQAXElement` (un `NSAccessibilityElement` qui peut être pressé) : rôle et sous-rôle, étiquette,
-  valeur, activé, `accessibilityFrameInParentSpace` inversé en y, le chemin comme
-  `accessibilityIdentifier`, et `accessibilityPerformPress` routé par `ActivatePath`. Les éléments sont
+  valeur, activé, `accessibilityFrameInParentSpace` inversé en y, l'id du nœud comme
+  `accessibilityIdentifier`, et `accessibilityPerformPress` routé par `Activate`. Les éléments sont
   rebâtis par requête ; le lot précédent est relâché.
 - **Pont iOS** (`PhotonAccessibility`) : la `PhotonView` est un CONTENEUR d'accessibilité dont les
   éléments sont bâtis depuis l'arbre en ordre de lecture : le rôle mappé en `UIAccessibilityTrait`s,
-  les cadres convertis en espace écran, le chemin comme `accessibilityIdentifier`, et le double tap et
-  le balayage d'ajustement exportés en `accessibilityActivate` / `accessibilityIncrement` /
-  `accessibilityDecrement`, routés par `ActivatePath` et `AdjustPath`. Une case est un bouton dont la
+  les cadres convertis en espace écran, l'id du nœud comme `accessibilityIdentifier`, et le double
+  tap et le balayage d'ajustement exportés en `accessibilityActivate` / `accessibilityIncrement` /
+  `accessibilityDecrement`, routés par `Activate` et `Adjust`. Une case est un bouton dont la
   VALEUR est `"1"`/`"0"`, le contrat propre d'UIKit pour une bascule, et c'est pourquoi l'état est
   annoncé dans la langue de l'utilisateur sans que le framework ne livre aucun des deux mots. Le
   dépliage chevauche l'`accessibilityExpandedStatus` d'iOS 17. Les éléments sont rebâtis quand l'arbre
@@ -789,8 +800,8 @@ l'app est INVISIBLE pour un lecteur d'écran. L'arbre est un artefact d'image de
 - **Pont Android** (`PhotonAccessibility`, un `AccessibilityNodeProvider`) : la `PhotonSurfaceView`
   répond pour une hiérarchie VIRTUELLE : un enfant par nœud de sémantique, le rôle comme nom de classe
   de la plateforme (`android.widget.Button`, `CheckBox`, `RadioButton`, `Switch`, `SeekBar`,
-  `EditText`, `ImageView`, `TextView`), des limites en pixels écran, `ACTION_CLICK` par `ActivatePath`,
-  le défilement avant et arrière par `AdjustPath`, et l'exploration au toucher répondue depuis
+  `EditText`, `ImageView`, `TextView`), des limites en pixels écran, `ACTION_CLICK` par `Activate`,
+  le défilement avant et arrière par `Adjust`, et l'exploration au toucher répondue depuis
   `dispatchHoverEvent`. Le dépliage est une ACTION là plutôt qu'un drapeau : offrir de déplier est la
   façon dont un nœud dit qu'il est fermé. La vue doit se déclarer
   `IMPORTANT_FOR_ACCESSIBILITY_YES`, puisqu'elle est la seule vue de la fenêtre, et sans cela la

@@ -37,7 +37,7 @@ variantes discretas fazem hover em `SurfaceSubtle`. Componentes autoram isso com
 Duas regras acompanham a própria emissão. Toda regra atômica `:hover` é embrulhada em
 `@media (hover: hover)`, para que o hover emulado e grudento de um browser de toque não ache regra
 nenhuma, e a cerca embrulha a regra, nunca o hash, então SSR e hidratação continuam comparando strings
-de classe idênticas. E no Photon, o hover é rastreado por CAMINHO de layout, como uma CADEIA de tudo
+de classe idênticas. E no Photon, o hover é rastreado pela POSIÇÃO do nó, como uma CADEIA de tudo
 que está sob o ponteiro, porque o `:hover` do CSS casa com todo ancestral: passar sobre o gatilho de
 um tooltip também faz hover no tooltip, e uma reconstrução de componente, que troca cada instância
 de nó, deixou de perder o hover que ela mesma repintou.

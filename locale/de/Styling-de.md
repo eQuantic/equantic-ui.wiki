@@ -39,7 +39,7 @@ Zeiger-Pipeline.
 Zwei Regeln reiten in der Ausgabe selbst mit. Jede atomare `:hover`-Regel wird in
 `@media (hover: hover)` gehüllt, sodass der klebende, emulierte Hover eines Touch-Browsers keine
 Regel findet, und das Gate hüllt die Regel, nie den Hash, sodass SSR und Hydration weiterhin
-identische Klassenstrings vergleichen. Und auf Photon wird der Hover nach Layout-PFAD als KETTE
+identische Klassenstrings vergleichen. Und auf Photon wird der Hover nach der POSITION des Knotens als KETTE
 alles dessen verfolgt, was unter dem Zeiger liegt, denn CSS' `:hover` trifft jeden Vorfahren: Den
 Auslöser eines Tooltips zu hovern hovert auch den Tooltip, und ein Komponenten-Neuaufbau, der jede
 Knoteninstanz ersetzt, verliert den Hover, den er neu gemalt hat, nicht mehr.

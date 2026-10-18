@@ -34,7 +34,7 @@ paint it: the web as an atomic `:hover` rule, Photon through the pointer pipelin
 Two rules ride the emission itself. Every atomic `:hover` rule is wrapped in
 `@media (hover: hover)`, so a touch browser's sticky emulated hover finds no rule, and the gate wraps
 the rule, never the hash, so SSR and hydration still compare identical class strings. And on
-Photon, hover is tracked by layout PATH as a CHAIN of everything under the pointer, because CSS
+Photon, hover is tracked by the node's POSITION as a CHAIN of everything under the pointer, because CSS
 `:hover` matches every ancestor: hovering a tooltip's trigger hovers the tooltip too, and a
 component rebuild, which replaces every node instance, no longer drops the hover it repainted.
 

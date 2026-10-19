@@ -209,6 +209,7 @@ public interface ICodeCompletionProvider
 
 public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
+public interface ICodeSignatureProvider { Task<CodeSignatureHelp?> SignatureHelpAsync(…); }
 public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
 ```
 
@@ -264,6 +265,12 @@ A provider that answers `IsIncomplete` is asked again whenever the word changes,
 `Incomplete`; the others keep their answers. An answer that arrives after its word was left, or
 after a newer request, is dropped, and its request's token is cancelled. An answer that finishes on
 another thread is applied on the UI thread, as `SetState` is.
+
+Every provider answers on its own (*Since 0.2.0-preview.65*). Each answer shows as it lands, listed in
+the order of `Providers` whatever order the answers land in, and the entry selected stays selected.
+The list closes for want of entries only once every provider asked has answered, and `IsLoading` is
+true while one is still out. Asking a provider again, after an `IsIncomplete` answer, cancels its own
+request and no other, so a slow provider's answer still lands.
 
 ### The keys, while a list shows
 
@@ -503,6 +510,87 @@ away.
 Fenced, on purpose: the card takes no keyboard, so a long answer is cut rather than scrolled; its text
 is plain until it renders Markdown; and an IDE's problems panel is the app's own, over
 `Diagnostics.Items` and `Diagnostics.Changed`.
+
+---
+
+## Signature help
+
+*Since 0.2.0-preview.65*. While a call is being written, a panel over the caret's line shows the
+signature being called and marks the argument the caret is on, as VS Code's parameter hints do.
+`CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) holds it, driven by keys and text in
+a test with no screen, and `CodeEditor` draws it.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    SignatureProviders = [_languageService],   // what explains the calls
+}
+```
+
+- **When it opens.** Typing one of a provider's `TriggerCharacters` (`(` by default) asks the
+  providers that declare it, and ⇧⌘Space (Ctrl+Shift+Space) asks every provider at the caret. An editor
+  with no provider claims neither key and asks nothing.
+- **While it shows.** Every edit and every move of the caret asks again after `Delay` (120 ms, VS
+  Code's), and one of a provider's `RetriggerCharacters` (`,` by default) asks at once. One request is
+  out at a time, and an answer that arrives after a newer one is dropped. Every provider is asked at
+  once, and the panel shows the first answer, in the order of `Providers`, that holds a signature, so a
+  slow provider holds back no other. A provider that throws raises `Failed`.
+- **The provider decides.** Its answer (`CodeSignatureHelp`) says which signature applies
+  (`ActiveSignature`) and which argument the caret is on (`ActiveParameter`, or a signature's own), a
+  named argument included; the editor counts no commas. An answer with no signature closes the panel,
+  which is how it closes once the caret leaves the call. `CodeSignatureContext` says why the provider
+  was asked (`Trigger`, `Character`), whether a panel shows (`IsRetrigger`) and what it shows
+  (`Active`).
+- **The keys.** With more than one signature, ↓ and ↑ walk them, round the ends, and ⌥↓ and ⌥↑
+  (Alt+↓, Alt+↑) do so beside a completion list, which keeps the plain arrows. The choice holds while
+  the call keeps as many signatures. With one signature, or while a card hides the panel, the arrows
+  move the caret. Escape closes the panel, after a list and a card, which it closes first, and Tab
+  still indents. The keyboard leaving and another document close it too.
+- **Where it stands.** Above the caret's line, its left edge at the caret, and below the line when the
+  view has no room above. With a completion list showing it takes the other side of the line, so both
+  show, and is not drawn when that side has no room. A hover card hides it without closing it.
+- **What it shows.** The signature's label in the code face, the argument the caret is on in the
+  accent colour (each parameter's label found in the signature's, in order and as a whole word), and,
+  with overloads, which one shows of how many (`2/3`); then the parameter's label and documentation;
+  then the signature's documentation. It is a polite live region on both targets.
+
+```csharp
+/// <summary>The calls to Add, in miniature: a real app hands its language service.</summary>
+public sealed class AddCalls : ICodeSignatureProvider
+{
+    private static readonly CodeSignature Add = new("void Add(decimal amount, string note)")
+    {
+        Documentation = "Adds an amount to the total.",
+        Parameters =
+        [
+            new CodeSignatureParameter("decimal amount") { Documentation = "More than zero." },
+            new CodeSignatureParameter("string note"),
+        ],
+    };
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation)
+    {
+        var text = document.Line(position.Line);
+        var before = text[..Math.Min(position.Column, text.Length)];
+        var open = before.LastIndexOf("Add(", StringComparison.Ordinal);
+        // Outside a call to Add, or past its closing parenthesis: no signature, and the panel closes.
+        if (open < 0 || before.IndexOf(')', open) >= 0) return Task.FromResult<CodeSignatureHelp?>(null);
+        var argument = before[open..].Count(c => c == ',');
+        return Task.FromResult<CodeSignatureHelp?>(new CodeSignatureHelp([Add]) { ActiveParameter = argument });
+    }
+}
+```
+
+The panel is a note of the code surface, as the card is, so it moves with the code. The dashboard
+sample's `/code` screen explains the ledger's calls (`LedgerSignatures`): type `Add(` in it, or
+`new Invoice(`.
+
+Fenced, on purpose: the documentation is plain text until the panel renders Markdown; a parameter is
+its label, found in the signature's, where LSP also allows the label's offsets, which an adapter turns
+into the text they cover; and the overloads are walked with the keys, the panel drawing no arrows to
+press.
 
 ---
 
@@ -995,7 +1083,7 @@ behaviour the native host asserts is exercised on the web path too.
 | Incremental highlighter | ✅ |
 | Undo/redo with coalescing | ✅ |
 | Controller: typing, pairs, indent, comment, motion, find, bracket match | ✅ |
-| IDE contracts: completion, hover, folds, diagnostics, decorations, gutter | ✅ |
+| IDE contracts: completion, hover, signature help, folds, diagnostics, decorations, gutter | ✅ |
 | `CodeBlock` component (read-only pixels, gutter, markers, decorations) | ✅ |
 | `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ |
 | `CodeEditor` component (caret, selection, keyboard, mouse) | ✅ |
@@ -1015,11 +1103,12 @@ behaviour the native host asserts is exercised on the web path too.
 | The completion list, at the word it completes (`CodeEditor.Completions`) | ✅ since 0.2.0-preview.61 |
 | Problems: reported and asked for, carried through edits, waves, dots and gutter marks, F8 (`CodeDiagnostics`) | ✅ since 0.2.0-preview.65 |
 | The card that explains the code: a pointer at rest, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ since 0.2.0-preview.65 |
+| Signature help: the panel over a call, its overloads, the argument the caret is on (`CodeSignatureHelpSession`) | ✅ since 0.2.0-preview.65 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

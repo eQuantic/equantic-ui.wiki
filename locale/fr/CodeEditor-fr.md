@@ -218,6 +218,7 @@ public interface ICodeCompletionProvider
 
 public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
+public interface ICodeSignatureProvider { Task<CodeSignatureHelp?> SignatureHelpAsync(…); }
 public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
 ```
 
@@ -276,6 +277,13 @@ Un fournisseur qui répond `IsIncomplete` est interrogé de nouveau dès que le 
 déclencheur `Incomplete` ; les autres gardent leurs réponses. Une réponse qui arrive après que son mot
 a été quitté, ou après une requête plus récente, est jetée, et le jeton de sa requête est annulé. Une
 réponse qui se termine sur un autre fil est appliquée sur le fil d'UI, comme `SetState` l'est.
+
+Chaque fournisseur répond pour son compte (*Depuis 0.2.0-preview.65*). Chaque réponse s'affiche dès
+qu'elle arrive, listée dans l'ordre de `Providers` quel que soit l'ordre d'arrivée des réponses, et
+l'entrée sélectionnée reste sélectionnée. La liste ne se ferme faute d'entrées qu'une fois que chaque
+fournisseur interrogé a répondu, et `IsLoading` est vrai tant qu'il en reste un en cours. Interroger
+de nouveau un fournisseur, après une réponse `IsIncomplete`, annule sa propre requête et aucune autre,
+de sorte que la réponse d'un fournisseur lent arrive quand même.
 
 ### Les touches, pendant qu'une liste s'affiche
 
@@ -533,6 +541,92 @@ est une erreur, et le corriger lui retire son onde.
 Clôturé, exprès : la carte ne prend pas le clavier, donc une longue réponse est coupée plutôt que
 défilée ; son texte est brut jusqu'à ce qu'elle rende du Markdown ; et le panneau des problèmes d'un IDE
 appartient à l'app, sur `Diagnostics.Items` et `Diagnostics.Changed`.
+
+---
+
+## L'aide à la signature
+
+*Depuis 0.2.0-preview.65*. Pendant qu'un appel s'écrit, un panneau au-dessus de la ligne du caret
+montre la signature appelée et marque l'argument où se trouve le caret, comme les indicateurs de
+paramètres de VS Code. `CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) le tient,
+piloté par des touches et du texte dans un test sans écran, et `CodeEditor` le dessine.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    SignatureProviders = [_languageService],   // what explains the calls
+}
+```
+
+- **Quand il s'ouvre.** Taper l'un des `TriggerCharacters` d'un fournisseur (`(` par défaut)
+  interroge les fournisseurs qui le déclarent, et ⇧⌘Espace (Ctrl+Maj+Espace) interroge chaque
+  fournisseur au caret. Un éditeur sans fournisseur ne prend aucune des deux touches et n'interroge
+  rien.
+- **Tant qu'il s'affiche.** Chaque modification et chaque déplacement du caret interrogent de nouveau
+  après `Delay` (120 ms, celui de VS Code), et l'un des `RetriggerCharacters` d'un fournisseur (`,` par
+  défaut) interroge tout de suite. Une seule requête est en cours à la fois, et une réponse qui arrive
+  après une plus récente est jetée. Tous les fournisseurs sont interrogés à la fois, et le panneau
+  montre la première réponse, dans l'ordre de `Providers`, qui contient une signature, de sorte qu'un
+  fournisseur lent ne retient aucun autre. Un fournisseur qui lève une exception déclenche `Failed`.
+- **Le fournisseur décide.** Sa réponse (`CodeSignatureHelp`) dit quelle signature s'applique
+  (`ActiveSignature`) et sur quel argument se trouve le caret (`ActiveParameter`, ou celui d'une
+  signature), un argument nommé compris ; l'éditeur ne compte aucune virgule. Une réponse sans
+  signature ferme le panneau, et c'est ainsi qu'il se ferme quand le caret quitte l'appel.
+  `CodeSignatureContext` dit pourquoi le fournisseur a été interrogé (`Trigger`, `Character`), si un
+  panneau s'affiche (`IsRetrigger`) et ce qu'il montre (`Active`).
+- **Les touches.** Avec plus d'une signature, ↓ et ↑ les parcourent, en faisant le tour aux extrémités,
+  et ⌥↓ et ⌥↑ (Alt+↓, Alt+↑) font de même à côté d'une liste de complétion, qui garde les flèches
+  seules. Le choix tient tant que l'appel garde autant de signatures. Avec une seule signature, ou
+  tant qu'une carte cache le panneau, les flèches déplacent le caret. Échap ferme le panneau, après
+  une liste et une carte, qu'il ferme d'abord, et Tab indente toujours. Le clavier qui s'en va et un
+  autre document le ferment aussi.
+- **Où il se place.** Au-dessus de la ligne du caret, son bord gauche sur le caret, et sous la ligne
+  quand la vue n'a pas de place au-dessus. Avec une liste de complétion affichée, il passe de l'autre
+  côté de la ligne, pour que les deux s'affichent, et n'est pas dessiné quand ce côté n'a pas de
+  place. Une carte de survol le cache sans le fermer.
+- **Ce qu'il montre.** Le libellé de la signature dans la police du code, l'argument où se trouve le
+  caret dans la couleur d'accent (le libellé de chaque paramètre trouvé dans celui de la signature,
+  dans l'ordre et comme mot entier) et, avec des surcharges, laquelle s'affiche sur combien (`2/3`) ;
+  puis le libellé et la documentation du paramètre ; puis la documentation de la signature. C'est une
+  live region polie sur les deux cibles.
+
+```csharp
+/// <summary>The calls to Add, in miniature: a real app hands its language service.</summary>
+public sealed class AddCalls : ICodeSignatureProvider
+{
+    private static readonly CodeSignature Add = new("void Add(decimal amount, string note)")
+    {
+        Documentation = "Adds an amount to the total.",
+        Parameters =
+        [
+            new CodeSignatureParameter("decimal amount") { Documentation = "More than zero." },
+            new CodeSignatureParameter("string note"),
+        ],
+    };
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation)
+    {
+        var text = document.Line(position.Line);
+        var before = text[..Math.Min(position.Column, text.Length)];
+        var open = before.LastIndexOf("Add(", StringComparison.Ordinal);
+        // Outside a call to Add, or past its closing parenthesis: no signature, and the panel closes.
+        if (open < 0 || before.IndexOf(')', open) >= 0) return Task.FromResult<CodeSignatureHelp?>(null);
+        var argument = before[open..].Count(c => c == ',');
+        return Task.FromResult<CodeSignatureHelp?>(new CodeSignatureHelp([Add]) { ActiveParameter = argument });
+    }
+}
+```
+
+Le panneau est une note de la surface du code, comme la carte, donc il bouge avec le code. L'écran
+`/code` du sample du tableau de bord explique les appels du grand livre (`LedgerSignatures`) : tapez-y
+`Add(`, ou `new Invoice(`.
+
+Borné, exprès : la documentation est du texte brut jusqu'à ce que le panneau rende du Markdown ; un
+paramètre est son libellé, trouvé dans celui de la signature, là où LSP admet aussi les décalages du
+libellé, qu'un adaptateur transforme en texte qu'ils couvrent ; et les surcharges se parcourent au
+clavier, le panneau ne dessinant aucune flèche à presser.
 
 ---
 
@@ -1051,7 +1145,7 @@ aussi.
 | Surligneur incrémental | ✅ |
 | Annuler et refaire avec fusion | ✅ |
 | Contrôleur : frappe, paires, indentation, commentaire, déplacement, recherche, appariement d'accolades | ✅ |
-| Contrats d'IDE : complétion, survol, replis, diagnostics, décorations, gouttière | ✅ |
+| Contrats d'IDE : complétion, survol, aide à la signature, replis, diagnostics, décorations, gouttière | ✅ |
 | Composant `CodeBlock` (pixels en lecture seule, gouttière, marqueurs, décorations) | ✅ |
 | `MeasureText` / `MonoAdvance` sur le contexte (les deux cibles) | ✅ |
 | Composant `CodeEditor` (caret, sélection, clavier, souris) | ✅ |
@@ -1071,11 +1165,12 @@ aussi.
 | La liste de complétion, au mot qu'elle complète (`CodeEditor.Completions`) | ✅ depuis 0.2.0-preview.61 |
 | Les problèmes : signalés et demandés, emportés par les éditions, ondes, points et marques dans la gouttière, F8 (`CodeDiagnostics`) | ✅ depuis 0.2.0-preview.65 |
 | La carte qui explique le code : un pointeur au repos, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ depuis 0.2.0-preview.65 |
+| L'aide à la signature : le panneau au-dessus d'un appel, ses surcharges, l'argument où se trouve le caret (`CodeSignatureHelpSession`) | ✅ depuis 0.2.0-preview.65 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
 Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
 l'éditeur promet.
 

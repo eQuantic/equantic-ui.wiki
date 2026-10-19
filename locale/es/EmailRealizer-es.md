@@ -71,6 +71,14 @@ EmailMessage message = EmailRenderer.Render(new WelcomeEmail("Edgar"), theme);
 `EmailMessage` lleva las dos partes porque un mensaje multipart necesita las dos, y generar la
 alternativa de texto a partir del árbol es la única manera de que se mantenga al paso del HTML.
 
+Un mensaje dice su idioma. Pasa su cultura,
+`EmailRenderer.Render(new WelcomeEmail("Edgar"), theme, culture: CultureInfo.GetCultureInfo("pt-BR"))`,
+y el documento dice `<html lang="pt-BR">`, que leen los lectores de pantalla y los clientes que
+dividen en sílabas o traducen. El árbol se renderiza en esa cultura, así que un número, una fecha o
+un texto localizado que un componente escribe en `Build` sale en el mismo idioma, mientras el
+marcado es el mismo en cualquier cultura. Sin cultura, el mensaje dice inglés, como siempre (*Desde
+0.2.0-preview.64*).
+
 ## Porciones
 
 **M0: medir antes de construir.** *Hecha, y cambió el plan.* Además de los dos hallazgos esperados

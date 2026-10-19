@@ -71,6 +71,14 @@ EmailMessage message = EmailRenderer.Render(new WelcomeEmail("Edgar"), theme);
 `EmailMessage` trägt beide Teile, weil eine Multipart-Nachricht beide braucht, und die
 Text-Alternative aus dem Baum zu erzeugen ist die einzige Art, wie sie mit dem HTML im Takt bleibt.
 
+Eine Nachricht nennt ihre Sprache. Übergeben Sie ihre Kultur,
+`EmailRenderer.Render(new WelcomeEmail("Edgar"), theme, culture: CultureInfo.GetCultureInfo("pt-BR"))`,
+und das Dokument sagt `<html lang="pt-BR">`, was Bildschirmleser und die Clients lesen, die
+silbentrennen oder übersetzen. Der Baum wird in dieser Kultur gerendert, also erscheint eine Zahl,
+ein Datum oder ein lokalisierter Text, den eine Komponente in `Build` schreibt, in derselben
+Sprache, während das Markup in jeder Kultur gleich ist. Ohne Kultur sagt die Nachricht Englisch, wie
+bisher (*Seit 0.2.0-preview.64*).
+
 ## Scheiben
 
 **M0: messen, bevor gebaut wird.** *Fertig, und sie hat den Plan geändert.* Neben den zwei erwarteten

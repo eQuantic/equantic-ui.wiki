@@ -71,6 +71,13 @@ EmailMessage message = EmailRenderer.Render(new WelcomeEmail("Edgar"), theme);
 `EmailMessage` carries both parts because a multipart message needs both, and generating the text
 alternative from the tree is the only way it stays in step with the HTML.
 
+A message names its language. Pass its culture,
+`EmailRenderer.Render(new WelcomeEmail("Edgar"), theme, culture: CultureInfo.GetCultureInfo("pt-BR"))`,
+and the document says `<html lang="pt-BR">`, which screen readers and the clients that hyphenate or
+translate read. The tree is rendered in that culture, so a number, a date or a localized text a
+component writes in `Build` is in the same language, while the markup is the same in every culture.
+With no culture the message says English, as it always has (*Since 0.2.0-preview.64*).
+
 ## Slices
 
 **M0: measure before building.** *Done, and it changed the plan.* Besides the two expected

@@ -26,6 +26,7 @@
 - [Almacenamiento](Storage-es)
 - [Formularios](Forms-es)
 - [Editor de código](CodeEditor-es)
+- [Vista de tabla](TableView-es)
 - [Markdown](Markdown-es)
 - [Mermaid](Mermaid-es)
 - [Renderizado de email](EmailRealizer-es)

@@ -139,7 +139,7 @@ no target-neutral "focus this subtree" yet).
 (hover-revealed, pointer-only, zero JS).
 
 **Lists & data**: `List`/`ListItem`, `ListView` (recycling, below), `Accordion`, `Table`,
-`DataTable`, `Spreadsheet` (below).
+`DataTable`, [`TableView`](TableView) (a window onto a grid on two axes), `Spreadsheet` (below).
 
 A row is 52 / 68 / 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third,
 which exists so a settings subtitle can take a second sentence), and the `List` insets each divider
@@ -432,8 +432,9 @@ that names its types says `using eQuantic.UI.Sheet;`):
 
 - `SheetDocument`: sparse cells (empty is absent), per-row/column sizes, logical extent.
   `SetCell`/`SetRowHeight`/`SetColWidth` are the load/preview path, deliberately not undoable.
-- `CellRef`/`SheetRange`: A1 addressing; anchor/focus selection in 2D. Cells key by a packed int
-  (`row × 16384 + col`) because a record struct is a useless JS Map key.
+- `CellRef`/`SheetRange`: A1 addressing; anchor/focus selection in 2D. Cells key by a packed long
+  (`row × 16384 + col`) because a record struct is a useless JS Map key, and a long because Excel's
+  last cell, `XFD1048576`, packs past an int.
 - `SheetController`: Excel's semantics as methods. Arrows/Shift extend, Ctrl+arrow data-edge
   jumps, Tab/Enter walking (and wrapping) inside a selection while the rectangle stands still
   (active cell ≠ selection focus, deliberately), header band selections, row/column

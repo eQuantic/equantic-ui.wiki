@@ -26,6 +26,7 @@
 - [Storage](Storage)
 - [Forms](Forms)
 - [Code Editor](CodeEditor)
+- [Table View](TableView)
 - [Markdown](Markdown)
 - [Mermaid](Mermaid)
 - [Email Rendering](EmailRealizer)

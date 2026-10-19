@@ -13,6 +13,79 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.64
+
+**O que ficou mais simples.** O Photon constrói o que mudou: um frame depois de um toque constrói os
+componentes cujos handlers chamaram `SetState`, e um toque num cartão de um dashboard passou de 94.190
+para 31.246 bytes por frame. Uma Server Action que lê um arquivo compila, porque a fronteira do
+cliente lê só o código que cruza para o browser. Um telefone abre um link, `tel`, `sms`, `mailto`,
+`geo` e `https`, pelo `IUrlLauncher`. Um method group de um membro do .NET é o delegate que a chamada
+dele é, `items.Select(DateTime.Parse)` incluído. E um e-mail diz em que idioma está
+([Realizador de e-mail](EmailRealizer-pt-BR)).
+
+### `using eQuantic.UI.Sheet;`: o motor da planilha tem um assembly próprio
+
+```csharp
+using eQuantic.UI.Sheet;            // SheetController, o documento, o keymap
+
+sheet.CopyText();                   // era CopyTsv()
+sheet.Paste(text);                  // era PasteTsv(text)
+var first = sheet.Grid.FirstRow;    // era o FirstRow da superfície
+```
+
+O `SheetController` e o resto do motor saíram de `eQuantic.UI.Primitives`, e os dois SDKs acrescentam
+o assembly a uma app. Um `SheetSurface` montado à mão recebe o motor como o seu `ISheetSurfaceModel`,
+que o `SheetController` é.
+
+### `IWorkspace.OpenUrl` é `IUrlLauncher.OpenUrlAsync`
+
+```csharp
+await launcher.OpenUrlAsync(new Uri("https://equantic.tech"));   // IUrlLauncher, injetado
+```
+
+O `IWorkspace` fica com as portas de um arquivo, `Reveal` e `OpenFile`, e cada shell do Photon
+registra o `IUrlLauncher`.
+
+### `NotifyMounted`, `NotifyUnmounted`, `StateInvalidated` e `ComponentInstanceStore` saíram
+
+Um host guarda a sua árvore em elementos, e um `SetState` marca o seu elemento. Código que mudava o
+estado de um componente fora do `SetState` passa a chamá-lo, ou o `Invalidate()` do host para um
+modelo fora da árvore. Um `SemanticNode` nomeia o seu nó por `Id`, um inteiro, onde nomeava um `Path`.
+
+### `EQ2004` e `EQ2010` onde o browser não tinha resposta
+
+```csharp
+var name = CultureInfo.CurrentCulture.Name;   // EQ2004: uma leitura do .NET que nada carrega
+var label = Status.Label;                     // EQ2004: o estático de um pacote
+var type = value.GetType().Name;              // EQ2004
+var key = Vault.Key();                        // EQ2010: o tipo [ServerOnly] da própria app
+```
+
+Cada um compilava antes e lançava no browser. Chame-o numa `[ServerAction]` e entregue ao browser o
+que ele responde. [Diagnósticos](Diagnostics-pt-BR) lista todas as formas.
+
+### Para quem hospeda o compilador
+
+`Binary`, `Unary` e `Conversion` do `UserDefinedOperators` recebem operandos `JsExpr` e se o C# lifta
+a chamada, `StructuralEqualsStrategy.Convert` é `ConvertIr`, `RuntimeProvidedTypeScanner.Collect`
+recebe `asComponent`, e o `SemanticValidator` saiu. O `EmailRenderer.Render` ganhou uma cultura
+opcional, então um assembly compilado contra a assinatura antiga é recompilado.
+
+### O browser responde como o .NET
+
+```csharp
+object.Equals(a, b);                     // o Equals do próprio a, onde era um ReferenceError
+var text = $"{(1, 2)}";                  // (1, 2), onde era 1,2
+var sum = decimal.MaxValue + decimal.MaxValue;   // OverflowException, onde imprimia um número
+var same = left == right;                // dois record structs anuláveis, comparados por valor
+```
+
+Não é um erro de compilação. `Equals` e `ToString` através de null lançam `NullReferenceException`,
+o `Equals` e o `GetHashCode` de um enum leem o valor dele, um join, um `Distinct` e um `GroupBy` do
+LINQ comparam uma chave tupla, record ou anônima por valor, as `Keys` de um dicionário ordenado são
+uma vista viva, um span multiplicado por `2.5` arredonda para o tick par, e o operador próprio de um
+struct sobre um null responde como o lift do C#.
+
 ## Para 0.2.0-preview.63
 
 **O que ficou mais simples.** Um link abre a app num telefone a partir da linha que já fazia isso

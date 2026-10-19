@@ -465,7 +465,8 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
   severity's mark, its message and, muted, its source and its rule; then what the providers answered,
   a signature in the code face and its text, in the order of `Providers`. It shows as soon as anything
   is there to show and grows as later answers arrive; an answer for a word the pointer left is
-  dropped.
+  dropped. The problems are the ones there now: one reported after the card showed joins it, and one
+  taken away leaves it, the card closing when nothing is left.
 - **Where it stands.** Above the line it explains, its left edge at the word's, and below the line when
   the view has no room above; inside the view sideways, however far the code slides. It is as wide as
   its longest line, up to 80 columns and the view, and each text wraps to at most eight lines.

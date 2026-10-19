@@ -492,7 +492,9 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
   avec la marque de sa gravité, son message et, atténués, sa source et sa règle ; puis ce que les
   fournisseurs ont répondu, une signature dans la police du code et son texte, dans l'ordre de
   `Providers`. Elle s'affiche dès qu'il y a quelque chose à montrer et grandit à mesure qu'arrivent les
-  réponses suivantes ; une réponse pour un mot que le pointeur a quitté est écartée.
+  réponses suivantes ; une réponse pour un mot que le pointeur a quitté est écartée. Les problèmes sont
+  ceux qui s'y trouvent maintenant : un problème signalé après l'apparition de la carte la rejoint, et un
+  problème retiré la quitte, la carte se fermant quand il ne reste rien.
 - **Où elle se place.** Au-dessus de la ligne qu'elle explique, son bord gauche sur celui du mot, et
   sous la ligne quand la vue n'a pas de place au-dessus ; dans la vue à l'horizontale, aussi loin que le
   code glisse. Elle est aussi large que sa ligne la plus longue, jusqu'à 80 colonnes et la vue, et

@@ -471,7 +471,8 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
   da sua severidade, a mensagem e, esmaecidos, a origem e a regra; depois o que os provedores
   responderam, uma assinatura na fonte do código e o texto dela, na ordem de `Providers`. Ele aparece
   assim que há algo para mostrar e cresce conforme chegam as respostas seguintes; uma resposta para uma
-  palavra que o ponteiro deixou é descartada.
+  palavra que o ponteiro deixou é descartada. Os problemas são os que estão ali agora: um reportado
+  depois que o cartão apareceu entra nele, e um retirado sai dele, e o cartão fecha quando nada sobra.
 - **Onde ele fica.** Acima da linha que explica, com a borda esquerda na da palavra, e abaixo da linha
   quando a vista não tem espaço acima; dentro da vista na horizontal, por mais que o código deslize.
   Ele é tão largo quanto a sua linha mais longa, até 80 colunas e a vista, e cada texto quebra em no

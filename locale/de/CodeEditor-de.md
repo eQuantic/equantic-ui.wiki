@@ -496,7 +496,9 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
   Regel; dann, was die Anbieter geantwortet haben, eine Signatur in der Schrift des Codes und ihr Text,
   in der Reihenfolge von `Providers`. Sie erscheint, sobald es etwas zu zeigen gibt, und wächst, wenn
   spätere Antworten eintreffen; eine Antwort für ein Wort, das der Zeiger verlassen hat, wird
-  verworfen.
+  verworfen. Die Probleme sind die, die jetzt dort sind: eines, das gemeldet wird, nachdem die Karte
+  erschienen ist, kommt hinzu, eines, das wegfällt, verlässt sie, und die Karte schließt sich, wenn
+  nichts übrig bleibt.
 - **Wo sie steht.** Über der Zeile, die sie erklärt, ihr linker Rand am Wort, und unter der Zeile, wenn
   die Ansicht darüber keinen Platz hat; seitlich innerhalb der Ansicht, wie weit der Code auch gleitet.
   Sie ist so breit wie ihre längste Zeile, bis zu 80 Spalten und der Ansicht, und jeder Text bricht auf

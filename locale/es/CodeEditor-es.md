@@ -482,7 +482,9 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
   de su gravedad, su mensaje y, atenuados, su origen y su regla; después lo que respondieron los
   proveedores, una firma en la fuente del código y su texto, en el orden de `Providers`. Se muestra en
   cuanto hay algo que mostrar y crece a medida que llegan las respuestas siguientes; una respuesta para
-  una palabra que el puntero dejó se descarta.
+  una palabra que el puntero dejó se descarta. Los problemas son los que hay ahí ahora: uno informado
+  después de que la tarjeta apareció entra en ella, y uno retirado sale de ella, y la tarjeta se cierra
+  cuando no queda nada.
 - **Dónde se coloca.** Encima de la línea que explica, con su borde izquierdo en el de la palabra, y
   debajo de la línea cuando la vista no tiene espacio encima; dentro de la vista en horizontal, por
   mucho que el código se deslice. Es tan ancha como su línea más larga, hasta 80 columnas y la vista,

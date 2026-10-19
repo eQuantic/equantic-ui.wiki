@@ -185,6 +185,9 @@ editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 
 `Changed` carries the `CodeEdit`: range, removed text, inserted text, selection on each side. An
 IDE subscribes to **edits, not keystrokes**, because a paste and a refactor are edits nobody typed.
+Undo and redo raise the edit they made too, and null means only a document replaced whole
+(*Since 0.2.0-preview.65*); `edit.Carry(range)` says where a range stands after the edit, the rule
+the editor's own problems travel by.
 The inserted text is the text the document holds, its lines broken where the document breaks them:
 a paste that held CR or CRLF arrives with LF, and undo after it restores the document exactly.
 
@@ -204,6 +207,7 @@ public interface ICodeCompletionProvider
         Task.FromResult(item);
 }
 
+public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
 public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
 ```
@@ -216,7 +220,7 @@ Data an app hands in per frame:
 
 | Type | For |
 |---|---|
-| `CodeDiagnostic` | The squiggle under the code **and** the row in the problems list. One record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). |
+| `CodeDiagnostic` | The wave under the code, the mark in the gutter, the card's message **and** the row in the problems list. One record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). See [Problems and the card](#problems-and-the-card). |
 | `CodeDecoration` | Any extra mark over a range: search matches, the symbol under the caret, a matching bracket, a diff hunk. `Highlight`/`Squiggle`/`Outline`/`Strike`. |
 | `CodeGutterMarker` | Breakpoints, git status, the statement a debugger stopped on. |
 
@@ -383,6 +387,121 @@ the list stands one border's width off its web twin until a bordered box keeps i
 border ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), while a row's touch margin can take
 a press meant for the row above it ([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp of
 it under a finger, and 3dp under a pointer, whose target keeps a 24dp floor.
+
+---
+
+## Problems and the card
+
+*Since 0.2.0-preview.65*. An editor shows the problems in its code, and explains what the pointer
+rests on. Two sessions on the controller hold them, as the completion is one:
+`CodeEditorController.Diagnostics` (`CodeDiagnostics`) and `CodeEditorController.Hover`
+(`CodeHoverSession`), driven by keys, text and pointers in a test with no screen. `CodeEditor` draws
+both.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    Diagnostics = lastBuild.Problems,      // what the app knows: a build's output, an analyzer run
+    DiagnosticProviders = [_analyzer],     // asked as the text changes
+    HoverProviders = [_languageService],   // what explains the code
+}
+```
+
+### The problems
+
+- **Two sources, one list.** The problems the app reports (`Diagnostics`, or `Report` on the session)
+  and the latest answer of each provider are shown together, in document order, the worst first among
+  those that start together. A report replaces only what the app reported before, and an answer only
+  what that provider answered before. A parent that builds again with other problems hands them to the
+  editor its position keeps; the same problems again change nothing.
+- **Asked as typing pauses.** An edit restarts a wait of `Delay` (500 ms); when it ends, every provider
+  is asked about the document as it stands. One request is out at a time: the next edit cancels its
+  token, and an answer that arrives after a newer edit is dropped, whether its provider honoured the
+  token or not. `Check()` asks at once, which the editor does when its providers are handed. A
+  provider that throws raises `Failed`, and the others' problems still show.
+- **A problem travels with the text it is about.** Every edit carries each problem through it, undo
+  and redo included, until whoever reported it reports again: text typed before it moves it, text
+  typed right before or right after it is not in it, and a rewrite of its text stays covered by it. A
+  document replaced whole drops them all. `CodeEdit.Carry(range)` is the same rule, public, for
+  anything else an IDE keeps over the text.
+- **Drawn in its severity.** An error, a warning and an information are a wave under their range, in
+  the destructive, the warning and the info colour; a hint is three dots under its first characters,
+  muted (`CodeDecorationKind.Dots`). A problem with no width is drawn under the character where it
+  stands. The gutter marks each line holding an error or a warning, the worst deciding, unless the
+  app's own marker is on that line.
+- **F8 and Shift+F8** put the caret at the start of the next or the previous problem, wrapping at
+  either end, and show its card. They are the editor's only while it holds a problem.
+- **Only a change is announced.** `Changed` is raised when the problems differ from the ones held. A
+  provider is known by reference, as a controller is, so keep it in a field: one made in `Build` is a
+  new provider every build, and is asked again at once.
+
+```csharp
+public sealed class TodoFinder : ICodeDiagnosticProvider
+{
+    public Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(CodeDocument document,
+        CancellationToken cancellation)
+    {
+        var found = new List<CodeDiagnostic>();
+        for (var line = 0; line < document.LineCount; line++)
+        {
+            var at = document.Line(line).IndexOf("TODO", StringComparison.Ordinal);
+            if (at < 0) continue;
+            found.Add(new CodeDiagnostic(new CodeRange(new CodePosition(line, at), new CodePosition(line, at + 4)),
+                "Something is left to do.", CodeDiagnosticSeverity.Information) { Source = "todo" });
+        }
+        return Task.FromResult<IReadOnlyList<CodeDiagnostic>>(found);
+    }
+}
+```
+
+### The card
+
+- **A pointer at rest.** Resting over a character for `Delay` (300 ms, VS Code's `editor.hover.delay`)
+  shows the card for the word under it, or for the problem under it outside any word. A pointer
+  passing over asks nothing, and neither does one that drags. Past the end of a line, in the gutter
+  and under the last line the pointer is over no character, and a card it showed closes.
+- **What it holds.** The problems reported where it was asked, the worst first, each with its
+  severity's mark, its message and, muted, its source and its rule; then what the providers answered,
+  a signature in the code face and its text, in the order of `Providers`. It shows as soon as anything
+  is there to show and grows as later answers arrive; an answer for a word the pointer left is
+  dropped.
+- **Where it stands.** Above the line it explains, its left edge at the word's, and below the line when
+  the view has no room above; inside the view sideways, however far the code slides. It is as wide as
+  its longest line, up to 80 columns and the view, and each text wraps to at most eight lines.
+- **How it closes.** It stays while the pointer is on the word or on the card itself: a pointer on the
+  card is the card's, and a press there moves no caret. It closes when the pointer rests elsewhere or
+  leaves the editor, on Escape (which the card takes before anything around the editor does), on a
+  press in the code, and when the completion list opens: one thing at a time stands over the caret.
+- **The keyboard.** ⌘K ⌘I (Ctrl+K Ctrl+I) shows the card for the caret at once, and F8 the card of the
+  problem it went to. A card the keyboard asked for stays while the pointer passes, closes when the
+  caret moves or the text changes, and is a polite live region on both targets, so a screen reader
+  says what the key brought up; a card the pointer asked for is not, since a pointer resting asks
+  nobody to speak.
+
+```csharp
+public sealed class Summaries(IReadOnlyDictionary<string, string> summaries) : ICodeHoverProvider
+{
+    public Task<CodeHover?> HoverAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation)
+    {
+        var word = document.WordAt(position);
+        var name = document.TextIn(word);
+        return Task.FromResult(summaries.TryGetValue(name, out var text)
+            ? new CodeHover(word, text) { Signature = $"class {name}" }
+            : null);
+    }
+}
+```
+
+The card is a note of the code surface (`CodeSurface.Notes`), drawn over the code and the caret in the
+code's own coordinates, as the completion list is its options, so it moves with the code. The
+dashboard sample's `/code` screen has both: a misspelt field is an error, and fixing it takes its wave
+away.
+
+Fenced, on purpose: the card takes no keyboard, so a long answer is cut rather than scrolled; its text
+is plain until it renders Markdown; and an IDE's problems panel is the app's own, over
+`Diagnostics.Items` and `Diagnostics.Changed`.
 
 ---
 
@@ -667,7 +786,8 @@ selection band uses.
 |---|---|
 | `Highlight` | a background wash: a search match, a symbol under the caret |
 | `Outline` | a box around the range: a matching bracket |
-| `Squiggle` | a rule under it: a diagnostic |
+| `Squiggle` | a wave under it: a problem |
+| `Dots` | three dots under its start: a hint |
 | `Strike` | a rule through it: deleted in a diff, unreachable code |
 
 On an `Inverse` slab every one of them takes the DARK half of its colour, for the same reason the
@@ -855,6 +975,9 @@ cannot drift.
 - **The pointer** is mapped by the engine: a press, a drag that extends the selection, Shift+click,
   double and triple click (the count comes from the press, which Chrome reports as 0 on
   `pointerdown` and only counts on `mousedown`).
+- **A pointer at rest**, a move with no button down, reaches the model as a hover, and leaving the
+  surface as an exit; a note drawn over the code, the card, takes the pointer, so the code under it
+  hears nothing and a press there is the note's.
 - **The surface is found by its path** (`data-eq-code`) whenever something has to happen after the
   render (a reveal, a focus request), because the element a handler ran on is replaced by it.
 
@@ -889,10 +1012,13 @@ behaviour the native host asserts is exercised on the web path too.
 | The diff view: side by side and inline, folds, steps, editing, patches (`CodeDiff`) | ✅ since 0.2.0-preview.59 |
 | Completion: the session, its filter, its keys, the language's and the document's words (`CodeCompletion`) | ✅ since 0.2.0-preview.61 |
 | The completion list, at the word it completes (`CodeEditor.Completions`) | ✅ since 0.2.0-preview.61 |
+| Problems: reported and asked for, carried through edits, waves, dots and gutter marks, F8 (`CodeDiagnostics`) | ✅ since 0.2.0-preview.65 |
+| The card that explains the code: a pointer at rest, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ since 0.2.0-preview.65 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
-`CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`), and the width table on
+`CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
+`CodeHoverTests`, `CodeEditorProblemsTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

@@ -189,7 +189,9 @@ editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 
 `Changed` lleva el `CodeEdit`: rango, texto quitado, texto insertado, selección en cada lado. Un IDE
 se suscribe a **ediciones, no a pulsaciones**, porque un pegado y un refactor son ediciones que nadie
-tecleó. El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
+tecleó. Deshacer y rehacer también disparan la edición que hicieron, y null significa solo un
+documento reemplazado entero (*Desde 0.2.0-preview.65*); `edit.Carry(range)` dice dónde queda un rango
+después de la edición, la regla con la que viajan los propios problemas del editor. El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
 documento las corta: un pegado que llevaba CR o CRLF llega con LF, y el deshacer después restaura el
 documento exactamente.
 
@@ -209,6 +211,7 @@ public interface ICodeCompletionProvider
         Task.FromResult(item);
 }
 
+public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
 public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
 ```
@@ -221,7 +224,7 @@ Datos que una app entrega por fotograma:
 
 | Tipo | Para |
 |---|---|
-| `CodeDiagnostic` | El subrayado ondulado bajo el código **y** la fila en la lista de problemas. Un solo record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). |
+| `CodeDiagnostic` | La onda bajo el código, la marca en el margen, el mensaje de la tarjeta **y** la fila en la lista de problemas. Un solo record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). Vea [Los problemas y la tarjeta](#los-problemas-y-la-tarjeta). |
 | `CodeDecoration` | Cualquier marca extra sobre un rango: coincidencias de búsqueda, el símbolo bajo el caret, una llave emparejada, un trozo de diff. `Highlight`/`Squiggle`/`Outline`/`Strike`. |
 | `CodeGutterMarker` | Puntos de ruptura, estado de git, la sentencia en la que un depurador se detuvo. |
 
@@ -398,6 +401,126 @@ caja con borde mantenga a su hijo dentro del borde
 fila puede tomar una presión destinada a la fila de arriba
 ([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp de él bajo un dedo, y 3dp bajo un
 puntero, cuyo objetivo conserva un suelo de 24dp.
+
+---
+
+## Los problemas y la tarjeta
+
+*Desde 0.2.0-preview.65*. Un editor muestra los problemas de su código, y explica aquello sobre lo
+que el puntero reposa. Dos sesiones del controlador los guardan, como la completación es una:
+`CodeEditorController.Diagnostics` (`CodeDiagnostics`) y `CodeEditorController.Hover`
+(`CodeHoverSession`), conducidas por teclas, texto y punteros en una prueba sin pantalla. `CodeEditor`
+dibuja las dos.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    Diagnostics = lastBuild.Problems,      // lo que la app sabe: la salida de un build, un análisis
+    DiagnosticProviders = [_analyzer],     // consultados mientras el texto cambia
+    HoverProviders = [_languageService],   // lo que explica el código
+}
+```
+
+### Los problemas
+
+- **Dos fuentes, una lista.** Los problemas que la app informa (`Diagnostics`, o `Report` en la sesión)
+  y la última respuesta de cada proveedor se muestran juntos, en el orden del documento, el peor
+  primero entre los que empiezan juntos. Un informe reemplaza solo lo que la app informó antes, y una
+  respuesta solo lo que ese proveedor respondió antes. Un padre que reconstruye con otros problemas los
+  entrega al editor que su posición conserva; los mismos problemas otra vez no cambian nada.
+- **Consultados cuando la escritura se detiene.** Una edición reinicia una espera de `Delay` (500 ms);
+  cuando termina, se consulta a cada proveedor sobre el documento tal como está. Sale una petición a
+  la vez: la edición siguiente cancela su token, y una respuesta que llega después de una edición más
+  nueva se descarta, haya respetado el proveedor el token o no. `Check()` consulta en el acto, lo que
+  el editor hace cuando se le entregan sus proveedores. Un proveedor que lanza una excepción dispara
+  `Failed`, y los problemas de los demás se siguen mostrando.
+- **Un problema viaja con el texto del que trata.** Cada edición lleva cada problema a través de ella,
+  deshacer y rehacer incluidos, hasta que quien lo informó informe de nuevo: el texto escrito antes de
+  él lo mueve, el texto escrito justo antes o justo después de él no está en él, y una reescritura de
+  su texto sigue cubierta por él. Un documento reemplazado entero los descarta todos.
+  `CodeEdit.Carry(range)` es la misma regla, pública, para cualquier otra cosa que un IDE guarde sobre
+  el texto.
+- **Dibujado en su gravedad.** Un error, una advertencia y una información son una onda bajo su rango,
+  en el color destructivo, el de advertencia y el de información; una pista son tres puntos bajo sus
+  primeros caracteres, atenuados (`CodeDecorationKind.Dots`). Un problema sin ancho se dibuja bajo el
+  carácter donde está. El margen marca cada línea que tiene un error o una advertencia, decidiendo el
+  peor, salvo que el marcador propio de la app esté en esa línea.
+- **F8 y Shift+F8** ponen el caret al principio del problema siguiente o del anterior, dando la vuelta
+  en cualquier extremo, y muestran su tarjeta. Son del editor solo mientras tiene un problema.
+- **Solo se anuncia un cambio.** `Changed` se dispara cuando los problemas difieren de los que había.
+  Un proveedor se conoce por su referencia, como un controlador, así que guárdelo en un campo: uno
+  creado en `Build` es un proveedor nuevo en cada build, y se consulta otra vez en el acto.
+
+```csharp
+public sealed class TodoFinder : ICodeDiagnosticProvider
+{
+    public Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(CodeDocument document,
+        CancellationToken cancellation)
+    {
+        var found = new List<CodeDiagnostic>();
+        for (var line = 0; line < document.LineCount; line++)
+        {
+            var at = document.Line(line).IndexOf("TODO", StringComparison.Ordinal);
+            if (at < 0) continue;
+            found.Add(new CodeDiagnostic(new CodeRange(new CodePosition(line, at), new CodePosition(line, at + 4)),
+                "Something is left to do.", CodeDiagnosticSeverity.Information) { Source = "todo" });
+        }
+        return Task.FromResult<IReadOnlyList<CodeDiagnostic>>(found);
+    }
+}
+```
+
+### La tarjeta
+
+- **Un puntero en reposo.** Reposar sobre un carácter durante `Delay` (300 ms, el
+  `editor.hover.delay` de VS Code) muestra la tarjeta de la palabra que tiene debajo, o del problema
+  que tiene debajo fuera de toda palabra. Un puntero que pasa no consulta nada, y uno que arrastra
+  tampoco. Más allá del final de una línea, en el margen y bajo la última línea el puntero no está
+  sobre ningún carácter, y una tarjeta que mostró se cierra.
+- **Lo que contiene.** Los problemas informados donde se pidió, el peor primero, cada uno con la marca
+  de su gravedad, su mensaje y, atenuados, su origen y su regla; después lo que respondieron los
+  proveedores, una firma en la fuente del código y su texto, en el orden de `Providers`. Se muestra en
+  cuanto hay algo que mostrar y crece a medida que llegan las respuestas siguientes; una respuesta para
+  una palabra que el puntero dejó se descarta.
+- **Dónde se coloca.** Encima de la línea que explica, con su borde izquierdo en el de la palabra, y
+  debajo de la línea cuando la vista no tiene espacio encima; dentro de la vista en horizontal, por
+  mucho que el código se deslice. Es tan ancha como su línea más larga, hasta 80 columnas y la vista,
+  y cada texto se parte en ocho líneas como mucho.
+- **Cómo se cierra.** Se queda mientras el puntero está en la palabra o en la propia tarjeta: un
+  puntero sobre la tarjeta es de la tarjeta, y una presión ahí no mueve ningún caret. Se cierra cuando
+  el puntero reposa en otro sitio o sale del editor, con Escape (que la tarjeta toma antes que nada
+  alrededor del editor), con una presión en el código, y cuando la lista de completación se abre: una
+  sola cosa a la vez se coloca sobre el caret.
+- **El teclado.** ⌘K ⌘I (Ctrl+K Ctrl+I) muestra en el acto la tarjeta del caret, y F8 la tarjeta del
+  problema al que fue. Una tarjeta que pidió el teclado se queda mientras el puntero pasa, se cierra
+  cuando el caret se mueve o el texto cambia, y es una live region educada en los dos destinos, así que
+  un lector de pantalla dice lo que trajo la tecla; una tarjeta que pidió el puntero no lo es, porque
+  un puntero en reposo no le pide a nadie que hable.
+
+```csharp
+public sealed class Summaries(IReadOnlyDictionary<string, string> summaries) : ICodeHoverProvider
+{
+    public Task<CodeHover?> HoverAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation)
+    {
+        var word = document.WordAt(position);
+        var name = document.TextIn(word);
+        return Task.FromResult(summaries.TryGetValue(name, out var text)
+            ? new CodeHover(word, text) { Signature = $"class {name}" }
+            : null);
+    }
+}
+```
+
+La tarjeta es una nota de la superficie de código (`CodeSurface.Notes`), dibujada sobre el código y el
+caret en las coordenadas propias del código, como la lista de completación son sus opciones, así que
+se mueve con el código. La pantalla `/code` del sample del dashboard tiene las dos: un campo mal
+escrito es un error, y corregirlo le quita la onda.
+
+Cercado, a propósito: la tarjeta no toma el teclado, así que una respuesta larga se corta en vez de
+desplazarse; su texto es plano hasta que renderice Markdown; y el panel de problemas de un IDE es de
+la propia app, sobre `Diagnostics.Items` y `Diagnostics.Changed`.
 
 ---
 
@@ -695,7 +818,8 @@ que usa la banda de selección.
 |---|---|
 | `Highlight` | un lavado de fondo: una coincidencia de búsqueda, un símbolo bajo el caret |
 | `Outline` | una caja alrededor del rango: una llave emparejada |
-| `Squiggle` | una regla debajo: un diagnóstico |
+| `Squiggle` | una onda debajo: un problema |
+| `Dots` | tres puntos bajo su principio: una pista |
 | `Strike` | una regla a través: borrado en un diff, código inalcanzable |
 
 Sobre una losa `Inverse` cada una de ellas toma la mitad OSCURA de su color, por la misma razón que lo
@@ -892,6 +1016,9 @@ destinos no puedan separarse.
 - **El puntero** lo mapea el motor: una presión, un arrastre que extiende la selección, Shift+clic,
   doble y triple clic (la cuenta viene de la presión, que Chrome reporta como 0 en `pointerdown` y solo
   cuenta en `mousedown`).
+- **Un puntero en reposo**, un movimiento sin botón pulsado, llega al modelo como un hover, y salir de
+  la superficie como una salida; una nota dibujada sobre el código, la tarjeta, toma el puntero, así que
+  el código bajo ella no oye nada y una presión ahí es de la nota.
 - **La superficie se encuentra por su ruta** (`data-eq-code`) siempre que algo tenga que pasar después
   del render (una revelación, una petición de foco), porque el elemento sobre el que corrió un manejador
   queda reemplazado por él.
@@ -927,11 +1054,13 @@ modificador, un evento de input, un pointerdown con coordenadas de cliente. Es l
 | La vista de diff: lado a lado y en línea, pliegues, pasos, edición, parches (`CodeDiff`) | ✅ desde 0.2.0-preview.59 |
 | Completación: la sesión, su filtro, sus teclas, las palabras del lenguaje y del documento (`CodeCompletion`) | ✅ desde 0.2.0-preview.61 |
 | La lista de completación, en la palabra que completa (`CodeEditor.Completions`) | ✅ desde 0.2.0-preview.61 |
+| Los problemas: informados y consultados, llevados por las ediciones, ondas, puntos y marcas en el margen, F8 (`CodeDiagnostics`) | ✅ desde 0.2.0-preview.65 |
+| La tarjeta que explica el código: un puntero en reposo, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ desde 0.2.0-preview.65 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

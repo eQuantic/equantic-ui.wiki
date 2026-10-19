@@ -193,7 +193,10 @@ editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 
 `Changed` trägt das `CodeEdit`: Bereich, entfernter Text, eingefügter Text, Auswahl auf jeder Seite.
 Eine IDE abonniert **Bearbeitungen, nicht Tastendrücke**, denn ein Einfügen und ein Refactor sind
-Bearbeitungen, die niemand getippt hat. Der eingefügte Text ist der Text, den das Dokument hält, seine
+Bearbeitungen, die niemand getippt hat. Rückgängig und Wiederholen lösen ebenfalls die Bearbeitung aus,
+die sie gemacht haben, und null bedeutet nur noch ein ganz ersetztes Dokument
+(*Seit 0.2.0-preview.65*); `edit.Carry(range)` sagt, wo ein Bereich nach der Bearbeitung steht, die
+Regel, nach der die eigenen Probleme des Editors reisen. Der eingefügte Text ist der Text, den das Dokument hält, seine
 Zeilen dort gebrochen, wo das Dokument sie bricht: ein Einfügen, das CR oder CRLF trug, kommt mit LF
 an, und das Rückgängig danach stellt das Dokument genau wieder her.
 
@@ -214,6 +217,7 @@ public interface ICodeCompletionProvider
         Task.FromResult(item);
 }
 
+public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
 public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
 ```
@@ -226,7 +230,7 @@ Daten, die eine App je Bild übergibt:
 
 | Typ | Für |
 |---|---|
-| `CodeDiagnostic` | Die Wellenlinie unter dem Code **und** die Zeile in der Problemliste. Ein Record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). |
+| `CodeDiagnostic` | Die Welle unter dem Code, die Marke in der Randspalte, die Meldung der Karte **und** die Zeile in der Problemliste. Ein Record, `Range` + `Severity` + `Message` (+ `Code`, `Source`). Siehe [Die Probleme und die Karte](#die-probleme-und-die-karte). |
 | `CodeDecoration` | Jede zusätzliche Marke über einem Bereich: Suchtreffer, das Symbol unter dem Caret, eine passende Klammer, ein Diff-Stück. `Highlight`/`Squiggle`/`Outline`/`Strike`. |
 | `CodeGutterMarker` | Haltepunkte, der Git-Zustand, die Anweisung, an der ein Debugger stehen geblieben ist. |
 
@@ -408,6 +412,130 @@ umrandeter Kasten sein Kind innerhalb des Randes hält
 einen Druck nehmen kann, der der Zeile darüber gedacht war
 ([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp davon unter einem Finger und 3dp
 unter einem Zeiger, dessen Ziel einen Boden von 24dp behält.
+
+---
+
+## Die Probleme und die Karte
+
+*Seit 0.2.0-preview.65*. Ein Editor zeigt die Probleme seines Codes und erklärt, worauf der Zeiger
+ruht. Zwei Sitzungen am Controller halten sie, so wie die Vervollständigung eine ist:
+`CodeEditorController.Diagnostics` (`CodeDiagnostics`) und `CodeEditorController.Hover`
+(`CodeHoverSession`), gesteuert von Tasten, Text und Zeigern in einem Test ohne Bildschirm.
+`CodeEditor` zeichnet beide.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    Diagnostics = lastBuild.Problems,      // was die App weiß: die Ausgabe eines Builds, eine Analyse
+    DiagnosticProviders = [_analyzer],     // gefragt, während sich der Text ändert
+    HoverProviders = [_languageService],   // was den Code erklärt
+}
+```
+
+### Die Probleme
+
+- **Zwei Quellen, eine Liste.** Die Probleme, die die App meldet (`Diagnostics`, oder `Report` an der
+  Sitzung), und die letzte Antwort jedes Anbieters erscheinen zusammen, in der Reihenfolge des
+  Dokuments, das schlimmste zuerst unter denen, die zusammen beginnen. Eine Meldung ersetzt nur, was
+  die App vorher gemeldet hat, und eine Antwort nur, was dieser Anbieter vorher geantwortet hat. Ein
+  Elternteil, das mit anderen Problemen neu baut, reicht sie dem Editor, den seine Position behält;
+  dieselben Probleme noch einmal ändern nichts.
+- **Gefragt, wenn das Tippen pausiert.** Eine Bearbeitung startet eine Wartezeit von `Delay` (500 ms)
+  neu; wenn sie endet, wird jeder Anbieter nach dem Dokument gefragt, wie es dasteht. Es ist jeweils
+  eine Anfrage unterwegs: die nächste Bearbeitung bricht ihr Token ab, und eine Antwort, die nach einer
+  neueren Bearbeitung eintrifft, wird verworfen, ob ihr Anbieter das Token beachtet hat oder nicht.
+  `Check()` fragt sofort, was der Editor tut, wenn ihm seine Anbieter gereicht werden. Ein Anbieter,
+  der eine Ausnahme wirft, löst `Failed` aus, und die Probleme der anderen erscheinen weiter.
+- **Ein Problem reist mit dem Text, um den es geht.** Jede Bearbeitung trägt jedes Problem durch sich
+  hindurch, Rückgängig und Wiederholen eingeschlossen, bis der, der es gemeldet hat, erneut meldet:
+  Text, der davor getippt wird, verschiebt es, Text, der direkt davor oder direkt dahinter getippt
+  wird, gehört nicht dazu, und eine Neufassung seines Textes bleibt von ihm abgedeckt. Ein ganz
+  ersetztes Dokument verwirft sie alle. `CodeEdit.Carry(range)` ist dieselbe Regel, öffentlich, für
+  alles andere, was eine IDE über dem Text hält.
+- **In seiner Schwere gezeichnet.** Ein Fehler, eine Warnung und eine Information sind eine Welle unter
+  ihrem Bereich, in der destruktiven, der Warn- und der Info-Farbe; ein Hinweis sind drei Punkte unter
+  seinen ersten Zeichen, gedämpft (`CodeDecorationKind.Dots`). Ein Problem ohne Breite wird unter dem
+  Zeichen gezeichnet, an dem es steht. Die Randspalte markiert jede Zeile mit einem Fehler oder einer
+  Warnung, das schlimmste entscheidet, außer die eigene Markierung der App steht auf dieser Zeile.
+- **F8 und Shift+F8** setzen das Caret an den Anfang des nächsten oder des vorigen Problems, an beiden
+  Enden herum, und zeigen seine Karte. Sie gehören dem Editor nur, solange er ein Problem hält.
+- **Nur eine Änderung wird gemeldet.** `Changed` wird ausgelöst, wenn sich die Probleme von den
+  gehaltenen unterscheiden. Ein Anbieter wird an seiner Referenz erkannt, wie ein Controller, also
+  halten Sie ihn in einem Feld: einer, der in `Build` entsteht, ist bei jedem Build ein neuer Anbieter
+  und wird sofort wieder gefragt.
+
+```csharp
+public sealed class TodoFinder : ICodeDiagnosticProvider
+{
+    public Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(CodeDocument document,
+        CancellationToken cancellation)
+    {
+        var found = new List<CodeDiagnostic>();
+        for (var line = 0; line < document.LineCount; line++)
+        {
+            var at = document.Line(line).IndexOf("TODO", StringComparison.Ordinal);
+            if (at < 0) continue;
+            found.Add(new CodeDiagnostic(new CodeRange(new CodePosition(line, at), new CodePosition(line, at + 4)),
+                "Something is left to do.", CodeDiagnosticSeverity.Information) { Source = "todo" });
+        }
+        return Task.FromResult<IReadOnlyList<CodeDiagnostic>>(found);
+    }
+}
+```
+
+### Die Karte
+
+- **Ein ruhender Zeiger.** Ruht er für `Delay` (300 ms, VS Codes `editor.hover.delay`) über einem
+  Zeichen, zeigt das die Karte des Wortes darunter, oder des Problems darunter außerhalb jedes Wortes.
+  Ein Zeiger, der vorbeizieht, fragt nichts, und einer, der zieht, ebenso wenig. Hinter dem Ende einer
+  Zeile, in der Randspalte und unter der letzten Zeile ist der Zeiger über keinem Zeichen, und eine
+  Karte, die er gezeigt hat, schließt sich.
+- **Was sie enthält.** Die Probleme, die dort gemeldet sind, wo sie verlangt wurde, das schlimmste
+  zuerst, jedes mit der Marke seiner Schwere, seiner Meldung und, gedämpft, seiner Quelle und seiner
+  Regel; dann, was die Anbieter geantwortet haben, eine Signatur in der Schrift des Codes und ihr Text,
+  in der Reihenfolge von `Providers`. Sie erscheint, sobald es etwas zu zeigen gibt, und wächst, wenn
+  spätere Antworten eintreffen; eine Antwort für ein Wort, das der Zeiger verlassen hat, wird
+  verworfen.
+- **Wo sie steht.** Über der Zeile, die sie erklärt, ihr linker Rand am Wort, und unter der Zeile, wenn
+  die Ansicht darüber keinen Platz hat; seitlich innerhalb der Ansicht, wie weit der Code auch gleitet.
+  Sie ist so breit wie ihre längste Zeile, bis zu 80 Spalten und der Ansicht, und jeder Text bricht auf
+  höchstens acht Zeilen um.
+- **Wie sie sich schließt.** Sie bleibt, solange der Zeiger auf dem Wort oder auf der Karte selbst ist:
+  ein Zeiger auf der Karte gehört der Karte, und ein Druck dort bewegt kein Caret. Sie schließt sich,
+  wenn der Zeiger anderswo ruht oder den Editor verlässt, mit Escape (das die Karte vor allem um den
+  Editor herum nimmt), mit einem Druck in den Code und wenn die Vervollständigungsliste aufgeht: es
+  steht immer nur eine Sache über dem Caret.
+- **Die Tastatur.** ⌘K ⌘I (Ctrl+K Ctrl+I) zeigt sofort die Karte des Carets, und F8 die Karte des
+  Problems, zu dem es gegangen ist. Eine Karte, die die Tastatur verlangt hat, bleibt, während der
+  Zeiger vorbeizieht, schließt sich, wenn sich das Caret bewegt oder der Text ändert, und ist auf beiden
+  Zielen eine höfliche Live-Region, sodass ein Bildschirmleser sagt, was die Taste gebracht hat; eine
+  Karte, die der Zeiger verlangt hat, ist es nicht, denn ein ruhender Zeiger bittet niemanden zu
+  sprechen.
+
+```csharp
+public sealed class Summaries(IReadOnlyDictionary<string, string> summaries) : ICodeHoverProvider
+{
+    public Task<CodeHover?> HoverAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation)
+    {
+        var word = document.WordAt(position);
+        var name = document.TextIn(word);
+        return Task.FromResult(summaries.TryGetValue(name, out var text)
+            ? new CodeHover(word, text) { Signature = $"class {name}" }
+            : null);
+    }
+}
+```
+
+Die Karte ist eine Notiz der Code-Oberfläche (`CodeSurface.Notes`), über den Code und das Caret in den
+eigenen Koordinaten des Codes gezeichnet, so wie die Vervollständigungsliste ihre Optionen ist, und
+bewegt sich daher mit dem Code. Der Bildschirm `/code` des Dashboard-Samples hat beides: ein falsch
+geschriebenes Feld ist ein Fehler, und es zu korrigieren nimmt ihm seine Welle.
+
+Eingezäunt, mit Absicht: die Karte nimmt keine Tastatur, also wird eine lange Antwort abgeschnitten
+statt gescrollt; ihr Text ist einfach, bis sie Markdown rendert; und das Problemfenster einer IDE gehört
+der App selbst, über `Diagnostics.Items` und `Diagnostics.Changed`.
 
 ---
 
@@ -707,7 +835,8 @@ dieselbe Arithmetik, die das Auswahlband verwendet.
 |---|---|
 | `Highlight` | eine Hintergrundwaschung: ein Suchtreffer, ein Symbol unter dem Caret |
 | `Outline` | einen Kasten um den Bereich: eine passende Klammer |
-| `Squiggle` | einen Strich darunter: eine Diagnose |
+| `Squiggle` | eine Welle darunter: ein Problem |
+| `Dots` | drei Punkte unter seinem Anfang: einen Hinweis |
 | `Strike` | einen Strich hindurch: in einem Diff gelöscht, unerreichbarer Code |
 
 Auf einer `Inverse`-Platte nimmt jede davon die DUNKLE Hälfte ihrer Farbe, aus demselben Grund wie die
@@ -911,6 +1040,9 @@ Weg, auf dem die beiden Ziele nicht auseinanderlaufen können.
 - **Der Zeiger** wird von der Engine abgebildet: ein Druck, ein Ziehen, das die Auswahl erweitert,
   Umschalt+Klick, Doppel- und Dreifachklick (die Zahl kommt vom Druck, die Chrome auf `pointerdown`
   als 0 meldet und erst auf `mousedown` zählt).
+- **Ein ruhender Zeiger**, eine Bewegung ohne gedrückte Taste, erreicht das Modell als Hover, und das
+  Verlassen der Oberfläche als Exit; eine Notiz über dem Code, die Karte, nimmt den Zeiger, sodass der
+  Code darunter nichts hört und ein Druck dort der Notiz gehört.
 - **Die Oberfläche wird über ihren Pfad gefunden** (`data-eq-code`), wann immer nach dem Rendern etwas
   geschehen muss (eine Enthüllung, eine Fokusanforderung), denn das Element, auf dem ein Handler lief,
   wird dadurch ersetzt.
@@ -947,11 +1079,13 @@ Web-Pfad ausgeübt.
 | Die Diff-Ansicht: nebeneinander und inline, Faltungen, Schritte, Bearbeiten, Patches (`CodeDiff`) | ✅ seit 0.2.0-preview.59 |
 | Vervollständigung: die Sitzung, ihr Filter, ihre Tasten, die Wörter der Sprache und des Dokuments (`CodeCompletion`) | ✅ seit 0.2.0-preview.61 |
 | Die Vervollständigungsliste, am Wort, das sie vervollständigt (`CodeEditor.Completions`) | ✅ seit 0.2.0-preview.61 |
+| Die Probleme: gemeldet und erfragt, durch Bearbeitungen getragen, Wellen, Punkte und Marken in der Randspalte, F8 (`CodeDiagnostics`) | ✅ seit 0.2.0-preview.65 |
+| Die Karte, die den Code erklärt: ein ruhender Zeiger, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ seit 0.2.0-preview.65 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
 Jedes Verhalten von oben wird dort behauptet, und das ist auch der beste Ort, um zu lesen, was der
 Editor verspricht.
 

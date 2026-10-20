@@ -270,7 +270,9 @@ Every provider answers on its own (*Since 0.2.0-preview.65*). Each answer shows 
 the order of `Providers` whatever order the answers land in, and the entry selected stays selected.
 The list closes for want of entries only once every provider asked has answered, and `IsLoading` is
 true while one is still out. Asking a provider again, after an `IsIncomplete` answer, cancels its own
-request and no other, so a slow provider's answer still lands.
+request and no other, so a slow provider's answer still lands. Each incomplete answer is asked for again
+once the word is not the one IT was asked for, and an answer that withdraws every entry its provider
+offered takes them away as it lands, while another provider is still out too.
 
 ### The keys, while a list shows
 
@@ -528,8 +530,8 @@ new CodeEditor(source, "csharp")
 }
 ```
 
-- **When it opens.** Typing one of a provider's `TriggerCharacters` (`(` by default) asks the
-  providers that declare it, and ⇧⌘Space (Ctrl+Shift+Space) asks every provider at the caret. An editor
+- **When it opens.** Typing one of a provider's `TriggerCharacters` (`(` by default) asks every provider, as VS Code does (the character says when to ask, and each provider reads
+  the call itself), and ⇧⌘Space (Ctrl+Shift+Space) asks every provider at the caret. An editor
   with no provider claims neither key and asks nothing.
 - **While it shows.** Every edit and every move of the caret asks again after `Delay` (120 ms, VS
   Code's), and one of a provider's `RetriggerCharacters` (`,` by default) asks at once. One request is
@@ -543,10 +545,11 @@ new CodeEditor(source, "csharp")
   was asked (`Trigger`, `Character`), whether a panel shows (`IsRetrigger`) and what it shows
   (`Active`).
 - **The keys.** With more than one signature, ↓ and ↑ walk them, round the ends, and ⌥↓ and ⌥↑
-  (Alt+↓, Alt+↑) do so beside a completion list, which keeps the plain arrows. The choice holds while
+  (Alt+↓, Alt+↑) do so beside a completion list, which keeps the plain arrows while it lists more than one entry, as VS
+  Code's does. The choice holds while
   the call keeps as many signatures. With one signature, or while a card hides the panel, the arrows
   move the caret. Escape closes the panel, after a list and a card, which it closes first, and Tab
-  still indents. The keyboard leaving and another document close it too.
+  still indents. The keyboard leaving, another document and the providers being taken out close it too.
 - **Where it stands.** Above the caret's line, its left edge at the caret, and below the line when the
   view has no room above. With a completion list showing it takes the other side of the line, so both
   show, and is not drawn when that side has no room. A hover card hides it without closing it.

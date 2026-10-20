@@ -286,7 +286,10 @@ ankommt, gelistet in der Reihenfolge von `Providers`, in welcher Reihenfolge die
 ankommen, und der ausgewählte Eintrag bleibt ausgewählt. Die Liste schließt sich mangels Einträgen
 erst, wenn jeder gefragte Anbieter geantwortet hat, und `IsLoading` ist wahr, solange einer noch
 unterwegs ist. Einen Anbieter nach einer `IsIncomplete`-Antwort erneut zu fragen, bricht seine eigene
-Anfrage ab und keine andere, sodass die Antwort eines langsamen Anbieters trotzdem ankommt.
+Anfrage ab und keine andere, sodass die Antwort eines langsamen Anbieters trotzdem ankommt. Jede unvollständige Antwort wird erneut
+erfragt, sobald das Wort nicht mehr das ist, für das SIE erfragt wurde, und eine Antwort, die jeden
+Eintrag zurückzieht, den ihr Anbieter angeboten hat, nimmt sie beim Eintreffen weg, auch wenn ein
+anderer Anbieter noch unterwegs ist.
 
 ### Die Tasten, während eine Liste sich zeigt
 
@@ -565,7 +568,8 @@ new CodeEditor(source, "csharp")
 ```
 
 - **Wann es aufgeht.** Ein getipptes Zeichen aus den `TriggerCharacters` eines Anbieters (`(`
-  standardmäßig) fragt die Anbieter, die es deklarieren, und ⇧⌘Leertaste (Strg+Umschalt+Leertaste)
+  standardmäßig) fragt jeden Anbieter, wie VS Code es tut (das Zeichen sagt, wann gefragt wird, und
+  jeder Anbieter liest den Aufruf selbst), und ⇧⌘Leertaste (Strg+Umschalt+Leertaste)
   fragt jeden Anbieter am Caret. Ein Editor ohne Anbieter nimmt keine der beiden Tasten und fragt
   nichts.
 - **Solange es sich zeigt.** Jede Bearbeitung und jede Bewegung des Carets fragt nach `Delay` erneut
@@ -581,11 +585,12 @@ new CodeEditor(source, "csharp")
   `CodeSignatureContext` sagt, warum der Anbieter gefragt wurde (`Trigger`, `Character`), ob ein Feld
   sich zeigt (`IsRetrigger`) und was es zeigt (`Active`).
 - **Die Tasten.** Bei mehr als einer Signatur gehen ↓ und ↑ sie durch, an den Enden ringsum, und ⌥↓
-  und ⌥↑ (Alt+↓, Alt+↑) tun es neben einer Vervollständigungsliste, die die bloßen Pfeile behält. Die
+  und ⌥↑ (Alt+↓, Alt+↑) tun es neben einer Vervollständigungsliste, die die bloßen Pfeile behält, solange sie mehr als
+  einen Eintrag listet, wie die von VS Code. Die
   Wahl hält, solange der Aufruf ebenso viele Signaturen hat. Bei einer Signatur, oder solange eine
   Karte das Feld verdeckt, bewegen die Pfeile das Caret. Escape schließt das Feld, nach einer Liste und
-  einer Karte, die es zuerst schließt, und Tab rückt weiter ein. Die Tastatur, die geht, und ein
-  anderes Dokument schließen es ebenfalls.
+  einer Karte, die es zuerst schließt, und Tab rückt weiter ein. Die Tastatur, die geht, ein
+  anderes Dokument und entfernte Anbieter schließen es ebenfalls.
 - **Wo es steht.** Über der Zeile des Carets, sein linker Rand am Caret, und unter der Zeile, wenn die
   Ansicht darüber keinen Platz hat. Bei einer offenen Vervollständigungsliste nimmt es die andere Seite
   der Zeile, sodass sich beide zeigen, und wird nicht gezeichnet, wenn diese Seite keinen Platz hat.

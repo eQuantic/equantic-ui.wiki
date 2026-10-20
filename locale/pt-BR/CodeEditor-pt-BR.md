@@ -272,7 +272,9 @@ chega, listada na ordem de `Providers` qualquer que seja a ordem em que as respo
 entrada selecionada continua selecionada. A lista só fecha por falta de entradas depois que todos os
 provedores consultados responderam, e `IsLoading` é verdadeiro enquanto algum ainda não respondeu.
 Consultar um provedor de novo, depois de uma resposta `IsIncomplete`, cancela o pedido dele e nenhum
-outro, então a resposta de um provedor lento ainda chega.
+outro, então a resposta de um provedor lento ainda chega. Cada resposta incompleta é pedida de novo
+quando a palavra não é mais aquela para a qual ELA foi pedida, e uma resposta que retira todas as
+entradas que o seu provedor ofereceu as tira ao chegar, mesmo com outro provedor ainda sem responder.
 
 ### As teclas, enquanto uma lista aparece
 
@@ -537,8 +539,8 @@ new CodeEditor(source, "csharp")
 }
 ```
 
-- **Quando ele abre.** Digitar um dos `TriggerCharacters` de um provedor (`(` por padrão) consulta os
-  provedores que o declaram, e ⇧⌘Space (Ctrl+Shift+Space) consulta todos os provedores no cursor. Um
+- **Quando ele abre.** Digitar um dos `TriggerCharacters` de um provedor (`(` por padrão) consulta todos os provedores, como o VS Code faz (o caractere diz quando consultar, e
+  cada provedor lê a chamada por conta própria), e ⇧⌘Space (Ctrl+Shift+Space) consulta todos os provedores no cursor. Um
   editor sem provedor não toma nenhuma das duas teclas e não consulta nada.
 - **Enquanto ele aparece.** Cada edição e cada movimento do cursor consultam de novo depois de `Delay`
   (120 ms, o do VS Code), e um dos `RetriggerCharacters` de um provedor (`,` por padrão) consulta na
@@ -553,11 +555,10 @@ new CodeEditor(source, "csharp")
   foi consultado (`Trigger`, `Character`), se um painel aparece (`IsRetrigger`) e o que ele mostra
   (`Active`).
 - **As teclas.** Com mais de uma assinatura, ↓ e ↑ percorrem as assinaturas, dando a volta nas pontas,
-  e ⌥↓ e ⌥↑ (Alt+↓, Alt+↑) fazem o mesmo ao lado de uma lista de completion, que fica com as setas
-  simples. A escolha vale enquanto a chamada tiver o mesmo número de assinaturas. Com uma assinatura
+  e ⌥↓ e ⌥↑ (Alt+↓, Alt+↑) fazem o mesmo ao lado de uma lista de completion, que fica com as setas simples enquanto listar mais de uma
+  entrada, como a do VS Code. A escolha vale enquanto a chamada tiver o mesmo número de assinaturas. Com uma assinatura
   só, ou enquanto um cartão esconde o painel, as setas movem o cursor. Escape fecha o painel, depois de
-  uma lista e de um cartão, que ele fecha primeiro, e o Tab continua indentando. O teclado saindo e
-  outro documento também o fecham.
+  uma lista e de um cartão, que ele fecha primeiro, e o Tab continua indentando. O teclado saindo, outro documento e os provedores sendo retirados também o fecham.
 - **Onde ele fica.** Acima da linha do cursor, com a borda esquerda no cursor, e abaixo da linha quando
   a vista não tem espaço acima. Com uma lista de completion aberta, ele fica do outro lado da linha,
   para os dois aparecerem, e não é desenhado quando esse lado não tem espaço. Um cartão de hover o

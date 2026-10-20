@@ -283,7 +283,10 @@ qu'elle arrive, listée dans l'ordre de `Providers` quel que soit l'ordre d'arri
 l'entrée sélectionnée reste sélectionnée. La liste ne se ferme faute d'entrées qu'une fois que chaque
 fournisseur interrogé a répondu, et `IsLoading` est vrai tant qu'il en reste un en cours. Interroger
 de nouveau un fournisseur, après une réponse `IsIncomplete`, annule sa propre requête et aucune autre,
-de sorte que la réponse d'un fournisseur lent arrive quand même.
+de sorte que la réponse d'un fournisseur lent arrive quand même. Chaque réponse incomplète est
+demandée de nouveau dès que le mot n'est plus celui pour lequel ELLE a été demandée, et une réponse
+qui retire toutes les entrées que son fournisseur offrait les enlève à son arrivée, même quand un autre
+fournisseur est encore en cours.
 
 ### Les touches, pendant qu'une liste s'affiche
 
@@ -560,7 +563,8 @@ new CodeEditor(source, "csharp")
 ```
 
 - **Quand il s'ouvre.** Taper l'un des `TriggerCharacters` d'un fournisseur (`(` par défaut)
-  interroge les fournisseurs qui le déclarent, et ⇧⌘Espace (Ctrl+Maj+Espace) interroge chaque
+  interroge chaque fournisseur, comme le fait VS Code (le caractère dit quand interroger, et
+  chaque fournisseur lit l'appel lui-même), et ⇧⌘Espace (Ctrl+Maj+Espace) interroge chaque
   fournisseur au caret. Un éditeur sans fournisseur ne prend aucune des deux touches et n'interroge
   rien.
 - **Tant qu'il s'affiche.** Chaque modification et chaque déplacement du caret interrogent de nouveau
@@ -576,11 +580,10 @@ new CodeEditor(source, "csharp")
   `CodeSignatureContext` dit pourquoi le fournisseur a été interrogé (`Trigger`, `Character`), si un
   panneau s'affiche (`IsRetrigger`) et ce qu'il montre (`Active`).
 - **Les touches.** Avec plus d'une signature, ↓ et ↑ les parcourent, en faisant le tour aux extrémités,
-  et ⌥↓ et ⌥↑ (Alt+↓, Alt+↑) font de même à côté d'une liste de complétion, qui garde les flèches
-  seules. Le choix tient tant que l'appel garde autant de signatures. Avec une seule signature, ou
+  et ⌥↓ et ⌥↑ (Alt+↓, Alt+↑) font de même à côté d'une liste de complétion, qui garde les flèches seules tant qu'elle liste plus d'une
+  entrée, comme celle de VS Code. Le choix tient tant que l'appel garde autant de signatures. Avec une seule signature, ou
   tant qu'une carte cache le panneau, les flèches déplacent le caret. Échap ferme le panneau, après
-  une liste et une carte, qu'il ferme d'abord, et Tab indente toujours. Le clavier qui s'en va et un
-  autre document le ferment aussi.
+  une liste et une carte, qu'il ferme d'abord, et Tab indente toujours. Le clavier qui s'en va, un autre document et les fournisseurs retirés le ferment aussi.
 - **Où il se place.** Au-dessus de la ligne du caret, son bord gauche sur le caret, et sous la ligne
   quand la vue n'a pas de place au-dessus. Avec une liste de complétion affichée, il passe de l'autre
   côté de la ligne, pour que les deux s'affichent, et n'est pas dessiné quand ce côté n'a pas de

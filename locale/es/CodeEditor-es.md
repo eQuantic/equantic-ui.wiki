@@ -278,7 +278,10 @@ llegar, listada en el orden de `Providers` sea cual sea el orden en que llegan l
 entrada seleccionada sigue seleccionada. La lista solo se cierra por falta de entradas cuando todos los
 proveedores preguntados han respondido, y `IsLoading` es verdadero mientras alguno sigue sin responder.
 Preguntar otra vez a un proveedor, tras una respuesta `IsIncomplete`, cancela su propia petición y
-ninguna otra, así que la respuesta de un proveedor lento todavía llega.
+ninguna otra, así que la respuesta de un proveedor lento todavía llega. Cada respuesta incompleta se
+pide otra vez cuando la palabra ya no es aquella por la que ELLA se pidió, y una respuesta que retira
+todas las entradas que su proveedor ofreció las quita al llegar, aunque otro proveedor siga sin
+responder.
 
 ### Las teclas, mientras una lista se muestra
 
@@ -550,7 +553,8 @@ new CodeEditor(source, "csharp")
 ```
 
 - **Cuándo se abre.** Escribir uno de los `TriggerCharacters` de un proveedor (`(` por defecto)
-  pregunta a los proveedores que lo declaran, y ⇧⌘Espacio (Ctrl+Mayús+Espacio) pregunta a todo
+  pregunta a todo proveedor, como hace VS Code (el carácter dice cuándo preguntar, y cada
+  proveedor lee la llamada por su cuenta), y ⇧⌘Espacio (Ctrl+Mayús+Espacio) pregunta a todo
   proveedor en el caret. Un editor sin proveedor no toma ninguna de las dos teclas y no pregunta nada.
 - **Mientras se muestra.** Cada edición y cada movimiento del caret preguntan otra vez tras `Delay`
   (120 ms, el de VS Code), y uno de los `RetriggerCharacters` de un proveedor (`,` por defecto)
@@ -564,11 +568,11 @@ new CodeEditor(source, "csharp")
   el caret sale de la llamada. `CodeSignatureContext` dice por qué se preguntó al proveedor (`Trigger`,
   `Character`), si se muestra un panel (`IsRetrigger`) y qué muestra (`Active`).
 - **Las teclas.** Con más de una firma, ↓ y ↑ las recorren, dando la vuelta en los extremos, y ⌥↓ y ⌥↑
-  (Alt+↓, Alt+↑) hacen lo mismo junto a una lista de completación, que se queda con las flechas solas.
+  (Alt+↓, Alt+↑) hacen lo mismo junto a una lista de completación, que se queda con las flechas solas mientras liste más de
+  una entrada, como la de VS Code.
   La elección se mantiene mientras la llamada tenga tantas firmas. Con una sola firma, o mientras una
   tarjeta oculta el panel, las flechas mueven el caret. Escape cierra el panel, después de una lista y
-  de una tarjeta, que cierra primero, y Tab sigue sangrando. El teclado al salir y otro documento
-  también lo cierran.
+  de una tarjeta, que cierra primero, y Tab sigue sangrando. El teclado al salir, otro documento y los proveedores retirados también lo cierran.
 - **Dónde se coloca.** Encima de la línea del caret, con su borde izquierdo en el caret, y debajo de la
   línea cuando la vista no tiene espacio encima. Con una lista de completación abierta se coloca al
   otro lado de la línea, para que se vean las dos, y no se dibuja cuando ese lado no tiene espacio. Una

@@ -65,7 +65,7 @@ dibuja en la banda de su primera fila y su primera columna.
 ## Marcas
 
 Las `marks` se dibujan POR ENCIMA de las celdas, sobre el rango que cubre cada una, y no reciben
-pulsación: una selección, un contorno, la banda de una búsqueda. Cada una es un `TableViewCell`
+pulsación ni foco: una selección, un contorno, la banda de una búsqueda. Cada una es un `TableViewCell`
 hecho con `mark: true`, y sus `rows` y `columns` dicen cuántas filas y columnas cubre:
 
 ```csharp
@@ -121,7 +121,10 @@ decide su tamaño.
 ## Accesibilidad
 
 El viewport es un grupo nombrado por `label`, sobre las celdas que contiene. Las celdas que no
-contiene no están en el árbol en absoluto, en ninguno de los dos destinos.
+contiene no están en el árbol en absoluto, en ninguno de los dos destinos. El Tab alcanza los controles
+de las celdas que contiene, y un control que recibe el foco fuera de la ventana se desplaza hasta quedar
+a la vista, libre de las bandas fijas. Una marca nunca es una parada del Tab, y un lector de pantalla no
+la alcanza.
 
 ## Bajo el componente
 

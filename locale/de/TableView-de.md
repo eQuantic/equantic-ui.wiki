@@ -65,8 +65,8 @@ Richtungen bewegt. Eine Zelle wird im Band ihrer ersten Zeile und ihrer ersten S
 
 ## Marken
 
-`marks` werden ÜBER den Zellen gezeichnet, über dem Bereich, den jede abdeckt, und nehmen keinen
-Druck an: eine Auswahl, eine Umrandung, das Band einer Suche. Jede ist ein `TableViewCell`, mit
+`marks` werden ÜBER den Zellen gezeichnet, über dem Bereich, den jede abdeckt, und nehmen weder
+Druck noch Fokus an: eine Auswahl, eine Umrandung, das Band einer Suche. Jede ist ein `TableViewCell`, mit
 `mark: true` erzeugt, und ihre `rows` und `columns` sagen, wie viele Zeilen und Spalten sie abdeckt:
 
 ```csharp
@@ -122,7 +122,10 @@ es genommen hat. Ihr eigener Inhalt entscheidet nie über ihre Größe.
 ## Barrierefreiheit
 
 Der Viewport ist eine durch `label` benannte Gruppe über den Zellen, die er hält. Die Zellen, die er
-nicht hält, sind überhaupt nicht im Baum, auf keinem der beiden Ziele.
+nicht hält, sind überhaupt nicht im Baum, auf keinem der beiden Ziele. Tab erreicht die Steuerelemente in
+den Zellen, die er hält, und ein Steuerelement, das außerhalb des Fensters den Fokus erhält, wird in den
+sichtbaren Bereich gerollt, frei von den angehefteten Bändern. Eine Marke ist nie ein Halt der
+Tab-Reihenfolge, und ein Screenreader erreicht sie nicht.
 
 ## Unter der Komponente
 

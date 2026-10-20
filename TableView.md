@@ -63,7 +63,7 @@ column.
 
 ## Marks
 
-`marks` are drawn ABOVE the cells, over the range each covers, and take no press: a selection, an
+`marks` are drawn ABOVE the cells, over the range each covers, and take no press and no focus: a selection, an
 outline, the band of a find. Each is a `TableViewCell` made with `mark: true`, its `rows` and
 `columns` saying how many it covers:
 
@@ -115,7 +115,9 @@ says so once, naming the extent it took. Its own content never decides its size.
 ## Accessibility
 
 The viewport is a group named by `label`, over the cells it holds. The cells it does not hold are not
-in the tree at all, on either target.
+in the tree at all, on either target. Tab reaches the controls in the cells it holds, and one the focus
+lands on past the window is scrolled into view, clear of the pinned bands. A mark is never a stop of the
+Tab order, and a screen reader does not reach it.
 
 ## Under the component
 

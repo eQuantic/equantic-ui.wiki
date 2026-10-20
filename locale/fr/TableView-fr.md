@@ -68,7 +68,7 @@ sens. Une cellule est dessinée dans la bande de sa première ligne et de sa pre
 ## Marques
 
 Les `marks` sont dessinées PAR-DESSUS les cellules, sur la plage que chacune couvre, et ne reçoivent
-aucun appui : une sélection, un contour, la bande d'une recherche. Chacune est un `TableViewCell`
+ni appui ni focus : une sélection, un contour, la bande d'une recherche. Chacune est un `TableViewCell`
 fait avec `mark: true`, ses `rows` et `columns` disant combien de lignes et de colonnes elle couvre :
 
 ```csharp
@@ -124,7 +124,10 @@ Son propre contenu ne décide jamais de sa taille.
 ## Accessibilité
 
 Le viewport est un groupe nommé par `label`, au-dessus des cellules qu'il tient. Les cellules qu'il
-ne tient pas ne sont pas du tout dans l'arbre, sur aucune des deux cibles.
+ne tient pas ne sont pas du tout dans l'arbre, sur aucune des deux cibles. Tab atteint les contrôles des
+cellules qu'il tient, et un contrôle qui reçoit le focus hors de la fenêtre défile jusqu'à être visible,
+dégagé des bandes épinglées. Une marque n'est jamais un arrêt de Tab, et un lecteur d'écran ne
+l'atteint pas.
 
 ## Sous le composant
 

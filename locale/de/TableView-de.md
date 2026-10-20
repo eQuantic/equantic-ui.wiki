@@ -125,7 +125,8 @@ Eine Tabelle IST ein Fenster, also gib ihr eines: eine feste Größe oder `SizeV
 von etwas, das eine Größe hat. Eine `Fill`-Achse ohne Grenze, was eine Seite, die auf dieser Achse
 scrollt, ihrem Inhalt übergibt, nimmt die sichtbare Ausdehnung des nächsten Scrollers um sie herum,
 oder die des Fensters, und das Entwicklungsprotokoll sagt das einmal und nennt die Ausdehnung, die
-es genommen hat. Ihr eigener Inhalt entscheidet nie über ihre Größe.
+es genommen hat. Ihr eigener Inhalt entscheidet nie über ihre Größe, und eine eigene Breite, die breiter ist als
+der Platz, den ihr Elternteil gibt, wird auf diesen Platz begrenzt, auf beiden Zielen.
 
 ## Barrierefreiheit
 

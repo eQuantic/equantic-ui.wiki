@@ -127,7 +127,8 @@ Un tableau EST une fenêtre, alors donnez-lui-en une : une taille fixe, ou `Size
 l'intérieur de quelque chose qui a une taille. Un axe `Fill` sans borne, ce que remet à son contenu
 une page qui défile sur cet axe, prend l'étendue visible du scroller le plus proche qui l'entoure,
 ou celle de la fenêtre, et le journal de développement le dit une fois, en nommant l'étendue prise.
-Son propre contenu ne décide jamais de sa taille.
+Son propre contenu ne décide jamais de sa taille, et une largeur à lui plus grande que la place que
+son parent lui donne est ramenée à cette place, sur les deux cibles.
 
 ## Accessibilité
 

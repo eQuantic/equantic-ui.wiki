@@ -94,6 +94,12 @@ propias barras de desplazamiento.
   toque en la celda que tiene debajo.
 - **Lo que la cuadrícula no puede absorber** en un borde pasa al scroller que la rodea, así que una
   página sigue haciendo scroll cuando la cuadrícula llega a su final.
+- **El teclado**: la tabla es ella misma una parada del Tab, antes de los controles de sus celdas.
+  Con el foco, las flechas mueven un paso, RePág y AvPág una página, Inicio y Fin hasta la primera
+  y la última fila, y con Control o Command hasta la primera y la última columna también. El Tab
+  visita los controles de las celdas fila a fila.
+- Un ratón o el puntero de un trackpad en un teléfono o una tableta pulsa las celdas, como en un
+  escritorio; solo un dedo desplaza.
 - Con movimiento reducido, cada paso llega de una vez.
 
 `request` hace scroll por ti, una vez por versión:
@@ -104,7 +110,9 @@ request: new TableScrollRequest(version) { Reveal = new TableRange(1_048_575, 0)
 
 `Offset` pone la cuadrícula en un desplazamiento; `Reveal` trae un rango a la vista, libre de las
 bandas fijas. Una solicitud se atiende cuando su `Version` es nueva, así que entregar la misma en
-cada build no hace nada dos veces.
+cada build no hace nada dos veces. Vale hasta que la persona mueve la cuadrícula, así que un
+layout que se asienta en dos pasadas, una fila que mide la tabla antes y después de sus hermanos
+fijos, todavía la lleva adonde dice la última pasada.
 
 `onScrolled` dice dónde está la cuadrícula (un `TableOffset`, en horizontal y en vertical) y
 `onViewportChanged` qué tamaño tiene la parte en la que las celdas hacen scroll, cada uno una vez por

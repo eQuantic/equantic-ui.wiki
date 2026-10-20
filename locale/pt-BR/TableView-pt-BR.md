@@ -96,6 +96,12 @@ rolagem.
   célula sob ele.
 - **O que a grade não consegue absorver** numa borda passa para o rolador ao redor, então uma página
   continua rolando quando a grade chega ao fim.
+- **O teclado**: a tabela é ela mesma uma parada do Tab, antes dos controles das suas células. Com
+  o foco, as setas movem um passo, PageUp e PageDown uma página, Home e End até a primeira e a
+  última linha, e com Control ou Command até a primeira e a última coluna também. O Tab visita os
+  controles das células linha a linha.
+- Um mouse ou o ponteiro de um trackpad num celular ou num tablet pressiona as células, como num
+  desktop; só um dedo arrasta.
 - Com movimento reduzido, cada passo chega de uma vez.
 
 `request` rola em seu nome, uma vez por versão:
@@ -106,7 +112,9 @@ request: new TableScrollRequest(version) { Reveal = new TableRange(1_048_575, 0)
 
 `Offset` põe a grade num deslocamento; `Reveal` traz um intervalo à vista, livre das faixas
 fixadas. Uma requisição é atendida quando a sua `Version` é nova, então entregar a mesma a cada
-build não faz nada duas vezes.
+build não faz nada duas vezes. Ela vale até a pessoa mover a grade, então um layout que se
+assenta em duas passadas, uma linha que mede a tabela antes e depois dos seus irmãos fixos, ainda a
+leva aonde a última passada diz.
 
 `onScrolled` diz onde a grade está (um `TableOffset`, na horizontal e na vertical) e
 `onViewportChanged` qual o tamanho da parte em que as células rolam, cada um uma vez por mudança.

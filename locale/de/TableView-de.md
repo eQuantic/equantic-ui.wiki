@@ -96,6 +96,12 @@ eigenen Scrollleisten.
   auf die Zelle darunter.
 - **Was das Gitter an einem Rand nicht aufnehmen kann**, geht an den Scroller um es herum weiter,
   sodass eine Seite weiterscrollt, sobald das Gitter an seinem Ende ist.
+- **Die Tastatur**: die Tabelle ist selbst ein Halt der Tab-Reihenfolge, vor den Steuerelementen
+  ihrer Zellen. Mit dem Fokus bewegen die Pfeile einen Schritt, Bild auf und Bild ab eine Seite,
+  Pos1 und Ende zur ersten und letzten Zeile, und mit Strg oder Befehl auch zur ersten und letzten
+  Spalte. Tab besucht die Steuerelemente der Zellen Zeile für Zeile.
+- Eine Maus oder der Zeiger eines Trackpads auf einem Telefon oder Tablet drückt die Zellen, wie auf
+  einem Desktop; nur ein Finger schwenkt.
 - Bei reduzierter Bewegung landet jeder Schritt auf einmal.
 
 `request` scrollt in deinem Auftrag, einmal je Version:
@@ -106,7 +112,9 @@ request: new TableScrollRequest(version) { Reveal = new TableRange(1_048_575, 0)
 
 `Offset` setzt das Gitter auf einen Versatz; `Reveal` bringt einen Bereich in Sicht, frei von den
 angehefteten Bändern. Eine Anforderung wird erfüllt, wenn ihre `Version` neu ist, sodass es nichts
-zweimal bewirkt, bei jedem Build dieselbe zu übergeben.
+zweimal bewirkt, bei jedem Build dieselbe zu übergeben. Sie gilt, bis die Person das Gitter
+bewegt, sodass ein Layout, das sich in zwei Durchgängen setzt, eine Zeile, die die Tabelle vor und
+nach ihren festen Geschwistern misst, sie trotzdem dorthin bringt, wo der letzte Durchgang es sagt.
 
 `onScrolled` sagt, wo das Gitter steht (ein `TableOffset`, quer und nach unten) und
 `onViewportChanged`, wie groß der Teil ist, in dem die Zellen scrollen, jeweils einmal je Änderung.

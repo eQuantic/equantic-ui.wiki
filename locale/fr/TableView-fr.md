@@ -97,6 +97,12 @@ place, et dessine ses propres barres de défilement.
   distance reste un toucher sur la cellule en dessous.
 - **Ce que la grille ne peut pas absorber** à un bord passe au scroller qui l'entoure, si bien qu'une
   page continue de défiler une fois la grille arrivée à sa fin.
+- **Le clavier** : le tableau est lui-même un arrêt de Tab, avant les contrôles de ses cellules.
+  Avec le focus, les flèches avancent d'un pas, Page précédente et Page suivante d'une page, Début
+  et Fin jusqu'à la première et la dernière ligne, et avec Contrôle ou Commande jusqu'à la première
+  et la dernière colonne aussi. Tab visite les contrôles des cellules ligne par ligne.
+- Une souris ou le pointeur d'un trackpad sur un téléphone ou une tablette appuie sur les cellules,
+  comme sur un ordinateur ; seul un doigt fait panoramiquer.
 - Avec le mouvement réduit, chaque pas arrive d'un coup.
 
 `request` fait défiler pour vous, une fois par version :
@@ -107,7 +113,9 @@ request: new TableScrollRequest(version) { Reveal = new TableRange(1_048_575, 0)
 
 `Offset` met la grille à un décalage ; `Reveal` amène une plage à la vue, à l'écart des bandes
 épinglées. Une requête est honorée quand sa `Version` est nouvelle, si bien que remettre la même à
-chaque build ne fait rien deux fois.
+chaque build ne fait rien deux fois. Elle tient jusqu'à ce que la personne déplace la grille, si
+bien qu'une mise en page qui se pose en deux passes, une ligne qui mesure le tableau avant et après
+ses frères fixes, la mène encore là où la dernière passe le dit.
 
 `onScrolled` dit où en est la grille (un `TableOffset`, à l'horizontale et à la verticale) et
 `onViewportChanged` quelle taille a la partie dans laquelle les cellules défilent, chacun une fois

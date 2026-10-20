@@ -90,6 +90,12 @@ and draws its own scrollbars.
   A press that never travels is still a tap on the cell under it.
 - **What the grid cannot take** at an edge goes on to the scroller around it, so a page keeps
   scrolling once the grid is at its end.
+- **The keyboard**: the table is a stop of the Tab order itself, before its cells' controls. With
+  the focus, the arrows move a step, PageUp and PageDown a page, Home and End to the first and the
+  last row, and with Control or Command to the first and the last column too. Tab visits the cells'
+  controls row by row.
+- A mouse or a trackpad's pointer on a phone or a tablet presses the cells, as it does on a desktop;
+  only a finger pans.
 - Reduced motion lands every step at once.
 
 `request` scrolls on your behalf, once per version:
@@ -100,7 +106,8 @@ request: new TableScrollRequest(version) { Reveal = new TableRange(1_048_575, 0)
 
 `Offset` puts the grid at an offset; `Reveal` brings a range into view, clear of the pinned bands.
 A request is honoured when its `Version` is new, so handing the same one on every build does nothing
-twice.
+twice. It holds until the person moves the grid, so a layout that settles in two passes, a row that
+measures the table before and after its fixed siblings, still lands it where the last pass says.
 
 `onScrolled` says where the grid stands (a `TableOffset`, across and down) and `onViewportChanged`
 how large the part the cells scroll in is, each once per change.

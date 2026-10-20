@@ -710,6 +710,33 @@ uma palavra.
 | comentário | `⌘/` alterna comentários de linha (nada numa linguagem que não tem) | Ctrl+/ |
 | Escape | libera o Tab (abaixo) | igual |
 
+**Teclas são comandos, e o keymap é dado** (*Desde 0.2.0-preview.66*). Cada tecla executa um
+`CodeCommand`, e `CodeKeymap.Defaults(convention)` é a tabela acima, um `CodeKeyBinding` de um
+`KeyChord` para um comando, uma tabela para cada tradição. Um acorde nomeia os seus modificadores
+exatamente: ⌥← pula uma palavra num Mac, e ⌃⌥⇧← não é de ninguém, então um acorde que a tabela não
+nomeia é do host. Um acorde pode nomear vários comandos, tentados em ordem até um executar: ↓ é a
+próxima entrada da lista de completion enquanto uma lista aparece, depois a próxima sobrecarga do
+painel de assinatura, depois uma linha abaixo.
+
+**Comandos, e teclas próprias.** `CodeEditorController.Execute(command)` executa um comando sem tecla,
+como um menu ou uma paleta faz, e responde se fez alguma coisa, e `CanExecute` diz se faria, para um
+menu poder desabilitar um item. Um app coloca os seus atalhos sobre os padrões com
+`CodeEditor.KeyBindings` (ou o `KeyBindings` do controlador): um acorde que ele liga é dele, e ligar um
+a `CodeCommand.None` o devolve ao host. Um atalho de duas teclas nomeia o acorde que vem antes, como
+⌘K ⌘I, e espera pela segunda metade só enquanto o seu comando poderia executar.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    KeyBindings =
+    [
+        new CodeKeyBinding(KeyChord.Command("d"), CodeCommand.SelectAll),
+        new CodeKeyBinding(KeyChord.Command("a"), CodeCommand.None),   // ⌘A is the page's again
+        new CodeKeyBinding(KeyChord.Command("u"), CodeCommand.ToggleLineComment) { First = KeyChord.Command("k") },
+    ],
+}
+```
+
 **O Tab é do editor, e o Escape o devolve.** Um editor fica com o Tab, que é o objetivo, e um usuário de
 teclado ainda tem que conseguir sair dele. O Escape solta a armadilha, então o próximo Tab leva o foco
 adiante em vez de indentar, e qualquer outra tecla a arma de novo. O próprio Escape não é reivindicado,
@@ -1116,6 +1143,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | `MeasureText` / `MonoAdvance` no contexto (nos dois alvos) | ✅ |
 | Componente `CodeEditor` (cursor, seleção, teclado, mouse) | ✅ |
 | `CodeKeymap`, um mapeamento de teclas que os dois alvos chamam | ✅ |
+| Teclas são comandos: `CodeCommand`, as tabelas das duas convenções, os atalhos do app (`CodeEditor.KeyBindings`) | ✅ desde 0.2.0-preview.66 |
 | A superfície web, dirigida pela spec própria (`code-editor.spec.ts`) | ✅ |
 | Busca (⌘F), casamento de delimitadores, decorações por intervalo | ✅ |
 | Virtualização: uma janela sobre as linhas, os dois números vindos do layout | ✅ |
@@ -1136,7 +1164,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
 comportamento acima é afirmado lá, que também é o melhor lugar para ler o que o editor promete.
 
 ---

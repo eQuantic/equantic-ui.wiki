@@ -736,6 +736,34 @@ Linux au début de la ligne chaque fois qu'ils voulaient enjamber un mot.
 | commenter | `⌘/` bascule les commentaires de ligne (rien dans un langage qui n'en a pas) | Ctrl+/ |
 | Échap | relâche Tab (plus bas) | la même |
 
+**Les touches sont des commandes, et la carte de touches est une donnée** (*Depuis 0.2.0-preview.66*).
+Chaque touche exécute une `CodeCommand`, et `CodeKeymap.Defaults(convention)` est la table ci-dessus,
+un `CodeKeyBinding` d'un `KeyChord` vers une commande, une table pour chaque tradition. Un accord nomme
+ses modificateurs exactement : ⌥← saute un mot sur un Mac, et ⌃⌥⇧← n'est à personne, donc un accord que
+la table ne nomme pas est à l'hôte. Un accord peut nommer plusieurs commandes, essayées dans l'ordre
+jusqu'à ce que l'une s'exécute : ↓ est l'entrée suivante de la liste de complétion tant qu'une liste
+s'affiche, puis la surcharge suivante du panneau de signature, puis une ligne plus bas.
+
+**Les commandes, et des touches à soi.** `CodeEditorController.Execute(command)` exécute une commande
+sans touche, comme le fait un menu ou une palette, et répond si elle a fait quelque chose, et
+`CanExecute` dit si elle le ferait, pour qu'un menu puisse griser un élément. Une app pose ses propres
+raccourcis sur les défauts avec `CodeEditor.KeyBindings` (ou le `KeyBindings` du contrôleur) : un accord
+qu'elle lie est le sien, et en lier un à `CodeCommand.None` le rend à l'hôte. Un raccourci de deux
+touches nomme l'accord qui vient d'abord, comme ⌘K ⌘I, et n'attend sa seconde moitié que tant que sa
+commande pourrait s'exécuter.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    KeyBindings =
+    [
+        new CodeKeyBinding(KeyChord.Command("d"), CodeCommand.SelectAll),
+        new CodeKeyBinding(KeyChord.Command("a"), CodeCommand.None),   // ⌘A is the page's again
+        new CodeKeyBinding(KeyChord.Command("u"), CodeCommand.ToggleLineComment) { First = KeyChord.Command("k") },
+    ],
+}
+```
+
 **Tab est à l'éditeur, et Échap le rend.** Un éditeur prend Tab, c'est le but, et un utilisateur de
 clavier doit toujours pouvoir en sortir. Échap relâche le piège, donc le Tab suivant déplace le focus
 au lieu d'indenter, et toute autre touche le remet. Échap lui-même est laissé non réclamé, donc il veut
@@ -1156,6 +1184,7 @@ aussi.
 | `MeasureText` / `MonoAdvance` sur le contexte (les deux cibles) | ✅ |
 | Composant `CodeEditor` (caret, sélection, clavier, souris) | ✅ |
 | `CodeKeymap`, une mise en correspondance des touches que les deux cibles appellent | ✅ |
+| Les touches sont des commandes : `CodeCommand`, les tables des deux conventions, les raccourcis de l'app (`CodeEditor.KeyBindings`) | ✅ depuis 0.2.0-preview.66 |
 | La surface web, pilotée par sa propre spec (`code-editor.spec.ts`) | ✅ |
 | Recherche (⌘F), appariement d'accolades, décorations par plage | ✅ |
 | Virtualisation : une fenêtre sur les lignes, les deux nombres depuis la mise en page | ✅ |
@@ -1176,7 +1205,7 @@ aussi.
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
 Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
 l'éditeur promet.
 

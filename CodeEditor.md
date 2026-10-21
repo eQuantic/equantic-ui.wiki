@@ -270,9 +270,11 @@ Every provider answers on its own (*Since 0.2.0-preview.65*). Each answer shows 
 the order of `Providers` whatever order the answers land in, and the entry selected stays selected.
 The list closes for want of entries only once every provider asked has answered, and `IsLoading` is
 true while one is still out. Asking a provider again, after an `IsIncomplete` answer, cancels its own
-request and no other, so a slow provider's answer still lands. Each incomplete answer is asked for again
-once the word is not the one IT was asked for, and an answer that withdraws every entry its provider
-offered takes them away as it lands, while another provider is still out too.
+request and no other, so a slow provider's answer still lands. An incomplete answer is asked for again once the word is not the one its provider was asked
+for last, so a request still out for a letter since backspaced is replaced too, and an answer that
+withdraws every entry its provider offered takes them away as it lands, while another provider is
+still out too. `Changed` tells of a list opening once its requests are out, so `IsLoading` already
+says so.
 
 ### The keys, while a list shows
 
@@ -587,8 +589,9 @@ public sealed class AddCalls : ICodeSignatureProvider
 ```
 
 The panel is a note of the code surface, as the card is, so it moves with the code. The dashboard
-sample's `/code` screen explains the ledger's calls (`LedgerSignatures`): type `Add(` in it, or
-`new Invoice(`.
+sample's `/code` screen explains the ledger's calls (`LedgerSignatures`), and reads a string, a character or a comment by the
+SDK's own C# tokens (`CodeHighlighter.TokensFor`), where a comma or a parenthesis separates nothing:
+type `Add(` in it, or `new Invoice(`.
 
 Fenced, on purpose: the documentation is plain text until the panel renders Markdown; a parameter is
 its label, found in the signature's, where LSP also allows the label's offsets, which an adapter turns

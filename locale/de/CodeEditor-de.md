@@ -286,10 +286,12 @@ ankommt, gelistet in der Reihenfolge von `Providers`, in welcher Reihenfolge die
 ankommen, und der ausgewählte Eintrag bleibt ausgewählt. Die Liste schließt sich mangels Einträgen
 erst, wenn jeder gefragte Anbieter geantwortet hat, und `IsLoading` ist wahr, solange einer noch
 unterwegs ist. Einen Anbieter nach einer `IsIncomplete`-Antwort erneut zu fragen, bricht seine eigene
-Anfrage ab und keine andere, sodass die Antwort eines langsamen Anbieters trotzdem ankommt. Jede unvollständige Antwort wird erneut
-erfragt, sobald das Wort nicht mehr das ist, für das SIE erfragt wurde, und eine Antwort, die jeden
-Eintrag zurückzieht, den ihr Anbieter angeboten hat, nimmt sie beim Eintreffen weg, auch wenn ein
-anderer Anbieter noch unterwegs ist.
+Anfrage ab und keine andere, sodass die Antwort eines langsamen Anbieters trotzdem ankommt. Eine unvollständige
+Antwort wird erneut erfragt, sobald das Wort nicht mehr das ist, für das ihr Anbieter zuletzt gefragt
+wurde, also wird auch eine Anfrage ersetzt, die noch für einen inzwischen gelöschten Buchstaben
+unterwegs ist, und eine Antwort, die jeden Eintrag zurückzieht, den ihr Anbieter angeboten hat, nimmt
+sie beim Eintreffen weg, auch wenn ein anderer Anbieter noch unterwegs ist. `Changed` meldet eine
+Liste, die sich öffnet, sobald ihre Anfragen unterwegs sind, also sagt `IsLoading` es schon.
 
 ### Die Tasten, während eine Liste sich zeigt
 
@@ -630,8 +632,9 @@ public sealed class AddCalls : ICodeSignatureProvider
 ```
 
 Das Feld ist eine Notiz der Code-Oberfläche, wie die Karte, also bewegt es sich mit dem Code. Der
-Bildschirm `/code` des Dashboard-Samples erklärt die Aufrufe des Hauptbuchs (`LedgerSignatures`):
-tippen Sie dort `Add(` oder `new Invoice(`.
+Bildschirm `/code` des Dashboard-Samples erklärt die Aufrufe des Hauptbuchs (`LedgerSignatures`) und liest eine Zeichenkette, ein Zeichen oder
+einen Kommentar an den C#-Tokens des SDK selbst (`CodeHighlighter.TokensFor`), wo ein Komma oder eine
+Klammer nichts trennt: tippen Sie dort `Add(` oder `new Invoice(`.
 
 Abgegrenzt, mit Absicht: die Dokumentation ist reiner Text, bis das Feld Markdown rendert; ein
 Parameter ist seine Bezeichnung, gefunden in der der Signatur, wo LSP auch die Versätze der

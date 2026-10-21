@@ -272,9 +272,11 @@ chega, listada na ordem de `Providers` qualquer que seja a ordem em que as respo
 entrada selecionada continua selecionada. A lista só fecha por falta de entradas depois que todos os
 provedores consultados responderam, e `IsLoading` é verdadeiro enquanto algum ainda não respondeu.
 Consultar um provedor de novo, depois de uma resposta `IsIncomplete`, cancela o pedido dele e nenhum
-outro, então a resposta de um provedor lento ainda chega. Cada resposta incompleta é pedida de novo
-quando a palavra não é mais aquela para a qual ELA foi pedida, e uma resposta que retira todas as
-entradas que o seu provedor ofereceu as tira ao chegar, mesmo com outro provedor ainda sem responder.
+outro, então a resposta de um provedor lento ainda chega. Uma resposta incompleta é pedida de novo quando a palavra não é mais aquela para a qual o seu
+provedor foi consultado por último, então um pedido ainda pendente para uma letra já apagada também é
+substituído, e uma resposta que retira todas as entradas que o seu provedor ofereceu as tira ao
+chegar, mesmo com outro provedor ainda sem responder. `Changed` avisa que uma lista abriu depois que
+os seus pedidos saíram, então `IsLoading` já diz isso.
 
 ### As teclas, enquanto uma lista aparece
 
@@ -597,8 +599,9 @@ public sealed class AddCalls : ICodeSignatureProvider
 ```
 
 O painel é uma nota da superfície do código, como o cartão, então ele se move com o código. A tela
-`/code` do sample do dashboard explica as chamadas do livro-caixa (`LedgerSignatures`): digite `Add(`
-nela, ou `new Invoice(`.
+`/code` do sample do dashboard explica as chamadas do livro-caixa (`LedgerSignatures`), e lê uma string, um caractere ou um comentário
+pelos tokens de C# do próprio SDK (`CodeHighlighter.TokensFor`), onde uma vírgula ou um parêntese não
+separa nada: digite `Add(` nela, ou `new Invoice(`.
 
 Cercado, de propósito: a documentação é texto simples até o painel renderizar Markdown; um parâmetro é
 o seu rótulo, encontrado no da assinatura, onde o LSP também aceita os offsets do rótulo, que um

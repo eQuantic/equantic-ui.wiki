@@ -278,10 +278,11 @@ llegar, listada en el orden de `Providers` sea cual sea el orden en que llegan l
 entrada seleccionada sigue seleccionada. La lista solo se cierra por falta de entradas cuando todos los
 proveedores preguntados han respondido, y `IsLoading` es verdadero mientras alguno sigue sin responder.
 Preguntar otra vez a un proveedor, tras una respuesta `IsIncomplete`, cancela su propia petición y
-ninguna otra, así que la respuesta de un proveedor lento todavía llega. Cada respuesta incompleta se
-pide otra vez cuando la palabra ya no es aquella por la que ELLA se pidió, y una respuesta que retira
-todas las entradas que su proveedor ofreció las quita al llegar, aunque otro proveedor siga sin
-responder.
+ninguna otra, así que la respuesta de un proveedor lento todavía llega. Una respuesta incompleta se pide otra vez cuando la palabra ya no es aquella por la que se
+preguntó a su proveedor por última vez, así que una petición aún pendiente para una letra ya borrada
+también se reemplaza, y una respuesta que retira todas las entradas que su proveedor ofreció las
+quita al llegar, aunque otro proveedor siga sin responder. `Changed` avisa de que una lista se abrió
+cuando sus peticiones ya salieron, así que `IsLoading` ya lo dice.
 
 ### Las teclas, mientras una lista se muestra
 
@@ -612,8 +613,9 @@ public sealed class AddCalls : ICodeSignatureProvider
 ```
 
 El panel es una nota de la superficie del código, como la tarjeta, así que se mueve con el código. La
-pantalla `/code` del sample del dashboard explica las llamadas del libro contable (`LedgerSignatures`):
-escriba en ella `Add(`, o `new Invoice(`.
+pantalla `/code` del sample del dashboard explica las llamadas del libro contable (`LedgerSignatures`), y lee una cadena, un carácter o un
+comentario por los tokens de C# del propio SDK (`CodeHighlighter.TokensFor`), donde una coma o un
+paréntesis no separa nada: escriba en ella `Add(`, o `new Invoice(`.
 
 Acotado, a propósito: la documentación es texto plano hasta que el panel renderice Markdown; un
 parámetro es su etiqueta, encontrada en la de la firma, donde LSP también admite los offsets de la

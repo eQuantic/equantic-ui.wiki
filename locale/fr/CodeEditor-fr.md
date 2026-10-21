@@ -283,10 +283,11 @@ qu'elle arrive, listée dans l'ordre de `Providers` quel que soit l'ordre d'arri
 l'entrée sélectionnée reste sélectionnée. La liste ne se ferme faute d'entrées qu'une fois que chaque
 fournisseur interrogé a répondu, et `IsLoading` est vrai tant qu'il en reste un en cours. Interroger
 de nouveau un fournisseur, après une réponse `IsIncomplete`, annule sa propre requête et aucune autre,
-de sorte que la réponse d'un fournisseur lent arrive quand même. Chaque réponse incomplète est
-demandée de nouveau dès que le mot n'est plus celui pour lequel ELLE a été demandée, et une réponse
-qui retire toutes les entrées que son fournisseur offrait les enlève à son arrivée, même quand un autre
-fournisseur est encore en cours.
+de sorte que la réponse d'un fournisseur lent arrive quand même. Une réponse incomplète est demandée de nouveau dès que le mot n'est plus celui pour lequel son
+fournisseur a été interrogé en dernier, donc une requête encore en cours pour une lettre effacée depuis
+est remplacée elle aussi, et une réponse qui retire toutes les entrées que son fournisseur offrait
+les enlève à son arrivée, même quand un autre fournisseur est encore en cours. `Changed` annonce une
+liste qui s'ouvre une fois ses requêtes parties, donc `IsLoading` le dit déjà.
 
 ### Les touches, pendant qu'une liste s'affiche
 
@@ -623,8 +624,9 @@ public sealed class AddCalls : ICodeSignatureProvider
 ```
 
 Le panneau est une note de la surface du code, comme la carte, donc il bouge avec le code. L'écran
-`/code` du sample du tableau de bord explique les appels du grand livre (`LedgerSignatures`) : tapez-y
-`Add(`, ou `new Invoice(`.
+`/code` du sample du tableau de bord explique les appels du grand livre (`LedgerSignatures`), et lit une chaîne, un caractère ou un
+commentaire par les jetons C# du SDK lui-même (`CodeHighlighter.TokensFor`), où une virgule ou une
+parenthèse ne sépare rien : tapez-y `Add(`, ou `new Invoice(`.
 
 Borné, exprès : la documentation est du texte brut jusqu'à ce que le panneau rende du Markdown ; un
 paramètre est son libellé, trouvé dans celui de la signature, là où LSP admet aussi les décalages du

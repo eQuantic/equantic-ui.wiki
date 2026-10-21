@@ -492,7 +492,7 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
 - **Como ele fecha.** Ele fica enquanto o ponteiro está na palavra ou no próprio cartão: um ponteiro
   no cartão é do cartão, e um toque ali não move cursor nenhum. Ele fecha quando o ponteiro repousa em
   outro lugar ou sai do editor, com Escape (que o cartão pega antes de qualquer coisa ao redor do
-  editor), com um toque no código, e quando a lista de completion abre: uma coisa por vez fica sobre o
+  editor, levando junto uma lista pedida que ainda não apareceu), com um toque no código, e quando a lista de completion abre: uma coisa por vez fica sobre o
   cursor.
 - **O teclado.** ⌘K ⌘I (Ctrl+K Ctrl+I) mostra o cartão do cursor na hora, e F8 o cartão do problema
   para onde foi. Um cartão que o teclado pediu fica enquanto o ponteiro passa, fecha quando o cursor se
@@ -560,7 +560,8 @@ new CodeEditor(source, "csharp")
   e ⌥↓ e ⌥↑ (Alt+↓, Alt+↑) fazem o mesmo ao lado de uma lista de completion, que fica com as setas simples enquanto listar mais de uma
   entrada, como a do VS Code. A escolha vale enquanto a chamada tiver o mesmo número de assinaturas. Com uma assinatura
   só, ou enquanto um cartão esconde o painel, as setas movem o cursor. Escape fecha o painel, depois de
-  uma lista e de um cartão, que ele fecha primeiro, e o Tab continua indentando. O teclado saindo, outro documento e os provedores sendo retirados também o fecham.
+  uma lista e de um cartão, que ele fecha primeiro, levando junto uma lista pedida que ainda não
+  apareceu, e o Tab continua indentando. O teclado saindo, outro documento e os provedores sendo retirados também o fecham.
 - **Onde ele fica.** Acima da linha do cursor, com a borda esquerda no cursor, e abaixo da linha quando
   a vista não tem espaço acima. Com uma lista de completion aberta, ele fica do outro lado da linha,
   para os dois aparecerem, e não é desenhado quando esse lado não tem espaço. Um cartão de hover o

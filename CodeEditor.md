@@ -483,7 +483,8 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
   its longest line, up to 80 columns and the view, and each text wraps to at most eight lines.
 - **How it closes.** It stays while the pointer is on the word or on the card itself: a pointer on the
   card is the card's, and a press there moves no caret. It closes when the pointer rests elsewhere or
-  leaves the editor, on Escape (which the card takes before anything around the editor does), on a
+  leaves the editor, on Escape (which the card takes before anything around the editor does, a list
+  asked for and not yet showing going with it), on a
   press in the code, and when the completion list opens: one thing at a time stands over the caret.
 - **The keyboard.** ⌘K ⌘I (Ctrl+K Ctrl+I) shows the card for the caret at once, and F8 the card of the
   problem it went to. A card the keyboard asked for stays while the pointer passes, closes when the
@@ -550,8 +551,8 @@ new CodeEditor(source, "csharp")
   (Alt+↓, Alt+↑) do so beside a completion list, which keeps the plain arrows while it lists more than one entry, as VS
   Code's does. The choice holds while
   the call keeps as many signatures. With one signature, or while a card hides the panel, the arrows
-  move the caret. Escape closes the panel, after a list and a card, which it closes first, and Tab
-  still indents. The keyboard leaving, another document and the providers being taken out close it too.
+  move the caret. Escape closes the panel, after a list and a card, which it closes first, a list asked for
+  and not yet showing going with it, and Tab still indents. The keyboard leaving, another document and the providers being taken out close it too.
 - **Where it stands.** Above the caret's line, its left edge at the caret, and below the line when the
   view has no room above. With a completion list showing it takes the other side of the line, so both
   show, and is not drawn when that side has no room. A hover card hides it without closing it.

@@ -504,7 +504,7 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
 - **Cómo se cierra.** Se queda mientras el puntero está en la palabra o en la propia tarjeta: un
   puntero sobre la tarjeta es de la tarjeta, y una presión ahí no mueve ningún caret. Se cierra cuando
   el puntero reposa en otro sitio o sale del editor, con Escape (que la tarjeta toma antes que nada
-  alrededor del editor), con una presión en el código, y cuando la lista de completación se abre: una
+  alrededor del editor, llevándose una lista pedida que aún no se muestra), con una presión en el código, y cuando la lista de completación se abre: una
   sola cosa a la vez se coloca sobre el caret.
 - **El teclado.** ⌘K ⌘I (Ctrl+K Ctrl+I) muestra en el acto la tarjeta del caret, y F8 la tarjeta del
   problema al que fue. Una tarjeta que pidió el teclado se queda mientras el puntero pasa, se cierra
@@ -573,7 +573,8 @@ new CodeEditor(source, "csharp")
   una entrada, como la de VS Code.
   La elección se mantiene mientras la llamada tenga tantas firmas. Con una sola firma, o mientras una
   tarjeta oculta el panel, las flechas mueven el caret. Escape cierra el panel, después de una lista y
-  de una tarjeta, que cierra primero, y Tab sigue sangrando. El teclado al salir, otro documento y los proveedores retirados también lo cierran.
+  de una tarjeta, que cierra primero, llevándose una lista pedida que aún no se muestra, y Tab sigue
+  sangrando. El teclado al salir, otro documento y los proveedores retirados también lo cierran.
 - **Dónde se coloca.** Encima de la línea del caret, con su borde izquierdo en el caret, y debajo de la
   línea cuando la vista no tiene espacio encima. Con una lista de completación abierta se coloca al
   otro lado de la línea, para que se vean las dos, y no se dibuja cuando ese lado no tiene espacio. Una

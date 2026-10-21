@@ -514,7 +514,7 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
 - **Comment elle se ferme.** Elle reste tant que le pointeur est sur le mot ou sur la carte elle-même :
   un pointeur sur la carte est à la carte, et une pression là ne déplace aucun caret. Elle se ferme
   quand le pointeur se pose ailleurs ou quitte l'éditeur, avec Échap (que la carte prend avant tout ce
-  qui entoure l'éditeur), avec une pression dans le code, et quand la liste de complétion s'ouvre : une
+  qui entoure l'éditeur, emportant une liste demandée qui ne s'affiche pas encore), avec une pression dans le code, et quand la liste de complétion s'ouvre : une
   seule chose à la fois se tient sur le caret.
 - **Le clavier.** ⌘K ⌘I (Ctrl+K Ctrl+I) montre tout de suite la carte du caret, et F8 la carte du
   problème où il est allé. Une carte que le clavier a demandée reste pendant que le pointeur passe, se
@@ -584,7 +584,8 @@ new CodeEditor(source, "csharp")
   et ⌥↓ et ⌥↑ (Alt+↓, Alt+↑) font de même à côté d'une liste de complétion, qui garde les flèches seules tant qu'elle liste plus d'une
   entrée, comme celle de VS Code. Le choix tient tant que l'appel garde autant de signatures. Avec une seule signature, ou
   tant qu'une carte cache le panneau, les flèches déplacent le caret. Échap ferme le panneau, après
-  une liste et une carte, qu'il ferme d'abord, et Tab indente toujours. Le clavier qui s'en va, un autre document et les fournisseurs retirés le ferment aussi.
+  une liste et une carte, qu'il ferme d'abord, emportant une liste demandée qui ne s'affiche pas encore,
+  et Tab indente toujours. Le clavier qui s'en va, un autre document et les fournisseurs retirés le ferment aussi.
 - **Où il se place.** Au-dessus de la ligne du caret, son bord gauche sur le caret, et sous la ligne
   quand la vue n'a pas de place au-dessus. Avec une liste de complétion affichée, il passe de l'autre
   côté de la ligne, pour que les deux s'affichent, et n'est pas dessiné quand ce côté n'a pas de

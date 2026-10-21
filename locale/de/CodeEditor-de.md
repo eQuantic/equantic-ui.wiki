@@ -519,7 +519,7 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
 - **Wie sie sich schließt.** Sie bleibt, solange der Zeiger auf dem Wort oder auf der Karte selbst ist:
   ein Zeiger auf der Karte gehört der Karte, und ein Druck dort bewegt kein Caret. Sie schließt sich,
   wenn der Zeiger anderswo ruht oder den Editor verlässt, mit Escape (das die Karte vor allem um den
-  Editor herum nimmt), mit einem Druck in den Code und wenn die Vervollständigungsliste aufgeht: es
+  Editor herum nimmt und eine erbetene, noch nicht gezeigte Liste mitnimmt), mit einem Druck in den Code und wenn die Vervollständigungsliste aufgeht: es
   steht immer nur eine Sache über dem Caret.
 - **Die Tastatur.** ⌘K ⌘I (Ctrl+K Ctrl+I) zeigt sofort die Karte des Carets, und F8 die Karte des
   Problems, zu dem es gegangen ist. Eine Karte, die die Tastatur verlangt hat, bleibt, während der
@@ -591,7 +591,8 @@ new CodeEditor(source, "csharp")
   einen Eintrag listet, wie die von VS Code. Die
   Wahl hält, solange der Aufruf ebenso viele Signaturen hat. Bei einer Signatur, oder solange eine
   Karte das Feld verdeckt, bewegen die Pfeile das Caret. Escape schließt das Feld, nach einer Liste und
-  einer Karte, die es zuerst schließt, und Tab rückt weiter ein. Die Tastatur, die geht, ein
+  einer Karte, die es zuerst schließt, nimmt eine erbetene, noch nicht gezeigte Liste mit, und Tab rückt
+  weiter ein. Die Tastatur, die geht, ein
   anderes Dokument und entfernte Anbieter schließen es ebenfalls.
 - **Wo es steht.** Über der Zeile des Carets, sein linker Rand am Caret, und unter der Zeile, wenn die
   Ansicht darüber keinen Platz hat. Bei einer offenen Vervollständigungsliste nimmt es die andere Seite

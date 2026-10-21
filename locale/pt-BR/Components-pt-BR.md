@@ -143,7 +143,8 @@ foco do teclado fica onde estava em vez de ir para o painel que chegou (o vocabu
 (revelado por hover, só ponteiro, zero JS).
 
 **Listas e dados**: `List`/`ListItem`, `ListView` (com reciclagem, abaixo), `Accordion`, `Table`,
-`DataTable`, `Spreadsheet` (abaixo).
+`DataTable`, [`TableView`](TableView-pt-BR) (uma janela para uma grade em dois eixos), `Spreadsheet`
+(abaixo).
 
 Uma linha tem 52 / 68 / 88 de altura para uma, duas e três linhas (o `SubtitleLines = 2` pede a
 terceira, que existe para um subtítulo de configuração poder ocupar uma segunda frase), e a `List`
@@ -443,8 +444,9 @@ arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
 
 - `SheetDocument`: células esparsas (vazia é ausente), tamanhos por linha/coluna, extensão lógica. O
   `SetCell`/`SetRowHeight`/`SetColWidth` é o caminho de carga/preview, deliberadamente não desfazível.
-- `CellRef`/`SheetRange`: endereçamento A1; seleção âncora/foco em 2D. As células indexam por um int
-  empacotado (`linha × 16384 + coluna`) porque um record struct é uma chave inútil num Map do JS.
+- `CellRef`/`SheetRange`: endereçamento A1; seleção âncora/foco em 2D. As células indexam por um long
+  empacotado (`linha × 16384 + coluna`) porque um record struct é uma chave inútil num Map do JS, e
+  um long porque a última célula do Excel, `XFD1048576`, empacota além de um int.
 - `SheetController`: a semântica do Excel como métodos. Setas/Shift estendem, Ctrl+seta salta para a
   borda dos dados, Tab/Enter caminham (e dão a volta) dentro de uma seleção enquanto o retângulo fica
   parado (célula ativa ≠ foco da seleção, deliberadamente), seleções pela faixa de cabeçalho,

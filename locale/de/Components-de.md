@@ -146,7 +146,8 @@ Vokabular hat noch kein zielneutrales "fokussiere diesen Teilbaum").
 Hover enthüllt, nur Zeiger, null JS).
 
 **Listen und Daten**: `List`/`ListItem`, `ListView` (recycelnd, siehe unten), `Accordion`, `Table`,
-`DataTable`, `Spreadsheet` (siehe unten).
+`DataTable`, [`TableView`](TableView-de) (ein Fenster auf ein Gitter auf zwei Achsen), `Spreadsheet`
+(siehe unten).
 
 Eine Reihe ist 52 / 68 / 88 hoch für eine, zwei und drei Zeilen (`SubtitleLines = 2` bittet um die
 dritte, die existiert, damit ein Untertitel einer Einstellung einen zweiten Satz nehmen kann), und
@@ -463,8 +464,9 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
   Ausdehnung. `SetCell`/`SetRowHeight`/`SetColWidth` sind der Lade- und Vorschauweg, absichtlich
   nicht rückgängig machbar.
 - `CellRef`/`SheetRange`: A1-Adressierung; Anker-/Fokus-Auswahl in 2D. Zellen werden über einen
-  gepackten int (`row × 16384 + col`) geschlüsselt, weil ein Record-Struct ein nutzloser Schlüssel
-  für eine JS-Map ist.
+  gepackten long (`row × 16384 + col`) geschlüsselt, weil ein Record-Struct ein nutzloser Schlüssel
+  für eine JS-Map ist, und ein long, weil Excels letzte Zelle, `XFD1048576`, über einen int hinaus
+  packt.
 - `SheetController`: Excels Semantik als Methoden. Pfeile/Umschalt erweitern, Strg+Pfeil springt an
   die Datenkante, Tab/Enter gehen (und laufen um) innerhalb einer Auswahl, während das Rechteck still
   steht (aktive Zelle ≠ Auswahlfokus, absichtlich), Auswahlen über Kopfbänder, Zeilen und Spalten

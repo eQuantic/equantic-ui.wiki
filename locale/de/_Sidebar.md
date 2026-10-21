@@ -26,6 +26,7 @@
 - [Speicher](Storage-de)
 - [Formulare](Forms-de)
 - [Code-Editor](CodeEditor-de)
+- [Tabellenansicht](TableView-de)
 - [Markdown](Markdown-de)
 - [Mermaid](Mermaid-de)
 - [E-Mail-Rendering](EmailRealizer-de)

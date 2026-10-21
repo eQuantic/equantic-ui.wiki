@@ -146,7 +146,8 @@ vocabulario todavía no tiene un "enfoca este subárbol" neutral respecto al des
 (revelado por hover, solo puntero, cero JS).
 
 **Listas y datos**: `List`/`ListItem`, `ListView` (con reciclado, más abajo), `Accordion`, `Table`,
-`DataTable`, `Spreadsheet` (más abajo).
+`DataTable`, [`TableView`](TableView-es) (una ventana a una cuadrícula en dos ejes), `Spreadsheet`
+(más abajo).
 
 Una fila mide 52 / 68 / 88 de alto para una, dos y tres líneas (`SubtitleLines = 2` pide la tercera,
 que existe para que el subtítulo de un ajuste pueda tomar una segunda frase), y la `List` mete cada
@@ -459,8 +460,8 @@ archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
   lógica. `SetCell`/`SetRowHeight`/`SetColWidth` son el camino de carga y de previsualización,
   deliberadamente no deshacibles.
 - `CellRef`/`SheetRange`: direccionamiento A1; selección ancla/foco en 2D. Las celdas se indexan por
-  un int empaquetado (`row × 16384 + col`) porque un record struct es una clave inútil para un Map
-  de JS.
+  un long empaquetado (`row × 16384 + col`) porque un record struct es una clave inútil para un Map
+  de JS, y un long porque la última celda de Excel, `XFD1048576`, se empaqueta más allá de un int.
 - `SheetController`: la semántica de Excel como métodos. Flechas/Shift extienden, Ctrl+flecha salta
   al borde de los datos, Tab/Enter recorren (y dan la vuelta) dentro de una selección mientras el
   rectángulo se queda quieto (celda activa ≠ foco de la selección, deliberadamente), selecciones por

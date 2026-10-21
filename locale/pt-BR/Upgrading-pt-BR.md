@@ -13,6 +13,41 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.65
+
+**O que ficou mais simples.** Uma passkey não pede JavaScript: uma página cria uma e entra com ela
+pelo `IPasskeys`, repassando o JSON de Web Authentication do relying party
+([Capacidades](Capabilities-pt-BR#passkeys)). Uma tabela rola uma grade maior que qualquer tela nos
+dois eixos, com linhas e colunas fixadas ([Table View](TableView-pt-BR)). E o editor de código
+mostra os problemas do código e explica o que está sob o ponteiro
+([Editor de código](CodeEditor-pt-BR)).
+
+### `CellRef.Key` é um `long`
+
+```csharp
+long key = cell.Key;                  // era um int
+var same = CellRef.FromKey(key);      // recebe um long
+```
+
+A última célula do Excel, `XFD1048576`, tem uma chave só nos dois alvos, e o `SheetDocument.Cells`
+também é indexado por `long`.
+
+### O `Task.Delay` responde como o .NET
+
+Não é erro de compilação. No browser, o `Task.Delay` espera por um `TimeSpan` como por milissegundos,
+é cancelado pelo token e recusa o que o .NET recusa, com a mensagem do .NET. O desfazer e o refazer
+de um editor de código levantam a edição que fizeram, onde levantavam null.
+
+### Para quem hospeda o Photon
+
+O `PointerKind` foi para `eQuantic.UI.Primitives` e ganhou `Stylus`. O `PhotonHost.ScrollBy` recebe os
+dois eixos da roda e se ela andou em degraus, e o `PressDown` recebe o tipo do ponteiro. O
+`RealizeResult` e o `FocusStop` levam a tabela, o `CodeRegion` as notas do código e o
+`PhotonRealizer.Realize` um log de desenvolvimento, cada um como último parâmetro opcional: o código
+fonte compila sem mudança, um assembly compilado contra as assinaturas antigas é recompilado, e uma
+desconstrução posicional de um `CodeRegion` ou de um `FocusStop` ganha um membro. A trilha nativa é
+experimental, e um app feito com `eQuantic.UI.Sdk.Native` não nomeia nada disso.
+
 ## Para 0.2.0-preview.64
 
 **O que ficou mais simples.** O Photon constrói o que mudou: um frame depois de um toque constrói os

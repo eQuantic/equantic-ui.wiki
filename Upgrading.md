@@ -13,6 +13,40 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.65
+
+**What got simpler.** A passkey takes no JavaScript: a page creates one and signs in with it through
+`IPasskeys`, relaying the relying party's Web Authentication JSON
+([Capabilities](Capabilities#passkeys)). A table scrolls a grid larger than any screen on both axes,
+with pinned rows and columns ([Table View](TableView)). And the code editor shows the problems in
+its code and explains what the pointer rests on ([Code Editor](CodeEditor)).
+
+### `CellRef.Key` is a `long`
+
+```csharp
+long key = cell.Key;                  // was an int
+var same = CellRef.FromKey(key);      // takes a long
+```
+
+Excel's last cell, `XFD1048576`, has one key on both targets, and `SheetDocument.Cells` is keyed by
+`long` too.
+
+### `Task.Delay` answers as .NET does
+
+Not a compile error. In the browser, `Task.Delay` waits for a `TimeSpan` as for milliseconds, is
+cancelled by its token, and refuses what .NET refuses, with .NET's message. A code editor's undo and
+redo raise the edit they made, where they raised null.
+
+### For whoever hosts Photon
+
+`PointerKind` moved to `eQuantic.UI.Primitives` and gained `Stylus`. `PhotonHost.ScrollBy` takes both
+axes of the wheel and whether it stepped, and `PressDown` takes the pointer's kind. `RealizeResult`
+and `FocusStop` carry the table, `CodeRegion` the code's notes and `PhotonRealizer.Realize` a
+development log, each as an optional last parameter: source compiles unchanged, an assembly built
+against the old signatures is rebuilt, and a positional deconstruction of a `CodeRegion` or a
+`FocusStop` takes one more member. The native track is experimental, and an app built with
+`eQuantic.UI.Sdk.Native` names none of this.
+
 ## To 0.2.0-preview.64
 
 **What got simpler.** Photon builds what changed: a frame after a press builds the components whose

@@ -147,7 +147,8 @@ cible).
 au survol, pointeur seulement, zéro JS).
 
 **Listes et données** : `List`/`ListItem`, `ListView` (à recyclage, plus bas), `Accordion`, `Table`,
-`DataTable`, `Spreadsheet` (plus bas).
+`DataTable`, [`TableView`](TableView-fr) (une fenêtre sur une grille à deux axes), `Spreadsheet`
+(plus bas).
 
 Une rangée mesure 52 / 68 / 88 de haut pour une, deux et trois lignes (`SubtitleLines = 2` demande la
 troisième, qui existe pour qu'un sous-titre de réglage puisse prendre une seconde phrase), et la
@@ -463,7 +464,8 @@ fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
   logique. `SetCell`/`SetRowHeight`/`SetColWidth` sont le chemin de chargement et d'aperçu,
   délibérément non annulables.
 - `CellRef`/`SheetRange` : adressage A1 ; sélection ancre/focus en 2D. Les cellules s'indexent par un
-  int empaqueté (`row × 16384 + col`) parce qu'un record struct est une clé inutile pour un Map JS.
+  long empaqueté (`row × 16384 + col`) parce qu'un record struct est une clé inutile pour un Map JS,
+  et un long parce que la dernière cellule d'Excel, `XFD1048576`, s'empaquette au-delà d'un int.
 - `SheetController` : la sémantique d'Excel sous forme de méthodes. Flèches/Maj étendent, Ctrl+flèche
   saute au bord des données, Tab/Entrée parcourent (et bouclent) dans une sélection pendant que le
   rectangle reste immobile (cellule active ≠ focus de sélection, délibérément), sélections par bande

@@ -41,8 +41,12 @@ de um editor de código levantam a edição que fizeram, onde levantavam null.
 ### Para quem hospeda o Photon
 
 O `PointerKind` foi para `eQuantic.UI.Primitives` e ganhou `Stylus`. O `PhotonHost.ScrollBy` recebe os
-dois eixos da roda e se ela andou em degraus, e o `PressDown` recebe o tipo do ponteiro. A trilha
-nativa é experimental, e um app feito com `eQuantic.UI.Sdk.Native` não nomeia nada disso.
+dois eixos da roda e se ela andou em degraus, e o `PressDown` recebe o tipo do ponteiro. O
+`RealizeResult` e o `FocusStop` levam a tabela, o `CodeRegion` as notas do código e o
+`PhotonRealizer.Realize` um log de desenvolvimento, cada um como último parâmetro opcional: o código
+fonte compila sem mudança, um assembly compilado contra as assinaturas antigas é recompilado, e uma
+desconstrução posicional de um `CodeRegion` ou de um `FocusStop` ganha um membro. A trilha nativa é
+experimental, e um app feito com `eQuantic.UI.Sdk.Native` não nomeia nada disso.
 
 ## Para 0.2.0-preview.64
 

@@ -40,8 +40,12 @@ redo raise the edit they made, where they raised null.
 ### For whoever hosts Photon
 
 `PointerKind` moved to `eQuantic.UI.Primitives` and gained `Stylus`. `PhotonHost.ScrollBy` takes both
-axes of the wheel and whether it stepped, and `PressDown` takes the pointer's kind. The native track
-is experimental, and an app built with `eQuantic.UI.Sdk.Native` names none of this.
+axes of the wheel and whether it stepped, and `PressDown` takes the pointer's kind. `RealizeResult`
+and `FocusStop` carry the table, `CodeRegion` the code's notes and `PhotonRealizer.Realize` a
+development log, each as an optional last parameter: source compiles unchanged, an assembly built
+against the old signatures is rebuilt, and a positional deconstruction of a `CodeRegion` or a
+`FocusStop` takes one more member. The native track is experimental, and an app built with
+`eQuantic.UI.Sdk.Native` names none of this.
 
 ## To 0.2.0-preview.64
 

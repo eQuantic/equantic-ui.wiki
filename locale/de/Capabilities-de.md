@@ -351,7 +351,11 @@ der Geste der Person aus, und eine Server Action, auf die zwischen dem Druck und
 wird, kann sie verbrauchen. Safari lehnt dann so ab, wie es eine Person ablehnt, die abgebrochen hat,
 und die Seite liest `Cancelled`. Fordern Sie sie beim Öffnen des Bildschirms an, starten Sie die
 Zeremonie als Erstes im Druck und fordern Sie nach jeder Zeremonie neue an, denn eine Challenge gilt
-für genau eine.
+für genau eine. Und sie gilt nur eine Weile: Ein Bildschirm, der seine Optionen behält, während er
+unbenutzt bleibt, erneuert sie über eine Uhr (`IClock`), innerhalb der Lebensdauer, die seine Relying
+Party einer Challenge gibt, und startet keine Zeremonie mit älteren Optionen, denn der Server würde die
+Antwort ablehnen und ein dafür erstellter Passkey bliebe auf dem Gerät, ohne dass etwas ihn erfasst.
+Die Seite `/passkeys` des Dashboard-Samples tut beides.
 
 | Ergebnis | Was passiert ist |
 |---|---|

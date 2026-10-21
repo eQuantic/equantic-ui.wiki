@@ -330,6 +330,11 @@ componente só passa o texto nos dois sentidos, e nunca encontra um campo, uma s
 uma server action aguardada entre o toque e a chamada pode gastá-lo. O Safari então recusa do mesmo
 jeito que recusa uma pessoa que desistiu, e a página lê `Cancelled`. Peça quando a tela abrir, comece
 a cerimônia logo no toque e peça de novo depois de cada cerimônia, porque um desafio vale para uma só.
+E vale só por um tempo: uma tela que guarda as opções enquanto fica parada as renova num relógio
+(`IClock`), dentro do tempo de vida que o relying party dá a um desafio, e não começa cerimônia com
+opções mais velhas que isso, porque o servidor recusaria a resposta e uma passkey criada para ela
+ficaria no dispositivo sem nada que a registre. A página `/passkeys` do sample do dashboard faz as duas
+coisas.
 
 | Desfecho | O que aconteceu |
 |---|---|

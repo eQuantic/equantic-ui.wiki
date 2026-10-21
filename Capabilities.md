@@ -321,7 +321,11 @@ both ways, and never meets a field, a base64url string or an `ArrayBuffer`.
 gesture, and a server action awaited between the press and the call can spend it. Safari then
 refuses the way it refuses a person who backed out, so the page reads `Cancelled`. Ask when the
 screen opens, start the ceremony first thing in the press, and ask again after each ceremony, since a
-challenge is good for one.
+challenge is good for one. It is also good for a while only: a screen that keeps its options while it
+sits idle renews them on a clock (`IClock`), inside the lifetime its relying party gives a challenge,
+and starts no ceremony with options older than that, because the server would refuse the answer and a
+passkey created for it would stay on the device with nothing recording it. The dashboard sample's
+`/passkeys` page does both.
 
 | Outcome | What happened |
 |---|---|

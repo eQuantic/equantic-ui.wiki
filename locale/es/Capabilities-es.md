@@ -342,7 +342,12 @@ ni un `ArrayBuffer`.
 de la persona, y una server action esperada entre la pulsación y la llamada puede gastarlo. Safari
 entonces la rechaza igual que rechaza a una persona que se echó atrás, y la página lee `Cancelled`.
 Pide las opciones cuando la pantalla se abra, empieza la ceremonia lo primero en la pulsación y vuelve
-a pedirlas después de cada ceremonia, porque un desafío vale para una sola.
+a pedirlas después de cada ceremonia, porque un desafío vale para una sola. Y vale solo por un tiempo:
+una pantalla que guarda sus opciones mientras está quieta las renueva con un reloj (`IClock`), dentro
+del tiempo de vida que su relying party da a un desafío, y no empieza ninguna ceremonia con opciones
+más viejas que eso, porque el servidor rechazaría la respuesta y una passkey creada para ella se
+quedaría en el dispositivo sin nada que la registre. La página `/passkeys` del sample del dashboard
+hace las dos cosas.
 
 | Desenlace | Qué pasó |
 |---|---|

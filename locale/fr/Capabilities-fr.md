@@ -346,7 +346,11 @@ base64url ni un `ArrayBuffer`.
 la personne, et une server action attendue entre l'appui et l'appel peut l'épuiser. Safari refuse
 alors comme il refuse une personne qui a renoncé, et la page lit `Cancelled`. Demandez-les à
 l'ouverture de l'écran, lancez la cérémonie en premier dans l'appui, et redemandez-les après chaque
-cérémonie, car un défi ne vaut que pour une seule.
+cérémonie, car un défi ne vaut que pour une seule. Et il ne vaut qu'un temps : un écran qui garde ses
+options pendant qu'il reste inactif les renouvelle sur une horloge (`IClock`), dans la durée de vie que
+sa relying party donne à un défi, et ne lance aucune cérémonie avec des options plus anciennes, car le
+serveur refuserait la réponse et une passkey créée pour elle resterait sur l'appareil sans que rien ne
+l'enregistre. La page `/passkeys` du sample du dashboard fait les deux.
 
 | Issue | Ce qui s'est passé |
 |---|---|

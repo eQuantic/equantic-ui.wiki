@@ -42,6 +42,7 @@ tard, à un pire moment.
 | `IWorkspace` | `Reveal(path)`, `OpenFile(path)` : remettre un FICHIER au système. Bureau | **0.2.0-preview.49** |
 | `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)` : remettre un LIEN au système, selon les schémas que l'application ouvre. Photon, téléphones compris | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)` : ce que le serveur publie sur un sujet typé, sur une connexion par page. Web. Voir [Événements serveur](ServerEvents-fr) | **0.2.0-preview.61** |
+| `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)` : une passkey créée et utilisée avec le JSON Web Authentication de la relying party. Web. Voir [Passkeys](#passkeys) | **0.2.0-preview.65** |
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -281,6 +282,94 @@ Ce que chacun ouvre :
 
 Le simulateur iOS n'a ni l'app Téléphone ni Mail, donc là `tel:` et `mailto:` répondent `false`.
 
+### Passkeys
+
+*Depuis **0.2.0-preview.65***  <!-- eq:since 0.2.0-preview.65 symbol="interface IPasskeys" src="src/eQuantic.UI.Primitives" -->
+
+Une passkey est une paire de clés que l'appareil garde pour une relying party : créée une fois, puis
+utilisée pour signer le défi de cette relying party, afin qu'une personne se connecte avec le verrou
+de l'appareil lui-même et sans mot de passe. `IPasskeys` en crée une et signe avec. La relying party,
+votre serveur, écrit les options et vérifie la réponse.
+
+```csharp
+[Page("/sign-in")]
+public sealed class SignInPage(IPasskeys? passkeys = null) : StatefulComponent
+{
+    private string? _options;
+    private string _said = "";
+
+    // Demandées à l'ouverture de l'écran, pour que l'appui lance la cérémonie aussitôt.
+    protected override void OnMount() => _ = Prepare();
+
+    [ServerAction]
+    public Task<string> BeginSignIn() => RelyingParty.RequestOptionsAsync();   // votre bibliothèque Web Authentication
+
+    [ServerAction]
+    public Task<bool> FinishSignIn(string credential) => RelyingParty.VerifyAsync(credential);
+
+    private async Task Prepare()
+    {
+        if (passkeys is not { IsAvailable: true }) return;
+        var options = await BeginSignIn();
+        SetState(() => _options = options);
+    }
+
+    private async Task SignIn()
+    {
+        if (passkeys is null || _options is not { } options) return;
+        var result = await passkeys.AuthenticateAsync(options);   // la première chose que fait l'appui
+        var signedIn = result.Outcome == PasskeyOutcome.Succeeded && await FinishSignIn(result.Credential!);
+        var next = await BeginSignIn();
+        SetState(() =>
+        {
+            _said = signedIn ? "Welcome back." : "Not signed in.";
+            _options = next;
+        });
+    }
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Button("Sign in with a passkey", onPressed: () => _ = SignIn()),
+            Text(_said, TypeRole.BodyM),
+        ]);
+}
+```
+
+**Le JSON de la relying party, à l'aller et au retour.** Les options sont le JSON Web Authentication
+du W3C qu'écrit la bibliothèque de votre serveur (fido2-net-lib en .NET, SimpleWebAuthn, py_webauthn),
+seul ou sous un membre `publicKey`, et `Credential` est le JSON qu'elle vérifie
+(`RegistrationResponseJSON` pour `CreateAsync`, `AuthenticationResponseJSON` pour `AuthenticateAsync`).
+Le composant ne fait que passer le texte dans les deux sens, et ne croise jamais un champ, une chaîne
+base64url ni un `ArrayBuffer`.
+
+**Demandez les options à l'ouverture de l'écran.** Safari n'exécute une cérémonie que dans le geste de
+la personne, et une server action attendue entre l'appui et l'appel peut l'épuiser. Safari refuse
+alors comme il refuse une personne qui a renoncé, et la page lit `Cancelled`. Demandez-les à
+l'ouverture de l'écran, lancez la cérémonie en premier dans l'appui, et redemandez-les après chaque
+cérémonie, car un défi ne vaut que pour une seule.
+
+| Issue | Ce qui s'est passé |
+|---|---|
+| `Succeeded` | `Credential` porte le JSON que le serveur vérifie |
+| `Cancelled` | La personne a renoncé, ou la cérémonie a expiré (Web Authentication signale les deux de la même façon, exprès), ou dans Safari un geste épuisé |
+| `AlreadyRegistered` | Une création que l'appareil a refusée parce qu'il garde une passkey que les options excluaient : laissez la personne se connecter avec |
+| `Failed` | Tout autre refus : des options qui ne sont pas le JSON, une relying party qui ne correspond pas à l'adresse de la page |
+| `Unavailable` | Cet hôte ne peut pas exécuter de cérémonie. C'est le zéro de l'issue, donc un résultat que personne n'a rempli ne se lit jamais comme une connexion |
+
+Un cancellation token passé à l'un ou l'autre appel interrompt la cérémonie, qui répond alors
+`Cancelled`.
+
+**Où cela s'exécute.** Dans le navigateur, dans un contexte sécurisé : une page https, ou localhost
+pendant le développement. En dehors, `IsAvailable` vaut `false`. Le rendu sur le serveur en reçoit une
+absente, et les shells natifs aucune pour l'instant : Apple, Android et Windows la réalisent dans
+[#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
+[#1019](https://github.com/eQuantic/equantic-ui/issues/1019) et
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020).
+
+**Vérifier revient au serveur.** L'appareil crée et signe, et rien dans le SDK ne contrôle une
+signature ni une attestation. La page `/passkeys` du sample du dashboard montre l'aller et le retour
+avec une relying party qui vérifie seulement que son défi est revenu, et le dit sur la page même.
+
 ## Des réponses qui ne tiennent pas en place
 
 `ILocation`, `IMotionSensor` et `INetworkStatus` sont celles dont la réponse CHANGE, donc elles
@@ -376,6 +465,11 @@ natifs :
 - **`null`** : le shell n'enregistre rien, et le service se résout à `null`. `IFileDialogs` et
   `IWorkspace` sont des contrats de bureau, et c'est leur réponse sur un téléphone.
 
+`IPasskeys` n'a pas de ligne : aucun shell natif ne le réalise encore, donc il se résout en `null`
+sur chacun jusqu'à [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
+[#1019](https://github.com/eQuantic/equantic-ui/issues/1019) et
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020).
+
 Le navigateur est [la section suivante](#le-web).
 
 ### La caméra sur un téléphone
@@ -420,7 +514,8 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
 ## Le web
 
 Le navigateur réalise ce qu'il peut honnêtement (les photos par un champ de fichier, la caméra, la
-localisation et le réseau par leurs API web) et enregistre le reste comme **indisponible plutôt
+localisation et le réseau par leurs API web, une [passkey](#passkeys) par Web Authentication dans un
+contexte sécurisé) et enregistre le reste comme **indisponible plutôt
 qu'absent**, donc une page qui prend une capacité reçoit quand même un objet et montre son repli au
 lieu d'échouer à se construire.
 

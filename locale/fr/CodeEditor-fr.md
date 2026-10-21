@@ -278,7 +278,7 @@ déclencheur `Incomplete` ; les autres gardent leurs réponses. Une réponse qui
 a été quitté, ou après une requête plus récente, est jetée, et le jeton de sa requête est annulé. Une
 réponse qui se termine sur un autre fil est appliquée sur le fil d'UI, comme `SetState` l'est.
 
-Chaque fournisseur répond pour son compte (*Depuis 0.2.0-preview.65*). Chaque réponse s'affiche dès
+Chaque fournisseur répond pour son compte (*Depuis 0.2.0-preview.66*). Chaque réponse s'affiche dès
 qu'elle arrive, listée dans l'ordre de `Providers` quel que soit l'ordre d'arrivée des réponses, et
 l'entrée sélectionnée reste sélectionnée. La liste ne se ferme faute d'entrées qu'une fois que chaque
 fournisseur interrogé a répondu, et `IsLoading` est vrai tant qu'il en reste un en cours. Interroger
@@ -550,7 +550,7 @@ appartient à l'app, sur `Diagnostics.Items` et `Diagnostics.Changed`.
 
 ## L'aide à la signature
 
-*Depuis 0.2.0-preview.65*. Pendant qu'un appel s'écrit, un panneau au-dessus de la ligne du caret
+*Depuis 0.2.0-preview.66*. Pendant qu'un appel s'écrit, un panneau au-dessus de la ligne du caret
 montre la signature appelée et marque l'argument où se trouve le caret, comme les indicateurs de
 paramètres de VS Code. `CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) le tient,
 piloté par des touches et du texte dans un test sans écran, et `CodeEditor` le dessine.
@@ -1171,7 +1171,7 @@ aussi.
 | La liste de complétion, au mot qu'elle complète (`CodeEditor.Completions`) | ✅ depuis 0.2.0-preview.61 |
 | Les problèmes : signalés et demandés, emportés par les éditions, ondes, points et marques dans la gouttière, F8 (`CodeDiagnostics`) | ✅ depuis 0.2.0-preview.65 |
 | La carte qui explique le code : un pointeur au repos, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ depuis 0.2.0-preview.65 |
-| L'aide à la signature : le panneau au-dessus d'un appel, ses surcharges, l'argument où se trouve le caret (`CodeSignatureHelpSession`) | ✅ depuis 0.2.0-preview.65 |
+| L'aide à la signature : le panneau au-dessus d'un appel, ses surcharges, l'argument où se trouve le caret (`CodeSignatureHelpSession`) | ✅ depuis 0.2.0-preview.66 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

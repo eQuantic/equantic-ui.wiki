@@ -273,7 +273,7 @@ disparador `Incomplete`; los demás conservan sus respuestas. Una respuesta que 
 palabra fue dejada, o después de una petición más nueva, se descarta, y el token de su petición se
 cancela. Una respuesta que termina en otro hilo se aplica en el hilo de UI, como lo hace `SetState`.
 
-Cada proveedor responde por su cuenta (*Desde 0.2.0-preview.65*). Cada respuesta se muestra al
+Cada proveedor responde por su cuenta (*Desde 0.2.0-preview.66*). Cada respuesta se muestra al
 llegar, listada en el orden de `Providers` sea cual sea el orden en que llegan las respuestas, y la
 entrada seleccionada sigue seleccionada. La lista solo se cierra por falta de entradas cuando todos los
 proveedores preguntados han respondido, y `IsLoading` es verdadero mientras alguno sigue sin responder.
@@ -540,7 +540,7 @@ la propia app, sobre `Diagnostics.Items` y `Diagnostics.Changed`.
 
 ## Ayuda de firma
 
-*Desde 0.2.0-preview.65*. Mientras se escribe una llamada, un panel sobre la línea del caret muestra la
+*Desde 0.2.0-preview.66*. Mientras se escribe una llamada, un panel sobre la línea del caret muestra la
 firma a la que se llama y marca el argumento en el que está el caret, como las sugerencias de
 parámetros de VS Code. `CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) lo guarda,
 conducido por teclas y texto en una prueba sin pantalla, y `CodeEditor` lo dibuja.
@@ -1157,7 +1157,7 @@ modificador, un evento de input, un pointerdown con coordenadas de cliente. Es l
 | La lista de completación, en la palabra que completa (`CodeEditor.Completions`) | ✅ desde 0.2.0-preview.61 |
 | Los problemas: informados y consultados, llevados por las ediciones, ondas, puntos y marcas en el margen, F8 (`CodeDiagnostics`) | ✅ desde 0.2.0-preview.65 |
 | La tarjeta que explica el código: un puntero en reposo, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ desde 0.2.0-preview.65 |
-| Ayuda de firma: el panel sobre una llamada, sus sobrecargas, el argumento en el que está el caret (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.65 |
+| Ayuda de firma: el panel sobre una llamada, sus sobrecargas, el argumento en el que está el caret (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.66 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

@@ -267,7 +267,7 @@ Um provedor que responde `IsIncomplete` é consultado de novo sempre que a palav
 deixada, ou depois de um pedido mais novo, é descartada, e o token do seu pedido é cancelado. Uma
 resposta que termina em outra thread é aplicada na thread de UI, como o `SetState` é.
 
-Cada provedor responde por conta própria (*Desde 0.2.0-preview.65*). Cada resposta aparece quando
+Cada provedor responde por conta própria (*Desde 0.2.0-preview.66*). Cada resposta aparece quando
 chega, listada na ordem de `Providers` qualquer que seja a ordem em que as respostas chegam, e a
 entrada selecionada continua selecionada. A lista só fecha por falta de entradas depois que todos os
 provedores consultados responderam, e `IsLoading` é verdadeiro enquanto algum ainda não respondeu.
@@ -528,7 +528,7 @@ próprio app, sobre `Diagnostics.Items` e `Diagnostics.Changed`.
 
 ## Ajuda de assinatura
 
-*Desde 0.2.0-preview.65*. Enquanto uma chamada é escrita, um painel sobre a linha do cursor mostra a
+*Desde 0.2.0-preview.66*. Enquanto uma chamada é escrita, um painel sobre a linha do cursor mostra a
 assinatura chamada e marca o argumento em que o cursor está, como as dicas de parâmetro do VS Code.
 `CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) o guarda, conduzido por teclas e
 texto num teste sem tela, e o `CodeEditor` o desenha.
@@ -1131,7 +1131,7 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | A lista de completion, na palavra que ela completa (`CodeEditor.Completions`) | ✅ desde 0.2.0-preview.61 |
 | Problemas: reportados e consultados, levados pelas edições, ondas, pontos e marcas na calha, F8 (`CodeDiagnostics`) | ✅ desde 0.2.0-preview.65 |
 | O cartão que explica o código: um ponteiro em repouso, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ desde 0.2.0-preview.65 |
-| Ajuda de assinatura: o painel sobre uma chamada, as sobrecargas, o argumento em que o cursor está (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.65 |
+| Ajuda de assinatura: o painel sobre uma chamada, as sobrecargas, o argumento em que o cursor está (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.66 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,

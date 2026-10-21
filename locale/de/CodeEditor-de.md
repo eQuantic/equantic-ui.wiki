@@ -281,7 +281,7 @@ Wort verlassen wurde, oder nach einer neueren Anfrage, wird verworfen, und das T
 wird abgebrochen. Eine Antwort, die auf einem anderen Thread fertig wird, wird auf dem UI-Thread
 angewandt, wie `SetState` es ist.
 
-Jeder Anbieter antwortet für sich (*Seit 0.2.0-preview.65*). Jede Antwort zeigt sich, sobald sie
+Jeder Anbieter antwortet für sich (*Seit 0.2.0-preview.66*). Jede Antwort zeigt sich, sobald sie
 ankommt, gelistet in der Reihenfolge von `Providers`, in welcher Reihenfolge die Antworten auch
 ankommen, und der ausgewählte Eintrag bleibt ausgewählt. Die Liste schließt sich mangels Einträgen
 erst, wenn jeder gefragte Anbieter geantwortet hat, und `IsLoading` ist wahr, solange einer noch
@@ -556,7 +556,7 @@ der App selbst, über `Diagnostics.Items` und `Diagnostics.Changed`.
 
 ## Signaturhilfe
 
-*Seit 0.2.0-preview.65*. Während ein Aufruf geschrieben wird, zeigt ein Feld über der Zeile des Carets
+*Seit 0.2.0-preview.66*. Während ein Aufruf geschrieben wird, zeigt ein Feld über der Zeile des Carets
 die aufgerufene Signatur und markiert das Argument, auf dem das Caret steht, wie die Parameterhinweise
 von VS Code. `CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) hält es, gesteuert von
 Tasten und Text in einem Test ohne Bildschirm, und `CodeEditor` zeichnet es.
@@ -1186,7 +1186,7 @@ Web-Pfad ausgeübt.
 | Die Vervollständigungsliste, am Wort, das sie vervollständigt (`CodeEditor.Completions`) | ✅ seit 0.2.0-preview.61 |
 | Die Probleme: gemeldet und erfragt, durch Bearbeitungen getragen, Wellen, Punkte und Marken in der Randspalte, F8 (`CodeDiagnostics`) | ✅ seit 0.2.0-preview.65 |
 | Die Karte, die den Code erklärt: ein ruhender Zeiger, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ seit 0.2.0-preview.65 |
-| Signaturhilfe: das Feld über einem Aufruf, seine Überladungen, das Argument, auf dem das Caret steht (`CodeSignatureHelpSession`) | ✅ seit 0.2.0-preview.65 |
+| Signaturhilfe: das Feld über einem Aufruf, seine Überladungen, das Argument, auf dem das Caret steht (`CodeSignatureHelpSession`) | ✅ seit 0.2.0-preview.66 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,

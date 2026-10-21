@@ -266,7 +266,7 @@ A provider that answers `IsIncomplete` is asked again whenever the word changes,
 after a newer request, is dropped, and its request's token is cancelled. An answer that finishes on
 another thread is applied on the UI thread, as `SetState` is.
 
-Every provider answers on its own (*Since 0.2.0-preview.65*). Each answer shows as it lands, listed in
+Every provider answers on its own (*Since 0.2.0-preview.66*). Each answer shows as it lands, listed in
 the order of `Providers` whatever order the answers land in, and the entry selected stays selected.
 The list closes for want of entries only once every provider asked has answered, and `IsLoading` is
 true while one is still out. Asking a provider again, after an `IsIncomplete` answer, cancels its own
@@ -520,7 +520,7 @@ is plain until it renders Markdown; and an IDE's problems panel is the app's own
 
 ## Signature help
 
-*Since 0.2.0-preview.65*. While a call is being written, a panel over the caret's line shows the
+*Since 0.2.0-preview.66*. While a call is being written, a panel over the caret's line shows the
 signature being called and marks the argument the caret is on, as VS Code's parameter hints do.
 `CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) holds it, driven by keys and text in
 a test with no screen, and `CodeEditor` draws it.
@@ -1110,7 +1110,7 @@ behaviour the native host asserts is exercised on the web path too.
 | The completion list, at the word it completes (`CodeEditor.Completions`) | ✅ since 0.2.0-preview.61 |
 | Problems: reported and asked for, carried through edits, waves, dots and gutter marks, F8 (`CodeDiagnostics`) | ✅ since 0.2.0-preview.65 |
 | The card that explains the code: a pointer at rest, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ since 0.2.0-preview.65 |
-| Signature help: the panel over a call, its overloads, the argument the caret is on (`CodeSignatureHelpSession`) | ✅ since 0.2.0-preview.65 |
+| Signature help: the panel over a call, its overloads, the argument the caret is on (`CodeSignatureHelpSession`) | ✅ since 0.2.0-preview.66 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,

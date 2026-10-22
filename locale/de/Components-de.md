@@ -487,7 +487,10 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
   des Fensters und wo sie gezeichnet wird), während sie baut, also macht die Engine aus einem Druck
   eine Zelle, eine Streckung, eine Bearbeitung oder ein Füllen, einmal für beide Ziele.
 
-**Die Komponente** (`eQuantic.UI.Components/Spreadsheet.cs`):
+**Die Komponente** (`eQuantic.UI.Spreadsheets`, die Assembly der Familie über
+`eQuantic.UI.Components`, die das SDK hinzufügt wie die Diagramme; eine Seite schreibt
+`Spreadsheet(controller)`, die überall verfügbare Factory, oder nennt den Typ mit
+`using eQuantic.UI.Spreadsheets;`):
 
 - Spaltenköpfe oben fest; Zeilenköpfe scrollen MIT den Zeilen; das sichtbare Fenster der Zellen wird
   in eine `SheetSurface` gehüllt, die INNERHALB des Scrolls lebt, sodass Marken sich mit dem Inhalt

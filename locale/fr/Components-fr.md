@@ -486,7 +486,10 @@ fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
   fenêtre et l'endroit où elle est dessinée) pendant qu'il construit, donc le moteur fait d'un appui
   une cellule, un étirement, une édition ou un remplissage, une seule fois pour les deux cibles.
 
-**Le composant** (`eQuantic.UI.Components/Spreadsheet.cs`) :
+**Le composant** (`eQuantic.UI.Spreadsheets`, l'assembly de la famille au-dessus de
+`eQuantic.UI.Components`, que le SDK ajoute comme il ajoute les graphiques ; une page écrit
+`Spreadsheet(controller)`, la factory en portée partout, ou nomme le type avec
+`using eQuantic.UI.Spreadsheets;`) :
 
 - En-têtes de colonnes fixes en haut ; les en-têtes de lignes défilent AVEC les lignes ; la fenêtre
   visible de cellules s'enveloppe dans un `SheetSurface` qui vit DANS le défilement, si bien que les

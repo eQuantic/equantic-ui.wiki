@@ -482,7 +482,10 @@ archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
   y dónde se dibuja) mientras construye, así que el motor convierte una pulsación en una celda, un
   estiramiento, una edición o un relleno, una sola vez para los dos destinos.
 
-**El componente** (`eQuantic.UI.Components/Spreadsheet.cs`):
+**El componente** (`eQuantic.UI.Spreadsheets`, el assembly de la familia por encima de
+`eQuantic.UI.Components`, que el SDK añade como añade los gráficos; una página escribe
+`Spreadsheet(controller)`, la factory en alcance en todas partes, o nombra el tipo con
+`using eQuantic.UI.Spreadsheets;`):
 
 - Cabeceras de columna fijas arriba; las cabeceras de fila hacen scroll CON las filas; la ventana
   visible de celdas se envuelve en un `SheetSurface` que vive DENTRO del scroll, así que las marcas

@@ -35,8 +35,11 @@ eQuantic.UI.Server.nupkg ✅
 eQuantic.UI.Components.nupkg ✅
 └─ tools/source/*.cs (auto-géré)
 
+eQuantic.UI.Spreadsheets.nupkg ✅
+└─ tools/source/*.cs (auto-géré)
+
 eQuantic.UI.Sdk.nupkg ✅
-├─ Sdk/Sdk.props   (inclut d'office Primitives, Code, Components, Charts, Web, Server,
+├─ Sdk/Sdk.props   (inclut d'office Primitives, Code, Sheet, Components, Charts, Spreadsheets, Web, Server,
 │                   le paquet bun de la plateforme et l'analyseur Generators)
 ├─ Sdk/Sdk.targets (résout les artefacts des autres paquets via les propriétés $(Pkg*))
 ├─ tools/net10.0/  (eqc et eqicon, les deux outils de build que le SDK lance)
@@ -181,7 +184,7 @@ build du consommateur est ce fichier, octet pour octet.
 
 **Contient :**
 
-- `Sdk.props` - inclut d'office Primitives, Code, Components, Charts, Web, Server, le paquet bun de la plateforme et l'analyseur Generators
+- `Sdk.props` - inclut d'office Primitives, Code, Sheet, Components, Charts, Spreadsheets, Web, Server, le paquet bun de la plateforme et l'analyseur Generators
 - `Sdk.targets` - les cibles MSBuild pour la compilation, la copie de runtime.js, le catalogue de vecteurs et l'icône de l'application web
 - `tools/net10.0/eqc.dll` - l'exécutable du compilateur (projet `eQuantic.Build`)
 - `tools/net10.0/eqicon.dll` - l'outil d'icônes (projet `eQuantic.UI.Native.Build`) : `Assets/**/*.svg` → `Vectors.g.cs`, et l'icône de l'application → `wwwroot/_equantic/icons`
@@ -237,13 +240,14 @@ paquet a livré sous `tools/net10.0/`.
 
 NuGet génère une propriété `$(Pkg*)` pour un paquet installé SEULEMENT quand sa `PackageReference`
 porte `GeneratePathProperty="true"`. `Sdk.props` la met exactement sur les paquets dont les cibles
-lisent le CONTENU, à savoir Components, Charts, Server et le paquet bun de la plateforme :
+lisent le CONTENU, à savoir Components, Charts, Spreadsheets, Server et le paquet bun de la plateforme :
 
 ```xml
 <!-- Auto-généré dans obj/*.nuget.g.props -->
 <PropertyGroup>
   <PkgeQuantic_UI_Components>/Users/name/.nuget/packages/equantic.ui.components/<version></PkgeQuantic_UI_Components>
   <PkgeQuantic_UI_Charts>/Users/name/.nuget/packages/equantic.ui.charts/<version></PkgeQuantic_UI_Charts>
+  <PkgeQuantic_UI_Spreadsheets>/Users/name/.nuget/packages/equantic.ui.spreadsheets/<version></PkgeQuantic_UI_Spreadsheets>
   <PkgeQuantic_UI_Server>/Users/name/.nuget/packages/equantic.ui.server/<version></PkgeQuantic_UI_Server>
   <PkgeQuantic_UI_Runtime_OsxArm64>/Users/name/.nuget/packages/equantic.ui.runtime.osxarm64/<version></PkgeQuantic_UI_Runtime_OsxArm64>
 </PropertyGroup>
@@ -295,8 +299,10 @@ cette version. Le repli est un joker, donc un build n'échoue jamais faute de nu
 <ItemGroup Condition="'$(IsEQuanticDevMode)' != 'true'">
   <PackageReference Include="eQuantic.UI.Primitives" Version="$(EQuanticUIVersion)" />
   <PackageReference Include="eQuantic.UI.Code" Version="$(EQuanticUIVersion)" />
+  <PackageReference Include="eQuantic.UI.Sheet" Version="$(EQuanticUIVersion)" />
   <PackageReference Include="eQuantic.UI.Components" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
   <PackageReference Include="eQuantic.UI.Charts" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Spreadsheets" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
   <PackageReference Include="eQuantic.UI.Web" Version="$(EQuanticUIVersion)" />
   <!-- Le Server porte aussi le runtime qu'il sert sous forme de fichier (tools/runtime/runtime.js). -->
   <PackageReference Include="eQuantic.UI.Server" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
@@ -386,8 +392,10 @@ en plus les deux outils de build comme arêtes du graphe de build :
                     GlobalPropertiesToRemove="$(_EqToolGlobalsToRemove)" />
   <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Primitives\eQuantic.UI.Primitives.csproj" />
   <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Code\eQuantic.UI.Code.csproj" />
+  <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Sheet\eQuantic.UI.Sheet.csproj" />
   <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Components\eQuantic.UI.Components.csproj" />
   <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Charts\eQuantic.UI.Charts.csproj" />
+  <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Spreadsheets\eQuantic.UI.Spreadsheets.csproj" />
   <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Web\eQuantic.UI.Web.csproj" />
   <ProjectReference Include="$(_DevRootDir)eQuantic.UI.Server\eQuantic.UI.Server.csproj" />
   <!-- plus le SEUL projet eQuantic.UI.Runtime.{Os}{Arch}, et eQuantic.UI.Generators en analyseur -->

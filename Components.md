@@ -453,7 +453,9 @@ that names its types says `using eQuantic.UI.Sheet;`):
   builds, so the engine turns a press into a cell, a stretch, an edit or a fill, once for both
   targets.
 
-**The component** (`eQuantic.UI.Components/Spreadsheet.cs`):
+**The component** (`eQuantic.UI.Spreadsheets`, the family's assembly above `eQuantic.UI.Components`,
+which the SDK adds as it adds the charts; a page writes `Spreadsheet(controller)`, the factory in scope
+everywhere, or names the type with `using eQuantic.UI.Spreadsheets;`):
 
 - Column headers fixed on top; row headers scroll WITH the rows; the visible window of cells wraps
   in a `SheetSurface` that lives INSIDE the scroll, so marks translate with the content and a click

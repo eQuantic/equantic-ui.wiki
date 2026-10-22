@@ -466,7 +466,9 @@ arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
   onde ela é desenhada) enquanto constrói, então o motor transforma um toque numa célula, num
   esticamento, numa edição ou num preenchimento, uma vez só para os dois alvos.
 
-**O componente** (`eQuantic.UI.Components/Spreadsheet.cs`):
+**O componente** (`eQuantic.UI.Spreadsheets`, o assembly da família acima de `eQuantic.UI.Components`,
+que o SDK acrescenta como acrescenta os gráficos; uma página escreve `Spreadsheet(controller)`, a factory
+em escopo em todo lugar, ou nomeia o tipo com `using eQuantic.UI.Spreadsheets;`):
 
 - Cabeçalhos de coluna fixos no topo; cabeçalhos de linha rolam COM as linhas; a janela visível de
   células é embrulhada numa `SheetSurface` que vive DENTRO da rolagem, então as marcas transladam com o

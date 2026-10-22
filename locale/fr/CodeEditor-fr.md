@@ -746,11 +746,14 @@ s'affiche, puis la surcharge suivante du panneau de signature, puis une ligne pl
 
 **Les commandes, et des touches à soi.** `CodeEditorController.Execute(command)` exécute une commande
 sans touche, comme le fait un menu ou une palette, et répond si elle a fait quelque chose, et
-`CanExecute` dit si elle le ferait, pour qu'un menu puisse griser un élément. Une app pose ses propres
-raccourcis sur les défauts avec `CodeEditor.KeyBindings` (ou le `KeyBindings` du contrôleur) : un accord
-qu'elle lie est le sien, et en lier un à `CodeCommand.None` le rend à l'hôte. Un raccourci de deux
-touches nomme l'accord qui vient d'abord, comme ⌘K ⌘I, et n'attend sa seconde moitié que tant que sa
-commande pourrait s'exécuter.
+`CanExecute` dit si elle le ferait, pour qu'un menu puisse griser un élément. Une commande qui ne
+trouve rien à faire répond false, et la commande suivante que nomme son accord s'exécute. Une app pose ses propres
+raccourcis sur les défauts avec `CodeEditor.KeyBindings` (ou le `KeyBindings` du contrôleur) : un accord qu'elle lie est le sien, et en lier un à `CodeCommand.None` le rend à l'hôte. Ses
+raccourcis passent avant tous les défauts, les premières moitiés de ses accords de deux touches aussi,
+donc un accord de l'app qui commence sur ⌘A y commence bien que les défauts sélectionnent tout sur ⌘A.
+Un raccourci de deux touches nomme l'accord qui vient d'abord, comme ⌘K ⌘I, n'attend sa seconde moitié
+que tant que sa commande pourrait s'exécuter, et la touche qui le complète est à l'éditeur même quand
+la commande ne trouve rien à faire.
 
 ```csharp
 new CodeEditor(source, "csharp")
@@ -780,8 +783,10 @@ les paires qui se referment et la règle d'enjambement de la fermante. La compos
 d'entrée est DANS le document pendant qu'elle est bâtie, soulignée dans l'encre propre du code, et se
 valide en une seule édition ; l'annuler laisse le document tel qu'il était. Le presse-papiers est
 celui de la plateforme aussi : sur le web les touches de copie sont laissées aux propres événements de
-copie, coupe et collage du navigateur, qui portent le texte, donc un collage venu d'une autre
-application atterrit.
+copie, coupe et collage du navigateur, qui portent le texte, donc un collage venu d'une autre application atterrit. Une touche qu'une app lie à Copy ou Cut
+atteint le presse-papiers par la Clipboard API du navigateur, et une liée à Paste n'y trouve rien à
+lire, puisqu'une page ne lit le presse-papiers que dans un événement de collage ou derrière une
+demande ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### La géométrie est de l'arithmétique
 

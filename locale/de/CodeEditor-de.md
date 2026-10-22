@@ -754,12 +754,15 @@ der Reihe nach versucht, bis einer läuft: ↓ ist der nächste Eintrag der Verv
 solange eine Liste sich zeigt, dann die nächste Überladung des Signaturfelds, dann eine Zeile tiefer.
 
 **Befehle, und eigene Tasten.** `CodeEditorController.Execute(command)` führt einen Befehl ohne Taste
-aus, wie es ein Menü oder eine Palette tut, und antwortet, ob er etwas getan hat, und `CanExecute`
-sagt, ob er es täte, damit ein Menü einen Eintrag ausgrauen kann. Eine App legt ihre eigenen
+aus, wie es ein Menü oder eine Palette tut, und antwortet, ob er etwas getan hat, und `CanExecute` sagt, ob er es täte, damit ein Menü einen Eintrag ausgrauen kann. Ein Befehl,
+der nichts zu tun findet, antwortet false, und der nächste Befehl, den sein Akkord nennt, läuft. Eine App legt ihre eigenen
 Tastenbelegungen über die Vorgaben mit `CodeEditor.KeyBindings` (oder dem `KeyBindings` des
 Controllers): ein Akkord, den sie belegt, gehört ihr allein, und einen an `CodeCommand.None` zu binden,
-gibt ihn dem Host zurück. Eine Belegung aus zwei Tasten nennt den Akkord, der zuerst kommt, wie ⌘K ⌘I,
-und wartet auf ihre zweite Hälfte nur, solange ihr Befehl laufen könnte.
+gibt ihn dem Host zurück. Ihre Belegungen kommen vor jeder Vorgabe, auch die ersten Hälften ihrer
+Akkorde aus zwei Tasten, also beginnt ein Akkord der App, der auf ⌘A beginnt, dort, obwohl die Vorgaben
+auf ⌘A alles auswählen. Eine Belegung aus zwei Tasten nennt den Akkord, der zuerst kommt, wie ⌘K ⌘I,
+wartet auf ihre zweite Hälfte nur, solange ihr Befehl laufen könnte, und die Taste, die sie vollendet,
+gehört dem Editor, auch wenn der Befehl nichts zu tun findet.
 
 ```csharp
 new CodeEditor(source, "csharp")
@@ -789,8 +792,10 @@ schließenden Paare und die Regel zum Überschreiten der schließenden leben. Di
 Eingabemethode ist IM Dokument, während sie gebaut wird, in der eigenen Tinte des Codes
 unterstrichen, und bestätigt sich als eine Bearbeitung; sie abzubrechen lässt das Dokument, wie es
 war. Die Zwischenablage ist ebenfalls die der Plattform: im Web bleiben die Kopiertasten den eigenen
-Kopier-, Ausschneide- und Einfügeereignissen des Browsers, die den Text tragen, also landet ein
-Einfügen aus einer anderen Anwendung.
+Kopier-, Ausschneide- und Einfügeereignissen des Browsers, die den Text tragen, also landet ein Einfügen aus einer anderen Anwendung. Eine Taste, die eine App an Copy oder Cut
+bindet, erreicht die Zwischenablage über die Clipboard API des Browsers, und eine an Paste gebundene
+findet dort nichts zu lesen, da eine Seite die Zwischenablage nur in einem Einfügeereignis oder hinter
+einer Nachfrage liest ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### Geometrie ist Arithmetik
 

@@ -213,6 +213,7 @@ public interface ICodeCompletionProvider
 
 public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
+public interface ICodeSignatureProvider { Task<CodeSignatureHelp?> SignatureHelpAsync(…); }
 public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
 ```
 
@@ -271,6 +272,17 @@ A un proveedor que responde `IsIncomplete` se le pregunta otra vez cuando la pal
 disparador `Incomplete`; los demás conservan sus respuestas. Una respuesta que llega después de que su
 palabra fue dejada, o después de una petición más nueva, se descarta, y el token de su petición se
 cancela. Una respuesta que termina en otro hilo se aplica en el hilo de UI, como lo hace `SetState`.
+
+Cada proveedor responde por su cuenta (*Desde 0.2.0-preview.66*). Cada respuesta se muestra al
+llegar, listada en el orden de `Providers` sea cual sea el orden en que llegan las respuestas, y la
+entrada seleccionada sigue seleccionada. La lista solo se cierra por falta de entradas cuando todos los
+proveedores preguntados han respondido, y `IsLoading` es verdadero mientras alguno sigue sin responder.
+Preguntar otra vez a un proveedor, tras una respuesta `IsIncomplete`, cancela su propia petición y
+ninguna otra, así que la respuesta de un proveedor lento todavía llega. Una respuesta incompleta se pide otra vez cuando la palabra ya no es aquella por la que se
+preguntó a su proveedor por última vez, así que una petición aún pendiente para una letra ya borrada
+también se reemplaza, y una respuesta que retira todas las entradas que su proveedor ofreció las
+quita al llegar, aunque otro proveedor siga sin responder. `Changed` avisa de que una lista se abrió
+cuando sus peticiones ya salieron, así que `IsLoading` ya lo dice.
 
 ### Las teclas, mientras una lista se muestra
 
@@ -492,7 +504,7 @@ public sealed class TodoFinder : ICodeDiagnosticProvider
 - **Cómo se cierra.** Se queda mientras el puntero está en la palabra o en la propia tarjeta: un
   puntero sobre la tarjeta es de la tarjeta, y una presión ahí no mueve ningún caret. Se cierra cuando
   el puntero reposa en otro sitio o sale del editor, con Escape (que la tarjeta toma antes que nada
-  alrededor del editor), con una presión en el código, y cuando la lista de completación se abre: una
+  alrededor del editor, llevándose una lista pedida que aún no se muestra), con una presión en el código, y cuando la lista de completación se abre: una
   sola cosa a la vez se coloca sobre el caret.
 - **El teclado.** ⌘K ⌘I (Ctrl+K Ctrl+I) muestra en el acto la tarjeta del caret, y F8 la tarjeta del
   problema al que fue. Una tarjeta que pidió el teclado se queda mientras el puntero pasa, se cierra
@@ -523,6 +535,93 @@ escrito es un error, y corregirlo le quita la onda.
 Cercado, a propósito: la tarjeta no toma el teclado, así que una respuesta larga se corta en vez de
 desplazarse; su texto es plano hasta que renderice Markdown; y el panel de problemas de un IDE es de
 la propia app, sobre `Diagnostics.Items` y `Diagnostics.Changed`.
+
+---
+
+## Ayuda de firma
+
+*Desde 0.2.0-preview.66*. Mientras se escribe una llamada, un panel sobre la línea del caret muestra la
+firma a la que se llama y marca el argumento en el que está el caret, como las sugerencias de
+parámetros de VS Code. `CodeEditorController.SignatureHelp` (`CodeSignatureHelpSession`) lo guarda,
+conducido por teclas y texto en una prueba sin pantalla, y `CodeEditor` lo dibuja.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    Height = SizeValue.Fill,
+    SignatureProviders = [_languageService],   // what explains the calls
+}
+```
+
+- **Cuándo se abre.** Escribir uno de los `TriggerCharacters` de un proveedor (`(` por defecto)
+  pregunta a todo proveedor, como hace VS Code (el carácter dice cuándo preguntar, y cada
+  proveedor lee la llamada por su cuenta), y ⇧⌘Espacio (Ctrl+Mayús+Espacio) pregunta a todo
+  proveedor en el caret. Un editor sin proveedor no toma ninguna de las dos teclas y no pregunta nada.
+- **Mientras se muestra.** Cada edición y cada movimiento del caret preguntan otra vez tras `Delay`
+  (120 ms, el de VS Code), y uno de los `RetriggerCharacters` de un proveedor (`,` por defecto)
+  pregunta en el acto. Hay una petición a la vez, y una respuesta que llega después de una más nueva se
+  descarta. Se pregunta a todos los proveedores a la vez, y el panel muestra la primera respuesta, en el
+  orden de `Providers`, que trae una firma, así que un proveedor lento no retiene a ningún otro. Un
+  proveedor que lanza una excepción dispara `Failed`.
+- **El proveedor decide.** Su respuesta (`CodeSignatureHelp`) dice qué firma vale (`ActiveSignature`)
+  y en qué argumento está el caret (`ActiveParameter`, o el de una firma), un argumento con nombre
+  incluido; el editor no cuenta comas. Una respuesta sin firma cierra el panel, y así se cierra cuando
+  el caret sale de la llamada. `CodeSignatureContext` dice por qué se preguntó al proveedor (`Trigger`,
+  `Character`), si se muestra un panel (`IsRetrigger`) y qué muestra (`Active`).
+- **Las teclas.** Con más de una firma, ↓ y ↑ las recorren, dando la vuelta en los extremos, y ⌥↓ y ⌥↑
+  (Alt+↓, Alt+↑) hacen lo mismo junto a una lista de completación, que se queda con las flechas solas mientras liste más de
+  una entrada, como la de VS Code.
+  La elección se mantiene mientras la llamada tenga tantas firmas. Con una sola firma, o mientras una
+  tarjeta oculta el panel, las flechas mueven el caret. Escape cierra el panel, después de una lista y
+  de una tarjeta, que cierra primero, llevándose una lista pedida que aún no se muestra, y Tab sigue
+  sangrando. El teclado al salir, otro documento y los proveedores retirados también lo cierran.
+- **Dónde se coloca.** Encima de la línea del caret, con su borde izquierdo en el caret, y debajo de la
+  línea cuando la vista no tiene espacio encima. Con una lista de completación abierta se coloca al
+  otro lado de la línea, para que se vean las dos, y no se dibuja cuando ese lado no tiene espacio. Una
+  tarjeta de hover lo oculta sin cerrarlo.
+- **Lo que muestra.** La etiqueta de la firma en la fuente del código, el argumento en el que está el
+  caret en el color de acento (la etiqueta de cada parámetro encontrada en la de la firma, en orden y
+  como palabra entera) y, con sobrecargas, cuál se muestra de cuántas (`2/3`); después la etiqueta y la
+  documentación del parámetro; después la documentación de la firma. Es una live region educada en los
+  dos destinos.
+
+```csharp
+/// <summary>The calls to Add, in miniature: a real app hands its language service.</summary>
+public sealed class AddCalls : ICodeSignatureProvider
+{
+    private static readonly CodeSignature Add = new("void Add(decimal amount, string note)")
+    {
+        Documentation = "Adds an amount to the total.",
+        Parameters =
+        [
+            new CodeSignatureParameter("decimal amount") { Documentation = "More than zero." },
+            new CodeSignatureParameter("string note"),
+        ],
+    };
+
+    public Task<CodeSignatureHelp?> SignatureHelpAsync(CodeDocument document, CodePosition position,
+        CodeSignatureContext context, CancellationToken cancellation)
+    {
+        var text = document.Line(position.Line);
+        var before = text[..Math.Min(position.Column, text.Length)];
+        var open = before.LastIndexOf("Add(", StringComparison.Ordinal);
+        // Outside a call to Add, or past its closing parenthesis: no signature, and the panel closes.
+        if (open < 0 || before.IndexOf(')', open) >= 0) return Task.FromResult<CodeSignatureHelp?>(null);
+        var argument = before[open..].Count(c => c == ',');
+        return Task.FromResult<CodeSignatureHelp?>(new CodeSignatureHelp([Add]) { ActiveParameter = argument });
+    }
+}
+```
+
+El panel es una nota de la superficie del código, como la tarjeta, así que se mueve con el código. La
+pantalla `/code` del sample del dashboard explica las llamadas del libro contable (`LedgerSignatures`), y lee una cadena, un carácter o un
+comentario por los tokens de C# del propio SDK (`CodeHighlighter.TokensFor`), donde una coma o un
+paréntesis no separa nada: escriba en ella `Add(`, o `new Invoice(`.
+
+Acotado, a propósito: la documentación es texto plano hasta que el panel renderice Markdown; un
+parámetro es su etiqueta, encontrada en la de la firma, donde LSP también admite los offsets de la
+etiqueta, que un adaptador convierte en el texto que cubren; y las sobrecargas se recorren con las
+teclas, sin flechas dibujadas en el panel para pulsar.
 
 ---
 
@@ -1038,7 +1137,7 @@ modificador, un evento de input, un pointerdown con coordenadas de cliente. Es l
 | Resaltador incremental | ✅ |
 | Deshacer y rehacer con fusión | ✅ |
 | Controlador: teclear, pares, indentar, comentar, movimiento, buscar, emparejar llaves | ✅ |
-| Contratos de IDE: completación, hover, pliegues, diagnósticos, decoraciones, margen | ✅ |
+| Contratos de IDE: completación, hover, ayuda de firma, pliegues, diagnósticos, decoraciones, margen | ✅ |
 | Componente `CodeBlock` (píxeles de solo lectura, margen, marcadores, decoraciones) | ✅ |
 | `MeasureText` / `MonoAdvance` en el contexto (los dos destinos) | ✅ |
 | Componente `CodeEditor` (caret, selección, teclado, ratón) | ✅ |
@@ -1058,11 +1157,12 @@ modificador, un evento de input, un pointerdown con coordenadas de cliente. Es l
 | La lista de completación, en la palabra que completa (`CodeEditor.Completions`) | ✅ desde 0.2.0-preview.61 |
 | Los problemas: informados y consultados, llevados por las ediciones, ondas, puntos y marcas en el margen, F8 (`CodeDiagnostics`) | ✅ desde 0.2.0-preview.65 |
 | La tarjeta que explica el código: un puntero en reposo, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ desde 0.2.0-preview.65 |
+| Ayuda de firma: el panel sobre una llamada, sus sobrecargas, el argumento en el que está el caret (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.66 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

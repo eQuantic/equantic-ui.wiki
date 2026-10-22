@@ -709,7 +709,8 @@ while a list shows, then the signature panel's next overload, then a line down.
 **Commands, and keys of your own.** `CodeEditorController.Execute(command)` runs a command with no key,
 as a menu or a palette does, and answers whether it did anything, and `CanExecute` says whether it would, so a menu can grey an item out. A command that finds nothing to
 do answers false, and the next command its chord names runs. An app puts its own bindings over the defaults with
-`CodeEditor.KeyBindings` (or the controller's `KeyBindings`): a chord it binds is its own, and binding one to `CodeCommand.None` gives it back to the host. Its
+`CodeEditor.KeyBindings` (or the controller's `KeyBindings`): a chord it binds is its own, and binding one to `CodeCommand.None` gives it back to the host, the default chords that start on it
+with it. Its
 bindings come before every default, the first halves of its chords of two keys too, so an app's chord
 that starts on ⌘A starts there though the defaults select all on ⌘A. A binding of two keys names the
 chord that comes first, as ⌘K ⌘I does, waits for its second half only while its command could run, and
@@ -741,9 +742,10 @@ events), so text arrives as a string and goes to `HandleText`, where auto-closin
 step-over-the-closer rule live. An input method's composition is IN the document while it is being
 built, underlined in the code's own ink, and commits as one edit; cancelling it leaves the document
 as it was. The clipboard is the platform's too: on the web the copy keys are left to the browser's
-own copy, cut and paste events, which carry the text, so a paste from another application lands. A key an app binds to Copy or Cut reaches the clipboard
-through the browser's Clipboard API, and one bound to Paste finds nothing to read there, since a page
-reads the clipboard only in a paste event or behind a prompt
+own copy, cut and paste events, which carry the text, so a paste from another application lands. Copy and Cut write through the browser's own copy event, which
+the key fires, on whatever key they are bound to, as VS Code's do, and a cut deletes only what reached
+the clipboard. A Paste bound to a key the browser does not paste on finds nothing to read, since a page
+reads the clipboard only in a paste event
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### Geometry is arithmetic

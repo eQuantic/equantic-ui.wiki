@@ -721,7 +721,7 @@ painel de assinatura, depois uma linha abaixo.
 **Comandos, e teclas próprias.** `CodeEditorController.Execute(command)` executa um comando sem tecla,
 como um menu ou uma paleta faz, e responde se fez alguma coisa, e `CanExecute` diz se faria, para um menu poder desabilitar um item. Um comando que não
 encontra nada a fazer responde false, e o próximo comando que o seu acorde nomeia executa. Um app coloca os seus atalhos sobre os padrões com
-`CodeEditor.KeyBindings` (ou o `KeyBindings` do controlador): um acorde que ele liga é dele, e ligar um a `CodeCommand.None` o devolve ao host. Os seus
+`CodeEditor.KeyBindings` (ou o `KeyBindings` do controlador): um acorde que ele liga é dele, e ligar um a `CodeCommand.None` o devolve ao host, junto com os acordes padrão que começam nele. Os seus
 atalhos vêm antes de qualquer padrão, as primeiras metades dos seus acordes de duas teclas também, então um
 acorde do app que começa em ⌘A começa ali, embora os padrões selecionem tudo em ⌘A. Um atalho de duas
 teclas nomeia o acorde que vem antes, como ⌘K ⌘I, espera pela segunda metade só enquanto o seu comando
@@ -755,9 +755,10 @@ fecham sozinhos e a regra de passar por cima do fechamento. A composição de um
 DENTRO do documento enquanto está sendo montada, sublinhada com a tinta do próprio código, e é
 confirmada como uma edição só; cancelá-la deixa o documento como estava. A área de transferência também
 é da plataforma: no web as teclas de cópia ficam para os eventos de copiar, recortar e colar do próprio
-browser, que carregam o texto, então uma colagem vinda de outro aplicativo chega. Uma tecla que um app liga a Copy ou Cut chega
-à área de transferência pela Clipboard API do browser, e uma ligada a Paste não encontra nada para ler
-ali, já que uma página lê a área de transferência só num evento de colar ou atrás de um aviso
+browser, que carregam o texto, então uma colagem vinda de outro aplicativo chega. Copy e Cut gravam pelo próprio evento de copiar do browser,
+que a tecla dispara, em qualquer tecla a que estejam ligados, como os do VS Code, e um corte apaga só o
+que chegou à área de transferência. Um Paste ligado a uma tecla em que o browser não cola não encontra
+nada para ler, já que uma página lê a área de transferência só num evento de colar
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### A geometria é aritmética

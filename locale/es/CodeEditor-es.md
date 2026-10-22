@@ -736,7 +736,8 @@ la siguiente sobrecarga del panel de firma, después una línea abajo.
 **Comandos, y teclas propias.** `CodeEditorController.Execute(command)` ejecuta un comando sin tecla,
 como lo hace un menú o una paleta, y responde si hizo algo, y `CanExecute` dice si lo haría, para que un menú pueda deshabilitar un elemento. Un comando que
 no encuentra nada que hacer responde false, y se ejecuta el siguiente comando que nombra su acorde. Una app pone sus propios atajos sobre los predeterminados con
-`CodeEditor.KeyBindings` (o el `KeyBindings` del controlador): un acorde que enlaza es suyo, y enlazar uno a `CodeCommand.None` lo devuelve al host. Sus atajos
+`CodeEditor.KeyBindings` (o el `KeyBindings` del controlador): un acorde que enlaza es suyo, y enlazar uno a `CodeCommand.None` lo devuelve al host, junto con los acordes predeterminados que
+empiezan en él. Sus atajos
 van antes que cualquier predeterminado, también las primeras mitades de sus acordes de dos teclas, así
 que un acorde de la app que empieza en ⌘A empieza ahí aunque los predeterminados seleccionen todo en ⌘A.
 Un atajo de dos teclas nombra el acorde que va antes, como ⌘K ⌘I, espera su segunda mitad solo mientras
@@ -771,9 +772,10 @@ que se autocierran y la regla de pasar por encima del cierre. La composición de
 está EN el documento mientras se construye, subrayada en la tinta propia del código, y se confirma
 como una sola edición; cancelarla deja el documento como estaba. El portapapeles también es de la
 plataforma: en la web las teclas de copiar se dejan a los eventos propios de copiar, cortar y pegar
-del navegador, que llevan el texto, así que un pegado desde otra aplicación aterriza. Una tecla que una app enlaza a Copy o Cut llega
-al portapapeles por la Clipboard API del navegador, y una enlazada a Paste no encuentra nada que leer
-ahí, ya que una página lee el portapapeles solo en un evento de pegar o tras un aviso
+del navegador, que llevan el texto, así que un pegado desde otra aplicación aterriza. Copy y Cut escriben por el propio evento de copiar del
+navegador, que la tecla dispara, en cualquier tecla a la que estén enlazados, como los de VS Code, y un
+corte borra solo lo que llegó al portapapeles. Un Paste enlazado a una tecla en la que el navegador no
+pega no encuentra nada que leer, ya que una página lee el portapapeles solo en un evento de pegar
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### La geometría es aritmética

@@ -482,27 +482,59 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
   und Einfügen-Events, die dasselbe TSV tragen.
 - `ISheetSurfaceModel` (in `Primitives`, implementiert von `SheetController`): alles, was ein Host
   der Engine sagen darf, eine Taste, getippten Text, einen Zeiger an einem Punkt in den eigenen
-  Koordinaten der Fläche und die Events der Zwischenablage. Auch das Fenster, das die Fläche zeichnet,
-  gehört der Engine: Die Komponente übergibt `SheetController.Grid` (ein `SheetGrid`, die erste Zelle
-  des Fensters und wo sie gezeichnet wird), während sie baut, also macht die Engine aus einem Druck
-  eine Zelle, eine Streckung, eine Bearbeitung oder ein Füllen, einmal für beide Ziele.
+  Koordinaten der Fläche mit seiner Art (eine Maus, ein Finger, ein Stift) und die Events der
+  Zwischenablage, und das Einzige, was er zurückfragt, das Aussehen des Zeigers an einem Punkt
+  (`CursorAt`: ein Fadenkreuz, wo ein Druck den Füllgriff fassen würde). Auch die Geometrie gehört
+  der Engine: Die Komponente übergibt `SheetController.Grid` (ein `SheetGrid`, die Scrollposition des
+  Viewports und die Ausdehnungen der Köpfe), während sie baut, und die Engine liest die
+  Scrollposition, wie sie im Moment des Drucks steht, über die Achsen des Dokuments als `TableSpans`
+  (`SheetDocument.RowSpans`, `ColumnSpans`), sodass ein Druck auf beiden Zielen bei jedem Versatz zu
+  derselben Zelle, derselben Streckung, derselben Bearbeitung oder demselben Füllen wird.
 
 **Die Komponente** (`eQuantic.UI.Spreadsheets`, die Assembly der Familie über
 `eQuantic.UI.Components`, die das SDK hinzufügt wie die Diagramme; eine Seite schreibt
 `Spreadsheet(controller)`, die überall verfügbare Factory, oder nennt den Typ mit
 `using eQuantic.UI.Spreadsheets;`):
 
-- Spaltenköpfe oben fest; Zeilenköpfe scrollen MIT den Zeilen; das sichtbare Fenster der Zellen wird
-  in eine `SheetSurface` gehüllt, die INNERHALB des Scrolls lebt, sodass Marken sich mit dem Inhalt
-  verschieben und ein Klick auf ein gescrolltes Gitter die Zelle auswählt, die tatsächlich unter dem
-  Zeiger liegt, von Bauart.
-- Zeilen virtualisieren nach Art der ListView (Fenster + Abstandshalter); das Auswahlband, der Ring
-  der aktiven Zelle und der Editierentwurf mit Caret werden AUF die Zellen gemalt, in der Komponente,
-  sodass beide Ziele optisch identisch sind, weil es realisiererseitig nichts gibt, was abdriften
-  könnte.
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "Ledger");
+
+Spreadsheet(ledger, height: SizeValue.Fill)
+```
+
+- **Ein Gitter auf zwei Achsen.** Die Tabellenkalkulation ist eine `SheetSurface` über einem
+  [`TableView`](TableView-de): Die Spaltenköpfe sind seine angeheftete erste Zeile, die Zeilennummern
+  seine angeheftete erste Spalte, und die Zelle (r, c) des Blatts ist seine Zelle (r + 1, c + 1).
+  Köpfe und Zellen teilen ein Layout und ein Scrollen, sodass eine Zelle bei jeder Breite und jedem
+  Versatz unter dem Kopf ihrer Spalte beginnt, von Bauart, und nur die Zellen in Sicht gebaut werden,
+  auf beiden Achsen, bis zu Excels 1 048 576 Zeilen mal 16 384 Spalten. Das Mausrad, ein Trackpad,
+  ein Finger und die Scrollleisten scrollen sie; in einer Seite, die scrollt, nimmt sie den Raum ein,
+  den die Seite zeigt, und scrollt darin. Die Spalte der Zeilennummern ist so breit wie die breiteste
+  Nummer, die sie zeigt, gemessen in der Schrift des Kopfes, sodass sie nach Zeile 9 999 breiter wird.
+- **Die aktive Zelle bleibt in Sicht.** Eine Taste, die sie bewegt, ein Einfügen, ein Füllen, ein
+  Undo und ein Redo erhöhen die Reveal-Version der Engine, und die Komponente übergibt dem Viewport
+  eine Anfrage, die aktive Zelle frei von den Köpfen in Sicht zu bringen; ein Druck bringt nichts in
+  Sicht, die Zelle liegt unter dem Zeiger. Bild ab und Bild auf bewegen sie um die Zeilen, die das
+  Gitter unter seinen Köpfen zeigt.
+- **Ein gehaltenes Ziehen scrollt.** Eine Auswahl oder ein Füllen, über einen Rand der Zellen hinaus
+  gezogen, gibt seine Position an das Scrollen des Viewports, das umso schneller scrollt, je weiter
+  jenseits des Randes es gehalten wird, und die Engine folgt dem Gitter, während es sich bewegt
+  (`SheetController.Follow`), sodass die Auswahl weiter die Zellen erreicht, die in Sicht kommen. Das
+  Loslassen oder ein Abbruch beendet es.
+- **Die Marken.** Das Band der Auswahl, der Ring der aktiven Zelle, die Vorschau des Füllens und der
+  Füllgriff sind Marken, die die Tabelle über den Zellen zeichnet, aus den Rechtecken der Engine,
+  beschnitten, wo sie unter einem angehefteten Kopf hindurchgehen. Eine Zelle wird allein aus ihrem
+  Wert gebaut (oder aus dem Entwurf und seinem Caret, während sie editiert wird), sodass eine
+  Auswahländerung keine Zelle neu stylt.
 - **Auswahl im Excel-Kern**: Kopfklicks wählen ihre ganze Zeile oder Spalte (die Ecke wählt alles,
-  und Köpfe schattieren, wenn das Band der Auswahl sie kreuzt); Umschalt+Klick streckt vom Anker, ohne
-  die aktive Zelle zu bewegen; ein einfaches Ziehen streicht einen Bereich auf beiden Zielen.
+  und Köpfe schattieren, wenn das Band der Auswahl sie kreuzt) und lassen die Tastatur auf dem Blatt,
+  seinem einzigen Halt in der Tab-Reihenfolge; Umschalt+Klick streckt vom Anker, ohne die aktive
+  Zelle zu bewegen; ein einfaches Ziehen streicht einen Bereich auf beiden Zielen.
+- **Ein Finger** tippt oder schwenkt, wie auf jeder Touch-Plattform: Sein Druck wählt nichts, bis er
+  abhebt, sein Loslassen wählt die Zelle, auf der er begann, und ein Schwenken, das das Gitter
+  übernimmt, wählt nichts (der Host sagt der Engine, dass ihr der Druck weggenommen wurde). Das
+  Ziehen des Füllgriffs per Touch kommt mit dem langen Druck.
 - **Der Füllgriff**, Excels kleines Quadrat an der unteren rechten Ecke der Auswahl, zieht eine
   Vorschau entlang der DOMINANTEN Achse und gießt den Quellblock beim Loslassen darüber, phasenweise
   mit Umlauf in alle vier Richtungen gefliest, als EIN Undo-Schritt. ⌘D/⌘R gießen nach unten und nach
@@ -514,25 +546,30 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
   (`SetColWidth`/`SetRowHeight`); das Loslassen spult die Vorschau zurück und setzt die ganze Gestik
   als EIN rückgängig machbares `Controller.Resize`. Die Böden (`MinColWidth` 24, `MinRowHeight` 14)
   halten einen Splitter greifbar, in der Komponente begrenzt und nicht im `Min`/`Max` des Knotens
-  (die bauen mitten im Ziehen neu). Innerhalb der ScrollView gewinnt der Griff über das Scrollen:
-  Eine Ziehfläche ist die spezifischere Gestik (Host-Regel, `PressDown`).
+  (die bauen mitten im Ziehen neu).
+- **Die Farben kommen aus dem Sheet-Platz des Themes.** `IAppTheme.Sheet` antwortet mit einem
+  `SheetTheme`, dessen Mitglieder alle optional sind (die Gitterlinien, Hintergrund und Text der
+  Köpfe und ihre Auswahlschattierung, Hintergrund und Text der Zellen, die Füllung des Bereichs, der
+  aktive Umriss, die Vorschau des Füllens und der Griff); ein Mitglied, das der Platz auslässt, wird
+  aus den Grundfarben des Themes genommen, sodass ein Theme, das nie an Tabellen gedacht hat, eine
+  zeichnet, und der Platz erreicht den Browser im JSON des Themes:
+
+  ```csharp
+  public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
+  ```
 - Verdrahtung der Interaktion: Beide Hosts geben die Events der Plattform an das Modell und
   entscheiden nichts. Der native Host gibt ihm Drücke, Bewegungen, Tasten, Text und seine
   Zwischenablage; das Web-Lowering (`lowerSheetSurface`), ein fokussierbares `role="grid"`-div mit
   `user-select: none` (ein Auswahlziehen malt das Band, nicht den blauen Strich des Browsers), gibt
-  ihm keydown, den Druck mit der Klickzahl der Plattform (ein Doppelklick editiert), die Bewegungen
-  und das Loslassen dieses Drucks und die eigenen Kopieren-/Ausschneiden-/Einfügen-Events des
-  Browsers in TSV.
-- **Zeigercursor sind Vokabular** (`BoxStyle.Cursor`, der Spiegel des CSS-`cursor`): Das Web gibt die
-  Deklaration aus, Photon registriert eine `CursorRegion`, die das `CursorAt` des Hosts von oben nach
-  unten beantwortet, und die macOS-Shell bildet auf `NSCursor` ab. Die Skaliergriffe sagen
-  col-resize/row-resize und der Füllgriff sagt crosshair, auf beiden Zielen, aus demselben
-  Komponentencode.
+  ihm keydown, die Events des Zeigers mit ihrer Art und der Klickzahl der Plattform (ein Doppelklick
+  editiert), erfasst, bis der Druck abhebt, und die eigenen Kopieren-/Ausschneiden-/Einfügen-Events
+  des Browsers in TSV.
+- **Zeigercursor**: Die Skaliergriffe sagen col-resize/row-resize über `BoxStyle.Cursor`, den
+  Spiegel des CSS-`cursor`, den das Web ausgibt und Photon als `CursorRegion` registriert; der
+  Füllgriff sagt crosshair, weil die Engine es sagt (`CursorAt`), auf beiden Zielen.
 
-Umfang (v1): keine Formel-Engine, keine Formatierung je Zelle, keine Verbünde, keine fixierten
-Bereiche. Die Virtualisierung ist nur vertikal (Spalten materialisieren), und es gibt kein
-2D-Scrollen, also werden Spalten jenseits der Breite des Bereichs beschnitten. Die Suiten für
-Controller, Editieren und Komponente treiben beide Achsen des Skalierens durch den Host; der
+Umfang: keine Formel-Engine, keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche.
+Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch den Host; der
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit
 echten DOM-Events.
 

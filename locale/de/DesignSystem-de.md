@@ -101,7 +101,10 @@ für keines davon CSS.
 | `ScrollbarThumb`, `ScrollbarTrack` | die Scrollleisten der Seite und die einer Tabelle | `TextMuted` zu 55 %, `SurfaceSubtle` |
 
 Jede Vorgabe ist der Wert, mit dem das SDK schon zeichnete, bevor er dem Theme gehörte. Ein Theme,
-das keinen setzt, zeichnet also wie zuvor. Eine Marke setzt die, zu denen sie eine Meinung hat:
+das keinen setzt, zeichnet also wie zuvor. Die eigenen Scrollleisten der Seite bleiben die des
+Browsers, bis ein Theme ihre beiden Slots setzt: `scrollbar-color` schaltet das
+`::-webkit-scrollbar`-CSS einer App überall ab, wo es gilt, und die des Browsers folgen schon dem
+Hell oder Dunkel des Themes. Eine Marke setzt die, zu denen sie eine Meinung hat:
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme

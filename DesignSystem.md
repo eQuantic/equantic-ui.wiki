@@ -99,7 +99,9 @@ any of them.
 | `ScrollbarThumb`, `ScrollbarTrack` | the page's scrollbars, and a table's | `TextMuted` at 55%, `SurfaceSubtle` |
 
 Each default is the value the SDK drew with before it was the theme's, so a theme that sets none
-draws as it did. A brand sets the ones it has an opinion on:
+draws as it did. The page's own scrollbars stay the browser's until a theme sets the two scrollbar
+slots: `scrollbar-color` switches off an app's `::-webkit-scrollbar` CSS wherever it applies, and the
+browser's already follow the theme's light or dark. A brand sets the ones it has an opinion on:
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme

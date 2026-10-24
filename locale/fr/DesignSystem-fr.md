@@ -100,7 +100,10 @@ CSS pour aucun d'eux.
 | `ScrollbarThumb`, `ScrollbarTrack` | les barres de défilement de la page, et celles d'un tableau | `TextMuted` à 55 %, `SurfaceSubtle` |
 
 Chaque valeur par défaut est celle avec laquelle le SDK dessinait déjà avant qu'elle soit au thème,
-donc un thème qui n'en définit aucune dessine comme avant. Une marque définit celles qui l'intéressent :
+donc un thème qui n'en définit aucune dessine comme avant. Les barres de défilement de la page restent
+celles du navigateur tant qu'un thème ne définit pas leurs deux slots : `scrollbar-color` désactive le
+CSS `::-webkit-scrollbar` d'une app partout où il s'applique, et celles du navigateur suivent déjà le
+clair ou le sombre du thème. Une marque définit celles qui l'intéressent :
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme

@@ -100,7 +100,10 @@ app no escribe CSS para ninguno de ellos.
 | `ScrollbarThumb`, `ScrollbarTrack` | las barras de desplazamiento de la página, y las de una tabla | `TextMuted` al 55%, `SurfaceSubtle` |
 
 Cada valor predeterminado es el que el SDK ya usaba antes de que fuera del tema, así que un tema que
-no define ninguno dibuja como antes. Una marca define los que le importan:
+no define ninguno dibuja como antes. Las barras de desplazamiento de la propia página siguen siendo las
+del navegador hasta que un tema define sus dos slots: `scrollbar-color` desactiva el CSS
+`::-webkit-scrollbar` de una app allí donde se aplica, y las del navegador ya siguen el claro u oscuro
+del tema. Una marca define los que le importan:
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme

@@ -184,7 +184,9 @@ para nenhum deles.
 | `ScrollbarThumb`, `ScrollbarTrack` | as barras de rolagem da página, e as de uma tabela | `TextMuted` a 55%, `SurfaceSubtle` |
 
 Cada padrão é o valor com que o SDK já desenhava antes de ser do tema, então um tema que não define
-nenhum desenha como antes. Uma marca define os que lhe interessam:
+nenhum desenha como antes. As barras de rolagem da própria página continuam as do navegador até um
+tema definir os dois slots delas: o `scrollbar-color` desliga o CSS `::-webkit-scrollbar` de um app
+onde vale, e as do navegador já seguem o claro ou escuro do tema. Uma marca define os que lhe interessam:
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme

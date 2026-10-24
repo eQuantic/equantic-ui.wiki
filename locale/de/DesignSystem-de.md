@@ -79,9 +79,45 @@ Pseudozustände senken sich auf atomare Pseudovarianten-Regeln (`:hover`/`:focus
 
 ## Theming = ein `IAppTheme` bereitstellen
 
-Eine Schnittstelle (Farben als helle/dunkle `ColorToken`-Paare, Typrollen, Formskala, Elevationsspezifikationen, Deckkraft für deaktiviert), ausgewählt über `AddUI(...).UseTheme(...)` und von SSR zum Client überbrückt.
+Eine Schnittstelle (Farben als helle/dunkle `ColorToken`-Paare, Typrollen, Formskala, Elevationsspezifikationen, Deckkraft für deaktiviert, und das Dokument um die Komponenten herum: siehe [Das Dokument gehört dem Theme](#das-dokument-gehört-dem-theme)), ausgewählt über `AddUI(...).UseTheme(...)` und von SSR zum Client überbrückt.
 
 **Hell/dunkel zur Laufzeit umzuschalten ist ein DIENST**: `IThemeController` (`Mode` + `Apply`) wird wie jede Fähigkeit über einen Konstruktor genommen, und die Komponente erfährt niemals, welches Ziel geantwortet hat. Der native Runner übermalt das Fenster gegen die andere Palette, der Browser kippt eine einzige `color-scheme`-Deklaration (die ganze Web-Palette ist als `light-dark()`-Paare geschrieben, der Tausch kostet also kein Neurendern). `ITextClipboard` wird auf dieselbe Weise für den eigenen Kopieren-Button einer Seite angeboten. Zwei Implementierungen werden ausgeliefert: **PhotonTheme** (die Vorgabe) und **MaterialTheme** (echtes Material 3: Grundlinie `MaterialTheme.Instance` oder dynamische Farbe `FromSeed(color)` über eine CAM16/HCT-Portierung, die gegen Googles Werte validiert ist). Die Form wird vom Theme getrieben; derselbe Komponentenbaum trägt mit einer Zeile eine andere Marke.
+
+## Das Dokument gehört dem Theme
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->
+
+Das Theme zeichnet nicht nur die Komponenten, sondern auch die Seite um sie herum: ihre Fläche, ihren
+Text, ihre Schrift, die Auswahl, den Platzhalter jedes Feldes und die Scrollleisten. Eine App schreibt
+für keines davon CSS.
+
+| Slot | Was er zeichnet | Vorgabe |
+| --- | --- | --- |
+| `Background`, `TextPrimary` | die Fläche des Dokuments und seinen Text | die des Themes |
+| `TextFamily` | die Schrift jedes Textes, der keine benennt | null: die der Plattform |
+| `Selection` | den Schleier hinter ausgewähltem Text, auch im Code-Editor | `FocusRing` zu 28 % |
+| `OnSelection` | die Farbe des ausgewählten Textes | null: der Text behält seine eigene |
+| `Placeholder` | den Platzhalter eines leeren Feldes | `TextMuted` |
+| `ScrollbarThumb`, `ScrollbarTrack` | die Scrollleisten der Seite und die einer Tabelle | `TextMuted` zu 55 %, `SurfaceSubtle` |
+
+Jede Vorgabe ist der Wert, mit dem das SDK schon zeichnete, bevor er dem Theme gehörte. Ein Theme,
+das keinen setzt, zeichnet also wie zuvor. Eine Marke setzt die, zu denen sie eine Meinung hat:
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public string? TextFamily => "Atkinson Hyperlegible Next";
+    public ColorToken Selection => new(new Color(0x1B, 0x5E, 0x4B, 255));
+    public ColorToken? OnSelection => new(Color.White);
+    // …der Rest delegiert an inner
+}
+```
+
+Im Web trägt jede Seite das Stylesheet des Themes (das von Photon, wenn die App keins gewählt hat), und
+es kommt vor dem eigenen CSS der App. Eine Regel, die die App mit `AddStyles` hinzufügt, gewinnt also
+jeden Gleichstand mit denen des SDK (siehe [ServerIntegration](ServerIntegration-de#htmlshelloptions)).
+Photon füllt sein Fenster mit `Background`, setzt Text in `TextFamily` und zeichnet den Platzhalter
+eines Feldes, die Scrollleisten einer Tabelle und die Auswahl des Code-Editors aus denselben Slots.
 
 ## Eine Schrift benennen
 
@@ -92,24 +128,29 @@ Schrift und jedes Ziel renderte die des Systems, also konnte ein Design, das geg
 gezeichnet war, nicht gebaut werden: nichts schlug fehl und nichts warnte, die App kam einfach in
 einer anderen Schrift heraus.
 
-Zwei Eigenschaften, weil sie verschiedene Fragen beantworten. `TypeStyle.Family` ist pro ROLLE, ein
+Drei Eigenschaften, weil sie verschiedene Fragen beantworten. `TypeStyle.Family` ist pro ROLLE, ein
 Theme kann also Überschriften in einer Schrift und den Lauftext in einer anderen setzen.
-`IAppTheme.MonoFamily` ist die CODE-Schrift, und sie muss getrennt sein: `Mono` ist eine Eigenschaft
+`IAppTheme.TextFamily` ist die Schrift jedes Textes, dessen Rolle keine benennt, und im Web die Schrift
+des Dokuments. `IAppTheme.MonoFamily` ist die CODE-Schrift, und sie muss getrennt sein: `Mono` ist eine Eigenschaft
 pro KNOTEN, ein Branch-Name ist nichtproportional und das Wort daneben nicht, beide
 `TypeRole.Caption`, eine Rolle kann dir also niemals sagen, welcher Text die andere Schrift wollte.
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public TypeStyle Type(TypeRole role) => inner.Type(role) with { Family = "IBM Plex Sans" };
+    public string? TextFamily => "IBM Plex Sans";
     public string? MonoFamily => "JetBrains Mono";
+    public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
+        ? inner.Type(role) with { Family = "Newsreader" }
+        : inner.Type(role);
     // …der Rest delegiert an inner
 }
 ```
 
 Ein `Text` darf auch eine für sich selbst benennen, und die Spezifität gewinnt wie überall sonst
-hier: ein Stil, der eine Familie BENENNT, behält sie, und nur ein unbenannter nichtproportionaler
-Stil nimmt die Code-Schrift des Themes.
+hier: ein Stil, der eine Familie BENENNT, behält sie, und ein unbenannter Stil nimmt die Schrift des
+Themes, die Code-Schrift, wenn er nichtproportional ist, sonst die Textschrift. Der Text eines Feldes
+nimmt sie auf dieselbe Weise.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // nimmt MonoFamily

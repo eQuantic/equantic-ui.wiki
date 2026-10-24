@@ -169,17 +169,14 @@ Ver [Activos](Assets-es) para los detalles del sistema de proveedores de activos
 
 ### ConfigureHtmlShell
 
-Configura la plantilla de HTML que envuelve todas las páginas.
+Configura la plantilla de HTML que envuelve todas las páginas. El aspecto del documento no está aquí:
+es del tema (ver [DesignSystem](DesignSystem-es#el-documento-es-del-tema)), y el viewport y los iconos
+de la app los escriben la plantilla y el SDK por sí solos.
 
 ```csharp
-options.ConfigureHtmlShell(shell =>
-{
-    shell.SetTitle("My App")
-         .SetHtmlClass("dark")
-         .SetBaseStyles("body { margin: 0; }")
-         .AddHeadTag("<link rel=\"icon\" href=\"/favicon.ico\">")
-         .AddHeadTag("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
-});
+options.ConfigureHtmlShell(shell => shell
+    .SetTitle("My App")
+    .AddDescription("Qué es la app, para un buscador y para un enlace compartido"));
 ```
 
 ### El encabezado de procedencia
@@ -206,19 +203,34 @@ options.WithoutPoweredByHeader();
 
 ## HtmlShellOptions
 
-| Método                  | Descripción                                |
-| ----------------------- | ------------------------------------------ |
-| `SetTitle(string)`      | El `<title>` de la página                  |
-| `SetHtmlClass(string)`  | Clase en el elemento `<html>` (p. ej. `"dark"`) |
-| `SetBaseStyles(string)` | Bloque `<style>` base                      |
-| `AddHeadTag(string)`    | Etiqueta de HTML cruda inyectada en `<head>` |
+| Método | Descripción |
+| --- | --- |
+| `SetTitle(string)` | El `<title>` de la página |
+| `SetHtmlClass(string)` | Clase en el elemento `<html>` |
+| `AddDescription(string)` | El `<meta name="description">` predeterminado; el de una página lo reemplaza |
+| `AddStyles(string)` | CSS propio de la app, después de la hoja de estilos del tema (escape hatch) |
+| `AddHeadTag(HtmlTag)` | Un elemento del head, como dato |
 
-`SetBaseStyles` reemplaza solo los valores por defecto COSMÉTICOS. El invariante estructural (`#app`
-como marco determinado: `height: 100dvh; display: grid`, hijos con `min-height: 0`, el espejo web de
-la ventana nativa) lo emite la propia plantilla del shell, antes de los estilos de la app. Una página
-de APP (raíz con `Height = Fill`) obtiene exactamente un viewport y hace scroll internamente; una
-página de DOCUMENTO (raíz de altura automática) desborda el marco y el body hace scroll como siempre
-lo hizo. Una app todavía puede sobrescribir la regla a propósito; no puede borrarla por accidente.
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
+
+El `<head>` de una página contiene, en este orden:
+
+1. **Los invariantes del framework**, estructurales: `#app` es un marco determinado (`height: 100dvh;
+   display: grid`, su hijo con `min-height: 100%`), el espejo web de la ventana nativa. Una página de
+   APP (raíz con `Height = Fill`) obtiene exactamente un viewport y hace scroll internamente; una
+   página de DOCUMENTO (raíz de altura automática) desborda el marco y el body hace scroll como siempre
+   lo hizo.
+2. **La hoja de estilos del tema**: sus tokens, las clases que nombran los componentes y el documento
+   que dibuja (superficie, texto, tipografías, selección, placeholder, barras de desplazamiento). Toda
+   página la lleva, la de Photon cuando la app no eligió ningún tema.
+3. **El CSS propio de la app**, de `AddStyles`, en el orden en que se añadió.
+4. **Las etiquetas del head de la app.**
+
+`AddStyles` es el escape hatch para lo que un tema todavía no sabe decir. Cada llamada añade, y el CSS
+va después del SDK, así que una regla de la app gana cualquier empate y nunca borra las del SDK por
+accidente. Reemplazó a `SetBaseStyles` en la 0.2.0-preview.66, cuyo bloque reemplazaba el del propio
+SDK: las reglas del documento ahora son del tema, así que ya no queda nada que una app tenga que
+reemplazar.
 
 ## MapPage: una ruta declarada al lado de cualquier otro endpoint
 

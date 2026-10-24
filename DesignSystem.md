@@ -77,9 +77,45 @@ Pseudo-states lower to pseudo-variant atomic rules (`:hover`/`:focus-visible`, z
 
 ## Theming = providing an `IAppTheme`
 
-One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale, elevation specs, disabled opacity), selected via `AddUI(...).UseTheme(...)` and bridged SSR→client.
+One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale, elevation specs, disabled opacity, and the document around the components: see [The document is the theme's](#the-document-is-the-themes)), selected via `AddUI(...).UseTheme(...)` and bridged SSR→client.
 
 **Switching light/dark at run time is a SERVICE**: `IThemeController` (`Mode` + `Apply`) is taken through a constructor like any capability, and the component never learns which target answered. The native runner repaints the window against the other palette, the browser flips one `color-scheme` declaration (the whole web palette is authored as `light-dark()` pairs, so the swap costs no re-render). `ITextClipboard` is offered the same way for a page's own Copy button. Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3: `MaterialTheme.Instance` baseline or `FromSeed(color)` dynamic color via a CAM16/HCT port validated against Google's values). Shape is theme-driven; the same component tree rebrands with one line.
+
+## The document is the theme's
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->
+
+The theme draws the page around the components as well as the components: its surface, its text,
+its face, the selection, the placeholder of every field and the scrollbars. An app writes no CSS for
+any of them.
+
+| Slot | What it draws | Default |
+| --- | --- | --- |
+| `Background`, `TextPrimary` | the document's surface and its text | the theme's own |
+| `TextFamily` | the face of every text that names none | null: the platform's own |
+| `Selection` | the wash behind selected text, the code editor's included | `FocusRing` at 28% |
+| `OnSelection` | the selected text's colour | null: the text keeps its own |
+| `Placeholder` | an empty field's placeholder | `TextMuted` |
+| `ScrollbarThumb`, `ScrollbarTrack` | the page's scrollbars, and a table's | `TextMuted` at 55%, `SurfaceSubtle` |
+
+Each default is the value the SDK drew with before it was the theme's, so a theme that sets none
+draws as it did. A brand sets the ones it has an opinion on:
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public string? TextFamily => "Atkinson Hyperlegible Next";
+    public ColorToken Selection => new(new Color(0x1B, 0x5E, 0x4B, 255));
+    public ColorToken? OnSelection => new(Color.White);
+    // …the rest delegates to inner
+}
+```
+
+On the web every page carries the theme's stylesheet (Photon's when the app chose none), and it comes
+before the app's own CSS, so a rule an app adds with `AddStyles` wins every tie with the SDK's (see
+[ServerIntegration](ServerIntegration#htmlshelloptions)). Photon clears its window to `Background`,
+sets text in `TextFamily`, and draws a field's placeholder, a table's scrollbars and the code editor's
+selection from the same slots.
 
 ## Naming a typeface
 
@@ -89,22 +125,28 @@ A theme names the faces it sets text in. Before this the vocabulary had no face 
 target rendered the system's, so a design drawn against a brand typeface could not be built — nothing
 failed and nothing warned, the app simply came out in a different typeface.
 
-Two properties, because they answer different questions. `TypeStyle.Family` is per ROLE, so a theme
-can set headings in one face and body in another. `IAppTheme.MonoFamily` is the CODE face, and it has
-to be separate: `Mono` is a per-NODE property — a branch name is monospaced and the word beside it is
-not, both `TypeRole.Caption` — so a role can never tell you which text wanted the other face.
+Three properties, because they answer different questions. `TypeStyle.Family` is per ROLE, so a
+theme can set headings in one face and body in another. `IAppTheme.TextFamily` is the face of every
+text whose role names none, and the document's face on the web. `IAppTheme.MonoFamily` is the CODE
+face, and it has to be separate: `Mono` is a per-NODE property — a branch name is monospaced and the
+word beside it is not, both `TypeRole.Caption` — so a role can never tell you which text wanted the
+other face.
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public TypeStyle Type(TypeRole role) => inner.Type(role) with { Family = "IBM Plex Sans" };
+    public string? TextFamily => "IBM Plex Sans";
     public string? MonoFamily => "JetBrains Mono";
+    public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
+        ? inner.Type(role) with { Family = "Newsreader" }
+        : inner.Type(role);
     // …the rest delegates to inner
 }
 ```
 
 A `Text` may also name one for itself, and specificity wins the way it does everywhere else here: a
-style that NAMES a family keeps it, and only an unnamed monospaced style takes the theme's code face.
+style that NAMES a family keeps it, and an unnamed style takes the theme's face, the code face when it
+is monospaced and the text face otherwise. A field's text takes it the same way.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // takes MonoFamily

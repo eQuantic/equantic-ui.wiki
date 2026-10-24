@@ -152,6 +152,8 @@ editor.Type('(');                 // fecha sozinho, o cursor cai dentro
 editor.InsertNewLine();           // herda a indentação, abre um bloco, solta a chave de fechamento
 editor.Indent();                  // cursor → próxima parada de tabulação; seleção → todas as linhas
 editor.ToggleLineComment();       // ⌘/ adiciona, ou remove quando todas as linhas já são comentário
+editor.JoinLines();               // ⌃J: a linha seguinte se junta, sem a indentação dela
+editor.MoveLines(CodeDirection.Backward);
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -170,6 +172,19 @@ editor.Apply(range, "renamed");   // um refactor: desfaz como qualquer coisa dig
   remove um passo inteiro; Tab vai para a **próxima parada**, não um número fixo de espaços.
 - **Uma seleção sobrevive à própria edição**: Tab, `⇧`Tab e `⌘/` deixam selecionadas as linhas que
   indentaram ou comentaram, então apertar de novo faz a mesma coisa de novo.
+- **Linhas** (*Desde 0.2.0-preview.66*): ⌥↑ e ⌥↓ movem as linhas que a seleção ocupa para além da
+  linha ao lado, com a seleção junto; ⇧⌥↑ e ⇧⌥↓ copiam essas linhas acima ou abaixo delas mesmas;
+  ⇧⌘K apaga as linhas; ⌘↩ e ⇧⌘↩ abrem uma linha abaixo ou acima da linha do cursor, de qualquer ponto
+  dela, indentada como o Enter indenta. ⌃J junta as linhas, ou a linha do cursor com a seguinte, como o
+  VS Code junta: os espaços e tabs do início da linha seguinte somem, e um espaço une as duas, a não
+  ser que a primeira esteja vazia ou já termine em espaço ou tab, que viram esse único espaço (um
+  espaço não separável é texto). As ordenações,
+  `CodeCommand.SortLinesAscending` e `SortLinesDescending`, não têm tecla, como no VS Code, e rodam de
+  um menu ou de uma paleta por `Execute`: ordenam sem distinguir maiúsculas de minúsculas, depois por
+  unidade de código, igual nos dois alvos, o que a ordenação de uma cultura não seria. Cada operação é
+  um passo de desfazer, e desfazer e refazer trazem a seleção de volta com as linhas. Uma seleção que
+  termina na coluna 0 não inclui essa linha, a regra que o Tab e o ⌘/ seguem, e uma junção inclui,
+  como a do VS Code.
 - **Movimento**: uma sequência de ↓ por linhas irregulares lembra a coluna de onde começou; os passos
   por palavra param onde um leitor pararia; um → simples colapsa a seleção na borda dela.
 - **Desfazer**: uma sequência de digitação é **um** passo; mover o cursor termina a sequência; digitar
@@ -559,7 +574,8 @@ new CodeEditor(source, "csharp")
 - **As teclas.** Com mais de uma assinatura, ↓ e ↑ percorrem as assinaturas, dando a volta nas pontas,
   e ⌥↓ e ⌥↑ (Alt+↓, Alt+↑) fazem o mesmo ao lado de uma lista de completion, que fica com as setas simples enquanto listar mais de uma
   entrada, como a do VS Code. A escolha vale enquanto a chamada tiver o mesmo número de assinaturas. Com uma assinatura
-  só, ou enquanto um cartão esconde o painel, as setas movem o cursor. Escape fecha o painel, depois de
+  só, ou enquanto um cartão esconde o painel, as setas movem o cursor e ⌥↑ e ⌥↓ as linhas
+  (*Desde 0.2.0-preview.66*). Escape fecha o painel, depois de
   uma lista e de um cartão, que ele fecha primeiro, levando junto uma lista pedida que ainda não
   apareceu, e o Tab continua indentando. O teclado saindo, outro documento e os provedores sendo retirados também o fecham.
 - **Onde ele fica.** Acima da linha do cursor, com a borda esquerda no cursor, e abaixo da linha quando
@@ -708,6 +724,8 @@ uma palavra.
 | desfazer / refazer | `⌘Z` / `⇧⌘Z`, e `⌘Y` | Ctrl+Z / Ctrl+Shift+Z, e Ctrl+Y |
 | selecionar tudo, copiar, recortar, colar | `⌘A` `⌘C` `⌘X` `⌘V`; uma cópia sem nada selecionado leva a linha | Ctrl+A, C, X, V, igual |
 | comentário | `⌘/` alterna comentários de linha (nada numa linguagem que não tem) | Ctrl+/ |
+| linhas | `⌥↑` `⌥↓` movem as linhas, `⇧⌥↑` `⇧⌥↓` copiam, `⇧⌘K` apaga, `⌃J` junta (`⌘J` também: o navegador informa o Ctrl como a tecla de comando) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K; nenhuma tecla de juntar, como no VS Code |
+| uma linha nova, onde quer que o cursor esteja | `⌘↩` abaixo da linha dele, `⇧⌘↩` acima | Ctrl+Enter, Ctrl+Shift+Enter |
 | Escape | libera o Tab (abaixo) | igual |
 
 **Teclas são comandos, e o keymap é dado** (*Desde 0.2.0-preview.66*). Cada tecla executa um
@@ -1166,11 +1184,12 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | Problemas: reportados e consultados, levados pelas edições, ondas, pontos e marcas na calha, F8 (`CodeDiagnostics`) | ✅ desde 0.2.0-preview.65 |
 | O cartão que explica o código: um ponteiro em repouso, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ desde 0.2.0-preview.65 |
 | Ajuda de assinatura: o painel sobre uma chamada, as sobrecargas, o argumento em que o cursor está (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.66 |
+| Operações de linha: mover, copiar, apagar, juntar, ordenar, uma linha nova acima e abaixo | ✅ desde 0.2.0-preview.66 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
 comportamento acima é afirmado lá, que também é o melhor lugar para ler o que o editor promete.
 
 ---

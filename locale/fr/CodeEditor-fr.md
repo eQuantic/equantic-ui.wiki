@@ -157,6 +157,8 @@ editor.Type('(');                 // se referme, le caret atterrit dedans
 editor.InsertNewLine();           // hérite de l'indentation, ouvre un bloc, pose l'accolade fermante
 editor.Indent();                  // caret → prochain taquet ; sélection → chaque ligne
 editor.ToggleLineComment();       // ⌘/ ajoute, ou retire quand toutes les lignes le sont déjà
+editor.JoinLines();               // ⌃J : la ligne suivante se joint, sans son indentation
+editor.MoveLines(CodeDirection.Backward);
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -176,6 +178,19 @@ editor.Apply(range, "renamed");   // un refactor : s'annule comme tout ce qui es
   un nombre fixe d'espaces.
 - **Une sélection survit à son édition** : Tab, `⇧`Tab et `⌘/` laissent sélectionnées les lignes
   qu'elles ont indentées ou commentées, donc appuyer de nouveau refait la même chose.
+- **Les lignes** (*Depuis 0.2.0-preview.66*) : ⌥↑ et ⌥↓ déplacent les lignes que prend la sélection
+  au-delà de la ligne voisine, la sélection avec elles ; ⇧⌥↑ et ⇧⌥↓ les copient au-dessus ou
+  au-dessous d'elles-mêmes ; ⇧⌘K les supprime ; ⌘↩ et ⇧⌘↩ ouvrent une ligne au-dessous ou au-dessus
+  de celle du caret, de n'importe où sur elle, indentée comme Entrée indente. ⌃J les joint, ou la
+  ligne du caret avec la suivante, comme VS Code les joint : les espaces et tabulations au début de la
+  ligne suivante s'en vont, et un espace joint les deux sauf si la première est vide ou finit déjà par
+  un espace ou une tabulation, réduits à ce seul espace (une espace insécable est du texte). Les tris,
+  `CodeCommand.SortLinesAscending` et `SortLinesDescending`, n'ont pas de touche, comme dans VS Code, et
+  se lancent d'un menu ou d'une palette par `Execute` : ils ordonnent sans tenir compte de la casse,
+  puis par unité de code, de la même façon sur les deux cibles, ce que la collation d'une culture ne
+  serait pas. Chaque opération est une étape d'annulation, et annuler et
+  refaire ramènent la sélection avec les lignes. Une sélection qui finit à la colonne 0 ne prend pas
+  cette ligne, la règle que suivent Tab et ⌘/, et une jonction la prend, comme celle de VS Code.
 - **Le déplacement** : une suite de ↓ à travers des lignes inégales se souvient de la colonne d'où
   elle est partie ; les pas de mot s'arrêtent là où un lecteur s'arrêterait ; un → simple réduit une
   sélection à son bord.
@@ -583,7 +598,8 @@ new CodeEditor(source, "csharp")
 - **Les touches.** Avec plus d'une signature, ↓ et ↑ les parcourent, en faisant le tour aux extrémités,
   et ⌥↓ et ⌥↑ (Alt+↓, Alt+↑) font de même à côté d'une liste de complétion, qui garde les flèches seules tant qu'elle liste plus d'une
   entrée, comme celle de VS Code. Le choix tient tant que l'appel garde autant de signatures. Avec une seule signature, ou
-  tant qu'une carte cache le panneau, les flèches déplacent le caret. Échap ferme le panneau, après
+  tant qu'une carte cache le panneau, les flèches déplacent le caret et ⌥↑ et ⌥↓ les lignes
+  (*Depuis 0.2.0-preview.66*). Échap ferme le panneau, après
   une liste et une carte, qu'il ferme d'abord, emportant une liste demandée qui ne s'affiche pas encore,
   et Tab indente toujours. Le clavier qui s'en va, un autre document et les fournisseurs retirés le ferment aussi.
 - **Où il se place.** Au-dessus de la ligne du caret, son bord gauche sur le caret, et sous la ligne
@@ -734,6 +750,8 @@ Linux au début de la ligne chaque fois qu'ils voulaient enjamber un mot.
 | annuler / refaire | `⌘Z` / `⇧⌘Z`, et `⌘Y` | Ctrl+Z / Ctrl+Shift+Z, et Ctrl+Y |
 | tout sélectionner, copier, couper, coller | `⌘A` `⌘C` `⌘X` `⌘V` ; une copie sans rien de sélectionné prend la ligne | Ctrl+A, C, X, V, la même |
 | commenter | `⌘/` bascule les commentaires de ligne (rien dans un langage qui n'en a pas) | Ctrl+/ |
+| lignes | `⌥↑` `⌥↓` les déplacent, `⇧⌥↑` `⇧⌥↓` les copient, `⇧⌘K` les supprime, `⌃J` les joint (`⌘J` aussi : un navigateur signale Ctrl comme la touche de commande) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K ; aucune touche pour joindre, comme dans VS Code |
+| une nouvelle ligne, où que soit le caret | `⌘↩` sous sa ligne, `⇧⌘↩` au-dessus | Ctrl+Entrée, Ctrl+Shift+Entrée |
 | Échap | relâche Tab (plus bas) | la même |
 
 **Les touches sont des commandes, et la carte de touches est une donnée** (*Depuis 0.2.0-preview.66*).
@@ -1207,11 +1225,12 @@ aussi.
 | Les problèmes : signalés et demandés, emportés par les éditions, ondes, points et marques dans la gouttière, F8 (`CodeDiagnostics`) | ✅ depuis 0.2.0-preview.65 |
 | La carte qui explique le code : un pointeur au repos, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ depuis 0.2.0-preview.65 |
 | L'aide à la signature : le panneau au-dessus d'un appel, ses surcharges, l'argument où se trouve le caret (`CodeSignatureHelpSession`) | ✅ depuis 0.2.0-preview.66 |
+| Les opérations sur les lignes : déplacer, copier, supprimer, joindre, trier, une nouvelle ligne au-dessus et au-dessous | ✅ depuis 0.2.0-preview.66 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
 Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
 l'éditeur promet.
 

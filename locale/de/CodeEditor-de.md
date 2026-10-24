@@ -158,6 +158,8 @@ editor.Type('(');                 // schließt sich selbst, das Caret landet dar
 editor.InsertNewLine();           // erbt die Einrückung, öffnet einen Block, setzt die schließende Klammer ab
 editor.Indent();                  // Caret → nächster Tabstopp; Auswahl → jede Zeile
 editor.ToggleLineComment();       // ⌘/ fügt hinzu, oder entfernt, wenn alle Zeilen es schon sind
+editor.JoinLines();               // ⌃J: die nächste Zeile kommt dazu, ohne ihre Einrückung
+editor.MoveLines(CodeDirection.Backward);
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -177,6 +179,20 @@ editor.Apply(range, "renamed");   // ein Refactor: macht sich rückgängig wie a
   **nächsten Stopp**, nicht zu einer festen Zahl von Leerzeichen.
 - **Eine Auswahl überlebt ihre Bearbeitung**: Tab, `⇧`Tab und `⌘/` lassen die Zeilen, die sie
   eingerückt oder kommentiert haben, ausgewählt, also tut ein weiteres Drücken dasselbe noch einmal.
+- **Zeilen** (*Seit 0.2.0-preview.66*): ⌥↑ und ⌥↓ verschieben die Zeilen, die die Auswahl nimmt, an
+  der Zeile daneben vorbei, die Auswahl mit ihnen; ⇧⌥↑ und ⇧⌥↓ kopieren sie über oder unter sich
+  selbst; ⇧⌘K löscht sie; ⌘↩ und ⇧⌘↩ öffnen eine Zeile unter oder über der des Carets, von überall
+  auf ihr, eingerückt, wie Enter einrückt. ⌃J verbindet sie, oder die Zeile des Carets mit der
+  nächsten, wie VS Code verbindet: die Leerzeichen und Tabs am Anfang der nächsten Zeile fallen weg,
+  und ein Leerzeichen verbindet die beiden, außer die erste ist leer oder endet schon auf einem
+  Leerzeichen oder Tab, die zu diesem einen Leerzeichen zusammenfallen (ein geschütztes Leerzeichen ist
+  Text). Die Sortierungen, `CodeCommand.SortLinesAscending` und
+  `SortLinesDescending`, haben keine Taste, wie in VS Code, und laufen aus einem Menü oder einer
+  Palette über `Execute`: sie ordnen ohne Rücksicht auf Groß- und Kleinschreibung, dann nach
+  Codeeinheit, auf beiden Zielen gleich, was die Sortierfolge einer Kultur nicht wäre. Jede Operation
+  ist ein Rückgängig-Schritt, und Rückgängig und Wiederholen bringen die Auswahl mit den Zeilen
+  zurück. Eine Auswahl, die in Spalte 0 endet, nimmt diese Zeile nicht, die Regel, der Tab und ⌘/
+  folgen, und ein Verbinden nimmt sie, wie das von VS Code.
 - **Bewegung**: eine Folge von ↓ durch ungleiche Zeilen erinnert sich an die Spalte, von der sie
   ausging; Wortschritte halten dort, wo ein Leser halten würde; ein schlichtes → fällt eine Auswahl
   auf ihren Rand zusammen.
@@ -590,7 +606,8 @@ new CodeEditor(source, "csharp")
   und ⌥↑ (Alt+↓, Alt+↑) tun es neben einer Vervollständigungsliste, die die bloßen Pfeile behält, solange sie mehr als
   einen Eintrag listet, wie die von VS Code. Die
   Wahl hält, solange der Aufruf ebenso viele Signaturen hat. Bei einer Signatur, oder solange eine
-  Karte das Feld verdeckt, bewegen die Pfeile das Caret. Escape schließt das Feld, nach einer Liste und
+  Karte das Feld verdeckt, bewegen die Pfeile das Caret und ⌥↑ und ⌥↓ die Zeilen
+  (*Seit 0.2.0-preview.66*). Escape schließt das Feld, nach einer Liste und
   einer Karte, die es zuerst schließt, nimmt eine erbetene, noch nicht gezeigte Liste mit, und Tab rückt
   weiter ein. Die Tastatur, die geht, ein
   anderes Dokument und entfernte Anbieter schließen es ebenfalls.
@@ -743,6 +760,8 @@ springen, wenn sie ein Wort überschreiten wollten.
 | rückgängig / wiederholen | `⌘Z` / `⇧⌘Z`, und `⌘Y` | Strg+Z / Strg+Umschalt+Z, und Strg+Y |
 | alles auswählen, kopieren, ausschneiden, einfügen | `⌘A` `⌘C` `⌘X` `⌘V`; ein Kopieren ohne Auswahl nimmt die Zeile | Strg+A, C, X, V, dasselbe |
 | kommentieren | `⌘/` schaltet Zeilenkommentare um (nichts in einer Sprache, die keine hat) | Strg+/ |
+| Zeilen | `⌥↑` `⌥↓` verschieben sie, `⇧⌥↑` `⇧⌥↓` kopieren sie, `⇧⌘K` löscht sie, `⌃J` verbindet sie (`⌘J` auch: ein Browser meldet Strg als die Befehlstaste) | Alt+↑ ↓, Umschalt+Alt+↑ ↓, Strg+Umschalt+K; keine Taste zum Verbinden, wie in VS Code |
+| eine neue Zeile, wo immer das Caret steht | `⌘↩` unter seiner Zeile, `⇧⌘↩` darüber | Strg+Enter, Strg+Umschalt+Enter |
 | Escape | gibt Tab frei (unten) | dasselbe |
 
 **Tasten sind Befehle, und die Tastenkarte ist Daten** (*Seit 0.2.0-preview.66*). Jede Taste führt
@@ -1222,11 +1241,12 @@ Web-Pfad ausgeübt.
 | Die Probleme: gemeldet und erfragt, durch Bearbeitungen getragen, Wellen, Punkte und Marken in der Randspalte, F8 (`CodeDiagnostics`) | ✅ seit 0.2.0-preview.65 |
 | Die Karte, die den Code erklärt: ein ruhender Zeiger, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ seit 0.2.0-preview.65 |
 | Signaturhilfe: das Feld über einem Aufruf, seine Überladungen, das Argument, auf dem das Caret steht (`CodeSignatureHelpSession`) | ✅ seit 0.2.0-preview.66 |
+| Zeilenoperationen: verschieben, kopieren, löschen, verbinden, sortieren, eine neue Zeile darüber und darunter | ✅ seit 0.2.0-preview.66 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
 Jedes Verhalten von oben wird dort behauptet, und das ist auch der beste Ort, um zu lesen, was der
 Editor verspricht.
 

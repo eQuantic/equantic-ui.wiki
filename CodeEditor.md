@@ -151,6 +151,8 @@ editor.Type('(');                 // auto-closes, caret lands inside
 editor.InsertNewLine();           // inherits indentation, opens a block, drops the closing brace
 editor.Indent();                  // caret → next tab stop; selection → every line
 editor.ToggleLineComment();       // ⌘/ adds, or removes when all lines already are
+editor.JoinLines();               // ⌃J: the next line joins, its indentation gone
+editor.MoveLines(CodeDirection.Backward);
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -170,6 +172,17 @@ editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
   spaces.
 - **A selection survives its edit**: Tab, `⇧`Tab and `⌘/` leave the lines they indented or
   commented selected, so pressing again does the same again.
+- **Lines** (*Since 0.2.0-preview.66*): ⌥↑ and ⌥↓ move the lines the selection takes past the line
+  beside them, the selection with them; ⇧⌥↑ and ⇧⌥↓ copy them above or below themselves; ⇧⌘K deletes
+  them; ⌘↩ and ⇧⌘↩ open a line below or above the caret's from anywhere on it, indented as Enter
+  indents. ⌃J joins them, or the caret's line with the next, as VS Code joins: the next line's leading
+  spaces and tabs go, and one space joins the two unless the first is empty or already ends in a space
+  or a tab, which collapse to that one space (a no-break space is text). The sorts,
+  `CodeCommand.SortLinesAscending` and `SortLinesDescending`, have no key, as in VS Code, and run from
+  a menu or a palette through `Execute`: they order case aside, then by code unit, the same on both
+  targets, where a culture's collation would not be. Each operation is one undo step, and undo and
+  redo bring the selection back with the lines. A selection that ends at column 0 does not take that
+  line, the rule Tab and ⌘/ follow, and a join takes it, as VS Code's does.
 - **Movement**: a run of ↓ through ragged lines remembers the column it started from; word steps
   stop where a reader would; a plain → collapses a selection to its edge.
 - **Undo**: a run of typing is **one** step; moving the caret ends the run; typing over a
@@ -551,7 +564,8 @@ new CodeEditor(source, "csharp")
   (Alt+↓, Alt+↑) do so beside a completion list, which keeps the plain arrows while it lists more than one entry, as VS
   Code's does. The choice holds while
   the call keeps as many signatures. With one signature, or while a card hides the panel, the arrows
-  move the caret. Escape closes the panel, after a list and a card, which it closes first, a list asked for
+  move the caret and ⌥↑ and ⌥↓ the lines (*Since 0.2.0-preview.66*). Escape closes the panel, after a
+  list and a card, which it closes first, a list asked for
   and not yet showing going with it, and Tab still indents. The keyboard leaving, another document and the providers being taken out close it too.
 - **Where it stands.** Above the caret's line, its left edge at the caret, and below the line when the
   view has no room above. With a completion list showing it takes the other side of the line, so both
@@ -697,6 +711,8 @@ Windows and Linux users jumping to the start of the line every time they meant t
 | undo / redo | `⌘Z` / `⇧⌘Z`, and `⌘Y` | Ctrl+Z / Ctrl+Shift+Z, and Ctrl+Y |
 | select all, copy, cut, paste | `⌘A` `⌘C` `⌘X` `⌘V`; a copy with nothing selected takes the line | Ctrl+A, C, X, V, the same |
 | comment | `⌘/` toggles line comments (nothing in a language that has none) | Ctrl+/ |
+| lines | `⌥↑` `⌥↓` move them, `⇧⌥↑` `⇧⌥↓` copy them, `⇧⌘K` deletes them, `⌃J` joins them (`⌘J` too: a browser reports Ctrl as the command key) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K; no join key, as in VS Code |
+| a new line, wherever the caret stands | `⌘↩` below its line, `⇧⌘↩` above | Ctrl+Enter, Ctrl+Shift+Enter |
 | Escape | releases Tab (below) | the same |
 
 **Keys are commands, and the keymap is data** (*Since 0.2.0-preview.66*). Every key runs a
@@ -1145,11 +1161,12 @@ behaviour the native host asserts is exercised on the web path too.
 | Problems: reported and asked for, carried through edits, waves, dots and gutter marks, F8 (`CodeDiagnostics`) | ✅ since 0.2.0-preview.65 |
 | The card that explains the code: a pointer at rest, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ since 0.2.0-preview.65 |
 | Signature help: the panel over a call, its overloads, the argument the caret is on (`CodeSignatureHelpSession`) | ✅ since 0.2.0-preview.66 |
+| Line operations: move, copy, delete, join, sort, a new line above and below | ✅ since 0.2.0-preview.66 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

@@ -699,6 +699,35 @@ Windows and Linux users jumping to the start of the line every time they meant t
 | comment | `⌘/` toggles line comments (nothing in a language that has none) | Ctrl+/ |
 | Escape | releases Tab (below) | the same |
 
+**Keys are commands, and the keymap is data** (*Since 0.2.0-preview.66*). Every key runs a
+`CodeCommand`, and `CodeKeymap.Defaults(convention)` is the table above, a `CodeKeyBinding` from a
+`KeyChord` to a command, one table for each tradition. A chord names its modifiers exactly: ⌥← steps
+over a word on a Mac, and ⌃⌥⇧← is nobody's, so a chord the table does not name is the host's. One
+chord may name several commands, tried in order until one runs: ↓ is the completion list's next entry
+while a list shows, then the signature panel's next overload, then a line down.
+
+**Commands, and keys of your own.** `CodeEditorController.Execute(command)` runs a command with no key,
+as a menu or a palette does, and answers whether it did anything, and `CanExecute` says whether it would, so a menu can grey an item out. A command that finds nothing to
+do answers false, and the next command its chord names runs. An app puts its own bindings over the defaults with
+`CodeEditor.KeyBindings` (or the controller's `KeyBindings`): a chord it binds is its own, and binding one to `CodeCommand.None` gives it back to the host, the default chords that start on it
+with it. Its
+bindings come before every default, the first halves of its chords of two keys too, so an app's chord
+that starts on ⌘A starts there though the defaults select all on ⌘A. A binding of two keys names the
+chord that comes first, as ⌘K ⌘I does, waits for its second half only while its command could run, and
+the key that completes it is the editor's even when the command finds nothing to do.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    KeyBindings =
+    [
+        new CodeKeyBinding(KeyChord.Command("d"), CodeCommand.SelectAll),
+        new CodeKeyBinding(KeyChord.Command("a"), CodeCommand.None),   // ⌘A is the page's again
+        new CodeKeyBinding(KeyChord.Command("u"), CodeCommand.ToggleLineComment) { First = KeyChord.Command("k") },
+    ],
+}
+```
+
 **Tab is the editor's, and Escape gives it back.** An editor takes Tab, which is the point, and a
 keyboard user must still be able to leave it. Escape releases the trap, so the next Tab moves focus
 on instead of indenting, and any other key sets it again. Escape itself is left unclaimed, so it
@@ -713,7 +742,11 @@ events), so text arrives as a string and goes to `HandleText`, where auto-closin
 step-over-the-closer rule live. An input method's composition is IN the document while it is being
 built, underlined in the code's own ink, and commits as one edit; cancelling it leaves the document
 as it was. The clipboard is the platform's too: on the web the copy keys are left to the browser's
-own copy, cut and paste events, which carry the text, so a paste from another application lands.
+own copy, cut and paste events, which carry the text, so a paste from another application lands. Copy and Cut write through the browser's own copy event, which
+the key fires, on whatever key they are bound to, as VS Code's do, and a cut deletes only what reached
+the clipboard. A Paste bound to a key the browser does not paste on finds nothing to read, since a page
+reads the clipboard only in a paste event
+([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### Geometry is arithmetic
 
@@ -1095,6 +1128,7 @@ behaviour the native host asserts is exercised on the web path too.
 | `MeasureText` / `MonoAdvance` on the context (both targets) | ✅ |
 | `CodeEditor` component (caret, selection, keyboard, mouse) | ✅ |
 | `CodeKeymap`, one key mapping both targets call | ✅ |
+| Keys are commands: `CodeCommand`, the tables of both conventions, an app's own bindings (`CodeEditor.KeyBindings`) | ✅ since 0.2.0-preview.66 |
 | The web surface, driven by its own spec (`code-editor.spec.ts`) | ✅ |
 | Find (⌘F), bracket matching, ranged decorations | ✅ |
 | Virtualization: a window over the lines, both numbers from layout | ✅ |
@@ -1115,7 +1149,7 @@ behaviour the native host asserts is exercised on the web path too.
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

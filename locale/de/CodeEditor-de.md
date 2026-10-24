@@ -745,6 +745,37 @@ springen, wenn sie ein Wort überschreiten wollten.
 | kommentieren | `⌘/` schaltet Zeilenkommentare um (nichts in einer Sprache, die keine hat) | Strg+/ |
 | Escape | gibt Tab frei (unten) | dasselbe |
 
+**Tasten sind Befehle, und die Tastenkarte ist Daten** (*Seit 0.2.0-preview.66*). Jede Taste führt
+einen `CodeCommand` aus, und `CodeKeymap.Defaults(convention)` ist die Tabelle oben, ein
+`CodeKeyBinding` von einem `KeyChord` zu einem Befehl, eine Tabelle für jede Tradition. Ein Akkord
+nennt seine Modifikatoren genau: ⌥← springt auf einem Mac über ein Wort, und ⌃⌥⇧← gehört niemandem,
+also gehört ein Akkord, den die Tabelle nicht nennt, dem Host. Ein Akkord kann mehrere Befehle nennen,
+der Reihe nach versucht, bis einer läuft: ↓ ist der nächste Eintrag der Vervollständigungsliste,
+solange eine Liste sich zeigt, dann die nächste Überladung des Signaturfelds, dann eine Zeile tiefer.
+
+**Befehle, und eigene Tasten.** `CodeEditorController.Execute(command)` führt einen Befehl ohne Taste
+aus, wie es ein Menü oder eine Palette tut, und antwortet, ob er etwas getan hat, und `CanExecute` sagt, ob er es täte, damit ein Menü einen Eintrag ausgrauen kann. Ein Befehl,
+der nichts zu tun findet, antwortet false, und der nächste Befehl, den sein Akkord nennt, läuft. Eine App legt ihre eigenen
+Tastenbelegungen über die Vorgaben mit `CodeEditor.KeyBindings` (oder dem `KeyBindings` des
+Controllers): ein Akkord, den sie belegt, gehört ihr allein, und einen an `CodeCommand.None` zu binden, gibt ihn dem Host zurück, zusammen mit den
+vorgegebenen Akkorden, die auf ihm beginnen. Ihre Belegungen kommen vor jeder Vorgabe, auch die ersten Hälften ihrer
+Akkorde aus zwei Tasten, also beginnt ein Akkord der App, der auf ⌘A beginnt, dort, obwohl die Vorgaben
+auf ⌘A alles auswählen. Eine Belegung aus zwei Tasten nennt den Akkord, der zuerst kommt, wie ⌘K ⌘I,
+wartet auf ihre zweite Hälfte nur, solange ihr Befehl laufen könnte, und die Taste, die sie vollendet,
+gehört dem Editor, auch wenn der Befehl nichts zu tun findet.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    KeyBindings =
+    [
+        new CodeKeyBinding(KeyChord.Command("d"), CodeCommand.SelectAll),
+        new CodeKeyBinding(KeyChord.Command("a"), CodeCommand.None),   // ⌘A is the page's again
+        new CodeKeyBinding(KeyChord.Command("u"), CodeCommand.ToggleLineComment) { First = KeyChord.Command("k") },
+    ],
+}
+```
+
 **Tab gehört dem Editor, und Escape gibt es zurück.** Ein Editor nimmt Tab, das ist der Sinn, und ein
 Tastaturnutzer muss ihn dennoch verlassen können. Escape löst die Falle, also bewegt das nächste Tab
 den Fokus weiter, statt einzurücken, und jede andere Taste spannt sie wieder. Escape selbst bleibt
@@ -761,8 +792,11 @@ schließenden Paare und die Regel zum Überschreiten der schließenden leben. Di
 Eingabemethode ist IM Dokument, während sie gebaut wird, in der eigenen Tinte des Codes
 unterstrichen, und bestätigt sich als eine Bearbeitung; sie abzubrechen lässt das Dokument, wie es
 war. Die Zwischenablage ist ebenfalls die der Plattform: im Web bleiben die Kopiertasten den eigenen
-Kopier-, Ausschneide- und Einfügeereignissen des Browsers, die den Text tragen, also landet ein
-Einfügen aus einer anderen Anwendung.
+Kopier-, Ausschneide- und Einfügeereignissen des Browsers, die den Text tragen, also landet ein Einfügen aus einer anderen Anwendung. Copy und Cut schreiben über das eigene Kopierereignis des
+Browsers, das die Taste auslöst, auf welcher Taste sie auch liegen, wie die von VS Code, und ein
+Ausschneiden löscht nur, was die Zwischenablage erreicht hat. Ein Paste auf einer Taste, auf der der
+Browser nicht einfügt, findet nichts zu lesen, da eine Seite die Zwischenablage nur in einem
+Einfügeereignis liest ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### Geometrie ist Arithmetik
 
@@ -1171,6 +1205,7 @@ Web-Pfad ausgeübt.
 | `MeasureText` / `MonoAdvance` am Kontext (beide Ziele) | ✅ |
 | `CodeEditor`-Komponente (Caret, Auswahl, Tastatur, Maus) | ✅ |
 | `CodeKeymap`, eine Tastenabbildung, die beide Ziele aufrufen | ✅ |
+| Tasten sind Befehle: `CodeCommand`, die Tabellen beider Konventionen, die eigenen Belegungen einer App (`CodeEditor.KeyBindings`) | ✅ seit 0.2.0-preview.66 |
 | Die Web-Oberfläche, von ihrer eigenen Spec getrieben (`code-editor.spec.ts`) | ✅ |
 | Suchen (⌘F), Klammernzuordnung, Dekorationen über Bereiche | ✅ |
 | Virtualisierung: ein Fenster über den Zeilen, beide Zahlen aus dem Layout | ✅ |
@@ -1191,7 +1226,7 @@ Web-Pfad ausgeübt.
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
 Jedes Verhalten von oben wird dort behauptet, und das ist auch der beste Ort, um zu lesen, was der
 Editor verspricht.
 

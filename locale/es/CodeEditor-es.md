@@ -725,6 +725,37 @@ que querían pasar por encima de una palabra.
 | comentar | `⌘/` alterna comentarios de línea (nada en un lenguaje que no tiene) | Ctrl+/ |
 | Escape | libera Tab (abajo) | lo mismo |
 
+**Las teclas son comandos, y el keymap es dato** (*Desde 0.2.0-preview.66*). Cada tecla ejecuta un
+`CodeCommand`, y `CodeKeymap.Defaults(convention)` es la tabla de arriba, un `CodeKeyBinding` de un
+`KeyChord` a un comando, una tabla para cada tradición. Un acorde nombra sus modificadores
+exactamente: ⌥← salta una palabra en un Mac, y ⌃⌥⇧← no es de nadie, así que un acorde que la tabla no
+nombra es del host. Un acorde puede nombrar varios comandos, probados en orden hasta que uno se
+ejecuta: ↓ es la siguiente entrada de la lista de completación mientras se muestra una lista, después
+la siguiente sobrecarga del panel de firma, después una línea abajo.
+
+**Comandos, y teclas propias.** `CodeEditorController.Execute(command)` ejecuta un comando sin tecla,
+como lo hace un menú o una paleta, y responde si hizo algo, y `CanExecute` dice si lo haría, para que un menú pueda deshabilitar un elemento. Un comando que
+no encuentra nada que hacer responde false, y se ejecuta el siguiente comando que nombra su acorde. Una app pone sus propios atajos sobre los predeterminados con
+`CodeEditor.KeyBindings` (o el `KeyBindings` del controlador): un acorde que enlaza es suyo, y enlazar uno a `CodeCommand.None` lo devuelve al host, junto con los acordes predeterminados que
+empiezan en él. Sus atajos
+van antes que cualquier predeterminado, también las primeras mitades de sus acordes de dos teclas, así
+que un acorde de la app que empieza en ⌘A empieza ahí aunque los predeterminados seleccionen todo en ⌘A.
+Un atajo de dos teclas nombra el acorde que va antes, como ⌘K ⌘I, espera su segunda mitad solo mientras
+su comando podría ejecutarse, y la tecla que lo completa es del editor aunque el comando no encuentre
+nada que hacer.
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    KeyBindings =
+    [
+        new CodeKeyBinding(KeyChord.Command("d"), CodeCommand.SelectAll),
+        new CodeKeyBinding(KeyChord.Command("a"), CodeCommand.None),   // ⌘A is the page's again
+        new CodeKeyBinding(KeyChord.Command("u"), CodeCommand.ToggleLineComment) { First = KeyChord.Command("k") },
+    ],
+}
+```
+
 **Tab es del editor, y Escape lo devuelve.** Un editor toma Tab, que es el punto, y un usuario de
 teclado tiene que seguir pudiendo salir de él. Escape libera la trampa, así que el siguiente Tab mueve
 el foco en vez de indentar, y cualquier otra tecla la vuelve a poner. Escape mismo se deja sin
@@ -741,7 +772,11 @@ que se autocierran y la regla de pasar por encima del cierre. La composición de
 está EN el documento mientras se construye, subrayada en la tinta propia del código, y se confirma
 como una sola edición; cancelarla deja el documento como estaba. El portapapeles también es de la
 plataforma: en la web las teclas de copiar se dejan a los eventos propios de copiar, cortar y pegar
-del navegador, que llevan el texto, así que un pegado desde otra aplicación aterriza.
+del navegador, que llevan el texto, así que un pegado desde otra aplicación aterriza. Copy y Cut escriben por el propio evento de copiar del
+navegador, que la tecla dispara, en cualquier tecla a la que estén enlazados, como los de VS Code, y un
+corte borra solo lo que llegó al portapapeles. Un Paste enlazado a una tecla en la que el navegador no
+pega no encuentra nada que leer, ya que una página lee el portapapeles solo en un evento de pegar
+([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### La geometría es aritmética
 
@@ -1142,6 +1177,7 @@ modificador, un evento de input, un pointerdown con coordenadas de cliente. Es l
 | `MeasureText` / `MonoAdvance` en el contexto (los dos destinos) | ✅ |
 | Componente `CodeEditor` (caret, selección, teclado, ratón) | ✅ |
 | `CodeKeymap`, un mapeo de teclas que los dos destinos llaman | ✅ |
+| Las teclas son comandos: `CodeCommand`, las tablas de las dos convenciones, los atajos de la app (`CodeEditor.KeyBindings`) | ✅ desde 0.2.0-preview.66 |
 | La superficie web, manejada por su propia spec (`code-editor.spec.ts`) | ✅ |
 | Buscar (⌘F), emparejado de llaves, decoraciones por rango | ✅ |
 | Virtualización: una ventana sobre las líneas, los dos números desde la maquetación | ✅ |
@@ -1162,7 +1198,7 @@ modificador, un evento de input, un pointerdown con coordenadas de cliente. Es l
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

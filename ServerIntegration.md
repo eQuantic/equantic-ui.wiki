@@ -155,6 +155,10 @@ Individual pages can opt-out:
 public class InteractivePage : StatefulComponent { }
 ```
 
+Until its module mounts, such a page shows the SDK's loading placeholder, centred by the theme's
+stylesheet, and it answers 200: the app's `/500` page answers only for a page whose server render
+broke.
+
 ### WithAssetProvider\<T\>
 
 Explicitly registers an `IComponentAssetProvider<T>` implementation. Useful for providers from external assemblies not covered by `ScanAssembly`.
@@ -342,7 +346,8 @@ like one, so crawlers and monitors learn the truth. What renders with that statu
   ```
 
   A page routed at `"/500"` is registered the same way: in production, when SSR of the requested
-  page fails, that page renders with status 500.
+  page fails, that page renders with status 500. A page marked `DisableSsr` has not failed, and is
+  never answered with it.
 
 - **A styled built-in, otherwise.** The runtime paints a minimal theme-aware not-found page
   (tokens via `var(--eq-color-*)`, OS light/dark fallback when the app selected no theme). The

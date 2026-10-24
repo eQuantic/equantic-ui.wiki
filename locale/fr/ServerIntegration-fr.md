@@ -157,6 +157,10 @@ Des pages individuelles peuvent se retirer :
 public class InteractivePage : StatefulComponent { }
 ```
 
+Jusqu'à ce que son module soit monté, une telle page affiche l'indicateur de chargement du SDK,
+centré par la feuille de style du thème, et répond 200 : la page `/500` de l'app ne répond que pour
+une page dont le rendu serveur a échoué.
+
 ### WithAssetProvider\<T\>
 
 Enregistre explicitement une implémentation d'`IComponentAssetProvider<T>`. Utile pour les fournisseurs d'assemblages externes que `ScanAssembly` ne couvre pas.
@@ -352,7 +356,8 @@ l'air, donc les robots et les moniteurs apprennent la vérité. Ce qui se rend a
   ```
 
   Une page routée sur `"/500"` s'enregistre de la même façon : en production, quand le SSR de la page
-  demandée échoue, cette page se rend avec le statut 500.
+  demandée échoue, cette page se rend avec le statut 500. Une page marquée `DisableSsr` n'a pas
+  échoué, et elle ne répond jamais à sa place.
 
 - **Une page intégrée et stylée, sinon.** Le runtime peint une page de non-trouvé minimale et
   consciente du thème (tokens par `var(--eq-color-*)`, repli clair/sombre de l'OS quand l'app n'a

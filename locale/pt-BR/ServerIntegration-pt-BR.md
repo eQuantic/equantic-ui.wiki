@@ -154,6 +154,10 @@ Páginas individuais podem sair fora:
 public class InteractivePage : StatefulComponent { }
 ```
 
+Até o seu módulo montar, uma página assim mostra o marcador de carregamento do SDK, centrado pela
+folha de estilo do tema, e responde 200: a página `/500` do app só responde por uma página cuja
+renderização no servidor quebrou.
+
 ### WithAssetProvider\<T\>
 
 Registra explicitamente uma implementação de `IComponentAssetProvider<T>`. Útil para provedores de assemblies externos que o `ScanAssembly` não cobre.
@@ -342,7 +346,8 @@ um, para que crawlers e monitores aprendam a verdade. O que renderiza com esse s
   ```
 
   Uma página roteada em `"/500"` é registrada do mesmo jeito: em produção, quando o SSR da página
-  pedida falha, aquela página renderiza com status 500.
+  pedida falha, aquela página renderiza com status 500. Uma página marcada `DisableSsr` não falhou,
+  e nunca é respondida com ela.
 
 - **Uma embutida e estilizada, caso contrário.** O runtime pinta uma página de não encontrado mínima e
   ciente do tema (tokens via `var(--eq-color-*)`, fallback claro/escuro do SO quando o app não

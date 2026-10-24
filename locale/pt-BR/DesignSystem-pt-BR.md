@@ -179,7 +179,7 @@ para nenhum deles.
 | `Background`, `TextPrimary` | a superfície do documento e o seu texto | os do próprio tema |
 | `TextFamily` | a fonte de todo texto que não nomeia nenhuma | null: a da plataforma |
 | `Selection` | o véu por trás do texto selecionado, inclusive o do editor de código | `FocusRing` a 28% |
-| `OnSelection` | a cor do texto selecionado | null: o texto mantém a sua |
+| `OnSelection` | a cor do texto selecionado, o do editor de código incluído | null: o texto mantém a sua |
 | `Placeholder` | o placeholder de um campo vazio | `TextMuted` |
 | `ScrollbarThumb`, `ScrollbarTrack` | as barras de rolagem da página, e as de uma tabela | `TextMuted` a 55%, `SurfaceSubtle` |
 

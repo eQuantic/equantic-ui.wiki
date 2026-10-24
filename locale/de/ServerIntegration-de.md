@@ -157,6 +157,10 @@ Einzelne Seiten können sich herausnehmen:
 public class InteractivePage : StatefulComponent { }
 ```
 
+Bis ihr Modul eingehängt ist, zeigt eine solche Seite den Ladehinweis des SDK, vom Stylesheet des
+Themes zentriert, und antwortet mit 200: die `/500`-Seite der App antwortet nur für eine Seite,
+deren Server-Rendering gescheitert ist.
+
 ### WithAssetProvider\<T\>
 
 Registriert ausdrücklich eine Implementierung von `IComponentAssetProvider<T>`. Nützlich für Anbieter aus externen Assemblys, die `ScanAssembly` nicht abdeckt.
@@ -352,7 +356,8 @@ nur so aussieht, sodass Crawler und Monitore die Wahrheit erfahren. Was mit dies
   ```
 
   Eine auf `"/500"` geroutete Seite registriert sich genauso: in der Produktion rendert diese Seite
-  mit Status 500, wenn das SSR der angefragten Seite scheitert.
+  mit Status 500, wenn das SSR der angefragten Seite scheitert. Eine mit `DisableSsr` markierte Seite
+  ist nicht gescheitert und wird nie durch sie ersetzt.
 
 - **Sonst eine gestaltete eingebaute.** Die Laufzeit malt eine minimale, Theme-bewusste
   Nicht-gefunden-Seite (Tokens über `var(--eq-color-*)`, Rückfall auf hell/dunkel des Betriebssystems,

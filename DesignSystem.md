@@ -94,7 +94,7 @@ any of them.
 | `Background`, `TextPrimary` | the document's surface and its text | the theme's own |
 | `TextFamily` | the face of every text that names none | null: the platform's own |
 | `Selection` | the wash behind selected text, the code editor's included | `FocusRing` at 28% |
-| `OnSelection` | the selected text's colour | null: the text keeps its own |
+| `OnSelection` | the selected text's colour, the code editor's included | null: the text keeps its own |
 | `Placeholder` | an empty field's placeholder | `TextMuted` |
 | `ScrollbarThumb`, `ScrollbarTrack` | the page's scrollbars, and a table's | `TextMuted` at 55%, `SurfaceSubtle` |
 

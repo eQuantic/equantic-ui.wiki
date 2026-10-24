@@ -96,7 +96,7 @@ für keines davon CSS.
 | `Background`, `TextPrimary` | die Fläche des Dokuments und seinen Text | die des Themes |
 | `TextFamily` | die Schrift jedes Textes, der keine benennt | null: die der Plattform |
 | `Selection` | den Schleier hinter ausgewähltem Text, auch im Code-Editor | `FocusRing` zu 28 % |
-| `OnSelection` | die Farbe des ausgewählten Textes | null: der Text behält seine eigene |
+| `OnSelection` | die Farbe des ausgewählten Textes, auch im Code-Editor | null: der Text behält seine eigene |
 | `Placeholder` | den Platzhalter eines leeren Feldes | `TextMuted` |
 | `ScrollbarThumb`, `ScrollbarTrack` | die Scrollleisten der Seite und die einer Tabelle | `TextMuted` zu 55 %, `SurfaceSubtle` |
 

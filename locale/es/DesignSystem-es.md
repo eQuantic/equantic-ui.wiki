@@ -95,7 +95,7 @@ app no escribe CSS para ninguno de ellos.
 | `Background`, `TextPrimary` | la superficie del documento y su texto | los del propio tema |
 | `TextFamily` | la tipografía de todo texto que no nombra ninguna | null: la de la plataforma |
 | `Selection` | el velo detrás del texto seleccionado, el del editor de código incluido | `FocusRing` al 28% |
-| `OnSelection` | el color del texto seleccionado | null: el texto conserva el suyo |
+| `OnSelection` | el color del texto seleccionado, el del editor de código incluido | null: el texto conserva el suyo |
 | `Placeholder` | el placeholder de un campo vacío | `TextMuted` |
 | `ScrollbarThumb`, `ScrollbarTrack` | las barras de desplazamiento de la página, y las de una tabla | `TextMuted` al 55%, `SurfaceSubtle` |
 

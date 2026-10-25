@@ -51,7 +51,7 @@ ausgeliefert wurde:
 | `CodePosition` / `CodeRange` | Eine Zeile+Spalte, und ein **gerichtetes** Paar (Anker → Fokus), damit Shift+Pfeil weiß, welches Ende es zieht. |
 | `ICodeLanguage` | Ein Tokenisierer Zeile für Zeile mit übertragenem Zustand, dazu die `Rules` der Sprache. |
 | `CodeHighlighter` | Die Farben eines Dokuments, **inkrementell** aktuell gehalten. |
-| `CodeHistory` | Rückgängig und Wiederholen, das eine Folge von Tastendrücken zu einem Schritt verschmilzt. |
+| `CodeHistory` | Rückgängig und Wiederholen: ein Schritt sind die Bearbeitungen, die ein Befehl gemacht hat, und eine Folge von Tastendrücken verschmilzt zu einem. |
 | `CodeEditorController` | Jeder Editierbefehl, auf einem Dokument und einer Auswahl: der Editor minus die Pixel. |
 | `CodeLineCells` | Wo eine Zeile auf dem Gitter landet: die Zelle, bei der jedes Textelement beginnt, und die Breite der Zeile in Zellen. |
 | `ICodeSurfaceModel` | Was ein Realisierer dem Editor sagen darf (eine Taste, etwas Text, eine Komposition, den Zeiger, die Zwischenablage, den Fokus) und ihn fragen darf (die Carets zum Malen). In Primitives, neben `CodeSurface`. |
@@ -180,7 +180,8 @@ editor.Apply(range, "renamed");   // ein Refactor: macht sich rückgängig wie a
 - **Eine Auswahl überlebt ihre Bearbeitung**: Tab, `⇧`Tab und `⌘/` lassen die Zeilen, die sie
   eingerückt oder kommentiert haben, ausgewählt, also tut ein weiteres Drücken dasselbe noch einmal.
 - **Zeilen** (*Seit 0.2.0-preview.66*): ⌥↑ und ⌥↓ verschieben die Zeilen, die die Auswahl nimmt, an
-  der Zeile daneben vorbei, die Auswahl mit ihnen; ⇧⌥↑ und ⇧⌥↓ kopieren sie über oder unter sich
+  der Zeile daneben vorbei, die Auswahl mit ihnen und auch ein Problem darauf, da die Zeile, an der sie
+  vorbeigehen, die neu geschriebene ist; ⇧⌥↑ und ⇧⌥↓ kopieren sie über oder unter sich
   selbst; ⇧⌘K löscht sie; ⌘↩ und ⇧⌘↩ öffnen eine Zeile unter oder über der des Carets, von überall
   auf ihr, eingerückt, wie Enter einrückt. ⌃J verbindet sie, oder die Zeile des Carets mit der
   nächsten, wie VS Code verbindet: die Leerzeichen und Tabs am Anfang der nächsten Zeile fallen weg,
@@ -212,7 +213,12 @@ Eine IDE abonniert **Bearbeitungen, nicht Tastendrücke**, denn ein Einfügen un
 Bearbeitungen, die niemand getippt hat. Rückgängig und Wiederholen lösen ebenfalls die Bearbeitung aus,
 die sie gemacht haben, und null bedeutet nur noch ein ganz ersetztes Dokument
 (*Seit 0.2.0-preview.65*); `edit.Carry(range)` sagt, wo ein Bereich nach der Bearbeitung steht, die
-Regel, nach der die eigenen Probleme des Editors reisen. Der eingefügte Text ist der Text, den das Dokument hält, seine
+Regel, nach der die eigenen Probleme des Editors reisen. Ein Befehl, der an mehr als einer Stelle
+bearbeitet, eine verschobene Zeile, ist ein Rückgängig-Schritt aus mehreren Ersetzungen: `Changed` wird
+für jede ausgelöst, in der Reihenfolge, in der der Befehl sie gemacht hat, und in dem Dokument, in dem er
+jede gemacht hat, und Rückgängig und Wiederholen lösen ihre ebenso aus. `CodeHistory.Record` nimmt die
+Bearbeitungen eines Schritts, und `Undo` und `Redo` geben die Ersetzungen zurück, die sie gemacht haben
+(*Seit 0.2.0-preview.66*). Der eingefügte Text ist der Text, den das Dokument hält, seine
 Zeilen dort gebrochen, wo das Dokument sie bricht: ein Einfügen, das CR oder CRLF trug, kommt mit LF
 an, und das Rückgängig danach stellt das Dokument genau wieder her.
 

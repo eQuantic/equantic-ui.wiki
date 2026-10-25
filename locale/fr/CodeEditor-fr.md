@@ -52,7 +52,7 @@ une fois :
 | `CodePosition` / `CodeRange` | Une ligne+colonne, et une paire **dirigée** (ancre → focus) pour que maj+flèche sache quel bout elle tire. |
 | `ICodeLanguage` | Un tokeniseur ligne par ligne avec un état qui se reporte, plus les `Rules` du langage. |
 | `CodeHighlighter` | Les couleurs d'un document, tenues à jour **incrémentalement**. |
-| `CodeHistory` | Annuler et refaire, qui fusionne une suite de frappes en une étape. |
+| `CodeHistory` | Annuler et refaire : une étape est l'ensemble des éditions qu'une commande a faites, et une suite de frappes fusionne en une. |
 | `CodeEditorController` | Chaque commande d'édition, sur un document et une sélection : l'éditeur moins les pixels. |
 | `CodeLineCells` | Où une ligne atterrit sur la grille : la cellule où commence chaque élément de texte, et la largeur de la ligne en cellules. |
 | `ICodeSurfaceModel` | Ce qu'un réalisateur peut dire à l'éditeur (une touche, du texte, une composition, le pointeur, le presse-papiers, le focus) et lui demander (les carets à peindre). Dans Primitives, à côté de `CodeSurface`. |
@@ -179,7 +179,8 @@ editor.Apply(range, "renamed");   // un refactor : s'annule comme tout ce qui es
 - **Une sélection survit à son édition** : Tab, `⇧`Tab et `⌘/` laissent sélectionnées les lignes
   qu'elles ont indentées ou commentées, donc appuyer de nouveau refait la même chose.
 - **Les lignes** (*Depuis 0.2.0-preview.66*) : ⌥↑ et ⌥↓ déplacent les lignes que prend la sélection
-  au-delà de la ligne voisine, la sélection avec elles ; ⇧⌥↑ et ⇧⌥↓ les copient au-dessus ou
+  au-delà de la ligne voisine, la sélection avec elles et un problème qu'elles portent aussi, puisque la
+  ligne dépassée est celle qui est réécrite ; ⇧⌥↑ et ⇧⌥↓ les copient au-dessus ou
   au-dessous d'elles-mêmes ; ⇧⌘K les supprime ; ⌘↩ et ⇧⌘↩ ouvrent une ligne au-dessous ou au-dessus
   de celle du caret, de n'importe où sur elle, indentée comme Entrée indente. ⌃J les joint, ou la
   ligne du caret avec la suivante, comme VS Code les joint : les espaces et tabulations au début de la
@@ -210,7 +211,11 @@ côté. Un IDE s'abonne aux **éditions, pas aux frappes**, parce qu'un collage 
 éditions que personne n'a tapées. Annuler et rétablir déclenchent aussi l'édition qu'ils ont faite, et
 null ne veut dire qu'un document remplacé en entier (*Depuis 0.2.0-preview.65*) ; `edit.Carry(range)`
 dit où une plage se trouve après l'édition, la règle par laquelle voyagent les problèmes de l'éditeur
-lui-même. Le texte inséré est le texte que le document contient, ses lignes
+lui-même. Une commande qui édite à plus d'un endroit, une ligne déplacée, est une seule étape
+d'annulation faite de plusieurs remplacements : `Changed` est déclenché pour chacun, dans l'ordre où la
+commande les a faits et dans le document où elle a fait chacun, et annuler et rétablir déclenchent les
+leurs de même. `CodeHistory.Record` reçoit les éditions d'une étape, et `Undo` et `Redo` rendent les
+remplacements qu'ils ont faits (*Depuis 0.2.0-preview.66*). Le texte inséré est le texte que le document contient, ses lignes
 coupées là où le document les coupe : un collage qui portait des CR ou des CRLF arrive avec des LF, et
 l'annulation après restaure le document exactement.
 

@@ -51,7 +51,7 @@ vez:
 | `CodePosition` / `CodeRange` | Una línea+columna, y un par **dirigido** (ancla → foco) para que shift+flecha sepa qué extremo está arrastrando. |
 | `ICodeLanguage` | Un tokenizador de una línea a la vez con estado que se arrastra, más las `Rules` del lenguaje. |
 | `CodeHighlighter` | Los colores de un documento, mantenidos al día **incrementalmente**. |
-| `CodeHistory` | Deshacer y rehacer que fusiona una tirada de tecleo en un solo paso. |
+| `CodeHistory` | Deshacer y rehacer: un paso son las ediciones que hizo un comando, y una tirada de tecleo se fusiona en uno. |
 | `CodeEditorController` | Todo comando de edición, sobre un documento y una selección: el editor menos los píxeles. |
 | `CodeLineCells` | Dónde aterriza una línea en la rejilla: la celda en la que empieza cada elemento de texto, y el ancho de la línea en celdas. |
 | `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar). En Primitives, al lado de `CodeSurface`. |
@@ -177,7 +177,8 @@ editor.Apply(range, "renamed");   // un refactor: se deshace como cualquier cosa
 - **Una selección sobrevive a su edición**: Tab, `⇧`Tab y `⌘/` dejan seleccionadas las líneas que
   indentaron o comentaron, así que volver a pulsar hace lo mismo otra vez.
 - **Líneas** (*Desde 0.2.0-preview.66*): ⌥↑ y ⌥↓ mueven las líneas que toma la selección más allá de
-  la línea de al lado, con la selección; ⇧⌥↑ y ⇧⌥↓ las copian encima o debajo de sí mismas; ⇧⌘K las
+  la línea de al lado, con la selección y con un problema que tengan, ya que la línea que pasan es la que
+  se escribe de nuevo; ⇧⌥↑ y ⇧⌥↓ las copian encima o debajo de sí mismas; ⇧⌘K las
   borra; ⌘↩ y ⇧⌘↩ abren una línea debajo o encima de la del caret desde cualquier punto de ella,
   indentada como indenta Enter. ⌃J las une, o la línea del caret con la siguiente, como las une VS
   Code: los espacios y tabuladores del inicio de la línea siguiente se van, y un espacio une las dos
@@ -206,7 +207,11 @@ editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 se suscribe a **ediciones, no a pulsaciones**, porque un pegado y un refactor son ediciones que nadie
 tecleó. Deshacer y rehacer también disparan la edición que hicieron, y null significa solo un
 documento reemplazado entero (*Desde 0.2.0-preview.65*); `edit.Carry(range)` dice dónde queda un rango
-después de la edición, la regla con la que viajan los propios problemas del editor. El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
+después de la edición, la regla con la que viajan los propios problemas del editor. Un comando que edita
+en más de un lugar, una línea movida, es un paso de deshacer con varios reemplazos: `Changed` se dispara
+para cada uno, en el orden en que el comando los hizo y en el documento en que hizo cada uno, y deshacer
+y rehacer disparan los suyos igual. `CodeHistory.Record` recibe las ediciones de un paso, y `Undo` y
+`Redo` devuelven los reemplazos que hicieron (*Desde 0.2.0-preview.66*). El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
 documento las corta: un pegado que llevaba CR o CRLF llega con LF, y el deshacer después restaura el
 documento exactamente.
 

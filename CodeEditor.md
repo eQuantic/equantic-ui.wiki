@@ -48,7 +48,7 @@ those numbers. Four rules keep them agreeing, each of them a bug that shipped on
 | `CodePosition` / `CodeRange` | A line+column, and a **directed** pair (anchor → focus) so shift+arrow knows which end it is dragging. |
 | `ICodeLanguage` | A line-at-a-time tokenizer with carry-over state, plus the language's `Rules`. |
 | `CodeHighlighter` | The colours of a document, kept up to date **incrementally**. |
-| `CodeHistory` | Undo/redo that coalesces a run of typing into one step. |
+| `CodeHistory` | Undo/redo: a step is the edits one command made, and a run of typing coalesces into one. |
 | `CodeEditorController` | Every editing command, on a document and a selection: the editor minus the pixels. |
 | `CodeLineCells` | Where one line lands on the grid: the cell each text element begins at, and the line's width in cells. |
 | `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint). In Primitives, beside `CodeSurface`. |
@@ -173,7 +173,8 @@ editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
 - **A selection survives its edit**: Tab, `⇧`Tab and `⌘/` leave the lines they indented or
   commented selected, so pressing again does the same again.
 - **Lines** (*Since 0.2.0-preview.66*): ⌥↑ and ⌥↓ move the lines the selection takes past the line
-  beside them, the selection with them; ⇧⌥↑ and ⇧⌥↓ copy them above or below themselves; ⇧⌘K deletes
+  beside them, the selection with them and a problem on them too, since the line they pass is the one
+  written again; ⇧⌥↑ and ⇧⌥↓ copy them above or below themselves; ⇧⌘K deletes
   them; ⌘↩ and ⇧⌘↩ open a line below or above the caret's from anywhere on it, indented as Enter
   indents. ⌃J joins them, or the caret's line with the next, as VS Code joins: the next line's leading
   spaces and tabs go, and one space joins the two unless the first is empty or already ends in a space
@@ -201,6 +202,10 @@ IDE subscribes to **edits, not keystrokes**, because a paste and a refactor are 
 Undo and redo raise the edit they made too, and null means only a document replaced whole
 (*Since 0.2.0-preview.65*); `edit.Carry(range)` says where a range stands after the edit, the rule
 the editor's own problems travel by.
+A command that edits in more than one place, a line moved, is one undo step of several replacements:
+`Changed` is raised for each, in the order it made them and in the document it made each in, and its
+undo and redo raise theirs the same way. `CodeHistory.Record` takes a step's edits, and `Undo` and
+`Redo` answer the replacements they made (*Since 0.2.0-preview.66*).
 The inserted text is the text the document holds, its lines broken where the document breaks them:
 a paste that held CR or CRLF arrives with LF, and undo after it restores the document exactly.
 

@@ -422,7 +422,7 @@ Une fois inséré, un snippet est une session, `editor.Snippet`, comme celle de 
 
 - Tab va au taquet suivant et ⇧Tab au précédent, chaque endroit où le taquet est écrit sélectionné avec lui :
   un miroir est un caret, donc ce qui est tapé au taquet l'est à chacun. Atteindre le taquet final termine la
-  session, tout comme Échap et un caret qui quitte le snippet. ⇧Tab au premier taquet désindente.
+  session, tout comme Échap, une annulation et un caret qui quitte le snippet. ⇧Tab au premier taquet désindente.
 - Le taquet où se trouvent les carets prend ce qui est tapé à ses bords, et les autres non : taper à la fin de
   `${1:a}` à côté de `$2` allonge le premier et laisse le second après la frappe.
 - Un taquet imbriqué dans un espace réservé tapé par-dessus disparaît.

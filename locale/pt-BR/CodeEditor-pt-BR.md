@@ -408,7 +408,7 @@ Depois de inserido, um snippet é uma sessão, `editor.Snippet`, como a do VS Co
 
 - Tab vai para a próxima parada e ⇧Tab para a anterior, com todo lugar onde a parada está escrita
   selecionado junto: um espelho é um cursor, então o que se digita na parada é digitado em cada um. Chegar
-  à parada final encerra a sessão, e Escape ou um cursor que sai do snippet também. ⇧Tab na primeira parada
+  à parada final encerra a sessão, e Escape, um undo ou um cursor que sai do snippet também. ⇧Tab na primeira parada
   desindenta.
 - A parada onde os cursores estão inclui o que é digitado nas bordas dela, e as outras não: digitar no fim
   de `${1:a}` ao lado de `$2` aumenta a primeira e deixa a segunda depois do que foi digitado.

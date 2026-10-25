@@ -427,7 +427,7 @@ Einmal eingefügt, ist ein Snippet eine Sitzung, `editor.Snippet`, wie die von V
 
 - Tab geht zum nächsten Tabstopp und ⇧Tab zum vorigen, jede Stelle, an der der Tabstopp steht, mit ihm
   ausgewählt: ein Spiegel ist ein Caret, also wird, was am Tabstopp getippt wird, an jedem getippt. Den
-  letzten Tabstopp zu erreichen beendet die Sitzung, ebenso Escape und ein Caret, das das Snippet verlässt.
+  letzten Tabstopp zu erreichen beendet die Sitzung, ebenso Escape, ein Rückgängig und ein Caret, das das Snippet verlässt.
   ⇧Tab am ersten Tabstopp rückt aus.
 - Der Tabstopp, an dem die Carets stehen, nimmt auf, was an seinen Rändern getippt wird, die anderen nicht:
   am Ende von `${1:a}` neben `$2` zu tippen verlängert den ersten und lässt den zweiten hinter dem Getippten.

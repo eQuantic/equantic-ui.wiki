@@ -403,7 +403,7 @@ Once inserted, a snippet is a session, `editor.Snippet`, as VS Code's is:
 
 - Tab goes to the next stop and ⇧Tab to the one before, every place a stop is written selected with it: a
   mirror is a caret, so what is typed at the stop is typed at each. Reaching the final stop ends the
-  session, and so do Escape and a caret that leaves the snippet. ⇧Tab at the first stop outdents.
+  session, and so do Escape, an undo and a caret that leaves the snippet. ⇧Tab at the first stop outdents.
 - The stop the carets stand at takes in what is typed at its edges, and the others do not: typing at the
   end of `${1:a}` beside `$2` lengthens the first and leaves the second after the typing.
 - A stop nested in a placeholder that was typed over is gone.

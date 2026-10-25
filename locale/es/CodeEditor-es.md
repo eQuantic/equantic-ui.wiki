@@ -415,7 +415,7 @@ Una vez insertado, un snippet es una sesión, `editor.Snippet`, como la de VS Co
 
 - Tab va a la siguiente parada y ⇧Tab a la anterior, con cada lugar donde está escrita la parada
   seleccionado con ella: un espejo es un caret, así que lo que se escribe en la parada se escribe en cada uno.
-  Llegar a la parada final termina la sesión, y también Escape y un caret que sale del snippet. ⇧Tab en la
+  Llegar a la parada final termina la sesión, y también Escape, un deshacer y un caret que sale del snippet. ⇧Tab en la
   primera parada desindenta.
 - La parada donde están los carets incluye lo que se escribe en sus bordes, y las demás no: escribir al final
   de `${1:a}` junto a `$2` alarga la primera y deja la segunda después de lo escrito.

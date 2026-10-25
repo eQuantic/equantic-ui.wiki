@@ -439,17 +439,32 @@ that names its types says `using eQuantic.UI.Sheet;`):
   jumps, Tab/Enter walking (and wrapping) inside a selection while the rectangle stands still
   (active cell ≠ selection focus, deliberately), header band selections, row/column
   insert/delete/resize with sparse inverse-based undo/redo, TSV copy/paste speaking Excel's
-  quoting, and the **in-cell editing draft**: `BeginEdit`/`TypeIntoDraft`/`CommitEdit` live in the
-  controller, so both targets edit identically and a committed draft undoes as one step.
+  quoting, and the **entry**: `SheetController.Entry` is the [code editor's](CodeEditor) engine over
+  the text of the cell being edited, in a language that pairs nothing (`SheetEntryLanguage`), so the
+  entry has a caret anywhere, a selection, word moves, a composition and an undo of its own, and a
+  commit (`CommitEdit`) is one step of the sheet's undo. `BeginEdit(seed, mode)` opens it in Excel's
+  Enter mode (an arrow commits and moves) or Edit mode (the arrows move the caret); `EditMode` says
+  which and F2 switches. `FillSelectionWithEntry` writes it into every cell of the selection, and
+  `GoTo("B7:D9")` selects a cell, a range, rows or columns (`SheetReference`).
 - `SheetKeymap`: the ONE keyboard. Typing replaces (Excel's quick-entry), F2 edits in place,
-  Enter/Tab commit-and-step, Escape discards, arrows commit-then-move, ⌘A/⌘Z. Neither host calls it:
-  each hands the key to the controller, which answers through this keymap, so the dialect cannot
-  fork. ⌘C/⌘X/⌘V are claimed only by a host that hands a clipboard (Photon); in the browser they are
-  left for its own copy, cut and paste events, which carry the same TSV.
+  Enter/Tab commit-and-step, Escape discards, an arrow commits and moves in Enter mode, Alt+Enter
+  (⌥↩) breaks the line, Ctrl+Enter (⌘↩) fills the selection, Ctrl+; and Ctrl+Shift+; (⌃; and ⌘; on a
+  Mac) type the date and the time in the page's culture, Backspace clears the active cell and edits
+  it while Delete clears the selection, Ctrl+G (⌃G) and, on Photon, F5 take the keyboard to a name
+  box, ⌘A/⌘Z. Every other key of an entry is the code engine's, in the keyboard's tradition. Escape
+  at rest releases Tab, so the next Tab leaves the grid, and any other key takes it back. Neither host
+  calls it: each hands the key to the controller, which answers through this keymap, so the dialect
+  cannot fork. ⌘C/⌘X/⌘V are claimed only by a host that hands a clipboard (Photon); in the browser
+  they are left for its own copy, cut and paste events, which carry the same TSV, or the entry's
+  selected text while a cell is edited.
 - `ISheetSurfaceModel` (in `Primitives`, implemented by `SheetController`): everything a host may
-  tell the engine, a key, typed text, a pointer at a point in the surface's own coordinates with its
-  kind (a mouse, a finger, a stylus) and the clipboard's events, and the one thing it asks back, the
-  pointer's look at a point (`CursorAt`: a crosshair where a press would grab the fill handle). The
+  tell the engine, a key with the keyboard's convention, typed text, a composition, a pointer at a
+  point in the surface's own coordinates with its kind (a mouse, a finger, a stylus), focus and the
+  clipboard's events, and what it asks back: the entry's carets, which the host paints and blinks,
+  where the platform's text input stands (`InputBounds`: the active cell, then the caret, where an
+  input method opens its window), a request for the keyboard (`FocusVersion`), and the pointer's look
+  at a point (`CursorAt`: a crosshair where a press would grab the fill handle, a beam over the
+  editor). The
   geometry is the engine's too: the component hands `SheetController.Grid` (a `SheetGrid`, the
   viewport's scroll and the headers' extents) over as it builds, and the engine reads the scroll as it
   stands at the moment of the press, through the document's axes as `TableSpans`
@@ -485,8 +500,36 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   that come into view. The release or a cancel stops it.
 - **The marks.** The selection's band, the active cell's ring, the fill's preview and the fill
   handle are marks the table draws above the cells, from the engine's rectangles, cut where they pass
-  under a pinned header. A cell is built from its value alone (or the draft and its caret while it is
-  edited), so a selection change restyles no cell.
+  under a pinned header. A cell is built from its value alone, its lines from the top when the value
+  holds a line break, so a selection change restyles no cell.
+- **The cell's editor** is a mark too, over the cells the engine says it covers: the active cell,
+  grown to the right in whole columns while the entry's widest line needs room and down in whole rows
+  while its lines do, never past the edges of the view, where its text slides to keep the caret in
+  sight. It draws the entry in the cells' own type, its selection under the text and a composition
+  underlined; a press inside it places the caret, a drag selects and a double click selects a word,
+  and a double click on a cell at rest opens it with the caret where it landed.
+- **Every character a keyboard types.** The sheet reads text through the platform's own text door,
+  the one the code editor has, and keeps it for its whole life, because a composition dies when the
+  keyboard moves: a dead key, an input method's candidates, AltGr and the emoji picker reach the cell,
+  and the composition shows in it as it is built.
+- **The formula bar and the name box** are components of their own, placed by the app, views of the
+  same controller:
+
+  ```csharp
+  var bars = Row(gap: Space.S2);
+  bars.Add(NameBox(ledger));
+  bars.Add(new Flexible(FormulaBar(ledger), 1));
+  page.Add(bars);
+  page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  ```
+
+  The bar shows the active cell's value at rest and the entry while it is edited, the same document
+  the cell's editor shows, so the two agree keystroke by keystroke; a press in it edits the cell from
+  there, and Enter, Tab and Escape hand the keyboard back to the grid. The box shows the active cell's
+  address, or the size of a drag (`5R x 3C`, in the app's language); Enter goes where it is told, a
+  text that names nothing is kept and marked invalid, Escape puts the address back. Every view listens
+  to the controller (`Refreshed`), and an app that changes the controller itself calls
+  `controller.Refresh()`.
 - **Excel-core selection**: header clicks select their whole row/column (the corner selects all,
   and headers shade when the selection's band crosses them) and leave the keyboard on the sheet, its
   one stop of the Tab order; shift+click stretches from the anchor without moving the active cell; a
@@ -516,16 +559,20 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
 - Interaction wiring: both hosts hand the platform's events to the model and decide nothing. The
-  native host hands it presses, moves, keys, text and its clipboard; the web lowering
-  (`lowerSheetSurface`), a focusable `role="grid"` div with `user-select: none` (a selection drag
-  paints the band, not the browser's blue sweep), hands it keydown, the pointer's events with their
-  kind and the platform's click count (a double click edits), captured until the press lifts, and the
-  browser's own copy/cut/paste events in TSV.
+  native host hands it presses, moves, keys, text, the marked text of a composition and its
+  clipboard, paints the entry's carets and anchors an input method's window where the model says; the
+  web lowering (`lowerSheetSurface`), a `role="grid"` div with `user-select: none` (a selection drag
+  paints the band, not the browser's blue sweep), holds the code surface's text door, a textarea that
+  is the sheet's stop of the Tab order and reads `beforeinput`, the composition events and the
+  browser's own copy, cut and paste events, takes from `keydown` only what the keymap claims (never the
+  browser's reload keys), and hands the model the pointer's events with their kind and the platform's
+  click count, captured until the press lifts.
 - **Pointer cursors**: the resize grips say col-resize/row-resize through `BoxStyle.Cursor`, the CSS
   `cursor` mirror the web emits and Photon registers as a `CursorRegion`; the fill handle says
   crosshair because the engine says so (`CursorAt`), on both targets.
 
-Scope: no formula engine, no per-cell formatting, no merges, no frozen panes. Controller, editing and
+Scope: no formula engine, no per-cell formatting, no merges, no frozen panes; the editor does not
+wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.
 

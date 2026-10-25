@@ -451,19 +451,33 @@ arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
   borda dos dados, Tab/Enter caminham (e dão a volta) dentro de uma seleção enquanto o retângulo fica
   parado (célula ativa ≠ foco da seleção, deliberadamente), seleções pela faixa de cabeçalho,
   inserir/excluir/redimensionar linha/coluna com desfazer/refazer esparso baseado em inverso, copiar/colar
-  TSV falando a citação do Excel, e o **rascunho de edição na célula**:
-  `BeginEdit`/`TypeIntoDraft`/`CommitEdit` vivem no controller, então os dois alvos editam de forma
-  idêntica e um rascunho comitado desfaz como um passo só.
+  TSV falando a citação do Excel, e a **entrada**: `SheetController.Entry` é o motor do
+  [editor de código](CodeEditor-pt-BR) sobre o texto da célula em edição, numa linguagem que não fecha
+  pares (`SheetEntryLanguage`), então a entrada tem um cursor em qualquer lugar, uma seleção, movimentos
+  por palavra, uma composição e um desfazer próprio, e um commit (`CommitEdit`) é um passo do desfazer da
+  planilha. `BeginEdit(seed, mode)` a abre no modo Inserir do Excel (uma seta comita e move) ou no modo
+  Editar (as setas movem o cursor); `EditMode` diz qual e o F2 alterna. `FillSelectionWithEntry` a
+  escreve em toda célula da seleção, e `GoTo("B7:D9")` seleciona uma célula, um intervalo, linhas ou
+  colunas (`SheetReference`).
 - `SheetKeymap`: O teclado ÚNICO. Digitar substitui (a entrada rápida do Excel), F2 edita no lugar,
-  Enter/Tab comitam e avançam, Escape descarta, as setas comitam e movem, ⌘A/⌘Z. Nenhum host o chama:
-  cada um entrega a tecla ao controller, que responde por este keymap, então o dialeto não pode
-  bifurcar. ⌘C/⌘X/⌘V só são tomados por um host que entrega uma área de transferência (Photon); no
-  browser ficam para os eventos de copiar, recortar e colar do próprio browser, que levam o mesmo TSV.
+  Enter/Tab comitam e avançam, Escape descarta, uma seta comita e move no modo Inserir, Alt+Enter (⌥↩)
+  quebra a linha, Ctrl+Enter (⌘↩) preenche a seleção, Ctrl+; e Ctrl+Shift+; (⌃; e ⌘; num Mac) digitam a
+  data e a hora na cultura da página, Backspace limpa a célula ativa e a edita enquanto Delete limpa a
+  seleção, Ctrl+G (⌃G) e, no Photon, F5 levam o teclado a uma caixa de nome, ⌘A/⌘Z. Toda outra tecla de
+  uma entrada é do motor de código, na tradição do teclado. Escape em repouso solta o Tab, então o
+  próximo Tab sai da grade, e qualquer outra tecla o retoma. Nenhum host o chama: cada um entrega a
+  tecla ao controller, que responde por este keymap, então o dialeto não pode bifurcar. ⌘C/⌘X/⌘V só são
+  tomados por um host que entrega uma área de transferência (Photon); no browser ficam para os eventos
+  de copiar, recortar e colar do próprio browser, que levam o mesmo TSV, ou o texto selecionado da
+  entrada enquanto uma célula é editada.
 - `ISheetSurfaceModel` (no `Primitives`, implementado pelo `SheetController`): tudo o que um host pode
-  dizer ao motor, uma tecla, texto digitado, um ponteiro num ponto das coordenadas da própria
-  superfície com o tipo dele (um mouse, um dedo, uma caneta) e os eventos da área de transferência, e
-  a única coisa que o host lhe pergunta de volta, o aspecto do ponteiro num ponto (`CursorAt`: uma mira
-  onde um toque pegaria a alça de preenchimento). A geometria também é do motor: o componente entrega
+  dizer ao motor, uma tecla com a convenção do teclado, texto digitado, uma composição, um ponteiro num
+  ponto das coordenadas da própria superfície com o tipo dele (um mouse, um dedo, uma caneta), o foco e
+  os eventos da área de transferência, e o que o host lhe pergunta de volta: os cursores da entrada, que
+  o host pinta e faz piscar, onde fica a entrada de texto da plataforma (`InputBounds`: a célula ativa,
+  depois o cursor, onde um método de entrada abre a janela dele), um pedido do teclado
+  (`FocusVersion`), e o aspecto do ponteiro num ponto (`CursorAt`: uma mira onde um toque pegaria a alça
+  de preenchimento, um I sobre o editor). A geometria também é do motor: o componente entrega
   o `SheetController.Grid` (um `SheetGrid`, a rolagem do viewport e as extensões dos cabeçalhos)
   enquanto constrói, e o motor lê a rolagem como ela está no momento do toque, pelos eixos do
   documento como `TableSpans` (`SheetDocument.RowSpans`, `ColumnSpans`), então um toque vira a mesma
@@ -500,9 +514,37 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   seleção continua alcançando as células que entram à vista. A soltura ou um cancelamento o para.
 - **As marcas.** A faixa da seleção, o anel da célula ativa, o preview do preenchimento e a alça de
   preenchimento são marcas que a tabela desenha acima das células, a partir dos retângulos do motor,
-  cortadas onde passam sob um cabeçalho fixado. Uma célula é construída só a partir do seu valor (ou
-  do rascunho e do cursor dele enquanto ela é editada), então uma mudança de seleção não reestiliza
-  nenhuma célula.
+  cortadas onde passam sob um cabeçalho fixado. Uma célula é construída só a partir do seu valor, as
+  linhas dele a partir do topo quando o valor tem uma quebra de linha, então uma mudança de seleção não
+  reestiliza nenhuma célula.
+- **O editor da célula** também é uma marca, sobre as células que o motor diz que ele cobre: a célula
+  ativa, crescida para a direita em colunas inteiras enquanto a linha mais larga da entrada precisa de
+  espaço e para baixo em linhas inteiras enquanto as linhas dela precisam, nunca além das bordas da
+  vista, onde o texto dele desliza para manter o cursor à vista. Ele desenha a entrada na tipografia das
+  próprias células, a seleção sob o texto e uma composição sublinhada; um toque dentro dele posiciona o
+  cursor, um arrasto seleciona e um duplo clique seleciona uma palavra, e um duplo clique numa célula em
+  repouso a abre com o cursor onde caiu.
+- **Todo caractere que um teclado digita.** A planilha lê o texto pela própria porta de texto da
+  plataforma, a que o editor de código tem, e a mantém a vida toda, porque uma composição morre quando o
+  teclado se move: uma tecla morta, os candidatos de um método de entrada, o AltGr e o seletor de emoji
+  chegam à célula, e a composição aparece nela enquanto é montada.
+- **A barra de fórmulas e a caixa de nome** são componentes próprios, posicionados pelo app, vistas do
+  mesmo controller:
+
+  ```csharp
+  var bars = Row(gap: Space.S2);
+  bars.Add(NameBox(ledger));
+  bars.Add(new Flexible(FormulaBar(ledger), 1));
+  page.Add(bars);
+  page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  ```
+
+  A barra mostra o valor da célula ativa em repouso e a entrada enquanto ela é editada, o mesmo
+  documento que o editor da célula mostra, então as duas concordam tecla a tecla; um toque nela edita a
+  célula a partir dali, e Enter, Tab e Escape devolvem o teclado à grade. A caixa mostra o endereço da
+  célula ativa, ou o tamanho de um arrasto (`5L x 3C`, na língua do app); Enter vai aonde lhe mandam, um
+  texto que não nomeia nada é mantido e marcado como inválido, Escape devolve o endereço. Toda vista
+  ouve o controller (`Refreshed`), e um app que muda o próprio controller chama `controller.Refresh()`.
 - **Seleção no núcleo do Excel**: cliques em cabeçalho selecionam a linha/coluna inteira deles (o canto
   seleciona tudo, e os cabeçalhos sombreiam quando a faixa da seleção os cruza) e deixam o teclado na
   planilha, a única parada dela na ordem de Tab; shift+clique estica a partir da âncora sem mover a
@@ -533,17 +575,22 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
 - Ligação da interação: os dois hosts entregam os eventos da plataforma ao modelo e não decidem nada.
-  O host nativo entrega toques, movimentos, teclas, texto e a sua área de transferência; o rebaixamento
-  web (`lowerSheetSurface`), uma div focável com `role="grid"` e `user-select: none` (um arrasto de
-  seleção pinta a faixa, não a varredura azul do browser), entrega o keydown, os eventos de ponteiro
-  com o tipo deles e a contagem de cliques da plataforma (um duplo clique edita), capturados até o
-  toque levantar, e os eventos de copiar/recortar/colar do próprio browser, em TSV.
+  O host nativo entrega toques, movimentos, teclas, texto, o texto marcado de uma composição e a sua
+  área de transferência, pinta os cursores da entrada e ancora a janela de um método de entrada onde o
+  modelo diz; o rebaixamento web (`lowerSheetSurface`), uma div com `role="grid"` e `user-select: none`
+  (um arrasto de seleção pinta a faixa, não a varredura azul do browser), guarda a porta de texto da
+  superfície de código, uma textarea que é a parada da planilha na ordem de Tab e lê o `beforeinput`, os
+  eventos de composição e os eventos de copiar, recortar e colar do próprio browser, tira do `keydown`
+  só o que o keymap reivindica (nunca as teclas de recarregar do browser), e entrega ao modelo os
+  eventos de ponteiro com o tipo deles e a contagem de cliques da plataforma, capturados até o toque
+  levantar.
 - **Cursores de ponteiro**: as pegas de redimensionamento dizem col-resize/row-resize pelo
   `BoxStyle.Cursor`, o espelho do `cursor` do CSS que o web emite e o Photon registra como uma
   `CursorRegion`; a alça de preenchimento diz crosshair porque o motor diz (`CursorAt`), nos dois
   alvos.
 
-Escopo: sem motor de fórmulas, sem formatação por célula, sem mesclas, sem painéis congelados. As
+Escopo: sem motor de fórmulas, sem formatação por célula, sem mesclas, sem painéis congelados; o editor
+não quebra uma linha na borda da vista até chegarem as linhas com quebra. As
 suítes de controller, edição e componente dirigem a grade pelo host; o gêmeo transpilado roda os
 mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de verdade.
 

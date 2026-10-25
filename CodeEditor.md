@@ -203,8 +203,10 @@ Undo and redo raise the edit they made too, and null means only a document repla
 (*Since 0.2.0-preview.65*); `edit.Carry(range)` says where a range stands after the edit, the rule
 the editor's own problems travel by.
 A command that edits in more than one place, a line moved, is one undo step of several replacements:
-`Changed` is raised for each, in the order it made them and in the document it made each in, and its
-undo and redo raise theirs the same way. `CodeHistory.Record` takes a step's edits, and `Undo` and
+`Changed` is raised for each once all are made, in the order made, each range where the ones before it
+left the text, as a language server's content changes are, and its undo and redo raise theirs the same
+way. An edit a listener makes as it hears them is made on the text they left, and every listener hears
+it after them. `CodeHistory.Record` takes a step's edits, and `Undo` and
 `Redo` answer the replacements they made (*Since 0.2.0-preview.66*).
 The inserted text is the text the document holds, its lines broken where the document breaks them:
 a paste that held CR or CRLF arrives with LF, and undo after it restores the document exactly.

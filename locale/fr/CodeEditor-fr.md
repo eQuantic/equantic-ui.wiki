@@ -212,9 +212,10 @@ côté. Un IDE s'abonne aux **éditions, pas aux frappes**, parce qu'un collage 
 null ne veut dire qu'un document remplacé en entier (*Depuis 0.2.0-preview.65*) ; `edit.Carry(range)`
 dit où une plage se trouve après l'édition, la règle par laquelle voyagent les problèmes de l'éditeur
 lui-même. Une commande qui édite à plus d'un endroit, une ligne déplacée, est une seule étape
-d'annulation faite de plusieurs remplacements : `Changed` est déclenché pour chacun, dans l'ordre où la
-commande les a faits et dans le document où elle a fait chacun, et annuler et rétablir déclenchent les
-leurs de même. `CodeHistory.Record` reçoit les éditions d'une étape, et `Undo` et `Redo` rendent les
+d'annulation faite de plusieurs remplacements : `Changed` est déclenché pour chacun une fois tous faits, dans l'ordre où ils ont été faits, chaque
+plage là où les précédents ont laissé le texte, comme les changements de contenu d'un serveur de
+langage, et annuler et rétablir déclenchent les leurs de même. Une édition qu'un écouteur fait pendant
+qu'il les entend est faite sur le texte qu'ils ont laissé, et chaque écouteur l'entend après eux. `CodeHistory.Record` reçoit les éditions d'une étape, et `Undo` et `Redo` rendent les
 remplacements qu'ils ont faits (*Depuis 0.2.0-preview.66*). Le texte inséré est le texte que le document contient, ses lignes
 coupées là où le document les coupe : un collage qui portait des CR ou des CRLF arrive avec des LF, et
 l'annulation après restaure le document exactement.

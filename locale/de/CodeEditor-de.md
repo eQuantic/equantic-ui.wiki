@@ -214,9 +214,11 @@ Bearbeitungen, die niemand getippt hat. Rückgängig und Wiederholen lösen eben
 die sie gemacht haben, und null bedeutet nur noch ein ganz ersetztes Dokument
 (*Seit 0.2.0-preview.65*); `edit.Carry(range)` sagt, wo ein Bereich nach der Bearbeitung steht, die
 Regel, nach der die eigenen Probleme des Editors reisen. Ein Befehl, der an mehr als einer Stelle
-bearbeitet, eine verschobene Zeile, ist ein Rückgängig-Schritt aus mehreren Ersetzungen: `Changed` wird
-für jede ausgelöst, in der Reihenfolge, in der der Befehl sie gemacht hat, und in dem Dokument, in dem er
-jede gemacht hat, und Rückgängig und Wiederholen lösen ihre ebenso aus. `CodeHistory.Record` nimmt die
+bearbeitet, eine verschobene Zeile, ist ein Rückgängig-Schritt aus mehreren Ersetzungen: `Changed` wird für jede ausgelöst, sobald alle gemacht sind, in der Reihenfolge, in der sie gemacht
+wurden, jeder Bereich dort, wo die vorigen den Text gelassen haben, wie die Inhaltsänderungen eines
+Sprachservers, und Rückgängig und Wiederholen lösen ihre ebenso aus. Eine Bearbeitung, die ein Zuhörer
+macht, während er sie hört, wird auf dem Text gemacht, den sie hinterlassen haben, und jeder Zuhörer
+hört sie nach ihnen. `CodeHistory.Record` nimmt die
 Bearbeitungen eines Schritts, und `Undo` und `Redo` geben die Ersetzungen zurück, die sie gemacht haben
 (*Seit 0.2.0-preview.66*). Der eingefügte Text ist der Text, den das Dokument hält, seine
 Zeilen dort gebrochen, wo das Dokument sie bricht: ein Einfügen, das CR oder CRLF trug, kommt mit LF

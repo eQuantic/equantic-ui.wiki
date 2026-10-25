@@ -468,23 +468,38 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
   für eine JS-Map ist, und ein long, weil Excels letzte Zelle, `XFD1048576`, über einen int hinaus
   packt.
 - `SheetController`: Excels Semantik als Methoden. Pfeile/Umschalt erweitern, Strg+Pfeil springt an
-  die Datenkante, Tab/Enter gehen (und laufen um) innerhalb einer Auswahl, während das Rechteck still
-  steht (aktive Zelle ≠ Auswahlfokus, absichtlich), Auswahlen über Kopfbänder, Zeilen und Spalten
-  einfügen/löschen/skalieren mit spärlichem, auf Inversen gebautem Undo/Redo, TSV-Kopieren/Einfügen,
-  das Excels Quoting spricht, und der **Entwurf fürs Editieren in der Zelle**:
-  `BeginEdit`/`TypeIntoDraft`/`CommitEdit` leben im Controller, sodass beide Ziele identisch
-  editieren und ein bestätigter Entwurf als ein Schritt rückgängig geht.
+  den Rand der Daten, Tab/Enter wandern (und laufen herum) innerhalb einer Auswahl, während das
+  Rechteck stehen bleibt (aktive Zelle ≠ Fokus der Auswahl, mit Absicht), Auswahlen über das Kopfband,
+  Zeile/Spalte einfügen/löschen/in der Größe ändern mit sparsamem, auf Inversen beruhendem
+  Rückgängig/Wiederholen, TSV-Kopieren/Einfügen, das Excels Quoting spricht, und die **Eingabe**:
+  `SheetController.Entry` ist die Engine des [Code-Editors](CodeEditor-de) über dem Text der Zelle, die
+  editiert wird, in einer Sprache, die keine Paare schließt (`SheetEntryLanguage`), sodass die Eingabe
+  einen Caret überall, eine Auswahl, Wortsprünge, eine Komposition und ein eigenes Rückgängig hat, und
+  ein Bestätigen (`CommitEdit`) ist ein Schritt im Rückgängig des Blatts. `BeginEdit(seed, mode)` öffnet
+  sie in Excels Eingabemodus (ein Pfeil bestätigt und bewegt) oder Bearbeitungsmodus (die Pfeile bewegen
+  den Caret); `EditMode` sagt welchen, und F2 wechselt. `FillSelectionWithEntry` schreibt sie in jede
+  Zelle der Auswahl, und `GoTo("B7:D9")` wählt eine Zelle, einen Bereich, Zeilen oder Spalten
+  (`SheetReference`).
 - `SheetKeymap`: DIE eine Tastatur. Tippen ersetzt (Excels Schnelleingabe), F2 editiert an Ort und
-  Stelle, Enter/Tab bestätigen und rücken weiter, Escape verwirft, Pfeile bestätigen und bewegen
-  dann, ⌘A/⌘Z. Kein Host ruft sie auf: Jeder gibt die Taste an den Controller, der über diese Tastatur
-  antwortet, also kann der Dialekt nicht abzweigen. ⌘C/⌘X/⌘V nimmt nur ein Host, der eine
-  Zwischenablage übergibt (Photon); im Browser bleiben sie seinen eigenen Kopieren-, Ausschneiden-
-  und Einfügen-Events, die dasselbe TSV tragen.
+  Stelle, Enter/Tab bestätigen und rücken weiter, Escape verwirft, ein Pfeil bestätigt und bewegt im
+  Eingabemodus, Alt+Enter (⌥↩) bricht die Zeile um, Strg+Enter (⌘↩) füllt die Auswahl, Strg+; und
+  Strg+Umschalt+; (⌃; und ⌘; auf einem Mac) tippen das Datum und die Uhrzeit in der Kultur der Seite,
+  Rücktaste leert die aktive Zelle und editiert sie, während Entf die Auswahl leert, Strg+G (⌃G) und auf
+  Photon F5 bringen die Tastatur in ein Namenfeld, ⌘A/⌘Z. Jede andere Taste einer Eingabe gehört der
+  Code-Engine, in der Tradition der Tastatur. Escape in Ruhe gibt Tab frei, sodass der nächste Tab das
+  Raster verlässt, und jede andere Taste nimmt es zurück. Kein Host ruft sie auf: Jeder reicht die Taste
+  an den Controller, der über diese Keymap antwortet, sodass sich der Dialekt nicht aufspalten kann.
+  ⌘C/⌘X/⌘V beansprucht nur ein Host, der eine Zwischenablage übergibt (Photon); im Browser bleiben sie
+  seinen eigenen Kopieren-, Ausschneiden- und Einfügen-Events, die dasselbe TSV tragen, oder den
+  ausgewählten Text der Eingabe, während eine Zelle editiert wird.
 - `ISheetSurfaceModel` (in `Primitives`, implementiert von `SheetController`): alles, was ein Host
-  der Engine sagen darf, eine Taste, getippten Text, einen Zeiger an einem Punkt in den eigenen
-  Koordinaten der Fläche mit seiner Art (eine Maus, ein Finger, ein Stift) und die Events der
-  Zwischenablage, und das Einzige, was er zurückfragt, das Aussehen des Zeigers an einem Punkt
-  (`CursorAt`: ein Fadenkreuz, wo ein Druck den Füllgriff fassen würde). Auch die Geometrie gehört
+  der Engine sagen darf, eine Taste mit der Konvention der Tastatur, getippten Text, eine Komposition,
+  einen Zeiger an einem Punkt in den eigenen Koordinaten der Fläche mit seiner Art (eine Maus, ein
+  Finger, ein Stift), den Fokus und die Events der Zwischenablage, und was er zurückfragt: die Carets der
+  Eingabe, die der Host malt und blinken lässt, wo die Texteingabe der Plattform steht (`InputBounds`:
+  die aktive Zelle, dann der Caret, wo eine Eingabemethode ihr Fenster öffnet), eine Bitte um die
+  Tastatur (`FocusVersion`), und das Aussehen des Zeigers an einem Punkt (`CursorAt`: ein Fadenkreuz, wo
+  ein Druck den Füllgriff fassen würde, ein Textcursor über dem Editor). Auch die Geometrie gehört
   der Engine: Die Komponente übergibt `SheetController.Grid` (ein `SheetGrid`, die Scrollposition des
   Viewports und die Ausdehnungen der Köpfe), während sie baut, und die Engine liest die
   Scrollposition, wie sie im Moment des Drucks steht, über die Achsen des Dokuments als `TableSpans`
@@ -525,8 +540,37 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 - **Die Marken.** Das Band der Auswahl, der Ring der aktiven Zelle, die Vorschau des Füllens und der
   Füllgriff sind Marken, die die Tabelle über den Zellen zeichnet, aus den Rechtecken der Engine,
   beschnitten, wo sie unter einem angehefteten Kopf hindurchgehen. Eine Zelle wird allein aus ihrem
-  Wert gebaut (oder aus dem Entwurf und seinem Caret, während sie editiert wird), sodass eine
+  Wert gebaut, ihre Zeilen von oben, wenn der Wert einen Zeilenumbruch enthält, sodass eine
   Auswahländerung keine Zelle neu stylt.
+- **Der Editor der Zelle** ist ebenfalls eine Marke, über den Zellen, die er laut der Engine bedeckt:
+  die aktive Zelle, nach rechts um ganze Spalten gewachsen, solange die breiteste Zeile der Eingabe Platz
+  braucht, und nach unten um ganze Zeilen, solange ihre Zeilen es brauchen, nie über die Ränder der
+  Ansicht hinaus, wo sein Text gleitet, um den Caret im Blick zu halten. Er zeichnet die Eingabe in der
+  Schrift der Zellen selbst, die Auswahl unter dem Text und eine Komposition unterstrichen; ein Druck
+  darin setzt den Caret, ein Ziehen wählt aus und ein Doppelklick wählt ein Wort, und ein Doppelklick
+  auf eine ruhende Zelle öffnet sie mit dem Caret dort, wo er landete.
+- **Jedes Zeichen, das eine Tastatur tippt.** Das Blatt liest Text durch die eigene Texttür der
+  Plattform, die der Code-Editor hat, und behält sie sein ganzes Leben, weil eine Komposition stirbt,
+  wenn die Tastatur wandert: eine Tottaste, die Kandidaten einer Eingabemethode, AltGr und die
+  Emoji-Auswahl erreichen die Zelle, und die Komposition erscheint darin, während sie entsteht.
+- **Die Bearbeitungsleiste und das Namenfeld** sind eigene Komponenten, von der App platziert, Ansichten
+  desselben Controllers:
+
+  ```csharp
+  var bars = Row(gap: Space.S2);
+  bars.Add(NameBox(ledger));
+  bars.Add(new Flexible(FormulaBar(ledger), 1));
+  page.Add(bars);
+  page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  ```
+
+  Die Leiste zeigt in Ruhe den Wert der aktiven Zelle und während des Editierens die Eingabe, dasselbe
+  Dokument, das der Editor der Zelle zeigt, sodass beide Tastendruck für Tastendruck übereinstimmen; ein
+  Druck darauf editiert die Zelle von dort, und Enter, Tab und Escape geben die Tastatur dem Raster
+  zurück. Das Feld zeigt die Adresse der aktiven Zelle oder die Größe eines Ziehens (`5Z x 3S`, in der
+  Sprache der App); Enter geht dorthin, wohin es geschickt wird, ein Text, der nichts benennt, bleibt
+  stehen und wird als ungültig markiert, Escape stellt die Adresse wieder her. Jede Ansicht hört auf den
+  Controller (`Refreshed`), und eine App, die den Controller selbst ändert, ruft `controller.Refresh()`.
 - **Auswahl im Excel-Kern**: Kopfklicks wählen ihre ganze Zeile oder Spalte (die Ecke wählt alles,
   und Köpfe schattieren, wenn das Band der Auswahl sie kreuzt) und lassen die Tastatur auf dem Blatt,
   seinem einzigen Halt in der Tab-Reihenfolge; Umschalt+Klick streckt vom Anker, ohne die aktive
@@ -558,17 +602,21 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
 - Verdrahtung der Interaktion: Beide Hosts geben die Events der Plattform an das Modell und
-  entscheiden nichts. Der native Host gibt ihm Drücke, Bewegungen, Tasten, Text und seine
-  Zwischenablage; das Web-Lowering (`lowerSheetSurface`), ein fokussierbares `role="grid"`-div mit
-  `user-select: none` (ein Auswahlziehen malt das Band, nicht den blauen Strich des Browsers), gibt
-  ihm keydown, die Events des Zeigers mit ihrer Art und der Klickzahl der Plattform (ein Doppelklick
-  editiert), erfasst, bis der Druck abhebt, und die eigenen Kopieren-/Ausschneiden-/Einfügen-Events
-  des Browsers in TSV.
+  entscheiden nichts. Der native Host übergibt Drücke, Bewegungen, Tasten, Text, den markierten Text
+  einer Komposition und seine Zwischenablage, malt die Carets der Eingabe und verankert das Fenster
+  einer Eingabemethode, wo das Modell es sagt; das Web-Lowering (`lowerSheetSurface`), ein Div mit
+  `role="grid"` und `user-select: none` (ein Auswahlziehen malt das Band, nicht den blauen Schwung des
+  Browsers), hält die Texttür der Code-Fläche, ein Textarea, das der Halt des Blatts in der Tab-Reihenfolge
+  ist und `beforeinput`, die Kompositions-Events und die eigenen Kopieren-, Ausschneiden- und
+  Einfügen-Events des Browsers liest, nimmt vom `keydown` nur, was die Keymap beansprucht (nie die
+  Neu-Laden-Tasten des Browsers), und übergibt dem Modell die Zeiger-Events mit ihrer Art und der
+  Klickzahl der Plattform, gefangen, bis der Druck sich hebt.
 - **Zeigercursor**: Die Skaliergriffe sagen col-resize/row-resize über `BoxStyle.Cursor`, den
   Spiegel des CSS-`cursor`, den das Web ausgibt und Photon als `CursorRegion` registriert; der
   Füllgriff sagt crosshair, weil die Engine es sagt (`CursorAt`), auf beiden Zielen.
 
-Umfang: keine Formel-Engine, keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche.
+Umfang: keine Formel-Engine, keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche;
+der Editor bricht eine Zeile am Rand der Ansicht nicht um, bis umbrechende Zeilen kommen.
 Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch den Host; der
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit
 echten DOM-Events.

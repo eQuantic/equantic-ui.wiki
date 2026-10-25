@@ -467,23 +467,38 @@ fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
   long empaqueté (`row × 16384 + col`) parce qu'un record struct est une clé inutile pour un Map JS,
   et un long parce que la dernière cellule d'Excel, `XFD1048576`, s'empaquette au-delà d'un int.
 - `SheetController` : la sémantique d'Excel sous forme de méthodes. Flèches/Maj étendent, Ctrl+flèche
-  saute au bord des données, Tab/Entrée parcourent (et bouclent) dans une sélection pendant que le
-  rectangle reste immobile (cellule active ≠ focus de sélection, délibérément), sélections par bande
-  d'en-tête, insertion/suppression/redimensionnement de lignes et colonnes avec undo/redo creux fondé
-  sur des inverses, copier/coller TSV parlant l'échappement d'Excel, et le **brouillon d'édition dans
-  la cellule** : `BeginEdit`/`TypeIntoDraft`/`CommitEdit` vivent dans le contrôleur, donc les deux
-  cibles éditent à l'identique et un brouillon validé s'annule en une seule étape.
+  saute au bord des données, Tab/Entrée parcourent (et bouclent) à l'intérieur d'une sélection pendant
+  que le rectangle reste immobile (cellule active ≠ focus de la sélection, délibérément), sélections par
+  la bande d'en-tête, insérer/supprimer/redimensionner ligne/colonne avec annuler/rétablir clairsemé
+  fondé sur des inverses, copier/coller TSV parlant l'échappement d'Excel, et la **saisie** :
+  `SheetController.Entry` est le moteur de l'[éditeur de code](CodeEditor-fr) sur le texte de la
+  cellule en cours d'édition, dans un langage qui ne ferme aucune paire (`SheetEntryLanguage`), si bien
+  que la saisie a un caret n'importe où, une sélection, des déplacements par mot, une composition et un
+  annuler à elle, et une validation (`CommitEdit`) est un pas de l'annuler de la feuille.
+  `BeginEdit(seed, mode)` l'ouvre dans le mode Entrer d'Excel (une flèche valide et déplace) ou le mode
+  Modifier (les flèches déplacent le caret) ; `EditMode` dit lequel et F2 bascule.
+  `FillSelectionWithEntry` l'écrit dans chaque cellule de la sélection, et `GoTo("B7:D9")` sélectionne
+  une cellule, une plage, des lignes ou des colonnes (`SheetReference`).
 - `SheetKeymap` : LE clavier unique. Taper remplace (la saisie rapide d'Excel), F2 édite sur place,
-  Entrée/Tab valident et avancent, Escape abandonne, les flèches valident puis déplacent, ⌘A/⌘Z.
-  Aucun hôte ne l'appelle : chacun remet la touche au contrôleur, qui répond par ce clavier, donc le
-  dialecte ne peut pas bifurquer. ⌘C/⌘X/⌘V ne sont pris que par un hôte qui remet un presse-papiers
-  (Photon) ; dans le navigateur, ils restent à ses propres événements copier, couper et coller, qui
-  portent le même TSV.
+  Entrée/Tab valident et avancent, Échap abandonne, une flèche valide et déplace en mode Entrer,
+  Alt+Entrée (⌥↩) coupe la ligne, Ctrl+Entrée (⌘↩) remplit la sélection, Ctrl+; et Ctrl+Maj+; (⌃; et ⌘;
+  sur un Mac) tapent la date et l'heure dans la culture de la page, Retour arrière efface la cellule
+  active et l'édite tandis que Suppr efface la sélection, Ctrl+G (⌃G) et, sur Photon, F5 emmènent le
+  clavier dans une zone Nom, ⌘A/⌘Z. Toute autre touche d'une saisie est celle du moteur de code, dans la
+  tradition du clavier. Échap au repos relâche Tab, si bien que le Tab suivant quitte la grille, et
+  toute autre touche le reprend. Aucun hôte ne l'appelle : chacun remet la touche au contrôleur, qui
+  répond par ce keymap, si bien que le dialecte ne peut pas bifurquer. ⌘C/⌘X/⌘V ne sont pris que par un
+  hôte qui remet un presse-papiers (Photon) ; dans le navigateur, ils sont laissés à ses propres
+  événements copier, couper et coller, qui portent le même TSV, ou le texte sélectionné de la saisie
+  pendant qu'une cellule est éditée.
 - `ISheetSurfaceModel` (dans `Primitives`, implémenté par `SheetController`) : tout ce qu'un hôte
-  peut dire au moteur, une touche, du texte tapé, un pointeur en un point des coordonnées de la
-  surface elle-même avec son type (une souris, un doigt, un stylet) et les événements du
-  presse-papiers, et la seule chose qu'il lui demande en retour, l'aspect du pointeur en un point
-  (`CursorAt` : une croix là où un appui saisirait la poignée de remplissage). La géométrie est aussi
+  peut dire au moteur, une touche avec la convention du clavier, du texte tapé, une composition, un
+  pointeur en un point des coordonnées de la surface elle-même avec son type (une souris, un doigt, un
+  stylet), le focus et les événements du presse-papiers, et ce qu'il lui demande en retour : les carets
+  de la saisie, que l'hôte peint et fait clignoter, l'endroit où se tient l'entrée de texte de la
+  plateforme (`InputBounds` : la cellule active, puis le caret, là où une méthode de saisie ouvre sa
+  fenêtre), une demande du clavier (`FocusVersion`), et l'aspect du pointeur en un point (`CursorAt` :
+  une croix là où un appui saisirait la poignée de remplissage, un I sur l'éditeur). La géométrie est aussi
   au moteur : le composant remet `SheetController.Grid` (un `SheetGrid`, le défilement du viewport et
   les étendues des en-têtes) pendant qu'il construit, et le moteur lit le défilement tel qu'il est au
   moment de l'appui, à travers les axes du document comme `TableSpans` (`SheetDocument.RowSpans`,
@@ -525,8 +540,37 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 - **Les marques.** La bande de la sélection, l'anneau de la cellule active, l'aperçu du remplissage
   et la poignée de remplissage sont des marques que le tableau dessine au-dessus des cellules, à
   partir des rectangles du moteur, coupées là où elles passent sous un en-tête épinglé. Une cellule
-  se construit à partir de sa seule valeur (ou du brouillon et de son caret pendant qu'elle est
-  éditée), si bien qu'un changement de sélection ne restyle aucune cellule.
+  se construit à partir de sa seule valeur, ses lignes depuis le haut quand la valeur contient un saut
+  de ligne, si bien qu'un changement de sélection ne restyle aucune cellule.
+- **L'éditeur de la cellule** est aussi une marque, sur les cellules que le moteur dit qu'il couvre : la
+  cellule active, agrandie vers la droite par colonnes entières tant que la ligne la plus large de la
+  saisie a besoin de place et vers le bas par lignes entières tant que ses lignes en ont besoin, jamais
+  au-delà des bords de la vue, où son texte glisse pour garder le caret en vue. Il dessine la saisie dans
+  la typographie des cellules elles-mêmes, la sélection sous le texte et une composition soulignée ; un
+  appui dedans place le caret, un glisser sélectionne et un double-clic sélectionne un mot, et un
+  double-clic sur une cellule au repos l'ouvre avec le caret là où il est tombé.
+- **Chaque caractère qu'un clavier tape.** La feuille lit le texte par la propre porte de texte de la
+  plateforme, celle qu'a l'éditeur de code, et la garde toute sa vie, parce qu'une composition meurt
+  quand le clavier se déplace : une touche morte, les candidats d'une méthode de saisie, AltGr et le
+  sélecteur d'emoji atteignent la cellule, et la composition s'y affiche pendant qu'elle se construit.
+- **La barre de formule et la zone Nom** sont des composants à part entière, placés par l'app, des vues
+  du même contrôleur :
+
+  ```csharp
+  var bars = Row(gap: Space.S2);
+  bars.Add(NameBox(ledger));
+  bars.Add(new Flexible(FormulaBar(ledger), 1));
+  page.Add(bars);
+  page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  ```
+
+  La barre montre la valeur de la cellule active au repos et la saisie pendant qu'elle est éditée, le
+  même document que montre l'éditeur de la cellule, si bien que les deux concordent frappe par frappe ;
+  un appui dedans édite la cellule depuis là, et Entrée, Tab et Échap rendent le clavier à la grille. La
+  zone montre l'adresse de la cellule active, ou la taille d'un glisser (`5L x 3C`, dans la langue de
+  l'app) ; Entrée va là où on le lui dit, un texte qui ne nomme rien est gardé et marqué invalide, Échap
+  remet l'adresse. Chaque vue écoute le contrôleur (`Refreshed`), et une app qui change elle-même le
+  contrôleur appelle `controller.Refresh()`.
 - **Sélection façon Excel** : les clics d'en-tête sélectionnent toute leur ligne ou colonne (le coin
   sélectionne tout, et les en-têtes s'ombrent quand la bande de la sélection les traverse) et laissent
   le clavier sur la feuille, son unique arrêt dans l'ordre de tabulation ; Maj+clic étire depuis
@@ -557,20 +601,23 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   ```csharp
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
-- Câblage de l'interaction : les deux hôtes remettent les événements de la plateforme au modèle et
-  ne décident rien. L'hôte natif lui remet les appuis, les déplacements, les touches, le texte et son
-  presse-papiers ; le lowering web (`lowerSheetSurface`), une div `role="grid"` focalisable avec
-  `user-select: none` (un glissement de sélection peint la bande, pas le balayage bleu du navigateur),
-  lui remet le keydown, les événements du pointeur avec leur type et le nombre de clics de la
-  plateforme (un double-clic édite), capturés jusqu'à ce que l'appui se lève, et les événements
-  copier/couper/coller du navigateur en TSV.
+- Câblage de l'interaction : les deux hôtes remettent les événements de la plateforme au modèle et ne
+  décident rien. L'hôte natif lui remet les appuis, les déplacements, les touches, le texte, le texte
+  marqué d'une composition et son presse-papiers, peint les carets de la saisie et ancre la fenêtre d'une
+  méthode de saisie là où le modèle le dit ; l'abaissement web (`lowerSheetSurface`), une div
+  `role="grid"` avec `user-select: none` (un glisser de sélection peint la bande, pas le balayage bleu du
+  navigateur), tient la porte de texte de la surface de code, un textarea qui est l'arrêt de la feuille
+  dans l'ordre de Tab et lit `beforeinput`, les événements de composition et les propres événements
+  copier, couper et coller du navigateur, ne prend du `keydown` que ce que le keymap réclame (jamais les
+  touches de rechargement du navigateur), et remet au modèle les événements du pointeur avec leur type
+  et le nombre de clics de la plateforme, capturés jusqu'à ce que l'appui se relève.
 - **Curseurs de pointeur** : les poignées de redimensionnement disent col-resize/row-resize par
   `BoxStyle.Cursor`, le miroir du `cursor` CSS que le web émet et que Photon enregistre comme une
   `CursorRegion` ; la poignée de remplissage dit crosshair parce que le moteur le dit (`CursorAt`),
   sur les deux cibles.
 
 Portée : pas de moteur de formules, pas de mise en forme par cellule, pas de fusions, pas de volets
-figés. Les suites de contrôleur, d'édition et de composant mènent la grille à travers l'hôte ; le
+figés ; l'éditeur ne coupe pas une ligne au bord de la vue avant l'arrivée des lignes à renvoi. Les suites de contrôleur, d'édition et de composant mènent la grille à travers l'hôte ; le
 jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécifications de surface web avec
 de vrais événements DOM.
 

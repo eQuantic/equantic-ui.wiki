@@ -319,4 +319,26 @@ que ele referencia, igual em toda instância do app: uma família sobre uma font
 de outro jeito cai no fallback na web, e o log do servidor diz por quê. Uma face que falha ao carregar no
 browser leva a família inteira de volta, como no Photon.
 
-Ainda não: uma face de um provedor como o Google Fonts ainda é carregada à mão.
+### Uma face do Google Fonts
+
+Uma família do Google Fonts é declarada em C#, em qualquer lugar do app, e nomeada no tema como uma sob
+`Assets`:
+
+```csharp
+[assembly: GoogleFont("Inter", FontWeight.Regular, FontWeight.Bold, Italic = true)]
+```
+
+O build busca o arquivo de cada peso, e do itálico de cada peso quando `Italic` está ligado, antes de o
+app compilar. Guarda os arquivos sob `obj`, fora da árvore de fontes, e os embute no assembly do app, de
+modo que `Fonts.Inter` está no catálogo e todo alvo carrega a família do app. Nenhuma página pede nada ao
+Google. Uma família, um peso ou um itálico que o Google não tem para o build com o EQ4008. A família e os
+pesos são escritos por extenso no atributo, porque o build o lê antes de o app compilar (EQ4007).
+
+O primeiro build que busca um arquivo o fixa no `fonts.lock.json`, ao lado do projeto, pela URL e pelo
+hash dos bytes. Faça commit dele, como faz do `packages.lock.json`: todo build depois dele escreve o texto
+nos mesmos bytes, e um rebuild não busca nada. Quando o Google muda um arquivo fixado, deixa de servi-lo
+ou substituiu uma família à qual se está acrescentando um corte, o build para com o EQ4009 em vez de
+mudar o texto do app. Para pegar os arquivos atuais do Google, tire a família do `fonts.lock.json`, faça o
+build de novo e faça commit dos novos pins.
+
+Ainda não: os pesos que o `FontWeight` não nomeia, como Light (300) e Black (900).

@@ -231,4 +231,27 @@ instance of the app alike: a family over a font a library embedded another way f
 the server's log says why. A face that fails to load in the browser takes its family back whole, as on
 Photon.
 
-Not yet: a face from a provider such as Google Fonts is still loaded by hand.
+### A face from Google Fonts
+
+A family from Google Fonts is declared in C#, anywhere in the app, and named in the theme as one under
+`Assets` is:
+
+```csharp
+[assembly: GoogleFont("Inter", FontWeight.Regular, FontWeight.Bold, Italic = true)]
+```
+
+The build fetches the file of each weight, and of each weight's italic when `Italic` is set, before the
+app compiles. It keeps the files under `obj`, out of the source tree, and embeds them in the app's
+assembly, so `Fonts.Inter` is in the catalog and every target loads the family from the app. No page asks
+Google for anything. A family, a weight or an italic Google does not have stops the build with EQ4008.
+The family and the weights are written out in the attribute, because the build reads it before the app
+compiles (EQ4007).
+
+The first build that fetches a file pins it in `fonts.lock.json`, beside the project, by its URL and the
+hash of its bytes. Commit it, as you commit `packages.lock.json`: every build after it sets the text in the
+same bytes, and a rebuild fetches nothing. When Google changes a pinned file, stops serving it, or has
+replaced a family a cut is being added to, the build stops with EQ4009 instead of changing the app's
+text. To take Google's current files, take the family out of `fonts.lock.json` and build again, and commit
+the new pins.
+
+Not yet: the weights `FontWeight` does not name, such as Light (300) and Black (900).

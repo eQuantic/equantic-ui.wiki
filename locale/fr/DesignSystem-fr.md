@@ -239,4 +239,27 @@ une police qu'une bibliothèque a embarquée autrement retombe sur la police de 
 journal du serveur dit pourquoi. Une police qui échoue à charger dans le navigateur retire sa famille
 entière, comme sur Photon.
 
-Pas encore : une police d'un fournisseur comme Google Fonts se charge encore à la main.
+### Une police de Google Fonts
+
+Une famille de Google Fonts se déclare en C#, n'importe où dans l'app, et se nomme dans le thème comme
+une famille sous `Assets` :
+
+```csharp
+[assembly: GoogleFont("Inter", FontWeight.Regular, FontWeight.Bold, Italic = true)]
+```
+
+Le build récupère le fichier de chaque graisse, et de l'italique de chaque graisse quand `Italic` est
+activé, avant que l'app compile. Il garde les fichiers sous `obj`, hors de l'arbre des sources, et les
+embarque dans l'assembly de l'app, si bien que `Fonts.Inter` est dans le catalogue et que chaque cible
+charge la famille depuis l'app. Aucune page ne demande rien à Google. Une famille, une graisse ou un
+italique que Google n'a pas arrête le build avec EQ4008. La famille et les graisses s'écrivent en toutes
+lettres dans l'attribut, parce que le build le lit avant que l'app compile (EQ4007).
+
+Le premier build qui récupère un fichier l'épingle dans `fonts.lock.json`, à côté du projet, par son URL
+et le hash de ses octets. Committez-le, comme `packages.lock.json` : chaque build ensuite compose le texte
+dans les mêmes octets, et un rebuild ne récupère rien. Quand Google change un fichier épinglé, cesse de le
+servir ou a remplacé une famille à laquelle on ajoute une coupe, le build s'arrête avec EQ4009 au lieu de
+changer le texte de l'app. Pour prendre les fichiers actuels de Google, retirez la famille de
+`fonts.lock.json`, relancez le build et committez les nouvelles épingles.
+
+Pas encore : les graisses que `FontWeight` ne nomme pas, comme Light (300) et Black (900).

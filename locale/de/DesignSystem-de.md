@@ -242,4 +242,27 @@ der App gleich: Eine Familie über einer Schrift, die eine Bibliothek anders ein
 auf die Ersatzschrift zurück, und das Log des Servers sagt, warum. Eine Schrift, die im Browser nicht
 lädt, nimmt ihre ganze Familie zurück, wie auf Photon.
 
-Noch nicht: Eine Schrift eines Anbieters wie Google Fonts wird noch von Hand geladen.
+### Eine Schrift von Google Fonts
+
+Eine Familie von Google Fonts wird in C# deklariert, an beliebiger Stelle der App, und im Theme benannt
+wie eine unter `Assets`:
+
+```csharp
+[assembly: GoogleFont("Inter", FontWeight.Regular, FontWeight.Bold, Italic = true)]
+```
+
+Der Build lädt die Datei jedes Gewichts, und die Kursive jedes Gewichts, wenn `Italic` gesetzt ist,
+bevor die App kompiliert. Er legt die Dateien unter `obj` ab, außerhalb des Quellbaums, und bettet sie in
+die Assembly der App ein, sodass `Fonts.Inter` im Katalog steht und jedes Ziel die Familie aus der App
+lädt. Keine Seite fragt Google nach irgendetwas. Eine Familie, ein Gewicht oder eine Kursive, die Google
+nicht hat, hält den Build mit EQ4008 an. Familie und Gewichte stehen ausgeschrieben im Attribut, weil der
+Build es liest, bevor die App kompiliert (EQ4007).
+
+Der erste Build, der eine Datei lädt, pinnt sie in `fonts.lock.json` neben dem Projekt, mit ihrer URL und
+dem Hash ihrer Bytes. Committen Sie die Datei wie `packages.lock.json`: Jeder spätere Build setzt den Text
+in denselben Bytes, und ein Rebuild lädt nichts. Wenn Google eine gepinnte Datei ändert, sie nicht mehr
+ausliefert oder eine Familie ersetzt hat, der ein Schnitt hinzugefügt wird, hält der Build mit EQ4009 an,
+statt den Text der App zu ändern. Um die aktuellen Dateien von Google zu übernehmen, nehmen Sie die Familie
+aus `fonts.lock.json`, bauen erneut und committen die neuen Pins.
+
+Noch nicht: die Gewichte, die `FontWeight` nicht benennt, etwa Light (300) und Black (900).

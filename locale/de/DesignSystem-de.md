@@ -141,10 +141,10 @@ pro KNOTEN, ein Branch-Name ist nichtproportional und das Wort daneben nicht, be
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public string? TextFamily => "IBM Plex Sans";
-    public string? MonoFamily => "JetBrains Mono";
+    public FontFamily? TextFamily => new("IBM Plex Sans");
+    public FontFamily? MonoFamily => new("JetBrains Mono");
     public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
-        ? inner.Type(role) with { Family = "Newsreader" }
+        ? inner.Type(role) with { Family = new("Newsreader") }
         : inner.Type(role);
     // …der Rest delegiert an inner
 }
@@ -157,7 +157,7 @@ nimmt sie auf dieselbe Weise.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // nimmt MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = "Fira Code", Mono = true } }
+Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
 ```
 
 ### Eine Schrift, die nicht da ist, wird GEMELDET
@@ -176,9 +176,9 @@ Stapel, den die Seite ohnehin verwendet hätte, eine nicht verfügbare Familie l
 eigenen Schrift des Dokuments und nicht auf der Vermutung des Browsers. Zu benennen, WORAUF
 zurückzufallen ist, ist das Einzige, was CSS hier besser macht.
 
-**Das macht eine Schrift nicht verfügbar.** Eine Schriftart zu registrieren, die das System nie
-gesehen hat, ist ein eigenes Stück und existiert noch nicht; bis dahin löst sich eine Familie nur
-auf, wenn sie installiert ist.
+**Eine Schrift, die die Maschine nicht hat, liefert die App mit,** samt ihren Dateien: siehe
+[Eine Schrift mitliefern](#eine-schrift-mitliefern). Eine ohne Dateien benannte Familie löst sich
+nur auf, wenn sie installiert ist.
 
 ### Womit eine Familie geschrieben werden darf
 
@@ -189,3 +189,50 @@ für den HTML-Parser, eine Familie wird also GEPRÜFT statt maskiert: Unicode-Bu
 Leerzeichen, und `-`, `_`, `.`, `+`. Eine CJK- oder kyrillische Familie geht durch; alles, was für
 CSS, JSON oder HTML etwas bedeutet, nicht, und ein abgelehnter Name wird als Schrift gemeldet, die
 dieser Lauf angefordert und nicht bekommen hat, statt still verworfen zu werden.
+
+## Eine Schrift mitliefern
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="record FontFamily(" src="src/eQuantic.UI.Primitives" -->
+
+Eine Schrift, die die Maschine nicht hat, liefert die App mit. Legen Sie ihre Dateien in `Assets/`,
+als `.ttf` oder `.otf` (die OpenType-Datei, die jedes Ziel liest), und benennen Sie die Familie im
+Theme:
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => Fonts.AtkinsonHyperlegibleNext;
+    // …der Rest delegiert an inner
+}
+```
+
+Mehr wird nicht deklariert. Das SDK bettet jede Schriftdatei unter `Assets` in die Assembly der App
+ein, liest Familie, Gewichte und Kursive jeder Datei aus der Datei selbst und schreibt `Fonts`, eine
+Klasse mit einem Member pro Familie. Eine variable Schrift deckt jedes Gewicht ihrer Achse ab. Eine
+Datei, die das SDK nicht lesen kann, stoppt den Build mit EQ4005 (eine Sammlung, eine Webschrift, eine
+Datei, die keine Schrift ist), und zwei Dateien, die denselben Schnitt einer Familie beanspruchen,
+stoppen ihn mit EQ4006.
+
+Die Familie zu benennen ist das, was sie mitliefert, auf jedem Ziel:
+
+- **Web:** Der Server liefert jede Datei unter einer URL aus, die nach ihrem Inhalt adressiert und als
+  unveränderlich zwischengespeichert ist, und deklariert sie mit einer `@font-face`-Regel im
+  Stylesheet des Themes. Die aufrechten Dateien der Textschrift werden vorgeladen, jede andere Schrift
+  lädt, wenn Text sie zum ersten Mal verwendet. Die Familien von `Fonts` der App werden ebenfalls
+  deklariert, damit eine Seite eine davon an einer Aufrufstelle benennen kann.
+- **Photon:** Jede Shell registriert die Dateien bei ihrer eigenen Text-Engine, wenn Text die Familie
+  zum ersten Mal anfordert (CoreText auf Apple, DirectWrite unter Windows, die Typefaces der Plattform
+  unter Android), gelesen aus der Assembly der App. Dem Bundle der App wird nichts hinzugefügt.
+
+Eine Bibliothek, die ein Theme mitliefert, deklariert ihre Schriften selbst, mit den Dateien in ihrer
+eigenen Assembly eingebettet unter den Ressourcennamen, die sie ihnen gibt:
+
+```csharp
+public static FontFamily Roboto { get; } = new("Roboto",
+    new FontFile("Acme.Theme", "Fonts/Roboto-Variable.ttf", 100, 900),
+    new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
+```
+
+Noch nicht: Eine Familie, die eine Seite benennt und die weder zum Theme noch zu `Fonts` der App
+gehört, lädt auf Photon und fällt im Web auf die Ersatzschrift zurück, und eine Schrift eines Anbieters
+wie Google Fonts wird noch von Hand geladen.

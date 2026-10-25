@@ -51,7 +51,7 @@ vez:
 | `CodePosition` / `CodeRange` | Una línea+columna, y un par **dirigido** (ancla → foco) para que shift+flecha sepa qué extremo está arrastrando. |
 | `ICodeLanguage` | Un tokenizador de una línea a la vez con estado que se arrastra, más las `Rules` del lenguaje. |
 | `CodeHighlighter` | Los colores de un documento, mantenidos al día **incrementalmente**. |
-| `CodeHistory` | Deshacer y rehacer que fusiona una tirada de tecleo en un solo paso. |
+| `CodeHistory` | Deshacer y rehacer: un paso son las ediciones que hizo un comando, y una tirada de tecleo se fusiona en uno. |
 | `CodeEditorController` | Todo comando de edición, sobre un documento y una selección: el editor menos los píxeles. |
 | `CodeLineCells` | Dónde aterriza una línea en la rejilla: la celda en la que empieza cada elemento de texto, y el ancho de la línea en celdas. |
 | `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar). En Primitives, al lado de `CodeSurface`. |
@@ -177,7 +177,8 @@ editor.Apply(range, "renamed");   // un refactor: se deshace como cualquier cosa
 - **Una selección sobrevive a su edición**: Tab, `⇧`Tab y `⌘/` dejan seleccionadas las líneas que
   indentaron o comentaron, así que volver a pulsar hace lo mismo otra vez.
 - **Líneas** (*Desde 0.2.0-preview.66*): ⌥↑ y ⌥↓ mueven las líneas que toma la selección más allá de
-  la línea de al lado, con la selección; ⇧⌥↑ y ⇧⌥↓ las copian encima o debajo de sí mismas; ⇧⌘K las
+  la línea de al lado, con la selección y con un problema que tengan, ya que la línea que pasan es la que
+  se escribe de nuevo; ⇧⌥↑ y ⇧⌥↓ las copian encima o debajo de sí mismas; ⇧⌘K las
   borra; ⌘↩ y ⇧⌘↩ abren una línea debajo o encima de la del caret desde cualquier punto de ella,
   indentada como indenta Enter. ⌃J las une, o la línea del caret con la siguiente, como las une VS
   Code: los espacios y tabuladores del inicio de la línea siguiente se van, y un espacio une las dos
@@ -198,15 +199,25 @@ editor.Apply(range, "renamed");   // un refactor: se deshace como cualquier cosa
 ### Eventos
 
 ```csharp
-editor.Changed += edit => { /* dirty flag, language server, diff */ };
+editor.Changed += change => { /* dirty flag, language server, diff */ };
 editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 ```
 
-`Changed` lleva el `CodeEdit`: rango, texto quitado, texto insertado, selección en cada lado. Un IDE
-se suscribe a **ediciones, no a pulsaciones**, porque un pegado y un refactor son ediciones que nadie
-tecleó. Deshacer y rehacer también disparan la edición que hicieron, y null significa solo un
-documento reemplazado entero (*Desde 0.2.0-preview.65*); `edit.Carry(range)` dice dónde queda un rango
-después de la edición, la regla con la que viajan los propios problemas del editor. El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
+`Changed` lleva el `CodeChange`: las ediciones que hizo un cambio, en el orden en que las hizo, cada una
+un `CodeEdit` con su rango, texto quitado, texto insertado y la selección en cada lado
+(*Desde 0.2.0-preview.66*, donde llevaba un `CodeEdit`). Un IDE se suscribe a
+**ediciones, no a pulsaciones**, porque un pegado y un refactor son ediciones que nadie tecleó. Deshacer y
+rehacer también disparan las ediciones que hicieron (*Desde 0.2.0-preview.65*), y un cambio sin
+ediciones, `Replaced`, significa solo un documento reemplazado entero; `edit.Carry(range)` dice dónde
+queda un rango después de una edición, la regla con la que viajan los propios problemas del editor. Un
+comando que edita en más de un lugar, una línea movida, es un paso de deshacer con varios reemplazos, oído
+como un solo cambio una vez hechos todos, cada rango donde los anteriores dejaron el texto, como los
+cambios de contenido de un servidor de lenguaje, y deshacer y rehacer se oyen igual. El documento ya es el
+resultado del cambio cuando se oye, así que un oyente lleva sus rangos por todas las ediciones antes de
+leer el texto, y un rango que reporta mientras oye el cambio queda donde lo reportó. Un cambio que un
+oyente hace mientras oye otro se hace sobre el texto que aquel dejó, y todo oyente lo oye después de él.
+`CodeHistory.Record` recibe las ediciones de un paso, y `Undo` y `Redo` devuelven los reemplazos que
+hicieron (*Desde 0.2.0-preview.66*). El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
 documento las corta: un pegado que llevaba CR o CRLF llega con LF, y el deshacer después restaura el
 documento exactamente.
 
@@ -462,11 +473,9 @@ new CodeEditor(source, "csharp")
   nueva se descarta, haya respetado el proveedor el token o no. `Check()` consulta en el acto, lo que
   el editor hace cuando se le entregan sus proveedores. Un proveedor que lanza una excepción dispara
   `Failed`, y los problemas de los demás se siguen mostrando.
-- **Un problema viaja con el texto del que trata.** Cada edición lleva cada problema a través de ella,
-  deshacer y rehacer incluidos, hasta que quien lo informó informe de nuevo: el texto escrito antes de
+- **Un problema viaja con el texto del que trata.** Cada edición lleva cada problema a través de ella en el momento en que el documento la recibe, deshacer y rehacer incluidos, hasta que quien lo informó informe de nuevo: el texto escrito antes de
   él lo mueve, el texto escrito justo antes o justo después de él no está en él, y una reescritura de
-  su texto sigue cubierta por él. Un documento reemplazado entero los descarta todos.
-  `CodeEdit.Carry(range)` es la misma regla, pública, para cualquier otra cosa que un IDE guarde sobre
+  su texto sigue cubierta por él. Un documento reemplazado entero los descarta todos. Un problema informado en cualquier momento describe el texto tal como está entonces, incluido uno que un oyente informa mientras oye un cambio (*Desde 0.2.0-preview.66*). `CodeEdit.Carry(range)` es la misma regla, pública, para cualquier otra cosa que un IDE guarde sobre
   el texto.
 - **Dibujado en su gravedad.** Un error, una advertencia y una información son una onda bajo su rango,
   en el color destructivo, el de advertencia y el de información; una pista son tres puntos bajo sus

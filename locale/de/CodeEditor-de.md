@@ -51,7 +51,7 @@ ausgeliefert wurde:
 | `CodePosition` / `CodeRange` | Eine Zeile+Spalte, und ein **gerichtetes** Paar (Anker → Fokus), damit Shift+Pfeil weiß, welches Ende es zieht. |
 | `ICodeLanguage` | Ein Tokenisierer Zeile für Zeile mit übertragenem Zustand, dazu die `Rules` der Sprache. |
 | `CodeHighlighter` | Die Farben eines Dokuments, **inkrementell** aktuell gehalten. |
-| `CodeHistory` | Rückgängig und Wiederholen, das eine Folge von Tastendrücken zu einem Schritt verschmilzt. |
+| `CodeHistory` | Rückgängig und Wiederholen: ein Schritt sind die Bearbeitungen, die ein Befehl gemacht hat, und eine Folge von Tastendrücken verschmilzt zu einem. |
 | `CodeEditorController` | Jeder Editierbefehl, auf einem Dokument und einer Auswahl: der Editor minus die Pixel. |
 | `CodeLineCells` | Wo eine Zeile auf dem Gitter landet: die Zelle, bei der jedes Textelement beginnt, und die Breite der Zeile in Zellen. |
 | `ICodeSurfaceModel` | Was ein Realisierer dem Editor sagen darf (eine Taste, etwas Text, eine Komposition, den Zeiger, die Zwischenablage, den Fokus) und ihn fragen darf (die Carets zum Malen). In Primitives, neben `CodeSurface`. |
@@ -180,7 +180,8 @@ editor.Apply(range, "renamed");   // ein Refactor: macht sich rückgängig wie a
 - **Eine Auswahl überlebt ihre Bearbeitung**: Tab, `⇧`Tab und `⌘/` lassen die Zeilen, die sie
   eingerückt oder kommentiert haben, ausgewählt, also tut ein weiteres Drücken dasselbe noch einmal.
 - **Zeilen** (*Seit 0.2.0-preview.66*): ⌥↑ und ⌥↓ verschieben die Zeilen, die die Auswahl nimmt, an
-  der Zeile daneben vorbei, die Auswahl mit ihnen; ⇧⌥↑ und ⇧⌥↓ kopieren sie über oder unter sich
+  der Zeile daneben vorbei, die Auswahl mit ihnen und auch ein Problem darauf, da die Zeile, an der sie
+  vorbeigehen, die neu geschriebene ist; ⇧⌥↑ und ⇧⌥↓ kopieren sie über oder unter sich
   selbst; ⇧⌘K löscht sie; ⌘↩ und ⇧⌘↩ öffnen eine Zeile unter oder über der des Carets, von überall
   auf ihr, eingerückt, wie Enter einrückt. ⌃J verbindet sie, oder die Zeile des Carets mit der
   nächsten, wie VS Code verbindet: die Leerzeichen und Tabs am Anfang der nächsten Zeile fallen weg,
@@ -203,16 +204,27 @@ editor.Apply(range, "renamed");   // ein Refactor: macht sich rückgängig wie a
 ### Ereignisse
 
 ```csharp
-editor.Changed += edit => { /* dirty flag, language server, diff */ };
+editor.Changed += change => { /* dirty flag, language server, diff */ };
 editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 ```
 
-`Changed` trägt das `CodeEdit`: Bereich, entfernter Text, eingefügter Text, Auswahl auf jeder Seite.
-Eine IDE abonniert **Bearbeitungen, nicht Tastendrücke**, denn ein Einfügen und ein Refactor sind
-Bearbeitungen, die niemand getippt hat. Rückgängig und Wiederholen lösen ebenfalls die Bearbeitung aus,
-die sie gemacht haben, und null bedeutet nur noch ein ganz ersetztes Dokument
-(*Seit 0.2.0-preview.65*); `edit.Carry(range)` sagt, wo ein Bereich nach der Bearbeitung steht, die
-Regel, nach der die eigenen Probleme des Editors reisen. Der eingefügte Text ist der Text, den das Dokument hält, seine
+`Changed` trägt die `CodeChange`: die Bearbeitungen, die eine Änderung gemacht hat, in der
+Reihenfolge, in der sie sie gemacht hat, jede ein `CodeEdit` mit Bereich, entferntem Text, eingefügtem
+Text und der Auswahl auf jeder Seite (*Seit 0.2.0-preview.66*, wo es ein `CodeEdit` trug). Eine IDE
+abonniert **Bearbeitungen, nicht Tastendrücke**, denn ein Einfügen und ein Refactor sind Bearbeitungen,
+die niemand getippt hat. Rückgängig und Wiederholen lösen ebenfalls die Bearbeitungen aus, die sie
+gemacht haben (*Seit 0.2.0-preview.65*), und eine Änderung ohne Bearbeitungen, `Replaced`, bedeutet nur
+ein ganz ersetztes Dokument; `edit.Carry(range)` sagt, wo ein Bereich nach einer Bearbeitung steht, die
+Regel, nach der die eigenen Probleme des Editors reisen. Ein Befehl, der an mehr als einer Stelle
+bearbeitet, eine verschobene Zeile, ist ein Rückgängig-Schritt aus mehreren Ersetzungen, gehört als eine
+Änderung, sobald alle gemacht sind, jeder Bereich dort, wo die vorigen den Text gelassen haben, wie die
+Inhaltsänderungen eines Sprachservers, und Rückgängig und Wiederholen werden ebenso gehört. Das Dokument
+ist schon das Ergebnis der Änderung, wenn sie gehört wird, also trägt ein Zuhörer seine Bereiche durch
+jede Bearbeitung, bevor er den Text liest, und ein Bereich, den er meldet, während er die Änderung hört,
+steht dort, wo er ihn gemeldet hat. Eine Änderung, die ein Zuhörer macht, während er eine andere hört,
+wird auf dem Text gemacht, den jene hinterlassen hat, und jeder Zuhörer hört sie nach ihr.
+`CodeHistory.Record` nimmt die Bearbeitungen eines Schritts, und `Undo` und `Redo` geben die Ersetzungen
+zurück, die sie gemacht haben (*Seit 0.2.0-preview.66*). Der eingefügte Text ist der Text, den das Dokument hält, seine
 Zeilen dort gebrochen, wo das Dokument sie bricht: ein Einfügen, das CR oder CRLF trug, kommt mit LF
 an, und das Rückgängig danach stellt das Dokument genau wieder her.
 
@@ -476,11 +488,9 @@ new CodeEditor(source, "csharp")
   neueren Bearbeitung eintrifft, wird verworfen, ob ihr Anbieter das Token beachtet hat oder nicht.
   `Check()` fragt sofort, was der Editor tut, wenn ihm seine Anbieter gereicht werden. Ein Anbieter,
   der eine Ausnahme wirft, löst `Failed` aus, und die Probleme der anderen erscheinen weiter.
-- **Ein Problem reist mit dem Text, um den es geht.** Jede Bearbeitung trägt jedes Problem durch sich
-  hindurch, Rückgängig und Wiederholen eingeschlossen, bis der, der es gemeldet hat, erneut meldet:
+- **Ein Problem reist mit dem Text, um den es geht.** Jede Bearbeitung trägt jedes Problem durch sich hindurch, in dem Moment, in dem das Dokument sie aufnimmt, Rückgängig und Wiederholen eingeschlossen, bis der, der es gemeldet hat, erneut meldet:
   Text, der davor getippt wird, verschiebt es, Text, der direkt davor oder direkt dahinter getippt
-  wird, gehört nicht dazu, und eine Neufassung seines Textes bleibt von ihm abgedeckt. Ein ganz
-  ersetztes Dokument verwirft sie alle. `CodeEdit.Carry(range)` ist dieselbe Regel, öffentlich, für
+  wird, gehört nicht dazu, und eine Neufassung seines Textes bleibt von ihm abgedeckt. Ein ganz ersetztes Dokument verwirft sie alle. Ein Problem, das zu irgendeinem Zeitpunkt gemeldet wird, beschreibt den Text, wie er dann steht, auch eines, das ein Zuhörer meldet, während er eine Änderung hört (*Seit 0.2.0-preview.66*). `CodeEdit.Carry(range)` ist dieselbe Regel, öffentlich, für
   alles andere, was eine IDE über dem Text hält.
 - **In seiner Schwere gezeichnet.** Ein Fehler, eine Warnung und eine Information sind eine Welle unter
   ihrem Bereich, in der destruktiven, der Warn- und der Info-Farbe; ein Hinweis sind drei Punkte unter

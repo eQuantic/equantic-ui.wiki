@@ -48,7 +48,7 @@ esses números. Quatro regras os mantêm concordando, cada uma delas um bug que 
 | `CodePosition` / `CodeRange` | Uma linha+coluna, e um par **direcionado** (âncora → foco) para que shift+seta saiba qual ponta está arrastando. |
 | `ICodeLanguage` | Um tokenizador de uma linha por vez com estado carregado adiante, mais as `Rules` da linguagem. |
 | `CodeHighlighter` | As cores de um documento, mantidas atualizadas **incrementalmente**. |
-| `CodeHistory` | Desfazer/refazer que junta uma sequência de digitação num passo só. |
+| `CodeHistory` | Desfazer/refazer: um passo é o conjunto das edições que um comando fez, e uma sequência de digitação vira um passo só. |
 | `CodeEditorController` | Todo comando de edição, sobre um documento e uma seleção: o editor menos os pixels. |
 | `CodeLineCells` | Onde uma linha cai na grade: a célula em que cada elemento de texto começa, e a largura da linha em células. |
 | `ICodeSurfaceModel` | O que um realizador pode dizer ao editor (uma tecla, algum texto, uma composição, o ponteiro, a área de transferência, o foco) e perguntar a ele (os cursores a pintar). No Primitives, ao lado do `CodeSurface`. |
@@ -173,7 +173,8 @@ editor.Apply(range, "renamed");   // um refactor: desfaz como qualquer coisa dig
 - **Uma seleção sobrevive à própria edição**: Tab, `⇧`Tab e `⌘/` deixam selecionadas as linhas que
   indentaram ou comentaram, então apertar de novo faz a mesma coisa de novo.
 - **Linhas** (*Desde 0.2.0-preview.66*): ⌥↑ e ⌥↓ movem as linhas que a seleção ocupa para além da
-  linha ao lado, com a seleção junto; ⇧⌥↑ e ⇧⌥↓ copiam essas linhas acima ou abaixo delas mesmas;
+  linha ao lado, com a seleção junto e um problema nelas também, já que a linha ultrapassada é a que se
+  escreve de novo; ⇧⌥↑ e ⇧⌥↓ copiam essas linhas acima ou abaixo delas mesmas;
   ⇧⌘K apaga as linhas; ⌘↩ e ⇧⌘↩ abrem uma linha abaixo ou acima da linha do cursor, de qualquer ponto
   dela, indentada como o Enter indenta. ⌃J junta as linhas, ou a linha do cursor com a seguinte, como o
   VS Code junta: os espaços e tabs do início da linha seguinte somem, e um espaço une as duas, a não
@@ -194,15 +195,25 @@ editor.Apply(range, "renamed");   // um refactor: desfaz como qualquer coisa dig
 ### Eventos
 
 ```csharp
-editor.Changed += edit => { /* flag de sujo, language server, diff */ };
+editor.Changed += change => { /* flag de sujo, language server, diff */ };
 editor.SelectionChanged += range => { /* barra de status: Ln 12, Col 4 */ };
 ```
 
-O `Changed` carrega o `CodeEdit`: intervalo, texto removido, texto inserido, seleção de cada lado. Uma
-IDE assina **edições, não toques de tecla**, porque uma colagem e um refactor são edições que ninguém
-digitou. Desfazer e refazer também disparam a edição que fizeram, e null quer dizer só um documento
-substituído inteiro (*Desde 0.2.0-preview.65*); `edit.Carry(range)` diz onde um intervalo fica depois
-da edição, a regra pela qual os próprios problemas do editor viajam. O texto inserido é o texto que o documento guarda, com as linhas quebradas onde o documento as
+O `Changed` carrega o `CodeChange`: as edições que uma mudança fez, na ordem em que as fez, cada uma um
+`CodeEdit` com intervalo, texto removido, texto inserido e a seleção de cada lado
+(*Desde 0.2.0-preview.66*, onde carregava um `CodeEdit`). Uma IDE assina
+**edições, não toques de tecla**, porque uma colagem e um refactor são edições que ninguém digitou.
+Desfazer e refazer também disparam as edições que fizeram (*Desde 0.2.0-preview.65*), e uma mudança sem
+edições, `Replaced`, quer dizer só um documento substituído inteiro; `edit.Carry(range)` diz onde um
+intervalo fica depois de uma edição, a regra pela qual os próprios problemas do editor viajam. Um comando
+que edita em mais de um lugar, uma linha movida, é um passo de desfazer com várias substituições, ouvido
+como uma mudança só depois de feitas todas, cada intervalo onde as anteriores deixaram o texto, como as
+mudanças de conteúdo de um servidor de linguagem, e o desfazer e o refazer são ouvidos do mesmo jeito. O
+documento já é o resultado da mudança quando ela é ouvida, então um ouvinte leva seus intervalos por
+todas as edições antes de ler o texto, e um intervalo que ele reporta enquanto ouve a mudança fica onde
+foi reportado. Uma mudança que um ouvinte faz enquanto ouve outra é feita no texto que aquela deixou, e
+todo ouvinte a ouve depois dela. O `CodeHistory.Record` recebe as edições de um passo, e o `Undo` e o
+`Redo` devolvem as substituições que fizeram (*Desde 0.2.0-preview.66*). O texto inserido é o texto que o documento guarda, com as linhas quebradas onde o documento as
 quebra: uma colagem que tinha CR ou CRLF chega com LF, e o desfazer depois dela restaura o documento
 exatamente.
 
@@ -452,10 +463,9 @@ new CodeEditor(source, "csharp")
   descartada, tenha o provedor respeitado o token ou não. `Check()` consulta na hora, o que o editor
   faz quando os provedores lhe são entregues. Um provedor que lança uma exceção dispara `Failed`, e os
   problemas dos outros continuam aparecendo.
-- **Um problema viaja com o texto de que trata.** Toda edição carrega cada problema através dela,
-  desfazer e refazer incluídos, até que quem o reportou reporte de novo: texto digitado antes dele o
+- **Um problema viaja com o texto de que trata.** Toda edição carrega cada problema através dela no momento em que o documento a recebe, desfazer e refazer incluídos, até que quem o reportou reporte de novo: texto digitado antes dele o
   move, texto digitado logo antes ou logo depois dele não está nele, e uma reescrita do seu texto
-  continua coberta por ele. Um documento substituído inteiro descarta todos. `CodeEdit.Carry(range)` é
+  continua coberta por ele. Um documento substituído inteiro descarta todos. Um problema reportado a qualquer momento descreve o texto como ele está então, inclusive um que um ouvinte reporta enquanto ouve uma mudança (*Desde 0.2.0-preview.66*). `CodeEdit.Carry(range)` é
   a mesma regra, pública, para qualquer outra coisa que uma IDE mantenha sobre o texto.
 - **Desenhado na sua severidade.** Um erro, um aviso e uma informação são uma onda sob o intervalo, na
   cor destrutiva, na de aviso e na de informação; uma dica são três pontos sob os primeiros caracteres,

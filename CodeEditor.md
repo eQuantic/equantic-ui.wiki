@@ -48,7 +48,7 @@ those numbers. Four rules keep them agreeing, each of them a bug that shipped on
 | `CodePosition` / `CodeRange` | A line+column, and a **directed** pair (anchor → focus) so shift+arrow knows which end it is dragging. |
 | `ICodeLanguage` | A line-at-a-time tokenizer with carry-over state, plus the language's `Rules`. |
 | `CodeHighlighter` | The colours of a document, kept up to date **incrementally**. |
-| `CodeHistory` | Undo/redo that coalesces a run of typing into one step. |
+| `CodeHistory` | Undo/redo: a step is the edits one command made, and a run of typing coalesces into one. |
 | `CodeEditorController` | Every editing command, on a document and a selection: the editor minus the pixels. |
 | `CodeLineCells` | Where one line lands on the grid: the cell each text element begins at, and the line's width in cells. |
 | `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint). In Primitives, beside `CodeSurface`. |
@@ -173,7 +173,8 @@ editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
 - **A selection survives its edit**: Tab, `⇧`Tab and `⌘/` leave the lines they indented or
   commented selected, so pressing again does the same again.
 - **Lines** (*Since 0.2.0-preview.66*): ⌥↑ and ⌥↓ move the lines the selection takes past the line
-  beside them, the selection with them; ⇧⌥↑ and ⇧⌥↓ copy them above or below themselves; ⇧⌘K deletes
+  beside them, the selection with them and a problem on them too, since the line they pass is the one
+  written again; ⇧⌥↑ and ⇧⌥↓ copy them above or below themselves; ⇧⌘K deletes
   them; ⌘↩ and ⇧⌘↩ open a line below or above the caret's from anywhere on it, indented as Enter
   indents. ⌃J joins them, or the caret's line with the next, as VS Code joins: the next line's leading
   spaces and tabs go, and one space joins the two unless the first is empty or already ends in a space
@@ -192,15 +193,25 @@ editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
 ### Events
 
 ```csharp
-editor.Changed += edit => { /* dirty flag, language server, diff */ };
+editor.Changed += change => { /* dirty flag, language server, diff */ };
 editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 ```
 
-`Changed` carries the `CodeEdit`: range, removed text, inserted text, selection on each side. An
-IDE subscribes to **edits, not keystrokes**, because a paste and a refactor are edits nobody typed.
-Undo and redo raise the edit they made too, and null means only a document replaced whole
-(*Since 0.2.0-preview.65*); `edit.Carry(range)` says where a range stands after the edit, the rule
-the editor's own problems travel by.
+`Changed` carries the `CodeChange`: the edits one change made, in the order made, each a `CodeEdit` with
+its range, removed text, inserted text and the selection on each side
+(*Since 0.2.0-preview.66*, where it carried one `CodeEdit`). An IDE subscribes to
+**edits, not keystrokes**, because a paste and a refactor are edits nobody typed. Undo and redo raise the
+edits they made too (*Since 0.2.0-preview.65*), and a change with no edits, `Replaced`, means only a
+document replaced whole; `edit.Carry(range)` says where a range stands after an edit, the rule the
+editor's own problems travel by.
+A command that edits in more than one place, a line moved, is one undo step of several replacements,
+heard as one change once all are made, each range where the ones before it left the text, as a language
+server's content changes are, and its undo and redo are heard the same way. The document is the change's
+result when it is heard, so a listener carries its ranges through every edit before it reads the text,
+and a range it reports while it hears the change stands where it was reported. A change a listener makes
+as it hears one is made on the text that one left, and every listener hears it after it.
+`CodeHistory.Record` takes a step's edits, and `Undo` and `Redo` answer the replacements they made
+(*Since 0.2.0-preview.66*).
 The inserted text is the text the document holds, its lines broken where the document breaks them:
 a paste that held CR or CRLF arrives with LF, and undo after it restores the document exactly.
 
@@ -444,10 +455,8 @@ new CodeEditor(source, "csharp")
   token, and an answer that arrives after a newer edit is dropped, whether its provider honoured the
   token or not. `Check()` asks at once, which the editor does when its providers are handed. A
   provider that throws raises `Failed`, and the others' problems still show.
-- **A problem travels with the text it is about.** Every edit carries each problem through it, undo
-  and redo included, until whoever reported it reports again: text typed before it moves it, text
-  typed right before or right after it is not in it, and a rewrite of its text stays covered by it. A
-  document replaced whole drops them all. `CodeEdit.Carry(range)` is the same rule, public, for
+- **A problem travels with the text it is about.** Every edit carries each problem through it the moment the document takes it, undo and redo included, until whoever reported it reports again: text typed before it moves it, text
+  typed right before or right after it is not in it, and a rewrite of its text stays covered by it. A document replaced whole drops them all. A problem reported at any moment describes the text as it stands then, one a listener reports while it hears a change included (*Since 0.2.0-preview.66*). `CodeEdit.Carry(range)` is the same rule, public, for
   anything else an IDE keeps over the text.
 - **Drawn in its severity.** An error, a warning and an information are a wave under their range, in
   the destructive, the warning and the info colour; a hint is three dots under its first characters,

@@ -223,5 +223,10 @@ public static FontFamily Roboto { get; } = new("Roboto",
     new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
 ```
 
-Not yet: a family a page names that is neither the theme's nor in the app's `Fonts` loads on Photon
-and falls back on the web, and a face from a provider such as Google Fonts is still loaded by hand.
+A family a page names at a call site loads wherever it comes from, built by hand or read from a
+library's catalog: the server declares it in the head of a page it renders, and the runtime declares it
+the first time a page the browser builds sets text in it. There a file is asked for as an eQuantic build
+embedded it, from a project's `Assets`, so a family built by hand over another resource falls back on a
+page the browser builds, and the console says why.
+
+Not yet: a face from a provider such as Google Fonts is still loaded by hand.

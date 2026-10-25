@@ -230,6 +230,11 @@ public static FontFamily Roboto { get; } = new("Roboto",
     new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
 ```
 
-Pas encore : une famille qu'une page nomme sans qu'elle soit au thème ni dans `Fonts` de l'app se
-charge sur Photon et retombe sur la police de repli sur le web, et une police d'un fournisseur comme
-Google Fonts se charge encore à la main.
+Une famille qu'une page nomme à l'appel se charge d'où qu'elle vienne, faite à la main ou lue dans le
+catalogue d'une bibliothèque : le serveur la déclare dans le head d'une page qu'il rend, et le runtime la
+déclare la première fois qu'une page construite par le navigateur y écrit du texte. Là, un fichier est
+demandé tel qu'un build eQuantic l'a embarqué, depuis les `Assets` d'un projet, donc une famille faite à
+la main sur une autre ressource retombe sur la police de repli dans une page construite par le navigateur,
+et la console dit pourquoi.
+
+Pas encore : une police d'un fournisseur comme Google Fonts se charge encore à la main.

@@ -311,5 +311,10 @@ public static FontFamily Roboto { get; } = new("Roboto",
     new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
 ```
 
-Ainda não: uma família que uma página nomeia sem ser do tema nem do `Fonts` do app carrega no Photon e
-cai no fallback na web, e uma face de um provedor como o Google Fonts ainda é carregada à mão.
+Uma família que uma página nomeia na chamada carrega venha de onde vier, feita à mão ou lida do catálogo
+de uma biblioteca: o servidor a declara no head de uma página que renderiza, e o runtime a declara na
+primeira vez que uma página montada no browser escreve texto nela. Ali um arquivo é pedido como um build
+do eQuantic o embutiu, a partir dos `Assets` de um projeto, então uma família feita à mão sobre outro
+recurso cai no fallback numa página montada no browser, e o console diz por quê.
+
+Ainda não: uma face de um provedor como o Google Fonts ainda é carregada à mão.

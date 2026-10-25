@@ -233,6 +233,11 @@ public static FontFamily Roboto { get; } = new("Roboto",
     new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
 ```
 
-Noch nicht: Eine Familie, die eine Seite benennt und die weder zum Theme noch zu `Fonts` der App
-gehört, lädt auf Photon und fällt im Web auf die Ersatzschrift zurück, und eine Schrift eines Anbieters
-wie Google Fonts wird noch von Hand geladen.
+Eine Familie, die eine Seite beim Aufruf benennt, lädt, woher sie auch kommt, von Hand gebaut oder aus
+dem Katalog einer Bibliothek gelesen: Der Server deklariert sie im Head einer Seite, die er rendert, und
+die Runtime deklariert sie, wenn eine Seite, die der Browser baut, zum ersten Mal Text in ihr setzt. Dort
+wird eine Datei so angefragt, wie ein eQuantic-Build sie eingebettet hat, aus den `Assets` eines Projekts,
+daher fällt eine von Hand gebaute Familie über einer anderen Ressource auf einer Seite, die der Browser
+baut, auf die Ersatzschrift zurück, und die Konsole sagt, warum.
+
+Noch nicht: Eine Schrift eines Anbieters wie Google Fonts wird noch von Hand geladen.

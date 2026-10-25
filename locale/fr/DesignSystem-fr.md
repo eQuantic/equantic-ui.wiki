@@ -140,10 +140,10 @@ NŒUD, le nom d'une branche est en monospace et le mot à côté ne l'est pas, t
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public string? TextFamily => "IBM Plex Sans";
-    public string? MonoFamily => "JetBrains Mono";
+    public FontFamily? TextFamily => new("IBM Plex Sans");
+    public FontFamily? MonoFamily => new("JetBrains Mono");
     public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
-        ? inner.Type(role) with { Family = "Newsreader" }
+        ? inner.Type(role) with { Family = new("Newsreader") }
         : inner.Type(role);
     // …le reste délègue à inner
 }
@@ -155,7 +155,7 @@ de code quand il est en monospace, celle de texte sinon. Le texte d'un champ la 
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // prend MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = "Fira Code", Mono = true } }
+Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
 ```
 
 ### Une police qui n'est pas là est SIGNALÉE
@@ -174,8 +174,8 @@ devant la pile que la page aurait utilisée de toute façon, donc une famille in
 la police propre du document et non sur la supposition du navigateur. Nommer VERS QUOI retomber est la
 seule chose que CSS fait mieux ici.
 
-**Cela ne rend pas une police disponible.** Enregistrer une fonte que le système n'a jamais vue est
-une pièce à part et n'existe pas encore ; jusque-là, une famille ne se résout que si elle est
+**Une police que la machine n'a pas est livrée par l'app,** avec ses fichiers : voir
+[Livrer une police](#livrer-une-police). Une famille nommée sans fichiers ne se résout que si elle est
 installée.
 
 ### Avec quoi une famille peut s'écrire
@@ -187,3 +187,49 @@ donc une famille est VÉRIFIÉE plutôt qu'échappée : lettres et chiffres Unic
 `.`, `+`. Une famille CJK ou cyrillique passe ; tout ce qui signifie quelque chose pour CSS, JSON ou
 HTML ne passe pas, et un nom rejeté est signalé comme une police que cette exécution a demandée et
 n'a pas obtenue, plutôt que jeté en silence.
+
+## Livrer une police
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="record FontFamily(" src="src/eQuantic.UI.Primitives" -->
+
+Une police que la machine n'a pas est livrée par l'app. Mettez ses fichiers dans `Assets/`, en `.ttf`
+ou `.otf` (le fichier OpenType que chaque cible lit), et nommez la famille dans le thème :
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => Fonts.AtkinsonHyperlegibleNext;
+    // …le reste délègue à inner
+}
+```
+
+Rien d'autre n'est déclaré. Le SDK embarque dans l'assembly de l'app chaque fichier de police sous
+`Assets`, lit dans le fichier lui-même la famille, les graisses et l'italique de chacun, et écrit
+`Fonts`, une classe avec un membre par famille. Une police variable couvre toutes les graisses de son
+axe. Un fichier que le SDK ne sait pas lire arrête le build avec EQ4005 (une collection, une police
+web, un fichier qui n'est pas une police), et deux fichiers qui revendiquent la même police d'une
+famille l'arrêtent avec EQ4006.
+
+Nommer la famille, c'est ce qui la livre, sur chaque cible :
+
+- **Web :** le serveur sert chaque fichier à une URL adressée par son contenu, mise en cache comme
+  immuable, et le déclare par une règle `@font-face` dans la feuille de style du thème. Les fichiers
+  romains de la police de texte sont préchargés, et toute autre police se charge quand un texte
+  l'utilise pour la première fois. Les familles de `Fonts` de l'app sont déclarées aussi, pour qu'une
+  page puisse en nommer une à un point d'appel.
+- **Photon :** chaque shell enregistre les fichiers auprès de son propre moteur de texte la première
+  fois qu'un texte demande la famille (CoreText sur Apple, DirectWrite sur Windows, les typefaces de la
+  plateforme sur Android), lus depuis l'assembly de l'app. Rien n'est ajouté au bundle de l'app.
+
+Une bibliothèque qui livre un thème déclare elle-même ses polices, avec les fichiers embarqués dans sa
+propre assembly sous les noms de ressource qu'elle leur donne :
+
+```csharp
+public static FontFamily Roboto { get; } = new("Roboto",
+    new FontFile("Acme.Theme", "Fonts/Roboto-Variable.ttf", 100, 900),
+    new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
+```
+
+Pas encore : une famille qu'une page nomme sans qu'elle soit au thème ni dans `Fonts` de l'app se
+charge sur Photon et retombe sur la police de repli sur le web, et une police d'un fournisseur comme
+Google Fonts se charge encore à la main.

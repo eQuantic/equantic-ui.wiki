@@ -137,10 +137,10 @@ other face.
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public string? TextFamily => "IBM Plex Sans";
-    public string? MonoFamily => "JetBrains Mono";
+    public FontFamily? TextFamily => new("IBM Plex Sans");
+    public FontFamily? MonoFamily => new("JetBrains Mono");
     public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
-        ? inner.Type(role) with { Family = "Newsreader" }
+        ? inner.Type(role) with { Family = new("Newsreader") }
         : inner.Type(role);
     // …the rest delegates to inner
 }
@@ -152,7 +152,7 @@ is monospaced and the text face otherwise. A field's text takes it the same way.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // takes MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = "Fira Code", Mono = true } }
+Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
 ```
 
 ### A face that is not there is REPORTED
@@ -170,8 +170,9 @@ The web needs no report and gets none: the lowering quotes the named face in fro
 page would have used anyway, so an unavailable family lands on the document's own font rather than on
 the browser's guess. Naming what to fall back TO is the one thing CSS does better here.
 
-**This does not make a face available.** Registering a font the system has never seen is a separate
-piece and does not exist yet; until it does, a family only resolves if it is installed.
+**A face the machine does not have is shipped by the app,** with its files: see
+[Shipping a typeface](#shipping-a-typeface). A family named with no files resolves only if it is
+installed.
 
 ### What a family may be spelled with
 
@@ -181,3 +182,46 @@ string nor a JSON string neutralises `</style>` or `</script>` for the HTML pars
 CHECKED rather than escaped: Unicode letters and digits, space, and `-`, `_`, `.`, `+`. A CJK or
 Cyrillic family passes; anything that means something to CSS, JSON or HTML does not, and a rejected
 name is reported as a face this run asked for and did not get rather than dropped in silence.
+
+## Shipping a typeface
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="record FontFamily(" src="src/eQuantic.UI.Primitives" -->
+
+A face the machine does not have is shipped by the app. Put its files in `Assets/`, as `.ttf` or
+`.otf` (the OpenType file every target reads), and name the family in the theme:
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => Fonts.AtkinsonHyperlegibleNext;
+    // …the rest delegates to inner
+}
+```
+
+Nothing else is declared. The SDK embeds every font file under `Assets` in the app's assembly, reads
+each one's family, weights and italic from the file itself, and writes `Fonts`, a class with one
+member per family. A variable font sets every weight on its axis. A file the SDK cannot read stops
+the build with EQ4005 (a collection, a web font, a file that is not a font), and two files that claim
+the same face of a family stop it with EQ4006.
+
+Naming the family is what ships it, on every target:
+
+- **Web:** the server serves each file at a URL addressed by its content, cached as immutable, and
+  declares it with an `@font-face` rule in the theme's stylesheet. The text face's upright files are
+  preloaded, and every other face loads when text first uses it. The families of the app's `Fonts`
+  are declared too, so a page can name one at a call site.
+- **Photon:** each shell registers the files with its own text engine the first time text asks for
+  the family (CoreText on Apple, DirectWrite on Windows, the platform's typefaces on Android), read
+  from the app's assembly. Nothing is added to the app's bundle.
+
+A library that ships a theme declares its faces itself, with the files embedded in its own assembly
+under the resource names it gives them:
+
+```csharp
+public static FontFamily Roboto { get; } = new("Roboto",
+    new FontFile("Acme.Theme", "Fonts/Roboto-Variable.ttf", 100, 900),
+    new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
+```
+
+Not yet: a family a page names that is neither the theme's nor in the app's `Fonts` loads on Photon
+and falls back on the web, and a face from a provider such as Google Fonts is still loaded by hand.

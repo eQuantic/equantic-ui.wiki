@@ -140,10 +140,10 @@ decirte qué texto quería la otra tipografía.
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public string? TextFamily => "IBM Plex Sans";
-    public string? MonoFamily => "JetBrains Mono";
+    public FontFamily? TextFamily => new("IBM Plex Sans");
+    public FontFamily? MonoFamily => new("JetBrains Mono");
     public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
-        ? inner.Type(role) with { Family = "Newsreader" }
+        ? inner.Type(role) with { Family = new("Newsreader") }
         : inner.Type(role);
     // …el resto delega en inner
 }
@@ -156,7 +156,7 @@ mismo modo.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // toma MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = "Fira Code", Mono = true } }
+Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
 ```
 
 ### Una tipografía que no está se REPORTA
@@ -175,8 +175,9 @@ que la página habría usado de todos modos, así que una familia no disponible 
 propia del documento y no en la conjetura del navegador. Nombrar HACIA QUÉ caer es lo único que CSS
 hace mejor aquí.
 
-**Esto no hace disponible una tipografía.** Registrar una fuente que el sistema nunca ha visto es una
-pieza aparte y todavía no existe; hasta que exista, una familia solo se resuelve si está instalada.
+**Una tipografía que la máquina no tiene la distribuye la app,** con sus archivos: ver
+[Distribuir una tipografía](#distribuir-una-tipografía). Una familia nombrada sin archivos solo se
+resuelve si está instalada.
 
 ### Con qué puede escribirse una familia
 
@@ -187,3 +188,48 @@ que una familia se COMPRUEBA en lugar de escaparse: letras y dígitos Unicode, e
 `.`, `+`. Una familia CJK o cirílica pasa; cualquier cosa que signifique algo para CSS, JSON o HTML
 no, y un nombre rechazado se reporta como una tipografía que esta ejecución pidió y no obtuvo, en vez
 de descartarse en silencio.
+
+## Distribuir una tipografía
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="record FontFamily(" src="src/eQuantic.UI.Primitives" -->
+
+Una tipografía que la máquina no tiene la distribuye la app. Pon sus archivos en `Assets/`, como
+`.ttf` u `.otf` (el archivo OpenType que lee todo destino), y nombra la familia en el tema:
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => Fonts.AtkinsonHyperlegibleNext;
+    // …el resto delega en inner
+}
+```
+
+No se declara nada más. El SDK incrusta en el ensamblado de la app todo archivo de fuente bajo
+`Assets`, lee la familia, los pesos y la itálica de cada uno en el propio archivo, y escribe `Fonts`,
+una clase con un miembro por familia. Una fuente variable cubre todos los pesos de su eje. Un archivo
+que el SDK no puede leer detiene el build con EQ4005 (una colección, una fuente web, un archivo que no
+es una fuente), y dos archivos que reclaman la misma tipografía de una familia lo detienen con EQ4006.
+
+Nombrar la familia es lo que la distribuye, en todos los destinos:
+
+- **Web:** el servidor sirve cada archivo en una URL direccionada por su contenido, en caché como
+  inmutable, y lo declara con una regla `@font-face` en la hoja de estilos del tema. Los archivos
+  redondos de la tipografía de texto se precargan, y cualquier otra se carga cuando un texto la usa por
+  primera vez. Las familias de `Fonts` de la app también se declaran, para que una página pueda
+  nombrar una de ellas en un punto de llamada.
+- **Photon:** cada shell registra los archivos en su propio motor de texto la primera vez que un texto
+  pide la familia (CoreText en Apple, DirectWrite en Windows, las typefaces de la plataforma en
+  Android), leídos del ensamblado de la app. No se añade nada al bundle de la app.
+
+Una biblioteca que distribuye un tema declara sus tipografías ella misma, con los archivos incrustados
+en su propio ensamblado bajo los nombres de recurso que les dé:
+
+```csharp
+public static FontFamily Roboto { get; } = new("Roboto",
+    new FontFile("Acme.Theme", "Fonts/Roboto-Variable.ttf", 100, 900),
+    new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
+```
+
+Todavía no: una familia que una página nombra sin ser del tema ni de `Fonts` de la app se carga en
+Photon y cae en el respaldo en la web, y una tipografía de un proveedor como Google Fonts todavía se
+carga a mano.

@@ -160,6 +160,8 @@ editor.Indent();                  // Caret → nächster Tabstopp; Auswahl → j
 editor.ToggleLineComment();       // ⌘/ fügt hinzu, oder entfernt, wenn alle Zeilen es schon sind
 editor.JoinLines();               // ⌃J: die nächste Zeile kommt dazu, ohne ihre Einrückung
 editor.MoveLines(CodeDirection.Backward);
+editor.AddCursor(CodeDirection.Forward);  // ⌥⌘↓: ein Caret unter jedem Caret
+editor.AddNextOccurrence();       // ⌘D: das Wort, dann sein nächstes Vorkommen
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -194,6 +196,16 @@ editor.Apply(range, "renamed");   // ein Refactor: macht sich rückgängig wie a
   ist ein Rückgängig-Schritt, und Rückgängig und Wiederholen bringen die Auswahl mit den Zeilen
   zurück. Eine Auswahl, die in Spalte 0 endet, nimmt diese Zeile nicht, die Regel, der Tab und ⌘/
   folgen, und ein Verbinden nimmt sie, wie das von VS Code.
+- **Mehrere Carets** (*Seit 0.2.0-preview.66*): ⌥⌘↑ und ⌥⌘↓ fügen über oder unter jedem Caret ein Caret
+  hinzu, ⌘D wählt das Wort am Caret und fügt dann sein nächstes ganzes Vorkommen hinzu, ⇧⌘L wählt jedes
+  Vorkommen, ⌥ und ein Druck fügt ein Caret hinzu oder nimmt eines weg, und ⇧⌥ und ein Ziehen wählen eine
+  Spalte. Jeder Befehl wirkt dann an jedem Caret als ein Rückgängig-Schritt: Tippen, Löschen, Enter, Tab
+  und ⌘/, die Zeilenoperationen (die Carets auf Zeilen, die sich berühren, bewegen sich als ein Block), ein
+  Einfügen (eine Zeile für jedes Caret geht zeilenweise an jedes, jeder andere Text ganz an alle) und eine
+  angenommene Vervollständigung. Carets, die sich treffen, werden eins, wie VS Code seine Cursor vereint,
+  und das primäre ist das zuletzt gesetzte, wie das von Rider: das, das in den Blick geholt wird, und das,
+  das Escape behält. `Selections` liest und setzt sie alle, das primäre zuerst. Eine Eingabemethode setzt
+  am primären zusammen, und was sie bestätigt, wird an jedem Caret getippt.
 - **Bewegung**: eine Folge von ↓ durch ungleiche Zeilen erinnert sich an die Spalte, von der sie
   ausging; Wortschritte halten dort, wo ein Leser halten würde; ein schlichtes → fällt eine Auswahl
   auf ihren Rand zusammen.
@@ -223,8 +235,7 @@ ist schon das Ergebnis der Änderung, wenn sie gehört wird, also trägt ein Zuh
 jede Bearbeitung, bevor er den Text liest, und ein Bereich, den er meldet, während er die Änderung hört,
 steht dort, wo er ihn gemeldet hat. Eine Änderung, die ein Zuhörer macht, während er eine andere hört,
 wird auf dem Text gemacht, den jene hinterlassen hat, und jeder Zuhörer hört sie nach ihr.
-`CodeHistory.Record` nimmt die Bearbeitungen eines Schritts, und `Undo` und `Redo` geben die Ersetzungen
-zurück, die sie gemacht haben (*Seit 0.2.0-preview.66*). Der eingefügte Text ist der Text, den das Dokument hält, seine
+`CodeHistory.Record` nimmt einen `CodeStep`, die Bearbeitungen eines Schritts und jede Auswahl auf jeder Seite davon, und `Undo` und `Redo` geben die Ersetzungen zurück, die sie gemacht haben, und die Auswahlen, die sie zurücksetzen (*Seit 0.2.0-preview.66*). Der eingefügte Text ist der Text, den das Dokument hält, seine
 Zeilen dort gebrochen, wo das Dokument sie bricht: ein Einfügen, das CR oder CRLF trug, kommt mit LF
 an, und das Rückgängig danach stellt das Dokument genau wieder her.
 
@@ -683,7 +694,7 @@ new CodeBlock(source, "csharp")
     ShowLineNumbers = true,
     FirstLineNumber = 120,          // ein aus Zeile 120 zitierter Ausschnitt sagt 120
     MaxHeight = 320,                // begrenzt die Höhe und scrollt darüber hinaus
-    ActiveLine = 4,                 // die aktuelle Zeile des Debuggers
+    ActiveLines = [4],              // die aktuelle Zeile des Debuggers
     GutterMarkers = [new CodeGutterMarker(4, CodeGutterKind.Breakpoint)],
     Decorations  = [new CodeDecoration(range, CodeDecorationKind.Search)],
     OnGutterPressed = line => ToggleBreakpoint(line),
@@ -772,7 +783,8 @@ springen, wenn sie ein Wort überschreiten wollten.
 | kommentieren | `⌘/` schaltet Zeilenkommentare um (nichts in einer Sprache, die keine hat) | Strg+/ |
 | Zeilen | `⌥↑` `⌥↓` verschieben sie, `⇧⌥↑` `⇧⌥↓` kopieren sie, `⇧⌘K` löscht sie, `⌃J` verbindet sie (`⌘J` auch: ein Browser meldet Strg als die Befehlstaste) | Alt+↑ ↓, Umschalt+Alt+↑ ↓, Strg+Umschalt+K; keine Taste zum Verbinden, wie in VS Code |
 | eine neue Zeile, wo immer das Caret steht | `⌘↩` unter seiner Zeile, `⇧⌘↩` darüber | Strg+Enter, Strg+Umschalt+Enter |
-| Escape | gibt Tab frei (unten) | dasselbe |
+| Carets | `⌥⌘↑` `⌥⌘↓` fügen über oder unter jedem Caret eines hinzu, `⌘D` das nächste Vorkommen, `⇧⌘L` jedes; `⌥` und ein Druck fügt eines hinzu oder nimmt es weg, `⇧⌥` und ein Ziehen wählen eine Spalte | Strg+Alt+↑ ↓, Strg+D, Strg+Umschalt+L; Alt und ein Druck, Umschalt+Alt und ein Ziehen |
+| Escape | nimmt die anderen Carets weg, dann gibt es Tab frei (unten) | dasselbe |
 
 **Tasten sind Befehle, und die Tastenkarte ist Daten** (*Seit 0.2.0-preview.66*). Jede Taste führt
 einen `CodeCommand` aus, und `CodeKeymap.Defaults(convention)` ist die Tabelle oben, ein

@@ -159,6 +159,8 @@ editor.Indent();                  // caret → prochain taquet ; sélection → 
 editor.ToggleLineComment();       // ⌘/ ajoute, ou retire quand toutes les lignes le sont déjà
 editor.JoinLines();               // ⌃J : la ligne suivante se joint, sans son indentation
 editor.MoveLines(CodeDirection.Backward);
+editor.AddCursor(CodeDirection.Forward);  // ⌥⌘↓ : un caret sous chaque caret
+editor.AddNextOccurrence();       // ⌘D : le mot, puis son occurrence suivante
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -192,6 +194,16 @@ editor.Apply(range, "renamed");   // un refactor : s'annule comme tout ce qui es
   serait pas. Chaque opération est une étape d'annulation, et annuler et
   refaire ramènent la sélection avec les lignes. Une sélection qui finit à la colonne 0 ne prend pas
   cette ligne, la règle que suivent Tab et ⌘/, et une jonction la prend, comme celle de VS Code.
+- **Plusieurs carets** (*Depuis 0.2.0-preview.66*) : ⌥⌘↑ et ⌥⌘↓ ajoutent un caret au-dessus ou au-dessous
+  de chaque caret, ⌘D sélectionne le mot au caret puis ajoute son occurrence entière suivante, ⇧⌘L
+  sélectionne toutes les occurrences, ⌥ et un appui ajoute un caret ou en retire un, et ⇧⌥ et un
+  glissement sélectionnent une colonne. Chaque commande agit alors à chaque caret en une seule étape
+  d'annulation : taper, effacer, Entrée, Tab et ⌘/, les opérations sur les lignes (les carets sur des lignes
+  qui se touchent se déplacent en un bloc), un collage (une ligne par caret va une ligne à chacun, tout autre
+  texte entier à tous) et une complétion acceptée. Les carets qui se rencontrent n'en font plus qu'un, comme
+  VS Code fusionne ses curseurs, et le primaire est le dernier placé, comme celui de Rider : celui qu'on
+  ramène dans la vue et celui qu'Échap garde. `Selections` les lit et les place tous, le primaire d'abord.
+  Une méthode de saisie compose au primaire, et ce qu'elle valide est tapé à chaque caret.
 - **Le déplacement** : une suite de ↓ à travers des lignes inégales se souvient de la colonne d'où
   elle est partie ; les pas de mot s'arrêtent là où un lecteur s'arrêterait ; un → simple réduit une
   sélection à son bord.
@@ -220,8 +232,7 @@ serveur de langage, et annuler et rétablir s'entendent de même. Le document es
 changement quand on l'entend, donc un écouteur porte ses plages à travers chaque édition avant de lire le
 texte, et une plage qu'il signale pendant qu'il entend le changement reste là où il l'a signalée. Un
 changement qu'un écouteur fait pendant qu'il en entend un autre est fait sur le texte que celui-ci a
-laissé, et chaque écouteur l'entend après lui. `CodeHistory.Record` reçoit les éditions d'une étape, et
-`Undo` et `Redo` rendent les remplacements qu'ils ont faits (*Depuis 0.2.0-preview.66*). Le texte inséré est le texte que le document contient, ses lignes
+laissé, et chaque écouteur l'entend après lui. `CodeHistory.Record` reçoit un `CodeStep`, les éditions d'une étape et toutes les sélections de chaque côté, et `Undo` et `Redo` rendent les remplacements qu'ils ont faits et les sélections qu'ils ont remises (*Depuis 0.2.0-preview.66*). Le texte inséré est le texte que le document contient, ses lignes
 coupées là où le document les coupe : un collage qui portait des CR ou des CRLF arrive avec des LF, et
 l'annulation après restaure le document exactement.
 
@@ -673,7 +684,7 @@ new CodeBlock(source, "csharp")
     ShowLineNumbers = true,
     FirstLineNumber = 120,          // un extrait cité depuis la ligne 120 dit 120
     MaxHeight = 320,                // borne la hauteur et défile au-delà
-    ActiveLine = 4,                 // la ligne courante du débogueur
+    ActiveLines = [4],              // la ligne courante du débogueur
     GutterMarkers = [new CodeGutterMarker(4, CodeGutterKind.Breakpoint)],
     Decorations  = [new CodeDecoration(range, CodeDecorationKind.Search)],
     OnGutterPressed = line => ToggleBreakpoint(line),
@@ -761,7 +772,8 @@ Linux au début de la ligne chaque fois qu'ils voulaient enjamber un mot.
 | commenter | `⌘/` bascule les commentaires de ligne (rien dans un langage qui n'en a pas) | Ctrl+/ |
 | lignes | `⌥↑` `⌥↓` les déplacent, `⇧⌥↑` `⇧⌥↓` les copient, `⇧⌘K` les supprime, `⌃J` les joint (`⌘J` aussi : un navigateur signale Ctrl comme la touche de commande) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K ; aucune touche pour joindre, comme dans VS Code |
 | une nouvelle ligne, où que soit le caret | `⌘↩` sous sa ligne, `⇧⌘↩` au-dessus | Ctrl+Entrée, Ctrl+Shift+Entrée |
-| Échap | relâche Tab (plus bas) | la même |
+| carets | `⌥⌘↑` `⌥⌘↓` en ajoutent un au-dessus ou au-dessous de chaque caret, `⌘D` l'occurrence suivante, `⇧⌘L` toutes ; `⌥` et un appui en ajoute ou en retire un, `⇧⌥` et un glissement sélectionnent une colonne | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L ; Alt et un appui, Shift+Alt et un glissement |
+| Échap | retire les autres carets, puis relâche Tab (plus bas) | la même |
 
 **Les touches sont des commandes, et la carte de touches est une donnée** (*Depuis 0.2.0-preview.66*).
 Chaque touche exécute une `CodeCommand`, et `CodeKeymap.Defaults(convention)` est la table ci-dessus,

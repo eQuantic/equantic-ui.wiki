@@ -202,21 +202,26 @@ editor.Apply(range, "renamed");   // un refactor : s'annule comme tout ce qui es
 ### Événements
 
 ```csharp
-editor.Changed += edit => { /* dirty flag, language server, diff */ };
+editor.Changed += change => { /* dirty flag, language server, diff */ };
 editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 ```
 
-`Changed` porte le `CodeEdit` : la plage, le texte retiré, le texte inséré, la sélection de chaque
-côté. Un IDE s'abonne aux **éditions, pas aux frappes**, parce qu'un collage et un refactor sont des
-éditions que personne n'a tapées. Annuler et rétablir déclenchent aussi l'édition qu'ils ont faite, et
-null ne veut dire qu'un document remplacé en entier (*Depuis 0.2.0-preview.65*) ; `edit.Carry(range)`
-dit où une plage se trouve après l'édition, la règle par laquelle voyagent les problèmes de l'éditeur
-lui-même. Une commande qui édite à plus d'un endroit, une ligne déplacée, est une seule étape
-d'annulation faite de plusieurs remplacements : `Changed` est déclenché pour chacun une fois tous faits, dans l'ordre où ils ont été faits, chaque
-plage là où les précédents ont laissé le texte, comme les changements de contenu d'un serveur de
-langage, et annuler et rétablir déclenchent les leurs de même. Une édition qu'un écouteur fait pendant
-qu'il les entend est faite sur le texte qu'ils ont laissé, et chaque écouteur l'entend après eux. `CodeHistory.Record` reçoit les éditions d'une étape, et `Undo` et `Redo` rendent les
-remplacements qu'ils ont faits (*Depuis 0.2.0-preview.66*). Le texte inséré est le texte que le document contient, ses lignes
+`Changed` porte le `CodeChange` : les éditions qu'un changement a faites, dans l'ordre où il les a
+faites, chacune un `CodeEdit` avec sa plage, le texte retiré, le texte inséré et la sélection de chaque
+côté (*Depuis 0.2.0-preview.66*, où il portait un `CodeEdit`). Un IDE s'abonne aux
+**éditions, pas aux frappes**, parce qu'un collage et un refactor sont des éditions que personne n'a
+tapées. Annuler et rétablir déclenchent aussi les éditions qu'ils ont faites (*Depuis 0.2.0-preview.65*),
+et un changement sans éditions, `Replaced`, ne veut dire qu'un document remplacé en entier ;
+`edit.Carry(range)` dit où une plage se trouve après une édition, la règle par laquelle voyagent les
+problèmes de l'éditeur lui-même. Une commande qui édite à plus d'un endroit, une ligne déplacée, est une
+seule étape d'annulation faite de plusieurs remplacements, entendue comme un seul changement une fois
+tous faits, chaque plage là où les précédents ont laissé le texte, comme les changements de contenu d'un
+serveur de langage, et annuler et rétablir s'entendent de même. Le document est déjà le résultat du
+changement quand on l'entend, donc un écouteur porte ses plages à travers chaque édition avant de lire le
+texte, et une plage qu'il signale pendant qu'il entend le changement reste là où il l'a signalée. Un
+changement qu'un écouteur fait pendant qu'il en entend un autre est fait sur le texte que celui-ci a
+laissé, et chaque écouteur l'entend après lui. `CodeHistory.Record` reçoit les éditions d'une étape, et
+`Undo` et `Redo` rendent les remplacements qu'ils ont faits (*Depuis 0.2.0-preview.66*). Le texte inséré est le texte que le document contient, ses lignes
 coupées là où le document les coupe : un collage qui portait des CR ou des CRLF arrive avec des LF, et
 l'annulation après restaure le document exactement.
 

@@ -199,20 +199,25 @@ editor.Apply(range, "renamed");   // un refactor: se deshace como cualquier cosa
 ### Eventos
 
 ```csharp
-editor.Changed += edit => { /* dirty flag, language server, diff */ };
+editor.Changed += change => { /* dirty flag, language server, diff */ };
 editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 ```
 
-`Changed` lleva el `CodeEdit`: rango, texto quitado, texto insertado, selección en cada lado. Un IDE
-se suscribe a **ediciones, no a pulsaciones**, porque un pegado y un refactor son ediciones que nadie
-tecleó. Deshacer y rehacer también disparan la edición que hicieron, y null significa solo un
-documento reemplazado entero (*Desde 0.2.0-preview.65*); `edit.Carry(range)` dice dónde queda un rango
-después de la edición, la regla con la que viajan los propios problemas del editor. Un comando que edita
-en más de un lugar, una línea movida, es un paso de deshacer con varios reemplazos: `Changed` se dispara para cada uno una vez hechos todos, en el orden en que se hicieron, cada rango
-donde los anteriores dejaron el texto, como los cambios de contenido de un servidor de lenguaje, y
-deshacer y rehacer disparan los suyos igual. Una edición que un oyente hace mientras los oye se hace
-sobre el texto que dejaron, y todo oyente la oye después de ellos. `CodeHistory.Record` recibe las ediciones de un paso, y `Undo` y
-`Redo` devuelven los reemplazos que hicieron (*Desde 0.2.0-preview.66*). El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
+`Changed` lleva el `CodeChange`: las ediciones que hizo un cambio, en el orden en que las hizo, cada una
+un `CodeEdit` con su rango, texto quitado, texto insertado y la selección en cada lado
+(*Desde 0.2.0-preview.66*, donde llevaba un `CodeEdit`). Un IDE se suscribe a
+**ediciones, no a pulsaciones**, porque un pegado y un refactor son ediciones que nadie tecleó. Deshacer y
+rehacer también disparan las ediciones que hicieron (*Desde 0.2.0-preview.65*), y un cambio sin
+ediciones, `Replaced`, significa solo un documento reemplazado entero; `edit.Carry(range)` dice dónde
+queda un rango después de una edición, la regla con la que viajan los propios problemas del editor. Un
+comando que edita en más de un lugar, una línea movida, es un paso de deshacer con varios reemplazos, oído
+como un solo cambio una vez hechos todos, cada rango donde los anteriores dejaron el texto, como los
+cambios de contenido de un servidor de lenguaje, y deshacer y rehacer se oyen igual. El documento ya es el
+resultado del cambio cuando se oye, así que un oyente lleva sus rangos por todas las ediciones antes de
+leer el texto, y un rango que reporta mientras oye el cambio queda donde lo reportó. Un cambio que un
+oyente hace mientras oye otro se hace sobre el texto que aquel dejó, y todo oyente lo oye después de él.
+`CodeHistory.Record` recibe las ediciones de un paso, y `Undo` y `Redo` devuelven los reemplazos que
+hicieron (*Desde 0.2.0-preview.66*). El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
 documento las corta: un pegado que llevaba CR o CRLF llega con LF, y el deshacer después restaura el
 documento exactamente.
 

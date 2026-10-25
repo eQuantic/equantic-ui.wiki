@@ -204,23 +204,27 @@ editor.Apply(range, "renamed");   // ein Refactor: macht sich rückgängig wie a
 ### Ereignisse
 
 ```csharp
-editor.Changed += edit => { /* dirty flag, language server, diff */ };
+editor.Changed += change => { /* dirty flag, language server, diff */ };
 editor.SelectionChanged += range => { /* status bar: Ln 12, Col 4 */ };
 ```
 
-`Changed` trägt das `CodeEdit`: Bereich, entfernter Text, eingefügter Text, Auswahl auf jeder Seite.
-Eine IDE abonniert **Bearbeitungen, nicht Tastendrücke**, denn ein Einfügen und ein Refactor sind
-Bearbeitungen, die niemand getippt hat. Rückgängig und Wiederholen lösen ebenfalls die Bearbeitung aus,
-die sie gemacht haben, und null bedeutet nur noch ein ganz ersetztes Dokument
-(*Seit 0.2.0-preview.65*); `edit.Carry(range)` sagt, wo ein Bereich nach der Bearbeitung steht, die
+`Changed` trägt die `CodeChange`: die Bearbeitungen, die eine Änderung gemacht hat, in der
+Reihenfolge, in der sie sie gemacht hat, jede ein `CodeEdit` mit Bereich, entferntem Text, eingefügtem
+Text und der Auswahl auf jeder Seite (*Seit 0.2.0-preview.66*, wo es ein `CodeEdit` trug). Eine IDE
+abonniert **Bearbeitungen, nicht Tastendrücke**, denn ein Einfügen und ein Refactor sind Bearbeitungen,
+die niemand getippt hat. Rückgängig und Wiederholen lösen ebenfalls die Bearbeitungen aus, die sie
+gemacht haben (*Seit 0.2.0-preview.65*), und eine Änderung ohne Bearbeitungen, `Replaced`, bedeutet nur
+ein ganz ersetztes Dokument; `edit.Carry(range)` sagt, wo ein Bereich nach einer Bearbeitung steht, die
 Regel, nach der die eigenen Probleme des Editors reisen. Ein Befehl, der an mehr als einer Stelle
-bearbeitet, eine verschobene Zeile, ist ein Rückgängig-Schritt aus mehreren Ersetzungen: `Changed` wird für jede ausgelöst, sobald alle gemacht sind, in der Reihenfolge, in der sie gemacht
-wurden, jeder Bereich dort, wo die vorigen den Text gelassen haben, wie die Inhaltsänderungen eines
-Sprachservers, und Rückgängig und Wiederholen lösen ihre ebenso aus. Eine Bearbeitung, die ein Zuhörer
-macht, während er sie hört, wird auf dem Text gemacht, den sie hinterlassen haben, und jeder Zuhörer
-hört sie nach ihnen. `CodeHistory.Record` nimmt die
-Bearbeitungen eines Schritts, und `Undo` und `Redo` geben die Ersetzungen zurück, die sie gemacht haben
-(*Seit 0.2.0-preview.66*). Der eingefügte Text ist der Text, den das Dokument hält, seine
+bearbeitet, eine verschobene Zeile, ist ein Rückgängig-Schritt aus mehreren Ersetzungen, gehört als eine
+Änderung, sobald alle gemacht sind, jeder Bereich dort, wo die vorigen den Text gelassen haben, wie die
+Inhaltsänderungen eines Sprachservers, und Rückgängig und Wiederholen werden ebenso gehört. Das Dokument
+ist schon das Ergebnis der Änderung, wenn sie gehört wird, also trägt ein Zuhörer seine Bereiche durch
+jede Bearbeitung, bevor er den Text liest, und ein Bereich, den er meldet, während er die Änderung hört,
+steht dort, wo er ihn gemeldet hat. Eine Änderung, die ein Zuhörer macht, während er eine andere hört,
+wird auf dem Text gemacht, den jene hinterlassen hat, und jeder Zuhörer hört sie nach ihr.
+`CodeHistory.Record` nimmt die Bearbeitungen eines Schritts, und `Undo` und `Redo` geben die Ersetzungen
+zurück, die sie gemacht haben (*Seit 0.2.0-preview.66*). Der eingefügte Text ist der Text, den das Dokument hält, seine
 Zeilen dort gebrochen, wo das Dokument sie bricht: ein Einfügen, das CR oder CRLF trug, kommt mit LF
 an, und das Rückgängig danach stellt das Dokument genau wieder her.
 

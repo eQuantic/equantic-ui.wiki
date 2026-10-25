@@ -212,7 +212,9 @@ Naming the family is what ships it, on every target:
   are declared too, so a page can name one at a call site.
 - **Photon:** each shell registers the files with its own text engine the first time text asks for
   the family (CoreText on Apple, DirectWrite on Windows, the platform's typefaces on Android), read
-  from the app's assembly. Nothing is added to the app's bundle.
+  from the app's assembly. Nothing is added to the app's bundle. Text is set in the file of its weight
+  and slant, or the file a browser would choose when the family ships none at that weight. On Apple, a
+  variable file is set at the weight on its axis.
 
 A library that ships a theme declares its faces itself, with the files embedded in its own assembly
 under the resource names it gives them:
@@ -254,4 +256,4 @@ replaced a family a cut is being added to, the build stops with EQ4009 instead o
 text. To take Google's current files, take the family out of `fonts.lock.json` and build again, and commit
 the new pins.
 
-Not yet: the weights `FontWeight` does not name, such as Light (300) and Black (900).
+`FontWeight` names the nine weights, from `Thin` (100) to `Black` (900), and `GoogleFont` takes any of them.

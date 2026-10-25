@@ -219,7 +219,9 @@ Nombrar la familia es lo que la distribuye, en todos los destinos:
   nombrar una de ellas en un punto de llamada.
 - **Photon:** cada shell registra los archivos en su propio motor de texto la primera vez que un texto
   pide la familia (CoreText en Apple, DirectWrite en Windows, las typefaces de la plataforma en
-  Android), leídos del ensamblado de la app. No se añade nada al bundle de la app.
+  Android), leídos del ensamblado de la app. No se añade nada al bundle de la app. El texto se escribe en el
+  archivo de su peso y su inclinación, o en el que elegiría un navegador cuando la familia no trae ese peso.
+  En Apple, un archivo variable se escribe en el peso pedido, sobre su eje.
 
 Una biblioteca que distribuye un tema declara sus tipografías ella misma, con los archivos incrustados
 en su propio ensamblado bajo los nombres de recurso que les dé:
@@ -261,4 +263,4 @@ servirlo o ha reemplazado una familia a la que se añade un corte, el build se d
 cambiar el texto de la app. Para tomar los archivos actuales de Google, quita la familia de
 `fonts.lock.json`, vuelve a hacer el build y haz commit de los nuevos pines.
 
-Todavía no: los pesos que `FontWeight` no nombra, como Light (300) y Black (900).
+`FontWeight` nombra los nueve pesos, de `Thin` (100) a `Black` (900), y `GoogleFont` acepta cualquiera de ellos.

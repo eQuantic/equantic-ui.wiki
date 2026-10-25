@@ -219,7 +219,10 @@ Nommer la famille, c'est ce qui la livre, sur chaque cible :
   page puisse en nommer une à un point d'appel.
 - **Photon :** chaque shell enregistre les fichiers auprès de son propre moteur de texte la première
   fois qu'un texte demande la famille (CoreText sur Apple, DirectWrite sur Windows, les typefaces de la
-  plateforme sur Android), lus depuis l'assembly de l'app. Rien n'est ajouté au bundle de l'app.
+  plateforme sur Android), lus depuis l'assembly de l'app. Rien n'est ajouté au bundle de l'app. Le texte
+  est composé dans le fichier de sa graisse et de son style, ou dans celui qu'un navigateur choisirait quand
+  la famille n'a pas cette graisse. Sur Apple, un fichier variable est composé à la graisse demandée, sur son
+  axe.
 
 Une bibliothèque qui livre un thème déclare elle-même ses polices, avec les fichiers embarqués dans sa
 propre assembly sous les noms de ressource qu'elle leur donne :
@@ -262,4 +265,4 @@ servir ou a remplacé une famille à laquelle on ajoute une coupe, le build s'ar
 changer le texte de l'app. Pour prendre les fichiers actuels de Google, retirez la famille de
 `fonts.lock.json`, relancez le build et committez les nouvelles épingles.
 
-Pas encore : les graisses que `FontWeight` ne nomme pas, comme Light (300) et Black (900).
+`FontWeight` nomme les neuf graisses, de `Thin` (100) à `Black` (900), et `GoogleFont` accepte chacune d'elles.

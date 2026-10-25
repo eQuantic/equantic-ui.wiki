@@ -222,7 +222,10 @@ Die Familie zu benennen ist das, was sie mitliefert, auf jedem Ziel:
   deklariert, damit eine Seite eine davon an einer Aufrufstelle benennen kann.
 - **Photon:** Jede Shell registriert die Dateien bei ihrer eigenen Text-Engine, wenn Text die Familie
   zum ersten Mal anfordert (CoreText auf Apple, DirectWrite unter Windows, die Typefaces der Plattform
-  unter Android), gelesen aus der Assembly der App. Dem Bundle der App wird nichts hinzugefügt.
+  unter Android), gelesen aus der Assembly der App. Dem Bundle der App wird nichts hinzugefügt. Text wird in
+  der Datei seines Gewichts und seiner Lage gesetzt, oder in der, die ein Browser wählen würde, wenn die
+  Familie dieses Gewicht nicht mitbringt. Auf Apple wird eine variable Datei im angeforderten Gewicht auf
+  ihrer Achse gesetzt.
 
 Eine Bibliothek, die ein Theme mitliefert, deklariert ihre Schriften selbst, mit den Dateien in ihrer
 eigenen Assembly eingebettet unter den Ressourcennamen, die sie ihnen gibt:
@@ -265,4 +268,4 @@ ausliefert oder eine Familie ersetzt hat, der ein Schnitt hinzugefügt wird, hä
 statt den Text der App zu ändern. Um die aktuellen Dateien von Google zu übernehmen, nehmen Sie die Familie
 aus `fonts.lock.json`, bauen erneut und committen die neuen Pins.
 
-Noch nicht: die Gewichte, die `FontWeight` nicht benennt, etwa Light (300) und Black (900).
+`FontWeight` benennt die neun Gewichte, von `Thin` (100) bis `Black` (900), und `GoogleFont` nimmt jedes davon.

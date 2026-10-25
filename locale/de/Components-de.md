@@ -469,8 +469,10 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
   packt.
 - `SheetController`: Excels Semantik als Methoden. Pfeile/Umschalt erweitern, Strg+Pfeil springt an
   den Rand der Daten, Tab/Enter wandern (und laufen herum) innerhalb einer Auswahl, während das
-  Rechteck stehen bleibt (aktive Zelle ≠ Fokus der Auswahl, mit Absicht), Auswahlen über das Kopfband,
-  Zeile/Spalte einfügen/löschen/in der Größe ändern mit sparsamem, auf Inversen beruhendem
+  Rechteck stehen bleibt (aktive Zelle ≠ Fokus der Auswahl, mit Absicht), mehrere Bereiche zugleich
+  (`Ranges`, der aktive zuletzt, der `Selection` ist), Kopfbänder (`SelectRows` und `SelectCols` nehmen
+  einen Anker, einen Fokus und `add`), der aktuelle Bereich und die letzte benutzte Zelle, die
+  Zusammenfassung der Statusleiste (`Summary`), Zeile/Spalte einfügen/löschen/in der Größe ändern mit sparsamem, auf Inversen beruhendem
   Rückgängig/Wiederholen, TSV-Kopieren/Einfügen, das Excels Quoting spricht, und die **Eingabe**:
   `SheetController.Entry` ist die Engine des [Code-Editors](CodeEditor-de) über dem Text der Zelle, die
   editiert wird, in einer Sprache, die keine Paare schließt (`SheetEntryLanguage`), sodass die Eingabe
@@ -485,8 +487,15 @@ eine Datei, die ihre Typen nennt, schreibt `using eQuantic.UI.Sheet;`):
   Eingabemodus, Alt+Enter (⌥↩) bricht die Zeile um, Strg+Enter (⌘↩) füllt die Auswahl, Strg+; und
   Strg+Umschalt+; (⌃; und ⌘; auf einem Mac) tippen das Datum und die Uhrzeit in der Kultur der Seite,
   Rücktaste leert die aktive Zelle und editiert sie, während Entf die Auswahl leert, Strg+G (⌃G) und auf
-  Photon F5 bringen die Tastatur in ein Namenfeld, ⌘A/⌘Z. Jede andere Taste einer Eingabe gehört der
-  Code-Engine, in der Tradition der Tastatur. Escape in Ruhe gibt Tab frei, sodass der nächste Tab das
+  Photon F5 bringen die Tastatur in ein Namenfeld, ⌘Z und ⌘⇧Z. In Ruhe hat sie Excels Auswahlkürzel in
+  beiden Traditionen: Umschalt+Leertaste wählt die Zeilen des aktiven Bereichs und Strg+Leertaste
+  (⌃Leertaste auf einem Mac) seine Spalten, Strg+A (⌘A) den aktuellen Bereich und dann das Blatt,
+  Strg+Ende (⌘Ende) geht zur letzten benutzten Zelle und Strg+Umschalt+Ende streckt bis zu ihr,
+  Alt+Bild↓ und Alt+Bild↑ (⌥) bewegen um einen Bildschirm Spalten, Strg+Rücktaste (⌃Entf) holt die
+  aktive Zelle zurück in den Blick, Strg+. (⌃.) geht die Ecken des Bereichs durch, Strg+Y (⌘Y)
+  wiederholt, und Umschalt+F8 schaltet den Hinzufügemodus ein, in dem ein Druck einen Bereich hinzufügt,
+  bis Umschalt+F8 oder Escape; Enter nach einer Folge von Tabs geht hinunter in die Spalte, in der die
+  Folge begann. Jede andere Taste einer Eingabe gehört der Code-Engine, in der Tradition der Tastatur. Escape in Ruhe gibt Tab frei, sodass der nächste Tab das
   Raster verlässt, und jede andere Taste nimmt es zurück. Kein Host ruft sie auf: Jeder reicht die Taste
   an den Controller, der über diese Keymap antwortet, sodass sich der Dialekt nicht aufspalten kann.
   ⌘C/⌘X/⌘V beansprucht nur ein Host, der eine Zwischenablage übergibt (Photon); im Browser bleiben sie
@@ -537,11 +546,18 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   jenseits des Randes es gehalten wird, und die Engine folgt dem Gitter, während es sich bewegt
   (`SheetController.Follow`), sodass die Auswahl weiter die Zellen erreicht, die in Sicht kommen. Das
   Loslassen oder ein Abbruch beendet es.
-- **Die Marken.** Das Band der Auswahl, der Ring der aktiven Zelle, die Vorschau des Füllens und der
-  Füllgriff sind Marken, die die Tabelle über den Zellen zeichnet, aus den Rechtecken der Engine,
-  beschnitten, wo sie unter einem angehefteten Kopf hindurchgehen. Eine Zelle wird allein aus ihrem
+- **Die Marken.** Jeder Bereich ist ein Rechteck, eine durchscheinende Füllung unter einem Umriss,
+  wobei die aktive Zelle im aktiven Bereich ungefüllt bleibt; der Ring der aktiven Zelle, die Vorschau
+  des Füllens und der Füllgriff sind ebenfalls Marken, alle von der Tabelle über den Zellen gezeichnet,
+  aus den Rechtecken der Engine, und beschnitten, wo sie unter einem angehefteten Kopf hindurchgehen.
+  Solange das Raster die Tastatur nicht hat, werden die Bereiche und der Ring gedämpft gezeichnet. Eine
+  Zelle wird allein aus ihrem
   Wert gebaut, ihre Zeilen von oben, wenn der Wert einen Zeilenumbruch enthält, sodass eine
   Auswahländerung keine Zelle neu stylt.
+- **Der Cursor gleitet.** Der Ring der aktiven Zelle ist eine Marke mit Schlüssel und Gleiten
+  (`TableViewCell.Key` und `Glide`, Flutters `AnimatedPositioned` für eine Marke): Eine Taste oder ein
+  Druck, der ihn bewegt, führt ihn in der Zustandsdauer des Themes dorthin, und bei reduzierter Bewegung
+  steht er sofort, wo er ankommt.
 - **Der Editor der Zelle** ist ebenfalls eine Marke, über den Zellen, die er laut der Engine bedeckt:
   die aktive Zelle, nach rechts um ganze Spalten gewachsen, solange die breiteste Zeile der Eingabe Platz
   braucht, und nach unten um ganze Zeilen, solange ihre Zeilen es brauchen, nie über die Ränder der
@@ -562,6 +578,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   bars.Add(new Flexible(FormulaBar(ledger), 1));
   page.Add(bars);
   page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  page.Add(StatusBar(ledger));
   ```
 
   Die Leiste zeigt in Ruhe den Wert der aktiven Zelle und während des Editierens die Eingabe, dasselbe
@@ -569,12 +586,21 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   Druck darauf editiert die Zelle von dort, und Enter, Tab und Escape geben die Tastatur dem Raster
   zurück. Das Feld zeigt die Adresse der aktiven Zelle oder die Größe eines Ziehens (`5Z x 3S`, in der
   Sprache der App); Enter geht dorthin, wohin es geschickt wird, ein Text, der nichts benennt, bleibt
-  stehen und wird als ungültig markiert, Escape stellt die Adresse wieder her. Jede Ansicht hört auf den
-  Controller (`Refreshed`), und eine App, die den Controller selbst ändert, ruft `controller.Refresh()`.
-- **Auswahl im Excel-Kern**: Kopfklicks wählen ihre ganze Zeile oder Spalte (die Ecke wählt alles,
-  und Köpfe schattieren, wenn das Band der Auswahl sie kreuzt) und lassen die Tastatur auf dem Blatt,
-  seinem einzigen Halt in der Tab-Reihenfolge; Umschalt+Klick streckt vom Anker, ohne die aktive
-  Zelle zu bewegen; ein einfaches Ziehen streicht einen Bereich auf beiden Zielen.
+  stehen und wird als ungültig markiert, Escape stellt die Adresse wieder her. Die Statusleiste
+  schreibt, solange die Auswahl zwei oder mehr benutzte Zellen hält, deren Anzahl und, wenn einige eine
+  Zahl halten, deren Summe und Mittelwert, jede Zelle einmal gezählt, wie viele Bereiche sie auch
+  bedecken, in der Sprache und Kultur der App (`7,01` ist auf einer pt-BR-Seite eine Zahl), und sagt es,
+  solange der Hinzufügemodus an ist. Jede Ansicht hört auf den Controller (`Refreshed`), und eine App, die den Controller selbst ändert, ruft `controller.Refresh()`.
+- **Excels Auswahl**: Ein Druck auf einen Kopf wählt seine ganze Zeile oder Spalte, ein Ziehen über
+  die Köpfe streckt das Band, Umschalt+Klick streckt es vom Band des Ankers und ⌘/Strg+Klick fügt es als
+  Bereich hinzu; die Ecke wählt alles; ein Kopf wird hervorgehoben, solange ein Bereich sein Band
+  kreuzt, und stark, solange einer seine ganze Zeile oder Spalte bedeckt. Die Engine liest die Köpfe,
+  mit ihren Modifikatoren, und sie lassen die Tastatur auf dem Blatt, seinem einzigen Halt in der
+  Tab-Reihenfolge. Auf den Zellen streckt Umschalt+Klick vom Anker, ohne die aktive Zelle zu bewegen,
+  ein einfaches Ziehen streicht einen Bereich, ⌘/Strg+Klick fügt eine Zelle hinzu und ein Ziehen mit
+  ⌘/Strg einen Bereich. Der letzte Bereich ist der aktive und hält die aktive Zelle: Kopieren,
+  Ausschneiden, Einfügen, ⌘D/⌘R und der Füllgriff wirken auf ihn, Entf und Strg+Enter auf alle
+  Bereiche.
 - **Ein Finger** tippt oder schwenkt, wie auf jeder Touch-Plattform: Sein Druck wählt nichts, bis er
   abhebt, sein Loslassen wählt die Zelle, auf der er begann, und ein Schwenken, das das Gitter
   übernimmt, wählt nichts (der Host sagt der Engine, dass ihr der Druck weggenommen wurde). Das
@@ -593,8 +619,9 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   (die bauen mitten im Ziehen neu).
 - **Die Farben kommen aus dem Sheet-Platz des Themes.** `IAppTheme.Sheet` antwortet mit einem
   `SheetTheme`, dessen Mitglieder alle optional sind (die Gitterlinien, Hintergrund und Text der
-  Köpfe und ihre Auswahlschattierung, Hintergrund und Text der Zellen, die Füllung des Bereichs, der
-  aktive Umriss, die Vorschau des Füllens und der Griff); ein Mitglied, das der Platz auslässt, wird
+  Köpfe, ihre Auswahlschattierung und die Hervorhebung des ganzen Bands, Hintergrund und Text der
+  Zellen, Füllung und Umriss des Bereichs, der aktive Umriss, die gedämpfte Füllung und der gedämpfte
+  Umriss eines Rasters ohne Tastatur, die Vorschau des Füllens und der Griff); ein Mitglied, das der Platz auslässt, wird
   aus den Grundfarben des Themes genommen, sodass ein Theme, das nie an Tabellen gedacht hat, eine
   zeichnet, und der Platz erreicht den Browser im JSON des Themes:
 

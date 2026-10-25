@@ -464,8 +464,10 @@ archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
   de JS, y un long porque la última celda de Excel, `XFD1048576`, se empaqueta más allá de un int.
 - `SheetController`: la semántica de Excel como métodos. Flechas/Shift extienden, Ctrl+flecha salta
   al borde de los datos, Tab/Enter recorren (y dan la vuelta) dentro de una selección mientras el
-  rectángulo queda quieto (celda activa ≠ foco de la selección, deliberadamente), selecciones por la
-  banda de cabecera, insertar/eliminar/redimensionar fila/columna con deshacer/rehacer disperso basado en
+  rectángulo queda quieto (celda activa ≠ foco de la selección, deliberadamente), varios rangos a la
+  vez (`Ranges`, el activo al final, que es `Selection`), bandas de cabecera (`SelectRows` y
+  `SelectCols` reciben un ancla, un foco y `add`), la región actual y la última celda en uso, el resumen
+  de la barra de estado (`Summary`), insertar/eliminar/redimensionar fila/columna con deshacer/rehacer disperso basado en
   inversas, copiar/pegar TSV hablando el entrecomillado de Excel, y la **entrada**:
   `SheetController.Entry` es el motor del [editor de código](CodeEditor-es) sobre el texto de la celda
   en edición, en un lenguaje que no cierra pares (`SheetEntryLanguage`), así que la entrada tiene un
@@ -480,8 +482,14 @@ archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
   Introducir, Alt+Enter (⌥↩) rompe la línea, Ctrl+Enter (⌘↩) llena la selección, Ctrl+; y Ctrl+Shift+;
   (⌃; y ⌘; en un Mac) escriben la fecha y la hora en la cultura de la página, Retroceso limpia la celda
   activa y la edita mientras Suprimir limpia la selección, Ctrl+G (⌃G) y, en Photon, F5 llevan el
-  teclado a un cuadro de nombres, ⌘A/⌘Z. Cualquier otra tecla de una entrada es del motor de código, en
-  la tradición del teclado. Escape en reposo suelta el Tab, así que el siguiente Tab sale de la
+  teclado a un cuadro de nombres, ⌘Z y ⌘⇧Z. En reposo tiene los atajos de selección de Excel en las dos
+  tradiciones: Mayús+Espacio selecciona las filas del rango activo y Ctrl+Espacio (⌃Espacio en un Mac)
+  sus columnas, Ctrl+A (⌘A) la región actual y luego la hoja, Ctrl+Fin (⌘Fin) va a la última celda en
+  uso y Ctrl+Mayús+Fin se estira hasta ella, Alt+AvPág y Alt+RePág (⌥) mueven una pantalla de columnas,
+  Ctrl+Retroceso (⌃Suprimir) vuelve a mostrar la celda activa, Ctrl+. (⌃.) recorre las esquinas del
+  rango, Ctrl+Y (⌘Y) rehace, y Mayús+F8 entra en el modo de agregar, donde una pulsación agrega un
+  rango, hasta Mayús+F8 o Escape; Enter tras una serie de Tabs baja a la columna donde empezó la serie.
+  Cualquier otra tecla de una entrada es del motor de código, en la tradición del teclado. Escape en reposo suelta el Tab, así que el siguiente Tab sale de la
   cuadrícula, y cualquier otra tecla lo retoma. Ningún host lo llama: cada uno entrega la tecla al
   controlador, que responde por este keymap, así que el dialecto no puede bifurcarse. ⌘C/⌘X/⌘V solo los
   toma un host que entrega un portapapeles (Photon); en el navegador quedan para sus propios eventos de
@@ -533,11 +541,17 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   del borde se sostiene, y el motor sigue a la cuadrícula mientras se mueve
   (`SheetController.Follow`), así que la selección sigue alcanzando las celdas que entran a la vista.
   La liberación o una cancelación lo detiene.
-- **Las marcas.** La banda de la selección, el anillo de la celda activa, la previsualización del
-  relleno y el tirador de relleno son marcas que la tabla dibuja por encima de las celdas, a partir
-  de los rectángulos del motor, recortadas donde pasan bajo una cabecera fija. Una celda se construye
+- **Las marcas.** Cada rango es un rectángulo, un relleno translúcido bajo un contorno, con la celda
+  activa sin relleno dentro del rango activo; el anillo de la celda activa, la previsualización del
+  relleno y el tirador de relleno también son marcas, todas dibujadas por la tabla por encima de las
+  celdas, a partir de los rectángulos del motor, y recortadas donde pasan bajo una cabecera fija.
+  Mientras la cuadrícula no tiene el teclado, los rangos y el anillo se dibujan atenuados. Una celda se construye
   solo a partir de su valor, sus líneas desde arriba cuando el valor tiene un salto de línea, así que
   un cambio de selección no vuelve a dar estilo a ninguna celda.
+- **El cursor se desliza.** El anillo de la celda activa es una marca con clave y deslizamiento
+  (`TableViewCell.Key` y `Glide`, el `AnimatedPositioned` de Flutter para una marca): una tecla o una
+  pulsación que lo mueve lo lleva en la duración de estado del tema, y con movimiento reducido queda
+  donde llega al instante.
 - **El editor de la celda** también es una marca, sobre las celdas que el motor dice que cubre: la
   celda activa, crecida a la derecha en columnas enteras mientras la línea más ancha de la entrada
   necesita espacio y hacia abajo en filas enteras mientras sus líneas lo necesitan, nunca más allá de
@@ -558,6 +572,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   bars.Add(new Flexible(FormulaBar(ledger), 1));
   page.Add(bars);
   page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  page.Add(StatusBar(ledger));
   ```
 
   La barra muestra el valor de la celda activa en reposo y la entrada mientras se edita, el mismo
@@ -565,12 +580,20 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   en ella edita la celda desde ahí, y Enter, Tab y Escape devuelven el teclado a la cuadrícula. El
   cuadro muestra la dirección de la celda activa, o el tamaño de un arrastre (`5F x 3C`, en el idioma de
   la app); Enter va adonde se le dice, un texto que no nombra nada se conserva y se marca como inválido,
-  Escape devuelve la dirección. Cada vista escucha al controlador (`Refreshed`), y una app que cambia el
+  Escape devuelve la dirección. La barra de estado, mientras la selección tiene dos o más celdas en
+  uso, escribe su Recuento y, cuando algunas tienen un número, su Suma y su Promedio, cada celda contada
+  una vez aunque la cubran varios rangos, en el idioma y la cultura de la app (`7,01` es un número en una
+  página pt-BR), y lo dice mientras el modo de agregar está activo. Cada vista escucha al controlador (`Refreshed`), y una app que cambia el
   propio controlador llama a `controller.Refresh()`.
-- **Selección al estilo Excel**: los clics en cabecera seleccionan toda su fila o columna (la esquina
-  selecciona todo, y las cabeceras se sombrean cuando la banda de la selección las cruza) y dejan el
-  teclado en la hoja, su única parada en el orden de tabulación; shift+clic estira desde el ancla sin
-  mover la celda activa; un arrastre normal barre un rango en los dos destinos.
+- **La selección de Excel**: una pulsación en una cabecera selecciona toda su fila o columna, un
+  arrastre por las cabeceras estira la banda, Mayús+clic la estira desde la banda del ancla y
+  ⌘/Ctrl+clic la agrega como rango; la esquina selecciona todo; una cabecera se resalta mientras un
+  rango cruza su banda, y fuertemente mientras uno cubre toda su fila o columna. El motor lee las
+  cabeceras, con sus modificadores, y dejan el teclado en la hoja, su única parada en el orden de
+  tabulación. En las celdas, Mayús+clic estira desde el ancla sin mover la celda activa, un arrastre
+  normal barre un rango, ⌘/Ctrl+clic agrega una celda y un arrastre con ⌘/Ctrl un rango. El último rango
+  es el activo y tiene la celda activa: copiar, cortar, pegar, ⌘D/⌘R y el tirador de relleno actúan
+  sobre él, y Suprimir y Ctrl+Enter sobre todos los rangos.
 - **Un dedo** toca o desplaza, como en toda plataforma táctil: su pulsación no selecciona nada hasta
   que se levanta, su liberación selecciona la celda en la que empezó, y un desplazamiento que toma la
   cuadrícula no selecciona nada (el host le dice al motor que la pulsación le fue quitada). Arrastrar
@@ -589,8 +612,9 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   no en el `Min`/`Max` del nodo (esos reconstruyen a mitad del arrastre).
 - **Los colores vienen de la ranura de hoja del tema.** `IAppTheme.Sheet` responde un `SheetTheme`
   cuyos miembros son todos opcionales (las líneas de la cuadrícula, el fondo y el texto de las
-  cabeceras y su sombreado de selección, el fondo y el texto de las celdas, el relleno del rango, el
-  contorno activo, la previsualización del relleno y el tirador); un miembro que la ranura deja fuera
+  cabeceras, su sombreado de selección y el resalte de la banda entera, el fondo y el texto de las
+  celdas, el relleno y el contorno del rango, el contorno activo, el relleno y el contorno atenuados de
+  una cuadrícula sin el teclado, la previsualización del relleno y el tirador); un miembro que la ranura deja fuera
   se toma de los colores base del tema, así que un tema que nunca pensó en hojas dibuja una, y la
   ranura llega al navegador en el JSON del tema:
 

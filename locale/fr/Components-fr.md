@@ -468,8 +468,10 @@ fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
   et un long parce que la dernière cellule d'Excel, `XFD1048576`, s'empaquette au-delà d'un int.
 - `SheetController` : la sémantique d'Excel sous forme de méthodes. Flèches/Maj étendent, Ctrl+flèche
   saute au bord des données, Tab/Entrée parcourent (et bouclent) à l'intérieur d'une sélection pendant
-  que le rectangle reste immobile (cellule active ≠ focus de la sélection, délibérément), sélections par
-  la bande d'en-tête, insérer/supprimer/redimensionner ligne/colonne avec annuler/rétablir clairsemé
+  que le rectangle reste immobile (cellule active ≠ focus de la sélection, délibérément), plusieurs
+  plages à la fois (`Ranges`, l'active en dernier, qui est `Selection`), des bandes d'en-tête
+  (`SelectRows` et `SelectCols` prennent une ancre, un focus et `add`), la région courante et la
+  dernière cellule utilisée, le résumé de la barre d'état (`Summary`), insérer/supprimer/redimensionner ligne/colonne avec annuler/rétablir clairsemé
   fondé sur des inverses, copier/coller TSV parlant l'échappement d'Excel, et la **saisie** :
   `SheetController.Entry` est le moteur de l'[éditeur de code](CodeEditor-fr) sur le texte de la
   cellule en cours d'édition, dans un langage qui ne ferme aucune paire (`SheetEntryLanguage`), si bien
@@ -484,8 +486,14 @@ fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
   Alt+Entrée (⌥↩) coupe la ligne, Ctrl+Entrée (⌘↩) remplit la sélection, Ctrl+; et Ctrl+Maj+; (⌃; et ⌘;
   sur un Mac) tapent la date et l'heure dans la culture de la page, Retour arrière efface la cellule
   active et l'édite tandis que Suppr efface la sélection, Ctrl+G (⌃G) et, sur Photon, F5 emmènent le
-  clavier dans une zone Nom, ⌘A/⌘Z. Toute autre touche d'une saisie est celle du moteur de code, dans la
-  tradition du clavier. Échap au repos relâche Tab, si bien que le Tab suivant quitte la grille, et
+  clavier dans une zone Nom, ⌘Z et ⌘⇧Z. Au repos il a les raccourcis de sélection d'Excel dans les deux
+  traditions : Maj+Espace sélectionne les lignes de la plage active et Ctrl+Espace (⌃Espace sur un Mac)
+  ses colonnes, Ctrl+A (⌘A) la région courante puis la feuille, Ctrl+Fin (⌘Fin) va à la dernière
+  cellule utilisée et Ctrl+Maj+Fin s'étire jusqu'à elle, Alt+PgSuiv et Alt+PgPréc (⌥) déplacent d'un
+  écran de colonnes, Ctrl+Retour arrière (⌃Suppr) ramène la cellule active en vue, Ctrl+. (⌃.) parcourt
+  les coins de la plage, Ctrl+Y (⌘Y) rétablit, et Maj+F8 entre dans le mode d'ajout, où un appui ajoute
+  une plage, jusqu'à Maj+F8 ou Échap ; Entrée après une série de Tab descend à la colonne où la série a
+  commencé. Toute autre touche d'une saisie est celle du moteur de code, dans la tradition du clavier. Échap au repos relâche Tab, si bien que le Tab suivant quitte la grille, et
   toute autre touche le reprend. Aucun hôte ne l'appelle : chacun remet la touche au contrôleur, qui
   répond par ce keymap, si bien que le dialecte ne peut pas bifurquer. ⌘C/⌘X/⌘V ne sont pris que par un
   hôte qui remet un presse-papiers (Photon) ; dans le navigateur, ils sont laissés à ses propres
@@ -537,11 +545,18 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   maintenu loin au-delà du bord, et le moteur suit la grille pendant qu'elle bouge
   (`SheetController.Follow`), si bien que la sélection continue d'atteindre les cellules qui entrent
   en vue. Le relâchement ou une annulation l'arrête.
-- **Les marques.** La bande de la sélection, l'anneau de la cellule active, l'aperçu du remplissage
-  et la poignée de remplissage sont des marques que le tableau dessine au-dessus des cellules, à
-  partir des rectangles du moteur, coupées là où elles passent sous un en-tête épinglé. Une cellule
+- **Les marques.** Chaque plage est un rectangle, un remplissage translucide sous un contour, la
+  cellule active restant sans remplissage dans la plage active ; l'anneau de la cellule active,
+  l'aperçu du remplissage et la poignée de remplissage sont aussi des marques, toutes dessinées par le
+  tableau au-dessus des cellules, à partir des rectangles du moteur, et coupées là où elles passent
+  sous un en-tête épinglé. Tant que la grille n'a pas le clavier, les plages et l'anneau sont dessinés
+  atténués. Une cellule
   se construit à partir de sa seule valeur, ses lignes depuis le haut quand la valeur contient un saut
   de ligne, si bien qu'un changement de sélection ne restyle aucune cellule.
+- **Le curseur glisse.** L'anneau de la cellule active est une marque à clé qui glisse
+  (`TableViewCell.Key` et `Glide`, l'`AnimatedPositioned` de Flutter pour une marque) : une touche ou
+  un appui qui le déplace l'emmène dans la durée d'état du thème, et avec le mouvement réduit il se pose
+  aussitôt là où il arrive.
 - **L'éditeur de la cellule** est aussi une marque, sur les cellules que le moteur dit qu'il couvre : la
   cellule active, agrandie vers la droite par colonnes entières tant que la ligne la plus large de la
   saisie a besoin de place et vers le bas par lignes entières tant que ses lignes en ont besoin, jamais
@@ -562,6 +577,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   bars.Add(new Flexible(FormulaBar(ledger), 1));
   page.Add(bars);
   page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  page.Add(StatusBar(ledger));
   ```
 
   La barre montre la valeur de la cellule active au repos et la saisie pendant qu'elle est éditée, le
@@ -569,12 +585,22 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   un appui dedans édite la cellule depuis là, et Entrée, Tab et Échap rendent le clavier à la grille. La
   zone montre l'adresse de la cellule active, ou la taille d'un glisser (`5L x 3C`, dans la langue de
   l'app) ; Entrée va là où on le lui dit, un texte qui ne nomme rien est gardé et marqué invalide, Échap
-  remet l'adresse. Chaque vue écoute le contrôleur (`Refreshed`), et une app qui change elle-même le
+  remet l'adresse. La barre d'état, tant que la sélection contient deux cellules utilisées ou plus,
+  écrit leur Nombre et, quand certaines contiennent un nombre, leur Somme et leur Moyenne, chaque
+  cellule comptée une fois quel que soit le nombre de plages qui la couvrent, dans la langue et la
+  culture de l'app (`7,01` est un nombre sur une page pt-BR), et le dit tant que le mode d'ajout est
+  actif. Chaque vue écoute le contrôleur (`Refreshed`), et une app qui change elle-même le
   contrôleur appelle `controller.Refresh()`.
-- **Sélection façon Excel** : les clics d'en-tête sélectionnent toute leur ligne ou colonne (le coin
-  sélectionne tout, et les en-têtes s'ombrent quand la bande de la sélection les traverse) et laissent
-  le clavier sur la feuille, son unique arrêt dans l'ordre de tabulation ; Maj+clic étire depuis
-  l'ancre sans déplacer la cellule active ; un glissement simple balaie une plage sur les deux cibles.
+- **La sélection d'Excel** : un appui sur un en-tête sélectionne toute sa ligne ou sa colonne, un
+  glissement sur les en-têtes étire la bande, Maj+clic l'étire depuis la bande de l'ancre et
+  ⌘/Ctrl+clic l'ajoute comme plage ; le coin sélectionne tout ; un en-tête est mis en valeur tant
+  qu'une plage traverse sa bande, et fortement tant qu'une plage couvre toute sa ligne ou sa colonne.
+  Le moteur lit les en-têtes, avec leurs modificateurs, et ils laissent le clavier sur la feuille, son
+  unique arrêt dans l'ordre de tabulation. Sur les cellules, Maj+clic étire depuis l'ancre sans
+  déplacer la cellule active, un glissement simple balaie une plage, ⌘/Ctrl+clic ajoute une cellule et
+  un glissement avec ⌘/Ctrl une plage. La dernière plage est l'active et contient la cellule active :
+  copier, couper, coller, ⌘D/⌘R et la poignée de remplissage agissent sur elle, et Suppr et Ctrl+Entrée
+  sur toutes les plages.
 - **Un doigt** touche ou fait panoramiquer, comme sur toute plateforme tactile : son appui ne
   sélectionne rien tant qu'il ne se lève pas, son relâchement sélectionne la cellule où il a
   commencé, et un panoramique que la grille prend ne sélectionne rien (l'hôte dit au moteur que
@@ -592,9 +618,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   `MinRowHeight` 14) gardent un filet saisissable, bornés dans le composant et non dans les
   `Min`/`Max` du nœud (ceux-là reconstruisent au milieu du glissement).
 - **Les couleurs viennent de l'emplacement tableur du thème.** `IAppTheme.Sheet` répond un
-  `SheetTheme` dont chaque membre est facultatif (le quadrillage, le fond et le texte des en-têtes et
-  leur ombre de sélection, le fond et le texte des cellules, le remplissage de la plage, le contour
-  actif, l'aperçu du remplissage et la poignée) ; un membre que l'emplacement omet est tiré des
+  `SheetTheme` dont chaque membre est facultatif (le quadrillage, le fond et le texte des en-têtes,
+  leur ombre de sélection et la mise en valeur de la bande entière, le fond et le texte des cellules, le
+  remplissage et le contour de la plage, le contour actif, le remplissage et le contour atténués d'une
+  grille sans le clavier, l'aperçu du remplissage et la poignée) ; un membre que l'emplacement omet est tiré des
   couleurs de base du thème, si bien qu'un thème qui n'a jamais pensé aux feuilles en dessine une, et
   l'emplacement atteint le navigateur dans le JSON du thème :
 

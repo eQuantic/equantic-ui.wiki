@@ -311,9 +311,12 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       servidor mantêm todos os 28 dígitos em vez de arredondar por um double. Um decimal lido de texto
       (`decimal.Parse`/`TryParse`, `Convert.ToDecimal("…")`) segue a gramática do .NET sob o
       `NumberStyles` que a chamada indica e arredonda como o parser do .NET arredonda. É lido na
-      cultura invariante, e a chamada diz isso com `CultureInfo.InvariantCulture`: sem cultura o build
-      avisa (EQ2110) e com outra falha (EQ2108), porque o browser não lê o texto de nenhuma outra
-      cultura. Um `double` ou um `float` convertido em decimal guarda os 15 ou 7 dígitos
+      cultura que a chamada indica, como o .NET o lê: sem nenhuma, com `CultureInfo.CurrentCulture` e
+      com um null, na cultura da página (`7,01` é um número numa página pt-BR), e com
+      `CultureInfo.InvariantCulture` na invariante; qualquer outra faz o build falhar (EQ2108), porque o
+      browser conhece essas duas. Os sinais, os separadores e a moeda da cultura são comparados como o
+      .NET 10 os compara: um espaço digitado lê um não separável (os milhares de fr-FR), e um hífen lê o
+      menos de sv-SE, U+2212. *Desde 0.2.0-preview.66*. Um `double` ou um `float` convertido em decimal guarda os 15 ou 7 dígitos
       significativos do .NET: `(decimal)(0.1 + 0.2)` é `0.3`. *Desde 0.2.0-preview.58*.
     - ✅ **Uma constante é o seu valor no seu tipo C#**: `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       e `MinusOne` são decimais exatos, escritos `decimal` ou `Decimal`, e uma constante `long` como
@@ -331,8 +334,8 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       um valor que o tipo não comporta lança `OverflowException`, um `TryParse` que falha deixa `0`,
       um estilo hex ou binário lê os bits do tipo (`"FFFFFFFF"` é `-1` num int), o texto de um long é
       um BigInt, e um float é arredondado uma única vez, a partir dos dígitos. A cultura é a do
-      decimal: EQ2110 sem nenhuma, EQ2108 com qualquer uma que não seja
-      `CultureInfo.InvariantCulture`. *Desde 0.2.0-preview.58*.
+      decimal: a da página sem nenhuma, com a atual e com um null, a invariante quando a chamada a indica,
+      EQ2108 com qualquer outra, e o infinito e o NaN de um real são as palavras da cultura. *Desde 0.2.0-preview.58*.
     - ✅ **O texto de um `double` e de um `float` é o do .NET**: os dígitos mais curtos que voltam a ler
       o valor, notação fixa de 1e-4 até 1e16 para um double e 1e8 para um float, científica fora disso
       (`1E+17`, `1E-05`), `-0` para um zero negativo e `Infinity` para um infinito, o mesmo por

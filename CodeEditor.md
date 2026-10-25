@@ -155,6 +155,7 @@ editor.JoinLines();               // ⌃J: the next line joins, its indentation 
 editor.MoveLines(CodeDirection.Backward);
 editor.AddCursor(CodeDirection.Forward);  // ⌥⌘↓: a caret below every caret
 editor.AddNextOccurrence();       // ⌘D: the word, then its next occurrence
+editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab walks its stops
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -339,7 +340,8 @@ the pattern's characters in order, case aside, the first where a part of the wor
 a run above the same characters apart. Equal matches go by the provider's `SortText`, then the label.
 Among the best matches, an entry a provider marks `Preselect` is selected. Two providers offering one
 entry (one label, one inserted text) list it once, as the first provider's copy that matches the
-word.
+word. An entry that inserts a snippet is another entry than one that inserts text, so a language's `for`
+and a snippet named `for` are both listed.
 
 ### Writing a provider
 
@@ -362,6 +364,58 @@ A provider's failure is its own: one that throws, whose answer faults, or whose 
 throws when the list cancels it (a connection that dropped) is reported through `Failed`, and the list
 goes on with what the others offered. No keystroke fails for it. An `OperationCanceledException` is
 the request's own cancellation only when the list cancelled it, and the provider's failure otherwise.
+
+### Snippets
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeSnippet" src="src/eQuantic.UI.Code" -->
+
+An entry can insert a snippet: text with tab stops, written in the Language Server Protocol's snippet
+syntax, which VS Code's snippets and every language server's items are written in. `CodeSnippet.Parse`
+reads it, and never fails: what is not syntax is text, as VS Code reads it.
+
+| Syntax | What it is |
+|---|---|
+| `$1`, `${1}` | a tab stop |
+| `${1:name}` | a placeholder, selected when its stop is reached; placeholders nest |
+| `${1\|one,two\|}` | a choice: its options show as a list at the stop |
+| `$0` | the final stop; with none, the snippet's end |
+| a stop written twice | a mirror, typed with its stop |
+| `$TM_SELECTED_TEXT`, `$TM_CURRENT_LINE`, `$TM_CURRENT_WORD`, `$TM_LINE_INDEX`, `$TM_LINE_NUMBER` | the variables; `${NAME:default}` gives one a default, and an unknown one is a placeholder holding its name |
+
+```csharp
+// An entry that inserts one, from an app's own provider or a language server's adapter:
+new CodeCompletionItem("for", CodeCompletionKind.Snippet)
+{
+    Snippet = CodeSnippet.Parse("for (var ${1:i} = 0; $1 < ${2:count}; $1++)\n{\n\t$0\n}"),
+};
+
+// Named snippets, as a VS Code snippet file lists them:
+editor.Completion.Providers.Add(new CodeSnippetCompletionProvider(
+[
+    new CodeSnippetDefinition("for", "for (var ${1:i} = 0; $1 < ${2:count}; $1++)\n{\n\t$0\n}", "A loop"),
+]));
+
+// An app's own command, a toolbar's button:
+editor.InsertSnippet(CodeSnippet.Parse("Console.WriteLine($1);$0"));
+```
+
+Once inserted, a snippet is a session, `editor.Snippet`, as VS Code's is:
+
+- Tab goes to the next stop and ⇧Tab to the one before, every place a stop is written selected with it: a
+  mirror is a caret, so what is typed at the stop is typed at each. Reaching the final stop ends the
+  session, and so do Escape and a caret that leaves the snippet. ⇧Tab at the first stop outdents.
+- The stop the carets stand at takes in what is typed at its edges, and the others do not: typing at the
+  end of `${1:a}` beside `$2` lengthens the first and leaves the second after the typing.
+- A stop nested in a placeholder that was typed over is gone.
+- A choice shows its options as a list at the stop, every one while the placeholder is selected, and the
+  one taken is written over every place the stop is written.
+- With several carets, a copy goes in at each, and a stop is typed in every copy at once.
+- Every line after the first takes the indentation of the line the snippet is inserted on, and a tab at
+  the start of a line is the language's indent step.
+- The placeholders are washed in the theme's informational tint, on the web and on Photon.
+
+An LSP adapter maps an item whose `insertTextFormat` is `Snippet` to `Snippet = CodeSnippet.Parse(insertText)`.
+A transformation (`${1/(.*)/${1:/upcase}/}`) is read and dropped: its stop goes in as it would without one.
 
 ### The list `CodeEditor` draws
 
@@ -726,7 +780,7 @@ Windows and Linux users jumping to the start of the line every time they meant t
 | PageUp / PageDown | a page | a page |
 | `⇧` + any of them | extends from the anchor | extends from the anchor |
 | Enter | a new line, inheriting the indentation (one level more after `{`) | the same |
-| Tab / `⇧`Tab | indent / outdent: the selection, or to the next tab stop | the same |
+| Tab / `⇧`Tab | indent / outdent: the selection, or to the next tab stop; in a snippet, its next or previous stop | the same |
 | Backspace / Delete | a character; `⌥` a word; `⌘`⌫ the line up to the caret; leading whitespace goes a whole step | a character; Ctrl a word |
 | undo / redo | `⌘Z` / `⇧⌘Z`, and `⌘Y` | Ctrl+Z / Ctrl+Shift+Z, and Ctrl+Y |
 | select all, copy, cut, paste | `⌘A` `⌘C` `⌘X` `⌘V`; a copy with nothing selected takes the line | Ctrl+A, C, X, V, the same |
@@ -734,7 +788,7 @@ Windows and Linux users jumping to the start of the line every time they meant t
 | lines | `⌥↑` `⌥↓` move them, `⇧⌥↑` `⇧⌥↓` copy them, `⇧⌘K` deletes them, `⌃J` joins them (`⌘J` too: a browser reports Ctrl as the command key) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K; no join key, as in VS Code |
 | a new line, wherever the caret stands | `⌘↩` below its line, `⇧⌘↩` above | Ctrl+Enter, Ctrl+Shift+Enter |
 | carets | `⌥⌘↑` `⌥⌘↓` add one above or below every caret, `⌘D` the next occurrence, `⇧⌘L` every one; `⌥` and a press adds or takes away one, `⇧⌥` and a drag select a column | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L; Alt and a press, Shift+Alt and a drag |
-| Escape | takes away the other carets, then releases Tab (below) | the same |
+| Escape | leaves a snippet, then takes away the other carets, then releases Tab (below) | the same |
 
 **Keys are commands, and the keymap is data** (*Since 0.2.0-preview.66*). Every key runs a
 `CodeCommand`, and `CodeKeymap.Defaults(convention)` is the table above, a `CodeKeyBinding` from a

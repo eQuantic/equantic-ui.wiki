@@ -160,6 +160,7 @@ editor.JoinLines();               // ⌃J: la línea siguiente se une, sin su in
 editor.MoveLines(CodeDirection.Backward);
 editor.AddCursor(CodeDirection.Forward);  // ⌥⌘↓: un caret debajo de cada caret
 editor.AddNextOccurrence();       // ⌘D: la palabra, luego su siguiente aparición
+editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab recorre sus paradas
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -350,7 +351,8 @@ mejor manera de poner uno sobre el otro, una tirada por encima de los mismos car
 coincidencias iguales van por el `SortText` del proveedor, y luego por la etiqueta. Entre las mejores
 coincidencias, se selecciona una entrada que un proveedor marca `Preselect`. Dos proveedores que
 ofrecen una entrada (una etiqueta, un texto insertado) la listan una vez, como la copia del primer
-proveedor que coincide con la palabra.
+proveedor que coincide con la palabra. Una entrada que inserta un snippet es otra entrada que la que
+inserta texto, así que el `for` del lenguaje y un snippet llamado `for` aparecen los dos.
 
 ### Escribir un proveedor
 
@@ -374,6 +376,59 @@ lanza cuando la lista lo cancela (una conexión que se cayó) se reporta por `Fa
 con lo que ofrecieron los demás. Ninguna pulsación falla por él. Una `OperationCanceledException` es la
 cancelación propia de la petición solo cuando la lista la canceló, y el fallo del proveedor en caso
 contrario.
+
+### Snippets
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeSnippet" src="src/eQuantic.UI.Code" -->
+
+Una entrada puede insertar un snippet: texto con paradas de tabulación, escrito en la sintaxis de snippets
+del Language Server Protocol, en la que se escriben los snippets de VS Code y los elementos de todo servidor
+de lenguaje. `CodeSnippet.Parse` la lee y nunca falla: lo que no es sintaxis es texto, como lo lee VS Code.
+
+| Sintaxis | Qué es |
+|---|---|
+| `$1`, `${1}` | una parada |
+| `${1:nombre}` | un placeholder, seleccionado cuando se llega a su parada; los placeholders se anidan |
+| `${1\|uno,dos\|}` | una elección: sus opciones aparecen como lista en la parada |
+| `$0` | la parada final; sin ella, el final del snippet |
+| una parada escrita dos veces | un espejo, que se escribe con su parada |
+| `$TM_SELECTED_TEXT`, `$TM_CURRENT_LINE`, `$TM_CURRENT_WORD`, `$TM_LINE_INDEX`, `$TM_LINE_NUMBER` | las variables; `${NOMBRE:defecto}` le da a una un valor por defecto, y una desconocida es un placeholder con su nombre |
+
+```csharp
+// Una entrada que inserta uno, desde el proveedor de la propia app o el adaptador de un servidor de lenguaje:
+new CodeCompletionItem("for", CodeCompletionKind.Snippet)
+{
+    Snippet = CodeSnippet.Parse("for (var ${1:i} = 0; $1 < ${2:count}; $1++)\n{\n\t$0\n}"),
+};
+
+// Snippets con nombre, como los lista un archivo de snippets de VS Code:
+editor.Completion.Providers.Add(new CodeSnippetCompletionProvider(
+[
+    new CodeSnippetDefinition("for", "for (var ${1:i} = 0; $1 < ${2:count}; $1++)\n{\n\t$0\n}", "Un bucle"),
+]));
+
+// Un comando de la propia app, el botón de una barra de herramientas:
+editor.InsertSnippet(CodeSnippet.Parse("Console.WriteLine($1);$0"));
+```
+
+Una vez insertado, un snippet es una sesión, `editor.Snippet`, como la de VS Code:
+
+- Tab va a la siguiente parada y ⇧Tab a la anterior, con cada lugar donde está escrita la parada
+  seleccionado con ella: un espejo es un caret, así que lo que se escribe en la parada se escribe en cada uno.
+  Llegar a la parada final termina la sesión, y también Escape y un caret que sale del snippet. ⇧Tab en la
+  primera parada desindenta.
+- La parada donde están los carets incluye lo que se escribe en sus bordes, y las demás no: escribir al final
+  de `${1:a}` junto a `$2` alarga la primera y deja la segunda después de lo escrito.
+- Una parada anidada en un placeholder sobre el que se escribió desaparece.
+- Una elección muestra sus opciones como lista en la parada, todas mientras el placeholder está
+  seleccionado, y la elegida se escribe en cada lugar donde está escrita la parada.
+- Con varios carets, entra una copia en cada uno, y una parada se escribe en todas las copias a la vez.
+- Cada línea después de la primera toma la indentación de la línea donde se inserta el snippet, y un tab al
+  inicio de una línea es el paso de indentación del lenguaje.
+- Los placeholders se resaltan con el tono informativo del tema, en la web y en Photon.
+
+Un adaptador LSP convierte un elemento cuyo `insertTextFormat` es `Snippet` en `Snippet = CodeSnippet.Parse(insertText)`.
+Una transformación (`${1/(.*)/${1:/upcase}/}`) se lee y se descarta: su parada entra como entraría sin ella.
 
 ### La lista que dibuja `CodeEditor`
 
@@ -754,7 +809,7 @@ que querían pasar por encima de una palabra.
 | PageUp / PageDown | una página | una página |
 | `⇧` + cualquiera de ellas | extiende desde el ancla | extiende desde el ancla |
 | Enter | una línea nueva, heredando la indentación (un nivel más después de `{`) | lo mismo |
-| Tab / `⇧`Tab | indentar / desindentar: la selección, o a la siguiente parada de tabulación | lo mismo |
+| Tab / `⇧`Tab | indentar / desindentar: la selección, o a la siguiente parada de tabulación; en un snippet, su parada siguiente o anterior | lo mismo |
 | Backspace / Delete | un carácter; `⌥` una palabra; `⌘`⌫ la línea hasta el caret; el blanco inicial se va un paso entero | un carácter; Ctrl una palabra |
 | deshacer / rehacer | `⌘Z` / `⇧⌘Z`, y `⌘Y` | Ctrl+Z / Ctrl+Shift+Z, y Ctrl+Y |
 | seleccionar todo, copiar, cortar, pegar | `⌘A` `⌘C` `⌘X` `⌘V`; una copia sin nada seleccionado toma la línea | Ctrl+A, C, X, V, lo mismo |
@@ -762,7 +817,7 @@ que querían pasar por encima de una palabra.
 | líneas | `⌥↑` `⌥↓` las mueven, `⇧⌥↑` `⇧⌥↓` las copian, `⇧⌘K` las borra, `⌃J` las une (`⌘J` también: un navegador informa Ctrl como la tecla de comando) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K; ninguna tecla para unir, como en VS Code |
 | una línea nueva, esté donde esté el caret | `⌘↩` debajo de su línea, `⇧⌘↩` encima | Ctrl+Enter, Ctrl+Shift+Enter |
 | carets | `⌥⌘↑` `⌥⌘↓` añaden uno encima o debajo de cada caret, `⌘D` la siguiente aparición, `⇧⌘L` todas; `⌥` y una pulsación añade o quita uno, `⇧⌥` y un arrastre seleccionan una columna | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L; Alt y una pulsación, Shift+Alt y un arrastre |
-| Escape | quita los demás carets, luego libera Tab (abajo) | lo mismo |
+| Escape | sale de un snippet, luego quita los demás carets, luego libera Tab (abajo) | lo mismo |
 
 **Las teclas son comandos, y el keymap es dato** (*Desde 0.2.0-preview.66*). Cada tecla ejecuta un
 `CodeCommand`, y `CodeKeymap.Defaults(convention)` es la tabla de arriba, un `CodeKeyBinding` de un

@@ -162,6 +162,7 @@ editor.JoinLines();               // ⌃J: die nächste Zeile kommt dazu, ohne i
 editor.MoveLines(CodeDirection.Backward);
 editor.AddCursor(CodeDirection.Forward);  // ⌥⌘↓: ein Caret unter jedem Caret
 editor.AddNextOccurrence();       // ⌘D: das Wort, dann sein nächstes Vorkommen
+editor.InsertSnippet(CodeSnippet.Parse("Log($1);$0"));  // Tab geht seine Tabstopps durch
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -362,7 +363,8 @@ nichts), und die beste Art, eines über das andere zu legen, eine Folge über de
 Abstand. Gleiche Treffer gehen nach dem `SortText` des Anbieters, dann nach der Beschriftung. Unter
 den besten Treffern wird ein Eintrag ausgewählt, den ein Anbieter mit `Preselect` markiert. Zwei
 Anbieter, die einen Eintrag anbieten (eine Beschriftung, ein eingefügter Text), listen ihn einmal, als
-die Kopie des ersten Anbieters, die zum Wort passt.
+die Kopie des ersten Anbieters, die zum Wort passt. Ein Eintrag, der ein Snippet einfügt, ist ein anderer
+als einer, der Text einfügt: das `for` der Sprache und ein Snippet namens `for` erscheinen beide.
 
 ### Einen Anbieter schreiben
 
@@ -386,6 +388,60 @@ dessen Callback am Token wirft, wenn die Liste ihn abbricht (eine Verbindung, di
 `Failed` gemeldet, und die Liste macht mit dem weiter, was die anderen angeboten haben. Kein
 Tastendruck scheitert dafür. Eine `OperationCanceledException` ist der eigene Abbruch der Anfrage nur
 dann, wenn die Liste sie abgebrochen hat, und sonst der Fehlschlag des Anbieters.
+
+### Snippets
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeSnippet" src="src/eQuantic.UI.Code" -->
+
+Ein Eintrag kann ein Snippet einfügen: Text mit Tabstopps, in der Snippet-Syntax des Language Server Protocol
+geschrieben, in der die Snippets von VS Code und die Einträge jedes Language Servers geschrieben sind.
+`CodeSnippet.Parse` liest sie und schlägt nie fehl: was keine Syntax ist, ist Text, wie VS Code sie liest.
+
+| Syntax | Was es ist |
+|---|---|
+| `$1`, `${1}` | ein Tabstopp |
+| `${1:name}` | ein Platzhalter, ausgewählt, wenn sein Tabstopp erreicht wird; Platzhalter lassen sich verschachteln |
+| `${1\|eins,zwei\|}` | eine Auswahl: ihre Optionen erscheinen als Liste am Tabstopp |
+| `$0` | der letzte Tabstopp; ohne ihn das Ende des Snippets |
+| ein zweimal geschriebener Tabstopp | ein Spiegel, der mit seinem Tabstopp getippt wird |
+| `$TM_SELECTED_TEXT`, `$TM_CURRENT_LINE`, `$TM_CURRENT_WORD`, `$TM_LINE_INDEX`, `$TM_LINE_NUMBER` | die Variablen; `${NAME:standard}` gibt einer einen Standardwert, und eine unbekannte ist ein Platzhalter mit ihrem Namen |
+
+```csharp
+// Ein Eintrag, der eines einfügt, aus dem eigenen Anbieter der App oder dem Adapter eines Language Servers:
+new CodeCompletionItem("for", CodeCompletionKind.Snippet)
+{
+    Snippet = CodeSnippet.Parse("for (var ${1:i} = 0; $1 < ${2:count}; $1++)\n{\n\t$0\n}"),
+};
+
+// Benannte Snippets, wie eine Snippet-Datei von VS Code sie auflistet:
+editor.Completion.Providers.Add(new CodeSnippetCompletionProvider(
+[
+    new CodeSnippetDefinition("for", "for (var ${1:i} = 0; $1 < ${2:count}; $1++)\n{\n\t$0\n}", "Eine Schleife"),
+]));
+
+// Ein eigener Befehl der App, der Knopf einer Werkzeugleiste:
+editor.InsertSnippet(CodeSnippet.Parse("Console.WriteLine($1);$0"));
+```
+
+Einmal eingefügt, ist ein Snippet eine Sitzung, `editor.Snippet`, wie die von VS Code:
+
+- Tab geht zum nächsten Tabstopp und ⇧Tab zum vorigen, jede Stelle, an der der Tabstopp steht, mit ihm
+  ausgewählt: ein Spiegel ist ein Caret, also wird, was am Tabstopp getippt wird, an jedem getippt. Den
+  letzten Tabstopp zu erreichen beendet die Sitzung, ebenso Escape und ein Caret, das das Snippet verlässt.
+  ⇧Tab am ersten Tabstopp rückt aus.
+- Der Tabstopp, an dem die Carets stehen, nimmt auf, was an seinen Rändern getippt wird, die anderen nicht:
+  am Ende von `${1:a}` neben `$2` zu tippen verlängert den ersten und lässt den zweiten hinter dem Getippten.
+- Ein Tabstopp in einem überschriebenen Platzhalter verschwindet.
+- Eine Auswahl zeigt ihre Optionen als Liste am Tabstopp, alle, solange der Platzhalter ausgewählt ist, und
+  die gewählte wird an jeder Stelle geschrieben, an der der Tabstopp steht.
+- Mit mehreren Carets kommt an jedes eine Kopie, und ein Tabstopp wird in allen Kopien zugleich getippt.
+- Jede Zeile nach der ersten übernimmt die Einrückung der Zeile, in die das Snippet eingefügt wird, und ein
+  Tab am Zeilenanfang ist der Einrückschritt der Sprache.
+- Die Platzhalter werden im informativen Ton des Themes hinterlegt, im Web und auf Photon.
+
+Ein LSP-Adapter bildet einen Eintrag, dessen `insertTextFormat` `Snippet` ist, auf `Snippet = CodeSnippet.Parse(insertText)` ab.
+Eine Transformation (`${1/(.*)/${1:/upcase}/}`) wird gelesen und verworfen: ihr Tabstopp kommt hinein, wie er
+es ohne sie täte.
 
 ### Die Liste, die `CodeEditor` zeichnet
 
@@ -776,7 +832,7 @@ springen, wenn sie ein Wort überschreiten wollten.
 | PageUp / PageDown | eine Seite | eine Seite |
 | `⇧` + eine davon | erweitert vom Anker aus | erweitert vom Anker aus |
 | Enter | eine neue Zeile, die Einrückung erbend (eine Ebene mehr nach `{`) | dasselbe |
-| Tab / `⇧`Tab | einrücken / ausrücken: die Auswahl, oder zum nächsten Tabstopp | dasselbe |
+| Tab / `⇧`Tab | einrücken / ausrücken: die Auswahl, oder zum nächsten Tabstopp; in einem Snippet sein nächster oder voriger Tabstopp | dasselbe |
 | Backspace / Delete | ein Zeichen; `⌥` ein Wort; `⌘`⌫ die Zeile bis zum Caret; führender Weißraum geht einen ganzen Schritt | ein Zeichen; Strg ein Wort |
 | rückgängig / wiederholen | `⌘Z` / `⇧⌘Z`, und `⌘Y` | Strg+Z / Strg+Umschalt+Z, und Strg+Y |
 | alles auswählen, kopieren, ausschneiden, einfügen | `⌘A` `⌘C` `⌘X` `⌘V`; ein Kopieren ohne Auswahl nimmt die Zeile | Strg+A, C, X, V, dasselbe |
@@ -784,7 +840,7 @@ springen, wenn sie ein Wort überschreiten wollten.
 | Zeilen | `⌥↑` `⌥↓` verschieben sie, `⇧⌥↑` `⇧⌥↓` kopieren sie, `⇧⌘K` löscht sie, `⌃J` verbindet sie (`⌘J` auch: ein Browser meldet Strg als die Befehlstaste) | Alt+↑ ↓, Umschalt+Alt+↑ ↓, Strg+Umschalt+K; keine Taste zum Verbinden, wie in VS Code |
 | eine neue Zeile, wo immer das Caret steht | `⌘↩` unter seiner Zeile, `⇧⌘↩` darüber | Strg+Enter, Strg+Umschalt+Enter |
 | Carets | `⌥⌘↑` `⌥⌘↓` fügen über oder unter jedem Caret eines hinzu, `⌘D` das nächste Vorkommen, `⇧⌘L` jedes; `⌥` und ein Druck fügt eines hinzu oder nimmt es weg, `⇧⌥` und ein Ziehen wählen eine Spalte | Strg+Alt+↑ ↓, Strg+D, Strg+Umschalt+L; Alt und ein Druck, Umschalt+Alt und ein Ziehen |
-| Escape | nimmt die anderen Carets weg, dann gibt es Tab frei (unten) | dasselbe |
+| Escape | verlässt ein Snippet, nimmt dann die anderen Carets weg, dann gibt es Tab frei (unten) | dasselbe |
 
 **Tasten sind Befehle, und die Tastenkarte ist Daten** (*Seit 0.2.0-preview.66*). Jede Taste führt
 einen `CodeCommand` aus, und `CodeKeymap.Defaults(convention)` ist die Tabelle oben, ein

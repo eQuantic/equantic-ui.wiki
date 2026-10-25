@@ -230,6 +230,12 @@ public static FontFamily Roboto { get; } = new("Roboto",
     new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
 ```
 
-Todavía no: una familia que una página nombra sin ser del tema ni de `Fonts` de la app se carga en
-Photon y cae en el respaldo en la web, y una tipografía de un proveedor como Google Fonts todavía se
-carga a mano.
+Una familia que una página nombra en la llamada se carga venga de donde venga, hecha a mano o leída del
+catálogo de una biblioteca: el servidor la declara en el head de una página que renderiza, y el runtime la
+declara la primera vez que una página que construye el navegador escribe texto en ella. La web sirve una
+tipografía que el tema nombra, o una que un build de eQuantic incrustó, un archivo de fuente bajo los
+`Assets` de la app o de una biblioteca que referencia, igual en cada instancia de la app: una familia sobre
+una fuente que una biblioteca incrustó de otra forma cae en el respaldo en la web, y el log del servidor
+dice por qué. Una tipografía que no carga en el navegador retira su familia entera, como en Photon.
+
+Todavía no: una tipografía de un proveedor como Google Fonts todavía se carga a mano.

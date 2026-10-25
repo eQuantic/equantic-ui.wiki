@@ -158,6 +158,8 @@ editor.Indent();                  // caret → siguiente parada de tabulación; 
 editor.ToggleLineComment();       // ⌘/ agrega, o quita cuando todas las líneas ya lo están
 editor.JoinLines();               // ⌃J: la línea siguiente se une, sin su indentación
 editor.MoveLines(CodeDirection.Backward);
+editor.AddCursor(CodeDirection.Forward);  // ⌥⌘↓: un caret debajo de cada caret
+editor.AddNextOccurrence();       // ⌘D: la palabra, luego su siguiente aparición
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -190,6 +192,16 @@ editor.Apply(range, "renamed");   // un refactor: se deshace como cualquier cosa
   sería. Cada operación es un paso de deshacer, y deshacer y rehacer devuelven la selección con las
   líneas. Una selección que termina en la columna 0 no toma esa línea, la regla que siguen Tab y ⌘/,
   y una unión sí la toma, como la de VS Code.
+- **Varios carets** (*Desde 0.2.0-preview.66*): ⌥⌘↑ y ⌥⌘↓ añaden un caret encima o debajo de cada caret,
+  ⌘D selecciona la palabra en el caret y luego añade su siguiente aparición entera, ⇧⌘L selecciona todas
+  las apariciones, ⌥ y una pulsación añade un caret o quita uno, y ⇧⌥ y un arrastre seleccionan una
+  columna. Cada comando actúa entonces en todos los carets como un solo paso de deshacer: teclear, borrar,
+  Enter, Tab y ⌘/, las operaciones de línea (los carets en líneas que se tocan se mueven como un bloque),
+  un pegado (una línea por caret va una línea a cada uno, cualquier otro texto entero a todos) y una
+  completion aceptada. Los carets que se encuentran se vuelven uno, como VS Code une sus cursores, y el
+  primario es el último colocado, como el de Rider: el que se trae a la vista y el que Escape conserva.
+  `Selections` lee y coloca todos, el primario primero. Un método de entrada compone en el primario, y lo
+  que confirma se teclea en todos los carets.
 - **Movimiento**: una tirada de ↓ por líneas irregulares recuerda la columna de la que empezó; los
   pasos de palabra paran donde pararía un lector; un → simple colapsa una selección a su borde.
 - **Deshacer**: una tirada de tecleo es **un** paso; mover el caret termina la tirada; teclear sobre
@@ -216,8 +228,7 @@ cambios de contenido de un servidor de lenguaje, y deshacer y rehacer se oyen ig
 resultado del cambio cuando se oye, así que un oyente lleva sus rangos por todas las ediciones antes de
 leer el texto, y un rango que reporta mientras oye el cambio queda donde lo reportó. Un cambio que un
 oyente hace mientras oye otro se hace sobre el texto que aquel dejó, y todo oyente lo oye después de él.
-`CodeHistory.Record` recibe las ediciones de un paso, y `Undo` y `Redo` devuelven los reemplazos que
-hicieron (*Desde 0.2.0-preview.66*). El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
+`CodeHistory.Record` recibe un `CodeStep`, las ediciones de un paso y todas las selecciones a cada lado de ellas, y `Undo` y `Redo` devuelven los reemplazos que hicieron y las selecciones que repusieron (*Desde 0.2.0-preview.66*). El texto insertado es el texto que el documento contiene, con sus líneas cortadas donde el
 documento las corta: un pegado que llevaba CR o CRLF llega con LF, y el deshacer después restaura el
 documento exactamente.
 
@@ -662,7 +673,7 @@ new CodeBlock(source, "csharp")
     ShowLineNumbers = true,
     FirstLineNumber = 120,          // un fragmento citado desde la línea 120 dice 120
     MaxHeight = 320,                // acota la altura y desplaza más allá
-    ActiveLine = 4,                 // la línea actual del depurador
+    ActiveLines = [4],              // la línea actual del depurador
     GutterMarkers = [new CodeGutterMarker(4, CodeGutterKind.Breakpoint)],
     Decorations  = [new CodeDecoration(range, CodeDecorationKind.Search)],
     OnGutterPressed = line => ToggleBreakpoint(line),
@@ -750,7 +761,8 @@ que querían pasar por encima de una palabra.
 | comentar | `⌘/` alterna comentarios de línea (nada en un lenguaje que no tiene) | Ctrl+/ |
 | líneas | `⌥↑` `⌥↓` las mueven, `⇧⌥↑` `⇧⌥↓` las copian, `⇧⌘K` las borra, `⌃J` las une (`⌘J` también: un navegador informa Ctrl como la tecla de comando) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K; ninguna tecla para unir, como en VS Code |
 | una línea nueva, esté donde esté el caret | `⌘↩` debajo de su línea, `⇧⌘↩` encima | Ctrl+Enter, Ctrl+Shift+Enter |
-| Escape | libera Tab (abajo) | lo mismo |
+| carets | `⌥⌘↑` `⌥⌘↓` añaden uno encima o debajo de cada caret, `⌘D` la siguiente aparición, `⇧⌘L` todas; `⌥` y una pulsación añade o quita uno, `⇧⌥` y un arrastre seleccionan una columna | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L; Alt y una pulsación, Shift+Alt y un arrastre |
+| Escape | quita los demás carets, luego libera Tab (abajo) | lo mismo |
 
 **Las teclas son comandos, y el keymap es dato** (*Desde 0.2.0-preview.66*). Cada tecla ejecuta un
 `CodeCommand`, y `CodeKeymap.Defaults(convention)` es la tabla de arriba, un `CodeKeyBinding` de un

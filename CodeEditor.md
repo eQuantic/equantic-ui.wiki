@@ -153,6 +153,8 @@ editor.Indent();                  // caret → next tab stop; selection → ever
 editor.ToggleLineComment();       // ⌘/ adds, or removes when all lines already are
 editor.JoinLines();               // ⌃J: the next line joins, its indentation gone
 editor.MoveLines(CodeDirection.Backward);
+editor.AddCursor(CodeDirection.Forward);  // ⌥⌘↓: a caret below every caret
+editor.AddNextOccurrence();       // ⌘D: the word, then its next occurrence
 editor.Move(CodeMotion.Line, CodeDirection.Forward, extend: true);
 editor.Undo();  editor.Redo();
 editor.FindNext("needle");
@@ -184,6 +186,15 @@ editor.Apply(range, "renamed");   // a refactor: undoes like anything typed
   targets, where a culture's collation would not be. Each operation is one undo step, and undo and
   redo bring the selection back with the lines. A selection that ends at column 0 does not take that
   line, the rule Tab and ⌘/ follow, and a join takes it, as VS Code's does.
+- **Several carets** (*Since 0.2.0-preview.66*): ⌥⌘↑ and ⌥⌘↓ add a caret above or below every caret, ⌘D
+  selects the word at the caret and then adds its next whole occurrence, ⇧⌘L selects every occurrence, ⌥
+  and a press adds a caret or takes one away, and ⇧⌥ and a drag select a column. Every command then runs at
+  every caret as one undo step: typing, deleting, Enter, Tab and ⌘/, the line operations (the carets on
+  lines that meet move as one block), a paste (a line for each caret goes a line to each, any other text
+  whole to every one) and a completion accepted. Carets that meet are made one, as VS Code merges its
+  cursors, and the primary is the one placed last, as Rider's is: the one brought into view and the one
+  Escape keeps. `Selections` reads and places them all, the primary first. An input method composes at
+  the primary, and what it commits is typed at every caret.
 - **Movement**: a run of ↓ through ragged lines remembers the column it started from; word steps
   stop where a reader would; a plain → collapses a selection to its edge.
 - **Undo**: a run of typing is **one** step; moving the caret ends the run; typing over a
@@ -210,7 +221,7 @@ server's content changes are, and its undo and redo are heard the same way. The 
 result when it is heard, so a listener carries its ranges through every edit before it reads the text,
 and a range it reports while it hears the change stands where it was reported. A change a listener makes
 as it hears one is made on the text that one left, and every listener hears it after it.
-`CodeHistory.Record` takes a step's edits, and `Undo` and `Redo` answer the replacements they made
+`CodeHistory.Record` takes a `CodeStep`, a step's edits and every selection on each side of them, and `Undo` and `Redo` answer the replacements they made and the selections they put back
 (*Since 0.2.0-preview.66*).
 The inserted text is the text the document holds, its lines broken where the document breaks them:
 a paste that held CR or CRLF arrives with LF, and undo after it restores the document exactly.
@@ -636,7 +647,7 @@ new CodeBlock(source, "csharp")
     ShowLineNumbers = true,
     FirstLineNumber = 120,          // a fragment quoted from line 120 says 120
     MaxHeight = 320,                // caps the height and scrolls past it
-    ActiveLine = 4,                 // the debugger's current line
+    ActiveLines = [4],              // the debugger's current line
     GutterMarkers = [new CodeGutterMarker(4, CodeGutterKind.Breakpoint)],
     Decorations  = [new CodeDecoration(range, CodeDecorationKind.Search)],
     OnGutterPressed = line => ToggleBreakpoint(line),
@@ -722,7 +733,8 @@ Windows and Linux users jumping to the start of the line every time they meant t
 | comment | `⌘/` toggles line comments (nothing in a language that has none) | Ctrl+/ |
 | lines | `⌥↑` `⌥↓` move them, `⇧⌥↑` `⇧⌥↓` copy them, `⇧⌘K` deletes them, `⌃J` joins them (`⌘J` too: a browser reports Ctrl as the command key) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K; no join key, as in VS Code |
 | a new line, wherever the caret stands | `⌘↩` below its line, `⇧⌘↩` above | Ctrl+Enter, Ctrl+Shift+Enter |
-| Escape | releases Tab (below) | the same |
+| carets | `⌥⌘↑` `⌥⌘↓` add one above or below every caret, `⌘D` the next occurrence, `⇧⌘L` every one; `⌥` and a press adds or takes away one, `⇧⌥` and a drag select a column | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L; Alt and a press, Shift+Alt and a drag |
+| Escape | takes away the other carets, then releases Tab (below) | the same |
 
 **Keys are commands, and the keymap is data** (*Since 0.2.0-preview.66*). Every key runs a
 `CodeCommand`, and `CodeKeymap.Defaults(convention)` is the table above, a `CodeKeyBinding` from a

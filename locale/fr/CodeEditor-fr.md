@@ -728,6 +728,68 @@ clavier, le panneau ne dessinant aucune flèche à presser.
 
 ---
 
+## Aller à une ligne, à un symbole, et revenir
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeGoTo" src="src/eQuantic.UI.Code" -->
+
+`⌃G` (Ctrl+G) et `⇧⌘O` (Ctrl+Shift+O) ouvrent un champ au-dessus du haut du code, comme le quick input de VS
+Code se tient au-dessus de son éditeur. `CodeEditorController.GoTo` (`CodeGoTo`) le tient, piloté par des
+touches et du texte dans un test sans écran, et son texte garde les préfixes de VS Code : `:` va à une ligne
+et `@` à un symbole, donc effacer l'un et taper l'autre passe de l'un à l'autre.
+
+- **Une ligne** est lue comme VS Code la lit : `40`, `40:5`, `40,5` ou `40#5`, un nombre négatif comptant
+  depuis la fin, un nombre au-delà de l'une ou l'autre extrémité la ligne la plus proche, et la colonne une
+  colonne visible, où une tabulation prend les cellules jusqu'à son arrêt.
+- **Un symbole** est ce que déclarent les fournisseurs de symboles de l'éditeur, aplati comme l'outline de VS
+  Code l'aplatit, chacun avec le nom du symbole qui le contient. Ce qui est tapé les filtre : le premier mot
+  contre le nom et les autres contre le conteneur (`@add ledger`), dans l'ordre du même comparateur que la
+  complétion. Sans rien de tapé, le symbole où se trouve le caret est sélectionné, et ↑ ↓ et les touches de
+  page parcourent la liste.
+- **Le code suit ce qui est lu** : il est centré sur la ligne ou le symbole, dont les lignes sont surlignées,
+  et le caret reste où il était. Entrée y va et rend le clavier au code, et Échap rend la vue exactement comme
+  elle était. Un clic dans le code ferme le champ là où se tient la vue et tombe là où l'on a pointé, comme un
+  clic dans l'éditeur de VS Code masque son quick input.
+
+Les symboles viennent de `ICodeSymbolProvider`, sur le modèle du `textDocument/documentSymbol` de LSP, donc un
+adaptateur fait correspondre `range`, `selectionRange`, `kind` et la marque d'obsolescence un pour un :
+
+```csharp
+public sealed class Outline : ICodeSymbolProvider
+{
+    public Task<IReadOnlyList<CodeSymbol>> SymbolsAsync(CodeDocument document, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeSymbol>>(
+        [
+            new CodeSymbol("Ledger", CodeSymbolKind.Class, wholeClass, whereItsNameIs)
+            {
+                Children = [new CodeSymbol("Balance", CodeSymbolKind.Method, wholeMethod, whereItsNameIs)],
+            },
+        ]);
+}
+
+new CodeEditor(source, "csharp") { SymbolProviders = [_outline] };   // gardé dans un champ, comme tout fournisseur
+```
+
+**La liste des sauts.** Chaque mouvement du caret est entendu par `CodeEditorController.JumpList`, selon les
+règles de l'historique de navigation de VS Code : un mouvement de dix lignes ou plus est un nouvel endroit, un
+plus proche remplace l'endroit qu'il a quitté, et un saut, une ligne ou un symbole où l'on est allé, est
+toujours un endroit à part. `⌃-` et `⌃⇧-` (Alt+← et Alt+→ sous Windows et Linux) la parcourent, un endroit
+hors de la vue est centré, et cinquante endroits sont gardés. Les endroits sont portés à travers chaque
+modification, comme ceux de Rider, donc une ligne insérée au-dessus de l'un n'envoie pas le retour à la ligne
+qui était là.
+
+**Révéler une position.** `RevealInCenter(position)` et `RevealInCenterIfOutsideView(position)` amènent une
+position au milieu de la vue sans déplacer le caret, comme les méthodes du même nom de Monaco. L'éditeur
+connaît la vue où il est dessiné (`View`) et lui demande de défiler (`VerticalScroll`, `HorizontalScroll`),
+et `CodeEditor` remet les demandes à ses vues défilantes, qui vont où un `ScrollView.Request` le demande, une
+fois par demande : le `ScrollController.jumpTo` de Flutter, comme donnée.
+
+Écarté, exprès : les décalages `::` et le regroupement par sorte `@:`, ajouts ultérieurs de VS Code ; un
+historique entre documents, qui appartient à un IDE qui en tient plusieurs, comme celui de VS Code vit dans son
+workbench et non dans Monaco ; et le barré d'un symbole obsolète, dessiné dans l'encre atténuée jusqu'à ce que
+le vocabulaire ait un barré pour le texte.
+
+---
+
 ## `CodeBlock` : la surface en lecture seule
 
 Le modèle se dessine par un seul composant. Chaque ligne devient une `Row` de suites de `Text`
@@ -829,6 +891,7 @@ Linux au début de la ligne chaque fois qu'ils voulaient enjamber un mot.
 | lignes | `⌥↑` `⌥↓` les déplacent, `⇧⌥↑` `⇧⌥↓` les copient, `⇧⌘K` les supprime, `⌃J` les joint (`⌘J` aussi : un navigateur signale Ctrl comme la touche de commande) | Alt+↑ ↓, Shift+Alt+↑ ↓, Ctrl+Shift+K ; aucune touche pour joindre, comme dans VS Code |
 | une nouvelle ligne, où que soit le caret | `⌘↩` sous sa ligne, `⇧⌘↩` au-dessus | Ctrl+Entrée, Ctrl+Shift+Entrée |
 | carets | `⌥⌘↑` `⌥⌘↓` en ajoutent un au-dessus ou au-dessous de chaque caret, `⌘D` l'occurrence suivante, `⇧⌘L` toutes ; `⌥` et un appui en ajoute ou en retire un, `⇧⌥` et un glissement sélectionnent une colonne | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L ; Alt et un appui, Shift+Alt et un glissement |
+| aller à, et revenir | `⌃G` une ligne, `⇧⌘O` un symbole ; `⌃-` et `⌃⇧-` parcourent la liste des sauts | Ctrl+G, Ctrl+Shift+O ; Alt+← et Alt+→ |
 | Échap | quitte un snippet, puis retire les autres carets, puis relâche Tab (plus bas) | la même |
 
 **Les touches sont des commandes, et la carte de touches est une donnée** (*Depuis 0.2.0-preview.66*).
@@ -1303,11 +1366,12 @@ aussi.
 | La carte qui explique le code : un pointeur au repos, ⌘K ⌘I, F8 (`CodeHoverSession`) | ✅ depuis 0.2.0-preview.65 |
 | L'aide à la signature : le panneau au-dessus d'un appel, ses surcharges, l'argument où se trouve le caret (`CodeSignatureHelpSession`) | ✅ depuis 0.2.0-preview.66 |
 | Les opérations sur les lignes : déplacer, copier, supprimer, joindre, trier, une nouvelle ligne au-dessus et au-dessous | ✅ depuis 0.2.0-preview.66 |
+| Aller à une ligne et à un symbole, et la liste des sauts (`CodeGoTo`, `CodeJumpList`) | ✅ depuis 0.2.0-preview.66 |
 
 Le modèle, la surface et les comportements de finition sont couverts dans
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`), et la table des largeurs des deux côtés dans `CellWidthOracleTests`.
 Chaque comportement ci-dessus y est affirmé, et c'est aussi le meilleur endroit pour lire ce que
 l'éditeur promet.
 

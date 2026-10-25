@@ -155,6 +155,10 @@ Individual pages can opt-out:
 public class InteractivePage : StatefulComponent { }
 ```
 
+Until its module mounts, such a page shows the SDK's loading placeholder, centred by the theme's
+stylesheet, and it answers 200: the app's `/500` page answers only for a page whose server render
+broke.
+
 ### WithAssetProvider\<T\>
 
 Explicitly registers an `IComponentAssetProvider<T>` implementation. Useful for providers from external assemblies not covered by `ScanAssembly`.
@@ -167,17 +171,14 @@ See [Assets](Assets) for details on the asset provider system.
 
 ### ConfigureHtmlShell
 
-Configures the HTML template that wraps all pages.
+Configures the HTML template that wraps all pages. The document's look is not here: it is the
+theme's (see [DesignSystem](DesignSystem#the-document-is-the-themes)), and the viewport and the app's
+icons the template and the SDK write themselves.
 
 ```csharp
-options.ConfigureHtmlShell(shell =>
-{
-    shell.SetTitle("My App")
-         .SetHtmlClass("dark")
-         .SetBaseStyles("body { margin: 0; }")
-         .AddHeadTag("<link rel=\"icon\" href=\"/favicon.ico\">")
-         .AddHeadTag("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
-});
+options.ConfigureHtmlShell(shell => shell
+    .SetTitle("My App")
+    .AddDescription("What the app is, for a search engine and a shared link"));
 ```
 
 ### The provenance header
@@ -203,19 +204,32 @@ options.WithoutPoweredByHeader();
 
 ## HtmlShellOptions
 
-| Method                  | Description                                |
-| ----------------------- | ------------------------------------------ |
-| `SetTitle(string)`      | Page `<title>`                             |
-| `SetHtmlClass(string)`  | Class on `<html>` element (e.g., `"dark"`) |
-| `SetBaseStyles(string)` | Base `<style>` block                       |
-| `AddHeadTag(string)`    | Raw HTML tag injected into `<head>`        |
+| Method                 | Description                                                    |
+| ---------------------- | -------------------------------------------------------------- |
+| `SetTitle(string)`     | Page `<title>`                                                 |
+| `SetHtmlClass(string)` | Class on the `<html>` element                                  |
+| `AddDescription(string)` | The default `<meta name="description">`; a page's own replaces it |
+| `AddStyles(string)`    | CSS of the app's own, after the theme's stylesheet (escape hatch) |
+| `AddHeadTag(HtmlTag)`  | A head element, as data                                        |
 
-`SetBaseStyles` replaces only the COSMETIC defaults. The structural invariant (`#app` as a
-determinate frame: `height: 100dvh; display: grid`, children `min-height: 0`, the web mirror of
-the native window) is emitted by the shell template itself, before app styles. An APP page (root
-`Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page (auto-height
-root) overflows the frame and the body scrolls as it always did. An app can still override the
-rule deliberately; it cannot wipe it by accident.
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="AddStyles(string css)" src="src/eQuantic.UI.Server" -->
+
+A page's `<head>` holds, in this order:
+
+1. **The framework's invariants**, structural: `#app` is a determinate frame (`height: 100dvh;
+   display: grid`, its child `min-height: 100%`), the web mirror of the native window. An APP page
+   (root `Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page
+   (auto-height root) overflows the frame and the body scrolls as it always did.
+2. **The theme's stylesheet**: its tokens, the classes the components name, and the document it
+   draws (surface, text, faces, selection, placeholder, scrollbars). Every page carries it, Photon's
+   when the app chose no theme.
+3. **The app's own CSS**, from `AddStyles`, in the order it was added.
+4. **The app's head tags.**
+
+`AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
+after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. It
+replaced `SetBaseStyles` in 0.2.0-preview.66, whose block replaced the SDK's own: the document's
+rules are the theme's now, so there is nothing left for an app to replace.
 
 ## MapPage: a route declared beside every other endpoint
 
@@ -332,7 +346,8 @@ like one, so crawlers and monitors learn the truth. What renders with that statu
   ```
 
   A page routed at `"/500"` is registered the same way: in production, when SSR of the requested
-  page fails, that page renders with status 500.
+  page fails, that page renders with status 500. A page marked `DisableSsr` has not failed, and is
+  never answered with it.
 
 - **A styled built-in, otherwise.** The runtime paints a minimal theme-aware not-found page
   (tokens via `var(--eq-color-*)`, OS light/dark fallback when the app selected no theme). The

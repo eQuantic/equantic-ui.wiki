@@ -225,8 +225,10 @@ public static FontFamily Roboto { get; } = new("Roboto",
 
 A family a page names at a call site loads wherever it comes from, built by hand or read from a
 library's catalog: the server declares it in the head of a page it renders, and the runtime declares it
-the first time a page the browser builds sets text in it. There a file is asked for as an eQuantic build
-embedded it, from a project's `Assets`, so a family built by hand over another resource falls back on a
-page the browser builds, and the console says why.
+the first time a page the browser builds sets text in it. The web serves a face the theme names, or one an
+eQuantic build embedded, a font file under the `Assets` of the app or of a library it references, on every
+instance of the app alike: a family over a font a library embedded another way falls back on the web, and
+the server's log says why. A face that fails to load in the browser takes its family back whole, as on
+Photon.
 
 Not yet: a face from a provider such as Google Fonts is still loaded by hand.

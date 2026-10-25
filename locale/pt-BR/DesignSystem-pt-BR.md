@@ -313,8 +313,10 @@ public static FontFamily Roboto { get; } = new("Roboto",
 
 Uma família que uma página nomeia na chamada carrega venha de onde vier, feita à mão ou lida do catálogo
 de uma biblioteca: o servidor a declara no head de uma página que renderiza, e o runtime a declara na
-primeira vez que uma página montada no browser escreve texto nela. Ali um arquivo é pedido como um build
-do eQuantic o embutiu, a partir dos `Assets` de um projeto, então uma família feita à mão sobre outro
-recurso cai no fallback numa página montada no browser, e o console diz por quê.
+primeira vez que uma página montada no browser escreve texto nela. A web serve uma face que o tema nomeia,
+ou uma que um build do eQuantic embutiu, um arquivo de fonte sob os `Assets` do app ou de uma biblioteca
+que ele referencia, igual em toda instância do app: uma família sobre uma fonte que uma biblioteca embutiu
+de outro jeito cai no fallback na web, e o log do servidor diz por quê. Uma face que falha ao carregar no
+browser leva a família inteira de volta, como no Photon.
 
 Ainda não: uma face de um provedor como o Google Fonts ainda é carregada à mão.

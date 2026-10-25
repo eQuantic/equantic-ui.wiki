@@ -232,9 +232,10 @@ public static FontFamily Roboto { get; } = new("Roboto",
 
 Una familia que una página nombra en la llamada se carga venga de donde venga, hecha a mano o leída del
 catálogo de una biblioteca: el servidor la declara en el head de una página que renderiza, y el runtime la
-declara la primera vez que una página que construye el navegador escribe texto en ella. Allí un archivo se
-pide como un build de eQuantic lo incrustó, desde los `Assets` de un proyecto, así que una familia hecha a
-mano sobre otro recurso cae en el respaldo en una página que construye el navegador, y la consola dice por
-qué.
+declara la primera vez que una página que construye el navegador escribe texto en ella. La web sirve una
+tipografía que el tema nombra, o una que un build de eQuantic incrustó, un archivo de fuente bajo los
+`Assets` de la app o de una biblioteca que referencia, igual en cada instancia de la app: una familia sobre
+una fuente que una biblioteca incrustó de otra forma cae en el respaldo en la web, y el log del servidor
+dice por qué. Una tipografía que no carga en el navegador retira su familia entera, como en Photon.
 
 Todavía no: una tipografía de un proveedor como Google Fonts todavía se carga a mano.

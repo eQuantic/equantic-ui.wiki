@@ -235,9 +235,11 @@ public static FontFamily Roboto { get; } = new("Roboto",
 
 Eine Familie, die eine Seite beim Aufruf benennt, lädt, woher sie auch kommt, von Hand gebaut oder aus
 dem Katalog einer Bibliothek gelesen: Der Server deklariert sie im Head einer Seite, die er rendert, und
-die Runtime deklariert sie, wenn eine Seite, die der Browser baut, zum ersten Mal Text in ihr setzt. Dort
-wird eine Datei so angefragt, wie ein eQuantic-Build sie eingebettet hat, aus den `Assets` eines Projekts,
-daher fällt eine von Hand gebaute Familie über einer anderen Ressource auf einer Seite, die der Browser
-baut, auf die Ersatzschrift zurück, und die Konsole sagt, warum.
+die Runtime deklariert sie, wenn eine Seite, die der Browser baut, zum ersten Mal Text in ihr setzt. Das
+Web liefert eine Schrift aus, die das Theme benennt, oder eine, die ein eQuantic-Build eingebettet hat,
+eine Schriftdatei unter den `Assets` der App oder einer Bibliothek, die sie referenziert, auf jeder Instanz
+der App gleich: Eine Familie über einer Schrift, die eine Bibliothek anders eingebettet hat, fällt im Web
+auf die Ersatzschrift zurück, und das Log des Servers sagt, warum. Eine Schrift, die im Browser nicht
+lädt, nimmt ihre ganze Familie zurück, wie auf Photon.
 
 Noch nicht: Eine Schrift eines Anbieters wie Google Fonts wird noch von Hand geladen.

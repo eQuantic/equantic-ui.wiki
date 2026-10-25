@@ -238,4 +238,27 @@ tipografía que el tema nombra, o una que un build de eQuantic incrustó, un arc
 una fuente que una biblioteca incrustó de otra forma cae en el respaldo en la web, y el log del servidor
 dice por qué. Una tipografía que no carga en el navegador retira su familia entera, como en Photon.
 
-Todavía no: una tipografía de un proveedor como Google Fonts todavía se carga a mano.
+### Una tipografía de Google Fonts
+
+Una familia de Google Fonts se declara en C#, en cualquier lugar de la app, y se nombra en el tema como
+una bajo `Assets`:
+
+```csharp
+[assembly: GoogleFont("Inter", FontWeight.Regular, FontWeight.Bold, Italic = true)]
+```
+
+El build descarga el archivo de cada peso, y de la cursiva de cada peso cuando `Italic` está activado,
+antes de que la app compile. Guarda los archivos bajo `obj`, fuera del árbol de fuentes, y los incrusta en
+el ensamblado de la app, así que `Fonts.Inter` está en el catálogo y cada destino carga la familia desde
+la app. Ninguna página le pide nada a Google. Una familia, un peso o una cursiva que Google no tiene
+detiene el build con EQ4008. La familia y los pesos se escriben completos en el atributo, porque el build
+lo lee antes de que la app compile (EQ4007).
+
+El primer build que descarga un archivo lo fija en `fonts.lock.json`, junto al proyecto, por su URL y el
+hash de sus bytes. Haz commit de él, como del `packages.lock.json`: cada build posterior escribe el texto
+en los mismos bytes, y un rebuild no descarga nada. Cuando Google cambia un archivo fijado, deja de
+servirlo o ha reemplazado una familia a la que se añade un corte, el build se detiene con EQ4009 en vez de
+cambiar el texto de la app. Para tomar los archivos actuales de Google, quita la familia de
+`fonts.lock.json`, vuelve a hacer el build y haz commit de los nuevos pines.
+
+Todavía no: los pesos que `FontWeight` no nombra, como Light (300) y Black (900).

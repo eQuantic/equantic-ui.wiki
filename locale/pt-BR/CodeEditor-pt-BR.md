@@ -463,10 +463,9 @@ new CodeEditor(source, "csharp")
   descartada, tenha o provedor respeitado o token ou não. `Check()` consulta na hora, o que o editor
   faz quando os provedores lhe são entregues. Um provedor que lança uma exceção dispara `Failed`, e os
   problemas dos outros continuam aparecendo.
-- **Um problema viaja com o texto de que trata.** Toda edição carrega cada problema através dela,
-  desfazer e refazer incluídos, até que quem o reportou reporte de novo: texto digitado antes dele o
+- **Um problema viaja com o texto de que trata.** Toda edição carrega cada problema através dela no momento em que o documento a recebe, desfazer e refazer incluídos, até que quem o reportou reporte de novo: texto digitado antes dele o
   move, texto digitado logo antes ou logo depois dele não está nele, e uma reescrita do seu texto
-  continua coberta por ele. Um documento substituído inteiro descarta todos. `CodeEdit.Carry(range)` é
+  continua coberta por ele. Um documento substituído inteiro descarta todos. Um problema reportado a qualquer momento descreve o texto como ele está então, inclusive um que um ouvinte reporta enquanto ouve uma mudança (*Desde 0.2.0-preview.66*). `CodeEdit.Carry(range)` é
   a mesma regra, pública, para qualquer outra coisa que uma IDE mantenha sobre o texto.
 - **Desenhado na sua severidade.** Um erro, um aviso e uma informação são uma onda sob o intervalo, na
   cor destrutiva, na de aviso e na de informação; uma dica são três pontos sob os primeiros caracteres,

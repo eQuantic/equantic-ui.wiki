@@ -455,10 +455,8 @@ new CodeEditor(source, "csharp")
   token, and an answer that arrives after a newer edit is dropped, whether its provider honoured the
   token or not. `Check()` asks at once, which the editor does when its providers are handed. A
   provider that throws raises `Failed`, and the others' problems still show.
-- **A problem travels with the text it is about.** Every edit carries each problem through it, undo
-  and redo included, until whoever reported it reports again: text typed before it moves it, text
-  typed right before or right after it is not in it, and a rewrite of its text stays covered by it. A
-  document replaced whole drops them all. `CodeEdit.Carry(range)` is the same rule, public, for
+- **A problem travels with the text it is about.** Every edit carries each problem through it the moment the document takes it, undo and redo included, until whoever reported it reports again: text typed before it moves it, text
+  typed right before or right after it is not in it, and a rewrite of its text stays covered by it. A document replaced whole drops them all. A problem reported at any moment describes the text as it stands then, one a listener reports while it hears a change included (*Since 0.2.0-preview.66*). `CodeEdit.Carry(range)` is the same rule, public, for
   anything else an IDE keeps over the text.
 - **Drawn in its severity.** An error, a warning and an information are a wave under their range, in
   the destructive, the warning and the info colour; a hint is three dots under its first characters,

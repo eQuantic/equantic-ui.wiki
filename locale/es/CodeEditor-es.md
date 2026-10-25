@@ -473,11 +473,9 @@ new CodeEditor(source, "csharp")
   nueva se descarta, haya respetado el proveedor el token o no. `Check()` consulta en el acto, lo que
   el editor hace cuando se le entregan sus proveedores. Un proveedor que lanza una excepción dispara
   `Failed`, y los problemas de los demás se siguen mostrando.
-- **Un problema viaja con el texto del que trata.** Cada edición lleva cada problema a través de ella,
-  deshacer y rehacer incluidos, hasta que quien lo informó informe de nuevo: el texto escrito antes de
+- **Un problema viaja con el texto del que trata.** Cada edición lleva cada problema a través de ella en el momento en que el documento la recibe, deshacer y rehacer incluidos, hasta que quien lo informó informe de nuevo: el texto escrito antes de
   él lo mueve, el texto escrito justo antes o justo después de él no está en él, y una reescritura de
-  su texto sigue cubierta por él. Un documento reemplazado entero los descarta todos.
-  `CodeEdit.Carry(range)` es la misma regla, pública, para cualquier otra cosa que un IDE guarde sobre
+  su texto sigue cubierta por él. Un documento reemplazado entero los descarta todos. Un problema informado en cualquier momento describe el texto tal como está entonces, incluido uno que un oyente informa mientras oye un cambio (*Desde 0.2.0-preview.66*). `CodeEdit.Carry(range)` es la misma regla, pública, para cualquier otra cosa que un IDE guarde sobre
   el texto.
 - **Dibujado en su gravedad.** Un error, una advertencia y una información son una onda bajo su rango,
   en el color destructivo, el de advertencia y el de información; una pista son tres puntos bajo sus

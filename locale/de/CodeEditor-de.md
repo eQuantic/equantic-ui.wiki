@@ -488,11 +488,9 @@ new CodeEditor(source, "csharp")
   neueren Bearbeitung eintrifft, wird verworfen, ob ihr Anbieter das Token beachtet hat oder nicht.
   `Check()` fragt sofort, was der Editor tut, wenn ihm seine Anbieter gereicht werden. Ein Anbieter,
   der eine Ausnahme wirft, löst `Failed` aus, und die Probleme der anderen erscheinen weiter.
-- **Ein Problem reist mit dem Text, um den es geht.** Jede Bearbeitung trägt jedes Problem durch sich
-  hindurch, Rückgängig und Wiederholen eingeschlossen, bis der, der es gemeldet hat, erneut meldet:
+- **Ein Problem reist mit dem Text, um den es geht.** Jede Bearbeitung trägt jedes Problem durch sich hindurch, in dem Moment, in dem das Dokument sie aufnimmt, Rückgängig und Wiederholen eingeschlossen, bis der, der es gemeldet hat, erneut meldet:
   Text, der davor getippt wird, verschiebt es, Text, der direkt davor oder direkt dahinter getippt
-  wird, gehört nicht dazu, und eine Neufassung seines Textes bleibt von ihm abgedeckt. Ein ganz
-  ersetztes Dokument verwirft sie alle. `CodeEdit.Carry(range)` ist dieselbe Regel, öffentlich, für
+  wird, gehört nicht dazu, und eine Neufassung seines Textes bleibt von ihm abgedeckt. Ein ganz ersetztes Dokument verwirft sie alle. Ein Problem, das zu irgendeinem Zeitpunkt gemeldet wird, beschreibt den Text, wie er dann steht, auch eines, das ein Zuhörer meldet, während er eine Änderung hört (*Seit 0.2.0-preview.66*). `CodeEdit.Carry(range)` ist dieselbe Regel, öffentlich, für
   alles andere, was eine IDE über dem Text hält.
 - **In seiner Schwere gezeichnet.** Ein Fehler, eine Warnung und eine Information sind eine Welle unter
   ihrem Bereich, in der destruktiven, der Warn- und der Info-Farbe; ein Hinweis sind drei Punkte unter

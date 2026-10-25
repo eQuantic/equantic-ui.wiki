@@ -482,11 +482,9 @@ new CodeEditor(source, "csharp")
   récente est écartée, que son fournisseur ait respecté le jeton ou non. `Check()` interroge tout de
   suite, ce que fait l'éditeur quand on lui remet ses fournisseurs. Un fournisseur qui lève une
   exception déclenche `Failed`, et les problèmes des autres s'affichent toujours.
-- **Un problème voyage avec le texte dont il parle.** Chaque édition emporte chaque problème à travers
-  elle, annuler et rétablir compris, jusqu'à ce que celui qui l'a signalé le signale de nouveau : le
+- **Un problème voyage avec le texte dont il parle.** Chaque édition emporte chaque problème à travers elle au moment où le document la reçoit, annuler et rétablir compris, jusqu'à ce que celui qui l'a signalé le signale de nouveau : le
   texte tapé avant lui le déplace, le texte tapé juste avant ou juste après lui n'en fait pas partie, et
-  une réécriture de son texte reste couverte par lui. Un document remplacé en entier les écarte tous.
-  `CodeEdit.Carry(range)` est la même règle, publique, pour tout ce qu'un IDE garde d'autre sur le
+  une réécriture de son texte reste couverte par lui. Un document remplacé en entier les écarte tous. Un problème signalé à tout moment décrit le texte tel qu'il est alors, y compris un problème qu'un écouteur signale pendant qu'il entend un changement (*Depuis 0.2.0-preview.66*). `CodeEdit.Carry(range)` est la même règle, publique, pour tout ce qu'un IDE garde d'autre sur le
   texte.
 - **Dessiné dans sa gravité.** Une erreur, un avertissement et une information sont une onde sous leur
   plage, dans la couleur destructive, celle d'avertissement et celle d'information ; un indice est trois

@@ -447,23 +447,53 @@ that names its types says `using eQuantic.UI.Sheet;`):
   fork. ⌘C/⌘X/⌘V are claimed only by a host that hands a clipboard (Photon); in the browser they are
   left for its own copy, cut and paste events, which carry the same TSV.
 - `ISheetSurfaceModel` (in `Primitives`, implemented by `SheetController`): everything a host may
-  tell the engine, a key, typed text, a pointer at a point in the surface's own coordinates and the
-  clipboard's events. The window the surface draws is the engine's too: the component hands
-  `SheetController.Grid` (a `SheetGrid`, the window's first cell and where it is drawn) over as it
-  builds, so the engine turns a press into a cell, a stretch, an edit or a fill, once for both
-  targets.
+  tell the engine, a key, typed text, a pointer at a point in the surface's own coordinates with its
+  kind (a mouse, a finger, a stylus) and the clipboard's events, and the one thing it asks back, the
+  pointer's look at a point (`CursorAt`: a crosshair where a press would grab the fill handle). The
+  geometry is the engine's too: the component hands `SheetController.Grid` (a `SheetGrid`, the
+  viewport's scroll and the headers' extents) over as it builds, and the engine reads the scroll as it
+  stands at the moment of the press, through the document's axes as `TableSpans`
+  (`SheetDocument.RowSpans`, `ColumnSpans`), so a press turns into the same cell, stretch, edit or
+  fill on both targets at any offset.
 
-**The component** (`eQuantic.UI.Components/Spreadsheet.cs`):
+**The component** (`eQuantic.UI.Spreadsheets`, the family's assembly above `eQuantic.UI.Components`,
+which the SDK adds as it adds the charts; a page writes `Spreadsheet(controller)`, the factory in scope
+everywhere, or names the type with `using eQuantic.UI.Spreadsheets;`):
 
-- Column headers fixed on top; row headers scroll WITH the rows; the visible window of cells wraps
-  in a `SheetSurface` that lives INSIDE the scroll, so marks translate with the content and a click
-  on a scrolled grid selects the cell actually under the pointer, by construction.
-- Rows virtualize the ListView way (window + spacers); selection band, active-cell ring and the
-  editing draft+caret paint ON the cells, in the component, so both targets are visually identical
-  because there is nothing realizer-side to drift.
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "Ledger");
+
+Spreadsheet(ledger, height: SizeValue.Fill)
+```
+
+- **A grid on two axes.** The spreadsheet is a `SheetSurface` over a [`TableView`](TableView): the
+  column headers are its pinned first row, the row numbers its pinned first column, and the sheet's
+  cell (r, c) its cell (r + 1, c + 1). Headers and cells share one layout and one scroll, so a cell
+  starts under its column's header at every width and every offset, by construction, and only the
+  cells in view are built, on both axes, up to Excel's 1 048 576 rows by 16 384 columns. The wheel, a
+  trackpad, a finger and the scrollbars scroll it; in a page that scrolls it takes the room the page
+  shows and scrolls inside it. The row-number column is as wide as the widest number it shows,
+  measured in the header's type, so it widens past row 9 999.
+- **The active cell stays in view.** A key that moves it, a paste, a fill, an undo and a redo raise
+  the engine's reveal version, and the component hands the viewport a request to reveal the active
+  cell clear of the headers; a press reveals nothing, the cell is under the pointer. PageDown and
+  PageUp move it by the rows the grid shows under its headers.
+- **A held drag scrolls.** A selection or a fill dragged past an edge of the cells hands its position
+  to the viewport's scroll, which scrolls faster the further past the edge it is held, and the engine
+  follows the grid as it moves (`SheetController.Follow`), so the selection keeps reaching the cells
+  that come into view. The release or a cancel stops it.
+- **The marks.** The selection's band, the active cell's ring, the fill's preview and the fill
+  handle are marks the table draws above the cells, from the engine's rectangles, cut where they pass
+  under a pinned header. A cell is built from its value alone (or the draft and its caret while it is
+  edited), so a selection change restyles no cell.
 - **Excel-core selection**: header clicks select their whole row/column (the corner selects all,
-  and headers shade when the selection's band crosses them); shift+click stretches from the anchor
-  without moving the active cell; a plain drag sweeps a range on both targets.
+  and headers shade when the selection's band crosses them) and leave the keyboard on the sheet, its
+  one stop of the Tab order; shift+click stretches from the anchor without moving the active cell; a
+  plain drag sweeps a range on both targets.
+- **A finger** taps or pans, as on every touch platform: its press selects nothing until it lifts,
+  its release selects the cell it began on, and a pan the grid takes selects nothing (the host tells
+  the engine the press was taken away). Dragging the fill handle by touch arrives with the long press.
 - **The fill handle**, Excel's little square on the selection's bottom-right corner, drags a
   preview along the DOMINANT axis and pours the source block across it on release, tiling
   wrap-around in phase in all four directions, as ONE undo step. ⌘D/⌘R pour down/right through the
@@ -475,23 +505,29 @@ that names its types says `using eQuantic.UI.Sheet;`):
   (`SetColWidth`/`SetRowHeight`); the release rewinds the preview and lands the whole gesture as
   ONE undoable `Controller.Resize`. Floors (`MinColWidth` 24, `MinRowHeight` 14) keep a sliver
   grabbable, clamped in the component, not in the node's `Min`/`Max` (those rebuild mid-drag).
-  Inside the ScrollView the grip wins over the scroll: a drag surface is the more specific
-  gesture (host rule, `PressDown`).
+- **The colours come from the theme's sheet slot.** `IAppTheme.Sheet` answers a `SheetTheme` whose
+  every member is optional (the gridlines, the headers' background and text and their selected
+  shade, the cells' background and text, the range's fill, the active outline, the fill's preview
+  and the handle); a member the slot leaves out is drawn from the theme's foundation colours, so a
+  theme that never thought about sheets draws one, and the slot reaches the browser in the theme's
+  JSON:
+
+  ```csharp
+  public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
+  ```
 - Interaction wiring: both hosts hand the platform's events to the model and decide nothing. The
   native host hands it presses, moves, keys, text and its clipboard; the web lowering
   (`lowerSheetSurface`), a focusable `role="grid"` div with `user-select: none` (a selection drag
-  paints the band, not the browser's blue sweep), hands it keydown, the press with the platform's
-  click count (a double click edits), that press's moves and release, and the browser's own
-  copy/cut/paste events in TSV.
-- **Pointer cursors are vocabulary** (`BoxStyle.Cursor`, the CSS `cursor` mirror): web emits the
-  declaration, Photon registers a `CursorRegion` the host's `CursorAt` answers topmost-first, and
-  the macOS shell maps to `NSCursor`. The resize grips say col-resize/row-resize and the fill
-  handle says crosshair, on both targets, from the same component code.
+  paints the band, not the browser's blue sweep), hands it keydown, the pointer's events with their
+  kind and the platform's click count (a double click edits), captured until the press lifts, and the
+  browser's own copy/cut/paste events in TSV.
+- **Pointer cursors**: the resize grips say col-resize/row-resize through `BoxStyle.Cursor`, the CSS
+  `cursor` mirror the web emits and Photon registers as a `CursorRegion`; the fill handle says
+  crosshair because the engine says so (`CursorAt`), on both targets.
 
-Scope (v1): no formula engine, no per-cell formatting, no merges, no frozen panes. Virtualization
-is vertical only (columns materialize), and there is no 2D scroll, so columns past the pane's width
-are clipped. Controller, editing and component suites drive both axes of resize through the host;
-the transpiled twin runs the same moves under vitest, plus web-surface specs with real DOM events.
+Scope: no formula engine, no per-cell formatting, no merges, no frozen panes. Controller, editing and
+component suites drive the grid through the host; the transpiled twin runs the same moves under
+vitest, plus web-surface specs with real DOM events.
 
 ---
 

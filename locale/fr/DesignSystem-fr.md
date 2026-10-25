@@ -78,9 +78,48 @@ Les pseudo-états s'abaissent en règles atomiques de pseudo-variante (`:hover`/
 
 ## Thématiser = fournir un `IAppTheme`
 
-Une interface (couleurs en paires `ColorToken` clair/sombre, rôles typographiques, échelle de forme, spécifications d'élévation, opacité de désactivé), sélectionnée via `AddUI(...).UseTheme(...)` et pontée du SSR au client.
+Une interface (couleurs en paires `ColorToken` clair/sombre, rôles typographiques, échelle de forme, spécifications d'élévation, opacité de désactivé, et le document autour des composants : voir [Le document est au thème](#le-document-est-au-thème)), sélectionnée via `AddUI(...).UseTheme(...)` et pontée du SSR au client.
 
 **Basculer clair/sombre à l'exécution est un SERVICE** : `IThemeController` (`Mode` + `Apply`) se prend par constructeur comme toute capacité, et le composant n'apprend jamais quelle cible a répondu. L'exécuteur natif repeint la fenêtre contre l'autre palette, le navigateur inverse une seule déclaration `color-scheme` (toute la palette web est écrite en paires `light-dark()`, donc l'échange ne coûte aucun rendu). `ITextClipboard` est offert de la même façon pour le bouton Copier d'une page. Deux implémentations sont livrées : **PhotonTheme** (celle par défaut) et **MaterialTheme** (du vrai Material 3 : ligne de base `MaterialTheme.Instance` ou couleur dynamique `FromSeed(color)` via un portage CAM16/HCT validé contre les valeurs de Google). La forme est pilotée par le thème ; le même arbre de composants change de marque en une ligne.
+
+## Le document est au thème
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->
+
+Le thème dessine la page autour des composants en plus des composants : sa surface, son texte, sa
+police, la sélection, le placeholder de chaque champ et les barres de défilement. Une app n'écrit de
+CSS pour aucun d'eux.
+
+| Slot | Ce qu'il dessine | Par défaut |
+| --- | --- | --- |
+| `Background`, `TextPrimary` | la surface du document et son texte | ceux du thème |
+| `TextFamily` | la police de tout texte qui n'en nomme aucune | null : celle de la plateforme |
+| `Selection` | le voile derrière le texte sélectionné, celui de l'éditeur de code compris | `FocusRing` à 28 % |
+| `OnSelection` | la couleur du texte sélectionné, celui de l'éditeur de code compris | null : le texte garde la sienne |
+| `Placeholder` | le placeholder d'un champ vide | `TextMuted` |
+| `ScrollbarThumb`, `ScrollbarTrack` | les barres de défilement de la page, et celles d'un tableau | `TextMuted` à 55 %, `SurfaceSubtle` |
+
+Chaque valeur par défaut est celle avec laquelle le SDK dessinait déjà avant qu'elle soit au thème,
+donc un thème qui n'en définit aucune dessine comme avant. Les barres de défilement de la page restent
+celles du navigateur tant qu'un thème ne définit pas leurs deux slots : `scrollbar-color` désactive le
+CSS `::-webkit-scrollbar` d'une app partout où il s'applique, et celles du navigateur suivent déjà le
+clair ou le sombre du thème. Une marque définit celles qui l'intéressent :
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public string? TextFamily => "Atkinson Hyperlegible Next";
+    public ColorToken Selection => new(new Color(0x1B, 0x5E, 0x4B, 255));
+    public ColorToken? OnSelection => new(Color.White);
+    // …le reste délègue à inner
+}
+```
+
+Sur le web, chaque page porte la feuille de style du thème (celle de Photon quand l'app n'en a choisi
+aucun), et elle vient avant le CSS propre de l'app, donc une règle que l'app ajoute avec `AddStyles`
+l'emporte à chaque égalité avec celles du SDK (voir [ServerIntegration](ServerIntegration-fr#htmlshelloptions)).
+Photon remplit sa fenêtre avec `Background`, compose le texte en `TextFamily` et dessine le placeholder
+d'un champ, les barres d'un tableau et la sélection de l'éditeur de code à partir des mêmes slots.
 
 ## Nommer une police
 
@@ -91,24 +130,28 @@ aucune police et chaque cible rendait celle du système, donc un design dessiné
 marque ne pouvait pas être construit : rien n'échouait et rien n'avertissait, l'app sortait
 simplement dans une autre police.
 
-Deux propriétés, parce qu'elles répondent à des questions différentes. `TypeStyle.Family` est par
+Trois propriétés, parce qu'elles répondent à des questions différentes. `TypeStyle.Family` est par
 RÔLE, donc un thème peut composer les titres dans une police et le corps dans une autre.
-`IAppTheme.MonoFamily` est la police de CODE, et elle doit être à part : `Mono` est une propriété par
+`IAppTheme.TextFamily` est la police de tout texte dont le rôle n'en nomme aucune, et celle du document
+sur le web. `IAppTheme.MonoFamily` est la police de CODE, et elle doit être à part : `Mono` est une propriété par
 NŒUD, le nom d'une branche est en monospace et le mot à côté ne l'est pas, tous deux
 `TypeRole.Caption`, donc un rôle ne peut jamais vous dire quel texte voulait l'autre police.
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public TypeStyle Type(TypeRole role) => inner.Type(role) with { Family = "IBM Plex Sans" };
+    public string? TextFamily => "IBM Plex Sans";
     public string? MonoFamily => "JetBrains Mono";
+    public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
+        ? inner.Type(role) with { Family = "Newsreader" }
+        : inner.Type(role);
     // …le reste délègue à inner
 }
 ```
 
 Un `Text` peut aussi en nommer une pour lui-même, et la spécificité l'emporte comme partout ailleurs
-ici : un style qui NOMME une famille la garde, et seul un style monospace sans nom prend la police de
-code du thème.
+ici : un style qui NOMME une famille la garde, et un style sans nom prend la police du thème : celle
+de code quand il est en monospace, celle de texte sinon. Le texte d'un champ la prend de la même façon.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // prend MonoFamily

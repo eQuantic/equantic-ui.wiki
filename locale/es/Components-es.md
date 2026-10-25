@@ -477,25 +477,60 @@ archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
   mismo TSV.
 - `ISheetSurfaceModel` (en `Primitives`, implementado por `SheetController`): todo lo que un host
   puede decirle al motor, una tecla, texto escrito, un puntero en un punto de las coordenadas de la
-  propia superficie y los eventos del portapapeles. La ventana que dibuja la superficie también es del
-  motor: el componente entrega `SheetController.Grid` (un `SheetGrid`, la primera celda de la ventana
-  y dónde se dibuja) mientras construye, así que el motor convierte una pulsación en una celda, un
-  estiramiento, una edición o un relleno, una sola vez para los dos destinos.
+  propia superficie con su tipo (un ratón, un dedo, un lápiz) y los eventos del portapapeles, y lo
+  único que le pregunta de vuelta, el aspecto del puntero en un punto (`CursorAt`: una cruz donde una
+  pulsación agarraría el tirador de relleno). La geometría también es del motor: el componente
+  entrega `SheetController.Grid` (un `SheetGrid`, el scroll del viewport y las extensiones de las
+  cabeceras) mientras construye, y el motor lee el scroll tal como está en el momento de la
+  pulsación, a través de los ejes del documento como `TableSpans` (`SheetDocument.RowSpans`,
+  `ColumnSpans`), así que una pulsación se convierte en la misma celda, el mismo estiramiento, la
+  misma edición o el mismo relleno en los dos destinos, con cualquier desplazamiento.
 
-**El componente** (`eQuantic.UI.Components/Spreadsheet.cs`):
+**El componente** (`eQuantic.UI.Spreadsheets`, el assembly de la familia por encima de
+`eQuantic.UI.Components`, que el SDK añade como añade los gráficos; una página escribe
+`Spreadsheet(controller)`, la factory en alcance en todas partes, o nombra el tipo con
+`using eQuantic.UI.Spreadsheets;`):
 
-- Cabeceras de columna fijas arriba; las cabeceras de fila hacen scroll CON las filas; la ventana
-  visible de celdas se envuelve en un `SheetSurface` que vive DENTRO del scroll, así que las marcas
-  se trasladan con el contenido y un clic en una cuadrícula desplazada selecciona la celda que de
-  verdad está bajo el puntero, por construcción.
-- Las filas se virtualizan a la manera del ListView (ventana + espaciadores); la banda de selección,
-  el anillo de la celda activa y el borrador de edición con su caret se pintan SOBRE las celdas, en
-  el componente, así que los dos destinos son visualmente idénticos porque no hay nada del lado del
-  realizador que pueda desviarse.
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "Ledger");
+
+Spreadsheet(ledger, height: SizeValue.Fill)
+```
+
+- **Una cuadrícula en dos ejes.** La hoja de cálculo es un `SheetSurface` sobre un
+  [`TableView`](TableView-es): las cabeceras de columna son su primera fila fija, los números de fila
+  su primera columna fija, y la celda (r, c) de la hoja es su celda (r + 1, c + 1). Cabeceras y
+  celdas comparten un layout y un scroll, así que una celda empieza bajo la cabecera de su columna con
+  cualquier ancho y cualquier desplazamiento, por construcción, y solo se construyen las celdas a la
+  vista, en los dos ejes, hasta las 1 048 576 filas por 16 384 columnas de Excel. La rueda, un
+  trackpad, un dedo y las barras de desplazamiento la desplazan; en una página que hace scroll, ocupa
+  el espacio que la página muestra y hace scroll dentro de él. La columna de números de fila es tan
+  ancha como el número más ancho que muestra, medido en la tipografía de la cabecera, así que se
+  ensancha pasada la fila 9 999.
+- **La celda activa se queda a la vista.** Una tecla que la mueve, un pegado, un relleno, un deshacer
+  y un rehacer suben la versión de revelado del motor, y el componente le entrega al viewport una
+  solicitud para revelar la celda activa libre de las cabeceras; una pulsación no revela nada, la
+  celda está bajo el puntero. AvPág y RePág la mueven por las filas que la cuadrícula muestra bajo
+  sus cabeceras.
+- **Un arrastre sostenido hace scroll.** Una selección o un relleno arrastrado más allá de un borde
+  de las celdas entrega su posición al scroll del viewport, que desplaza más rápido cuanto más allá
+  del borde se sostiene, y el motor sigue a la cuadrícula mientras se mueve
+  (`SheetController.Follow`), así que la selección sigue alcanzando las celdas que entran a la vista.
+  La liberación o una cancelación lo detiene.
+- **Las marcas.** La banda de la selección, el anillo de la celda activa, la previsualización del
+  relleno y el tirador de relleno son marcas que la tabla dibuja por encima de las celdas, a partir
+  de los rectángulos del motor, recortadas donde pasan bajo una cabecera fija. Una celda se construye
+  solo a partir de su valor (o del borrador y su caret mientras se edita), así que un cambio de
+  selección no vuelve a dar estilo a ninguna celda.
 - **Selección al estilo Excel**: los clics en cabecera seleccionan toda su fila o columna (la esquina
-  selecciona todo, y las cabeceras se sombrean cuando la banda de la selección las cruza);
-  shift+clic estira desde el ancla sin mover la celda activa; un arrastre normal barre un rango en
-  los dos destinos.
+  selecciona todo, y las cabeceras se sombrean cuando la banda de la selección las cruza) y dejan el
+  teclado en la hoja, su única parada en el orden de tabulación; shift+clic estira desde el ancla sin
+  mover la celda activa; un arrastre normal barre un rango en los dos destinos.
+- **Un dedo** toca o desplaza, como en toda plataforma táctil: su pulsación no selecciona nada hasta
+  que se levanta, su liberación selecciona la celda en la que empezó, y un desplazamiento que toma la
+  cuadrícula no selecciona nada (el host le dice al motor que la pulsación le fue quitada). Arrastrar
+  el tirador de relleno con el dedo llega con la pulsación larga.
 - **El tirador de relleno**, el cuadradito de Excel en la esquina inferior derecha de la selección,
   arrastra una previsualización por el eje DOMINANTE y vierte el bloque de origen por él al soltar,
   embaldosando en fase con vuelta en las cuatro direcciones, como UN solo paso de undo. ⌘D/⌘R
@@ -507,25 +542,31 @@ archivo que nombra sus tipos dice `using eQuantic.UI.Sheet;`):
   directamente en el documento (`SetColWidth`/`SetRowHeight`); al soltar se rebobina la
   previsualización y se asienta todo el gesto como UN `Controller.Resize` deshacible. Los suelos
   (`MinColWidth` 24, `MinRowHeight` 14) mantienen agarrable una astilla, acotados en el componente,
-  no en el `Min`/`Max` del nodo (esos reconstruyen a mitad del arrastre). Dentro del ScrollView el
-  asidero le gana al scroll: una superficie de arrastre es el gesto más específico (regla del host,
-  `PressDown`).
+  no en el `Min`/`Max` del nodo (esos reconstruyen a mitad del arrastre).
+- **Los colores vienen de la ranura de hoja del tema.** `IAppTheme.Sheet` responde un `SheetTheme`
+  cuyos miembros son todos opcionales (las líneas de la cuadrícula, el fondo y el texto de las
+  cabeceras y su sombreado de selección, el fondo y el texto de las celdas, el relleno del rango, el
+  contorno activo, la previsualización del relleno y el tirador); un miembro que la ranura deja fuera
+  se toma de los colores base del tema, así que un tema que nunca pensó en hojas dibuja una, y la
+  ranura llega al navegador en el JSON del tema:
+
+  ```csharp
+  public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
+  ```
 - Conexión de la interacción: los dos hosts entregan los eventos de la plataforma al modelo y no
   deciden nada. El host nativo le entrega pulsaciones, movimientos, teclas, texto y su portapapeles; el
   lowering web (`lowerSheetSurface`), un div `role="grid"` enfocable con `user-select: none` (un
-  arrastre de selección pinta la banda, no el barrido azul del navegador), le entrega el keydown, la
-  pulsación con el número de clics de la plataforma (un doble clic edita), los movimientos y la
-  liberación de esa pulsación, y los eventos de copiar/cortar/pegar del propio navegador en TSV.
-- **Los cursores de puntero son vocabulario** (`BoxStyle.Cursor`, el espejo del `cursor` de CSS): la
-  web emite la declaración, Photon registra una `CursorRegion` que el `CursorAt` del host responde de
-  arriba hacia abajo, y el shell de macOS mapea a `NSCursor`. Los asideros de redimensionado dicen
-  col-resize/row-resize y el tirador de relleno dice crosshair, en los dos destinos, desde el mismo
-  código de componente.
+  arrastre de selección pinta la banda, no el barrido azul del navegador), le entrega el keydown, los
+  eventos del puntero con su tipo y el número de clics de la plataforma (un doble clic edita),
+  capturados hasta que la pulsación se levanta, y los eventos de copiar/cortar/pegar del propio
+  navegador en TSV.
+- **Cursores de puntero**: los asideros de redimensionado dicen col-resize/row-resize a través de
+  `BoxStyle.Cursor`, el espejo del `cursor` de CSS que la web emite y Photon registra como una
+  `CursorRegion`; el tirador de relleno dice crosshair porque el motor lo dice (`CursorAt`), en los
+  dos destinos.
 
-Alcance (v1): sin motor de fórmulas, sin formato por celda, sin combinaciones, sin paneles
-congelados. La virtualización es solo vertical (las columnas se materializan), y no hay scroll en 2D,
-así que las columnas más allá del ancho del panel quedan recortadas. Las suites de controlador, de
-edición y de componente recorren los dos ejes de redimensionado a través del host; el gemelo
+Alcance: sin motor de fórmulas, sin formato por celda, sin combinaciones, sin paneles congelados. Las
+suites de controlador, de edición y de componente recorren la cuadrícula a través del host; el gemelo
 transpilado corre los mismos movimientos bajo vitest, más especificaciones de superficie web con
 eventos de DOM reales.
 

@@ -152,8 +152,9 @@ classes de tamanho para classes fixas com media gate. O `StyleAtomizer` em C# e 
 ## Tema = fornecer um `IAppTheme`
 
 Uma interface (cores como pares `ColorToken` claro/escuro, papéis de tipo, escala de forma, specs
-de elevação, opacidade de desabilitado), selecionada via `AddUI(...).UseTheme(...)` e transportada
-do SSR para o cliente.
+de elevação, opacidade de desabilitado, e o documento em volta dos componentes: veja
+[O documento é do tema](#o-documento-é-do-tema)), selecionada via `AddUI(...).UseTheme(...)` e
+transportada do SSR para o cliente.
 
 **Trocar claro/escuro em tempo de execução é um SERVIÇO**: `IThemeController` (`Mode` + `Apply`) é
 tomado por construtor como qualquer capacidade, e o componente nunca aprende qual alvo respondeu. O
@@ -165,6 +166,44 @@ baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port C
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
 
+## O documento é do tema
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->
+
+O tema desenha a página em volta dos componentes, além dos próprios componentes: a superfície, o
+texto, a fonte, a seleção, o placeholder de cada campo e as barras de rolagem. Um app não escreve CSS
+para nenhum deles.
+
+| Slot | O que desenha | Padrão |
+| --- | --- | --- |
+| `Background`, `TextPrimary` | a superfície do documento e o seu texto | os do próprio tema |
+| `TextFamily` | a fonte de todo texto que não nomeia nenhuma | null: a da plataforma |
+| `Selection` | o véu por trás do texto selecionado, inclusive o do editor de código | `FocusRing` a 28% |
+| `OnSelection` | a cor do texto selecionado, o do editor de código incluído | null: o texto mantém a sua |
+| `Placeholder` | o placeholder de um campo vazio | `TextMuted` |
+| `ScrollbarThumb`, `ScrollbarTrack` | as barras de rolagem da página, e as de uma tabela | `TextMuted` a 55%, `SurfaceSubtle` |
+
+Cada padrão é o valor com que o SDK já desenhava antes de ser do tema, então um tema que não define
+nenhum desenha como antes. As barras de rolagem da própria página continuam as do navegador até um
+tema definir os dois slots delas: o `scrollbar-color` desliga o CSS `::-webkit-scrollbar` de um app
+onde vale, e as do navegador já seguem o claro ou escuro do tema. Uma marca define os que lhe interessam:
+
+```csharp
+public sealed class BrandTheme(IAppTheme inner) : IAppTheme
+{
+    public string? TextFamily => "Atkinson Hyperlegible Next";
+    public ColorToken Selection => new(new Color(0x1B, 0x5E, 0x4B, 255));
+    public ColorToken? OnSelection => new(Color.White);
+    // …o resto delega para inner
+}
+```
+
+Na web, toda página leva a folha de estilo do tema (a do Photon quando o app não escolheu nenhum), e
+ela vem antes do CSS do próprio app, então uma regra que o app acrescenta com `AddStyles` ganha todo
+empate com as do SDK (veja [ServerIntegration](ServerIntegration-pt-BR#htmlshelloptions)). O Photon
+preenche a janela com `Background`, compõe o texto em `TextFamily` e desenha o placeholder de um
+campo, as barras de rolagem de uma tabela e a seleção do editor de código a partir dos mesmos slots.
+
 ## Nomear um tipo de letra
 
 *Desde **0.2.0-preview.51***  <!-- eq:since 0.2.0-preview.51 symbol="string? Family" src="src/eQuantic.UI.Primitives" -->
@@ -173,8 +212,9 @@ Um tema nomeia as faces em que compõe o texto. Antes disto o vocabulário não 
 todos os alvos desenhavam a do sistema, portanto um design feito sobre um tipo de letra de marca não
 era construível — nada falhava e nada avisava, a aplicação simplesmente saía noutro tipo de letra.
 
-Duas propriedades, porque respondem a perguntas diferentes. `TypeStyle.Family` é por PAPEL, logo um
-tema pode compor títulos numa face e corpo noutra. `IAppTheme.MonoFamily` é a face de CÓDIGO, e tem
+Três propriedades, porque respondem a perguntas diferentes. `TypeStyle.Family` é por PAPEL, logo um
+tema pode compor títulos numa face e corpo noutra. `IAppTheme.TextFamily` é a face de todo texto cujo
+papel não nomeia nenhuma, e a face do documento na web. `IAppTheme.MonoFamily` é a face de CÓDIGO, e tem
 de ser separada: `Mono` é uma propriedade por NÓ — um nome de branch é monoespaçado e a palavra ao
 lado não é, ambos `TypeRole.Caption` — por isso um papel nunca consegue dizer que texto queria a
 outra face.
@@ -182,15 +222,18 @@ outra face.
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public TypeStyle Type(TypeRole role) => inner.Type(role) with { Family = "IBM Plex Sans" };
+    public string? TextFamily => "IBM Plex Sans";
     public string? MonoFamily => "JetBrains Mono";
+    public TypeStyle Type(TypeRole role) => role is TypeRole.Display or TypeRole.Heading
+        ? inner.Type(role) with { Family = "Newsreader" }
+        : inner.Type(role);
     // …o resto delega para inner
 }
 ```
 
 Um `Text` também pode nomear a sua, e a especificidade ganha como ganha em todo o resto daqui: um
-estilo que NOMEIA uma família fica com ela, e só um estilo monoespaçado sem nome recebe a face de
-código do tema.
+estilo que NOMEIA uma família fica com ela, e um estilo sem nome recebe a face do tema: a de código
+quando é monoespaçado, a de texto nos outros casos. O texto de um campo a recebe do mesmo jeito.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // recebe MonoFamily

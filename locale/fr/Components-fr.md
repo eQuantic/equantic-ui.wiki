@@ -481,25 +481,60 @@ fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
   portent le même TSV.
 - `ISheetSurfaceModel` (dans `Primitives`, implémenté par `SheetController`) : tout ce qu'un hôte
   peut dire au moteur, une touche, du texte tapé, un pointeur en un point des coordonnées de la
-  surface elle-même et les événements du presse-papiers. La fenêtre que la surface dessine est aussi
-  au moteur : le composant remet `SheetController.Grid` (un `SheetGrid`, la première cellule de la
-  fenêtre et l'endroit où elle est dessinée) pendant qu'il construit, donc le moteur fait d'un appui
-  une cellule, un étirement, une édition ou un remplissage, une seule fois pour les deux cibles.
+  surface elle-même avec son type (une souris, un doigt, un stylet) et les événements du
+  presse-papiers, et la seule chose qu'il lui demande en retour, l'aspect du pointeur en un point
+  (`CursorAt` : une croix là où un appui saisirait la poignée de remplissage). La géométrie est aussi
+  au moteur : le composant remet `SheetController.Grid` (un `SheetGrid`, le défilement du viewport et
+  les étendues des en-têtes) pendant qu'il construit, et le moteur lit le défilement tel qu'il est au
+  moment de l'appui, à travers les axes du document comme `TableSpans` (`SheetDocument.RowSpans`,
+  `ColumnSpans`), si bien qu'un appui devient la même cellule, le même étirement, la même édition ou
+  le même remplissage sur les deux cibles, à n'importe quel décalage.
 
-**Le composant** (`eQuantic.UI.Components/Spreadsheet.cs`) :
+**Le composant** (`eQuantic.UI.Spreadsheets`, l'assembly de la famille au-dessus de
+`eQuantic.UI.Components`, que le SDK ajoute comme il ajoute les graphiques ; une page écrit
+`Spreadsheet(controller)`, la factory en portée partout, ou nomme le type avec
+`using eQuantic.UI.Spreadsheets;`) :
 
-- En-têtes de colonnes fixes en haut ; les en-têtes de lignes défilent AVEC les lignes ; la fenêtre
-  visible de cellules s'enveloppe dans un `SheetSurface` qui vit DANS le défilement, si bien que les
-  marques se translatent avec le contenu et qu'un clic sur une grille défilée sélectionne la cellule
-  réellement sous le pointeur, par construction.
-- Les lignes se virtualisent à la manière du ListView (fenêtre + espaceurs) ; la bande de sélection,
-  l'anneau de la cellule active et le brouillon d'édition avec son caret se peignent SUR les
-  cellules, dans le composant, donc les deux cibles sont visuellement identiques parce qu'il n'y a
-  rien côté réalisateur qui puisse dériver.
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "Ledger");
+
+Spreadsheet(ledger, height: SizeValue.Fill)
+```
+
+- **Une grille sur deux axes.** Le tableur est un `SheetSurface` posé sur un
+  [`TableView`](TableView-fr) : les en-têtes de colonnes sont sa première ligne épinglée, les numéros
+  de ligne sa première colonne épinglée, et la cellule (r, c) de la feuille sa cellule (r + 1, c + 1).
+  En-têtes et cellules partagent un layout et un défilement, si bien qu'une cellule commence sous
+  l'en-tête de sa colonne à toute largeur et à tout décalage, par construction, et seules les
+  cellules à la vue sont construites, sur les deux axes, jusqu'aux 1 048 576 lignes sur 16 384
+  colonnes d'Excel. La molette, un trackpad, un doigt et les barres de défilement le font défiler ;
+  dans une page qui défile, il prend la place que la page montre et défile à l'intérieur. La colonne
+  des numéros de ligne est aussi large que le numéro le plus large qu'elle montre, mesuré dans la
+  typographie de l'en-tête, si bien qu'elle s'élargit après la ligne 9 999.
+- **La cellule active reste en vue.** Une touche qui la déplace, un collage, un remplissage, une
+  annulation et un rétablissement font monter la version de révélation du moteur, et le composant
+  remet au viewport une demande de révéler la cellule active à l'écart des en-têtes ; un appui ne
+  révèle rien, la cellule est sous le pointeur. Page suivante et Page précédente la déplacent des
+  lignes que la grille montre sous ses en-têtes.
+- **Un glissement maintenu fait défiler.** Une sélection ou un remplissage glissé au-delà d'un bord
+  des cellules remet sa position au défilement du viewport, qui défile d'autant plus vite qu'il est
+  maintenu loin au-delà du bord, et le moteur suit la grille pendant qu'elle bouge
+  (`SheetController.Follow`), si bien que la sélection continue d'atteindre les cellules qui entrent
+  en vue. Le relâchement ou une annulation l'arrête.
+- **Les marques.** La bande de la sélection, l'anneau de la cellule active, l'aperçu du remplissage
+  et la poignée de remplissage sont des marques que le tableau dessine au-dessus des cellules, à
+  partir des rectangles du moteur, coupées là où elles passent sous un en-tête épinglé. Une cellule
+  se construit à partir de sa seule valeur (ou du brouillon et de son caret pendant qu'elle est
+  éditée), si bien qu'un changement de sélection ne restyle aucune cellule.
 - **Sélection façon Excel** : les clics d'en-tête sélectionnent toute leur ligne ou colonne (le coin
-  sélectionne tout, et les en-têtes s'ombrent quand la bande de la sélection les traverse) ;
-  Maj+clic étire depuis l'ancre sans déplacer la cellule active ; un glissement simple balaie une
-  plage sur les deux cibles.
+  sélectionne tout, et les en-têtes s'ombrent quand la bande de la sélection les traverse) et laissent
+  le clavier sur la feuille, son unique arrêt dans l'ordre de tabulation ; Maj+clic étire depuis
+  l'ancre sans déplacer la cellule active ; un glissement simple balaie une plage sur les deux cibles.
+- **Un doigt** touche ou fait panoramiquer, comme sur toute plateforme tactile : son appui ne
+  sélectionne rien tant qu'il ne se lève pas, son relâchement sélectionne la cellule où il a
+  commencé, et un panoramique que la grille prend ne sélectionne rien (l'hôte dit au moteur que
+  l'appui lui a été retiré). Glisser la poignée de remplissage au toucher arrive avec l'appui long.
 - **La poignée de remplissage**, le petit carré d'Excel au coin inférieur droit de la sélection,
   traîne un aperçu le long de l'axe DOMINANT et déverse le bloc source dessus au relâchement, en
   carrelant en phase avec rebouclage dans les quatre directions, comme UNE étape d'annulation. ⌘D/⌘R
@@ -511,26 +546,31 @@ fichier qui nomme ses types écrit `using eQuantic.UI.Sheet;`) :
   directement dans le document (`SetColWidth`/`SetRowHeight`) ; le relâchement rembobine l'aperçu et
   pose tout le geste comme UN `Controller.Resize` annulable. Les planchers (`MinColWidth` 24,
   `MinRowHeight` 14) gardent un filet saisissable, bornés dans le composant et non dans les
-  `Min`/`Max` du nœud (ceux-là reconstruisent au milieu du glissement). Dans le ScrollView la poignée
-  gagne sur le défilement : une surface de glissement est le geste le plus spécifique (règle de
-  l'hôte, `PressDown`).
+  `Min`/`Max` du nœud (ceux-là reconstruisent au milieu du glissement).
+- **Les couleurs viennent de l'emplacement tableur du thème.** `IAppTheme.Sheet` répond un
+  `SheetTheme` dont chaque membre est facultatif (le quadrillage, le fond et le texte des en-têtes et
+  leur ombre de sélection, le fond et le texte des cellules, le remplissage de la plage, le contour
+  actif, l'aperçu du remplissage et la poignée) ; un membre que l'emplacement omet est tiré des
+  couleurs de base du thème, si bien qu'un thème qui n'a jamais pensé aux feuilles en dessine une, et
+  l'emplacement atteint le navigateur dans le JSON du thème :
+
+  ```csharp
+  public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
+  ```
 - Câblage de l'interaction : les deux hôtes remettent les événements de la plateforme au modèle et
   ne décident rien. L'hôte natif lui remet les appuis, les déplacements, les touches, le texte et son
   presse-papiers ; le lowering web (`lowerSheetSurface`), une div `role="grid"` focalisable avec
   `user-select: none` (un glissement de sélection peint la bande, pas le balayage bleu du navigateur),
-  lui remet le keydown, l'appui avec le nombre de clics de la plateforme (un double-clic édite), les
-  déplacements et le relâchement de cet appui, et les événements copier/couper/coller du navigateur
-  en TSV.
-- **Les curseurs de pointeur sont du vocabulaire** (`BoxStyle.Cursor`, le miroir du `cursor` CSS) :
-  le web émet la déclaration, Photon enregistre une `CursorRegion` à laquelle le `CursorAt` de l'hôte
-  répond du plus haut au plus bas, et le shell macOS fait correspondre à `NSCursor`. Les poignées de
-  redimensionnement disent col-resize/row-resize et la poignée de remplissage dit crosshair, sur les
-  deux cibles, depuis le même code de composant.
+  lui remet le keydown, les événements du pointeur avec leur type et le nombre de clics de la
+  plateforme (un double-clic édite), capturés jusqu'à ce que l'appui se lève, et les événements
+  copier/couper/coller du navigateur en TSV.
+- **Curseurs de pointeur** : les poignées de redimensionnement disent col-resize/row-resize par
+  `BoxStyle.Cursor`, le miroir du `cursor` CSS que le web émet et que Photon enregistre comme une
+  `CursorRegion` ; la poignée de remplissage dit crosshair parce que le moteur le dit (`CursorAt`),
+  sur les deux cibles.
 
-Portée (v1) : pas de moteur de formules, pas de mise en forme par cellule, pas de fusions, pas de
-volets figés. La virtualisation est verticale seulement (les colonnes se matérialisent), et il n'y a
-pas de défilement 2D, donc les colonnes au-delà de la largeur du volet sont rognées. Les suites de
-contrôleur, d'édition et de composant mènent les deux axes de redimensionnement à travers l'hôte ; le
+Portée : pas de moteur de formules, pas de mise en forme par cellule, pas de fusions, pas de volets
+figés. Les suites de contrôleur, d'édition et de composant mènent la grille à travers l'hôte ; le
 jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécifications de surface web avec
 de vrais événements DOM.
 

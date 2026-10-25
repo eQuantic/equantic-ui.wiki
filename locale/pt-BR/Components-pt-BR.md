@@ -461,23 +461,56 @@ arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
   browser ficam para os eventos de copiar, recortar e colar do próprio browser, que levam o mesmo TSV.
 - `ISheetSurfaceModel` (no `Primitives`, implementado pelo `SheetController`): tudo o que um host pode
   dizer ao motor, uma tecla, texto digitado, um ponteiro num ponto das coordenadas da própria
-  superfície e os eventos da área de transferência. A janela que a superfície desenha também é do
-  motor: o componente entrega o `SheetController.Grid` (um `SheetGrid`, a primeira célula da janela e
-  onde ela é desenhada) enquanto constrói, então o motor transforma um toque numa célula, num
-  esticamento, numa edição ou num preenchimento, uma vez só para os dois alvos.
+  superfície com o tipo dele (um mouse, um dedo, uma caneta) e os eventos da área de transferência, e
+  a única coisa que o host lhe pergunta de volta, o aspecto do ponteiro num ponto (`CursorAt`: uma mira
+  onde um toque pegaria a alça de preenchimento). A geometria também é do motor: o componente entrega
+  o `SheetController.Grid` (um `SheetGrid`, a rolagem do viewport e as extensões dos cabeçalhos)
+  enquanto constrói, e o motor lê a rolagem como ela está no momento do toque, pelos eixos do
+  documento como `TableSpans` (`SheetDocument.RowSpans`, `ColumnSpans`), então um toque vira a mesma
+  célula, o mesmo esticamento, a mesma edição ou o mesmo preenchimento nos dois alvos, em qualquer
+  deslocamento.
 
-**O componente** (`eQuantic.UI.Components/Spreadsheet.cs`):
+**O componente** (`eQuantic.UI.Spreadsheets`, o assembly da família acima de `eQuantic.UI.Components`,
+que o SDK acrescenta como acrescenta os gráficos; uma página escreve `Spreadsheet(controller)`, a factory
+em escopo em todo lugar, ou nomeia o tipo com `using eQuantic.UI.Spreadsheets;`):
 
-- Cabeçalhos de coluna fixos no topo; cabeçalhos de linha rolam COM as linhas; a janela visível de
-  células é embrulhada numa `SheetSurface` que vive DENTRO da rolagem, então as marcas transladam com o
-  conteúdo e um clique numa grade rolada seleciona a célula que de fato está sob o ponteiro, por
-  construção.
-- As linhas virtualizam do jeito do ListView (janela + espaçadores); a faixa de seleção, o anel da célula
-  ativa e o rascunho+cursor de edição pintam SOBRE as células, no componente, então os dois alvos são
-  visualmente idênticos porque não há nada do lado do realizador para divergir.
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "Ledger");
+
+Spreadsheet(ledger, height: SizeValue.Fill)
+```
+
+- **Uma grade em dois eixos.** A planilha é uma `SheetSurface` sobre um [`TableView`](TableView-pt-BR):
+  os cabeçalhos de coluna são a primeira linha fixada dele, os números de linha a primeira coluna
+  fixada, e a célula (r, c) da planilha é a célula (r + 1, c + 1) dele. Cabeçalhos e células
+  compartilham um layout e uma rolagem, então uma célula começa sob o cabeçalho da sua coluna em toda
+  largura e todo deslocamento, por construção, e só as células à vista são construídas, nos dois
+  eixos, até as 1 048 576 linhas por 16 384 colunas do Excel. A roda, um trackpad, um dedo e as barras
+  de rolagem a rolam; numa página que rola, ela ocupa o espaço que a página mostra e rola dentro dele.
+  A coluna dos números de linha é tão larga quanto o número mais largo que ela mostra, medido na
+  tipografia do cabeçalho, então ela se alarga depois da linha 9 999.
+- **A célula ativa fica à vista.** Uma tecla que a move, uma colagem, um preenchimento, um desfazer e
+  um refazer sobem a versão de revelação do motor, e o componente entrega ao viewport um pedido para
+  revelar a célula ativa livre dos cabeçalhos; um toque não revela nada, a célula está sob o
+  ponteiro. PageDown e PageUp a movem pelas linhas que a grade mostra sob os cabeçalhos.
+- **Um arrasto mantido rola.** Uma seleção ou um preenchimento arrastado além de uma borda das células
+  entrega a posição dele à rolagem do viewport, que rola mais rápido quanto mais além da borda ele é
+  mantido, e o motor acompanha a grade enquanto ela se move (`SheetController.Follow`), então a
+  seleção continua alcançando as células que entram à vista. A soltura ou um cancelamento o para.
+- **As marcas.** A faixa da seleção, o anel da célula ativa, o preview do preenchimento e a alça de
+  preenchimento são marcas que a tabela desenha acima das células, a partir dos retângulos do motor,
+  cortadas onde passam sob um cabeçalho fixado. Uma célula é construída só a partir do seu valor (ou
+  do rascunho e do cursor dele enquanto ela é editada), então uma mudança de seleção não reestiliza
+  nenhuma célula.
 - **Seleção no núcleo do Excel**: cliques em cabeçalho selecionam a linha/coluna inteira deles (o canto
-  seleciona tudo, e os cabeçalhos sombreiam quando a faixa da seleção os cruza); shift+clique estica a
-  partir da âncora sem mover a célula ativa; um arrasto simples varre um intervalo nos dois alvos.
+  seleciona tudo, e os cabeçalhos sombreiam quando a faixa da seleção os cruza) e deixam o teclado na
+  planilha, a única parada dela na ordem de Tab; shift+clique estica a partir da âncora sem mover a
+  célula ativa; um arrasto simples varre um intervalo nos dois alvos.
+- **Um dedo** toca ou arrasta, como em toda plataforma de toque: o toque dele não seleciona nada até
+  ele levantar, a soltura seleciona a célula em que ele começou, e um arrasto que a grade assume não
+  seleciona nada (o host diz ao motor que o toque lhe foi tomado). Arrastar a alça de preenchimento
+  pelo toque chega com o toque longo.
 - **A alça de preenchimento**, o quadradinho do Excel no canto inferior direito da seleção, arrasta um
   preview pelo eixo DOMINANTE e despeja o bloco de origem por ele ao soltar, ladrilhando com volta em
   fase nas quatro direções, como UM passo de desfazer. ⌘D/⌘R despejam para baixo/direita pelo mesmo
@@ -489,25 +522,30 @@ arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
   (`SetColWidth`/`SetRowHeight`); a soltura rebobina o preview e assenta o gesto inteiro como UM
   `Controller.Resize` desfazível. Os pisos (`MinColWidth` 24, `MinRowHeight` 14) mantêm uma lasca
   agarrável, limitados no componente, não no `Min`/`Max` do nó (esses reconstroem no meio do arrasto).
-  Dentro do ScrollView a pega vence a rolagem: uma superfície de arrasto é o gesto mais específico
-  (regra do host, `PressDown`).
+- **As cores vêm do slot de planilha do tema.** O `IAppTheme.Sheet` responde um `SheetTheme` cujos
+  membros são todos opcionais (as linhas de grade, o fundo e o texto dos cabeçalhos e o sombreado
+  deles quando selecionados, o fundo e o texto das células, o preenchimento do intervalo, o contorno
+  ativo, o preview do preenchimento e a alça); um membro que o slot deixa de fora é tirado das cores
+  de base do tema, então um tema que nunca pensou em planilhas desenha uma, e o slot chega ao browser
+  no JSON do tema:
+
+  ```csharp
+  public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
+  ```
 - Ligação da interação: os dois hosts entregam os eventos da plataforma ao modelo e não decidem nada.
   O host nativo entrega toques, movimentos, teclas, texto e a sua área de transferência; o rebaixamento
   web (`lowerSheetSurface`), uma div focável com `role="grid"` e `user-select: none` (um arrasto de
-  seleção pinta a faixa, não a varredura azul do browser), entrega o keydown, o toque com a contagem de
-  cliques da plataforma (um duplo clique edita), os movimentos e a soltura desse toque, e os eventos de
-  copiar/recortar/colar do próprio browser, em TSV.
-- **Cursores de ponteiro são vocabulário** (`BoxStyle.Cursor`, o espelho do `cursor` do CSS): o web emite
-  a declaração, o Photon registra uma `CursorRegion` que o `CursorAt` do host responde do topo para
-  baixo, e o shell do macOS mapeia para `NSCursor`. As pegas de redimensionamento dizem
-  col-resize/row-resize e a alça de preenchimento diz crosshair, nos dois alvos, a partir do mesmo código
-  de componente.
+  seleção pinta a faixa, não a varredura azul do browser), entrega o keydown, os eventos de ponteiro
+  com o tipo deles e a contagem de cliques da plataforma (um duplo clique edita), capturados até o
+  toque levantar, e os eventos de copiar/recortar/colar do próprio browser, em TSV.
+- **Cursores de ponteiro**: as pegas de redimensionamento dizem col-resize/row-resize pelo
+  `BoxStyle.Cursor`, o espelho do `cursor` do CSS que o web emite e o Photon registra como uma
+  `CursorRegion`; a alça de preenchimento diz crosshair porque o motor diz (`CursorAt`), nos dois
+  alvos.
 
-Escopo (v1): sem motor de fórmulas, sem formatação por célula, sem mesclas, sem painéis congelados. A
-virtualização é só vertical (as colunas materializam), e não há rolagem 2D, então colunas além da largura
-do painel são cortadas. As suítes de controller, edição e componente dirigem os dois eixos de
-redimensionamento pelo host; o gêmeo transpilado roda os mesmos movimentos sob o vitest, mais specs de
-superfície web com eventos DOM de verdade.
+Escopo: sem motor de fórmulas, sem formatação por célula, sem mesclas, sem painéis congelados. As
+suítes de controller, edição e componente dirigem a grade pelo host; o gêmeo transpilado roda os
+mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de verdade.
 
 ---
 

@@ -302,10 +302,13 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       default drives a type-preserving coercion, see `hydrate-value.ts`), so server-provided decimals
       keep all 28 digits instead of rounding through a double. A decimal read from text
       (`decimal.Parse`/`TryParse`, `Convert.ToDecimal("…")`) follows .NET's grammar under the
-      `NumberStyles` the call names and rounds as .NET's parser rounds. It is read in the invariant
-      culture, and the call says so with `CultureInfo.InvariantCulture`: with no culture the build
-      warns (EQ2110) and with another one it fails (EQ2108), since the browser reads no other
-      culture's text. A `double` or a `float` converted to a decimal keeps .NET's 15 or 7
+      `NumberStyles` the call names and rounds as .NET's parser rounds. It is read in the culture the
+      call names, as .NET reads it: with none, with `CultureInfo.CurrentCulture` and with a null one,
+      the page's culture (`7,01` is a number on a pt-BR page), and with
+      `CultureInfo.InvariantCulture` the invariant one; any other fails the build (EQ2108), since the
+      browser knows those two. The culture's signs, separators and currency are matched as .NET 10
+      matches them: a typed space reads a no-break space (fr-FR's thousands), and a hyphen reads
+      sv-SE's minus, U+2212. *Since 0.2.0-preview.66*. A `double` or a `float` converted to a decimal keeps .NET's 15 or 7
       significant digits: `(decimal)(0.1 + 0.2)` is `0.3`. *Since 0.2.0-preview.58*.
     - ✅ **A constant is its value in its C# type**: `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       and `MinusOne` are exact decimals, spelled `decimal` or `Decimal`, and a `long` constant such
@@ -323,7 +326,9 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       without `HexNumber`), a value the type cannot hold an `OverflowException`, a failed `TryParse`
       leaves `0`, a hex or binary style reads the type's bits (`"FFFFFFFF"` is `-1` for an int), a
       long's text is a BigInt, and a float is rounded once, from the digits. The culture is
-      decimal's: EQ2110 with none, EQ2108 with any but `CultureInfo.InvariantCulture`.
+      decimal's: the page's with none, with the current culture and with a null, the invariant one
+      when the call names it, EQ2108 with any other, and a real's infinity and NaN are the culture's
+      words.
       *Since 0.2.0-preview.58*.
     - ✅ **A `double`'s and a `float`'s text is .NET's**: the shortest digits that read back as the
       value, fixed notation from 1e-4 up to 1e16 for a double and 1e8 for a float, scientific

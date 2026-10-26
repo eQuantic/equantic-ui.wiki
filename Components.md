@@ -437,7 +437,9 @@ that names its types says `using eQuantic.UI.Sheet;`):
   last cell, `XFD1048576`, packs past an int.
 - `SheetController`: Excel's semantics as methods. Arrows/Shift extend, Ctrl+arrow data-edge
   jumps, Tab/Enter walking (and wrapping) inside a selection while the rectangle stands still
-  (active cell ≠ selection focus, deliberately), header band selections, row/column
+  (active cell ≠ selection focus, deliberately), several ranges at once (`Ranges`, the active one
+  last, which `Selection` is), header bands (`SelectRows` and `SelectCols` take an anchor, a focus and
+  `add`), the current region and the last cell in use, the status bar's summary (`Summary`), row/column
   insert/delete/resize with sparse inverse-based undo/redo, TSV copy/paste speaking Excel's
   quoting, and the **entry**: `SheetController.Entry` is the [code editor's](CodeEditor) engine over
   the text of the cell being edited, in a language that pairs nothing (`SheetEntryLanguage`), so the
@@ -451,8 +453,15 @@ that names its types says `using eQuantic.UI.Sheet;`):
   (⌥↩) breaks the line, Ctrl+Enter (⌘↩) fills the selection, Ctrl+; and Ctrl+Shift+; (⌃; and ⌘; on a
   Mac) type the date and the time in the page's culture, Backspace clears the active cell and edits
   it while Delete clears the selection, Ctrl+G (⌃G) and, on Photon, F5 take the keyboard to a name
-  box, ⌘A/⌘Z. Every other key of an entry is the code engine's, in the keyboard's tradition. Escape
-  at rest releases Tab, so the next Tab leaves the grid, and any other key takes it back. Neither host
+  box, ⌘Z and ⌘⇧Z. At rest it has Excel's selection chords in both traditions: Shift+Space selects
+  the active range's rows and Ctrl+Space (⌃Space on a Mac) its columns, Ctrl+A (⌘A) the current
+  region and then the sheet, Ctrl+End (⌘End) goes to the last cell in use and Ctrl+Shift+End stretches
+  to it, Alt+PageDown and Alt+PageUp (⌥) move a screen of columns, Ctrl+Backspace (⌃Delete) brings the
+  active cell back into view, Ctrl+. (⌃.) walks the range's corners, Ctrl+Y (⌘Y) redoes, and Shift+F8
+  enters add mode, where a press adds a range, until Shift+F8 or Escape; Enter after a run of Tabs goes
+  down to the column the run began in. Every other key of an entry is the code engine's, in the
+  keyboard's tradition. Escape at rest releases Tab, so the next Tab leaves the grid, and any other
+  key takes it back. Neither host
   calls it: each hands the key to the controller, which answers through this keymap, so the dialect
   cannot fork. ⌘C/⌘X/⌘V are claimed only by a host that hands a clipboard (Photon); in the browser
   they are left for its own copy, cut and paste events, which carry the same TSV, or the entry's
@@ -498,10 +507,15 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   to the viewport's scroll, which scrolls faster the further past the edge it is held, and the engine
   follows the grid as it moves (`SheetController.Follow`), so the selection keeps reaching the cells
   that come into view. The release or a cancel stops it.
-- **The marks.** The selection's band, the active cell's ring, the fill's preview and the fill
-  handle are marks the table draws above the cells, from the engine's rectangles, cut where they pass
-  under a pinned header. A cell is built from its value alone, its lines from the top when the value
-  holds a line break, so a selection change restyles no cell.
+- **The marks.** Each range is one rectangle, a translucent fill under an outline, with the active
+  cell left unfilled inside the active range; the active cell's ring, the fill's preview and the fill
+  handle are marks too, all of them drawn by the table above the cells, from the engine's rectangles,
+  and cut where they pass under a pinned header. While the grid does not hold the keyboard the ranges
+  and the ring are drawn dimmed. A cell is built from its value alone, its lines from the top when the
+  value holds a line break, so a selection change restyles no cell.
+- **The cursor glides.** The active cell's ring is a keyed mark with a glide (`TableViewCell.Key` and
+  `Glide`, Flutter's `AnimatedPositioned` for a mark): a key or a press that moves it moves it over the
+  theme's state duration, and under reduced motion it stands where it lands at once.
 - **The cell's editor** is a mark too, over the cells the engine says it covers: the active cell,
   grown to the right in whole columns while the entry's widest line needs room and down in whole rows
   while its lines do, never past the edges of the view, where its text slides to keep the caret in
@@ -521,19 +535,27 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   bars.Add(new Flexible(FormulaBar(ledger), 1));
   page.Add(bars);
   page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  page.Add(StatusBar(ledger));
   ```
 
   The bar shows the active cell's value at rest and the entry while it is edited, the same document
   the cell's editor shows, so the two agree keystroke by keystroke; a press in it edits the cell from
   there, and Enter, Tab and Escape hand the keyboard back to the grid. The box shows the active cell's
   address, or the size of a drag (`5R x 3C`, in the app's language); Enter goes where it is told, a
-  text that names nothing is kept and marked invalid, Escape puts the address back. Every view listens
+  text that names nothing is kept and marked invalid, Escape puts the address back. The status bar, while
+  the selection holds two or more cells in use, writes their Count and, when some hold a number, their
+  Sum and Average, each cell counted once however many ranges cover it, in the app's language and
+  culture (`7,01` is a number on a pt-BR page), and says so while add mode is on. Every view listens
   to the controller (`Refreshed`), and an app that changes the controller itself calls
   `controller.Refresh()`.
-- **Excel-core selection**: header clicks select their whole row/column (the corner selects all,
-  and headers shade when the selection's band crosses them) and leave the keyboard on the sheet, its
-  one stop of the Tab order; shift+click stretches from the anchor without moving the active cell; a
-  plain drag sweeps a range on both targets.
+- **Excel's selection**: a press on a header selects its whole row or column, a drag across headers
+  stretches the band, Shift+click stretches it from the anchor's band and ⌘/Ctrl+click adds it as a
+  range; the corner selects all; a header is emphasized while a range crosses its band, and strongly
+  while one covers its whole row or column. The headers are read by the engine, with their modifiers,
+  and leave the keyboard on the sheet, its one stop of the Tab order. On the cells, Shift+click
+  stretches from the anchor without moving the active cell, a plain drag sweeps a range, ⌘/Ctrl+click
+  adds a cell and a ⌘/Ctrl drag a range. The last range is the active one and holds the active cell:
+  copy, cut, paste, ⌘D/⌘R and the fill handle act on it, and Delete and Ctrl+Enter on every range.
 - **A finger** taps or pans, as on every touch platform: its press selects nothing until it lifts,
   its release selects the cell it began on, and a pan the grid takes selects nothing (the host tells
   the engine the press was taken away). Dragging the fill handle by touch arrives with the long press.
@@ -549,9 +571,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   ONE undoable `Controller.Resize`. Floors (`MinColWidth` 24, `MinRowHeight` 14) keep a sliver
   grabbable, clamped in the component, not in the node's `Min`/`Max` (those rebuild mid-drag).
 - **The colours come from the theme's sheet slot.** `IAppTheme.Sheet` answers a `SheetTheme` whose
-  every member is optional (the gridlines, the headers' background and text and their selected
-  shade, the cells' background and text, the range's fill, the active outline, the fill's preview
-  and the handle); a member the slot leaves out is drawn from the theme's foundation colours, so a
+  every member is optional (the gridlines, the headers' background and text, their selected shade and
+  their whole-band emphasis, the cells' background and text, the range's fill and outline, the active
+  outline, the dimmed fill and outline of a grid without the keyboard, the fill's preview and the
+  handle); a member the slot leaves out is drawn from the theme's foundation colours, so a
   theme that never thought about sheets draws one, and the slot reaches the browser in the theme's
   JSON:
 

@@ -304,10 +304,13 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
       des Felds steuert eine typerhaltende Umwandlung, siehe `hydrate-value.ts`), sodass vom Server gelieferte Decimals
       alle 28 Stellen behalten, statt über einen double gerundet zu werden. Ein aus Text gelesener decimal
       (`decimal.Parse`/`TryParse`, `Convert.ToDecimal("…")`) folgt der Grammatik von .NET unter den
-      `NumberStyles`, die der Aufruf nennt, und rundet, wie der Parser von .NET rundet. Er wird in der invarianten
-      Kultur gelesen, und der Aufruf sagt das mit `CultureInfo.InvariantCulture`: Ohne Kultur warnt der Build
-      (EQ2110), und mit einer anderen scheitert er (EQ2108), da der Browser den Text keiner anderen
-      Kultur liest. Ein in einen decimal konvertierter `double` oder `float` behält die 15 bzw. 7
+      `NumberStyles`, die der Aufruf nennt, und rundet, wie der Parser von .NET rundet. Er wird in der Kultur
+      gelesen, die der Aufruf nennt, wie .NET ihn liest: ohne Kultur, mit `CultureInfo.CurrentCulture`
+      und mit einem Null in der Kultur der Seite (`7,01` ist auf einer pt-BR-Seite eine Zahl), mit
+      `CultureInfo.InvariantCulture` in der invarianten; jede andere lässt den Build scheitern (EQ2108),
+      da der Browser diese zwei kennt. Vorzeichen, Trennzeichen und Währung der Kultur werden verglichen,
+      wie .NET 10 sie vergleicht: ein getipptes Leerzeichen liest ein geschütztes (die Tausender von
+      fr-FR), und ein Bindestrich liest das Minus von sv-SE, U+2212. *Seit 0.2.0-preview.66*. Ein in einen decimal konvertierter `double` oder `float` behält die 15 bzw. 7
       signifikanten Stellen von .NET: `(decimal)(0.1 + 0.2)` ist `0.3`. *Seit 0.2.0-preview.58*.
     - ✅ **Eine Konstante ist ihr Wert in ihrem C#-Typ**: `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       und `MinusOne` sind exakte Decimals, geschrieben als `decimal` oder `Decimal`, und eine `long`-Konstante wie
@@ -325,7 +328,8 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
       ohne `HexNumber`), ein Wert, den der Typ nicht halten kann, eine `OverflowException`, ein gescheitertes `TryParse`
       hinterlässt `0`, ein Hex- oder Binärstil liest die Bits des Typs (`"FFFFFFFF"` ist `-1` für einen int), der
       Text eines long ist ein BigInt, und ein float wird einmal gerundet, aus den Ziffern. Die Kultur ist die von
-      decimal: EQ2110 ohne, EQ2108 mit jeder außer `CultureInfo.InvariantCulture`.
+      decimal: die der Seite ohne, mit der aktuellen und mit einem Null, die invariante, wenn der Aufruf sie
+      nennt, EQ2108 mit jeder anderen, und Unendlich und NaN einer Gleitkommazahl sind die Wörter der Kultur.
       *Seit 0.2.0-preview.58*.
     - ✅ **Der Text eines `double` und eines `float` ist der von .NET**: die kürzesten Ziffern, die als der
       Wert zurückgelesen werden, Festkommanotation von 1e-4 bis 1e16 für einen double und 1e8 für einen float, wissenschaftliche

@@ -449,8 +449,10 @@ arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
   um long porque a última célula do Excel, `XFD1048576`, empacota além de um int.
 - `SheetController`: a semântica do Excel como métodos. Setas/Shift estendem, Ctrl+seta salta para a
   borda dos dados, Tab/Enter caminham (e dão a volta) dentro de uma seleção enquanto o retângulo fica
-  parado (célula ativa ≠ foco da seleção, deliberadamente), seleções pela faixa de cabeçalho,
-  inserir/excluir/redimensionar linha/coluna com desfazer/refazer esparso baseado em inverso, copiar/colar
+  parado (célula ativa ≠ foco da seleção, deliberadamente), vários intervalos ao mesmo tempo (`Ranges`,
+  o ativo por último, que é o `Selection`), faixas de cabeçalho (`SelectRows` e `SelectCols` recebem
+  uma âncora, um foco e `add`), a região atual e a última célula em uso, o resumo da barra de status
+  (`Summary`), inserir/excluir/redimensionar linha/coluna com desfazer/refazer esparso baseado em inverso, copiar/colar
   TSV falando a citação do Excel, e a **entrada**: `SheetController.Entry` é o motor do
   [editor de código](CodeEditor-pt-BR) sobre o texto da célula em edição, numa linguagem que não fecha
   pares (`SheetEntryLanguage`), então a entrada tem um cursor em qualquer lugar, uma seleção, movimentos
@@ -463,8 +465,15 @@ arquivo que nomeia os seus tipos diz `using eQuantic.UI.Sheet;`):
   Enter/Tab comitam e avançam, Escape descarta, uma seta comita e move no modo Inserir, Alt+Enter (⌥↩)
   quebra a linha, Ctrl+Enter (⌘↩) preenche a seleção, Ctrl+; e Ctrl+Shift+; (⌃; e ⌘; num Mac) digitam a
   data e a hora na cultura da página, Backspace limpa a célula ativa e a edita enquanto Delete limpa a
-  seleção, Ctrl+G (⌃G) e, no Photon, F5 levam o teclado a uma caixa de nome, ⌘A/⌘Z. Toda outra tecla de
-  uma entrada é do motor de código, na tradição do teclado. Escape em repouso solta o Tab, então o
+  seleção, Ctrl+G (⌃G) e, no Photon, F5 levam o teclado a uma caixa de nome, ⌘Z e ⌘⇧Z. Em repouso ele
+  tem os atalhos de seleção do Excel nas duas tradições: Shift+Space seleciona as linhas do intervalo
+  ativo e Ctrl+Space (⌃Space num Mac) as colunas, Ctrl+A (⌘A) a região atual e depois a planilha,
+  Ctrl+End (⌘End) vai à última célula em uso e Ctrl+Shift+End estica até ela, Alt+PageDown e Alt+PageUp
+  (⌥) movem uma tela de colunas, Ctrl+Backspace (⌃Delete) traz a célula ativa de volta à vista,
+  Ctrl+. (⌃.) percorre os cantos do intervalo, Ctrl+Y (⌘Y) refaz, e Shift+F8 entra no modo de adicionar,
+  em que um toque adiciona um intervalo, até Shift+F8 ou Escape; Enter depois de uma sequência de Tabs
+  desce para a coluna em que a sequência começou. Toda outra tecla de uma entrada é do motor de código,
+  na tradição do teclado. Escape em repouso solta o Tab, então o
   próximo Tab sai da grade, e qualquer outra tecla o retoma. Nenhum host o chama: cada um entrega a
   tecla ao controller, que responde por este keymap, então o dialeto não pode bifurcar. ⌘C/⌘X/⌘V só são
   tomados por um host que entrega uma área de transferência (Photon); no browser ficam para os eventos
@@ -512,11 +521,16 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   entrega a posição dele à rolagem do viewport, que rola mais rápido quanto mais além da borda ele é
   mantido, e o motor acompanha a grade enquanto ela se move (`SheetController.Follow`), então a
   seleção continua alcançando as células que entram à vista. A soltura ou um cancelamento o para.
-- **As marcas.** A faixa da seleção, o anel da célula ativa, o preview do preenchimento e a alça de
-  preenchimento são marcas que a tabela desenha acima das células, a partir dos retângulos do motor,
-  cortadas onde passam sob um cabeçalho fixado. Uma célula é construída só a partir do seu valor, as
+- **As marcas.** Cada intervalo é um retângulo, um preenchimento translúcido sob um contorno, com a
+  célula ativa sem preenchimento dentro do intervalo ativo; o anel da célula ativa, o preview do
+  preenchimento e a alça de preenchimento também são marcas, todas desenhadas pela tabela acima das
+  células, a partir dos retângulos do motor, e cortadas onde passam sob um cabeçalho fixado. Enquanto a
+  grade não tem o teclado, os intervalos e o anel são desenhados esmaecidos. Uma célula é construída só a partir do seu valor, as
   linhas dele a partir do topo quando o valor tem uma quebra de linha, então uma mudança de seleção não
   reestiliza nenhuma célula.
+- **O cursor desliza.** O anel da célula ativa é uma marca com chave e deslize (`TableViewCell.Key` e
+  `Glide`, o `AnimatedPositioned` do Flutter para uma marca): uma tecla ou um toque que o move o leva
+  na duração de estado do tema, e com movimento reduzido ele fica onde chega na hora.
 - **O editor da célula** também é uma marca, sobre as células que o motor diz que ele cobre: a célula
   ativa, crescida para a direita em colunas inteiras enquanto a linha mais larga da entrada precisa de
   espaço e para baixo em linhas inteiras enquanto as linhas dela precisam, nunca além das bordas da
@@ -537,18 +551,27 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   bars.Add(new Flexible(FormulaBar(ledger), 1));
   page.Add(bars);
   page.Add(new Flexible(Spreadsheet(ledger, height: SizeValue.Fill), 1));
+  page.Add(StatusBar(ledger));
   ```
 
   A barra mostra o valor da célula ativa em repouso e a entrada enquanto ela é editada, o mesmo
   documento que o editor da célula mostra, então as duas concordam tecla a tecla; um toque nela edita a
   célula a partir dali, e Enter, Tab e Escape devolvem o teclado à grade. A caixa mostra o endereço da
   célula ativa, ou o tamanho de um arrasto (`5L x 3C`, na língua do app); Enter vai aonde lhe mandam, um
-  texto que não nomeia nada é mantido e marcado como inválido, Escape devolve o endereço. Toda vista
-  ouve o controller (`Refreshed`), e um app que muda o próprio controller chama `controller.Refresh()`.
-- **Seleção no núcleo do Excel**: cliques em cabeçalho selecionam a linha/coluna inteira deles (o canto
-  seleciona tudo, e os cabeçalhos sombreiam quando a faixa da seleção os cruza) e deixam o teclado na
-  planilha, a única parada dela na ordem de Tab; shift+clique estica a partir da âncora sem mover a
-  célula ativa; um arrasto simples varre um intervalo nos dois alvos.
+  texto que não nomeia nada é mantido e marcado como inválido, Escape devolve o endereço. A barra de
+  status, enquanto a seleção tem duas ou mais células em uso, escreve a Contagem delas e, quando
+  algumas têm um número, a Soma e a Média, cada célula contada uma vez por mais intervalos que a
+  cubram, na língua e na cultura do app (`7,01` é um número numa página pt-BR), e avisa enquanto o
+  modo de adicionar está ligado. Toda vista ouve o controller (`Refreshed`), e um app que muda o próprio controller chama `controller.Refresh()`.
+- **A seleção do Excel**: um toque num cabeçalho seleciona a linha ou a coluna inteira, um arrasto
+  pelos cabeçalhos estica a faixa, Shift+clique a estica a partir da faixa da âncora e ⌘/Ctrl+clique a
+  adiciona como intervalo; o canto seleciona tudo; um cabeçalho é destacado enquanto um intervalo cruza
+  a faixa dele, e fortemente enquanto um cobre a linha ou a coluna inteira. Os cabeçalhos são lidos
+  pelo motor, com os modificadores, e deixam o teclado na planilha, a única parada dela na ordem de
+  Tab. Nas células, Shift+clique estica a partir da âncora sem mover a célula ativa, um arrasto simples
+  varre um intervalo, ⌘/Ctrl+clique adiciona uma célula e um arrasto com ⌘/Ctrl um intervalo. O último
+  intervalo é o ativo e tem a célula ativa: copiar, recortar, colar, ⌘D/⌘R e a alça de preenchimento
+  agem nele, e Delete e Ctrl+Enter em todos os intervalos.
 - **Um dedo** toca ou arrasta, como em toda plataforma de toque: o toque dele não seleciona nada até
   ele levantar, a soltura seleciona a célula em que ele começou, e um arrasto que a grade assume não
   seleciona nada (o host diz ao motor que o toque lhe foi tomado). Arrastar a alça de preenchimento
@@ -565,9 +588,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   `Controller.Resize` desfazível. Os pisos (`MinColWidth` 24, `MinRowHeight` 14) mantêm uma lasca
   agarrável, limitados no componente, não no `Min`/`Max` do nó (esses reconstroem no meio do arrasto).
 - **As cores vêm do slot de planilha do tema.** O `IAppTheme.Sheet` responde um `SheetTheme` cujos
-  membros são todos opcionais (as linhas de grade, o fundo e o texto dos cabeçalhos e o sombreado
-  deles quando selecionados, o fundo e o texto das células, o preenchimento do intervalo, o contorno
-  ativo, o preview do preenchimento e a alça); um membro que o slot deixa de fora é tirado das cores
+  membros são todos opcionais (as linhas de grade, o fundo e o texto dos cabeçalhos, o sombreado deles
+  quando selecionados e o destaque da faixa inteira, o fundo e o texto das células, o preenchimento e o
+  contorno do intervalo, o contorno ativo, o preenchimento e o contorno esmaecidos de uma grade sem o
+  teclado, o preview do preenchimento e a alça); um membro que o slot deixa de fora é tirado das cores
   de base do tema, então um tema que nunca pensou em planilhas desenha uma, e o slot chega ao browser
   no JSON do tema:
 

@@ -304,9 +304,12 @@ Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le 
       gardent leurs 28 chiffres au lieu d'être arrondis via un double. Un decimal lu depuis un texte
       (`decimal.Parse`/`TryParse`, `Convert.ToDecimal("…")`) suit la grammaire de .NET sous le
       `NumberStyles` que nomme l'appel et arrondit comme arrondit l'analyseur de .NET. Il est lu dans la culture
-      invariante, et l'appel le dit avec `CultureInfo.InvariantCulture` : sans culture le build
-      avertit (EQ2110) et avec une autre il échoue (EQ2108), puisque le navigateur ne lit le texte d'aucune autre
-      culture. Un `double` ou un `float` converti en decimal garde les 15 ou 7 chiffres significatifs
+      que nomme l'appel, comme .NET le lit : sans culture, avec `CultureInfo.CurrentCulture` et avec un
+      null, la culture de la page (`7,01` est un nombre sur une page pt-BR), et avec
+      `CultureInfo.InvariantCulture` l'invariante ; toute autre fait échouer le build (EQ2108), puisque le
+      navigateur connaît ces deux-là. Les signes, les séparateurs et la monnaie de la culture sont comparés
+      comme .NET 10 les compare : une espace tapée lit une insécable (les milliers de fr-FR), et un trait
+      d'union lit le moins de sv-SE, U+2212. *Depuis 0.2.0-preview.66*. Un `double` ou un `float` converti en decimal garde les 15 ou 7 chiffres significatifs
       de .NET : `(decimal)(0.1 + 0.2)` est `0.3`. *Depuis 0.2.0-preview.58*.
     - ✅ **Une constante est sa valeur dans son type C#** : `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       et `MinusOne` sont des decimals exacts, écrits `decimal` ou `Decimal`, et une constante `long` comme
@@ -324,7 +327,9 @@ Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le 
       sans `HexNumber`), une valeur que le type ne peut pas contenir une `OverflowException`, un `TryParse` échoué
       laisse `0`, un style hex ou binaire lit les bits du type (`"FFFFFFFF"` est `-1` pour un int), le
       texte d'un long est un BigInt, et un float est arrondi une fois, à partir des chiffres. La culture est
-      celle de decimal : EQ2110 sans culture, EQ2108 avec toute autre que `CultureInfo.InvariantCulture`.
+      celle de decimal : celle de la page sans culture, avec la culture courante et avec un null,
+      l'invariante quand l'appel la nomme, EQ2108 avec toute autre, et l'infini et le NaN d'un réel sont
+      les mots de la culture.
       *Depuis 0.2.0-preview.58*.
     - ✅ **Le texte d'un `double` et d'un `float` est celui de .NET** : les chiffres les plus courts qui se relisent comme la
       valeur, notation fixe de 1e-4 jusqu'à 1e16 pour un double et 1e8 pour un float, scientifique

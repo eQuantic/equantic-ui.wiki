@@ -552,6 +552,13 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   (`TableViewCell.Key` y `Glide`, el `AnimatedPositioned` de Flutter para una marca): una tecla o una
   pulsación que lo mueve lo lleva en la duración de estado del tema, y con movimiento reducido queda
   donde llega al instante.
+- **Leída en voz alta.** Para un lector de pantalla la cuadrícula es una cuadrícula con el nombre de la
+  hoja: las letras encabezan las columnas, los números encabezan las filas, una celda se lee con lo que
+  guarda, las celdas de cada rango seleccionado están seleccionadas y la celda activa es la actual. Cada
+  movimiento se anuncia de forma cortés con la dirección de la celda y lo que guarda ("B3, 14,02"; "C3, en
+  blanco"), y Mayús+flechas anuncian el rango y su tamaño ("B3:C5, 3 filas por 2 columnas"), en el idioma
+  de la página, esté donde esté el lector. Activar una celda con el lector la vuelve activa, y activar un
+  encabezado selecciona su columna o su fila.
 - **El editor de la celda** también es una marca, sobre las celdas que el motor dice que cubre: la
   celda activa, crecida a la derecha en columnas enteras mientras la línea más ancha de la entrada
   necesita espacio y hacia abajo en filas enteras mientras sus líneas lo necesitan, nunca más allá de

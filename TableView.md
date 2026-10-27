@@ -122,8 +122,31 @@ gives is held to that room, on both targets.
 
 ## Accessibility
 
-The viewport is a group named by `label`, over the cells it holds. The cells it does not hold are not
-in the tree at all, on either target. Tab reaches the controls in the cells it holds, and one the focus
+By default the viewport is a group named by `label`, over the cells it holds. Set `role` and it reads as
+a table or a grid of rows: each row of the cells it holds is a row, each cell says what it is
+(`cellRole`: a cell, the header of its column or of its row, or nothing a reader reaches, such as the
+corner between the headers) with its row and column in the whole grid and the rows and columns it
+spans, and the table says how many rows
+and columns the whole grid has, so a reader knows where it is in a million rows of which forty are built.
+In a grid, `selected` says which cells are in the selection and `current` which one the next key acts on.
+
+```csharp
+var table = TableView(rows, columns, Cell,
+    pinnedRows: 1,
+    pinnedColumns: 1,
+    label: "Ledger",
+    role: TableRole.Grid,
+    cellRole: (row, column) => row == 0 ? TableCellRole.ColumnHeader
+        : column == 0 ? TableCellRole.RowHeader
+        : TableCellRole.Cell,
+    selected: (row, column) => column == 2 && row >= 2 && row <= 4,
+    current: new TableRange(3, 2));
+```
+
+On the web a table is `role="table"` and a grid `role="grid"`, whose rows own their cells across the
+pinned bands; on Photon they are `AXTable` and `AXCell` on macOS, `GridView` with each cell's row and
+column on Android, and the header trait on iOS. Photon's tree is flat for now, so a cell follows its table
+rather than sit inside its row. The cells it does not hold are not in the tree at all, on either target. Tab reaches the controls in the cells it holds, and one the focus
 lands on past the window is scrolled into view, clear of the pinned bands. A mark is never a stop of the
 Tab order, and a screen reader does not reach it.
 

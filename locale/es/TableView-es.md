@@ -129,8 +129,32 @@ espacio, en los dos destinos.
 
 ## Accesibilidad
 
-El viewport es un grupo nombrado por `label`, sobre las celdas que contiene. Las celdas que no
-contiene no están en el árbol en absoluto, en ninguno de los dos destinos. El Tab alcanza los controles
+Por defecto el viewport es un grupo nombrado por `label`, sobre las celdas que contiene. Con `role` se lee
+como una tabla o una cuadrícula de filas: cada fila de las celdas que contiene es una fila, cada celda dice
+lo que es (`cellRole`: una celda, el encabezado de su columna o de su fila, o nada que un lector alcance,
+como la esquina entre los encabezados) con su fila y su columna en la cuadrícula entera y las filas y columnas que abarca, y la tabla dice
+cuántas filas y columnas tiene la cuadrícula entera, así que un lector sabe dónde está en un millón de
+filas de las que se construyeron cuarenta. En una cuadrícula, `selected` dice qué celdas están en la
+selección y `current` en cuál actúa la próxima tecla.
+
+```csharp
+var table = TableView(rows, columns, Cell,
+    pinnedRows: 1,
+    pinnedColumns: 1,
+    label: "Ledger",
+    role: TableRole.Grid,
+    cellRole: (row, column) => row == 0 ? TableCellRole.ColumnHeader
+        : column == 0 ? TableCellRole.RowHeader
+        : TableCellRole.Cell,
+    selected: (row, column) => column == 2 && row >= 2 && row <= 4,
+    current: new TableRange(3, 2));
+```
+
+En la web una tabla es `role="table"` y una cuadrícula `role="grid"`, cuyas filas son dueñas de sus
+celdas a través de las bandas fijas; en Photon son `AXTable` y `AXCell` en macOS, `GridView` con la fila
+y la columna de cada celda en Android, y el rasgo de encabezado en iOS. El árbol de Photon todavía es
+plano, así que una celda sigue a su tabla en lugar de estar dentro de su fila. Las celdas que no contiene
+no están en el árbol en absoluto, en ninguno de los dos destinos. El Tab alcanza los controles
 de las celdas que contiene, y un control que recibe el foco fuera de la ventana se desplaza hasta quedar
 a la vista, libre de las bandas fijas. Una marca nunca es una parada del Tab, y un lector de pantalla no
 la alcanza.

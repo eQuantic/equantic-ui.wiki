@@ -130,8 +130,32 @@ dois alvos.
 
 ## Acessibilidade
 
-O viewport é um grupo nomeado por `label`, sobre as células que ele mantém. As células que ele não
-mantém não estão na árvore de jeito nenhum, em nenhum dos alvos. O Tab alcança os controles das células
+Por padrão o viewport é um grupo nomeado por `label`, sobre as células que ele mantém. Com `role` ele é
+lido como uma tabela ou uma grade de linhas: cada linha das células que ele mantém é uma linha, cada
+célula diz o que é (`cellRole`: uma célula, o cabeçalho da sua coluna ou da sua linha, ou nada que um
+leitor alcance, como o canto entre os cabeçalhos) com a sua linha e a sua coluna na grade inteira e as linhas e colunas que abrange, e a
+tabela diz quantas linhas e colunas a grade inteira tem, então um leitor sabe onde está num milhão de
+linhas das quais quarenta foram construídas. Numa grade, `selected` diz quais células estão na seleção e
+`current` em qual a próxima tecla age.
+
+```csharp
+var table = TableView(rows, columns, Cell,
+    pinnedRows: 1,
+    pinnedColumns: 1,
+    label: "Ledger",
+    role: TableRole.Grid,
+    cellRole: (row, column) => row == 0 ? TableCellRole.ColumnHeader
+        : column == 0 ? TableCellRole.RowHeader
+        : TableCellRole.Cell,
+    selected: (row, column) => column == 2 && row >= 2 && row <= 4,
+    current: new TableRange(3, 2));
+```
+
+Na web uma tabela é `role="table"` e uma grade `role="grid"`, cujas linhas são donas das suas células
+através das faixas fixadas; no Photon elas são `AXTable` e `AXCell` no macOS, `GridView` com a linha e a
+coluna de cada célula no Android, e o traço de cabeçalho no iOS. A árvore do Photon ainda é plana, então
+uma célula vem depois da sua tabela em vez de ficar dentro da sua linha. As células que ele não mantém não
+estão na árvore de jeito nenhum, em nenhum dos alvos. O Tab alcança os controles das células
 que ele mantém, e um controle que recebe o foco fora da janela é rolado até ficar à vista, livre das
 faixas fixadas. Uma marca nunca é parada do Tab, e um leitor de tela não a alcança.
 

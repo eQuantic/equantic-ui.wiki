@@ -516,6 +516,12 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 - **The cursor glides.** The active cell's ring is a keyed mark with a glide (`TableViewCell.Key` and
   `Glide`, Flutter's `AnimatedPositioned` for a mark): a key or a press that moves it moves it over the
   theme's state duration, and under reduced motion it stands where it lands at once.
+- **Read aloud.** To a screen reader the grid is a grid named after the sheet: the letters head their
+  columns, the numbers head their rows, a cell is read with what it holds, the cells of every selected
+  range are selected and the active cell is current. Each move is announced politely with the cell's
+  address and what it holds ("B3, 14,02"; "C3, blank"), and Shift+arrows announce the range and its size
+  ("B3:C5, 3 rows by 2 columns"), in the page's language, wherever the reader is. A reader's activation of
+  a cell makes it active, and of a header selects its column or its row.
 - **The cell's editor** is a mark too, over the cells the engine says it covers: the active cell,
   grown to the right in whole columns while the entry's widest line needs room and down in whole rows
   while its lines do, never past the edges of the view, where its text slides to keep the caret in

@@ -531,6 +531,13 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 - **O cursor desliza.** O anel da célula ativa é uma marca com chave e deslize (`TableViewCell.Key` e
   `Glide`, o `AnimatedPositioned` do Flutter para uma marca): uma tecla ou um toque que o move o leva
   na duração de estado do tema, e com movimento reduzido ele fica onde chega na hora.
+- **Lida em voz alta.** Para um leitor de tela a grade é uma grade com o nome da planilha: as letras
+  encabeçam as colunas, os números encabeçam as linhas, uma célula é lida com o que guarda, as células de
+  cada intervalo selecionado estão selecionadas e a célula ativa é a atual. Cada movimento é anunciado de
+  forma educada com o endereço da célula e o que ela guarda ("B3, 14,02"; "C3, em branco"), e Shift+setas
+  anunciam o intervalo e o seu tamanho ("B3:C5, 3 linhas por 2 colunas"), na língua da página, onde quer
+  que o leitor esteja. Ativar uma célula pelo leitor a torna ativa, e ativar um cabeçalho seleciona a sua
+  coluna ou a sua linha.
 - **O editor da célula** também é uma marca, sobre as células que o motor diz que ele cobre: a célula
   ativa, crescida para a direita em colunas inteiras enquanto a linha mais larga da entrada precisa de
   espaço e para baixo em linhas inteiras enquanto as linhas dela precisam, nunca além das bordas da

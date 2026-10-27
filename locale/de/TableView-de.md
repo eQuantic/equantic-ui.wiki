@@ -130,7 +130,32 @@ der Platz, den ihr Elternteil gibt, wird auf diesen Platz begrenzt, auf beiden Z
 
 ## Barrierefreiheit
 
-Der Viewport ist eine durch `label` benannte Gruppe über den Zellen, die er hält. Die Zellen, die er
+Standardmäßig ist der Viewport eine durch `label` benannte Gruppe über den Zellen, die er hält. Mit
+`role` wird er als Tabelle oder als Raster aus Zeilen gelesen: Jede Zeile der Zellen, die er hält, ist
+eine Zeile, jede Zelle sagt, was sie ist (`cellRole`: eine Zelle, die Kopfzelle ihrer Spalte oder ihrer
+Zeile, oder nichts, was ein Screenreader erreicht, wie die Ecke zwischen den Kopfzeilen), mit ihrer Zeile
+und Spalte im ganzen Raster und den Zeilen und Spalten, die sie überspannt, und die Tabelle sagt, wie viele Zeilen und Spalten das ganze Raster hat,
+sodass ein Screenreader weiß, wo er in einer Million Zeilen steht, von denen vierzig gebaut sind. In
+einem Raster sagt `selected`, welche Zellen in der Auswahl liegen, und `current`, auf welche die nächste
+Taste wirkt.
+
+```csharp
+var table = TableView(rows, columns, Cell,
+    pinnedRows: 1,
+    pinnedColumns: 1,
+    label: "Ledger",
+    role: TableRole.Grid,
+    cellRole: (row, column) => row == 0 ? TableCellRole.ColumnHeader
+        : column == 0 ? TableCellRole.RowHeader
+        : TableCellRole.Cell,
+    selected: (row, column) => column == 2 && row >= 2 && row <= 4,
+    current: new TableRange(3, 2));
+```
+
+Im Web ist eine Tabelle `role="table"` und ein Raster `role="grid"`, deren Zeilen ihre Zellen über die
+angehefteten Bänder hinweg besitzen; auf Photon sind sie `AXTable` und `AXCell` auf macOS, `GridView` mit
+Zeile und Spalte jeder Zelle auf Android und das Kopfzeilen-Merkmal auf iOS. Der Baum von Photon ist
+vorerst flach, sodass eine Zelle ihrer Tabelle folgt, statt in ihrer Zeile zu liegen. Die Zellen, die er
 nicht hält, sind überhaupt nicht im Baum, auf keinem der beiden Ziele. Tab erreicht die Steuerelemente in
 den Zellen, die er hält, und ein Steuerelement, das außerhalb des Fensters den Fokus erhält, wird in den
 sichtbaren Bereich gerollt, frei von den angehefteten Bändern. Eine Marke ist nie ein Halt der

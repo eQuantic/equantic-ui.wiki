@@ -557,6 +557,13 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   (`TableViewCell.Key` et `Glide`, l'`AnimatedPositioned` de Flutter pour une marque) : une touche ou
   un appui qui le déplace l'emmène dans la durée d'état du thème, et avec le mouvement réduit il se pose
   aussitôt là où il arrive.
+- **Lue à voix haute.** Pour un lecteur d'écran la grille est une grille au nom de la feuille : les lettres
+  coiffent les colonnes, les nombres coiffent les lignes, une cellule est lue avec ce qu'elle contient, les
+  cellules de chaque plage sélectionnée sont sélectionnées et la cellule active est la courante. Chaque
+  déplacement est annoncé poliment avec l'adresse de la cellule et ce qu'elle contient, et Maj+flèches
+  annoncent la plage et sa taille, dans la langue de la page quand le SDK la parle (anglais, portugais et
+  espagnol ; « B3:C5, 3 rows by 2 columns » ailleurs), où que soit le lecteur. Activer une cellule avec le
+  lecteur la rend active, et activer un en-tête sélectionne sa colonne ou sa ligne.
 - **L'éditeur de la cellule** est aussi une marque, sur les cellules que le moteur dit qu'il couvre : la
   cellule active, agrandie vers la droite par colonnes entières tant que la ligne la plus large de la
   saisie a besoin de place et vers le bas par lignes entières tant que ses lignes en ont besoin, jamais

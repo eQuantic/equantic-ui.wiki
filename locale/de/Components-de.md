@@ -558,6 +558,14 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   (`TableViewCell.Key` und `Glide`, Flutters `AnimatedPositioned` für eine Marke): Eine Taste oder ein
   Druck, der ihn bewegt, führt ihn in der Zustandsdauer des Themes dorthin, und bei reduzierter Bewegung
   steht er sofort, wo er ankommt.
+- **Vorgelesen.** Für einen Screenreader ist das Raster ein Raster mit dem Namen des Blatts: Die
+  Buchstaben führen die Spalten an, die Zahlen die Zeilen, eine Zelle wird mit dem gelesen, was sie
+  enthält, die Zellen jedes ausgewählten Bereichs sind ausgewählt und die aktive Zelle ist die aktuelle.
+  Jede Bewegung wird höflich mit der Adresse der Zelle und ihrem Inhalt angesagt, und Umschalt+Pfeile
+  sagen den Bereich und seine Größe an, in der Sprache der Seite, wenn das SDK sie spricht (Englisch,
+  Portugiesisch und Spanisch; sonst „B3:C5, 3 rows by 2 columns"), wo auch immer der Screenreader steht.
+  Eine Zelle über den Screenreader zu aktivieren macht sie aktiv, und eine Kopfzelle zu aktivieren wählt
+  ihre Spalte oder Zeile aus.
 - **Der Editor der Zelle** ist ebenfalls eine Marke, über den Zellen, die er laut der Engine bedeckt:
   die aktive Zelle, nach rechts um ganze Spalten gewachsen, solange die breiteste Zeile der Eingabe Platz
   braucht, und nach unten um ganze Zeilen, solange ihre Zeilen es brauchen, nie über die Ränder der

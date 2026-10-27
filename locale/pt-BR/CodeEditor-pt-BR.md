@@ -762,6 +762,71 @@ histórico entre documentos, que pertence a um IDE que guarda vários, como o do
 e não no Monaco; e o tachado de um símbolo obsoleto, que é desenhado com a tinta atenuada até o vocabulário
 ter um tachado para texto.
 
+## Definições e referências
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeDefinitions" src="src/eQuantic.UI.Code" -->
+
+`F12` vai aonde o nome no cursor é definido, `⌘F12` (Ctrl+F12) aonde ele é implementado, e `⇧F12` encontra
+onde ele é usado, como o VS Code os associa. `GoToDeclaration` e `GoToTypeDefinition` também são comandos, a
+que o VS Code não dá tecla, para o menu de um app executar por `Execute`.
+
+- **Uma resposta é visitada**: o cursor no início dela, a linha trazida para perto do topo da vista quando
+  está fora dela (um quinto da vista acima, cinco linhas no mínimo, como o VS Code revela aonde vai), e o
+  salto registrado na lista de saltos, para o `⌃-` voltar.
+- **Várias são listadas** no campo de ir para, sobre o código: uma linha para cada lugar, o texto da sua linha
+  com o nome marcado, e a sua linha e coluna. O lugar mais próximo do cursor é selecionado, o código é
+  centralizado no selecionado e as suas linhas destacadas, o que é digitado filtra as linhas pelo texto, Enter
+  vai até lá e Escape devolve a vista exatamente.
+- **Nenhuma é dita** num cartão no cursor, com as palavras do VS Code ("Nenhuma definição encontrada para
+  'amount'"), até o cursor se mover, o texto mudar ou uma tecla ser pressionada.
+- **Na própria definição**, o `F12` encontra as referências dela, o comando alternativo do VS Code.
+- **`F4` e `⇧F4` percorrem os lugares da última lista**, o seguinte e o anterior, a lista aberta ou não, cada
+  um um salto. Os lugares são levados por cada edição, como os da lista de saltos, então corrigir cada uso de
+  um nome, um após o outro, continua percorrendo os lugares certos.
+
+**`⌘` sobre um nome** (Ctrl no Windows e no Linux) pergunta onde ele é definido, e quando um provedor responde,
+o nome fica sublinhado e o ponteiro vira uma mão; um clique ali vai até a definição. Pressionar `⌘` com o
+ponteiro parado também mostra o link, e soltá-lo, outra tecla, um arrasto, uma edição ou uma rolagem o tiram.
+`⌥` e um clique continuam a acrescentar um cursor, em todos os alvos.
+
+**Um lugar em outro documento é do app.** O editor guarda um documento, então uma definição em outro arquivo
+dispara `OnOpenRequested` com o seu `CodeLocation`, e o app abre o arquivo e põe o cursor ali:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    DefinitionProviders = [_names],   // kept in fields, as every provider is
+    ReferenceProviders = [_names],
+    OnOpenRequested = place => Open(place.Document!, place.Range.Start),
+};
+```
+
+As respostas vêm de `ICodeDefinitionProvider` e `ICodeReferenceProvider`, no formato do `textDocument/definition`
+do LSP (com `declaration`, `typeDefinition` e `implementation`, os quatro pedidos por um método e distinguidos
+por `CodeDefinitionKind`) e do `textDocument/references`. Um `CodeLocation` é um intervalo, e o documento em que
+ele está, nulo para o do próprio editor:
+
+```csharp
+public sealed class Names : ICodeDefinitionProvider, ICodeReferenceProvider
+{
+    public Task<IReadOnlyList<CodeLocation>> DefinitionsAsync(CodeDocument document, CodePosition position,
+        CodeDefinitionKind kind, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeLocation>>(
+            [new CodeLocation(whereItIsDeclared), new CodeLocation(range) { Document = "src/Ledger.cs" }]);
+
+    public Task<IReadOnlyList<CodeLocation>> ReferencesAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation) => Task.FromResult(everyUse);
+}
+```
+
+Todos os provedores são consultados de uma vez, as respostas são juntadas na ordem do documento, cada lugar uma
+vez, e uma resposta que chega depois de o cursor se mover ou de o texto mudar é descartada.
+`RevealNearTopIfOutsideView(position)` é a revelação que uma definição usa, para um comando do próprio app.
+
+Fora, de propósito: o peek do VS Code, um editor embutido entre as linhas, onde a lista pré-visualiza no
+próprio editor; o código da definição num cartão enquanto o `⌘` está pressionado; abrir ao lado (`⌘⌥` e um
+clique); e um histórico entre documentos, que é de um IDE que guarda vários.
+
 ---
 
 ## `CodeBlock`: a superfície somente leitura
@@ -865,6 +930,7 @@ uma palavra.
 | uma linha nova, onde quer que o cursor esteja | `⌘↩` abaixo da linha dele, `⇧⌘↩` acima | Ctrl+Enter, Ctrl+Shift+Enter |
 | cursores | `⌥⌘↑` `⌥⌘↓` adicionam um acima ou abaixo de cada cursor, `⌘D` a próxima ocorrência, `⇧⌘L` todas; `⌥` e um clique adiciona ou tira um, `⇧⌥` e um arrasto selecionam uma coluna | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L; Alt e um clique, Shift+Alt e um arrasto |
 | ir para, e voltar | `⌃G` uma linha, `⇧⌘O` um símbolo; `⌃-` e `⌃⇧-` percorrem a lista de saltos | Ctrl+G, Ctrl+Shift+O; Alt+← e Alt+→ |
+| definições e referências | `F12` a definição, `⌘F12` as implementações, `⇧F12` as referências, `F4` `⇧F4` por elas; `⌘` e um clique num nome | F12, Ctrl+F12, Shift+F12, F4 e Shift+F4; Ctrl e um clique |
 | Escape | sai de um snippet, depois tira os outros cursores, depois libera o Tab (abaixo) | igual |
 
 **Teclas são comandos, e o keymap é dado** (*Desde 0.2.0-preview.66*). Cada tecla executa um

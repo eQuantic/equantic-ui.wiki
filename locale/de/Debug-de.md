@@ -77,135 +77,62 @@ export const logger = {
 
 ## 🚨 Fehlerüberlagerung
 
-Die Fehlerüberlagerung bietet eine Vollbild-Fehleroberfläche im Stil von Next.js, die automatisch erscheint, wenn zur Laufzeit Fehler auftreten.
+In Development öffnet eine Ausnahme, die nichts abfängt, eine Vollbild-Überlagerung im Browser, in der
+einzigen Sprache, in der die App geschrieben ist: jeder Frame ihres Aufrufstapels ist C#, oder er wird
+als der des SDK benannt (*Seit 0.2.0-preview.66*).
 
-### Eigenschaften
+### Was sie zeigt
 
-- **Automatische Erfassung**: fängt unbehandelte Fehler und Promise-Ablehnungen
-- **C#-Aufrufstapel** ✨: die Überlagerung **versteht Source Maps**: sie holt die `.js.map` jedes
-  Bundles, dekodiert sie (`src/dev/source-map.ts` + `src/dev/stack-remapper.ts`) und schreibt den
-  Aufrufstapel als die ursprünglichen **C#-Rahmen** um, dazu einen Ausschnitt der fehlerhaften
-  **C#-Quellzeile**. Fällt auf die JS-Ansicht zurück, wenn keine Karte verfügbar ist. (Das ist es, was
-  das Versprechen „0 JS-Kenntnisse“ beim Debuggen echt macht: ein C#-Entwickler sieht C#, nicht
-  transpiliertes JavaScript.)
-- **Tastaturunterstützung**: `Esc` drücken zum Schließen
-- **Nur Entwicklung**: erscheint nie in der Produktion (über ein dynamisches `import()` in der
-  Entwicklung geladen)
-- **Saubere UX**: roter Kopf, nichtproportionale Schrift, scrollbarer Inhalt
+- **Der Titel sagt, was ausgelöst wurde**: eine Ausnahme, die nichts abgefangen hat, ist ein
+  **Unhandled Runtime Error**, und eine, die eine asynchrone Methode ausgelöst hat, ohne dass etwas auf
+  sie gewartet hätte, sagt das unter der Meldung.
+- **Ein Frame deiner App ist ihr C#**: die Datei und die Zeile, zu der die Map ihres Moduls führt, mit
+  dem C# um den ersten herum als Codekontext. Ein Modul, das ohne Map gebaut wurde (eine andere
+  Konfiguration als Debug, oder `EQuanticSourceMaps` auf `none`), wird nach seinem C#-Typ benannt, ohne
+  Zeile.
+- **Ein Frame im SDK wird als der des SDK benannt**: nach der Datei und der Zeile des eigenen C# des
+  SDK, wo das C# des SDK in seine Runtime transpiliert wurde
+  (`eQuantic.UI.Sheet/Editing/SheetController.cs:412`), und sonst nach dem Modul der Runtime
+  (`eQuantic.UI runtime › shared/lowering`). Diese Frames erscheinen abgeblendet und tragen das Etikett
+  `eQuantic.UI`.
+- **Ein Frame eines Skripts, das die Seite nicht geschrieben hat** (eine Browsererweiterung, ein
+  Tag-Manager), wird nach seinem Host benannt und trägt das Etikett *outside the app*.
+- **Kein Frame wird als JavaScript gezeigt**: der Aufrufstapel erscheint, sobald seine Frames benannt
+  sind, und eine Map, die sich nicht lesen lässt, lässt den Frame nach seinem Besitzer benannt, nie an
+  einer Position eines Skripts.
 
-### Wann sie erscheint
+### Wenn der Fehler beim SDK liegt
 
-Die Fehlerüberlagerung zeigt sich automatisch bei:
+Wenn der Frame, der den Fehler ausgelöst hat, der des SDK ist, sagt die Überlagerung das über dem
+Aufrufstapel:
 
-1. **Unbehandelten Fehlern**: jede nicht gefangene Ausnahme in JavaScript
-2. **Promise-Ablehnungen**: unbehandelte asynchrone Fehler
+- Ohne einen Frame deiner App auf dem Stapel liegt der Fehler beim SDK, nicht bei deiner App.
+- Mit einem nennt die Überlagerung ihn (`your code at Pages/Home.cs:12`) als den Aufruf, den du zuerst
+  prüfen solltest: ein Member des SDK, dem etwas übergeben wird, das er nicht annehmen kann, löst im SDK
+  aus. Ist dieser Aufruf richtig, liegt der Fehler beim SDK.
 
-```javascript
-// Dies löst die Fehlerüberlagerung im Entwicklungsmodus aus
-throw new Error("Something went wrong");
+In beiden Fällen bietet sie **Copy report** und **Open an issue** an. Der Bericht enthält die Meldung,
+die Version des SDK, den Pfad der Seite (ohne ihre Query), den Browser und jeden Frame so, wie die
+Überlagerung ihn benennt: füge ihn in das Issue ein.
 
-Promise.reject("Async error");
+### Wann sie sich öffnet
 
-await fetch("/api/data"); // Wenn der Fetch fehlschlägt und nicht gefangen wird
-```
+- Nur in Development (`ASPNETCORE_ENVIRONMENT=Development`): eine Seite, die in einer anderen Umgebung
+  ausgeliefert wird, installiert sie nie.
+- Für eine Ausnahme, die nichts abgefangen hat, und für eine, die eine asynchrone Methode ausgelöst
+  hat, ohne dass etwas auf sie gewartet hätte.
+- Nicht für den Hinweis `ResizeObserver loop completed with undelivered notifications` des Browsers,
+  den eine Größenänderung des Fensters auslösen kann und der weder ein Fehler der App noch des SDK ist.
 
-### Die Oberfläche der Fehlerüberlagerung
+`Esc` oder **Dismiss** schließen sie, und der nächste Fehler öffnet sie wieder.
 
-```
-┌─────────────────────────────────────────────┐
-│ ⚠️ Build Error                    Close (Esc)│
-├─────────────────────────────────────────────┤
-│                                             │
-│ Error message here                          │
-│                                             │
-│ ┌─────────────────────────────────────────┐ │
-│ │ Stack trace:                            │ │
-│ │   at MyComponent.render (page.js:42)    │ │
-│ │   at Reconciler.patch (reconciler.js:12)│ │
-│ │   ...                                   │ │
-│ └─────────────────────────────────────────┘ │
-│                                             │
-├─────────────────────────────────────────────┤
-│ This error overlay only appears in          │
-│ development. Fix the error to continue.     │
-└─────────────────────────────────────────────┘
-```
+### Was das möglich macht
 
-### Einen Fehler von Hand zeigen
-
-Du kannst Fehler von Hand in der Überlagerung zeigen:
-
-```typescript
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-
-if (window.__EQ_DEV__) {
-  errorOverlay.show({
-    message: "Custom error message",
-    stack: error.stack,
-    componentStack: "Component hierarchy...",
-  });
-}
-```
-
-### Die Überlagerung leeren
-
-```typescript
-// Programmatisch leeren
-errorOverlay.clear();
-
-// Aktionen des Nutzers
-// - Die Esc-Taste drücken
-// - Den Knopf "Close" anklicken
-```
-
-### Implementierung
-
-Die Fehlerüberlagerung ist in `src/eQuantic.UI.Runtime/src/dev/error-overlay.ts` implementiert:
-
-```typescript
-class ErrorOverlay {
-  private overlay: HTMLDivElement | null = null;
-  private errors: ErrorInfo[] = [];
-
-  show(error: ErrorInfo) {
-    if (!window.__EQ_DEV__) return; // Nur Entwicklung
-
-    this.errors.push(error);
-    this.render();
-  }
-
-  clear() {
-    this.errors = [];
-    if (this.overlay) {
-      this.overlay.remove();
-      this.overlay = null;
-    }
-  }
-
-  private render() {
-    // Erzeugt eine Vollbild-Überlagerung mit den Details des Fehlers
-  }
-}
-
-export const errorOverlay = new ErrorOverlay();
-
-// Automatische Fehlererfassung
-if (window.__EQ_DEV__) {
-  window.addEventListener("error", (event) => {
-    errorOverlay.show({
-      message: event.message,
-      stack: event.error?.stack,
-    });
-  });
-
-  window.addEventListener("unhandledrejection", (event) => {
-    errorOverlay.show({
-      message: `Unhandled Promise Rejection: ${event.reason}`,
-      stack: event.reason?.stack,
-    });
-  });
-}
-```
+Die Runtime des SDK trägt eine eigene Map, die beim Bündeln der Runtime geschrieben wird: was das SDK
+aus seinem C# transpiliert hat, führt zu diesem C#, der Rest zum Modul der Runtime. Sie benennt die
+Dateien des SDK nach ihrem Ort im Quellbaum des SDK, trägt den Text keiner davon, und der Server liefert
+sie unter `/_equantic/runtime.js.map` nur in Development aus. Die Module deiner App bildet dein eigener
+Build ab, wie [Source Maps](#source-maps) weiter unten beschreibt.
 
 ## 🛠️ Komponenten debuggen
 
@@ -449,21 +376,13 @@ dotnet build -v:n
 
 ### Die Fehlerüberlagerung erscheint nicht
 
-**Symptom**: Fehler werden in der Konsole protokolliert, aber es gibt keine Überlagerung
+**Symptom**: eine Ausnahme erreicht die Konsole des Browsers, aber keine Überlagerung öffnet sich
 
 **Prüfungen**:
 
-1. Ist `window.__EQ_DEV__` true? (In der Konsole prüfen)
-2. Ist die Fehlerüberlagerung importiert? (Prüfen, dass runtime.js sie einschließt)
-3. Ist das CSS der Fehlerüberlagerung geladen? (Nach Stilen von `#equantic-error-overlay` suchen)
-
-**Anzeige erzwingen**:
-
-```javascript
-// Manually trigger overlay
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-errorOverlay.show({ message: "Test error" });
-```
+1. Läuft die App in Development? Die Seite protokolliert dann `[eQuantic.UI] Running in DEVELOPMENT mode` in der Konsole.
+2. Ist es der Hinweis `ResizeObserver loop` des Browsers? Die Überlagerung ignoriert ihn mit Absicht: er ist kein Fehler der App oder des SDK.
+3. Der Aufrufstapel nennt deine Module, aber keine C#-Zeile: baue in Debug, oder setze `EQuanticSourceMaps` auf `full`.
 
 ## 🎯 Bewährte Vorgehensweisen
 

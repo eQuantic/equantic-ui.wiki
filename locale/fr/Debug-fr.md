@@ -77,135 +77,60 @@ export const logger = {
 
 ## 🚨 Surcouche d'erreurs
 
-La surcouche d'erreurs fournit une interface d'erreur en plein écran, à la manière de Next.js, qui apparaît automatiquement quand des erreurs surviennent à l'exécution.
+En Development, une exception que rien n'intercepte ouvre une surcouche plein écran dans le
+navigateur, dans le seul langage dans lequel l'app a été écrite : chaque frame de sa pile d'appels est
+du C#, ou est nommé comme celui du SDK (*Depuis 0.2.0-preview.66*).
 
-### Caractéristiques
+### Ce qu'elle montre
 
-- **Capture automatique** : attrape les erreurs non gérées et les rejets de promesses
-- **Piles d'appels C#** ✨ : la surcouche **comprend les source maps** : elle récupère le `.js.map` de
-  chaque bundle, le décode (`src/dev/source-map.ts` + `src/dev/stack-remapper.ts`), et réécrit la pile
-  d'appels comme les **cadres C#** d'origine, plus un extrait de la ligne de **source C#** en défaut.
-  Elle retombe sur la vue JS si aucune carte n'est disponible. (C'est ce qui rend réelle la promesse
-  « 0 connaissance de JS » au moment du débogage : un développeur C# voit du C#, pas du JavaScript
-  transpilé.)
-- **Prise en charge du clavier** : appuyez sur `Esc` pour fermer
-- **Développement seulement** : n'apparaît jamais en production (chargée par un `import()` dynamique
-  en développement)
-- **UX propre** : en-tête rouge, police à largeur fixe, contenu défilable
+- **Le titre dit ce qui a été levé** : une exception que rien n'a interceptée est une **Unhandled
+  Runtime Error**, et une qu'une méthode asynchrone a levée sans que rien ne l'attende le dit sous le
+  message.
+- **Un frame de votre app est son C#** : le fichier et la ligne auxquels mène la map de son module,
+  avec le C# autour du premier comme contexte du code. Un module construit sans map (une configuration
+  autre que Debug, ou `EQuanticSourceMaps` à `none`) est nommé par son type C#, sans ligne.
+- **Un frame à l'intérieur du SDK est nommé comme celui du SDK** : par le fichier et la ligne du C# du
+  SDK lui-même là où le C# du SDK a été transpilé dans son runtime
+  (`eQuantic.UI.Sheet/Editing/SheetController.cs:412`), et par le module du runtime ailleurs
+  (`eQuantic.UI runtime › shared/lowering`). Ces frames sont estompés et portent l'étiquette
+  `eQuantic.UI`.
+- **Un frame d'un script que la page n'a pas écrit** (une extension du navigateur, un gestionnaire de
+  balises) est nommé par son hôte et porte l'étiquette *outside the app*.
+- **Aucun frame n'est montré en JavaScript** : la pile d'appels apparaît une fois ses frames nommés,
+  et une map illisible laisse le frame nommé par son propriétaire, jamais à une position d'un script.
 
-### Quand elle apparaît
+### Quand la faute est celle du SDK
 
-La surcouche d'erreurs s'affiche automatiquement pour :
+Quand le frame qui a levé l'erreur est celui du SDK, la surcouche le dit au-dessus de la pile
+d'appels :
 
-1. **Erreurs non gérées** : toute exception non attrapée en JavaScript
-2. **Rejets de promesses** : erreurs asynchrones non gérées
+- Sans aucun frame de votre app sur la pile, la faute est celle du SDK, pas celle de votre app.
+- Avec un, la surcouche le nomme (`your code at Pages/Home.cs:12`) comme l'appel à vérifier d'abord :
+  un membre du SDK à qui l'on passe ce qu'il ne peut pas accepter lève à l'intérieur du SDK. Si cet
+  appel est correct, la faute est celle du SDK.
 
-```javascript
-// Ceci déclenchera la surcouche d'erreurs en mode développement
-throw new Error("Something went wrong");
+Dans les deux cas elle propose **Copy report** et **Open an issue**. Le rapport contient le message,
+la version du SDK, le chemin de la page (sans sa query), le navigateur et chaque frame tel que la
+surcouche le nomme : collez-le dans l'issue.
 
-Promise.reject("Async error");
+### Quand elle s'ouvre
 
-await fetch("/api/data"); // Si le fetch échoue et n'est pas attrapé
-```
+- En Development seulement (`ASPNETCORE_ENVIRONMENT=Development`) : une page servie dans tout autre
+  environnement ne l'installe jamais.
+- Pour une exception que rien n'a interceptée, et pour une qu'une méthode asynchrone a levée sans que
+  rien ne l'attende.
+- Pas pour l'avis `ResizeObserver loop completed with undelivered notifications` du navigateur, qu'un
+  redimensionnement de la fenêtre peut lever et qui n'est une faute ni de l'app ni du SDK.
 
-### L'interface de la surcouche d'erreurs
+`Esc` ou **Dismiss** la ferment, et l'erreur suivante l'ouvre à nouveau.
 
-```
-┌─────────────────────────────────────────────┐
-│ ⚠️ Build Error                    Close (Esc)│
-├─────────────────────────────────────────────┤
-│                                             │
-│ Error message here                          │
-│                                             │
-│ ┌─────────────────────────────────────────┐ │
-│ │ Stack trace:                            │ │
-│ │   at MyComponent.render (page.js:42)    │ │
-│ │   at Reconciler.patch (reconciler.js:12)│ │
-│ │   ...                                   │ │
-│ └─────────────────────────────────────────┘ │
-│                                             │
-├─────────────────────────────────────────────┤
-│ This error overlay only appears in          │
-│ development. Fix the error to continue.     │
-└─────────────────────────────────────────────┘
-```
+### Ce qui le rend possible
 
-### Afficher une erreur à la main
-
-Vous pouvez afficher des erreurs dans la surcouche à la main :
-
-```typescript
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-
-if (window.__EQ_DEV__) {
-  errorOverlay.show({
-    message: "Custom error message",
-    stack: error.stack,
-    componentStack: "Component hierarchy...",
-  });
-}
-```
-
-### Effacer la surcouche
-
-```typescript
-// Effacer par programme
-errorOverlay.clear();
-
-// Actions de l'utilisateur
-// - Appuyer sur la touche Esc
-// - Cliquer sur le bouton "Close"
-```
-
-### Implémentation
-
-La surcouche d'erreurs est implémentée dans `src/eQuantic.UI.Runtime/src/dev/error-overlay.ts` :
-
-```typescript
-class ErrorOverlay {
-  private overlay: HTMLDivElement | null = null;
-  private errors: ErrorInfo[] = [];
-
-  show(error: ErrorInfo) {
-    if (!window.__EQ_DEV__) return; // Développement seulement
-
-    this.errors.push(error);
-    this.render();
-  }
-
-  clear() {
-    this.errors = [];
-    if (this.overlay) {
-      this.overlay.remove();
-      this.overlay = null;
-    }
-  }
-
-  private render() {
-    // Crée une surcouche en plein écran avec les détails de l'erreur
-  }
-}
-
-export const errorOverlay = new ErrorOverlay();
-
-// Capture automatique des erreurs
-if (window.__EQ_DEV__) {
-  window.addEventListener("error", (event) => {
-    errorOverlay.show({
-      message: event.message,
-      stack: event.error?.stack,
-    });
-  });
-
-  window.addEventListener("unhandledrejection", (event) => {
-    errorOverlay.show({
-      message: `Unhandled Promise Rejection: ${event.reason}`,
-      stack: event.reason?.stack,
-    });
-  });
-}
-```
+Le runtime du SDK porte une map à lui, écrite quand le runtime est empaqueté : ce que le SDK a
+transpilé de son C# mène à ce C#, et le reste au module du runtime. Elle nomme les fichiers du SDK par
+leur place dans l'arbre des sources du SDK, ne porte le texte d'aucun, et le serveur la sert à
+`/_equantic/runtime.js.map` en Development seulement. Les modules de votre app sont mappés par votre
+propre build, comme le décrit [Source maps](#source-maps) plus bas.
 
 ## 🛠️ Déboguer des composants
 
@@ -447,21 +372,13 @@ dotnet build -v:n
 
 ### La surcouche d'erreurs n'apparaît pas
 
-**Symptôme** : les erreurs sont journalisées dans la console mais il n'y a pas de surcouche
+**Symptôme** : une exception arrive dans la console du navigateur, mais aucune surcouche ne s'ouvre
 
 **Vérifications** :
 
-1. `window.__EQ_DEV__` est-il true ? (Vérifiez dans la console)
-2. La surcouche d'erreurs est-elle importée ? (Vérifiez que runtime.js l'inclut)
-3. Le CSS de la surcouche d'erreurs est-il chargé ? (Cherchez des styles de `#equantic-error-overlay`)
-
-**Forcer l'affichage** :
-
-```javascript
-// Manually trigger overlay
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-errorOverlay.show({ message: "Test error" });
-```
+1. L'app tourne-t-elle en Development ? La page journalise `[eQuantic.UI] Running in DEVELOPMENT mode` dans la console quand c'est le cas.
+2. Est-ce l'avis `ResizeObserver loop` du navigateur ? La surcouche l'ignore exprès : ce n'est une erreur ni de l'app ni du SDK.
+3. La pile d'appels nomme vos modules mais aucune ligne de C# : construisez en Debug, ou mettez `EQuanticSourceMaps` à `full`.
 
 ## 🎯 Bonnes pratiques
 

@@ -77,133 +77,57 @@ export const logger = {
 
 ## 🚨 Overlay de erro
 
-O overlay de erro fornece uma interface de erro em tela cheia, no estilo do Next.js, que aparece automaticamente quando ocorrem erros em tempo de execução.
+Em Development, uma exceção que nada captura abre um overlay em tela cheia no browser, na única
+linguagem em que a app foi escrita: cada frame da pilha de chamadas é C#, ou é nomeado como do SDK
+(*Desde 0.2.0-preview.66*).
 
-### Recursos
+### O que ele mostra
 
-- **Captura automática**: pega erros não tratados e rejeições de promise
-- **Stack traces em C#** ✨: o overlay é **ciente de source map**: ele busca o `.js.map` de cada bundle,
-  decodifica (`src/dev/source-map.ts` + `src/dev/stack-remapper.ts`), e reescreve a pilha de chamadas
-  como os **frames C#** originais, mais um trecho da linha do **código C#** que falhou. Cai para a
-  visão em JS se não houver mapa disponível. (É isso que torna real a promessa de "0 conhecimento de
-  JS" na hora de depurar: quem desenvolve em C# vê C#, não JavaScript transpilado.)
-- **Suporte a teclado**: aperte `Esc` para fechar
-- **Só em desenvolvimento**: nunca aparece em produção (carregado por um `import()` dinâmico em dev)
-- **UX limpa**: cabeçalho vermelho, fonte monoespaçada, conteúdo rolável
+- **O título diz o que foi lançado**: uma exceção que nada capturou é um **Unhandled Runtime Error**,
+  e uma que um método assíncrono lançou sem que nada a aguardasse diz isso abaixo da mensagem.
+- **Um frame da sua app é o C# dela**: o arquivo e a linha a que o mapa do módulo leva, com o C# em
+  volta do primeiro como contexto do código. Um módulo construído sem mapa (uma configuração que não
+  é Debug, ou `EQuanticSourceMaps` igual a `none`) é nomeado pelo tipo C#, sem linha.
+- **Um frame dentro do SDK é nomeado como do SDK**: pelo arquivo e pela linha do C# do próprio SDK
+  onde o C# do SDK foi transpilado para o runtime (`eQuantic.UI.Sheet/Editing/SheetController.cs:412`),
+  e pelo módulo do runtime no resto (`eQuantic.UI runtime › shared/lowering`). Esses frames aparecem
+  esmaecidos e com a etiqueta `eQuantic.UI`.
+- **Um frame de um script que a página não escreveu** (uma extensão do browser, um gerenciador de
+  tags) é nomeado pelo host e leva a etiqueta *outside the app*.
+- **Nenhum frame aparece como JavaScript**: a pilha de chamadas aparece quando os frames já têm nome,
+  e um mapa que não pode ser lido deixa o frame nomeado pelo dono, nunca numa posição de um script.
 
-### Quando ele aparece
+### Quando a falha é do SDK
 
-O overlay de erro aparece automaticamente para:
+Quando o frame que lançou o erro é do SDK, o overlay diz isso acima da pilha de chamadas:
 
-1. **Erros não tratados**: qualquer exceção não capturada no JavaScript
-2. **Rejeições de promise**: erros assíncronos não tratados
+- Sem nenhum frame da sua app na pilha, a falha é do SDK, não da sua app.
+- Com um, o overlay o nomeia (`your code at Pages/Home.cs:12`) como a chamada a conferir primeiro: um
+  membro do SDK que recebe algo que não pode receber lança dentro do SDK. Se essa chamada estiver
+  certa, a falha é do SDK.
 
-```javascript
-// Isto dispara o overlay de erro em modo de desenvolvimento
-throw new Error("Something went wrong");
+Nos dois casos ele oferece **Copy report** e **Open an issue**. O relatório traz a mensagem, a versão
+do SDK, o caminho da página (sem a query), o browser e cada frame como o overlay o nomeia: cole-o na
+issue.
 
-Promise.reject("Async error");
+### Quando ele abre
 
-await fetch("/api/data"); // Se o fetch falhar e não for capturado
-```
+- Só em Development (`ASPNETCORE_ENVIRONMENT=Development`): uma página servida em qualquer outro
+  ambiente nunca o instala.
+- Para uma exceção que nada capturou, e para uma que um método assíncrono lançou sem que nada a
+  aguardasse.
+- Não para o aviso `ResizeObserver loop completed with undelivered notifications` do browser, que um
+  redimensionamento da janela pode lançar e que não é falha nem da app nem do SDK.
 
-### A interface do overlay de erro
+`Esc` ou **Dismiss** o fecham, e o próximo erro o abre de novo.
 
-```
-┌─────────────────────────────────────────────┐
-│ ⚠️ Build Error                    Close (Esc)│
-├─────────────────────────────────────────────┤
-│                                             │
-│ Mensagem de erro aqui                       │
-│                                             │
-│ ┌─────────────────────────────────────────┐ │
-│ │ Stack trace:                            │ │
-│ │   at MyComponent.render (page.js:42)    │ │
-│ │   at Reconciler.patch (reconciler.js:12)│ │
-│ │   ...                                   │ │
-│ └─────────────────────────────────────────┘ │
-│                                             │
-├─────────────────────────────────────────────┤
-│ Este overlay de erro só aparece em          │
-│ desenvolvimento. Corrija o erro para seguir.│
-└─────────────────────────────────────────────┘
-```
+### O que torna isso possível
 
-### Mostrando erros manualmente
-
-Você pode mostrar erros no overlay manualmente:
-
-```typescript
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-
-if (window.__EQ_DEV__) {
-  errorOverlay.show({
-    message: "Custom error message",
-    stack: error.stack,
-    componentStack: "Component hierarchy...",
-  });
-}
-```
-
-### Limpando o overlay
-
-```typescript
-// Limpeza programática
-errorOverlay.clear();
-
-// Ações do usuário
-// - Apertar a tecla Esc
-// - Clicar no botão "Close"
-```
-
-### Implementação
-
-O overlay de erro está implementado em `src/eQuantic.UI.Runtime/src/dev/error-overlay.ts`:
-
-```typescript
-class ErrorOverlay {
-  private overlay: HTMLDivElement | null = null;
-  private errors: ErrorInfo[] = [];
-
-  show(error: ErrorInfo) {
-    if (!window.__EQ_DEV__) return; // Só em dev
-
-    this.errors.push(error);
-    this.render();
-  }
-
-  clear() {
-    this.errors = [];
-    if (this.overlay) {
-      this.overlay.remove();
-      this.overlay = null;
-    }
-  }
-
-  private render() {
-    // Cria o overlay de tela cheia com os detalhes do erro
-  }
-}
-
-export const errorOverlay = new ErrorOverlay();
-
-// Captura automática de erros
-if (window.__EQ_DEV__) {
-  window.addEventListener("error", (event) => {
-    errorOverlay.show({
-      message: event.message,
-      stack: event.error?.stack,
-    });
-  });
-
-  window.addEventListener("unhandledrejection", (event) => {
-    errorOverlay.show({
-      message: `Unhandled Promise Rejection: ${event.reason}`,
-      stack: event.reason?.stack,
-    });
-  });
-}
-```
+O runtime do SDK carrega um mapa próprio, escrito quando o runtime é empacotado: o que o SDK
+transpilou do seu C# leva a esse C#, e o resto ao módulo do runtime. Ele nomeia os arquivos do SDK
+pelo lugar deles na árvore de fontes do SDK, não carrega o texto de nenhum, e o servidor o responde em
+`/_equantic/runtime.js.map` só em Development. Os módulos da sua app são mapeados pelo seu próprio
+build, como descreve [Source maps](#source-maps) abaixo.
 
 ## 🛠️ Depurando componentes
 
@@ -445,21 +369,13 @@ dotnet build -v:n
 
 ### O overlay de erro não aparece
 
-**Sintoma**: erros logados no console mas nenhum overlay
+**Sintoma**: uma exceção chega ao console do browser, mas nenhum overlay abre
 
 **Verificações**:
 
-1. O `window.__EQ_DEV__` é verdadeiro? (confira no console)
-2. O overlay de erro foi importado? (confira se o runtime.js o inclui)
-3. O CSS do overlay de erro carregou? (procure pelos estilos de `#equantic-error-overlay`)
-
-**Forçar a exibição**:
-
-```javascript
-// Dispare o overlay manualmente
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-errorOverlay.show({ message: "Test error" });
-```
+1. A app está rodando em Development? A página registra `[eQuantic.UI] Running in DEVELOPMENT mode` no console quando está.
+2. É o aviso `ResizeObserver loop` do browser? O overlay o ignora de propósito: não é erro da app nem do SDK.
+3. A pilha de chamadas nomeia seus módulos mas nenhuma linha de C#: construa em Debug, ou defina `EQuanticSourceMaps` como `full`.
 
 ## 🎯 Boas práticas
 

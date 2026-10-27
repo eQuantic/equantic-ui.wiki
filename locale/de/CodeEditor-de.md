@@ -799,6 +799,75 @@ Code; ein Verlauf über Dokumente hinweg, der zu einer IDE gehört, die mehrere 
 seiner Workbench lebt und nicht in Monaco; und das Durchstreichen eines veralteten Symbols, das in der
 gedämpften Tinte gezeichnet wird, bis das Vokabular ein Durchstreichen für Text hat.
 
+## Definitionen und Verweise
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeDefinitions" src="src/eQuantic.UI.Code" -->
+
+`F12` geht dorthin, wo der Name am Caret definiert ist, `⌘F12` (Ctrl+F12) dorthin, wo er implementiert ist,
+und `⇧F12` findet, wo er verwendet wird, so wie VS Code sie belegt. `GoToDeclaration` und `GoToTypeDefinition`
+sind ebenfalls Befehle, denen VS Code keine Taste gibt, die das Menü einer App über `Execute` ausführt.
+
+- **Eine Antwort wird angesprungen**: das Caret an ihrem Anfang, die Zeile nahe an den oberen Rand der Ansicht
+  geholt, wenn sie außerhalb liegt (ein Fünftel der Ansicht darüber, mindestens fünf Zeilen, so wie VS Code
+  zeigt, wohin es geht), und der Sprung in der Sprungliste vermerkt, damit `⌃-` zurückkehrt.
+- **Mehrere werden aufgelistet** im Gehe-zu-Feld, über dem Code: eine Zeile je Stelle, der Text ihrer Zeile
+  mit dem markierten Namen, dazu Zeile und Spalte. Die Stelle, die dem Caret am nächsten ist, wird ausgewählt,
+  der Code auf die ausgewählte zentriert und ihre Zeilen hervorgehoben, was getippt wird, filtert die Zeilen
+  nach ihrem Text, Enter geht dorthin und Escape gibt die Ansicht genau zurück.
+- **Keine wird gesagt** in einer Karte am Caret, mit den Worten von VS Code („Keine Definition gefunden für
+  'amount'“), bis sich das Caret bewegt, der Text sich ändert oder eine Taste gedrückt wird.
+- **Auf der Definition selbst** findet `F12` ihre Verweise, der alternative Befehl von VS Code.
+- **`F4` und `⇧F4` gehen die Stellen der letzten Liste durch**, die nächste und die vorige, ob die Liste noch
+  offen ist oder nicht, jede ein Sprung. Die Stellen werden durch jede Bearbeitung mitgeführt, wie die der
+  Sprungliste, sodass das Korrigieren jeder Verwendung eines Namens, eine nach der anderen, weiter die
+  richtigen Stellen durchgeht.
+
+**`⌘` über einem Namen** (Ctrl unter Windows und Linux) fragt, wo er definiert ist, und wenn ein Anbieter
+antwortet, wird der Name unterstrichen und der Zeiger zur Hand; ein Klick dort geht zur Definition. `⌘` bei
+ruhendem Zeiger zu drücken, zeigt den Link ebenfalls, und ihn loszulassen, eine andere Taste, ein Ziehen, eine
+Bearbeitung oder ein Scrollen nehmen ihn weg. `⌥` und ein Klick fügen weiterhin ein Caret hinzu, auf jedem Ziel.
+
+**Eine Stelle in einem anderen Dokument gehört der App.** Der Editor hält ein Dokument, also löst eine
+Definition in einer anderen Datei `OnOpenRequested` mit ihrem `CodeLocation` aus, und die App öffnet die Datei
+und setzt das Caret dorthin:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    DefinitionProviders = [_names],   // kept in fields, as every provider is
+    ReferenceProviders = [_names],
+    OnOpenRequested = place => Open(place.Document!, place.Range.Start),
+};
+```
+
+Die Antworten kommen von `ICodeDefinitionProvider` und `ICodeReferenceProvider`, nach dem Vorbild von
+`textDocument/definition` aus LSP (mit `declaration`, `typeDefinition` und `implementation`, die vier über eine
+Methode erfragt und durch `CodeDefinitionKind` unterschieden) und von `textDocument/references`. Ein
+`CodeLocation` ist ein Bereich und das Dokument, in dem er liegt, null für das des Editors selbst:
+
+```csharp
+public sealed class Names : ICodeDefinitionProvider, ICodeReferenceProvider
+{
+    public Task<IReadOnlyList<CodeLocation>> DefinitionsAsync(CodeDocument document, CodePosition position,
+        CodeDefinitionKind kind, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeLocation>>(
+            [new CodeLocation(whereItIsDeclared), new CodeLocation(range) { Document = "src/Ledger.cs" }]);
+
+    public Task<IReadOnlyList<CodeLocation>> ReferencesAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation) => Task.FromResult(everyUse);
+}
+```
+
+Alle Anbieter werden auf einmal gefragt, ihre Antworten in der Reihenfolge des Dokuments zusammengeführt, jede
+Stelle einmal, und eine Antwort, die kommt, nachdem sich das Caret bewegt oder der Text geändert hat, wird
+verworfen. `RevealNearTopIfOutsideView(position)` ist das Zeigen, das eine Definition nutzt, für einen eigenen
+Befehl der App.
+
+Ausgeklammert, mit Absicht: der Peek von VS Code, ein zwischen den Zeilen eingebetteter Editor, wo die Liste im
+Editor selbst eine Vorschau zeigt; der Code der Definition in einer Karte, solange `⌘` gehalten wird; das
+Öffnen daneben (`⌘⌥` und ein Klick); und ein Verlauf über Dokumente hinweg, der einer IDE gehört, die mehrere
+hält.
+
 ---
 
 ## `CodeBlock`: die schreibgeschützte Oberfläche
@@ -904,6 +973,7 @@ springen, wenn sie ein Wort überschreiten wollten.
 | eine neue Zeile, wo immer das Caret steht | `⌘↩` unter seiner Zeile, `⇧⌘↩` darüber | Strg+Enter, Strg+Umschalt+Enter |
 | Carets | `⌥⌘↑` `⌥⌘↓` fügen über oder unter jedem Caret eines hinzu, `⌘D` das nächste Vorkommen, `⇧⌘L` jedes; `⌥` und ein Druck fügt eines hinzu oder nimmt es weg, `⇧⌥` und ein Ziehen wählen eine Spalte | Strg+Alt+↑ ↓, Strg+D, Strg+Umschalt+L; Alt und ein Druck, Umschalt+Alt und ein Ziehen |
 | gehe zu, und zurück | `⌃G` eine Zeile, `⇧⌘O` ein Symbol; `⌃-` und `⌃⇧-` gehen die Sprungliste durch | Ctrl+G, Ctrl+Shift+O; Alt+← und Alt+→ |
+| Definitionen und Verweise | `F12` die Definition, `⌘F12` die Implementierungen, `⇧F12` die Verweise, `F4` `⇧F4` durch sie; `⌘` und ein Klick auf einen Namen | F12, Ctrl+F12, Shift+F12, F4 und Shift+F4; Ctrl und ein Klick |
 | Escape | verlässt ein Snippet, nimmt dann die anderen Carets weg, dann gibt es Tab frei (unten) | dasselbe |
 
 **Tasten sind Befehle, und die Tastenkarte ist Daten** (*Seit 0.2.0-preview.66*). Jede Taste führt

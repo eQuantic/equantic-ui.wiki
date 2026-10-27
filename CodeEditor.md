@@ -747,6 +747,71 @@ across documents, which belongs to an IDE that holds several, as VS Code's lives
 Monaco; and the strike through a deprecated symbol, which is drawn in the muted ink until the vocabulary has
 a strike for text.
 
+## Definitions and references
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeDefinitions" src="src/eQuantic.UI.Code" -->
+
+`F12` goes to where the name at the caret is defined, `⌘F12` (Ctrl+F12) to where it is implemented, and
+`⇧F12` finds where it is used, as VS Code binds them. `GoToDeclaration` and `GoToTypeDefinition` are commands
+too, which VS Code gives no key, for an app's menu to run through `Execute`.
+
+- **One answer is gone to**: the caret at its start, the line brought near the top of the view when it is out
+  of it (a fifth of the view above it, five lines at the least, as VS Code reveals what it goes to), and the
+  jump recorded in the jump list, so `⌃-` comes back.
+- **Several are listed** in the go-to field, over the code: a row for each place, the text of its line with
+  the name marked, and its line and column. The place nearest the caret is selected, the code is centred on
+  the selected one and its lines washed, what is typed filters the rows by their text, Enter goes there and
+  Escape gives back the view exactly.
+- **None is said** in a card at the caret, in VS Code's words ("No definition found for 'amount'"), until the
+  caret moves, the text changes or a key is pressed.
+- **On the definition itself**, `F12` finds its references instead, VS Code's alternative command.
+- **`F4` and `⇧F4` walk the places of the last list**, the next and the one before, whether the list still
+  shows or not, each a jump. The places are carried through every edit, as the jump list's are, so fixing
+  every use of a name in turn keeps walking the right places.
+
+**`⌘` over a name** (Ctrl on Windows and Linux) asks where it is defined, and when a provider answers, the
+name is underlined and the pointer becomes a hand; a click there goes to the definition. Pressing `⌘` with the
+pointer at rest shows the link too, and releasing it, another key, a drag, an edit or a scroll takes it away.
+`⌥` and a press still add a caret, on every target.
+
+**A place in another document is the app's.** The editor holds one document, so a definition in another file
+raises `OnOpenRequested` with its `CodeLocation`, and the app opens the file and puts the caret there:
+
+```csharp
+new CodeEditor(source, "csharp")
+{
+    DefinitionProviders = [_names],   // kept in fields, as every provider is
+    ReferenceProviders = [_names],
+    OnOpenRequested = place => Open(place.Document!, place.Range.Start),
+};
+```
+
+The answers come from `ICodeDefinitionProvider` and `ICodeReferenceProvider`, shaped after LSP's
+`textDocument/definition` (with `declaration`, `typeDefinition` and `implementation`, the four asked through
+one method and told which by `CodeDefinitionKind`) and `textDocument/references`. A `CodeLocation` is a range,
+and the document it is in, null for the editor's own:
+
+```csharp
+public sealed class Names : ICodeDefinitionProvider, ICodeReferenceProvider
+{
+    public Task<IReadOnlyList<CodeLocation>> DefinitionsAsync(CodeDocument document, CodePosition position,
+        CodeDefinitionKind kind, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeLocation>>(
+            [new CodeLocation(whereItIsDeclared), new CodeLocation(range) { Document = "src/Ledger.cs" }]);
+
+    public Task<IReadOnlyList<CodeLocation>> ReferencesAsync(CodeDocument document, CodePosition position,
+        CancellationToken cancellation) => Task.FromResult(everyUse);
+}
+```
+
+Every provider is asked at once, their answers are joined in the document's order, each place once, and an
+answer that comes after the caret moved or the text changed is dropped. `RevealNearTopIfOutsideView(position)`
+is the reveal a definition uses, for an app's own command.
+
+Fenced, on purpose: VS Code's peek, an editor embedded between the lines, where the list previews in the
+editor itself; the definition's source in a hover while `⌘` is held; opening to the side (`⌘⌥` and a click);
+and a history across documents, which an IDE that holds several owns.
+
 ---
 
 ## `CodeBlock`: the read-only surface
@@ -849,6 +914,7 @@ Windows and Linux users jumping to the start of the line every time they meant t
 | a new line, wherever the caret stands | `⌘↩` below its line, `⇧⌘↩` above | Ctrl+Enter, Ctrl+Shift+Enter |
 | carets | `⌥⌘↑` `⌥⌘↓` add one above or below every caret, `⌘D` the next occurrence, `⇧⌘L` every one; `⌥` and a press adds or takes away one, `⇧⌥` and a drag select a column | Ctrl+Alt+↑ ↓, Ctrl+D, Ctrl+Shift+L; Alt and a press, Shift+Alt and a drag |
 | go to, and back | `⌃G` a line, `⇧⌘O` a symbol; `⌃-` and `⌃⇧-` walk the jump list | Ctrl+G, Ctrl+Shift+O; Alt+← and Alt+→ |
+| definitions and references | `F12` the definition, `⌘F12` the implementations, `⇧F12` the references, `F4` `⇧F4` through them; `⌘` and a press on a name | F12, Ctrl+F12, Shift+F12, F4 and Shift+F4; Ctrl and a press |
 | Escape | leaves a snippet, then takes away the other carets, then releases Tab (below) | the same |
 
 **Keys are commands, and the keymap is data** (*Since 0.2.0-preview.66*). Every key runs a

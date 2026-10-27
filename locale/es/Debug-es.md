@@ -77,135 +77,58 @@ export const logger = {
 
 ## 🚨 Superposición de errores
 
-La superposición de errores provee una UI de error a pantalla completa, al estilo de Next.js, que aparece automáticamente cuando ocurren errores en tiempo de ejecución.
+En Development, una excepción que nada captura abre una superposición a pantalla completa en el
+navegador, en el único lenguaje en que se escribió la app: cada frame de su pila de llamadas es C#, o
+se nombra como del SDK (*Desde 0.2.0-preview.66*).
 
-### Características
+### Qué muestra
 
-- **Captura automática**: atrapa errores no manejados y rechazos de promesas
-- **Trazas de pila de C#** ✨: la superposición **entiende los mapas de fuente**: trae el `.js.map` de
-  cada bundle, lo decodifica (`src/dev/source-map.ts` + `src/dev/stack-remapper.ts`), y reescribe la
-  pila de llamadas como los **marcos de C#** originales, más un fragmento de la línea de **fuente de
-  C#** que falló. Cae de vuelta a la vista de JS si no hay mapa disponible. (Esto es lo que hace real
-  la promesa de «0 conocimiento de JS» a la hora de depurar: un desarrollador de C# ve C#, no
-  JavaScript transpilado.)
-- **Soporte de teclado**: pulsa `Esc` para cerrar
-- **Solo en desarrollo**: nunca aparece en producción (se carga por un `import()` dinámico en
-  desarrollo)
-- **UX limpia**: encabezado rojo, fuente monoespaciada, contenido desplazable
+- **El título dice qué se lanzó**: una excepción que nada capturó es un **Unhandled Runtime Error**,
+  y una que un método asíncrono lanzó sin que nada la esperara lo dice bajo el mensaje.
+- **Un frame de tu app es su C#**: el archivo y la línea a los que lleva el mapa de su módulo, con el
+  C# alrededor del primero como contexto del código. Un módulo construido sin mapa (una configuración
+  que no es Debug, o `EQuanticSourceMaps` en `none`) se nombra por su tipo C#, sin línea.
+- **Un frame dentro del SDK se nombra como del SDK**: por el archivo y la línea del C# del propio SDK
+  donde el C# del SDK se transpiló a su runtime (`eQuantic.UI.Sheet/Editing/SheetController.cs:412`),
+  y por el módulo del runtime en lo demás (`eQuantic.UI runtime › shared/lowering`). Esos frames se
+  ven atenuados y llevan la etiqueta `eQuantic.UI`.
+- **Un frame de un script que la página no escribió** (una extensión del navegador, un gestor de
+  etiquetas) se nombra por su host y lleva la etiqueta *outside the app*.
+- **Ningún frame se muestra como JavaScript**: la pila de llamadas aparece cuando sus frames ya tienen
+  nombre, y un mapa que no se puede leer deja el frame nombrado por su dueño, nunca en una posición de
+  un script.
 
-### Cuándo aparece
+### Cuando la falla es del SDK
 
-La superposición de errores se muestra automáticamente para:
+Cuando el frame que lanzó el error es del SDK, la superposición lo dice sobre la pila de llamadas:
 
-1. **Errores no manejados**: cualquier excepción no atrapada en JavaScript
-2. **Rechazos de promesas**: errores asíncronos no manejados
+- Sin ningún frame de tu app en la pila, la falla es del SDK, no de tu app.
+- Con uno, la superposición lo nombra (`your code at Pages/Home.cs:12`) como la llamada que revisar
+  primero: un miembro del SDK que recibe algo que no puede aceptar lanza dentro del SDK. Si esa llamada
+  es correcta, la falla es del SDK.
 
-```javascript
-// Esto disparará la superposición de errores en modo de desarrollo
-throw new Error("Something went wrong");
+En ambos casos ofrece **Copy report** y **Open an issue**. El informe contiene el mensaje, la versión
+del SDK, la ruta de la página (sin su query), el navegador y cada frame como la superposición lo
+nombra: pégalo en la issue.
 
-Promise.reject("Async error");
+### Cuándo se abre
 
-await fetch("/api/data"); // Si el fetch falla y no se atrapa
-```
+- Solo en Development (`ASPNETCORE_ENVIRONMENT=Development`): una página servida en cualquier otro
+  entorno nunca la instala.
+- Para una excepción que nada capturó, y para una que un método asíncrono lanzó sin que nada la
+  esperara.
+- No para el aviso `ResizeObserver loop completed with undelivered notifications` del navegador, que
+  un cambio de tamaño de la ventana puede lanzar y que no es falla de la app ni del SDK.
 
-### La UI de la superposición de errores
+`Esc` o **Dismiss** la cierran, y el siguiente error la abre de nuevo.
 
-```
-┌─────────────────────────────────────────────┐
-│ ⚠️ Build Error                    Close (Esc)│
-├─────────────────────────────────────────────┤
-│                                             │
-│ Error message here                          │
-│                                             │
-│ ┌─────────────────────────────────────────┐ │
-│ │ Stack trace:                            │ │
-│ │   at MyComponent.render (page.js:42)    │ │
-│ │   at Reconciler.patch (reconciler.js:12)│ │
-│ │   ...                                   │ │
-│ └─────────────────────────────────────────┘ │
-│                                             │
-├─────────────────────────────────────────────┤
-│ This error overlay only appears in          │
-│ development. Fix the error to continue.     │
-└─────────────────────────────────────────────┘
-```
+### Qué lo hace posible
 
-### Mostrar un error a mano
-
-Puedes mostrar errores en la superposición a mano:
-
-```typescript
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-
-if (window.__EQ_DEV__) {
-  errorOverlay.show({
-    message: "Custom error message",
-    stack: error.stack,
-    componentStack: "Component hierarchy...",
-  });
-}
-```
-
-### Limpiar la superposición
-
-```typescript
-// Limpiar programáticamente
-errorOverlay.clear();
-
-// Acciones del usuario
-// - Pulsar la tecla Esc
-// - Pulsar el botón "Close"
-```
-
-### Implementación
-
-La superposición de errores está implementada en `src/eQuantic.UI.Runtime/src/dev/error-overlay.ts`:
-
-```typescript
-class ErrorOverlay {
-  private overlay: HTMLDivElement | null = null;
-  private errors: ErrorInfo[] = [];
-
-  show(error: ErrorInfo) {
-    if (!window.__EQ_DEV__) return; // Solo en desarrollo
-
-    this.errors.push(error);
-    this.render();
-  }
-
-  clear() {
-    this.errors = [];
-    if (this.overlay) {
-      this.overlay.remove();
-      this.overlay = null;
-    }
-  }
-
-  private render() {
-    // Crea una superposición a pantalla completa con los detalles del error
-  }
-}
-
-export const errorOverlay = new ErrorOverlay();
-
-// Captura automática de errores
-if (window.__EQ_DEV__) {
-  window.addEventListener("error", (event) => {
-    errorOverlay.show({
-      message: event.message,
-      stack: event.error?.stack,
-    });
-  });
-
-  window.addEventListener("unhandledrejection", (event) => {
-    errorOverlay.show({
-      message: `Unhandled Promise Rejection: ${event.reason}`,
-      stack: event.reason?.stack,
-    });
-  });
-}
-```
+El runtime del SDK lleva un mapa propio, escrito cuando se empaqueta el runtime: lo que el SDK
+transpiló de su C# lleva a ese C#, y el resto al módulo del runtime. Nombra los archivos del SDK por su
+lugar en el árbol de fuentes del SDK, no lleva el texto de ninguno, y el servidor lo responde en
+`/_equantic/runtime.js.map` solo en Development. Los módulos de tu app los mapea tu propio build, como
+describe [Mapas de fuente](#mapas-de-fuente) más abajo.
 
 ## 🛠️ Depurar componentes
 
@@ -446,21 +369,13 @@ dotnet build -v:n
 
 ### La superposición de errores no aparece
 
-**Síntoma**: los errores se registran en la consola pero no hay superposición
+**Síntoma**: una excepción llega a la consola del navegador, pero no se abre ninguna superposición
 
 **Comprobaciones**:
 
-1. ¿Es `window.__EQ_DEV__` true? (Compruébalo en la consola)
-2. ¿Está importada la superposición de errores? (Comprueba que runtime.js la incluye)
-3. ¿Está cargado el CSS de la superposición de errores? (Busca estilos de `#equantic-error-overlay`)
-
-**Forzar que se muestre**:
-
-```javascript
-// Manually trigger overlay
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-errorOverlay.show({ message: "Test error" });
-```
+1. ¿La app corre en Development? La página registra `[eQuantic.UI] Running in DEVELOPMENT mode` en la consola cuando es así.
+2. ¿Es el aviso `ResizeObserver loop` del navegador? La superposición lo ignora a propósito: no es un error de la app ni del SDK.
+3. La pila de llamadas nombra tus módulos pero ninguna línea de C#: construye en Debug, o pon `EQuanticSourceMaps` en `full`.
 
 ## 🎯 Buenas prácticas
 

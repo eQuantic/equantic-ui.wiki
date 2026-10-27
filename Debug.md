@@ -77,133 +77,56 @@ export const logger = {
 
 ## 🚨 Error Overlay
 
-The error overlay provides a full-screen, Next.js-style error UI that appears automatically when runtime errors occur.
+In Development, an exception nothing catches opens a full-screen overlay in the browser, in the only
+language the app was written in: every frame of its call stack is C#, or is named as the SDK's
+(*Since 0.2.0-preview.66*).
 
-### Features
+### What It Shows
 
-- **Automatic Capture**: Catches unhandled errors and promise rejections
-- **C# stack traces** ✨: the overlay is **source-map aware**: it fetches each bundle's `.js.map`,
-  decodes it (`src/dev/source-map.ts` + `src/dev/stack-remapper.ts`), and rewrites the Call Stack as
-  the original **C# frames**, plus a snippet of the failing **C# source** line. Falls back to the JS
-  view if no map is available. (This is what makes the "0 JS knowledge" promise real at debug time:
-  a C# developer sees C#, not transpiled JavaScript.)
-- **Keyboard Support**: Press `Esc` to close
-- **Development Only**: Never appears in production (loaded via a dynamic `import()` in dev)
-- **Clean UX**: Red header, monospace font, scrollable content
+- **The title says what was raised**: an exception nothing caught is an **Unhandled Runtime Error**,
+  and one an asynchronous method raised that nothing awaited says so under the message.
+- **A frame of your app is its C#**: the file and line its module's map leads to, with the C# around
+  the first one as the source context. A module built without a map (a configuration other than
+  Debug, or `EQuanticSourceMaps` set to `none`) is named by its C# type, with no line.
+- **A frame inside the SDK is named as the SDK's**: by the SDK's own C# file and line where the SDK's
+  C# was transpiled into its runtime (`eQuantic.UI.Sheet/Editing/SheetController.cs:412`), and by the
+  runtime's module elsewhere (`eQuantic.UI runtime › shared/lowering`). Those frames are dimmed and
+  tagged `eQuantic.UI`.
+- **A frame of a script the page did not write** (a browser extension, a tag manager) is named by its
+  host and tagged *outside the app*.
+- **No frame is shown as JavaScript**: the call stack appears once its frames are named, and a map that
+  cannot be read leaves a frame named by its owner, never at a position in a script.
 
-### When It Appears
+### When the Fault Is the SDK's
 
-The error overlay automatically displays for:
+When the frame that raised the error is the SDK's, the overlay says so above the call stack:
 
-1. **Unhandled Errors**: Any uncaught exception in JavaScript
-2. **Promise Rejections**: Unhandled async errors
+- With no frame of your app on the stack, the fault is the SDK's, not your app's.
+- With one, the overlay names it (`your code at Pages/Home.cs:12`) as the call to check first: an SDK
+  member handed something it cannot take throws inside the SDK. If that call is right, the fault is
+  the SDK's.
 
-```javascript
-// These will trigger the error overlay in dev mode
-throw new Error("Something went wrong");
+Either way it offers **Copy report** and **Open an issue**. The report holds the message, the SDK's
+version, the page's path (without its query), the browser and every frame as the overlay names it:
+paste it into the issue.
 
-Promise.reject("Async error");
+### When It Opens
 
-await fetch("/api/data"); // If fetch fails and not caught
-```
+- In Development alone (`ASPNETCORE_ENVIRONMENT=Development`): a page served in any other environment
+  never installs it.
+- For an exception nothing caught, and for one an asynchronous method raised that nothing awaited.
+- Not for the browser's `ResizeObserver loop completed with undelivered notifications` notice, which a
+  window resize can raise and which is no fault of the app or the SDK.
 
-### Error Overlay UI
+`Esc` or **Dismiss** closes it, and the next error opens it again.
 
-```
-┌─────────────────────────────────────────────┐
-│ ⚠️ Build Error                    Close (Esc)│
-├─────────────────────────────────────────────┤
-│                                             │
-│ Error message here                          │
-│                                             │
-│ ┌─────────────────────────────────────────┐ │
-│ │ Stack trace:                            │ │
-│ │   at MyComponent.render (page.js:42)    │ │
-│ │   at Reconciler.patch (reconciler.js:12)│ │
-│ │   ...                                   │ │
-│ └─────────────────────────────────────────┘ │
-│                                             │
-├─────────────────────────────────────────────┤
-│ This error overlay only appears in          │
-│ development. Fix the error to continue.     │
-└─────────────────────────────────────────────┘
-```
+### What Makes It Possible
 
-### Manual Error Display
-
-You can manually show errors in the overlay:
-
-```typescript
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-
-if (window.__EQ_DEV__) {
-  errorOverlay.show({
-    message: "Custom error message",
-    stack: error.stack,
-    componentStack: "Component hierarchy...",
-  });
-}
-```
-
-### Clearing the Overlay
-
-```typescript
-// Programmatically clear
-errorOverlay.clear();
-
-// User actions
-// - Press Esc key
-// - Click "Close" button
-```
-
-### Implementation
-
-The error overlay is implemented in `src/eQuantic.UI.Runtime/src/dev/error-overlay.ts`:
-
-```typescript
-class ErrorOverlay {
-  private overlay: HTMLDivElement | null = null;
-  private errors: ErrorInfo[] = [];
-
-  show(error: ErrorInfo) {
-    if (!window.__EQ_DEV__) return; // Dev only
-
-    this.errors.push(error);
-    this.render();
-  }
-
-  clear() {
-    this.errors = [];
-    if (this.overlay) {
-      this.overlay.remove();
-      this.overlay = null;
-    }
-  }
-
-  private render() {
-    // Creates full-screen overlay with error details
-  }
-}
-
-export const errorOverlay = new ErrorOverlay();
-
-// Auto-capture errors
-if (window.__EQ_DEV__) {
-  window.addEventListener("error", (event) => {
-    errorOverlay.show({
-      message: event.message,
-      stack: event.error?.stack,
-    });
-  });
-
-  window.addEventListener("unhandledrejection", (event) => {
-    errorOverlay.show({
-      message: `Unhandled Promise Rejection: ${event.reason}`,
-      stack: event.reason?.stack,
-    });
-  });
-}
-```
+The SDK's runtime carries a map of its own, written when the runtime is bundled: what the SDK
+transpiled from its C# leads to that C#, and the rest to the runtime's module. It names the SDK's files
+by their place in the SDK's source tree, carries none of their text, and the server answers it at
+`/_equantic/runtime.js.map` in Development alone. Your app's modules are mapped by your own build, as
+[Source Maps](#source-maps) below describes.
 
 ## 🛠️ Debugging Components
 
@@ -441,21 +364,13 @@ dotnet build -v:n
 
 ### Error Overlay Not Appearing
 
-**Symptom**: Errors logged to console but no overlay
+**Symptom**: an exception reaches the browser's console, but no overlay opens
 
 **Checks**:
 
-1. Is `window.__EQ_DEV__` true? (Check in console)
-2. Is error overlay imported? (Check runtime.js includes it)
-3. Is error overlay CSS loaded? (Check for `#equantic-error-overlay` styles)
-
-**Force Show**:
-
-```javascript
-// Manually trigger overlay
-import { errorOverlay } from "@equantic/ui-runtime/dev";
-errorOverlay.show({ message: "Test error" });
-```
+1. Is the app running in Development? The page logs `[eQuantic.UI] Running in DEVELOPMENT mode` to the console when it is.
+2. Is it the browser's `ResizeObserver loop` notice? The overlay ignores it on purpose: it is no error of the app or the SDK.
+3. The call stack names your modules but no C# lines: build in Debug, or set `EQuanticSourceMaps` to `full`.
 
 ## 🎯 Best Practices
 

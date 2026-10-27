@@ -246,7 +246,7 @@ public interface ICodeCompletionProvider
 public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
 public interface ICodeSignatureProvider { Task<CodeSignatureHelp?> SignatureHelpAsync(…); }
-public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
+public interface ICodeFoldProvider    { Task<IReadOnlyList<CodeFold>> FoldsAsync(…); }
 ```
 
 Asynchronous because the answer usually crosses a process boundary, and an editor that blocks on it
@@ -812,6 +812,60 @@ Fenced, on purpose: VS Code's peek, an editor embedded between the lines, where 
 editor itself; the definition's source in a hover while `⌘` is held; opening to the side (`⌘⌥` and a click);
 and a history across documents, which an IDE that holds several owns.
 
+## Folding
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
+
+A chevron beside the line numbers marks every line a region starts on, pointing down while it is open and
+right while it is folded, and a press on it folds or unfolds the region. A folded header keeps its line and
+shows `⋯` after its text, a press on which unfolds it, and the lines under it take no row: the caret steps
+over them, as VS Code's does. `CodeEditorController.Folding` (`CodeFolding`) holds it, driven by keys and
+methods in a test with no screen.
+
+| | Apple | Windows and Linux |
+|---|---|---|
+| Fold the region the caret is in | `⌥⌘[` | `Ctrl+Shift+[` |
+| Unfold it | `⌥⌘]` | `Ctrl+Shift+]` |
+| Fold it and every region inside it | `⌘K ⌘[` | `Ctrl+K Ctrl+[` |
+| Unfold it and every region inside it | `⌘K ⌘]` | `Ctrl+K Ctrl+]` |
+| Fold or unfold it | `⌘K ⌘L` | `Ctrl+K Ctrl+L` |
+| Fold every region | `⌘K ⌘0` | `Ctrl+K Ctrl+0` |
+| Unfold every region | `⌘K ⌘J` | `Ctrl+K Ctrl+J` |
+
+With no region to act on, a key claims nothing, and reaches whatever else binds it.
+
+- **A fold never hides what is worked on.** An edit that changes a hidden line unfolds the region, and so does
+  a caret put on one: a jump, a find, a line or a symbol gone to. A fold that hides a caret puts it at the end
+  of the header, and an answer never folds a region over one. A copy or a cut across a fold takes the lines it
+  hides, which are the document's.
+- **The regions follow the text.** Between answers they are carried through every edit, a folded one staying
+  folded, and a region whose header line is removed goes with it. When the next answer comes, a region starting on
+  a line that was folded is folded still, as VS Code keeps its folds by their start line.
+
+The regions come from `ICodeFoldProvider`, shaped after LSP's `textDocument/foldingRange`, asked once
+the text has rested (`Folding.Delay`, 200 ms). With none, `IndentationFoldProvider` answers, so every
+language folds, the ones nobody wrote a parser for included:
+
+```csharp
+public sealed class Regions : ICodeFoldProvider
+{
+    public Task<IReadOnlyList<CodeFold>> FoldsAsync(CodeDocument document, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeFold>>([new CodeFold(4, 12) { Placeholder = "{ … }" }]);
+}
+
+new CodeEditor(source, "csharp") { FoldProviders = [_regions] };   // kept in a field, as every provider is
+```
+
+Every provider is asked at once, and their answers are joined as VS Code joins them: one region for each start
+line, the one reaching furthest, a region that crosses another dropped, and an answer that comes after the
+text changed again dropped, as is one in which a provider failed, so a language server that timed out once
+opens nothing that was folded. `Placeholder` is LSP's `collapsedText`, drawn instead of `⋯`.
+
+Fenced, on purpose: folding by kind (every comment, every `#region`) and by level (`⌘K ⌘1` to `⌘7`), and
+folding all but the region the caret is in, VS Code's later additions; folds remembered across documents,
+which the app that holds the documents owns; and chevrons shown only while the pointer is over the gutter,
+VS Code's default, since the vocabulary has no hover that reaches a column's children.
+
 ---
 
 ## `CodeBlock`: the read-only surface
@@ -1365,11 +1419,13 @@ behaviour the native host asserts is exercised on the web path too.
 | Signature help: the panel over a call, its overloads, the argument the caret is on (`CodeSignatureHelpSession`) | ✅ since 0.2.0-preview.66 |
 | Line operations: move, copy, delete, join, sort, a new line above and below | ✅ since 0.2.0-preview.66 |
 | Going to a line and a symbol, and the jump list (`CodeGoTo`, `CodeJumpList`) | ✅ since 0.2.0-preview.66 |
+| Definitions and references: F12, ⌘F12, ⇧F12, ⌘ and a click, F4 (`CodeDefinitions`) | ✅ since 0.2.0-preview.66 |
+| Folding: the chevrons, the `⋯`, seven keys, a fold that never hides what is worked on (`CodeFolding`) | ✅ since 0.2.0-preview.66 |
 
 The model, the surface and the finishing behaviours are covered in `eQuantic.UI.Native.Engine.Tests`
 (`CodeModelTests`, `CodeEditorControllerTests`, `CodeEditorSurfaceTests`, `CodeEditorFinishTests`,
 `CodeViewModelTests`, `CodeEditorComponentTests`, `CodeEditorPerfTests`, `CodeDiagnosticsTests`,
-`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`), and the width table on
+`CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), and the width table on
 both sides in `CellWidthOracleTests`.
 Every behaviour above is asserted there, which is also the best place to read what the editor
 promises.

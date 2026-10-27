@@ -260,7 +260,7 @@ public interface ICodeCompletionProvider
 public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
 public interface ICodeSignatureProvider { Task<CodeSignatureHelp?> SignatureHelpAsync(…); }
-public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
+public interface ICodeFoldProvider    { Task<IReadOnlyList<CodeFold>> FoldsAsync(…); }
 ```
 
 Asynchron, weil die Antwort gewöhnlich eine Prozessgrenze überquert, und ein Editor, der darauf
@@ -868,6 +868,65 @@ Editor selbst eine Vorschau zeigt; der Code der Definition in einer Karte, solan
 Öffnen daneben (`⌘⌥` und ein Klick); und ein Verlauf über Dokumente hinweg, der einer IDE gehört, die mehrere
 hält.
 
+## Code falten
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
+
+Ein Pfeil neben den Zeilennummern markiert jede Zeile, auf der eine Region beginnt, nach unten zeigend,
+solange sie offen ist, und nach rechts, solange sie gefaltet ist, und ein Druck darauf faltet die Region oder
+entfaltet sie. Ein gefalteter Kopf behält seine Zeile und zeigt `⋯` nach seinem Text, das die Region auf
+einen Druck entfaltet, und die Zeilen darunter belegen keine Reihe: das Caret steigt über sie hinweg, wie in
+VS Code. `CodeEditorController.Folding` (`CodeFolding`) hält es, gesteuert durch Tasten und Methoden in einem
+Test ohne Bildschirm.
+
+| | Apple | Windows und Linux |
+|---|---|---|
+| Die Region falten, in der das Caret steht | `⌥⌘[` | `Ctrl+Shift+[` |
+| Sie entfalten | `⌥⌘]` | `Ctrl+Shift+]` |
+| Sie und jede Region in ihr falten | `⌘K ⌘[` | `Ctrl+K Ctrl+[` |
+| Sie und jede Region in ihr entfalten | `⌘K ⌘]` | `Ctrl+K Ctrl+]` |
+| Sie falten oder entfalten | `⌘K ⌘L` | `Ctrl+K Ctrl+L` |
+| Jede Region falten | `⌘K ⌘0` | `Ctrl+K Ctrl+0` |
+| Jede Region entfalten | `⌘K ⌘J` | `Ctrl+K Ctrl+J` |
+
+Ohne Region, auf die sie wirken kann, beansprucht eine Taste nichts und erreicht, was sie sonst bindet.
+
+- **Eine Faltung verbirgt nie, woran gearbeitet wird.** Eine Bearbeitung, die eine verborgene Zeile ändert,
+  entfaltet die Region, und ebenso ein Caret, das auf eine gesetzt wird: ein Sprung, eine Suche, eine Zeile
+  oder ein Symbol, zu dem gegangen wurde. Eine Faltung, die ein Caret verbirgt, setzt es ans Ende des Kopfes,
+  und eine Antwort faltet nie eine Region über einem. Kopieren oder Ausschneiden über eine Faltung hinweg
+  nimmt die Zeilen mit, die sie verbirgt, denn sie gehören dem Dokument.
+- **Die Regionen folgen dem Text.** Zwischen zwei Antworten werden sie durch jede Bearbeitung getragen, eine
+  gefaltete bleibt gefaltet, und eine Region, deren Kopfzeile geht, geht mit ihr. Wenn die nächste Antwort
+  kommt, bleibt eine Region, die auf einer gefalteten Zeile beginnt, gefaltet, wie VS Code seine Faltungen
+  nach ihrer Startzeile hält.
+
+Die Regionen kommen von `ICodeFoldProvider`, nach LSPs `textDocument/foldingRange` geformt und gefragt,
+sobald der Text ruht (`Folding.Delay`, 200 ms). Ohne einen antwortet `IndentationFoldProvider`, also faltet
+jede Sprache, auch die, für die niemand einen Parser geschrieben hat:
+
+```csharp
+public sealed class Regions : ICodeFoldProvider
+{
+    public Task<IReadOnlyList<CodeFold>> FoldsAsync(CodeDocument document, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeFold>>([new CodeFold(4, 12) { Placeholder = "{ … }" }]);
+}
+
+new CodeEditor(source, "csharp") { FoldProviders = [_regions] };   // in einem Feld gehalten, wie jeder Anbieter
+```
+
+Jeder Anbieter wird auf einmal gefragt, und ihre Antworten werden zusammengeführt, wie VS Code sie
+zusammenführt: eine Region je Startzeile, die am weitesten reichende, eine Region, die eine andere kreuzt,
+verworfen, und eine Antwort, die kommt, nachdem sich der Text erneut geändert hat, verworfen, ebenso eine, in
+der ein Anbieter scheiterte, damit ein Language Server, der einmal zu lange brauchte, nichts Gefaltetes
+öffnet. `Placeholder` ist LSPs `collapsedText`, statt `⋯` gezeichnet.
+
+Ausgeklammert, mit Absicht: Falten nach Art (jeder Kommentar, jede `#region`) und nach Ebene (`⌘K ⌘1`
+bis `⌘7`) und alles falten außer der Region des Carets, spätere Zusätze von VS Code; Faltungen, die über
+Dokumente hinweg gemerkt werden, die der App gehören, die die Dokumente hält; und Pfeile, die nur gezeigt
+werden, solange der Zeiger über der Randspalte ist, der Standard von VS Code, da das Vokabular kein Hover
+hat, das die Kinder einer Spalte erreicht.
+
 ---
 
 ## `CodeBlock`: die schreibgeschützte Oberfläche
@@ -1455,11 +1514,13 @@ Web-Pfad ausgeübt.
 | Signaturhilfe: das Feld über einem Aufruf, seine Überladungen, das Argument, auf dem das Caret steht (`CodeSignatureHelpSession`) | ✅ seit 0.2.0-preview.66 |
 | Zeilenoperationen: verschieben, kopieren, löschen, verbinden, sortieren, eine neue Zeile darüber und darunter | ✅ seit 0.2.0-preview.66 |
 | Zu einer Zeile und einem Symbol gehen, und die Sprungliste (`CodeGoTo`, `CodeJumpList`) | ✅ seit 0.2.0-preview.66 |
+| Definitionen und Verweise: F12, ⌘F12, ⇧F12, ⌘ und ein Klick, F4 (`CodeDefinitions`) | ✅ seit 0.2.0-preview.66 |
+| Code falten: die Pfeile, das `⋯`, sieben Tasten, eine Faltung, die nie verbirgt, woran gearbeitet wird (`CodeFolding`) | ✅ seit 0.2.0-preview.66 |
 
 Das Modell, die Oberfläche und die abschließenden Verhalten sind in
 `eQuantic.UI.Native.Engine.Tests` abgedeckt (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), und die Breitentabelle auf beiden Seiten in `CellWidthOracleTests`.
 Jedes Verhalten von oben wird dort behauptet, und das ist auch der beste Ort, um zu lesen, was der
 Editor verspricht.
 

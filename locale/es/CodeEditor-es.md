@@ -252,7 +252,7 @@ public interface ICodeCompletionProvider
 public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
 public interface ICodeSignatureProvider { Task<CodeSignatureHelp?> SignatureHelpAsync(…); }
-public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
+public interface ICodeFoldProvider    { Task<IReadOnlyList<CodeFold>> FoldsAsync(…); }
 ```
 
 Asíncronos porque la respuesta normalmente cruza una frontera de proceso, y un editor que se bloquea
@@ -840,6 +840,65 @@ Fuera, a propósito: el peek de VS Code, un editor incrustado entre las líneas,
 el propio editor; el código de la definición en una tarjeta mientras se mantiene `⌘`; abrir al lado (`⌘⌥` y un
 clic); y un historial entre documentos, que es de un IDE que guarda varios.
 
+## Plegar el código
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
+
+Una flecha junto a los números marca cada línea donde empieza una región, apuntando hacia abajo mientras
+está abierta y hacia la derecha mientras está plegada, y un toque en ella pliega o despliega la región. Una
+cabecera plegada conserva su línea y muestra `⋯` después de su texto, que despliega la región al tocarlo, y
+las líneas debajo de ella no ocupan ninguna fila: el caret pasa por encima de ellas, como en VS Code. Lo
+guarda `CodeEditorController.Folding` (`CodeFolding`), conducido por teclas y métodos en una prueba sin
+pantalla.
+
+| | Apple | Windows y Linux |
+|---|---|---|
+| Plegar la región donde está el caret | `⌥⌘[` | `Ctrl+Shift+[` |
+| Desplegarla | `⌥⌘]` | `Ctrl+Shift+]` |
+| Plegarla y todas las regiones dentro de ella | `⌘K ⌘[` | `Ctrl+K Ctrl+[` |
+| Desplegarla y todas las regiones dentro de ella | `⌘K ⌘]` | `Ctrl+K Ctrl+]` |
+| Plegarla o desplegarla | `⌘K ⌘L` | `Ctrl+K Ctrl+L` |
+| Plegar todas las regiones | `⌘K ⌘0` | `Ctrl+K Ctrl+0` |
+| Desplegar todas las regiones | `⌘K ⌘J` | `Ctrl+K Ctrl+J` |
+
+Sin región sobre la que actuar, la tecla no reclama nada, y llega a quien más la asocie.
+
+- **Un pliegue nunca esconde aquello en que se trabaja.** Una edición que cambia una línea escondida despliega
+  la región, y lo mismo hace un caret puesto en una de ellas: un salto, una búsqueda, una línea o un símbolo
+  al que se fue. Un pliegue que esconde un caret lo pone al final de la cabecera, y una respuesta nunca pliega
+  una región encima de uno. Copiar o cortar a través de un pliegue se lleva las líneas que esconde, que son
+  del documento.
+- **Las regiones siguen al texto.** Entre una respuesta y otra se llevan a través de cada edición, una plegada
+  sigue plegada, y una región cuya línea de cabecera desaparece se va con ella. Cuando llega la respuesta
+  siguiente, una región que empieza en una línea que estaba plegada sigue plegada, como VS Code guarda sus
+  pliegues por la línea de inicio.
+
+Las regiones vienen de `ICodeFoldProvider`, modelado según `textDocument/foldingRange` de LSP, consultado
+cuando el texto reposa (`Folding.Delay`, 200 ms). Sin ninguno, responde `IndentationFoldProvider`, así que
+todo lenguaje se pliega, incluso aquellos para los que nadie escribió un parser:
+
+```csharp
+public sealed class Regions : ICodeFoldProvider
+{
+    public Task<IReadOnlyList<CodeFold>> FoldsAsync(CodeDocument document, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeFold>>([new CodeFold(4, 12) { Placeholder = "{ … }" }]);
+}
+
+new CodeEditor(source, "csharp") { FoldProviders = [_regions] };   // guardado en un campo, como todo proveedor
+```
+
+Todos los proveedores se consultan a la vez, y sus respuestas se juntan como las junta VS Code: una región por
+línea de inicio, la que llega más lejos, una región que cruza otra descartada, y una respuesta que llega
+después de que el texto cambió otra vez descartada, como una en la que un proveedor falló, para que un
+servidor de lenguaje que tardó una vez no abra nada de lo plegado. `Placeholder` es el `collapsedText` de LSP,
+dibujado en lugar de `⋯`.
+
+Fuera, a propósito: plegar por tipo (todo comentario, toda `#region`) y por nivel (`⌘K ⌘1` a `⌘7`), y
+plegar todo menos la región del caret, añadidos posteriores de VS Code; pliegues recordados entre
+documentos, que son de la app que guarda los documentos; y flechas mostradas solo mientras el puntero está
+sobre el margen, el valor por defecto de VS Code, ya que el vocabulario no tiene un hover que alcance a los
+hijos de una columna.
+
 ---
 
 ## `CodeBlock`: la superficie de solo lectura
@@ -1418,11 +1477,13 @@ modificador, un evento de input, un pointerdown con coordenadas de cliente. Es l
 | Ayuda de firma: el panel sobre una llamada, sus sobrecargas, el argumento en el que está el caret (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.66 |
 | Operaciones de línea: mover, copiar, borrar, unir, ordenar, una línea nueva encima y debajo | ✅ desde 0.2.0-preview.66 |
 | Ir a una línea y a un símbolo, y la lista de saltos (`CodeGoTo`, `CodeJumpList`) | ✅ desde 0.2.0-preview.66 |
+| Definiciones y referencias: F12, ⌘F12, ⇧F12, ⌘ y un clic, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
+| Plegar el código: las flechas, el `⋯`, siete teclas, un pliegue que nunca esconde aquello en que se trabaja (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
 
 El modelo, la superficie y los comportamientos de acabado están cubiertos en
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), y la tabla de anchos en los dos lados en `CellWidthOracleTests`.
 Todo comportamiento de arriba se afirma ahí, que es además el mejor lugar para leer qué promete el
 editor.
 

@@ -248,7 +248,7 @@ public interface ICodeCompletionProvider
 public interface ICodeDiagnosticProvider { Task<IReadOnlyList<CodeDiagnostic>> DiagnoseAsync(…); }
 public interface ICodeHoverProvider   { Task<CodeHover?> HoverAsync(…); }
 public interface ICodeSignatureProvider { Task<CodeSignatureHelp?> SignatureHelpAsync(…); }
-public interface ICodeFoldProvider    { IReadOnlyList<CodeFold> FoldsFor(CodeDocument document); }
+public interface ICodeFoldProvider    { Task<IReadOnlyList<CodeFold>> FoldsAsync(…); }
 ```
 
 Assíncronos porque a resposta normalmente cruza uma fronteira de processo, e um editor que bloqueia
@@ -827,6 +827,62 @@ Fora, de propósito: o peek do VS Code, um editor embutido entre as linhas, onde
 próprio editor; o código da definição num cartão enquanto o `⌘` está pressionado; abrir ao lado (`⌘⌥` e um
 clique); e um histórico entre documentos, que é de um IDE que guarda vários.
 
+## Dobrar o código
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class CodeFolding" src="src/eQuantic.UI.Code" -->
+
+Uma seta ao lado dos números marca cada linha onde uma região começa, apontando para baixo enquanto ela
+está aberta e para a direita enquanto está dobrada, e um toque nela dobra ou desdobra a região. Um cabeçalho
+dobrado mantém a sua linha e mostra `⋯` depois do texto, que desdobra a região quando tocado, e as linhas
+debaixo dele não ocupam linha nenhuma: o cursor passa por cima delas, como no VS Code. Quem guarda isso é o
+`CodeEditorController.Folding` (`CodeFolding`), conduzido por teclas e métodos num teste sem tela.
+
+| | Apple | Windows e Linux |
+|---|---|---|
+| Dobrar a região onde o cursor está | `⌥⌘[` | `Ctrl+Shift+[` |
+| Desdobrá-la | `⌥⌘]` | `Ctrl+Shift+]` |
+| Dobrá-la e todas as regiões dentro dela | `⌘K ⌘[` | `Ctrl+K Ctrl+[` |
+| Desdobrá-la e todas as regiões dentro dela | `⌘K ⌘]` | `Ctrl+K Ctrl+]` |
+| Dobrá-la ou desdobrá-la | `⌘K ⌘L` | `Ctrl+K Ctrl+L` |
+| Dobrar todas as regiões | `⌘K ⌘0` | `Ctrl+K Ctrl+0` |
+| Desdobrar todas as regiões | `⌘K ⌘J` | `Ctrl+K Ctrl+J` |
+
+Sem região sobre a qual agir, a tecla não reivindica nada, e chega a quem mais a associa.
+
+- **Uma dobra nunca esconde aquilo em que se trabalha.** Uma edição que muda uma linha escondida desdobra a
+  região, e o mesmo faz um cursor posto numa delas: um salto, uma busca, uma linha ou um símbolo aonde se foi.
+  Uma dobra que esconde um cursor o põe no fim do cabeçalho, e uma resposta nunca dobra uma região por cima de
+  um. Copiar ou recortar através de uma dobra leva as linhas que ela esconde, que são do documento.
+- **As regiões acompanham o texto.** Entre uma resposta e outra elas são carregadas por cada edição, uma
+  dobrada continuando dobrada, e uma região cuja linha de cabeçalho some vai embora com ela. Quando chega a
+  resposta seguinte, uma região que começa numa linha que estava dobrada continua dobrada, como o VS Code
+  guarda as dobras pela linha de início.
+
+As regiões vêm de `ICodeFoldProvider`, moldado no `textDocument/foldingRange` do LSP, consultado quando o
+texto descansa (`Folding.Delay`, 200 ms). Sem nenhum, responde o `IndentationFoldProvider`, então toda
+linguagem dobra, inclusive aquelas para as quais ninguém escreveu um parser:
+
+```csharp
+public sealed class Regions : ICodeFoldProvider
+{
+    public Task<IReadOnlyList<CodeFold>> FoldsAsync(CodeDocument document, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<CodeFold>>([new CodeFold(4, 12) { Placeholder = "{ … }" }]);
+}
+
+new CodeEditor(source, "csharp") { FoldProviders = [_regions] };   // guardado num campo, como todo provedor
+```
+
+Todos os provedores são consultados de uma vez, e as respostas são juntadas como o VS Code as junta: uma
+região por linha de início, a que vai mais longe, uma região que cruza outra descartada, e uma resposta que
+chega depois de o texto mudar de novo descartada, assim como uma em que um provedor falhou, para que um
+servidor de linguagem que demorou uma vez não abra nada que estava dobrado. `Placeholder` é o `collapsedText`
+do LSP, desenhado no lugar do `⋯`.
+
+Fora, de propósito: dobrar por tipo (todo comentário, toda `#region`) e por nível (`⌘K ⌘1` a `⌘7`), e
+dobrar tudo menos a região do cursor, acréscimos posteriores do VS Code; dobras lembradas entre documentos,
+que são do app que guarda os documentos; e setas mostradas só enquanto o ponteiro está sobre a calha, o
+padrão do VS Code, já que o vocabulário não tem um hover que alcance os filhos de uma coluna.
+
 ---
 
 ## `CodeBlock`: a superfície somente leitura
@@ -1391,11 +1447,13 @@ editor: todo comportamento que o host nativo afirma é exercitado no caminho web
 | Ajuda de assinatura: o painel sobre uma chamada, as sobrecargas, o argumento em que o cursor está (`CodeSignatureHelpSession`) | ✅ desde 0.2.0-preview.66 |
 | Operações de linha: mover, copiar, apagar, juntar, ordenar, uma linha nova acima e abaixo | ✅ desde 0.2.0-preview.66 |
 | Ir para uma linha e um símbolo, e a lista de saltos (`CodeGoTo`, `CodeJumpList`) | ✅ desde 0.2.0-preview.66 |
+| Definições e referências: F12, ⌘F12, ⇧F12, ⌘ e um clique, F4 (`CodeDefinitions`) | ✅ desde 0.2.0-preview.66 |
+| Dobrar o código: as setas, o `⋯`, sete teclas, uma dobra que nunca esconde aquilo em que se trabalha (`CodeFolding`) | ✅ desde 0.2.0-preview.66 |
 
 O modelo, a superfície e os comportamentos de acabamento estão cobertos em
 `eQuantic.UI.Native.Engine.Tests` (`CodeModelTests`, `CodeEditorControllerTests`,
 `CodeEditorSurfaceTests`, `CodeEditorFinishTests`, `CodeViewModelTests`, `CodeEditorComponentTests`,
-`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
+`CodeEditorPerfTests`, `CodeDiagnosticsTests`, `CodeHoverTests`, `CodeEditorProblemsTests`, `CodeSignatureHelpTests`, `CodeEditorSignatureTests`, `CodeKeymapBehaviourTests`, `CodeKeymapTableTests`, `CodeEditorKeyBindingsTests`, `CodeLinesTests`, `CodeNavigationTests`, `CodeGoToViewTests`, `CodeFoldingTests`), e a tabela de larguras nos dois lados em `CellWidthOracleTests`. Todo
 comportamento acima é afirmado lá, que também é o melhor lugar para ler o que o editor promete.
 
 ---

@@ -134,8 +134,8 @@ son parent lui donne est ramenée à cette place, sur les deux cibles.
 
 Par défaut le viewport est un groupe nommé par `label`, au-dessus des cellules qu'il tient. Avec `role`
 il se lit comme un tableau ou une grille de lignes : chaque ligne des cellules qu'il tient est une ligne,
-chaque cellule dit ce qu'elle est (`cellRole` : une cellule, l'en-tête de sa colonne ou de sa ligne, ou
-rien qu'un lecteur atteigne, comme le coin entre les en-têtes) avec sa ligne et sa colonne dans la grille
+chaque cellule dit ce qu'elle est (`cellRole` : une cellule, ou l'en-tête de sa colonne ou de sa ligne, le coin entre les
+en-têtes étant l'un d'eux ; une cellule que le builder laisse vide se lit comme vide) avec sa ligne et sa colonne dans la grille
 entière et les lignes et colonnes qu'elle couvre, et le tableau dit combien de lignes et de colonnes la grille entière compte, si bien qu'un
 lecteur sait où il est dans un million de lignes dont quarante sont construites. Dans une grille,
 `selected` dit quelles cellules sont dans la sélection et `current` celle sur laquelle agit la prochaine
@@ -155,7 +155,8 @@ var table = TableView(rows, columns, Cell,
 ```
 
 Sur le web un tableau est `role="table"` et une grille `role="grid"`, dont les lignes possèdent leurs
-cellules à travers les bandes épinglées ; sur Photon ce sont `AXTable` et `AXCell` sur macOS, `GridView`
+cellules à travers les bandes épinglées, chaque ligne une cellule à chaque colonne, car un navigateur
+place une cellule par son ordre dans la ligne et non par sa colonne ; sur Photon ce sont `AXTable` et `AXCell` sur macOS, `GridView`
 avec la ligne et la colonne de chaque cellule sur Android, et le trait d'en-tête sur iOS. L'arbre de
 Photon reste plat pour l'instant, donc une cellule suit son tableau au lieu d'être dans sa ligne. Les
 cellules qu'il ne tient pas ne sont pas du tout dans l'arbre, sur aucune des deux cibles. Tab atteint les contrôles des

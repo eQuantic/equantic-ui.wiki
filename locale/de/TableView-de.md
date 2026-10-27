@@ -132,8 +132,8 @@ der Platz, den ihr Elternteil gibt, wird auf diesen Platz begrenzt, auf beiden Z
 
 Standardmäßig ist der Viewport eine durch `label` benannte Gruppe über den Zellen, die er hält. Mit
 `role` wird er als Tabelle oder als Raster aus Zeilen gelesen: Jede Zeile der Zellen, die er hält, ist
-eine Zeile, jede Zelle sagt, was sie ist (`cellRole`: eine Zelle, die Kopfzelle ihrer Spalte oder ihrer
-Zeile, oder nichts, was ein Screenreader erreicht, wie die Ecke zwischen den Kopfzeilen), mit ihrer Zeile
+eine Zeile, jede Zelle sagt, was sie ist (`cellRole`: eine Zelle oder die Kopfzelle ihrer Spalte oder ihrer
+Zeile, wobei die Ecke zwischen den Kopfzeilen eine davon ist; eine Zelle, die der Builder leer lässt, wird als leer gelesen), mit ihrer Zeile
 und Spalte im ganzen Raster und den Zeilen und Spalten, die sie überspannt, und die Tabelle sagt, wie viele Zeilen und Spalten das ganze Raster hat,
 sodass ein Screenreader weiß, wo er in einer Million Zeilen steht, von denen vierzig gebaut sind. In
 einem Raster sagt `selected`, welche Zellen in der Auswahl liegen, und `current`, auf welche die nächste
@@ -153,7 +153,8 @@ var table = TableView(rows, columns, Cell,
 ```
 
 Im Web ist eine Tabelle `role="table"` und ein Raster `role="grid"`, deren Zeilen ihre Zellen über die
-angehefteten Bänder hinweg besitzen; auf Photon sind sie `AXTable` und `AXCell` auf macOS, `GridView` mit
+angehefteten Bänder hinweg besitzen, jede Zeile eine Zelle in jeder Spalte, weil ein Browser eine Zelle
+nach ihrer Reihenfolge in der Zeile einordnet und nicht nach ihrer Spalte; auf Photon sind sie `AXTable` und `AXCell` auf macOS, `GridView` mit
 Zeile und Spalte jeder Zelle auf Android und das Kopfzeilen-Merkmal auf iOS. Der Baum von Photon ist
 vorerst flach, sodass eine Zelle ihrer Tabelle folgt, statt in ihrer Zeile zu liegen. Die Zellen, die er
 nicht hält, sind überhaupt nicht im Baum, auf keinem der beiden Ziele. Tab erreicht die Steuerelemente in

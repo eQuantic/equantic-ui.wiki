@@ -131,8 +131,8 @@ espacio, en los dos destinos.
 
 Por defecto el viewport es un grupo nombrado por `label`, sobre las celdas que contiene. Con `role` se lee
 como una tabla o una cuadrícula de filas: cada fila de las celdas que contiene es una fila, cada celda dice
-lo que es (`cellRole`: una celda, el encabezado de su columna o de su fila, o nada que un lector alcance,
-como la esquina entre los encabezados) con su fila y su columna en la cuadrícula entera y las filas y columnas que abarca, y la tabla dice
+lo que es (`cellRole`: una celda, o el encabezado de su columna o de su fila, la esquina entre los
+encabezados siendo uno de ellos; una celda que el builder deja vacía se lee como vacía) con su fila y su columna en la cuadrícula entera y las filas y columnas que abarca, y la tabla dice
 cuántas filas y columnas tiene la cuadrícula entera, así que un lector sabe dónde está en un millón de
 filas de las que se construyeron cuarenta. En una cuadrícula, `selected` dice qué celdas están en la
 selección y `current` en cuál actúa la próxima tecla.
@@ -151,7 +151,8 @@ var table = TableView(rows, columns, Cell,
 ```
 
 En la web una tabla es `role="table"` y una cuadrícula `role="grid"`, cuyas filas son dueñas de sus
-celdas a través de las bandas fijas; en Photon son `AXTable` y `AXCell` en macOS, `GridView` con la fila
+celdas a través de las bandas fijas, cada fila de una celda en cada columna, porque un navegador sitúa una
+celda por su orden en la fila y no por su columna; en Photon son `AXTable` y `AXCell` en macOS, `GridView` con la fila
 y la columna de cada celda en Android, y el rasgo de encabezado en iOS. El árbol de Photon todavía es
 plano, así que una celda sigue a su tabla en lugar de estar dentro de su fila. Las celdas que no contiene
 no están en el árbol en absoluto, en ninguno de los dos destinos. El Tab alcanza los controles

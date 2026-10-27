@@ -921,6 +921,10 @@ verworfen, und eine Antwort, die kommt, nachdem sich der Text erneut geändert h
 der ein Anbieter scheiterte, damit ein Language Server, der einmal zu lange brauchte, nichts Gefaltetes
 öffnet. `Placeholder` ist LSPs `collapsedText`, statt `⋯` gezeichnet.
 
+`Folding.Enabled = false` schaltet das Falten in einem Editor ab, der jede Zeile selbst zeichnet, wie die
+Eingabe einer Zelle der Tabelle: er hat dann keine Region, fragt nichts, und seine Falttasten beanspruchen
+nichts.
+
 Ausgeklammert, mit Absicht: Falten nach Art (jeder Kommentar, jede `#region`) und nach Ebene (`⌘K ⌘1`
 bis `⌘7`) und alles falten außer der Region des Carets, spätere Zusätze von VS Code; Faltungen, die über
 Dokumente hinweg gemerkt werden, die der App gehören, die die Dokumente hält; und Pfeile, die nur gezeigt

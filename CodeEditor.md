@@ -861,6 +861,9 @@ line, the one reaching furthest, a region that crosses another dropped, and an a
 text changed again dropped, as is one in which a provider failed, so a language server that timed out once
 opens nothing that was folded. `Placeholder` is LSP's `collapsedText`, drawn instead of `⋯`.
 
+`Folding.Enabled = false` turns folding off for an editor that draws every line itself, as a spreadsheet's
+cell entry does: it then has no region, asks nothing, and its fold keys claim nothing.
+
 Fenced, on purpose: folding by kind (every comment, every `#region`) and by level (`⌘K ⌘1` to `⌘7`), and
 folding all but the region the caret is in, VS Code's later additions; folds remembered across documents,
 which the app that holds the documents owns; and chevrons shown only while the pointer is over the gutter,

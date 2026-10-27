@@ -908,6 +908,10 @@ réponse arrivée après que le texte a encore changé écartée, comme une où 
 serveur de langage qui a tardé une fois n'ouvre rien de ce qui était replié. `Placeholder` est le
 `collapsedText` de LSP, dessiné à la place de `⋯`.
 
+`Folding.Enabled = false` coupe le repli dans un éditeur qui dessine lui-même toutes les lignes, comme la
+saisie d'une cellule de la feuille : il n'a plus de région, n'interroge rien, et ses touches de repli ne
+réclament rien.
+
 Écarté, exprès : replier par genre (chaque commentaire, chaque `#region`) et par niveau (`⌘K ⌘1` à
 `⌘7`), et tout replier sauf la région du caret, ajouts ultérieurs de VS Code ; des replis retenus d'un
 document à l'autre, qui appartiennent à l'app qui tient les documents ; et des chevrons montrés seulement

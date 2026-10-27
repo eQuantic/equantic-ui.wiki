@@ -878,6 +878,9 @@ chega depois de o texto mudar de novo descartada, assim como uma em que um prove
 servidor de linguagem que demorou uma vez não abra nada que estava dobrado. `Placeholder` é o `collapsedText`
 do LSP, desenhado no lugar do `⋯`.
 
+`Folding.Enabled = false` desliga a dobra num editor que desenha ele mesmo todas as linhas, como a entrada
+de uma célula da planilha: ele fica sem região, não consulta nada, e as teclas de dobra não reivindicam nada.
+
 Fora, de propósito: dobrar por tipo (todo comentário, toda `#region`) e por nível (`⌘K ⌘1` a `⌘7`), e
 dobrar tudo menos a região do cursor, acréscimos posteriores do VS Code; dobras lembradas entre documentos,
 que são do app que guarda os documentos; e setas mostradas só enquanto o ponteiro está sobre a calha, o

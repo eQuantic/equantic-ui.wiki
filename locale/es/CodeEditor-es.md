@@ -893,6 +893,9 @@ después de que el texto cambió otra vez descartada, como una en la que un prov
 servidor de lenguaje que tardó una vez no abra nada de lo plegado. `Placeholder` es el `collapsedText` de LSP,
 dibujado en lugar de `⋯`.
 
+`Folding.Enabled = false` apaga el plegado en un editor que dibuja él mismo todas las líneas, como la entrada
+de una celda de la hoja: se queda sin región, no consulta nada, y las teclas de plegado no reclaman nada.
+
 Fuera, a propósito: plegar por tipo (todo comentario, toda `#region`) y por nivel (`⌘K ⌘1` a `⌘7`), y
 plegar todo menos la región del caret, añadidos posteriores de VS Code; pliegues recordados entre
 documentos, que son de la app que guarda los documentos; y flechas mostradas solo mientras el puntero está

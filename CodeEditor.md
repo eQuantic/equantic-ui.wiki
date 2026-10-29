@@ -1077,10 +1077,10 @@ viewport lives OUTSIDE `CodeSurface` (the editor builds it), and the surface tra
 ```
 Stack (the layers, always there)
  ├ Box (the slab, clipped)
- │  └ ScrollView (vertical, when the editor is bounded)
- │     └ Row
+ │  └ ScrollView (vertical, when the editor is bounded; fills its viewport)
+ │     └ Row                ← there with or without the gutter, and stretches what it holds
  │        ├ the gutter      ← beside the sideways scroll, inside the vertical one
- │        └ ScrollView (horizontal)
+ │        └ ScrollView (horizontal; fills its viewport)
  │           └ CodeSurface  ← moves with the code, so the marks do
  │              └ CodeBlock ← Standalone = false: bare content, no slab, no viewport
  ├ the corner (the caption)
@@ -1098,7 +1098,7 @@ sideways and the text travels while the caret stays behind; click, and the colum
 nothing had scrolled. Putting the viewport outside makes every one of those sums true by
 construction: there is nothing left to keep in sync.
 
-Two consequences worth stating, because each was a bug:
+Three consequences worth stating, because each was a bug:
 
 - **The content is the VIEWPORT's width, never less than the longest line.** Filling alone is why
   the sideways scroll never scrolled: a scroll view whose content is exactly its own size has
@@ -1108,6 +1108,12 @@ Two consequences worth stating, because each was a bug:
   targets disagree about what filling means inside a sideways scroll view (a page resolves 100%
   against the scroller, Photon measures the content unbounded on the scroll axis), and a reported
   number is the one arithmetic both realizers agree on.
+- **The height is LAYOUT's, never a number.** The width keeps its number because the marks paint
+  across it. A number for the height was wrong twice: the vertical viewport's reported height counted
+  the room under the sideways scrollbar, which the code does not have, and it lagged a frame. Both
+  scroll views fill their viewports (`ScrollView.FillViewport`), and the row stretches the sideways one
+  to the vertical viewport, so the code is as tall as the room under the sideways scrollbar, decided in
+  the layout that sizes the viewport on both targets.
 
 ### The caret comes back into view
 
@@ -1215,6 +1221,17 @@ A bounded editor's code fills its viewport however short the file: a press under
 caret at the end of the document, as in any code editor, and a drag from there selects back to where
 it stops. A diff's fillers after its last line are rows too, and a press on one lands on that line at
 its column, as on any filler. *Since 0.2.0-preview.61*.
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+The code fills its viewport by LAYOUT, from the first frame, and never makes the editor scroll by
+itself: a short file scrolls by nothing, with line numbers or without, wherever a scrollbar takes
+space. It used to be as tall as the height the vertical scroll view reported after a frame, and on the
+web the sideways scroll view's scrollbar stood under that, inside the vertical one: in a browser whose
+scrollbars take 17px, a two-line file with a long line in a pane 300 tall was 317 tall and scrolled by
+17. An editor with no line numbers cut a file longer than its pane at the pane's bottom. Both scroll
+views now fill their viewports (see [One coordinate space](#one-coordinate-space)), so the code is as
+tall as the room under the sideways scrollbar, which a browser leaves out of a scroller's content box.
 
 `Fill` follows the layout rule: in a parent with no bound of its own, a page that scrolls for
 instance, it is as tall as the code, on both targets. Give it a place with a height.

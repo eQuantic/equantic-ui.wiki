@@ -1150,10 +1150,10 @@ Code:
 ```
 Stack (die Schichten, immer da)
  ├ Box (die Platte, beschnitten)
- │  └ ScrollView (vertikal, wenn der Editor begrenzt ist)
- │     └ Row
+ │  └ ScrollView (vertikal, wenn der Editor begrenzt ist; füllt seinen Viewport)
+ │     └ Row                ← da mit oder ohne Randspalte, und streckt, was sie hält
  │        ├ die Randspalte  ← neben dem seitlichen Scrollen, innerhalb des vertikalen
- │        └ ScrollView (horizontal)
+ │        └ ScrollView (horizontal; füllt seinen Viewport)
  │           └ CodeSurface  ← bewegt sich mit dem Code, also die Marken auch
  │              └ CodeBlock ← Standalone = false: nackter Inhalt, keine Platte, kein Viewport
  ├ die Ecke (der Titel)
@@ -1171,7 +1171,7 @@ anderen. Scrolle eine lange Zeile seitlich und der Text reist, während das Care
 klicke, und die Spalte wird gelesen, als wäre nichts gescrollt. Den Viewport nach außen zu legen macht
 jede dieser Summen durch Konstruktion wahr: es bleibt nichts mehr, das synchron zu halten wäre.
 
-Zwei Folgen, die es zu nennen lohnt, weil jede ein Fehler war:
+Drei Folgen, die es zu nennen lohnt, weil jede ein Fehler war:
 
 - **Der Inhalt hat die Breite des VIEWPORTS, nie weniger als die längste Zeile.** Füllen allein ist
   der Grund, warum das seitliche Scrollen nie scrollte: eine Scroll-Ansicht, deren Inhalt genau ihre
@@ -1181,6 +1181,12 @@ Zwei Folgen, die es zu nennen lohnt, weil jede ein Fehler war:
   Ziele sind sich uneinig, was Füllen innerhalb einer seitlichen Scroll-Ansicht bedeutet (eine Seite
   löst 100 % gegen den Scroller auf, Photon misst den Inhalt auf der Scroll-Achse unbegrenzt), und
   eine gemeldete Zahl ist die eine Arithmetik, auf die sich beide Realisierer einigen.
+- **Die Höhe gehört dem LAYOUT, nie einer Zahl.** Die Breite behält ihre Zahl, weil die Markierungen
+  über sie hinweg malen. Eine Zahl für die Höhe lag zweimal falsch: Die gemeldete Höhe des vertikalen
+  Viewports zählte den Raum unter der seitlichen Scrollleiste mit, den der Code nicht hat, und sie kam
+  einen Frame zu spät. Beide Scroll-Ansichten füllen ihren Viewport (`ScrollView.FillViewport`), und die
+  Zeile streckt die seitliche bis zum vertikalen Viewport, also ist der Code so hoch wie der Raum unter
+  der seitlichen Leiste, entschieden im Layout, das den Viewport bemisst, auf beiden Zielen.
 
 ### Das Caret kommt zurück in den Blick
 
@@ -1296,6 +1302,18 @@ der letzten Zeile setzt das Caret an das Ende des Dokuments, wie in jedem Code-E
 von dort wählt zurück bis dorthin, wo es anhält. Die Füller eines Diffs nach seiner letzten Zeile sind
 ebenfalls Zeilen, und ein Druck auf einen landet auf dieser Zeile an ihrer Spalte, wie auf jedem
 Füller. *Seit 0.2.0-preview.61*.
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+Der Code füllt seinen Viewport durch das LAYOUT, ab dem ersten Frame, und lässt den Editor nie von selbst
+scrollen: Eine kurze Datei scrollt um nichts, mit Zeilennummern oder ohne, wo immer eine Scrollleiste
+Platz einnimmt. Er war so hoch wie die Höhe, die die vertikale Scroll-Ansicht nach einem Frame meldete,
+und im Web stand die Leiste der seitlichen Scroll-Ansicht darunter, innerhalb der vertikalen: In einem
+Browser, dessen Leisten 17px einnehmen, war eine Datei aus zwei Zeilen mit einer langen Zeile in einem
+300 hohen Bereich 317 hoch und scrollte um 17. Ein Editor ohne Zeilennummern schnitt eine Datei, die
+länger als sein Bereich war, am unteren Rand des Bereichs ab. Beide Scroll-Ansichten füllen jetzt ihren
+Viewport (siehe [Ein Koordinatenraum](#ein-koordinatenraum)), also ist der Code so hoch wie der Raum unter
+der seitlichen Leiste, den der Browser aus der Inhaltsbox eines Scrollers herauslässt.
 
 `Fill` folgt der Layoutregel: in einem Elternteil ohne eigene Grenze, etwa einer Seite, die scrollt,
 ist es so hoch wie der Code, auf beiden Zielen. Gib ihm einen Platz mit einer Höhe.

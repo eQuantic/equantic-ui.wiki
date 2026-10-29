@@ -1118,10 +1118,10 @@ código:
 ```
 Stack (las capas, siempre ahí)
  ├ Box (la losa, cortada)
- │  └ ScrollView (vertical, cuando el editor está acotado)
- │     └ Row
+ │  └ ScrollView (vertical, cuando el editor está acotado; llena su viewport)
+ │     └ Row                ← está con o sin el margen, y estira lo que sostiene
  │        ├ el margen       ← al lado del scroll lateral, dentro del vertical
- │        └ ScrollView (horizontal)
+ │        └ ScrollView (horizontal; llena su viewport)
  │           └ CodeSurface  ← se mueve con el código, así que las marcas también
  │              └ CodeBlock ← Standalone = false: contenido desnudo, sin losa, sin viewport
  ├ la esquina (el título)
@@ -1139,7 +1139,7 @@ larga de lado y el texto viaja mientras el caret se queda atrás; haz clic, y la
 nada se hubiera desplazado. Poner el viewport fuera hace verdadera toda una de esas sumas por
 construcción: no queda nada que mantener sincronizado.
 
-Dos consecuencias que vale declarar, porque cada una fue un defecto:
+Tres consecuencias que vale declarar, porque cada una fue un defecto:
 
 - **El contenido tiene el ancho del VIEWPORT, nunca menos que la línea más larga.** Llenar solo es por
   lo que el desplazamiento de lado nunca se desplazaba: una vista de scroll cuyo contenido es
@@ -1149,6 +1149,12 @@ Dos consecuencias que vale declarar, porque cada una fue un defecto:
   destinos discrepan sobre qué significa llenar dentro de una vista de scroll lateral (una página
   resuelve 100% contra el desplazador, Photon mide el contenido sin acotar en el eje de scroll), y un
   número reportado es la única aritmética con la que los dos realizadores concuerdan.
+- **La altura es de la MAQUETACIÓN, nunca un número.** El ancho conserva su número porque las marcas
+  pintan de lado a lado sobre él. Un número para la altura falló dos veces: la altura reportada por el
+  viewport vertical contaba el espacio bajo la barra de scroll lateral, que el código no tiene, y llegaba
+  un fotograma tarde. Las dos vistas de scroll llenan sus viewports (`ScrollView.FillViewport`), y la
+  fila estira la lateral hasta el viewport vertical, así que el código es tan alto como el espacio bajo
+  la barra lateral, decidido en la maquetación que dimensiona el viewport, en los dos destinos.
 
 ### El caret vuelve a la vista
 
@@ -1266,6 +1272,19 @@ El código de un editor acotado llena su viewport por corto que sea el archivo: 
 desde ahí selecciona de vuelta hasta donde se detiene. Los rellenos de un diff después de su última
 línea también son filas, y una presión en uno aterriza en esa línea en su columna, como en cualquier
 relleno. *Desde 0.2.0-preview.61*.
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+El código llena su viewport por la MAQUETACIÓN, desde el primer fotograma, y nunca hace que el editor se
+desplace por sí solo: un archivo corto no se desplaza nada, con números de línea o sin ellos, dondequiera
+que una barra de scroll ocupe espacio. Antes era tan alto como la altura que la vista de scroll vertical
+reportaba tras un fotograma, y en la web la barra de la vista de scroll lateral quedaba debajo de eso,
+dentro de la vertical: en un navegador cuyas barras ocupan 17px, un archivo de dos líneas con una línea
+larga en un panel de 300 de alto medía 317 y se desplazaba 17. Un editor sin números de línea cortaba un
+archivo más largo que su panel en el fondo del panel. Las dos vistas de scroll ahora llenan sus
+viewports (ver [Un solo espacio de coordenadas](#un-solo-espacio-de-coordenadas)), así que el código es
+tan alto como el espacio bajo la barra lateral, que el navegador deja fuera de la caja de contenido de
+un desplazador.
 
 `Fill` sigue la regla de la maquetación: en un padre sin cota propia, una página que se desplaza por
 ejemplo, es tan alto como el código, en los dos destinos. Dale un lugar con una altura.

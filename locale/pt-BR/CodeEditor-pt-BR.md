@@ -1097,10 +1097,10 @@ viewport vive FORA do `CodeSurface` (o editor o constrói), e a superfície viaj
 ```
 Stack (as camadas, sempre lá)
  ├ Box (a laje, cortada)
- │  └ ScrollView (vertical, quando o editor é limitado)
- │     └ Row
+ │  └ ScrollView (vertical, quando o editor é limitado; preenche o viewport)
+ │     └ Row                ← existe com ou sem a calha, e estica o que segura
  │        ├ a calha         ← ao lado da rolagem lateral, dentro da vertical
- │        └ ScrollView (horizontal)
+ │        └ ScrollView (horizontal; preenche o viewport)
  │           └ CodeSurface  ← move com o código, então as marcas também
  │              └ CodeBlock ← Standalone = false: conteúdo cru, sem laje, sem viewport
  ├ o canto (a legenda)
@@ -1118,7 +1118,7 @@ viaja enquanto o cursor fica para trás; clique, e a coluna é lida como se nada
 viewport do lado de fora torna cada uma dessas somas verdadeira por construção: não sobra nada para
 manter em sincronia.
 
-Duas consequências que vale declarar, porque cada uma foi um bug:
+Três consequências que vale declarar, porque cada uma foi um bug:
 
 - **O conteúdo tem a largura do VIEWPORT, nunca menos que a linha mais longa.** Só preencher é por que a
   rolagem lateral nunca rolava: uma view de rolagem cujo conteúdo tem exatamente o tamanho dela não tem
@@ -1128,6 +1128,12 @@ Duas consequências que vale declarar, porque cada uma foi um bug:
   discordam sobre o que preencher significa dentro de uma view de rolagem lateral (uma página resolve
   100% contra o rolador, o Photon mede o conteúdo sem limite no eixo da rolagem), e um número reportado é
   a aritmética com que os dois realizadores concordam.
+- **A altura é do LAYOUT, nunca um número.** A largura mantém o número dela porque as marcas pintam de
+  ponta a ponta nela. Um número para a altura errou duas vezes: a altura reportada pelo viewport vertical
+  contava o espaço sob a barra de rolagem lateral, que o código não tem, e chegava um quadro atrasada. As
+  duas views de rolagem preenchem os viewports delas (`ScrollView.FillViewport`), e a fileira estica a
+  lateral até o viewport vertical, então o código é tão alto quanto o espaço sob a barra lateral,
+  decidido no layout que dimensiona o viewport, nos dois alvos.
 
 ### O cursor volta para a vista
 
@@ -1239,6 +1245,18 @@ da última fileira põe o cursor no fim do documento, como em qualquer editor de
 partir dali seleciona de volta até onde ele para. Os preenchimentos de um diff depois da última linha
 também são fileiras, e um toque num deles cai nessa linha, na coluna dele, como em qualquer
 preenchimento. *Desde 0.2.0-preview.61*.
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+O código preenche o viewport pelo LAYOUT, desde o primeiro quadro, e nunca faz o editor rolar sozinho:
+um arquivo curto não rola nada, com números de linha ou sem eles, onde quer que uma barra de rolagem
+ocupe espaço. Ele tinha a altura que a view de rolagem vertical reportava depois de um quadro, e no web a
+barra da view de rolagem lateral ficava embaixo disso, dentro da vertical: num navegador cujas barras
+ocupam 17px, um arquivo de duas linhas com uma linha longa num painel de 300 de altura tinha 317 e rolava
+17. Um editor sem números de linha cortava um arquivo mais longo que o painel no fundo do painel. As duas
+views de rolagem agora preenchem os viewports delas (veja [Um espaço de coordenadas](#um-espaço-de-coordenadas)),
+então o código é tão alto quanto o espaço sob a barra lateral, que o navegador deixa fora da caixa de
+conteúdo de um rolador.
 
 O `Fill` segue a regra do layout: num pai sem limite próprio, uma página que rola por exemplo, ele é tão
 alto quanto o código, nos dois alvos. Dê a ele um lugar com altura.

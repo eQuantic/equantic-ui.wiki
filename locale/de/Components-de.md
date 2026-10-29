@@ -445,7 +445,18 @@ Anwendung):
   hinaus, und der Body scrollt, wie ein Dokument es immer tut.
 - Eine `ScrollView` ohne ausdrückliche `Height` ist im Web standardmäßig `height: 100%`, weil eine
   Scroll-Ansicht das Fenster IST, das ihr Elternteil ihr gibt, nie ihr Inhalt (native Parität: Der
-  Realisierer gibt ihr Layout-Grenzen und beschneidet immer).
+  Realisierer gibt ihr Layout-Grenzen und beschneidet immer). Auf Photon nimmt eine Scroll-Ansicht, die
+  sich auf einer Achse an ihren Inhalt anschmiegt, die ihr Elternteil streckt, die gestreckte Größe an,
+  wie dieses `height: 100%` es tut.
+- Eine `ScrollView` mit `FillViewport` legt ihren Inhalt nie kleiner als ihren Viewport an: Auf ihrer
+  Achse ist der Inhalt mindestens so lang wie der Viewport, welche Länge er auch verlangt, und scrollt
+  nur darüber hinaus; quer dazu nimmt er die Breite des Viewports, es sei denn, er nennt seine eigene.
+  Entschieden wird das im Layout, das den Viewport bemisst, nie zurückgemeldet: Das Web macht den
+  Scroller zu einer Flex-Zeile auf seiner Achse und sein Kind zu einem wachsenden Element, über seiner
+  Inhaltsbox, sodass eine Scrollleiste, die Platz einnimmt, nie als freier Raum zählt, und Photon misst
+  das Kind erneut in der Größe des Viewports. Flutter schreibt dasselbe mit einem `LayoutBuilder` und
+  einem `ConstrainedBox(minHeight:)`. Ein begrenzter `CodeEditor` nutzt es auf seinen beiden
+  Scroll-Ansichten. *Seit 0.2.0-preview.66*.
 - Die Hydration übernimmt die `data-eq-*`-Marker des Frameworks aus dem Client-Baum, weil SSR
   clientseitige Identitäten nicht kennen kann, und die späteren Durchgänge finden ihre Elemente
   daran.

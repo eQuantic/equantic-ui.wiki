@@ -417,7 +417,16 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   scrolls as a document always does.
 - A `ScrollView` without an explicit `Height` defaults to `height: 100%` on web, because a scroll
   view IS the window its parent gives it, never its content (native parity: the realizer hands it
-  layout bounds and clips always).
+  layout bounds and clips always). On Photon a scroll view hugging an axis its parent stretches takes
+  the stretched size, as that `height: 100%` does.
+- A `ScrollView` with `FillViewport` never lays its content out smaller than its viewport: on its axis
+  the content is at least the viewport's length, whatever length it asks for, and scrolls only past
+  it; across, it takes the viewport's breadth unless it states its own. It is decided in the layout
+  that sizes the viewport, never reported back: the web makes the scroller a flex line on its axis and
+  its child a growing item, over its content box, so a scrollbar that takes space is never counted as
+  room, and Photon measures the child again at the viewport's size. Flutter writes the same with a
+  `LayoutBuilder` and a `ConstrainedBox(minHeight:)`. A bounded `CodeEditor` uses it on both of its
+  scroll views. *Since 0.2.0-preview.66*.
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
 

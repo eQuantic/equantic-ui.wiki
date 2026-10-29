@@ -430,9 +430,8 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
   janela que o pai dá a ela, nunca o conteúdo dela (paridade nativa: o realizador entrega a ela os
   limites de layout e corta sempre). No Photon, uma view de rolagem que abraça um eixo que o pai estica
   fica com o tamanho esticado, como esse `height: 100%` fica.
-- Um `ScrollView` com `FillViewport` nunca dispõe o conteúdo menor que o viewport: no eixo dele o conteúdo
-  tem pelo menos o comprimento do viewport, qualquer que seja o comprimento que peça, e só rola além dele;
-  no eixo cruzado, fica com a largura do viewport, a menos que declare a própria. Isso é decidido no
+- Um `ScrollView` com `FillViewport` estica o conteúdo até o viewport nos dois eixos, e o conteúdo só rola
+  onde for mais longo; um tamanho que o conteúdo declare, fixo ou o da janela, fica. Isso é decidido no
   layout que dimensiona o viewport, nunca reportado de volta: o web faz do rolador uma linha flex no eixo
   dele e do filho um item que cresce, sobre a caixa de conteúdo, então uma barra de rolagem que ocupa
   espaço nunca conta como espaço livre, e o Photon mede o filho de novo no tamanho do viewport. O Flutter

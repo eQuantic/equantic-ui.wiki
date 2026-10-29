@@ -448,10 +448,9 @@ d'application) :
   de défilement EST la fenêtre que son parent lui donne, jamais son contenu (parité native : le
   réalisateur lui remet des bornes de layout et rogne toujours). Sur Photon, une vue de défilement qui
   épouse un axe que son parent étire prend la taille étirée, comme ce `height: 100%` la prend.
-- Un `ScrollView` avec `FillViewport` ne dispose jamais son contenu plus petit que son viewport : sur
-  son axe, le contenu fait au moins la longueur du viewport, quelle que soit la longueur qu'il demande,
-  et ne défile qu'au-delà ; en travers, il prend la largeur du viewport sauf s'il déclare la sienne.
-  C'est décidé dans le layout qui dimensionne le viewport, jamais rapporté en retour : le web fait du
+- Un `ScrollView` avec `FillViewport` étire son contenu jusqu'à son viewport sur les deux axes, et le
+  contenu ne défile que là où il est plus long ; une taille que le contenu déclare, fixe ou celle de la
+  fenêtre, tient. C'est décidé dans le layout qui dimensionne le viewport, jamais rapporté en retour : le web fait du
   défileur une ligne flex sur son axe et de son enfant un élément qui grandit, sur sa boîte de contenu,
   si bien qu'une barre de défilement qui prend de la place ne compte jamais comme espace libre, et
   Photon mesure l'enfant à nouveau à la taille du viewport. Flutter écrit la même chose avec un

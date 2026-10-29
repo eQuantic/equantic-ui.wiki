@@ -419,9 +419,9 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   view IS the window its parent gives it, never its content (native parity: the realizer hands it
   layout bounds and clips always). On Photon a scroll view hugging an axis its parent stretches takes
   the stretched size, as that `height: 100%` does.
-- A `ScrollView` with `FillViewport` never lays its content out smaller than its viewport: on its axis
-  the content is at least the viewport's length, whatever length it asks for, and scrolls only past
-  it; across, it takes the viewport's breadth unless it states its own. It is decided in the layout
+- A `ScrollView` with `FillViewport` stretches its content to its viewport on both axes, and the
+  content scrolls only where it is longer; a size the content states, a fixed one or the window's,
+  stands. It is decided in the layout
   that sizes the viewport, never reported back: the web makes the scroller a flex line on its axis and
   its child a growing item, over its content box, so a scrollbar that takes space is never counted as
   room, and Photon measures the child again at the viewport's size. Flutter writes the same with a

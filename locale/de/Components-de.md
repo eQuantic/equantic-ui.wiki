@@ -448,10 +448,9 @@ Anwendung):
   Realisierer gibt ihr Layout-Grenzen und beschneidet immer). Auf Photon nimmt eine Scroll-Ansicht, die
   sich auf einer Achse an ihren Inhalt anschmiegt, die ihr Elternteil streckt, die gestreckte Größe an,
   wie dieses `height: 100%` es tut.
-- Eine `ScrollView` mit `FillViewport` legt ihren Inhalt nie kleiner als ihren Viewport an: Auf ihrer
-  Achse ist der Inhalt mindestens so lang wie der Viewport, welche Länge er auch verlangt, und scrollt
-  nur darüber hinaus; quer dazu nimmt er die Breite des Viewports, es sei denn, er nennt seine eigene.
-  Entschieden wird das im Layout, das den Viewport bemisst, nie zurückgemeldet: Das Web macht den
+- Eine `ScrollView` mit `FillViewport` streckt ihren Inhalt auf beiden Achsen bis zu ihrem Viewport, und
+  der Inhalt scrollt nur dort, wo er länger ist; eine Größe, die der Inhalt nennt, eine feste oder die des
+  Fensters, bleibt. Entschieden wird das im Layout, das den Viewport bemisst, nie zurückgemeldet: Das Web macht den
   Scroller zu einer Flex-Zeile auf seiner Achse und sein Kind zu einem wachsenden Element, über seiner
   Inhaltsbox, sodass eine Scrollleiste, die Platz einnimmt, nie als freier Raum zählt, und Photon misst
   das Kind erneut in der Größe des Viewports. Flutter schreibt dasselbe mit einem `LayoutBuilder` und

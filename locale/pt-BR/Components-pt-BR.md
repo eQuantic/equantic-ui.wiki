@@ -428,7 +428,15 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
   como um documento sempre rola.
 - Um `ScrollView` sem `Height` explícito assume `height: 100%` no web, porque uma view de rolagem É a
   janela que o pai dá a ela, nunca o conteúdo dela (paridade nativa: o realizador entrega a ela os
-  limites de layout e corta sempre).
+  limites de layout e corta sempre). No Photon, uma view de rolagem que abraça um eixo que o pai estica
+  fica com o tamanho esticado, como esse `height: 100%` fica.
+- Um `ScrollView` com `FillViewport` estica o conteúdo até o viewport nos dois eixos, e o conteúdo só rola
+  onde for mais longo; um tamanho que o conteúdo declare, fixo ou o da janela, fica. Isso é decidido no
+  layout que dimensiona o viewport, nunca reportado de volta: o web faz do rolador uma linha flex no eixo
+  dele e do filho um item que cresce, sobre a caixa de conteúdo, então uma barra de rolagem que ocupa
+  espaço nunca conta como espaço livre, e o Photon mede o filho de novo no tamanho do viewport. O Flutter
+  escreve o mesmo com um `LayoutBuilder` e um `ConstrainedBox(minHeight:)`. Um `CodeEditor` limitado usa
+  isso nas duas views de rolagem dele. *Desde 0.2.0-preview.66*.
 - A hidratação adota os marcadores `data-eq-*` do framework a partir da árvore do cliente, porque o SSR
   não pode conhecer identidades do lado do cliente, e as varreduras da passada posterior acham os
   elementos delas por eles.

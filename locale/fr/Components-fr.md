@@ -446,7 +446,16 @@ d'application) :
   et le body défile comme un document le fait toujours.
 - Un `ScrollView` sans `Height` explicite vaut `height: 100%` par défaut sur le web, parce qu'une vue
   de défilement EST la fenêtre que son parent lui donne, jamais son contenu (parité native : le
-  réalisateur lui remet des bornes de layout et rogne toujours).
+  réalisateur lui remet des bornes de layout et rogne toujours). Sur Photon, une vue de défilement qui
+  épouse un axe que son parent étire prend la taille étirée, comme ce `height: 100%` la prend.
+- Un `ScrollView` avec `FillViewport` étire son contenu jusqu'à son viewport sur les deux axes, et le
+  contenu ne défile que là où il est plus long ; une taille que le contenu déclare, fixe ou celle de la
+  fenêtre, tient. C'est décidé dans le layout qui dimensionne le viewport, jamais rapporté en retour : le web fait du
+  défileur une ligne flex sur son axe et de son enfant un élément qui grandit, sur sa boîte de contenu,
+  si bien qu'une barre de défilement qui prend de la place ne compte jamais comme espace libre, et
+  Photon mesure l'enfant à nouveau à la taille du viewport. Flutter écrit la même chose avec un
+  `LayoutBuilder` et un `ConstrainedBox(minHeight:)`. Un `CodeEditor` borné s'en sert sur ses deux vues
+  de défilement. *Depuis 0.2.0-preview.66*.
 - L'hydratation adopte les marqueurs `data-eq-*` du framework depuis l'arbre du client, parce que le
   SSR ne peut pas connaître les identités côté client, et les passes ultérieures retrouvent leurs
   éléments par eux.

@@ -27,7 +27,7 @@ O eQuantic.UI permite declarar dependências de pacotes npm diretamente nos arqu
 ```
 dotnet build
     │
-    ├── 1. ResolveBunPath          ← Extrai o Bun embarcado do pacote NuGet
+    ├── 1. ResolveBunPath          ← Descompacta o Bun embarcado no cache do usuário
     │
     ├── 2. InstallBunPackages      ← NOVO: instala os itens <BunPackage>
     │       ├── Cria obj/eQuantic/npm/package.json

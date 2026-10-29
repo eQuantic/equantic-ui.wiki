@@ -142,7 +142,7 @@ laufen.
 
 **Enthält:**
 
-- Die Bun-Binary, gezippt (`tools/bun/bun-darwin.zip`, `bun-linux.zip` oder `bun.exe.zip`); das SDK entpackt sie beim ersten Build
+- Die Bun-Binary, gezippt (`tools/bun/bun-darwin.zip`, `bun-linux.zip` oder `bun.exe.zip`); das SDK entpackt sie in den Cache des Benutzers, nie in den Ordner des Pakets, also darf der Paket-Cache schreibgeschützt sein
 - Nichts weiter. Die Pakete deklarieren keine Abhängigkeiten
 
 **Warum getrennte Pakete?**

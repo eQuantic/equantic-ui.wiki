@@ -127,7 +127,7 @@ dotnet build
     ↓
 Microsoft.NET.Sdk.Web, die gewöhnliche Pipeline, durch CoreCompile (das C# der Anwendung)
     ↓
-ResolveBunPath        das eingebettete Bun für diese Maschine, einmal aus seinem Paket entpackt
+ResolveBunPath        das eingebettete Bun für diese Maschine, einmal in den Cache des Benutzers entpackt
     ↓
 CompileEQuanticUI     nach CoreCompile, und bevor die Static Web Assets definiert werden
     1. eqc liest die Quellen des Projekts und die mitgelieferten Quellen der Bibliothek
@@ -507,7 +507,7 @@ public class Counter : StatefulComponent
 
   ```text
   eQuantic.UI.Runtime.OsxArm64/          ein Paket je Betriebssystem und Architektur
-  ├── tools/bun/bun-darwin.zip           die Binary, beim ersten Build einmal entpackt
+  ├── tools/bun/bun-darwin.zip           die Binary, in den Cache des Benutzers entpackt, nie neben die Zip
   └── build/                             die Props, die das SDK liest, um sie zu finden
   ```
 - **Eine Style-Engine**: typisierte C#-Styles senken sich im Web zu dedupliziertem atomarem CSS und

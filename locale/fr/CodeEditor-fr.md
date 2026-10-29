@@ -1133,10 +1133,10 @@ viewport vit À L'EXTÉRIEUR de `CodeSurface` (l'éditeur le bâtit), et la surf
 ```
 Stack (les couches, toujours là)
  ├ Box (la dalle, découpée)
- │  └ ScrollView (vertical, quand l'éditeur est borné)
- │     └ Row
+ │  └ ScrollView (vertical, quand l'éditeur est borné ; remplit son viewport)
+ │     └ Row                ← présente avec ou sans la gouttière, et étire ce qu'elle tient
  │        ├ la gouttière    ← à côté du défilement latéral, dans le vertical
- │        └ ScrollView (horizontal)
+ │        └ ScrollView (horizontal ; remplit son viewport)
  │           └ CodeSurface  ← bouge avec le code, donc les marques aussi
  │              └ CodeBlock ← Standalone = false : contenu nu, pas de dalle, pas de viewport
  ├ le coin (le titre)
@@ -1154,7 +1154,7 @@ autre. Faites défiler une longue ligne latéralement et le texte voyage tandis 
 derrière ; cliquez, et la colonne est lue comme si rien n'avait défilé. Mettre le viewport à
 l'extérieur rend chacune de ces sommes vraie par construction : il ne reste rien à garder synchronisé.
 
-Deux conséquences à énoncer, parce que chacune a été un bug :
+Trois conséquences à énoncer, parce que chacune a été un bug :
 
 - **Le contenu fait la largeur du VIEWPORT, jamais moins que la plus longue ligne.** Remplir seul est
   la raison pour laquelle le défilement latéral ne défilait jamais : une vue de défilement dont le
@@ -1164,6 +1164,13 @@ Deux conséquences à énoncer, parce que chacune a été un bug :
   deux cibles sont en désaccord sur ce que remplir veut dire dans une vue de défilement latérale (une
   page résout 100 % contre le défileur, Photon mesure le contenu sans borne sur l'axe de défilement),
   et un nombre rapporté est la seule arithmétique sur laquelle les deux réalisateurs s'accordent.
+- **La hauteur appartient à la MISE EN PAGE, jamais à un nombre.** La largeur garde son nombre parce
+  que les marques peignent d'un bord à l'autre sur elle. Un nombre pour la hauteur s'est trompé deux
+  fois : la hauteur rapportée par le viewport vertical comptait l'espace sous la barre de défilement
+  latérale, que le code n'a pas, et elle arrivait une image en retard. Les deux vues de défilement
+  remplissent leur viewport (`ScrollView.FillViewport`), et la rangée étire la latérale jusqu'au viewport
+  vertical, donc le code est aussi haut que l'espace sous la barre latérale, décidé dans la mise en page
+  qui dimensionne le viewport, sur les deux cibles.
 
 ### Le caret revient dans la vue
 
@@ -1279,6 +1286,19 @@ dernière rangée met le caret à la fin du document, comme dans tout éditeur d
 depuis là sélectionne en arrière jusqu'où il s'arrête. Les remplissages d'un diff après sa dernière
 ligne sont des rangées aussi, et une pression sur l'un atterrit sur cette ligne à sa colonne, comme sur
 tout remplissage. *Depuis 0.2.0-preview.61*.
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool FillViewport" src="src/eQuantic.UI.Primitives" -->
+
+Le code remplit son viewport par la MISE EN PAGE, dès la première image, et ne fait jamais défiler
+l'éditeur de lui-même : un fichier court ne défile de rien, avec ou sans numéros de ligne, partout où une
+barre de défilement prend de la place. Il avait la hauteur que la vue de défilement verticale rapportait
+après une image, et sur le web la barre de la vue de défilement latérale se tenait sous elle, dans la
+verticale : dans un navigateur dont les barres prennent 17px, un fichier de deux lignes avec une ligne
+longue dans un panneau haut de 300 mesurait 317 et défilait de 17. Un éditeur sans numéros de ligne
+coupait un fichier plus long que son panneau au bas du panneau. Les deux vues de défilement remplissent
+maintenant leur viewport (voir [Un seul espace de coordonnées](#un-seul-espace-de-coordonnées)), donc le
+code est aussi haut que l'espace sous la barre latérale, que le navigateur laisse hors de la boîte de
+contenu d'un défileur.
 
 `Fill` suit la règle de la mise en page : dans un parent sans borne à lui, une page qui défile par
 exemple, c'est aussi haut que le code, sur les deux cibles. Donnez-lui une place avec une hauteur.

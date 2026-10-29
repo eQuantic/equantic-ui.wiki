@@ -441,7 +441,16 @@ de la aplicación):
   el marco y el body hace scroll como siempre hace un documento.
 - Un `ScrollView` sin un `Height` explícito usa por defecto `height: 100%` en la web, porque una
   vista de scroll ES la ventana que le da su padre, nunca su contenido (paridad nativa: el realizador
-  le entrega los límites de layout y recorta siempre).
+  le entrega los límites de layout y recorta siempre). En Photon, una vista de scroll que abraza un eje
+  que su padre estira toma el tamaño estirado, como lo toma ese `height: 100%`.
+- Un `ScrollView` con `FillViewport` estira su contenido hasta su viewport en los dos ejes, y el contenido
+  solo se desplaza donde es más largo; un tamaño que el contenido declare, fijo o el de la ventana, se
+  mantiene. Se decide en el layout que
+  dimensiona el viewport, nunca se reporta de vuelta: la web hace del desplazador una línea flex en su
+  eje y de su hijo un elemento que crece, sobre su caja de contenido, así que una barra de scroll que
+  ocupa espacio nunca cuenta como espacio libre, y Photon mide el hijo de nuevo al tamaño del viewport.
+  Flutter escribe lo mismo con un `LayoutBuilder` y un `ConstrainedBox(minHeight:)`. Un `CodeEditor`
+  acotado lo usa en sus dos vistas de scroll. *Desde 0.2.0-preview.66*.
 - La hidratación adopta los marcadores `data-eq-*` del framework del árbol del cliente, porque el SSR
   no puede conocer identidades del lado del cliente, y las pasadas posteriores encuentran sus
   elementos por ellos.

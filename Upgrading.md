@@ -13,6 +13,27 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.68
+
+**What got simpler.** A string search that would answer one way on the server and another in the
+browser no longer builds in silence: the build names the call and says what to write.
+
+### A string search says its comparison
+
+```csharp
+name.StartsWith("ab");                             // EQ1004 in code that reaches the browser
+name.StartsWith("ab", StringComparison.Ordinal);   // what the browser always ran
+```
+
+`StartsWith`, `EndsWith`, `IndexOf` and `LastIndexOf` of a string, with no `StringComparison`, search by
+the current culture in .NET, and the browser has no such search: they ran ordinally there, so
+`"\u00ADab".StartsWith("ab")` answered true on the server and false in the browser. Pass
+`StringComparison.Ordinal` or `OrdinalIgnoreCase`, which is what .NET's own CA1310 asks of a library. A
+method group of one of them fails the same way. A char's search and `Contains` are ordinal in .NET and
+stay as they are, and code that stays on the server is not touched.
+
+---
+
 ## To 0.2.0-preview.67
 
 **What got simpler.** A `WebFrame` hands the embedded document what its page may use, by name:

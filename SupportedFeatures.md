@@ -207,8 +207,7 @@ and a value of another type throws .NET's InvalidCastException; a char held in a
 text of one character, since a boxed value does not carry its type
 ([#552](https://github.com/eQuantic/equantic-ui/issues/552)) (*Since 0.2.0-preview.62*, where every
 reader read the invariant shapes, a provider failed the page and `Convert.ToDateTime` answered the
-text). A month's name, a date of two numbers, a clock with no date and calendars other than the
-Gregorian one are not read yet ([#807](https://github.com/eQuantic/equantic-ui/issues/807)). A
+text). A month's name is read in the culture's language and in English, in any case, with a day and a year in the order the culture's patterns give, a day's name before a date must be that date's, and two numbers are a month and a day of this year; a clock alone is today's, `GMT` is a zone, and white space alone may separate a date's numbers (*Since 0.2.0-preview.68*). A date in a calendar other than the Gregorian one is read as a Gregorian one ([#1191](https://github.com/eQuantic/equantic-ui/issues/1191)). A
 constructor that takes a `Calendar` fails the build (EQ1004), since the browser has none of .NET's
 calendars, `DateOnly`'s included (*Since 0.2.0-preview.62*, where it dropped the calendar).
 Every member of the five answers as .NET's where its twin carries it, and fails the build naming it

@@ -120,6 +120,13 @@ erfährt, welches Ziel geantwortet hat. Sie spricht BCP-47-**Namen**, nie `Cultu
   Scheduler neu, den `SetState` nutzt. Der Zustand überlebt; nur geänderter Text wird angefasst. Der
   Wechsel überdauert auch die Seite: Der Controller schreibt ASP.NETs **eigenen** Kultur-Cookie, in
   ASP.NETs eigenem Format, sodass die nächste Anfrage schon übersetzt ankommt.
+- **Kataloge**: Die Seite nennt die Kataloge, die der Build geschrieben hat, also geht ein Wechsel zu
+  einer Sprache ohne eigenen Katalog direkt zu ihrem Elternteil oder zu `neutral.json`, ohne eine Anfrage, die nicht gelingen könnte.
+- **Server Actions**: Jeder Aufruf nennt die Kultur seiner Seite, in den Query-Schlüsseln `culture` und
+  `ui-culture`, die der `QueryStringRequestCultureProvider` von ASP.NET selbst liest, vor dem Cookie und
+  `Accept-Language`. So antwortet ein Handler einer Seite unter `/pt-BR/pricing` auf Portugiesisch, was
+  auch immer der Browser bevorzugt, das `UseRequestLocalization` der App wendet sie an, und eine Kultur,
+  die die App nicht unterstützt, wird dort abgelehnt wie jede andere.
 - **Native**: `PhotonCultureController` realisiert dieselbe Schnittstelle: Die Prozess-Statics ändern
   sich und das Fenster malt neu.
 - **`CultureSwitcher`** ist die eingebaute Fläche: ein Segmented Control für zwei oder drei Sprachen,

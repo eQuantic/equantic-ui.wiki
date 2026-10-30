@@ -99,6 +99,13 @@ não existe, e um nome é a única moeda que .NET, web e as duas plataformas mó
   dois, e re-renderiza pelo mesmo agendador que o `SetState` usa. O estado sobrevive; só o texto que mudou
   é tocado. A troca também sobrevive à página: o controller escreve o cookie de cultura **do
   próprio ASP.NET**, no formato dele, então o próximo request já chega traduzido.
+- **Catálogos**: a página nomeia os catálogos que o build escreveu, então a troca para um idioma sem
+  catálogo próprio vai direto ao pai ou a `neutral.json`, sem nenhuma requisição que não pudesse dar certo.
+- **Server Actions**: toda chamada nomeia a cultura da sua página, nas chaves de query `culture` e
+  `ui-culture` que o `QueryStringRequestCultureProvider` do próprio ASP.NET lê, antes do cookie e do
+  `Accept-Language`. Assim um handler responde em português a uma página em `/pt-BR/pricing`, seja qual
+  for a preferência do navegador, o `UseRequestLocalization` do app a aplica, e uma cultura que o app não
+  suporta é recusada ali, como qualquer outra.
 - **Nativo**: o `PhotonCultureController` realiza a mesma interface: os statics do processo mudam
   e a janela repinta.
 - **`CultureSwitcher`** é a superfície embutida: um segmented control para dois ou três idiomas, um

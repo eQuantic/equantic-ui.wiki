@@ -110,6 +110,13 @@ type exists, and a name is the one currency .NET, the web and both mobile platfo
   scheduler `SetState` uses. State survives; only changed text is touched. The switch also
   outlives the page: the controller writes ASP.NET's **own** culture cookie, in ASP.NET's own
   format, so the next request arrives already translated.
+- **Catalogs**: the page names the catalogs the build wrote, so a switch to a language with none of
+  its own goes straight to its parent or to `neutral.json`, with no request that could not succeed.
+- **Server Actions**: every call names the culture its page is in, in the `culture` and `ui-culture`
+  query keys ASP.NET's own `QueryStringRequestCultureProvider` reads, ahead of the cookie and
+  `Accept-Language`. So a handler answers a page at `/pt-BR/pricing` in Portuguese whatever the browser
+  prefers, the app's `UseRequestLocalization` applies it, and a culture the app does not support is
+  refused there, as any other.
 - **Native**: `PhotonCultureController` realizes the same interface: the process statics change
   and the window repaints.
 - **`CultureSwitcher`** is the built-in surface: a segmented control for two or three languages,

@@ -121,6 +121,13 @@ plateformes mobiles partagent.
   par le même ordonnanceur qu'utilise `SetState`. L'état survit ; seul le texte qui a changé est
   touché. Le changement survit aussi à la page : le contrôleur écrit le cookie de culture **propre** à
   ASP.NET, dans le format propre à ASP.NET, donc la requête suivante arrive déjà traduite.
+- **Catalogues** : la page nomme les catalogues que le build a écrits, donc le passage à une langue
+  sans catalogue propre va directement à son parent ou à `neutral.json`, sans aucune requête vouée à l'échec.
+- **Server Actions** : chaque appel nomme la culture de sa page, dans les clés de query `culture` et
+  `ui-culture` que lit le `QueryStringRequestCultureProvider` d'ASP.NET lui-même, avant le cookie et
+  `Accept-Language`. Ainsi un handler répond en portugais à une page en `/pt-BR/pricing`, quelle que soit
+  la préférence du navigateur, le `UseRequestLocalization` de l'app l'applique, et une culture que l'app
+  ne prend pas en charge y est refusée, comme toute autre.
 - **Natif** : `PhotonCultureController` réalise la même interface : les statiques du processus
   changent et la fenêtre se repeint.
 - **`CultureSwitcher`** est la surface intégrée : un contrôle segmenté pour deux ou trois langues, un

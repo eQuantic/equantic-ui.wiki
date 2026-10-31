@@ -311,6 +311,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       **`float`** is rounded to single precision wherever it is produced, exactly as RyuJIT rounds it,
       a `float?` target's compound assignment and increment included (*Since 0.2.0-preview.58*),
       and **`Math.Round`** is .NET's: an exact midpoint, every `MidpointRounding` mode.
+    - ✅ `long`, `ulong`, `nint` and `nuint` are BigInts: a native integer is 64 bits wide on every target the SDK ships to, whatever value it came from, an `int`'s included (*Since 0.2.0-preview.66*). An implicit conversion is applied whole: a user-defined operator with the standard conversion beside it (`long l = new Count(5)` over an operator to an `int`), and a tuple into a tuple of other element types, each element converted as C# converts it (*Since 0.2.0-preview.66*). An array sized by a `long` or a native integer has that many elements, and the math and bit members of a `ulong` and a `nuint` (`Math.Max`, `PopCount`, `IsPow2`, `DivRem`) answer as .NET's do (*Since 0.2.0-preview.66*).
     - ✅ **`decimal` is exact end-to-end**: compiled to the runtime `Decimal` compat type (BigInt
       mantissa + scale), so `0.1m + 0.2m == 0.3m` is `true`. Decimals also cross the wire as **JSON
       strings** (`EqJson`) and are **hydrated back into `Decimal`** on the client (the field's `Decimal`

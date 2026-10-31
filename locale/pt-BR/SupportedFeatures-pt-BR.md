@@ -319,6 +319,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       um **`float`** é arredondado para precisão simples em todo lugar onde é produzido, exatamente como
       o RyuJIT arredonda, a atribuição composta e o incremento de um alvo `float?` incluídos (*Desde 0.2.0-preview.58*), e o
       **`Math.Round`** é o do .NET: meio exato, todo modo de `MidpointRounding`.
+    - ✅ `long`, `ulong`, `nint` e `nuint` são BigInts: um inteiro nativo tem 64 bits em todo alvo que o SDK atende, venha o valor de onde vier, de um `int` inclusive (*Desde 0.2.0-preview.66*). Uma conversão implícita é aplicada inteira: um operador definido pelo usuário com a conversão padrão ao lado (`long l = new Count(5)` sobre um operador para `int`), e uma tupla para uma tupla de outros tipos de elemento, cada elemento convertido como o C# converte (*Desde 0.2.0-preview.66*). Um array dimensionado por um `long` ou por um inteiro nativo tem esse número de elementos, e os membros matemáticos e de bits de `ulong` e `nuint` (`Math.Max`, `PopCount`, `IsPow2`, `DivRem`) respondem como os do .NET (*Desde 0.2.0-preview.66*).
     - ✅ **`decimal` é exato de ponta a ponta**: compilado para o tipo compatível `Decimal` do runtime
       (mantissa BigInt + escala), então `0.1m + 0.2m == 0.3m` é `true`. Decimais também atravessam o fio como
       **strings JSON** (`EqJson`) e são **hidratados de volta em `Decimal`** no cliente (o padrão `Decimal` do

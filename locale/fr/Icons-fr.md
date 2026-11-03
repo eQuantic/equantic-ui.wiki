@@ -195,6 +195,43 @@ que la peinture du moteur interpole entre une paire ; le multi-arrêt est sa pro
 peinture que le lecteur ne comprend pas peint toujours RIEN, ce que faisait chaque serveur de
 peinture avant cela.
 
+### Des formes qui sont des entrées
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool IsInput => OnPressed" src="src/eQuantic.UI.Primitives" -->
+
+Une forme peut être une entrée autant qu'une peinture : un concelho sur une carte, une place sur un
+plan. Donnez à une `VectorShape` un `OnPressed` et elle est pressée là où son path est peint, selon sa
+propre règle de remplissage, jamais selon la boîte qui l'entoure, si bien qu'un appui près d'une
+frontière va à la région où se trouve le doigt. Tab atteint chaque forme d'entrée dans l'ordre du
+dessin, Entrée et Espace la pressent, et le focus du clavier trace son contour dans la couleur de focus
+du thème. Elle est annoncée comme un bouton nommé par son `Label`, avec `Selected` comme état, et le
+dessin qui la contient est un groupe dans lequel un lecteur d'écran peut entrer, qu'il ait un libellé
+ou non.
+
+```csharp
+var shapes = concelhos.Select(concelho => new VectorShape(concelho.Path, VectorPaint.Solid(concelho.Fill))
+{
+    Label = concelho.Name,
+    OnPressed = () => Choose(concelho.Id),
+    Selected = concelho.Id == chosen,
+    Hover = new StyleDiff { Background = theme.SurfaceSubtle },
+}).ToList();
+
+column.Add(new Drawing(new VectorDrawing(0, 0, 300, 200, shapes), SizeValue.Fill, label: "Porto district"));
+```
+
+`Hover` pose un `StyleDiff` sur la peinture de la forme tant que le pointeur est au-dessus, par les
+membres qu'un path possède : `Background` est son remplissage, `BorderColor` et `BorderWidth` son
+trait, et `Opacity` son opacité. Un diff qui fixe autre chose (une élévation, un dégradé, un flou, une
+transformation, des ombres) est refusé à la construction de la forme, car un path n'a nulle part où le
+dessiner. `Selected` est ce qu'entend un lecteur ; ce que voit l'œil, c'est le remplissage que vous
+donnez à la forme choisie.
+
+Sur le web chaque forme d'entrée est un `path` avec le rôle de bouton, un arrêt de Tab et des
+événements de pointeur pris à l'intérieur de son remplissage. Sur Photon l'hôte teste l'appui contre le
+path et donne à chaque forme une identité propre, pour que l'appui, le focus, l'activation d'un lecteur
+et la sémantique nomment la même région. Le sample du dashboard en montre une sur `/map`.
+
 ## Comment une icône atteint l'écran
 
 Une icône est une VALEUR, pas un service. `Icons.Heart` est un `IconGlyph`, un nom, un tracé, et le

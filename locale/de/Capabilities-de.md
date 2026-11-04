@@ -43,6 +43,7 @@ einem schlechteren Moment.
 | `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)`: einen LINK dem System übergeben, nach den Schemata, die die Anwendung öffnet. Photon, die Telefone eingeschlossen | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: was der Server auf einem typisierten Topic veröffentlicht, über eine Verbindung je Seite. Web. Siehe [Server-Events](ServerEvents-de) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: ein Passkey, erstellt und benutzt mit dem Web-Authentication-JSON der Relying Party. Web. Siehe [Passkeys](#passkeys) | **0.2.0-preview.65** |
+| `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: eine PERSON um Dateien zum Lesen oder Senden bitten, beantwortet als `PickedFile`. Web. Siehe [Dateien auswählen](#dateien-auswählen) | **0.2.0-preview.66** |
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -155,6 +156,71 @@ oder ein Manifest.
 Nur Photon: Im Web ist ein Deep Link die Adressleiste, und die gehört schon dem Router.
 
 *Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
+### Dateien auswählen
+
+`IFilePicker` bittet eine Person um Dateien zum Lesen oder Senden, und ein `DropTarget` nimmt die
+auf, die auf einer Fläche abgelegt werden. Beide antworten mit `PickedFile`: einem Namen, einem
+MIME-Typ, einer Größe und dem Inhalt, **nie einem Pfad**. Ein Browser gibt einer Seite den Inhalt
+und nicht den Ort, an dem er liegt, und die Auswahl eines Telefons antwortet mit einer begrenzt
+gültigen Adresse, also ist ein Pfad ein Versprechen, das nur ein Desktop halten kann. Wenn der Pfad
+das Ziel IST, ein Dokument zum Bearbeiten an Ort und Stelle öffnen, ist das
+[`IFileDialogs`](#eine-person-nach-einer-datei-fragen) des Desktops die Tür.
+
+```csharp
+public sealed class ImportCard(IFilePicker? picker) : StatefulComponent
+{
+    private static readonly FileFilter[] Sheets = [new FileFilter("Spreadsheets", "csv")];
+    private bool _over;
+    private string _status = "Nothing imported yet";
+
+    public override VisualNode Build(ComponentContext context) =>
+        DropTarget(
+            Column(gap: Space.S3, children: [
+                Text(_over ? "Release to import" : _status, TypeRole.BodyM),
+                Button("Choose a file", onPressed: Choose),
+            ]),
+            onDropped: files => _ = Import(files[0]),
+            onDragOverChanged: over => SetState(() => _over = over));
+
+    private async void Choose()
+    {
+        if (picker is not null && await picker.PickFileAsync(Sheets) is { } file)
+            await Import(file);
+    }
+
+    private async Task Import(PickedFile file)
+    {
+        var text = await file.ReadAllTextAsync();
+        SetState(() => _status = $"{file.Name}: {text.Split('\n').Length} rows");
+    }
+}
+```
+
+Fragen Sie aus einem Druck-Handler. Ein Browser öffnet seine Auswahl nur als Antwort auf eine Geste
+der Person, daher wird ein Aufruf aus einem Timer oder nach dem Warten auf etwas anderes abgelehnt,
+und die Antwort ist dieselbe wie bei einem Abbruch: `null` von `PickFileAsync`, eine leere Liste von
+`PickFilesAsync`.
+
+Die Filter sind das, was die Auswahl zuerst anbietet, und ein Browser lässt die Person sie
+erweitern, also prüfen Sie dort, wo es empfangen wird, was ankommt. Eine Datei auszuwählen liest
+nichts von ihr: `ReadAllBytesAsync` und `ReadAllTextAsync` (UTF-8) lesen den ganzen Inhalt, was für
+eine Datei gedacht ist, die klein genug ist, um sie ganz zu halten, eine Tabelle zum Importieren
+oder ein Bild zur Vorschau.
+
+Ein `DropTarget` ist für das Layout transparent: Das Kind ist die Fläche und zeichnet alles, und
+`onDragOverChanged` meldet, wann Dateien darüber gezogen werden, damit die Fläche zum Ablegen
+einladen kann. Nur Dateien zählen, und eine deaktivierte Fläche (`enabled: false`) lehnt das Ablegen
+ab, statt es auf das durchfallen zu lassen, was dahinter liegt. Sobald eine Seite eine Ablagefläche
+gezeigt hat, wird eine Datei, die außerhalb jeder Fläche losgelassen wird, abgelehnt, statt über der
+Seite geöffnet zu werden. Ablegen ist eine Geste des Zeigers, also behalten Sie einen Button neben
+der Fläche: Ihn erreichen eine Tastatur und ein Screenreader.
+
+Web. Die Desktop-Shells folgen in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) und
+die Telefone in [#782](https://github.com/eQuantic/equantic-ui/issues/782): Bis dahin löst sich die
+Auswahl dort zu `null` auf, und eine Ablagefläche zeichnet ihr Kind und nimmt nichts auf.
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
 ### Eine Person nach einer Datei fragen
 
@@ -478,7 +544,9 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 `IPasskeys` hat keine Zeile: Noch keine native Shell realisiert es, deshalb löst es auf jeder zu
 `null` auf, bis [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) und
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020).
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). `IFilePicker` auch nicht: Die
+Desktop-Shells realisieren es in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) und die Telefone in
+[#782](https://github.com/eQuantic/equantic-ui/issues/782).
 
 Der Browser ist [der nächste Abschnitt](#das-web).
 
@@ -523,7 +591,7 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
 
 ## Das Web
 
-Der Browser realisiert, was er ehrlich kann (Fotos über ein Datei-Eingabefeld, Kamera, Standort und
+Der Browser realisiert, was er ehrlich kann (Fotos und [Dateien](#dateien-auswählen) über ein Datei-Eingabefeld, Kamera, Standort und
 Netzwerk über ihre Web-APIs, einen [Passkey](#passkeys) über Web Authentication in einem sicheren
 Kontext), und registriert den Rest als **nicht verfügbar statt abwesend**, eine
 Seite, die eine Fähigkeit nimmt, erhält also trotzdem ein Objekt und zeigt ihren Fallback, statt an

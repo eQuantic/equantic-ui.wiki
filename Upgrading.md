@@ -13,6 +13,94 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.66
+
+**What got simpler.** A page takes files with no JavaScript: `FileUpload` lets a person choose or drop
+them, sends them in parts that survive a dropped connection, and a Server Action receives each as an
+`UploadedFile` it reads as a stream, under an `UploadPolicy` the page and the server both read
+([Uploads](Uploads)). A theme ships its faces, in any of the nine weights, and a Google Fonts face is
+fetched by the build and served by the app ([Design System](DesignSystem)). The spreadsheet scrolls
+both axes, selects as Excel does, edits a cell with every character a keyboard types and is read
+aloud as a grid. The code editor folds, goes to a definition, its references, a line or a symbol,
+inserts snippets, edits at every caret and moves, copies, joins and sorts lines
+([Code Editor](CodeEditor)). A drawing's shapes are inputs.
+
+### `Spreadsheet` is a family of its own
+
+```csharp
+using eQuantic.UI.Spreadsheets;           // where a page names the type
+Spreadsheet(controller)                   // the factory needs no using
+CellRef.ColumnName(col)                   // was Spreadsheet.ColumnName(col)
+```
+
+The spreadsheet left `eQuantic.UI.Components` for `eQuantic.UI.Spreadsheets`, which both SDKs add
+themselves, as they add the charts. Its sizing constants (`HeaderHeight`, `MinColWidth`…) left with it.
+
+### A face is a `FontFamily`, not a name
+
+```csharp
+new TypeStyle(16, 24, FontWeight.Regular, 0, 1.3f, Family: new FontFamily("Inter"));  // was Family: "Inter"
+public FontFamily? MonoFamily => new("JetBrains Mono");    // an IAppTheme of your own; was string?
+style.WithThemeFace(theme)                                 // was WithCodeFace
+```
+
+`TypeStyle.Family` and `IAppTheme.MonoFamily` carry the family and its files, so every target loads
+the same face.
+
+### The document is the theme's
+
+`HtmlShellOptions.SetBaseStyles` and `BaseStyles` are gone: they replaced the SDK's stylesheet, and the
+document is now written from the theme. `AddStyles` still appends CSS of your own, for what a theme
+cannot say yet. `PhotonCssGenerator` is `ThemeStylesheet`.
+
+### `CodeBlock` and the code editor's engine
+
+```csharp
+new CodeBlock(code, "csharp") { ActiveLines = [line] }   // was ActiveLine = line
+controller.Changed = change => Use(change.Edits);  // was Action<CodeEdit?>
+public Task<IReadOnlyList<CodeFold>> FoldsAsync(CodeDocument document, CancellationToken cancellation)
+                                                    // an ICodeFoldProvider of your own; was FoldsFor(document)
+```
+
+The editor holds a caret per selection, so a change is a list of edits, `CodeHistory.Undo` and `Redo`
+answer every selection, and `CodeHistory.Record` takes a `CodeStep`. `CodeBlock.MinHeight` and `SelectionAlpha` are
+gone: a bounded editor fills its viewport by layout. `CodeGrid` gained `Measure`, so a positional
+deconstruction of it takes one more member.
+
+### The spreadsheet's engine
+
+```csharp
+sheet.HandleKey(key, modifiers, KeyboardConvention.Standard, clipboard);   // the convention is new
+sheet.HandlePointer(phase, position, modifiers, clicks, PointerKind.Mouse); // the kind is new
+sheet.BeginEdit(seed, SheetEditMode.Enter);                                // the mode is new
+sheet.SelectRows(anchor, focus, add: false);                               // was SelectRows(from, to)
+```
+
+A model of your own implementing `ISheetSurfaceModel` adds the same two parameters. The cell's editor
+is a real text field now, so `SheetController.Draft`, `TypeIntoDraft`, `EraseFromDraft` and
+`SheetKeymap.Type` are gone. `SheetGrid` is `(Scroll, HeaderWidth, HeaderHeight)`.
+
+### Source compiles unchanged, an assembly built against the old signatures is rebuilt
+
+`UI.TableView`, `UI.TableViewport` and `UI.TableViewCell` gained optional last parameters (a cell's
+`role`), and `SemanticNode` gained `Place` and `Extent`, so a positional deconstruction of it takes two
+more members.
+
+### For whoever hosts the compiler or Photon
+
+`SourceMapComposer.Compose` takes three more optional parameters, `PatternConverter.BuildCondition` and
+`CollectBindings` lost their type argument, `LookupIndexerStrategy` is gone and `IndexFromEndStrategy`
+answers on the IR: the compiler is a tool, and its surface is never promised. `PhotonHost.PointerMove`
+takes the keys held, `PhotonHost.Focus` an id and `PhotonRealizer.Realize` the hovered part, each as an
+optional last parameter. The native track is experimental, and an app built with
+`eQuantic.UI.Sdk.Native` names none of this.
+
+### New settings
+
+`EQuantic:Uploads` in appsettings (`Folder`, `MaxUnfinished`, `Expiry`), and `EQuanticFontsFile` and
+`EQuanticFontsNamespace` in the csproj: where the build writes the catalog of the faces it fetched,
+and in which namespace. Each has a default, and nothing an app set stops being read.
+
 ## To 0.2.0-preview.65
 
 **What got simpler.** A passkey takes no JavaScript: a page creates one and signs in with it through

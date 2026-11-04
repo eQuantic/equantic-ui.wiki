@@ -43,6 +43,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IServerEvents` | `Subscribe(tópico, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: o que o servidor publica num tópico tipado, por uma conexão por página. Web. Veja [Eventos do servidor](ServerEvents-pt-BR) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: uma passkey criada e usada com o JSON de Web Authentication do relying party. Web. Veja [Passkeys](#passkeys) | **0.2.0-preview.65** |
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: pedir a uma PESSOA arquivos para ler ou enviar, respondidos como `PickedFile`. Web. Veja [Escolher arquivos](#escolher-arquivos) | **0.2.0-preview.66** |
+| `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar um `PickedFile` ao servidor do próprio app sob uma `UploadPolicy`, respondido como um `Upload` para acompanhar, pausar ou cancelar. Web. Veja [Uploads](Uploads-pt-BR) | **0.2.0-preview.66** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -200,6 +201,9 @@ soltá-los. Só arquivos contam, e uma área desativada (`enabled: false`) recus
 deixá-lo cair no que está atrás. Depois que uma página mostrou uma área de soltar, um arquivo solto
 fora de todas as áreas é recusado em vez de aberto por cima da página. Soltar é um gesto do
 ponteiro, então mantenha um botão ao lado da área: é ele que o teclado e o leitor de tela alcançam.
+
+Para enviar o que foi escolhido ao servidor do próprio app, em partes que ele retoma, veja
+[Uploads](Uploads-pt-BR): o componente `FileUpload` é a área, o botão e o progresso num só.
 
 Web. Os shells de desktop vêm na [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) e os
 celulares na [#782](https://github.com/eQuantic/equantic-ui/issues/782): até lá, o seletor resolve

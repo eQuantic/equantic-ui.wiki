@@ -44,6 +44,7 @@ einem schlechteren Moment.
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: was der Server auf einem typisierten Topic veröffentlicht, über eine Verbindung je Seite. Web. Siehe [Server-Events](ServerEvents-de) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: ein Passkey, erstellt und benutzt mit dem Web-Authentication-JSON der Relying Party. Web. Siehe [Passkeys](#passkeys) | **0.2.0-preview.65** |
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: eine PERSON um Dateien zum Lesen oder Senden bitten, beantwortet als `PickedFile`. Web. Siehe [Dateien auswählen](#dateien-auswählen) | **0.2.0-preview.66** |
+| `IUploads` | `IsAvailable`, `Start(file, policy)`: ein `PickedFile` unter einer `UploadPolicy` an den eigenen Server der App senden, beantwortet als `Upload` zum Verfolgen, Pausieren oder Abbrechen. Web. Siehe [Uploads](Uploads-de) | **0.2.0-preview.66** |
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -215,6 +216,9 @@ ab, statt es auf das durchfallen zu lassen, was dahinter liegt. Sobald eine Seit
 gezeigt hat, wird eine Datei, die außerhalb jeder Fläche losgelassen wird, abgelehnt, statt über der
 Seite geöffnet zu werden. Ablegen ist eine Geste des Zeigers, also behalten Sie einen Button neben
 der Fläche: Ihn erreichen eine Tastatur und ein Screenreader.
+
+Um das Gewählte in fortsetzbaren Teilen an den eigenen Server der App zu senden, siehe
+[Uploads](Uploads-de): Die Komponente `FileUpload` ist Fläche, Button und Fortschritt in einem.
 
 Web. Die Desktop-Shells folgen in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) und
 die Telefone in [#782](https://github.com/eQuantic/equantic-ui/issues/782): Bis dahin löst sich die

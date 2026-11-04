@@ -44,6 +44,7 @@ tard, à un pire moment.
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)` : ce que le serveur publie sur un sujet typé, sur une connexion par page. Web. Voir [Événements serveur](ServerEvents-fr) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)` : une passkey créée et utilisée avec le JSON Web Authentication de la relying party. Web. Voir [Passkeys](#passkeys) | **0.2.0-preview.65** |
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)` : demander à une PERSONNE des fichiers à lire ou à envoyer, rendus comme des `PickedFile`. Web. Voir [Choisir des fichiers](#choisir-des-fichiers) | **0.2.0-preview.66** |
+| `IUploads` | `IsAvailable`, `Start(file, policy)` : envoyer un `PickedFile` au serveur de l'app elle-même sous une `UploadPolicy`, rendu comme un `Upload` à suivre, mettre en pause ou annuler. Web. Voir [Uploads](Uploads-fr) | **0.2.0-preview.66** |
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -213,6 +214,9 @@ lieu de le laisser tomber sur ce qui est derrière. Dès qu'une page a montré u
 fichier lâché hors de toute zone est refusé au lieu d'être ouvert par-dessus la page. Déposer est un
 geste du pointeur, alors gardez un bouton à côté de la zone : c'est lui qu'atteignent un clavier et
 un lecteur d'écran.
+
+Pour envoyer ce qui a été choisi au serveur de l'app elle-même, en parties qu'il peut reprendre, voir
+[Uploads](Uploads-fr) : le composant `FileUpload` est la zone, le bouton et la progression en un.
 
 Web. Les shells de bureau suivent dans [#1216](https://github.com/eQuantic/equantic-ui/issues/1216)
 et les téléphones dans [#782](https://github.com/eQuantic/equantic-ui/issues/782) : d'ici là le

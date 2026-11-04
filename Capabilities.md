@@ -43,6 +43,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: what the server publishes to a typed topic, over one connection per page. Web. See [Server events](ServerEvents) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: a passkey created and used with the relying party's Web Authentication JSON. Web. See [Passkeys](#passkeys) | **0.2.0-preview.65** |
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: asking a PERSON for files to read or send, answered as `PickedFile`s. Web. See [Choosing files](#choosing-files) | **0.2.0-preview.66** |
+| `IUploads` | `IsAvailable`, `Start(file, policy)`: sending a `PickedFile` to the app's own server under an `UploadPolicy`, answered as an `Upload` to follow, pause or cancel. Web. See [Uploads](Uploads) | **0.2.0-preview.66** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -196,6 +197,9 @@ count, and a disabled area (`enabled: false`) refuses the drop rather than let i
 page has shown a drop area, a file let go outside every area is refused instead of opened over the
 page. Dropping is a pointer's gesture, so keep a button beside the area: it is what a keyboard and a
 screen reader reach.
+
+To send what was chosen to the app's own server, in parts it can resume, see [Uploads](Uploads): the
+`FileUpload` component is the area, the button and the progress in one.
 
 Web. The desktop shells follow in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) and the
 phones in [#782](https://github.com/eQuantic/equantic-ui/issues/782): until then the picker resolves

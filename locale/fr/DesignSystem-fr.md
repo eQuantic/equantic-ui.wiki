@@ -108,7 +108,7 @@ clair ou le sombre du thème. Une marque définit celles qui l'intéressent :
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public string? TextFamily => "Atkinson Hyperlegible Next";
+    public FontFamily? TextFamily => new("Atkinson Hyperlegible Next");
     public ColorToken Selection => new(new Color(0x1B, 0x5E, 0x4B, 255));
     public ColorToken? OnSelection => new(Color.White);
     // …le reste délègue à inner

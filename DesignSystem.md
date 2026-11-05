@@ -106,7 +106,7 @@ browser's already follow the theme's light or dark. A brand sets the ones it has
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 {
-    public string? TextFamily => "Atkinson Hyperlegible Next";
+    public FontFamily? TextFamily => new("Atkinson Hyperlegible Next");
     public ColorToken Selection => new(new Color(0x1B, 0x5E, 0x4B, 255));
     public ColorToken? OnSelection => new(Color.White);
     // …the rest delegates to inner

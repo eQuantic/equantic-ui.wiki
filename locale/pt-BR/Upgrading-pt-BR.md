@@ -13,6 +13,28 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.67
+
+**O que ficou mais simples.** Um `WebFrame` entrega ao documento embutido o que a página dele pode
+usar, por nome: `WebSandbox.Payment`, `Camera`, `Microphone`, `Location`, `Fullscreen`,
+`CopyToClipboard` e `Passkeys`, então o checkout de um provedor de pagamento embutido numa página
+oferece Apple Pay e Google Pay, sem iframe escrito à mão
+([Componentes](Components-pt-BR#uma-página-embutida-webframe)). E uma app em português europeu lê os
+componentes do SDK em português: `pt-PT`, `pt-AO`, `pt-MZ` e toda cultura portuguesa menos a do
+Brasil recaem no novo catálogo `pt`, onde liam inglês ([Localização](Localization-pt-BR)).
+
+**Nada quebra.** Nenhuma API mudou de lugar ou saiu: sete membros foram acrescentados ao `WebSandbox`.
+
+### O que passa a ler diferente
+
+Não é erro de compilação, e não há nada a mudar a não ser que uma página contasse com o inglês:
+
+- Uma app cuja cultura é portuguesa mas não a do Brasil lê os textos embutidos do SDK em português
+  europeu: "Escolher ficheiros" onde lia "Choose files". A saída dela leva mais uma pasta de satélite,
+  `pt/`, que o `<SatelliteResourceLanguages>` remove como as outras.
+
+---
+
 ## Para 0.2.0-preview.66
 
 **O que ficou mais simples.** Uma página recebe arquivos sem JavaScript: o `FileUpload` deixa a pessoa

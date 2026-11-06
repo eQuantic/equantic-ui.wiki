@@ -13,6 +13,28 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.67
+
+**What got simpler.** A `WebFrame` hands the embedded document what its page may use, by name:
+`WebSandbox.Payment`, `Camera`, `Microphone`, `Location`, `Fullscreen`, `CopyToClipboard` and
+`Passkeys`, so a payment provider's checkout embedded in a page offers Apple Pay and Google Pay, with
+no iframe written by hand ([Components](Components#an-embedded-page-webframe)). And an app in European
+Portuguese reads the SDK's components in Portuguese: `pt-PT`, `pt-AO`, `pt-MZ` and every Portuguese
+culture but Brazil's fall back to the new `pt` catalog, where they read English
+([Localization](Localization)).
+
+**Nothing breaks.** No API moved or was removed: seven members were appended to `WebSandbox`.
+
+### What reads differently
+
+Not a compile error, and nothing to change unless a page counted on the English:
+
+- An app whose culture is Portuguese but not Brazil's reads the SDK's built-in texts in European
+  Portuguese: "Escolher ficheiros" where it read "Choose files". Its output carries one more satellite
+  folder, `pt/`, which `<SatelliteResourceLanguages>` drops like the others.
+
+---
+
 ## To 0.2.0-preview.66
 
 **What got simpler.** A page takes files with no JavaScript: `FileUpload` lets a person choose or drop

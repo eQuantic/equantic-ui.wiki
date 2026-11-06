@@ -31,7 +31,9 @@ catalogue de chaque culture que l'application émet, donc un lecteur d'écran en
 page pt-BR que personne n'a traduite.
 
 **Quelles langues sont livrées, et comment en livrer moins.** Les chaînes du SDK sont traduites en
-`pt-BR` et en `es` aujourd'hui, et elles voyagent DANS le paquet sous forme d'assemblys satellites
+`es`, en `pt-BR` et en `pt` aujourd'hui, `pt` étant le portugais européen, auquel se replie toute
+culture portugaise sauf celle du Brésil (`pt-PT`, `pt-AO`, `pt-MZ`…), comme .NET remonte une culture
+jusqu'à son parent (*depuis 0.2.0-preview.67*). Elles voyagent DANS le paquet sous forme d'assemblys satellites
 (`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, environ 8 Ko chacun) : un paquet qui
 porte ses langues, comme Roslyn et la plateforme de test livrent les leurs, plutôt qu'un paquet par
 langue. Une application qui n'en veut que certaines n'a pas besoin d'un paquet différent, parce que
@@ -42,7 +44,7 @@ langue. Une application qui n'en veut que certaines n'a pas besoin d'un paquet d
 ```
 
 Mesuré sur un consommateur du paquet publié : sans elle, la sortie de l'application porte `es/` et
-`pt-BR/` ; avec elle, aucun des deux. Le seul endroit où cela ne s'applique pas est une référence de
+`pt-BR/`, et aussi `pt/` depuis 0.2.0-preview.67 ; avec elle, aucun. Le seul endroit où cela ne s'applique pas est une référence de
 PROJET : les exemples de ce dépôt gardent les satellites dans les deux cas, parce que la propriété
 filtre ce qui arrive par un paquet.
 

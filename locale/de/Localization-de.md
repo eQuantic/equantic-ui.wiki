@@ -30,7 +30,9 @@ dem Katalog jeder Kultur bei, die die Anwendung ausgibt, sodass ein Screenreader
 pt-BR-Seite hört, die niemand übersetzt hat.
 
 **Welche Sprachen ausgeliefert werden, und wie man weniger ausliefert.** Die Strings des SDK sind
-heute nach `pt-BR` und `es` übersetzt, und sie reisen IM Paket als Satellitenassemblys
+heute nach `es`, `pt-BR` und `pt` übersetzt, wobei `pt` europäisches Portugiesisch ist, auf das
+jede portugiesische Kultur außer der brasilianischen zurückfällt (`pt-PT`, `pt-AO`, `pt-MZ`…), so wie
+.NET eine Kultur zu ihrer übergeordneten geht (*seit 0.2.0-preview.67*). Sie reisen IM Paket als Satellitenassemblys
 (`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, je etwa 8 KB): ein Paket, das seine
 Sprachen trägt, wie Roslyn und die Testplattform die ihren ausliefern, statt ein Paket je Sprache.
 Eine Anwendung, die nur einige davon will, braucht kein anderes Paket, weil .NET diese Entscheidung
@@ -41,7 +43,7 @@ schon besitzt:
 ```
 
 Gemessen an einem Konsumenten des veröffentlichten Pakets: Ohne sie trägt die Ausgabe der Anwendung
-`es/` und `pt-BR/`; mit ihr keines von beiden. Die eine Stelle, an der sie nicht gilt, ist eine
+`es/` und `pt-BR/`, ab 0.2.0-preview.67 auch `pt/`; mit ihr keines davon. Die eine Stelle, an der sie nicht gilt, ist eine
 PROJEKT-Referenz: Die eigenen Beispiele dieses Repositorys behalten die Satelliten in beiden Fällen,
 weil die Eigenschaft filtert, was über ein Paket ankommt.
 

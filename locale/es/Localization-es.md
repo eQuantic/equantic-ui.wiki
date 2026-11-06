@@ -29,8 +29,10 @@ Una aplicación con **cero** resx propios ya está localizada por ello: las clav
 catálogo de cada cultura que la aplicación emite, así que un lector de pantalla oye "Marcado" en una
 página pt-BR que nadie tradujo.
 
-**Qué idiomas se entregan, y cómo entregar menos.** Las cadenas del SDK están traducidas a `pt-BR` y
-`es` hoy, y viajan DENTRO del paquete como ensamblados satélite
+**Qué idiomas se entregan, y cómo entregar menos.** Las cadenas del SDK están traducidas a `es`,
+`pt-BR` y `pt` hoy, siendo `pt` el portugués europeo, al que recurre toda cultura portuguesa salvo
+la de Brasil (`pt-PT`, `pt-AO`, `pt-MZ`…), como .NET recorre una cultura hasta su padre (*desde
+0.2.0-preview.67*). Viajan DENTRO del paquete como ensamblados satélite
 (`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, unos 8 KB cada uno): un paquete que
 lleva sus idiomas, como entregan los suyos Roslyn y la plataforma de pruebas, en lugar de un paquete
 por idioma. Una aplicación que solo quiere algunos de ellos no necesita un paquete distinto, porque
@@ -41,7 +43,7 @@ por idioma. Una aplicación que solo quiere algunos de ellos no necesita un paqu
 ```
 
 Medido en un consumidor del paquete publicado: sin él la salida de la aplicación lleva `es/` y
-`pt-BR/`; con él, ninguno. El único sitio donde no se aplica es una referencia de PROYECTO: los
+`pt-BR/`, y también `pt/` desde 0.2.0-preview.67; con él, ninguno. El único sitio donde no se aplica es una referencia de PROYECTO: los
 ejemplos de este repositorio conservan los satélites de cualquier forma, porque la propiedad filtra
 lo que llega a través de un paquete.
 

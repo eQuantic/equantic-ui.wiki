@@ -792,6 +792,48 @@ point of a pseudo-class), so the diffs those rules carry are folded into the bas
 Same declarations, so the preview is the real thing rather than an approximation of it. A simulated
 press reuses the very selector body a real press uses, which is what keeps the two from drifting.
 
+## An embedded page: `WebFrame`
+
+`WebFrame` shows a document that is not the app's, by its address or handed over whole, isolated
+from the tree around it: a payment provider's checkout, a map, a video, the playground's preview.
+
+```csharp
+WebFrame(WebContent.Url("https://checkout.example.com/pay"), "Payment",
+    sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin | WebSandbox.Forms | WebSandbox.Popups
+        | WebSandbox.Payment)
+```
+
+The title is what assistive tech announces the frame as, so it is not optional. The frame fills
+what its parent offers unless it is given a size, since a document has no size of its own to ask.
+
+`WebSandbox` says what the document may do, and nothing that is not named is allowed. It starts at
+`Scripts` alone. Four flags loosen the frame's own isolation: `Scripts`, `SameOrigin`, `Forms` and
+`Popups`. The rest hand the document something its page may use, which a browser refuses an
+embedded page of another origin until the page hands it over:
+
+| Flag | What the document may do |
+| --- | --- |
+| `Payment` | take a payment through the device's wallet (Apple Pay, Google Pay) |
+| `Camera` | ask for the camera |
+| `Microphone` | ask for the microphone |
+| `Location` | ask where the device is |
+| `Fullscreen` | fill the screen, as a video player does |
+| `CopyToClipboard` | copy into the clipboard (reading it is not handed over) |
+| `Passkeys` | sign in with a passkey, and create one |
+
+A checkout embedded from a payment provider offers the card without `Payment`, and the wallets
+only with it. A capability handed over is still the person's to grant: a document given the
+camera asks for it as the page would, and the person may refuse. The wallet and a passkey also need `SameOrigin`, because a document without its origin is refused
+both, and a page hands over only what it has: a `Permissions-Policy` header the host, or a proxy in
+front of it, sends that denies the page a capability denies it to every frame on the page.
+
+*Since **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
+On the web the server and the browser write the frame the same way, the isolation into the
+iframe's `sandbox` and what the page hands over into its `allow`, so a wallet does not appear only
+once the page has finished loading. Photon has no surface for a web document yet, and when it has
+one it reads the same flags.
+
 ## See Also
 
 - [Write-Once Components](WriteOnceComponents): the shared architecture these components ride on

@@ -850,6 +850,51 @@ règle de base. Les mêmes déclarations, donc l'aperçu est la chose réelle pl
 Une pression simulée réutilise le corps de sélecteur même qu'une vraie pression utilise, et c'est ce
 qui empêche les deux de dériver.
 
+## Une page intégrée : `WebFrame`
+
+`WebFrame` affiche un document qui n'est pas celui de l'app, par son adresse ou remis en entier,
+isolé de l'arbre qui l'entoure : le checkout d'un prestataire de paiement, une carte, une vidéo,
+l'aperçu du playground.
+
+```csharp
+WebFrame(WebContent.Url("https://checkout.example.com/pay"), "Payment",
+    sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin | WebSandbox.Forms | WebSandbox.Popups
+        | WebSandbox.Payment)
+```
+
+Le titre est ce que les technologies d'assistance annoncent comme nom du frame, il n'est donc pas
+facultatif. Le frame occupe ce que son parent lui offre, sauf si on lui donne une taille, car un
+document n'a pas de taille propre à demander.
+
+`WebSandbox` dit ce que le document peut faire, et rien de ce qui n'est pas nommé n'est permis. Il
+commence avec `Scripts` seul. Quatre flags relâchent l'isolement du frame lui-même : `Scripts`,
+`SameOrigin`, `Forms` et `Popups`. Les autres confient au document quelque chose que sa page peut
+utiliser, et que le navigateur refuse à une page intégrée d'une autre origine tant que la page ne
+le lui confie pas :
+
+| Flag | Ce que le document peut faire |
+| --- | --- |
+| `Payment` | encaisser un paiement par le portefeuille de l'appareil (Apple Pay, Google Pay) |
+| `Camera` | demander la caméra |
+| `Microphone` | demander le micro |
+| `Location` | demander où se trouve l'appareil |
+| `Fullscreen` | occuper tout l'écran, comme le fait un lecteur vidéo |
+| `CopyToClipboard` | copier dans le presse-papiers (le lire n'est pas confié) |
+| `Passkeys` | se connecter avec une passkey, et en créer une |
+
+Un checkout intégré d'un prestataire de paiement propose la carte sans `Payment`, et les
+portefeuilles seulement avec. Une capacité confiée reste à la personne d'accorder : un document qui
+a reçu la caméra la demande comme la page le ferait, et la personne peut refuser. Le portefeuille et la passkey demandent aussi `SameOrigin`, car un document privé de son origine se
+voit refuser les deux, et une page ne confie que ce qu'elle a : un en-tête `Permissions-Policy` que
+l'hôte, ou un proxy devant lui, envoie et qui refuse une capacité à la page la refuse à tous ses frames.
+
+*Depuis **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
+Sur le web, le serveur et le navigateur écrivent le frame de la même façon, l'isolement dans le
+`sandbox` de l'iframe et ce que la page confie dans son `allow`, donc un portefeuille n'apparaît pas
+seulement une fois la page chargée. Photon n'a pas encore de surface pour les documents web, et
+quand il en aura une il lira les mêmes flags.
+
 ## Voir aussi
 
 - [Composants write-once](WriteOnceComponents-fr) : l'architecture partagée sur laquelle roulent ces composants

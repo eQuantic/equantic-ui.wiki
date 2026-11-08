@@ -503,6 +503,10 @@ Le build les lit vers le manifeste de la plateforme (`Info.plist`, le manifeste 
 raison qu'un utilisateur lit est énoncée une seule fois, dans l'application, à côté du code qui en a
 besoin.
 
+Une capacité n'est déclarée que lorsqu'une API du SDK l'utilise. `Microphone`, `PhotoLibraryAdd`, `Contacts` et
+`Notifications` attendent leurs API, et `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fait échouer le build
+avec `EQ3008` : App Review et Google Play rejettent une app qui demande une permission qu'elle n'utilise pas.
+
 > **Traverse par NOM, jamais par ordinal.** Le manifeste compare la chaîne de la capacité. Insérer
 > une valeur au milieu d'un enum a un jour transformé Location en Motion dans un manifeste livré :
 > le build était vert et l'application a demandé la mauvaise autorisation.

@@ -469,6 +469,10 @@ On native, the strings the OS shows at the prompt come from the assembly:
 The build reads those into the platform's manifest (`Info.plist`, the Android manifest), so the
 reason a user reads is stated once, in the app, next to the code that needs it.
 
+A capability is declared only when an API of the SDK uses it. `Microphone`, `PhotoLibraryAdd`, `Contacts` and
+`Notifications` wait for their APIs, and `builder.Capabilities.Use(DeviceCapability.Contacts, …)` fails the build
+with `EQ3008`: App Review and Google Play both reject an app that asks for a permission it does not use.
+
 > **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. Inserting a
 > value into the middle of an enum once turned Location into Motion in a shipped manifest: the
 > build was green and the app asked for the wrong permission.

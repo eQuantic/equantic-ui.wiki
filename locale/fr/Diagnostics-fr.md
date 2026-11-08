@@ -128,7 +128,7 @@ que de choisir pour vous, eqc demande.
 la culture de la requête en C# et dans l'invariante dans le navigateur ; depuis 0.2.0-preview.66 le
 navigateur y lit la culture de la page, comme .NET lit la culture courante.
 
-## EQ3001–EQ3007 : le générateur d'apps Photon
+## EQ3001–EQ3008 : le générateur d'apps Photon
 
 | Code | Signification |
 |---|---|
@@ -139,6 +139,7 @@ navigateur y lit la culture de la page, comme .NET lit la culture courante.
 | `EQ3005` | Un fait de bundle doit être constant : l'Info.plist est écrit au moment de la compilation, donc un argument construit à l'exécution n'atteint jamais le manifeste de l'app. L'un ou l'autre argument compte, et quoi que la méthode prenne : une chaîne, un bool, un `AppCategory`. |
 | `EQ3006` | Une app Photon écrit son propre point d'entrée. Le SDK en génère un depuis `CreateApp`, donc une app qui a gardé son `Main` (ou ses instructions de haut niveau) en a deux, ce que le compilateur signale comme `CS0017` contre un fichier généré que l'app n'a jamais vu. Supprimez celui de l'app : ce qu'il faisait d'abord appartient à `CreateApp`, qui est la seule moitié qu'Android exécute. |
 | `EQ3007` | Un schéma qu'une app de téléphone ouvre doit être une constante. Un téléphone ne répond `CanOpen` que pour les schémas que son manifeste liste (`LSApplicationQueriesSchemes` sur iOS, `queries` sur Android), et le manifeste est écrit au moment de la compilation, donc un schéma passé à `builder.Workspace.Opens(…)` ou à `OpenUrlPolicy.Allowing(…)` qui serait construit à l'exécution ouvrirait ses liens et on lui dirait quand même que rien ne les ouvre. Signalé seulement là où un manifeste est écrit : une app de bureau lit la ligne à l'exécution seulement. |
+| `EQ3008` | Aucune API du SDK n'utilise encore cette capacité (`Microphone`, `PhotoLibraryAdd`, `Contacts`, `Notifications`). App Review et Google Play rejettent une app qui demande une permission qu'elle n'utilise pas, donc la déclaration est refusée plutôt qu'écrite dans le manifeste. Retirez-la jusqu'à l'arrivée de l'API. |
 
 ## EQ3101–EQ3105 : les générateurs de source
 

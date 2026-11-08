@@ -501,6 +501,10 @@ Schlüssel wird zweimal geschrieben. `Category` ist ein Enum statt `public.app-c
 diese Zeichenkette ist einen Tippfehler davon entfernt, still ignoriert zu werden, und niemand sollte
 sie nachsehen müssen.
 
+Auf einem iPhone erreichen dieselben Fakten das Manifest der App, bis auf die drei, die nur ein Mac liest, `Category`,
+`MinimumSystemVersion` und `Agent`: Der Build lässt sie weg und nennt sie. Das Minimum eines Telefons kommt aus
+`SupportedOSPlatformVersion`.
+
 Eine Sache, die das SDK ohne Rückfrage richtigstellt: Apples Version besteht aus einer bis drei ganzen
 Zahlen, und eine .NET-Vorabversion nicht. `0.2.0-preview.46` ging wörtlich in die plist und erzeugte
 ein Bundle, das die Notarisierung ablehnt, in einem Vokabular, das nichts benennt, was du geschrieben

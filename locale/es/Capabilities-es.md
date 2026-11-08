@@ -501,6 +501,10 @@ El build los lee hacia el manifiesto de la plataforma (`Info.plist`, el manifies
 que la razón que lee un usuario se enuncia una vez, en la aplicación, junto al código que la
 necesita.
 
+Una capacidad solo se declara cuando una API del SDK la usa. `Microphone`, `PhotoLibraryAdd`, `Contacts` y
+`Notifications` esperan sus APIs, y `builder.Capabilities.Use(DeviceCapability.Contacts, …)` hace fallar el build
+con `EQ3008`: App Review y Google Play rechazan una app que pide un permiso que no usa.
+
 > **Cruza por NOMBRE, nunca por ordinal.** El manifiesto compara la cadena de la capacidad. Insertar
 > un valor en medio de un enum convirtió una vez Location en Motion en un manifiesto publicado: el
 > build estaba en verde y la aplicación pidió el permiso equivocado.

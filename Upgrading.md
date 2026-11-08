@@ -13,6 +13,17 @@ whether the upgrade was worth taking.
 
 ---
 
+## To the next preview
+
+**What got simpler.** A fact stated on `builder.Bundle` reaches an iPhone's manifest as it reaches a Mac's, and the
+build says which ones only a Mac reads.
+
+### Four capabilities wait for their APIs
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` and `UseNotifications` are gone, and
+`Use(DeviceCapability.X, …)` for those four fails the build with `EQ3008`. They wrote a permission no API used,
+which App Review and Google Play both reject. Remove the line: the declaration comes back with its API.
+
 ## To 0.2.0-preview.67
 
 **What got simpler.** A `WebFrame` hands the embedded document what its page may use, by name:

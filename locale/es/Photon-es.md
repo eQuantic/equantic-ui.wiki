@@ -488,6 +488,10 @@ Una declaración GANA sobre el valor propio del framework para la misma clave, y
 escribe dos veces. `Category` es un enum en vez de `public.app-category.utilities`, porque esa cadena
 está a un error de tipeo de ser ignorada en silencio y nadie debería tener que buscarla.
 
+En un iPhone los mismos datos llegan al manifiesto de la app, salvo los tres que solo lee un Mac, `Category`,
+`MinimumSystemVersion` y `Agent`: el build los deja fuera y dice cuáles. El mínimo de un teléfono viene de
+`SupportedOSPlatformVersion`.
+
 Una cosa que el SDK arregla sin preguntar: la versión de Apple son de uno a tres enteros, y una versión
 de prelanzamiento de .NET no lo es. `0.2.0-preview.46` iba al plist tal cual y producía un bundle que
 la notarización rechaza, en un vocabulario que no nombra nada de lo que escribiste. Se vuelve `0.2.0`,

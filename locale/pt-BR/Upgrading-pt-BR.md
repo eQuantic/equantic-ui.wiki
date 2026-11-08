@@ -13,6 +13,17 @@ se valeu a pena atualizar.
 
 ---
 
+## Para o próximo preview
+
+**O que ficou mais simples.** Um fato declarado em `builder.Bundle` chega ao manifesto de um iPhone como chega ao
+de um Mac, e o build diz quais só um Mac lê.
+
+### Quatro capacidades esperam as suas APIs
+
+`UseMicrophone`, `UsePhotoLibraryAdd`, `UseContacts` e `UseNotifications` saíram, e
+`Use(DeviceCapability.X, …)` para essas quatro falha o build com `EQ3008`. Elas escreviam uma permissão que nenhuma
+API usava, o que a App Review e o Google Play rejeitam. Remova a linha: a declaração volta com a sua API.
+
 ## Para 0.2.0-preview.67
 
 **O que ficou mais simples.** Um `WebFrame` entrega ao documento embutido o que a página dele pode

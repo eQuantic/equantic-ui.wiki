@@ -480,6 +480,10 @@ No nativo, os textos que o SO mostra no prompt vêm do assembly:
 O build lê isso para o manifesto da plataforma (`Info.plist`, o manifesto do Android), então a razão
 que o usuário lê é declarada uma vez, no app, ao lado do código que precisa dela.
 
+Uma capacidade só é declarada quando uma API do SDK a usa. `Microphone`, `PhotoLibraryAdd`, `Contacts` e
+`Notifications` esperam as suas APIs, e `builder.Capabilities.Use(DeviceCapability.Contacts, …)` falha o build
+com `EQ3008`: a App Review e o Google Play rejeitam um app que pede uma permissão que não usa.
+
 > **Cruza por NOME, nunca por ordinal.** O manifesto casa pela string da capacidade. Inserir um valor
 > no meio de um enum uma vez transformou Location em Motion num manifesto publicado: o build ficou
 > verde e o app pediu a permissão errada.

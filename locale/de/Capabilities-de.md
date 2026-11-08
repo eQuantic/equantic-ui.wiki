@@ -509,6 +509,10 @@ Auf Native kommen die Texte, die das Betriebssystem bei der Abfrage zeigt, aus d
 Der Build liest sie in das Manifest der Plattform (`Info.plist`, das Android-Manifest), der Grund,
 den ein Nutzer liest, steht also einmal da, in der Anwendung, neben dem Code, der ihn braucht.
 
+Eine Fähigkeit wird nur deklariert, wenn eine API des SDK sie nutzt. `Microphone`, `PhotoLibraryAdd`, `Contacts` und
+`Notifications` warten auf ihre APIs, und `builder.Capabilities.Use(DeviceCapability.Contacts, …)` lässt den Build
+mit `EQ3008` fehlschlagen: App Review und Google Play lehnen eine App ab, die eine Berechtigung anfordert, die sie nicht nutzt.
+
 > **Wandert per NAME hinüber, nie per Ordinalzahl.** Das Manifest gleicht den String der Fähigkeit
 > ab. Das Einfügen eines Werts in die Mitte eines Enums machte einmal in einem ausgelieferten
 > Manifest aus Location Motion: Der Build war grün, und die Anwendung fragte nach der falschen

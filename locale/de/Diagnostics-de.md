@@ -126,7 +126,7 @@ dich zu wählen, fragt eqc.
 der Kultur der Anfrage und im Browser in der invarianten gelesen wurde; seit 0.2.0-preview.66 liest der
 Browser dort die Kultur der Seite, wie .NET die aktuelle liest.
 
-## EQ3001–EQ3007: der Photon-App-Generator
+## EQ3001–EQ3008: der Photon-App-Generator
 
 | Code | Bedeutung |
 |---|---|
@@ -137,6 +137,7 @@ Browser dort die Kultur der Seite, wie .NET die aktuelle liest.
 | `EQ3005` | Eine Bundle-Tatsache muss konstant sein: die Info.plist wird zur Build-Zeit geschrieben, also erreicht ein zur Laufzeit gebautes Argument das Manifest der App nie. Jedes der Argumente zählt, und was die Methode auch nimmt: eine Zeichenkette, ein bool, ein `AppCategory`. |
 | `EQ3006` | Eine Photon-App schreibt ihren eigenen Einstiegspunkt. Das SDK erzeugt einen aus `CreateApp`, also hat eine App, die ihr `Main` (oder ihre Top-Level-Anweisungen) behielt, zwei, was der Compiler als `CS0017` gegen eine generierte Datei meldet, die die App nie gesehen hat. Lösche das der App: was es zuerst tat, gehört in `CreateApp`, die einzige Hälfte, die Android ausführt. |
 | `EQ3007` | Ein Schema, das eine Telefon-App öffnet, muss eine Konstante sein. Ein Telefon antwortet `CanOpen` nur für die Schemata, die sein Manifest auflistet (`LSApplicationQueriesSchemes` unter iOS, `queries` unter Android), und das Manifest wird zur Build-Zeit geschrieben, also würde ein an `builder.Workspace.Opens(…)` oder an `OpenUrlPolicy.Allowing(…)` übergebenes Schema, das zur Laufzeit gebaut wird, seine Links öffnen und ihm würde dennoch gesagt, nichts öffne sie. Nur dort gemeldet, wo ein Manifest geschrieben wird: eine Desktop-App liest die Zeile allein zur Laufzeit. |
+| `EQ3008` | Noch keine API des SDK nutzt diese Fähigkeit (`Microphone`, `PhotoLibraryAdd`, `Contacts`, `Notifications`). App Review und Google Play lehnen eine App ab, die eine Berechtigung anfordert, die sie nicht nutzt, daher wird die Deklaration abgelehnt, statt ins Manifest geschrieben zu werden. Entfernen Sie sie, bis die API kommt. |
 
 ## EQ3101–EQ3105: die Quellgeneratoren
 

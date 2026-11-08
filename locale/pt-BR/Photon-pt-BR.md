@@ -474,6 +474,10 @@ Uma declaração GANHA à do framework para a mesma chave, e nenhuma chave é es
 `Category` é um enum e não `public.app-category.utilities`, porque essa string está a um erro de
 digitação de ser ignorada em silêncio e ninguém devia ter de a procurar.
 
+Num iPhone os mesmos fatos chegam ao manifesto do app, menos os três que só um Mac lê, `Category`,
+`MinimumSystemVersion` e `Agent`: o build os deixa de fora e diz quais. O mínimo de um telefone vem de
+`SupportedOSPlatformVersion`.
+
 Uma coisa que o SDK corrige sem perguntar: a versão da Apple são um a três inteiros, e uma versão de
 pré-lançamento do .NET não é. O `0.2.0-preview.46` ia inteiro para o plist e produzia um bundle que
 a notarização recusa, num vocabulário que não nomeia nada que você escreveu. Passa a `0.2.0`, e o

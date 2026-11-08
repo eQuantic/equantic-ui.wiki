@@ -471,6 +471,10 @@ A declaration WINS over the framework's own value for the same key, and no key i
 `Category` is an enum rather than `public.app-category.utilities`, because that string is a typo
 away from being silently ignored and nobody should have to look it up.
 
+On an iPhone the same facts reach the app's manifest, but for the three only a Mac reads, `Category`,
+`MinimumSystemVersion` and `Agent`: the build leaves those out and says so by name. A phone's minimum comes from
+`SupportedOSPlatformVersion`.
+
 One thing the SDK fixes without asking: Apple's version is one to three integers, and a .NET
 prerelease version is not. `0.2.0-preview.46` went into the plist verbatim and produced a bundle
 notarization refuses, in a vocabulary that names nothing you wrote. It becomes `0.2.0`, and the

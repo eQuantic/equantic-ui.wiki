@@ -221,7 +221,7 @@ und `ToTimeSpan` eines `TimeOnly` und `DayOfYear`, `TotalOffsetMinutes`, `ToUniv
 `IsDaylightSavingTime` und `GetTypeCode` brechen den Build. Eine Methodengruppe von einem davon ist
 der Delegat, der ihr Aufruf ist, also liest `items.Select(DateTime.Parse)` jeden Text, wie der Aufruf
 ihn liest (*Seit 0.2.0-preview.64*, wo sie das Parse einmal aufrief, ohne Text).
-Ein benanntes Argument landet am Platz seines Parameters, in welcher Reihenfolge es auch geschrieben ist (*Seit 0.2.0-preview.64*).
+Ein benanntes Argument landet am Platz seines Parameters, in welcher Reihenfolge es auch geschrieben ist (*Seit 0.2.0-preview.64*), und die Argumente eines Aufrufs werden in der Reihenfolge ausgewertet, in der sie geschrieben sind, wie .NET sie auswertet: `M(b: Log("b"), a: Log("a"))` protokolliert zuerst `b`, und ein `out`-Argument verschiebt keines der folgenden (*Seit 0.2.0-preview.66*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
 Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** unten.
 
 ### `System.Collections.Generic`

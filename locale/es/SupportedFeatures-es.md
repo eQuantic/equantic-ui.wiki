@@ -220,7 +220,7 @@ desbordamiento rechazados con las palabras de .NET; también responden `Compare`
 la compilación. Un grupo de métodos de cualquiera de ellos es el delegado que es su llamada, así que
 `items.Select(DateTime.Parse)` lee cada texto como lo lee la llamada (*Desde 0.2.0-preview.64*, donde
 llamaba al parse una vez, sin texto).
-Un argumento con nombre va al lugar de su parámetro, sea cual sea el orden en que se escribe (*Desde 0.2.0-preview.64*).
+Un argumento con nombre va al lugar de su parámetro, sea cual sea el orden en que se escribe (*Desde 0.2.0-preview.64*), y los argumentos de una llamada se evalúan en el orden en que se escriben, como los evalúa .NET: `M(b: Log("b"), a: Log("a"))` registra `b` primero, y un argumento `out` no desplaza ninguno de los que le siguen (*Desde 0.2.0-preview.66*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
 Vea la tabla **Cobertura y conformidad de la BCL de .NET** más abajo para el detalle por tipo.
 
 ### `System.Collections.Generic`

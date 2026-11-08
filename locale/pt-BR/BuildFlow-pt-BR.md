@@ -235,6 +235,13 @@ qual sai do que o restore escreveu para o app, e os assemblies não sabem dizer:
 o código que a lê, então uma biblioteca que lê só uma constante de um projeto não cita nenhuma referência a
 ele ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
+**O build lê o que o compilador do C# compilou** (*Desde 0.2.0-preview.66*). Para o app e para cada
+projeto que ele referencia, o eqc recebe os itens `Compile` e o `DefineConstants` do projeto como o MSBuild
+os avaliou, entre eles os símbolos implícitos do seu target framework. Um arquivo que o projeto remove com
+`<Compile Remove>` não é módulo, um arquivo que ele liga de fora da sua pasta é, `#if DEBUG` toma o ramo que
+a configuração compila, em cada projeto pelos próprios símbolos, e um build de Release lê os próprios usings
+gerados, não os de um build de Debug ao lado deles ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+
 **Só o que o código do browser alcança é compilado.** O build escreve os tipos do próprio app e segue o
 que eles importam, até não sobrar import sem módulo. Uma classe da biblioteca que nenhuma página cita
 nunca é compilada para o browser, então um projeto Domain ou Persistence custa o que as páginas usam dele

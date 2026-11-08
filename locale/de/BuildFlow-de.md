@@ -238,6 +238,14 @@ den Code kopiert, der sie liest, also benennt eine Bibliothek, die nur eine Kons
 liest, keine Referenz auf dieses Projekt
 ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
+**Der Build liest, was der C#-Compiler kompiliert hat** (*Seit 0.2.0-preview.66*). Für die App und für
+jedes Projekt, das sie referenziert, erhält eqc die `Compile`-Elemente und das `DefineConstants` des Projekts,
+wie MSBuild sie ausgewertet hat, darunter die impliziten Symbole seines Target Frameworks. Eine Datei, die das
+Projekt mit `<Compile Remove>` entfernt, ist kein Modul, eine Datei, die es von außerhalb seines Ordners
+verlinkt, ist eines, `#if DEBUG` nimmt den Zweig, den die Konfiguration baut, in jedem Projekt nach seinen
+eigenen Symbolen, und ein Release-Build liest seine eigenen generierten Usings, nicht die eines Debug-Builds
+daneben ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+
 **Nur was der Browser-Code erreicht, wird kompiliert.** Der Build schreibt die eigenen Typen der App
 und folgt dem, was sie importieren, bis kein Import unerfüllt bleibt. Eine Klasse der Bibliothek, die
 keine Seite benennt, wird nie für den Browser kompiliert, also kostet ein Domain- oder

@@ -236,6 +236,13 @@ assemblages ne peuvent pas le dire : une constante est copiée dans le code qui 
 bibliothèque qui ne lit qu'une constante d'un projet ne nomme aucune référence vers ce projet
 ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
+**Le build lit ce que le compilateur C# a compilé** (*Depuis 0.2.0-preview.66*). Pour l'app et pour chaque
+projet qu'elle référence, eqc reçoit les éléments `Compile` et le `DefineConstants` du projet tels que MSBuild
+les a évalués, dont les symboles implicites de son target framework. Un fichier que le projet retire avec
+`<Compile Remove>` n'est pas un module, un fichier qu'il lie depuis l'extérieur de son dossier en est un,
+`#if DEBUG` prend la branche que la configuration compile, dans chaque projet selon ses propres symboles, et
+un build Release lit ses propres usings générés, pas ceux d'un build Debug à côté d'eux ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+
 **Seul ce que le code du navigateur atteint est compilé.** La compilation écrit les types propres de
 l'app et suit ce qu'ils importent, jusqu'à ce qu'aucun import ne reste non satisfait. Une classe de la
 bibliothèque qu'aucune page ne nomme n'est jamais compilée pour le navigateur, donc un projet Domain

@@ -234,6 +234,13 @@ taken from what restore wrote for the app, and the assemblies cannot say it: a c
 code that reads it, so a library that reads only a constant of a project names no reference to that
 project ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
+**The build reads what the C# compiler compiled** (*Since 0.2.0-preview.66*). For the app and for each
+project it references, eqc is handed the project's `Compile` items and its `DefineConstants` as MSBuild
+evaluated them, the implicit symbols of its target framework among them. A file the project removes with
+`<Compile Remove>` is no module, a file it links from outside its folder is one, `#if DEBUG` takes the
+branch the configuration builds, in each project by its own symbols, and a Release build reads its own
+generated usings, not a Debug build's beside them ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+
 **Only what the browser code reaches is compiled.** The build writes the app's own types and follows what
 they import, until no import is unmet. A class of the library that no page names is never compiled for the
 browser, so a Domain or a Persistence project costs what the pages use of it and reports nothing,

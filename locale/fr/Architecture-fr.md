@@ -315,6 +315,8 @@ async loadTodos() {
 }
 ```
 
+L'id est le jumeau du composant et l'action, donc un composant déclaré à l'intérieur d'un autre type est appelé avec le nom de son propriétaire d'abord (`Host$Page/Hits`), comme son module est nommé (*Depuis 0.2.0-preview.66*).
+
 ### 4.3 Le pont
 
 `app.UseServerActions()` répond à `POST /api/_equantic/actions`. Seules les méthodes marquées

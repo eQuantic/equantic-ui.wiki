@@ -878,6 +878,7 @@ sich ausklappt, und ein Dialog eine schlichte Gruppe mit einem Namen
 | `TabBar` | `AXTabGroup` | `TabWidget` | eine Gruppe | ein `Tabs`-Streifen |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | eine Gruppe | ein `RadioGroup`, ein `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | Button, ausgeklappt oder eingeklappt | das Feld eines `Select`, das eines `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | ein Textfeld, ausgeklappt oder eingeklappt | ein Feld, an dem eine Listbox hängt, das Gehe-zu-Feld des Code-Editors |
 | `Dialog` | `AXGroup`, Unterrolle `AXApplicationDialog` | `Dialog` | eine Gruppe | ein offenes modales `Overlay`, der Kalender eines `DatePicker` |
 | `AlertDialog` | `AXGroup`, Unterrolle `AXApplicationAlertDialog` | `AlertDialog` | eine Gruppe | ein `Dialog`, dessen Aktion zerstörend ist |
 
@@ -890,9 +891,16 @@ sich ausklappt, und ein Dialog eine schlichte Gruppe mit einem Namen
   Radiogruppen keine nehmen.
 - **Die Combobox ist das Feld, aus dem eine Liste öffnet**: das Drückbare, an dem ein Listbox-Panel
   hängt, wie im Web, und das sagt, ob seine Liste offen ist. Der Auslöser eines Menüs bleibt ein Button.
-  Jede Combobox, die die Bibliothek baut, ist nur zur Auswahl, also nimmt sie die eigenen Worte jeder
-  Plattform für eine Aufklappliste, NSPopUpButtons `AXPopUpButton` und Androids `Spinner`, den TalkBack
-  eine „Dropdown-Liste“ nennt, statt die der editierbaren Combobox, die Core-AAM gibt.
+  Eine solche Combobox ist nur zur Auswahl, also nimmt sie die eigenen Worte jeder Plattform für eine
+  Aufklappliste, NSPopUpButtons `AXPopUpButton` und Androids `Spinner`, den TalkBack eine
+  „Dropdown-Liste“ nennt. Ein Textfeld, an dem eine Listbox hängt, das erste im Anker, wie das Web sein
+  Textsteuerelement wählt, ist eine editierbare Combobox und nimmt die Worte, die Core-AAM ihr gibt:
+  `AXComboBox`, und `EditText`, das TalkBack ein Bearbeitungsfeld nennt.
+- **Die Option, auf der die Tasten stehen, ist zu hören, wenn sie wechselt.** Ein Feld oder ein Auslöser
+  behält die Tastatur, während die Pfeile seine Liste durchlaufen, wie das `aria-activedescendant` des
+  Webs sagt. Auf Photon ist diese Zeile eine höfliche Live-Region, solange sie die aktive ist, sodass ihr
+  Name gesagt wird, wenn die Tasten sie erreichen, und wieder, wenn sie zu ihr zurückkehren: in der Liste
+  eines Select, in der eines TimePicker, in einem Menü und in der Liste eines Feldes ([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)).
 - **Ein Dialog ist eine offene modale Schicht**, nach seiner Beschriftung benannt; eine zerstörende
   Bestätigung ist ein Warndialog. AppKit selbst beschreibt die `AXGroup` des Dialogs als „group“, also
   ist die Unterrolle das, was ihn als Dialog markiert. Die Schicht, die ein offenes Menü, ein Select

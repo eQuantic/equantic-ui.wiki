@@ -831,6 +831,7 @@ select era um botão que expande, e um diálogo era um grupo comum com nome
 | `TabBar` | `AXTabGroup` | `TabWidget` | um grupo | a faixa de um `Tabs` |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | um grupo | um `RadioGroup`, um `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | botão, expandido ou recolhido | o campo de um `Select`, o de um `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | um campo de texto, expandido ou recolhido | um campo de onde pende um listbox, o campo de ir para do editor de código |
 | `Dialog` | `AXGroup`, subrole `AXApplicationDialog` | `Dialog` | um grupo | um `Overlay` modal aberto, o calendário de um `DatePicker` |
 | `AlertDialog` | `AXGroup`, subrole `AXApplicationAlertDialog` | `AlertDialog` | um grupo | um `Dialog` cuja ação é destrutiva |
 
@@ -841,10 +842,17 @@ select era um botão que expande, e um diálogo era um grupo comum com nome
   escolha. O grupo em si não aceita o gesto de ajuste em nenhuma plataforma, assim como os grupos de
   abas do macOS e os grupos de radios do Android não aceitam.
 - **O combobox é o campo de onde uma lista abre**: o pressionável de onde pende um painel de listbox,
-  como no web, dizendo se a lista está aberta. O gatilho de um menu continua sendo um botão. Todo
-  combobox que a biblioteca constrói é só de seleção, então ele usa as palavras do dropdown de cada
-  plataforma, o `AXPopUpButton` do NSPopUpButton e o `Spinner` do Android, que o TalkBack chama de
-  "lista suspensa", em vez das de um combobox editável que o Core-AAM dá.
+  como no web, dizendo se a lista está aberta. O gatilho de um menu continua sendo um botão. Esse
+  combobox é só de seleção, então ele usa as palavras do dropdown de cada plataforma, o `AXPopUpButton`
+  do NSPopUpButton e o `Spinner` do Android, que o TalkBack chama de "lista suspensa". Um campo de texto
+  de onde pende um listbox, o primeiro da âncora como o web escolhe o seu controle de texto, é um
+  combobox editável, e usa as palavras que o Core-AAM dá a um: `AXComboBox`, e `EditText`, que o
+  TalkBack chama de caixa de edição.
+- **A opção em que as teclas estão é ouvida quando muda.** Um campo ou um gatilho fica com o teclado
+  enquanto as setas percorrem a lista, como diz o `aria-activedescendant` do web. No Photon essa linha é
+  uma live region polida enquanto é a ativa, então o nome dela é dito quando as teclas chegam a ela, e
+  de novo quando voltam: na lista de um select, na de um time picker, num menu e na lista de um campo
+  ([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)).
 - **Um diálogo é uma camada modal aberta**, nomeada pelo seu rótulo; uma confirmação destrutiva é um
   diálogo de alerta. O próprio AppKit descreve o `AXGroup` do diálogo como "group", então é o subrole
   que o marca como diálogo. A camada que um menu, um select ou um tooltip abertos abrem no Photon não é

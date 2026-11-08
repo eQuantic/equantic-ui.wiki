@@ -819,6 +819,7 @@ that expands, and a dialog a plain group with a name
 | `TabBar` | `AXTabGroup` | `TabWidget` | a group | a `Tabs` strip |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | a group | a `RadioGroup`, a `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | button, expanded or collapsed | a `Select`'s field, a `TimePicker`'s |
+| `EditableComboBox` | `AXComboBox` | `EditText` | a text field, expanded or collapsed | a field a listbox hangs from, the code editor's go-to field |
 | `Dialog` | `AXGroup`, subrole `AXApplicationDialog` | `Dialog` | a group | an open modal `Overlay`, a `DatePicker`'s calendar |
 | `AlertDialog` | `AXGroup`, subrole `AXApplicationAlertDialog` | `AlertDialog` | a group | a `Dialog` whose action is destructive |
 
@@ -828,10 +829,15 @@ that expands, and a dialog a plain group with a name
   change: the bar is still one Tab stop, and its arrows still move the pick. The group itself takes
   no adjust gesture on any platform, as macOS's tab groups and Android's radio groups take none.
 - **The combobox is the field a list opens from**: the pressable a listbox panel hangs from, as on
-  the web, saying whether its list is open. A menu's trigger stays a button. Every combobox the library
-  builds is select-only, so it takes each platform's own drop-down words, NSPopUpButton's
-  `AXPopUpButton` and Android's `Spinner`, which TalkBack calls a "drop-down list", rather than the
-  editable combo box's that Core-AAM gives.
+  the web, saying whether its list is open. A menu's trigger stays a button. Such a combobox is
+  select-only, so it takes each platform's own drop-down words, NSPopUpButton's `AXPopUpButton` and
+  Android's `Spinner`, which TalkBack calls a "drop-down list". A text field a listbox hangs from, the
+  first one in the anchor as the web picks its text control, is an editable combobox, and takes the
+  words Core-AAM gives one: `AXComboBox`, and `EditText`, which TalkBack calls an edit box.
+- **The option the keys are on is heard as it changes.** A field or a trigger keeps the keyboard while
+  the arrows walk its list, as the web's `aria-activedescendant` says. On Photon that row is a polite
+  live region while it is the one, so its name is said as the keys reach it, and again when they come
+  back to it: in a select's list, a time picker's, a menu and a field's list alike ([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)).
 - **A dialog is an open modal layer**, named by its label; a destructive confirm is an alert dialog.
   AppKit itself describes the dialog's `AXGroup` as "group", so the subrole is what marks it a dialog.
   The layer an open menu, select or tooltip opens on Photon is no dialog and no stop: the web has no

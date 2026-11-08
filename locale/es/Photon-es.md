@@ -859,6 +859,7 @@ expande, y un diálogo un grupo simple con un nombre
 | `TabBar` | `AXTabGroup` | `TabWidget` | un grupo | una tira de `Tabs` |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | un grupo | un `RadioGroup`, un `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | botón, expandido o colapsado | el campo de un `Select`, el de un `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | un campo de texto, expandido o colapsado | un campo del que cuelga un listbox, el campo de ir a del editor de código |
 | `Dialog` | `AXGroup`, subrol `AXApplicationDialog` | `Dialog` | un grupo | un `Overlay` modal abierto, el calendario de un `DatePicker` |
 | `AlertDialog` | `AXGroup`, subrol `AXApplicationAlertDialog` | `AlertDialog` | un grupo | un `Dialog` cuya acción es destructiva |
 
@@ -870,10 +871,16 @@ expande, y un diálogo un grupo simple con un nombre
   los grupos de pestañas de macOS ni los grupos de radios de Android.
 - **El combobox es el campo desde el que se abre una lista**: el presionable del que cuelga un panel
   de listbox, como en la web, diciendo si su lista está abierta. El disparador de un menú sigue siendo
-  un botón. Todo combobox que la biblioteca construye es de solo selección, así que toma las palabras
-  propias de cada plataforma para un desplegable, el `AXPopUpButton` de NSPopUpButton y el `Spinner` de
-  Android, que TalkBack llama «lista desplegable», en vez de las del combo box editable que da
-  Core-AAM.
+  un botón. Ese combobox es de solo selección, así que toma las palabras propias de cada plataforma para
+  un desplegable, el `AXPopUpButton` de NSPopUpButton y el `Spinner` de Android, que TalkBack llama
+  «lista desplegable». Un campo de texto del que cuelga un listbox, el primero del ancla como la web
+  elige su control de texto, es un combobox editable, y toma las palabras que Core-AAM le da: `AXComboBox`,
+  y `EditText`, que TalkBack llama cuadro de edición.
+- **La opción en la que están las teclas se oye cuando cambia.** Un campo o un disparador conserva el
+  teclado mientras las flechas recorren su lista, como dice el `aria-activedescendant` de la web. En
+  Photon esa fila es una live region educada mientras es la activa, así que su nombre se dice cuando las
+  teclas llegan a ella, y otra vez cuando vuelven: en la lista de un select, en la de un time picker, en
+  un menú y en la lista de un campo ([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)).
 - **Un diálogo es una capa modal abierta**, nombrada por su etiqueta; un confirmar destructivo es un
   diálogo de alerta. AppKit mismo describe el `AXGroup` del diálogo como «group», así que el subrol es
   lo que lo marca como diálogo. La capa que un menú, un select o un tooltip abierto abre en Photon no

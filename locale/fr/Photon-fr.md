@@ -869,6 +869,7 @@ s'étend, et un dialogue un groupe ordinaire avec un nom
 | `TabBar` | `AXTabGroup` | `TabWidget` | un groupe | une bande de `Tabs` |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | un groupe | un `RadioGroup`, un `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | bouton, étendu ou replié | le champ d'un `Select`, celui d'un `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | un champ de texte, étendu ou replié | un champ auquel un listbox est accroché, le champ « aller à » de l'éditeur de code |
 | `Dialog` | `AXGroup`, sous-rôle `AXApplicationDialog` | `Dialog` | un groupe | un `Overlay` modal ouvert, le calendrier d'un `DatePicker` |
 | `AlertDialog` | `AXGroup`, sous-rôle `AXApplicationAlertDialog` | `AlertDialog` | un groupe | un `Dialog` dont l'action est destructive |
 
@@ -881,10 +882,16 @@ s'étend, et un dialogue un groupe ordinaire avec un nom
   prennent aucun.
 - **Le combobox est le champ depuis lequel une liste s'ouvre** : le pressable auquel un panneau de
   listbox est accroché, comme sur le web, en disant si sa liste est ouverte. Le déclencheur d'un menu
-  reste un bouton. Chaque combobox que la bibliothèque bâtit est en sélection seule, donc il prend les
-  mots propres de chaque plateforme pour un déroulant, l'`AXPopUpButton` de NSPopUpButton et le
-  `Spinner` d'Android, que TalkBack appelle une « liste déroulante », plutôt que ceux du combo box
-  éditable que donne Core-AAM.
+  reste un bouton. Ce combobox est en sélection seule, donc il prend les mots propres de chaque
+  plateforme pour un déroulant, l'`AXPopUpButton` de NSPopUpButton et le `Spinner` d'Android, que
+  TalkBack appelle une « liste déroulante ». Un champ de texte auquel un listbox est accroché, le premier
+  de l'ancre comme le web choisit son contrôle de texte, est un combobox éditable, et prend les mots que
+  Core-AAM lui donne : `AXComboBox`, et `EditText`, que TalkBack appelle une zone d'édition.
+- **L'option où sont les touches est entendue quand elle change.** Un champ ou un déclencheur garde le
+  clavier pendant que les flèches parcourent sa liste, comme le dit l'`aria-activedescendant` du web.
+  Sur Photon cette ligne est une live region polie tant qu'elle est l'active, donc son nom est dit quand
+  les touches l'atteignent, et de nouveau quand elles y reviennent : dans la liste d'un select, celle
+  d'un time picker, un menu et la liste d'un champ ([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)).
 - **Un dialogue est une couche modale ouverte**, nommée par son étiquette ; une confirmation destructive
   est un dialogue d'alerte. AppKit lui-même décrit l'`AXGroup` du dialogue comme « group », donc le
   sous-rôle est ce qui le marque comme dialogue. La couche qu'un menu, un select ou une infobulle

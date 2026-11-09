@@ -226,6 +226,8 @@ gesetzt:
 | `MaxTopicsPerConnection` | `64` | Die Topics, die eine Seite gleichzeitig halten darf |
 | `MaxPayloadBytes` | `65536` | Die Größe einer Nutzlast, geprüft dort, wo sie veröffentlicht wird |
 | `MaxQueuedEventsPerConnection` | `256` | Die Ereignisse, die auf eine langsam lesende Seite warten; darüber schließt die Verbindung, und die Seite verbindet sich erneut |
+| `MaxConnections` | `10000` | Die Streams, die eine Instanz gleichzeitig hält; einer mehr erhält 503, und die Seite versucht es erneut |
+| `MaxConnectionLifetime` | `00:30:00` | Wie lange ein Stream lebt; die Seite verbindet sich erneut und bindet ihre Topics erneut, jedes so autorisiert, wie es dann steht |
 
 ```json
 {
@@ -240,6 +242,13 @@ gesetzt:
 Ein Wert, mit dem die Verbindungen nicht laufen können, ein Herzschlag von null oder weniger oder
 eine Grenze unter eins, hält die App vom Starten ab, und der Fehler benennt den Schlüssel und den
 Wert, den er bekam.
+
+Ein Stream, eine Bindung und eine Freigabe werden nur von den eigenen Seiten der App und von den
+Origins angenommen, die sie in `EQuantic:ServerActions:AllowedOrigins` erlaubt, die Regel, die die Server
+Actions und die Uploads anwenden. Eine Grenze pro Client setzt die App selbst, mit dem Rate Limiter von
+ASP.NET Core: `ConfigureEndpoints(…)` am Builder fügt den drei Endpoints `RequireRateLimiting`,
+`RequireCors` oder jede andere Konvention hinzu. Was ein Backplane liefert, wird nur dann an eine Seite
+geschrieben, wenn es ein Ereignis ist, das der Publisher hätte senden können.
 
 ## Auf der Leitung
 

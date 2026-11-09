@@ -231,6 +231,15 @@ drawn as a bar per line, as Flutter's tests draw every glyph as a box, so a box 
 the box CI measures on Linux. `ReadPixelsSrgb()` paints the frame on the CPU, through the reference
 backend the SDK's own goldens are held to.
 
+Photon has one UI thread a process, as an app does, so run the tests that measure on it one at a
+time. In xUnit that is one line in the test project:
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+A tester pumped from a second thread while another one is mounted fails, and says so.
+
 ## Not yet
 
 - Work a component starts in `OnMount` and finishes after an `await` sets its state on whichever

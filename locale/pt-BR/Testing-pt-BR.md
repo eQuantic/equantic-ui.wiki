@@ -233,6 +233,15 @@ desenhado como uma barra por linha, como os testes do Flutter desenham cada glif
 então uma caixa que você fixa num Mac é a caixa que a CI mede no Linux. O `ReadPixelsSrgb()` pinta o
 frame na CPU, pelo backend de referência a que os goldens do próprio SDK são presos.
 
+O Photon tem uma thread de UI por processo, como uma app tem, então rode os testes que medem nele um
+de cada vez. No xUnit é uma linha no projeto de testes:
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+Um testador bombeado de uma segunda thread enquanto outro está montado falha, e diz por quê.
+
 ## Ainda não
 
 - Um trabalho que um componente começa no `OnMount` e termina depois de um `await` define o estado

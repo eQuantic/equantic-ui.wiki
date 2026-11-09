@@ -122,8 +122,11 @@ cambio.
 
 Una tabla ES una ventana, así que dale una: un tamaño fijo, o `SizeValue.Fill` dentro de algo que
 tenga tamaño. Un eje `Fill` sin límite, que es lo que una página que hace scroll en ese eje entrega a
-su contenido, toma la extensión visible del scroller más cercano que la rodea, o la de la ventana, y
-el log de desarrollo lo avisa una vez, nombrando la extensión que tomó. Su propio contenido nunca
+su contenido, toma lo que el scroller más cercano que la rodea, o la ventana, muestra desde donde empieza la tabla,
+de modo que la tabla termina donde termina esa parte visible. Cuando lo que queda es menos de la mitad
+de lo que muestra el scroller, como en una tabla muy abajo en una página larga, la tabla toma la
+extensión entera y entra en la vista entera al hacer scroll. El log de desarrollo lo avisa una vez,
+nombrando la extensión que tomó y cuál de las dos fue. Su propio contenido nunca
 decide su tamaño, y un ancho propio mayor que el espacio que le da su padre se limita a ese
 espacio, en los dos destinos.
 

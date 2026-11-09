@@ -116,8 +116,10 @@ how large the part the cells scroll in is, each once per change.
 
 A table IS a window, so give it one: a fixed size, or `SizeValue.Fill` inside something that has a
 size. A `Fill` axis with no bound, which is what a page that scrolls on that axis hands its content,
-takes the visible extent of the nearest scroller around it, or the window's, and the development log
-says so once, naming the extent it took. Its own content never decides its size, and a width of its own wider than the room its parent
+takes what the nearest scroller around it, or the window, shows from where the table starts, so the table
+ends where that visible part ends. When what is left is under half of what the scroller shows, as it is
+for a table far down a long page, the table takes the whole extent instead and scrolls into view whole.
+The development log says so once, naming the extent it took and which of the two it was. Its own content never decides its size, and a width of its own wider than the room its parent
 gives is held to that room, on both targets.
 
 ## Accessibility

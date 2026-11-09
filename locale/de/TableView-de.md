@@ -123,9 +123,11 @@ nach ihren festen Geschwistern misst, sie trotzdem dorthin bringt, wo der letzte
 
 Eine Tabelle IST ein Fenster, also gib ihr eines: eine feste Größe oder `SizeValue.Fill` innerhalb
 von etwas, das eine Größe hat. Eine `Fill`-Achse ohne Grenze, was eine Seite, die auf dieser Achse
-scrollt, ihrem Inhalt übergibt, nimmt die sichtbare Ausdehnung des nächsten Scrollers um sie herum,
-oder die des Fensters, und das Entwicklungsprotokoll sagt das einmal und nennt die Ausdehnung, die
-es genommen hat. Ihr eigener Inhalt entscheidet nie über ihre Größe, und eine eigene Breite, die breiter ist als
+scrollt, ihrem Inhalt übergibt, nimmt, was der nächste Scroller um sie herum oder das Fenster ab der Stelle zeigt, an der die Tabelle
+beginnt, sodass die Tabelle dort endet, wo dieser sichtbare Teil endet. Ist das, was bleibt, weniger als
+die Hälfte dessen, was der Scroller zeigt, wie bei einer Tabelle weit unten auf einer langen Seite, nimmt
+die Tabelle stattdessen die ganze Ausdehnung und scrollt ganz ins Bild. Das Entwicklungsprotokoll sagt
+das einmal und nennt die Ausdehnung, die es genommen hat, und welche der beiden es war. Ihr eigener Inhalt entscheidet nie über ihre Größe, und eine eigene Breite, die breiter ist als
 der Platz, den ihr Elternteil gibt, wird auf diesen Platz begrenzt, auf beiden Zielen.
 
 ## Barrierefreiheit

@@ -123,8 +123,11 @@ leva aonde a última passada diz.
 
 Uma tabela É uma janela, então dê uma a ela: um tamanho fixo, ou `SizeValue.Fill` dentro de algo que
 tenha tamanho. Um eixo `Fill` sem limite, que é o que uma página que rola naquele eixo entrega ao seu
-conteúdo, assume a extensão visível do rolador mais próximo ao redor, ou a da janela, e o log de
-desenvolvimento avisa isso uma vez, nomeando a extensão que assumiu. O conteúdo dela nunca decide o
+conteúdo, assume o que o rolador mais próximo ao redor, ou a janela, mostra a partir de onde a tabela começa, de
+modo que a tabela termina onde termina essa parte visível. Quando o que sobra é menos da metade do que o
+rolador mostra, como numa tabela lá embaixo de uma página longa, a tabela assume a extensão inteira e
+entra na tela inteira ao rolar. O log de desenvolvimento avisa isso uma vez, nomeando a extensão que
+assumiu e qual das duas foi. O conteúdo dela nunca decide o
 tamanho dela, e uma largura própria maior que o espaço que o pai dá é limitada a esse espaço, nos
 dois alvos.
 

@@ -125,8 +125,11 @@ par changement.
 
 Un tableau EST une fenêtre, alors donnez-lui-en une : une taille fixe, ou `SizeValue.Fill` à
 l'intérieur de quelque chose qui a une taille. Un axe `Fill` sans borne, ce que remet à son contenu
-une page qui défile sur cet axe, prend l'étendue visible du scroller le plus proche qui l'entoure,
-ou celle de la fenêtre, et le journal de développement le dit une fois, en nommant l'étendue prise.
+une page qui défile sur cet axe, prend ce que montre le scroller le plus proche qui l'entoure, ou la fenêtre, à partir de l'endroit où
+commence la table, si bien que la table s'arrête là où s'arrête cette partie visible. Quand ce qui reste
+fait moins de la moitié de ce que montre le scroller, comme pour une table tout en bas d'une longue page,
+la table prend l'étendue entière et entre dans la vue tout entière en défilant. Le journal de
+développement le dit une fois, en nommant l'étendue prise et laquelle des deux c'était.
 Son propre contenu ne décide jamais de sa taille, et une largeur à lui plus grande que la place que
 son parent lui donne est ramenée à cette place, sur les deux cibles.
 

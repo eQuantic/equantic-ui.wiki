@@ -145,7 +145,7 @@ statiques d'ASP.NET Core le lisent, jamais ce que l'appareil a envoyé, et son n
 caractère de contrôle, ni caractère qu'un système de fichiers refuse, ni aucun des noms que Windows réserve
 à ses périphériques, et n'est jamais `.` ou `..`. Un `Folder` sous la racine web arrête l'application au
 démarrage, car les fichiers statiques serviraient chaque téléversement. Le cookie `eq-uploads` est
-`Secure` sauf en HTTP simple vers la machine elle-même ou une adresse du réseau local, si bien qu'une application derrière un proxy qui
+`Secure` sauf en HTTP simple vers la machine elle-même ou en Development, si bien qu'une application derrière un proxy qui
 termine le TLS l'écrit correctement sans en-têtes transférés.
 
 ## Dessiner le vôtre

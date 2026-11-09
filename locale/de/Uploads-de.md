@@ -146,7 +146,7 @@ von ASP.NET Core ihn lesen, nie der, den das Gerät gesendet hat, und ihr Name b
 Steuerzeichen, kein Zeichen, das ein Dateisystem ablehnt, keinen der Namen, die Windows für seine Geräte
 reserviert, und ist nie `.` oder `..`. Ein `Folder` unter dem Web-Root hält die App beim Start an, da die
 statischen Dateien jeden Upload ausliefern würden. Das Cookie `eq-uploads` ist `Secure`, außer bei
-einfachem HTTP an die Maschine selbst oder eine Adresse des lokalen Netzes, sodass eine App hinter einem Proxy, der TLS beendet, es ohne
+einfachem HTTP an die Maschine selbst oder in Development, sodass eine App hinter einem Proxy, der TLS beendet, es ohne
 weitergeleitete Header richtig schreibt.
 
 ## Eigenes zeichnen

@@ -13,16 +13,9 @@ se valeu a pena atualizar.
 
 ---
 
-## Para 0.2.0-preview.68
+## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview
-anterior deve atualizar: o shell HTML do servidor escreve uma vez cada valor que insere
-([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
-e uma Server Action é autorizada pela regra da sua página
-([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
-Um app declara o seu ícone uma vez e o SDK escreve todos os favicons, o `favicon.ico` da aba incluído;
-um componente é testado sem browser pelo `eQuantic.UI.Testing`; e uma busca em string que responderia de
-um jeito no servidor e de outro no browser não compila mais em silêncio.
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app diga outra coisa.
 
 ### O `UseGtm` espera o consentimento
 
@@ -39,6 +32,19 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+---
+
+## Para 0.2.0-preview.68
+
+**O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview
+anterior deve atualizar: o shell HTML do servidor escreve uma vez cada valor que insere
+([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
+e uma Server Action é autorizada pela regra da sua página
+([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
+Um app declara o seu ícone uma vez e o SDK escreve todos os favicons, o `favicon.ico` da aba incluído;
+um componente é testado sem browser pelo `eQuantic.UI.Testing`; e uma busca em string que responderia de
+um jeito no servidor e de outro no browser não compila mais em silêncio.
 
 ### Uma busca em string diz a sua comparação
 

@@ -13,16 +13,9 @@ whether the upgrade was worth taking.
 
 ---
 
-## To 0.2.0-preview.68
+## To 0.2.0-preview.69
 
-**What got simpler.** This release carries two security fixes, and every app on an earlier preview
-should take it: the server's HTML shell writes each value it inserts once
-([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
-and a Server Action is authorized by the rule its page is
-([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
-An app declares its icon once and the SDK writes every favicon, the tab's `favicon.ico` included; a
-component is tested without a browser through `eQuantic.UI.Testing`; and a string search that would
-answer one way on the server and another in the browser no longer builds in silence.
+**What got simpler.** Consent before analytics is what a page does unless the app says otherwise.
 
 ### `UseGtm` waits for consent
 
@@ -38,6 +31,19 @@ consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_stora
 advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
 for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
 `__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
+---
+
+## To 0.2.0-preview.68
+
+**What got simpler.** This release carries two security fixes, and every app on an earlier preview
+should take it: the server's HTML shell writes each value it inserts once
+([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
+and a Server Action is authorized by the rule its page is
+([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
+An app declares its icon once and the SDK writes every favicon, the tab's `favicon.ico` included; a
+component is tested without a browser through `eQuantic.UI.Testing`; and a string search that would
+answer one way on the server and another in the browser no longer builds in silence.
 
 ### A string search says its comparison
 

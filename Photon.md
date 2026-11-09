@@ -612,6 +612,13 @@ attached. It does exactly two things:
 Rude edits (new types, changed signatures) are the runtime's to refuse. `dotnet watch` answers
 those with a restart, which is correct and needs nothing from the framework.
 
+An app that publishes trimmed or ahead of time keeps this. Trimming turns .NET's startup hooks off for
+every build, an edit reaches a running app through one, and such an app was restarted on every edit
+instead. The SDK leaves the hook on for the Debug build `dotnet watch` runs, and a publish is trimmed
+exactly as before. Each edit also says on the app's console how long it took to reach the window,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, and `scripts/measure-edit-to-view.cs`
+holds the desktop sample to a second from the save to the frame that draws it.
+
 Mobile: the same registry serves the iOS and Android hosts (their vsync ticks poll the same bool),
 so hot reload works in the SIMULATOR. A physical device needs `dotnet watch` to reach the process,
 which is a deploy-channel question, not a framework one.

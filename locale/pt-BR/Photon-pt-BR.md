@@ -618,6 +618,14 @@ entrada anexado. Ele faz exatamente duas coisas:
 Edições grosseiras (tipos novos, assinaturas mudadas) cabem ao runtime recusar. O `dotnet watch`
 responde a essas com um reinício, o que é correto e não precisa de nada do framework.
 
+Um app que publica com trimming ou ahead of time mantém isso. O trimming desliga os startup hooks do
+.NET em todo build, uma edição chega a um app em execução por um deles, e um app assim era reiniciado a
+cada edição. O SDK deixa o hook ligado no build de Debug que o `dotnet watch` roda, e a publicação sai
+com trimming exatamente como antes. Cada edição também diz no console do app quanto tempo levou para
+chegar à janela, `[eQuantic.HotReload] drew the edit 12ms after it was applied`, e o
+`scripts/measure-edit-to-view.cs` segura o sample de desktop em um segundo, do salvamento até o frame
+que desenha a edição.
+
 Mobile: o mesmo registro serve os hosts de iOS e Android (os ticks de vsync deles consultam o mesmo
 bool), então o hot reload funciona no SIMULADOR. Um dispositivo físico precisa que o `dotnet watch`
 alcance o processo, o que é uma questão de canal de deploy, não de framework.

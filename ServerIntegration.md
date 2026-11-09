@@ -413,7 +413,7 @@ builder.Services.AddUI(options =>
 
 On in Development and under `dotnet watch`, whatever the environment (an app run with no launch
 profile is a Production one); `options.HotReload` set to `true` or `false` decides instead. The server
-watches the app's `*.cs`, re-runs the SDK's own eqc target on a save, and tells every connected browser
+watches the app's `*.cs`, hands each save to an eqc it keeps running, and tells every connected browser
 to refresh over SSE (`/_equantic/hmr`). A page listens exactly when its server streams: the server
 says so in the page's configuration. The time from a save to the frame that draws it is measured on
 every pull request (`scripts/measure-edit-to-view.cs`).
@@ -452,7 +452,14 @@ Behaviors that make the circuit reliable:
   `dotnet watch`'s script did. eqc's output is announced by the rebuild that wrote it.
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
-- The rebuild reads its output pipes concurrently and logs its duration.
+- No MSBuild runs for a save. The server asks the project's MSBuild once, while the app starts, how
+  to start eqc, with the response file the build writes, and keeps that eqc running: each save is a
+  compile it answers in one line, loading the project's compilation again from the sources as they
+  are. The server owns the process: eqc ends with the server, a compile past its limit stops it, and
+  the next save starts it again, as it does after eqc dies. A save that does not compile shows its
+  errors in the overlay, and the next one compiles again with nothing restarted. The project file is
+  not among what a save changes: `dotnet watch` restarts the app when it changes.
+- The rebuild logs its duration.
 - eqc rewrites its output in place, and removes what it stopped writing only after it wrote the rest,
   and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
   ignores: a rebuild neither leaves the page without its modules nor adds a file `dotnet watch` would

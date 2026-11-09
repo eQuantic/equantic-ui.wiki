@@ -414,7 +414,7 @@ builder.Services.AddUI(options =>
 
 Ligado em Development e sob o `dotnet watch`, qualquer que seja o ambiente (um app rodado sem perfil de
 lançamento é um app de Production); `options.HotReload` com `true` ou `false` decide no lugar. O
-servidor observa os `*.cs` do app, roda de novo o próprio target eqc do SDK ao salvar, e manda todo
+servidor observa os `*.cs` do app, entrega cada save a um eqc que mantém rodando, e manda todo
 browser conectado atualizar por SSE (`/_equantic/hmr`). A página escuta exatamente quando o servidor
 dela transmite: o servidor diz isso na configuração da página. O tempo de salvar até o frame que
 desenha a edição é medido em todo pull request (`scripts/measure-edit-to-view.cs`).
@@ -455,7 +455,15 @@ Comportamentos que tornam o circuito confiável:
 - O canal SSE manda um comentário `: ping` a cada 20s para que proxies que derrubam conexões ociosas e
   o Kestrel mantenham a requisição estacionada viva; a reconexão do próprio `EventSource` do browser
   trata quedas transitórias.
-- A reconstrução lê os pipes de saída dela concorrentemente e loga a duração.
+- Nenhum MSBuild roda por save. O servidor pergunta uma vez ao MSBuild do projeto, enquanto o app
+  arranca, como iniciar o eqc, com o arquivo de respostas que o build escreve, e mantém esse eqc
+  rodando: cada save é uma compilação que ele responde numa linha, carregando de novo a compilação do
+  projeto a partir das fontes como estão. O servidor é dono do processo: o eqc termina com o servidor,
+  uma compilação que passa do limite o para, e o save seguinte o inicia de novo, como faz depois que o
+  eqc morre. Um save que não compila mostra os erros no overlay, e o próximo compila de novo sem nada
+  reiniciado. O arquivo do projeto não está entre o que um save muda: o `dotnet watch` reinicia o app
+  quando ele muda.
+- A reconstrução loga a duração.
 - O eqc reescreve a saída no lugar, e remove o que deixou de escrever só depois de escrever o resto, e
   `wwwroot/_equantic` é declarada como saída de build (`DefaultItemExcludes`), que o `dotnet watch`
   ignora: uma reconstrução nem deixa a página sem os módulos, nem adiciona um arquivo em que o

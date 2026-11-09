@@ -427,8 +427,8 @@ builder.Services.AddUI(options =>
 
 An in Development und unter `dotnet watch`, welche Umgebung auch gilt (eine App, die ohne
 Startprofil läuft, ist eine der Produktion); `options.HotReload` auf `true` oder `false` gesetzt
-entscheidet stattdessen. Der Server beobachtet die `*.cs` der App, führt beim Speichern das eigene
-eqc-Target des SDK erneut aus und sagt jedem verbundenen Browser, er solle über SSE aktualisieren
+entscheidet stattdessen. Der Server beobachtet die `*.cs` der App, übergibt jedes Speichern einem
+eqc, das er laufen lässt, und sagt jedem verbundenen Browser, er solle über SSE aktualisieren
 (`/_equantic/hmr`). Eine Seite hört genau dann, wenn ihr Server streamt: der Server sagt es in der
 Konfiguration der Seite. Die Zeit vom Speichern bis zum Frame, der die Änderung zeichnet, wird in
 jedem Pull Request gemessen (`scripts/measure-edit-to-view.cs`).
@@ -472,7 +472,16 @@ Verhalten, die den Kreis verlässlich machen:
 - Der SSE-Kanal sendet alle 20 s einen `: ping`-Kommentar, damit Proxys, die bei Untätigkeit kappen,
   und Kestrel die geparkte Anfrage am Leben halten; die eigene Wiederverbindung des `EventSource` des
   Browsers kümmert sich um vorübergehende Abbrüche.
-- Der Neubau liest seine Ausgabeleitungen gleichzeitig und protokolliert seine Dauer.
+- Für ein Speichern läuft kein MSBuild. Der Server fragt das MSBuild des Projekts einmal, während die
+  App startet, wie eqc zu starten ist, mit der Antwortdatei, die der Build schreibt, und lässt dieses
+  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, wobei es die
+  Kompilierung des Projekts aus den Quellen, wie sie sind, neu lädt. Der Server besitzt den Prozess:
+  eqc endet mit dem Server, eine Kompilierung über ihrem Limit beendet es, und das nächste Speichern
+  startet es neu, wie nachdem eqc gestorben ist. Ein Speichern, das nicht kompiliert, zeigt seine
+  Fehler im Overlay, und das nächste kompiliert erneut, ohne dass etwas neu startet. Die Projektdatei
+  gehört nicht zu dem, was ein Speichern ändert: `dotnet watch` startet die App neu, wenn sie sich
+  ändert.
+- Der Neubau protokolliert seine Dauer.
 - eqc schreibt seine Ausgabe an Ort und Stelle neu und entfernt, was es nicht mehr schreibt, erst
   nachdem es den Rest geschrieben hat, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
   (`DefaultItemExcludes`), was `dotnet watch` ignoriert: ein Neubau lässt die Seite weder ohne ihre

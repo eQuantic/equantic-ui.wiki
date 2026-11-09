@@ -429,7 +429,7 @@ builder.Services.AddUI(options =>
 
 Activa en Development y bajo `dotnet watch`, sea cual sea el entorno (una app ejecutada sin perfil de
 lanzamiento es una de Producción); `options.HotReload` puesto en `true` o `false` decide en su lugar.
-El servidor vigila los `*.cs` de la app, vuelve a ejecutar el target propio de eqc del SDK al guardar,
+El servidor vigila los `*.cs` de la app, entrega cada guardado a un eqc que mantiene en marcha,
 y le dice a todo navegador conectado que refresque por SSE (`/_equantic/hmr`). Una página escucha
 exactamente cuando su servidor transmite: el servidor lo dice en la configuración de la página. El
 tiempo de guardar al frame que dibuja la edición se mide en cada pull request
@@ -473,7 +473,15 @@ Comportamientos que hacen fiable el circuito:
 - El canal SSE envía un comentario `: ping` cada 20 s para que los proxies que cortan por inactividad
   y Kestrel mantengan viva la petición aparcada; la propia reconexión del `EventSource` del navegador
   se encarga de las caídas pasajeras.
-- La recompilación lee sus tuberías de salida de forma concurrente y registra su duración.
+- Ningún MSBuild corre por guardado. El servidor le pregunta una vez al MSBuild del proyecto, mientras
+  la app arranca, cómo iniciar eqc, con el archivo de respuestas que escribe la compilación, y mantiene
+  ese eqc en marcha: cada guardado es una compilación que responde en una línea, cargando de nuevo la
+  compilación del proyecto desde las fuentes tal como están. El servidor es dueño del proceso: eqc
+  termina con el servidor, una compilación que pasa su límite lo detiene, y el guardado siguiente lo
+  inicia de nuevo, como hace después de que eqc muere. Un guardado que no compila muestra sus errores
+  en el overlay, y el siguiente compila de nuevo sin reiniciar nada. El archivo del proyecto no está
+  entre lo que cambia un guardado: `dotnet watch` reinicia la app cuando cambia.
+- La recompilación registra su duración.
 - eqc reescribe su salida en el sitio, y quita lo que dejó de escribir solo después de escribir el
   resto, y `wwwroot/_equantic` se declara como salida de compilación (`DefaultItemExcludes`), lo cual
   `dotnet watch` ignora: una recompilación ni deja a la página sin sus módulos ni agrega un archivo en

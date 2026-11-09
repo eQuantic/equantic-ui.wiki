@@ -448,7 +448,7 @@ dotnet publish -c Release                  # uma app publicável; Native AOT no 
 ```text
 1. Você edita o Counter.cs
 2. o dotnet watch aplica a edição ao servidor em execução, e o servidor, que observa os .cs do app,
-   roda o eqc de novo e o Counter.js é reescrito no lugar
+   entrega o save ao eqc que mantém rodando, e o Counter.js é reescrito no lugar
 3. quando a edição está no servidor, ele empurra um evento em /_equantic/hmr, server-sent events com
    heartbeat e reconexão, a única fonte de reloads da página
 4. o browser recarrega uma vez e HIDRATA a marcação do servidor, que tem a edição, com o módulo novo,

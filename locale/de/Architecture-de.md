@@ -453,7 +453,7 @@ dotnet publish -c Release                  # eine veröffentlichbare App; Native
 ```text
 1. Sie bearbeiten Counter.cs
 2. dotnet watch wendet die Änderung auf den laufenden Server an, und der Server, der die .cs der
-   Anwendung beobachtet, führt eqc erneut aus, und Counter.js wird an seiner Stelle neu geschrieben
+   Anwendung beobachtet, übergibt das Speichern dem eqc, das er laufen lässt, und Counter.js wird an seiner Stelle neu geschrieben
 3. sobald die Änderung im Server ist, schiebt er ein Event auf /_equantic/hmr, Server-sent Events mit
    Herzschlag und Reconnect, die einzige Quelle für das Neuladen der Seite
 4. der Browser lädt einmal neu und HYDRIERT das Markup des Servers, das die Änderung hat, mit dem

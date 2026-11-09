@@ -13,6 +13,27 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.68
+
+**O que ficou mais simples.** Uma busca em string que responderia de um jeito no servidor e de outro no
+browser não compila mais em silêncio: o build nomeia a chamada e diz o que escrever.
+
+### Uma busca em string diz a sua comparação
+
+```csharp
+name.StartsWith("ab");                             // EQ1004 em código que chega ao browser
+name.StartsWith("ab", StringComparison.Ordinal);   // o que o browser sempre executou
+```
+
+`StartsWith`, `EndsWith`, `IndexOf` e `LastIndexOf` de uma string, sem `StringComparison`, buscam pela
+cultura atual no .NET, e o browser não tem essa busca: lá elas rodavam em ordinal, então
+`"\u00ADab".StartsWith("ab")` respondia true no servidor e false no browser. Passe
+`StringComparison.Ordinal` ou `OrdinalIgnoreCase`, o que o próprio CA1310 do .NET pede de uma biblioteca.
+Um grupo de métodos de uma delas falha do mesmo jeito. A busca de um char e `Contains` são ordinais no
+.NET e continuam como estão, e o código que fica no servidor não é tocado.
+
+---
+
 ## Para 0.2.0-preview.67
 
 **O que ficou mais simples.** Um `WebFrame` entrega ao documento embutido o que a página dele pode

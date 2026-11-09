@@ -42,6 +42,8 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)`: handing a LINK to the system, by the schemes the app opens. Photon, the phones included | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: what the server publishes to a typed topic, over one connection per page. Web. See [Server events](ServerEvents) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: a passkey created and used with the relying party's Web Authentication JSON. Web. See [Passkeys](#passkeys) | **0.2.0-preview.65** |
+| `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: asking a PERSON for files to read or send, answered as `PickedFile`s. Web. See [Choosing files](#choosing-files) | **0.2.0-preview.66** |
+| `IUploads` | `IsAvailable`, `Start(file, policy)`: sending a `PickedFile` to the app's own server under an `UploadPolicy`, answered as an `Upload` to follow, pause or cancel. Web. See [Uploads](Uploads) | **0.2.0-preview.66** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -140,6 +142,70 @@ reads and the link filter Android matches, and nobody opens an `Info.plist` or a
 Photon only: on the web a deep link is the address bar and the router already owns it.
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
+### Choosing files
+
+`IFilePicker` asks a person for files to read or to send, and a `DropTarget` takes the ones dropped
+onto an area. Both answer with `PickedFile`: a name, a MIME type, a size and the content, **never a
+path**. A browser hands a page the content and not where it lives, and a phone's picker answers with
+a scoped address, so a path is a promise only a desktop can keep. When the path IS the point, opening
+a document to edit it in place, the desktop's [`IFileDialogs`](#asking-a-person-for-a-file) is the
+door.
+
+```csharp
+public sealed class ImportCard(IFilePicker? picker) : StatefulComponent
+{
+    private static readonly FileFilter[] Sheets = [new FileFilter("Spreadsheets", "csv")];
+    private bool _over;
+    private string _status = "Nothing imported yet";
+
+    public override VisualNode Build(ComponentContext context) =>
+        DropTarget(
+            Column(gap: Space.S3, children: [
+                Text(_over ? "Release to import" : _status, TypeRole.BodyM),
+                Button("Choose a file", onPressed: Choose),
+            ]),
+            onDropped: files => _ = Import(files[0]),
+            onDragOverChanged: over => SetState(() => _over = over));
+
+    private async void Choose()
+    {
+        if (picker is not null && await picker.PickFileAsync(Sheets) is { } file)
+            await Import(file);
+    }
+
+    private async Task Import(PickedFile file)
+    {
+        var text = await file.ReadAllTextAsync();
+        SetState(() => _status = $"{file.Name}: {text.Split('\n').Length} rows");
+    }
+}
+```
+
+Ask from a press handler. A browser opens its picker only in answer to a person's gesture, so a call
+from a timer, or after awaiting something else, is refused, and the answer is the same as a cancel:
+`null` from `PickFileAsync`, an empty list from `PickFilesAsync`.
+
+The filters are what the picker offers first, and a browser lets the person widen them, so check what
+arrives where it is received. Choosing a file reads none of it: `ReadAllBytesAsync` and
+`ReadAllTextAsync` (UTF-8) read the whole content, which is for a file small enough to hold, a
+spreadsheet to import or a picture to preview.
+
+A `DropTarget` is layout-transparent: the child is the area and draws everything, and
+`onDragOverChanged` says when files are carried over it, so the area can invite the drop. Only files
+count, and a disabled area (`enabled: false`) refuses the drop rather than let it fall through. Once a
+page has shown a drop area, a file let go outside every area is refused instead of opened over the
+page. Dropping is a pointer's gesture, so keep a button beside the area: it is what a keyboard and a
+screen reader reach.
+
+To send what was chosen to the app's own server, in parts it can resume, see [Uploads](Uploads): the
+`FileUpload` component is the area, the button and the progress in one.
+
+Web. The desktop shells follow in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) and the
+phones in [#782](https://github.com/eQuantic/equantic-ui/issues/782): until then the picker resolves
+to `null` there, and a drop area draws its child and takes nothing.
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
 ### Asking a person for a file
 
@@ -439,7 +505,9 @@ one hands over, so this is the answer per contract, for the native shells:
 `IPasskeys` has no row: no native shell realizes it yet, so it resolves to `null` on each of them
 until [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) and
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020).
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Nor does `IFilePicker`: the desktop
+shells realize it in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) and the phones in
+[#782](https://github.com/eQuantic/equantic-ui/issues/782).
 
 The browser is [the next section](#the-web).
 
@@ -482,8 +550,8 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
 
 ## The web
 
-The browser realizes what it honestly can (photos through a file input, camera and location and
-network through their web APIs, a [passkey](#passkeys) through Web Authentication in a secure
+The browser realizes what it honestly can (photos and [files](#choosing-files) through a file input,
+camera and location and network through their web APIs, a [passkey](#passkeys) through Web Authentication in a secure
 context) and registers the rest as **unavailable rather than absent**, so a page that takes one still
 receives an object and shows its fallback instead of failing to construct.
 

@@ -27,7 +27,7 @@ C'est tout. Au `dotnet build`, le SDK fait automatiquement :
 ```
 dotnet build
     │
-    ├── 1. ResolveBunPath          ← Extrait le Bun embarqué du paquet NuGet
+    ├── 1. ResolveBunPath          ← Décompresse le Bun embarqué dans le cache de l'utilisateur
     │
     ├── 2. InstallBunPackages      ← NOUVEAU : installe les items <BunPackage>
     │       ├── Crée obj/eQuantic/npm/package.json

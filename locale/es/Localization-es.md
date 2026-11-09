@@ -29,8 +29,10 @@ Una aplicación con **cero** resx propios ya está localizada por ello: las clav
 catálogo de cada cultura que la aplicación emite, así que un lector de pantalla oye "Marcado" en una
 página pt-BR que nadie tradujo.
 
-**Qué idiomas se entregan, y cómo entregar menos.** Las cadenas del SDK están traducidas a `pt-BR` y
-`es` hoy, y viajan DENTRO del paquete como ensamblados satélite
+**Qué idiomas se entregan, y cómo entregar menos.** Las cadenas del SDK están traducidas a `es`,
+`pt-BR` y `pt` hoy, siendo `pt` el portugués europeo, al que recurre toda cultura portuguesa salvo
+la de Brasil (`pt-PT`, `pt-AO`, `pt-MZ`…), como .NET recorre una cultura hasta su padre (*desde
+0.2.0-preview.67*). Viajan DENTRO del paquete como ensamblados satélite
 (`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, unos 8 KB cada uno): un paquete que
 lleva sus idiomas, como entregan los suyos Roslyn y la plataforma de pruebas, en lugar de un paquete
 por idioma. Una aplicación que solo quiere algunos de ellos no necesita un paquete distinto, porque
@@ -41,7 +43,7 @@ por idioma. Una aplicación que solo quiere algunos de ellos no necesita un paqu
 ```
 
 Medido en un consumidor del paquete publicado: sin él la salida de la aplicación lleva `es/` y
-`pt-BR/`; con él, ninguno. El único sitio donde no se aplica es una referencia de PROYECTO: los
+`pt-BR/`, y también `pt/` desde 0.2.0-preview.67; con él, ninguno. El único sitio donde no se aplica es una referencia de PROYECTO: los
 ejemplos de este repositorio conservan los satélites de cualquier forma, porque la propiedad filtra
 lo que llega a través de un paquete.
 
@@ -120,6 +122,13 @@ web y las dos plataformas móviles.
   mismo planificador que usa `SetState`. El estado sobrevive; solo se toca el texto que cambió. El
   cambio además sobrevive a la página: el controlador escribe la **propia** cookie de cultura de
   ASP.NET, en el formato propio de ASP.NET, así que la siguiente petición llega ya traducida.
+- **Catálogos**: la página nombra los catálogos que escribió el build, así que el cambio a un idioma
+  sin catálogo propio va directo a su padre o a `neutral.json`, sin ninguna petición que no pudiera salir bien.
+- **Server Actions**: cada llamada nombra la cultura de su página, en las claves de query `culture` y
+  `ui-culture` que lee el `QueryStringRequestCultureProvider` del propio ASP.NET, antes de la cookie y de
+  `Accept-Language`. Así un handler responde en portugués a una página en `/pt-BR/pricing`, sea cual sea
+  la preferencia del navegador, el `UseRequestLocalization` de la app la aplica, y una cultura que la app
+  no admite se rechaza ahí, como cualquier otra.
 - **Nativo**: `PhotonCultureController` realiza la misma interfaz: las estáticas del proceso cambian
   y la ventana se repinta.
 - **`CultureSwitcher`** es la superficie incorporada: un control segmentado para dos o tres idiomas,

@@ -855,6 +855,52 @@ eingefaltet. Dieselben Deklarationen, die Vorschau ist also die echte Sache und 
 an sie. Ein simulierter Druck nutzt genau denselben Selektorkörper, den ein echter Druck nutzt, und
 das ist, was die beiden am Abdriften hindert.
 
+## Eine eingebettete Seite: `WebFrame`
+
+`WebFrame` zeigt ein Dokument, das nicht der App gehört, über seine Adresse oder als Ganzes
+übergeben, isoliert vom Baum um es herum: den Checkout eines Zahlungsanbieters, eine Karte, ein
+Video, die Vorschau des Playgrounds.
+
+```csharp
+WebFrame(WebContent.Url("https://checkout.example.com/pay"), "Payment",
+    sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin | WebSandbox.Forms | WebSandbox.Popups
+        | WebSandbox.Payment)
+```
+
+Der Titel ist das, was Hilfstechnologien als Namen des Frames ansagen, deshalb ist er nicht
+optional. Der Frame füllt, was sein Elternelement ihm anbietet, sofern er keine Größe bekommt, denn
+ein Dokument hat keine eigene Größe, nach der man fragen könnte.
+
+`WebSandbox` sagt, was das Dokument tun darf, und nichts, was nicht genannt ist, ist erlaubt. Es
+beginnt mit `Scripts` allein. Vier Flags lockern die Isolation des Frames selbst: `Scripts`,
+`SameOrigin`, `Forms` und `Popups`. Die übrigen geben dem Dokument etwas, das seine Seite nutzen
+darf und das der Browser einer eingebetteten Seite einer anderen Origin verweigert, bis die Seite es
+weitergibt:
+
+| Flag | Was das Dokument tun darf |
+| --- | --- |
+| `Payment` | eine Zahlung über die Wallet des Geräts annehmen (Apple Pay, Google Pay) |
+| `Camera` | nach der Kamera fragen |
+| `Microphone` | nach dem Mikrofon fragen |
+| `Location` | fragen, wo das Gerät ist |
+| `Fullscreen` | den ganzen Bildschirm füllen, wie es ein Videoplayer tut |
+| `CopyToClipboard` | in die Zwischenablage kopieren (sie zu lesen wird nicht weitergegeben) |
+| `Passkeys` | sich mit einem Passkey anmelden und einen erstellen |
+
+Ein eingebetteter Checkout eines Zahlungsanbieters bietet die Karte ohne `Payment` an und die
+Wallets nur damit. Eine weitergegebene Fähigkeit bleibt Sache der Person: Ein Dokument, das die
+Kamera bekommen hat, fragt danach, wie die Seite es täte, und die Person kann ablehnen. Wallet und Passkey brauchen außerdem `SameOrigin`, denn einem Dokument ohne seine Origin wird beides
+verweigert, und eine Seite gibt nur weiter, was sie hat: Ein `Permissions-Policy`-Header, den der
+Host oder ein Proxy davor sendet und der der Seite eine Fähigkeit verweigert, verweigert sie jedem
+Frame auf der Seite.
+
+*Seit **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
+Im Web schreiben Server und Browser den Frame auf dieselbe Weise, die Isolation in das `sandbox`
+des iframes und das, was die Seite weitergibt, in sein `allow`, sodass eine Wallet nicht erst
+erscheint, wenn die Seite fertig geladen ist. Photon hat noch keine Fläche für Webdokumente, und
+sobald es eine hat, liest es dieselben Flags.
+
 ## Siehe auch
 
 - [Write-once-Komponenten](WriteOnceComponents-de): die gemeinsame Architektur, auf der diese Komponenten reiten

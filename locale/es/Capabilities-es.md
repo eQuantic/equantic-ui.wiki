@@ -43,6 +43,8 @@ momento peor.
 | `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)`: entregar un ENLACE al sistema, por los esquemas que la aplicación abre. Photon, los teléfonos incluidos | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: lo que el servidor publica en un tópico tipado, sobre una conexión por página. Web. Vea [Eventos del servidor](ServerEvents-es) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: una passkey creada y usada con el JSON de Web Authentication del relying party. Web. Véase [Passkeys](#passkeys) | **0.2.0-preview.65** |
+| `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: pedirle a una PERSONA archivos para leer o enviar, respondidos como `PickedFile`. Web. Véase [Elegir archivos](#elegir-archivos) | **0.2.0-preview.66** |
+| `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar un `PickedFile` al servidor de la propia app bajo una `UploadPolicy`, respondido como un `Upload` para seguir, pausar o cancelar. Web. Véase [Uploads](Uploads-es) | **0.2.0-preview.66** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -152,6 +154,74 @@ manifiesto.
 Solo Photon: en la web un deep link es la barra de direcciones y el router ya es su dueño.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="interface IDeepLinks" src="src/eQuantic.UI.Primitives" -->
+
+### Elegir archivos
+
+`IFilePicker` le pide a una persona archivos para leer o enviar, y un `DropTarget` recibe los que se
+sueltan sobre un área. Ambos responden con `PickedFile`: un nombre, un tipo MIME, un tamaño y el
+contenido, **nunca una ruta**. Un navegador le entrega a la página el contenido y no dónde está, y
+el selector de un teléfono responde con una dirección de ámbito limitado, así que una ruta es una
+promesa que solo un escritorio puede cumplir. Cuando la ruta ES lo que importa, abrir un documento
+para editarlo en su sitio, la puerta es el [`IFileDialogs`](#pedirle-un-archivo-a-una-persona) del
+escritorio.
+
+```csharp
+public sealed class ImportCard(IFilePicker? picker) : StatefulComponent
+{
+    private static readonly FileFilter[] Sheets = [new FileFilter("Spreadsheets", "csv")];
+    private bool _over;
+    private string _status = "Nothing imported yet";
+
+    public override VisualNode Build(ComponentContext context) =>
+        DropTarget(
+            Column(gap: Space.S3, children: [
+                Text(_over ? "Release to import" : _status, TypeRole.BodyM),
+                Button("Choose a file", onPressed: Choose),
+            ]),
+            onDropped: files => _ = Import(files[0]),
+            onDragOverChanged: over => SetState(() => _over = over));
+
+    private async void Choose()
+    {
+        if (picker is not null && await picker.PickFileAsync(Sheets) is { } file)
+            await Import(file);
+    }
+
+    private async Task Import(PickedFile file)
+    {
+        var text = await file.ReadAllTextAsync();
+        SetState(() => _status = $"{file.Name}: {text.Split('\n').Length} rows");
+    }
+}
+```
+
+Pídelo desde un manejador de pulsación. Un navegador abre su selector solo en respuesta a un gesto
+de la persona, así que una llamada desde un temporizador, o después de esperar otra cosa, se
+rechaza, y la respuesta es la misma que la de una cancelación: `null` de `PickFileAsync`, una lista
+vacía de `PickFilesAsync`.
+
+Los filtros son lo que el selector ofrece primero, y un navegador deja que la persona los amplíe,
+así que comprueba lo que llega allí donde se recibe. Elegir un archivo no lee nada de él:
+`ReadAllBytesAsync` y `ReadAllTextAsync` (UTF-8) leen todo el contenido, lo que sirve para un
+archivo lo bastante pequeño como para tenerlo entero, una hoja de cálculo que importar o una imagen
+que previsualizar.
+
+Un `DropTarget` es transparente para el layout: el hijo es el área y lo dibuja todo, y
+`onDragOverChanged` avisa cuando se arrastran archivos sobre ella, para que el área invite a
+soltarlos. Solo cuentan los archivos, y un área deshabilitada (`enabled: false`) rechaza lo que se
+suelta en lugar de dejarlo caer a lo que hay detrás. Una vez que una página ha mostrado un área de
+soltar, un archivo soltado fuera de todas las áreas se rechaza en lugar de abrirse encima de la
+página. Soltar es un gesto del puntero, así que deja un botón junto al área: es lo que alcanzan un
+teclado y un lector de pantalla.
+
+Para enviar lo elegido al servidor de la propia app, en partes que puede reanudar, véase
+[Uploads](Uploads-es): el componente `FileUpload` es el área, el botón y el progreso en uno.
+
+Web. Los shells de escritorio llegan en [#1216](https://github.com/eQuantic/equantic-ui/issues/1216)
+y los teléfonos en [#782](https://github.com/eQuantic/equantic-ui/issues/782): hasta entonces el
+selector se resuelve a `null` allí, y un área de soltar dibuja su hijo y no recibe nada.
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
 ### Pedirle un archivo a una persona
 
@@ -469,7 +539,9 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 `IPasskeys` no tiene fila: ningún shell nativo lo realiza todavía, así que se resuelve a `null` en
 cada uno hasta [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) y
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020).
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Tampoco `IFilePicker`: los shells de
+escritorio lo realizan en [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) y los teléfonos en
+[#782](https://github.com/eQuantic/equantic-ui/issues/782).
 
 El navegador es [la siguiente sección](#la-web).
 
@@ -514,7 +586,7 @@ public sealed class ScanPage(ICamera? camera) : StatefulComponent
 
 ## La web
 
-El navegador realiza lo que honestamente puede (fotos a través de un input de archivo, cámara,
+El navegador realiza lo que honestamente puede (fotos y [archivos](#elegir-archivos) a través de un input de archivo, cámara,
 ubicación y red a través de sus API web, una [passkey](#passkeys) a través de Web Authentication en
 un contexto seguro) y registra el resto como **no disponible en lugar de
 ausente**, así que una página que toma una capacidad igualmente recibe un objeto y muestra su

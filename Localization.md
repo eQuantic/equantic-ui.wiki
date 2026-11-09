@@ -26,8 +26,10 @@ property answers from a satellite assembly on the server and from JSON in the br
 An app with **zero** resx of its own is already localized by it: the SDK's keys join the catalog of
 every culture the app emits, so a screen reader hears "Marcado" on a pt-BR page nobody translated.
 
-**Which languages ship, and how to ship fewer.** The SDK's strings are translated to `pt-BR` and
-`es` today, and they travel INSIDE the package as satellite assemblies
+**Which languages ship, and how to ship fewer.** The SDK's strings are translated to `es`, `pt-BR`
+and `pt` today, `pt` being European Portuguese, which every Portuguese culture but Brazil's
+falls back to (`pt-PT`, `pt-AO`, `pt-MZ`…) as .NET walks a culture to its parent (*since
+0.2.0-preview.67*). They travel INSIDE the package as satellite assemblies
 (`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, about 8 KB each): one package
 carrying its languages, the way Roslyn and the test platform ship theirs, rather than a package per
 language. An app that wants only some of them does not need a different package, because .NET
@@ -38,7 +40,7 @@ already owns that decision:
 ```
 
 Measured on a consumer of the published package: without it the app's output carries `es/` and
-`pt-BR/`; with it, neither. The one place it does not apply is a PROJECT reference: this
+`pt-BR/`, and `pt/` too from 0.2.0-preview.67; with it, none of them. The one place it does not apply is a PROJECT reference: this
 repository's own samples keep the satellites either way, because the property filters what arrives
 through a package.
 
@@ -110,6 +112,13 @@ type exists, and a name is the one currency .NET, the web and both mobile platfo
   scheduler `SetState` uses. State survives; only changed text is touched. The switch also
   outlives the page: the controller writes ASP.NET's **own** culture cookie, in ASP.NET's own
   format, so the next request arrives already translated.
+- **Catalogs**: the page names the catalogs the build wrote, so a switch to a language with none of
+  its own goes straight to its parent or to `neutral.json`, with no request that could not succeed.
+- **Server Actions**: every call names the culture its page is in, in the `culture` and `ui-culture`
+  query keys ASP.NET's own `QueryStringRequestCultureProvider` reads, ahead of the cookie and
+  `Accept-Language`. So a handler answers a page at `/pt-BR/pricing` in Portuguese whatever the browser
+  prefers, the app's `UseRequestLocalization` applies it, and a culture the app does not support is
+  refused there, as any other.
 - **Native**: `PhotonCultureController` realizes the same interface: the process statics change
   and the window repaints.
 - **`CultureSwitcher`** is the built-in surface: a segmented control for two or three languages,

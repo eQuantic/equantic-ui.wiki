@@ -140,7 +140,7 @@ pinned, type-checks with `tsc` and runs vitest once.
 
 **Contains:**
 
-- The Bun executable, zipped (`tools/bun/bun-darwin.zip`, `bun-linux.zip` or `bun.exe.zip`); the SDK extracts it on the first build
+- The Bun executable, zipped (`tools/bun/bun-darwin.zip`, `bun-linux.zip` or `bun.exe.zip`); the SDK unpacks it into the user's cache, never into the package's folder, so the package cache may be read-only
 - Nothing else. The packages declare no dependencies
 
 **Why Separate Packages?**

@@ -13,6 +13,119 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.67
+
+**O que ficou mais simples.** Um `WebFrame` entrega ao documento embutido o que a página dele pode
+usar, por nome: `WebSandbox.Payment`, `Camera`, `Microphone`, `Location`, `Fullscreen`,
+`CopyToClipboard` e `Passkeys`, então o checkout de um provedor de pagamento embutido numa página
+oferece Apple Pay e Google Pay, sem iframe escrito à mão
+([Componentes](Components-pt-BR#uma-página-embutida-webframe)). E uma app em português europeu lê os
+componentes do SDK em português: `pt-PT`, `pt-AO`, `pt-MZ` e toda cultura portuguesa menos a do
+Brasil recaem no novo catálogo `pt`, onde liam inglês ([Localização](Localization-pt-BR)).
+
+**Nada quebra.** Nenhuma API mudou de lugar ou saiu: sete membros foram acrescentados ao `WebSandbox`.
+
+### O que passa a ler diferente
+
+Não é erro de compilação, e não há nada a mudar a não ser que uma página contasse com o inglês:
+
+- Uma app cuja cultura é portuguesa mas não a do Brasil lê os textos embutidos do SDK em português
+  europeu: "Escolher ficheiros" onde lia "Choose files". A saída dela leva mais uma pasta de satélite,
+  `pt/`, que o `<SatelliteResourceLanguages>` remove como as outras.
+
+---
+
+## Para 0.2.0-preview.66
+
+**O que ficou mais simples.** Uma página recebe arquivos sem JavaScript: o `FileUpload` deixa a pessoa
+escolher ou soltar os arquivos e os envia em partes que sobrevivem a uma conexão que caiu, e uma
+Server Action recebe cada um como um `UploadedFile` que lê como stream, sob uma `UploadPolicy` que a
+página e o servidor leem ([Uploads](Uploads-pt-BR)). Um tema traz as suas fontes, em qualquer um dos
+nove pesos, e uma fonte do Google Fonts é baixada pelo build e servida pela app
+([Design System](DesignSystem-pt-BR)). A planilha rola nos dois eixos, seleciona como o Excel, edita
+uma célula com qualquer caractere que um teclado digita e é lida em voz alta como uma grade. O editor
+de código dobra regiões, vai a uma definição, às suas referências, a uma linha ou a um símbolo, insere
+snippets, edita em todos os cursores e move, copia, junta e ordena linhas
+([Editor de código](CodeEditor-pt-BR)). As formas de um desenho são entradas.
+
+### O `Spreadsheet` é uma família própria
+
+```csharp
+using eQuantic.UI.Spreadsheets;           // onde a página nomeia o tipo
+Spreadsheet(controller)                   // a factory não precisa de using
+CellRef.ColumnName(col)                   // era Spreadsheet.ColumnName(col)
+```
+
+A planilha saiu do `eQuantic.UI.Components` para o `eQuantic.UI.Spreadsheets`, que os dois SDKs
+acrescentam sozinhos, como acrescentam os gráficos. As constantes de medida dela (`HeaderHeight`,
+`MinColWidth`…) foram junto.
+
+### Uma fonte é uma `FontFamily`, não um nome
+
+```csharp
+new TypeStyle(16, 24, FontWeight.Regular, 0, 1.3f, Family: new FontFamily("Inter"));  // era Family: "Inter"
+public FontFamily? MonoFamily => new("JetBrains Mono");    // num IAppTheme seu; era string?
+style.WithThemeFace(theme)                                 // era WithCodeFace
+```
+
+`TypeStyle.Family` e `IAppTheme.MonoFamily` levam a família e os arquivos dela, e assim todo alvo
+carrega a mesma fonte.
+
+### O documento é do tema
+
+`HtmlShellOptions.SetBaseStyles` e `BaseStyles` saíram: eles substituíam a folha de estilos do SDK, e
+o documento agora é escrito a partir do tema. O `AddStyles` continua acrescentando CSS seu, para o
+que um tema ainda não sabe dizer. O `PhotonCssGenerator` é o `ThemeStylesheet`.
+
+### O `CodeBlock` e o motor do editor de código
+
+```csharp
+new CodeBlock(code, "csharp") { ActiveLines = [line] }   // era ActiveLine = line
+controller.Changed = change => Use(change.Edits);  // era Action<CodeEdit?>
+public Task<IReadOnlyList<CodeFold>> FoldsAsync(CodeDocument document, CancellationToken cancellation)
+                                                    // num ICodeFoldProvider seu; era FoldsFor(document)
+```
+
+O editor tem um cursor por seleção, então uma mudança é uma lista de edições, `CodeHistory.Undo` e
+`Redo` respondem por todas as seleções, e `CodeHistory.Record` recebe um `CodeStep`. O
+`CodeBlock.MinHeight` e o `SelectionAlpha` saíram: um editor com limite preenche o seu viewport pelo
+layout. O `CodeGrid` ganhou `Measure`, então uma desconstrução posicional dele recebe um membro a
+mais.
+
+### O motor da planilha
+
+```csharp
+sheet.HandleKey(key, modifiers, KeyboardConvention.Standard, clipboard);   // a convenção é nova
+sheet.HandlePointer(phase, position, modifiers, clicks, PointerKind.Mouse); // o tipo é novo
+sheet.BeginEdit(seed, SheetEditMode.Enter);                                // o modo é novo
+sheet.SelectRows(anchor, focus, add: false);                               // era SelectRows(from, to)
+```
+
+Um modelo seu que implementa `ISheetSurfaceModel` acrescenta os mesmos dois parâmetros. O editor da
+célula agora é um campo de texto de verdade, então `SheetController.Draft`, `TypeIntoDraft`,
+`EraseFromDraft` e `SheetKeymap.Type` saíram. O `SheetGrid` é `(Scroll, HeaderWidth, HeaderHeight)`.
+
+### O código-fonte compila igual, e um assembly compilado contra as assinaturas antigas é recompilado
+
+`UI.TableView`, `UI.TableViewport` e `UI.TableViewCell` ganharam parâmetros opcionais no fim (o
+`role` de uma célula), e o `SemanticNode` ganhou `Place` e `Extent`, então uma desconstrução posicional
+dele recebe dois membros a mais.
+
+### Para quem hospeda o compilador ou o Photon
+
+`SourceMapComposer.Compose` recebe mais três parâmetros opcionais, `PatternConverter.BuildCondition` e
+`CollectBindings` perderam o argumento de tipo, o `LookupIndexerStrategy` saiu e o
+`IndexFromEndStrategy` responde no IR: o compilador é uma ferramenta, e a superfície dele nunca é
+prometida. `PhotonHost.PointerMove` recebe as teclas pressionadas, `PhotonHost.Focus` um id e
+`PhotonRealizer.Realize` a parte sob o ponteiro, cada um como último parâmetro opcional. A trilha
+nativa é experimental, e uma app feita com `eQuantic.UI.Sdk.Native` não nomeia nada disso.
+
+### Configurações novas
+
+`EQuantic:Uploads` no appsettings (`Folder`, `MaxUnfinished`, `Expiry`), e `EQuanticFontsFile` e
+`EQuanticFontsNamespace` no csproj: onde o build escreve o catálogo das fontes que baixou, e em qual
+namespace. Cada uma tem um padrão, e nada que uma app configurou deixa de ser lido.
+
 ## Para 0.2.0-preview.65
 
 **O que ficou mais simples.** Uma passkey não pede JavaScript: uma página cria uma e entra com ela

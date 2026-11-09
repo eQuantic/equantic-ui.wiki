@@ -1,0 +1,177 @@
+# Uploads
+
+> 🌐 Esta página em: [English](Uploads) · **Português** · [Español](Uploads-es) · [Français](Uploads-fr) · [Deutsch](Uploads-de)
+
+Arquivos que uma pessoa envia ao servidor do próprio app: um modelo 3D para imprimir, um PDF para
+anexar, uma planilha para importar. O app declara **o que aceita** uma vez, em C# que a página e o
+servidor leem, coloca um `FileUpload` na página e recebe cada arquivo numa **Server Action** como um
+`UploadedFile`, que lê como um stream. Tudo o que fica no meio, as partes, o progresso, uma conexão que
+cai, uma página recarregada no meio do caminho, é do SDK.
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class UploadPolicy" src="src/eQuantic.UI.Primitives" -->
+
+## O que o app aceita
+
+```csharp
+public static class Uploads
+{
+    public static readonly UploadPolicy Models = new("models",
+        filters: [new FileFilter("3D models", "stl", "obj", "3mf")],
+        maxSize: 250 * 1024 * 1024);
+}
+```
+
+Uma política tem um nome pelo qual o servidor a conhece, os formatos que aceita (uma lista vazia aceita
+qualquer arquivo) e o maior arquivo que recebe. `requireSignedIn: true` a reserva para quem entrou na
+conta.
+
+O servidor aceita as políticas que o app nomeia no `Program.cs`, e `MapUI()` mapeia o endpoint para
+onde a página envia:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads.Accept(Uploads.Models)));
+```
+
+**A política é a regra dos dois lados.** A página pergunta `policy.RefusalOf(name, size)` antes de
+enviar um byte, e o servidor pergunta a mesma regra de novo, com as mesmas palavras, seja o que for que
+a página deixou passar: "Only .stl, .obj, .3mf files are accepted here.", "The file is larger than the
+262144000 bytes accepted here." Uma recusa do servidor (uma política que ele não aceita, um visitante
+sob uma política que exige conta, uploads inacabados demais) chega à página como o seu motivo curto, em
+inglês.
+
+## Uma página que recebe arquivos
+
+```csharp
+[Page("/models")]
+public sealed class ModelsScreen : StatefulComponent
+{
+    private string _saved = "";
+
+    [ServerAction]
+    public async Task<string> SaveModel(UploadedFile model)
+    {
+        await using var content = await model.OpenRead();
+        // … store it where the app keeps its data …
+        await model.Delete();
+        return model.Name;
+    }
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S4, children: [
+            FileUpload(Uploads.Models, onCompleted: model => _ = Save(model)),
+            Text(_saved, TypeRole.BodyM),
+        ]);
+
+    private async Task Save(UploadedFile model)
+    {
+        var name = await SaveModel(model);
+        SetState(() => _saved = $"Saved {name}");
+    }
+}
+```
+
+`FileUpload` desenha uma área onde se soltam arquivos, um botão que os pede à pessoa (o caminho do
+teclado e do leitor de tela) e uma linha para cada arquivo com o seu progresso, o seu estado,
+**Pausar**, **Continuar**, **Cancelar** e, quando falhou, o porquê. O que chega ou falha é anunciado.
+As palavras são as do SDK, em todas as culturas que o SDK traz; `label:` e `hint:` substituem o convite
+e a linha que diz o que a área aceita. `multiple: false` recebe um arquivo de cada vez.
+
+`onCompleted` recebe cada arquivo assim que o último byte chegou. A página o entrega à sua própria
+Server Action, e o servidor liga o parâmetro só pelo id do upload: o nome, o tipo, o tamanho e a
+política são os que ele registrou quando o upload começou, seja o que for que a página mandou ao lado do
+id. Ele liga o arquivo só para quem o enviou, e só quando está inteiro.
+
+`OpenRead` lê o conteúdo de onde o servidor o guarda, e `Delete` o remove. Os dois são do servidor
+(`[ServerOnly]`): código de cliente que chame qualquer um deles é recusado no build
+([EQ2010](Diagnostics-pt-BR)).
+
+## Como um arquivo viaja
+
+- **Em partes de 8 MB**, cada uma respondida antes de a próxima sair, então o progresso anda dentro de
+  uma parte e nenhum pedido chega perto dos 30 MB que um servidor aceita num só, por padrão.
+- **Uma parte que falha é enviada de novo**, depois de uma pausa que cresce (0, 1, 3, 5 e 10 segundos),
+  a partir do offset que o servidor diz ter. Passada a última pausa, o upload falha com "The connection
+  to the server was lost."
+- **Uma página recarregada continua.** O endereço do upload fica guardado no navegador sob o nome, o
+  tamanho, a data e a política do arquivo: escolher o mesmo arquivo de novo pergunta ao servidor quanto
+  dele chegou e envia o resto. Um arquivo cuja área sai da tela pausa, e continua do mesmo jeito.
+- **Cancelar o remove**, no servidor também.
+
+O protocolo é o tus 1.0, falado pelo runtime do navegador e pelo servidor; nenhuma página o nomeia.
+
+## Onde o servidor os guarda
+
+```json
+{
+  "EQuantic": {
+    "Uploads": {
+      "Folder": "uploads",
+      "Expiry": "1.00:00:00",
+      "MaxUnfinished": 5
+    }
+  }
+}
+```
+
+A pasta é uma **área de passagem**: todo upload, terminado ou não, é removido quando passa a sua
+validade, então a Server Action guarda o que recebeu onde o app mantém os seus dados. Sem `Folder`, o
+servidor usa uma pasta sua dentro da pasta temporária do sistema, e registra qual no log.
+
+Um upload pertence a quem o começou: a pessoa que entrou na conta, ou o navegador, por um cookie
+HttpOnly (`eq-uploads`). Ninguém mais o continua, lê o seu offset, o apaga ou o recebe numa action. Uma
+página de outro site é recusada, pela mesma regra e pelo mesmo `EQuantic:ServerActions:AllowedOrigins`
+das Server Actions.
+
+## Desenhar o seu
+
+`FileUpload` é desenhado sobre a [capability](Capabilities-pt-BR) `IUploads`, que uma página recebe
+para desenhar outra coisa: uma foto como avatar, um progresso numa barra de ferramentas.
+
+```csharp
+public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : StatefulComponent
+{
+    private Upload? _upload;
+    private IDisposable? _changes;
+
+    protected override void OnUnmount() => _changes?.Dispose();
+
+    public override VisualNode Build(ComponentContext context) => _upload switch
+    {
+        null => Button("Send a model", onPressed: () => _ = Choose()),
+        { State: UploadState.Failed } failed => Text(failed.Error ?? "", TypeRole.BodyM),
+        { State: UploadState.Completed } => Text("Sent", TypeRole.BodyM),
+        var sending => ProgressBar((float)sending.Sent / sending.Size, label: "Sending the model"),
+    };
+
+    private async Task Choose()
+    {
+        if (picker is null || uploads is null) return;
+        if (await picker.PickFileAsync(Uploads.Models.Filters) is not { } file) return;
+        var upload = uploads.Start(file, Uploads.Models);
+        _changes?.Dispose();
+        _changes = upload.Subscribe(_ => SetState(() => { }));
+        SetState(() => _upload = upload);
+    }
+}
+```
+
+`Start` responde na hora com o `Upload`, que segue sozinho. O seu `State` é `Waiting`, `Sending`,
+`Paused`, `Completed`, `Failed` ou `Cancelled`; `Sent` e `Size` são o progresso em bytes, `Error` o
+porquê da falha e `Result` o `UploadedFile` quando terminou. `Subscribe` ouve cada mudança e responde
+um `IDisposable`, como o [`INetworkStatus`](Capabilities-pt-BR), para que o componente a encerre onde
+ele mesmo termina.
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
+
+**Onde ele não existe.** A renderização no servidor não tem navegador de onde enviar, e os shells
+nativos ainda não têm transporte: lá `IsAvailable` é falso, `FileUpload` desenha a mesma área
+desabilitada e `Start` responde um upload que já falhou, dizendo isso. O navegador habilita a área
+quando a página roda nele.
+
+## Limites
+
+- Uma instância do servidor: os registros dos uploads vivem na memória dela e ao lado dos bytes, então
+  um balanceador que manda as partes de um upload a duas instâncias precisa antes de um armazenamento
+  compartilhado.
+- Uma página de outro domínio também precisa que a política de CORS do app exponha os cabeçalhos do
+  tus, o que o SDK não configura.

@@ -141,7 +141,7 @@ embarqué : `dotnet build src/eQuantic.UI.Runtime -t:TestRuntime` installe les d
 
 **Contient :**
 
-- L'exécutable Bun, zippé (`tools/bun/bun-darwin.zip`, `bun-linux.zip` ou `bun.exe.zip`) ; le SDK l'extrait au premier build
+- L'exécutable Bun, zippé (`tools/bun/bun-darwin.zip`, `bun-linux.zip` ou `bun.exe.zip`) ; le SDK le décompresse dans le cache de l'utilisateur, jamais dans le dossier du paquet, donc le cache de paquets peut être en lecture seule
 - Rien d'autre. Les paquets ne déclarent aucune dépendance
 
 **Pourquoi des paquets séparés ?**

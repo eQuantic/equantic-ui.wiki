@@ -151,7 +151,7 @@ klein, oder legen Sie den Hover auf eine Box, die sich nicht bewegt.
 
 Ein Hover ist der eigene Zustand der Box: Der Zeiger ist über ihr. Ein Druck und ein Tastaturfokus
 geschehen einem CONTROL, dem `Pressable`, also gelten `Pressed` und `Focus` für jede Box innerhalb
-des Controls, während es gedrückt oder fokussiert ist: die Fläche und alles darin, was sagt, wie es
+des Controls, bis zu einem darin verschachtelten Control, während es gedrückt oder fokussiert ist: die Fläche und alles darin, was sagt, wie es
 dann aussieht.
 
 ```csharp
@@ -175,6 +175,11 @@ Zielen. Die Regeln:
 - Der Fokusring wird neben den Schatten der Box gezeichnet: Ein angehobenes oder glühendes Control
   behält seine Elevation und sein Glühen, während es den Fokus hat. Im Web ersetzte der Ring sie.
 - Ein `Simulated`-Druck oder -Fokus zeichnet, was ein echter zeichnet, den Ring eingeschlossen.
+- Druck und Fokus eines Controls enden an einem darin verschachtelten Control: Eine gedrückte Zeile
+  lässt den Button darin, wie er ist, ein gedrückter Button lässt die Zeile, wie sie ist, und ein
+  `Simulated`-Bild der Zeile zeigt nur die Zeile. Bis zu diesem Release zeigten sich `Pressed` und
+  `Focus` des inneren Controls, während das äußere gedrückt oder fokussiert war, auf beiden Zielen,
+  und im Web wurde das äußere Control mit dem inneren gedrückt.
 - Ein Control, dessen Boxen keine gedrückte Füllung deklarieren, behält seine eigene Füllung,
   während es gedrückt ist. Im Web wurde es durchsichtig.
 - Eine Transition, die die Fläche deklariert, ist ihre eigene: Das Einblenden der gedrückten Füllung
@@ -185,10 +190,7 @@ Zielen. Die Regeln:
   aktiviertes Control um es herum gedrückt ist.
 
 Wo die Ziele sich unterscheiden: Photon hat keine gehaltene Taste, eine Taste aktiviert ihr Control
-beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also nur im Web. Und bei
-einem Control innerhalb eines Controls drückt das Web auch das äußere, während das innere gedrückt
-ist, so wie CSS' `:active` durch die Vorfahren aufsteigt, während Photon nur das Control drückt, das
-der Zeiger getroffen hat.
+beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also nur im Web.
 
 `Focus` hat in dieser Version seine Bedeutung geändert, vom eigenen `:focus-visible` der Box, das eine
 Box nie hat, zum Fokus ihres Controls: Ein früher geschriebenes `Focus` galt nirgends im Web und

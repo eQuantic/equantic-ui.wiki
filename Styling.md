@@ -137,8 +137,8 @@ box that does not move.
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
 
 A hover is the box's own state: the pointer is over it. A press and a keyboard focus happen to a
-CONTROL, the `Pressable`, so `Pressed` and `Focus` apply to every box inside the control while it is
-pressed or focused: the surface, and anything in it that says how it looks then.
+CONTROL, the `Pressable`, so `Pressed` and `Focus` apply to every box inside the control, up to a control
+nested in it, while it is pressed or focused: the surface, and anything in it that says how it looks then.
 
 ```csharp
 Pressable(Box(new BoxStyle
@@ -160,6 +160,11 @@ targets. The rules:
 - The focus ring is drawn beside the box's shadows: a raised or glowing control keeps its elevation
   and its glow while it has focus. On the web the ring used to replace them.
 - A `Simulated` press or focus draws what a real one does, the ring included.
+- A control's press and focus stop at a control nested in it: pressing a row leaves the button in it
+  as it is, pressing the button leaves the row as it is, and a `Simulated` picture of the row
+  pictures the row alone. Until this release the inner control's `Pressed` and `Focus` showed while
+  the outer one was pressed or focused, on both targets, and on the web the outer control pressed
+  along with the inner one.
 - A control whose boxes declare no pressed fill keeps its own fill while pressed. On the web it
   went transparent.
 - A transition the surface declares is its own: the pressed fill's fade is a default that a
@@ -169,9 +174,7 @@ targets. The rules:
   held, not in a `Simulated` picture, and not when an enabled control around it is pressed.
 
 Where the targets differ: Photon has no held key, a key activates its control on the way down, so a
-`Pressed` diff shows for a held key on the web only. And for a control inside a control, the web
-presses the outer one too while the inner one is pressed, as CSS's `:active` rises through the
-ancestors, where Photon presses only the control the pointer hit.
+`Pressed` diff shows for a held key on the web only.
 
 `Focus` changed its meaning in this release, from the box's own `:focus-visible`, which a box never
 has, to its control's focus: a `Focus` written before applied nowhere on the web and nowhere on

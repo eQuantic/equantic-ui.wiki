@@ -149,7 +149,7 @@ el hover en una caja que no se mueva.
 
 Un hover es el estado propio de la caja: el puntero está encima de ella. Una pulsación y un foco de
 teclado le ocurren a un CONTROL, al `Pressable`, así que `Pressed` y `Focus` se aplican a cada caja
-dentro del control mientras está pulsado o enfocado: la superficie, y cualquier cosa en ella que diga
+dentro del control, hasta un control anidado en él, mientras está pulsado o enfocado: la superficie, y cualquier cosa en ella que diga
 cómo se ve entonces.
 
 ```csharp
@@ -172,6 +172,11 @@ reglas:
 - El anillo de foco se dibuja al lado de las sombras de la caja: un control elevado o con resplandor
   conserva su elevación y su resplandor mientras tiene el foco. En la web el anillo las reemplazaba.
 - Una pulsación o un foco `Simulated` dibuja lo que dibuja uno real, el anillo incluido.
+- La pulsación y el foco de un control se detienen en un control anidado en él: pulsar una fila deja
+  el botón que contiene como está, pulsar el botón deja la fila como está, y una imagen `Simulated`
+  de la fila muestra solo la fila. Hasta esta versión el `Pressed` y el `Focus` del control de
+  dentro se mostraban mientras el de fuera estaba pulsado o enfocado, en los dos destinos, y en la
+  web el control de fuera se pulsaba junto con el de dentro.
 - Un control cuyas cajas no declaran relleno pulsado conserva su propio relleno mientras está
   pulsado. En la web se volvía transparente.
 - Una transición que declara la superficie es la suya: el fundido del relleno pulsado es un valor por
@@ -182,10 +187,7 @@ reglas:
   habilitado a su alrededor está pulsado.
 
 Donde los destinos difieren: Photon no tiene tecla mantenida, una tecla activa su control al bajar,
-así que un diff `Pressed` se muestra para una tecla mantenida solo en la web. Y para un control dentro
-de un control, la web pulsa también el de fuera mientras el de dentro está pulsado, igual que el
-`:active` de CSS sube por los ancestros, mientras que Photon pulsa solo el control que tocó el
-puntero.
+así que un diff `Pressed` se muestra para una tecla mantenida solo en la web.
 
 `Focus` cambió de significado en esta versión, del `:focus-visible` propio de la caja, que una caja
 nunca tiene, al foco de su control: un `Focus` escrito antes no se aplicaba en ningún sitio en la web

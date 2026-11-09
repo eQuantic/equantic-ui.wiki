@@ -143,7 +143,7 @@ O `StyleDiff` é uma classe desde esta release (era um struct): `Hover!.Value.Ba
 
 O hover é o estado da própria caixa: o ponteiro está sobre ela. Um pressionar e um foco de teclado
 acontecem a um CONTROLE, o `Pressable`, então `Pressed` e `Focus` valem para toda caixa dentro do
-controle enquanto ele está pressionado ou focado: a superfície, e qualquer coisa nela que diga como
+controle, até um controle aninhado nele, enquanto ele está pressionado ou focado: a superfície, e qualquer coisa nela que diga como
 fica nesse momento.
 
 ```csharp
@@ -166,6 +166,11 @@ regras:
 - O anel de foco é desenhado ao lado das sombras da caixa: um controle elevado ou com brilho mantém a
   elevação e o brilho enquanto está focado. Na web, o anel as substituía.
 - Um pressionar ou um foco de `Simulated` desenha o mesmo que um real, inclusive o anel.
+- O pressionar e o foco de um controle param num controle aninhado nele: pressionar uma linha deixa
+  o botão dentro dela como está, pressionar o botão deixa a linha como está, e uma imagem de
+  `Simulated` da linha mostra só a linha. Até esta versão o `Pressed` e o `Focus` do controle de
+  dentro apareciam enquanto o de fora estava pressionado ou focado, nos dois alvos, e na web o
+  controle de fora era pressionado junto com o de dentro.
 - Um controle cujas caixas não declaram preenchimento pressionado mantém o próprio preenchimento
   enquanto pressionado. Na web, ele ficava transparente.
 - Uma transição que a superfície declara é dela: o esmaecer do preenchimento pressionado é um padrão
@@ -176,9 +181,7 @@ regras:
   dele é pressionado.
 
 Onde os alvos diferem: o Photon não tem tecla segura, uma tecla ativa o controle na descida, então um
-diff de `Pressed` aparece com uma tecla segura só na web. E para um controle dentro de outro, a web
-pressiona também o de fora enquanto o de dentro está pressionado, como o `:active` do CSS sobe pelos
-ancestrais, onde o Photon pressiona só o controle que o ponteiro atingiu.
+diff de `Pressed` aparece com uma tecla segura só na web.
 
 O `Focus` mudou de sentido nesta release, do `:focus-visible` da própria caixa, que uma caixa nunca
 tem, para o foco do controle dela: um `Focus` escrito antes não valia nem na web nem no Photon, e

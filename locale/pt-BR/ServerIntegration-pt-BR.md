@@ -412,8 +412,10 @@ builder.Services.AddUI(options =>
 
 ## Hot reload (web)
 
-Ligado em Development e sob o `dotnet watch`, qualquer que seja o ambiente (um app rodado sem perfil de
-lançamento é um app de Production); `options.HotReload` com `true` ou `false` decide no lugar. O
+Ligado em Development, e sob o `dotnet watch` em qualquer ambiente que não seja Production;
+`options.HotReload` com `true` ou `false` decide no lugar. Rodar sob o `dotnet watch` sem perfil de
+lançamento é rodar em Production, e Production só transmite as recompilações quando o app diz
+`HotReload = true`: rode assim com `ASPNETCORE_ENVIRONMENT=Development`, ou diga isso. O
 servidor observa os `*.cs` do app, roda de novo o próprio target eqc do SDK ao salvar, e manda todo
 browser conectado atualizar por SSE (`/_equantic/hmr`). A página escuta exatamente quando o servidor
 dela transmite: o servidor diz isso na configuração da página. ~5s de salvar até os pixels com um

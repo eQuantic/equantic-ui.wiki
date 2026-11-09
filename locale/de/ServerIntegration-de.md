@@ -425,9 +425,10 @@ builder.Services.AddUI(options =>
 
 ## Hot Reload (Web)
 
-An in Development und unter `dotnet watch`, welche Umgebung auch gilt (eine App, die ohne
-Startprofil läuft, ist eine der Produktion); `options.HotReload` auf `true` oder `false` gesetzt
-entscheidet stattdessen. Der Server beobachtet die `*.cs` der App, führt beim Speichern das eigene
+An in Development, und unter `dotnet watch` in jeder Umgebung außer Production; `options.HotReload` auf
+`true` oder `false` gesetzt entscheidet stattdessen. Ein Lauf unter `dotnet watch` ohne Startprofil ist
+ein Lauf in Production, und Production überträgt Neuübersetzungen nur, wenn die App `HotReload = true`
+sagt: so mit `ASPNETCORE_ENVIRONMENT=Development` starten, oder es sagen. Der Server beobachtet die `*.cs` der App, führt beim Speichern das eigene
 eqc-Target des SDK erneut aus und sagt jedem verbundenen Browser, er solle über SSE aktualisieren
 (`/_equantic/hmr`). Eine Seite hört genau dann, wenn ihr Server streamt: der Server sagt es in der
 Konfiguration der Seite. ~5 s vom Speichern bis zu den Pixeln bei warmem MSBuild.

@@ -64,7 +64,7 @@ A Server Action is authorized by the rule a page is: the SDK's `[Authorize]` and
 - A policy is asked with the request as its resource, as a page's is.
 - An anonymous caller gets `401 Unauthorized`, one without the policy `403 Forbidden`, and the action does not run. The response says only "Access denied.": the roles and policies it failed stay in the server's log.
 
-The page a component is drawn in is not something a request can prove, so an action is not authorized by it: a component that serves a protected page carries the page's `[Authorize]` itself, or the app's `FallbackPolicy` covers it. `AddUI` registers ASP.NET Core's authorization services this needs, and changes nothing the app registered. Until then an action read only the SDK's `[Authorize]`, and a page marked with ASP.NET Core's ran its actions for an anonymous call.
+The page a component is drawn in is not something a request can prove, so an action is not authorized by it: a component that serves a protected page carries the page's `[Authorize]` itself, or the app's `FallbackPolicy` covers it. `AddUI` registers ASP.NET Core's authorization services this needs, and changes nothing the app registered.
 
 ### 2. Payload Validation
 

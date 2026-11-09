@@ -68,7 +68,7 @@ Uma Server Action é autorizada pela mesma regra de uma página: o `[Authorize]`
 - A política é avaliada com a requisição como recurso, como a de uma página.
 - Quem chama sem se autenticar recebe `401 Unauthorized`, quem não atende à política `403 Forbidden`, e a ação não roda. A resposta diz só "Access denied.": os papéis e as políticas que faltaram ficam no log do servidor.
 
-A página em que um componente é desenhado não é algo que uma requisição possa provar, então uma ação não é autorizada por ela: um componente que serve uma página protegida carrega ele mesmo o `[Authorize]` da página, ou a `FallbackPolicy` do app o cobre. O `AddUI` registra os serviços de autorização do ASP.NET Core de que isso precisa, e não muda nada do que o app registrou. Até aqui uma ação lia só o `[Authorize]` do SDK, e uma página marcada com o do ASP.NET Core rodava as suas ações para uma chamada anônima.
+A página em que um componente é desenhado não é algo que uma requisição possa provar, então uma ação não é autorizada por ela: um componente que serve uma página protegida carrega ele mesmo o `[Authorize]` da página, ou a `FallbackPolicy` do app o cobre. O `AddUI` registra os serviços de autorização do ASP.NET Core de que isso precisa, e não muda nada do que o app registrou.
 
 ### 2. Validação de payload
 

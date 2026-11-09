@@ -67,7 +67,7 @@ Eine Server Action wird nach derselben Regel autorisiert wie eine Seite: `[Autho
 - Die Richtlinie wird mit der Anfrage als Ressource ausgewertet, wie die einer Seite.
 - Ein nicht angemeldeter Aufrufer erhält `401 Unauthorized`, einer ohne die Richtlinie `403 Forbidden`, und die Aktion läuft nicht. Die Antwort sagt nur „Access denied.“: die Rollen und Richtlinien, die fehlten, bleiben im Log des Servers.
 
-Die Seite, in der eine Komponente gezeichnet wird, kann eine Anfrage nicht beweisen, also wird eine Aktion nicht durch sie autorisiert: eine Komponente, die einer geschützten Seite dient, trägt das `[Authorize]` der Seite selbst, oder die `FallbackPolicy` der App deckt sie ab. `AddUI` registriert die Autorisierungsdienste von ASP.NET Core, die dafür nötig sind, und ändert nichts an dem, was die App registriert hat. Bisher las eine Aktion nur das `[Authorize]` des SDK, und eine mit dem von ASP.NET Core markierte Seite führte ihre Aktionen für einen anonymen Aufruf aus.
+Die Seite, in der eine Komponente gezeichnet wird, kann eine Anfrage nicht beweisen, also wird eine Aktion nicht durch sie autorisiert: eine Komponente, die einer geschützten Seite dient, trägt das `[Authorize]` der Seite selbst, oder die `FallbackPolicy` der App deckt sie ab. `AddUI` registriert die Autorisierungsdienste von ASP.NET Core, die dafür nötig sind, und ändert nichts an dem, was die App registriert hat.
 
 ### 2. Payload-Validierung
 

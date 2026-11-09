@@ -161,13 +161,13 @@ Esse controle afunda para 98,5% e volta, e ganha uma borda de foco pelo teclado,
 regras:
 
 - Quando estados se encontram, o pressionado vence o foco e o foco vence o hover, membro a membro,
-  na ordem do §10 do handoff. O `Pressable.PressedBackground` continua sendo o preenchimento mais
-  forte.
+  na ordem do §10 do handoff. Um preenchimento pressionado é o `Background` do diff `Pressed` da
+  caixa que ele preenche, portanto segue a mesma ordem que o resto do diff.
 - O anel de foco é desenhado ao lado das sombras da caixa: um controle elevado ou com brilho mantém a
   elevação e o brilho enquanto está focado. Na web, o anel as substituía.
 - Um pressionar ou um foco de `Simulated` desenha o mesmo que um real, inclusive o anel.
-- Um controle sem `PressedBackground` mantém o próprio preenchimento enquanto pressionado. Na web, ele
-  ficava transparente.
+- Um controle cujas caixas não declaram preenchimento pressionado mantém o próprio preenchimento
+  enquanto pressionado. Na web, ele ficava transparente.
 - Uma transição que a superfície declara é dela: o esmaecer do preenchimento pressionado é um padrão
   que um `Transition` na caixa substitui, então um pressionar que escala desliza. Na web, o esmaecer a
   substituía.

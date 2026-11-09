@@ -167,13 +167,13 @@ Ese control se hunde al 98,5% y vuelve, y toma un borde de foco del teclado, en 
 reglas:
 
 - Cuando los estados se encuentran, una pulsación le gana a un foco y un foco le gana a un hover,
-  miembro por miembro, como los ordena la §10 del handoff. `Pressable.PressedBackground` sigue siendo
-  el relleno más fuerte.
+  miembro por miembro, como los ordena la §10 del handoff. Un relleno pulsado es el `Background` del
+  diff `Pressed` de la caja que rellena, así que sigue el mismo orden que el resto del diff.
 - El anillo de foco se dibuja al lado de las sombras de la caja: un control elevado o con resplandor
   conserva su elevación y su resplandor mientras tiene el foco. En la web el anillo las reemplazaba.
 - Una pulsación o un foco `Simulated` dibuja lo que dibuja uno real, el anillo incluido.
-- Un control sin `PressedBackground` conserva su propio relleno mientras está pulsado. En la web se
-  volvía transparente.
+- Un control cuyas cajas no declaran relleno pulsado conserva su propio relleno mientras está
+  pulsado. En la web se volvía transparente.
 - Una transición que declara la superficie es la suya: el fundido del relleno pulsado es un valor por
   defecto que una `Transition` en la caja sobrescribe, así que una pulsación que escala se desliza. En
   la web el fundido la reemplazaba.

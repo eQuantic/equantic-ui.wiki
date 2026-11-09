@@ -169,13 +169,14 @@ Dieses Control drückt auf 98,5% ein und zurück und nimmt von der Tastatur eine
 Zielen. Die Regeln:
 
 - Wenn Zustände zusammentreffen, schlägt ein Druck einen Fokus und ein Fokus einen Hover, Mitglied
-  für Mitglied, in der Reihenfolge, die §10 des Handoffs gibt. `Pressable.PressedBackground` bleibt
-  die stärkste Füllung.
+  für Mitglied, in der Reihenfolge, die §10 des Handoffs gibt. Eine gedrückte Füllung ist der
+  `Background` des `Pressed`-Diffs der Box, die sie füllt, und folgt darum derselben Reihenfolge wie
+  der Rest des Diffs.
 - Der Fokusring wird neben den Schatten der Box gezeichnet: Ein angehobenes oder glühendes Control
   behält seine Elevation und sein Glühen, während es den Fokus hat. Im Web ersetzte der Ring sie.
 - Ein `Simulated`-Druck oder -Fokus zeichnet, was ein echter zeichnet, den Ring eingeschlossen.
-- Ein Control ohne `PressedBackground` behält seine eigene Füllung, während es gedrückt ist. Im Web
-  wurde es durchsichtig.
+- Ein Control, dessen Boxen keine gedrückte Füllung deklarieren, behält seine eigene Füllung,
+  während es gedrückt ist. Im Web wurde es durchsichtig.
 - Eine Transition, die die Fläche deklariert, ist ihre eigene: Das Einblenden der gedrückten Füllung
   ist eine Voreinstellung, die eine `Transition` an der Box überschreibt, sodass ein Druck, der
   skaliert, gleitet. Im Web ersetzte das Einblenden sie.

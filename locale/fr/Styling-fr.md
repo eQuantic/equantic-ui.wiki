@@ -168,13 +168,13 @@ Ce contrôle s'enfonce à 98,5% et revient, et prend une bordure de focus du cla
 cibles. Les règles :
 
 - Quand les états se rencontrent, une pression bat un focus et un focus bat un survol, membre par
-  membre, dans l'ordre que donne la §10 du handoff. `Pressable.PressedBackground` reste le
-  remplissage le plus fort.
+  membre, dans l'ordre que donne la §10 du handoff. Un remplissage pressé est le `Background` du
+  diff `Pressed` de la boîte qu'il remplit, il suit donc le même ordre que le reste du diff.
 - L'anneau de focus est dessiné à côté des ombres de la boîte : un contrôle surélevé ou avec une lueur
   garde son élévation et sa lueur pendant qu'il a le focus. Sur le web l'anneau les remplaçait.
 - Une pression ou un focus `Simulated` dessine ce qu'un vrai dessine, l'anneau compris.
-- Un contrôle sans `PressedBackground` garde son propre remplissage pendant qu'il est pressé. Sur le
-  web il devenait transparent.
+- Un contrôle dont les boîtes ne déclarent aucun remplissage pressé garde son propre remplissage
+  pendant qu'il est pressé. Sur le web il devenait transparent.
 - Une transition que la surface déclare est la sienne : le fondu du remplissage pressé est une valeur
   par défaut qu'une `Transition` sur la boîte surcharge, donc une pression qui met à l'échelle glisse.
   Sur le web le fondu la remplaçait.

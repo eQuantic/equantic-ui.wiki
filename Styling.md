@@ -155,12 +155,13 @@ That control presses in to 98.5% and back, and takes a focus border from the key
 targets. The rules:
 
 - When states meet, a press beats a focus and a focus beats a hover, member by member, as the
-  handoff's §10 orders them. `Pressable.PressedBackground` stays the strongest fill.
+  handoff's §10 orders them. A pressed fill is the `Pressed` diff's `Background` on the box it
+  fills, so it takes the same order as the rest of the diff.
 - The focus ring is drawn beside the box's shadows: a raised or glowing control keeps its elevation
   and its glow while it has focus. On the web the ring used to replace them.
 - A `Simulated` press or focus draws what a real one does, the ring included.
-- A control with no `PressedBackground` keeps its own fill while pressed. On the web it went
-  transparent.
+- A control whose boxes declare no pressed fill keeps its own fill while pressed. On the web it
+  went transparent.
 - A transition the surface declares is its own: the pressed fill's fade is a default that a
   `Transition` on the box overrides, so a press that scales glides. On the web the fade used to
   replace it.

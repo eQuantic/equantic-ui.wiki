@@ -235,6 +235,15 @@ glyphe comme une boîte, donc une boîte que vous figez sur un Mac est la boîte
 Linux. `ReadPixelsSrgb()` peint le frame sur le CPU, par le backend de référence auquel les goldens du
 SDK lui-même sont tenus.
 
+Photon a un thread d'interface par processus, comme une application, donc exécutez un par un les
+tests qui mesurent dessus. Dans xUnit, c'est une ligne dans le projet de tests :
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+Un testeur pompé depuis un second thread pendant qu'un autre est monté échoue, et dit pourquoi.
+
 ## Pas encore
 
 - Un travail qu'un composant commence dans `OnMount` et termine après un `await` fixe son état sur le

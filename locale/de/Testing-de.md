@@ -237,6 +237,16 @@ also ist ein Kasten, den du auf einem Mac festhältst, der Kasten, den die CI un
 `ReadPixelsSrgb()` malt den Frame auf der CPU, über das Referenz-Backend, an dem die Goldens des SDK
 selbst gemessen werden.
 
+Photon hat einen UI-Thread pro Prozess, wie eine App, also führe die Tests, die darauf messen,
+einzeln aus. In xUnit ist das eine Zeile im Testprojekt:
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+Ein Tester, der von einem zweiten Thread gepumpt wird, während ein anderer eingehängt ist, schlägt fehl
+und sagt, warum.
+
 ## Noch nicht
 
 - Arbeit, die eine Komponente in `OnMount` beginnt und nach einem `await` beendet, setzt ihren Zustand

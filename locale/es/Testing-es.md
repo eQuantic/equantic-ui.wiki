@@ -234,6 +234,15 @@ motor y se dibuja como una barra por línea, como las pruebas de Flutter dibujan
 caja, así que una caja que fijas en un Mac es la caja que la CI mide en Linux. `ReadPixelsSrgb()`
 pinta el frame en la CPU, con el backend de referencia al que se atan los goldens del propio SDK.
 
+Photon tiene un hilo de UI por proceso, como lo tiene una aplicación, así que ejecuta de uno en uno
+los tests que miden en él. En xUnit es una línea en el proyecto de pruebas:
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+Un tester bombeado desde un segundo hilo mientras otro está montado falla, y dice por qué.
+
 ## Todavía no
 
 - Un trabajo que un componente empieza en `OnMount` y termina después de un `await` fija su estado

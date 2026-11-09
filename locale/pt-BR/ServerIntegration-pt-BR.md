@@ -194,6 +194,40 @@ scanner de vulnerabilidade), e ele nunca sobrescreve um `x-powered-by` que outra
 options.WithoutPoweredByHeader();
 ```
 
+### UseContentSecurityPolicy
+
+```csharp
+options.UseContentSecurityPolicy(csp => csp
+    .AllowConnectionsTo("https://api.example.com")      // a API do seu código em outro domínio
+    .AllowFramingBy("https://partner.example.com"));    // um site que pode enquadrar suas páginas
+```
+
+Liga uma Content-Security-Policy estrita em toda página. Os scripts são admitidos pelo nonce do
+pedido, que o shell carimba em todo script que escreve, e por `'strict-dynamic'`, que admite o que
+esses scripts carregam, então você nunca lista um host de script. Plugins e uma URL base trocada são
+recusados, e só a sua própria origem pode enquadrar uma página. As conexões vão para a sua própria
+origem, para o que as suas integrações precisam (o `UseGtm` declara os hosts do Google sozinho) e
+para o que você declara aqui. Nenhum método recebe uma string de política.
+
+O que varia por ambiente é lido da configuração:
+
+```json
+"EQuantic": {
+  "ContentSecurityPolicy": {
+    "ReportOnly": true,
+    "ReportUri": "/csp-reports",
+    "ConnectSources": [ "wss://*.live.example.com" ]
+  }
+}
+```
+
+`ReportOnly` escreve `Content-Security-Policy-Report-Only`, que relata o que a política recusaria e
+não recusa nada: o jeito de testá-la num app no ar. Uma fonte que não seja
+`scheme://host[:port][/path]` (um host pode começar com `*.`) impede o app de subir. Sob
+`dotnet watch`, cujo script próprio nenhum nonce admite, a política é escrita em report-only, e a
+primeira página registra no log a política que escreve. Ela traz `X-Content-Type-Options: nosniff` e
+`Referrer-Policy: strict-origin-when-cross-origin` em toda resposta. O `style-src` ainda não é escrito.
+
 ### Propriedades
 
 | Propriedade        | Tipo               | Padrão  | Descrição                                               |

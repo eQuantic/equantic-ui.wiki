@@ -195,6 +195,40 @@ vulnerability scanners), and it never overwrites an `x-powered-by` something els
 options.WithoutPoweredByHeader();
 ```
 
+### UseContentSecurityPolicy
+
+```csharp
+options.UseContentSecurityPolicy(csp => csp
+    .AllowConnectionsTo("https://api.example.com")      // your code's API on another domain
+    .AllowFramingBy("https://partner.example.com"));    // a site that may frame your pages
+```
+
+Turns on a strict Content-Security-Policy on every page. Scripts are admitted by the request's nonce,
+which the shell stamps on every script it writes, and by `'strict-dynamic'`, which admits what those
+scripts load, so you never list a script host. Plugins and a changed base URL are refused, and only
+your own origin may frame a page. Connections go to your own origin, to what your integrations need
+(`UseGtm` declares Google's hosts itself) and to what you state here. No method takes a policy
+string.
+
+What varies per environment is read from configuration:
+
+```json
+"EQuantic": {
+  "ContentSecurityPolicy": {
+    "ReportOnly": true,
+    "ReportUri": "/csp-reports",
+    "ConnectSources": [ "wss://*.live.example.com" ]
+  }
+}
+```
+
+`ReportOnly` writes `Content-Security-Policy-Report-Only`, which reports what the policy would refuse
+and refuses nothing: the way to try it on a live app. A source that is not
+`scheme://host[:port][/path]` (a host may start with `*.`) stops the app at start. Under
+`dotnet watch`, whose own script no nonce admits, the policy is written report-only, and the first
+page logs the policy it writes. It brings `X-Content-Type-Options: nosniff` and
+`Referrer-Policy: strict-origin-when-cross-origin` on every response. `style-src` is not written yet.
+
 ### Properties
 
 | Property           | Type               | Default | Description                                             |

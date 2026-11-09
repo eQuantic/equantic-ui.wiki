@@ -209,14 +209,14 @@ La même carte, mesurée à la largeur d'un bureau et à celle d'un téléphone 
 ```csharp
 [Theory]
 [InlineData(1280f, 1)]
-[InlineData(320f, 2)]
+[InlineData(360f, 2)]
 public void ACardOnPhoton(float width, int lines)
 {
     using var tester = new PhotonTester(width: width, height: 640);
 
-    tester.Pump(new ProfileCard("Ana Lima", "Principal Engineer, Platform Reliability"));
+    tester.Pump(new ProfileCard("Ana Lima", "Principal Engineer, Platform Reliability and Developer Experience"));
 
-    var role = tester.Find("Principal Engineer, Platform Reliability");
+    var role = tester.Find("Principal Engineer, Platform Reliability and Developer Experience");
     Assert.Equal(lines, role.Text!.Lines.Count);
     Assert.True(role.Bounds.Right <= tester.Root.Bounds.Right);
 }

@@ -234,7 +234,7 @@ taken from what restore wrote for the app, and the assemblies cannot say it: a c
 code that reads it, so a library that reads only a constant of a project names no reference to that
 project ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
-**The build reads what the C# compiler compiled** (*Since 0.2.0-preview.66*). For the app and for each
+**The build reads what the C# compiler compiled** (*Since 0.2.0-preview.68*). For the app and for each
 project it references, eqc is handed the project's `Compile` items and its `DefineConstants` as MSBuild
 evaluated them, the implicit symbols of its target framework among them. A file the project removes with
 `<Compile Remove>` is no module, a file it links from outside its folder is one, `#if DEBUG` takes the

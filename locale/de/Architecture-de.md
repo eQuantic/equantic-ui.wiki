@@ -193,7 +193,7 @@ Größe jedes Seitenmoduls bei jedem Pull Request.
 | `runtime.js` | die Browser-Runtime: der Reconciler, die Events, der Zustand, die Server-Actions-Brücke, der Router UND die gemeinsame Komponentenbibliothek, deren transpilierte Module darin mitreisen. Die Seite erreicht sie über die Import Map der Shell als nacktes Modul `@equantic/runtime`, und der Server antwortet auf diese URL mit dem Bundle, das er einbettet; diese Datei sind dieselben Bytes, für Werkzeuge, die die Module außerhalb eines Servers laden (die Vorschau in VS Code liest sie) |
 | `<Component>.js`, und `.js.map` in Debug | ein Modul je Seite oder Komponente, flach. Der Boot importiert das Modul der Seite bei der Navigation, also fällt das Lazy Loading je Route aus dem Modulgraph selbst heraus; es gibt keinen `pages/`-Ordner. eqc führt bun mit `--splitting` aus, also ist das, was zwei oder mehr Module teilen, ein Chunk, der nach einem von ihnen mit einem Inhaltshash benannt ist: `NotFoundScreen-<hash>.js` im Dashboard-Beispiel ist seine Konsolen-Shell, kein zweiter Typ dieses Namens. Die Map trägt das C#, aus dem das Modul kam, also ist `EQuanticSourceMaps` in Debug `full` und überall sonst `none` (`external` schreibt eine ohne das C#, für einen Fehlerberichter), und ein Publish nimmt nie eine mit |
 | `strings/<culture>.json` | die Kulturkataloge, wenn die Anwendung `.resx` hat |
-| `icons/` | die Icon-Größen der Anwendung, das `favicon.ico` des Tabs und das Web-Manifest, wenn ein `AppIcon` deklariert ist |
+| `icons/` | die Icon-Größen der Anwendung und das Web-Manifest, wenn ein `AppIcon` deklariert ist |
 
 Die Styles sind keine Datei: Der Server schreibt sie in die Seite, das generierte Token-Sheet und die
 atomaren Klassen (`<style id="eq-atomic">`) darunter.

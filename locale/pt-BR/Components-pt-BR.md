@@ -754,6 +754,17 @@ tivesse recarregado.
 Chrome que mantém a PRÓPRIA rolagem nunca teve o problema e não precisa disto. Isto é para os layouts em
 que a lista e o conteúdo dividem uma rolagem.
 
+## Que destinos um link leva
+
+Um `Link`, um `TextRun` com `Destination` e um link num `Markdown` escrevem o seu destino na web só
+quando ele é um caminho (relativo ou a partir da raiz), uma query, um fragmento, um endereço sem
+protocolo (`//`) ou uma URL `http`, `https`, `mailto` ou `tel`. Qualquer outro esquema é escrito sem
+`href` nenhum: o texto fica e não leva a lugar algum. O motivo é o destino `javascript:`, que o
+navegador executa quando o link é seguido e que o Markdown de um leitor pode trazer. O esquema é lido
+como o navegador o lê, com maiúsculas e os caracteres que ele ignora. No Photon, um link pressionado entrega o
+seu destino ao `NavigationRequested` do app, e um `IUrlLauncher` só abre o que a `OpenUrlPolicy` do
+app permite.
+
 ## Mostrar um overlay que nada abriu
 
 *Desde **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->

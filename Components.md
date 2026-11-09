@@ -735,6 +735,16 @@ like the page reloaded.
 Chrome that keeps its OWN scrolling never had the problem and does not need this. It is for the
 layouts where the list and the content share one scroll.
 
+## Which destinations a link carries
+
+A `Link`, a `TextRun` with a `Destination` and a link in `Markdown` write their destination on the web
+only when it is a path (relative or rooted), a query, a fragment, a protocol-relative address, or an
+`http`, `https`, `mailto` or `tel` URL. Any other scheme is written as no `href` at all: the text stays,
+and it leads nowhere. A `javascript:` destination is the reason, since a browser runs it when the link
+is followed, and a reader's Markdown can carry one. The scheme is read as the browser reads it, letter case and
+the characters it ignores included. On Photon a pressed link hands its destination to the app's
+`NavigationRequested`, and an `IUrlLauncher` opens only what the app's `OpenUrlPolicy` allows.
+
 ## Showing an overlay that nothing opened
 
 *Since **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->

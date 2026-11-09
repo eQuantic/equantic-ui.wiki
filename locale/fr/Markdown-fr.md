@@ -31,7 +31,7 @@ Markdown(source)
 | Titre 1 à 4 | `Text` aux crans de `TypeRole` (`Heading`, `Title`, `TitleSmall`, `Label`) |
 | Paragraphe | UN `Text` avec des spans `TextRun` : gras, *italique*, code en ligne, liens dans la phrase |
 | `code en ligne` | un span mono un cran sous la taille de la prose, qui garde la boîte de ligne du paragraphe |
-| `[lien](href)` | `TextRun.Destination`, qui navigue sur LES DEUX cibles (Photon teste le run au clic depuis la 0.2.0-preview.28) |
+| `[lien](href)` | `TextRun.Destination`, qui navigue sur LES DEUX cibles (Photon teste le run au clic depuis la 0.2.0-preview.28). Une cible dont le schéma n'est pas `http`, `https`, `mailto` ou `tel` ne mène nulle part sur le web (voir Components, Les destinations qu'un lien porte) |
 | Code clôturé | `CodeBlock`, coloré par les mêmes règles que celles du CodeEditor, avec son bouton de copie |
 | clôture ` ```mermaid ` | un diagramme [Mermaid](Mermaid-fr), dessiné nativement par le design system |
 | Liste (`-`, `1.`) | gouttière de marqueur + paragraphes en spans, un cran d'imbrication |

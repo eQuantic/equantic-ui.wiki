@@ -375,6 +375,10 @@ public abstract class HtmlElement : IComponent {
 }
 ```
 
+A string in an `HtmlStyle` is written as it came. The one thing the server changes is a `</` inside a
+style element, which it writes `\3c /`, so a value can never end the element it is written in. CSS
+reads it as the same two characters inside a string or a `url()`.
+
 This contract means the web layer **does not enforce any CSS framework**, it renders HTML
 attributes. `DynamicElement` goes further and renders any tag with any attributes. Standard CSS
 classes from any stylesheet work natively:

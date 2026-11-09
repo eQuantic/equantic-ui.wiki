@@ -391,6 +391,10 @@ public abstract class HtmlElement : IComponent {
 }
 ```
 
+Uma string num `HtmlStyle` é escrita como veio. A única coisa que o servidor muda é um `</` dentro de
+um elemento style, que ele escreve `\3c /`, para que um valor nunca termine o elemento em que está. O
+CSS lê isso como os mesmos dois caracteres dentro de uma string ou de um `url()`.
+
 Esse contrato significa que a camada web **não impõe nenhum framework CSS**, ela renderiza atributos
 HTML. O `DynamicElement` vai além e renderiza qualquer tag com quaisquer atributos. Classes CSS
 padrão de qualquer folha de estilo funcionam nativamente:

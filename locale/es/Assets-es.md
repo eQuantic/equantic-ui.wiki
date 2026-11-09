@@ -212,44 +212,26 @@ Quien programa solo usa `new CodeBlock(code, "csharp")`, y los scripts de Prism.
 
 ## El icono de la aplicación, dibujado en C# (`IAppIcon`)
 
-El icono es un componente como cualquier otro, en el mismo vocabulario, así que no se aparta de la
-marca que la aplicación ya dibuja. Vive en `Assets/AppIcon.cs` y se escribe como cualquier otro
-archivo de la aplicación: los usings con los que compila la aplicación le llegan, y en una aplicación
-web el catálogo de los SVG de la propia aplicación también, así que una marca que existe como arte se
-dibuja a partir de ella en lugar de redibujarse con formas (el SDK de dispositivos aún no escribe un
-catálogo de vectores, así que el icono de una aplicación nativa dibuja formas):
+El icono del lanzador es un componente como cualquier otro, en el mismo vocabulario, así que no puede
+desviarse de la marca con la que la aplicación ya dibuja:
 
 ```csharp
-using eQuantic.UI.Primitives;
-
 public sealed class AppIcon : IAppIcon
 {
-    public VisualNode Build(ComponentContext context, AppIconUse use) =>
-        Drawing(use == AppIconUse.Small ? Vectors.Favicon : Vectors.Launcher, SizeValue.Fill, label: "Acme");
+    public VisualNode Build(ComponentContext context) =>
+        Box(new BoxStyle { Background = Brand, CornerRadius = new CornerRadii(0) },
+            Text("eQ", TypeRole.Display, Ink).Centered());
 }
 ```
 
-`use` dice dónde se dibuja el icono. `AppIconUse.Launcher` es lo que muestra una pantalla de inicio,
-un dock, una barra de tareas o una invitación a instalar. `AppIconUse.Small` es la pestaña de un
-navegador, donde un segundo corte de la marca, transparente y con trazos más anchos, todavía se lee
-donde el cuadrado entero del launcher sería un borrón. Una aplicación con un solo arte no lee nada de
-`use` y lo dibuja para ambos. Un PNG de diseñador, `Assets/AppIcon.png` de 1024 por 1024, también
-sirve para ambos.
+Dos vallas, las dos del medio y no del framework:
 
-*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
+- **Llena el cuadrado entero, opaco.** Un icono transparente se compone contra lo que el lanzador
+  esté mostrando, que nunca es aquello contra lo que diseñaste.
+- **Sin estado, sin interacción.** Se construye una vez; un manejador de presión en un icono es un
+  manejador al que nadie puede llegar. Limítalo a formas, degradados y a lo sumo una o dos letras,
+  porque al tamaño en que una pantalla de inicio lo muestra de verdad, cualquier cosa más fina es un
+  borrón.
 
-Dos límites para el del launcher, ambos del medio y no del framework:
-
-- **Llena el cuadrado entero, opaco.** Un icono transparente se compone sobre lo que el launcher esté
-  mostrando, que nunca es aquello contra lo que lo diseñaste.
-- **Sin estado, sin interacción.** Se construye una vez; un manejador de pulsación en un icono es un
-  manejador que nadie alcanza. Quédate en formas, degradados y como mucho una o dos letras, porque al
-  tamaño que de verdad muestra una pantalla de inicio, cualquier cosa más fina es un borrón.
-
-El build lo rasteriza en cada tamaño que quiere cada plataforma, y enlaza los de la web en cada página
-sin ninguna etiqueta escrita por la aplicación: los iconos de instalación y su manifiesto, el 180 que
-iOS fija en una pantalla de inicio, y `favicon.ico`, los 16, 32 y 48 de la pestaña, a partir del corte
-pequeño con su transparencia intacta. El servidor responde `/favicon.ico` en la raíz a partir de él,
-que todo navegador y todo crawler piden enlace lo que enlace la página, y un `wwwroot/favicon.ico` de
-la propia aplicación sigue ganando. El arte se dibuja igual en cualquier máquina, Linux incluido, así
-que el icono con el que se construye una imagen de contenedor es el mismo que se dibuja en un portátil.
+El build lo rasteriza a cada tamaño que quiere cada plataforma, y enlaza los de la web en el head sin
+que la aplicación lo diga.

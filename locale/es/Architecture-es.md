@@ -190,7 +190,7 @@ cada página en cada pull request.
 | `runtime.js` | el runtime del navegador: el reconciliador, los eventos, el estado, el puente de Server Actions, el router, Y la biblioteca de componentes compartida, cuyos módulos transpilados viajan dentro de él. La página lo alcanza como el módulo desnudo `@equantic/runtime` a través del import map del shell, y el Server responde esa URL con el bundle que embebe; este archivo son los mismos bytes, para las herramientas que cargan los módulos fuera de un servidor (la vista previa de VS Code lo lee) |
 | `<Component>.js`, y `.js.map` en Debug | un módulo por página o componente, en plano. El arranque importa el módulo de la página al navegar, así que la carga diferida por ruta sale del propio grafo de módulos; no hay carpeta `pages/`. eqc ejecuta bun con `--splitting`, así que lo que dos o más módulos comparten es un chunk nombrado según uno de ellos con un hash de contenido: `NotFoundScreen-<hash>.js` en el ejemplo del dashboard es su shell de consola, no un segundo tipo con ese nombre. El map lleva el C# del que salió el módulo, así que `EQuanticSourceMaps` es `full` en Debug y `none` en todo lo demás (`external` escribe uno sin el C#, para un reportador de errores), y un publish nunca se lleva ninguno |
 | `strings/<culture>.json` | los catálogos de cultura, cuando la aplicación tiene `.resx` |
-| `icons/` | los tamaños del icono de la aplicación, el `favicon.ico` de la pestaña y el manifest web, cuando se declara un `AppIcon` |
+| `icons/` | los tamaños del icono de la aplicación y el manifest web, cuando se declara un `AppIcon` |
 
 Los estilos no son un archivo: el servidor los escribe dentro de la página, la hoja de tokens
 generada y las clases atómicas (`<style id="eq-atomic">`) entre ellos.

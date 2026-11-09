@@ -96,7 +96,9 @@ place, et dessine ses propres barres de défilement.
   soulèvement pendant qu'elle bouge la lance avec de l'inertie. Un appui qui ne parcourt jamais de
   distance reste un toucher sur la cellule en dessous.
 - **Ce que la grille ne peut pas absorber** à un bord passe au scroller qui l'entoure, si bien qu'une
-  page continue de défiler une fois la grille arrivée à sa fin.
+  page continue de défiler une fois la grille arrivée à sa fin, sous la molette comme sous le doigt.
+  Une surface de glissement dans une cellule garde son propre geste : un doigt posé dessus la fait
+  glisser, elle, et non la grille.
 - **Le clavier** : le tableau est lui-même un arrêt de Tab, avant les contrôles de ses cellules.
   Avec le focus, les flèches avancent d'un pas, Page précédente et Page suivante d'une page, Début
   et Fin jusqu'à la première et la dernière ligne, et avec Contrôle ou Commande jusqu'à la première

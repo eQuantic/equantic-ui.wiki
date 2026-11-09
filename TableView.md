@@ -89,7 +89,8 @@ and draws its own scrollbars.
 - **A finger** that travels past a 12-point slop pans the grid, and a lift while it moves flings it.
   A press that never travels is still a tap on the cell under it.
 - **What the grid cannot take** at an edge goes on to the scroller around it, so a page keeps
-  scrolling once the grid is at its end.
+  scrolling once the grid is at its end, under a wheel or a finger alike. A drag surface inside a cell
+  keeps its own gesture: a finger pressed on it drags it, not the grid.
 - **The keyboard**: the table is a stop of the Tab order itself, before its cells' controls. With
   the focus, the arrows move a step, PageUp and PageDown a page, Home and End to the first and the
   last row, and with Control or Command to the first and the last column too. Tab visits the cells'

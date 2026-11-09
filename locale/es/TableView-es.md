@@ -93,7 +93,9 @@ propias barras de desplazamiento.
   mientras se mueve la lanza con inercia. Una pulsación que nunca recorre distancia sigue siendo un
   toque en la celda que tiene debajo.
 - **Lo que la cuadrícula no puede absorber** en un borde pasa al scroller que la rodea, así que una
-  página sigue haciendo scroll cuando la cuadrícula llega a su final.
+  página sigue haciendo scroll cuando la cuadrícula llega a su final, con la rueda o con un dedo. Una
+  superficie de arrastre dentro de una celda conserva su propio gesto: un dedo que la presiona la
+  arrastra a ella, no a la cuadrícula.
 - **El teclado**: la tabla es ella misma una parada del Tab, antes de los controles de sus celdas.
   Con el foco, las flechas mueven un paso, RePág y AvPág una página, Inicio y Fin hasta la primera
   y la última fila, y con Control o Command hasta la primera y la última columna también. El Tab

@@ -95,7 +95,9 @@ eigenen Scrollleisten.
   Abheben während der Bewegung schleudert es. Ein Druck, der nie wandert, ist weiterhin ein Tippen
   auf die Zelle darunter.
 - **Was das Gitter an einem Rand nicht aufnehmen kann**, geht an den Scroller um es herum weiter,
-  sodass eine Seite weiterscrollt, sobald das Gitter an seinem Ende ist.
+  sodass eine Seite weiterscrollt, sobald das Gitter an seinem Ende ist, mit dem Mausrad wie mit dem
+  Finger. Eine Ziehfläche in einer Zelle behält ihre eigene Geste: ein Finger darauf zieht sie, nicht
+  das Gitter.
 - **Die Tastatur**: die Tabelle ist selbst ein Halt der Tab-Reihenfolge, vor den Steuerelementen
   ihrer Zellen. Mit dem Fokus bewegen die Pfeile einen Schritt, Bild auf und Bild ab eine Seite,
   Pos1 und Ende zur ersten und letzten Zeile, und mit Strg oder Befehl auch zur ersten und letzten

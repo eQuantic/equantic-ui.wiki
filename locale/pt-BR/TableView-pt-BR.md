@@ -95,7 +95,9 @@ rolagem.
   ela se move a lança com inércia. Um toque que nunca percorre distância continua sendo um toque na
   célula sob ele.
 - **O que a grade não consegue absorver** numa borda passa para o rolador ao redor, então uma página
-  continua rolando quando a grade chega ao fim.
+  continua rolando quando a grade chega ao fim, com a roda ou com um dedo. Uma superfície de arrasto
+  dentro de uma célula guarda o próprio gesto: um dedo pressionado nela arrasta a superfície, não a
+  grade.
 - **O teclado**: a tabela é ela mesma uma parada do Tab, antes dos controles das suas células. Com
   o foco, as setas movem um passo, PageUp e PageDown uma página, Home e End até a primeira e a
   última linha, e com Control ou Command até a primeira e a última coluna também. O Tab visita os

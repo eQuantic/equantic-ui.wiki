@@ -56,7 +56,7 @@ no puede ver no se dibuja, ni corre su `IServerPrefetch`.
 
 ### 1. Autorización (RBAC)
 
-*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="MaxRequestBodySize" src="src/eQuantic.UI.Server" -->
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxRequestBodySize { get; set; }" src="src/eQuantic.UI.Server" -->
 
 Una Server Action se autoriza con la misma regla que una página: el `[Authorize]` y el `[AllowAnonymous]` del SDK y los de ASP.NET Core, combinados en una sola política y decididos por la autorización de la propia app, con los esquemas y las políticas que configuró.
 

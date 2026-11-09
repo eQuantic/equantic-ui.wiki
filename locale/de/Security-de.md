@@ -57,7 +57,7 @@ läuft auch nicht.
 
 ### 1. Autorisierung (RBAC)
 
-*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="MaxRequestBodySize" src="src/eQuantic.UI.Server" -->
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxRequestBodySize { get; set; }" src="src/eQuantic.UI.Server" -->
 
 Eine Server Action wird nach derselben Regel autorisiert wie eine Seite: `[Authorize]` und `[AllowAnonymous]` des SDK und die von ASP.NET Core, zu einer Richtlinie zusammengefasst und von der Autorisierung der App selbst entschieden, mit den Schemata und Richtlinien, die die App konfiguriert hat.
 

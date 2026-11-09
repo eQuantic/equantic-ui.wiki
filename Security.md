@@ -54,7 +54,7 @@ the request is the policy's resource, and a page the visitor may not see is not 
 
 ### 1. Authorization (RBAC)
 
-*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="MaxRequestBodySize" src="src/eQuantic.UI.Server" -->
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxRequestBodySize { get; set; }" src="src/eQuantic.UI.Server" -->
 
 A Server Action is authorized by the rule a page is: the SDK's `[Authorize]` and `[AllowAnonymous]` and ASP.NET Core's alike, combined into one policy and decided by the app's own authorization, with the schemes and policies the app configured.
 

@@ -42,7 +42,8 @@ characters a file system refuses, and a name Windows keeps for a device gains a 
 The uploads a server keeps are bounded, a finished one counted until it expires: 100 and 1 GiB per person,
 10,000 and 10 GiB for the whole store, read from `EQuantic:Uploads` (`MaxUploadsPerOwner`,
 `MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). An app that receives more raises them there. A
-`Folder` under the web root now stops the app at start: move it outside.
+`Folder` under the web root now stops the app at start: move it outside. So does a policy that accepts
+files larger than a byte limit, which would refuse every upload: raise the limit, or lower the policy.
 
 ---
 

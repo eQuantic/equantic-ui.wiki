@@ -136,7 +136,7 @@ The server says what each file is: its type is the one its extension names, as A
 read it, never what the device sent, and its name keeps no folder, no control character, no character a
 file system refuses, none of the names Windows keeps for its devices, and never `.` or `..`. A `Folder`
 under the web root stops the app at start, since the static files would serve every upload. The
-`eq-uploads` cookie is `Secure` but for plain HTTP to the machine itself, so an app behind a proxy that
+`eq-uploads` cookie is `Secure` but for plain HTTP to the machine itself or an address of the local network, so an app behind a proxy that
 ends TLS writes it right without forwarded headers.
 
 ## Drawing your own

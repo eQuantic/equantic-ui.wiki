@@ -143,7 +143,7 @@ estáticos de ASP.NET Core, nunca lo que envió el dispositivo, y su nombre no g
 control, carácter que un sistema de archivos rechaza, ninguno de los nombres que Windows reserva para sus
 dispositivos, y nunca es `.` ni `..`. Una `Folder` dentro del web root detiene la app al arrancar, porque
 los archivos estáticos servirían cada subida. La cookie `eq-uploads` es `Secure` salvo en HTTP plano hacia
-la propia máquina, así que una app detrás de un proxy que termina el TLS la escribe bien sin forwarded
+la propia máquina o una dirección de la red local, así que una app detrás de un proxy que termina el TLS la escribe bien sin forwarded
 headers.
 
 ## Dibujar el tuyo

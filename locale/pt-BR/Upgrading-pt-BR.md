@@ -43,7 +43,9 @@ dispositivo ganha um `_` na frente.
 Os uploads que um servidor guarda têm limite, e um terminado conta até a sua validade: 100 e 1 GiB por
 pessoa, 10.000 e 10 GiB para a área inteira, lidos de `EQuantic:Uploads` (`MaxUploadsPerOwner`,
 `MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). Um app que recebe mais os aumenta lá. Uma
-`Folder` dentro do web root agora para o app na partida: mova-a para fora.
+`Folder` dentro do web root agora para o app na partida: mova-a para fora. O mesmo vale para uma política
+que aceita arquivos maiores que um limite de bytes, que recusaria todo upload: aumente o limite, ou diminua
+a política.
 
 ---
 

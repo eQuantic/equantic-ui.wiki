@@ -140,7 +140,7 @@ ASP.NET Core o leem, nunca o que o dispositivo mandou, e o nome não guarda past
 caractere que um sistema de arquivos recusa, nenhum dos nomes que o Windows reserva para os seus
 dispositivos, e nunca é `.` ou `..`. Uma `Folder` dentro do web root para o app na partida, porque os
 arquivos estáticos serviriam todo upload. O cookie `eq-uploads` é `Secure`, salvo em HTTP puro para a
-própria máquina, então um app atrás de um proxy que termina o TLS o escreve certo sem forwarded headers.
+própria máquina ou um endereço da rede local, então um app atrás de um proxy que termina o TLS o escreve certo sem forwarded headers.
 
 ## Desenhar o seu
 

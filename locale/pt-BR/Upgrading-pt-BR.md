@@ -24,6 +24,22 @@ Um app declara o seu ícone uma vez e o SDK escreve todos os favicons, o `favico
 um componente é testado sem browser pelo `eQuantic.UI.Testing`; e uma busca em string que responderia de
 um jeito no servidor e de outro no browser não compila mais em silêncio.
 
+### O `UseGtm` espera o consentimento
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // espera o consentimento do visitante
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // carrega sem perguntar, como antes
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // um aceite cobre publicidade também
+```
+
+Um `UseGtm` simples agora só carrega o contêiner quando o visitante consente, com todos os sinais do
+Google Consent Mode em `denied` até lá: use-o junto com o `CookieConsent` e uma página de política. Um app
+cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`. Um aceite liga só o
+`analytics_storage`; os três sinais de publicidade só são concedidos quando o app os nomeia com
+`WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
+padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
+atualização é perguntado mais uma vez.
+
 ### Uma busca em string diz a sua comparação
 
 ```csharp

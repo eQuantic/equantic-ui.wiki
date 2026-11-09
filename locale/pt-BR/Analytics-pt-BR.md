@@ -32,6 +32,9 @@ Essa chamada instala três coisas no shell HTML:
    campo do próprio GA4. O contêiner vê o load inicial sozinho; estas são as navegações que ele
    não consegue ver.
 
+O contêiner em si carrega quando o visitante consente, a não ser que o app diga outra coisa: veja a
+seção de consentimento abaixo.
+
 O id do contêiner é validado **na inicialização**: um id com erro de digitação instala um contêiner
 que coleta nada em silêncio, e isso se descobre no relatório vazio do mês seguinte... recusar cedo
 é a falha mais gentil.
@@ -80,7 +83,7 @@ próprio GTM, imposta na inicialização).
     .WithDataLayerName("eqData")          // quando outro script já é dono de `dataLayer`
     .WithoutSpaPageViews()                // o contêiner usa o trigger de histórico do GA4
     .WithEnvironment("auth…", "env-9")   // ambientes GTM (gtm_auth / gtm_preview)
-    .WithConsent())                       // carrega o contêiner só depois do consentimento
+    .WithoutConsent())                    // carrega o contêiner sem perguntar antes (o consentimento é o padrão)
 ```
 
 Use `WithoutSpaPageViews()` quando o contêiner rastreia mudanças de histórico sozinho, senão a
@@ -106,7 +109,7 @@ JavaScript:
   desconhecida, some no momento em que ela é dada; dois botões (aceitar / recusar) e o link da
   política de privacidade, tudo localizado (EN, pt-BR, es) e cada peça substituível. É um cartão,
   não uma camada: coloque onde o shell quiser (um `Pinned` no fim da página é o lugar usual).
-- **`UseGtm(id, gtm => gtm.WithConsent())`**: o instalador condiciona o contêiner à resposta. O
+- **`UseGtm(id)`**: o instalador condiciona o contêiner à resposta. O
   head declara os padrões do Google Consent Mode como `denied`, e o script do contêiner só é
   baixado quando o cookie diz `granted`, ou no instante em que o `eq:consent` disser. Quem recusa ou
   nunca responde **não baixa tag manager nenhum**. Chamadas `Track()` feitas nesse meio-tempo ficam
@@ -114,21 +117,22 @@ JavaScript:
 
 ```csharp
 builder.Services.AddUI(o => o.ScanAssembly(typeof(Program).Assembly)
-    .UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsent()));
+    .UseGtm("GTM-XXXXXXX"));
 
 // em algum lugar que toda página renderiza, no fim do shell:
 Pinned(CookieConsent("/privacy"))
 ```
 
-Desligado por padrão: um instalador que já rodava sem perguntar continua rodando. Ligar é decisão
-do app, junto com o cartão e uma página de política atrás do link, porque um cartão de consentimento sem
-política atrás é uma promessa que o site não consegue cumprir.
+Ligado por padrão: um `UseGtm` simples espera a resposta, com todos os sinais `denied` até lá, então o
+card e uma página de política por trás do link vêm junto, porque um card de consentimento sem política
+por trás é uma promessa que o site não consegue cumprir. Um app cujos visitantes nenhuma regra de
+consentimento cobre diz isso com `gtm.WithoutConsent()`.
 
 Em HTTPS a resposta fica em `__Host-eq-consent`, um cookie que só o host da própria página consegue
 escrever; uma página servida em HTTP, como no desenvolvimento, a guarda em `eq-consent`. Uma recusa
-depois de um aceite devolve todos os sinais do Consent Mode a `denied` na página. Um aceite liga os
-quatro sinais por padrão, e um app cuja pergunta cobre só analytics diz isso:
-`gtm.WithConsent(GtmConsentSignals.AnalyticsStorage)`.
+depois de um aceite devolve todos os sinais do Consent Mode a `denied` na página. Um aceite liga só o
+`analytics_storage`; um app cujo card pede publicidade também nomeia esses sinais:
+`gtm.WithConsentGrants(GtmConsentSignals.All)`.
 
 ## O que está ausente de propósito
 

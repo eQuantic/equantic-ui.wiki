@@ -24,6 +24,21 @@ An app declares its icon once and the SDK writes every favicon, the tab's `favic
 component is tested without a browser through `eQuantic.UI.Testing`; and a string search that would
 answer one way on the server and another in the browser no longer builds in silence.
 
+### `UseGtm` waits for consent
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // waits for the visitor's consent
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // loads without asking, as before
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // a grant covers advertising too
+```
+
+A plain `UseGtm` now loads the container only once the visitor consents, with every Google Consent Mode
+signal `denied` until then: pair it with `CookieConsent` and a policy page. An app whose visitors no
+consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_storage` alone; the three
+advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
+for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
+`__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
 ### A string search says its comparison
 
 ```csharp

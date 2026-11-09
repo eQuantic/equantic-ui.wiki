@@ -103,6 +103,13 @@ builder.Services.AddUI(options => options.AllowServerActionOrigins("https://admi
 
 Cada origen es `scheme://host[:port]`, sin ruta ni query. Uno que no lo sea detiene la aplicación al arrancar, nombrando el valor.
 
+### 5. El documento de la página
+
+El documento que el servidor envía para una página lleva lo que eligieron las cookies del visitante (tema, densidad, cultura) y, cuando la página se renderiza en el servidor, el estado de la propia página. Dos reglas valen para él, y la app no escribe nada para ninguna:
+
+- **Cada valor se escribe una vez.** El markup renderizado en el servidor, el estado y la configuración del cliente rellenan la plantilla del documento en una sola pasada, así que el texto que escribió un visitante se escribe tal como llegó, aunque parezca uno de los marcadores de la plantilla.
+- **Nunca se guarda.** Toda respuesta de la ruta de una página, el documento y el estado que pide una navegación, se envía con `Cache-Control: no-store`, así que ninguna caché del navegador, proxy o CDN guarda la página de un visitante para el siguiente.
+
 ## 📡 Protocolo de comunicación
 
 La comunicación se hace vía HTTP POST al endpoint reservado `/api/_equantic/actions`.

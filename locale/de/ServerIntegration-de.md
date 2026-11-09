@@ -442,7 +442,7 @@ Verhalten, die den Kreis verlässlich machen:
 
 - Ein durch Hot Reload ausgelöstes Neuladen **HYDRIERT** das Markup des Servers, wenn der Server die
   Änderung hat, was `dotnet watch` zum gewöhnlichen Fall macht: es wendet jedes Speichern auf den
-  laufenden Server an, und der Rebuild meldet sich, sobald diese Änderung angekommen ist, bis zu zwei
+  laufenden Server an, und der Rebuild meldet sich, sobald diese Änderung angekommen ist, bis zu fünf
   Sekunden nach dem Speichern. Wenn keine Änderung den Server erreicht (außerhalb von `dotnet watch`,
   oder ein Speichern, das nichts ändert, was .NET kompiliert), **MONTIERT** die Seite stattdessen und
   rendert auf der Clientseite mit dem neuen Code, denn das Übernehmen des Markups von vor der Änderung

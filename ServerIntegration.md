@@ -427,7 +427,7 @@ Behaviors that make the circuit reliable:
 
 - A reload triggered by hot reload **HYDRATES** the server's markup when the server holds the edit,
   which `dotnet watch` makes the ordinary case: it applies each save to the running server, and the
-  rebuild announces itself once that edit has arrived, up to two seconds after the save. When no edit
+  rebuild announces itself once that edit has arrived, up to five seconds after the save. When no edit
   reaches the server (outside `dotnet watch`, or a save that changes nothing .NET compiles), the page
   **MOUNTS** instead, rendering client-side with the new code, since adopting markup from before the
   edit would show the old pixels.

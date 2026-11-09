@@ -440,7 +440,7 @@ Les comportements qui rendent le circuit fiable :
 - Un rechargement déclenché par le rechargement à chaud **HYDRATE** le balisage du serveur quand le
   serveur tient la modification, ce dont `dotnet watch` fait le cas ordinaire : il applique chaque
   enregistrement au serveur en marche, et la reconstruction s'annonce une fois cette modification
-  arrivée, jusqu'à deux secondes après l'enregistrement. Quand aucune modification n'atteint le serveur
+  arrivée, jusqu'à cinq secondes après l'enregistrement. Quand aucune modification n'atteint le serveur
   (hors de `dotnet watch`, ou un enregistrement qui ne change rien que .NET compile), la page **MONTE**
   à la place, en rendant côté client avec le nouveau code, puisqu'adopter le balisage d'avant la
   modification montrerait les anciens pixels.

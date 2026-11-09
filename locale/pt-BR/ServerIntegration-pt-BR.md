@@ -428,7 +428,7 @@ Comportamentos que tornam o circuito confiável:
 
 - Um reload disparado pelo hot reload **HIDRATA** a marcação do servidor quando o servidor tem a
   edição, o que o `dotnet watch` torna o caso comum: ele aplica cada save ao servidor em execução, e o
-  rebuild se anuncia quando essa edição chegou, até dois segundos depois do save. Quando nenhuma edição
+  rebuild se anuncia quando essa edição chegou, até cinco segundos depois do save. Quando nenhuma edição
   chega ao servidor (fora do `dotnet watch`, ou um save que não muda nada que o .NET compila), a página
   **MONTA** no lugar, renderizando no cliente com o código novo, já que adotar a marcação de antes da
   edição mostraria os pixels velhos.

@@ -444,7 +444,7 @@ Comportamientos que hacen fiable el circuito:
 
 - Una recarga disparada por la recarga en caliente **HIDRATA** el marcado del servidor cuando el
   servidor tiene la edición, lo que `dotnet watch` vuelve el caso común: aplica cada guardado al
-  servidor en marcha, y la reconstrucción se anuncia cuando esa edición llegó, hasta dos segundos
+  servidor en marcha, y la reconstrucción se anuncia cuando esa edición llegó, hasta cinco segundos
   después del guardado. Cuando ninguna edición llega al servidor (fuera de `dotnet watch`, o un
   guardado que no cambia nada que .NET compile), la página **MONTA** en su lugar, renderizando del lado
   del cliente con el código nuevo, ya que adoptar el marcado de antes de la edición mostraría los

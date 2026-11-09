@@ -468,6 +468,8 @@ Comportamientos que hacen fiable el circuito:
 - Una reconstrucción que no compila envía sus errores, que el overlay de desarrollo muestra sobre la
   página. La página sigue ejecutando el código que tiene, y el siguiente guardado que compila la
   recarga.
+- Un cambio en un archivo del propio `wwwroot` de la app también recarga la página, que lo hidrata,
+  como hacía el script de `dotnet watch`. La salida de eqc la anuncia la reconstrucción que la escribió.
 - El canal SSE envía un comentario `: ping` cada 20 s para que los proxies que cortan por inactividad
   y Kestrel mantengan viva la petición aparcada; la propia reconexión del `EventSource` del navegador
   se encarga de las caídas pasajeras.

@@ -448,6 +448,8 @@ Behaviors that make the circuit reliable:
   every open tab.
 - A rebuild that does not compile sends its errors, which the development overlay shows over the
   page. The page keeps running the code it has, and the next save that compiles reloads it.
+- A change to a file under the app's own `wwwroot` reloads the page too, which hydrates it, as
+  `dotnet watch`'s script did. eqc's output is announced by the rebuild that wrote it.
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - The rebuild reads its output pipes concurrently and logs its duration.

@@ -450,6 +450,8 @@ Comportamentos que tornam o circuito confiável:
   consegue aplicar, chega a toda aba aberta.
 - Um rebuild que não compila manda os seus erros, que o overlay de desenvolvimento mostra sobre a
   página. A página continua rodando o código que tem, e o próximo save que compila a recarrega.
+- Uma mudança num arquivo do próprio `wwwroot` do app também recarrega a página, que a hidrata, como
+  o script do `dotnet watch` fazia. A saída do eqc é anunciada pelo rebuild que a escreveu.
 - O canal SSE manda um comentário `: ping` a cada 20s para que proxies que derrubam conexões ociosas e
   o Kestrel mantenham a requisição estacionada viva; a reconexão do próprio `EventSource` do browser
   trata quedas transitórias.

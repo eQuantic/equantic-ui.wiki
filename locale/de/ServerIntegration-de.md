@@ -467,6 +467,8 @@ Verhalten, die den Kreis verlässlich machen:
 - Ein Rebuild, der nicht kompiliert, sendet seine Fehler, die das Entwicklungs-Overlay über der Seite
   zeigt. Die Seite führt weiter den Code aus, den sie hat, und das nächste Speichern, das kompiliert,
   lädt sie neu.
+- Eine Änderung an einer Datei im eigenen `wwwroot` der App lädt die Seite ebenfalls neu, die sie
+  hydriert, wie es das Skript von `dotnet watch` tat. Die Ausgabe von eqc meldet der Rebuild, der sie schrieb.
 - Der SSE-Kanal sendet alle 20 s einen `: ping`-Kommentar, damit Proxys, die bei Untätigkeit kappen,
   und Kestrel die geparkte Anfrage am Leben halten; die eigene Wiederverbindung des `EventSource` des
   Browsers kümmert sich um vorübergehende Abbrüche.

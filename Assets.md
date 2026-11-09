@@ -212,19 +212,31 @@ The developer just uses `new CodeBlock(code, "csharp")`, and Prism.js scripts, C
 
 ## The app icon, drawn in C# (`IAppIcon`)
 
-The launcher icon is a component like anything else, in the same vocabulary, so it cannot drift from
-the brand the app already draws with:
+The icon is a component like anything else, in the same vocabulary, so it cannot drift from the brand
+the app already draws with. It lives in `Assets/AppIcon.cs`, and it is written like any other file of
+the app: the usings the app compiles with reach it, and in a web app so does the catalog of the app's
+own SVGs, so a brand that exists as artwork is drawn from it rather than redrawn as shapes (the device
+SDK writes no vector catalog yet, so a native app's icon draws shapes):
 
 ```csharp
+using eQuantic.UI.Primitives;
+
 public sealed class AppIcon : IAppIcon
 {
-    public VisualNode Build(ComponentContext context) =>
-        Box(new BoxStyle { Background = Brand, CornerRadius = new CornerRadii(0) },
-            Text("eQ", TypeRole.Display, Ink).Centered());
+    public VisualNode Build(ComponentContext context, AppIconUse use) =>
+        Drawing(use == AppIconUse.Small ? Vectors.Favicon : Vectors.Launcher, SizeValue.Fill, label: "Acme");
 }
 ```
 
-Two fences, both from the medium rather than the framework:
+`use` says where the icon is drawn. `AppIconUse.Launcher` is what a home screen, a dock, a taskbar or
+an install prompt shows. `AppIconUse.Small` is a browser's tab, where a second cut of the mark,
+transparent and with wider strokes, still reads where the launcher's full square would be a smudge.
+An app with one artwork reads nothing of `use` and draws it for both. A designer's PNG,
+`Assets/AppIcon.png` at 1024 by 1024, serves both as well.
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
+
+Two fences for the launcher's, both from the medium rather than the framework:
 
 - **Fill the whole square, opaque.** A transparent icon is composited against whatever the launcher
   happens to be showing, which is never what you designed against.
@@ -232,6 +244,9 @@ Two fences, both from the medium rather than the framework:
   reach. Keep it to shapes, gradients and at most a letter or two, because at the size a home screen
   actually shows, anything finer is a smudge.
 
-The build rasterizes it into every size each platform wants, and links the web ones into the head
-without the app saying so.
-
+The build rasterizes it into every size each platform wants, and links the web ones into every page
+with no tag written by the app: the install icons and their manifest, the 180 that iOS pins to a home
+screen, and `favicon.ico`, the tab's 16, 32 and 48 from the small cut with its transparency kept. The
+server answers `/favicon.ico` at the root from it, which every browser and crawler asks for whatever a
+page links, and an app's own `wwwroot/favicon.ico` still wins. The artwork is drawn the same on every
+machine, Linux included, so the icon a container image is built with is the one drawn on a laptop.

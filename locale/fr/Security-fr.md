@@ -56,21 +56,44 @@ le droit de voir n'est pas dessinée, et son `IServerPrefetch` ne tourne pas non
 
 ### 1. Autorisation (RBAC)
 
-eQuantic.UI prend en charge les attributs `[Authorize]` et `[AllowAnonymous]`.
+*Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="MaxRequestBodySize" src="src/eQuantic.UI.Server" -->
 
-- Le `ServerActionsMiddleware` vérifie si l'utilisateur courant a les permissions nécessaires avant d'invoquer la méthode.
-- Si l'autorisation échoue, le serveur renvoie une erreur `403 Forbidden` ou `401 Unauthorized`, bloquant l'exécution de la logique métier.
+Une Server Action est autorisée par la même règle qu'une page : le `[Authorize]` et le `[AllowAnonymous]` du SDK et ceux d'ASP.NET Core, combinés en une seule politique et décidés par l'autorisation de l'application elle-même, avec les schémas et les politiques qu'elle a configurés.
+
+- Une action lit les attributs de son composant puis ceux de sa méthode, et le plus proche l'emporte : un `[AllowAnonymous]` sur la méthode l'ouvre, quoi qu'exige son composant, et un `[Authorize]` sur la méthode la ferme, quel que soit le `[AllowAnonymous]` que porte son composant. Deux `[Authorize]` sur une méthode sont exigés tous les deux.
+- Les `AuthenticationSchemes` de la politique sont authentifiés : l'action d'une page qui exige le schéma `Staff` ne s'exécute pas pour un utilisateur que le schéma par défaut a authentifié.
+- Une action qui ne déclare aucune exigence relève de la `FallbackPolicy` de l'application, comme un endpoint : une application qui en définit une protège toute action qu'elle n'ouvre pas avec `[AllowAnonymous]`.
+- La politique est évaluée avec la requête comme ressource, comme celle d'une page.
+- Un appelant non authentifié reçoit `401 Unauthorized`, un appelant qui ne satisfait pas la politique `403 Forbidden`, et l'action ne s'exécute pas. La réponse dit seulement « Access denied. » : les rôles et les politiques non satisfaits restent dans le journal du serveur.
+
+La page dans laquelle un composant est dessiné n'est pas une chose qu'une requête puisse prouver, donc une action n'est pas autorisée par elle : un composant qui sert une page protégée porte lui-même le `[Authorize]` de la page, ou la `FallbackPolicy` de l'application le couvre. `AddUI` enregistre les services d'autorisation d'ASP.NET Core dont cela a besoin, et ne change rien de ce que l'application a enregistré. Jusqu'ici une action ne lisait que le `[Authorize]` du SDK, et une page marquée avec celui d'ASP.NET Core exécutait ses actions pour un appel anonyme.
 
 ### 2. Validation du payload
 
 Pour prévenir les attaques par injection et la consommation excessive de ressources :
 
-- **Limite de taille** : le middleware impose des limites strictes à la taille du corps de la requête.
-- **Liste blanche de types** : la désérialisation des arguments est restreinte à des types connus et sûrs, ce qui prévient les attaques par désérialisation non sûre.
+- **JSON seulement** : un corps d'un autre content type est refusé avec `415`, avant d'en lire quoi que ce soit.
+- **Limite de taille** : tout corps est lu à travers un plafond, 1 Mo sauf si l'application en dit un autre, et celui qui le dépasse est refusé avec `413`, même lorsqu'un middleware antérieur a déjà commencé à lire la requête :
+
+```json
+{
+  "EQuantic": {
+    "ServerActions": {
+      "MaxRequestBodySize": 4194304
+    }
+  }
+}
+```
+
+- **Liste blanche de types** : la désérialisation des arguments est restreinte à des types connus et sûrs, ce qui prévient les attaques par désérialisation non sûre. Des arguments mal formés sont la faute de l'appelant : ils répondent `400` et laissent un avertissement dans le journal, pas une erreur.
+- **Fichiers** : un `UploadedFile` est lié à l'enregistrement du téléversement sur le serveur seulement lorsqu'il est un paramètre propre de l'action. Un fichier dans une autre valeur (un DTO, une liste) est refusé, car il serait ce que l'appelant a écrit : recevez le fichier comme un paramètre à part.
+- **Le résultat** est écrit comme le type que l'action déclare : une entité renvoyée là où un résumé est déclaré envoie les champs du résumé.
 
 ### 3. Enregistrement des actions
 
 Seules les méthodes marquées explicitement `[ServerAction]` peuvent être invoquées. Il n'est pas possible d'appeler n'importe quelle méthode publique arbitraire via l'API, ce qui garantit que la surface d'attaque est maîtrisée.
+
+L'id d'une action est le nom complet de son composant et le nom de l'action (`MyApp.Pages.Orders/Export`), écrit par le compilateur et enregistré par le serveur à partir de la même déclaration, si bien que deux composants du même nom ne partagent jamais un id. Deux méthodes sous un même id (deux surcharges, ou deux `Name` identiques) arrêtent l'application au démarrage, en les nommant toutes deux. L'id d'un appelant arrive au journal sur une seule ligne, et un id inconnu répond « Action not found. » sans être répété.
 
 ### 4. D'où venait la requête
 

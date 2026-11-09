@@ -58,25 +58,45 @@ desenhada, nem o `IServerPrefetch` dela roda.
 
 ### 1. Autorização (RBAC)
 
-O eQuantic.UI suporta os atributos `[Authorize]` e `[AllowAnonymous]`.
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="MaxRequestBodySize" src="src/eQuantic.UI.Server" -->
 
-- O `ServerActionsMiddleware` verifica se o usuário atual tem as permissões necessárias antes de
-  invocar o método.
-- Se a autorização falhar, o servidor devolve `403 Forbidden` ou `401 Unauthorized`, bloqueando a
-  execução da lógica de negócio.
+Uma Server Action é autorizada pela mesma regra de uma página: o `[Authorize]` e o `[AllowAnonymous]` do SDK e os do ASP.NET Core, combinados numa política só e decididos pela autorização do próprio app, com os esquemas e as políticas que ele configurou.
+
+- Uma ação lê os atributos do seu componente e depois os do seu método, e o mais próximo vence: um `[AllowAnonymous]` no método a abre, exija o componente o que exigir, e um `[Authorize]` no método a fecha, carregue o componente o `[AllowAnonymous]` que carregar. Dois `[Authorize]` num método são ambos exigidos.
+- Os `AuthenticationSchemes` da política são autenticados: a ação de uma página que exige o esquema `Staff` não roda para um usuário que o esquema padrão autenticou.
+- Uma ação que não declara requisito fica sob a `FallbackPolicy` do app, como um endpoint: um app que define uma protege toda ação que não abrir com `[AllowAnonymous]`.
+- A política é avaliada com a requisição como recurso, como a de uma página.
+- Quem chama sem se autenticar recebe `401 Unauthorized`, quem não atende à política `403 Forbidden`, e a ação não roda. A resposta diz só "Access denied.": os papéis e as políticas que faltaram ficam no log do servidor.
+
+A página em que um componente é desenhado não é algo que uma requisição possa provar, então uma ação não é autorizada por ela: um componente que serve uma página protegida carrega ele mesmo o `[Authorize]` da página, ou a `FallbackPolicy` do app o cobre. O `AddUI` registra os serviços de autorização do ASP.NET Core de que isso precisa, e não muda nada do que o app registrou. Até aqui uma ação lia só o `[Authorize]` do SDK, e uma página marcada com o do ASP.NET Core rodava as suas ações para uma chamada anônima.
 
 ### 2. Validação de payload
 
 Para prevenir ataques de injeção e consumo excessivo de recursos:
 
-- **Limite de tamanho**: o middleware impõe limites estritos ao tamanho do corpo da requisição.
-- **Whitelist de tipos**: a desserialização de argumentos é restrita a tipos conhecidos e seguros,
-  prevenindo ataques de desserialização insegura.
+- **Só JSON**: um corpo de outro content type é recusado com `415`, antes de qualquer leitura.
+- **Limite de tamanho**: todo corpo é lido através de um teto, 1 MB salvo se o app disser outro, e um que passe dele é recusado com `413`, mesmo quando um middleware anterior já começou a ler a requisição:
+
+```json
+{
+  "EQuantic": {
+    "ServerActions": {
+      "MaxRequestBodySize": 4194304
+    }
+  }
+}
+```
+
+- **Whitelist de tipos**: a desserialização de argumentos é restrita a tipos conhecidos e seguros, prevenindo ataques de desserialização insegura. Argumentos malformados são culpa de quem chama: respondem `400` e deixam um aviso no log, não um erro.
+- **Arquivos**: um `UploadedFile` é vinculado ao registro do upload no servidor só quando é um parâmetro da própria ação. Um dentro de outro valor (um DTO, uma lista) é recusado, porque seria o que quem chama escreveu: receba o arquivo como um parâmetro próprio.
+- **O resultado** é escrito como o tipo que a ação declara: uma entidade devolvida onde se declarou um resumo manda os campos do resumo.
 
 ### 3. Registro de ações
 
 Apenas métodos explicitamente marcados com `[ServerAction]` podem ser invocados. Não é possível
 chamar qualquer método público arbitrário via API, o que mantém a superfície de ataque controlada.
+
+O id de uma ação é o nome completo do seu componente mais o nome da ação (`MyApp.Pages.Orders/Export`), escrito pelo compilador e registrado pelo servidor a partir da mesma declaração, então dois componentes de mesmo nome nunca dividem um id. Dois métodos sob um mesmo id (duas sobrecargas, ou dois `Name` iguais) param o app na partida, nomeando os dois. O id de quem chama chega ao log numa linha só, e um id desconhecido responde "Action not found." sem ser repetido.
 
 ### 4. De onde veio a requisição
 

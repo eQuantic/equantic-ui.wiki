@@ -57,6 +57,14 @@ Para quem substituiu o serviço de autorização: `ServerActionAuthorizationServ
 `ServerActionAuthorizationResult.PolicyFailed` e `RolesFailed` saíram (`Forbidden(reason)` vale pelos
 dois). O arquivo de uma ação é um parâmetro próprio: um `UploadedFile` dentro de outro valor é recusado.
 
+### A qualidade de uma imagem otimizada é uma de um conjunto, e o cache tem teto
+
+`ImageOptimizationOptions.Qualities` (`50, 75, 90, 100`) são as qualidades em que o otimizador codifica: o
+`q` de uma requisição é arredondado para a mais próxima, e o `DefaultQuality` tem de ser uma delas, ou o
+app para na partida. Um app que definiu `DefaultQuality = 80` a acrescenta: `opts.Qualities = [50, 80, 100]`.
+O cache guarda uma cópia por arquivo, seja qual for a grafia da url, e no máximo `MaxCacheSize` (512 MiB)
+em disco, saindo primeiro as mais antigas. As cópias de antes são refeitas uma vez.
+
 ---
 
 ## Para 0.2.0-preview.67

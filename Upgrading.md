@@ -57,6 +57,14 @@ logger, and `ServerActionAuthorizationResult.PolicyFailed` and `RolesFailed` are
 stands for both). An action's file is a parameter of its own: an `UploadedFile` inside another value is
 refused.
 
+### An optimized image's quality is one of a set, and its cache has a cap
+
+`ImageOptimizationOptions.Qualities` (`50, 75, 90, 100`) are the qualities the optimizer encodes at: a
+request's `q` is rounded to the nearest, and `DefaultQuality` must be one of them, or the app stops at
+start. An app that set `DefaultQuality = 80` adds it: `opts.Qualities = [50, 80, 100]`. The cache keeps one
+copy per file whatever the url's spelling, and at most `MaxCacheSize` (512 MiB) on disk, the oldest going
+first. Copies cached before are made again once.
+
 ---
 
 ## To 0.2.0-preview.67

@@ -123,6 +123,12 @@ Off by default: an installer that already ran without asking keeps running. Turn
 app's decision, paired with the card and a policy page behind the link, because a consent card without a
 policy behind it is a promise the site cannot keep.
 
+Over HTTPS the answer is kept in `__Host-eq-consent`, a cookie only the page's own host can write;
+a page served over HTTP, as in development, keeps it in `eq-consent`. A decline after an accept turns
+every Consent Mode signal back to `denied` on the page. One accept turns on all four signals by
+default, and an app whose question covers analytics alone says so:
+`gtm.WithConsent(GtmConsentSignals.AnalyticsStorage)`.
+
 ## What is deliberately absent
 
 - **The `<noscript>` iframe** from Google's install instructions. It measures users whose browsers

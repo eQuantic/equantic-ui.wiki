@@ -127,6 +127,12 @@ decisión de la aplicación, emparejada con el cartel y una página de política
 porque un cartel de consentimiento sin una política detrás es una promesa que el sitio no puede
 cumplir.
 
+En HTTPS la respuesta se guarda en `__Host-eq-consent`, una cookie que solo el host de la propia
+página puede escribir; una página servida en HTTP, como en desarrollo, la guarda en `eq-consent`. Un
+rechazo después de una aceptación devuelve todas las señales de Consent Mode a `denied` en la página.
+Una aceptación activa las cuatro señales por defecto, y una app cuya pregunta solo cubre analytics lo
+dice: `gtm.WithConsent(GtmConsentSignals.AnalyticsStorage)`.
+
 ## Lo que está deliberadamente ausente
 
 - **El iframe `<noscript>`** de las instrucciones de instalación de Google. Mide a usuarios cuyos

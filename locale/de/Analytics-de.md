@@ -128,6 +128,12 @@ Entscheidung der Anwendung, gepaart mit der Karte und einer Richtlinienseite hin
 eine Zustimmungskarte ohne Richtlinie dahinter ist ein Versprechen, das die Website nicht halten
 kann.
 
+Unter HTTPS liegt die Antwort in `__Host-eq-consent`, einem Cookie, das nur der eigene Host der
+Seite schreiben kann; eine über HTTP ausgelieferte Seite, wie in der Entwicklung, hält sie in
+`eq-consent`. Eine Ablehnung nach einer Zustimmung setzt alle Consent-Mode-Signale auf der Seite
+wieder auf `denied`. Eine Zustimmung schaltet standardmäßig alle vier Signale ein, und eine App, deren
+Frage nur Analytics abdeckt, sagt das: `gtm.WithConsent(GtmConsentSignals.AnalyticsStorage)`.
+
 ## Was absichtlich fehlt
 
 - **Das `<noscript>`-iframe** aus Googles Installationsanweisungen. Es misst Nutzer, deren Browser

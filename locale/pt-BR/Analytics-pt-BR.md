@@ -124,6 +124,12 @@ Desligado por padrão: um instalador que já rodava sem perguntar continua rodan
 do app, junto com o cartão e uma página de política atrás do link, porque um cartão de consentimento sem
 política atrás é uma promessa que o site não consegue cumprir.
 
+Em HTTPS a resposta fica em `__Host-eq-consent`, um cookie que só o host da própria página consegue
+escrever; uma página servida em HTTP, como no desenvolvimento, a guarda em `eq-consent`. Uma recusa
+depois de um aceite devolve todos os sinais do Consent Mode a `denied` na página. Um aceite liga os
+quatro sinais por padrão, e um app cuja pergunta cobre só analytics diz isso:
+`gtm.WithConsent(GtmConsentSignals.AnalyticsStorage)`.
+
 ## O que está ausente de propósito
 
 - **O iframe `<noscript>`** das instruções do Google. Ele mede usuários cujo browser não roda

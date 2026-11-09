@@ -130,6 +130,12 @@ est la décision de l'application, appariée à la carte et à une page de polit
 parce qu'une carte de consentement sans politique derrière est une promesse que le site ne peut pas
 tenir.
 
+En HTTPS la réponse est gardée dans `__Host-eq-consent`, un cookie que seul l'hôte de la page
+elle-même peut écrire ; une page servie en HTTP, comme en développement, la garde dans `eq-consent`.
+Un refus après une acceptation remet tous les signaux de Consent Mode à `denied` sur la page. Une
+acceptation active les quatre signaux par défaut, et une app dont la question ne couvre que l'analytics
+le dit : `gtm.WithConsent(GtmConsentSignals.AnalyticsStorage)`.
+
 ## Ce qui est délibérément absent
 
 - **L'iframe `<noscript>`** des instructions d'installation de Google. Elle mesure les utilisateurs

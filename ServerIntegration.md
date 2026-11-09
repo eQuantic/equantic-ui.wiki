@@ -227,7 +227,9 @@ and refuses nothing: the way to try it on a live app. A source that is not
 `scheme://host[:port][/path]` (a host may start with `*.`) stops the app at start. Under
 `dotnet watch`, whose own script no nonce admits, the policy is written report-only, and the start-up
 log names the policy it writes. It brings `X-Content-Type-Options: nosniff` and
-`Referrer-Policy: strict-origin-when-cross-origin` on every response. `style-src` is not written yet.
+`Referrer-Policy: strict-origin-when-cross-origin` on every response. Styles are admitted by the same nonce, on the shell's style elements and stylesheet links and on
+the ones the runtime creates, and a `style` attribute by `style-src-attr`, since it cannot carry a
+nonce and cannot run script.
 
 ### Properties
 

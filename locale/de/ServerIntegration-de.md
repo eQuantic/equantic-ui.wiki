@@ -232,7 +232,9 @@ und nichts ablehnt: der Weg, sie an einer laufenden App zu erproben. Eine Quelle
 Unter `dotnet watch`, dessen eigenes Script keine Nonce zulässt, wird die Policy als Report-Only
 geschrieben, und das Startprotokoll nennt die Policy, die sie schreibt. Sie bringt
 `X-Content-Type-Options: nosniff` und `Referrer-Policy: strict-origin-when-cross-origin` auf jede
-Antwort. `style-src` wird noch nicht geschrieben.
+Antwort. Styles werden über dieselbe Nonce zugelassen, auf den Style-Elementen und Stylesheet-Links der Shell
+und auf denen, die die Runtime erzeugt, und ein `style`-Attribut über `style-src-attr`, da es keine
+Nonce tragen und kein Script ausführen kann.
 
 ### Eigenschaften
 

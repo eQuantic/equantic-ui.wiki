@@ -226,7 +226,9 @@ não recusa nada: o jeito de testá-la num app no ar. Uma fonte que não seja
 `scheme://host[:port][/path]` (um host pode começar com `*.`) impede o app de subir. Sob
 `dotnet watch`, cujo script próprio nenhum nonce admite, a política é escrita em report-only, e o
 log de partida registra a política que escreve. Ela traz `X-Content-Type-Options: nosniff` e
-`Referrer-Policy: strict-origin-when-cross-origin` em toda resposta. O `style-src` ainda não é escrito.
+`Referrer-Policy: strict-origin-when-cross-origin` em toda resposta. Os estilos são admitidos pelo mesmo nonce, nos elementos style e nos links de stylesheet do shell e
+nos que o runtime cria, e um atributo `style` por `style-src-attr`, porque ele não consegue levar um
+nonce e não consegue executar script.
 
 ### Propriedades
 

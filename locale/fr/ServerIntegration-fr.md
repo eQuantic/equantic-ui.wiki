@@ -231,7 +231,9 @@ ne refuse rien : le moyen de l'essayer sur une app en production. Une source qui
 `dotnet watch`, dont le script propre n'est admis par aucun nonce, la politique est écrite en
 report-only, et le log de démarrage consigne la politique qu'elle écrit. Elle apporte
 `X-Content-Type-Options: nosniff` et `Referrer-Policy: strict-origin-when-cross-origin` sur chaque
-réponse. `style-src` n'est pas encore écrit.
+réponse. Les styles sont admis par le même nonce, sur les éléments style et les liens de feuille de style du
+shell et sur ceux que crée le runtime, et un attribut `style` par `style-src-attr`, puisqu'il ne peut
+porter de nonce ni exécuter de script.
 
 ### Propriétés
 

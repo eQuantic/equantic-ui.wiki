@@ -229,7 +229,7 @@ Ce qui varie selon l'environnement est lu dans la configuration :
 ne refuse rien : le moyen de l'essayer sur une app en production. Une source qui n'est pas
 `scheme://host[:port][/path]` (un hôte peut commencer par `*.`) empêche l'app de démarrer. Sous
 `dotnet watch`, dont le script propre n'est admis par aucun nonce, la politique est écrite en
-report-only, et la première page consigne dans le log la politique qu'elle écrit. Elle apporte
+report-only, et le log de démarrage consigne la politique qu'elle écrit. Elle apporte
 `X-Content-Type-Options: nosniff` et `Referrer-Policy: strict-origin-when-cross-origin` sur chaque
 réponse. `style-src` n'est pas encore écrit.
 

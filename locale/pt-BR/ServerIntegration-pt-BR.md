@@ -224,8 +224,8 @@ O que varia por ambiente é lido da configuração:
 `ReportOnly` escreve `Content-Security-Policy-Report-Only`, que relata o que a política recusaria e
 não recusa nada: o jeito de testá-la num app no ar. Uma fonte que não seja
 `scheme://host[:port][/path]` (um host pode começar com `*.`) impede o app de subir. Sob
-`dotnet watch`, cujo script próprio nenhum nonce admite, a política é escrita em report-only, e a
-primeira página registra no log a política que escreve. Ela traz `X-Content-Type-Options: nosniff` e
+`dotnet watch`, cujo script próprio nenhum nonce admite, a política é escrita em report-only, e o
+log de partida registra a política que escreve. Ela traz `X-Content-Type-Options: nosniff` e
 `Referrer-Policy: strict-origin-when-cross-origin` em toda resposta. O `style-src` ainda não é escrito.
 
 ### Propriedades

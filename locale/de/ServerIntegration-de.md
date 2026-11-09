@@ -230,7 +230,7 @@ Was je Umgebung variiert, wird aus der Konfiguration gelesen:
 und nichts ablehnt: der Weg, sie an einer laufenden App zu erproben. Eine Quelle, die nicht
 `scheme://host[:port][/path]` ist (ein Host darf mit `*.` beginnen), verhindert den Start der App.
 Unter `dotnet watch`, dessen eigenes Script keine Nonce zulässt, wird die Policy als Report-Only
-geschrieben, und die erste Seite protokolliert die Policy, die sie schreibt. Sie bringt
+geschrieben, und das Startprotokoll nennt die Policy, die sie schreibt. Sie bringt
 `X-Content-Type-Options: nosniff` und `Referrer-Policy: strict-origin-when-cross-origin` auf jede
 Antwort. `style-src` wird noch nicht geschrieben.
 

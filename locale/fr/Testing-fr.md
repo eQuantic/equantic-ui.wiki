@@ -184,15 +184,65 @@ attributs d'accessibilité qu'il contient, comme le lecteur d'écran du navigate
 page cache n'est pas annoncé : un sous-arbre marqué comme caché, et le bras d'un `AdaptiveNode` que la
 largeur du viewport ne montre pas.
 
+## Ce que Photon met en page
+
+*Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="class PhotonTester" src="src/eQuantic.UI.Native.Testing" -->
+
+Quand votre application passe aussi par Photon, `eQuantic.UI.Native.Testing` répond à l'autre question
+à laquelle un composant répond deux fois : où tombe chaque nœud et comment son texte se coupe, tel
+qu'un shell natif le met en page, sans fenêtre et sans GPU. C'est un paquet à part, pour que le projet
+de tests d'une application uniquement web ne restaure jamais le moteur natif.
+
+```bash
+dotnet add MyApp.Tests package eQuantic.UI.Native.Testing
+```
+
+Le paquet est expérimental, comme l'est [la piste native](Photon-fr#la-piste-native-est-expérimentale-en-10),
+donc le projet de tests dit qu'il compte l'utiliser, dans son propre fichier de projet :
+
+```xml
+<NoWarn>$(NoWarn);EQX0001</NoWarn>
+```
+
+La même carte, mesurée à la largeur d'un bureau et à celle d'un téléphone :
+
+```csharp
+[Theory]
+[InlineData(1280f, 1)]
+[InlineData(320f, 2)]
+public void ACardOnPhoton(float width, int lines)
+{
+    using var tester = new PhotonTester(width: width, height: 640);
+
+    tester.Pump(new ProfileCard("Ana Lima", "Principal Engineer, Platform Reliability"));
+
+    var role = tester.Find("Principal Engineer, Platform Reliability");
+    Assert.Equal(lines, role.Text!.Lines.Count);
+    Assert.True(role.Bounds.Right <= tester.Root.Bounds.Right);
+}
+```
+
+`Find` prend le nom qu'annonce un lecteur d'écran, celui par lequel `ComponentTester` trouve le
+contrôle sur le web, et répond un `MeasuredNode` : le nœud mis en page, ses `Bounds` en dp depuis le
+coin supérieur gauche du viewport, les `Lines` de son `Text` quand c'est du texte, et ses `Children`.
+`Root` est la page entière et `Layers` chaque dialogue, menu ou feuille ouvert. Une mesure que vous
+gardez reste ce que son frame a mesuré après le `Pump()` suivant.
+
+Un `PhotonTester` prend le thème, la culture, la `width` et la `height` en dp, la densité, le mode du
+thème et l'échelle du texte, chacun facultatif. Le texte est mesuré par les métriques de substitution
+du moteur lui-même et dessiné comme une barre par ligne, comme les tests de Flutter dessinent chaque
+glyphe comme une boîte, donc une boîte que vous figez sur un Mac est la boîte que la CI mesure sous
+Linux. `ReadPixelsSrgb()` peint le frame sur le CPU, par le backend de référence auquel les goldens du
+SDK lui-même sont tenus.
+
 ## Pas encore
 
-- Ce que Photon met en page, la boîte d'un nœud et les lignes d'un texte, arrive dans une tranche
-  suivante du même paquet.
 - Un travail qu'un composant commence dans `OnMount` et termine après un `await` fixe son état sur le
   thread où l'`await` reprend. Les données serveur d'une page arrivent par `PumpPageAsync`, que le
   testeur mène jusqu'au bout.
 - Le testeur ne navigue pas : un lien sans gestionnaire de toucher propre est suivi par le
   navigateur, donc `Tap` sur lui échoue, en disant que rien ne gère le toucher.
 
-Les exemples de cette page sont les tests de `tests/eQuantic.UI.Testing.Tests/DocumentedShapesTests.cs`,
-qui s'exécutent à chaque build : la page est copiée d'eux.
+Les exemples de cette page sont les tests de `tests/eQuantic.UI.Testing.Tests/DocumentedShapesTests.cs`
+et de `tests/eQuantic.UI.Native.Testing.Tests/DocumentedMeasurementTests.cs`, qui s'exécutent à chaque
+build : la page est copiée d'eux.

@@ -842,6 +842,50 @@ mismas declaraciones, así que la previsualización es la cosa real y no una apr
 pulsación simulada reutiliza el mismísimo cuerpo de selector que usa una pulsación real, que es lo
 que evita que las dos se desvíen.
 
+## Una página incrustada: `WebFrame`
+
+`WebFrame` muestra un documento que no es de la app, por su dirección o entregado entero, aislado
+del árbol que lo rodea: el checkout de un proveedor de pagos, un mapa, un vídeo, la vista previa
+del playground.
+
+```csharp
+WebFrame(WebContent.Url("https://checkout.example.com/pay"), "Payment",
+    sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin | WebSandbox.Forms | WebSandbox.Popups
+        | WebSandbox.Payment)
+```
+
+El título es lo que la tecnología de asistencia anuncia como nombre del frame, así que no es
+opcional. El frame ocupa lo que su padre le ofrece salvo que se le dé un tamaño, porque un
+documento no tiene tamaño propio al que preguntar.
+
+`WebSandbox` dice lo que el documento puede hacer, y nada que no esté nombrado está permitido.
+Empieza solo con `Scripts`. Cuatro flags aflojan el aislamiento del propio frame: `Scripts`,
+`SameOrigin`, `Forms` y `Popups`. Las demás le entregan al documento algo que su página puede usar,
+y que el navegador le niega a una página incrustada de otro origen hasta que la página se lo entrega:
+
+| Flag | Lo que el documento puede hacer |
+| --- | --- |
+| `Payment` | cobrar a través del monedero del dispositivo (Apple Pay, Google Pay) |
+| `Camera` | pedir la cámara |
+| `Microphone` | pedir el micrófono |
+| `Location` | preguntar dónde está el dispositivo |
+| `Fullscreen` | ocupar toda la pantalla, como hace un reproductor de vídeo |
+| `CopyToClipboard` | copiar al portapapeles (leerlo no se entrega) |
+| `Passkeys` | iniciar sesión con una passkey, y crear una |
+
+Un checkout incrustado de un proveedor de pagos ofrece la tarjeta sin `Payment`, y los monederos
+solo con él. Una capacidad entregada sigue siendo de la persona concederla: un documento que
+recibió la cámara la pide como la pediría la página, y la persona puede negarse. El monedero y la passkey también necesitan `SameOrigin`, porque a un documento sin su origen se le
+niegan ambos, y una página solo entrega lo que tiene: una cabecera `Permissions-Policy` que el host,
+o un proxy delante de él, envía negándole una capacidad a la página se la niega a todo frame en ella.
+
+*Desde **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
+En la web, el servidor y el navegador escriben el frame de la misma manera, el aislamiento en el
+`sandbox` del iframe y lo que la página entrega en su `allow`, así que un monedero no aparece solo
+cuando la página termina de cargar. Photon aún no tiene una superficie para documentos web, y
+cuando la tenga leerá las mismas flags.
+
 ## Ver también
 
 - [Componentes write-once](WriteOnceComponents-es): la arquitectura compartida sobre la que van estos componentes

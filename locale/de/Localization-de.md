@@ -30,7 +30,9 @@ dem Katalog jeder Kultur bei, die die Anwendung ausgibt, sodass ein Screenreader
 pt-BR-Seite hört, die niemand übersetzt hat.
 
 **Welche Sprachen ausgeliefert werden, und wie man weniger ausliefert.** Die Strings des SDK sind
-heute nach `pt-BR` und `es` übersetzt, und sie reisen IM Paket als Satellitenassemblys
+heute nach `es`, `pt-BR` und `pt` übersetzt, wobei `pt` europäisches Portugiesisch ist, auf das
+jede portugiesische Kultur außer der brasilianischen zurückfällt (`pt-PT`, `pt-AO`, `pt-MZ`…), so wie
+.NET eine Kultur zu ihrer übergeordneten geht (*seit 0.2.0-preview.67*). Sie reisen IM Paket als Satellitenassemblys
 (`lib/net10.0/<culture>/eQuantic.UI.Components.resources.dll`, je etwa 8 KB): ein Paket, das seine
 Sprachen trägt, wie Roslyn und die Testplattform die ihren ausliefern, statt ein Paket je Sprache.
 Eine Anwendung, die nur einige davon will, braucht kein anderes Paket, weil .NET diese Entscheidung
@@ -41,7 +43,7 @@ schon besitzt:
 ```
 
 Gemessen an einem Konsumenten des veröffentlichten Pakets: Ohne sie trägt die Ausgabe der Anwendung
-`es/` und `pt-BR/`; mit ihr keines von beiden. Die eine Stelle, an der sie nicht gilt, ist eine
+`es/` und `pt-BR/`, ab 0.2.0-preview.67 auch `pt/`; mit ihr keines davon. Die eine Stelle, an der sie nicht gilt, ist eine
 PROJEKT-Referenz: Die eigenen Beispiele dieses Repositorys behalten die Satelliten in beiden Fällen,
 weil die Eigenschaft filtert, was über ein Paket ankommt.
 
@@ -120,6 +122,13 @@ erfährt, welches Ziel geantwortet hat. Sie spricht BCP-47-**Namen**, nie `Cultu
   Scheduler neu, den `SetState` nutzt. Der Zustand überlebt; nur geänderter Text wird angefasst. Der
   Wechsel überdauert auch die Seite: Der Controller schreibt ASP.NETs **eigenen** Kultur-Cookie, in
   ASP.NETs eigenem Format, sodass die nächste Anfrage schon übersetzt ankommt.
+- **Kataloge**: Die Seite nennt die Kataloge, die der Build geschrieben hat, also geht ein Wechsel zu
+  einer Sprache ohne eigenen Katalog direkt zu ihrem Elternteil oder zu `neutral.json`, ohne eine Anfrage, die nicht gelingen könnte.
+- **Server Actions**: Jeder Aufruf nennt die Kultur seiner Seite, in den Query-Schlüsseln `culture` und
+  `ui-culture`, die der `QueryStringRequestCultureProvider` von ASP.NET selbst liest, vor dem Cookie und
+  `Accept-Language`. So antwortet ein Handler einer Seite unter `/pt-BR/pricing` auf Portugiesisch, was
+  auch immer der Browser bevorzugt, das `UseRequestLocalization` der App wendet sie an, und eine Kultur,
+  die die App nicht unterstützt, wird dort abgelehnt wie jede andere.
 - **Native**: `PhotonCultureController` realisiert dieselbe Schnittstelle: Die Prozess-Statics ändern
   sich und das Fenster malt neu.
 - **`CultureSwitcher`** ist die eingebaute Fläche: ein Segmented Control für zwei oder drei Sprachen,

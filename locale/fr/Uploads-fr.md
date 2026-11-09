@@ -1,0 +1,182 @@
+# Uploads
+
+> 🌐 Cette page en : [English](Uploads) · [Português](Uploads-pt-BR) · [Español](Uploads-es) · **Français** · [Deutsch](Uploads-de)
+
+Des fichiers qu'une personne envoie au serveur de l'app elle-même : un modèle 3D à imprimer, un PDF à
+joindre, un tableur à importer. L'app déclare **ce qu'elle accepte** une fois, en C# que la page et le
+serveur lisent tous deux, pose un `FileUpload` sur la page et reçoit chaque fichier dans une **Server
+Action** comme un `UploadedFile`, qu'elle lit comme un flux. Tout ce qui se passe entre les deux, les
+parties, la progression, une connexion qui tombe, une page rechargée en cours de route, est l'affaire
+du SDK.
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="class UploadPolicy" src="src/eQuantic.UI.Primitives" -->
+
+## Ce que l'app accepte
+
+```csharp
+public static class Uploads
+{
+    public static readonly UploadPolicy Models = new("models",
+        filters: [new FileFilter("3D models", "stl", "obj", "3mf")],
+        maxSize: 250 * 1024 * 1024);
+}
+```
+
+Une politique a un nom sous lequel le serveur la connaît, les formats qu'elle accepte (une liste vide
+accepte n'importe quel fichier) et le plus gros fichier qu'elle prend. `requireSignedIn: true` la
+réserve aux personnes connectées.
+
+Le serveur accepte les politiques que l'app nomme dans `Program.cs`, et `MapUI()` mappe l'endpoint
+vers lequel la page envoie :
+
+```csharp
+builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads.Accept(Uploads.Models)));
+```
+
+**La politique est la règle des deux côtés.** La page demande `policy.RefusalOf(name, size)` avant
+d'envoyer un octet, et le serveur pose à nouveau la même règle, avec les mêmes mots, quoi que la page
+ait laissé passer : "Only .stl, .obj, .3mf files are accepted here.", "The file is larger than the
+262144000 bytes accepted here." Un refus du serveur (une politique qu'il n'accepte pas, un visiteur sous
+une politique qui exige une connexion, trop d'uploads inachevés) arrive à la page comme sa courte raison,
+en anglais.
+
+## Une page qui reçoit des fichiers
+
+```csharp
+[Page("/models")]
+public sealed class ModelsScreen : StatefulComponent
+{
+    private string _saved = "";
+
+    [ServerAction]
+    public async Task<string> SaveModel(UploadedFile model)
+    {
+        await using var content = await model.OpenRead();
+        // … store it where the app keeps its data …
+        await model.Delete();
+        return model.Name;
+    }
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S4, children: [
+            FileUpload(Uploads.Models, onCompleted: model => _ = Save(model)),
+            Text(_saved, TypeRole.BodyM),
+        ]);
+
+    private async Task Save(UploadedFile model)
+    {
+        var name = await SaveModel(model);
+        SetState(() => _saved = $"Saved {name}");
+    }
+}
+```
+
+`FileUpload` dessine une zone où déposer des fichiers, un bouton qui les demande à la personne (le
+chemin du clavier et du lecteur d'écran) et une ligne par fichier avec sa progression, son état,
+**Pause**, **Reprendre**, **Annuler** et, en cas d'échec, pourquoi. Ce qui arrive ou échoue est annoncé.
+Les mots sont ceux du SDK, dans chaque culture que le SDK fournit ; `label:` et `hint:` remplacent
+l'invitation et la ligne qui dit ce que la zone accepte. `multiple: false` prend un fichier à la fois.
+
+`onCompleted` reçoit chaque fichier dès que son dernier octet est arrivé. La page le remet à sa propre
+Server Action, et le serveur lie le paramètre par le seul id de l'upload : le nom, le type, la taille et
+la politique sont ceux qu'il a enregistrés au début de l'upload, quoi que la page ait envoyé à côté de
+l'id. Il ne lie le fichier que pour la personne qui l'a envoyé, et seulement une fois complet.
+
+`OpenRead` lit le contenu là où le serveur le garde, et `Delete` le supprime. Les deux appartiennent au
+serveur (`[ServerOnly]`) : du code client qui appelle l'un ou l'autre est refusé au build
+([EQ2010](Diagnostics-fr)).
+
+## Comment un fichier voyage
+
+- **En parties de 8 Mo**, chacune répondue avant l'envoi de la suivante, si bien que la progression
+  avance à l'intérieur d'une partie et qu'aucune requête n'approche les 30 Mo qu'un serveur accepte en
+  une fois, par défaut.
+- **Une partie qui échoue est renvoyée**, après une pause qui grandit (0, 1, 3, 5 et 10 secondes), depuis
+  l'offset que le serveur dit détenir. Passée la dernière pause, l'upload échoue avec "The connection to
+  the server was lost."
+- **Une page rechargée continue.** L'adresse de l'upload est retenue dans le navigateur sous le nom, la
+  taille, la date et la politique du fichier : choisir à nouveau le même fichier demande au serveur
+  combien en est arrivé et envoie le reste. Un fichier dont la zone quitte l'écran se met en pause, et
+  continue de la même manière.
+- **Annuler le supprime**, sur le serveur aussi.
+
+Le protocole est tus 1.0, parlé par le runtime du navigateur et par le serveur ; aucune page ne le
+nomme.
+
+## Où le serveur les garde
+
+```json
+{
+  "EQuantic": {
+    "Uploads": {
+      "Folder": "uploads",
+      "Expiry": "1.00:00:00",
+      "MaxUnfinished": 5
+    }
+  }
+}
+```
+
+Le dossier est une **zone de transit** : chaque upload, terminé ou non, est supprimé quand son
+expiration passe, donc la Server Action range ce qu'elle a reçu là où l'app garde ses données. Sans
+`Folder`, le serveur utilise un dossier à lui sous le dossier temporaire du système, et journalise
+lequel.
+
+Un upload appartient à qui l'a commencé : la personne connectée, ou le navigateur, par un cookie
+HttpOnly (`eq-uploads`). Personne d'autre ne le continue, ne lit son offset, ne le supprime ni ne le
+reçoit dans une action. Une page d'un autre site est refusée, par la même règle et le même
+`EQuantic:ServerActions:AllowedOrigins` que les Server Actions.
+
+## Dessiner le vôtre
+
+`FileUpload` est dessiné sur la [capability](Capabilities-fr) `IUploads`, qu'une page prend pour
+dessiner autre chose : une photo comme avatar, une progression dans une barre d'outils.
+
+```csharp
+public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : StatefulComponent
+{
+    private Upload? _upload;
+    private IDisposable? _changes;
+
+    protected override void OnUnmount() => _changes?.Dispose();
+
+    public override VisualNode Build(ComponentContext context) => _upload switch
+    {
+        null => Button("Send a model", onPressed: () => _ = Choose()),
+        { State: UploadState.Failed } failed => Text(failed.Error ?? "", TypeRole.BodyM),
+        { State: UploadState.Completed } => Text("Sent", TypeRole.BodyM),
+        var sending => ProgressBar((float)sending.Sent / sending.Size, label: "Sending the model"),
+    };
+
+    private async Task Choose()
+    {
+        if (picker is null || uploads is null) return;
+        if (await picker.PickFileAsync(Uploads.Models.Filters) is not { } file) return;
+        var upload = uploads.Start(file, Uploads.Models);
+        _changes?.Dispose();
+        _changes = upload.Subscribe(_ => SetState(() => { }));
+        SetState(() => _upload = upload);
+    }
+}
+```
+
+`Start` répond aussitôt avec l'`Upload`, qui continue tout seul. Son `State` vaut `Waiting`, `Sending`,
+`Paused`, `Completed`, `Failed` ou `Cancelled` ; `Sent` et `Size` sont sa progression en octets, `Error`
+la raison de l'échec et `Result` l'`UploadedFile` une fois terminé. `Subscribe` entend chaque changement
+et répond un `IDisposable`, comme [`INetworkStatus`](Capabilities-fr), pour que le composant y mette fin
+là où il finit lui-même.
+
+*Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
+
+**Là où il est absent.** Le rendu serveur n'a pas de navigateur d'où envoyer, et les shells natifs
+n'ont pas encore de transport : là, `IsAvailable` est faux, `FileUpload` dessine la même zone désactivée
+et `Start` répond un upload qui a déjà échoué, en le disant. Le navigateur active la zone quand la page
+y tourne.
+
+## Limites
+
+- Une seule instance du serveur : les enregistrements des uploads vivent dans sa mémoire et à côté des
+  octets, donc un répartiteur qui envoie les parties d'un upload à deux instances a d'abord besoin d'un
+  stockage partagé.
+- Une page d'un autre domaine a aussi besoin que la politique CORS de l'app expose les en-têtes tus, ce
+  que le SDK ne configure pas.

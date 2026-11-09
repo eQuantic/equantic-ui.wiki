@@ -810,6 +810,50 @@ pseudo-classe), então os diffs que essas regras carregam são dobrados na regra
 declarações, então o preview é a coisa real em vez de uma aproximação dela. Um toque simulado reusa o
 próprio corpo de seletor que um toque real usa, que é o que impede os dois de divergirem.
 
+## Uma página embutida: `WebFrame`
+
+`WebFrame` mostra um documento que não é do app, pelo endereço ou entregue inteiro, isolado da
+árvore ao redor: o checkout de um provedor de pagamento, um mapa, um vídeo, a pré-visualização do
+playground.
+
+```csharp
+WebFrame(WebContent.Url("https://checkout.example.com/pay"), "Payment",
+    sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin | WebSandbox.Forms | WebSandbox.Popups
+        | WebSandbox.Payment)
+```
+
+O título é o que a tecnologia assistiva anuncia como nome do frame, por isso não é opcional. O
+frame ocupa o que o pai oferece, a menos que receba um tamanho, porque um documento não tem
+tamanho próprio para ser perguntado.
+
+`WebSandbox` diz o que o documento pode fazer, e nada que não esteja nomeado é permitido. Ele
+começa só com `Scripts`. Quatro flags afrouxam o isolamento do próprio frame: `Scripts`,
+`SameOrigin`, `Forms` e `Popups`. As outras entregam ao documento algo que a página dele pode usar,
+e que o navegador recusa a uma página embutida de outra origem até que a página o entregue:
+
+| Flag | O que o documento pode fazer |
+| --- | --- |
+| `Payment` | receber um pagamento pela carteira do dispositivo (Apple Pay, Google Pay) |
+| `Camera` | pedir a câmera |
+| `Microphone` | pedir o microfone |
+| `Location` | perguntar onde o dispositivo está |
+| `Fullscreen` | ocupar a tela inteira, como faz um player de vídeo |
+| `CopyToClipboard` | copiar para a área de transferência (lê-la não é entregue) |
+| `Passkeys` | entrar com uma passkey, e criar uma |
+
+Um checkout embutido de um provedor de pagamento oferece o cartão sem `Payment`, e as carteiras só
+com ele. Uma capacidade entregue continua sendo da pessoa conceder: um documento que recebeu a
+câmera a pede como a página pediria, e a pessoa pode recusar. A carteira e a passkey também precisam de `SameOrigin`, porque um documento sem a sua origem é
+recusado nas duas, e uma página só entrega o que tem: um cabeçalho `Permissions-Policy` que o host,
+ou um proxy na frente dele, envia negando uma capacidade à página a nega a todo frame nela.
+
+*Desde **0.2.0-preview.67***  <!-- eq:since 0.2.0-preview.67 symbol="Payment = 16" src="src/eQuantic.UI.Primitives" -->
+
+Na web, o servidor e o navegador escrevem o frame do mesmo jeito, o isolamento no `sandbox` do
+iframe e o que a página entrega no `allow` dele, então uma carteira não aparece só depois que a
+página termina de carregar. O Photon ainda não tem uma superfície para documentos web, e quando
+tiver vai ler as mesmas flags.
+
 ## Veja também
 
 - [Componentes write-once](WriteOnceComponents-pt-BR): a arquitetura compartilhada sobre a qual estes componentes andam

@@ -115,8 +115,9 @@ Ce document décrit le flux de compilation d'eQuantic.UI, en montrant comment le
   │        OsxArm64)/tools/bun/*.zip       │
   │                                        │
   │  4. EnsureBunExtracted                 │
-  │        ├─ Décompresse au besoin        │
-  │           └─ chmod +x (Unix)           │
+  │     └─ UnpackProgram : dans le cache   │
+  │        utilisateur, sous le SHA-256    │
+  │        du zip, jamais à côté           │
   │                                        │
   │  5. ResolveBunPath                     │
   │         └─ Définit $(BunPath)          │
@@ -180,6 +181,15 @@ Ce document décrit le flux de compilation d'eQuantic.UI, en montrant comment le
 | **Server** (compilation du paquet) | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` (arbre de sources) |
 | **SDK** (consommateur)        | `$(PkgeQuantic_UI_Runtime_{Os}{Arch})/tools/bun/` (cache NuGet)   |
 | **SDK** (arbre de sources)    | `eQuantic.UI.Runtime.{Os}{Arch}/tools/bun/` à côté des fichiers du SDK lui-même |
+
+Tous exécutent le programme que contient leur zip depuis le cache de l'utilisateur : `~/Library/Caches/eQuantic`
+sur macOS, `$XDG_CACHE_HOME/eQuantic` (ou `~/.cache/eQuantic`) sur Linux, `%LOCALAPPDATA%\eQuantic\Cache` sur
+Windows, dans un dossier nommé par le SHA-256 du zip (`ProgramArchive`, dans `eQuantic.UI.Sdk.Tasks`, que le
+harnais de conformité interroge aussi). Rien n'est écrit à côté du zip, donc un cache de paquets peut être en
+lecture seule, intégré à une image ou partagé sur un volume (#364), et un zip qui passe à une autre version est
+décompressé à nouveau au lieu d'être masqué par le Bun qu'un plus ancien a laissé (#932). Le dossier apparaît en
+un seul renommage, entier, donc deux builds qui démarrent ensemble sur un cache vide n'en laissent qu'un. Dans
+un arbre de sources, le chemin est à une commande : `dotnet msbuild -restore src/eQuantic.UI.Runtime -t:ResolveEmbeddedBun -getProperty:_BunPath`.
 
 ## Prérequis du consommateur
 
@@ -480,7 +490,7 @@ Dans l'ordre où elles tournent dans un `dotnet build` :
 1. **EQuanticRequireIconTool** / **EQuanticVectors** - Quand `Assets/` existe, avant la compilation du C# : échoue avec `EQ4001` si `eqicon.dll` manque, sinon écrit `Assets/**/*.svg` comme `Vectors.g.cs`
 2. **CoreCompile** - La compilation du C# de l'app, la cible propre du SDK .NET ; tout ce qui est en dessous tourne après elle
 3. **ResolveBunZipPath** - Trouve le .zip de Bun dans le cache NuGet (ou à côté du SDK dans un arbre de sources)
-4. **EnsureBunExtracted** - Extrait l'exécutable au besoin
+4. **EnsureBunExtracted** - Décompresse l'exécutable dans le cache de l'utilisateur, dans un dossier nommé par le SHA-256 du zip, jamais à côté du zip (`UnpackProgram`)
 5. **ResolveBunPath** - Définit `$(BunPath)` pour la suite
 6. **InstallBunPackages** - Installe les items `<BunPackage>` par `bun add` (voir [BunPackage](BunPackage))
 7. **EQuanticRequireCompiler** - Échoue avec `EQ4002` quand `eqc.dll` n'est pas là où `EqcCliPath` le dit

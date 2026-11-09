@@ -141,7 +141,7 @@ estão fixadas, verifica os tipos com o `tsc` e roda o vitest uma vez.
 
 **Contém:**
 
-- O executável do Bun, compactado (`tools/bun/bun-darwin.zip`, `bun-linux.zip` ou `bun.exe.zip`); o SDK o extrai no primeiro build
+- O executável do Bun, compactado (`tools/bun/bun-darwin.zip`, `bun-linux.zip` ou `bun.exe.zip`); o SDK o descompacta no cache do usuário, nunca na pasta do pacote, então o cache de pacotes pode ser somente leitura
 - Nada mais. Os pacotes não declaram dependências
 
 **Por que pacotes separados?**

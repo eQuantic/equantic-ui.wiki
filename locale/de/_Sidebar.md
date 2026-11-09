@@ -48,6 +48,7 @@
 
 - [Server-Integration](ServerIntegration-de)
 - [Server-Events](ServerEvents-de)
+- [Uploads](Uploads-de)
 - [Assets](Assets-de)
 - [BunPackage](BunPackage-de)
 - [Sicherheit](Security-de)

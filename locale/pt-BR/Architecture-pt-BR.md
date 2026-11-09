@@ -447,11 +447,12 @@ dotnet publish -c Release                  # uma app publicável; Native AOT no 
 
 ```text
 1. Você edita o Counter.cs
-2. o servidor, que observa os .cs do app, roda o eqc de novo e o Counter.js é reescrito no lugar;
-   enquanto isso, o dotnet watch aplica a mesma edição ao servidor em execução
-3. o servidor empurra um evento em /_equantic/hmr, server-sent events com heartbeat e reconexão
-4. o browser busca o módulo novo e MONTA a página de novo, com os campos que a página tinha;
-   a marcação antiga do servidor não é re-hidratada
+2. o dotnet watch aplica a edição ao servidor em execução, e o servidor, que observa os .cs do app,
+   roda o eqc de novo e o Counter.js é reescrito no lugar
+3. quando a edição está no servidor, ele empurra um evento em /_equantic/hmr, server-sent events com
+   heartbeat e reconexão, a única fonte de reloads da página
+4. o browser recarrega uma vez e HIDRATA a marcação do servidor, que tem a edição, com o módulo novo,
+   e depois devolve à página os campos que ela tinha
 5. no Photon não há passo 3: o runtime aplica a edição dentro do processo em execução,
    e o host redesenha no frame seguinte
 ```

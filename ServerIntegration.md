@@ -415,15 +415,25 @@ On in Development and under `dotnet watch`, whatever the environment (an app run
 profile is a Production one); `options.HotReload` set to `true` or `false` decides instead. The server
 watches the app's `*.cs`, re-runs the SDK's own eqc target on a save, and tells every connected browser
 to refresh over SSE (`/_equantic/hmr`). A page listens exactly when its server streams: the server
-says so in the page's configuration. ~5s from save to pixels with a warm MSBuild.
+says so in the page's configuration. The time from a save to the frame that draws it is measured on
+every pull request (`scripts/measure-edit-to-view.cs`).
+
+The stream is the page's one source of reloads, and each save reloads the page once. `dotnet watch`
+injects a refresh script of its own into every page it serves, which reloaded the page as soon as the
+server took the edit, with the modules from before it: while the stream runs, the page tells that
+script it is taken, and the script does not connect.
 
 Behaviors that make the circuit reliable:
 
-- A reload triggered by hot reload **MOUNTS** (renders client-side with the new code) instead of
-  hydrating, because the SSR still comes from the server's running assembly, so adopting the old
-  DOM would show the old pixels.
-- The page keeps its state: the fields its C# declares cross the reload and reach the new page
-  before it builds, each exactly as the type it was at every depth (a `long` in a list, a
+- A reload triggered by hot reload **HYDRATES** the server's markup when the server holds the edit,
+  which `dotnet watch` makes the ordinary case: it applies each save to the running server, and the
+  rebuild announces itself once that edit has arrived, up to two seconds after the save. When no edit
+  reaches the server (outside `dotnet watch`, or a save that changes nothing .NET compiles), the page
+  **MOUNTS** instead, rendering client-side with the new code, since adopting markup from before the
+  edit would show the old pixels.
+- The page keeps its state: the fields its C# declares cross the reload and reach the new page,
+  after it hydrates as a change its next render draws, or before it builds when it mounts, each
+  exactly as the type it was at every depth (a `long` in a list, a
   dictionary's keys and values, a `Point`, a record's own stores), rebuilt the way the server's state
   is, and only into a field the new page still types the same way. The server's payload for the page
   never writes over a field the reload decided. A field the edit removed is left behind, and one it
@@ -433,6 +443,11 @@ Behaviors that make the circuit reliable:
   browser; on any other page a `long`, a date, a dictionary or a record crosses into a field whose
   initializer is empty or null only where the page declares it, since nothing else says the edited
   code still expects it.
+- The stream names the run of the server on every connection, and a page that reconnects to another
+  run reloads: a restart, the one `dotnet watch` makes after an edit hot reload cannot apply, reaches
+  every open tab.
+- A rebuild that does not compile sends its errors, which the development overlay shows over the
+  page. The page keeps running the code it has, and the next save that compiles reloads it.
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - The rebuild reads its output pipes concurrently and logs its duration.

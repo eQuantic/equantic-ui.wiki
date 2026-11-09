@@ -431,16 +431,27 @@ Activa en Development y bajo `dotnet watch`, sea cual sea el entorno (una app ej
 lanzamiento es una de Producción); `options.HotReload` puesto en `true` o `false` decide en su lugar.
 El servidor vigila los `*.cs` de la app, vuelve a ejecutar el target propio de eqc del SDK al guardar,
 y le dice a todo navegador conectado que refresque por SSE (`/_equantic/hmr`). Una página escucha
-exactamente cuando su servidor transmite: el servidor lo dice en la configuración de la página. ~5 s
-de guardar a píxeles con un MSBuild caliente.
+exactamente cuando su servidor transmite: el servidor lo dice en la configuración de la página. El
+tiempo de guardar al frame que dibuja la edición se mide en cada pull request
+(`scripts/measure-edit-to-view.cs`).
+
+El stream es la única fuente de recargas de la página, y cada guardado recarga la página una vez.
+`dotnet watch` inyecta un script de refresco propio en cada página que sirve, que recargaba la página en
+cuanto el servidor recibía la edición, con los módulos de antes de ella: mientras el stream corre, la
+página le dice a ese script que ya está tomada, y el script no se conecta.
 
 Comportamientos que hacen fiable el circuito:
 
-- Una recarga disparada por la recarga en caliente **MONTA** (renderiza del lado del cliente con el
-  código nuevo) en vez de hidratar, porque el SSR todavía viene del ensamblado en ejecución del
-  servidor, así que adoptar el DOM viejo mostraría los píxeles viejos.
+- Una recarga disparada por la recarga en caliente **HIDRATA** el marcado del servidor cuando el
+  servidor tiene la edición, lo que `dotnet watch` vuelve el caso común: aplica cada guardado al
+  servidor en marcha, y la reconstrucción se anuncia cuando esa edición llegó, hasta dos segundos
+  después del guardado. Cuando ninguna edición llega al servidor (fuera de `dotnet watch`, o un
+  guardado que no cambia nada que .NET compile), la página **MONTA** en su lugar, renderizando del lado
+  del cliente con el código nuevo, ya que adoptar el marcado de antes de la edición mostraría los
+  píxeles viejos.
 - La página conserva su estado: los campos que su C# declara cruzan la recarga y alcanzan la página
-  nueva antes de que construya, cada uno exactamente como el tipo que era a toda profundidad (un
+  nueva, después de que hidrata, como un cambio que su siguiente render dibuja, o antes de que
+  construya cuando monta, cada uno exactamente como el tipo que era a toda profundidad (un
   `long` en una lista, las claves y los valores de un diccionario, un `Point`, los almacenes propios
   de un record), reconstruido como se reconstruye el estado del servidor, y solo en un campo que la
   página nueva sigue tipando igual. La carga del servidor para la página nunca escribe sobre un campo
@@ -451,6 +462,12 @@ Comportamientos que hacen fiable el circuito:
   campos al navegador; en cualquier otra página un `long`, una fecha, un diccionario o un record cruza
   a un campo cuyo inicializador está vacío o es nulo solo donde la página lo declara, ya que nada más
   dice que el código editado todavía lo espera.
+- El stream nombra la ejecución del servidor en cada conexión, y una página que se reconecta a otra
+  ejecución recarga: un reinicio, el que `dotnet watch` hace tras una edición que la recarga en caliente
+  no puede aplicar, llega a cada pestaña abierta.
+- Una reconstrucción que no compila envía sus errores, que el overlay de desarrollo muestra sobre la
+  página. La página sigue ejecutando el código que tiene, y el siguiente guardado que compila la
+  recarga.
 - El canal SSE envía un comentario `: ping` cada 20 s para que los proxies que cortan por inactividad
   y Kestrel mantengan viva la petición aparcada; la propia reconexión del `EventSource` del navegador
   se encarga de las caídas pasajeras.

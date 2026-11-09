@@ -32,6 +32,19 @@ cultura atual no .NET, e o browser não tem essa busca: lá elas rodavam em ordi
 Um grupo de métodos de uma delas falha do mesmo jeito. A busca de um char e `Contains` são ordinais no
 .NET e continuam como estão, e o código que fica no servidor não é tocado.
 
+### O tipo de um upload é o do servidor, e os uploads que um servidor guarda têm limite
+
+`UploadedFile.MimeType` é o tipo que a extensão do arquivo nomeia, como os arquivos estáticos do ASP.NET
+Core o leem (`application/octet-stream` para uma que ele não conhece), onde era o que o dispositivo
+mandava: um app que decidia pela palavra do dispositivo lê agora a do servidor. `Name` perde os caracteres
+de controle e os caracteres que um sistema de arquivos recusa, e um nome que o Windows reserva para um
+dispositivo ganha um `_` na frente.
+
+Os uploads que um servidor guarda têm limite, e um terminado conta até a sua validade: 100 e 1 GiB por
+pessoa, 10.000 e 10 GiB para a área inteira, lidos de `EQuantic:Uploads` (`MaxUploadsPerOwner`,
+`MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). Um app que recebe mais os aumenta lá. Uma
+`Folder` dentro do web root agora para o app na partida: mova-a para fora.
+
 ---
 
 ## Para 0.2.0-preview.67

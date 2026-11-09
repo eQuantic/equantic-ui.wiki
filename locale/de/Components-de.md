@@ -227,6 +227,13 @@ jedem Schließweg**. Dialoge stapeln sich zuletzt hinein, zuerst hinaus. `Toast`
 nicht modale Ebene), und `Popover` wird absichtlich nicht gefangen: Ein Popover ist eine nicht modale
 Fläche, also läuft Tab aus ihm hinaus.
 
+Photon hält denselben Weg fest. Solange ein modales, offenes `Overlay` angezeigt wird, besuchen Tab und
+Umschalt+Tab nur die Bedienelemente des obersten und laufen darin im Kreis: Ein im Dialog geöffnetes
+Menü gehört zum Weg, ein Toast nicht, und ein Dialog ohne Bedienelement behält die Tastatur, ohne dass
+dahinter etwas fokussiert wird. Auf beiden Zielen antwortet zuerst das Bedienelement mit dem Fokus auf
+Tab, also rückt ein Code-Editor in einem Dialog ein, und der Dialog lässt nur ein Tab kreisen, das der
+Editor durchlässt.
+
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 Die Ebene nennt auch ihren NAMEN (`Overlay.Label`, da der `Dialog` seinen Titel als `aria-label`
@@ -275,6 +282,14 @@ bleibt, wo er war.
 Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
 und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
 Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape schließt den Dialog.
+
+Ein Shortcut für Escape wartet auf den Code-Editor oder die Tabelle, in der die Tastatur ist, im Web
+und auf Photon, solange er etwas Eigenes zu schließen hat: eine Vervollständigungsliste, eine Karte,
+ein Snippet, das durchlaufen wird, einen zweiten Cursor, eine Zelle in Bearbeitung. In einem Dialog
+schließt Escape die Liste oder bricht die Bearbeitung ab, und der Dialog bleibt offen; das nächste
+Escape schließt den Dialog. Jeder andere Akkord antwortet weiterhin vor dem Editor, sodass das ⌘K
+einer Palette auch darin der App gehört, und das Zurück von Android schließt den Dialog, was der
+Editor auch offen hat.
 
 ### Felder nennen assistiver Technik ihren Namen und ihren Fehler
 

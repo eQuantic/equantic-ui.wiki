@@ -311,7 +311,7 @@ async loadTodos() {
 }
 ```
 
-O id é o twin do componente e a ação, então um componente declarado dentro de outro tipo é chamado com o nome do dono primeiro (`Host$Page/Hits`), como o seu módulo é nomeado (*Desde 0.2.0-preview.66*).
+O id é o twin do componente e a ação, então um componente declarado dentro de outro tipo é chamado com o nome do dono primeiro (`Host$Page/Hits`), como o seu módulo é nomeado (*Desde 0.2.0-preview.68*).
 
 ### 4.3 A ponte
 

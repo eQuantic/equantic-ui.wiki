@@ -309,7 +309,7 @@ async loadTodos() {
 }
 ```
 
-The id is the component's twin and the action, so a component declared inside another type is called with its owner's name first (`Host$Page/Hits`), as its module is named (*Since 0.2.0-preview.66*).
+The id is the component's twin and the action, so a component declared inside another type is called with its owner's name first (`Host$Page/Hits`), as its module is named (*Since 0.2.0-preview.68*).
 
 ### 4.3 The bridge
 

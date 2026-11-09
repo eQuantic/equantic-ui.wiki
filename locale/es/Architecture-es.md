@@ -311,7 +311,7 @@ async loadTodos() {
 }
 ```
 
-El id es el gemelo del componente y la acción, así que un componente declarado dentro de otro tipo se llama con el nombre de su dueño primero (`Host$Page/Hits`), como se nombra su módulo (*Desde 0.2.0-preview.66*).
+El id es el gemelo del componente y la acción, así que un componente declarado dentro de otro tipo se llama con el nombre de su dueño primero (`Host$Page/Hits`), como se nombra su módulo (*Desde 0.2.0-preview.68*).
 
 ### 4.3 El puente
 

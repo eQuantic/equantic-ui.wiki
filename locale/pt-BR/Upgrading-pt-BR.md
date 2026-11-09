@@ -32,6 +32,21 @@ cultura atual no .NET, e o browser não tem essa busca: lá elas rodavam em ordi
 Um grupo de métodos de uma delas falha do mesmo jeito. A busca de um char e `Contains` são ordinais no
 .NET e continuam como estão, e o código que fica no servidor não é tocado.
 
+### Uma head tag é um `HtmlTag`
+
+```csharp
+shell.AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");   // não compila mais
+shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));             // o mesmo elemento, como dado
+shell.AddHeadTag(new HtmlTag("meta").Attr("name", "robots").Attr("content", "noindex"));   // qualquer elemento
+```
+
+Todo script e todo style que o shell escreve agora leva o nonce do pedido, para que uma
+Content-Security-Policy admita os elementos do próprio SDK e nada mais, e markup entregue ao shell como
+texto é markup que ele não consegue carimbar: o `AddHeadTag(string)` saiu, e `HtmlShellOptions.HeadTags`
+é uma lista de `HtmlTag`. Um favicon não precisa de head tag nenhuma: declare o ícone do app uma vez,
+como um `IAppIcon`, e o SDK escreve todos os links de favicon (#1240). Um `IAsset` seu renderiza com
+`Render(string? nonce)` e escreve o nonce num script ou num style.
+
 ---
 
 ## Para 0.2.0-preview.67

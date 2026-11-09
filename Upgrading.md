@@ -32,6 +32,21 @@ the current culture in .NET, and the browser has no such search: they ran ordina
 method group of one of them fails the same way. A char's search and `Contains` are ordinal in .NET and
 stay as they are, and code that stays on the server is not touched.
 
+### A head tag is an `HtmlTag`
+
+```csharp
+shell.AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");   // no longer compiles
+shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));             // the same element, as data
+shell.AddHeadTag(new HtmlTag("meta").Attr("name", "robots").Attr("content", "noindex"));   // any element
+```
+
+Every script and style the shell writes now carries the request's nonce, so a Content-Security-Policy
+can admit the SDK's own elements and nothing else, and markup handed to the shell as text is markup it
+cannot stamp: `AddHeadTag(string)` is gone, and `HtmlShellOptions.HeadTags` is a list of `HtmlTag`. A
+favicon needs no head tag at all: declare the app's icon once, as an `IAppIcon`, and the SDK writes every
+favicon link (#1240). An `IAsset` of your own renders with `Render(string? nonce)`, and writes the nonce
+on a script or a style.
+
 ---
 
 ## To 0.2.0-preview.67

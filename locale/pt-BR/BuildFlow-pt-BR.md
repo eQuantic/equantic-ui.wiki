@@ -483,7 +483,7 @@ Na ordem em que rodam num `dotnet build`:
 7. **EQuanticRequireCompiler** - falha com `EQ4002` quando o `eqc.dll` não está onde o `EqcCliPath` diz
 8. **CompileEQuanticUI** - transpila C# → TypeScript → JavaScript
 9. **CopyEQuanticRuntime** - copia o runtime.js servido, do pacote Server (ao lado de uma árvore de código, o `wwwroot/runtime.js` do projeto Server), para wwwroot/\_equantic/, e apaga um `equantic.css` que um SDK anterior tenha deixado ali
-10. **EQuanticWebAppIcon** - quando há um ícone de app declarado: escreve os tamanhos do ícone e o manifesto web
+10. **EQuanticWebAppIcon** - quando há um ícone de app declarado: escreve os tamanhos do ícone, o `favicon.ico` da aba e o manifesto web
 11. **_EQuanticOutputAsStaticWebAssets** - define `wwwroot/_equantic/` como static web assets a partir do que os passos 8 a 10 escreveram, sem os mapas
 
 Os passos 3 a 10 rodam onde rodam por causa do último. O `_EQuanticOutputAsStaticWebAssets` se

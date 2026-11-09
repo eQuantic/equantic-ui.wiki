@@ -410,6 +410,23 @@ classes CSS ordinaires de n'importe quelle feuille de styles fonctionnent native
 new DynamicElement("aside") { ClassName = "my-sidebar" }
 ```
 
+### Ce qu'affiche un champ
+
+Un `input` ou un `textarea` écrit par l'échappatoire affiche sa `Value` selon l'une de deux règles, et c'est
+le handler qui décide :
+
+- **Avec un handler d'`input`** (`OnInput`, ou `"input"` dans `CustomEvents`) et une `Value`, le champ
+  affiche la `Value` que la page a écrite après chaque rendu, que cette valeur ait changé depuis le dernier
+  rendu ou non : ce qui a été tapé et que la page n'a pas gardé est remplacé. Une page qui vide un champ dans
+  le même rendu que la saisie qui l'a rempli le voit vide. Un `textarea` lit sa `Value` dans son texte. C'est
+  la règle que suit un `TextEntry` avec `onChanged`.
+- **Sans handler d'`input`**, le champ garde ce qui a été tapé. Une `Value` qui change d'un rendu à l'autre
+  est écrite dans le champ, et une qui reste la même laisse ce qui a été tapé à sa place, puisque l'attribut
+  du DOM n'est qu'une valeur par défaut.
+
+Un champ avec un handler et sans `Value` garde lui aussi ce qui a été tapé : il n'y a aucune valeur de la
+page à afficher.
+
 ---
 
 ## 3. Apporter du CSS externe

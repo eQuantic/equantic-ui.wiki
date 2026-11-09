@@ -406,6 +406,22 @@ CSS corrientes de cualquier hoja de estilos funcionan de forma nativa:
 new DynamicElement("aside") { ClassName = "my-sidebar" }
 ```
 
+### Lo que muestra un campo
+
+Un `input` o un `textarea` escrito por la escotilla muestra su `Value` según una de dos reglas, y el handler
+decide cuál:
+
+- **Con un handler de `input`** (`OnInput`, o `"input"` en `CustomEvents`) y un `Value`, el campo muestra el
+  `Value` que escribió la página después de cada render, haya cambiado ese valor desde el último render o
+  no: lo que se tecleó y la página no guardó se reemplaza. Una página que vacía un campo en el mismo render
+  que el tecleo que lo llenó lo ve vacío. Un `textarea` lee su `Value` de su texto. Es la regla que sigue un
+  `TextEntry` con `onChanged`.
+- **Sin un handler de `input`**, el campo conserva lo que se tecleó. Un `Value` que cambia entre renders se
+  escribe en el campo, y uno que se mantiene igual deja lo tecleado donde está, porque el atributo del DOM es
+  solo un valor por defecto.
+
+Un campo con handler y sin `Value` también conserva lo que se tecleó: no hay valor de la página que mostrar.
+
 ---
 
 ## 3. Traer CSS externo

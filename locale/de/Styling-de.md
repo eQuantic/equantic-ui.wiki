@@ -414,6 +414,24 @@ CSS-Klassen aus jedem Stylesheet funktionieren nativ:
 new DynamicElement("aside") { ClassName = "my-sidebar" }
 ```
 
+### Was ein Feld zeigt
+
+Ein `input` oder eine `textarea`, die über die Notluke geschrieben ist, zeigt ihren `Value` nach einer von
+zwei Regeln, und der Handler entscheidet, nach welcher:
+
+- **Mit einem `input`-Handler** (`OnInput` oder `"input"` in `CustomEvents`) und einem `Value` zeigt das
+  Feld nach jedem Rendern den `Value`, den die Seite geschrieben hat, ob sich dieser Wert seit dem letzten
+  Rendern geändert hat oder nicht: Was getippt und von der Seite nicht gespeichert wurde, wird ersetzt. Eine
+  Seite, die ein Feld im selben Rendern leert wie die Eingabe, die es gefüllt hat, sieht es leer. Eine
+  `textarea` liest ihren `Value` aus ihrem Text. Das ist die Regel, der ein `TextEntry` mit `onChanged`
+  folgt.
+- **Ohne `input`-Handler** behält das Feld, was getippt wurde. Ein `Value`, der sich zwischen zwei Rendern
+  ändert, wird in das Feld geschrieben, und einer, der gleich bleibt, lässt das Getippte, wo es ist, denn das
+  Attribut des DOM ist nur ein Vorgabewert.
+
+Ein Feld mit Handler und ohne `Value` behält ebenfalls, was getippt wurde: Es gibt keinen Wert der Seite,
+den es zeigen könnte.
+
 ---
 
 ## 3. Externes CSS mitbringen

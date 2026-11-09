@@ -383,6 +383,22 @@ classes from any stylesheet work natively:
 new DynamicElement("aside") { ClassName = "my-sidebar" }
 ```
 
+### What a field shows
+
+An `input` or a `textarea` written through the escape hatch shows its `Value` by one of two rules, and the
+handler decides which:
+
+- **With an `input` handler** (`OnInput`, or `"input"` in `CustomEvents`) and a `Value`, the field shows the
+  `Value` the page wrote after every render, whether that value changed since the last render or not: what
+  was typed and never stored by the page is replaced. A page that clears a field in the same render as the
+  typing that filled it sees it empty. A `textarea` reads its `Value` from its text. This is the rule a
+  `TextEntry` with an `onChanged` follows.
+- **Without an `input` handler**, the field keeps what was typed. A `Value` that changes between renders is
+  written into the field, and one that stays the same leaves what was typed where it is, as the DOM's
+  attribute is only a default.
+
+A field with a handler and no `Value` keeps what was typed too: there is no value of the page's to show.
+
 ---
 
 ## 3. Bringing external CSS

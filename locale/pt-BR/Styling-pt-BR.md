@@ -399,6 +399,22 @@ padrão de qualquer folha de estilo funcionam nativamente:
 new DynamicElement("aside") { ClassName = "my-sidebar" }
 ```
 
+### O que um campo mostra
+
+Um `input` ou um `textarea` escrito pela escotilha mostra o seu `Value` por uma de duas regras, e quem
+decide é o handler:
+
+- **Com um handler de `input`** (`OnInput`, ou `"input"` em `CustomEvents`) e um `Value`, o campo mostra o
+  `Value` que a página escreveu depois de cada render, tenha esse valor mudado desde o último render ou não:
+  o que foi digitado e a página não guardou é substituído. Uma página que limpa um campo no mesmo render da
+  digitação que o preencheu o vê vazio. Um `textarea` lê o seu `Value` do próprio texto. É a regra que um
+  `TextEntry` com `onChanged` segue.
+- **Sem um handler de `input`**, o campo guarda o que foi digitado. Um `Value` que muda entre renders é
+  escrito no campo, e um que continua igual deixa o que foi digitado onde está, porque o atributo do DOM é
+  só um valor padrão.
+
+Um campo com handler e sem `Value` também guarda o que foi digitado: não há valor da página para mostrar.
+
 ---
 
 ## 3. Trazendo CSS externo

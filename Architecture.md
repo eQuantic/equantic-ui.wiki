@@ -189,7 +189,7 @@ size on every pull request.
 | `runtime.js` | the browser runtime: the reconciler, events, state, the Server Actions bridge, the router, AND the shared component library, whose transpiled modules ship inside it. The page reaches it as the bare module `@equantic/runtime` through the shell's import map, and the Server answers that URL with the bundle it embeds; this file is the same bytes, for the tools that load the modules outside a server (the VS Code preview reads it) |
 | `<Component>.js`, and `.js.map` in Debug | one module per page or component, flat. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder. eqc runs bun with `--splitting`, so what two or more modules share is a chunk named after one of them with a content hash: `NotFoundScreen-<hash>.js` in the dashboard sample is its console shell, not a second type of that name. The map carries the C# the module came from, so `EQuanticSourceMaps` is `full` in Debug and `none` everywhere else (`external` writes one without the C#, for an error reporter), and a publish never takes one |
 | `strings/<culture>.json` | the culture catalogs, when the app has `.resx` |
-| `icons/` | the app icon sizes and the web manifest, when an `AppIcon` is declared |
+| `icons/` | the app icon sizes, the tab's `favicon.ico` and the web manifest, when an `AppIcon` is declared |
 
 The styles are not a file: the server writes them into the page, the generated token sheet and the
 atomic classes (`<style id="eq-atomic">`) among them.
@@ -305,7 +305,7 @@ The compiler replaces the body of every `[ServerAction]` with a call to the brid
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -320,7 +320,7 @@ request/response; what the server publishes while a page is open reaches it over
 On the wire it is one POST per call, which is worth knowing when you read the network tab:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json

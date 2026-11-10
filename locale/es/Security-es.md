@@ -56,21 +56,44 @@ no puede ver no se dibuja, ni corre su `IServerPrefetch`.
 
 ### 1. Autorización (RBAC)
 
-eQuantic.UI soporta los atributos `[Authorize]` y `[AllowAnonymous]`.
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxRequestBodySize { get; set; }" src="src/eQuantic.UI.Server" -->
 
-- El `ServerActionsMiddleware` comprueba si el usuario actual tiene los permisos necesarios antes de invocar el método.
-- Si la autorización falla, el servidor devuelve un error `403 Forbidden` o `401 Unauthorized`, bloqueando la ejecución de la lógica de negocio.
+Una Server Action se autoriza con la misma regla que una página: el `[Authorize]` y el `[AllowAnonymous]` del SDK y los de ASP.NET Core, combinados en una sola política y decididos por la autorización de la propia app, con los esquemas y las políticas que configuró.
+
+- Una acción lee los atributos de su componente y después los de su método, y gana el más cercano: un `[AllowAnonymous]` en el método la abre, exija lo que exija su componente, y un `[Authorize]` en el método la cierra, lleve su componente el `[AllowAnonymous]` que lleve. Dos `[Authorize]` en un método se exigen ambos.
+- Los `AuthenticationSchemes` de la política se autentican: la acción de una página que exige el esquema `Staff` no se ejecuta para un usuario que autenticó el esquema predeterminado.
+- Una acción que no declara requisitos queda bajo la `FallbackPolicy` de la app, como un endpoint: una app que define una protege toda acción que no abra con `[AllowAnonymous]`.
+- La política se evalúa con la petición como recurso, como la de una página.
+- Quien llama sin autenticarse recibe `401 Unauthorized`, quien no cumple la política `403 Forbidden`, y la acción no se ejecuta. La respuesta dice solo "Access denied.": los roles y las políticas que faltaron quedan en el log del servidor.
+
+La página en la que se dibuja un componente no es algo que una petición pueda demostrar, así que una acción no se autoriza por ella: un componente que sirve a una página protegida lleva él mismo el `[Authorize]` de la página, o lo cubre la `FallbackPolicy` de la app. `AddUI` registra los servicios de autorización de ASP.NET Core que esto necesita, y no cambia nada de lo que la app registró.
 
 ### 2. Validación del payload
 
 Para prevenir ataques de inyección y el consumo excesivo de recursos:
 
-- **Límite de tamaño**: el middleware impone límites estrictos al tamaño del cuerpo de la petición.
-- **Lista blanca de tipos**: la deserialización de argumentos está restringida a tipos conocidos y seguros, lo que previene los ataques de deserialización insegura.
+- **Solo JSON**: un cuerpo de otro content type se rechaza con `415`, antes de leer nada de él.
+- **Límite de tamaño**: todo cuerpo se lee a través de un tope, 1 MB salvo que la app diga otro, y uno que lo pase se rechaza con `413`, incluso cuando un middleware anterior ya empezó a leer la petición:
+
+```json
+{
+  "EQuantic": {
+    "ServerActions": {
+      "MaxRequestBodySize": 4194304
+    }
+  }
+}
+```
+
+- **Lista blanca de tipos**: la deserialización de argumentos está restringida a tipos conocidos y seguros, lo que previene los ataques de deserialización insegura. Los argumentos mal formados son culpa de quien llama: responden `400` y dejan un aviso en el log, no un error.
+- **Archivos**: un `UploadedFile` se vincula al registro de la subida en el servidor solo cuando es un parámetro propio de la acción. Uno dentro de otro valor (un DTO, una lista) se rechaza, porque sería lo que escribió quien llama: recibe el archivo como un parámetro propio.
+- **El resultado** se escribe como el tipo que la acción declara: una entidad devuelta donde se declaró un resumen envía los campos del resumen.
 
 ### 3. Registro de acciones
 
 Solo se pueden invocar los métodos marcados explícitamente con `[ServerAction]`. No es posible llamar a cualquier método público arbitrario vía API, lo que asegura que la superficie de ataque esté controlada.
+
+El id de una acción es el nombre completo de su componente y el nombre de la acción (`MyApp.Pages.Orders/Export`), escrito por el compilador y registrado por el servidor a partir de la misma declaración, así que dos componentes del mismo nombre nunca comparten un id. Dos métodos bajo un mismo id (dos sobrecargas, o dos `Name` iguales) detienen la app al arrancar, nombrando a ambos. El id de quien llama llega al log en una sola línea, y uno desconocido responde "Action not found." sin repetirlo.
 
 ### 4. De dónde vino la petición
 
@@ -102,6 +125,13 @@ builder.Services.AddUI(options => options.AllowServerActionOrigins("https://admi
 ```
 
 Cada origen es `scheme://host[:port]`, sin ruta ni query. Uno que no lo sea detiene la aplicación al arrancar, nombrando el valor.
+
+### 5. El documento de la página
+
+El documento que el servidor envía para una página lleva lo que eligieron las cookies del visitante (tema, densidad, cultura) y, cuando la página se renderiza en el servidor, el estado de la propia página. Dos reglas valen para él, y la app no escribe nada para ninguna:
+
+- **Cada valor se escribe una vez.** El markup renderizado en el servidor, el estado y la configuración del cliente rellenan la plantilla del documento en una sola pasada, así que el texto que escribió un visitante se escribe tal como llegó, aunque parezca uno de los marcadores de la plantilla.
+- **Nunca se guarda.** Toda respuesta de la ruta de una página, el documento y el estado que pide una navegación, se envía con `Cache-Control: no-store`, así que ninguna caché del navegador, proxy o CDN guarda la página de un visitante para el siguiente.
 
 ## 📡 Protocolo de comunicación
 

@@ -198,6 +198,42 @@ ya haya puesto.
 options.WithoutPoweredByHeader();
 ```
 
+### UseContentSecurityPolicy
+
+```csharp
+options.UseContentSecurityPolicy(csp => csp
+    .AllowConnectionsTo("https://api.example.com")      // la API de su código en otro dominio
+    .AllowFramingBy("https://partner.example.com"));    // un sitio que puede enmarcar sus páginas
+```
+
+Activa una Content-Security-Policy estricta en cada página. Los scripts se admiten por el nonce de la
+petición, que el shell sella en cada script que escribe, y por `'strict-dynamic'`, que admite lo que
+esos scripts cargan, así que nunca lista un host de script. Los plugins y una URL base cambiada se
+rechazan, y solo su propio origen puede enmarcar una página. Las conexiones van a su propio origen, a
+lo que necesitan sus integraciones (`UseGtm` declara él mismo los hosts de Google) y a lo que usted
+declara aquí. Ningún método recibe una cadena de política.
+
+Lo que varía por entorno se lee de la configuración:
+
+```json
+"EQuantic": {
+  "ContentSecurityPolicy": {
+    "ReportOnly": true,
+    "ReportUri": "/csp-reports",
+    "ConnectSources": [ "wss://*.live.example.com" ]
+  }
+}
+```
+
+`ReportOnly` escribe `Content-Security-Policy-Report-Only`, que informa lo que la política rechazaría y
+no rechaza nada: la manera de probarla en una app en producción. Una fuente que no sea
+`scheme://host[:port][/path]` (un host puede empezar por `*.`) impide que la app arranque. Bajo
+`dotnet watch`, cuyo propio script ningún nonce admite, la política se escribe en report-only, y el
+log de arranque registra la política que escribe. Trae `X-Content-Type-Options: nosniff` y
+`Referrer-Policy: strict-origin-when-cross-origin` en cada respuesta. Los estilos se admiten por el mismo nonce, en los elementos style y los enlaces de stylesheet del
+shell y en los que crea el runtime, y un atributo `style` por `style-src-attr`, porque no puede llevar
+un nonce y no puede ejecutar script.
+
 ### Propiedades
 
 | Propiedad          | Tipo               | Por defecto | Descripción                                        |

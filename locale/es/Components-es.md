@@ -680,6 +680,12 @@ Stack(children: [
 > Un hijo posicionado sigue sin participar en el tamaño del CONTENIDO del stack, o una insignia de
 > esquina haría crecer la losa sobre la que se apoya.
 
+Un hijo posicionado que LLENA ocupa el stack entre sus anclas, también cuando el stack se mide por su
+contenido: el flujo da primero el tamaño al stack, y entonces `Positioned(action, top: 0, bottom: 0, end: 0)`
+alrededor de una caja de altura `Fill` es exactamente tan alto como la fila de al lado. Así la acción
+de un `SwipeableRow` es tan alta como su fila en todos los destinos, como la caja absoluta de la web y
+el hijo posicionado de Flutter.
+
 ### Colocado por fracción, desplazado por su propio tamaño
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->

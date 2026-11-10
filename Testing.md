@@ -181,14 +181,73 @@ browser receives, and `Semantics` is read from the accessibility attributes in i
 screen reader reads them. What the page hides is not announced: a subtree marked hidden, and the
 arm of an `AdaptiveNode` the viewport's width does not show.
 
+## What Photon lays out
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="class PhotonTester" src="src/eQuantic.UI.Native.Testing" -->
+
+When your app also ships through Photon, `eQuantic.UI.Native.Testing` answers the other question a
+component answers twice: where each node lands and how its text breaks, as a native shell lays it
+out, with no window and no GPU. It is a package of its own, so a test project for a web-only app
+never restores the native engine.
+
+```bash
+dotnet add MyApp.Tests package eQuantic.UI.Native.Testing
+```
+
+The package is experimental, as [the native track](Photon#the-native-track-is-experimental-in-10)
+is, so the test project says it means to use it, in its own project file:
+
+```xml
+<NoWarn>$(NoWarn);EQX0001</NoWarn>
+```
+
+The same card, measured at a desktop's width and at a phone's:
+
+```csharp
+[Theory]
+[InlineData(1280f, 1)]
+[InlineData(360f, 2)]
+public void ACardOnPhoton(float width, int lines)
+{
+    using var tester = new PhotonTester(width: width, height: 640);
+
+    tester.Pump(new ProfileCard("Ana Lima", "Principal Engineer, Platform Reliability and Developer Experience"));
+
+    var role = tester.Find("Principal Engineer, Platform Reliability and Developer Experience");
+    Assert.Equal(lines, role.Text!.Lines.Count);
+    Assert.True(role.Bounds.Right <= tester.Root.Bounds.Right);
+}
+```
+
+`Find` takes the name a screen reader announces, the same name `ComponentTester` finds the control
+by on the web, and answers a `MeasuredNode`: the node laid out, its `Bounds` in dp from the
+viewport's top-left corner, the `Lines` of its `Text` when it is text, and its `Children`. `Root` is
+the whole page and `Layers` each open dialog, menu or sheet. A measurement you keep stays what its
+frame measured after the next `Pump()`.
+
+A `PhotonTester` takes the theme, the culture, the `width` and `height` in dp, the density, the theme
+mode and the type scale, each optional. Text is measured by the engine's own stand-in metrics and
+drawn as a bar per line, as Flutter's tests draw every glyph as a box, so a box you pin on a Mac is
+the box CI measures on Linux. `ReadPixelsSrgb()` paints the frame on the CPU, through the reference
+backend the SDK's own goldens are held to.
+
+Photon has one UI thread a process, as an app does, so run the tests that measure on it one at a
+time. In xUnit that is one line in the test project:
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+A tester pumped from a second thread while another one is mounted fails, and says so.
+
 ## Not yet
 
-- What Photon lays out, a node's box and a text's lines, comes in a later slice of the same package.
 - Work a component starts in `OnMount` and finishes after an `await` sets its state on whichever
   thread the `await` resumes on. A page's server data arrives through `PumpPageAsync`, which the
   tester runs to completion.
 - The tester does not navigate: a link that has no tap handler of its own is followed by the browser,
   so `Tap` on it fails, saying nothing handles the tap.
 
-The examples on this page are the tests in `tests/eQuantic.UI.Testing.Tests/DocumentedShapesTests.cs`,
-which run on every build: the page is copied from them.
+The examples on this page are the tests in `tests/eQuantic.UI.Testing.Tests/DocumentedShapesTests.cs`
+and `tests/eQuantic.UI.Native.Testing.Tests/DocumentedMeasurementTests.cs`, which run on every build:
+the page is copied from them.

@@ -147,10 +147,11 @@ el hover en una caja que no se mueva.
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
 
-Un hover es el estado propio de la caja: el puntero está encima de ella. Una pulsación y un foco de
-teclado le ocurren a un CONTROL, al `Pressable`, así que `Pressed` y `Focus` se aplican a cada caja
-dentro del control, hasta un control anidado en él, mientras está pulsado o enfocado: la superficie, y cualquier cosa en ella que diga
-cómo se ve entonces.
+Un hover, una pulsación y un foco de teclado le ocurren a un CONTROL, al `Pressable`, así que `Hover`,
+`Pressed` y `Focus` se aplican a cada caja dentro del control, hasta un control anidado en él, mientras está
+en hover, pulsado o enfocado: la superficie, y cualquier cosa en ella que diga cómo se ve entonces, como
+una flecha que se mueve mientras el botón está en hover con el puntero sobre su etiqueta. Una caja fuera
+de todo control hace su propio hover.
 
 ```csharp
 Pressable(Box(new BoxStyle
@@ -177,6 +178,9 @@ reglas:
   de la fila muestra solo la fila. Hasta esta versión el `Pressed` y el `Focus` del control de
   dentro se mostraban mientras el de fuera estaba pulsado o enfocado, en los dos destinos, y en la
   web el control de fuera se pulsaba junto con el de dentro.
+- Dentro de un control el hover es del control. Hasta esta versión un `Hover` allí se aplicaba solo con
+  el puntero sobre esa misma caja. Una caja dentro de un control deshabilitado sigue haciendo su propio
+  hover.
 - Un control cuyas cajas no declaran relleno pulsado conserva su propio relleno mientras está
   pulsado. En la web se volvía transparente.
 - Una transición que declara la superficie es la suya: el fundido del relleno pulsado es un valor por
@@ -192,6 +196,35 @@ así que un diff `Pressed` se muestra para una tecla mantenida solo en la web.
 `Focus` cambió de significado en esta versión, del `:focus-visible` propio de la caja, que una caja
 nunca tiene, al foco de su control: un `Focus` escrito antes no se aplicaba en ningún sitio en la web
 ni en Photon, y ahora se aplica.
+
+### Un color que hereda el texto de dentro
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Foreground` es el color que toman el texto, los iconos y los vectores dentro de una caja cuando
+no nombran uno propio, el `DefaultTextStyle` y el `IconTheme` de Flutter. El diff de un estado puede
+cambiarlo, así que una etiqueta y su flecha se aclaran juntas:
+
+```csharp
+Pressable(Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Foreground = theme.TextSecondary,
+    Hover = new StyleDiff { Foreground = theme.TextPrimary },
+}, Row(gap: Space.S2, children: [
+    Text("Read the docs", TypeRole.Label),
+    Icon(Icons.ChevronRight, 16),
+])), onPressed: open)
+```
+
+Decide la caja más cercana encima que declara uno, y sin ninguna el texto es el `TextPrimary` del tema,
+como antes. Un `Color` que el texto o el icono nombra es suyo y se queda. En la web un texto sin color no
+escribe ninguno y lo hereda, como ya hacía un icono.
+
+`Transform2D.FractionalTranslate(x, y)` mueve una caja en fracciones de su propio tamaño, el
+`FractionalTranslation` de Flutter: `-1.3` es el 130% de su ancho hacia la izquierda, sea cual sea ese
+ancho, así que una banda puede empezar fuera del botón que cruza en el hover. Se suma a la traslación en
+unidades.
 
 ### Una cabecera por debajo de la que el contenido se desplaza
 

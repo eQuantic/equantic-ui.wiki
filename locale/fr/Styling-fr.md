@@ -148,10 +148,11 @@ devient `Hover!.Background`, et une boîte qui ne déclare aucun état porte un 
 
 *Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
 
-Un survol est l'état propre de la boîte : le pointeur est au-dessus d'elle. Une pression et un focus
-clavier arrivent à un CONTRÔLE, le `Pressable`, donc `Pressed` et `Focus` s'appliquent à chaque boîte
-dans le contrôle, jusqu'à un contrôle imbriqué en lui, pendant qu'il est pressé ou focalisé : la surface, et tout ce qu'elle contient qui
-dit à quoi elle ressemble alors.
+Un survol, une pression et un focus clavier arrivent à un CONTRÔLE, le `Pressable`, donc `Hover`,
+`Pressed` et `Focus` s'appliquent à chaque boîte dans le contrôle, jusqu'à un contrôle imbriqué en lui,
+pendant qu'il est survolé, pressé ou focalisé : la surface, et tout ce qu'elle contient qui dit à quoi
+elle ressemble alors, comme une flèche qui se décale pendant que le bouton est survolé, le pointeur sur
+son libellé. Une boîte hors de tout contrôle fait son propre survol.
 
 ```csharp
 Pressable(Box(new BoxStyle
@@ -179,6 +180,9 @@ cibles. Les règles :
   `Pressed` et le `Focus` du contrôle intérieur s'affichaient pendant que l'extérieur était pressé
   ou focalisé, sur les deux cibles, et sur le web le contrôle extérieur était pressé avec
   l'intérieur.
+- Dans un contrôle, le survol est celui du contrôle. Jusqu'à cette version un `Hover` y valait seulement
+  avec le pointeur sur cette boîte même. Une boîte dans un contrôle désactivé fait toujours son propre
+  survol.
 - Un contrôle dont les boîtes ne déclarent aucun remplissage pressé garde son propre remplissage
   pendant qu'il est pressé. Sur le web il devenait transparent.
 - Une transition que la surface déclare est la sienne : le fondu du remplissage pressé est une valeur
@@ -194,6 +198,35 @@ descente, donc un diff `Pressed` ne s'affiche pour une touche maintenue que sur 
 `Focus` a changé de sens dans cette version, du `:focus-visible` propre à la boîte, qu'une boîte n'a
 jamais, au focus de son contrôle : un `Focus` écrit auparavant ne s'appliquait nulle part sur le web
 ni nulle part sur Photon, et s'applique maintenant.
+
+### Une couleur dont hérite le texte à l'intérieur
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Foreground` est la couleur que prennent le texte, les icônes et les vecteurs dans une boîte
+quand ils n'en nomment aucune, le `DefaultTextStyle` et l'`IconTheme` de Flutter. Le diff d'un état peut
+la changer, donc un libellé et sa flèche s'éclaircissent ensemble :
+
+```csharp
+Pressable(Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Foreground = theme.TextSecondary,
+    Hover = new StyleDiff { Foreground = theme.TextPrimary },
+}, Row(gap: Space.S2, children: [
+    Text("Read the docs", TypeRole.Label),
+    Icon(Icons.ChevronRight, 16),
+])), onPressed: open)
+```
+
+La boîte la plus proche au-dessus qui en déclare une décide, et sans aucune le texte est le
+`TextPrimary` du thème, comme avant. Une `Color` que le texte ou l'icône nomme lui appartient et reste.
+Sur le web un texte sans couleur n'en écrit aucune et en hérite, comme une icône le faisait déjà.
+
+`Transform2D.FractionalTranslate(x, y)` déplace une boîte de fractions de sa propre taille, le
+`FractionalTranslation` de Flutter : `-1.3` vaut 130 % de sa largeur vers la gauche, quelle que soit
+cette largeur, donc une bande peut commencer hors du bouton qu'elle traverse au survol. Elle s'ajoute à la
+translation en unités.
 
 ### Un en-tête sous lequel le contenu défile
 

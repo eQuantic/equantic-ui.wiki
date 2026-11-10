@@ -136,9 +136,10 @@ box that does not move.
 
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
 
-A hover is the box's own state: the pointer is over it. A press and a keyboard focus happen to a
-CONTROL, the `Pressable`, so `Pressed` and `Focus` apply to every box inside the control, up to a control
-nested in it, while it is pressed or focused: the surface, and anything in it that says how it looks then.
+A hover, a press and a keyboard focus happen to a CONTROL, the `Pressable`, so `Hover`, `Pressed` and
+`Focus` apply to every box inside the control, up to a control nested in it, while it is hovered, pressed
+or focused: the surface, and anything in it that says how it looks then, like an arrow that nudges while
+the button is hovered with the pointer on its label. A box outside every control hovers itself.
 
 ```csharp
 Pressable(Box(new BoxStyle
@@ -165,6 +166,8 @@ targets. The rules:
   pictures the row alone. Until this release the inner control's `Pressed` and `Focus` showed while
   the outer one was pressed or focused, on both targets, and on the web the outer control pressed
   along with the inner one.
+- Inside a control a hover is the control's. Until this release a `Hover` there applied only with
+  the pointer on that very box. A box inside a disabled control still hovers itself.
 - A control whose boxes declare no pressed fill keeps its own fill while pressed. On the web it
   went transparent.
 - A transition the surface declares is its own: the pressed fill's fade is a default that a
@@ -179,6 +182,34 @@ Where the targets differ: Photon has no held key, a key activates its control on
 `Focus` changed its meaning in this release, from the box's own `:focus-visible`, which a box never
 has, to its control's focus: a `Focus` written before applied nowhere on the web and nowhere on
 Photon, and now applies.
+
+### A colour the text inside inherits
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Foreground` is the colour the text, the icons and the vectors inside a box take when they name
+none of their own, Flutter's `DefaultTextStyle` and `IconTheme`. A state's diff can change it, so a label
+and its arrow brighten together:
+
+```csharp
+Pressable(Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Foreground = theme.TextSecondary,
+    Hover = new StyleDiff { Foreground = theme.TextPrimary },
+}, Row(gap: Space.S2, children: [
+    Text("Read the docs", TypeRole.Label),
+    Icon(Icons.ChevronRight, 16),
+])), onPressed: open)
+```
+
+The nearest box above that states one decides, and with none the text is the theme's `TextPrimary`, as
+before. A `Color` the text or the icon names is its own and stays. On the web a text with no colour
+writes none and inherits it, as an icon already did.
+
+`Transform2D.FractionalTranslate(x, y)` moves a box by fractions of its own size, Flutter's
+`FractionalTranslation`: `-1.3` is 130% of its width to the left, whatever that width is, so a band can
+start outside the button it crosses on hover. It adds to the translation in units.
 
 ### A header the content scrolls under
 

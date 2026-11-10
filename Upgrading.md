@@ -65,6 +65,19 @@ start. An app that set `DefaultQuality = 80` adds it: `opts.Qualities = [50, 80,
 copy per file whatever the url's spelling, and at most `MaxCacheSize` (512 MiB) on disk, the oldest going
 first. Copies cached before are made again once.
 
+### An upload's type is the server's, and the uploads a server keeps are bounded
+
+`UploadedFile.MimeType` is the type the file's extension names, as ASP.NET Core's static files read it
+(`application/octet-stream` for one it does not know), where it was what the device sent: an app that
+branched on the device's word reads the server's now. `Name` loses control characters and the
+characters a file system refuses, and a name Windows keeps for a device gains a leading `_`.
+
+The uploads a server keeps are bounded, a finished one counted until it expires: 100 and 1 GiB per person,
+10,000 and 10 GiB for the whole store, read from `EQuantic:Uploads` (`MaxUploadsPerOwner`,
+`MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). An app that receives more raises them there. A
+`Folder` under the web root now stops the app at start: move it outside. So does a policy that accepts
+files larger than a byte limit, which would refuse every upload: raise the limit, or lower the policy.
+
 ---
 
 ## To 0.2.0-preview.67

@@ -307,7 +307,7 @@ El compilador reemplaza el cuerpo de cada `[ServerAction]` por una llamada al pu
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -322,7 +322,7 @@ mientras una página está abierta le llega por [eventos del servidor](ServerEve
 En el cable es un POST por llamada, que vale saber cuando se lee la pestaña de red:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json

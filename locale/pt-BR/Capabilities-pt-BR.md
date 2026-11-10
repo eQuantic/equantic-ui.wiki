@@ -43,6 +43,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IServerEvents` | `Subscribe(tópico, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: o que o servidor publica num tópico tipado, por uma conexão por página. Web. Veja [Eventos do servidor](ServerEvents-pt-BR) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: uma passkey criada e usada com o JSON de Web Authentication do relying party. Web. Veja [Passkeys](#passkeys) | **0.2.0-preview.65** |
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: pedir a uma PESSOA arquivos para ler ou enviar, respondidos como `PickedFile`. Web. Veja [Escolher arquivos](#escolher-arquivos) | **0.2.0-preview.66** |
+| `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: oferecer a uma PESSOA um arquivo que a página fez, para guardar. Web e desktop. Veja [Salvar um arquivo que a página fez](#salvar-um-arquivo-que-a-página-fez) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar um `PickedFile` ao servidor do próprio app sob uma `UploadPolicy`, respondido como um `Upload` para acompanhar, pausar ou cancelar. Web. Veja [Uploads](Uploads-pt-BR) | **0.2.0-preview.66** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
@@ -210,6 +211,57 @@ celulares na [#782](https://github.com/eQuantic/equantic-ui/issues/782): até l�
 para `null` neles, e uma área de soltar desenha o filho e não recebe nada.
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
+
+### Salvar um arquivo que a página fez
+
+O `IFileSaver` é a direção contrária: um arquivo que a página FEZ, entregue à pessoa para guardar.
+Códigos de recuperação mostrados uma vez, um relatório exportado de uma tabela, um desenho: o conteúdo
+existe só na página, então nenhum endereço poderia servi-lo depois. A página dá um nome e o conteúdo,
+como texto ou como bytes, e cada alvo faz o que salvar significa ali.
+
+```csharp
+public sealed class RecoveryCodes(IFileSaver? saver, ITextClipboard? clipboard) : StatefulComponent
+{
+    private const string Codes = "7KQ2-M9XD\nP4TN-8WCE\nH6JB-2RZF\n";
+    private string _said = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Text(Codes, TypeRole.BodyL),
+            Row(gap: Space.S3, children: [
+                Button("Download .txt", onPressed: () => _ = Download()),
+                Button("Copy all", Variant.Outline, onPressed: () => clipboard?.Write(Codes)),
+            ]),
+            Text(_said, TypeRole.BodyM),
+        ]);
+
+    private async Task Download()
+    {
+        if (saver is null) return;
+        var outcome = await saver.SaveTextAsync("recovery-codes.txt", Codes);
+        SetState(() => _said = outcome == FileSaveOutcome.Cancelled ? "Nothing was saved." : "Saved.");
+    }
+}
+```
+
+- **O navegador** baixa o arquivo: o conteúdo vira um arquivo com esse nome, salvo como o navegador
+  salva todo download. Ofereça-o num handler de pressionar, antes de aguardar qualquer outra coisa:
+  o navegador decide o que um clique pode fazer pelo gesto ainda em curso.
+- **Um desktop** (macOS, Windows) abre o painel de salvar no nome, filtrado pela extensão, e grava o
+  arquivo onde a pessoa escolheu.
+- **O tipo de mídia** vem do nome: `codes.txt` é `text/plain`, `report.csv` é `text/csv`, e um tipo
+  que o SDK não conhece é bytes. Passe `mimeType` só para dizer o que o nome não diz.
+
+A resposta é um `FileSaveOutcome`, o que o alvo sabe de verdade: `Saved` quando o arquivo foi gravado
+onde a pessoa escolheu, `Cancelled` quando a pessoa fechou o painel, e `Offered` vindo do navegador,
+que não diz à página para onde foi um download nem se a pessoa o guardou.
+
+Os telefones salvam pelo seletor de exportação, que a [#782](https://github.com/eQuantic/equantic-ui/issues/782) realiza. Até lá nenhum shell de telefone
+registra um, então um componente que o exige falha com a frase que nomeia a capacidade, e um que
+recebe `IFileSaver?` recebe `null`. Uma renderização no servidor não tem pessoa a quem oferecer um
+arquivo, então ali uma chamada lança com esse motivo ([Renderizando no servidor](#renderizando-no-servidor)).
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
 
 ### Pedir um ficheiro a uma pessoa
 
@@ -503,6 +555,7 @@ um entrega, então esta é a resposta por contrato, para os shells nativos:
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
+| `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 
@@ -518,7 +571,7 @@ cada um até a [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 a [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) e a
 [#1020](https://github.com/eQuantic/equantic-ui/issues/1020). O `IFilePicker` também não tem: os
 shells de desktop o realizam na [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) e os celulares na
-[#782](https://github.com/eQuantic/equantic-ui/issues/782).
+[#782](https://github.com/eQuantic/equantic-ui/issues/782). E o `IFileSaver` é `null` nos telefones até a [#782](https://github.com/eQuantic/equantic-ui/issues/782) realizar o seletor de exportação deles.
 
 O navegador é [a próxima seção](#o-web).
 
@@ -710,6 +763,12 @@ fallback no primeiro render do cliente.
 O `INetworkStatus` é a exceção, e a exceção é o ponto: reportar offline gravaria o banner de offline
 no markup que todo crawler e todo primeiro paint veem, para visitantes que acabaram de provar que
 estão online ao buscar a página. Ele responde online.
+
+O `IFileSaver` é a exceção no sentido contrário: o saver ausente reporta `IsAvailable` como `false`
+e LANÇA quando é chamado, com o motivo. Um seletor que não escolhe nada aparece como "nada escolhido
+ainda", o que é verdade; um salvar que não fizesse nada diria à página que a pessoa tem um arquivo que
+nunca recebeu. Uma página que recebe um ainda renderiza, já que só a chamada falha, e uma chamada
+pertence a um handler de pressionar, que roda no navegador.
 
 > Registrado com `TryAdd`, então um app com uma resposta genuína no servidor (um armazenamento
 > respaldado pela sessão do usuário) registra o dele e vence.

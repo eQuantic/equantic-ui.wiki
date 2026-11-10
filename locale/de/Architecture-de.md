@@ -311,7 +311,7 @@ Der Compiler ersetzt den Körper jeder `[ServerAction]` durch einen Aufruf an di
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -326,7 +326,7 @@ erreicht sie über [Server-Events](ServerEvents-de).
 Auf der Leitung ist es ein POST je Aufruf, was zu wissen lohnt, wenn man den Netzwerk-Tab liest:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json

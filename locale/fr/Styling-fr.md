@@ -150,7 +150,7 @@ devient `Hover!.Background`, et une boîte qui ne déclare aucun état porte un 
 
 Un survol est l'état propre de la boîte : le pointeur est au-dessus d'elle. Une pression et un focus
 clavier arrivent à un CONTRÔLE, le `Pressable`, donc `Pressed` et `Focus` s'appliquent à chaque boîte
-dans le contrôle pendant qu'il est pressé ou focalisé : la surface, et tout ce qu'elle contient qui
+dans le contrôle, jusqu'à un contrôle imbriqué en lui, pendant qu'il est pressé ou focalisé : la surface, et tout ce qu'elle contient qui
 dit à quoi elle ressemble alors.
 
 ```csharp
@@ -168,13 +168,19 @@ Ce contrôle s'enfonce à 98,5% et revient, et prend une bordure de focus du cla
 cibles. Les règles :
 
 - Quand les états se rencontrent, une pression bat un focus et un focus bat un survol, membre par
-  membre, dans l'ordre que donne la §10 du handoff. `Pressable.PressedBackground` reste le
-  remplissage le plus fort.
+  membre, dans l'ordre que donne la §10 du handoff. Un remplissage pressé est le `Background` du
+  diff `Pressed` de la boîte qu'il remplit, il suit donc le même ordre que le reste du diff.
 - L'anneau de focus est dessiné à côté des ombres de la boîte : un contrôle surélevé ou avec une lueur
   garde son élévation et sa lueur pendant qu'il a le focus. Sur le web l'anneau les remplaçait.
 - Une pression ou un focus `Simulated` dessine ce qu'un vrai dessine, l'anneau compris.
-- Un contrôle sans `PressedBackground` garde son propre remplissage pendant qu'il est pressé. Sur le
-  web il devenait transparent.
+- La pression et le focus d'un contrôle s'arrêtent à un contrôle imbriqué en lui : presser une ligne
+  laisse le bouton qu'elle contient tel qu'il est, presser le bouton laisse la ligne telle qu'elle
+  est, et une image `Simulated` de la ligne ne montre que la ligne. Jusqu'à cette version, le
+  `Pressed` et le `Focus` du contrôle intérieur s'affichaient pendant que l'extérieur était pressé
+  ou focalisé, sur les deux cibles, et sur le web le contrôle extérieur était pressé avec
+  l'intérieur.
+- Un contrôle dont les boîtes ne déclarent aucun remplissage pressé garde son propre remplissage
+  pendant qu'il est pressé. Sur le web il devenait transparent.
 - Une transition que la surface déclare est la sienne : le fondu du remplissage pressé est une valeur
   par défaut qu'une `Transition` sur la boîte surcharge, donc une pression qui met à l'échelle glisse.
   Sur le web le fondu la remplaçait.
@@ -183,10 +189,7 @@ cibles. Les règles :
   autour de lui est pressé.
 
 Là où les cibles diffèrent : Photon n'a pas de touche maintenue, une touche active son contrôle à la
-descente, donc un diff `Pressed` ne s'affiche pour une touche maintenue que sur le web. Et pour un
-contrôle à l'intérieur d'un contrôle, le web presse aussi celui de l'extérieur pendant que celui de
-l'intérieur est pressé, comme le `:active` de CSS remonte par les ancêtres, là où Photon ne presse que
-le contrôle que le pointeur a touché.
+descente, donc un diff `Pressed` ne s'affiche pour une touche maintenue que sur le web.
 
 `Focus` a changé de sens dans cette version, du `:focus-visible` propre à la boîte, qu'une boîte n'a
 jamais, au focus de son contrôle : un `Focus` écrit auparavant ne s'appliquait nulle part sur le web

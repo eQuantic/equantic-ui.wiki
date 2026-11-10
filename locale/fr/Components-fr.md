@@ -791,6 +791,17 @@ qui regarde, exactement comme si la page s'était rechargée.
 Le chrome qui garde son PROPRE défilement n'a jamais eu le problème et n'en a pas besoin. C'est pour
 les layouts où la liste et le contenu partagent un seul défilement.
 
+## Les destinations qu'un lien porte
+
+Un `Link`, un `TextRun` avec une `Destination` et un lien dans un `Markdown` écrivent leur destination
+sur le web seulement quand c'est un chemin (relatif ou depuis la racine), une query, un fragment, une
+adresse sans protocole (`//`) ou une URL `http`, `https`, `mailto` ou `tel`. Tout autre schéma est
+écrit sans aucun `href` : le texte reste, et il ne mène nulle part. La raison est la destination
+`javascript:`, que le navigateur exécute quand on suit le lien et que le Markdown d'un lecteur peut
+apporter. Le schéma est lu comme le navigateur le lit, majuscules et caractères qu'il ignore compris.
+Sur Photon, un lien pressé remet sa destination au `NavigationRequested` de l'app, et un
+`IUrlLauncher` n'ouvre que ce que permet l'`OpenUrlPolicy` de l'app.
+
 ## Montrer un overlay que rien n'a ouvert
 
 *Depuis **0.2.0-preview.16***  <!-- eq:since 0.2.0-preview.16 symbol="class InFlow" -->

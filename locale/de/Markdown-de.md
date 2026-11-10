@@ -32,7 +32,7 @@ Markdown(source)
 | Überschrift 1 bis 4 | `Text` auf den `TypeRole`-Stufen (`Heading`, `Title`, `TitleSmall`, `Label`) |
 | Absatz | EIN `Text` mit `TextRun`-Spans: fett, *kursiv*, Inline-Code, Links mitten im Satz |
 | `Inline-Code` | ein Mono-Span eine Stufe unter der Prosagröße, der die Zeilenbox des Absatzes behält |
-| `[Link](href)` | `TextRun.Destination`, das auf BEIDEN Zielen navigiert (Photon testet den Run seit 0.2.0-preview.28 auf Treffer) |
+| `[Link](href)` | `TextRun.Destination`, das auf BEIDEN Zielen navigiert (Photon testet den Run seit 0.2.0-preview.28 auf Treffer). Ein Ziel, dessen Schema nicht `http`, `https`, `mailto` oder `tel` ist, führt im Web nirgendwohin (siehe Components, Welche Ziele ein Link trägt) |
 | Eingezäunter Code | `CodeBlock`, nach denselben Regeln hervorgehoben, die der CodeEditor nutzt, mit seinem Kopierknopf |
 | ` ```mermaid `-Zaun | ein [Mermaid](Mermaid-de)-Diagramm, nativ vom Design System gezeichnet |
 | Liste (`-`, `1.`) | Markierungsrinne + Span-Absätze, eine Schachtelungsstufe |

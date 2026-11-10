@@ -33,7 +33,7 @@ layout y estilos incluidos, y la misma clase se renderiza en la web y de forma n
   parámetros que corresponden cada uno a una propiedad pública *init-only* del nodo (mismo nombre,
   mismo tipo) y que se aplican con un inicializador de objeto. Así es como una pantalla declarativa
   declara lo que los constructores deliberadamente no llevan: `Pressable(child, onPressed, label:,
-  selected:, disabled:, pressedBackground:, expanded:)`, `Link(destination, child, label:,
+  selected:, disabled:, expanded:)`, `Link(destination, child, label:,
   current:)`, y `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. La
   maquinaria de composición y de modales (`Role`, `Mixed`, `InitialFocus`) se queda solo en el
   inicializador a propósito: pertenece a los componentes dueños de esos patrones.
@@ -54,7 +54,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 ### La semántica también son parámetros
 
-*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
+*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
 
 Un botón de solo icono que VoiceOver puede nombrar, un elemento de navegación que DECLARA que está
 seleccionado, el enlace a la página en la que está el lector, todo alcanzable sin salir de la forma

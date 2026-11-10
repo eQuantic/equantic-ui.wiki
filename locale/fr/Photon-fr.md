@@ -583,10 +583,12 @@ fois mesure un sous-arbre, construit une fois (*Depuis 0.2.0-preview.64*) :
   d'autre ;
 - une image dessinée seulement pour faire bouger quelque chose (une boucle, un glissement, une
   transition, une présence, un abonné du ticker d'images) ne construit rien ;
-- une image après une entrée bâtit ce que ses handlers ont marqué avec `SetState`, et le handler d'un
-  champ ou d'une surface qui n'appelle pas `SetState` reçoit une image qui reconstruit tous les
-  composants, parce qu'un champ affiche la valeur que l'app lui donne et que l'hôte ne voit pas où
-  elle vit ;
+- une image après une entrée bâtit ce que ses handlers ont marqué avec `SetState`. Une touche tapée
+  dans un champ ne bâtit rien de plus : le champ garde ce qui a été tapé et le montre jusqu'à ce que
+  la page le bâtisse à nouveau, puis il montre ce que la page tient, que cette valeur ait changé ou
+  non, comme le fait un champ sur le web après un rendu. Le handler d'une surface de code ou d'une
+  feuille qui n'appelle pas `SetState` reçoit une image qui reconstruit tous les composants, parce
+  que l'hôte ne voit pas quel composant montre ce que tient le modèle de la surface ;
 - le travail posté pour le fil qui dessine bâtit ce qu'il marque ;
 - `PhotonHost.Invalidate()`, un redimensionnement, un changement de densité et un rechargement à
   chaud reconstruisent tous les composants, parce que chacun change ce que lit tout build.
@@ -645,6 +647,14 @@ sans aucun événement d'entrée attaché. Il fait exactement deux choses :
 Les modifications grossières (types nouveaux, signatures changées) sont au runtime de les refuser.
 `dotnet watch` répond à celles-là par un redémarrage, ce qui est correct et ne demande rien au
 framework.
+
+Une app qui publie élaguée (trimming) ou compilée à l'avance (AOT) garde cela. L'élagage coupe les
+startup hooks de .NET pour chaque build, une modification atteint une app en cours d'exécution par l'un
+d'eux, et une telle app était redémarrée à chaque modification. Le SDK laisse le hook allumé pour le
+build Debug que `dotnet watch` exécute, et une publication sort élaguée exactement comme avant. Chaque
+modification dit aussi sur la console de l'app combien de temps elle a mis pour atteindre la fenêtre,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, et `scripts/measure-edit-to-view.cs`
+tient le sample de bureau à une seconde, de l'enregistrement à l'image qui la dessine.
 
 Mobile : le même registre sert les hôtes iOS et Android (leurs ticks de vsync consultent le même
 bool), donc le rechargement à chaud fonctionne dans le SIMULATEUR. Un appareil physique demande que

@@ -311,7 +311,7 @@ Le compilateur remplace le corps de chaque `[ServerAction]` par un appel au pont
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -327,7 +327,7 @@ publie pendant qu'une page est ouverte lui parvient par les
 Sur le fil, c'est un POST par appel, ce qui est bon à savoir quand on lit l'onglet réseau :
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json

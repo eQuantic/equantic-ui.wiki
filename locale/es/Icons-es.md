@@ -195,6 +195,41 @@ del motor interpola entre un par; el multiparada es su propia tajada), y `gradie
 `spreadMethod` y el punto focal de un radial se descartan. Un servidor de pintura que el lector no
 entiende sigue pintando NADA, que es lo que todo servidor de pintura hacía antes de esto.
 
+### Formas que son entradas
+
+*Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool IsInput => OnPressed" src="src/eQuantic.UI.Primitives" -->
+
+Una forma puede ser una entrada además de pintura: un concelho en un mapa, un asiento en un plano.
+Dale a una `VectorShape` un `OnPressed` y se pulsa donde se pinta su path, por su propia regla de
+relleno, nunca por la caja que la rodea, así que una pulsación cerca de una frontera va a la región
+en la que está el dedo. Tab llega a cada forma de entrada en el orden del dibujo, Enter y Espacio la
+pulsan, y el foco del teclado traza su contorno en el color de foco del tema. Se anuncia como un
+botón con el nombre de su `Label`, con `Selected` como estado, y el dibujo que la contiene es un grupo
+en el que un lector de pantalla puede entrar, con etiqueta o sin ella.
+
+```csharp
+var shapes = concelhos.Select(concelho => new VectorShape(concelho.Path, VectorPaint.Solid(concelho.Fill))
+{
+    Label = concelho.Name,
+    OnPressed = () => Choose(concelho.Id),
+    Selected = concelho.Id == chosen,
+    Hover = new StyleDiff { Background = theme.SurfaceSubtle },
+}).ToList();
+
+column.Add(new Drawing(new VectorDrawing(0, 0, 300, 200, shapes), SizeValue.Fill, label: "Porto district"));
+```
+
+`Hover` aplica un `StyleDiff` sobre la pintura de la forma mientras el puntero está encima, por los
+miembros que tiene un path: `Background` es su relleno, `BorderColor` y `BorderWidth` su trazo, y
+`Opacity` su opacidad. Un diff que fije otra cosa (una elevación, un degradado, un desenfoque, una
+transformación, sombras) se rechaza al construir la forma, porque un path no tiene dónde dibujarlo.
+`Selected` es lo que oye un lector; lo que ve el ojo es el relleno que le das a la forma elegida.
+
+En la web cada forma de entrada es un `path` con el rol de botón, una parada de Tab y eventos de
+puntero tomados dentro de su relleno. En Photon el host prueba la pulsación contra el path y da a cada
+forma una identidad propia, para que la pulsación, el foco, la activación de un lector y la semántica
+nombren la misma región. El sample del dashboard muestra una en `/map`.
+
 ## Cómo llega un icono a la pantalla
 
 Un icono es un VALOR, no un servicio. `Icons.Heart` es un `IconGlyph`, un nombre, un trazado, y si

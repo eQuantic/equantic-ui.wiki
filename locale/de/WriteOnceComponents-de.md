@@ -49,12 +49,38 @@ Breit genug für beide Basen teilen sich die Bereiche eine Zeile und den Rest na
 schmal, nimmt jeder eine eigene Zeile **und wächst, um sie zu füllen**, statt bei 440 zu bleiben,
 während der Rest der Zeile leer liegt. Dieser zweite Teil ist ein echter Durchgang, kein Nebeneffekt
 des Zeilenumbruchs: Der Rest geht nach Gewicht an die Wachsenden, von einer überlaufenden Zeile wird
-den Schrumpfenden nach Basis gewichtet Platz zurückgenommen (so, wie CSS das skaliert), und nichts
-unterschreitet den Min-Content-Boden.
+den Schrumpfenden nach Basis gewichtet Platz zurückgenommen (so, wie CSS das skaliert). Die
+Mindestbreite eines Flexible ist null, wie es das `min-width: 0` des Webs macht, also geht ein
+schrumpfendes unter das, was sein Kind braucht, und das Kind läuft darüber hinaus, im Web und auf
+Photon.
 
-Eine Basis von `0`, die Voreinstellung, ist das historische Verhalten: Das Kind bringt nichts
-Eigenes mit und wird rein aus seinem Gewicht dimensioniert. `shrink: 0` weigert sich, Platz
+Eine Basis von `0`, die Voreinstellung, ist keine Basis: Ein gewichtetes Kind bringt nichts Eigenes
+mit und wird rein aus seinem Gewicht dimensioniert, das historische Verhalten. `shrink: 0` weigert sich, Platz
 zurückzugeben, also bricht eine Zeile, die nicht passt, um, statt sich zu quetschen.
+
+#### Ein Gewicht von null nimmt keinen Anteil
+
+*Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="A flex weight is zero or more" src="src/eQuantic.UI.Primitives" -->
+
+`flex: 0` ist ein Gewicht wie jedes andere, und es nimmt keinen Anteil am Rest: Das Kind behält
+seine Basis, oder seine eigene Größe, wenn es keine hat. Es ist Flutters `flex: 0` und CSS'
+`flex-grow: 0`, im Web und auf Photon gleich. Ein Bild, das bei 540 beginnt und nie wächst, steht
+neben einem Text, der den Rest nimmt:
+
+```csharp
+var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
+story.Add(Flexible(Picture(), flex: 0, basis: 540));
+story.Add(Flexible(Story(), flex: 1, basis: 380));
+```
+
+Bis 0.2.0-preview.60 hob der Konstruktor eine Null ohne ein Wort auf 1, also wuchs das Bild und
+quetschte den Text daneben. Ein negatives Gewicht, eine negative Basis oder ein negatives Shrink wird
+jetzt dort abgelehnt, wo es geschrieben wird, mit einer `ArgumentOutOfRangeException`, statt auf eine
+Zahl gebracht zu werden, die niemand geschrieben hat.
+
+Ein `Spacer` hat kein Kind, dessen Größe er behalten könnte, also ist sein Gewicht 1 oder mehr, wie
+in Flutter: `Spacer(0)` wird genauso abgelehnt, wo es früher auf 1 gehoben wurde, und ein starrer
+Abstand ist `Gap(dp)`.
 
 ## Wie dieselbe Klasse beide Ziele erreicht
 

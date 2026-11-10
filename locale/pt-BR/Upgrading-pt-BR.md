@@ -15,8 +15,14 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.68
 
-**O que ficou mais simples.** Uma busca em string que responderia de um jeito no servidor e de outro no
-browser não compila mais em silêncio: o build nomeia a chamada e diz o que escrever.
+**O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview
+anterior deve atualizar: o shell HTML do servidor escreve uma vez cada valor que insere
+([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
+e uma Server Action é autorizada pela regra da sua página
+([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
+Um app declara o seu ícone uma vez e o SDK escreve todos os favicons, o `favicon.ico` da aba incluído;
+um componente é testado sem browser pelo `eQuantic.UI.Testing`; e uma busca em string que responderia de
+um jeito no servidor e de outro no browser não compila mais em silêncio.
 
 ### Uma busca em string diz a sua comparação
 
@@ -31,6 +37,19 @@ cultura atual no .NET, e o browser não tem essa busca: lá elas rodavam em ordi
 `StringComparison.Ordinal` ou `OrdinalIgnoreCase`, o que o próprio CA1310 do .NET pede de uma biblioteca.
 Um grupo de métodos de uma delas falha do mesmo jeito. A busca de um char e `Contains` são ordinais no
 .NET e continuam como estão, e o código que fica no servidor não é tocado.
+
+### O ícone do app sabe para que é desenhado
+
+```csharp
+public VisualNode Build(ComponentContext context, AppIconUse use) =>
+    Drawing(use == AppIconUse.Small ? Vectors.Mark : Vectors.Launcher, SizeValue.Fill, label: "Acme");
+```
+
+`IAppIcon.Build` recebe o `AppIconUse` para que é desenhado: `Launcher`, para a tela inicial e as lojas,
+e `Small`, para a aba do browser, desenhado sobre fundo transparente. Um ícone com uma arte só ignora o
+argumento. O build web passa a escrever o `favicon.ico` (16, 32 e 48) ao lado do ícone de toque e do
+manifest, o servidor responde `/favicon.ico` a partir dele e toda página o liga: um app que escrevia o
+link do favicon com `AddHeadTag` apaga essa linha. O `wwwroot/favicon.ico` do próprio app continua valendo.
 
 ### Uma Server Action é autorizada como a sua página, e chamada pelo nome completo
 
@@ -63,7 +82,9 @@ dois). O arquivo de uma ação é um parâmetro próprio: um `UploadedFile` dent
 `q` de uma requisição é arredondado para a mais próxima, e o `DefaultQuality` tem de ser uma delas, ou o
 app para na partida. Um app que definiu `DefaultQuality = 80` a acrescenta: `opts.Qualities = [50, 80, 100]`.
 O cache guarda uma cópia por arquivo, seja qual for a grafia da url, e no máximo `MaxCacheSize` (512 MiB)
-em disco, saindo primeiro as mais antigas. As cópias de antes são refeitas uma vez.
+em disco, saindo primeiro as mais antigas. As cópias de antes são refeitas uma vez. Para quem chama o
+`ImageCache` diretamente: o primeiro parâmetro de `GetAsync`, `GetOrCreateAsync` e `SetAsync` é `source`, não
+`url`, então um argumento nomeado `url:` passa a `source:`.
 
 ---
 

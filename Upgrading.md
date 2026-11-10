@@ -15,8 +15,14 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.68
 
-**What got simpler.** A string search that would answer one way on the server and another in the
-browser no longer builds in silence: the build names the call and says what to write.
+**What got simpler.** This release carries two security fixes, and every app on an earlier preview
+should take it: the server's HTML shell writes each value it inserts once
+([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
+and a Server Action is authorized by the rule its page is
+([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
+An app declares its icon once and the SDK writes every favicon, the tab's `favicon.ico` included; a
+component is tested without a browser through `eQuantic.UI.Testing`; and a string search that would
+answer one way on the server and another in the browser no longer builds in silence.
 
 ### A string search says its comparison
 
@@ -31,6 +37,19 @@ the current culture in .NET, and the browser has no such search: they ran ordina
 `StringComparison.Ordinal` or `OrdinalIgnoreCase`, which is what .NET's own CA1310 asks of a library. A
 method group of one of them fails the same way. A char's search and `Contains` are ordinal in .NET and
 stay as they are, and code that stays on the server is not touched.
+
+### An app's icon is told what it is drawn for
+
+```csharp
+public VisualNode Build(ComponentContext context, AppIconUse use) =>
+    Drawing(use == AppIconUse.Small ? Vectors.Mark : Vectors.Launcher, SizeValue.Fill, label: "Acme");
+```
+
+`IAppIcon.Build` takes the `AppIconUse` it is drawn for: `Launcher`, for the home screen and the stores,
+and `Small`, for the browser's tab, drawn on a transparent backdrop. An icon with one artwork ignores
+the argument. The web build now writes `favicon.ico` (16, 32 and 48) beside the touch icon and the
+manifest, the server answers `/favicon.ico` from it, and every page links it: an app that wrote its
+favicon link with `AddHeadTag` drops that line. An app's own `wwwroot/favicon.ico` still wins.
 
 ### A Server Action is authorized as its page is, and called by its full name
 
@@ -63,7 +82,9 @@ refused.
 request's `q` is rounded to the nearest, and `DefaultQuality` must be one of them, or the app stops at
 start. An app that set `DefaultQuality = 80` adds it: `opts.Qualities = [50, 80, 100]`. The cache keeps one
 copy per file whatever the url's spelling, and at most `MaxCacheSize` (512 MiB) on disk, the oldest going
-first. Copies cached before are made again once.
+first. Copies cached before are made again once. For whoever calls `ImageCache` itself: the first
+parameter of `GetAsync`, `GetOrCreateAsync` and `SetAsync` is `source`, not `url`, so a named argument
+`url:` becomes `source:`.
 
 ---
 

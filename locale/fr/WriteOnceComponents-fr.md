@@ -132,7 +132,7 @@ Chaque composant est livré avec des pins du réalisateur web, des goldens natif
 
 ## Un lien à l'intérieur d'une phrase
 
-*Depuis **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
+*Depuis **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Destination { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextRun.Destination`, parce qu'un lien au milieu d'un paragraphe n'a nulle part ailleurs où vivre :
 

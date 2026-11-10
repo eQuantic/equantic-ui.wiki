@@ -20,7 +20,7 @@ builder.Services.AddUI(options =>
            {
                shell.SetTitle("My App")
                     .SetHtmlClass("dark")
-                    .AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");
+                    .AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
            });
 });
 
@@ -225,6 +225,11 @@ A page's `<head>` holds, in this order:
    when the app chose no theme.
 3. **The app's own CSS**, from `AddStyles`, in the order it was added.
 4. **The app's head tags.**
+
+Every `<script>` and `<style>` the shell writes, in the head and below the page, carries the
+request's nonce: 128 random bits, made once per request, so a Content-Security-Policy can admit
+the SDK's own elements and nothing else. That is why a head tag is an `HtmlTag` and never markup:
+the shell renders it for each request, and stamps it when it is a script or a style.
 
 `AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
 after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. It

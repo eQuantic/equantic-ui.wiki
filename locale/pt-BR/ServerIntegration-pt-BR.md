@@ -20,7 +20,7 @@ builder.Services.AddUI(options =>
            {
                shell.SetTitle("My App")
                     .SetHtmlClass("dark")
-                    .AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");
+                    .AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
            });
 });
 
@@ -224,6 +224,11 @@ O `<head>` de uma página traz, nesta ordem:
    do Photon quando o app não escolheu nenhum tema.
 3. **O CSS do próprio app**, do `AddStyles`, na ordem em que foi acrescentado.
 4. **As head tags do app.**
+
+Todo `<script>` e todo `<style>` que o shell escreve, no head e abaixo da página, leva o nonce do
+pedido: 128 bits aleatórios, feitos uma vez por pedido, para que uma Content-Security-Policy admita
+os elementos do próprio SDK e nada mais. É por isso que uma head tag é um `HtmlTag` e nunca markup:
+o shell a renderiza a cada pedido e a carimba quando é um script ou um style.
 
 O `AddStyles` é o escape hatch para o que um tema ainda não sabe dizer. Cada chamada acrescenta, e o
 CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer. Ele

@@ -32,6 +32,21 @@ cultura atual no .NET, e o browser não tem essa busca: lá elas rodavam em ordi
 Um grupo de métodos de uma delas falha do mesmo jeito. A busca de um char e `Contains` são ordinais no
 .NET e continuam como estão, e o código que fica no servidor não é tocado.
 
+### Uma head tag é um `HtmlTag`
+
+```csharp
+shell.AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");   // não compila mais
+shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));             // o mesmo elemento, como dado
+shell.AddHeadTag(new HtmlTag("meta").Attr("name", "robots").Attr("content", "noindex"));   // qualquer elemento
+```
+
+Todo script e todo style que o shell escreve agora leva o nonce do pedido, para que uma
+Content-Security-Policy admita os elementos do próprio SDK e nada mais, e markup entregue ao shell como
+texto é markup que ele não consegue carimbar: o `AddHeadTag(string)` saiu, e `HtmlShellOptions.HeadTags`
+é uma lista de `HtmlTag`. Um favicon não precisa de head tag nenhuma: declare o ícone do app uma vez,
+como um `IAppIcon`, e o SDK escreve todos os links de favicon (#1240). Um `IAsset` seu renderiza com
+`Render(string? nonce)` e escreve o nonce num script ou num style.
+
 ### Uma Server Action é autorizada como a sua página, e chamada pelo nome completo
 
 ```csharp
@@ -64,6 +79,21 @@ dois). O arquivo de uma ação é um parâmetro próprio: um `UploadedFile` dent
 app para na partida. Um app que definiu `DefaultQuality = 80` a acrescenta: `opts.Qualities = [50, 80, 100]`.
 O cache guarda uma cópia por arquivo, seja qual for a grafia da url, e no máximo `MaxCacheSize` (512 MiB)
 em disco, saindo primeiro as mais antigas. As cópias de antes são refeitas uma vez.
+
+### O tipo de um upload é o do servidor, e os uploads que um servidor guarda têm limite
+
+`UploadedFile.MimeType` é o tipo que a extensão do arquivo nomeia, como os arquivos estáticos do ASP.NET
+Core o leem (`application/octet-stream` para uma que ele não conhece), onde era o que o dispositivo
+mandava: um app que decidia pela palavra do dispositivo lê agora a do servidor. `Name` perde os caracteres
+de controle e os caracteres que um sistema de arquivos recusa, e um nome que o Windows reserva para um
+dispositivo ganha um `_` na frente.
+
+Os uploads que um servidor guarda têm limite, e um terminado conta até a sua validade: 100 e 1 GiB por
+pessoa, 10.000 e 10 GiB para a área inteira, lidos de `EQuantic:Uploads` (`MaxUploadsPerOwner`,
+`MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). Um app que recebe mais os aumenta lá. Uma
+`Folder` dentro do web root agora para o app na partida: mova-a para fora. O mesmo vale para uma política
+que aceita arquivos maiores que um limite de bytes, que recusaria todo upload: aumente o limite, ou diminua
+a política.
 
 ---
 

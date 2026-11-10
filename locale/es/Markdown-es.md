@@ -31,7 +31,7 @@ Markdown(source)
 | Encabezado 1 a 4 | `Text` en los peldaños de `TypeRole` (`Heading`, `Title`, `TitleSmall`, `Label`) |
 | Párrafo | UN `Text` con spans `TextRun`: negrita, *cursiva*, código en línea, enlaces dentro de la frase |
 | `código en línea` | un span mono un paso por debajo del tamaño de la prosa, conservando la caja de línea del párrafo |
-| `[enlace](href)` | `TextRun.Destination`, que navega en LOS DOS destinos (Photon hace hit-test del run desde la 0.2.0-preview.28) |
+| `[enlace](href)` | `TextRun.Destination`, que navega en LOS DOS destinos (Photon hace hit-test del run desde la 0.2.0-preview.28). Un destino cuyo esquema no es `http`, `https`, `mailto` o `tel` no lleva a ninguna parte en la web (ver Components, Qué destinos lleva un enlace) |
 | Código con cerca | `CodeBlock`, resaltado por las mismas reglas que usa el CodeEditor, con su botón de copiar |
 | cerca ` ```mermaid ` | un diagrama [Mermaid](Mermaid-es), dibujado de forma nativa por el design system |
 | Lista (`-`, `1.`) | gutter de marcador + párrafos con spans, un peldaño de anidamiento |

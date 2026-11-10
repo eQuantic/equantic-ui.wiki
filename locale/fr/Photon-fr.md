@@ -648,6 +648,14 @@ Les modifications grossières (types nouveaux, signatures changées) sont au run
 `dotnet watch` répond à celles-là par un redémarrage, ce qui est correct et ne demande rien au
 framework.
 
+Une app qui publie élaguée (trimming) ou compilée à l'avance (AOT) garde cela. L'élagage coupe les
+startup hooks de .NET pour chaque build, une modification atteint une app en cours d'exécution par l'un
+d'eux, et une telle app était redémarrée à chaque modification. Le SDK laisse le hook allumé pour le
+build Debug que `dotnet watch` exécute, et une publication sort élaguée exactement comme avant. Chaque
+modification dit aussi sur la console de l'app combien de temps elle a mis pour atteindre la fenêtre,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, et `scripts/measure-edit-to-view.cs`
+tient le sample de bureau à une seconde, de l'enregistrement à l'image qui la dessine.
+
 Mobile : le même registre sert les hôtes iOS et Android (leurs ticks de vsync consultent le même
 bool), donc le rechargement à chaud fonctionne dans le SIMULATEUR. Un appareil physique demande que
 `dotnet watch` atteigne le processus, ce qui est une question de canal de déploiement, pas de

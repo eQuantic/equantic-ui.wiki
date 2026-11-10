@@ -652,6 +652,14 @@ Eingabeereignis an. Es tut genau zwei Dinge:
 Grobe Änderungen (neue Typen, geänderte Signaturen) sind Sache der Laufzeit, sie abzulehnen.
 `dotnet watch` antwortet darauf mit einem Neustart, was richtig ist und vom Framework nichts braucht.
 
+Eine App, die getrimmt oder vorab kompiliert (AOT) veröffentlicht, behält das. Trimming schaltet die
+Startup-Hooks von .NET für jeden Build ab, eine Änderung erreicht eine laufende App über einen davon,
+und eine solche App wurde bei jeder Änderung neu gestartet. Das SDK lässt den Hook für den Debug-Build
+an, den `dotnet watch` ausführt, und eine Veröffentlichung ist genau wie vorher getrimmt. Jede Änderung
+sagt außerdem auf der Konsole der App, wie lange sie bis zum Fenster brauchte,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, und `scripts/measure-edit-to-view.cs`
+hält das Desktop-Sample bei einer Sekunde, vom Speichern bis zum Bild, das die Änderung zeichnet.
+
 Mobil: dasselbe Register bedient die iOS- und Android-Hosts (ihre vsync-Ticks fragen denselben bool
 ab), also funktioniert Hot Reload im SIMULATOR. Ein physisches Gerät braucht, dass `dotnet watch` den
 Prozess erreicht, und das ist eine Frage des Auslieferungskanals, keine des Frameworks.

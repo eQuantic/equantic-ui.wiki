@@ -273,7 +273,7 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
 | ------------------------------------- | ------------------------------- | :----: |
 | **eQuantic.UI.Charts**                | Einmal geschriebene Diagramme, von jedem Realisierer gezeichnet. |   ✅   |
 | **eQuantic.UI.Lottie**                | Hochperformante Animationen.    |   ✅   |
-| **eQuantic.UI.Image**                 | Optimiert (Lazy/Blur/Priority). |   ✅   |
+| **eQuantic.UI.Images**                | Ein Server-Endpunkt, der Bilder bei Bedarf skaliert, neu kodiert und zwischenspeichert, und ein Generator für unscharfe Platzhalter. Keiner ist mit dem Knoten `Image` verbunden: siehe [Image](Image-de). |   ✅   |
 
 ---
 

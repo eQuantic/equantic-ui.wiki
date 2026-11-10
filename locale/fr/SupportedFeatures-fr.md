@@ -272,7 +272,7 @@ Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le 
 | ------------------------------------- | ------------------------------- | :----: |
 | **eQuantic.UI.Charts**                | Graphiques écrits une fois, dessinés par chaque réalisateur. |   ✅   |
 | **eQuantic.UI.Lottie**                | Animations haute performance.   |   ✅   |
-| **eQuantic.UI.Image**                 | Optimisée (Lazy/Blur/Priority). |   ✅   |
+| **eQuantic.UI.Images**                | Un endpoint du serveur qui redimensionne, réencode et met en cache les images à la demande, et un générateur d'espaces réservés flous. Aucun n'est relié au nœud `Image` : voir [Image](Image-fr). |   ✅   |
 
 ---
 

@@ -51,6 +51,19 @@ argumento. O build web passa a escrever o `favicon.ico` (16, 32 e 48) ao lado do
 manifest, o servidor responde `/favicon.ico` a partir dele e toda página o liga: um app que escrevia o
 link do favicon com `AddHeadTag` apaga essa linha. O `wwwroot/favicon.ico` do próprio app continua valendo.
 
+### O preenchimento pressionado é o diff `Pressed` da própria caixa
+
+```csharp
+Pressable(box, onPressed, pressedBackground: theme.Surface);   // antes
+Pressable(box, onPressed);   // agora, com o BoxStyle de box dizendo Pressed = new StyleDiff { Background = theme.Surface }
+```
+
+`Pressable.PressedBackground` e o `pressedBackground:` da factory saíram: o preenchimento pressionado se
+diz uma vez, na caixa que o controle desenha, como o diff `Pressed` do seu estilo, e `PressedBackground = x`
+muda do mesmo jeito. A pressão e o foco de um controle agora param no controle aninhado nele, nos dois
+alvos: pressionar uma linha não preenche mais os botões dentro dela, e na web um botão pressionado não
+pressiona mais a sua linha.
+
 ### Uma Server Action é autorizada como a sua página, e chamada pelo nome completo
 
 ```csharp

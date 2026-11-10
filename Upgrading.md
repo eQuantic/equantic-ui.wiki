@@ -51,6 +51,18 @@ the argument. The web build now writes `favicon.ico` (16, 32 and 48) beside the 
 manifest, the server answers `/favicon.ico` from it, and every page links it: an app that wrote its
 favicon link with `AddHeadTag` drops that line. An app's own `wwwroot/favicon.ico` still wins.
 
+### A pressed fill is the box's own `Pressed` diff
+
+```csharp
+Pressable(box, onPressed, pressedBackground: theme.Surface);   // before
+Pressable(box, onPressed);   // now, where box's BoxStyle says Pressed = new StyleDiff { Background = theme.Surface }
+```
+
+`Pressable.PressedBackground` and the factory's `pressedBackground:` are gone: a pressed fill is said
+once, on the box the control draws, as its style's `Pressed` diff, and `PressedBackground = x` moves the
+same way. A control's press and focus now stop at a control nested in it, on both targets: pressing a
+row no longer fills the buttons inside it, and on the web a pressed button no longer presses its row.
+
 ### A Server Action is authorized as its page is, and called by its full name
 
 ```csharp

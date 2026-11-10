@@ -34,7 +34,7 @@ Benutzeroberfläche, Layout und Styling eingeschlossen, und dieselbe Klasse rend
   nehmen: Parameter, die je einer öffentlichen *init-only*-Eigenschaft des Knotens entsprechen
   (gleicher Name, gleicher Typ) und über einen Objektinitialisierer angewandt werden. So sagt ein
   deklarativer Bildschirm, was Konstruktoren absichtlich nicht mitführen: `Pressable(child,
-  onPressed, label:, selected:, disabled:, pressedBackground:, expanded:)`, `Link(destination,
+  onPressed, label:, selected:, disabled:, expanded:)`, `Link(destination,
   child, label:, current:)` und `TextEntry(value, onChanged, label:, placeholder:, disabled:,
   obscure:)`. Die Maschinerie für Komposita und Modale (`Role`, `Mixed`, `InitialFocus`) bleibt
   absichtlich nur im Initialisierer: Sie gehört den Komponenten, die diese Muster besitzen.
@@ -55,7 +55,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 ### Semantik sind auch Parameter
 
-*Seit **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
+*Seit **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
 
 Ein Button nur mit Icon, den VoiceOver benennen kann, ein Navigationseintrag, der SAGT, dass er
 ausgewählt ist, der Link auf die Seite, auf der die Leserin ist: alles erreichbar, ohne die

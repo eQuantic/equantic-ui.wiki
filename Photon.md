@@ -554,9 +554,12 @@ once (*Since 0.2.0-preview.64*):
 - a `SetState` builds its own component, and what that builds, in the next frame, and nothing else;
 - a frame drawn only to move something (a loop, a glide, a transition, a presence, a frame ticker's
   subscriber) builds nothing;
-- a frame after input builds what its handlers marked with `SetState`, and a field's or a surface's
-  handler that calls no `SetState` gets a frame that rebuilds every component, because a field shows
-  the value the app hands it and the host cannot see where that lives;
+- a frame after input builds what its handlers marked with `SetState`. A key typed into a field
+  builds nothing more: the field keeps what was typed and shows it until the page builds the field
+  again, and then shows what the page holds, whether or not that value changed, as a field does on
+  the web after a render. A code surface's or a spreadsheet's handler that calls no `SetState` gets a
+  frame that rebuilds every component, because the host cannot see which component shows what the
+  surface's model holds;
 - work posted to the thread that draws builds what it marks;
 - `PhotonHost.Invalidate()`, a resize, a density change and a hot reload rebuild every component,
   because each changes what every build reads.

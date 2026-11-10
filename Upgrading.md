@@ -32,7 +32,6 @@ the current culture in .NET, and the browser has no such search: they ran ordina
 method group of one of them fails the same way. A char's search and `Contains` are ordinal in .NET and
 stay as they are, and code that stays on the server is not touched.
 
-<<<<<<< HEAD
 ### A head tag is an `HtmlTag`
 
 ```csharp
@@ -47,7 +46,7 @@ cannot stamp: `AddHeadTag(string)` is gone, and `HtmlShellOptions.HeadTags` is a
 favicon needs no head tag at all: declare the app's icon once, as an `IAppIcon`, and the SDK writes every
 favicon link (#1240). An `IAsset` of your own renders with `Render(string? nonce)`, and writes the nonce
 on a script or a style.
-=======
+
 ### A Server Action is authorized as its page is, and called by its full name
 
 ```csharp
@@ -72,7 +71,6 @@ For whoever replaced the authorization service: `ServerActionAuthorizationServic
 logger, and `ServerActionAuthorizationResult.PolicyFailed` and `RolesFailed` are gone (`Forbidden(reason)`
 stands for both). An action's file is a parameter of its own: an `UploadedFile` inside another value is
 refused.
->>>>>>> origin/master
 
 ### An optimized image's quality is one of a set, and its cache has a cap
 

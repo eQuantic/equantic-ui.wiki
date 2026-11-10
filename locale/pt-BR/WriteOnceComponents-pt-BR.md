@@ -64,12 +64,36 @@ panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
 Largo o bastante para as duas bases, os painéis dividem a linha e repartem a sobra por peso.
 Estreito demais, cada um toma uma linha própria **e cresce para preenchê-la**, em vez de ficar em
 440 com o resto da linha vazio. Essa segunda parte é uma passada de verdade, não efeito colateral da
-quebra de linha: a sobra vai para quem cresce, por peso; uma linha que transborda é retomada de quem
-encolhe, ponderada pela base (como o CSS faz); e nada cruza o piso de min-content.
+quebra de linha: a sobra vai para quem cresce, por peso, e uma linha que transborda é retomada de
+quem encolhe, ponderada pela base (como o CSS faz). A largura mínima de um Flexible é zero, como o
+`min-width: 0` da web a faz, então um que encolhe passa do que o filho precisa e o filho transborda
+dele, na web e no Photon.
 
-Uma base `0`, o padrão, é o comportamento histórico: o filho não contribui com nada próprio e é
-dimensionado puramente pelo peso. `shrink: 0` recusa devolver espaço, então uma linha que não cabe
-quebra em vez de espremer.
+Uma base `0`, o padrão, é nenhuma base: um filho com peso não contribui com nada próprio e é
+dimensionado puramente pelo peso, o comportamento histórico. `shrink: 0` recusa devolver espaço,
+então uma linha que não cabe quebra em vez de espremer.
+
+#### Um peso zero não fica com parte nenhuma
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="A flex weight is zero or more" src="src/eQuantic.UI.Primitives" -->
+
+`flex: 0` é um peso como qualquer outro, e não fica com parte nenhuma da sobra: o filho mantém a sua
+base, ou o seu próprio tamanho quando não tem uma. É o `flex: 0` do Flutter e o `flex-grow: 0` do
+CSS, na web e no Photon. Uma imagem que começa em 540 e nunca cresce fica ao lado de um texto que
+fica com o resto:
+
+```csharp
+var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
+story.Add(Flexible(Picture(), flex: 0, basis: 540));
+story.Add(Flexible(Story(), flex: 1, basis: 380));
+```
+
+Até a 0.2.0-preview.60 o construtor elevava um zero para 1 sem avisar, então a imagem crescia e
+espremia o texto ao lado. Um peso, uma base ou um shrink negativos agora são recusados onde são
+escritos, com uma `ArgumentOutOfRangeException`, em vez de virarem um número que ninguém escreveu.
+
+Um `Spacer` não tem filho que guarde um tamanho, então o seu peso é 1 ou mais, como o do Flutter:
+`Spacer(0)` é recusado do mesmo jeito, onde antes virava 1, e um espaço rígido é `Gap(dp)`.
 
 ## Como a mesma classe alcança os dois alvos
 

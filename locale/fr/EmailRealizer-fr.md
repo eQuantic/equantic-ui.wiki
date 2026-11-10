@@ -56,9 +56,15 @@ public sealed class WelcomeEmail(string name) : StatelessComponent
 {
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S4, children: [
-            Image(Assets.Logo, width: 132),
+            Image(Assets.Logo, width: 132, height: 26),
             Text($"Welcome, {name}", TypeRole.Heading),
-            Button("Confirm your address", href: "https://…"),
+            // Le bouton à toute épreuve : un Link autour d'une Box peinte. Un Button est un
+            // Pressable, qu'aucun e-mail ne peut réaliser.
+            Link("https://…", Box(new BoxStyle
+            {
+                Background = context.Theme.Colors(Variant.Primary).Base,
+                Padding = EdgeInsets.Symmetric(Space.S4, Space.S2),
+            }, Text("Confirm your address", TypeRole.Label, context.Theme.Colors(Variant.Primary).OnBase))),
         ]);
 }
 
@@ -100,8 +106,9 @@ dépende des custom properties. La densité et l'échelle typographique se réso
 
 **M4 : limite du vocabulaire.** *Faite.* Des diagnostics qui nomment ce qu'un e-mail ne peut pas
 faire : `ScrollView`, `Pressable`, `Draggable`, le style de survol et de focus,
-`position: absolute`. Un `Link` devient un `<a>` ; un `Button` devient un `<a>` à toute épreuve
-stylé en bouton. Une `Image` sans URL absolue est une erreur, pas une image cassée dans la boîte de
+`position: absolute`. Un `Link` devient un `<a>` : autour d'un `Text`, un lien souligné, et autour
+d'une `Box` peinte, le bouton à toute épreuve, une ancre de la taille de la boîte elle-même et sans
+soulignement. Un `Button` est un `Pressable`, il est donc refusé comme tel. Une `Image` sans URL absolue est une erreur, pas une image cassée dans la boîte de
 quelqu'un.
 
 **M5 : alternative en texte brut.** *Faite.* Parcourir le même arbre pour la partie `text/plain`.

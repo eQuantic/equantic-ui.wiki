@@ -146,7 +146,10 @@ predicate, the third sequence of a `Zip` as a result selector, and a mean of lon
 
 ## 📦 .NET Types (BCL)
 
-We map common .NET types to their JavaScript equivalents.
+We map common .NET types to their JavaScript equivalents. A member nothing maps fails the build
+with EQ2004, naming it, whether it is called or read: a property or a field such as
+`CultureInfo.CurrentCulture.Name`, `Environment.NewLine` or a list's `Capacity` went out as a name
+nothing defines and read undefined in the browser (*Since 0.2.0-preview.64*).
 
 ### Primitives
 
@@ -271,7 +274,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 | ------------------------------------- | ------------------------------- | :----: |
 | **eQuantic.UI.Charts**                | Charts written once, drawn by every realizer. |   ✅   |
 | **eQuantic.UI.Lottie**                | High-performance animations.    |   ✅   |
-| **eQuantic.UI.Image**                 | Optimized (Lazy/Blur/Priority). |   ✅   |
+| **eQuantic.UI.Images**                | A server endpoint that resizes, re-encodes and caches images on demand, and a blur placeholder helper. Neither is wired to the `Image` node: see [Image](Image). |   ✅   |
 
 ---
 
@@ -294,7 +297,8 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 2.  **Reflection**:
     - ❌ `System.Reflection` is largely unsupported.
-    - ✅ `typeof(T).Name` and `nameof(...)` are supported constants.
+    - ✅ `nameof(...)` is a supported constant. `typeof(T).Name`, like any property of a `Type`, fails
+      the build with EQ2004 (*Since 0.2.0-preview.64*, where it read undefined): write `nameof(T)`.
 
 3.  **File System**:
     - ❌ `System.IO` (`File`, `Directory`) in code that crosses to the browser, a component's members on a stateful or a stateless page and every class a page reaches, is a **build error** (EQ2112): the browser has no file system to give it.
@@ -307,6 +311,7 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       **`float`** is rounded to single precision wherever it is produced, exactly as RyuJIT rounds it,
       a `float?` target's compound assignment and increment included (*Since 0.2.0-preview.58*),
       and **`Math.Round`** is .NET's: an exact midpoint, every `MidpointRounding` mode.
+    - ✅ `long`, `ulong`, `nint` and `nuint` are BigInts: a native integer is 64 bits wide on every target the SDK ships to, whatever value it came from, an `int`'s included (*Since 0.2.0-preview.66*). An implicit conversion is applied whole: a user-defined operator with the standard conversion beside it (`long l = new Count(5)` over an operator to an `int`), and a tuple into a tuple of other element types, each element converted as C# converts it (*Since 0.2.0-preview.66*). An array sized by a `long` or a native integer has that many elements, and the math and bit members of a `ulong` and a `nuint` (`Math.Max`, `PopCount`, `IsPow2`, `DivRem`) answer as .NET's do (*Since 0.2.0-preview.66*).
     - ✅ **`decimal` is exact end-to-end**: compiled to the runtime `Decimal` compat type (BigInt
       mantissa + scale), so `0.1m + 0.2m == 0.3m` is `true`. Decimals also cross the wire as **JSON
       strings** (`EqJson`) and are **hydrated back into `Decimal`** on the client (the field's `Decimal`
@@ -321,6 +326,12 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
       matches them: a typed space reads a no-break space (fr-FR's thousands), and a hyphen reads
       sv-SE's minus, U+2212. *Since 0.2.0-preview.66*. A `double` or a `float` converted to a decimal keeps .NET's 15 or 7
       significant digits: `(decimal)(0.1 + 0.2)` is `0.3`. *Since 0.2.0-preview.58*.
+      Its arithmetic is .NET's, its scale included: past 96 bits or 28 places a sum, a difference or
+      a product rounds half to even to the places that fit, or throws .NET's `OverflowException`, so
+      `decimal.MaxValue + decimal.MaxValue` and a `Sum` of them throw as on the server; a quotient
+      keeps the 28 or 29 digits a decimal holds, an exact one its scale (`4.00m / 2m` is `2.00`);
+      and a remainder smaller than its divisor is the dividend as it is (*Since 0.2.0-preview.64*,
+      [#764](https://github.com/eQuantic/equantic-ui/issues/764)).
     - ✅ **A constant is its value in its C# type**: `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       and `MinusOne` are exact decimals, spelled `decimal` or `Decimal`, and a `long` constant such
       as `TimeSpan.TicksPerSecond` is a BigInt, so it meets any other long. A decimal literal is its

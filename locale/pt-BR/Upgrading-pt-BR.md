@@ -93,6 +93,16 @@ texto é markup que ele não consegue carimbar: o `AddHeadTag(string)` saiu, e `
 como um `IAppIcon`, e o SDK escreve todos os links de favicon (#1240). Um `IAsset` seu renderiza com
 `Render(string? nonce)` e escreve o nonce num script ou num style.
 
+### Um link escreve um href só para um esquema que pode levar
+
+Um `Link`, um `TextRun` e um link de Markdown agora escrevem o destino só quando ele não tem esquema (um
+caminho, uma query, um fragmento, um endereço relativo ao protocolo) ou o esquema é `http`, `https`,
+`mailto` ou `tel`. Qualquer outro, `javascript:` e `data:` entre eles, escreve a âncora sem `href`, no
+servidor e no browser, e o esquema é lido como o analisador de URL de um browser o lê, sem diferença de
+maiúsculas e sem os caracteres que ele ignora. Para quem chamava o auxiliar do realizador web:
+`RenderContext.ResolveDestination` responde `string?`, nulo para um destino que nenhum href leva, onde antes
+respondia o destino sem mudança.
+
 ### Uma Server Action é autorizada como a sua página, e chamada pelo nome completo
 
 ```csharp

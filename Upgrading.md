@@ -92,6 +92,15 @@ favicon needs no head tag at all: declare the app's icon once, as an `IAppIcon`,
 favicon link (#1240). An `IAsset` of your own renders with `Render(string? nonce)`, and writes the nonce
 on a script or a style.
 
+### A link writes an href only for a scheme it may carry
+
+A `Link`, a `TextRun` and a Markdown link now write their destination only when it has no scheme (a path,
+a query, a fragment, a protocol-relative address) or its scheme is `http`, `https`, `mailto` or `tel`.
+Any other, `javascript:` and `data:` among them, writes the anchor with no `href`, on the server and in
+the browser alike, and the scheme is read as a browser's URL parser reads it, case and ignored characters
+folded away. For whoever called the web realizer's helper: `RenderContext.ResolveDestination` answers
+`string?`, null for a destination no href carries, where it answered the destination unchanged.
+
 ### A Server Action is authorized as its page is, and called by its full name
 
 ```csharp

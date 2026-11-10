@@ -559,9 +559,12 @@ uma subárvore, construída uma vez (*Desde 0.2.0-preview.64*):
 - um `SetState` constrói o próprio componente, e o que ele constrói, no frame seguinte, e nada mais;
 - um frame desenhado só para mover algo (um loop, um deslize, uma transição, uma presença, um
   assinante do ticker de frames) não constrói nada;
-- um frame depois de uma entrada constrói o que os handlers dela marcaram com `SetState`, e o
-  handler de um campo ou de uma superfície que não chama `SetState` ganha um frame que reconstrói todo
-  componente, porque um campo mostra o valor que o app lhe entrega e o host não vê onde ele vive;
+- um frame depois de uma entrada constrói o que os handlers dela marcaram com `SetState`. Uma tecla
+  digitada num campo não constrói nada além disso: o campo guarda o que foi digitado e o mostra até a
+  página construí-lo de novo, e então mostra o que a página guarda, tenha esse valor mudado ou não,
+  como um campo faz na web depois de uma renderização. O handler de uma superfície de código ou de uma
+  planilha que não chama `SetState` ganha um frame que reconstrói todo componente, porque o host não
+  vê qual componente mostra o que o modelo da superfície guarda;
 - o trabalho postado para a thread que desenha constrói o que ele marca;
 - `PhotonHost.Invalidate()`, um redimensionamento, uma mudança de densidade e um hot reload
   reconstroem todo componente, porque cada um muda o que todo build lê.

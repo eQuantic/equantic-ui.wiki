@@ -452,12 +452,12 @@ dotnet publish -c Release                  # eine veröffentlichbare App; Native
 
 ```text
 1. Sie bearbeiten Counter.cs
-2. der Server, der die .cs der Anwendung beobachtet, führt eqc erneut aus, und Counter.js wird an
-   seiner Stelle neu geschrieben; dotnet watch wendet dieselbe Änderung unterdessen auf den
-   laufenden Server an
-3. der Server schiebt ein Event auf /_equantic/hmr, Server-sent Events mit Herzschlag und Reconnect
-4. der Browser holt das neue Modul und MOUNTET die Seite erneut, mit den Feldern, die die Seite
-   hielt; das alte Server-Markup wird nicht neu hydriert
+2. dotnet watch wendet die Änderung auf den laufenden Server an, und der Server, der die .cs der
+   Anwendung beobachtet, übergibt das Speichern dem eqc, das er laufen lässt, und Counter.js wird an seiner Stelle neu geschrieben
+3. sobald die Änderung im Server ist, schiebt er ein Event auf /_equantic/hmr, Server-sent Events mit
+   Herzschlag und Reconnect, die einzige Quelle für das Neuladen der Seite
+4. der Browser lädt einmal neu und HYDRIERT das Markup des Servers, das die Änderung hat, mit dem
+   neuen Modul, und gibt der Seite danach die Felder zurück, die sie hielt
 5. auf Photon gibt es keinen Schritt 3: Die Runtime wendet die Änderung im laufenden Prozess an,
    und der Host zeichnet beim nächsten Frame neu
 ```

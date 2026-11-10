@@ -20,7 +20,7 @@ builder.Services.AddUI(options =>
            {
                shell.SetTitle("My App")
                     .SetHtmlClass("dark")
-                    .AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");
+                    .AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));
            });
 });
 
@@ -198,6 +198,44 @@ gesetzt hat.
 options.WithoutPoweredByHeader();
 ```
 
+### UseContentSecurityPolicy
+
+```csharp
+options.UseContentSecurityPolicy(csp => csp
+    .AllowConnectionsTo("https://api.example.com")      // die API Ihres Codes auf einer anderen Domain
+    .AllowFramingBy("https://partner.example.com"));    // eine Website, die Ihre Seiten einbetten darf
+```
+
+Schaltet auf jeder Seite eine strikte Content-Security-Policy ein. Scripts werden über die Nonce der
+Anfrage zugelassen, die die Shell auf jedes Script stempelt, das sie schreibt, und über
+`'strict-dynamic'`, das zulässt, was diese Scripts laden: Sie listen nie einen Script-Host. Plugins und
+eine geänderte Basis-URL werden abgelehnt, und nur Ihr eigener Ursprung darf eine Seite einbetten.
+Verbindungen gehen zu Ihrem eigenen Ursprung, zu dem, was Ihre Integrationen brauchen (`UseGtm`
+deklariert die Google-Hosts selbst), und zu dem, was Sie hier angeben. Keine Methode nimmt einen
+Policy-String.
+
+Was je Umgebung variiert, wird aus der Konfiguration gelesen:
+
+```json
+"EQuantic": {
+  "ContentSecurityPolicy": {
+    "ReportOnly": true,
+    "ReportUri": "/csp-reports",
+    "ConnectSources": [ "wss://*.live.example.com" ]
+  }
+}
+```
+
+`ReportOnly` schreibt `Content-Security-Policy-Report-Only`, das meldet, was die Policy ablehnen würde,
+und nichts ablehnt: der Weg, sie an einer laufenden App zu erproben. Eine Quelle, die nicht
+`scheme://host[:port][/path]` ist (ein Host darf mit `*.` beginnen), verhindert den Start der App.
+Unter `dotnet watch`, dessen eigenes Script keine Nonce zulässt, wird die Policy als Report-Only
+geschrieben, und das Startprotokoll nennt die Policy, die sie schreibt. Sie bringt
+`X-Content-Type-Options: nosniff` und `Referrer-Policy: strict-origin-when-cross-origin` auf jede
+Antwort. Styles werden über dieselbe Nonce zugelassen, auf den Style-Elementen und Stylesheet-Links der Shell
+und auf denen, die die Runtime erzeugt, und ein `style`-Attribut über `style-src-attr`, da es keine
+Nonce tragen und kein Script ausführen kann.
+
 ### Eigenschaften
 
 | Eigenschaft        | Typ                | Vorgabe | Beschreibung                                            |
@@ -229,6 +267,12 @@ Der `<head>` einer Seite enthält, in dieser Reihenfolge:
    Seite trägt es, das von Photon, wenn die App kein Theme gewählt hat.
 3. **Das eigene CSS der App**, aus `AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
 4. **Die Head-Tags der App.**
+
+Jedes `<script>` und jedes `<style>`, das die Shell schreibt, im Head und unter der Seite, trägt die
+Nonce der Anfrage: 128 zufällige Bits, einmal pro Anfrage erzeugt, damit eine
+Content-Security-Policy die Elemente des SDK selbst zulässt und sonst nichts. Deshalb ist ein
+Head-Tag ein `HtmlTag` und nie Markup: Die Shell rendert es für jede Anfrage und stempelt es, wenn es
+ein Script oder ein Style ist.
 
 `AddStyles` ist der Notausgang für das, was ein Theme noch nicht sagen kann. Jeder Aufruf hängt an, und
 das CSS kommt nach dem des SDK. Eine Regel der App gewinnt also jeden Gleichstand und kann die des SDK
@@ -427,18 +471,29 @@ builder.Services.AddUI(options =>
 
 An in Development und unter `dotnet watch`, welche Umgebung auch gilt (eine App, die ohne
 Startprofil läuft, ist eine der Produktion); `options.HotReload` auf `true` oder `false` gesetzt
-entscheidet stattdessen. Der Server beobachtet die `*.cs` der App, führt beim Speichern das eigene
-eqc-Target des SDK erneut aus und sagt jedem verbundenen Browser, er solle über SSE aktualisieren
+entscheidet stattdessen. Der Server beobachtet die `*.cs` der App, übergibt jedes Speichern einem
+eqc, das er laufen lässt, und sagt jedem verbundenen Browser, er solle über SSE aktualisieren
 (`/_equantic/hmr`). Eine Seite hört genau dann, wenn ihr Server streamt: der Server sagt es in der
-Konfiguration der Seite. ~5 s vom Speichern bis zu den Pixeln bei warmem MSBuild.
+Konfiguration der Seite. Die Zeit vom Speichern bis zum Frame, der die Änderung zeichnet, wird in
+jedem Pull Request gemessen (`scripts/measure-edit-to-view.cs`).
+
+Der Stream ist die einzige Quelle für das Neuladen der Seite, und jedes Speichern lädt die Seite einmal
+neu. `dotnet watch` injiziert in jede Seite, die es ausliefert, ein eigenes Refresh-Skript, das die
+Seite neu lud, sobald der Server die Änderung bekam, mit den Modulen von davor: solange der Stream
+läuft, sagt die Seite diesem Skript, dass sie schon vergeben ist, und das Skript verbindet sich nicht.
 
 Verhalten, die den Kreis verlässlich machen:
 
-- Ein durch Hot Reload ausgelöstes Neuladen **MONTIERT** (rendert auf der Clientseite mit dem neuen
-  Code), statt zu hydrieren, denn das SSR kommt weiterhin aus der laufenden Assembly des Servers, also
-  würde das Übernehmen des alten DOM die alten Pixel zeigen.
+- Ein durch Hot Reload ausgelöstes Neuladen **HYDRIERT** das Markup des Servers, wenn der Server die
+  Änderung hat, was `dotnet watch` zum gewöhnlichen Fall macht: es wendet jedes Speichern auf den
+  laufenden Server an, und der Rebuild meldet sich, sobald diese Änderung angekommen ist, bis zu fünf
+  Sekunden nach dem Speichern. Wenn keine Änderung den Server erreicht (außerhalb von `dotnet watch`,
+  oder ein Speichern, das nichts ändert, was .NET kompiliert), **MONTIERT** die Seite stattdessen und
+  rendert auf der Clientseite mit dem neuen Code, denn das Übernehmen des Markups von vor der Änderung
+  würde die alten Pixel zeigen.
 - Die Seite behält ihren Zustand: die Felder, die ihr C# deklariert, gehen über das Neuladen hinüber
-  und erreichen die neue Seite, bevor sie baut, jedes genau als der Typ, der es in jeder Tiefe war (ein
+  und erreichen die neue Seite, nachdem sie hydriert hat, als eine Änderung, die ihr nächstes Rendern
+  zeichnet, oder bevor sie baut, wenn sie montiert, jedes genau als der Typ, der es in jeder Tiefe war (ein
   `long` in einer Liste, die Schlüssel und Werte eines Wörterbuchs, ein `Point`, die eigenen Speicher
   eines Records), so wiederaufgebaut, wie der Zustand des Servers es wird, und nur in ein Feld, das die
   neue Seite noch gleich typisiert. Die Nutzlast des Servers für die Seite schreibt nie über ein Feld,
@@ -450,10 +505,27 @@ Verhalten, die den Kreis verlässlich machen:
   anderen Seite geht ein `long`, ein Datum, ein Wörterbuch oder ein Record nur dort in ein Feld
   hinüber, dessen Initialisierer leer oder null ist, wo die Seite es deklariert, da nichts anderes
   sagt, dass der geänderte Code es noch erwartet.
+- Der Stream nennt bei jeder Verbindung den Lauf des Servers, und eine Seite, die sich mit einem
+  anderen Lauf neu verbindet, lädt neu: ein Neustart, den `dotnet watch` nach einer Änderung macht, die
+  Hot Reload nicht anwenden kann, erreicht jeden offenen Tab.
+- Ein Rebuild, der nicht kompiliert, sendet seine Fehler, die das Entwicklungs-Overlay über der Seite
+  zeigt. Die Seite führt weiter den Code aus, den sie hat, und das nächste Speichern, das kompiliert,
+  lädt sie neu.
+- Eine Änderung an einer Datei im eigenen `wwwroot` der App lädt die Seite ebenfalls neu, die sie
+  hydriert, wie es das Skript von `dotnet watch` tat. Die Ausgabe von eqc meldet der Rebuild, der sie schrieb.
 - Der SSE-Kanal sendet alle 20 s einen `: ping`-Kommentar, damit Proxys, die bei Untätigkeit kappen,
   und Kestrel die geparkte Anfrage am Leben halten; die eigene Wiederverbindung des `EventSource` des
   Browsers kümmert sich um vorübergehende Abbrüche.
-- Der Neubau liest seine Ausgabeleitungen gleichzeitig und protokolliert seine Dauer.
+- Für ein Speichern läuft kein MSBuild. Der Server fragt das MSBuild des Projekts einmal, während die
+  App startet, wie eqc zu starten ist, mit der Antwortdatei, die der Build schreibt, und lässt dieses
+  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, wobei es die
+  Kompilierung des Projekts aus den Quellen, wie sie sind, neu lädt. Der Server besitzt den Prozess:
+  eqc endet mit dem Server, eine Kompilierung über ihrem Limit beendet es, und das nächste Speichern
+  startet es neu, wie nachdem eqc gestorben ist. Ein Speichern, das nicht kompiliert, zeigt seine
+  Fehler im Overlay, und das nächste kompiliert erneut, ohne dass etwas neu startet. Die Projektdatei
+  gehört nicht zu dem, was ein Speichern ändert: `dotnet watch` startet die App neu, wenn sie sich
+  ändert.
+- Der Neubau protokolliert seine Dauer.
 - eqc schreibt seine Ausgabe an Ort und Stelle neu und entfernt, was es nicht mehr schreibt, erst
   nachdem es den Rest geschrieben hat, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
   (`DefaultItemExcludes`), was `dotnet watch` ignoriert: ein Neubau lässt die Seite weder ohne ihre

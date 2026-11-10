@@ -32,6 +32,21 @@ the current culture in .NET, and the browser has no such search: they ran ordina
 method group of one of them fails the same way. A char's search and `Contains` are ordinal in .NET and
 stay as they are, and code that stays on the server is not touched.
 
+### A head tag is an `HtmlTag`
+
+```csharp
+shell.AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");   // no longer compiles
+shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));             // the same element, as data
+shell.AddHeadTag(new HtmlTag("meta").Attr("name", "robots").Attr("content", "noindex"));   // any element
+```
+
+Every script and style the shell writes now carries the request's nonce, so a Content-Security-Policy
+can admit the SDK's own elements and nothing else, and markup handed to the shell as text is markup it
+cannot stamp: `AddHeadTag(string)` is gone, and `HtmlShellOptions.HeadTags` is a list of `HtmlTag`. A
+favicon needs no head tag at all: declare the app's icon once, as an `IAppIcon`, and the SDK writes every
+favicon link (#1240). An `IAsset` of your own renders with `Render(string? nonce)`, and writes the nonce
+on a script or a style.
+
 ### A Server Action is authorized as its page is, and called by its full name
 
 ```csharp
@@ -64,6 +79,19 @@ request's `q` is rounded to the nearest, and `DefaultQuality` must be one of the
 start. An app that set `DefaultQuality = 80` adds it: `opts.Qualities = [50, 80, 100]`. The cache keeps one
 copy per file whatever the url's spelling, and at most `MaxCacheSize` (512 MiB) on disk, the oldest going
 first. Copies cached before are made again once.
+
+### An upload's type is the server's, and the uploads a server keeps are bounded
+
+`UploadedFile.MimeType` is the type the file's extension names, as ASP.NET Core's static files read it
+(`application/octet-stream` for one it does not know), where it was what the device sent: an app that
+branched on the device's word reads the server's now. `Name` loses control characters and the
+characters a file system refuses, and a name Windows keeps for a device gains a leading `_`.
+
+The uploads a server keeps are bounded, a finished one counted until it expires: 100 and 1 GiB per person,
+10,000 and 10 GiB for the whole store, read from `EQuantic:Uploads` (`MaxUploadsPerOwner`,
+`MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). An app that receives more raises them there. A
+`Folder` under the web root now stops the app at start: move it outside. So does a policy that accepts
+files larger than a byte limit, which would refuse every upload: raise the limit, or lower the policy.
 
 ---
 

@@ -44,6 +44,7 @@ einem schlechteren Moment.
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: was der Server auf einem typisierten Topic veröffentlicht, über eine Verbindung je Seite. Web. Siehe [Server-Events](ServerEvents-de) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: ein Passkey, erstellt und benutzt mit dem Web-Authentication-JSON der Relying Party. Web. Siehe [Passkeys](#passkeys) | **0.2.0-preview.65** |
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: eine PERSON um Dateien zum Lesen oder Senden bitten, beantwortet als `PickedFile`. Web. Siehe [Dateien auswählen](#dateien-auswählen) | **0.2.0-preview.66** |
+| `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: einer PERSON eine Datei anbieten, die die Seite erstellt hat, zum Behalten. Web und Desktop. Siehe [Eine Datei speichern, die die Seite erstellt hat](#eine-datei-speichern-die-die-seite-erstellt-hat) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: ein `PickedFile` unter einer `UploadPolicy` an den eigenen Server der App senden, beantwortet als `Upload` zum Verfolgen, Pausieren oder Abbrechen. Web. Siehe [Uploads](Uploads-de) | **0.2.0-preview.66** |
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
@@ -225,6 +226,61 @@ die Telefone in [#782](https://github.com/eQuantic/equantic-ui/issues/782): Bis 
 Auswahl dort zu `null` auf, und eine Ablagefläche zeichnet ihr Kind und nimmt nichts auf.
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
+
+### Eine Datei speichern, die die Seite erstellt hat
+
+`IFileSaver` ist die andere Richtung: eine Datei, die die Seite ERSTELLT hat, der Person zum Behalten
+übergeben. Wiederherstellungscodes, die einmal gezeigt werden, ein aus einer Tabelle exportierter
+Bericht, eine Zeichnung: Der Inhalt existiert nur in der Seite, also könnte ihn danach keine Adresse
+ausliefern. Die Seite gibt einen Namen und den Inhalt, als Text oder als Bytes, und jedes Ziel tut,
+was Speichern dort bedeutet.
+
+```csharp
+public sealed class RecoveryCodes(IFileSaver? saver, ITextClipboard? clipboard) : StatefulComponent
+{
+    private const string Codes = "7KQ2-M9XD\nP4TN-8WCE\nH6JB-2RZF\n";
+    private string _said = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Text(Codes, TypeRole.BodyL),
+            Row(gap: Space.S3, children: [
+                Button("Download .txt", onPressed: () => _ = Download()),
+                Button("Copy all", Variant.Outline, onPressed: () => clipboard?.Write(Codes)),
+            ]),
+            Text(_said, TypeRole.BodyM),
+        ]);
+
+    private async Task Download()
+    {
+        if (saver is null) return;
+        var outcome = await saver.SaveTextAsync("recovery-codes.txt", Codes);
+        SetState(() => _said = outcome == FileSaveOutcome.Cancelled ? "Nothing was saved." : "Saved.");
+    }
+}
+```
+
+- **Der Browser** lädt sie herunter: Der Inhalt wird eine Datei dieses Namens, gespeichert, wie der
+  Browser jeden Download speichert. Biete sie aus einem Druck-Handler an, bevor irgendetwas anderes
+  abgewartet wird: Ein Browser entscheidet anhand der noch laufenden Geste, was ein Klick darf.
+- **Ein Desktop** (macOS, Windows) öffnet sein Speichern-Fenster mit dem Namen, gefiltert auf seine
+  Endung, und schreibt die Datei dorthin, wo die Person gewählt hat.
+- **Der Medientyp** kommt aus dem Namen: `codes.txt` ist `text/plain`, `report.csv` ist `text/csv`,
+  und eine Art, die das SDK nicht kennt, sind Bytes. Gib `mimeType` nur an, um zu sagen, was der Name
+  nicht sagt.
+
+Die Antwort ist ein `FileSaveOutcome`, was das Ziel ehrlich weiß: `Saved`, wenn die Datei dort
+geschrieben wurde, wo die Person gewählt hat, `Cancelled`, wenn die Person das Fenster geschlossen hat,
+und `Offered` vom Browser, der einer Seite nichts darüber sagt, wohin ein Download ging oder ob die
+Person ihn behalten hat.
+
+Die Telefone speichern über ihre Export-Auswahl, die [#782](https://github.com/eQuantic/equantic-ui/issues/782) realisiert. Bis dahin registriert keine
+Telefon-Shell einen, also scheitert eine Komponente, die ihn verlangt, mit dem Satz, der die Fähigkeit
+nennt, und eine, die `IFileSaver?` nimmt, bekommt `null`. Ein Rendern auf dem Server hat keine Person,
+der es eine Datei anbieten könnte, also wirft ein Aufruf dort mit diesem Grund
+([Rendern auf dem Server](#rendern-auf-dem-server)).
+
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
 
 ### Eine Person nach einer Datei fragen
 
@@ -533,6 +589,7 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
+| `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 
@@ -550,7 +607,7 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) und
 [#1020](https://github.com/eQuantic/equantic-ui/issues/1020). `IFilePicker` auch nicht: Die
 Desktop-Shells realisieren es in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) und die Telefone in
-[#782](https://github.com/eQuantic/equantic-ui/issues/782).
+[#782](https://github.com/eQuantic/equantic-ui/issues/782). Und `IFileSaver` ist auf den Telefonen `null`, bis [#782](https://github.com/eQuantic/equantic-ui/issues/782) ihre Export-Auswahl realisiert.
 
 Der Browser ist [der nächste Abschnitt](#das-web).
 
@@ -719,7 +776,7 @@ die sie immer hatte.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = new BuildOwner();
+var owner = ComponentBoundary.Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -727,7 +784,7 @@ owner.EndFrame();
 Eine Fähigkeit, über dem, was schon gilt, bei Dispose zurückgestellt. Verschachtelung setzt sich
 zusammen. Die Sektion wird gemountet, wenn das Bild endet, das sie gebaut hat, also fragt ihr
 `OnMount` innerhalb des Bereichs nach der Uhr (*Seit 0.2.0-preview.64*: ein Test rief `NotifyMounted`
-selbst auf, das jetzt nur der Besitzer des Baums aufruft). Die Zeremonie, die es ersetzt, war ein von Hand geschriebener Resolver, der auf jede
+selbst auf, das jetzt nur der Besitzer des Baums aufruft). Der Besitzer kommt von `ComponentBoundary.Owner()` (*Seit 0.2.0-preview.68*), der ihm die Fehlergrenze übergibt, durch die jedes Ziel baut, sodass ein Build, der wirft, eingegrenzt und gemeldet wird wie in der App. Die Zeremonie, die es ersetzt, war ein von Hand geschriebener Resolver, der auf jede
 ANDERE Fähigkeit, nach der die Komponente fragen könnte, `null` antwortete und in einem `finally`
 rückgängig gemacht werden musste, das ein Test vergessen konnte.
 
@@ -755,6 +812,12 @@ den Fallback beim ersten Rendern des Clients.
 Offline-Banner in das Markup einbacken, das jeder Crawler und jedes erste Bild sieht, für Besucher,
 die gerade bewiesen haben, dass sie online sind, indem sie die Seite abgerufen haben. Es antwortet
 online.
+
+`IFileSaver` ist die Ausnahme in die andere Richtung: Sein abwesender Saver meldet `IsAvailable` als
+`false` und WIRFT, wenn er aufgerufen wird, mit dem Grund. Eine Auswahl, die nichts wählt, erscheint als
+„noch nichts gewählt", was stimmt; ein Speichern, das nichts täte, würde der Seite sagen, die Person
+habe eine Datei, die sie nie bekommen hat. Eine Seite, die einen nimmt, rendert trotzdem, da nur der
+Aufruf scheitert, und ein Aufruf gehört in einen Druck-Handler, der im Browser läuft.
 
 > Mit `TryAdd` registriert, eine Anwendung mit einer echten serverseitigen Antwort (ein Speicher,
 > der von der Sitzung des Nutzers gestützt wird) registriert also ihre eigene und gewinnt.

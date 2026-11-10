@@ -448,11 +448,12 @@ dotnet publish -c Release                  # una aplicación publicable; Native 
 
 ```text
 1. Editas Counter.cs
-2. el servidor, vigilando los .cs de la aplicación, ejecuta eqc otra vez y Counter.js se reescribe
-   en su sitio; mientras tanto dotnet watch aplica la misma edición al servidor en marcha
-3. el servidor empuja un evento en /_equantic/hmr, server-sent events con un latido y reconexión
-4. el navegador descarga el módulo nuevo y MONTA la página otra vez, con los campos que la página
-   tenía; el marcado viejo del servidor no se vuelve a hidratar
+2. dotnet watch aplica la edición al servidor en marcha, y el servidor, vigilando los .cs de la
+   aplicación, entrega el guardado al eqc que mantiene en marcha, y Counter.js se reescribe en su sitio
+3. cuando la edición está en el servidor, este empuja un evento en /_equantic/hmr, server-sent events
+   con un latido y reconexión, la única fuente de recargas de la página
+4. el navegador recarga una vez e HIDRATA el marcado del servidor, que tiene la edición, con el módulo
+   nuevo, y luego devuelve a la página los campos que tenía
 5. en Photon no hay paso 3: el runtime aplica la edición dentro del proceso en marcha,
    y el host redibuja en el siguiente frame
 ```

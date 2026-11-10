@@ -50,11 +50,34 @@ por peso. Si es demasiado estrecho, cada uno toma una línea propia **y crece ha
 lugar de quedarse en 440 con el resto de la línea vacío. Esa segunda parte es una pasada de verdad,
 no un efecto colateral del salto de línea: el sobrante va a los que crecen según su peso, de una
 línea que desborda se recupera espacio de los que se encogen ponderado por la base (como lo escala
-CSS), y nada baja del suelo de min-content.
+CSS). El ancho mínimo de un Flexible es cero, como lo hace el `min-width: 0` de la web, así que uno que
+se encoge pasa de lo que su hijo necesita y el hijo lo desborda, en la web y en Photon.
 
-Una base de `0`, la opción por defecto, es el comportamiento histórico: el hijo no aporta nada
-propio y se dimensiona puramente por su peso. `shrink: 0` se niega a devolver espacio, así que una
+Una base de `0`, la opción por defecto, es ninguna base: un hijo con peso no aporta nada propio y se
+dimensiona puramente por su peso, el comportamiento histórico. `shrink: 0` se niega a devolver espacio, así que una
 línea que no cabe envuelve en vez de apretarse.
+
+#### Un peso cero no se lleva parte alguna
+
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="A flex weight is zero or more" src="src/eQuantic.UI.Primitives" -->
+
+`flex: 0` es un peso como cualquier otro, y no se lleva parte alguna del sobrante: el hijo conserva su
+base, o su propio tamaño cuando no tiene una. Es el `flex: 0` de Flutter y el `flex-grow: 0` de CSS,
+en la web y en Photon por igual. Una imagen que empieza en 540 y nunca crece queda junto a un texto
+que se lleva el resto:
+
+```csharp
+var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
+story.Add(Flexible(Picture(), flex: 0, basis: 540));
+story.Add(Flexible(Story(), flex: 1, basis: 380));
+```
+
+Hasta la 0.2.0-preview.60 el constructor elevaba un cero a 1 sin avisar, así que la imagen crecía y
+apretaba el texto de al lado. Un peso, una base o un shrink negativos ahora se rechazan donde se
+escriben, con una `ArgumentOutOfRangeException`, en lugar de ajustarse a un número que nadie escribió.
+
+Un `Spacer` no tiene hijo cuyo tamaño conservar, así que su peso es 1 o más, como el de Flutter:
+`Spacer(0)` se rechaza igual, donde antes se elevaba a 1, y un hueco rígido es `Gap(dp)`.
 
 ## Cómo llega la misma clase a los dos destinos
 

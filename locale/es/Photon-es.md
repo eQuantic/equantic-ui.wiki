@@ -178,7 +178,7 @@ Una caja cuya altura está DECIDIDA (fija, llenada o acotada) se la entrega a su
 destinos. Esta es la regla que retiró la familia recurrente de «barra de herramientas pegada arriba de
 su barra de altura fija», donde toda Row dentro de un Box de 64dp necesitaba un `Height = Fill` manual
 para llegar al fondo de su propia barra.
-- **flex-shrink con un suelo de min-content**: una línea que no cabe encoge sus elementos en vez de desbordar, y nunca por debajo del min-content de cada elemento (la palabra más larga de un texto, la suma de los hijos de una fila). El suelo importa doblemente porque el recorte guarda los píxeles Y el puntero: una región de presión recortada no se puede presionar.
+- **flex-shrink con un suelo de min-content**: una línea que no cabe encoge sus elementos en vez de desbordar, y nunca por debajo del min-content de cada elemento (la palabra más larga de un texto, la suma de los hijos de una fila), salvo un `Flexible`, cuyo mínimo es cero como lo hace el `min-width: 0` de la web (`min-height: 0` en una columna): devuelve espacio más allá del min-content de su hijo, y un hijo de tamaño fijo lo desborda. En una columna de una sola línea, una caja o un contenedor flex que llena la columna sin altura fija, y un scroller o una table viewport sin altura fija, se encogen hasta el mínimo que la web escribe para ellos, y cualquier otro elemento conserva la altura de su min-content, así que un texto nunca se corta. El suelo importa doblemente porque el recorte guarda los píxeles Y el puntero: una región de presión recortada no se puede presionar.
 - **Reflujo por Min/Max**: cuando una cota cambia la extensión de una caja, su hijo vuelve a medirse contra el tamaño final.
 
 ## Los shells: Photon en una ventana de verdad

@@ -187,6 +187,40 @@ paint interpolates between a pair; multi-stop is its own slice), and `gradientTr
 `spreadMethod` and a radial's focal point are dropped. A paint server the reader does not
 understand still paints NOTHING, which is what every paint server did before this.
 
+### Shapes that are inputs
+
+*Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool IsInput => OnPressed" src="src/eQuantic.UI.Primitives" -->
+
+A shape can be an input as well as paint: a concelho on a map, a seat on a plan. Give a `VectorShape`
+an `OnPressed` and it is pressed where its path is painted, by its own fill rule, never across its
+bounding box, so a press near a border goes to the region the finger is in. Tab reaches each input
+shape in the drawing's order, Enter and Space press it, and the keyboard's focus strokes its outline
+in the theme's focus colour. It is announced as a button named by its `Label`, with `Selected` as its
+state, and the drawing that holds it is a group a reader can walk into, labelled or not.
+
+```csharp
+var shapes = concelhos.Select(concelho => new VectorShape(concelho.Path, VectorPaint.Solid(concelho.Fill))
+{
+    Label = concelho.Name,
+    OnPressed = () => Choose(concelho.Id),
+    Selected = concelho.Id == chosen,
+    Hover = new StyleDiff { Background = theme.SurfaceSubtle },
+}).ToList();
+
+column.Add(new Drawing(new VectorDrawing(0, 0, 300, 200, shapes), SizeValue.Fill, label: "Porto district"));
+```
+
+`Hover` lays a `StyleDiff` over the shape's paint while the pointer is over it, through the members a
+path has: `Background` is its fill, `BorderColor` and `BorderWidth` its stroke, and `Opacity` its
+opacity. A diff that sets anything else (an elevation, a gradient, a blur, a transform, shadows) is
+refused when the shape is built, since a path has nowhere to draw it. `Selected` is what a reader
+hears; what the eye sees is the fill you give the picked shape.
+
+On the web each input shape is a `path` with a button's role, a tab stop and pointer events taken
+inside its fill. On Photon the host tests the press against the path and gives each shape an identity
+of its own, so the press, the focus, a reader's activation and the semantics name the same region.
+The dashboard sample shows one at `/map`.
+
 ## How an icon reaches the screen
 
 An icon is a VALUE, not a service. `Icons.Heart` is an `IconGlyph` — a name, a path, and whether it

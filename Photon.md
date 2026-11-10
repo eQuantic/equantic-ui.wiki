@@ -174,7 +174,7 @@ A box whose height is DECIDED (fixed, filled or clamped) hands it to its single 
 targets. This is the rule that retired the recurring "toolbar glued to the top of its
 fixed-height bar" family, where every Row inside a 64dp Box needed a manual `Height = Fill` to
 reach the bottom of its own bar.
-- **flex-shrink with a min-content floor**: a line that does not fit shrinks its items instead of overflowing, and never below each item's min-content (the longest word of a text, the sum of a row's children). The floor matters doubly because the clip guards pixels AND pointer: a clipped press region cannot be pressed.
+- **flex-shrink with a min-content floor**: a line that does not fit shrinks its items instead of overflowing, and never below each item's min-content (the longest word of a text, the sum of a row's children), except a `Flexible`, whose minimum is zero as the web's `min-width: 0` (`min-height: 0` in a column) makes it: it gives space back past its child's min-content, and a child with a fixed size overflows it. In a single-line column, a box or a flex container that fills the column with no fixed height, and a scroller or a table viewport whose height is not fixed, shrink as far as the minimum the web writes for them, and any other item keeps its min-content height, so text is never cut. The floor matters doubly because the clip guards pixels AND pointer: a clipped press region cannot be pressed.
 - **Min/Max reflow**: when a clamp changes a box's extent, its child re-measures against the final size.
 
 ## The shells: Photon in a real window

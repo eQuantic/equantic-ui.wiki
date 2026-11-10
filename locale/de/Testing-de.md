@@ -186,15 +186,75 @@ aus den Barrierefreiheitsattributen darin gelesen, so wie der Screenreader des B
 Was die Seite verbirgt, wird nicht angesagt: ein als verborgen markierter Teilbaum und der Arm eines
 `AdaptiveNode`, den die Breite des Viewports nicht zeigt.
 
+## Was Photon anordnet
+
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="class PhotonTester" src="src/eQuantic.UI.Native.Testing" -->
+
+Wenn deine App auch über Photon ausgeliefert wird, beantwortet `eQuantic.UI.Native.Testing` die andere
+Frage, die eine Komponente zweimal beantwortet: wo jeder Knoten landet und wie sein Text umbricht, so wie
+eine native Shell ihn anordnet, ohne Fenster und ohne GPU. Es ist ein eigenes Paket, damit das
+Testprojekt einer reinen Web-App die native Engine nie wiederherstellt.
+
+```bash
+dotnet add MyApp.Tests package eQuantic.UI.Native.Testing
+```
+
+Das Paket ist experimentell, wie [die native Spur](Photon-de#die-native-spur-ist-in-10-experimentell)
+es ist, also sagt das Testprojekt in seiner eigenen Projektdatei, dass es das Paket nutzen will:
+
+```xml
+<NoWarn>$(NoWarn);EQX0001</NoWarn>
+```
+
+Dieselbe Karte, gemessen in der Breite eines Desktops und in der eines Telefons:
+
+```csharp
+[Theory]
+[InlineData(1280f, 1)]
+[InlineData(360f, 2)]
+public void ACardOnPhoton(float width, int lines)
+{
+    using var tester = new PhotonTester(width: width, height: 640);
+
+    tester.Pump(new ProfileCard("Ana Lima", "Principal Engineer, Platform Reliability and Developer Experience"));
+
+    var role = tester.Find("Principal Engineer, Platform Reliability and Developer Experience");
+    Assert.Equal(lines, role.Text!.Lines.Count);
+    Assert.True(role.Bounds.Right <= tester.Root.Bounds.Right);
+}
+```
+
+`Find` nimmt den Namen, den ein Screenreader ansagt, denselben, unter dem `ComponentTester` das
+Steuerelement im Web findet, und antwortet mit einem `MeasuredNode`: dem angeordneten Knoten, seinen
+`Bounds` in dp von der oberen linken Ecke des Viewports aus, den `Lines` seines `Text`, wenn er Text ist,
+und seinen `Children`. `Root` ist die ganze Seite und `Layers` jeder offene Dialog, jedes Menü und jedes
+Blatt. Eine Messung, die du behältst, bleibt nach dem nächsten `Pump()` das, was ihr Frame gemessen hat.
+
+Ein `PhotonTester` nimmt das Theme, die Kultur, `width` und `height` in dp, die Dichte, den Modus des
+Themes und die Textskalierung, jedes optional. Text wird mit den Ersatzmetriken der Engine selbst
+gemessen und als ein Balken pro Zeile gezeichnet, so wie Flutters Tests jedes Glyph als Kasten zeichnen,
+also ist ein Kasten, den du auf einem Mac festhältst, der Kasten, den die CI unter Linux misst.
+`ReadPixelsSrgb()` malt den Frame auf der CPU, über das Referenz-Backend, an dem die Goldens des SDK
+selbst gemessen werden.
+
+Photon hat einen UI-Thread pro Prozess, wie eine App, also führe die Tests, die darauf messen,
+einzeln aus. In xUnit ist das eine Zeile im Testprojekt:
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+Ein Tester, der von einem zweiten Thread gepumpt wird, während ein anderer eingehängt ist, schlägt fehl
+und sagt, warum.
+
 ## Noch nicht
 
-- Was Photon anordnet, die Box eines Knotens und die Zeilen eines Textes, kommt in einem späteren
-  Abschnitt desselben Pakets.
 - Arbeit, die eine Komponente in `OnMount` beginnt und nach einem `await` beendet, setzt ihren Zustand
   auf dem Thread, auf dem das `await` fortsetzt. Die Serverdaten einer Seite kommen über
   `PumpPageAsync`, das der Tester zu Ende führt.
 - Der Tester navigiert nicht: Einem Link ohne eigenen Tipp-Handler folgt der Browser, also schlägt
   `Tap` darauf fehl und sagt, dass nichts den Tipp behandelt.
 
-Die Beispiele auf dieser Seite sind die Tests in `tests/eQuantic.UI.Testing.Tests/DocumentedShapesTests.cs`,
-die bei jedem Build laufen: Die Seite ist von ihnen kopiert.
+Die Beispiele auf dieser Seite sind die Tests in `tests/eQuantic.UI.Testing.Tests/DocumentedShapesTests.cs`
+und `tests/eQuantic.UI.Native.Testing.Tests/DocumentedMeasurementTests.cs`, die bei jedem Build laufen:
+Die Seite ist von ihnen kopiert.

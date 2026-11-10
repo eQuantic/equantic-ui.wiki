@@ -127,7 +127,7 @@ Each component ships with web realizer pins, native goldens (light+dark), pinned
 
 ## A link inside a sentence
 
-*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Destination { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextRun.Destination`, because a link in the middle of a paragraph has nowhere else to live:
 

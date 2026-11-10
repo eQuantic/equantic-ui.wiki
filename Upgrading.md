@@ -32,6 +32,7 @@ the current culture in .NET, and the browser has no such search: they ran ordina
 method group of one of them fails the same way. A char's search and `Contains` are ordinal in .NET and
 stay as they are, and code that stays on the server is not touched.
 
+<<<<<<< HEAD
 ### A head tag is an `HtmlTag`
 
 ```csharp
@@ -46,6 +47,32 @@ cannot stamp: `AddHeadTag(string)` is gone, and `HtmlShellOptions.HeadTags` is a
 favicon needs no head tag at all: declare the app's icon once, as an `IAppIcon`, and the SDK writes every
 favicon link (#1240). An `IAsset` of your own renders with `Render(string? nonce)`, and writes the nonce
 on a script or a style.
+=======
+### A Server Action is authorized as its page is, and called by its full name
+
+```csharp
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]   // now guards the actions too
+public sealed class OrdersPage : StatefulComponent { [ServerAction] public Task Export() … }
+```
+
+An action is decided by the rule a page is: ASP.NET Core's `[Authorize]` and `[AllowAnonymous]` count
+beside the SDK's, the policy's schemes are authenticated, and an action that names no requirement is
+under the app's `FallbackPolicy`. An app that sets one now protects every action it does not open with
+`[AllowAnonymous]`: mark the actions a signed-out visitor calls (a sign-in, a passkey ceremony). A
+component drawn inside a protected page carries the page's `[Authorize]` itself. A refusal answers
+only "Access denied.", and the roles it failed stay in the server's log.
+
+On the wire, an action's id is its component's full name (`MyApp.Pages.Orders/Export`, it was
+`Orders/Export`) and the body must be JSON. An app rebuilt on this SDK meets neither, since the
+compiler and the server move together; a caller written by hand (a test, a script, a route matched in an
+end-to-end test) names the full id and sends `Content-Type: application/json`. Two actions under one id
+now stop the app at start, naming both: give one its own `[ServerAction(Name = "...")]`.
+
+For whoever replaced the authorization service: `ServerActionAuthorizationService` takes only its
+logger, and `ServerActionAuthorizationResult.PolicyFailed` and `RolesFailed` are gone (`Forbidden(reason)`
+stands for both). An action's file is a parameter of its own: an `UploadedFile` inside another value is
+refused.
+>>>>>>> origin/master
 
 ---
 

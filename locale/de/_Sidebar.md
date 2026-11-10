@@ -60,4 +60,5 @@
 **🚀 Entwicklung**
 
 - [Visueller Editor](VisualEditor-de) · [Debugging](Debug-de) · [Roadmap](Roadmap-de)
+- [Komponententests](Testing-de)
 - [Upgrade](Upgrading-de)

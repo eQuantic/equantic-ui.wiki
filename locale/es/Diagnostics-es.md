@@ -125,6 +125,12 @@ elegir por ti, eqc pregunta.
 de la petición en C# y en la invariante en el navegador; desde 0.2.0-preview.66 el navegador lee ahí la
 cultura de la página, como .NET lee la actual.
 
+## EQ2115: la Content-Security-Policy
+
+| Código | Significado | Qué hacer |
+|---|---|---|
+| `EQ2115` | Un handler inline del escape hatch en una app que activó la Content-Security-Policy: `HtmlElement.OnClientClick` u `OnLoad`, o una clave de `DynamicElement.CustomAttributes` que empieza por `on`. Escriben JavaScript como texto en un `onclick` o un `onload`, y una política estricta rechaza todo handler inline en el navegador, dondequiera que se haya escrito el markup. Se lee en cada fuente del build, incluidos los proyectos que la app referencia. | Maneje el evento en C#: un `OnClick`, o una entrada de `CustomEvents`, que el runtime adjunta como listener. |
+
 ## EQ3001–EQ3007: el generador de apps Photon
 
 | Código | Significado |

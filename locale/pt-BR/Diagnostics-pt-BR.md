@@ -124,6 +124,12 @@ O `EQ2110` não é mais emitido. Ele avisava que um número lido de texto sem cu
 da request no C# e na invariante no browser; desde a 0.2.0-preview.66 o browser lê ali a cultura da
 página, como o .NET lê a atual.
 
+## EQ2115 — a Content-Security-Policy
+
+| Código | Significado | O que fazer |
+|---|---|---|
+| `EQ2115` | Um handler inline do escape hatch num app que ligou a Content-Security-Policy: `HtmlElement.OnClientClick` ou `OnLoad`, ou uma chave de `DynamicElement.CustomAttributes` que começa com `on`. Eles escrevem JavaScript como texto num `onclick` ou num `onload`, e uma política estrita recusa todo handler inline no browser, onde quer que o markup tenha sido escrito. Lido em todo fonte do build, inclusive os projetos que o app referencia. | Trate o evento em C#: um `OnClick`, ou uma entrada de `CustomEvents`, que o runtime anexa como listener. |
+
 ## EQ3001–EQ3007 — o gerador de app Photon
 
 | Código | Significado |

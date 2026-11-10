@@ -15,8 +15,14 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.68
 
-**What got simpler.** A string search that would answer one way on the server and another in the
-browser no longer builds in silence: the build names the call and says what to write.
+**What got simpler.** This release carries two security fixes, and every app on an earlier preview
+should take it: the server's HTML shell writes each value it inserts once
+([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
+and a Server Action is authorized by the rule its page is
+([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
+An app declares its icon once and the SDK writes every favicon, the tab's `favicon.ico` included; a
+component is tested without a browser through `eQuantic.UI.Testing`; and a string search that would
+answer one way on the server and another in the browser no longer builds in silence.
 
 ### A string search says its comparison
 
@@ -32,6 +38,45 @@ the current culture in .NET, and the browser has no such search: they ran ordina
 method group of one of them fails the same way. A char's search and `Contains` are ordinal in .NET and
 stay as they are, and code that stays on the server is not touched.
 
+### An app's icon is told what it is drawn for
+
+```csharp
+public VisualNode Build(ComponentContext context, AppIconUse use) =>
+    Drawing(use == AppIconUse.Small ? Vectors.Mark : Vectors.Launcher, SizeValue.Fill, label: "Acme");
+```
+
+`IAppIcon.Build` takes the `AppIconUse` it is drawn for: `Launcher`, for the home screen and the stores,
+and `Small`, for the browser's tab, drawn on a transparent backdrop. An icon with one artwork ignores
+the argument. The web build now writes `favicon.ico` (16, 32 and 48) beside the touch icon and the
+manifest, the server answers `/favicon.ico` from it, and every page links it: an app that wrote its
+favicon link with `AddHeadTag` drops that line. An app's own `wwwroot/favicon.ico` still wins.
+
+### A pressed fill is the box's own `Pressed` diff
+
+```csharp
+Pressable(box, onPressed, pressedBackground: theme.Surface);   // before
+Pressable(box, onPressed);   // now, where box's BoxStyle says Pressed = new StyleDiff { Background = theme.Surface }
+```
+
+`Pressable.PressedBackground` and the factory's `pressedBackground:` are gone: a pressed fill is said
+once, on the box the control draws, as its style's `Pressed` diff, and `PressedBackground = x` moves the
+same way. A control's press and focus now stop at a control nested in it, on both targets: pressing a
+row no longer fills the buttons inside it, and on the web a pressed button no longer presses its row.
+
+### An element tree's owner is made by the boundary that builds its components
+
+```csharp
+var owner = new BuildOwner();                    // no longer compiles
+var owner = ComponentBoundary.Owner();           // a live owner, as a host or a test keeps one
+var once  = ComponentBoundary.StructuralOwner(); // was BuildOwner.Structural()
+```
+
+The element engine now runs in the browser too, so it is handed how a component builds instead of naming
+the server's boundary: `BuildOwner` takes that delegate, and `ComponentBoundary.Owner()` and
+`ComponentBoundary.StructuralOwner()` hand back an owner already wired to it. Only code that drives an
+element tree by hand meets this, a custom host or a test. A component test written with
+`eQuantic.UI.Testing` creates its owner itself and changes nothing.
+
 ### A head tag is an `HtmlTag`
 
 ```csharp
@@ -46,6 +91,15 @@ cannot stamp: `AddHeadTag(string)` is gone, and `HtmlShellOptions.HeadTags` is a
 favicon needs no head tag at all: declare the app's icon once, as an `IAppIcon`, and the SDK writes every
 favicon link (#1240). An `IAsset` of your own renders with `Render(string? nonce)`, and writes the nonce
 on a script or a style.
+
+### A link writes an href only for a scheme it may carry
+
+A `Link`, a `TextRun` and a Markdown link now write their destination only when it has no scheme (a path,
+a query, a fragment, a protocol-relative address) or its scheme is `http`, `https`, `mailto` or `tel`.
+Any other, `javascript:` and `data:` among them, writes the anchor with no `href`, on the server and in
+the browser alike, and the scheme is read as a browser's URL parser reads it, case and ignored characters
+folded away. For whoever called the web realizer's helper: `RenderContext.ResolveDestination` answers
+`string?`, null for a destination no href carries, where it answered the destination unchanged.
 
 ### A Server Action is authorized as its page is, and called by its full name
 
@@ -78,7 +132,9 @@ refused.
 request's `q` is rounded to the nearest, and `DefaultQuality` must be one of them, or the app stops at
 start. An app that set `DefaultQuality = 80` adds it: `opts.Qualities = [50, 80, 100]`. The cache keeps one
 copy per file whatever the url's spelling, and at most `MaxCacheSize` (512 MiB) on disk, the oldest going
-first. Copies cached before are made again once.
+first. Copies cached before are made again once. For whoever calls `ImageCache` itself: the first
+parameter of `GetAsync`, `GetOrCreateAsync` and `SetAsync` is `source`, not `url`, so a named argument
+`url:` becomes `source:`.
 
 ### An upload's type is the server's, and the uploads a server keeps are bounded
 

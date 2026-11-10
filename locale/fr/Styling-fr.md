@@ -405,6 +405,10 @@ public abstract class HtmlElement : IComponent {
 }
 ```
 
+Une chaîne dans un `HtmlStyle` est écrite telle qu'elle est venue. La seule chose que le serveur change est
+un `</` dans un élément style, qu'il écrit `\3c /`, pour qu'une valeur ne termine jamais l'élément où
+elle est écrite. Le CSS le lit comme les deux mêmes caractères dans une chaîne ou un `url()`.
+
 Ce contrat signifie que la couche web **n'impose aucun framework CSS**, elle rend des attributs HTML.
 `DynamicElement` va plus loin et rend n'importe quelle balise avec n'importe quels attributs. Les
 classes CSS ordinaires de n'importe quelle feuille de styles fonctionnent nativement :

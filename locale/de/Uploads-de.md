@@ -112,7 +112,11 @@ es.
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5
+      "MaxUnfinished": 5,
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
     }
   }
 }
@@ -127,6 +131,23 @@ Ein Upload gehört dem, der ihn begonnen hat: der angemeldeten Person oder dem B
 HttpOnly-Cookie (`eq-uploads`). Niemand sonst setzt ihn fort, liest seinen Offset, löscht ihn oder
 erhält ihn in einer Action. Eine Seite einer anderen Website wird abgelehnt, nach derselben Regel und
 demselben `EQuantic:ServerActions:AllowedOrigins` wie die Server Actions.
+
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+Was der Server aufbewahrt, ist begrenzt, für jede Person und für alle zusammen, und ein fertiger Upload
+zählt bis zu seinem Ablauf: `MaxUploadsPerOwner` (100) und `MaxBytesPerOwner` (1 GiB) für eine Person,
+`MaxTotalUploads` (10.000) und `MaxTotalBytes` (10 GiB) für den ganzen Speicher. Ein Browser, der kein
+Cookie sendet, ist jedes Mal eine neue Person, daher halten nur die Grenzen des Speichers ein Skript an,
+das nie eines behält. Ein Upload über einer Grenze an Uploads wird mit 429 abgelehnt, über einer Grenze an
+Bytes mit 413, jeweils mit der Grenze genannt.
+
+Der Server sagt, was jede Datei ist: ihr Typ ist der, den ihre Endung nennt, wie die statischen Dateien
+von ASP.NET Core ihn lesen, nie der, den das Gerät gesendet hat, und ihr Name behält keinen Ordner, kein
+Steuerzeichen, kein Zeichen, das ein Dateisystem ablehnt, keinen der Namen, die Windows für seine Geräte
+reserviert, und ist nie `.` oder `..`. Ein `Folder` unter dem Web-Root hält die App beim Start an, da die
+statischen Dateien jeden Upload ausliefern würden. Das Cookie `eq-uploads` ist `Secure`, außer bei
+einfachem HTTP an die Maschine selbst oder in Development, sodass eine App hinter einem Proxy, der TLS beendet, es ohne
+weitergeleitete Header richtig schreibt.
 
 ## Eigenes zeichnen
 

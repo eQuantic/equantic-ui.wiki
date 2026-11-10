@@ -713,7 +713,7 @@ sens qu'il a toujours eu.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = new BuildOwner();
+var owner = ComponentBoundary.Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -721,7 +721,7 @@ owner.EndFrame();
 Une capacité, par-dessus ce qui est déjà en vigueur, remise en place à la libération. L'imbrication
 se compose. La section se monte quand l'image qui l'a construite se termine, donc son `OnMount` demande
 l'horloge dans la portée (*Depuis 0.2.0-preview.64* : un test appelait lui-même `NotifyMounted`, que
-seul le propriétaire de l'arbre appelle désormais). La cérémonie que cela remplace était un résolveur écrit à la main, qui répondait `null`
+seul le propriétaire de l'arbre appelle désormais). Le propriétaire vient de `ComponentBoundary.Owner()` (*Depuis 0.2.0-preview.68*), qui lui confie la frontière d'erreurs par laquelle chaque cible construit, si bien qu'un build qui lève est contenu et signalé comme dans l'application. La cérémonie que cela remplace était un résolveur écrit à la main, qui répondait `null`
 à toute AUTRE capacité que le composant pouvait demander et devait être défait dans un `finally`
 qu'un test pouvait oublier.
 

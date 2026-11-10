@@ -679,7 +679,7 @@ Um arquivo com nullable desligado não dá sinal nenhum, e mantém o significado
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = new BuildOwner();
+var owner = ComponentBoundary.Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -687,7 +687,7 @@ owner.EndFrame();
 Uma capability, sobre o que já estiver em vigor, devolvida no dispose. Aninhar compõe. A seção
 monta quando o frame que a construiu termina, então o `OnMount` dela pede o relógio dentro do escopo
 (*Desde 0.2.0-preview.64*: um teste chamava o `NotifyMounted` ele mesmo, que agora só o dono da árvore
-chama). A cerimônia que ela substitui era um resolver escrito à mão, que respondia `null` a toda OUTRA capability que o
+chama). O dono vem de `ComponentBoundary.Owner()` (*Desde 0.2.0-preview.68*), que lhe entrega a fronteira de erro pela qual todo alvo constrói, então um build que lança é contido e reportado como no app. A cerimônia que ela substitui era um resolver escrito à mão, que respondia `null` a toda OUTRA capability que o
 componente pudesse pedir e precisava ser desfeito num `finally` que um teste podia esquecer.
 
 ## Renderizando no servidor

@@ -65,6 +65,21 @@ app para na partida. Um app que definiu `DefaultQuality = 80` a acrescenta: `opt
 O cache guarda uma cópia por arquivo, seja qual for a grafia da url, e no máximo `MaxCacheSize` (512 MiB)
 em disco, saindo primeiro as mais antigas. As cópias de antes são refeitas uma vez.
 
+### O tipo de um upload é o do servidor, e os uploads que um servidor guarda têm limite
+
+`UploadedFile.MimeType` é o tipo que a extensão do arquivo nomeia, como os arquivos estáticos do ASP.NET
+Core o leem (`application/octet-stream` para uma que ele não conhece), onde era o que o dispositivo
+mandava: um app que decidia pela palavra do dispositivo lê agora a do servidor. `Name` perde os caracteres
+de controle e os caracteres que um sistema de arquivos recusa, e um nome que o Windows reserva para um
+dispositivo ganha um `_` na frente.
+
+Os uploads que um servidor guarda têm limite, e um terminado conta até a sua validade: 100 e 1 GiB por
+pessoa, 10.000 e 10 GiB para a área inteira, lidos de `EQuantic:Uploads` (`MaxUploadsPerOwner`,
+`MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). Um app que recebe mais os aumenta lá. Uma
+`Folder` dentro do web root agora para o app na partida: mova-a para fora. O mesmo vale para uma política
+que aceita arquivos maiores que um limite de bytes, que recusaria todo upload: aumente o limite, ou diminua
+a política.
+
 ---
 
 ## Para 0.2.0-preview.67

@@ -718,13 +718,18 @@ web assets depende de él (ver el orden de ejecución de arriba).
 
 El runtime es UN archivo: el `BundleRuntime` del Server entrega a bun un único `--outfile`, y una
 página lo alcanza como un solo módulo desnudo, `@equantic/runtime`, que el import map del shell apunta
-a `/_equantic/runtime.js`.
+a `/_equantic/runtime.js`. Un segundo bundle, `runtime.dev.js`, es el mismo runtime con el bucle de
+desarrollo (la superposición de errores y la captura de los campos de una página alrededor de un hot
+reload), escrito desde `boot.dev.ts` por el mismo target; el import map del servidor lo nombra en su
+lugar en Development y con hot reload, así que una página de producción no carga ni un byte del bucle de
+desarrollo. Es un bundle entero y no un chunk, porque el bucle lee las propias clases del runtime, y una
+segunda copia de ellas respondería `instanceof` falso.
 
 **¿Por qué un solo bundle?**
 
 - **Despliegue simplificado**: solo un archivo que copiar (runtime.js)
 - **Sin gestión de chunks**: ninguna parte del runtime se parte en un archivo propio que una página tendría que encontrar
-- **Distribución fiable**: garantía de que todas las funciones del runtime (logger, superposición de errores) están incluidas
+- **Distribución fiable**: toda función del runtime que una página ejecuta está en el único archivo que carga, el bucle de desarrollo en el de desarrollo
 - **Tamaño**: un presupuesto, no un número citado aquí. `ServedRuntimeBudgetTests` comprime con gzip los bytes que el Server incrusta (`CompressionLevel.SmallestSize`) y los compara con el registro en `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: un crecimiento de más del 1 % falla, y también un encogimiento de más del 5 %, que fija una ganancia. `EQ_UPDATE_RUNTIME_BUDGET=1` escribe el registro, y el commit que lo hace dice qué lo movió
 
 Los módulos de página son el caso opuesto. eqc ejecuta bun con `--splitting`, así que lo que dos o más

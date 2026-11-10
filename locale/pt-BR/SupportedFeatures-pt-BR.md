@@ -149,7 +149,10 @@ seletor de resultado, e uma média de longs lançava um `TypeError` (*Desde 0.2.
 
 ## 📦 Tipos .NET (BCL)
 
-Mapeamos os tipos .NET comuns para os equivalentes em JavaScript.
+Mapeamos os tipos .NET comuns para os equivalentes em JavaScript. Um membro que nada mapeia falha o
+build com EQ2004, que o nomeia, seja chamado ou lido: uma propriedade ou um campo como
+`CultureInfo.CurrentCulture.Name`, `Environment.NewLine` ou o `Capacity` de uma lista saía como um nome
+que nada define e lia undefined no navegador (*Desde 0.2.0-preview.64*).
 
 ### Primitivos
 
@@ -279,7 +282,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 | ------------------------------------- | ------------------------------- | :----: |
 | **eQuantic.UI.Charts**                | Gráficos escritos uma vez, desenhados por todos os realizers. |   ✅   |
 | **eQuantic.UI.Lottie**                | Animações de alta performance.  |   ✅   |
-| **eQuantic.UI.Image**                 | Otimizada (Lazy/Blur/Priority). |   ✅   |
+| **eQuantic.UI.Images**                | Um endpoint no servidor que redimensiona, recodifica e guarda imagens em cache sob demanda, e um gerador de placeholders desfocados. Nenhum dos dois está ligado ao nó `Image`: veja [Image](Image-pt-BR). |   ✅   |
 
 ---
 
@@ -302,7 +305,8 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 
 2.  **Reflexão**:
     - ❌ `System.Reflection` é largamente sem suporte.
-    - ✅ `typeof(T).Name` e `nameof(...)` são constantes suportadas.
+    - ✅ `nameof(...)` é uma constante suportada. `typeof(T).Name`, como qualquer propriedade de um
+      `Type`, falha o build com EQ2004 (*Desde 0.2.0-preview.64*, onde lia undefined): escreva `nameof(T)`.
 
 3.  **Sistema de arquivos**:
     - ❌ `System.IO` (`File`, `Directory`) em código que atravessa para o browser, os membros de um componente numa página com estado ou sem estado e cada classe que uma página alcança, é um **erro de build** (EQ2112): o browser não tem sistema de arquivos para oferecer.
@@ -315,6 +319,7 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       um **`float`** é arredondado para precisão simples em todo lugar onde é produzido, exatamente como
       o RyuJIT arredonda, a atribuição composta e o incremento de um alvo `float?` incluídos (*Desde 0.2.0-preview.58*), e o
       **`Math.Round`** é o do .NET: meio exato, todo modo de `MidpointRounding`.
+    - ✅ `long`, `ulong`, `nint` e `nuint` são BigInts: um inteiro nativo tem 64 bits em todo alvo que o SDK atende, venha o valor de onde vier, de um `int` inclusive (*Desde 0.2.0-preview.66*). Uma conversão implícita é aplicada inteira: um operador definido pelo usuário com a conversão padrão ao lado (`long l = new Count(5)` sobre um operador para `int`), e uma tupla para uma tupla de outros tipos de elemento, cada elemento convertido como o C# converte (*Desde 0.2.0-preview.66*). Um array dimensionado por um `long` ou por um inteiro nativo tem esse número de elementos, e os membros matemáticos e de bits de `ulong` e `nuint` (`Math.Max`, `PopCount`, `IsPow2`, `DivRem`) respondem como os do .NET (*Desde 0.2.0-preview.66*).
     - ✅ **`decimal` é exato de ponta a ponta**: compilado para o tipo compatível `Decimal` do runtime
       (mantissa BigInt + escala), então `0.1m + 0.2m == 0.3m` é `true`. Decimais também atravessam o fio como
       **strings JSON** (`EqJson`) e são **hidratados de volta em `Decimal`** no cliente (o padrão `Decimal` do
@@ -329,6 +334,12 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
       .NET 10 os compara: um espaço digitado lê um não separável (os milhares de fr-FR), e um hífen lê o
       menos de sv-SE, U+2212. *Desde 0.2.0-preview.66*. Um `double` ou um `float` convertido em decimal guarda os 15 ou 7 dígitos
       significativos do .NET: `(decimal)(0.1 + 0.2)` é `0.3`. *Desde 0.2.0-preview.58*.
+      A sua aritmética é a do .NET, escala incluída: além de 96 bits ou 28 casas, uma soma, uma
+      diferença ou um produto arredonda a metade para o par nas casas que cabem, ou lança o
+      `OverflowException` do .NET, então `decimal.MaxValue + decimal.MaxValue` e um `Sum` deles
+      lançam como no servidor; um quociente guarda os 28 ou 29 dígitos que um decimal guarda, um
+      exato a sua escala (`4.00m / 2m` é `2.00`); e um resto menor que o divisor é o dividendo como
+      ele é (*Desde 0.2.0-preview.64*, [#764](https://github.com/eQuantic/equantic-ui/issues/764)).
     - ✅ **Uma constante é o seu valor no seu tipo C#**: `decimal.MaxValue`, `MinValue`, `Zero`, `One`
       e `MinusOne` são decimais exatos, escritos `decimal` ou `Decimal`, e uma constante `long` como
       `TimeSpan.TicksPerSecond` é um BigInt, então encontra qualquer outro long. Um literal decimal é

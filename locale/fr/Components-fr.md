@@ -686,6 +686,12 @@ Stack(children: [
 > Un enfant positionné ne participe toujours pas à la taille du CONTENU du stack, sinon une pastille
 > de coin ferait grandir la dalle sur laquelle elle se pose.
 
+Un enfant positionné qui REMPLIT occupe le stack entre ses ancres, même quand le stack se mesure à son
+contenu : le flux donne d'abord sa taille au stack, puis `Positioned(action, top: 0, bottom: 0, end: 0)`
+autour d'une boîte de hauteur `Fill` est exactement aussi haut que la ligne à côté. C'est ainsi que
+l'action d'un `SwipeableRow` est aussi haute que sa ligne sur toutes les cibles, comme la boîte absolue
+du web et l'enfant positionné de Flutter.
+
 ### Placé par fraction, décalé par sa propre taille
 
 *Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->

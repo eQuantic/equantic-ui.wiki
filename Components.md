@@ -636,6 +636,12 @@ Stack(children: [
 > A positioned child still takes no part in the stack's CONTENT size, or a corner badge
 > would grow the slab it sits on.
 
+A positioned child that FILLS spans the stack between its anchors, also when the stack sizes from
+its content: the flow sizes the stack first, and then `Positioned(action, top: 0, bottom: 0, end: 0)`
+around a box whose height is `Fill` is exactly as tall as the row beside it. That is how a
+`SwipeableRow`'s action stands as tall as its row on every target, as the web's absolute box and
+Flutter's positioned child do.
+
 ### Placed by fraction, shifted by its own size
 
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->

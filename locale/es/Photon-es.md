@@ -640,6 +640,14 @@ evento de entrada adjunto. Hace exactamente dos cosas:
 Las ediciones groseras (tipos nuevos, firmas cambiadas) son del runtime rechazarlas. `dotnet watch`
 responde a esas con un reinicio, lo cual es correcto y no necesita nada del framework.
 
+Una app que publica recortada (trimming) o compilada de antemano (AOT) conserva esto. El recorte apaga
+los startup hooks de .NET en cada compilación, una edición llega a una app en ejecución por uno de
+ellos, y una app así se reiniciaba en cada edición. El SDK deja el hook encendido en la compilación de
+Debug que ejecuta `dotnet watch`, y una publicación sale recortada exactamente como antes. Cada edición
+dice además en la consola de la app cuánto tardó en llegar a la ventana,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, y `scripts/measure-edit-to-view.cs`
+sostiene el sample de escritorio en un segundo, desde el guardado hasta el fotograma que la dibuja.
+
 Móvil: el mismo registro sirve a los hosts de iOS y Android (sus ticks de vsync consultan el mismo
 bool), así que la recarga en caliente funciona en el SIMULADOR. Un dispositivo físico necesita que
 `dotnet watch` alcance el proceso, que es una pregunta de canal de despliegue, no de framework.

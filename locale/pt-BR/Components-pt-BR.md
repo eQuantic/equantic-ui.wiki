@@ -655,6 +655,12 @@ Stack(children: [
 > Um filho posicionado continua não participando do tamanho de CONTEÚDO do stack, ou um selo de canto
 > faria crescer a laje sobre a qual ele se apoia.
 
+Um filho posicionado que PREENCHE ocupa o stack entre as suas âncoras, também quando o stack se mede
+pelo conteúdo: o fluxo dá o tamanho ao stack primeiro, e então `Positioned(action, top: 0, bottom: 0, end: 0)`
+em volta de uma caixa de altura `Fill` fica exatamente da altura da linha ao lado. É assim que a ação
+de um `SwipeableRow` fica da altura da sua linha em todos os alvos, como a caixa absoluta da web e o
+filho posicionado do Flutter.
+
 ### Posicionado por fração, deslocado pelo próprio tamanho
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->

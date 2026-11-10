@@ -688,6 +688,12 @@ Stack(children: [
 > Ein positioniertes Kind nimmt weiterhin nicht an der INHALTSGRÖSSE des Stacks teil, sonst würde ein
 > Eckenabzeichen die Platte wachsen lassen, auf der es sitzt.
 
+Ein positioniertes Kind, das FÜLLT, spannt den Stack zwischen seinen Ankern auf, auch wenn der Stack
+sich nach seinem Inhalt misst: Der Fluss gibt dem Stack zuerst seine Größe, und dann ist
+`Positioned(action, top: 0, bottom: 0, end: 0)` um eine Box der Höhe `Fill` genau so hoch wie die Zeile
+daneben. So ist die Aktion einer `SwipeableRow` auf jedem Ziel so hoch wie ihre Zeile, wie die absolute
+Box des Webs und das positionierte Kind von Flutter.
+
 ### Nach Bruchteil platziert, um die eigene Größe verschoben
 
 *Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->

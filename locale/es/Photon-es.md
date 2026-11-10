@@ -576,9 +576,12 @@ subárbol, construido una vez (*Desde 0.2.0-preview.64*):
   nada más;
 - un fotograma dibujado solo para mover algo (un bucle, un deslizamiento, una transición, una
   presencia, un suscriptor del ticker de fotogramas) no construye nada;
-- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`, y el handler
-  de un campo o de una superficie que no llama a `SetState` recibe un fotograma que reconstruye todos
-  los componentes, porque un campo muestra el valor que la app le entrega y el host no ve dónde vive;
+- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`. Una tecla
+  escrita en un campo no construye nada más: el campo guarda lo que se escribió y lo muestra hasta que
+  la página vuelve a construirlo, y entonces muestra lo que la página guarda, haya cambiado ese valor
+  o no, como hace un campo en la web tras un renderizado. El handler de una superficie de código o de
+  una hoja que no llama a `SetState` recibe un fotograma que reconstruye todos los componentes, porque
+  el host no ve qué componente muestra lo que guarda el modelo de la superficie;
 - el trabajo publicado para el hilo que dibuja construye lo que marca;
 - `PhotonHost.Invalidate()`, un cambio de tamaño, un cambio de densidad y una recarga en caliente
   reconstruyen todos los componentes, porque cada uno cambia lo que lee todo build.
@@ -636,6 +639,14 @@ evento de entrada adjunto. Hace exactamente dos cosas:
 
 Las ediciones groseras (tipos nuevos, firmas cambiadas) son del runtime rechazarlas. `dotnet watch`
 responde a esas con un reinicio, lo cual es correcto y no necesita nada del framework.
+
+Una app que publica recortada (trimming) o compilada de antemano (AOT) conserva esto. El recorte apaga
+los startup hooks de .NET en cada compilación, una edición llega a una app en ejecución por uno de
+ellos, y una app así se reiniciaba en cada edición. El SDK deja el hook encendido en la compilación de
+Debug que ejecuta `dotnet watch`, y una publicación sale recortada exactamente como antes. Cada edición
+dice además en la consola de la app cuánto tardó en llegar a la ventana,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, y `scripts/measure-edit-to-view.cs`
+sostiene el sample de escritorio en un segundo, desde el guardado hasta el fotograma que la dibuja.
 
 Móvil: el mismo registro sirve a los hosts de iOS y Android (sus ticks de vsync consultan el mismo
 bool), así que la recarga en caliente funciona en el SIMULADOR. Un dispositivo físico necesita que

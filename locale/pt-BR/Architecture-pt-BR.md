@@ -307,7 +307,7 @@ O compilador substitui o corpo de cada `[ServerAction]` por uma chamada à ponte
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -322,7 +322,7 @@ uma página está aberta chega a ela pelos [eventos do servidor](ServerEvents-pt
 No fio é um POST por chamada, o que vale saber quando se lê a aba de rede:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json

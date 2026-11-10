@@ -554,9 +554,12 @@ once (*Since 0.2.0-preview.64*):
 - a `SetState` builds its own component, and what that builds, in the next frame, and nothing else;
 - a frame drawn only to move something (a loop, a glide, a transition, a presence, a frame ticker's
   subscriber) builds nothing;
-- a frame after input builds what its handlers marked with `SetState`, and a field's or a surface's
-  handler that calls no `SetState` gets a frame that rebuilds every component, because a field shows
-  the value the app hands it and the host cannot see where that lives;
+- a frame after input builds what its handlers marked with `SetState`. A key typed into a field
+  builds nothing more: the field keeps what was typed and shows it until the page builds the field
+  again, and then shows what the page holds, whether or not that value changed, as a field does on
+  the web after a render. A code surface's or a spreadsheet's handler that calls no `SetState` gets a
+  frame that rebuilds every component, because the host cannot see which component shows what the
+  surface's model holds;
 - work posted to the thread that draws builds what it marks;
 - `PhotonHost.Invalidate()`, a resize, a density change and a hot reload rebuild every component,
   because each changes what every build reads.
@@ -611,6 +614,13 @@ attached. It does exactly two things:
 
 Rude edits (new types, changed signatures) are the runtime's to refuse. `dotnet watch` answers
 those with a restart, which is correct and needs nothing from the framework.
+
+An app that publishes trimmed or ahead of time keeps this. Trimming turns .NET's startup hooks off for
+every build, an edit reaches a running app through one, and such an app was restarted on every edit
+instead. The SDK leaves the hook on for the Debug build `dotnet watch` runs, and a publish is trimmed
+exactly as before. Each edit also says on the app's console how long it took to reach the window,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, and `scripts/measure-edit-to-view.cs`
+holds the desktop sample to a second from the save to the frame that draws it.
 
 Mobile: the same registry serves the iOS and Android hosts (their vsync ticks poll the same bool),
 so hot reload works in the SIMULATOR. A physical device needs `dotnet watch` to reach the process,

@@ -203,7 +203,7 @@ ni nulle part sur Photon, et s'applique maintenant.
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
 
-`BoxStyle.Foreground` est la couleur que prennent le texte, les icônes et les vecteurs dans une boîte
+`BoxStyle.Foreground` est la couleur que prennent le texte, les icônes, les vecteurs et les spinners dans une boîte
 quand ils n'en nomment aucune, le `DefaultTextStyle` et l'`IconTheme` de Flutter. Le diff d'un état peut
 la changer, donc un libellé et sa flèche s'éclaircissent ensemble :
 

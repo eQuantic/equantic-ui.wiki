@@ -187,7 +187,7 @@ Photon, and now applies.
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
 
-`BoxStyle.Foreground` is the colour the text, the icons and the vectors inside a box take when they name
+`BoxStyle.Foreground` is the colour the text, the icons, the vectors and the spinners inside a box take when they name
 none of their own, Flutter's `DefaultTextStyle` and `IconTheme`. A state's diff can change it, so a label
 and its arrow brighten together:
 

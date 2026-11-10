@@ -203,7 +203,7 @@ nirgends auf Photon, und gilt nun.
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
 
-`BoxStyle.Foreground` ist die Farbe, die Text, Icons und Vektoren in einer Box annehmen, wenn sie keine
+`BoxStyle.Foreground` ist die Farbe, die Text, Icons, Vektoren und Spinner in einer Box annehmen, wenn sie keine
 eigene nennen, Flutters `DefaultTextStyle` und `IconTheme`. Der Diff eines Zustands kann sie ändern, also
 werden eine Beschriftung und ihr Pfeil zusammen heller:
 

@@ -194,7 +194,7 @@ agora vale.
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
 
-`BoxStyle.Foreground` é a cor que o texto, os ícones e os vetores dentro de uma caixa tomam quando não
+`BoxStyle.Foreground` é a cor que o texto, os ícones, os vetores e os spinners dentro de uma caixa tomam quando não
 nomeiam uma própria, o `DefaultTextStyle` e o `IconTheme` do Flutter. O diff de um estado pode mudá-la,
 então um rótulo e a sua seta clareiam juntos:
 

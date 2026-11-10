@@ -201,7 +201,7 @@ ni en Photon, y ahora se aplica.
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
 
-`BoxStyle.Foreground` es el color que toman el texto, los iconos y los vectores dentro de una caja cuando
+`BoxStyle.Foreground` es el color que toman el texto, los iconos, los vectores y los spinners dentro de una caja cuando
 no nombran uno propio, el `DefaultTextStyle` y el `IconTheme` de Flutter. El diff de un estado puede
 cambiarlo, así que una etiqueta y su flecha se aclaran juntas:
 

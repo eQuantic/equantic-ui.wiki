@@ -180,7 +180,7 @@ Ein Kasten, dessen Höhe ENTSCHIEDEN ist (fest, gefüllt oder begrenzt), gibt si
 weiter, auf beiden Zielen. Das ist die Regel, die die wiederkehrende Familie der „am oberen Rand ihrer
 Leiste fester Höhe klebenden Werkzeugleiste“ ausrangiert hat, bei der jede Row in einer 64dp-Box ein
 manuelles `Height = Fill` brauchte, um den Boden ihrer eigenen Leiste zu erreichen.
-- **flex-shrink mit einem min-content-Boden**: eine Zeile, die nicht passt, schrumpft ihre Elemente statt überzulaufen, und nie unter das min-content jedes Elements (das längste Wort eines Textes, die Summe der Kinder einer Zeile). Der Boden zählt doppelt, weil der Zuschnitt die Pixel UND den Zeiger bewacht: eine zugeschnittene Druckregion kann nicht gedrückt werden.
+- **flex-shrink mit einem min-content-Boden**: eine Zeile, die nicht passt, schrumpft ihre Elemente statt überzulaufen, und nie unter das min-content jedes Elements (das längste Wort eines Textes, die Summe der Kinder einer Zeile), außer ein `Flexible`, dessen Minimum null ist, wie es das `min-width: 0` des Webs (`min-height: 0` in einer Spalte) macht: Es gibt Platz über das min-content seines Kindes hinaus zurück, und ein Kind mit fester Größe läuft darüber hinaus. In einer einzeiligen Spalte schrumpfen eine Box oder ein Flex-Container, der die Spalte ohne feste Höhe füllt, und ein Scroller oder ein Table-Viewport ohne feste Höhe bis zu dem Minimum, das das Web für sie schreibt, und jedes andere Element behält die Höhe seines min-content, sodass ein Text nie abgeschnitten wird. Der Boden zählt doppelt, weil der Zuschnitt die Pixel UND den Zeiger bewacht: eine zugeschnittene Druckregion kann nicht gedrückt werden.
 - **Umfluss durch Min/Max**: wenn eine Grenze die Ausdehnung eines Kastens ändert, vermisst sich sein Kind gegen die endgültige Größe neu.
 
 ## Die Shells: Photon in einem echten Fenster
@@ -587,10 +587,12 @@ einmal gebauten Teilbaum (*Seit 0.2.0-preview.64*):
 - ein `SetState` baut seine eigene Komponente, und was sie baut, im nächsten Bild, und sonst nichts;
 - ein Bild, das nur gezeichnet wird, um etwas zu bewegen (eine Schleife, ein Gleiten, ein Übergang,
   eine Präsenz, ein Abonnent des Bild-Tickers), baut nichts;
-- ein Bild nach einer Eingabe baut, was ihre Handler mit `SetState` markiert haben, und ein Handler
-  eines Feldes oder einer Oberfläche, der kein `SetState` aufruft, bekommt ein Bild, das jede
-  Komponente neu baut, weil ein Feld den Wert zeigt, den die App ihm gibt, und der Host nicht sieht,
-  wo er lebt;
+- ein Bild nach einer Eingabe baut, was ihre Handler mit `SetState` markiert haben. Eine in ein
+  Feld getippte Taste baut nichts darüber hinaus: das Feld behält, was getippt wurde, und zeigt es,
+  bis die Seite es wieder baut, und zeigt dann, was die Seite hält, ob sich dieser Wert geändert hat
+  oder nicht, wie ein Feld es im Web nach einem Rendern tut. Ein Handler einer Code-Oberfläche oder
+  eines Blatts, der kein `SetState` aufruft, bekommt ein Bild, das jede Komponente neu baut, weil der
+  Host nicht sieht, welche Komponente zeigt, was das Modell der Oberfläche hält;
 - Arbeit, die an den zeichnenden Thread gesendet wird, baut, was sie markiert;
 - `PhotonHost.Invalidate()`, eine Größenänderung, eine Dichteänderung und ein Hot Reload bauen jede
   Komponente neu, weil jedes davon ändert, was jeder Build liest.
@@ -649,6 +651,14 @@ Eingabeereignis an. Es tut genau zwei Dinge:
 
 Grobe Änderungen (neue Typen, geänderte Signaturen) sind Sache der Laufzeit, sie abzulehnen.
 `dotnet watch` antwortet darauf mit einem Neustart, was richtig ist und vom Framework nichts braucht.
+
+Eine App, die getrimmt oder vorab kompiliert (AOT) veröffentlicht, behält das. Trimming schaltet die
+Startup-Hooks von .NET für jeden Build ab, eine Änderung erreicht eine laufende App über einen davon,
+und eine solche App wurde bei jeder Änderung neu gestartet. Das SDK lässt den Hook für den Debug-Build
+an, den `dotnet watch` ausführt, und eine Veröffentlichung ist genau wie vorher getrimmt. Jede Änderung
+sagt außerdem auf der Konsole der App, wie lange sie bis zum Fenster brauchte,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, und `scripts/measure-edit-to-view.cs`
+hält das Desktop-Sample bei einer Sekunde, vom Speichern bis zum Bild, das die Änderung zeichnet.
 
 Mobil: dasselbe Register bedient die iOS- und Android-Hosts (ihre vsync-Ticks fragen denselben bool
 ab), also funktioniert Hot Reload im SIMULATOR. Ein physisches Gerät braucht, dass `dotnet watch` den

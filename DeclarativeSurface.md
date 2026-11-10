@@ -31,8 +31,7 @@ through [Photon](Photon).
 - After the mirrored parameters, a factory may take an optional **semantic tail**: parameters that
   each match a public *init-only* property of the node (same name, same type) and are applied via
   an object initializer. This is how a declarative screen states what constructors deliberately do
-  not carry: `Pressable(child, onPressed, label:, selected:, disabled:, pressedBackground:,
-  expanded:)`, `Link(destination, child, label:, current:)`, and `TextEntry(value, onChanged,
+  not carry: `Pressable(child, onPressed, label:, selected:, disabled:, expanded:)`, `Link(destination, child, label:, current:)`, and `TextEntry(value, onChanged,
   label:, placeholder:, disabled:, obscure:)`. Composite and modal machinery (`Role`, `Mixed`,
   `InitialFocus`) stays initializer-only on purpose: it belongs to the components that own those
   patterns.
@@ -52,7 +51,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 ### Semantics are parameters too
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
 
 An icon-only button VoiceOver can name, a nav item that STATES it is selected, the link to the
 page the reader is on, all reachable without leaving the factory form:

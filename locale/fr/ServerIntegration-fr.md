@@ -430,18 +430,29 @@ builder.Services.AddUI(options =>
 
 Actif en Development et sous `dotnet watch`, quel que soit l'environnement (une app lancée sans profil
 de lancement en est une de Production) ; `options.HotReload` posé à `true` ou `false` décide à la
-place. Le serveur surveille les `*.cs` de l'app, relance la cible eqc propre du SDK à l'enregistrement,
+place. Le serveur surveille les `*.cs` de l'app, confie chaque enregistrement à un eqc qu'il garde en marche,
 et dit à chaque navigateur connecté de rafraîchir par SSE (`/_equantic/hmr`). Une page écoute
-exactement quand son serveur diffuse : le serveur le dit dans la configuration de la page. ~5 s de
-l'enregistrement aux pixels avec un MSBuild chaud.
+exactement quand son serveur diffuse : le serveur le dit dans la configuration de la page. Le temps
+de l'enregistrement à la frame qui dessine la modification est mesuré sur chaque pull request
+(`scripts/measure-edit-to-view.cs`).
+
+Le flux est la seule source de rechargements de la page, et chaque enregistrement recharge la page une
+fois. `dotnet watch` injecte son propre script de rafraîchissement dans chaque page qu'il sert, qui
+rechargeait la page dès que le serveur recevait la modification, avec les modules d'avant elle : tant
+que le flux tourne, la page dit à ce script qu'elle est déjà prise, et le script ne se connecte pas.
 
 Les comportements qui rendent le circuit fiable :
 
-- Un rechargement déclenché par le rechargement à chaud **MONTE** (rend côté client avec le nouveau
-  code) au lieu d'hydrater, parce que le SSR vient encore de l'assemblage en cours d'exécution du
-  serveur, donc adopter l'ancien DOM montrerait les anciens pixels.
+- Un rechargement déclenché par le rechargement à chaud **HYDRATE** le balisage du serveur quand le
+  serveur tient la modification, ce dont `dotnet watch` fait le cas ordinaire : il applique chaque
+  enregistrement au serveur en marche, et la reconstruction s'annonce une fois cette modification
+  arrivée, jusqu'à cinq secondes après l'enregistrement. Quand aucune modification n'atteint le serveur
+  (hors de `dotnet watch`, ou un enregistrement qui ne change rien que .NET compile), la page **MONTE**
+  à la place, en rendant côté client avec le nouveau code, puisqu'adopter le balisage d'avant la
+  modification montrerait les anciens pixels.
 - La page garde son état : les champs que son C# déclare traversent le rechargement et atteignent la
-  nouvelle page avant qu'elle ne construise, chacun exactement comme le type qu'il était à chaque
+  nouvelle page, après qu'elle a hydraté, comme un changement que son rendu suivant dessine, ou avant
+  qu'elle ne construise quand elle monte, chacun exactement comme le type qu'il était à chaque
   profondeur (un `long` dans une liste, les clés et les valeurs d'un dictionnaire, un `Point`, les
   stockages propres d'un record), reconstruit comme l'est l'état du serveur, et seulement dans un champ
   que la nouvelle page type encore pareil. La charge du serveur pour la page n'écrit jamais par-dessus
@@ -452,10 +463,29 @@ Les comportements qui rendent le circuit fiable :
   fait du prefetch déclare les types de ses champs au navigateur ; sur toute autre page un `long`, une
   date, un dictionnaire ou un record traverse vers un champ dont l'initialiseur est vide ou nul
   seulement là où la page le déclare, puisque rien d'autre ne dit que le code modifié l'attend encore.
+- Le flux nomme l'exécution du serveur à chaque connexion, et une page qui se reconnecte à une autre
+  exécution recharge : un redémarrage, celui que `dotnet watch` fait après une modification que le
+  rechargement à chaud ne peut pas appliquer, atteint chaque onglet ouvert.
+- Une reconstruction qui ne compile pas envoie ses erreurs, que l'overlay de développement affiche
+  par-dessus la page. La page continue d'exécuter le code qu'elle a, et le prochain enregistrement qui
+  compile la recharge.
+- Un changement dans un fichier du propre `wwwroot` de l'app recharge aussi la page, qui l'hydrate,
+  comme le faisait le script de `dotnet watch`. La sortie d'eqc est annoncée par la reconstruction qui l'a écrite.
 - Le canal SSE envoie un commentaire `: ping` toutes les 20 s pour que les proxys qui coupent sur
   inactivité et Kestrel gardent la requête garée en vie ; la reconnexion propre de l'`EventSource` du
   navigateur gère les coupures passagères.
-- La recompilation lit ses tuyaux de sortie en parallèle et journalise sa durée.
+- Aucun MSBuild ne tourne pour un enregistrement. Le serveur demande une fois au MSBuild du projet,
+  pendant que l'app démarre, comment lancer eqc, avec le fichier de réponses que le build écrit, et
+  garde cet eqc en marche : chaque enregistrement est une compilation à laquelle il répond en une
+  ligne, depuis la compilation du projet qu'il garde entre les enregistrements, avec les fichiers
+  qu'un enregistrement a changés remplacés dedans. Un fichier ajouté ou retiré, ou une référence qui
+  a changé, recharge la compilation. Le serveur
+  possède le processus : eqc s'arrête avec le serveur, une compilation qui dépasse sa limite l'arrête,
+  et l'enregistrement suivant le relance, comme après la mort d'eqc. Un enregistrement qui ne compile
+  pas montre ses erreurs dans l'overlay, et le suivant compile à nouveau sans rien redémarrer. Le
+  fichier du projet n'est pas de ce qu'un enregistrement change : `dotnet watch` redémarre l'app quand
+  il change.
+- La recompilation journalise sa durée.
 - eqc réécrit sa sortie sur place, et ne retire ce qu'il a cessé d'écrire qu'après avoir écrit le
   reste, et `wwwroot/_equantic` est déclaré en sortie de compilation (`DefaultItemExcludes`), ce que
   `dotnet watch` ignore : une recompilation ne laisse ni la page sans ses modules, ni n'ajoute un

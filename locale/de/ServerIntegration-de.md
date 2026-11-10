@@ -433,18 +433,29 @@ builder.Services.AddUI(options =>
 
 An in Development und unter `dotnet watch`, welche Umgebung auch gilt (eine App, die ohne
 Startprofil läuft, ist eine der Produktion); `options.HotReload` auf `true` oder `false` gesetzt
-entscheidet stattdessen. Der Server beobachtet die `*.cs` der App, führt beim Speichern das eigene
-eqc-Target des SDK erneut aus und sagt jedem verbundenen Browser, er solle über SSE aktualisieren
+entscheidet stattdessen. Der Server beobachtet die `*.cs` der App, übergibt jedes Speichern einem
+eqc, das er laufen lässt, und sagt jedem verbundenen Browser, er solle über SSE aktualisieren
 (`/_equantic/hmr`). Eine Seite hört genau dann, wenn ihr Server streamt: der Server sagt es in der
-Konfiguration der Seite. ~5 s vom Speichern bis zu den Pixeln bei warmem MSBuild.
+Konfiguration der Seite. Die Zeit vom Speichern bis zum Frame, der die Änderung zeichnet, wird in
+jedem Pull Request gemessen (`scripts/measure-edit-to-view.cs`).
+
+Der Stream ist die einzige Quelle für das Neuladen der Seite, und jedes Speichern lädt die Seite einmal
+neu. `dotnet watch` injiziert in jede Seite, die es ausliefert, ein eigenes Refresh-Skript, das die
+Seite neu lud, sobald der Server die Änderung bekam, mit den Modulen von davor: solange der Stream
+läuft, sagt die Seite diesem Skript, dass sie schon vergeben ist, und das Skript verbindet sich nicht.
 
 Verhalten, die den Kreis verlässlich machen:
 
-- Ein durch Hot Reload ausgelöstes Neuladen **MONTIERT** (rendert auf der Clientseite mit dem neuen
-  Code), statt zu hydrieren, denn das SSR kommt weiterhin aus der laufenden Assembly des Servers, also
-  würde das Übernehmen des alten DOM die alten Pixel zeigen.
+- Ein durch Hot Reload ausgelöstes Neuladen **HYDRIERT** das Markup des Servers, wenn der Server die
+  Änderung hat, was `dotnet watch` zum gewöhnlichen Fall macht: es wendet jedes Speichern auf den
+  laufenden Server an, und der Rebuild meldet sich, sobald diese Änderung angekommen ist, bis zu fünf
+  Sekunden nach dem Speichern. Wenn keine Änderung den Server erreicht (außerhalb von `dotnet watch`,
+  oder ein Speichern, das nichts ändert, was .NET kompiliert), **MONTIERT** die Seite stattdessen und
+  rendert auf der Clientseite mit dem neuen Code, denn das Übernehmen des Markups von vor der Änderung
+  würde die alten Pixel zeigen.
 - Die Seite behält ihren Zustand: die Felder, die ihr C# deklariert, gehen über das Neuladen hinüber
-  und erreichen die neue Seite, bevor sie baut, jedes genau als der Typ, der es in jeder Tiefe war (ein
+  und erreichen die neue Seite, nachdem sie hydriert hat, als eine Änderung, die ihr nächstes Rendern
+  zeichnet, oder bevor sie baut, wenn sie montiert, jedes genau als der Typ, der es in jeder Tiefe war (ein
   `long` in einer Liste, die Schlüssel und Werte eines Wörterbuchs, ein `Point`, die eigenen Speicher
   eines Records), so wiederaufgebaut, wie der Zustand des Servers es wird, und nur in ein Feld, das die
   neue Seite noch gleich typisiert. Die Nutzlast des Servers für die Seite schreibt nie über ein Feld,
@@ -456,10 +467,29 @@ Verhalten, die den Kreis verlässlich machen:
   anderen Seite geht ein `long`, ein Datum, ein Wörterbuch oder ein Record nur dort in ein Feld
   hinüber, dessen Initialisierer leer oder null ist, wo die Seite es deklariert, da nichts anderes
   sagt, dass der geänderte Code es noch erwartet.
+- Der Stream nennt bei jeder Verbindung den Lauf des Servers, und eine Seite, die sich mit einem
+  anderen Lauf neu verbindet, lädt neu: ein Neustart, den `dotnet watch` nach einer Änderung macht, die
+  Hot Reload nicht anwenden kann, erreicht jeden offenen Tab.
+- Ein Rebuild, der nicht kompiliert, sendet seine Fehler, die das Entwicklungs-Overlay über der Seite
+  zeigt. Die Seite führt weiter den Code aus, den sie hat, und das nächste Speichern, das kompiliert,
+  lädt sie neu.
+- Eine Änderung an einer Datei im eigenen `wwwroot` der App lädt die Seite ebenfalls neu, die sie
+  hydriert, wie es das Skript von `dotnet watch` tat. Die Ausgabe von eqc meldet der Rebuild, der sie schrieb.
 - Der SSE-Kanal sendet alle 20 s einen `: ping`-Kommentar, damit Proxys, die bei Untätigkeit kappen,
   und Kestrel die geparkte Anfrage am Leben halten; die eigene Wiederverbindung des `EventSource` des
   Browsers kümmert sich um vorübergehende Abbrüche.
-- Der Neubau liest seine Ausgabeleitungen gleichzeitig und protokolliert seine Dauer.
+- Für ein Speichern läuft kein MSBuild. Der Server fragt das MSBuild des Projekts einmal, während die
+  App startet, wie eqc zu starten ist, mit der Antwortdatei, die der Build schreibt, und lässt dieses
+  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, aus der
+  Kompilierung des Projekts, die es zwischen den Speicherungen behält, mit den Dateien, die ein
+  Speichern geändert hat, darin ersetzt. Eine hinzugefügte oder entfernte Datei oder eine geänderte
+  Referenz lädt die Kompilierung neu. Der Server besitzt den Prozess:
+  eqc endet mit dem Server, eine Kompilierung über ihrem Limit beendet es, und das nächste Speichern
+  startet es neu, wie nachdem eqc gestorben ist. Ein Speichern, das nicht kompiliert, zeigt seine
+  Fehler im Overlay, und das nächste kompiliert erneut, ohne dass etwas neu startet. Die Projektdatei
+  gehört nicht zu dem, was ein Speichern ändert: `dotnet watch` startet die App neu, wenn sie sich
+  ändert.
+- Der Neubau protokolliert seine Dauer.
 - eqc schreibt seine Ausgabe an Ort und Stelle neu und entfernt, was es nicht mehr schreibt, erst
   nachdem es den Rest geschrieben hat, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
   (`DefaultItemExcludes`), was `dotnet watch` ignoriert: ein Neubau lässt die Seite weder ohne ihre

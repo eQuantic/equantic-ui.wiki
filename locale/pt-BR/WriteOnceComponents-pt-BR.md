@@ -160,7 +160,7 @@ compositor de scroll (fixação real do `Pinned`) e os overlays ancorados.
 
 ## Um link dentro de uma frase
 
-*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Destination { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextRun.Destination`, porque um link no meio de um parágrafo não tem outro lugar para morar:
 

@@ -166,6 +166,31 @@ baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port C
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
 
+### Níveis de contraste
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Quem aumenta o contraste do sistema recebe uma paleta um degrau mais forte, e a app não escreve nada
+para isso. A configuração do sistema é a entrada, como é para claro e escuro: Aumentar Contraste no
+iOS e no macOS, o nível de contraste no Android 14 em diante, e `prefers-contrast: more` no
+navegador. Os temas de alto contraste do Windows trocam a paleta inteira pela do sistema, e são um
+pedido à parte.
+
+Todo `ColorToken` resolve em dois eixos, `token.Resolve(ThemeMode, ContrastLevel)`, e um tema diz
+no que um token se torna em `ContrastLevel.More` com `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Um token sem par More resolve para o seu par Standard, então um tema que nunca ouviu falar de níveis
+de contraste pinta igual nos dois. O PhotonTheme traz a paleta More do handoff: um nível APCA acima
+(texto Muted 60 → 75, Secondary 75 → 90, rótulos sobre preenchimentos e Subtles 60 → 75,
+BorderStrong 15 → 30), nunca abaixo das metas WCAG 2, e os testes dele rodam uma vez por nível. Na
+web as variáveis de cor do tema são declaradas de novo sob `@media (prefers-contrast: more)`, então
+toda classe atômica acompanha sem classe própria. O Photon resolve cada token com o nível na pintura.
+
 ## O documento é do tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

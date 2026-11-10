@@ -13,6 +13,24 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.69
+
+**O que ficou mais simples.** Quem aumenta o contraste do sistema recebe uma paleta mais forte, na
+web e no Photon, e a app não escreve nada para isso
+([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
+
+### Um token de cor resolve num nível de contraste
+
+```csharp
+token.Resolve(ThemeMode.Dark);                          // CS7036 desde 0.2.0-preview.69
+token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // a cor que respondia antes
+```
+
+`ColorToken.Resolve` recebe o nível de contraste ao lado do modo. Código que resolve um token por
+conta própria, um realizer próprio, um teste ou um renderizador seu, passa `ContrastLevel.Standard`
+para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
+recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
+
 ## Para 0.2.0-preview.68
 
 **O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview

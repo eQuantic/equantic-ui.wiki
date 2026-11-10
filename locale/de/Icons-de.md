@@ -197,6 +197,43 @@ weil die Farbe der Engine zwischen einem Paar interpoliert; mehrere Stopps sind 
 und `gradientTransform`, `spreadMethod` und der Brennpunkt eines Radialen werden weggelassen. Ein
 Malserver, den der Leser nicht versteht, malt weiterhin NICHTS, was jeder Malserver vor diesem tat.
 
+### Formen, die Eingaben sind
+
+*Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="public bool IsInput => OnPressed" src="src/eQuantic.UI.Primitives" -->
+
+Eine Form kann eine Eingabe sein und nicht nur Farbe: ein Concelho auf einer Karte, ein Platz auf einem
+Plan. Gib einer `VectorShape` ein `OnPressed`, und sie wird dort gedrückt, wo ihr Path gemalt ist, nach
+ihrer eigenen Füllregel und nie nach dem Rahmen um sie herum, sodass ein Druck nahe einer Grenze an die
+Region geht, in der der Finger liegt. Tab erreicht jede Eingabeform in der Reihenfolge der Zeichnung,
+Enter und Leertaste drücken sie, und der Tastaturfokus zeichnet ihren Umriss in der Fokusfarbe des
+Themes nach. Sie wird als Button mit dem Namen aus ihrem `Label` angesagt, mit `Selected` als Zustand,
+und die Zeichnung, die sie enthält, ist eine Gruppe, die ein Screenreader betreten kann, mit oder ohne
+Beschriftung.
+
+```csharp
+var shapes = concelhos.Select(concelho => new VectorShape(concelho.Path, VectorPaint.Solid(concelho.Fill))
+{
+    Label = concelho.Name,
+    OnPressed = () => Choose(concelho.Id),
+    Selected = concelho.Id == chosen,
+    Hover = new StyleDiff { Background = theme.SurfaceSubtle },
+}).ToList();
+
+column.Add(new Drawing(new VectorDrawing(0, 0, 300, 200, shapes), SizeValue.Fill, label: "Porto district"));
+```
+
+`Hover` legt ein `StyleDiff` über die Farbe der Form, solange der Zeiger darüber ist, über die
+Member, die ein Path hat: `Background` ist ihre Füllung, `BorderColor` und `BorderWidth` ihre Kontur und
+`Opacity` ihre Deckkraft. Ein Diff, das etwas anderes setzt (eine Elevation, einen Verlauf, eine
+Unschärfe, eine Transformation, Schatten), wird beim Bauen der Form abgelehnt, weil ein Path keinen Ort
+hat, es zu zeichnen. `Selected` ist, was ein Screenreader hört; was das Auge sieht, ist die Füllung, die
+du der gewählten Form gibst.
+
+Im Web ist jede Eingabeform ein `path` mit der Rolle eines Buttons, einem Tab-Stopp und Zeigerereignissen,
+die innerhalb ihrer Füllung genommen werden. Auf Photon prüft der Host den Druck gegen den Path und gibt
+jeder Form eine eigene Identität, sodass Druck, Fokus, die Aktivierung durch einen Screenreader und die
+Semantik dieselbe Region benennen. Das Dashboard-Sample zeigt eine unter `/map`.
+
 ## Wie ein Icon auf den Bildschirm kommt
 
 Ein Icon ist ein WERT, kein Dienst. `Icons.Heart` ist ein `IconGlyph`, ein Name, ein Pfad und ob er

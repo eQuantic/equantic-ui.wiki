@@ -305,7 +305,7 @@ The compiler replaces the body of every `[ServerAction]` with a call to the brid
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -320,7 +320,7 @@ request/response; what the server publishes while a page is open reaches it over
 On the wire it is one POST per call, which is worth knowing when you read the network tab:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json

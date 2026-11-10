@@ -60,4 +60,5 @@
 **🚀 Développement**
 
 - [Éditeur visuel](VisualEditor-fr) · [Débogage](Debug-fr) · [Roadmap](Roadmap-fr)
+- [Tests de composants](Testing-fr)
 - [Mise à niveau](Upgrading-fr)

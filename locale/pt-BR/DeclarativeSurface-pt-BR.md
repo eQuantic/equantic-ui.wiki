@@ -31,7 +31,7 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
   parâmetros que correspondem, um a um, a uma propriedade *init-only* pública do nó (mesmo nome,
   mesmo tipo), aplicados via object initializer. É assim que uma tela declarativa afirma o que os
   construtores deliberadamente não carregam: `Pressable(child, onPressed, label:, selected:,
-  disabled:, pressedBackground:, expanded:)`, `Link(destination, child, label:, current:)` e
+  disabled:, expanded:)`, `Link(destination, child, label:, current:)` e
   `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. A maquinaria de
   compostos e modais (`Role`, `Mixed`, `InitialFocus`) fica só no initializer de propósito:
   pertence aos componentes que são donos desses padrões.
@@ -51,7 +51,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 ### Semântica também é parâmetro
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
+*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
 
 Um botão só-ícone que o VoiceOver sabe nomear, um item de navegação que AFIRMA estar selecionado,
 o link da página em que o leitor está, tudo alcançável sem sair da forma de factory:

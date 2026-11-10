@@ -132,7 +132,7 @@ Cada componente se entrega con pins del realizador web, goldens nativos (claro+o
 
 ## Un enlace dentro de una frase
 
-*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
+*Desde **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Destination { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextRun.Destination`, porque un enlace en medio de un párrafo no tiene otro sitio donde vivir:
 

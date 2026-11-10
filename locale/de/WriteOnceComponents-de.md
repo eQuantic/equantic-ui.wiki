@@ -131,7 +131,7 @@ Jede Komponente wird mit Pins des Web-Realisierers, nativen Goldens (hell+dunkel
 
 ## Ein Link mitten im Satz
 
-*Seit **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
+*Seit **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Destination { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextRun.Destination`, denn ein Link mitten in einem Absatz hat sonst nirgends Platz:
 

@@ -32,6 +32,54 @@ cultura atual no .NET, e o browser não tem essa busca: lá elas rodavam em ordi
 Um grupo de métodos de uma delas falha do mesmo jeito. A busca de um char e `Contains` são ordinais no
 .NET e continuam como estão, e o código que fica no servidor não é tocado.
 
+### Uma Server Action é autorizada como a sua página, e chamada pelo nome completo
+
+```csharp
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]   // agora protege as ações também
+public sealed class OrdersPage : StatefulComponent { [ServerAction] public Task Export() … }
+```
+
+Uma ação é decidida pela regra de uma página: o `[Authorize]` e o `[AllowAnonymous]` do ASP.NET Core
+contam ao lado dos do SDK, os esquemas da política são autenticados, e uma ação que não declara requisito
+fica sob a `FallbackPolicy` do app. Um app que define uma passa a proteger toda ação que não abrir com
+`[AllowAnonymous]`: marque as ações que um visitante sem login chama (um login, uma cerimônia de
+passkey). Um componente desenhado dentro de uma página protegida carrega ele mesmo o `[Authorize]` da
+página. Uma recusa responde só "Access denied.", e os papéis que faltaram ficam no log do servidor.
+
+No fio, o id de uma ação é o nome completo do seu componente (`MyApp.Pages.Orders/Export`, era
+`Orders/Export`) e o corpo tem de ser JSON. Um app recompilado neste SDK não encontra nenhum dos dois,
+porque o compilador e o servidor mudam juntos; quem chama escrito à mão (um teste, um script, uma rota
+casada num teste end-to-end) nomeia o id completo e manda `Content-Type: application/json`. Duas ações sob
+um mesmo id agora param o app na partida, nomeando as duas: dê a uma delas o seu próprio
+`[ServerAction(Name = "...")]`.
+
+Para quem substituiu o serviço de autorização: `ServerActionAuthorizationService` recebe só o logger, e
+`ServerActionAuthorizationResult.PolicyFailed` e `RolesFailed` saíram (`Forbidden(reason)` vale pelos
+dois). O arquivo de uma ação é um parâmetro próprio: um `UploadedFile` dentro de outro valor é recusado.
+
+### A qualidade de uma imagem otimizada é uma de um conjunto, e o cache tem teto
+
+`ImageOptimizationOptions.Qualities` (`50, 75, 90, 100`) são as qualidades em que o otimizador codifica: o
+`q` de uma requisição é arredondado para a mais próxima, e o `DefaultQuality` tem de ser uma delas, ou o
+app para na partida. Um app que definiu `DefaultQuality = 80` a acrescenta: `opts.Qualities = [50, 80, 100]`.
+O cache guarda uma cópia por arquivo, seja qual for a grafia da url, e no máximo `MaxCacheSize` (512 MiB)
+em disco, saindo primeiro as mais antigas. As cópias de antes são refeitas uma vez.
+
+### O tipo de um upload é o do servidor, e os uploads que um servidor guarda têm limite
+
+`UploadedFile.MimeType` é o tipo que a extensão do arquivo nomeia, como os arquivos estáticos do ASP.NET
+Core o leem (`application/octet-stream` para uma que ele não conhece), onde era o que o dispositivo
+mandava: um app que decidia pela palavra do dispositivo lê agora a do servidor. `Name` perde os caracteres
+de controle e os caracteres que um sistema de arquivos recusa, e um nome que o Windows reserva para um
+dispositivo ganha um `_` na frente.
+
+Os uploads que um servidor guarda têm limite, e um terminado conta até a sua validade: 100 e 1 GiB por
+pessoa, 10.000 e 10 GiB para a área inteira, lidos de `EQuantic:Uploads` (`MaxUploadsPerOwner`,
+`MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). Um app que recebe mais os aumenta lá. Uma
+`Folder` dentro do web root agora para o app na partida: mova-a para fora. O mesmo vale para uma política
+que aceita arquivos maiores que um limite de bytes, que recusaria todo upload: aumente o limite, ou diminua
+a política.
+
 ---
 
 ## Para 0.2.0-preview.67

@@ -110,7 +110,11 @@ nombra.
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5
+      "MaxUnfinished": 5,
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
     }
   }
 }
@@ -124,6 +128,23 @@ Un upload pertenece a quien lo empezó: la persona que inició sesión, o el nav
 HttpOnly (`eq-uploads`). Nadie más lo continúa, lee su offset, lo borra o lo recibe en una action. Una
 página de otro sitio se rechaza, por la misma regla y el mismo `EQuantic:ServerActions:AllowedOrigins`
 que las Server Actions.
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+Lo que el servidor guarda tiene límite, el de cada persona y el de todos juntos, y una subida terminada
+cuenta hasta que caduca: `MaxUploadsPerOwner` (100) y `MaxBytesPerOwner` (1 GiB) para una persona,
+`MaxTotalUploads` (10.000) y `MaxTotalBytes` (10 GiB) para todo el almacén. Un navegador que no envía
+cookie es una persona nueva cada vez, así que solo los límites del almacén detienen un script que nunca
+guarda una. Una subida que pasa un límite de subidas se rechaza con 429, y una que pasa un límite de bytes
+con 413, cada una nombrando el límite.
+
+El servidor dice qué es cada archivo: su tipo es el que nombra su extensión, como lo leen los archivos
+estáticos de ASP.NET Core, nunca lo que envió el dispositivo, y su nombre no guarda carpeta, carácter de
+control, carácter que un sistema de archivos rechaza, ninguno de los nombres que Windows reserva para sus
+dispositivos, y nunca es `.` ni `..`. Una `Folder` dentro del web root detiene la app al arrancar, porque
+los archivos estáticos servirían cada subida. La cookie `eq-uploads` es `Secure` salvo en HTTP plano hacia
+la propia máquina o en Development, así que una app detrás de un proxy que termina el TLS la escribe bien sin forwarded
+headers.
 
 ## Dibujar el tuyo
 

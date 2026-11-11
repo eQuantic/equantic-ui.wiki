@@ -230,7 +230,7 @@ instante. `TryFormat`, as formas de interop (`ToBinary`, `FromBinary`, `ToFileTi
 `ToOADate`, `FromOADate`), `IsDaylightSavingTime` e `GetTypeCode` falham o build. Um grupo de métodos
 de qualquer um deles é o delegate que a sua chamada é, então `items.Select(DateTime.Parse)` lê cada
 texto como a chamada o lê (*Desde 0.2.0-preview.64*, onde chamava o parse uma vez, sem texto).
-Um argumento nomeado vai para o lugar do seu parâmetro, seja qual for a ordem em que é escrito (*Desde 0.2.0-preview.64*), e os argumentos de uma chamada são avaliados na ordem em que são escritos, como o .NET os avalia: `M(b: Log("b"), a: Log("a"))` registra `b` primeiro, e um argumento `out` não desloca nenhum dos que vêm depois dele. Um inicializador de campo ou de propriedade e a chamada `base(...)` de um construtor ainda os avaliam na ordem da assinatura ([#1201](https://github.com/eQuantic/equantic-ui/issues/1201)) (*Desde 0.2.0-preview.68*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
+Um argumento nomeado vai para o lugar do seu parâmetro, seja qual for a ordem em que é escrito (*Desde 0.2.0-preview.64*), e os argumentos de uma chamada são avaliados na ordem em que são escritos, como o .NET os avalia: `M(b: Log("b"), a: Log("a"))` registra `b` primeiro, e um argumento `out` não desloca nenhum dos que vêm depois dele. Um inicializador de campo ou de propriedade e a chamada `base(...)` de um construtor ainda os avaliam na ordem da assinatura ([#1201](https://github.com/eQuantic/equantic-ui/issues/1201)) (*Desde 0.2.0-preview.69*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
 Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por tipo.
 
 ### `System.Collections.Generic`

@@ -225,7 +225,7 @@ date, `ToDateTime` d'un `DateOnly`, `Add`, `IsBetween` et `ToTimeSpan` d'un `Tim
 compilation. Un groupe de méthodes de l'un d'eux est le délégué qu'est son appel, donc
 `items.Select(DateTime.Parse)` lit chaque texte comme l'appel le lit (*Depuis 0.2.0-preview.64*, là où
 il appelait le parse une fois, sans texte).
-Un argument nommé va à la place de son paramètre, quel que soit l'ordre où il est écrit (*Depuis 0.2.0-preview.64*), et les arguments d'un appel sont évalués dans l'ordre où ils sont écrits, comme .NET les évalue : `M(b: Log("b"), a: Log("a"))` journalise `b` d'abord, et un argument `out` ne décale aucun de ceux qui le suivent. Un initialiseur de champ ou de propriété et l'appel `base(...)` d'un constructeur les évaluent encore dans l'ordre de la signature ([#1201](https://github.com/eQuantic/equantic-ui/issues/1201)) (*Depuis 0.2.0-preview.68*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
+Un argument nommé va à la place de son paramètre, quel que soit l'ordre où il est écrit (*Depuis 0.2.0-preview.64*), et les arguments d'un appel sont évalués dans l'ordre où ils sont écrits, comme .NET les évalue : `M(b: Log("b"), a: Log("a"))` journalise `b` d'abord, et un argument `out` ne décale aucun de ceux qui le suivent. Un initialiseur de champ ou de propriété et l'appel `base(...)` d'un constructeur les évaluent encore dans l'ordre de la signature ([#1201](https://github.com/eQuantic/equantic-ui/issues/1201)) (*Depuis 0.2.0-preview.69*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
 Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le détail par type.
 
 ### `System.Collections.Generic`

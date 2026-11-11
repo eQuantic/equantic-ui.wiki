@@ -223,7 +223,7 @@ forms (`ToBinary`, `FromBinary`, `ToFileTime`, `FromFileTime`, `ToOADate`, `From
 `IsDaylightSavingTime` and `GetTypeCode` fail the build. A method group of any of them is the delegate
 its call is, so `items.Select(DateTime.Parse)` reads each text as the call reads it
 (*Since 0.2.0-preview.64*, where it called the parse once, with no text).
-A named argument lands in its parameter's place, whatever order it is written in (*Since 0.2.0-preview.64*), and the arguments of a call are evaluated in the order they are written, as .NET evaluates them: `M(b: Log("b"), a: Log("a"))` logs `b` first, and an `out` argument shifts none of the ones after it. A field or property initializer and a constructor's `base(...)` call still evaluate them in the signature's order ([#1201](https://github.com/eQuantic/equantic-ui/issues/1201)) (*Since 0.2.0-preview.68*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
+A named argument lands in its parameter's place, whatever order it is written in (*Since 0.2.0-preview.64*), and the arguments of a call are evaluated in the order they are written, as .NET evaluates them: `M(b: Log("b"), a: Log("a"))` logs `b` first, and an `out` argument shifts none of the ones after it. A field or property initializer and a constructor's `base(...)` call still evaluate them in the signature's order ([#1201](https://github.com/eQuantic/equantic-ui/issues/1201)) (*Since 0.2.0-preview.69*, [#1071](https://github.com/eQuantic/equantic-ui/issues/1071)).
 See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
 
 ### `System.Collections.Generic`

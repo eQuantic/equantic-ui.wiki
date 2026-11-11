@@ -116,6 +116,36 @@ envuelto a mano reenvía solo los miembros que declara. Los slots llegan al nave
 tema, así que una página los conserva tras hidratarse. PhotonTheme los llena con los tamaños del
 propio sistema de diseño, y el Button de MaterialTheme es el botón común de Material 3.
 
+#### Los slots de los controles de formulario
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Los controles de formulario tienen un slot por familia, leído en el mismo orden:
+
+| Slot | Estiliza |
+|---|---|
+| `IconButton` | IconButton: la escala del glifo, la forma, el contorno, y el relleno y el tinte de los tipos discretos |
+| `Input` | TextInput, SearchField, Select, TimePicker: márgenes, el borde en reposo y con foco, las esquinas, los rellenos, el tipo de la etiqueta y de la ayuda, y el panel de un selector |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: la caja, el punto, el carril y el botón del switch, el carril y el pulgar del slider |
+| `Segmented` | SegmentedControl, Stepper: el borde interior, el carril y el segmento elegido, el borde y los glifos del stepper |
+| `Chip` | Chip: margen, etiqueta, esquina, relleno y el borde cuando está elegido |
+
+Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityValue`, con un
+lado cómodo y uno compacto. El tamaño de un glifo se queda en los tamaños de icono 16, 20, 24 y 32. Un
+color que el control toma de su variante sigue siendo de la variante; el slot guarda los que el propio
+control eligió.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: PhotonTheme.Instance.SelectionControls! with
+    {
+        Box = new DensityValue { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme llena los cinco con las especificaciones de componente de Material 3: un campo de texto
+de 56dp, un checkbox de 18dp, un switch de 52 por 32 y un chip de 32dp con esquina pequeña.
+
 ## El documento es del tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

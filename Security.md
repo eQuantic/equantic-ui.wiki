@@ -131,6 +131,27 @@ The document the server sends for a page carries what the visitor's cookies chos
 - **Each value is written once.** The server-rendered markup, the state and the client's configuration fill the document's template in one pass, so text a visitor typed is written as it came, even when it reads like one of the template's placeholders.
 - **It is never stored.** Every answer of a page's route, the document and the state a navigation asks for, is sent with `Cache-Control: no-store`, so no browser cache, proxy or CDN keeps one visitor's page for the next.
 
+### 6. What the Page May Run
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="UseContentSecurityPolicy" src="src/eQuantic.UI.Server" -->
+
+A Content-Security-Policy tells the browser which scripts, styles and connections a page may use, so a script someone slipped into the page does not run. One line in `Program.cs` turns on a strict one:
+
+```csharp
+builder.Services.AddUI(options => options.UseContentSecurityPolicy());
+```
+
+The app writes no policy, no nonce and no script host. The SDK derives them:
+
+- **A nonce per request.** Every script and style the shell writes carries it, and so does every style the runtime creates, and `'strict-dynamic'` admits what those scripts load. A `style` attribute is admitted on its own, since it cannot run script.
+- **What the integrations need.** `UseGtm` declares Google's hosts itself.
+- **What a development loop needs.** Under `dotnet watch`, whose own script no nonce admits, the policy reports and refuses nothing, and the start-up log names it.
+- **What the browser would refuse anyway.** An inline handler written through the escape hatch (`OnClientClick`, `OnLoad`, or an `on…` key of `CustomAttributes`) fails the build with [EQ2115](Diagnostics), in the app and in every project it references.
+
+The app states only what its own code needs, such as another origin its code calls or a site that may frame its pages, and what varies per environment, such as report-only on a live app first: [UseContentSecurityPolicy](ServerIntegration#usecontentsecuritypolicy) has both.
+
+The repository's end-to-end suite (`tests/e2e/tests/content-security.spec.ts`) loads every page of the dashboard sample under the enforced policy in Chromium, by address and by navigation, and fails on the first violation, naming the directive and what it refused.
+
 ## 📡 Communication Protocol
 
 Communication is done via HTTP POST to the reserved endpoint `/api/_equantic/actions`.

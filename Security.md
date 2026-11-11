@@ -54,21 +54,44 @@ the request is the policy's resource, and a page the visitor may not see is not 
 
 ### 1. Authorization (RBAC)
 
-eQuantic.UI supports `[Authorize]` and `[AllowAnonymous]` attributes.
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxRequestBodySize { get; set; }" src="src/eQuantic.UI.Server" -->
 
-- The `ServerActionsMiddleware` checks if the current user has the necessary permissions before invoking the method.
-- If authorization fails, the server returns a `403 Forbidden` or `401 Unauthorized` error, blocking the execution of the business logic.
+A Server Action is authorized by the rule a page is: the SDK's `[Authorize]` and `[AllowAnonymous]` and ASP.NET Core's alike, combined into one policy and decided by the app's own authorization, with the schemes and policies the app configured.
+
+- An action reads its component's attributes and then its method's, and the closest one wins: a method's `[AllowAnonymous]` opens it whatever its component requires, and a method's `[Authorize]` closes it whatever `[AllowAnonymous]` its component carries. Two `[Authorize]` on one method are both met.
+- The policy's `AuthenticationSchemes` are authenticated: an action of a page that requires the `Staff` scheme does not run for a user the default scheme signed in.
+- An action that names no requirement is under the app's `FallbackPolicy`, as an endpoint is: an app that sets one protects every action it does not open with `[AllowAnonymous]`.
+- A policy is asked with the request as its resource, as a page's is.
+- An anonymous caller gets `401 Unauthorized`, one without the policy `403 Forbidden`, and the action does not run. The response says only "Access denied.": the roles and policies it failed stay in the server's log.
+
+The page a component is drawn in is not something a request can prove, so an action is not authorized by it: a component that serves a protected page carries the page's `[Authorize]` itself, or the app's `FallbackPolicy` covers it. `AddUI` registers ASP.NET Core's authorization services this needs, and changes nothing the app registered.
 
 ### 2. Payload Validation
 
 To prevent injection attacks and excess resource consumption:
 
-- **Size Limit**: The middleware imposes strict limits on the size of the request body.
-- **Type Whitelist**: Argument deserialization is restricted to known and secure types, preventing insecure deserialization attacks.
+- **JSON only**: a body of another content type is refused with `415`, before anything of it is read.
+- **Size Limit**: every body is read through a cap, 1 MB unless the app says otherwise, and one past it is refused with `413`, even where an earlier middleware already started reading the request:
+
+```json
+{
+  "EQuantic": {
+    "ServerActions": {
+      "MaxRequestBodySize": 4194304
+    }
+  }
+}
+```
+
+- **Type Whitelist**: Argument deserialization is restricted to known and secure types, preventing insecure deserialization attacks. Malformed arguments are the caller's fault: they answer `400` and leave a warning, not an error, in the log.
+- **Files**: an `UploadedFile` is bound from the server's record of the upload only as an action's own parameter. One inside another value (a DTO, a list) is refused, as it would be whatever the caller wrote: take the file as a parameter of its own.
+- **The result** is written as the type the action declares: an entity returned where a summary is declared sends the summary's fields.
 
 ### 3. Action Registration
 
 Only methods explicitly marked with `[ServerAction]` can be invoked. It is not possible to call any arbitrary public method via API, ensuring that the attack surface is controlled.
+
+An action's id is its component's full name and the action's name (`MyApp.Pages.Orders/Export`), written by the compiler and registered by the server from the same declaration, so two components of one name never share one. Two methods under one id (two overloads, or two `Name`s alike) stop the app at start, naming both. A caller's id reaches the log on one line, and an unknown one answers "Action not found." without being echoed.
 
 ### 4. Where the Request Came From
 
@@ -100,6 +123,34 @@ builder.Services.AddUI(options => options.AllowServerActionOrigins("https://admi
 ```
 
 Each origin is `scheme://host[:port]`, with no path or query. One that is not stops the app at start, naming the value.
+
+### 5. The Page's Document
+
+The document the server sends for a page carries what the visitor's cookies chose (theme, density, culture) and, when the page is rendered on the server, the page's own state. Two rules hold for it, and the app writes nothing for either:
+
+- **Each value is written once.** The server-rendered markup, the state and the client's configuration fill the document's template in one pass, so text a visitor typed is written as it came, even when it reads like one of the template's placeholders.
+- **It is never stored.** Every answer of a page's route, the document and the state a navigation asks for, is sent with `Cache-Control: no-store`, so no browser cache, proxy or CDN keeps one visitor's page for the next.
+
+### 6. What the Page May Run
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="UseContentSecurityPolicy" src="src/eQuantic.UI.Server" -->
+
+A Content-Security-Policy tells the browser which scripts, styles and connections a page may use, so a script someone slipped into the page does not run. One line in `Program.cs` turns on a strict one:
+
+```csharp
+builder.Services.AddUI(options => options.UseContentSecurityPolicy());
+```
+
+The app writes no policy, no nonce and no script host. The SDK derives them:
+
+- **A nonce per request.** Every script and style the shell writes carries it, and so does every style the runtime creates, and `'strict-dynamic'` admits what those scripts load. A `style` attribute is admitted on its own, since it cannot run script.
+- **What the integrations need.** `UseGtm` declares Google's hosts itself.
+- **What a development loop needs.** Under `dotnet watch`, whose own script no nonce admits, the policy reports and refuses nothing, and the start-up log names it.
+- **What the browser would refuse anyway.** An inline handler written through the escape hatch (`OnClientClick`, `OnLoad`, or an `on…` key of `CustomAttributes`) fails the build with [EQ2115](Diagnostics), in the app and in every project it references.
+
+The app states only what its own code needs, such as another origin its code calls or a site that may frame its pages, and what varies per environment, such as report-only on a live app first: [UseContentSecurityPolicy](ServerIntegration#usecontentsecuritypolicy) has both.
+
+The repository's end-to-end suite (`tests/e2e/tests/content-security.spec.ts`) loads every page of the dashboard sample under the enforced policy in Chromium, by address and by navigation, and fails on the first violation, naming the directive and what it refused.
 
 ## 📡 Communication Protocol
 

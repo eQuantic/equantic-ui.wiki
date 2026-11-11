@@ -151,7 +151,7 @@ klein, oder legen Sie den Hover auf eine Box, die sich nicht bewegt.
 
 Ein Hover ist der eigene Zustand der Box: Der Zeiger ist über ihr. Ein Druck und ein Tastaturfokus
 geschehen einem CONTROL, dem `Pressable`, also gelten `Pressed` und `Focus` für jede Box innerhalb
-des Controls, während es gedrückt oder fokussiert ist: die Fläche und alles darin, was sagt, wie es
+des Controls, bis zu einem darin verschachtelten Control, während es gedrückt oder fokussiert ist: die Fläche und alles darin, was sagt, wie es
 dann aussieht.
 
 ```csharp
@@ -169,13 +169,19 @@ Dieses Control drückt auf 98,5% ein und zurück und nimmt von der Tastatur eine
 Zielen. Die Regeln:
 
 - Wenn Zustände zusammentreffen, schlägt ein Druck einen Fokus und ein Fokus einen Hover, Mitglied
-  für Mitglied, in der Reihenfolge, die §10 des Handoffs gibt. `Pressable.PressedBackground` bleibt
-  die stärkste Füllung.
+  für Mitglied, in der Reihenfolge, die §10 des Handoffs gibt. Eine gedrückte Füllung ist der
+  `Background` des `Pressed`-Diffs der Box, die sie füllt, und folgt darum derselben Reihenfolge wie
+  der Rest des Diffs.
 - Der Fokusring wird neben den Schatten der Box gezeichnet: Ein angehobenes oder glühendes Control
   behält seine Elevation und sein Glühen, während es den Fokus hat. Im Web ersetzte der Ring sie.
 - Ein `Simulated`-Druck oder -Fokus zeichnet, was ein echter zeichnet, den Ring eingeschlossen.
-- Ein Control ohne `PressedBackground` behält seine eigene Füllung, während es gedrückt ist. Im Web
-  wurde es durchsichtig.
+- Druck und Fokus eines Controls enden an einem darin verschachtelten Control: Eine gedrückte Zeile
+  lässt den Button darin, wie er ist, ein gedrückter Button lässt die Zeile, wie sie ist, und ein
+  `Simulated`-Bild der Zeile zeigt nur die Zeile. Bis zu diesem Release zeigten sich `Pressed` und
+  `Focus` des inneren Controls, während das äußere gedrückt oder fokussiert war, auf beiden Zielen,
+  und im Web wurde das äußere Control mit dem inneren gedrückt.
+- Ein Control, dessen Boxen keine gedrückte Füllung deklarieren, behält seine eigene Füllung,
+  während es gedrückt ist. Im Web wurde es durchsichtig.
 - Eine Transition, die die Fläche deklariert, ist ihre eigene: Das Einblenden der gedrückten Füllung
   ist eine Voreinstellung, die eine `Transition` an der Box überschreibt, sodass ein Druck, der
   skaliert, gleitet. Im Web ersetzte das Einblenden sie.
@@ -184,10 +190,7 @@ Zielen. Die Regeln:
   aktiviertes Control um es herum gedrückt ist.
 
 Wo die Ziele sich unterscheiden: Photon hat keine gehaltene Taste, eine Taste aktiviert ihr Control
-beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also nur im Web. Und bei
-einem Control innerhalb eines Controls drückt das Web auch das äußere, während das innere gedrückt
-ist, so wie CSS' `:active` durch die Vorfahren aufsteigt, während Photon nur das Control drückt, das
-der Zeiger getroffen hat.
+beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also nur im Web.
 
 `Focus` hat in dieser Version seine Bedeutung geändert, vom eigenen `:focus-visible` der Box, das eine
 Box nie hat, zum Fokus ihres Controls: Ein früher geschriebenes `Focus` galt nirgends im Web und
@@ -405,6 +408,10 @@ public abstract class HtmlElement : IComponent {
     public HtmlStyle? Style { get; set; }
 }
 ```
+
+Ein String in einem `HtmlStyle` wird geschrieben, wie er kam. Das Einzige, was der Server ändert, ist ein
+`</` in einem style-Element, das er als `\3c /` schreibt, damit ein Wert das Element, in dem er steht, nie
+beendet. CSS liest es innerhalb eines Strings oder einer `url()` als dieselben zwei Zeichen.
 
 Dieser Kontrakt bedeutet, dass die Web-Schicht **kein CSS-Framework erzwingt**, sie rendert
 HTML-Attribute. `DynamicElement` geht weiter und rendert jedes Tag mit jedem Attribut. Gewöhnliche

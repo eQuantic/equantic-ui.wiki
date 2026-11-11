@@ -111,7 +111,11 @@ nomme.
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5
+      "MaxUnfinished": 5,
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
     }
   }
 }
@@ -126,6 +130,23 @@ Un upload appartient à qui l'a commencé : la personne connectée, ou le naviga
 HttpOnly (`eq-uploads`). Personne d'autre ne le continue, ne lit son offset, ne le supprime ni ne le
 reçoit dans une action. Une page d'un autre site est refusée, par la même règle et le même
 `EQuantic:ServerActions:AllowedOrigins` que les Server Actions.
+
+*Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+Ce que le serveur garde est borné, pour chaque personne et pour tous ensemble, un téléversement terminé
+comptant jusqu'à son expiration : `MaxUploadsPerOwner` (100) et `MaxBytesPerOwner` (1 Gio) pour une
+personne, `MaxTotalUploads` (10 000) et `MaxTotalBytes` (10 Gio) pour tout le magasin. Un navigateur qui
+n'envoie pas de cookie est une nouvelle personne à chaque fois, donc seules les limites du magasin
+arrêtent un script qui n'en garde jamais. Un téléversement au-delà d'une limite de téléversements est
+refusé avec 429, au-delà d'une limite d'octets avec 413, chacun nommant la limite.
+
+Le serveur dit ce qu'est chaque fichier : son type est celui que nomme son extension, comme les fichiers
+statiques d'ASP.NET Core le lisent, jamais ce que l'appareil a envoyé, et son nom ne garde ni dossier, ni
+caractère de contrôle, ni caractère qu'un système de fichiers refuse, ni aucun des noms que Windows réserve
+à ses périphériques, et n'est jamais `.` ou `..`. Un `Folder` sous la racine web arrête l'application au
+démarrage, car les fichiers statiques serviraient chaque téléversement. Le cookie `eq-uploads` est
+`Secure` sauf en HTTP simple vers la machine elle-même ou en Development, si bien qu'une application derrière un proxy qui
+termine le TLS l'écrit correctement sans en-têtes transférés.
 
 ## Dessiner le vôtre
 

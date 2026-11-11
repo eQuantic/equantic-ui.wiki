@@ -212,25 +212,42 @@ O desenvolvedor só usa `new CodeBlock(code, "csharp")`, e os scripts do Prism.j
 
 ## O ícone do app, desenhado em C# (`IAppIcon`)
 
-O ícone do lançador é um componente como qualquer outro, no mesmo vocabulário, então ele não consegue
-divergir da marca com que o app já desenha:
+O ícone é um componente como qualquer outro, no mesmo vocabulário, então não se afasta da marca que o
+app já desenha. Ele vive em `Assets/AppIcon.cs` e é escrito como qualquer outro arquivo do app: os
+usings com que o app compila chegam a ele, e num app web o catálogo dos SVGs do próprio app também,
+então uma marca que existe como arte é desenhada a partir dela em vez de redesenhada com formas (o SDK
+de dispositivos ainda não escreve um catálogo de vetores, então o ícone de um app nativo desenha formas):
 
 ```csharp
+using eQuantic.UI.Primitives;
+
 public sealed class AppIcon : IAppIcon
 {
-    public VisualNode Build(ComponentContext context) =>
-        Box(new BoxStyle { Background = Brand, CornerRadius = new CornerRadii(0) },
-            Text("eQ", TypeRole.Display, Ink).Centered());
+    public VisualNode Build(ComponentContext context, AppIconUse use) =>
+        Drawing(use == AppIconUse.Small ? Vectors.Favicon : Vectors.Launcher, SizeValue.Fill, label: "Acme");
 }
 ```
 
-Duas cercas, ambas vindas do meio e não do framework:
+`use` diz onde o ícone é desenhado. `AppIconUse.Launcher` é o que uma tela inicial, um dock, uma barra
+de tarefas ou um convite de instalação mostra. `AppIconUse.Small` é a aba de um navegador, onde um
+segundo corte da marca, transparente e com traços mais largos, ainda se lê onde o quadrado inteiro do
+launcher viraria um borrão. Um app com uma arte só não lê nada de `use` e a desenha para os dois. Um
+PNG de designer, `Assets/AppIcon.png` com 1024 por 1024, também serve aos dois.
 
-- **Preencha o quadrado inteiro, opaco.** Um ícone transparente é composto contra o que quer que o
-  lançador esteja mostrando, que nunca é aquilo contra o que você desenhou.
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
+
+Dois limites para o do launcher, ambos do meio e não do framework:
+
+- **Preencha o quadrado inteiro, opaco.** Um ícone transparente é composto sobre o que quer que o
+  launcher esteja mostrando, que nunca é aquilo contra o que você desenhou.
 - **Sem estado, sem interação.** Ele é construído uma vez; um handler de toque num ícone é um handler
-  que ninguém alcança. Fique em formas, gradientes e no máximo uma letra ou duas, porque no tamanho
-  em que uma tela inicial de fato mostra, qualquer coisa mais fina vira borrão.
+  que ninguém alcança. Fique em formas, gradientes e no máximo uma ou duas letras, porque no tamanho que
+  uma tela inicial de fato mostra, qualquer coisa mais fina é um borrão.
 
-O build o rasteriza em cada tamanho que cada plataforma quer, e liga os do web no head sem o app
-precisar dizer nada.
+O build o rasteriza em cada tamanho que cada plataforma quer, e liga os da web em toda página sem
+nenhuma tag escrita pelo app: os ícones de instalação e o manifesto deles, o 180 que o iOS fixa numa
+tela inicial, e o `favicon.ico`, os 16, 32 e 48 da aba, a partir do corte pequeno com a transparência
+mantida. O servidor responde `/favicon.ico` na raiz a partir dele, que todo navegador e todo crawler
+pedem seja qual for o link da página, e um `wwwroot/favicon.ico` do próprio app continua vencendo. A
+arte é desenhada igual em qualquer máquina, Linux incluído, então o ícone com que uma imagem de
+container é construída é o mesmo desenhado num laptop.

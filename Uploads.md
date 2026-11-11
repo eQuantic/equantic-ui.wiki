@@ -105,7 +105,11 @@ The protocol is tus 1.0, spoken by the browser's runtime and by the server; no p
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5
+      "MaxUnfinished": 5,
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
     }
   }
 }
@@ -119,6 +123,21 @@ An upload belongs to whoever started it: the signed-in person, or the browser, b
 (`eq-uploads`). Nobody else continues it, reads its offset, deletes it or receives it in an action. A
 page of another site is refused, by the same rule and the same `EQuantic:ServerActions:AllowedOrigins`
 as the Server Actions.
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+What the server keeps is bounded, each person's and everyone's together, a finished upload counted until it
+expires: `MaxUploadsPerOwner` (100) and `MaxBytesPerOwner` (1 GiB) for one person, `MaxTotalUploads`
+(10,000) and `MaxTotalBytes` (10 GiB) for the whole store. A browser that sends no cookie is a new person
+each time, so only the store's limits stop a script that never keeps one. An upload past a limit on
+uploads is refused with 429, past a limit on bytes with 413, each naming the limit.
+
+The server says what each file is: its type is the one its extension names, as ASP.NET Core's static files
+read it, never what the device sent, and its name keeps no folder, no control character, no character a
+file system refuses, none of the names Windows keeps for its devices, and never `.` or `..`. A `Folder`
+under the web root stops the app at start, since the static files would serve every upload. The
+`eq-uploads` cookie is `Secure` but for plain HTTP to the machine itself or in Development, so an app behind a proxy that
+ends TLS writes it right without forwarded headers.
 
 ## Drawing your own
 

@@ -33,7 +33,7 @@ l'interface, layout et styles compris, et la même classe se rend sur le web et 
   paramètres qui correspondent chacun à une propriété publique *init-only* du nœud (même nom, même
   type) et qui sont appliqués via un initialiseur d'objet. C'est ainsi qu'un écran déclaratif énonce
   ce que les constructeurs ne portent délibérément pas : `Pressable(child, onPressed, label:,
-  selected:, disabled:, pressedBackground:, expanded:)`, `Link(destination, child, label:,
+  selected:, disabled:, expanded:)`, `Link(destination, child, label:,
   current:)`, et `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. La
   mécanique de composition et des modales (`Role`, `Mixed`, `InitialFocus`) reste réservée à
   l'initialiseur à dessein : elle appartient aux composants qui possèdent ces motifs.
@@ -54,7 +54,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 ### La sémantique aussi, ce sont des paramètres
 
-*Depuis **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="ColorToken? pressedBackground = null, bool? expanded = null" -->
+*Depuis **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
 
 Un bouton à icône seule que VoiceOver peut nommer, un élément de navigation qui ÉNONCE qu'il est
 sélectionné, le lien vers la page où se trouve le lecteur, tout cela est atteignable sans quitter la

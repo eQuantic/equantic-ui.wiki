@@ -48,12 +48,35 @@ panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
 Wide enough for both bases, the panes share a line and split the leftover by weight. Too narrow,
 each takes a line of its own **and grows to fill it**, rather than sitting at 440 with the rest of
 the line empty. That second part is a real pass, not a side effect of line-breaking: leftover goes
-to the growers by weight, an overflowing line is taken back from the shrinkers weighted by basis
-(as CSS scales it), and nothing crosses the min-content floor.
+to the growers by weight, and an overflowing line is taken back from the shrinkers weighted by basis
+(as CSS scales it). A Flexible's minimum width is zero, as the web's `min-width: 0` makes it, so a
+shrinking one goes past what its child needs and the child overflows it, on the web and on Photon.
 
-A basis of `0`, the default, is the historical behaviour: the child contributes nothing of its
-own and is sized purely from its weight. `shrink: 0` refuses to give space back, so a line that
-cannot fit wraps instead of squeezing.
+A basis of `0`, the default, is no basis: a weighted child contributes nothing of its own and is
+sized purely from its weight, the historical behaviour. `shrink: 0` refuses to give space back, so
+a line that cannot fit wraps instead of squeezing.
+
+#### A weight of zero takes no share
+
+*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="A flex weight is zero or more" src="src/eQuantic.UI.Primitives" -->
+
+`flex: 0` is a weight like any other, and it takes no share of the leftover: the child keeps its
+basis, or its own size when it has none. It is Flutter's `flex: 0` and CSS's `flex-grow: 0`, on the
+web and on Photon alike. A picture that starts at 540 and never grows sits beside text that takes
+the rest:
+
+```csharp
+var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
+story.Add(Flexible(Picture(), flex: 0, basis: 540));
+story.Add(Flexible(Story(), flex: 1, basis: 380));
+```
+
+Until 0.2.0-preview.60 the constructor raised a zero to 1 without a word, so the picture grew and
+squeezed the text beside it. A negative weight, basis or shrink is now refused where it is written,
+with an `ArgumentOutOfRangeException`, instead of being clamped into a number nobody wrote.
+
+A `Spacer` has no child to keep a size for, so its weight is 1 or more, as Flutter's is:
+`Spacer(0)` is refused the same way, where it used to be raised to 1, and a rigid gap is `Gap(dp)`.
 
 ## How the same class reaches both targets
 
@@ -127,7 +150,7 @@ Each component ships with web realizer pins, native goldens (light+dark), pinned
 
 ## A link inside a sentence
 
-*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
+*Since **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Destination { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextRun.Destination`, because a link in the middle of a paragraph has nowhere else to live:
 

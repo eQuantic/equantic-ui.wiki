@@ -94,7 +94,7 @@ builder.Services.AddUI(options =>
 {
     options.UseImageOptimization(opts =>
     {
-        opts.DefaultQuality = 80;              // 1-100, 75 par défaut
+        opts.DefaultQuality = 90;              // l'une des Qualities, 75 par défaut
         opts.Formats = ["image/webp"];         // formats de sortie préférés
         opts.CacheTtlSeconds = 14400;          // 4 heures par défaut
         opts.MaxSourceSize = 10 * 1024 * 1024; // 10 Mo par défaut
@@ -115,7 +115,7 @@ GET /_equantic/image?url=<path>&w=<width>&q=<quality>
 | --- | --- |
 | `url` | Obligatoire. Doit commencer par `/` et ne doit pas contenir `..`, il ne peut donc pas quitter le content root. |
 | `w` | Obligatoire. Doit être l'une des `AllowedWidths`, sinon la réponse est **400** en nommant les valeurs permises. |
-| `q` | Facultatif, de 1 à 100. Retombe sur `DefaultQuality`. |
+| `q` | Facultatif, de 1 à 100, arrondi à la plus proche des `Qualities` (*Depuis 0.2.0-preview.68*). Retombe sur `DefaultQuality`. |
 
 Le format de la réponse est négocié depuis l'en-tête `Accept` de la requête face à `Formats`, avec un
 repli que le navigateur peut toujours lire. Un défaut de cache redimensionne, convertit et écrit le
@@ -148,12 +148,14 @@ le paquet, il n'y a donc rien à installer et aucune clé de licence à poser.
 | Option | Défaut | Sens |
 | --- | --- | --- |
 | `DefaultQuality` | `75` | La qualité quand la requête ne la dit pas. |
+| `Qualities` | `50, 75, 90, 100` | Les qualités auxquelles il encode ; le `q` d'une requête est arrondi à la plus proche, si bien qu'un fichier n'est pas une copie par `q` (*Depuis 0.2.0-preview.68*). `DefaultQuality` en fait partie. |
 | `DeviceSizes` | `640, 750, 828, 1080, 1200, 1920, 2048, 3840` | Largeurs pour les images pleine largeur. |
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Largeurs pour les images plus petites que le viewport. |
 | `AllowedWidths` | dérivé | `DeviceSizes` et `ImageSizes`, dédupliquées et triées. La liste de validation. |
 | `Formats` | `image/webp` | Formats de sortie, le meilleur d'abord : `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | Ce que la réponse dit au navigateur. |
 | `CacheDirectory` | `obj/eQuantic/image-cache` | Où vivent les résultats encodés. |
+| `MaxCacheSize` | `512 Mio` | Le plus que le cache garde sur disque ; au-delà, les copies les plus anciennes partent (*Depuis 0.2.0-preview.68*). Il y a une copie par fichier, quelle que soit l'écriture de l'url. |
 | `MaxSourceSize` | `10 Mo` | Au-delà, une source est refusée, qu'elle soit lue par l'endpoint ou remise par un appelant. |
 
 ## Placeholders flous

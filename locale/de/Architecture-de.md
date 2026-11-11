@@ -193,7 +193,7 @@ Größe jedes Seitenmoduls bei jedem Pull Request.
 | `runtime.js` | die Browser-Runtime: der Reconciler, die Events, der Zustand, die Server-Actions-Brücke, der Router UND die gemeinsame Komponentenbibliothek, deren transpilierte Module darin mitreisen. Die Seite erreicht sie über die Import Map der Shell als nacktes Modul `@equantic/runtime`, und der Server antwortet auf diese URL mit dem Bundle, das er einbettet; diese Datei sind dieselben Bytes, für Werkzeuge, die die Module außerhalb eines Servers laden (die Vorschau in VS Code liest sie) |
 | `<Component>.js`, und `.js.map` in Debug | ein Modul je Seite oder Komponente, flach. Der Boot importiert das Modul der Seite bei der Navigation, also fällt das Lazy Loading je Route aus dem Modulgraph selbst heraus; es gibt keinen `pages/`-Ordner. eqc führt bun mit `--splitting` aus, also ist das, was zwei oder mehr Module teilen, ein Chunk, der nach einem von ihnen mit einem Inhaltshash benannt ist: `NotFoundScreen-<hash>.js` im Dashboard-Beispiel ist seine Konsolen-Shell, kein zweiter Typ dieses Namens. Die Map trägt das C#, aus dem das Modul kam, also ist `EQuanticSourceMaps` in Debug `full` und überall sonst `none` (`external` schreibt eine ohne das C#, für einen Fehlerberichter), und ein Publish nimmt nie eine mit |
 | `strings/<culture>.json` | die Kulturkataloge, wenn die Anwendung `.resx` hat |
-| `icons/` | die Icon-Größen der Anwendung und das Web-Manifest, wenn ein `AppIcon` deklariert ist |
+| `icons/` | die Icon-Größen der Anwendung, das `favicon.ico` des Tabs und das Web-Manifest, wenn ein `AppIcon` deklariert ist |
 
 Die Styles sind keine Datei: Der Server schreibt sie in die Seite, das generierte Token-Sheet und die
 atomaren Klassen (`<style id="eq-atomic">`) darunter.
@@ -311,7 +311,7 @@ Der Compiler ersetzt den Körper jeder `[ServerAction]` durch einen Aufruf an di
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -328,7 +328,7 @@ erreicht sie über [Server-Events](ServerEvents-de).
 Auf der Leitung ist es ein POST je Aufruf, was zu wissen lohnt, wenn man den Netzwerk-Tab liest:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json
@@ -454,12 +454,12 @@ dotnet publish -c Release                  # eine veröffentlichbare App; Native
 
 ```text
 1. Sie bearbeiten Counter.cs
-2. der Server, der die .cs der Anwendung beobachtet, führt eqc erneut aus, und Counter.js wird an
-   seiner Stelle neu geschrieben; dotnet watch wendet dieselbe Änderung unterdessen auf den
-   laufenden Server an
-3. der Server schiebt ein Event auf /_equantic/hmr, Server-sent Events mit Herzschlag und Reconnect
-4. der Browser holt das neue Modul und MOUNTET die Seite erneut, mit den Feldern, die die Seite
-   hielt; das alte Server-Markup wird nicht neu hydriert
+2. dotnet watch wendet die Änderung auf den laufenden Server an, und der Server, der die .cs der
+   Anwendung beobachtet, übergibt das Speichern dem eqc, das er laufen lässt, und Counter.js wird an seiner Stelle neu geschrieben
+3. sobald die Änderung im Server ist, schiebt er ein Event auf /_equantic/hmr, Server-sent Events mit
+   Herzschlag und Reconnect, die einzige Quelle für das Neuladen der Seite
+4. der Browser lädt einmal neu und HYDRIERT das Markup des Servers, das die Änderung hat, mit dem
+   neuen Modul, und gibt der Seite danach die Felder zurück, die sie hielt
 5. auf Photon gibt es keinen Schritt 3: Die Runtime wendet die Änderung im laufenden Prozess an,
    und der Host zeichnet beim nächsten Frame neu
 ```

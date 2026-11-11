@@ -174,7 +174,7 @@ A box whose height is DECIDED (fixed, filled or clamped) hands it to its single 
 targets. This is the rule that retired the recurring "toolbar glued to the top of its
 fixed-height bar" family, where every Row inside a 64dp Box needed a manual `Height = Fill` to
 reach the bottom of its own bar.
-- **flex-shrink with a min-content floor**: a line that does not fit shrinks its items instead of overflowing, and never below each item's min-content (the longest word of a text, the sum of a row's children). The floor matters doubly because the clip guards pixels AND pointer: a clipped press region cannot be pressed.
+- **flex-shrink with a min-content floor**: a line that does not fit shrinks its items instead of overflowing, and never below each item's min-content (the longest word of a text, the sum of a row's children), except a `Flexible`, whose minimum is zero as the web's `min-width: 0` (`min-height: 0` in a column) makes it: it gives space back past its child's min-content, and a child with a fixed size overflows it. In a single-line column, a box or a flex container that fills the column with no fixed height, and a scroller or a table viewport whose height is not fixed, shrink as far as the minimum the web writes for them, and any other item keeps its min-content height, so text is never cut. The floor matters doubly because the clip guards pixels AND pointer: a clipped press region cannot be pressed.
 - **Min/Max reflow**: when a clamp changes a box's extent, its child re-measures against the final size.
 
 ## The shells: Photon in a real window
@@ -554,9 +554,12 @@ once (*Since 0.2.0-preview.64*):
 - a `SetState` builds its own component, and what that builds, in the next frame, and nothing else;
 - a frame drawn only to move something (a loop, a glide, a transition, a presence, a frame ticker's
   subscriber) builds nothing;
-- a frame after input builds what its handlers marked with `SetState`, and a field's or a surface's
-  handler that calls no `SetState` gets a frame that rebuilds every component, because a field shows
-  the value the app hands it and the host cannot see where that lives;
+- a frame after input builds what its handlers marked with `SetState`. A key typed into a field
+  builds nothing more: the field keeps what was typed and shows it until the page builds the field
+  again, and then shows what the page holds, whether or not that value changed, as a field does on
+  the web after a render. A code surface's or a spreadsheet's handler that calls no `SetState` gets a
+  frame that rebuilds every component, because the host cannot see which component shows what the
+  surface's model holds;
 - work posted to the thread that draws builds what it marks;
 - `PhotonHost.Invalidate()`, a resize, a density change and a hot reload rebuild every component,
   because each changes what every build reads.
@@ -611,6 +614,13 @@ attached. It does exactly two things:
 
 Rude edits (new types, changed signatures) are the runtime's to refuse. `dotnet watch` answers
 those with a restart, which is correct and needs nothing from the framework.
+
+An app that publishes trimmed or ahead of time keeps this. Trimming turns .NET's startup hooks off for
+every build, an edit reaches a running app through one, and such an app was restarted on every edit
+instead. The SDK leaves the hook on for the Debug build `dotnet watch` runs, and a publish is trimmed
+exactly as before. Each edit also says on the app's console how long it took to reach the window,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, and `scripts/measure-edit-to-view.cs`
+holds the desktop sample to a second from the save to the frame that draws it.
 
 Mobile: the same registry serves the iOS and Android hosts (their vsync ticks poll the same bool),
 so hot reload works in the SIMULATOR. A physical device needs `dotnet watch` to reach the process,

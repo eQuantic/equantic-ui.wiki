@@ -190,7 +190,7 @@ cada página en cada pull request.
 | `runtime.js` | el runtime del navegador: el reconciliador, los eventos, el estado, el puente de Server Actions, el router, Y la biblioteca de componentes compartida, cuyos módulos transpilados viajan dentro de él. La página lo alcanza como el módulo desnudo `@equantic/runtime` a través del import map del shell, y el Server responde esa URL con el bundle que embebe; este archivo son los mismos bytes, para las herramientas que cargan los módulos fuera de un servidor (la vista previa de VS Code lo lee) |
 | `<Component>.js`, y `.js.map` en Debug | un módulo por página o componente, en plano. El arranque importa el módulo de la página al navegar, así que la carga diferida por ruta sale del propio grafo de módulos; no hay carpeta `pages/`. eqc ejecuta bun con `--splitting`, así que lo que dos o más módulos comparten es un chunk nombrado según uno de ellos con un hash de contenido: `NotFoundScreen-<hash>.js` en el ejemplo del dashboard es su shell de consola, no un segundo tipo con ese nombre. El map lleva el C# del que salió el módulo, así que `EQuanticSourceMaps` es `full` en Debug y `none` en todo lo demás (`external` escribe uno sin el C#, para un reportador de errores), y un publish nunca se lleva ninguno |
 | `strings/<culture>.json` | los catálogos de cultura, cuando la aplicación tiene `.resx` |
-| `icons/` | los tamaños del icono de la aplicación y el manifest web, cuando se declara un `AppIcon` |
+| `icons/` | los tamaños del icono de la aplicación, el `favicon.ico` de la pestaña y el manifest web, cuando se declara un `AppIcon` |
 
 Los estilos no son un archivo: el servidor los escribe dentro de la página, la hoja de tokens
 generada y las clases atómicas (`<style id="eq-atomic">`) entre ellos.
@@ -307,7 +307,7 @@ El compilador reemplaza el cuerpo de cada `[ServerAction]` por una llamada al pu
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -324,7 +324,7 @@ mientras una página está abierta le llega por [eventos del servidor](ServerEve
 En el cable es un POST por llamada, que vale saber cuando se lee la pestaña de red:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json
@@ -450,11 +450,12 @@ dotnet publish -c Release                  # una aplicación publicable; Native 
 
 ```text
 1. Editas Counter.cs
-2. el servidor, vigilando los .cs de la aplicación, ejecuta eqc otra vez y Counter.js se reescribe
-   en su sitio; mientras tanto dotnet watch aplica la misma edición al servidor en marcha
-3. el servidor empuja un evento en /_equantic/hmr, server-sent events con un latido y reconexión
-4. el navegador descarga el módulo nuevo y MONTA la página otra vez, con los campos que la página
-   tenía; el marcado viejo del servidor no se vuelve a hidratar
+2. dotnet watch aplica la edición al servidor en marcha, y el servidor, vigilando los .cs de la
+   aplicación, entrega el guardado al eqc que mantiene en marcha, y Counter.js se reescribe en su sitio
+3. cuando la edición está en el servidor, este empuja un evento en /_equantic/hmr, server-sent events
+   con un latido y reconexión, la única fuente de recargas de la página
+4. el navegador recarga una vez e HIDRATA el marcado del servidor, que tiene la edición, con el módulo
+   nuevo, y luego devuelve a la página los campos que tenía
 5. en Photon no hay paso 3: el runtime aplica la edición dentro del proceso en marcha,
    y el host redibuja en el siguiente frame
 ```

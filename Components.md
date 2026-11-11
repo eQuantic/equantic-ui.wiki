@@ -636,6 +636,12 @@ Stack(children: [
 > A positioned child still takes no part in the stack's CONTENT size, or a corner badge
 > would grow the slab it sits on.
 
+A positioned child that FILLS spans the stack between its anchors, also when the stack sizes from
+its content: the flow sizes the stack first, and then `Positioned(action, top: 0, bottom: 0, end: 0)`
+around a box whose height is `Fill` is exactly as tall as the row beside it. That is how a
+`SwipeableRow`'s action stands as tall as its row on every target, as the web's absolute box and
+Flutter's positioned child do.
+
 ### Placed by fraction, shifted by its own size
 
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->
@@ -734,6 +740,16 @@ like the page reloaded.
 
 Chrome that keeps its OWN scrolling never had the problem and does not need this. It is for the
 layouts where the list and the content share one scroll.
+
+## Which destinations a link carries
+
+A `Link`, a `TextRun` with a `Destination` and a link in `Markdown` write their destination on the web
+only when it is a path (relative or rooted), a query, a fragment, a protocol-relative address, or an
+`http`, `https`, `mailto` or `tel` URL. Any other scheme is written as no `href` at all: the text stays,
+and it leads nowhere. A `javascript:` destination is the reason, since a browser runs it when the link
+is followed, and a reader's Markdown can carry one. The scheme is read as the browser reads it, letter case and
+the characters it ignores included. On Photon a pressed link hands its destination to the app's
+`NavigationRequested`, and an `IUrlLauncher` opens only what the app's `OpenUrlPolicy` allows.
 
 ## Showing an overlay that nothing opened
 

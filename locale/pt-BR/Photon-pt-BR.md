@@ -175,7 +175,7 @@ Uma caixa cuja altura foi DECIDIDA (fixa, preenchida ou limitada) a entrega ao f
 dois alvos. Esta é a regra que aposentou a família recorrente da "toolbar colada no topo da barra
 de altura fixa", em que toda Row dentro de um Box de 64dp precisava de um `Height = Fill` manual
 para alcançar o fundo da própria barra.
-- **flex-shrink com piso de min-content**: uma linha que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha). O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada.
+- **flex-shrink com piso de min-content**: uma linha que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha), exceto um `Flexible`, cujo mínimo é zero como o `min-width: 0` da web (`min-height: 0` numa coluna) o faz: ele devolve espaço além do min-content do filho, e um filho de tamanho fixo transborda dele. Numa coluna de uma linha só, uma caixa ou um contêiner flex que preenche a coluna sem altura fixa, e um scroller ou uma table viewport sem altura fixa, encolhem até o mínimo que a web escreve para eles, e qualquer outro item mantém a altura do seu min-content, então um texto nunca é cortado. O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada.
 - **Refluxo de Min/Max**: quando um limite muda a extensão de uma caixa, o filho dela se remede contra o tamanho final.
 
 ## Os shells: o Photon numa janela de verdade
@@ -559,9 +559,12 @@ uma subárvore, construída uma vez (*Desde 0.2.0-preview.64*):
 - um `SetState` constrói o próprio componente, e o que ele constrói, no frame seguinte, e nada mais;
 - um frame desenhado só para mover algo (um loop, um deslize, uma transição, uma presença, um
   assinante do ticker de frames) não constrói nada;
-- um frame depois de uma entrada constrói o que os handlers dela marcaram com `SetState`, e o
-  handler de um campo ou de uma superfície que não chama `SetState` ganha um frame que reconstrói todo
-  componente, porque um campo mostra o valor que o app lhe entrega e o host não vê onde ele vive;
+- um frame depois de uma entrada constrói o que os handlers dela marcaram com `SetState`. Uma tecla
+  digitada num campo não constrói nada além disso: o campo guarda o que foi digitado e o mostra até a
+  página construí-lo de novo, e então mostra o que a página guarda, tenha esse valor mudado ou não,
+  como um campo faz na web depois de uma renderização. O handler de uma superfície de código ou de uma
+  planilha que não chama `SetState` ganha um frame que reconstrói todo componente, porque o host não
+  vê qual componente mostra o que o modelo da superfície guarda;
 - o trabalho postado para a thread que desenha constrói o que ele marca;
 - `PhotonHost.Invalidate()`, um redimensionamento, uma mudança de densidade e um hot reload
   reconstroem todo componente, porque cada um muda o que todo build lê.
@@ -617,6 +620,14 @@ entrada anexado. Ele faz exatamente duas coisas:
 
 Edições grosseiras (tipos novos, assinaturas mudadas) cabem ao runtime recusar. O `dotnet watch`
 responde a essas com um reinício, o que é correto e não precisa de nada do framework.
+
+Um app que publica com trimming ou ahead of time mantém isso. O trimming desliga os startup hooks do
+.NET em todo build, uma edição chega a um app em execução por um deles, e um app assim era reiniciado a
+cada edição. O SDK deixa o hook ligado no build de Debug que o `dotnet watch` roda, e a publicação sai
+com trimming exatamente como antes. Cada edição também diz no console do app quanto tempo levou para
+chegar à janela, `[eQuantic.HotReload] drew the edit 12ms after it was applied`, e o
+`scripts/measure-edit-to-view.cs` segura o sample de desktop em um segundo, do salvamento até o frame
+que desenha a edição.
 
 Mobile: o mesmo registro serve os hosts de iOS e Android (os ticks de vsync deles consultam o mesmo
 bool), então o hot reload funciona no SIMULADOR. Um dispositivo físico precisa que o `dotnet watch`

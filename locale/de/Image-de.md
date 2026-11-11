@@ -92,7 +92,7 @@ builder.Services.AddUI(options =>
 {
     options.UseImageOptimization(opts =>
     {
-        opts.DefaultQuality = 80;              // 1-100, Standard 75
+        opts.DefaultQuality = 90;              // eine der Qualities, Standard 75
         opts.Formats = ["image/webp"];         // bevorzugte Ausgabeformate
         opts.CacheTtlSeconds = 14400;          // Standard 4 Stunden
         opts.MaxSourceSize = 10 * 1024 * 1024; // Standard 10 MB
@@ -113,7 +113,7 @@ GET /_equantic/image?url=<path>&w=<width>&q=<quality>
 | --- | --- |
 | `url` | Pflicht. Muss mit `/` beginnen und darf kein `..` enthalten, kann also den Content-Root nicht verlassen. |
 | `w` | Pflicht. Muss eine der `AllowedWidths` sein, sonst ist die Antwort **400** und nennt die erlaubten Werte. |
-| `q` | Optional, 1 bis 100. Fällt auf `DefaultQuality` zurück. |
+| `q` | Optional, 1 bis 100, auf die nächste der `Qualities` gerundet (*Seit 0.2.0-preview.68*). Fällt auf `DefaultQuality` zurück. |
 
 Das Format der Antwort wird aus dem `Accept`-Header der Anfrage gegen `Formats` verhandelt, mit einem
 Rückfall, den der Browser immer lesen kann. Ein Cache-Fehlschlag skaliert, konvertiert und schreibt
@@ -148,12 +148,14 @@ keinen Lizenzschlüssel zu setzen.
 | Option | Standard | Bedeutung |
 | --- | --- | --- |
 | `DefaultQuality` | `75` | Die Qualität, wenn die Anfrage sie nicht nennt. |
+| `Qualities` | `50, 75, 90, 100` | Die Qualitäten, in denen er kodiert; das `q` einer Anfrage wird auf die nächste gerundet, sodass eine Datei keine Kopie je `q` ist (*Seit 0.2.0-preview.68*). `DefaultQuality` ist eine davon. |
 | `DeviceSizes` | `640, 750, 828, 1080, 1200, 1920, 2048, 3840` | Breiten für Bilder in voller Breite. |
 | `ImageSizes` | `32, 48, 64, 96, 128, 256, 384` | Breiten für Bilder kleiner als der Viewport. |
 | `AllowedWidths` | abgeleitet | `DeviceSizes` und `ImageSizes`, dedupliziert und sortiert. Die Validierungsliste. |
 | `Formats` | `image/webp` | Ausgabeformate, das beste zuerst: `image/webp`, `image/png`, `image/jpeg`. |
 | `CacheTtlSeconds` | `14400` | Was die Antwort dem Browser sagt. |
 | `CacheDirectory` | `obj/eQuantic/image-cache` | Wo die kodierten Ergebnisse liegen. |
+| `MaxCacheSize` | `512 MiB` | Das Meiste, was der Cache auf der Festplatte hält; darüber gehen die ältesten Kopien (*Seit 0.2.0-preview.68*). Es gibt eine Kopie je Datei, wie auch immer die URL geschrieben ist. |
 | `MaxSourceSize` | `10 MB` | Darüber wird eine Quelle abgelehnt, vom Endpoint gelesen oder von einem Aufrufer übergeben. |
 
 ## Unscharfe Platzhalter

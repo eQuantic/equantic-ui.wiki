@@ -302,7 +302,11 @@ declara la primera vez que una página que construye el navegador escribe texto 
 tipografía que el tema nombra, o una que un build de eQuantic incrustó, un archivo de fuente bajo los
 `Assets` de la app o de una biblioteca que referencia, igual en cada instancia de la app: una familia sobre
 una fuente que una biblioteca incrustó de otra forma cae en el respaldo en la web, y el log del servidor
-dice por qué. Una tipografía que no carga en el navegador retira su familia entera, como en Photon.
+dice por qué. Una tipografía fuera de la hoja de estilos del tema se sirve por su identidad, la biblioteca
+y el recurso con el hash de sus bytes al lado, y cualquier instancia la responde cargando la biblioteca por
+su nombre, como la lee Photon: una biblioteca que la app nombra solo como texto, en una app publicada como
+un único archivo, se sirve como cualquier otra. Una tipografía que no carga en el navegador retira su
+familia entera, como en Photon.
 
 ### Una tipografía de Google Fonts
 

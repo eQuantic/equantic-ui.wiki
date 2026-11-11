@@ -136,6 +136,27 @@ O documento que o servidor envia para uma página leva o que os cookies do visit
 - **Cada valor é escrito uma vez.** O markup renderizado no servidor, o estado e a configuração do cliente preenchem o template do documento numa passada só, então o texto que um visitante digitou é escrito como chegou, mesmo quando parece um dos placeholders do template.
 - **Ele nunca é guardado.** Toda resposta da rota de uma página, o documento e o estado que uma navegação pede, é enviada com `Cache-Control: no-store`, então nenhum cache do navegador, proxy ou CDN guarda a página de um visitante para o próximo.
 
+### 6. O que a página pode executar
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="UseContentSecurityPolicy" src="src/eQuantic.UI.Server" -->
+
+Uma Content-Security-Policy diz ao navegador quais scripts, estilos e conexões uma página pode usar, então um script que alguém infiltrou na página não executa. Uma linha no `Program.cs` liga uma política estrita:
+
+```csharp
+builder.Services.AddUI(options => options.UseContentSecurityPolicy());
+```
+
+A app não escreve política, nonce nem host de script. O SDK os deriva:
+
+- **Um nonce por requisição.** Todo script e todo estilo que o shell escreve o leva, assim como todo estilo que o runtime cria, e `'strict-dynamic'` admite o que esses scripts carregam. Um atributo `style` é admitido por conta própria, já que não pode executar script.
+- **O que as integrações precisam.** `UseGtm` declara os hosts do Google por si.
+- **O que um ciclo de desenvolvimento precisa.** Sob `dotnet watch`, cujo próprio script nenhum nonce admite, a política reporta e não recusa nada, e o log de inicialização a nomeia.
+- **O que o navegador recusaria de qualquer forma.** Um handler inline escrito pela válvula de escape (`OnClientClick`, `OnLoad` ou uma chave `on…` de `CustomAttributes`) falha o build com [EQ2115](Diagnostics-pt-BR), na app e em todo projeto que ela referencia.
+
+A app declara só o que o próprio código precisa, como outra origem que o código chama ou um site que pode enquadrar suas páginas, e o que varia por ambiente, como o modo só de relatório numa app em produção primeiro: [UseContentSecurityPolicy](ServerIntegration-pt-BR#usecontentsecuritypolicy) tem os dois.
+
+A suíte de ponta a ponta do repositório (`tests/e2e/tests/content-security.spec.ts`) carrega toda página do sample do dashboard sob a política aplicada no Chromium, por endereço e por navegação, e falha na primeira violação, nomeando a diretiva e o que ela recusou.
+
 ## 📡 Protocolo de comunicação
 
 A comunicação é feita via HTTP POST no endpoint reservado `/api/_equantic/actions`.

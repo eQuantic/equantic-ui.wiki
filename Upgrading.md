@@ -17,6 +17,21 @@ whether the upgrade was worth taking.
 
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise.
 
+### An adaptive node switches at its own thresholds on every target
+
+```csharp
+new AdaptiveNode(stacked, expanded: grid) { ExpandedFrom = 1024 }   // the grid from 1024 dp, everywhere
+node.ResolveWidth(windowWidth)                                      // was node.Resolve(sizeClass)
+owner.Build(root, context, windowWidth, rebuildAll)                 // was owner.Build(root, context, sizeClass, rebuildAll)
+```
+
+Photon and the element tree resolved an `AdaptiveNode` by the spec's size classes, 600 and 840 dp, while
+the web switched at the node's own `MediumFrom` and `ExpandedFrom`. A node with `ExpandedFrom = 1024`
+drew its expanded arm on Photon from 840 dp, where the web still showed the compact one. Every target now
+resolves the arm for the window's width at the node's own thresholds. `AdaptiveNode.Resolve(WindowSizeClass)`
+is gone, since nothing could honour a node's thresholds through it, and `BuildOwner.Build` takes the window's
+width rather than its size class: code that hosts the element tree itself passes the width it lays out at.
+
 ### `UseGtm` waits for consent
 
 ```csharp

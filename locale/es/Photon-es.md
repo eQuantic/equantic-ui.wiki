@@ -178,7 +178,7 @@ Una caja cuya altura está DECIDIDA (fija, llenada o acotada) se la entrega a su
 destinos. Esta es la regla que retiró la familia recurrente de «barra de herramientas pegada arriba de
 su barra de altura fija», donde toda Row dentro de un Box de 64dp necesitaba un `Height = Fill` manual
 para llegar al fondo de su propia barra.
-- **flex-shrink con un suelo de min-content**: una línea que no cabe encoge sus elementos en vez de desbordar, y nunca por debajo del min-content de cada elemento (la palabra más larga de un texto, la suma de los hijos de una fila). El suelo importa doblemente porque el recorte guarda los píxeles Y el puntero: una región de presión recortada no se puede presionar.
+- **flex-shrink con un suelo de min-content**: una línea que no cabe encoge sus elementos en vez de desbordar, y nunca por debajo del min-content de cada elemento (la palabra más larga de un texto, la suma de los hijos de una fila), salvo un `Flexible`, cuyo mínimo es cero como lo hace el `min-width: 0` de la web (`min-height: 0` en una columna): devuelve espacio más allá del min-content de su hijo, y un hijo de tamaño fijo lo desborda. En una columna de una sola línea, una caja o un contenedor flex que llena la columna sin altura fija, y un scroller o una table viewport sin altura fija, se encogen hasta el mínimo que la web escribe para ellos, y cualquier otro elemento conserva la altura de su min-content, así que un texto nunca se corta. El suelo importa doblemente porque el recorte guarda los píxeles Y el puntero: una región de presión recortada no se puede presionar.
 - **Reflujo por Min/Max**: cuando una cota cambia la extensión de una caja, su hijo vuelve a medirse contra el tamaño final.
 
 ## Los shells: Photon en una ventana de verdad
@@ -576,9 +576,12 @@ subárbol, construido una vez (*Desde 0.2.0-preview.64*):
   nada más;
 - un fotograma dibujado solo para mover algo (un bucle, un deslizamiento, una transición, una
   presencia, un suscriptor del ticker de fotogramas) no construye nada;
-- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`, y el handler
-  de un campo o de una superficie que no llama a `SetState` recibe un fotograma que reconstruye todos
-  los componentes, porque un campo muestra el valor que la app le entrega y el host no ve dónde vive;
+- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`. Una tecla
+  escrita en un campo no construye nada más: el campo guarda lo que se escribió y lo muestra hasta que
+  la página vuelve a construirlo, y entonces muestra lo que la página guarda, haya cambiado ese valor
+  o no, como hace un campo en la web tras un renderizado. El handler de una superficie de código o de
+  una hoja que no llama a `SetState` recibe un fotograma que reconstruye todos los componentes, porque
+  el host no ve qué componente muestra lo que guarda el modelo de la superficie;
 - el trabajo publicado para el hilo que dibuja construye lo que marca;
 - `PhotonHost.Invalidate()`, un cambio de tamaño, un cambio de densidad y una recarga en caliente
   reconstruyen todos los componentes, porque cada uno cambia lo que lee todo build.
@@ -636,6 +639,14 @@ evento de entrada adjunto. Hace exactamente dos cosas:
 
 Las ediciones groseras (tipos nuevos, firmas cambiadas) son del runtime rechazarlas. `dotnet watch`
 responde a esas con un reinicio, lo cual es correcto y no necesita nada del framework.
+
+Una app que publica recortada (trimming) o compilada de antemano (AOT) conserva esto. El recorte apaga
+los startup hooks de .NET en cada compilación, una edición llega a una app en ejecución por uno de
+ellos, y una app así se reiniciaba en cada edición. El SDK deja el hook encendido en la compilación de
+Debug que ejecuta `dotnet watch`, y una publicación sale recortada exactamente como antes. Cada edición
+dice además en la consola de la app cuánto tardó en llegar a la ventana,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, y `scripts/measure-edit-to-view.cs`
+sostiene el sample de escritorio en un segundo, desde el guardado hasta el fotograma que la dibuja.
 
 Móvil: el mismo registro sirve a los hosts de iOS y Android (sus ticks de vsync consultan el mismo
 bool), así que la recarga en caliente funciona en el SIMULADOR. Un dispositivo físico necesita que

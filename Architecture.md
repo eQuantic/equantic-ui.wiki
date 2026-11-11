@@ -189,7 +189,7 @@ size on every pull request.
 | `runtime.js` | the browser runtime: the reconciler, events, state, the Server Actions bridge, the router, AND the shared component library, whose transpiled modules ship inside it. The page reaches it as the bare module `@equantic/runtime` through the shell's import map, and the Server answers that URL with the bundle it embeds; this file is the same bytes, for the tools that load the modules outside a server (the VS Code preview reads it) |
 | `<Component>.js`, and `.js.map` in Debug | one module per page or component, flat. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder. eqc runs bun with `--splitting`, so what two or more modules share is a chunk named after one of them with a content hash: `NotFoundScreen-<hash>.js` in the dashboard sample is its console shell, not a second type of that name. The map carries the C# the module came from, so `EQuanticSourceMaps` is `full` in Debug and `none` everywhere else (`external` writes one without the C#, for an error reporter), and a publish never takes one |
 | `strings/<culture>.json` | the culture catalogs, when the app has `.resx` |
-| `icons/` | the app icon sizes and the web manifest, when an `AppIcon` is declared |
+| `icons/` | the app icon sizes, the tab's `favicon.ico` and the web manifest, when an `AppIcon` is declared |
 
 The styles are not a file: the server writes them into the page, the generated token sheet and the
 atomic classes (`<style id="eq-atomic">`) among them.
@@ -305,7 +305,7 @@ The compiler replaces the body of every `[ServerAction]` with a call to the brid
 
 ```javascript
 async loadTodos() {
-  return await this._serverActions.invoke("TodoList/LoadTodos", []);
+  return await this._serverActions.invoke("MyApp.Pages.TodoList/LoadTodos", []);
 }
 ```
 
@@ -320,7 +320,7 @@ request/response; what the server publishes while a page is open reaches it over
 On the wire it is one POST per call, which is worth knowing when you read the network tab:
 
 ```json
-{ "actionId": "TodoList/LoadTodos", "arguments": [] }
+{ "actionId": "MyApp.Pages.TodoList/LoadTodos", "arguments": [] }
 ```
 
 ```json
@@ -444,11 +444,12 @@ dotnet publish -c Release                  # a publishable app; Native AOT for P
 
 ```text
 1. You edit Counter.cs
-2. the server, watching the app's .cs, runs eqc again and Counter.js is rewritten in place;
-   dotnet watch applies the same edit to the running server meanwhile
-3. the server pushes an event on /_equantic/hmr, server-sent events with a heartbeat and reconnection
-4. the browser fetches the new module and MOUNTS the page again, with the fields the page held;
-   the old server markup is not re-hydrated
+2. dotnet watch applies the edit to the running server, and the server, watching the app's .cs,
+   hands the save to the eqc it keeps running, and Counter.js is rewritten in place
+3. once the edit is in the server, the server pushes an event on /_equantic/hmr, server-sent events
+   with a heartbeat and reconnection, the page's one source of reloads
+4. the browser reloads once and HYDRATES the server's markup, which holds the edit, with the new
+   module, then hands the page the fields it held
 5. on Photon there is no step 3: the runtime applies the edit inside the running process,
    and the host redraws on the next frame
 ```

@@ -212,26 +212,45 @@ Wer entwickelt, nutzt einfach `new CodeBlock(code, "csharp")`, und die Skripte v
 
 ## Das Anwendungs-Icon, in C# gezeichnet (`IAppIcon`)
 
-Das Launcher-Icon ist eine Komponente wie alles andere, im selben Vokabular, es kann also nicht von
-der Marke abdriften, mit der die Anwendung schon zeichnet:
+Das Icon ist eine Komponente wie jede andere, im selben Vokabular, damit es sich nicht von der Marke
+entfernt, mit der die Anwendung bereits zeichnet. Es liegt in `Assets/AppIcon.cs` und wird geschrieben
+wie jede andere Datei der Anwendung: Die Usings, mit denen die Anwendung kompiliert, erreichen es, und
+in einer Web-Anwendung ebenso der Katalog der eigenen SVGs der Anwendung, sodass eine Marke, die als
+Grafik existiert, daraus gezeichnet wird, statt als Formen neu gezeichnet zu werden (das Geräte-SDK
+schreibt noch keinen Vektorkatalog, sodass das Icon einer nativen Anwendung Formen zeichnet):
 
 ```csharp
+using eQuantic.UI.Primitives;
+
 public sealed class AppIcon : IAppIcon
 {
-    public VisualNode Build(ComponentContext context) =>
-        Box(new BoxStyle { Background = Brand, CornerRadius = new CornerRadii(0) },
-            Text("eQ", TypeRole.Display, Ink).Centered());
+    public VisualNode Build(ComponentContext context, AppIconUse use) =>
+        Drawing(use == AppIconUse.Small ? Vectors.Favicon : Vectors.Launcher, SizeValue.Fill, label: "Acme");
 }
 ```
 
-Zwei Zäune, beide vom Medium und nicht vom Framework:
+`use` sagt, wo das Icon gezeichnet wird. `AppIconUse.Launcher` ist das, was ein Startbildschirm, ein
+Dock, eine Taskleiste oder eine Installationsaufforderung zeigt. `AppIconUse.Small` ist der Tab eines
+Browsers, wo ein zweiter Schnitt der Marke, transparent und mit breiteren Strichen, noch lesbar ist, wo
+das volle Quadrat des Launchers ein Fleck wäre. Eine Anwendung mit einer einzigen Grafik liest nichts
+von `use` und zeichnet sie für beides. Ein PNG eines Designers, `Assets/AppIcon.png` mit 1024 mal 1024,
+dient ebenfalls beidem.
 
-- **Füllen Sie das ganze Quadrat, deckend.** Ein transparentes Icon wird gegen das zusammengesetzt,
-  was der Launcher gerade zeigt, und das ist nie das, wogegen Sie entworfen haben.
-- **Kein Zustand, keine Interaktion.** Es wird einmal gebaut; ein Druck-Handler auf einem Icon ist
-  ein Handler, den niemand erreichen kann. Bleiben Sie bei Formen, Gradienten und höchstens einem
-  oder zwei Buchstaben, denn in der Größe, in der ein Startbildschirm es wirklich zeigt, ist alles
-  Feinere ein Fleck.
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
-Der Build rastert es in jede Größe, die jede Plattform will, und verlinkt die für das Web im Head,
-ohne dass die Anwendung es sagt.
+Zwei Grenzen für das des Launchers, beide vom Medium und nicht vom Framework:
+
+- **Füllen Sie das ganze Quadrat, deckend.** Ein transparentes Icon wird auf das gelegt, was der
+  Launcher gerade zeigt, und das ist nie das, wogegen Sie es entworfen haben.
+- **Kein Zustand, keine Interaktion.** Es wird einmal gebaut; ein Druck-Handler auf einem Icon ist ein
+  Handler, den niemand erreicht. Bleiben Sie bei Formen, Verläufen und höchstens ein oder zwei
+  Buchstaben, denn in der Größe, die ein Startbildschirm tatsächlich zeigt, ist alles Feinere ein Fleck.
+
+Der Build rastert es in jede Größe, die jede Plattform will, und verlinkt die des Webs in jeder Seite,
+ohne dass die Anwendung ein Tag schreibt: die Installations-Icons und ihr Manifest, die 180, die iOS auf
+einen Startbildschirm heftet, und `favicon.ico`, die 16, 32 und 48 des Tabs, aus dem kleinen Schnitt mit
+erhaltener Transparenz. Der Server beantwortet `/favicon.ico` im Stammverzeichnis daraus, das jeder
+Browser und jeder Crawler anfragt, was auch immer die Seite verlinkt, und eine eigene
+`wwwroot/favicon.ico` der Anwendung gewinnt weiterhin. Die Grafik wird auf jeder Maschine gleich
+gezeichnet, Linux eingeschlossen, sodass das Icon, mit dem ein Container-Image gebaut wird, dasselbe ist,
+das auf einem Laptop gezeichnet wird.

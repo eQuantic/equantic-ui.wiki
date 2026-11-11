@@ -60,4 +60,5 @@
 **🚀 Desarrollo**
 
 - [Editor visual](VisualEditor-es) · [Depuración](Debug-es) · [Roadmap](Roadmap-es)
+- [Pruebas de componentes](Testing-es)
 - [Actualizar de versión](Upgrading-es)

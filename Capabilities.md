@@ -43,6 +43,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: what the server publishes to a typed topic, over one connection per page. Web. See [Server events](ServerEvents) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: a passkey created and used with the relying party's Web Authentication JSON. Web. See [Passkeys](#passkeys) | **0.2.0-preview.65** |
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: asking a PERSON for files to read or send, answered as `PickedFile`s. Web. See [Choosing files](#choosing-files) | **0.2.0-preview.66** |
+| `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: offering a PERSON a file the page made, to keep. Web and desktop. See [Saving a file the page made](#saving-a-file-the-page-made) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: sending a `PickedFile` to the app's own server under an `UploadPolicy`, answered as an `Upload` to follow, pause or cancel. Web. See [Uploads](Uploads) | **0.2.0-preview.66** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
@@ -206,6 +207,57 @@ phones in [#782](https://github.com/eQuantic/equantic-ui/issues/782): until then
 to `null` there, and a drop area draws its child and takes nothing.
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
+
+### Saving a file the page made
+
+`IFileSaver` is the other direction: a file the page MADE, handed to the person to keep. Recovery
+codes shown once, a report exported from a table, a drawing: the content exists only in the page, so
+no address could serve it afterwards. The page gives a name and the content, as text or as bytes, and
+each target does what saving means there.
+
+```csharp
+public sealed class RecoveryCodes(IFileSaver? saver, ITextClipboard? clipboard) : StatefulComponent
+{
+    private const string Codes = "7KQ2-M9XD\nP4TN-8WCE\nH6JB-2RZF\n";
+    private string _said = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children: [
+            Text(Codes, TypeRole.BodyL),
+            Row(gap: Space.S3, children: [
+                Button("Download .txt", onPressed: () => _ = Download()),
+                Button("Copy all", Variant.Outline, onPressed: () => clipboard?.Write(Codes)),
+            ]),
+            Text(_said, TypeRole.BodyM),
+        ]);
+
+    private async Task Download()
+    {
+        if (saver is null) return;
+        var outcome = await saver.SaveTextAsync("recovery-codes.txt", Codes);
+        SetState(() => _said = outcome == FileSaveOutcome.Cancelled ? "Nothing was saved." : "Saved.");
+    }
+}
+```
+
+- **The browser** downloads it: the content becomes a file of that name, saved the way the browser
+  saves every download. Offer it from a press handler, before awaiting anything else: a browser
+  decides what a click may do from the gesture still in progress.
+- **A desktop** (macOS, Windows) opens its save panel on the name, filtered to its extension, and
+  writes the file where the person chose.
+- **The media type** comes from the name: `codes.txt` is `text/plain`, `report.csv` is `text/csv`,
+  and a kind the SDK does not know is bytes. Pass `mimeType` only to say what the name cannot.
+
+The answer is a `FileSaveOutcome`, what the target honestly knows: `Saved` when the file was written
+where the person chose, `Cancelled` when the person closed the panel, and `Offered` from the browser,
+which tells a page nothing about where a download went or whether the person kept it.
+
+The phones save through their export picker, which [#782](https://github.com/eQuantic/equantic-ui/issues/782) realizes. Until then no phone shell
+registers one, so a component that requires it fails with the sentence naming the capability, and one
+that takes `IFileSaver?` gets `null`. A server render has no person to offer a file to, so a call
+there throws with that reason ([Rendering on the server](#rendering-on-the-server)).
+
+*Since **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="interface IFileSaver" src="src/eQuantic.UI.Primitives" -->
 
 ### Asking a person for a file
 
@@ -492,6 +544,7 @@ one hands over, so this is the answer per contract, for the native shells:
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
+| `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 
@@ -507,7 +560,7 @@ until [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) and
 [#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Nor does `IFilePicker`: the desktop
 shells realize it in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) and the phones in
-[#782](https://github.com/eQuantic/equantic-ui/issues/782).
+[#782](https://github.com/eQuantic/equantic-ui/issues/782). And `IFileSaver` is `null` on the phones until [#782](https://github.com/eQuantic/equantic-ui/issues/782) realizes their export picker.
 
 The browser is [the next section](#the-web).
 
@@ -667,7 +720,7 @@ A file with nullable disabled gives no signal either way, and keeps the meaning 
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = new BuildOwner();
+var owner = ComponentBoundary.Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -675,7 +728,7 @@ owner.EndFrame();
 One capability, over whatever is already in force, put back on dispose. Nesting composes. The
 section mounts when the frame that built it ends, so its `OnMount` asks for the clock inside the
 scope (*Since 0.2.0-preview.64*: a test called `NotifyMounted` itself, which only the tree's owner
-calls now). The ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
+calls now). The owner comes from `ComponentBoundary.Owner()` (*Since 0.2.0-preview.68*), which hands it the error boundary every target builds through, so a build that throws is contained and reported as it is in the app. The ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
 the component might ask for and had to be undone in a `finally` that a test could forget.
 
 ## Rendering on the server
@@ -698,6 +751,12 @@ boot's real capability replaces the fallback on the first client render.
 `INetworkStatus` is the exception, and the exception is the point: reporting offline would bake the
 offline banner into the markup every crawler and every first paint sees, for visitors who just
 proved they are online by fetching the page. It answers online.
+
+`IFileSaver` is the exception the other way: its absent saver reports `IsAvailable` as `false`
+and THROWS when it is called, with the reason. A picker that chooses nothing draws as "nothing chosen
+yet", which is true; a save that did nothing would tell the page the person has a file they never
+received. A page that takes one still renders, since only a call fails, and a call belongs in a press
+handler, which runs in the browser.
 
 > Registered with `TryAdd`, so an app with a genuine server-side answer (a storage backed by the
 > user's session) registers its own and wins.

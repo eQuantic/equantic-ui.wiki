@@ -132,7 +132,7 @@ Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfo
 | `Segmented` | SegmentedControl, Stepper: der innere Rand, die Schiene und das gewählte Segment, Rahmen und Glyphen des Stepper |
 | `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung und der Rahmen, wenn er gewählt ist |
 
-Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityValue` mit einer
+Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityPair` mit einer
 komfortablen und einer kompakten Seite. Die Größe einer Glyphe bleibt bei den Symbolgrößen 16, 20, 24
 und 32. Eine Farbe, die das Element von seiner Variante nimmt, bleibt die der Variante; der Slot hält
 die, die das Element selbst gewählt hat.
@@ -141,7 +141,7 @@ die, die das Element selbst gewählt hat.
 ui.UseTheme(PhotonTheme.Instance.With(
     selectionControls: PhotonTheme.Instance.SelectionControls! with
     {
-        Box = new DensityValue { Comfortable = 24, Compact = 20 },
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
     }));
 ```
 

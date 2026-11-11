@@ -128,7 +128,7 @@ The form controls have a slot per family, read in the same order:
 | `Segmented` | SegmentedControl, Stepper: the lip, the track and the selected segment, the stepper's border and glyphs |
 | `Chip` | Chip: its padding, gap, label, corner, fill and the selected border |
 
-A selection control varies by density alone, so its sizes are a `DensityValue` with a comfortable and
+A selection control varies by density alone, so its sizes are a `DensityPair` with a comfortable and
 a compact side. A glyph's size stays on the icon sizes 16, 20, 24 and 32. A colour a control takes from
 its variant stays the variant's; a slot holds the ones the control chose itself.
 
@@ -136,7 +136,7 @@ its variant stays the variant's; a slot holds the ones the control chose itself.
 ui.UseTheme(PhotonTheme.Instance.With(
     selectionControls: PhotonTheme.Instance.SelectionControls! with
     {
-        Box = new DensityValue { Comfortable = 24, Compact = 20 },
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
     }));
 ```
 

@@ -213,7 +213,7 @@ Os controles de formulário têm um slot por família, lido na mesma ordem:
 | `Segmented` | SegmentedControl, Stepper: a borda interna, o trilho e o segmento escolhido, a borda e os glifos do stepper |
 | `Chip` | Chip: espaçamento, rótulo, canto, preenchimento e a borda quando escolhido |
 
-Um controle de seleção varia só com a densidade, então os seus tamanhos são um `DensityValue`, com um
+Um controle de seleção varia só com a densidade, então os seus tamanhos são um `DensityPair`, com um
 lado confortável e um compacto. O tamanho de um glifo fica nos tamanhos de ícone 16, 20, 24 e 32. Uma
 cor que o controle tira da sua variante continua da variante; o slot guarda as que o próprio controle
 escolheu.
@@ -222,7 +222,7 @@ escolheu.
 ui.UseTheme(PhotonTheme.Instance.With(
     selectionControls: PhotonTheme.Instance.SelectionControls! with
     {
-        Box = new DensityValue { Comfortable = 24, Compact = 20 },
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
     }));
 ```
 

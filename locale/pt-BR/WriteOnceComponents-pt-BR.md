@@ -357,7 +357,8 @@ construir.
 - No Photon um componente lê o tema, a densidade e a escala de texto do mesmo jeito, então uma troca
   de densidade constrói o que lê a densidade, e nada mais.
 - Na web e no servidor um componente ainda não lê valor herdado (`DependOn` e `Find` respondem null).
-  Isso chega com as árvores de elementos do navegador e do servidor.
+  Isso chega com as árvores de elementos do navegador e do servidor. Um e-mail é construído sem
+  árvore, e também responde null.
 
 ## Testar uma árvore sem servidor
 

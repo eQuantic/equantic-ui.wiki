@@ -335,7 +335,8 @@ et ne construit pas de nouveau quand elle change. Un `StatefulComponent` entend 
 - Sur Photon un composant lit le thème, la densité et l'échelle du texte de la même manière, donc un
   changement de densité construit ce qui lit la densité, et rien d'autre.
 - Sur le web et le serveur un composant ne lit encore aucune valeur héritée (`DependOn` et `Find`
-  répondent null). Cela arrive avec les arbres d'éléments du navigateur et du serveur.
+  répondent null). Cela arrive avec les arbres d'éléments du navigateur et du serveur. Un e-mail est
+  construit sans arbre, et répond null lui aussi.
 
 ## Tester un arbre sans serveur
 

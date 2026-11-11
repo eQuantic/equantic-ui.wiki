@@ -335,7 +335,8 @@ und baut nicht erneut, wenn er sich ändert. Eine `StatefulComponent` hört die 
 - Auf Photon liest eine Komponente das Theme, die Dichte und die Textskalierung auf dieselbe Weise, so
   dass ein Wechsel der Dichte baut, was die Dichte liest, und nichts sonst.
 - Im Web und auf dem Server liest eine Komponente noch keinen geerbten Wert (`DependOn` und `Find`
-  antworten null). Das kommt mit den Elementbäumen des Browsers und des Servers.
+  antworten null). Das kommt mit den Elementbäumen des Browsers und des Servers. Eine E-Mail wird
+  ohne Baum gebaut und antwortet ebenfalls null.
 
 ## Einen Baum ohne Server testen
 

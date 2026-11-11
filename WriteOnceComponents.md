@@ -320,7 +320,8 @@ changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, be
 - On Photon a component reads the theme, the density and the type scale the same way, so a density
   switch builds what reads the density, and nothing else.
 - On the web and the server a component reads no inherited value yet (`DependOn` and `Find` answer
-  null). That comes with the browser's and the server's element trees.
+  null). That comes with the browser's and the server's element trees. An email builds with no tree,
+  and answers null too.
 
 ## Testing a tree without a server
 

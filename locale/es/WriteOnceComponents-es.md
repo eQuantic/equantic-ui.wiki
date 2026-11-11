@@ -329,7 +329,8 @@ cuando cambia. Un `StatefulComponent` oye el cambio en `OnDependenciesChanged()`
 - En Photon un componente lee el tema, la densidad y la escala de texto de la misma manera, así que un
   cambio de densidad construye lo que lee la densidad, y nada más.
 - En la web y en el servidor un componente aún no lee valores heredados (`DependOn` y `Find` responden
-  null). Eso llega con los árboles de elementos del navegador y del servidor.
+  null). Eso llega con los árboles de elementos del navegador y del servidor. Un correo se construye
+  sin árbol, y también responde null.
 
 ## Probar un árbol sin servidor
 

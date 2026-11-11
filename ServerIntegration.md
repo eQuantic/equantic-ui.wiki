@@ -452,9 +452,11 @@ builder.Services.AddUI(options =>
 
 ## Hot reload (web)
 
-On in Development and under `dotnet watch`, whatever the environment (an app run with no launch
-profile is a Production one); `options.HotReload` set to `true` or `false` decides instead. The server
-watches the app's `*.cs`, hands each save to an eqc it keeps running, and tells every connected browser
+On in Development, and under `dotnet watch` in any environment but Production; `options.HotReload` set
+to `true` or `false` decides instead. A run under `dotnet watch` with no launch profile is a Production
+one, and Production streams rebuilds only when the app says `HotReload = true`: run that way with
+`ASPNETCORE_ENVIRONMENT=Development`, or say so. The server watches the app's `*.cs`, hands each save to
+an eqc it keeps running, and tells every connected browser
 to refresh over SSE (`/_equantic/hmr`). A page listens exactly when its server streams: the server
 says so in the page's configuration. The time from a save to the frame that draws it is measured on
 every pull request (`scripts/measure-edit-to-view.cs`).

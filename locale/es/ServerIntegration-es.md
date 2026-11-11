@@ -469,8 +469,10 @@ builder.Services.AddUI(options =>
 
 ## Recarga en caliente (web)
 
-Activa en Development y bajo `dotnet watch`, sea cual sea el entorno (una app ejecutada sin perfil de
-lanzamiento es una de Producción); `options.HotReload` puesto en `true` o `false` decide en su lugar.
+Activa en Development, y bajo `dotnet watch` en cualquier entorno que no sea Production;
+`options.HotReload` puesto en `true` o `false` decide en su lugar. Ejecutar bajo `dotnet watch` sin
+perfil de lanzamiento es ejecutar en Production, y Production solo transmite las recompilaciones cuando
+la app dice `HotReload = true`: ejecútala así con `ASPNETCORE_ENVIRONMENT=Development`, o dilo.
 El servidor vigila los `*.cs` de la app, entrega cada guardado a un eqc que mantiene en marcha,
 y le dice a todo navegador conectado que refresque por SSE (`/_equantic/hmr`). Una página escucha
 exactamente cuando su servidor transmite: el servidor lo dice en la configuración de la página. El

@@ -134,6 +134,27 @@ Das Dokument, das der Server für eine Seite sendet, trägt, was die Cookies des
 - **Jeder Wert wird einmal geschrieben.** Das auf dem Server gerenderte Markup, der Zustand und die Konfiguration des Clients füllen die Vorlage des Dokuments in einem Durchgang, sodass Text, den ein Besucher eingegeben hat, so geschrieben wird, wie er kam, auch wenn er wie einer der Platzhalter der Vorlage aussieht.
 - **Es wird nie gespeichert.** Jede Antwort der Route einer Seite, das Dokument und der Zustand, den eine Navigation anfragt, wird mit `Cache-Control: no-store` gesendet, sodass kein Browser-Cache, Proxy oder CDN die Seite eines Besuchers für den nächsten aufbewahrt.
 
+### 6. Was die Seite ausführen darf
+
+*Seit **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="UseContentSecurityPolicy" src="src/eQuantic.UI.Server" -->
+
+Eine Content-Security-Policy sagt dem Browser, welche Skripte, Styles und Verbindungen eine Seite nutzen darf, sodass ein Skript, das jemand in die Seite geschmuggelt hat, nicht läuft. Eine Zeile in `Program.cs` schaltet eine strikte ein:
+
+```csharp
+builder.Services.AddUI(options => options.UseContentSecurityPolicy());
+```
+
+Die App schreibt keine Policy, keinen Nonce und keinen Skript-Host. Das SDK leitet sie ab:
+
+- **Ein Nonce pro Anfrage.** Jedes Skript und jeder Style, den die Shell schreibt, trägt ihn, ebenso jeder Style, den die Runtime erzeugt, und `'strict-dynamic'` lässt zu, was diese Skripte laden. Ein `style`-Attribut wird für sich zugelassen, da es kein Skript ausführen kann.
+- **Was die Integrationen brauchen.** `UseGtm` deklariert Googles Hosts selbst.
+- **Was eine Entwicklungsschleife braucht.** Unter `dotnet watch`, dessen eigenes Skript kein Nonce zulässt, meldet die Policy nur und verweigert nichts, und das Startprotokoll nennt sie.
+- **Was der Browser ohnehin verweigern würde.** Ein Inline-Handler, über die Escape-Hatch geschrieben (`OnClientClick`, `OnLoad` oder ein `on…`-Schlüssel von `CustomAttributes`), lässt den Build mit [EQ2115](Diagnostics-de) fehlschlagen, in der App und in jedem Projekt, das sie referenziert.
+
+Die App gibt nur an, was ihr eigener Code braucht, etwa einen anderen Ursprung, den ihr Code aufruft, oder eine Website, die ihre Seiten einrahmen darf, und was je Umgebung variiert, etwa zuerst den reinen Berichtsmodus auf einer Live-App: [UseContentSecurityPolicy](ServerIntegration-de#usecontentsecuritypolicy) hat beides.
+
+Die End-to-End-Suite des Repositorys (`tests/e2e/tests/content-security.spec.ts`) lädt jede Seite des Dashboard-Samples unter der erzwungenen Policy in Chromium, per Adresse und per Navigation, und schlägt bei der ersten Verletzung fehl, wobei sie die Direktive und das Verweigerte nennt.
+
 ## 📡 Kommunikationsprotokoll
 
 Die Kommunikation läuft per HTTP POST an den reservierten Endpoint `/api/_equantic/actions`.

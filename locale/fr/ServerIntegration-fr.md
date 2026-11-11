@@ -465,9 +465,11 @@ builder.Services.AddUI(options =>
 
 ## Rechargement à chaud (web)
 
-Actif en Development et sous `dotnet watch`, quel que soit l'environnement (une app lancée sans profil
-de lancement en est une de Production) ; `options.HotReload` posé à `true` ou `false` décide à la
-place. Le serveur surveille les `*.cs` de l'app, confie chaque enregistrement à un eqc qu'il garde en marche,
+Actif en Development, et sous `dotnet watch` dans tout environnement autre que Production ;
+`options.HotReload` posé à `true` ou `false` décide à la place. Lancer sous `dotnet watch` sans profil de
+lancement, c'est lancer en Production, et Production ne diffuse les recompilations que quand l'app dit
+`HotReload = true` : lancez ainsi avec `ASPNETCORE_ENVIRONMENT=Development`, ou dites-le. Le serveur
+surveille les `*.cs` de l'app, confie chaque enregistrement à un eqc qu'il garde en marche,
 et dit à chaque navigateur connecté de rafraîchir par SSE (`/_equantic/hmr`). Une page écoute
 exactement quand son serveur diffuse : le serveur le dit dans la configuration de la page. Le temps
 de l'enregistrement à la frame qui dessine la modification est mesuré sur chaque pull request

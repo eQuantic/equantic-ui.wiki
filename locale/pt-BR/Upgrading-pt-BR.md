@@ -13,6 +13,27 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.69
+
+**O que ficou mais simples.** Um valor lido por uma subárvore inteira é colocado sobre ela uma vez,
+como um `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada
+mais. No Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os
+componentes.
+
+### Um componente navega pelo seu contexto
+
+```csharp
+Navigator.Go("/orders");                      // antes
+Navigator.Of(context).Go("/orders");          // agora
+```
+
+`Navigator.Of(context)` encontra o host da árvore em que o componente está, então duas janelas num
+processo navegam cada uma a sua. O `Navigator.Go` e o `Navigator.Handler` estáticos saíram: o último
+host a iniciar ficava com todos os pedidos. Um handler que guarda o contexto que o seu `Build` recebeu
+navega com ele. Um visitor do vocabulário escrito fora do SDK responde `Visit(InheritedComponent, TState)`.
+
+---
+
 ## Para 0.2.0-preview.68
 
 **O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview

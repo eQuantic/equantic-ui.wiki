@@ -13,6 +13,26 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.69
+
+**What got simpler.** A value a whole subtree reads is placed over it once, as an `InheritedComponent`,
+and read where it is needed, and a change to it builds what read it and nothing else. On Photon a
+density switch builds what reads the density, where it used to build every component.
+
+### A component navigates through its context
+
+```csharp
+Navigator.Go("/orders");                      // before
+Navigator.Of(context).Go("/orders");          // now
+```
+
+`Navigator.Of(context)` finds the host of the tree the component is in, so two windows in one process
+each navigate their own. The static `Navigator.Go` and `Navigator.Handler` are gone: the last host to
+start took every request. A handler that keeps the context its `Build` was handed navigates with it.
+A visitor of the vocabulary written outside the SDK answers `Visit(InheritedComponent, TState)`.
+
+---
+
 ## To 0.2.0-preview.68
 
 **What got simpler.** This release carries two security fixes, and every app on an earlier preview

@@ -686,6 +686,12 @@ Stack(children: [
 > Un enfant positionné ne participe toujours pas à la taille du CONTENU du stack, sinon une pastille
 > de coin ferait grandir la dalle sur laquelle elle se pose.
 
+Un enfant positionné qui REMPLIT occupe le stack entre ses ancres, même quand le stack se mesure à son
+contenu : le flux donne d'abord sa taille au stack, puis `Positioned(action, top: 0, bottom: 0, end: 0)`
+autour d'une boîte de hauteur `Fill` est exactement aussi haut que la ligne à côté. C'est ainsi que
+l'action d'un `SwipeableRow` est aussi haute que sa ligne sur toutes les cibles, comme la boîte absolue
+du web et l'enfant positionné de Flutter.
+
 ### Placé par fraction, décalé par sa propre taille
 
 *Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->
@@ -790,6 +796,17 @@ qui regarde, exactement comme si la page s'était rechargée.
 
 Le chrome qui garde son PROPRE défilement n'a jamais eu le problème et n'en a pas besoin. C'est pour
 les layouts où la liste et le contenu partagent un seul défilement.
+
+## Les destinations qu'un lien porte
+
+Un `Link`, un `TextRun` avec une `Destination` et un lien dans un `Markdown` écrivent leur destination
+sur le web seulement quand c'est un chemin (relatif ou depuis la racine), une query, un fragment, une
+adresse sans protocole (`//`) ou une URL `http`, `https`, `mailto` ou `tel`. Tout autre schéma est
+écrit sans aucun `href` : le texte reste, et il ne mène nulle part. La raison est la destination
+`javascript:`, que le navigateur exécute quand on suit le lien et que le Markdown d'un lecteur peut
+apporter. Le schéma est lu comme le navigateur le lit, majuscules et caractères qu'il ignore compris.
+Sur Photon, un lien pressé remet sa destination au `NavigationRequested` de l'app, et un
+`IUrlLauncher` n'ouvre que ce que permet l'`OpenUrlPolicy` de l'app.
 
 ## Montrer un overlay que rien n'a ouvert
 

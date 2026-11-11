@@ -13,6 +13,170 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.69
+
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app diga outra coisa.
+
+### O `UseGtm` espera o consentimento
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // espera o consentimento do visitante
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // carrega sem perguntar, como antes
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // um aceite cobre publicidade também
+```
+
+Um `UseGtm` simples agora só carrega o contêiner quando o visitante consente, com todos os sinais do
+Google Consent Mode em `denied` até lá: use-o junto com o `CookieConsent` e uma página de política. Um app
+cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`. Um aceite liga só o
+`analytics_storage`; os três sinais de publicidade só são concedidos quando o app os nomeia com
+`WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
+padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
+atualização é perguntado mais uma vez.
+
+---
+
+## Para 0.2.0-preview.68
+
+**O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview
+anterior deve atualizar: o shell HTML do servidor escreve uma vez cada valor que insere
+([GHSA-222h-8rr5-gfrx](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-222h-8rr5-gfrx)),
+e uma Server Action é autorizada pela regra da sua página
+([GHSA-f5p8-xvhw-4j43](https://github.com/eQuantic/equantic-ui/security/advisories/GHSA-f5p8-xvhw-4j43)).
+Um app declara o seu ícone uma vez e o SDK escreve todos os favicons, o `favicon.ico` da aba incluído;
+um componente é testado sem browser pelo `eQuantic.UI.Testing`; e uma busca em string que responderia de
+um jeito no servidor e de outro no browser não compila mais em silêncio.
+
+### Uma busca em string diz a sua comparação
+
+```csharp
+name.StartsWith("ab");                             // EQ1004 em código que chega ao browser
+name.StartsWith("ab", StringComparison.Ordinal);   // o que o browser sempre executou
+```
+
+`StartsWith`, `EndsWith`, `IndexOf` e `LastIndexOf` de uma string, sem `StringComparison`, buscam pela
+cultura atual no .NET, e o browser não tem essa busca: lá elas rodavam em ordinal, então
+`"\u00ADab".StartsWith("ab")` respondia true no servidor e false no browser. Passe
+`StringComparison.Ordinal` ou `OrdinalIgnoreCase`, o que o próprio CA1310 do .NET pede de uma biblioteca.
+Um grupo de métodos de uma delas falha do mesmo jeito. A busca de um char e `Contains` são ordinais no
+.NET e continuam como estão, e o código que fica no servidor não é tocado.
+
+### O ícone do app sabe para que é desenhado
+
+```csharp
+public VisualNode Build(ComponentContext context, AppIconUse use) =>
+    Drawing(use == AppIconUse.Small ? Vectors.Mark : Vectors.Launcher, SizeValue.Fill, label: "Acme");
+```
+
+`IAppIcon.Build` recebe o `AppIconUse` para que é desenhado: `Launcher`, para a tela inicial e as lojas,
+e `Small`, para a aba do browser, desenhado sobre fundo transparente. Um ícone com uma arte só ignora o
+argumento. O build web passa a escrever o `favicon.ico` (16, 32 e 48) ao lado do ícone de toque e do
+manifest, o servidor responde `/favicon.ico` a partir dele e toda página o liga: um app que escrevia o
+link do favicon com `AddHeadTag` apaga essa linha. O `wwwroot/favicon.ico` do próprio app continua valendo.
+
+### O preenchimento pressionado é o diff `Pressed` da própria caixa
+
+```csharp
+Pressable(box, onPressed, pressedBackground: theme.Surface);   // antes
+Pressable(box, onPressed);   // agora, com o BoxStyle de box dizendo Pressed = new StyleDiff { Background = theme.Surface }
+```
+
+`Pressable.PressedBackground` e o `pressedBackground:` da factory saíram: o preenchimento pressionado se
+diz uma vez, na caixa que o controle desenha, como o diff `Pressed` do seu estilo, e `PressedBackground = x`
+muda do mesmo jeito. A pressão e o foco de um controle agora param no controle aninhado nele, nos dois
+alvos: pressionar uma linha não preenche mais os botões dentro dela, e na web um botão pressionado não
+pressiona mais a sua linha.
+
+### O dono de uma árvore de elementos é criado pela fronteira que constrói os seus componentes
+
+```csharp
+var owner = new BuildOwner();                    // já não compila
+var owner = ComponentBoundary.Owner();           // um dono vivo, como o que um host ou um teste mantém
+var once  = ComponentBoundary.StructuralOwner(); // era BuildOwner.Structural()
+```
+
+O motor de elementos agora corre também no browser, por isso recebe a forma como um componente se constrói
+em vez de nomear a fronteira do servidor: o `BuildOwner` recebe esse delegate, e
+`ComponentBoundary.Owner()` e `ComponentBoundary.StructuralOwner()` devolvem um dono já ligado a ela. Só
+encontra isto o código que conduz uma árvore de elementos à mão, um host próprio ou um teste. Um teste de
+componente escrito com o `eQuantic.UI.Testing` cria o seu dono sozinho e não muda nada.
+
+### Uma head tag é um `HtmlTag`
+
+```csharp
+shell.AddHeadTag("<meta name=\"theme-color\" content=\"#3b82f6\">");   // não compila mais
+shell.AddHeadTag(HtmlTag.Meta("theme-color", "#3b82f6"));             // o mesmo elemento, como dado
+shell.AddHeadTag(new HtmlTag("meta").Attr("name", "robots").Attr("content", "noindex"));   // qualquer elemento
+```
+
+Todo script e todo style que o shell escreve agora leva o nonce do pedido, para que uma
+Content-Security-Policy admita os elementos do próprio SDK e nada mais, e markup entregue ao shell como
+texto é markup que ele não consegue carimbar: o `AddHeadTag(string)` saiu, e `HtmlShellOptions.HeadTags`
+é uma lista de `HtmlTag`. Um favicon não precisa de head tag nenhuma: declare o ícone do app uma vez,
+como um `IAppIcon`, e o SDK escreve todos os links de favicon (#1240). Um `IAsset` seu renderiza com
+`Render(string? nonce)` e escreve o nonce num script ou num style.
+
+### Um link escreve um href só para um esquema que pode levar
+
+Um `Link`, um `TextRun` e um link de Markdown agora escrevem o destino só quando ele não tem esquema (um
+caminho, uma query, um fragmento, um endereço relativo ao protocolo) ou o esquema é `http`, `https`,
+`mailto` ou `tel`. Qualquer outro, `javascript:` e `data:` entre eles, escreve a âncora sem `href`, no
+servidor e no browser, e o esquema é lido como o analisador de URL de um browser o lê, sem diferença de
+maiúsculas e sem os caracteres que ele ignora. Para quem chamava o auxiliar do realizador web:
+`RenderContext.ResolveDestination` responde `string?`, nulo para um destino que nenhum href leva, onde antes
+respondia o destino sem mudança.
+
+### Uma Server Action é autorizada como a sua página, e chamada pelo nome completo
+
+```csharp
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]   // agora protege as ações também
+public sealed class OrdersPage : StatefulComponent { [ServerAction] public Task Export() … }
+```
+
+Uma ação é decidida pela regra de uma página: o `[Authorize]` e o `[AllowAnonymous]` do ASP.NET Core
+contam ao lado dos do SDK, os esquemas da política são autenticados, e uma ação que não declara requisito
+fica sob a `FallbackPolicy` do app. Um app que define uma passa a proteger toda ação que não abrir com
+`[AllowAnonymous]`: marque as ações que um visitante sem login chama (um login, uma cerimônia de
+passkey). Um componente desenhado dentro de uma página protegida carrega ele mesmo o `[Authorize]` da
+página. Uma recusa responde só "Access denied.", e os papéis que faltaram ficam no log do servidor.
+
+No fio, o id de uma ação é o nome completo do seu componente (`MyApp.Pages.Orders/Export`, era
+`Orders/Export`) e o corpo tem de ser JSON. Um app recompilado neste SDK não encontra nenhum dos dois,
+porque o compilador e o servidor mudam juntos; quem chama escrito à mão (um teste, um script, uma rota
+casada num teste end-to-end) nomeia o id completo e manda `Content-Type: application/json`. Duas ações sob
+um mesmo id agora param o app na partida, nomeando as duas: dê a uma delas o seu próprio
+`[ServerAction(Name = "...")]`.
+
+Para quem substituiu o serviço de autorização: `ServerActionAuthorizationService` recebe só o logger, e
+`ServerActionAuthorizationResult.PolicyFailed` e `RolesFailed` saíram (`Forbidden(reason)` vale pelos
+dois). O arquivo de uma ação é um parâmetro próprio: um `UploadedFile` dentro de outro valor é recusado.
+
+### A qualidade de uma imagem otimizada é uma de um conjunto, e o cache tem teto
+
+`ImageOptimizationOptions.Qualities` (`50, 75, 90, 100`) são as qualidades em que o otimizador codifica: o
+`q` de uma requisição é arredondado para a mais próxima, e o `DefaultQuality` tem de ser uma delas, ou o
+app para na partida. Um app que definiu `DefaultQuality = 80` a acrescenta: `opts.Qualities = [50, 80, 100]`.
+O cache guarda uma cópia por arquivo, seja qual for a grafia da url, e no máximo `MaxCacheSize` (512 MiB)
+em disco, saindo primeiro as mais antigas. As cópias de antes são refeitas uma vez. Para quem chama o
+`ImageCache` diretamente: o primeiro parâmetro de `GetAsync`, `GetOrCreateAsync` e `SetAsync` é `source`, não
+`url`, então um argumento nomeado `url:` passa a `source:`.
+
+### O tipo de um upload é o do servidor, e os uploads que um servidor guarda têm limite
+
+`UploadedFile.MimeType` é o tipo que a extensão do arquivo nomeia, como os arquivos estáticos do ASP.NET
+Core o leem (`application/octet-stream` para uma que ele não conhece), onde era o que o dispositivo
+mandava: um app que decidia pela palavra do dispositivo lê agora a do servidor. `Name` perde os caracteres
+de controle e os caracteres que um sistema de arquivos recusa, e um nome que o Windows reserva para um
+dispositivo ganha um `_` na frente.
+
+Os uploads que um servidor guarda têm limite, e um terminado conta até a sua validade: 100 e 1 GiB por
+pessoa, 10.000 e 10 GiB para a área inteira, lidos de `EQuantic:Uploads` (`MaxUploadsPerOwner`,
+`MaxBytesPerOwner`, `MaxTotalUploads`, `MaxTotalBytes`). Um app que recebe mais os aumenta lá. Uma
+`Folder` dentro do web root agora para o app na partida: mova-a para fora. O mesmo vale para uma política
+que aceita arquivos maiores que um limite de bytes, que recusaria todo upload: aumente o limite, ou diminua
+a política.
+
+---
+
 ## Para 0.2.0-preview.67
 
 **O que ficou mais simples.** Um `WebFrame` entrega ao documento embutido o que a página dele pode

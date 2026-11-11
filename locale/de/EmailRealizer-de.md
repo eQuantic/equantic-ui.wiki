@@ -56,9 +56,15 @@ public sealed class WelcomeEmail(string name) : StatelessComponent
 {
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S4, children: [
-            Image(Assets.Logo, width: 132),
+            Image(Assets.Logo, width: 132, height: 26),
             Text($"Welcome, {name}", TypeRole.Heading),
-            Button("Confirm your address", href: "https://…"),
+            // Der kugelsichere Button: ein Link um eine bemalte Box. Ein Button ist ein
+            // Pressable, das keine E-Mail umsetzen kann.
+            Link("https://…", Box(new BoxStyle
+            {
+                Background = context.Theme.Colors(Variant.Primary).Base,
+                Padding = EdgeInsets.Symmetric(Space.S4, Space.S2),
+            }, Text("Confirm your address", TypeRole.Label, context.Theme.Colors(Variant.Primary).OnBase))),
         ]);
 }
 
@@ -100,7 +106,9 @@ die unsichtbare Preheader-Zeile und das Dark-Mode-Meta, das Clients beachten.
 
 **M4: Zaun des Vokabulars.** *Fertig.* Diagnosen, die benennen, was eine E-Mail nicht kann:
 `ScrollView`, `Pressable`, `Draggable`, das Styling von Hover und Fokus, `position: absolute`. Ein
-`Link` wird ein `<a>`; ein `Button` wird ein kugelsicheres `<a>`, als Button gestylt. Ein `Image`
+`Link` wird ein `<a>`: um einen `Text` ein unterstrichenes, und um eine bemalte `Box` der kugelsichere
+Button, ein Anker in der Größe der Box selbst und ohne Unterstreichung. Ein `Button` ist ein `Pressable`
+und wird darum wie eines abgelehnt. Ein `Image`
 ohne absolute URL ist ein Fehler, kein kaputtes Bild im Postfach von jemandem.
 
 **M5: Alternative in reinem Text.** *Fertig.* Denselben Baum für den `text/plain`-Teil abgehen.

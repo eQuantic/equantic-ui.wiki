@@ -688,6 +688,12 @@ Stack(children: [
 > Ein positioniertes Kind nimmt weiterhin nicht an der INHALTSGRÖSSE des Stacks teil, sonst würde ein
 > Eckenabzeichen die Platte wachsen lassen, auf der es sitzt.
 
+Ein positioniertes Kind, das FÜLLT, spannt den Stack zwischen seinen Ankern auf, auch wenn der Stack
+sich nach seinem Inhalt misst: Der Fluss gibt dem Stack zuerst seine Größe, und dann ist
+`Positioned(action, top: 0, bottom: 0, end: 0)` um eine Box der Höhe `Fill` genau so hoch wie die Zeile
+daneben. So ist die Aktion einer `SwipeableRow` auf jedem Ziel so hoch wie ihre Zeile, wie die absolute
+Box des Webs und das positionierte Kind von Flutter.
+
 ### Nach Bruchteil platziert, um die eigene Größe verschoben
 
 *Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->
@@ -794,6 +800,18 @@ Person, die hinsieht, genau so liest, als hätte die Seite neu geladen.
 
 Chrome, das sein EIGENES Scrollen behält, hatte das Problem nie und braucht dies nicht. Es ist für
 die Layouts, in denen Liste und Inhalt ein Scrollen teilen.
+
+## Welche Ziele ein Link trägt
+
+Ein `Link`, ein `TextRun` mit `Destination` und ein Link in einem `Markdown` schreiben ihr Ziel im Web
+nur, wenn es ein Pfad (relativ oder ab der Wurzel), eine Query, ein Fragment, eine Adresse ohne
+Protokoll (`//`) oder eine `http`-, `https`-, `mailto`- oder `tel`-URL ist. Jedes andere Schema wird
+ganz ohne `href` geschrieben: Der Text bleibt und führt nirgendwohin. Der Grund ist ein
+`javascript:`-Ziel, das der Browser ausführt, wenn man dem Link folgt, und das das Markdown eines
+Lesers mitbringen kann. Das Schema wird gelesen, wie der Browser es liest, mit Groß- und Kleinschreibung und den Zeichen, die er
+ignoriert. Auf Photon übergibt ein gedrückter Link sein Ziel an das
+`NavigationRequested` der App, und ein `IUrlLauncher` öffnet nur, was die `OpenUrlPolicy` der App
+erlaubt.
 
 ## Ein Overlay zeigen, das nichts geöffnet hat
 

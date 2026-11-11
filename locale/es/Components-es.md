@@ -680,6 +680,12 @@ Stack(children: [
 > Un hijo posicionado sigue sin participar en el tamaño del CONTENIDO del stack, o una insignia de
 > esquina haría crecer la losa sobre la que se apoya.
 
+Un hijo posicionado que LLENA ocupa el stack entre sus anclas, también cuando el stack se mide por su
+contenido: el flujo da primero el tamaño al stack, y entonces `Positioned(action, top: 0, bottom: 0, end: 0)`
+alrededor de una caja de altura `Fill` es exactamente tan alto como la fila de al lado. Así la acción
+de un `SwipeableRow` es tan alta como su fila en todos los destinos, como la caja absoluta de la web y
+el hijo posicionado de Flutter.
+
 ### Colocado por fracción, desplazado por su propio tamaño
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public float? StartFraction" src="src/eQuantic.UI.Primitives" -->
@@ -783,6 +789,17 @@ que lo está mirando, exactamente como si la página se hubiera recargado.
 
 El chrome que conserva su PROPIO scroll nunca tuvo el problema y no necesita esto. Es para los
 layouts donde la lista y el contenido comparten un solo scroll.
+
+## Qué destinos lleva un enlace
+
+Un `Link`, un `TextRun` con `Destination` y un enlace dentro de un `Markdown` escriben su destino en la
+web solo cuando es una ruta (relativa o desde la raíz), una query, un fragmento, una dirección sin
+protocolo (`//`) o una URL `http`, `https`, `mailto` o `tel`. Cualquier otro esquema se escribe sin
+`href`: el texto se queda y no lleva a ninguna parte. El motivo es el destino `javascript:`, que el
+navegador ejecuta cuando se sigue el enlace y que el Markdown de un lector puede traer. El esquema se
+lee como lo lee el navegador, con mayúsculas y los caracteres que ignora. En Photon, un enlace pulsado
+entrega su destino al `NavigationRequested` de la app, y un `IUrlLauncher` solo abre lo que permite
+la `OpenUrlPolicy` de la app.
 
 ## Mostrar un overlay que nada abrió
 

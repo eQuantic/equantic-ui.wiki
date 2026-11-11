@@ -32,6 +32,20 @@ advertising signals are granted only when the app names them with `WithConsentGr
 for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
 `__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
 
+### `MarkdownStyle` is `MarkdownTheme`
+
+```csharp
+Style = new MarkdownStyle { BlockGap = 18 }   // CS0246 since 0.2.0-preview.69
+Style = new MarkdownTheme { BlockGap = 18 }   // the same style, and now the theme's Markdown slot too
+```
+
+A document's style is the record the theme's `Markdown` slot holds, so a theme can style every
+document at once. Its members are nullable: one a document leaves null is the theme's, then the
+default, so a style that named its members draws as before. `SwipeableRow.ActionWidth` and
+`DataTable.RowHeight` are gone with the other constants the navigation and collection components wrote:
+they are `ListTheme.SwipeActionWidth` and `TableTheme.DataRowHeight`, and code that read them reads its
+theme's (`PhotonTheme.Instance.List!.SwipeActionWidth`).
+
 ---
 
 ## To 0.2.0-preview.68

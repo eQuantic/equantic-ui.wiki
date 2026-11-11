@@ -118,6 +118,17 @@ mit dem Rest des Themes, sodass eine Seite sie nach der Hydratation behält. Pho
 den Größen des Designsystems selbst, und der Button von MaterialTheme ist der Standardbutton von
 Material 3.
 
+Navigation und Sammlungen lesen ihre auf dieselbe Weise. `Navigation` hält das Aussehen der Tabs,
+der Navigationsleiste und -schiene, der App-Leiste, der Brotkrumen, der Seitennavigation und der
+Seitenanzeige, `List` das des Listeneintrags, des Trenners, des Akkordeons und der Wischzeile, `Table`
+das der beiden Tabellen, `Badge` das des Badges, des Avatars und des leeren Zustands, und `Calendar`
+das des Kalenders und der Datumsauswahl: ihre Größen, Abstände, Ränder und den Typ der Beschriftung,
+und die Farben, die jedes selbst wählt. Eine Farbe, die eine Variante gibt, bleibt die der Variante.
+Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe [Markdown](Markdown-de)).
+MaterialTheme füllt Navigation, List, Badge und Calendar aus den Spezifikationen von Material 3: eine
+80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine 64dp hohe App-Leiste, 56dp hohe
+Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
+
 ## Das Dokument gehört dem Theme
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

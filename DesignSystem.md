@@ -114,6 +114,16 @@ members it declares. The slots reach the browser with the rest of the theme, so 
 after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
 Button is Material 3's common button.
 
+Navigation and collections read theirs the same way. `Navigation` holds the tabs', the navigation
+bar's and rail's, the app bar's, the breadcrumb's, the pagination's and the page indicator's look,
+`List` the list item's, the divider's, the accordion's and the swipe row's, `Table` the two tables',
+`Badge` the badge's, the avatar's and the empty state's, and `Calendar` the calendar's and the date
+picker's: their sizes, paddings, gaps, borders and label type, and the colours each chooses itself.
+A colour a variant gives stays the variant's. The rendered document's style is a slot too,
+`Markdown` (see [Markdown](Markdown)). MaterialTheme fills Navigation, List, Badge and Calendar from
+Material 3's specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp
+list items, a 6dp small badge and 40dp days.
+
 ## The document is the theme's
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

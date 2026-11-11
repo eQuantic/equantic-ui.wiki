@@ -116,6 +116,18 @@ main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateu
 thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
 design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
 
+La navigation et les collections lisent les leurs de la même façon. `Navigation` porte l'allure des
+onglets, de la barre et du rail de navigation, de la barre d'application, du fil d'Ariane, de la
+pagination et de l'indicateur de page, `List` celle de l'élément de liste, du séparateur, de
+l'accordéon et de la ligne à glisser, `Table` celle des deux tableaux, `Badge` celle du badge, de
+l'avatar et de l'état vide, et `Calendar` celle du calendrier et du sélecteur de date : leurs tailles,
+marges, espacements, bordures et le type du libellé, et les couleurs que chacun choisit. Une couleur
+qu'une variante donne reste celle de la variante. Le style du document rendu est un slot lui aussi,
+`Markdown` (voir [Markdown](Markdown-fr)). MaterialTheme remplit Navigation, List, Badge et Calendar
+avec les spécifications de Material 3 : une barre de navigation de 80dp aux indicateurs de 64 sur 32,
+une barre d'application de 64dp, des éléments de liste de 56dp, un petit badge de 6dp et des jours de
+40dp.
+
 ## Le document est au thème
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

@@ -51,7 +51,7 @@ esses números. Quatro regras os mantêm concordando, cada uma delas um bug que 
 | `CodeHistory` | Desfazer/refazer: um passo é o conjunto das edições que um comando fez, e uma sequência de digitação vira um passo só. |
 | `CodeEditorController` | Todo comando de edição, sobre um documento e uma seleção: o editor menos os pixels. |
 | `CodeLineCells` | Onde uma linha cai na grade: a célula em que cada elemento de texto começa, e a largura da linha em células. |
-| `ICodeSurfaceModel` | O que um realizador pode dizer ao editor (uma tecla, algum texto, uma composição, o ponteiro, a área de transferência, o foco) e perguntar a ele (os cursores a pintar). No Primitives, ao lado do `CodeSurface`. |
+| `ICodeSurfaceModel` | O que um realizador pode dizer ao editor (uma tecla, algum texto, uma composição, o ponteiro, a área de transferência, o foco) e perguntar a ele (os cursores a pintar, e o que um leitor de tela ouve que ele contém, `Reading`). No Primitives, ao lado do `CodeSurface`. |
 
 ---
 

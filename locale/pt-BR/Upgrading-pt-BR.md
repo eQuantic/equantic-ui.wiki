@@ -35,6 +35,24 @@ atualização é perguntado mais uma vez.
 
 ---
 
+## Para 0.2.0-preview.69
+
+**O que ficou mais simples.** Um slot de tema pode levar um estilo de texto: o host do Photon não
+entrega mais ao binder de configuração nada que um tema contenha.
+
+### O tema de um app Photon é escolhido com `UseTheme`
+
+```csharp
+builder.Configure(photon => photon.Theme = MaterialTheme.FromSeed(seed));   // antes
+builder.UseTheme(MaterialTheme.FromSeed(seed));                              // agora
+```
+
+O `PhotonOptions.Theme` saiu, e o `PhotonApplication.Theme` carrega o tema que o `UseTheme` escolheu, o do
+Photon quando o app não escolhe nenhum. A configuração nunca chegava nele, e o binder o percorria assim
+mesmo.
+
+---
+
 ## Para 0.2.0-preview.68
 
 **O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview

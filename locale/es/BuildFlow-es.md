@@ -235,6 +235,13 @@ ensamblados no pueden decirlo: una constante se copia en el código que la lee, 
 que lee solo una constante de un proyecto no nombra ninguna referencia a ese proyecto
 ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
+**El build lee lo que compiló el compilador de C#** (*Desde 0.2.0-preview.69*). Para la app y para cada
+proyecto que referencia, eqc recibe los elementos `Compile` y el `DefineConstants` del proyecto tal como los
+evaluó MSBuild, entre ellos los símbolos implícitos de su target framework. Un archivo que el proyecto quita
+con `<Compile Remove>` no es un módulo, un archivo que enlaza desde fuera de su carpeta lo es, `#if DEBUG` toma
+la rama que compila la configuración, en cada proyecto según sus propios símbolos, y un build de Release lee
+sus propios usings generados, no los de un build de Debug junto a ellos ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+
 **Solo lo que el código del navegador alcanza se compila.** La compilación escribe los tipos propios
 de la app y sigue lo que ellos importan, hasta que ningún import queda sin cumplir. Una clase de la
 biblioteca que ninguna página nombra nunca se compila para el navegador, así que un proyecto Domain o
@@ -494,7 +501,7 @@ En el orden en que corren en un `dotnet build`:
 7. **EQuanticRequireCompiler** - Falla con `EQ4002` cuando `eqc.dll` no está donde dice `EqcCliPath`
 8. **CompileEQuanticUI** - Transpila C# → TypeScript → JavaScript
 9. **CopyEQuanticRuntime** - Copia el runtime.js servido desde el paquete Server (al lado de un árbol de código, el `wwwroot/runtime.js` del proyecto Server) a wwwroot/\_equantic/, y borra un `equantic.css` que un SDK anterior dejó ahí
-10. **EQuanticWebAppIcon** - Cuando se declara un icono de app: escribe los tamaños del icono y el manifiesto web
+10. **EQuanticWebAppIcon** - Cuando se declara un icono de app: escribe los tamaños del icono, el `favicon.ico` de la pestaña y el manifiesto web
 11. **_EQuanticOutputAsStaticWebAssets** - Define `wwwroot/_equantic/` como static web assets desde lo que escribieron 8 a 10, sin los mapas
 
 Los pasos 3 a 10 corren donde corren por el último. `_EQuanticOutputAsStaticWebAssets` se cuelga de

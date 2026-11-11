@@ -107,7 +107,11 @@ O protocolo é o tus 1.0, falado pelo runtime do navegador e pelo servidor; nenh
     "Uploads": {
       "Folder": "uploads",
       "Expiry": "1.00:00:00",
-      "MaxUnfinished": 5
+      "MaxUnfinished": 5,
+      "MaxUploadsPerOwner": 100,
+      "MaxBytesPerOwner": 1073741824,
+      "MaxTotalUploads": 10000,
+      "MaxTotalBytes": 10737418240
     }
   }
 }
@@ -121,6 +125,22 @@ Um upload pertence a quem o começou: a pessoa que entrou na conta, ou o navegad
 HttpOnly (`eq-uploads`). Ninguém mais o continua, lê o seu offset, o apaga ou o recebe numa action. Uma
 página de outro site é recusada, pela mesma regra e pelo mesmo `EQuantic:ServerActions:AllowedOrigins`
 das Server Actions.
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="long MaxTotalBytes { get; set; }" src="src/eQuantic.UI.Server" -->
+
+O que o servidor guarda tem limite, o de cada pessoa e o de todos juntos, e um upload terminado conta até a
+sua validade: `MaxUploadsPerOwner` (100) e `MaxBytesPerOwner` (1 GiB) para uma pessoa, `MaxTotalUploads`
+(10.000) e `MaxTotalBytes` (10 GiB) para a área inteira. Um navegador que não manda cookie é uma pessoa
+nova a cada vez, então só os limites da área param um script que nunca guarda um. Um upload que passa de
+um limite de uploads é recusado com 429, e um que passa de um limite de bytes com 413, cada um nomeando o
+limite.
+
+O servidor diz o que cada arquivo é: o tipo é o que a extensão nomeia, como os arquivos estáticos do
+ASP.NET Core o leem, nunca o que o dispositivo mandou, e o nome não guarda pasta, caractere de controle,
+caractere que um sistema de arquivos recusa, nenhum dos nomes que o Windows reserva para os seus
+dispositivos, e nunca é `.` ou `..`. Uma `Folder` dentro do web root para o app na partida, porque os
+arquivos estáticos serviriam todo upload. O cookie `eq-uploads` é `Secure`, salvo em HTTP puro para a
+própria máquina ou em Development, então um app atrás de um proxy que termina o TLS o escreve certo sem forwarded headers.
 
 ## Desenhar o seu
 

@@ -32,6 +32,24 @@ advertising signals are granted only when the app names them with `WithConsentGr
 for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
 `__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
 
+### A render's channels are handed to it
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // one render's sinks, scope, density and link policy
+var html = markupHost.Lower(channels);                         // was markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // an escape-hatch page drawn by hand
+    page.Render();
+var css = channels.Styles.Css;                                 // was the StyleSink armed in StyleSink.Ambient
+```
+
+Only code that renders pages itself meets this, a host of its own or a test: an app's pages and
+components change nothing. `StyleSink.Ambient`, `GradientSink.Ambient`, `FaceSink.Ambient`,
+`ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` and `RenderContext.SetLinkPolicy`
+are gone, with `RenderContext.LinkPolicy` and `RenderContext.ResolveDestination`. A render now gets them
+as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChannels.BridgeWith` around
+an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
+answered, `RenderChannels.ResolveDestination` answers.
+
 ---
 
 ## To 0.2.0-preview.68

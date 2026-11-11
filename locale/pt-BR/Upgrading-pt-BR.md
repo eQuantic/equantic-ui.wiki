@@ -33,6 +33,24 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
 
+### Os canais de uma renderização são entregues a ela
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // os coletores, o escopo, a densidade e a política de links de uma renderização
+var html = markupHost.Lower(channels);                         // era markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // uma página da escotilha de escape desenhada à mão
+    page.Render();
+var css = channels.Styles.Css;                                 // era o StyleSink armado em StyleSink.Ambient
+```
+
+Só o código que renderiza páginas por conta própria encontra esta mudança, um host próprio ou um teste:
+as páginas e os componentes de uma app não mudam nada. `StyleSink.Ambient`, `GradientSink.Ambient`,
+`FaceSink.Ambient`, `ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` e
+`RenderContext.SetLinkPolicy` saíram, com `RenderContext.LinkPolicy` e `RenderContext.ResolveDestination`.
+Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `MarkupHost.Lower`, ou armado
+com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
+leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
+
 ---
 
 ## Para 0.2.0-preview.68

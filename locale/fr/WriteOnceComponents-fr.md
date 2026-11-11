@@ -49,12 +49,37 @@ Assez large pour les deux bases, les panneaux partagent une ligne et se réparti
 poids. Trop étroit, chacun prend une ligne à lui **et grandit pour la remplir**, au lieu de rester à
 440 avec le reste de la ligne vide. Cette seconde partie est une vraie passe, pas un effet de bord
 du retour à la ligne : le reste va aux grandissants selon leur poids, une ligne qui déborde est
-reprise aux rétrécissants pondérés par la base (comme CSS la met à l'échelle), et rien ne descend
-sous le plancher du min-content.
+reprise aux rétrécissants pondérés par la base (comme CSS la met à l'échelle). La largeur minimale
+d'un Flexible est zéro, comme le fait le `min-width: 0` du web, donc un Flexible qui rétrécit passe
+sous ce dont son enfant a besoin et l'enfant le déborde, sur le web et sur Photon.
 
-Une base de `0`, la valeur par défaut, est le comportement historique : l'enfant n'apporte rien de
-lui-même et est dimensionné purement par son poids. `shrink: 0` refuse de rendre de la place, donc
+Une base de `0`, la valeur par défaut, est l'absence de base : un enfant pondéré n'apporte rien de
+lui-même et est dimensionné purement par son poids, le comportement historique. `shrink: 0` refuse de rendre de la place, donc
 une ligne qui ne tient pas enveloppe plutôt que de se serrer.
+
+#### Un poids de zéro ne prend aucune part
+
+*Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="A flex weight is zero or more" src="src/eQuantic.UI.Primitives" -->
+
+`flex: 0` est un poids comme un autre, et il ne prend aucune part du reste : l'enfant garde sa base,
+ou sa propre taille quand il n'en a pas. C'est le `flex: 0` de Flutter et le `flex-grow: 0` de CSS,
+sur le web comme sur Photon. Une image qui commence à 540 et ne grandit jamais se tient à côté d'un
+texte qui prend le reste :
+
+```csharp
+var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
+story.Add(Flexible(Picture(), flex: 0, basis: 540));
+story.Add(Flexible(Story(), flex: 1, basis: 380));
+```
+
+Jusqu'à la 0.2.0-preview.60, le constructeur élevait un zéro à 1 sans rien dire, donc l'image
+grandissait et serrait le texte à côté. Un poids, une base ou un shrink négatifs sont désormais
+refusés là où ils sont écrits, avec une `ArgumentOutOfRangeException`, au lieu d'être ramenés à un
+nombre que personne n'a écrit.
+
+Un `Spacer` n'a pas d'enfant dont garder la taille, donc son poids est 1 ou plus, comme celui de
+Flutter : `Spacer(0)` est refusé de la même façon, là où il était élevé à 1, et un espace rigide est
+`Gap(dp)`.
 
 ## Comment la même classe atteint les deux cibles
 
@@ -132,7 +157,7 @@ Chaque composant est livré avec des pins du réalisateur web, des goldens natif
 
 ## Un lien à l'intérieur d'une phrase
 
-*Depuis **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Href { get; init; }" -->
+*Depuis **0.2.0-preview.13***  <!-- eq:since 0.2.0-preview.13 symbol="string? Destination { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `TextRun.Destination`, parce qu'un lien au milieu d'un paragraphe n'a nulle part ailleurs où vivre :
 

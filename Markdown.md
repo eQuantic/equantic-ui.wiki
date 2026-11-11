@@ -31,7 +31,7 @@ Markdown(source)
 | Heading 1–4 | `Text` at `TypeRole` rungs (`Heading`, `Title`, `TitleSmall`, `Label`) |
 | Paragraph | ONE `Text` with `TextRun` spans: bold, *italic*, inline code, links inside the sentence |
 | `inline code` | a mono span a step below the prose size, keeping the paragraph's line box |
-| `[link](href)` | `TextRun.Destination`, which navigates on BOTH targets (Photon hit-tests the run since 0.2.0-preview.28) |
+| `[link](href)` | `TextRun.Destination`, which navigates on BOTH targets (Photon hit-tests the run since 0.2.0-preview.28). A target whose scheme is not `http`, `https`, `mailto` or `tel` links nowhere on the web (see Components, Which destinations a link carries) |
 | Fenced code | `CodeBlock`, highlighted by the same rules the CodeEditor uses, with its copy button |
 | ` ```mermaid ` fence | a [Mermaid](Mermaid) diagram, drawn natively by the design system |
 | List (`-`, `1.`) | marker gutter + span paragraphs, one nesting rung |

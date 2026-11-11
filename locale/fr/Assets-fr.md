@@ -212,26 +212,44 @@ Qui développe utilise simplement `new CodeBlock(code, "csharp")`, et les script
 
 ## L'icône de l'application, dessinée en C# (`IAppIcon`)
 
-L'icône du lanceur est un composant comme n'importe quel autre, dans le même vocabulaire, elle ne
-peut donc pas dériver de la marque avec laquelle l'application dessine déjà :
+L'icône est un composant comme un autre, dans le même vocabulaire, donc elle ne s'écarte pas de la
+marque que l'application dessine déjà. Elle vit dans `Assets/AppIcon.cs` et s'écrit comme n'importe
+quel autre fichier de l'application : les usings avec lesquels l'application compile lui parviennent,
+et dans une application web le catalogue des SVG de l'application aussi, donc une marque qui existe
+comme artwork est dessinée à partir de lui plutôt que redessinée en formes (le SDK des appareils n'écrit
+pas encore de catalogue de vecteurs, donc l'icône d'une application native dessine des formes) :
 
 ```csharp
+using eQuantic.UI.Primitives;
+
 public sealed class AppIcon : IAppIcon
 {
-    public VisualNode Build(ComponentContext context) =>
-        Box(new BoxStyle { Background = Brand, CornerRadius = new CornerRadii(0) },
-            Text("eQ", TypeRole.Display, Ink).Centered());
+    public VisualNode Build(ComponentContext context, AppIconUse use) =>
+        Drawing(use == AppIconUse.Small ? Vectors.Favicon : Vectors.Launcher, SizeValue.Fill, label: "Acme");
 }
 ```
 
-Deux limites, toutes deux venues du médium plutôt que du framework :
+`use` dit où l'icône est dessinée. `AppIconUse.Launcher` est ce qu'affiche un écran d'accueil, un dock,
+une barre des tâches ou une invitation à installer. `AppIconUse.Small` est l'onglet d'un navigateur, où
+une seconde découpe de la marque, transparente et aux traits plus larges, se lit encore là où le carré
+entier du launcher serait une tache. Une application avec un seul artwork ne lit rien de `use` et le
+dessine pour les deux. Un PNG de designer, `Assets/AppIcon.png` en 1024 sur 1024, sert aussi aux deux.
 
-- **Remplissez tout le carré, en opaque.** Une icône transparente est composée par-dessus ce que le
-  lanceur montre à ce moment-là, ce qui n'est jamais ce contre quoi vous avez conçu.
-- **Pas d'état, pas d'interaction.** Elle est construite une fois ; un gestionnaire de pression sur
-  une icône est un gestionnaire que personne ne peut atteindre. Tenez-vous aux formes, aux dégradés
-  et au plus à une ou deux lettres, parce qu'à la taille à laquelle un écran d'accueil la montre
-  vraiment, tout ce qui est plus fin est une tache.
+*Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="enum AppIconUse" src="src/eQuantic.UI.Primitives" -->
 
-Le build la rastérise à chaque taille que veut chaque plateforme, et lie celles du web dans le head
-sans que l'application le dise.
+Deux limites pour celle du launcher, toutes deux du support et non du framework :
+
+- **Remplissez tout le carré, opaque.** Une icône transparente est composée sur ce que le launcher
+  affiche, qui n'est jamais ce contre quoi vous l'avez dessinée.
+- **Ni état, ni interaction.** Elle est construite une fois ; un gestionnaire d'appui sur une icône est
+  un gestionnaire que personne n'atteint. Restez-en aux formes, aux dégradés et à une ou deux lettres au
+  plus, car à la taille qu'affiche vraiment un écran d'accueil, tout ce qui est plus fin est une tache.
+
+Le build la rastérise dans chaque taille que veut chaque plateforme, et lie celles du web dans chaque
+page sans aucune balise écrite par l'application : les icônes d'installation et leur manifeste, le 180
+qu'iOS épingle sur un écran d'accueil, et `favicon.ico`, les 16, 32 et 48 de l'onglet, à partir de la
+petite découpe avec sa transparence conservée. Le serveur répond `/favicon.ico` à la racine à partir de
+lui, que tout navigateur et tout crawler demandent quel que soit le lien de la page, et un
+`wwwroot/favicon.ico` propre à l'application gagne toujours. L'artwork est dessiné de la même façon sur
+toute machine, Linux compris, donc l'icône avec laquelle une image de conteneur est construite est celle
+dessinée sur un portable.

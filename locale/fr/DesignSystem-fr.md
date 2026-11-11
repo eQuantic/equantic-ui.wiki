@@ -271,10 +271,13 @@ Une famille qu'une page nomme à l'appel se charge d'où qu'elle vienne, faite �
 catalogue d'une bibliothèque : le serveur la déclare dans le head d'une page qu'il rend, et le runtime la
 déclare la première fois qu'une page construite par le navigateur y écrit du texte. Le web sert une police
 que le thème nomme, ou une qu'un build eQuantic a embarquée, un fichier de police sous les `Assets` de l'app
-ou d'une bibliothèque qu'elle référence, de la même façon sur chaque instance de l'app : une famille sur
-une police qu'une bibliothèque a embarquée autrement retombe sur la police de repli sur le web, et le
-journal du serveur dit pourquoi. Une police qui échoue à charger dans le navigateur retire sa famille
-entière, comme sur Photon.
+ou d'une bibliothèque qu'elle référence, de la même façon sur chaque instance de l'app : une famille sur une
+police qu'une bibliothèque a embarquée autrement retombe sur la police de repli sur le web, et le journal du
+serveur dit pourquoi. Une police hors de la feuille de style du thème est servie par son identité, la
+bibliothèque et la ressource avec le hash de ses octets à côté, et chaque instance y répond en chargeant la
+bibliothèque par son nom, comme Photon la lit : une bibliothèque que l'app ne nomme que sous forme de texte,
+dans une app publiée en un seul fichier, est servie comme une autre. Une police qui échoue à charger dans le
+navigateur retire sa famille entière, comme sur Photon.
 
 ### Une police de Google Fonts
 

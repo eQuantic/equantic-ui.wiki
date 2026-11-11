@@ -32,6 +32,9 @@ Dieser eine Aufruf installiert drei Dinge in die HTML-Shell:
    eigenen Feldnamen von GA4. Den ersten Laden sieht der Container selbst; dies sind die
    Navigationen, die er nicht sehen kann.
 
+Der Container selbst lädt, sobald der Besucher zustimmt, es sei denn, die App sagt etwas anderes:
+siehe den Abschnitt zur Zustimmung weiter unten.
+
 Die Container-Id wird **beim Start** validiert: Eine vertippte Id installiert einen Container, der
 stillschweigend nichts sammelt, und das entdeckt man im leeren Bericht des nächsten Monats, früh zu
 verweigern ist also das freundlichere Scheitern.
@@ -80,7 +83,7 @@ mehrere Container, beim Start erzwungen).
     .WithDataLayerName("eqData")          // wenn ein anderes Skript `dataLayer` schon besitzt
     .WithoutSpaPageViews()                // der Container nutzt stattdessen GA4s History-Trigger
     .WithEnvironment("auth…", "env-9")    // GTM-Umgebungen (gtm_auth / gtm_preview)
-    .WithConsent())                       // den Container erst nach der Zustimmung laden
+    .WithoutConsent())                    // lädt den Container, ohne vorher zu fragen (Zustimmung ist die Vorgabe)
 ```
 
 Schalten Sie `WithoutSpaPageViews()` ein, wenn der Container History-Änderungen selbst verfolgt, sonst
@@ -108,7 +111,7 @@ Zeile JavaScript schreibt:
   ablehnen) und der Link zur Datenschutzerklärung, alles lokalisiert (EN, pt-BR, es) und jedes
   überschreibbar. Es ist eine Karte, keine Ebene: Setzen Sie sie dorthin, wo die Shell sie will (ein
   `Pinned` am Fuß der Seite ist ihr üblicher Ort).
-- **`UseGtm(id, gtm => gtm.WithConsent())`**: Der Installer bindet den Container an die Antwort. Der
+- **`UseGtm(id)`**: Der Installer bindet den Container an die Antwort. Der
   Head deklariert die `denied`-Voreinstellungen von Googles Consent Mode, und das Skript des
   Containers wird nur geholt, wenn der Cookie `granted` sagt, oder in dem Moment, in dem
   `eq:consent` es sagt. Eine Besucherin, die ablehnt oder nie antwortet, lädt **überhaupt keinen
@@ -117,16 +120,22 @@ Zeile JavaScript schreibt:
 
 ```csharp
 builder.Services.AddUI(o => o.ScanAssembly(typeof(Program).Assembly)
-    .UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsent()));
+    .UseGtm("GTM-XXXXXXX"));
 
 // irgendwo, das jede Seite rendert, am Fuß ihrer Shell:
 Pinned(CookieConsent("/privacy"))
 ```
 
-Standardmäßig aus: Ein Installer, der schon ohne Fragen lief, läuft weiter. Ihn einzuschalten ist die
-Entscheidung der Anwendung, gepaart mit der Karte und einer Richtlinienseite hinter dem Link, denn
-eine Zustimmungskarte ohne Richtlinie dahinter ist ein Versprechen, das die Website nicht halten
-kann.
+Standardmäßig an: Ein einfaches `UseGtm` wartet auf die Antwort, alle Signale bis dahin `denied`, also
+gehören die Karte und eine Datenschutzseite hinter dem Link dazu, denn eine Zustimmungskarte ohne
+Richtlinie dahinter ist ein Versprechen, das die Seite nicht halten kann. Eine App, deren Besucher keine
+Zustimmungsregel betrifft, sagt das mit `gtm.WithoutConsent()`.
+
+Unter HTTPS liegt die Antwort in `__Host-eq-consent`, einem Cookie, das nur der eigene Host der
+Seite schreiben kann; eine über HTTP ausgelieferte Seite, wie in der Entwicklung, hält sie in
+`eq-consent`. Eine Ablehnung nach einer Zustimmung setzt alle Consent-Mode-Signale auf der Seite
+wieder auf `denied`. Eine Zustimmung schaltet nur `analytics_storage` ein; eine App, deren Karte auch
+nach Werbung fragt, nennt diese Signale: `gtm.WithConsentGrants(GtmConsentSignals.All)`.
 
 ## Was absichtlich fehlt
 

@@ -258,12 +258,15 @@ public static FontFamily Roboto { get; } = new("Roboto",
     new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
 ```
 
-A family a page names at a call site loads wherever it comes from, built by hand or read from a
-library's catalog: the server declares it in the head of a page it renders, and the runtime declares it
-the first time a page the browser builds sets text in it. The web serves a face the theme names, or one an
-eQuantic build embedded, a font file under the `Assets` of the app or of a library it references, on every
-instance of the app alike: a family over a font a library embedded another way falls back on the web, and
-the server's log says why. A face that fails to load in the browser takes its family back whole, as on
+A family a page names at a call site loads wherever it comes from, built by hand or read from a library's
+catalog: the server declares it in the head of a page it renders, and the runtime declares it the first
+time a page the browser builds sets text in it. The web serves a face the theme names, or one an eQuantic
+build embedded, a font file under the `Assets` of the app or of a library it references, on every instance
+of the app alike: a family over a font a library embedded another way falls back on the web, and the
+server's log says why. A face outside the theme's stylesheet is served at its identity, the library and
+the resource with the hash of its bytes beside them, and any instance answers it by loading the library by
+its name, as Photon reads it: a library the app names only as text, in an app published as a single file,
+is served like any other. A face that fails to load in the browser takes its family back whole, as on
 Photon.
 
 ### A face from Google Fonts

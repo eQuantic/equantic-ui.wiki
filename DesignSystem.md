@@ -81,6 +81,39 @@ One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale,
 
 **Switching light/dark at run time is a SERVICE**: `IThemeController` (`Mode` + `Apply`) is taken through a constructor like any capability, and the component never learns which target answered. The native runner repaints the window against the other palette, the browser flips one `color-scheme` declaration (the whole web palette is authored as `light-dark()` pairs, so the swap costs no re-render). `ITextClipboard` is offered the same way for a page's own Copy button. Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3: `MaterialTheme.Instance` baseline or `FromSeed(color)` dynamic color via a CAM16/HCT port validated against Google's values). Shape is theme-driven; the same component tree rebrands with one line.
 
+### Theme slots
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+What makes a control look like itself is the theme's to say, through slots: one record per component
+family, every member optional. `Controls` is the ladder every sized control reads (height,
+horizontal padding and label size per size and density, and the gap, the icon and the radius per
+size), and `Button` holds the button's own ladder and what it used to write as constants (its
+minimum width, its label's weight and tracking, the outline's width and colour, a link's padding,
+and the fill its outline and ghost variants take under a pointer or a press).
+
+A control takes each value from its family's slot, then from the theme's `Controls`, then from its
+own default, at the target's density. So a theme that changes how tall a medium control is changes
+every medium control at once:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: PhotonTheme.Instance.Controls! with
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+A rung left out keeps the design system's. `With` replaces the slots it is given and forwards every
+other member of the theme, its defaults included, where a theme wrapped by hand forwards only the
+members it declares. The slots reach the browser with the rest of the theme, so a page keeps them
+after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
+Button is Material 3's common button.
+
 ## The document is the theme's
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

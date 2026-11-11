@@ -82,6 +82,40 @@ Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos,
 
 **Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
+### Slots del tema
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+Lo que hace que un control se vea como sí mismo lo dice el tema, mediante slots: un record por
+familia de componentes, cada miembro opcional. `Controls` es la escalera que lee todo control con
+tamaño (altura, padding horizontal y tamaño de la etiqueta por tamaño y densidad, y el espacio, el
+icono y el radio por tamaño), y `Button` guarda la escalera del propio botón y lo que antes escribía
+como constantes (su ancho mínimo, el peso y el espaciado de su etiqueta, el ancho y el color del contorno, el
+padding de un enlace, y el
+relleno de las variantes outline y ghost bajo el puntero o al pulsar).
+
+Un control toma cada valor del slot de su familia, luego del `Controls` del tema y luego de su propio
+valor por defecto, en la densidad del destino. Así, un tema que cambia la altura de un control
+mediano cambia todos los controles medianos a la vez:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: PhotonTheme.Instance.Controls! with
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Un peldaño que se omite conserva el del sistema de diseño. `With` reemplaza los slots que recibe y
+reenvía todos los demás miembros del tema, sus valores por defecto incluidos, mientras que un tema
+envuelto a mano reenvía solo los miembros que declara. Los slots llegan al navegador con el resto del
+tema, así que una página los conserva tras hidratarse. PhotonTheme los llena con los tamaños del
+propio sistema de diseño, y el Button de MaterialTheme es el botón común de Material 3.
+
 ## El documento es del tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

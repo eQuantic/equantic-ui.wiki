@@ -236,7 +236,7 @@ assemblages ne peuvent pas le dire : une constante est copiée dans le code qui 
 bibliothèque qui ne lit qu'une constante d'un projet ne nomme aucune référence vers ce projet
 ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
-**Le build lit ce que le compilateur C# a compilé** (*Depuis 0.2.0-preview.68*). Pour l'app et pour chaque
+**Le build lit ce que le compilateur C# a compilé** (*Depuis 0.2.0-preview.69*). Pour l'app et pour chaque
 projet qu'elle référence, eqc reçoit les éléments `Compile` et le `DefineConstants` du projet tels que MSBuild
 les a évalués, dont les symboles implicites de son target framework. Un fichier que le projet retire avec
 `<Compile Remove>` n'est pas un module, un fichier qu'il lie depuis l'extérieur de son dossier en est un,

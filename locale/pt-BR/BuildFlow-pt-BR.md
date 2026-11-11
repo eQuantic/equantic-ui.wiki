@@ -235,7 +235,7 @@ qual sai do que o restore escreveu para o app, e os assemblies não sabem dizer:
 o código que a lê, então uma biblioteca que lê só uma constante de um projeto não cita nenhuma referência a
 ele ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
-**O build lê o que o compilador do C# compilou** (*Desde 0.2.0-preview.68*). Para o app e para cada
+**O build lê o que o compilador do C# compilou** (*Desde 0.2.0-preview.69*). Para o app e para cada
 projeto que ele referencia, o eqc recebe os itens `Compile` e o `DefineConstants` do projeto como o MSBuild
 os avaliou, entre eles os símbolos implícitos do seu target framework. Um arquivo que o projeto remove com
 `<Compile Remove>` não é módulo, um arquivo que ele liga de fora da sua pasta é, `#if DEBUG` toma o ramo que

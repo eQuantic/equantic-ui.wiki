@@ -15,10 +15,26 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Um valor lido por uma subárvore inteira é colocado sobre ela uma vez,
-como um `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada
-mais. No Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os
-componentes.
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
+app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
+`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
+Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+
+### O `UseGtm` espera o consentimento
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // espera o consentimento do visitante
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // carrega sem perguntar, como antes
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // um aceite cobre publicidade também
+```
+
+Um `UseGtm` simples agora só carrega o contêiner quando o visitante consente, com todos os sinais do
+Google Consent Mode em `denied` até lá: use-o junto com o `CookieConsent` e uma página de política. Um app
+cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`. Um aceite liga só o
+`analytics_storage`; os três sinais de publicidade só são concedidos quando o app os nomeia com
+`WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
+padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
+atualização é perguntado mais uma vez.
 
 ### Um componente navega pelo seu contexto
 

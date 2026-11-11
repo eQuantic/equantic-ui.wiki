@@ -33,6 +33,9 @@ Ce seul appel installe trois choses dans le shell HTML :
    `page_title`, les noms de champ propres à GA4. Le conteneur voit le chargement initial de
    lui-même ; voici les navigations qu'il ne peut pas voir.
 
+Le conteneur lui-même se charge quand le visiteur consent, sauf si l'app dit autre chose : voir la
+section sur le consentement plus bas.
+
 L'id du conteneur est validé **au démarrage** : un id avec une coquille installe un conteneur qui ne
 collecte rien en silence, et cela se découvre dans le rapport vide du mois suivant, donc refuser tôt
 est l'échec le plus aimable.
@@ -82,7 +85,7 @@ pour plusieurs conteneurs, appliquée au démarrage).
     .WithDataLayerName("eqData")          // quand un autre script possède déjà `dataLayer`
     .WithoutSpaPageViews()                // le conteneur utilise le déclencheur d'historique de GA4
     .WithEnvironment("auth…", "env-9")    // environnements GTM (gtm_auth / gtm_preview)
-    .WithConsent())                       // charge le conteneur seulement après le consentement
+    .WithoutConsent())                    // charge le conteneur sans demander d'abord (le consentement est le défaut)
 ```
 
 Activez `WithoutSpaPageViews()` quand le conteneur suit lui-même les changements d'historique, ou la
@@ -110,7 +113,7 @@ l'application écrive une ligne de JavaScript :
   politique de confidentialité, le tout localisé (EN, pt-BR, es) et chaque élément surchargeable.
   C'est une carte, pas une couche : mettez-la là où le shell la veut (un `Pinned` au bas de la page
   est son logis habituel).
-- **`UseGtm(id, gtm => gtm.WithConsent())`** : l'installeur conditionne le conteneur à la réponse. Le
+- **`UseGtm(id)`** : l'installeur conditionne le conteneur à la réponse. Le
   head déclare les valeurs par défaut `denied` du Consent Mode de Google, et le script du conteneur
   n'est récupéré que lorsque le cookie dit `granted`, ou au moment où `eq:consent` le dit. Une
   visiteuse qui refuse ou ne répond jamais ne télécharge **aucun gestionnaire de tags**. Les appels à
@@ -119,16 +122,22 @@ l'application écrive une ligne de JavaScript :
 
 ```csharp
 builder.Services.AddUI(o => o.ScanAssembly(typeof(Program).Assembly)
-    .UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsent()));
+    .UseGtm("GTM-XXXXXXX"));
 
 // quelque part que chaque page rend, au bas de son shell :
 Pinned(CookieConsent("/privacy"))
 ```
 
-Désactivé par défaut : un installeur qui tournait déjà sans demander continue de tourner. L'activer
-est la décision de l'application, appariée à la carte et à une page de politique derrière le lien,
-parce qu'une carte de consentement sans politique derrière est une promesse que le site ne peut pas
-tenir.
+Activé par défaut : un `UseGtm` simple attend la réponse, tous les signaux à `denied` jusque-là, si bien
+que la carte et une page de politique derrière le lien vont avec, car une carte de consentement sans
+politique derrière est une promesse que le site ne peut pas tenir. Une app dont aucune règle de
+consentement ne couvre les visiteurs le dit avec `gtm.WithoutConsent()`.
+
+En HTTPS la réponse est gardée dans `__Host-eq-consent`, un cookie que seul l'hôte de la page
+elle-même peut écrire ; une page servie en HTTP, comme en développement, la garde dans `eq-consent`.
+Un refus après une acceptation remet tous les signaux de Consent Mode à `denied` sur la page. Une
+acceptation n'active que `analytics_storage` ; une app dont la carte demande aussi la publicité nomme ces
+signaux : `gtm.WithConsentGrants(GtmConsentSignals.All)`.
 
 ## Ce qui est délibérément absent
 

@@ -15,9 +15,25 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Quem aumenta o contraste do sistema recebe uma paleta mais forte, na
-web e no Photon, e a app não escreve nada para isso
-([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
+app diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no
+Photon, sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
+
+### O `UseGtm` espera o consentimento
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // espera o consentimento do visitante
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // carrega sem perguntar, como antes
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // um aceite cobre publicidade também
+```
+
+Um `UseGtm` simples agora só carrega o contêiner quando o visitante consente, com todos os sinais do
+Google Consent Mode em `denied` até lá: use-o junto com o `CookieConsent` e uma página de política. Um app
+cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`. Um aceite liga só o
+`analytics_storage`; os três sinais de publicidade só são concedidos quando o app os nomeia com
+`WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
+padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
+atualização é perguntado mais uma vez.
 
 ### Um token de cor resolve num nível de contraste
 
@@ -30,6 +46,8 @@ token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // a cor que respondia a
 conta própria, um realizer próprio, um teste ou um renderizador seu, passa `ContrastLevel.Standard`
 para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
 recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
+
+---
 
 ## Para 0.2.0-preview.68
 

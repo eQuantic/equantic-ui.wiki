@@ -318,8 +318,11 @@ de uma biblioteca: o servidor a declara no head de uma página que renderiza, e 
 primeira vez que uma página montada no browser escreve texto nela. A web serve uma face que o tema nomeia,
 ou uma que um build do eQuantic embutiu, um arquivo de fonte sob os `Assets` do app ou de uma biblioteca
 que ele referencia, igual em toda instância do app: uma família sobre uma fonte que uma biblioteca embutiu
-de outro jeito cai no fallback na web, e o log do servidor diz por quê. Uma face que falha ao carregar no
-browser leva a família inteira de volta, como no Photon.
+de outro jeito cai no fallback na web, e o log do servidor diz por quê. Uma face fora da folha de estilos
+do tema é servida pela sua identidade, a biblioteca e o recurso com o hash dos seus bytes ao lado, e
+qualquer instância a responde carregando a biblioteca pelo nome, como o Photon a lê: uma biblioteca que o
+app nomeia só como texto, num app publicado como arquivo único, é servida como qualquer outra. Uma face
+que falha ao carregar no browser leva a família inteira de volta, como no Photon.
 
 ### Uma face do Google Fonts
 

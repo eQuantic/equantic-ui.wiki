@@ -315,8 +315,6 @@ async loadTodos() {
 }
 ```
 
-Die ID ist der Zwilling der Komponente und die Aktion, daher wird eine Komponente, die in einem anderen Typ deklariert ist, mit dem Namen ihres Besitzers zuerst aufgerufen (`Host$Page/Hits`), so wie ihr Modul benannt ist (*Seit 0.2.0-preview.68*).
-
 ### 4.3 Die Brücke
 
 `app.UseServerActions()` antwortet auf `POST /api/_equantic/actions`. Aufrufbar sind nur Methoden mit

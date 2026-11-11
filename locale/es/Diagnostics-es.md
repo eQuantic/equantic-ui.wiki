@@ -131,6 +131,14 @@ cultura de la página, como .NET lee la actual.
 |---|---|---|
 | `EQ2115` | Un handler inline del escape hatch en una app que activó la Content-Security-Policy: `HtmlElement.OnClientClick` u `OnLoad`, o una clave de `DynamicElement.CustomAttributes` que empieza por `on`. Escriben JavaScript como texto en un `onclick` o un `onload`, y una política estricta rechaza todo handler inline en el navegador, dondequiera que se haya escrito el markup. Se lee en cada fuente del build, incluidos los proyectos que la app referencia. | Maneje el evento en C#: un `OnClick`, o una entrada de `CustomEvents`, que el runtime adjunta como listener. |
 
+## EQ2116: un servicio propio de la app en el navegador
+
+Un componente que recibe un servicio propio de la app por su constructor lo recibe en el navegador a partir del registro de la app en `Program.cs`, construido como lo construye el contenedor. El build rechaza los casos en que el navegador no tendría nada que resolver, en lugar de que la página falle en la hidratación.
+
+| Código | Significado | Qué hacer |
+|---|---|---|
+| `EQ2116` | Un servicio que el navegador resuelve no se puede construir allí: un componente necesita un servicio de la app que `Program.cs` no registra (`AddSingleton`, `AddScoped`, `AddTransient` o sus formas `TryAdd`), o registra solo como algo que ejecuta el servidor (una factory, una instancia), o registra más de una vez; o su implementación no tiene constructor público, recibe un parámetro que ningún contenedor proporciona, o depende de sí misma a través de sus propios registros. Se lee en las fuentes de la app y en los proyectos que referencia. | Registre la propia clase, `builder.Services.AddSingleton<IService, Service>()`, una vez; dé un valor por defecto a un parámetro del constructor que no es un servicio; o declare el parámetro del componente como `IService?` cuando puede funcionar sin él. |
+
 ## EQ3001–EQ3007: el generador de apps Photon
 
 | Código | Significado |

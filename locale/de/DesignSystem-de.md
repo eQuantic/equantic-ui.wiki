@@ -236,14 +236,18 @@ public static FontFamily Roboto { get; } = new("Roboto",
     new FontFile("Acme.Theme", "Fonts/Roboto-Italic-Variable.ttf", 100, 900, Italic: true));
 ```
 
-Eine Familie, die eine Seite beim Aufruf benennt, lädt, woher sie auch kommt, von Hand gebaut oder aus
-dem Katalog einer Bibliothek gelesen: Der Server deklariert sie im Head einer Seite, die er rendert, und
-die Runtime deklariert sie, wenn eine Seite, die der Browser baut, zum ersten Mal Text in ihr setzt. Das
-Web liefert eine Schrift aus, die das Theme benennt, oder eine, die ein eQuantic-Build eingebettet hat,
-eine Schriftdatei unter den `Assets` der App oder einer Bibliothek, die sie referenziert, auf jeder Instanz
-der App gleich: Eine Familie über einer Schrift, die eine Bibliothek anders eingebettet hat, fällt im Web
-auf die Ersatzschrift zurück, und das Log des Servers sagt, warum. Eine Schrift, die im Browser nicht
-lädt, nimmt ihre ganze Familie zurück, wie auf Photon.
+Eine Familie, die eine Seite beim Aufruf benennt, lädt, woher sie auch kommt, von Hand gebaut oder aus dem
+Katalog einer Bibliothek gelesen: Der Server deklariert sie im Head einer Seite, die er rendert, und die
+Runtime deklariert sie, wenn eine Seite, die der Browser baut, zum ersten Mal Text in ihr setzt. Das Web
+liefert eine Schrift aus, die das Theme benennt, oder eine, die ein eQuantic-Build eingebettet hat, eine
+Schriftdatei unter den `Assets` der App oder einer Bibliothek, die sie referenziert, auf jeder Instanz der
+App gleich: Eine Familie über einer Schrift, die eine Bibliothek anders eingebettet hat, fällt im Web auf
+die Ersatzschrift zurück, und das Log des Servers sagt, warum. Eine Schrift außerhalb des Stylesheets des
+Themes wird unter ihrer Identität ausgeliefert, der Bibliothek und der Ressource mit dem Hash ihrer Bytes
+daneben, und jede Instanz beantwortet sie, indem sie die Bibliothek über ihren Namen lädt, wie Photon sie
+liest: Eine Bibliothek, die die App nur als Text benennt, in einer als Einzeldatei veröffentlichten App,
+wird wie jede andere ausgeliefert. Eine Schrift, die im Browser nicht lädt, nimmt ihre ganze Familie
+zurück, wie auf Photon.
 
 ### Eine Schrift von Google Fonts
 

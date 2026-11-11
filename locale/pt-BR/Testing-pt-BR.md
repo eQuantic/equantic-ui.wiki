@@ -1,0 +1,255 @@
+# Testes de componentes
+
+> 🌐 Esta página em: [English](Testing) · **Português** · [Español](Testing-es) · [Français](Testing-fr) · [Deutsch](Testing-de)
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="class ComponentTester" src="src/eQuantic.UI.Testing" -->
+
+O `eQuantic.UI.Testing` desenha um componente como um browser o recebe, sem browser, para que os
+seus testes possam conduzi-lo e ler o que ele mostra. Funciona num projeto comum de xUnit, NUnit ou
+MSTest: não há fixture para copiar, e ele não depende de framework de teste nenhum, então você faz
+as asserções com o seu.
+
+Um teste encontra um controle pelo **nome que um leitor de tela anuncia**, do jeito que uma pessoa
+que não vê a página o encontra, e nunca por uma classe ou por uma posição no markup. Um teste escrito
+assim continua passando enquanto o layout muda, e falha quando o rótulo muda.
+
+## Preparar
+
+Um projeto de testes referencia a sua app e o pacote:
+
+```bash
+dotnet new xunit -n MyApp.Tests
+dotnet add MyApp.Tests package eQuantic.UI.Testing
+dotnet add MyApp.Tests reference MyApp
+```
+
+## Um card sem estado
+
+O componente, na sua app:
+
+```csharp
+public sealed class ProfileCard(string name, string role) : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) => Card(Column(gap: Space.S2, children:
+    [
+        Text(name, TypeRole.Title, headingLevel: 2),
+        Text(role, TypeRole.BodyM),
+    ]));
+}
+```
+
+O teste:
+
+```csharp
+[Fact]
+public void AStatelessCard()
+{
+    using var tester = new ComponentTester();
+
+    tester.Pump(new ProfileCard("Ana Lima", "Engineer"));
+
+    var name = tester.Find("Ana Lima");
+    Assert.Equal(SemanticRole.StaticText, name.Role);
+    Assert.Equal(2, name.HeadingLevel);
+    Assert.Equal(["Ana Lima", "Engineer"], tester.Semantics.Select(stop => stop.Name));
+}
+```
+
+## Um formulário com estado
+
+```csharp
+public sealed class SignupForm : StatefulComponent
+{
+    private string _email = "";
+    private string? _welcome;
+
+    public override VisualNode Build(ComponentContext context) => Column(gap: Space.S3, children:
+    [
+        TextInput(_email, email => SetState(() => _email = email), label: "Email"),
+        Button("Sign up", onPressed: () => SetState(() => _welcome = $"Welcome, {_email}")),
+        Text(_welcome ?? ""),
+    ]);
+}
+```
+
+```csharp
+[Fact]
+public void AStatefulForm()
+{
+    using var tester = new ComponentTester();
+    tester.Pump(new SignupForm());
+
+    tester.EnterText("Email", "ana@example.com");
+    tester.Tap("Sign up");
+    tester.Pump();
+
+    Assert.Equal("ana@example.com", tester.Find(SemanticRole.TextField, "Email").Value);
+    Assert.Equal(SemanticRole.StaticText, tester.Find("Welcome, ana@example.com").Role);
+}
+```
+
+`Tap` e `EnterText` não desenham nada: como um browser, o testador desenha o próximo frame quando
+você pede, com `Pump()`. `HasScheduledFrame` diz se um `SetState` pediu um.
+
+## Uma página que carrega dados do servidor
+
+```csharp
+public interface IDownloads
+{
+    Task<long> CountAsync(CancellationToken cancellationToken);
+}
+
+[Page("/downloads")]
+public sealed class DownloadsPage : StatelessComponent, IServerPrefetch
+{
+    private long _downloads;
+
+    [ServerOnly]
+    public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        _downloads = await services.GetRequiredService<IDownloads>().CountAsync(cancellationToken);
+
+    public override VisualNode Build(ComponentContext context) => Text($"Downloads: {_downloads:N0}");
+}
+```
+
+```csharp
+private sealed class FakeDownloads(long count) : IDownloads
+{
+    public Task<long> CountAsync(CancellationToken cancellationToken) => Task.FromResult(count);
+}
+
+[Fact]
+public async Task APageThatLoadsServerData()
+{
+    var services = new ServiceCollection()
+        .AddSingleton<IDownloads>(new FakeDownloads(675_617))
+        .BuildServiceProvider();
+    using var tester = new ComponentTester(culture: new CultureInfo("pt-BR"), services: services);
+
+    await tester.PumpPageAsync(new DownloadsPage());
+
+    Assert.Equal(SemanticRole.StaticText, tester.Find("Downloads: 675.617").Role);
+}
+```
+
+O `PumpPageAsync` pede os dados a cada componente `IServerPrefetch` que a página alcança, um de cada
+vez e com os serviços que você passou, antes de desenhar, e faz o mesmo com um componente que os
+dados trazem (um card por linha de uma lista que a página carregou). Uma página que ainda pede dados
+depois de cinco rodadas faz o teste falhar, nomeando quem pediu: o servidor teria desenhado os
+valores padrão.
+
+## O que um testador responde
+
+| Membro | O que é |
+|---|---|
+| `Pump(root)` | Monta um componente e desenha o primeiro frame. |
+| `Pump()` | Desenha o próximo frame: constrói o que um `SetState` marcou. |
+| `PumpPageAsync(page)` | Carrega os dados de servidor de uma página e desenha o primeiro frame. |
+| `Tap(name)`, `Tap(role, name)` | Toca o controle anunciado com esse nome. |
+| `EnterText(name, text)` | Digita no campo de texto anunciado com esse nome, substituindo o texto. |
+| `Find(name)`, `Find(role, name)` | O único `Announcement` com esse nome. |
+| `Semantics` | Tudo o que um leitor de tela anuncia, em ordem de leitura. |
+| `Html` | O markup do frame atual, como o servidor o escreve. |
+| `HasScheduledFrame` | Se um `SetState` pediu um frame ainda não desenhado. |
+| `Dispose()` | Desmonta a árvore, para que todo `OnUnmount` rode. |
+
+Um `Announcement` fala as palavras do vocabulário: um `SemanticRole`, um nome, um valor, e se está
+desativado, marcado, selecionado, expandido ou atual, e o nível de título. Ele nunca nomeia um
+atributo ARIA, então o seu teste lê o mesmo seja o que for que a web escreva para ele.
+
+Quando nada anuncia um nome, ou mais de uma parada o anuncia, a chamada falha e lista tudo o que
+**é** anunciado, que é o nome a escrever.
+
+Um testador é construído com o que varia, cada coisa opcional:
+
+```csharp
+new ComponentTester(
+    theme: MaterialTheme.FromSeed(Color.FromRgb(0x67, 0x50, 0xA4)),  // eQuantic.UI.Material; the SDK's theme when omitted
+    culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
+    width: 400,                                          // dp; 1280 when omitted
+    density: Density.Compact,
+    services: services);                                 // what a page's prefetch resolves
+```
+
+Sem uma cultura, um teste lê o mesmo em qualquer máquina.
+
+## Como ele desenha
+
+Cada frame é desenhado como uma app viva desenha um. O testador mantém a árvore no `BuildOwner` do
+próprio vocabulário, então um componente com estado colocado dentro de uma página mantém o estado de
+um frame para o outro, o `OnMount` roda uma vez quando o primeiro frame termina, e um frame constrói
+só o que um `SetState` marcou. O frame é baixado pelo mesmo realizador web que o servidor usa, então
+o `Html` é o markup que um browser recebe, e o `Semantics` é lido dos atributos de acessibilidade que
+estão nele, como o leitor de tela do browser os lê. O que a página esconde não é anunciado: uma
+subárvore marcada como oculta, e o braço de um `AdaptiveNode` que a largura da viewport não mostra.
+
+## O que o Photon diagrama
+
+*Desde **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="class PhotonTester" src="src/eQuantic.UI.Native.Testing" -->
+
+Quando a sua app também sai pelo Photon, o `eQuantic.UI.Native.Testing` responde à outra pergunta que
+um componente responde duas vezes: onde cada nó cai e como o seu texto quebra, como um shell nativo o
+diagrama, sem janela e sem GPU. É um pacote próprio, para que o projeto de testes de uma app só web
+nunca restaure o motor nativo.
+
+```bash
+dotnet add MyApp.Tests package eQuantic.UI.Native.Testing
+```
+
+O pacote é experimental, como [a trilha nativa](Photon-pt-BR#a-trilha-nativa-é-experimental-na-10)
+é, então o projeto de testes diz que quer usá-lo, no seu próprio arquivo de projeto:
+
+```xml
+<NoWarn>$(NoWarn);EQX0001</NoWarn>
+```
+
+O mesmo card, medido na largura de um desktop e na de um telefone:
+
+```csharp
+[Theory]
+[InlineData(1280f, 1)]
+[InlineData(360f, 2)]
+public void ACardOnPhoton(float width, int lines)
+{
+    using var tester = new PhotonTester(width: width, height: 640);
+
+    tester.Pump(new ProfileCard("Ana Lima", "Principal Engineer, Platform Reliability and Developer Experience"));
+
+    var role = tester.Find("Principal Engineer, Platform Reliability and Developer Experience");
+    Assert.Equal(lines, role.Text!.Lines.Count);
+    Assert.True(role.Bounds.Right <= tester.Root.Bounds.Right);
+}
+```
+
+O `Find` recebe o nome que um leitor de tela anuncia, o mesmo pelo qual o `ComponentTester` acha o
+controle na web, e responde um `MeasuredNode`: o nó diagramado, os seus `Bounds` em dp a partir do
+canto superior esquerdo do viewport, as `Lines` do seu `Text` quando ele é texto, e os seus
+`Children`. `Root` é a página inteira e `Layers` cada diálogo, menu ou folha aberta. Uma medida que
+você guarda continua sendo o que o seu frame mediu depois do próximo `Pump()`.
+
+Um `PhotonTester` recebe o tema, a cultura, a `width` e a `height` em dp, a densidade, o modo do tema
+e a escala do texto, cada um opcional. O texto é medido pelas métricas substitutas do próprio motor e
+desenhado como uma barra por linha, como os testes do Flutter desenham cada glifo como uma caixa,
+então uma caixa que você fixa num Mac é a caixa que a CI mede no Linux. O `ReadPixelsSrgb()` pinta o
+frame na CPU, pelo backend de referência a que os goldens do próprio SDK são presos.
+
+O Photon tem uma thread de UI por processo, como uma app tem, então rode os testes que medem nele um
+de cada vez. No xUnit é uma linha no projeto de testes:
+
+```csharp
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+```
+
+Um testador bombeado de uma segunda thread enquanto outro está montado falha, e diz por quê.
+
+## Ainda não
+
+- Um trabalho que um componente começa no `OnMount` e termina depois de um `await` define o estado
+  na thread em que o `await` retoma. Os dados de servidor de uma página chegam pelo `PumpPageAsync`,
+  que o testador leva até o fim.
+- O testador não navega: um link sem um handler de toque próprio é seguido pelo browser, então o
+  `Tap` nele falha, dizendo que nada trata o toque.
+
+Os exemplos desta página são os testes em `tests/eQuantic.UI.Testing.Tests/DocumentedShapesTests.cs`
+e `tests/eQuantic.UI.Native.Testing.Tests/DocumentedMeasurementTests.cs`, que rodam em todo build: a
+página é copiada deles.

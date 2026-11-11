@@ -182,7 +182,7 @@ Une boîte dont la hauteur est DÉCIDÉE (fixe, remplie ou bornée) la transmet 
 les deux cibles. C'est la règle qui a retiré la famille récurrente de la « barre d'outils collée en
 haut de sa barre à hauteur fixe », où chaque Row dans une Box de 64dp avait besoin d'un
 `Height = Fill` manuel pour atteindre le bas de sa propre barre.
-- **flex-shrink avec un plancher de min-content** : une ligne qui ne tient pas rétrécit ses éléments au lieu de déborder, et jamais sous le min-content de chaque élément (le mot le plus long d'un texte, la somme des enfants d'une rangée). Le plancher compte doublement parce que la découpe garde les pixels ET le pointeur : une région de pression découpée ne peut pas être pressée.
+- **flex-shrink avec un plancher de min-content** : une ligne qui ne tient pas rétrécit ses éléments au lieu de déborder, et jamais sous le min-content de chaque élément (le mot le plus long d'un texte, la somme des enfants d'une rangée), sauf un `Flexible`, dont le minimum est zéro comme le fait le `min-width: 0` du web (`min-height: 0` dans une colonne) : il rend de la place au-delà du min-content de son enfant, et un enfant de taille fixe le déborde. Dans une colonne d'une seule ligne, une boîte ou un conteneur flex qui remplit la colonne sans hauteur fixe, et un scroller ou une table viewport sans hauteur fixe, rétrécissent jusqu'au minimum que le web écrit pour eux, et tout autre élément garde la hauteur de son min-content, donc un texte n'est jamais coupé. Le plancher compte doublement parce que la découpe garde les pixels ET le pointeur : une région de pression découpée ne peut pas être pressée.
 - **Reflux par Min/Max** : quand une borne change l'étendue d'une boîte, son enfant se remesure contre la taille finale.
 
 ## Les shells : Photon dans une vraie fenêtre
@@ -583,10 +583,12 @@ fois mesure un sous-arbre, construit une fois (*Depuis 0.2.0-preview.64*) :
   d'autre ;
 - une image dessinée seulement pour faire bouger quelque chose (une boucle, un glissement, une
   transition, une présence, un abonné du ticker d'images) ne construit rien ;
-- une image après une entrée bâtit ce que ses handlers ont marqué avec `SetState`, et le handler d'un
-  champ ou d'une surface qui n'appelle pas `SetState` reçoit une image qui reconstruit tous les
-  composants, parce qu'un champ affiche la valeur que l'app lui donne et que l'hôte ne voit pas où
-  elle vit ;
+- une image après une entrée bâtit ce que ses handlers ont marqué avec `SetState`. Une touche tapée
+  dans un champ ne bâtit rien de plus : le champ garde ce qui a été tapé et le montre jusqu'à ce que
+  la page le bâtisse à nouveau, puis il montre ce que la page tient, que cette valeur ait changé ou
+  non, comme le fait un champ sur le web après un rendu. Le handler d'une surface de code ou d'une
+  feuille qui n'appelle pas `SetState` reçoit une image qui reconstruit tous les composants, parce
+  que l'hôte ne voit pas quel composant montre ce que tient le modèle de la surface ;
 - le travail posté pour le fil qui dessine bâtit ce qu'il marque ;
 - `PhotonHost.Invalidate()`, un redimensionnement, un changement de densité et un rechargement à
   chaud reconstruisent tous les composants, parce que chacun change ce que lit tout build.
@@ -645,6 +647,14 @@ sans aucun événement d'entrée attaché. Il fait exactement deux choses :
 Les modifications grossières (types nouveaux, signatures changées) sont au runtime de les refuser.
 `dotnet watch` répond à celles-là par un redémarrage, ce qui est correct et ne demande rien au
 framework.
+
+Une app qui publie élaguée (trimming) ou compilée à l'avance (AOT) garde cela. L'élagage coupe les
+startup hooks de .NET pour chaque build, une modification atteint une app en cours d'exécution par l'un
+d'eux, et une telle app était redémarrée à chaque modification. Le SDK laisse le hook allumé pour le
+build Debug que `dotnet watch` exécute, et une publication sort élaguée exactement comme avant. Chaque
+modification dit aussi sur la console de l'app combien de temps elle a mis pour atteindre la fenêtre,
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`, et `scripts/measure-edit-to-view.cs`
+tient le sample de bureau à une seconde, de l'enregistrement à l'image qui la dessine.
 
 Mobile : le même registre sert les hôtes iOS et Android (leurs ticks de vsync consultent le même
 bool), donc le rechargement à chaud fonctionne dans le SIMULATEUR. Un appareil physique demande que

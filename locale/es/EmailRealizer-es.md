@@ -56,9 +56,15 @@ public sealed class WelcomeEmail(string name) : StatelessComponent
 {
     public override VisualNode Build(ComponentContext context) =>
         Column(gap: Space.S4, children: [
-            Image(Assets.Logo, width: 132),
+            Image(Assets.Logo, width: 132, height: 26),
             Text($"Welcome, {name}", TypeRole.Heading),
-            Button("Confirm your address", href: "https://…"),
+            // El botón a prueba de balas: un Link alrededor de un Box pintado. Un Button es un
+            // Pressable, que ningún email puede realizar.
+            Link("https://…", Box(new BoxStyle
+            {
+                Background = context.Theme.Colors(Variant.Primary).Base,
+                Padding = EdgeInsets.Symmetric(Space.S4, Space.S2),
+            }, Text("Confirm your address", TypeRole.Label, context.Theme.Colors(Variant.Primary).OnBase))),
         ]);
 }
 
@@ -101,8 +107,9 @@ respetan.
 
 **M4: cerca del vocabulario.** *Hecha.* Diagnósticos que nombran lo que un email no puede hacer:
 `ScrollView`, `Pressable`, `Draggable`, el estilo de hover y de focus, `position: absolute`. Un
-`Link` se vuelve `<a>`; un `Button` se vuelve un `<a>` a prueba de balas con estilo de botón. Una
-`Image` sin URL absoluta es un error, no una imagen rota en la bandeja de alguien.
+`Link` se vuelve `<a>`: alrededor de un `Text`, uno subrayado, y alrededor de un `Box` pintado, el botón a
+prueba de balas, un ancla del tamaño de la propia caja y sin subrayado. Un `Button` es un `Pressable`, así
+que se rechaza como uno. Una `Image` sin URL absoluta es un error, no una imagen rota en la bandeja de alguien.
 
 **M5: alternativa en texto puro.** *Hecha.* Recorrer el mismo árbol para la parte `text/plain`.
 

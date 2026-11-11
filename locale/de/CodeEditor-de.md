@@ -1089,8 +1089,10 @@ war. Die Zwischenablage ist ebenfalls die der Plattform: im Web bleiben die Kopi
 Kopier-, Ausschneide- und Einfügeereignissen des Browsers, die den Text tragen, also landet ein Einfügen aus einer anderen Anwendung. Copy und Cut schreiben über das eigene Kopierereignis des
 Browsers, das die Taste auslöst, auf welcher Taste sie auch liegen, wie die von VS Code, und ein
 Ausschneiden löscht nur, was die Zwischenablage erreicht hat. Ein Paste auf einer Taste, auf der der
-Browser nicht einfügt, findet nichts zu lesen, da eine Seite die Zwischenablage nur in einem
-Einfügeereignis liest ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
+Browser einfügt, wartet auf dessen Einfügeereignis, das den Text ohne Rückfrage bringt, und ein Paste auf
+jeder anderen Taste liest über die Clipboard API (`navigator.clipboard.readText()`), wie der Web-Build
+von VS Code: der Browser kann zuerst die Person um Erlaubnis fragen, und ein abgelehntes Lesen fügt
+nichts ein ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### Geometrie ist Arithmetik
 

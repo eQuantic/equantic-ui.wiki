@@ -15,7 +15,8 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.69
 
-**What got simpler.** Consent before analytics is what a page does unless the app says otherwise.
+**What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a
+Paste an app binds to a key of its own in a `CodeEditor` pastes on the web.
 
 ### `UseGtm` waits for consent
 
@@ -31,6 +32,19 @@ consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_stora
 advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
 for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
 `__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
+### The clipboard is read asynchronously
+
+```csharp
+var text = await clipboard.ReadAsync();                     // was clipboard.Read()
+
+public Task<string?> ReadAsync() => Task.FromResult(Read()); // a clipboard of the app's own that answers at once
+```
+
+`ITextClipboard.Read()` is now `ReadAsync()`, as Flutter's `Clipboard.getData` is: the web reads the
+clipboard only later, in the browser's paste event or through `navigator.clipboard.readText()`, which may
+first ask the person's permission. Await it where a page reads the clipboard, and give a clipboard the app
+implements itself a `ReadAsync` that answers with `Task.FromResult`. `Write` stays as it was.
 
 ---
 

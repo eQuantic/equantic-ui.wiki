@@ -30,7 +30,7 @@ momento peor.
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / lo propio de la plataforma | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` para las lecturas de movimiento del dispositivo | 0.2.0-preview.1 |
 | `INetworkStatus` | `Current`, y `Subscribe(…)`: la conectividad y qué la transporta | 0.2.0-preview.1 |
-| `ITextClipboard` | `Read()` / `Write(text)`, para el botón Copiar propio de una página y aquello por donde un campo nativo copia, corta y pega. Todos los destinos, teléfonos incluidos | 0.2.0-preview.1 |
+| `ITextClipboard` | `ReadAsync()` / `Write(text)`, para el botón Copiar propio de una página y aquello por donde un campo nativo copia, corta y pega. Todos los destinos, teléfonos incluidos | 0.2.0-preview.1 |
 | `IThemeController` | El interruptor claro/oscuro. Vea [ServerIntegration](ServerIntegration-es) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Preferencias y secretos duraderos. Vea [Almacenamiento](Storage-es) | **0.2.0-preview.10** |
 | `IClock` | `Every(interval, onTick)`: el tiempo mismo, como algo a lo que un componente puede suscribirse | **0.2.0-preview.31** |

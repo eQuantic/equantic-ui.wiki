@@ -15,7 +15,8 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app diga outra coisa.
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app diga outra coisa, e um
+Paste que o app liga a uma tecla própria num `CodeEditor` cola na web.
 
 ### O `UseGtm` espera o consentimento
 
@@ -32,6 +33,20 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+### A área de transferência é lida de forma assíncrona
+
+```csharp
+var text = await clipboard.ReadAsync();                     // era clipboard.Read()
+
+public Task<string?> ReadAsync() => Task.FromResult(Read()); // uma área de transferência do próprio app que responde na hora
+```
+
+O `ITextClipboard.Read()` agora é `ReadAsync()`, como o `Clipboard.getData` do Flutter: a web só lê a área
+de transferência depois, no evento de colar do browser ou pelo `navigator.clipboard.readText()`, que pode
+antes pedir a permissão da pessoa. Use `await` onde uma página lê a área de transferência, e dê a uma área
+de transferência que o próprio app implementa um `ReadAsync` que responde com `Task.FromResult`. O `Write`
+fica como estava.
 
 ---
 

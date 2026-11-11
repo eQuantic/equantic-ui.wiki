@@ -1039,8 +1039,10 @@ confirmada como uma edição só; cancelá-la deixa o documento como estava. A �
 é da plataforma: no web as teclas de cópia ficam para os eventos de copiar, recortar e colar do próprio
 browser, que carregam o texto, então uma colagem vinda de outro aplicativo chega. Copy e Cut gravam pelo próprio evento de copiar do browser,
 que a tecla dispara, em qualquer tecla a que estejam ligados, como os do VS Code, e um corte apaga só o
-que chegou à área de transferência. Um Paste ligado a uma tecla em que o browser não cola não encontra
-nada para ler, já que uma página lê a área de transferência só num evento de colar
+que chegou à área de transferência. Um Paste numa tecla em que o browser cola espera o evento de colar
+dele, que traz o texto sem pedir nada, e um Paste ligado a qualquer outra tecla lê pela Clipboard API
+(`navigator.clipboard.readText()`), como o build web do VS Code: o browser pode antes pedir a permissão
+da pessoa, e uma leitura recusada não cola nada
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### A geometria é aritmética

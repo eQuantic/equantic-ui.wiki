@@ -1074,8 +1074,10 @@ valide en une seule édition ; l'annuler laisse le document tel qu'il était. Le
 celui de la plateforme aussi : sur le web les touches de copie sont laissées aux propres événements de
 copie, coupe et collage du navigateur, qui portent le texte, donc un collage venu d'une autre application atterrit. Copy et Cut écrivent par l'événement de copie du navigateur
 lui-même, que la touche déclenche, sur quelque touche qu'ils soient liés, comme ceux de VS Code, et une
-coupe n'efface que ce qui a atteint le presse-papiers. Un Paste lié à une touche où le navigateur ne colle
-pas n'y trouve rien à lire, puisqu'une page ne lit le presse-papiers que dans un événement de collage
+coupe n'efface que ce qui a atteint le presse-papiers. Un Paste sur une touche où le navigateur colle
+attend son événement de collage, qui apporte le texte sans rien demander, et un Paste lié à toute autre
+touche lit par la Clipboard API (`navigator.clipboard.readText()`), comme la version web de VS Code : le
+navigateur peut d'abord demander la permission de la personne, et une lecture refusée ne colle rien
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### La géométrie est de l'arithmétique

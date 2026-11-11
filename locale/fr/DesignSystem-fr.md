@@ -116,6 +116,19 @@ main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateu
 thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
 design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
 
+Les surfaces, les menus, les avis, la progression et les cartes ont leurs propres slots : `Modal` (le
+Dialog, le BottomSheet et le Drawer), `Menu` (le Popover, le Menu et le Tooltip), `Notice` (le Toast, le
+Banner et la carte de consentement aux cookies), `Progress` (le ProgressBar, PullToRefresh et le
+Skeleton) et `Card`. Chacun garde ce que ses composants écrivaient comme constantes, la largeur maximale
+et les marges d'un dialogue, les élévations, les formes et les couleurs, tandis que ce qui est
+comportement (le seuil d'une traction, une durée) reste au composant. PhotonTheme les remplit avec les
+tailles que ses composants ont toujours eues, et MaterialTheme avec les spécifications de composants de
+Material 3.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
+
 ## Le document est au thème
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

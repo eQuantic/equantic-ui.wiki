@@ -114,6 +114,18 @@ members it declares. The slots reach the browser with the rest of the theme, so 
 after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
 Button is Material 3's common button.
 
+The surfaces, menus, notices, progress and cards have slots of their own: `Modal` (the Dialog, the
+BottomSheet and the Drawer), `Menu` (the Popover, the Menu and the Tooltip), `Notice` (the Toast, the
+Banner and the cookie consent card), `Progress` (the ProgressBar, PullToRefresh and the Skeleton) and
+`Card`. Each holds what its components used to write as constants, a dialog's maximum width and
+paddings, elevations, shapes and colours, while what is behaviour (a pull's threshold, a duration)
+stays the component's. PhotonTheme fills them with the sizes its components always had, and
+MaterialTheme with Material 3's component specifications.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
+
 ## The document is the theme's
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

@@ -141,6 +141,10 @@ lecteur sait où il est dans un million de lignes dont quarante sont construites
 `selected` dit quelles cellules sont dans la sélection et `current` celle sur laquelle agit la prochaine
 touche.
 
+Un groupe se lit aussi ligne par ligne, et dans une ligne colonne par colonne, sur le web comme sur
+Photon, quelle que soit la bande qui dessine la cellule : une ligne et une colonne épinglées ne sont
+jamais lues bande par bande.
+
 ```csharp
 var table = TableView(rows, columns, Cell,
     pinnedRows: 1,

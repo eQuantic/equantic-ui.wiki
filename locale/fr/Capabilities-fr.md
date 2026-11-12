@@ -799,6 +799,12 @@ pire que l'échec : la page rendrait une chose, le navigateur en hydraterait une
 serait imputé au réconciliateur. La page prend la branche de disponibilité qu'elle doit déjà avoir,
 et la vraie capacité du boot client remplace le repli au premier rendu du client.
 
+Cela vaut pour tout ce que la page décide à partir de la réponse, attributs et texte compris. Un
+bouton écrit `Disabled = saver is not { IsAvailable: true }` arrive du serveur désactivé, et
+l'hydratation garde l'élément que le serveur a écrit tout en lui donnant les attributs et le texte
+du navigateur : dès que la page tourne là où un fichier peut être enregistré, le bouton est activé,
+sans attendre un second rendu.
+
 `INetworkStatus` est l'exception, et l'exception est tout l'intérêt : rapporter hors ligne
 incrusterait la bannière hors ligne dans le balisage que voient chaque robot d'indexation et chaque
 premier affichage, pour des visiteurs qui viennent de prouver qu'ils sont en ligne en récupérant la

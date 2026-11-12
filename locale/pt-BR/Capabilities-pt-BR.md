@@ -760,6 +760,12 @@ uma coisa, o browser hidrataria outra, e a divergência seria creditada ao recon
 o ramo de disponibilidade que ela já precisa ter, e a capacidade real do boot do cliente substitui o
 fallback no primeiro render do cliente.
 
+Isso vale para tudo o que a página decide a partir da resposta, atributos e texto incluídos. Um
+botão escrito `Disabled = saver is not { IsAvailable: true }` chega do servidor desabilitado, e a
+hidratação mantém o elemento que o servidor escreveu enquanto lhe dá os atributos e o texto do
+browser: assim que a página roda onde um arquivo pode ser salvo, o botão fica habilitado, sem
+esperar um segundo render.
+
 O `INetworkStatus` é a exceção, e a exceção é o ponto: reportar offline gravaria o banner de offline
 no markup que todo crawler e todo primeiro paint veem, para visitantes que acabaram de provar que
 estão online ao buscar a página. Ele responde online.

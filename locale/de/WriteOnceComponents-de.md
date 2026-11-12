@@ -304,6 +304,41 @@ Eine Seiten-WURZEL hat kein Elternteil, das sie mountet: auf Photon ist sie eine
 anderen und wird gemountet, wenn das erste Bild endet, und im Web mountet die Basis sie bei
 Mount/Hydrate.
 
+## Ein Wert für einen Teilbaum
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class Basket(int count, VisualNode child) : InheritedComponent(child)
+{
+    public int Count { get; } = count;
+
+    protected override bool UpdateShouldNotify(InheritedComponent old) => ((Basket)old).Count != Count;
+}
+
+public sealed class BasketBadge : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Text($"{context.DependOn<Basket>()?.Count ?? 0}", TypeRole.BodyM);
+}
+```
+
+Eine Seite, die einen Wert hält, den ihr ganzer Teilbaum liest, reicht ihn nicht mehr durch jeden
+Konstruktor auf dem Weg. Sie setzt eine `InheritedComponent` über den Teilbaum, und eine Komponente
+irgendwo darunter liest die nächste mit `context.DependOn<T>()`. Wenn die Seite erneut baut und einen
+Wert setzt, dessen `UpdateShouldNotify` true antwortet, bauen die Komponenten, die ihn gelesen haben,
+im selben Frame erneut, und der Teilbaum dazwischen nicht. `context.Find<T>()` liest einen Wert einmal
+und baut nicht erneut, wenn er sich ändert. Eine `StatefulComponent` hört die Änderung in
+`OnDependenciesChanged()`, bevor sie baut.
+
+- Bauen Sie das Kind des Werts einmal und behalten Sie es (ein Feld des Zustands der Seite): ein Kind,
+  das in jedem Build neu gebaut wird, ist ein neuer Teilbaum und baut alles, was es enthält.
+- Auf Photon liest eine Komponente das Theme, die Dichte und die Textskalierung auf dieselbe Weise, so
+  dass ein Wechsel der Dichte baut, was die Dichte liest, und nichts sonst.
+- Im Web und auf dem Server liest eine Komponente noch keinen geerbten Wert (`DependOn` und `Find`
+  antworten null). Das kommt mit den Elementbäumen des Browsers und des Servers. Eine E-Mail wird
+  ohne Baum gebaut und antwortet ebenfalls null.
+
 ## Einen Baum ohne Server testen
 
 Eine Komponente ist ein Wert, also kostet es ein Assert und keinen Prozess, über das zu urteilen,

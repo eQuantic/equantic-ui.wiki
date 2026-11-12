@@ -748,6 +748,11 @@ the page would render one thing, the browser would hydrate another, and the mism
 on the reconciler. The page takes the availability branch it already has to have, and the client
 boot's real capability replaces the fallback on the first client render.
 
+That holds for everything the page decides from the answer, attributes and text included. A button
+written `Disabled = saver is not { IsAvailable: true }` is served disabled, and hydration keeps the
+element the server wrote while giving it the browser's attributes and text: once the page runs where
+a file can be saved, the button is enabled, with no second render to wait for.
+
 `INetworkStatus` is the exception, and the exception is the point: reporting offline would bake the
 offline banner into the markup every crawler and every first paint sees, for visitors who just
 proved they are online by fetching the page. It answers online.

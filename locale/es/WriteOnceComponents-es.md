@@ -298,6 +298,40 @@ Cuatro cosas que vale saber:
 Una RAÍZ de página no tiene padre que la monte: en Photon es una posición como las demás y se monta
 cuando termina el primer fotograma, y en la web la base la monta en mount/hydrate.
 
+## Un valor para un subárbol
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class Basket(int count, VisualNode child) : InheritedComponent(child)
+{
+    public int Count { get; } = count;
+
+    protected override bool UpdateShouldNotify(InheritedComponent old) => ((Basket)old).Count != Count;
+}
+
+public sealed class BasketBadge : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Text($"{context.DependOn<Basket>()?.Count ?? 0}", TypeRole.BodyM);
+}
+```
+
+Una página que guarda un valor que lee todo su subárbol ya no lo pasa por cada constructor del
+camino. Coloca un `InheritedComponent` sobre el subárbol, y un componente en cualquier punto debajo lee
+el más cercano con `context.DependOn<T>()`. Cuando la página construye de nuevo y coloca un valor cuyo
+`UpdateShouldNotify` responde true, los componentes que lo leyeron construyen de nuevo en el mismo
+frame, y el subárbol entre ellos no. `context.Find<T>()` lee un valor una vez, y no construye de nuevo
+cuando cambia. Un `StatefulComponent` oye el cambio en `OnDependenciesChanged()`, antes de construir.
+
+- Mantén el hijo del valor construido una vez (un campo del estado de la página): un hijo construido de
+  nuevo en cada build es un subárbol nuevo, y construye todo lo que contiene.
+- En Photon un componente lee el tema, la densidad y la escala de texto de la misma manera, así que un
+  cambio de densidad construye lo que lee la densidad, y nada más.
+- En la web y en el servidor un componente aún no lee valores heredados (`DependOn` y `Find` responden
+  null). Eso llega con los árboles de elementos del navegador y del servidor. Un correo se construye
+  sin árbol, y también responde null.
+
 ## Probar un árbol sin servidor
 
 Un componente es un valor, así que afirmar sobre lo que renderiza cuesta un assert, no un proceso.

@@ -794,6 +794,12 @@ que el fallo: la página renderizaría una cosa, el navegador hidrataría otra, 
 achacaría al reconciliador. La página toma la rama de disponibilidad que ya tiene que tener, y la
 capacidad real del arranque del cliente reemplaza la alternativa en el primer render del cliente.
 
+Eso vale para todo lo que la página decide a partir de la respuesta, atributos y texto incluidos. Un
+botón escrito `Disabled = saver is not { IsAvailable: true }` llega del servidor deshabilitado, y la
+hidratación conserva el elemento que escribió el servidor mientras le da los atributos y el texto
+del navegador: en cuanto la página corre donde se puede guardar un archivo, el botón queda
+habilitado, sin esperar un segundo render.
+
 `INetworkStatus` es la excepción, y la excepción es la clave: reportar sin conexión incrustaría el
 banner de sin conexión en el marcado que ve cada crawler y cada primer pintado, para visitantes que
 acaban de demostrar que están en línea al traer la página. Responde en línea.

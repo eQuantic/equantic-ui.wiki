@@ -303,6 +303,41 @@ Une RACINE de page n'a pas de parent pour la monter : sur Photon elle est une po
 autres et se monte quand la première image se termine, et sur le web la base la monte au
 mount/hydrate.
 
+## Une valeur pour un sous-arbre
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class Basket(int count, VisualNode child) : InheritedComponent(child)
+{
+    public int Count { get; } = count;
+
+    protected override bool UpdateShouldNotify(InheritedComponent old) => ((Basket)old).Count != Count;
+}
+
+public sealed class BasketBadge : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Text($"{context.DependOn<Basket>()?.Count ?? 0}", TypeRole.BodyM);
+}
+```
+
+Une page qui garde une valeur que tout son sous-arbre lit ne la fait plus passer par chaque
+constructeur du chemin. Elle place un `InheritedComponent` sur le sous-arbre, et un composant n'importe
+où en dessous lit le plus proche avec `context.DependOn<T>()`. Quand la page construit de nouveau et
+place une valeur dont `UpdateShouldNotify` répond true, les composants qui l'ont lue construisent de
+nouveau dans la même frame, et le sous-arbre entre eux non. `context.Find<T>()` lit une valeur une fois,
+et ne construit pas de nouveau quand elle change. Un `StatefulComponent` entend le changement dans
+`OnDependenciesChanged()`, avant de construire.
+
+- Gardez l'enfant de la valeur construit une fois (un champ de l'état de la page) : un enfant construit
+  de nouveau à chaque build est un nouveau sous-arbre, et construit tout ce qu'il contient.
+- Sur Photon un composant lit le thème, la densité et l'échelle du texte de la même manière, donc un
+  changement de densité construit ce qui lit la densité, et rien d'autre.
+- Sur le web et le serveur un composant ne lit encore aucune valeur héritée (`DependOn` et `Find`
+  répondent null). Cela arrive avec les arbres d'éléments du navigateur et du serveur. Un e-mail est
+  construit sans arbre, et répond null lui aussi.
+
 ## Tester un arbre sans serveur
 
 Un composant est une valeur, donc affirmer ce qu'il rend coûte un assert, pas un processus. Le

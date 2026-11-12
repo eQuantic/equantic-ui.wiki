@@ -12,7 +12,7 @@ The runtime is distributed as a single bundled file (`runtime.js`; its size is n
 - **State Management**: Reactive state system
 - **Event System**: WeakMap-based event tracking
 - **Server Actions Bridge**: Client-server RPC communication
-- **Development Tools**: Logger and error overlay (dev-only)
+- **Development Tools**: Logger and error overlay, in a runtime of their own, `runtime.dev.js`, which the server's import map names in Development and under hot reload, so a production page loads none of them
 - **Service Provider**: Dependency injection container
 
 ### Packaging & Deployment

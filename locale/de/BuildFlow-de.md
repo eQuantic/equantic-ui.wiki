@@ -733,13 +733,18 @@ definiert, von ihm abhängt (siehe die Ausführungsreihenfolge oben).
 
 Die Laufzeit ist EINE Datei: das `BundleRuntime` des Servers übergibt bun ein einziges `--outfile`, und
 eine Seite erreicht es als ein nacktes Modul, `@equantic/runtime`, auf das die Import-Map der Shell
-`/_equantic/runtime.js` zeigt.
+`/_equantic/runtime.js` zeigt. Ein zweites Bundle, `runtime.dev.js`, ist dieselbe Laufzeit mit der
+Entwicklungsschleife (der Fehlerüberlagerung und dem Festhalten der Felder einer Seite um einen Hot Reload),
+vom selben Target aus `boot.dev.ts` geschrieben; die Import-Map des Servers nennt es stattdessen in
+Development und unter Hot Reload, sodass eine Produktionsseite kein Byte der Entwicklungsschleife lädt.
+Es ist ein ganzes Bundle und kein Chunk, weil die Schleife die eigenen Klassen der Laufzeit liest und eine
+zweite Kopie davon `instanceof` falsch beantworten würde.
 
 **Warum ein einziges Bundle?**
 
 - **Vereinfachte Bereitstellung**: nur eine Datei zu kopieren (runtime.js)
 - **Keine Chunk-Verwaltung**: kein Teil der Laufzeit wird in eine eigene Datei geschnitten, die eine Seite finden müsste
-- **Verlässliche Verteilung**: es ist garantiert, dass alle Laufzeitfunktionen (Logger, Fehlerüberlagerung) enthalten sind
+- **Verlässliche Verteilung**: jede Laufzeitfunktion, die eine Seite ausführt, steckt in der einen Datei, die sie lädt, die Entwicklungsschleife in der Entwicklungsdatei
 - **Größe**: ein Budget, keine hier zitierte Zahl. `ServedRuntimeBudgetTests` gzippt die Bytes, die der Server einbettet (`CompressionLevel.SmallestSize`), und vergleicht sie mit dem Eintrag in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: ein Wachstum über 1 % scheitert, und ebenso ein Schrumpfen über 5 %, was einen Gewinn festhält. `EQ_UPDATE_RUNTIME_BUDGET=1` schreibt den Eintrag, und der Commit, der das tut, sagt, was ihn bewegt hat
 
 Die Seitenmodule sind der umgekehrte Fall. eqc führt bun mit `--splitting` aus, also ist das, was zwei

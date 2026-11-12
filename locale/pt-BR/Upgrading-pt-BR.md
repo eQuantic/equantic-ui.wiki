@@ -15,7 +15,10 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app diga outra coisa.
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
+app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
+`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
+Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
 
 ### O `UseGtm` espera o consentimento
 
@@ -32,6 +35,18 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+### Um componente navega pelo seu contexto
+
+```csharp
+Navigator.Go("/orders");                      // antes
+Navigator.Of(context).Go("/orders");          // agora
+```
+
+`Navigator.Of(context)` encontra o host da árvore em que o componente está, então duas janelas num
+processo navegam cada uma a sua. O `Navigator.Go` e o `Navigator.Handler` estáticos saíram: o último
+host a iniciar ficava com todos os pedidos. Um handler que guarda o contexto que o seu `Build` recebeu
+navega com ele. Um visitor do vocabulário escrito fora do SDK responde `Visit(InheritedComponent, TState)`.
 
 ---
 

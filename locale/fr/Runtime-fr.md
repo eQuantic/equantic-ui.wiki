@@ -12,7 +12,7 @@ Le runtime est distribué comme un unique fichier empaqueté (`runtime.js` ; sa 
 - **La gestion d'état** : le système d'état réactif
 - **Le système d'événements** : le suivi d'événements fondé sur WeakMap
 - **Le pont des Server Actions** : la communication RPC entre client et serveur
-- **Les outils de développement** : logger et overlay d'erreurs (développement seulement)
+- **Les outils de développement** : logger et overlay d'erreurs, dans un runtime à eux, `runtime.dev.js`, que l'import map du serveur nomme en Development et sous hot reload, donc une page de production n'en charge rien
 - **Le fournisseur de services** : le conteneur d'injection de dépendances
 
 ### Empaquetage et déploiement

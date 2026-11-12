@@ -234,6 +234,13 @@ taken from what restore wrote for the app, and the assemblies cannot say it: a c
 code that reads it, so a library that reads only a constant of a project names no reference to that
 project ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
+**The build reads what the C# compiler compiled** (*Since 0.2.0-preview.69*). For the app and for each
+project it references, eqc is handed the project's `Compile` items and its `DefineConstants` as MSBuild
+evaluated them, the implicit symbols of its target framework among them. A file the project removes with
+`<Compile Remove>` is no module, a file it links from outside its folder is one, `#if DEBUG` takes the
+branch the configuration builds, in each project by its own symbols, and a Release build reads its own
+generated usings, not a Debug build's beside them ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+
 **Only what the browser code reaches is compiled.** The build writes the app's own types and follows what
 they import, until no import is unmet. A class of the library that no page names is never compiled for the
 browser, so a Domain or a Persistence project costs what the pages use of it and reports nothing,
@@ -699,13 +706,17 @@ own is `EQ4004`, naming the arguments it was started with.
 
 The runtime is ONE file: the Server's `BundleRuntime` hands bun a single `--outfile`, and a page
 reaches it as one bare module, `@equantic/runtime`, which the shell's import map points at
-`/_equantic/runtime.js`.
+`/_equantic/runtime.js`. A second bundle, `runtime.dev.js`, is the same runtime with the dev loop (the
+error overlay and the capture of a page's fields around a hot reload), written from `boot.dev.ts` by the
+same target; the server's import map names it instead in Development and under hot reload, so a
+production page loads no byte of the dev loop. It is a whole bundle rather than a chunk, since the loop
+reads the runtime's own classes and a second copy of them would answer `instanceof` false.
 
 **Why Single Bundle?**
 
 - **Simplified Deployment**: Only one file to copy (runtime.js)
 - **No Chunk Management**: no part of the runtime is split into a file of its own that a page would have to find
-- **Reliable Distribution**: Guaranteed that all runtime features (logger, error overlay) are included
+- **Reliable Distribution**: every runtime feature a page runs is in the one file it loads, the dev loop in the dev one
 - **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips the bytes the Server embeds (`CompressionLevel.SmallestSize`) and compares them with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. `EQ_UPDATE_RUNTIME_BUDGET=1` writes the record, and the commit that does says what moved it
 
 The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules

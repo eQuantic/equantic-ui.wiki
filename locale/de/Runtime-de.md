@@ -12,7 +12,7 @@ Die Runtime wird als eine einzige gebündelte Datei verteilt (`runtime.js`; ihre
 - **Zustandsverwaltung**: das reaktive Zustandssystem
 - **Event-System**: die Event-Verfolgung auf WeakMap-Basis
 - **Die Server-Actions-Brücke**: die RPC-Kommunikation zwischen Client und Server
-- **Entwicklungswerkzeuge**: Logger und Fehler-Overlay (nur in der Entwicklung)
+- **Entwicklungswerkzeuge**: Logger und Fehler-Overlay, in einer eigenen Laufzeit, `runtime.dev.js`, die die Import-Map des Servers in Development und unter Hot Reload nennt, sodass eine Produktionsseite nichts davon lädt
 - **Der Dienstanbieter**: der Container für Dependency Injection
 
 ### Paketierung und Auslieferung

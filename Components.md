@@ -264,10 +264,12 @@ Escape closes the bar, and the next Escape closes the dialog.
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
 `TextInput` passes its label to the entry as the accessible name, its helper/error caption as the
-accessible *description* (associated via `aria-describedby`, announced politely when it swaps to
-an error), and error-ness as `aria-invalid`. What a screen reader hears is exactly the string the
-sighted user reads. `SearchField` and the code editor's find bar promote their placeholder to a
-real name: a placeholder vanishes under text, so it never substitutes for one.
+accessible *description* (associated via `aria-describedby`), and error-ness as `aria-invalid`. The
+caption line under the field is a live region on every target, there from the first frame, so a
+message that appears in it is announced once, and a reader walking the page meets it once. What a
+screen reader hears is exactly the string the sighted user reads. `SearchField` and the code
+editor's find bar promote their placeholder to a real name: a placeholder vanishes under text, so it
+never substitutes for one.
 
 ### A check's state is an attribute, never its name
 
@@ -350,10 +352,12 @@ for you; a hand-built sidebar of `Link`s says `Current = true` on the one that m
 
 Keyboard focus reveals a `Tooltip` exactly like hover (`:has(:focus-visible)`, focus-visible and not
 focus-within, because a tooltip popping on every mouse click is in the way), the pill is a real
-`role="tooltip"` the trigger points at with `aria-describedby` (a screen reader hears the hint
-after the control's name without anything being revealed), and Escape hides a revealed tooltip
-WITHOUT moving pointer or focus, which is WCAG 1.4.13's dismissable clause. Leaving the trigger clears the
-suppression, so the next visit reveals again: Esc is a "not now", never a "never again".
+`role="tooltip"` the trigger points at with `aria-describedby` (a screen reader hears the hint after
+the control's name without anything being revealed), and Escape hides a revealed tooltip WITHOUT
+moving pointer or focus, which is WCAG 1.4.13's dismissable clause. Leaving the trigger clears the
+suppression, so the next visit reveals again: Esc is a "not now", never a "never again". At rest the
+pill is hidden from a reader as well as from sight, on every target, so a reader walking the page
+never meets it as a line of its own.
 
 ### A trigger says whether it is open
 

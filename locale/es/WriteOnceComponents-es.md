@@ -108,8 +108,8 @@ código, y puede nombrar un id, una ruta o una consulta. En cualquier caso el fa
 host a través del `Report` del `ComponentBoundary` del árbol, uno por árbol: el servidor guarda uno
 por petición, y un host Photon uno para su ventana (`PhotonHost.Boundary`). Una frontera que solo se
 traga las cosas cambia un fallo ruidoso por uno silencioso. Desde la 0.2.0-preview.49 toda ventana
-Photon reporta por defecto (tu logger si tienes uno, stderr si no), y un report que la frontera ya
-lleva sigue siendo tuyo.
+Photon reporta por defecto (tu logger si tienes uno, stderr si no), y
+`PhotonApplication.ContainedReport`, asignado antes de `Run`, lo envía a otro sitio.
 
 Nada se recuerda. Un componente que deja de lanzar (un reintento, props nuevas, un hot reload)
 simplemente se construye otra vez en la siguiente pasada.

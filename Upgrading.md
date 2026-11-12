@@ -58,14 +58,16 @@ host.Boundary.Report = (component, error) => …; // was ComponentBoundary.Repor
 var owner = new ComponentBoundary().Owner();    // was ComponentBoundary.Owner()
 ```
 
-Only code that hosts a tree itself meets this, a host of its own, a tool or a test: an app's pages and
-components change nothing, and every Photon window still reports to the app's logger, or stderr when it
-has none. `ComponentBoundary` is an instance now, one per tree, and its `Diagnostics`, `Report`,
-`Contained`, `ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`, `BuildContained` and
-`ExpandContained` are its own. A `PhotonHost` keeps its window's as `Boundary` (or takes one in its
-constructor), a `MarkupHost` and a `RenderChannels` take one, and `PhotonApplication.ArmBoundary`
-arms one with the app's report. `component.BuildContained(context)` becomes
-`boundary.BuildContained(component, context)`.
+Only code that hosts a tree itself meets this, a host of its own, a tool or a test: an app's pages
+and components change nothing, and every Photon window still reports to the app's logger, or stderr
+when it has none. `ComponentBoundary` is an instance now, one per tree, and its `Diagnostics`,
+`Report`, `Contained`, `ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`,
+`BuildContained` and `ExpandContained` are its own. A `PhotonHost` keeps its window's as `Boundary`
+(or takes one in its constructor), a `MarkupHost` and a `RenderChannels` take one, and
+`PhotonApplication.ArmBoundary` arms one with the app's report, which
+`PhotonApplication.ContainedReport` replaces when it is set before `Run`. A test reads what was
+contained from its tester's `Boundary` (`ComponentTester`, `PhotonTester`).
+`component.BuildContained(context)` becomes `boundary.BuildContained(component, context)`.
 
 ---
 

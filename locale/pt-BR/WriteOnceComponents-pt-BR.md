@@ -129,8 +129,8 @@ pode citar um id, um caminho ou uma query. De qualquer forma a falha chega ao lo
 `Report` do `ComponentBoundary` da árvore, um por árvore: o servidor mantém um por pedido, e um host
 Photon um para a sua janela (`PhotonHost.Boundary`). Uma fronteira que só engole troca um crash
 barulhento por um silencioso. Desde a 0.2.0-preview.49 toda janela Photon reporta por omissão (o seu
-logger se tiver um, stderr caso contrário), e um report que a fronteira já traz continua sendo o
-seu.
+logger se tiver um, stderr caso contrário), e `PhotonApplication.ContainedReport`, definido antes de
+`Run`, manda-o para outro lugar.
 
 Nada é lembrado. Um componente que para de lançar (uma nova tentativa, novas props, um hot reload)
 simplesmente constrói de novo na próxima passada.

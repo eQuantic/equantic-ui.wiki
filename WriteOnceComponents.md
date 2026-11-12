@@ -106,7 +106,8 @@ name an id, a path or a query. Either way the failure reaches the host's log thr
 the tree's `ComponentBoundary`, one per tree: the server keeps one for a request, and a Photon host
 one for its window (`PhotonHost.Boundary`). A boundary that only swallows trades a loud crash for a
 silent one. Since 0.2.0-preview.49 every Photon window reports by default (your logger if you have
-one, stderr otherwise), and a report the boundary already carries stays yours.
+one, stderr otherwise), and `PhotonApplication.ContainedReport`, set before `Run`, sends it
+somewhere else.
 
 Nothing is remembered. A component that stops throwing (a retry, new props, a hot reload) simply
 builds again on the next pass.

@@ -61,12 +61,15 @@ var owner = new ComponentBoundary().Owner();    // era ComponentBoundary.Owner()
 
 Só o código que hospeda uma árvore por conta própria encontra esta mudança, um host próprio, uma
 ferramenta ou um teste: as páginas e os componentes de uma app não mudam nada, e toda janela Photon
-continua reportando ao logger da app, ou ao stderr quando ela não tem um. O `ComponentBoundary` agora é
-uma instância, uma por árvore, e os seus `Diagnostics`, `Report`, `Contained`, `ClearContained()`,
-`Owner()`, `StructuralOwner()`, `BuildAtDepth`, `BuildContained` e `ExpandContained` são dela. Um
-`PhotonHost` guarda a da sua janela em `Boundary` (ou recebe uma no construtor), um `MarkupHost` e um
-`RenderChannels` recebem uma, e `PhotonApplication.ArmBoundary` arma uma com o report da app.
-`component.BuildContained(context)` passa a ser `boundary.BuildContained(component, context)`.
+continua reportando ao logger da app, ou ao stderr quando ela não tem um. O `ComponentBoundary`
+agora é uma instância, uma por árvore, e os seus `Diagnostics`, `Report`, `Contained`,
+`ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`, `BuildContained` e
+`ExpandContained` são dela. Um `PhotonHost` guarda a da sua janela em `Boundary` (ou recebe uma no
+construtor), um `MarkupHost` e um `RenderChannels` recebem uma, e `PhotonApplication.ArmBoundary`
+arma uma com o report da app, que `PhotonApplication.ContainedReport` substitui quando é definido
+antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`ComponentTester`,
+`PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,
+context)`.
 
 ---
 

@@ -112,7 +112,8 @@ beiden Fällen erreicht der Fehler das Log des Hosts über den `Report` der `Com
 Baums, eine pro Baum: Der Server hält eine pro Anfrage, ein Photon-Host eine für sein Fenster
 (`PhotonHost.Boundary`). Eine Grenze, die nur verschluckt, tauscht einen lauten Absturz gegen einen
 stillen. Seit 0.2.0-preview.49 meldet jedes Photon-Fenster standardmäßig (Ihr Logger, wenn Sie einen
-haben, sonst stderr), und ein Report, den die Grenze schon trägt, bleibt Ihrer.
+haben, sonst stderr), und `PhotonApplication.ContainedReport`, vor `Run` gesetzt, schickt ihn
+anderswohin.
 
 Nichts wird erinnert. Eine Komponente, die aufhört zu werfen (ein erneuter Versuch, neue Props, ein
 Hot Reload), baut im nächsten Durchgang einfach wieder.

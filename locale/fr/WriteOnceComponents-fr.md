@@ -111,7 +111,7 @@ atteint le log de l'hôte via le `Report` du `ComponentBoundary` de l'arbre, un 
 serveur en garde un par requête, et un hôte Photon un pour sa fenêtre (`PhotonHost.Boundary`). Une
 frontière qui ne fait qu'avaler échange un crash bruyant contre un crash silencieux. Depuis la
 0.2.0-preview.49 chaque fenêtre Photon rapporte par défaut (votre logger si vous en avez un, stderr
-sinon), et un report que la frontière porte déjà reste le vôtre.
+sinon), et `PhotonApplication.ContainedReport`, défini avant `Run`, l'envoie ailleurs.
 
 Rien n'est mémorisé. Un composant qui cesse de lever (une nouvelle tentative, de nouvelles props, un
 hot reload) se construit simplement de nouveau à la passe suivante.

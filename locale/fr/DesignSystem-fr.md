@@ -100,7 +100,7 @@ change tous les contrôles moyens d'un coup :
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
-    controls: PhotonTheme.Instance.Controls! with
+    controls: new ControlsTheme
     {
         Height = new DensityLadder
         {
@@ -110,8 +110,9 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
     })));
 ```
 
-Un échelon omis garde celui du design system. `With` remplace les slots qu'il reçoit et transmet
-tous les autres membres du thème, ses valeurs par défaut comprises, là où un thème enveloppé à la
+Un échelon omis garde celui du design system : `With` superpose chaque slot qu'il reçoit à celui du
+thème, membre par membre, si bien que nommer une valeur garde toutes les autres que le design system
+a fixées, échelles imbriquées comprises. Il transmet tous les autres membres du thème, ses valeurs par défaut comprises, là où un thème enveloppé à la
 main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateur avec le reste du
 thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
 design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.

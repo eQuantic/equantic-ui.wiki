@@ -18,7 +18,8 @@ whether the upgrade was worth taking.
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
 a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
-density, where it used to build every component.
+density, where it used to build every component. On the web and the server too, a navigation that keeps the
+page type builds what read the route, and a component below `Theme(value, child)` reads that theme.
 
 ### A code surface's model says what a reader hears it hold
 
@@ -45,6 +46,19 @@ consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_stora
 advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
 for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
 `__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
+### A prefetch reads the request's route from its services
+
+```csharp
+RouteValues.Current.Param("slug")                          // before, in a prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // now
+```
+
+The route is no longer an ambient channel. A component reads it from its context as before
+(`context.Route`), which answers the route its tree is drawn for; a prefetch is handed the request's
+services and resolves `RouteValues` from them. `RouteValues.Current` and `RouteValues.ClearCurrent` are
+gone, and so is `InFlow.Current`: a component reads `context.InFlow`. A host of its own that builds a
+tree hands the route to `ComponentContext`, `MarkupHost` or `RenderChannels` (`route:`).
 
 ### A component navigates through its context
 

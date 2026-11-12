@@ -18,7 +18,9 @@ se valeu a pena atualizar.
 **O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
 app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
 `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
-Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes. Na
+web e no servidor também, uma navegação que mantém o tipo de página constrói o que leu a rota, e um
+componente abaixo de `Theme(value, child)` lê esse tema.
 
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 
@@ -46,6 +48,19 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+### Um prefetch lê a rota da requisição dos seus serviços
+
+```csharp
+RouteValues.Current.Param("slug")                          // antes, num prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // agora
+```
+
+A rota não é mais um canal ambiente. Um componente a lê do seu contexto como antes (`context.Route`), que
+responde a rota para a qual a sua árvore é desenhada; um prefetch recebe os serviços da requisição e resolve
+`RouteValues` a partir deles. `RouteValues.Current` e `RouteValues.ClearCurrent` saíram, e o
+`InFlow.Current` também: um componente lê `context.InFlow`. Um host próprio que constrói uma árvore entrega a
+rota ao `ComponentContext`, ao `MarkupHost` ou ao `RenderChannels` (`route:`).
 
 ### Um componente navega pelo seu contexto
 

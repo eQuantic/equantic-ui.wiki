@@ -222,15 +222,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` en `Build`, `RouteValues.Current.Param("slug")` en un prefetch (que
-  corre antes de que haya un contexto).
+- `context.Route.Param("slug")` en `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  en un prefetch (que corre antes de que haya un contexto, y recibe los servicios de la petición).
+- Una navegación que mantiene el tipo de página reconstruye los componentes que leyeron la ruta, y ningún otro.
 - `context.Route.Query("page")` para la query string.
 - Nunca null; un nombre sin coincidencia responde `null`.
 
@@ -328,9 +329,13 @@ cuando cambia. Un `StatefulComponent` oye el cambio en `OnDependenciesChanged()`
   nuevo en cada build es un subárbol nuevo, y construye todo lo que contiene.
 - En Photon un componente lee el tema, la densidad y la escala de texto de la misma manera, así que un
   cambio de densidad construye lo que lee la densidad, y nada más.
-- En la web y en el servidor un componente aún no lee valores heredados (`DependOn` y `Find` responden
-  null). Eso llega con los árboles de elementos del navegador y del servidor. Un correo se construye
-  sin árbol, y también responde null.
+- En la web y en el servidor un componente los lee de la misma manera, también en el navegador, y una
+  navegación que mantiene el tipo de página construye lo que leyó la ruta (`context.Route`) y nada más.
+  Un correo se construye sin árbol, y sus búsquedas responden null.
+- `Theme(value, child)` entrega otro tema a su subárbol: un componente debajo de él lee ese tema en
+  `context.Theme`, un componente a su lado lee el de la app, y un tema nuevo construye lo que lo leyó.
+  Un color que un destino elige por sí mismo para un nodo (el texto de un campo, un cursor, la sombra de
+  una elevación) sigue el tema de la app.
 
 ## Probar un árbol sin servidor
 

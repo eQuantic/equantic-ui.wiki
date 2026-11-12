@@ -224,15 +224,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` dans `Build`, `RouteValues.Current.Param("slug")` dans un prefetch
-  (qui tourne avant qu'il y ait un contexte).
+- `context.Route.Param("slug")` dans `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  dans un prefetch (qui tourne avant qu'il y ait un contexte, et reçoit les services de la requête).
+- Une navigation qui garde le type de page reconstruit les composants qui ont lu la route, et aucun autre.
 - `context.Route.Query("page")` pour la query string.
 - Jamais null ; un nom sans correspondance répond `null`.
 
@@ -334,9 +335,13 @@ et ne construit pas de nouveau quand elle change. Un `StatefulComponent` entend 
   de nouveau à chaque build est un nouveau sous-arbre, et construit tout ce qu'il contient.
 - Sur Photon un composant lit le thème, la densité et l'échelle du texte de la même manière, donc un
   changement de densité construit ce qui lit la densité, et rien d'autre.
-- Sur le web et le serveur un composant ne lit encore aucune valeur héritée (`DependOn` et `Find`
-  répondent null). Cela arrive avec les arbres d'éléments du navigateur et du serveur. Un e-mail est
-  construit sans arbre, et répond null lui aussi.
+- Sur le web et le serveur un composant les lit de la même manière, dans le navigateur aussi, et une
+  navigation qui garde le type de page construit ce qui a lu la route (`context.Route`) et rien d'autre.
+  Un e-mail est construit sans arbre, et ses recherches répondent null.
+- `Theme(value, child)` donne un autre thème à son sous-arbre : un composant en dessous lit ce thème dans
+  `context.Theme`, un composant à côté lit celui de l'app, et un nouveau thème construit ce qui l'a lu.
+  Une couleur qu'une cible choisit d'elle-même pour un nœud (le texte d'un champ, un curseur, l'ombre
+  d'une élévation) suit toujours le thème de l'app.
 
 ## Tester un arbre sans serveur
 

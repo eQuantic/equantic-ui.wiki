@@ -452,9 +452,11 @@ builder.Services.AddUI(options =>
 
 ## Hot reload (web)
 
-On in Development and under `dotnet watch`, whatever the environment (an app run with no launch
-profile is a Production one); `options.HotReload` set to `true` or `false` decides instead. The server
-watches the app's `*.cs`, hands each save to an eqc it keeps running, and tells every connected browser
+On in Development, and under `dotnet watch` in any environment but Production; `options.HotReload` set
+to `true` or `false` decides instead. A run under `dotnet watch` with no launch profile is a Production
+one, and Production streams rebuilds only when the app says `HotReload = true`: run that way with
+`ASPNETCORE_ENVIRONMENT=Development`, or say so. The server watches the app's `*.cs`, hands each save to
+an eqc it keeps running, and tells every connected browser
 to refresh over SSE (`/_equantic/hmr`). A page listens exactly when its server streams: the server
 says so in the page's configuration. The time from a save to the frame that draws it is measured on
 every pull request (`scripts/measure-edit-to-view.cs`).
@@ -716,6 +718,31 @@ typed `object` is the one place the build cannot see what a value is.
 
 Before 0.2.0-preview.60 such a service crossed whole into the HTML of a page that prefetched, and the
 page of one that did not carried nothing, so the browser drew the other branch.
+
+#### A service a component takes through an interface
+
+A component that takes an app's own service through its constructor, as an interface, gets it on every
+target from one registration in `Program.cs`:
+
+```csharp
+// Program.cs
+builder.Services.AddSingleton<IWalletLedger, WalletLedger>();
+
+// The component
+public sealed class WalletApp(IWalletLedger ledger) : StatefulComponent { … }
+```
+
+The server and Photon resolve it from the container. The build writes the same registration into the
+browser: wherever browser code resolves `IWalletLedger`, it builds `WalletLedger` as the container does,
+through its widest public constructor with each service it takes resolved the same way, and keeps one
+instance for a singleton (a scoped service lives as long, since a browser session is one scope). So
+`WalletLedger` crosses to the browser as any type a page reaches, and a class the browser cannot run
+fails the build at the client boundary, never at hydration. A registration crosses only where the
+browser resolves its service, so a service only the server uses is never compiled for the browser.
+
+The build refuses with `EQ2116` a component that cannot work without a service the browser cannot
+build: one `Program.cs` does not register, registers only as a factory or an instance, or registers more
+than once. Declare the parameter as `IWalletLedger?` when the component can work without it.
 
 ### …and on a client NAVIGATION
 

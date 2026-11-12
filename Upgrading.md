@@ -47,6 +47,24 @@ each navigate their own. The static `Navigator.Go` and `Navigator.Handler` are g
 start took every request. A handler that keeps the context its `Build` was handed navigates with it.
 A visitor of the vocabulary written outside the SDK answers `Visit(InheritedComponent, TState)`.
 
+### A render's channels are handed to it
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // one render's sinks, scope, density and link policy
+var html = markupHost.Lower(channels);                         // was markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // an escape-hatch page drawn by hand
+    page.Render();
+var css = channels.Styles.Css;                                 // was the StyleSink armed in StyleSink.Ambient
+```
+
+Only code that renders pages itself meets this, a host of its own or a test: an app's pages and
+components change nothing. `StyleSink.Ambient`, `GradientSink.Ambient`, `FaceSink.Ambient`,
+`ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` and `RenderContext.SetLinkPolicy`
+are gone, with `RenderContext.LinkPolicy` and `RenderContext.ResolveDestination`. A render now gets them
+as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChannels.BridgeWith` around
+an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
+answered, `RenderChannels.ResolveDestination` answers.
+
 ---
 
 ## To 0.2.0-preview.68

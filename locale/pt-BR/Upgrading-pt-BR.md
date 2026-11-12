@@ -48,6 +48,24 @@ processo navegam cada uma a sua. O `Navigator.Go` e o `Navigator.Handler` estát
 host a iniciar ficava com todos os pedidos. Um handler que guarda o contexto que o seu `Build` recebeu
 navega com ele. Um visitor do vocabulário escrito fora do SDK responde `Visit(InheritedComponent, TState)`.
 
+### Os canais de uma renderização são entregues a ela
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // os coletores, o escopo, a densidade e a política de links de uma renderização
+var html = markupHost.Lower(channels);                         // era markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // uma página da escotilha de escape desenhada à mão
+    page.Render();
+var css = channels.Styles.Css;                                 // era o StyleSink armado em StyleSink.Ambient
+```
+
+Só o código que renderiza páginas por conta própria encontra esta mudança, um host próprio ou um teste:
+as páginas e os componentes de uma app não mudam nada. `StyleSink.Ambient`, `GradientSink.Ambient`,
+`FaceSink.Ambient`, `ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` e
+`RenderContext.SetLinkPolicy` saíram, com `RenderContext.LinkPolicy` e `RenderContext.ResolveDestination`.
+Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `MarkupHost.Lower`, ou armado
+com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
+leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
+
 ---
 
 ## Para 0.2.0-preview.68

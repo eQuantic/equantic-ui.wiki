@@ -235,6 +235,13 @@ qual sai do que o restore escreveu para o app, e os assemblies não sabem dizer:
 o código que a lê, então uma biblioteca que lê só uma constante de um projeto não cita nenhuma referência a
 ele ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
 
+**O build lê o que o compilador do C# compilou** (*Desde 0.2.0-preview.69*). Para o app e para cada
+projeto que ele referencia, o eqc recebe os itens `Compile` e o `DefineConstants` do projeto como o MSBuild
+os avaliou, entre eles os símbolos implícitos do seu target framework. Um arquivo que o projeto remove com
+`<Compile Remove>` não é módulo, um arquivo que ele liga de fora da sua pasta é, `#if DEBUG` toma o ramo que
+a configuração compila, em cada projeto pelos próprios símbolos, e um build de Release lê os próprios usings
+gerados, não os de um build de Debug ao lado deles ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+
 **Só o que o código do browser alcança é compilado.** O build escreve os tipos do próprio app e segue o
 que eles importam, até não sobrar import sem módulo. Uma classe da biblioteca que nenhuma página cita
 nunca é compilada para o browser, então um projeto Domain ou Persistence custa o que as páginas usam dele
@@ -702,13 +709,18 @@ dele (veja a ordem de execução acima).
 
 O runtime é UM arquivo: o `BundleRuntime` do Server entrega ao bun um único `--outfile`, e uma página
 chega a ele como um único módulo, `@equantic/runtime`, que o import map do shell aponta para
-`/_equantic/runtime.js`.
+`/_equantic/runtime.js`. Um segundo bundle, `runtime.dev.js`, é o mesmo runtime com o laço de dev (o
+overlay de erro e a captura dos campos de uma página em volta de um hot reload), escrito a partir do
+`boot.dev.ts` pelo mesmo target; o import map do servidor indica ele no lugar em Development e com hot
+reload, então uma página de produção não carrega nenhum byte do laço de dev. É um bundle inteiro e não
+um chunk, porque o laço lê as próprias classes do runtime, e uma segunda cópia delas responderia
+`instanceof` falso.
 
 **Por que um bundle único?**
 
 - **Entrega simplificada**: só um arquivo para copiar (runtime.js)
 - **Sem gestão de chunks**: nenhuma parte do runtime é separada num arquivo próprio que uma página teria de encontrar
-- **Distribuição confiável**: garante que todos os recursos do runtime (logger, overlay de erro) estejam incluídos
+- **Distribuição confiável**: todo recurso do runtime que uma página roda está no único arquivo que ela carrega, o laço de dev no de dev
 - **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip os bytes que o Server embarca (`CompressionLevel.SmallestSize`) e os compara com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. `EQ_UPDATE_RUNTIME_BUDGET=1` reescreve o registro, e o commit que faz isso diz o que o moveu
 
 Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais

@@ -166,6 +166,70 @@ baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port C
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
 
+### Slots do tema
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+O que faz um controle parecer ele mesmo é o tema que diz, por slots: um record por família de
+componentes, todo membro opcional. `Controls` é a escada que todo controle com tamanho lê (altura,
+padding horizontal e tamanho do rótulo por tamanho e densidade, e o espaço, o ícone e o raio por
+tamanho), e `Button` guarda a escada do próprio botão e o que ele escrevia como constantes (a largura
+mínima, o peso e o espaçamento do rótulo, a largura e a cor do contorno, o padding de um link, e o
+preenchimento das variantes outline e ghost sob o ponteiro ou ao pressionar).
+
+Um controle pega cada valor do slot da sua família, depois do `Controls` do tema, depois do seu
+próprio padrão, na densidade do alvo. Então um tema que muda a altura de um controle médio muda
+todos os controles médios de uma vez:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: new ControlsTheme
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Um degrau deixado de fora fica com o do design system: `With` sobrepõe cada slot que recebe ao do
+próprio tema, membro a membro, então nomear um valor mantém todos os outros que o design system
+definiu, as escadas aninhadas incluídas. Ele repassa todos os outros membros do tema, os padrões incluídos, enquanto um tema embrulhado à mão repassa só
+os membros que declara. Os slots chegam ao navegador com o resto do tema, então uma página os mantém
+depois de hidratar. O PhotonTheme os preenche com os tamanhos do próprio design system, e o Button do
+MaterialTheme é o botão comum do Material 3.
+
+#### Os slots dos controles de formulário
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Os controles de formulário têm um slot por família, lido na mesma ordem:
+
+| Slot | Estiliza |
+|---|---|
+| `IconButton` | IconButton: a escala do glifo, a forma, o contorno, e o preenchimento e a cor dos tipos discretos |
+| `Input` | TextInput, SearchField, Select, TimePicker: espaçamentos, a borda em repouso e com foco, os cantos, os preenchimentos, o tipo do rótulo e da ajuda, e o painel de um seletor e as suas linhas |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: a caixa, o ponto, o trilho e o botão do switch, o trilho e o polegar do slider |
+| `Segmented` | SegmentedControl, Stepper: a borda interna, o trilho e o seu contorno, o segmento escolhido, a borda e os glifos do stepper |
+| `Chip` | Chip: espaçamento, rótulo, canto, preenchimento, o contorno de um chip de filtro não escolhido e a borda quando escolhido |
+
+Um controle de seleção varia só com a densidade, então os seus tamanhos são um `DensityPair`, com um
+lado confortável e um compacto. O tamanho de um glifo fica nos tamanhos de ícone 16, 20, 24 e 32. Uma
+cor que o controle tira da sua variante continua da variante; o slot guarda as que o próprio controle
+escolheu.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+O MaterialTheme preenche os cinco com as especificações de componente do Material 3: um campo de texto
+de 56dp, um checkbox de 18dp, um switch de 52 por 32 e um chip de 32dp com canto pequeno.
+
 ## O documento é do tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->
@@ -318,8 +382,11 @@ de uma biblioteca: o servidor a declara no head de uma página que renderiza, e 
 primeira vez que uma página montada no browser escreve texto nela. A web serve uma face que o tema nomeia,
 ou uma que um build do eQuantic embutiu, um arquivo de fonte sob os `Assets` do app ou de uma biblioteca
 que ele referencia, igual em toda instância do app: uma família sobre uma fonte que uma biblioteca embutiu
-de outro jeito cai no fallback na web, e o log do servidor diz por quê. Uma face que falha ao carregar no
-browser leva a família inteira de volta, como no Photon.
+de outro jeito cai no fallback na web, e o log do servidor diz por quê. Uma face fora da folha de estilos
+do tema é servida pela sua identidade, a biblioteca e o recurso com o hash dos seus bytes ao lado, e
+qualquer instância a responde carregando a biblioteca pelo nome, como o Photon a lê: uma biblioteca que o
+app nomeia só como texto, num app publicado como arquivo único, é servida como qualquer outra. Uma face
+que falha ao carregar no browser leva a família inteira de volta, como no Photon.
 
 ### Uma face do Google Fonts
 

@@ -54,7 +54,7 @@ vez:
 | `CodeHistory` | Deshacer y rehacer: un paso son las ediciones que hizo un comando, y una tirada de tecleo se fusiona en uno. |
 | `CodeEditorController` | Todo comando de edición, sobre un documento y una selección: el editor menos los píxeles. |
 | `CodeLineCells` | Dónde aterriza una línea en la rejilla: la celda en la que empieza cada elemento de texto, y el ancho de la línea en celdas. |
-| `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar). En Primitives, al lado de `CodeSurface`. |
+| `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar, y lo que un lector de pantalla oye que contiene, `Reading`). En Primitives, al lado de `CodeSurface`. |
 
 ---
 
@@ -307,7 +307,9 @@ pregunta por palabra, nunca por tecla.
 | ⌃Espacio (Ctrl+Espacio en Windows y Linux) | todo proveedor | en la palabra antes del caret, o en el caret |
 
 A un proveedor que responde `IsIncomplete` se le pregunta otra vez cuando la palabra cambia, con el
-disparador `Incomplete`; los demás conservan sus respuestas. Una respuesta que llega después de que su
+disparador `Incomplete`; los demás conservan sus respuestas mientras la palabra crece. Una respuesta completa vale para
+las palabras que extienden la palabra pedida, y solo para ellas: cuando el cursor vuelve antes de esa palabra,
+se le pregunta otra vez al proveedor por la palabra tal como está, con el disparador con el que se abrió la lista. Una respuesta que llega después de que su
 palabra fue dejada, o después de una petición más nueva, se descarta, y el token de su petición se
 cancela. Una respuesta que termina en otro hilo se aplica en el hilo de UI, como lo hace `SetState`.
 

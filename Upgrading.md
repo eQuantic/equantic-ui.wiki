@@ -13,6 +13,85 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.69
+
+**What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
+a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
+and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
+density, where it used to build every component.
+
+### A code surface's model says what a reader hears it hold
+
+```csharp
+public TextReading Reading => new(text, anchor, focus);   // a new member of ICodeSurfaceModel
+```
+
+A screen reader now hears a code surface as one field holding its text, on the web and on Photon, rather
+than an empty field beside the lines it draws. The text comes from the model, so `ICodeSurfaceModel` has a
+member more: an app that implements the interface itself (the SDK's code editor and spreadsheet already do)
+answers the text a reader hears and the selection in it, in UTF-16 code units of that text.
+
+### `UseGtm` waits for consent
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // waits for the visitor's consent
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // loads without asking, as before
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // a grant covers advertising too
+```
+
+A plain `UseGtm` now loads the container only once the visitor consents, with every Google Consent Mode
+signal `denied` until then: pair it with `CookieConsent` and a policy page. An app whose visitors no
+consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_storage` alone; the three
+advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
+for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
+`__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
+### A component navigates through its context
+
+```csharp
+Navigator.Go("/orders");                      // before
+Navigator.Of(context).Go("/orders");          // now
+```
+
+`Navigator.Of(context)` finds the host of the tree the component is in, so two windows in one process
+each navigate their own. The static `Navigator.Go` and `Navigator.Handler` are gone: the last host to
+start took every request. A handler that keeps the context its `Build` was handed navigates with it.
+A visitor of the vocabulary written outside the SDK answers `Visit(InheritedComponent, TState)`.
+
+### A render's channels are handed to it
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // one render's sinks, scope, density and link policy
+var html = markupHost.Lower(channels);                         // was markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // an escape-hatch page drawn by hand
+    page.Render();
+var css = channels.Styles.Css;                                 // was the StyleSink armed in StyleSink.Ambient
+```
+
+Only code that renders pages itself meets this, a host of its own or a test: an app's pages and
+components change nothing. `StyleSink.Ambient`, `GradientSink.Ambient`, `FaceSink.Ambient`,
+`ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` and `RenderContext.SetLinkPolicy`
+are gone, with `RenderContext.LinkPolicy` and `RenderContext.ResolveDestination`. A render now gets them
+as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChannels.BridgeWith` around
+an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
+answered, `RenderChannels.ResolveDestination` answers.
+
+### A value held as `object` keeps its type
+
+```csharp
+object o = Tone.Warm;   // a box carrying Tone, where it was the string "warm"
+object f = 0.1f;        // a box carrying float, where it was the number 0.10000000149011612
+```
+
+Not a compile error. TypeScript written by hand that reads a `List<object>`, a `Dictionary<string, object>`
+or any value typed `object` meets a box for an enum member and a float: `typeof x` is `'object'`, the
+value is `x.value`, and `String(x)` is .NET's text (`Warm`, `0.1`). JSON is unchanged, so what crosses
+the wire reads as before. A value that arrives from the server into `object` is the plain value, and an
+unboxing cast to an enum refuses a string, as .NET does: unbox it where its type is known, or type the
+member as the enum.
+
+---
+
 ## To 0.2.0-preview.68
 
 **What got simpler.** This release carries two security fixes, and every app on an earlier preview

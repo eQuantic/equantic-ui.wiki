@@ -13,6 +13,86 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.69
+
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
+app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
+`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
+Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+
+### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
+
+```csharp
+public TextReading Reading => new(text, anchor, focus);   // um membro novo de ICodeSurfaceModel
+```
+
+Um leitor de tela agora ouve uma superfície de código como um campo com o seu texto, na web e no Photon, e
+não um campo vazio ao lado das linhas que ela desenha. O texto vem do modelo, então o `ICodeSurfaceModel` tem
+um membro a mais: um app que implementa a interface por conta própria (o editor de código e a planilha do SDK
+já implementam) responde o texto que um leitor ouve e a seleção dentro dele, em unidades UTF-16 desse texto.
+
+### O `UseGtm` espera o consentimento
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // espera o consentimento do visitante
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // carrega sem perguntar, como antes
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // um aceite cobre publicidade também
+```
+
+Um `UseGtm` simples agora só carrega o contêiner quando o visitante consente, com todos os sinais do
+Google Consent Mode em `denied` até lá: use-o junto com o `CookieConsent` e uma página de política. Um app
+cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`. Um aceite liga só o
+`analytics_storage`; os três sinais de publicidade só são concedidos quando o app os nomeia com
+`WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
+padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
+atualização é perguntado mais uma vez.
+
+### Um componente navega pelo seu contexto
+
+```csharp
+Navigator.Go("/orders");                      // antes
+Navigator.Of(context).Go("/orders");          // agora
+```
+
+`Navigator.Of(context)` encontra o host da árvore em que o componente está, então duas janelas num
+processo navegam cada uma a sua. O `Navigator.Go` e o `Navigator.Handler` estáticos saíram: o último
+host a iniciar ficava com todos os pedidos. Um handler que guarda o contexto que o seu `Build` recebeu
+navega com ele. Um visitor do vocabulário escrito fora do SDK responde `Visit(InheritedComponent, TState)`.
+
+### Os canais de uma renderização são entregues a ela
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // os coletores, o escopo, a densidade e a política de links de uma renderização
+var html = markupHost.Lower(channels);                         // era markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // uma página da escotilha de escape desenhada à mão
+    page.Render();
+var css = channels.Styles.Css;                                 // era o StyleSink armado em StyleSink.Ambient
+```
+
+Só o código que renderiza páginas por conta própria encontra esta mudança, um host próprio ou um teste:
+as páginas e os componentes de uma app não mudam nada. `StyleSink.Ambient`, `GradientSink.Ambient`,
+`FaceSink.Ambient`, `ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` e
+`RenderContext.SetLinkPolicy` saíram, com `RenderContext.LinkPolicy` e `RenderContext.ResolveDestination`.
+Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `MarkupHost.Lower`, ou armado
+com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
+leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
+
+### Um valor guardado como `object` mantém o seu tipo
+
+```csharp
+object o = Tone.Warm;   // uma caixa que leva Tone, onde era a string "warm"
+object f = 0.1f;        // uma caixa que leva float, onde era o número 0.10000000149011612
+```
+
+Não é erro de compilação. Código TypeScript escrito à mão que lê uma `List<object>`, um
+`Dictionary<string, object>` ou qualquer valor tipado como `object` encontra uma caixa para um membro de
+enum e para um float: `typeof x` é `'object'`, o valor é `x.value`, e `String(x)` é o texto do .NET
+(`Warm`, `0.1`). O JSON não mudou, então o que atravessa a rede é lido como antes. Um valor que chega do
+servidor num `object` é o valor simples, e um cast de desencaixotamento para um enum recusa uma string,
+como o .NET: desencaixote-o onde o seu tipo é conhecido, ou declare o membro com o tipo do enum.
+
+---
+
 ## Para 0.2.0-preview.68
 
 **O que ficou mais simples.** Esta versão traz duas correções de segurança, e todo app numa preview

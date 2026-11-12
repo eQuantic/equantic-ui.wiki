@@ -82,6 +82,71 @@ Une interface (couleurs en paires `ColorToken` clair/sombre, rôles typographiqu
 
 **Basculer clair/sombre à l'exécution est un SERVICE** : `IThemeController` (`Mode` + `Apply`) se prend par constructeur comme toute capacité, et le composant n'apprend jamais quelle cible a répondu. L'exécuteur natif repeint la fenêtre contre l'autre palette, le navigateur inverse une seule déclaration `color-scheme` (toute la palette web est écrite en paires `light-dark()`, donc l'échange ne coûte aucun rendu). `ITextClipboard` est offert de la même façon pour le bouton Copier d'une page. Deux implémentations sont livrées : **PhotonTheme** (celle par défaut) et **MaterialTheme** (du vrai Material 3 : ligne de base `MaterialTheme.Instance` ou couleur dynamique `FromSeed(color)` via un portage CAM16/HCT validé contre les valeurs de Google). La forme est pilotée par le thème ; le même arbre de composants change de marque en une ligne.
 
+### Slots du thème
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+Ce qui donne à un contrôle son allure, c'est au thème de le dire, par des slots : un record par
+famille de composants, chaque membre facultatif. `Controls` est l'échelle que lit tout contrôle à
+taille (hauteur, marge horizontale et taille du libellé par taille et densité, et l'espacement,
+l'icône et le rayon par taille), et `Button` porte l'échelle propre au bouton et ce qu'il écrivait
+en constantes (sa largeur minimale, la graisse et l'approche de son libellé, la largeur et la couleur du contour,
+la marge d'un lien, et le
+remplissage des variantes outline et ghost sous le pointeur ou à l'appui).
+
+Un contrôle prend chaque valeur du slot de sa famille, puis du `Controls` du thème, puis de sa propre
+valeur par défaut, à la densité de la cible. Ainsi un thème qui change la hauteur d'un contrôle moyen
+change tous les contrôles moyens d'un coup :
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: new ControlsTheme
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Un échelon omis garde celui du design system : `With` superpose chaque slot qu'il reçoit à celui du
+thème, membre par membre, si bien que nommer une valeur garde toutes les autres que le design system
+a fixées, échelles imbriquées comprises. Il transmet tous les autres membres du thème, ses valeurs par défaut comprises, là où un thème enveloppé à la
+main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateur avec le reste du
+thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
+design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
+
+#### Les slots des contrôles de formulaire
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Les contrôles de formulaire ont un slot par famille, lu dans le même ordre :
+
+| Slot | Stylise |
+|---|---|
+| `IconButton` | IconButton : l'échelle du glyphe, la forme, le contour, et le remplissage et la teinte des types discrets |
+| `Input` | TextInput, SearchField, Select, TimePicker : les marges, la bordure au repos et au focus, les coins, les remplissages, le type du libellé et de l'aide, et le panneau d'un sélecteur et ses lignes |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider : la case, le point, le rail et le bouton du switch, le rail et le curseur du slider |
+| `Segmented` | SegmentedControl, Stepper : la lèvre, le rail et son contour, le segment choisi, la bordure et les glyphes du stepper |
+| `Chip` | Chip : marge, libellé, coin, remplissage, le contour d'un chip de filtre non choisi et la bordure quand il est choisi |
+
+Un contrôle de sélection varie seulement avec la densité, ses tailles sont donc un `DensityPair`, avec
+un côté confortable et un côté compact. La taille d'un glyphe reste dans les tailles d'icône 16, 20, 24
+et 32. Une couleur que le contrôle prend de sa variante reste celle de la variante ; le slot garde
+celles que le contrôle a choisies lui-même.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme remplit les cinq avec les spécifications de composant de Material 3 : un champ de texte
+de 56dp, une case de 18dp, un switch de 52 sur 32 et un chip de 32dp au petit coin.
+
 ## Le document est au thème
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->
@@ -237,10 +302,13 @@ Une famille qu'une page nomme à l'appel se charge d'où qu'elle vienne, faite �
 catalogue d'une bibliothèque : le serveur la déclare dans le head d'une page qu'il rend, et le runtime la
 déclare la première fois qu'une page construite par le navigateur y écrit du texte. Le web sert une police
 que le thème nomme, ou une qu'un build eQuantic a embarquée, un fichier de police sous les `Assets` de l'app
-ou d'une bibliothèque qu'elle référence, de la même façon sur chaque instance de l'app : une famille sur
-une police qu'une bibliothèque a embarquée autrement retombe sur la police de repli sur le web, et le
-journal du serveur dit pourquoi. Une police qui échoue à charger dans le navigateur retire sa famille
-entière, comme sur Photon.
+ou d'une bibliothèque qu'elle référence, de la même façon sur chaque instance de l'app : une famille sur une
+police qu'une bibliothèque a embarquée autrement retombe sur la police de repli sur le web, et le journal du
+serveur dit pourquoi. Une police hors de la feuille de style du thème est servie par son identité, la
+bibliothèque et la ressource avec le hash de ses octets à côté, et chaque instance y répond en chargeant la
+bibliothèque par son nom, comme Photon la lit : une bibliothèque que l'app ne nomme que sous forme de texte,
+dans une app publiée en un seul fichier, est servie comme une autre. Une police qui échoue à charger dans le
+navigateur retire sa famille entière, comme sur Photon.
 
 ### Une police de Google Fonts
 

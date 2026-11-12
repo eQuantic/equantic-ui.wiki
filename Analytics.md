@@ -31,6 +31,9 @@ That one call installs three things into the HTML shell:
    `page_title`, GA4's own field names. The container sees the initial load by itself; these are
    the navigations it cannot see.
 
+The container itself loads once the visitor consents, unless the app says otherwise: see the consent
+section below.
+
 The container id is validated **at startup**: a typo'd id installs a container that silently
 collects nothing, and that is discovered in next month's empty report, so refusing early is the
 kinder failure.
@@ -79,7 +82,7 @@ at startup).
     .WithDataLayerName("eqData")          // when another script already owns `dataLayer`
     .WithoutSpaPageViews()                // container uses GA4's history trigger instead
     .WithEnvironment("auth…", "env-9")    // GTM environments (gtm_auth / gtm_preview)
-    .WithConsent())                       // load the container only after the visitor consents
+    .WithoutConsent())                    // load the container without asking first (consent is the default)
 ```
 
 Turn `WithoutSpaPageViews()` on when the container tracks history changes itself, or the same
@@ -105,7 +108,7 @@ of JavaScript:
   gone the moment it is given; two buttons (accept / decline) and the privacy-policy link, all
   localized (EN, pt-BR, es) and each overridable. It is a card, not a layer: put it where the shell
   wants it (a `Pinned` at the bottom of the page is the usual home).
-- **`UseGtm(id, gtm => gtm.WithConsent())`**: the installer gates the container on the answer.
+- **`UseGtm(id)`**: the installer gates the container on the answer.
   The head declares Google Consent Mode defaults of `denied`, and the container script is fetched
   only when the cookie says `granted`, or the moment `eq:consent` says so. A visitor who declines
   or never answers downloads **no tag manager at all**. `Track()` calls made in the meantime sit in
@@ -113,15 +116,22 @@ of JavaScript:
 
 ```csharp
 builder.Services.AddUI(o => o.ScanAssembly(typeof(Program).Assembly)
-    .UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsent()));
+    .UseGtm("GTM-XXXXXXX"));
 
 // somewhere every page renders, at the bottom of its shell:
 Pinned(CookieConsent("/privacy"))
 ```
 
-Off by default: an installer that already ran without asking keeps running. Turning it on is the
-app's decision, paired with the card and a policy page behind the link, because a consent card without a
-policy behind it is a promise the site cannot keep.
+On by default: a plain `UseGtm` waits for the answer, every signal `denied` until then, so the card
+and a policy page behind the link belong with it, because a consent card without a policy behind it is
+a promise the site cannot keep. An app whose visitors no consent rule covers says so with
+`gtm.WithoutConsent()`.
+
+Over HTTPS the answer is kept in `__Host-eq-consent`, a cookie only the page's own host can write;
+a page served over HTTP, as in development, keeps it in `eq-consent`. A decline after an accept turns
+every Consent Mode signal back to `denied` on the page. An accept turns on `analytics_storage` alone; an
+app whose card asks for advertising too names those signals:
+`gtm.WithConsentGrants(GtmConsentSignals.All)`.
 
 ## What is deliberately absent
 

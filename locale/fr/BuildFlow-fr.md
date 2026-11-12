@@ -728,13 +728,18 @@ assets dépend d'elle (voir l'ordre d'exécution ci-dessus).
 
 Le runtime est UN fichier : le `BundleRuntime` du Server remet à bun un seul `--outfile`, et une page
 l'atteint comme un unique module nu, `@equantic/runtime`, que l'import map du shell pointe vers
-`/_equantic/runtime.js`.
+`/_equantic/runtime.js`. Un second bundle, `runtime.dev.js`, est le même runtime avec la boucle de
+développement (la surcouche d'erreurs et la capture des champs d'une page autour d'un hot reload), écrit
+depuis `boot.dev.ts` par la même cible ; l'import map du serveur le nomme à sa place en Development et
+sous hot reload, donc une page de production ne charge aucun octet de la boucle de développement. C'est
+un bundle entier et non un chunk, car la boucle lit les propres classes du runtime, et une seconde copie
+de celles-ci répondrait `instanceof` faux.
 
 **Pourquoi un bundle unique ?**
 
 - **Déploiement simplifié** : un seul fichier à copier (runtime.js)
 - **Aucune gestion de chunks** : aucune partie du runtime n'est coupée en un fichier à elle qu'une page devrait trouver
-- **Distribution fiable** : garantie que toutes les fonctions du runtime (logger, surcouche d'erreurs) sont incluses
+- **Distribution fiable** : toute fonction du runtime qu'une page exécute est dans le seul fichier qu'elle charge, la boucle de développement dans celui de développement
 - **Taille** : un budget, pas un nombre cité ici. `ServedRuntimeBudgetTests` compresse en gzip les octets que le Server embarque (`CompressionLevel.SmallestSize`) et les compare au relevé dans `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json` : une croissance au-delà de 1 % échoue, et de même un rétrécissement au-delà de 5 %, ce qui verrouille un gain. `EQ_UPDATE_RUNTIME_BUDGET=1` écrit le relevé, et le commit qui le fait dit ce qui l'a déplacé
 
 Les modules de page sont le cas inverse. eqc lance bun avec `--splitting`, donc ce que deux modules ou

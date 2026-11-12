@@ -212,7 +212,7 @@ Os controles de formulário têm um slot por família, lido na mesma ordem:
 | `Input` | TextInput, SearchField, Select, TimePicker: espaçamentos, a borda em repouso e com foco, os cantos, os preenchimentos, o tipo do rótulo e da ajuda, e o painel de um seletor e as suas linhas |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: a caixa, o ponto, o trilho e o botão do switch, o trilho e o polegar do slider |
 | `Segmented` | SegmentedControl, Stepper: a borda interna, o trilho e o seu contorno, o segmento escolhido, a borda e os glifos do stepper |
-| `Chip` | Chip: espaçamento, rótulo, canto, preenchimento e a borda quando escolhido |
+| `Chip` | Chip: espaçamento, rótulo, canto, preenchimento, o contorno de um chip de filtro não escolhido e a borda quando escolhido |
 
 Um controle de seleção varia só com a densidade, então os seus tamanhos são um `DensityPair`, com um
 lado confortável e um compacto. O tamanho de um glifo fica nos tamanhos de ícone 16, 20, 24 e 32. Uma

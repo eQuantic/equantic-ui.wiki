@@ -129,7 +129,7 @@ Les contrôles de formulaire ont un slot par famille, lu dans le même ordre :
 | `Input` | TextInput, SearchField, Select, TimePicker : les marges, la bordure au repos et au focus, les coins, les remplissages, le type du libellé et de l'aide, et le panneau d'un sélecteur et ses lignes |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider : la case, le point, le rail et le bouton du switch, le rail et le curseur du slider |
 | `Segmented` | SegmentedControl, Stepper : la lèvre, le rail et son contour, le segment choisi, la bordure et les glyphes du stepper |
-| `Chip` | Chip : marge, libellé, coin, remplissage et la bordure quand il est choisi |
+| `Chip` | Chip : marge, libellé, coin, remplissage, le contour d'un chip de filtre non choisi et la bordure quand il est choisi |
 
 Un contrôle de sélection varie seulement avec la densité, ses tailles sont donc un `DensityPair`, avec
 un côté confortable et un côté compact. La taille d'un glyphe reste dans les tailles d'icône 16, 20, 24

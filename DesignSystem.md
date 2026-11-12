@@ -127,7 +127,7 @@ The form controls have a slot per family, read in the same order:
 | `Input` | TextInput, SearchField, Select, TimePicker: paddings, gaps, the border at rest and focused, the corners, the fills, the label's and the helper's type, and a picker's panel and its rows |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: the box, the dot, the switch's track and knob, the slider's track and thumb |
 | `Segmented` | SegmentedControl, Stepper: the lip, the track and its outline, the selected segment, the stepper's border and glyphs |
-| `Chip` | Chip: its padding, gap, label, corner, fill and the selected border |
+| `Chip` | Chip: its padding, gap, label, corner, fill, the unselected filter chip's outline and the selected border |
 
 A selection control varies by density alone, so its sizes are a `DensityPair` with a comfortable and
 a compact side. A glyph's size stays on the icon sizes 16, 20, 24 and 32. A colour a control takes from

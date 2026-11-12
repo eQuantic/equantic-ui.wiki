@@ -131,7 +131,7 @@ Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfo
 | `Input` | TextInput, SearchField, Select, TimePicker: Abstände, der Rahmen in Ruhe und im Fokus, die Ecken, die Füllungen, die Schrift von Beschriftung und Hilfe, und das Panel einer Auswahl und seine Zeilen |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: das Kästchen, der Punkt, Schiene und Knopf des Switch, Schiene und Griff des Slider |
 | `Segmented` | SegmentedControl, Stepper: der innere Rand, die Schiene und ihr Umriss, das gewählte Segment, Rahmen und Glyphen des Stepper |
-| `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung und der Rahmen, wenn er gewählt ist |
+| `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung, der Umriss eines nicht gewählten Filter-Chips und der Rahmen, wenn er gewählt ist |
 
 Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityPair` mit einer
 komfortablen und einer kompakten Seite. Die Größe einer Glyphe bleibt bei den Symbolgrößen 16, 20, 24

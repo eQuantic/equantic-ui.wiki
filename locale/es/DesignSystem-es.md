@@ -129,7 +129,7 @@ Los controles de formulario tienen un slot por familia, leído en el mismo orden
 | `Input` | TextInput, SearchField, Select, TimePicker: márgenes, el borde en reposo y con foco, las esquinas, los rellenos, el tipo de la etiqueta y de la ayuda, y el panel de un selector y sus filas |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: la caja, el punto, el carril y el botón del switch, el carril y el pulgar del slider |
 | `Segmented` | SegmentedControl, Stepper: el borde interior, el carril y su contorno, el segmento elegido, el borde y los glifos del stepper |
-| `Chip` | Chip: margen, etiqueta, esquina, relleno y el borde cuando está elegido |
+| `Chip` | Chip: margen, etiqueta, esquina, relleno, el contorno de un chip de filtro sin elegir y el borde cuando está elegido |
 
 Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityPair`, con un
 lado cómodo y uno compacto. El tamaño de un glifo se queda en los tamaños de icono 16, 20, 24 y 32. Un

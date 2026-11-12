@@ -301,7 +301,9 @@ palavra, nunca por tecla.
 | ⌃Space (Ctrl+Space no Windows e no Linux) | todos os provedores | na palavra antes do cursor, ou no cursor |
 
 Um provedor que responde `IsIncomplete` é consultado de novo sempre que a palavra muda, com o gatilho
-`Incomplete`; os outros guardam as suas respostas. Uma resposta que chega depois que a sua palavra foi
+`Incomplete`; os outros guardam as suas respostas enquanto a palavra cresce. Uma resposta completa vale para
+as palavras que estendem a palavra pedida, e só para elas: quando o cursor volta para antes dessa palavra, o
+provedor é consultado de novo pela palavra como ela está, com o gatilho com que a lista abriu. Uma resposta que chega depois que a sua palavra foi
 deixada, ou depois de um pedido mais novo, é descartada, e o token do seu pedido é cancelado. Uma
 resposta que termina em outra thread é aplicada na thread de UI, como o `SetState` é.
 

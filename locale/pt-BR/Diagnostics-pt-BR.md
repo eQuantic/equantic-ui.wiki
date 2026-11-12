@@ -130,6 +130,14 @@ página, como o .NET lê a atual.
 |---|---|---|
 | `EQ2115` | Um handler inline do escape hatch num app que ligou a Content-Security-Policy: `HtmlElement.OnClientClick` ou `OnLoad`, ou uma chave de `DynamicElement.CustomAttributes` que começa com `on`. Eles escrevem JavaScript como texto num `onclick` ou num `onload`, e uma política estrita recusa todo handler inline no browser, onde quer que o markup tenha sido escrito. Lido em todo fonte do build, inclusive os projetos que o app referencia. | Trate o evento em C#: um `OnClick`, ou uma entrada de `CustomEvents`, que o runtime anexa como listener. |
 
+## EQ2116 — um serviço do próprio app no browser
+
+Um componente que recebe um serviço do próprio app pelo construtor o recebe no browser a partir do registro do app em `Program.cs`, construído como o container o constrói. O build recusa os casos em que o browser não teria o que resolver, em vez de a página falhar na hidratação.
+
+| Código | Significado | O que fazer |
+|---|---|---|
+| `EQ2116` | Um serviço que o browser resolve não pode ser construído lá: um componente precisa de um serviço do app que `Program.cs` não registra (`AddSingleton`, `AddScoped`, `AddTransient` ou as formas `TryAdd`), ou registra só como algo que o servidor roda (uma factory, uma instância), ou registra mais de uma vez; ou a sua implementação não tem construtor público, recebe um parâmetro que nenhum container fornece, tem dois construtores públicos com o máximo de parâmetros, entre os quais o container não sabe escolher, ou depende de si mesma pelos próprios registros; ou o app declara duas interfaces com o mesmo nome, que o container do browser, indexado pelo nome, não distingue. Lido nos fontes do app e nos projetos que ele referencia. | Registre a própria classe, `builder.Services.AddSingleton<IService, Service>()`, uma vez; dê um default a um parâmetro do construtor que não é serviço; ou declare o parâmetro do componente como `IService?` quando ele funciona sem o serviço. |
+
 ## EQ3001–EQ3007 — o gerador de app Photon
 
 | Código | Significado |

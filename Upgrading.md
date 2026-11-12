@@ -19,6 +19,11 @@ whether the upgrade was worth taking.
 person who turns their system's contrast up gets a stronger palette, on the web and on Photon, with
 the app writing nothing for it ([Contrast levels](DesignSystem#contrast-levels)).
 
+**What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
+a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
+and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
+density, where it used to build every component.
+
 ### `UseGtm` waits for consent
 
 ```csharp
@@ -45,6 +50,36 @@ token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // the colour it answere
 custom realizer, a test or a renderer of its own, passes `ContrastLevel.Standard` for the colour it
 painted before, or the level it read from the system. Photon's `PhotonRealizer.Realize` takes the
 level after the mode in the same way, and `PhotonHost.Contrast` is set by the shells.
+
+### A component navigates through its context
+
+```csharp
+Navigator.Go("/orders");                      // before
+Navigator.Of(context).Go("/orders");          // now
+```
+
+`Navigator.Of(context)` finds the host of the tree the component is in, so two windows in one process
+each navigate their own. The static `Navigator.Go` and `Navigator.Handler` are gone: the last host to
+start took every request. A handler that keeps the context its `Build` was handed navigates with it.
+A visitor of the vocabulary written outside the SDK answers `Visit(InheritedComponent, TState)`.
+
+### A render's channels are handed to it
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // one render's sinks, scope, density and link policy
+var html = markupHost.Lower(channels);                         // was markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // an escape-hatch page drawn by hand
+    page.Render();
+var css = channels.Styles.Css;                                 // was the StyleSink armed in StyleSink.Ambient
+```
+
+Only code that renders pages itself meets this, a host of its own or a test: an app's pages and
+components change nothing. `StyleSink.Ambient`, `GradientSink.Ambient`, `FaceSink.Ambient`,
+`ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` and `RenderContext.SetLinkPolicy`
+are gone, with `RenderContext.LinkPolicy` and `RenderContext.ResolveDestination`. A render now gets them
+as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChannels.BridgeWith` around
+an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
+answered, `RenderChannels.ResolveDestination` answers.
 
 ---
 

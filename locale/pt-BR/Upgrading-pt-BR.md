@@ -19,6 +19,10 @@ se valeu a pena atualizar.
 app diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no
 Photon, sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
 
+app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
+`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
+Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+
 ### O `UseGtm` espera o consentimento
 
 ```csharp
@@ -46,6 +50,36 @@ token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // a cor que respondia a
 conta própria, um realizer próprio, um teste ou um renderizador seu, passa `ContrastLevel.Standard`
 para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
 recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
+
+### Um componente navega pelo seu contexto
+
+```csharp
+Navigator.Go("/orders");                      // antes
+Navigator.Of(context).Go("/orders");          // agora
+```
+
+`Navigator.Of(context)` encontra o host da árvore em que o componente está, então duas janelas num
+processo navegam cada uma a sua. O `Navigator.Go` e o `Navigator.Handler` estáticos saíram: o último
+host a iniciar ficava com todos os pedidos. Um handler que guarda o contexto que o seu `Build` recebeu
+navega com ele. Um visitor do vocabulário escrito fora do SDK responde `Visit(InheritedComponent, TState)`.
+
+### Os canais de uma renderização são entregues a ela
+
+```csharp
+var channels = new RenderChannels(density: Density.Compact);   // os coletores, o escopo, a densidade e a política de links de uma renderização
+var html = markupHost.Lower(channels);                         // era markupHost.Lower(styles)
+using (RenderChannels.BridgeWith(channels))                    // uma página da escotilha de escape desenhada à mão
+    page.Render();
+var css = channels.Styles.Css;                                 // era o StyleSink armado em StyleSink.Ambient
+```
+
+Só o código que renderiza páginas por conta própria encontra esta mudança, um host próprio ou um teste:
+as páginas e os componentes de uma app não mudam nada. `StyleSink.Ambient`, `GradientSink.Ambient`,
+`FaceSink.Ambient`, `ComponentExpansionScope.Ambient`, `VisualNodeComponent.AmbientDensity` e
+`RenderContext.SetLinkPolicy` saíram, com `RenderContext.LinkPolicy` e `RenderContext.ResolveDestination`.
+Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `MarkupHost.Lower`, ou armado
+com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
+leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
 
 ---
 

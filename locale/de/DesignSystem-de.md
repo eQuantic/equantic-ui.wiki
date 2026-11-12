@@ -119,16 +119,52 @@ mit dem Rest des Themes, sodass eine Seite sie nach der Hydratation behält. Pho
 den Größen des Designsystems selbst, und der Button von MaterialTheme ist der Standardbutton von
 Material 3.
 
-Navigation und Sammlungen lesen ihre auf dieselbe Weise. `Navigation` hält das Aussehen der Tabs,
-der Navigationsleiste und -schiene, der App-Leiste, der Brotkrumen, der Seitennavigation und der
+#### Die Slots der Formularelemente
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfolge:
+
+| Slot | Gestaltet |
+|---|---|
+| `IconButton` | IconButton: die Glyphenstufen, die Form, die Kontur, und Füllung und Tönung der ruhigen Arten |
+| `Input` | TextInput, SearchField, Select, TimePicker: Abstände, der Rahmen in Ruhe und im Fokus, die Ecken, die Füllungen, die Schrift von Beschriftung und Hilfe, und das Panel einer Auswahl und seine Zeilen |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: das Kästchen, der Punkt, Schiene und Knopf des Switch, Schiene und Griff des Slider |
+| `Segmented` | SegmentedControl, Stepper: der innere Rand, die Schiene und ihr Umriss, das gewählte Segment, Rahmen und Glyphen des Stepper |
+| `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung, der Umriss eines nicht gewählten Filter-Chips und der Rahmen, wenn er gewählt ist |
+
+Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityPair` mit einer
+komfortablen und einer kompakten Seite. Die Größe einer Glyphe bleibt bei den Symbolgrößen 16, 20, 24
+und 32. Eine Farbe, die das Element von seiner Variante nimmt, bleibt die der Variante; der Slot hält
+die, die das Element selbst gewählt hat.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme füllt die fünf aus den Komponentenspezifikationen von Material 3: ein Textfeld mit 56dp,
+eine Checkbox mit 18dp, ein Switch mit 52 mal 32 und ein Chip mit 32dp und kleiner Ecke.
+
+#### Die Slots der Navigation und der Sammlungen
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
+Navigation und Sammlungen lesen ihre auf dieselbe Weise. `Navigation` hält das Aussehen der Tabs, der
+Navigationsleiste und -schiene, der App-Leiste, der Brotkrumen, der Seitennavigation und der
 Seitenanzeige, `List` das des Listeneintrags, des Trenners, des Akkordeons und der Wischzeile, `Table`
 das der beiden Tabellen, `Badge` das des Badges, des Avatars und des leeren Zustands, und `Calendar`
 das des Kalenders und der Datumsauswahl: ihre Größen, Abstände, Ränder und den Typ der Beschriftung,
 und die Farben, die jedes selbst wählt. Eine Farbe, die eine Variante gibt, bleibt die der Variante.
-Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe [Markdown](Markdown-de)).
-MaterialTheme füllt Navigation, List, Badge und Calendar aus den Spezifikationen von Material 3: eine
-80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine 64dp hohe App-Leiste, 56dp hohe
-Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
+PhotonTheme lässt eine Farbe, die eine seiner Rollen ist, leer, auch die Kontur und die ruhige Füllung
+des Button: die Komponente liest die Rolle selbst, sodass ein Theme, das die Rolle umfärbt, auch sie
+umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe
+[Markdown](Markdown-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
+Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
+64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
 
 ## Das Dokument gehört dem Theme
 

@@ -115,15 +115,50 @@ members it declares. The slots reach the browser with the rest of the theme, so 
 after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
 Button is Material 3's common button.
 
+#### The form controls' slots
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+The form controls have a slot per family, read in the same order:
+
+| Slot | Styles |
+|---|---|
+| `IconButton` | IconButton: its glyph ladder, its shape, the outline, and the quiet kinds' fill and tint |
+| `Input` | TextInput, SearchField, Select, TimePicker: paddings, gaps, the border at rest and focused, the corners, the fills, the label's and the helper's type, and a picker's panel and its rows |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: the box, the dot, the switch's track and knob, the slider's track and thumb |
+| `Segmented` | SegmentedControl, Stepper: the lip, the track and its outline, the selected segment, the stepper's border and glyphs |
+| `Chip` | Chip: its padding, gap, label, corner, fill, the unselected filter chip's outline and the selected border |
+
+A selection control varies by density alone, so its sizes are a `DensityPair` with a comfortable and
+a compact side. A glyph's size stays on the icon sizes 16, 20, 24 and 32. A colour a control takes from
+its variant stays the variant's; a slot holds the ones the control chose itself.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme fills the five from Material 3's component specifications: a 56dp text field, an 18dp
+checkbox, a 52 by 32 switch, and a 32dp chip with a small corner.
+
+#### The navigation and collection slots
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
 Navigation and collections read theirs the same way. `Navigation` holds the tabs', the navigation
 bar's and rail's, the app bar's, the breadcrumb's, the pagination's and the page indicator's look,
 `List` the list item's, the divider's, the accordion's and the swipe row's, `Table` the two tables',
 `Badge` the badge's, the avatar's and the empty state's, and `Calendar` the calendar's and the date
-picker's: their sizes, paddings, gaps, borders and label type, and the colours each chooses itself.
-A colour a variant gives stays the variant's. The rendered document's style is a slot too,
-`Markdown` (see [Markdown](Markdown)). MaterialTheme fills Navigation, List, Badge and Calendar from
-Material 3's specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp
-list items, a 6dp small badge and 40dp days.
+picker's: their sizes, paddings, gaps, borders and label type, and the colours each chooses itself. A
+colour a variant gives stays the variant's. PhotonTheme leaves a colour that is one of its roles null,
+the Button's outline and quiet fill included: the component reads the role itself, so a theme that
+recolours the role recolours it. The rendered document's style is a slot too, `Markdown` (see
+[Markdown](Markdown)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
+specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp list items, a
+6dp small badge and 40dp days.
 
 ## The document is the theme's
 

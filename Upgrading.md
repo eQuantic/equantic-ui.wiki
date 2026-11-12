@@ -90,6 +90,20 @@ as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChan
 an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
 answered, `RenderChannels.ResolveDestination` answers.
 
+### A value held as `object` keeps its type
+
+```csharp
+object o = Tone.Warm;   // a box carrying Tone, where it was the string "warm"
+object f = 0.1f;        // a box carrying float, where it was the number 0.10000000149011612
+```
+
+Not a compile error. TypeScript written by hand that reads a `List<object>`, a `Dictionary<string, object>`
+or any value typed `object` meets a box for an enum member and a float: `typeof x` is `'object'`, the
+value is `x.value`, and `String(x)` is .NET's text (`Warm`, `0.1`). JSON is unchanged, so what crosses
+the wire reads as before. A value that arrives from the server into `object` is the plain value, and an
+unboxing cast to an enum refuses a string, as .NET does: unbox it where its type is known, or type the
+member as the enum.
+
 ---
 
 ## To 0.2.0-preview.68

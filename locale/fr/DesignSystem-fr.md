@@ -117,17 +117,53 @@ main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateu
 thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
 design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
 
+#### Les slots des contrôles de formulaire
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Les contrôles de formulaire ont un slot par famille, lu dans le même ordre :
+
+| Slot | Stylise |
+|---|---|
+| `IconButton` | IconButton : l'échelle du glyphe, la forme, le contour, et le remplissage et la teinte des types discrets |
+| `Input` | TextInput, SearchField, Select, TimePicker : les marges, la bordure au repos et au focus, les coins, les remplissages, le type du libellé et de l'aide, et le panneau d'un sélecteur et ses lignes |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider : la case, le point, le rail et le bouton du switch, le rail et le curseur du slider |
+| `Segmented` | SegmentedControl, Stepper : la lèvre, le rail et son contour, le segment choisi, la bordure et les glyphes du stepper |
+| `Chip` | Chip : marge, libellé, coin, remplissage, le contour d'un chip de filtre non choisi et la bordure quand il est choisi |
+
+Un contrôle de sélection varie seulement avec la densité, ses tailles sont donc un `DensityPair`, avec
+un côté confortable et un côté compact. La taille d'un glyphe reste dans les tailles d'icône 16, 20, 24
+et 32. Une couleur que le contrôle prend de sa variante reste celle de la variante ; le slot garde
+celles que le contrôle a choisies lui-même.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme remplit les cinq avec les spécifications de composant de Material 3 : un champ de texte
+de 56dp, une case de 18dp, un switch de 52 sur 32 et un chip de 32dp au petit coin.
+
+#### Les slots de la navigation et des collections
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
 La navigation et les collections lisent les leurs de la même façon. `Navigation` porte l'allure des
 onglets, de la barre et du rail de navigation, de la barre d'application, du fil d'Ariane, de la
 pagination et de l'indicateur de page, `List` celle de l'élément de liste, du séparateur, de
 l'accordéon et de la ligne à glisser, `Table` celle des deux tableaux, `Badge` celle du badge, de
 l'avatar et de l'état vide, et `Calendar` celle du calendrier et du sélecteur de date : leurs tailles,
 marges, espacements, bordures et le type du libellé, et les couleurs que chacun choisit. Une couleur
-qu'une variante donne reste celle de la variante. Le style du document rendu est un slot lui aussi,
-`Markdown` (voir [Markdown](Markdown-fr)). MaterialTheme remplit Navigation, List, Badge et Calendar
-avec les spécifications de Material 3 : une barre de navigation de 80dp aux indicateurs de 64 sur 32,
-une barre d'application de 64dp, des éléments de liste de 56dp, un petit badge de 6dp et des jours de
-40dp.
+qu'une variante donne reste celle de la variante. PhotonTheme laisse nulle une couleur qui est l'un de
+ses rôles, y compris le contour et le remplissage discret du Button : le composant lit le rôle
+lui-même, donc un thème qui recolore le rôle recolore le composant. Le style du document rendu est un
+slot lui aussi, `Markdown` (voir [Markdown](Markdown-fr)). MaterialTheme remplit Navigation, List,
+Badge et Calendar avec les spécifications de Material 3 : une barre de navigation de 80dp aux
+indicateurs de 64 sur 32, une barre d'application de 64dp, des éléments de liste de 56dp, un petit
+badge de 6dp et des jours de 40dp.
 
 ## Le document est au thème
 

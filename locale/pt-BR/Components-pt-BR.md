@@ -271,9 +271,11 @@ barra de busca fecha a barra, e o Escape seguinte fecha o diálogo.
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
 O `TextInput` passa o rótulo dele à entrada como nome acessível, a legenda de ajuda/erro como
-*descrição* acessível (associada por `aria-describedby`, anunciada educadamente quando ela vira erro), e
-a condição de erro como `aria-invalid`. O que um leitor de tela ouve é exatamente a string que a pessoa
-que enxerga lê. O `SearchField` e a barra de busca do editor de código promovem o placeholder deles a um
+*descrição* acessível (associada por `aria-describedby`), e a condição de erro como `aria-invalid`.
+A linha da legenda sob o campo é uma região viva em todos os alvos, presente desde o primeiro
+quadro, então uma mensagem que aparece nela é anunciada uma vez, e quem percorre a página com um
+leitor a encontra uma vez. O que um leitor de tela ouve é exatamente a string que a pessoa que
+enxerga lê. O `SearchField` e a barra de busca do editor de código promovem o placeholder deles a um
 nome de verdade: um placeholder some sob o texto, então ele nunca substitui um nome.
 
 ### O estado de um check é um atributo, nunca o nome
@@ -356,13 +358,14 @@ naquele que casa com a rota.
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="DescribesAnchor" src="src/eQuantic.UI.Primitives" -->
 
-O foco de teclado revela um `Tooltip` exatamente como o hover (`:has(:focus-visible)`,
-focus-visible e não focus-within, porque tooltip abrindo a cada clique de mouse atrapalha), a
-pílula é um `role="tooltip"` de verdade que o gatilho aponta com `aria-describedby` (o leitor de
-tela ouve a dica depois do nome do controle sem nada estar revelado), e o Escape esconde um
-tooltip revelado SEM mover ponteiro nem foco, que é a cláusula de dispensa do WCAG 1.4.13. Sair do
-gatilho limpa a supressão, então a próxima visita revela de novo: Esc é um "agora não", nunca um
-"nunca mais".
+O foco de teclado revela um `Tooltip` exatamente como o hover (`:has(:focus-visible)`, focus-visible
+e não focus-within, porque tooltip abrindo a cada clique de mouse atrapalha), a pílula é um
+`role="tooltip"` de verdade que o gatilho aponta com `aria-describedby` (o leitor de tela ouve a
+dica depois do nome do controle sem nada estar revelado), e o Escape esconde um tooltip revelado SEM
+mover ponteiro nem foco, que é a cláusula de dispensa do WCAG 1.4.13. Sair do gatilho limpa a
+supressão, então a próxima visita revela de novo: Esc é um "agora não", nunca um "nunca mais". Em
+repouso a pílula fica escondida do leitor tanto quanto da vista, em todos os alvos, então quem
+percorre a página nunca a encontra como uma linha à parte.
 
 ### Um gatilho diz se está aberto
 

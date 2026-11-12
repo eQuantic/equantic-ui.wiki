@@ -133,6 +133,27 @@ Le document que le serveur envoie pour une page porte ce que les cookies du visi
 - **Chaque valeur est écrite une fois.** Le markup rendu sur le serveur, l'état et la configuration du client remplissent le modèle du document en une seule passe, donc le texte qu'un visiteur a saisi est écrit tel qu'il est arrivé, même quand il ressemble à l'un des marqueurs du modèle.
 - **Il n'est jamais conservé.** Toute réponse de la route d'une page, le document et l'état qu'une navigation demande, est envoyée avec `Cache-Control: no-store`, donc aucun cache du navigateur, proxy ou CDN ne garde la page d'un visiteur pour le suivant.
 
+### 6. Ce que la page peut exécuter
+
+*Depuis **0.2.0-preview.68***  <!-- eq:since 0.2.0-preview.68 symbol="UseContentSecurityPolicy" src="src/eQuantic.UI.Server" -->
+
+Une Content-Security-Policy indique au navigateur quels scripts, styles et connexions une page peut utiliser, de sorte qu'un script glissé dans la page ne s'exécute pas. Une ligne dans `Program.cs` en active une stricte :
+
+```csharp
+builder.Services.AddUI(options => options.UseContentSecurityPolicy());
+```
+
+L'app n'écrit ni politique, ni nonce, ni hôte de script. Le SDK les dérive :
+
+- **Un nonce par requête.** Chaque script et chaque style que le shell écrit le porte, comme chaque style que le runtime crée, et `'strict-dynamic'` admet ce que ces scripts chargent. Un attribut `style` est admis à part, puisqu'il ne peut pas exécuter de script.
+- **Ce dont les intégrations ont besoin.** `UseGtm` déclare lui-même les hôtes de Google.
+- **Ce dont une boucle de développement a besoin.** Sous `dotnet watch`, dont le propre script n'est admis par aucun nonce, la politique signale et ne refuse rien, et le journal de démarrage la nomme.
+- **Ce que le navigateur refuserait de toute façon.** Un handler inline écrit par l'échappatoire (`OnClientClick`, `OnLoad` ou une clé `on…` de `CustomAttributes`) fait échouer le build avec [EQ2115](Diagnostics-fr), dans l'app et dans chaque projet qu'elle référence.
+
+L'app déclare seulement ce dont son propre code a besoin, comme une autre origine que son code appelle ou un site qui peut encadrer ses pages, et ce qui varie selon l'environnement, comme le mode rapport seul sur une app en production d'abord : [UseContentSecurityPolicy](ServerIntegration-fr#usecontentsecuritypolicy) couvre les deux.
+
+La suite de bout en bout du dépôt (`tests/e2e/tests/content-security.spec.ts`) charge chaque page du sample du tableau de bord sous la politique appliquée dans Chromium, par adresse et par navigation, et échoue à la première violation, en nommant la directive et ce qu'elle a refusé.
+
 ## 📡 Protocole de communication
 
 La communication se fait par HTTP POST vers l'endpoint réservé `/api/_equantic/actions`.

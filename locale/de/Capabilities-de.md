@@ -808,6 +808,12 @@ hydrieren, und die Abweichung würde dem Reconciler angelastet. Die Seite nimmt 
 Verfügbarkeitszweig, den sie ohnehin haben muss, und die echte Fähigkeit des Client-Boots ersetzt
 den Fallback beim ersten Rendern des Clients.
 
+Das gilt für alles, was die Seite aus der Antwort entscheidet, Attribute und Text eingeschlossen.
+Ein Button, geschrieben als `Disabled = saver is not { IsAvailable: true }`, kommt deaktiviert vom
+Server, und die Hydration behält das Element, das der Server geschrieben hat, und gibt ihm die
+Attribute und den Text des Browsers: Sobald die Seite dort läuft, wo eine Datei gespeichert werden
+kann, ist der Button aktiviert, ohne auf ein zweites Rendern zu warten.
+
 `INetworkStatus` ist die Ausnahme, und die Ausnahme ist der Punkt: Offline zu melden würde das
 Offline-Banner in das Markup einbacken, das jeder Crawler und jedes erste Bild sieht, für Besucher,
 die gerade bewiesen haben, dass sie online sind, indem sie die Seite abgerufen haben. Es antwortet

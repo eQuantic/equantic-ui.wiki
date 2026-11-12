@@ -465,9 +465,11 @@ builder.Services.AddUI(options =>
 
 ## Rechargement à chaud (web)
 
-Actif en Development et sous `dotnet watch`, quel que soit l'environnement (une app lancée sans profil
-de lancement en est une de Production) ; `options.HotReload` posé à `true` ou `false` décide à la
-place. Le serveur surveille les `*.cs` de l'app, confie chaque enregistrement à un eqc qu'il garde en marche,
+Actif en Development, et sous `dotnet watch` dans tout environnement autre que Production ;
+`options.HotReload` posé à `true` ou `false` décide à la place. Lancer sous `dotnet watch` sans profil de
+lancement, c'est lancer en Production, et Production ne diffuse les recompilations que quand l'app dit
+`HotReload = true` : lancez ainsi avec `ASPNETCORE_ENVIRONMENT=Development`, ou dites-le. Le serveur
+surveille les `*.cs` de l'app, confie chaque enregistrement à un eqc qu'il garde en marche,
 et dit à chaque navigateur connecté de rafraîchir par SSE (`/_equantic/hmr`). Une page écoute
 exactement quand son serveur diffuse : le serveur le dit dans la configuration de la page. Le temps
 de l'enregistrement à la frame qui dessine la modification est mesuré sur chaque pull request
@@ -750,6 +752,33 @@ valeur est.
 
 Avant 0.2.0-preview.60 un tel service traversait entier dans le HTML d'une page qui préchargeait, et la
 page d'une qui ne le faisait pas n'en portait rien, donc le navigateur dessinait l'autre branche.
+
+#### Un service qu'un composant reçoit par une interface
+
+Un composant qui reçoit un service propre à l'app par son constructeur, comme interface, le reçoit sur
+chaque cible à partir d'un enregistrement dans `Program.cs` :
+
+```csharp
+// Program.cs
+builder.Services.AddSingleton<IWalletLedger, WalletLedger>();
+
+// The component
+public sealed class WalletApp(IWalletLedger ledger) : StatefulComponent { … }
+```
+
+Le serveur et Photon le résolvent depuis le conteneur. Le build écrit le même enregistrement dans le
+navigateur : partout où le code du navigateur résout `IWalletLedger`, il construit `WalletLedger` comme
+le fait le conteneur, par son constructeur public le plus large, chaque service qu'il reçoit résolu de la
+même manière, et garde une instance pour un singleton (un service scoped vit aussi longtemps, puisqu'une
+session du navigateur est une portée). Ainsi `WalletLedger` passe au navigateur comme tout type qu'une
+page atteint, et une classe que le navigateur ne peut pas exécuter fait échouer le build à la frontière
+du client, jamais à l'hydratation. Un enregistrement ne passe que là où le navigateur résout son service,
+donc un service que seul le serveur utilise n'est jamais compilé pour le navigateur.
+
+Le build refuse avec `EQ2116` un composant qui ne peut pas fonctionner sans un service que le navigateur
+ne peut pas construire : un que `Program.cs` n'enregistre pas, enregistre seulement comme factory ou
+instance, ou enregistre plus d'une fois. Déclarez le paramètre comme `IWalletLedger?` quand le composant
+peut fonctionner sans lui.
 
 ### …et lors d'une NAVIGATION client
 

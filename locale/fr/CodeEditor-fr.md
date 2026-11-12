@@ -312,7 +312,9 @@ par touche.
 | ⌃Espace (Ctrl+Espace sur Windows et Linux) | chaque fournisseur | au mot avant le caret, ou au caret |
 
 Un fournisseur qui répond `IsIncomplete` est interrogé de nouveau dès que le mot change, avec le
-déclencheur `Incomplete` ; les autres gardent leurs réponses. Une réponse qui arrive après que son mot
+déclencheur `Incomplete` ; les autres gardent leurs réponses tant que le mot grandit. Une réponse complète vaut pour les
+mots qui prolongent le mot demandé, et pour eux seuls : quand le curseur revient avant ce mot, le fournisseur
+est interrogé de nouveau pour le mot tel qu'il est, avec le déclencheur avec lequel la liste s'est ouverte. Une réponse qui arrive après que son mot
 a été quitté, ou après une requête plus récente, est jetée, et le jeton de sa requête est annulé. Une
 réponse qui se termine sur un autre fil est appliquée sur le fil d'UI, comme `SetState` l'est.
 

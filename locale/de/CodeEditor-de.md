@@ -316,7 +316,9 @@ Taste.
 | ⌃Leertaste (Strg+Leertaste unter Windows und Linux) | jeden Anbieter | am Wort vor dem Caret, oder am Caret |
 
 Ein Anbieter, der `IsIncomplete` antwortet, wird erneut gefragt, sobald das Wort sich ändert, mit dem
-Auslöser `Incomplete`; die anderen behalten ihre Antworten. Eine Antwort, die ankommt, nachdem ihr
+Auslöser `Incomplete`; die anderen behalten ihre Antworten, solange das Wort wächst. Eine vollständige Antwort gilt für
+die Wörter, die das erfragte Wort verlängern, und nur für sie: Geht der Cursor vor dieses Wort zurück, wird der
+Anbieter erneut nach dem Wort gefragt, wie es jetzt steht, mit dem Auslöser, mit dem die Liste geöffnet wurde. Eine Antwort, die ankommt, nachdem ihr
 Wort verlassen wurde, oder nach einer neueren Anfrage, wird verworfen, und das Token ihrer Anfrage
 wird abgebrochen. Eine Antwort, die auf einem anderen Thread fertig wird, wird auf dem UI-Thread
 angewandt, wie `SetState` es ist.

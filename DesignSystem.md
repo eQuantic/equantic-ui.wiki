@@ -124,9 +124,9 @@ The form controls have a slot per family, read in the same order:
 | Slot | Styles |
 |---|---|
 | `IconButton` | IconButton: its glyph ladder, its shape, the outline, and the quiet kinds' fill and tint |
-| `Input` | TextInput, SearchField, Select, TimePicker: paddings, gaps, the border at rest and focused, the corners, the fills, the label's and the helper's type, and a picker's panel |
+| `Input` | TextInput, SearchField, Select, TimePicker: paddings, gaps, the border at rest and focused, the corners, the fills, the label's and the helper's type, and a picker's panel and its rows |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: the box, the dot, the switch's track and knob, the slider's track and thumb |
-| `Segmented` | SegmentedControl, Stepper: the lip, the track and the selected segment, the stepper's border and glyphs |
+| `Segmented` | SegmentedControl, Stepper: the lip, the track and its outline, the selected segment, the stepper's border and glyphs |
 | `Chip` | Chip: its padding, gap, label, corner, fill and the selected border |
 
 A selection control varies by density alone, so its sizes are a `DensityPair` with a comfortable and
@@ -135,7 +135,7 @@ its variant stays the variant's; a slot holds the ones the control chose itself.
 
 ```csharp
 ui.UseTheme(PhotonTheme.Instance.With(
-    selectionControls: PhotonTheme.Instance.SelectionControls! with
+    selectionControls: new SelectionControlsTheme
     {
         Box = new DensityPair { Comfortable = 24, Compact = 20 },
     }));

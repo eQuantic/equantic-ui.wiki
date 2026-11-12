@@ -128,9 +128,9 @@ Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfo
 | Slot | Gestaltet |
 |---|---|
 | `IconButton` | IconButton: die Glyphenstufen, die Form, die Kontur, und Füllung und Tönung der ruhigen Arten |
-| `Input` | TextInput, SearchField, Select, TimePicker: Abstände, der Rahmen in Ruhe und im Fokus, die Ecken, die Füllungen, die Schrift von Beschriftung und Hilfe, und das Panel einer Auswahl |
+| `Input` | TextInput, SearchField, Select, TimePicker: Abstände, der Rahmen in Ruhe und im Fokus, die Ecken, die Füllungen, die Schrift von Beschriftung und Hilfe, und das Panel einer Auswahl und seine Zeilen |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: das Kästchen, der Punkt, Schiene und Knopf des Switch, Schiene und Griff des Slider |
-| `Segmented` | SegmentedControl, Stepper: der innere Rand, die Schiene und das gewählte Segment, Rahmen und Glyphen des Stepper |
+| `Segmented` | SegmentedControl, Stepper: der innere Rand, die Schiene und ihr Umriss, das gewählte Segment, Rahmen und Glyphen des Stepper |
 | `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung und der Rahmen, wenn er gewählt ist |
 
 Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityPair` mit einer
@@ -140,7 +140,7 @@ die, die das Element selbst gewählt hat.
 
 ```csharp
 ui.UseTheme(PhotonTheme.Instance.With(
-    selectionControls: PhotonTheme.Instance.SelectionControls! with
+    selectionControls: new SelectionControlsTheme
     {
         Box = new DensityPair { Comfortable = 24, Compact = 20 },
     }));

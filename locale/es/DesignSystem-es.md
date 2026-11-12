@@ -126,9 +126,9 @@ Los controles de formulario tienen un slot por familia, leído en el mismo orden
 | Slot | Estiliza |
 |---|---|
 | `IconButton` | IconButton: la escala del glifo, la forma, el contorno, y el relleno y el tinte de los tipos discretos |
-| `Input` | TextInput, SearchField, Select, TimePicker: márgenes, el borde en reposo y con foco, las esquinas, los rellenos, el tipo de la etiqueta y de la ayuda, y el panel de un selector |
+| `Input` | TextInput, SearchField, Select, TimePicker: márgenes, el borde en reposo y con foco, las esquinas, los rellenos, el tipo de la etiqueta y de la ayuda, y el panel de un selector y sus filas |
 | `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: la caja, el punto, el carril y el botón del switch, el carril y el pulgar del slider |
-| `Segmented` | SegmentedControl, Stepper: el borde interior, el carril y el segmento elegido, el borde y los glifos del stepper |
+| `Segmented` | SegmentedControl, Stepper: el borde interior, el carril y su contorno, el segmento elegido, el borde y los glifos del stepper |
 | `Chip` | Chip: margen, etiqueta, esquina, relleno y el borde cuando está elegido |
 
 Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityPair`, con un
@@ -138,7 +138,7 @@ control eligió.
 
 ```csharp
 ui.UseTheme(PhotonTheme.Instance.With(
-    selectionControls: PhotonTheme.Instance.SelectionControls! with
+    selectionControls: new SelectionControlsTheme
     {
         Box = new DensityPair { Comfortable = 24, Compact = 20 },
     }));

@@ -82,6 +82,71 @@ Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos,
 
 **Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
+### Slots del tema
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+Lo que hace que un control se vea como sí mismo lo dice el tema, mediante slots: un record por
+familia de componentes, cada miembro opcional. `Controls` es la escalera que lee todo control con
+tamaño (altura, padding horizontal y tamaño de la etiqueta por tamaño y densidad, y el espacio, el
+icono y el radio por tamaño), y `Button` guarda la escalera del propio botón y lo que antes escribía
+como constantes (su ancho mínimo, el peso y el espaciado de su etiqueta, el ancho y el color del contorno, el
+padding de un enlace, y el
+relleno de las variantes outline y ghost bajo el puntero o al pulsar).
+
+Un control toma cada valor del slot de su familia, luego del `Controls` del tema y luego de su propio
+valor por defecto, en la densidad del destino. Así, un tema que cambia la altura de un control
+mediano cambia todos los controles medianos a la vez:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: new ControlsTheme
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Un peldaño que se omite conserva el del sistema de diseño: `With` superpone cada slot que recibe al
+del propio tema, miembro a miembro, así que nombrar un valor conserva todos los demás que fijó el
+sistema de diseño, las escaleras anidadas incluidas. Reenvía todos los demás miembros del tema, sus valores por defecto incluidos, mientras que un tema
+envuelto a mano reenvía solo los miembros que declara. Los slots llegan al navegador con el resto del
+tema, así que una página los conserva tras hidratarse. PhotonTheme los llena con los tamaños del
+propio sistema de diseño, y el Button de MaterialTheme es el botón común de Material 3.
+
+#### Los slots de los controles de formulario
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Los controles de formulario tienen un slot por familia, leído en el mismo orden:
+
+| Slot | Estiliza |
+|---|---|
+| `IconButton` | IconButton: la escala del glifo, la forma, el contorno, y el relleno y el tinte de los tipos discretos |
+| `Input` | TextInput, SearchField, Select, TimePicker: márgenes, el borde en reposo y con foco, las esquinas, los rellenos, el tipo de la etiqueta y de la ayuda, y el panel de un selector y sus filas |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: la caja, el punto, el carril y el botón del switch, el carril y el pulgar del slider |
+| `Segmented` | SegmentedControl, Stepper: el borde interior, el carril y su contorno, el segmento elegido, el borde y los glifos del stepper |
+| `Chip` | Chip: margen, etiqueta, esquina, relleno, el contorno de un chip de filtro sin elegir y el borde cuando está elegido |
+
+Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityPair`, con un
+lado cómodo y uno compacto. El tamaño de un glifo se queda en los tamaños de icono 16, 20, 24 y 32. Un
+color que el control toma de su variante sigue siendo de la variante; el slot guarda los que el propio
+control eligió.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme llena los cinco con las especificaciones de componente de Material 3: un campo de texto
+de 56dp, un checkbox de 18dp, un switch de 52 por 32 y un chip de 32dp con esquina pequeña.
+
 ## El documento es del tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

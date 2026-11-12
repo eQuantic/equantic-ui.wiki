@@ -83,6 +83,72 @@ Eine Schnittstelle (Farben als helle/dunkle `ColorToken`-Paare, Typrollen, Forms
 
 **Hell/dunkel zur Laufzeit umzuschalten ist ein DIENST**: `IThemeController` (`Mode` + `Apply`) wird wie jede Fähigkeit über einen Konstruktor genommen, und die Komponente erfährt niemals, welches Ziel geantwortet hat. Der native Runner übermalt das Fenster gegen die andere Palette, der Browser kippt eine einzige `color-scheme`-Deklaration (die ganze Web-Palette ist als `light-dark()`-Paare geschrieben, der Tausch kostet also kein Neurendern). `ITextClipboard` wird auf dieselbe Weise für den eigenen Kopieren-Button einer Seite angeboten. Zwei Implementierungen werden ausgeliefert: **PhotonTheme** (die Vorgabe) und **MaterialTheme** (echtes Material 3: Grundlinie `MaterialTheme.Instance` oder dynamische Farbe `FromSeed(color)` über eine CAM16/HCT-Portierung, die gegen Googles Werte validiert ist). Die Form wird vom Theme getrieben; derselbe Komponentenbaum trägt mit einer Zeile eine andere Marke.
 
+### Theme-Slots
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+Was ein Control aussehen lässt wie es selbst, sagt das Theme, über Slots: ein Record je
+Komponentenfamilie, jedes Mitglied optional. `Controls` ist die Leiter, die jedes Control mit Größe
+liest (Höhe, horizontales Padding und Beschriftungsgröße je Größe und Dichte, dazu Abstand, Icon und
+Radius je Größe), und `Button` hält die eigene Leiter des Buttons und das, was er als Konstanten
+schrieb (seine Mindestbreite, Gewicht und Laufweite der Beschriftung, Breite und Farbe der Kontur, das
+Padding eines Links und die
+Füllung der Varianten Outline und Ghost unter dem Zeiger oder beim Drücken).
+
+Ein Control nimmt jeden Wert aus dem Slot seiner Familie, dann aus dem `Controls` des Themes, dann
+aus seinem eigenen Standard, bei der Dichte des Ziels. Ein Theme, das die Höhe eines mittleren
+Controls ändert, ändert also alle mittleren Controls zugleich:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: new ControlsTheme
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Eine ausgelassene Sprosse behält die des Designsystems: `With` legt jeden Slot, den es bekommt, Mitglied
+für Mitglied über den des Themes, sodass ein genannter Wert alle anderen behält, die das Designsystem
+gesetzt hat, verschachtelte Leitern eingeschlossen. Es reicht jedes andere Mitglied des Themes weiter, die Standards eingeschlossen, während ein von Hand
+umhülltes Theme nur die Mitglieder weiterreicht, die es deklariert. Die Slots erreichen den Browser
+mit dem Rest des Themes, sodass eine Seite sie nach der Hydratation behält. PhotonTheme füllt sie mit
+den Größen des Designsystems selbst, und der Button von MaterialTheme ist der Standardbutton von
+Material 3.
+
+#### Die Slots der Formularelemente
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfolge:
+
+| Slot | Gestaltet |
+|---|---|
+| `IconButton` | IconButton: die Glyphenstufen, die Form, die Kontur, und Füllung und Tönung der ruhigen Arten |
+| `Input` | TextInput, SearchField, Select, TimePicker: Abstände, der Rahmen in Ruhe und im Fokus, die Ecken, die Füllungen, die Schrift von Beschriftung und Hilfe, und das Panel einer Auswahl und seine Zeilen |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: das Kästchen, der Punkt, Schiene und Knopf des Switch, Schiene und Griff des Slider |
+| `Segmented` | SegmentedControl, Stepper: der innere Rand, die Schiene und ihr Umriss, das gewählte Segment, Rahmen und Glyphen des Stepper |
+| `Chip` | Chip: Abstand, Beschriftung, Ecke, Füllung, der Umriss eines nicht gewählten Filter-Chips und der Rahmen, wenn er gewählt ist |
+
+Ein Auswahlelement ändert sich nur mit der Dichte, darum sind seine Größen ein `DensityPair` mit einer
+komfortablen und einer kompakten Seite. Die Größe einer Glyphe bleibt bei den Symbolgrößen 16, 20, 24
+und 32. Eine Farbe, die das Element von seiner Variante nimmt, bleibt die der Variante; der Slot hält
+die, die das Element selbst gewählt hat.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme füllt die fünf aus den Komponentenspezifikationen von Material 3: ein Textfeld mit 56dp,
+eine Checkbox mit 18dp, ein Switch mit 52 mal 32 und ein Chip mit 32dp und kleiner Ecke.
+
 ## Das Dokument gehört dem Theme
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

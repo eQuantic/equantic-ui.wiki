@@ -20,6 +20,17 @@ a whole subtree reads is placed over it once, as an `InheritedComponent`, and re
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
 density, where it used to build every component.
 
+### A code surface's model says what a reader hears it hold
+
+```csharp
+public TextReading Reading => new(text, anchor, focus);   // a new member of ICodeSurfaceModel
+```
+
+A screen reader now hears a code surface as one field holding its text, on the web and on Photon, rather
+than an empty field beside the lines it draws. The text comes from the model, so `ICodeSurfaceModel` has a
+member more: an app that implements the interface itself (the SDK's code editor and spreadsheet already do)
+answers the text a reader hears and the selection in it, in UTF-16 code units of that text.
+
 ### `UseGtm` waits for consent
 
 ```csharp
@@ -64,6 +75,20 @@ are gone, with `RenderContext.LinkPolicy` and `RenderContext.ResolveDestination`
 as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChannels.BridgeWith` around
 an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
 answered, `RenderChannels.ResolveDestination` answers.
+
+### A value held as `object` keeps its type
+
+```csharp
+object o = Tone.Warm;   // a box carrying Tone, where it was the string "warm"
+object f = 0.1f;        // a box carrying float, where it was the number 0.10000000149011612
+```
+
+Not a compile error. TypeScript written by hand that reads a `List<object>`, a `Dictionary<string, object>`
+or any value typed `object` meets a box for an enum member and a float: `typeof x` is `'object'`, the
+value is `x.value`, and `String(x)` is .NET's text (`Warm`, `0.1`). JSON is unchanged, so what crosses
+the wire reads as before. A value that arrives from the server into `object` is the plain value, and an
+unboxing cast to an enum refuses a string, as .NET does: unbox it where its type is known, or type the
+member as the enum.
 
 ---
 

@@ -332,7 +332,7 @@ cuando cambia. Un `StatefulComponent` oye el cambio en `OnDependenciesChanged()`
 - En la web y en el servidor un componente los lee de la misma manera, también en el navegador, y una
   navegación que mantiene el tipo de página construye lo que leyó la ruta (`context.Route`) y nada más.
   Un correo se construye sin árbol, y sus búsquedas responden null.
-- `Theme(value, child)` entrega otro tema a su subárbol: un componente debajo de él lee ese tema en
+- `new Theme(value, child)` entrega otro tema a su subárbol: un componente debajo de él lee ese tema en
   `context.Theme`, un componente a su lado lee el de la app, y un tema nuevo construye lo que lo leyó.
   Un color que un destino elige por sí mismo para un nodo (el texto de un campo, un cursor, la sombra de
   una elevación) sigue el tema de la app.

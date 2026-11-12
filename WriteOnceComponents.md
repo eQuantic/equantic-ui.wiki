@@ -323,7 +323,7 @@ changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, be
 - On the web and the server a component reads them the same way, the browser included, and a
   navigation that keeps the page type builds what read the route (`context.Route`) and nothing else.
   An email builds with no tree, and its lookups answer null.
-- `Theme(value, child)` hands its subtree another theme: a component below it reads that one from
+- `new Theme(value, child)` hands its subtree another theme: a component below it reads that one from
   `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. A colour
   a target picks for a node by itself (a field's text, a caret, an elevation's shadow) still follows
   the app's theme.

@@ -360,7 +360,7 @@ construir.
 - Na web e no servidor um componente os lê do mesmo jeito, no navegador também, e uma navegação que
   mantém o tipo de página constrói o que leu a rota (`context.Route`) e nada mais. Um e-mail é
   construído sem árvore, e suas buscas respondem null.
-- `Theme(value, child)` entrega outro tema à sua subárvore: um componente abaixo dele lê esse tema em
+- `new Theme(value, child)` entrega outro tema à sua subárvore: um componente abaixo dele lê esse tema em
   `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. Uma cor que
   um alvo escolhe sozinho para um nó (o texto de um campo, um cursor, a sombra de uma elevação) ainda
   segue o tema do app.

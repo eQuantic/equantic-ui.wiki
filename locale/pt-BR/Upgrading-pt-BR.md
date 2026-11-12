@@ -20,7 +20,7 @@ app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre
 `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
 Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes. Na
 web e no servidor também, uma navegação que mantém o tipo de página constrói o que leu a rota, e um
-componente abaixo de `Theme(value, child)` lê esse tema.
+componente abaixo de `new Theme(value, child)` lê esse tema.
 
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 

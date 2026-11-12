@@ -338,7 +338,7 @@ et ne construit pas de nouveau quand elle change. Un `StatefulComponent` entend 
 - Sur le web et le serveur un composant les lit de la même manière, dans le navigateur aussi, et une
   navigation qui garde le type de page construit ce qui a lu la route (`context.Route`) et rien d'autre.
   Un e-mail est construit sans arbre, et ses recherches répondent null.
-- `Theme(value, child)` donne un autre thème à son sous-arbre : un composant en dessous lit ce thème dans
+- `new Theme(value, child)` donne un autre thème à son sous-arbre : un composant en dessous lit ce thème dans
   `context.Theme`, un composant à côté lit celui de l'app, et un nouveau thème construit ce qui l'a lu.
   Une couleur qu'une cible choisit d'elle-même pour un nœud (le texte d'un champ, un curseur, l'ombre
   d'une élévation) suit toujours le thème de l'app.

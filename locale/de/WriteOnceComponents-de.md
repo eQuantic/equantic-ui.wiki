@@ -338,7 +338,7 @@ und baut nicht erneut, wenn er sich ändert. Eine `StatefulComponent` hört die 
 - Im Web und auf dem Server liest eine Komponente sie auf dieselbe Weise, auch im Browser, und eine
   Navigation, die den Seitentyp behält, baut, was die Route gelesen hat (`context.Route`), und nichts
   sonst. Eine E-Mail wird ohne Baum gebaut, und ihre Suchen antworten null.
-- `Theme(value, child)` gibt seinem Teilbaum ein anderes Theme: eine Komponente darunter liest es aus
+- `new Theme(value, child)` gibt seinem Teilbaum ein anderes Theme: eine Komponente darunter liest es aus
   `context.Theme`, eine Komponente daneben liest das der App, und ein neues Theme baut, was es gelesen
   hat. Eine Farbe, die ein Ziel selbst für einen Knoten wählt (der Text eines Felds, ein Cursor, der
   Schatten einer Erhebung), folgt weiterhin dem Theme der App.

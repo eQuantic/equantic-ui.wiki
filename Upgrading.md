@@ -19,7 +19,7 @@ whether the upgrade was worth taking.
 a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
 density, where it used to build every component. On the web and the server too, a navigation that keeps the
-page type builds what read the route, and a component below `Theme(value, child)` reads that theme.
+page type builds what read the route, and a component below `new Theme(value, child)` reads that theme.
 
 ### A code surface's model says what a reader hears it hold
 

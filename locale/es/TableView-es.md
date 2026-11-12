@@ -137,6 +137,10 @@ cuántas filas y columnas tiene la cuadrícula entera, así que un lector sabe d
 filas de las que se construyeron cuarenta. En una cuadrícula, `selected` dice qué celdas están en la
 selección y `current` en cuál actúa la próxima tecla.
 
+Un grupo también se lee fila por fila, y en una fila columna por columna, en la web como en Photon,
+sea cual sea la banda que dibuja la celda: una fila y una columna fijadas nunca se leen banda por
+banda.
+
 ```csharp
 var table = TableView(rows, columns, Cell,
     pinnedRows: 1,

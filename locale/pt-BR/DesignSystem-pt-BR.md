@@ -183,7 +183,7 @@ todos os controles médios de uma vez:
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
-    controls: PhotonTheme.Instance.Controls! with
+    controls: new ControlsTheme
     {
         Height = new DensityLadder
         {
@@ -193,8 +193,9 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
     })));
 ```
 
-Um degrau deixado de fora fica com o do design system. `With` troca os slots que recebe e repassa
-todos os outros membros do tema, os padrões incluídos, enquanto um tema embrulhado à mão repassa só
+Um degrau deixado de fora fica com o do design system: `With` sobrepõe cada slot que recebe ao do
+próprio tema, membro a membro, então nomear um valor mantém todos os outros que o design system
+definiu, as escadas aninhadas incluídas. Ele repassa todos os outros membros do tema, os padrões incluídos, enquanto um tema embrulhado à mão repassa só
 os membros que declara. Os slots chegam ao navegador com o resto do tema, então uma página os mantém
 depois de hidratar. O PhotonTheme os preenche com os tamanhos do próprio design system, e o Button do
 MaterialTheme é o botão comum do Material 3.

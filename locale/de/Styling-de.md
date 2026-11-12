@@ -149,10 +149,11 @@ klein, oder legen Sie den Hover auf eine Box, die sich nicht bewegt.
 
 *Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="public StyleDiff? Pressed" src="src/eQuantic.UI.Primitives" -->
 
-Ein Hover ist der eigene Zustand der Box: Der Zeiger ist über ihr. Ein Druck und ein Tastaturfokus
-geschehen einem CONTROL, dem `Pressable`, also gelten `Pressed` und `Focus` für jede Box innerhalb
-des Controls, bis zu einem darin verschachtelten Control, während es gedrückt oder fokussiert ist: die Fläche und alles darin, was sagt, wie es
-dann aussieht.
+Ein Hover, ein Druck und ein Tastaturfokus geschehen einem CONTROL, dem `Pressable`, also gelten `Hover`,
+`Pressed` und `Focus` für jede Box innerhalb des Controls, bis zu einem darin verschachtelten Control,
+während es gehovert, gedrückt oder fokussiert ist: die Fläche und alles darin, was sagt, wie es dann
+aussieht, wie ein Pfeil, der sich bewegt, während der Button gehovert ist und der Zeiger auf seiner
+Beschriftung liegt. Eine Box außerhalb jedes Controls hovert selbst.
 
 ```csharp
 Pressable(Box(new BoxStyle
@@ -180,6 +181,8 @@ Zielen. Die Regeln:
   `Simulated`-Bild der Zeile zeigt nur die Zeile. Bis zu diesem Release zeigten sich `Pressed` und
   `Focus` des inneren Controls, während das äußere gedrückt oder fokussiert war, auf beiden Zielen,
   und im Web wurde das äußere Control mit dem inneren gedrückt.
+- In einem Control ist der Hover der des Controls. Bis zu diesem Release galt ein `Hover` dort nur, wenn
+  der Zeiger auf genau dieser Box lag. Eine Box in einem deaktivierten Control hovert weiterhin selbst.
 - Ein Control, dessen Boxen keine gedrückte Füllung deklarieren, behält seine eigene Füllung,
   während es gedrückt ist. Im Web wurde es durchsichtig.
 - Eine Transition, die die Fläche deklariert, ist ihre eigene: Das Einblenden der gedrückten Füllung
@@ -195,6 +198,35 @@ beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also
 `Focus` hat in dieser Version seine Bedeutung geändert, vom eigenen `:focus-visible` der Box, das eine
 Box nie hat, zum Fokus ihres Controls: Ein früher geschriebenes `Focus` galt nirgends im Web und
 nirgends auf Photon, und gilt nun.
+
+### Eine Farbe, die der Text darin erbt
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ColorToken? Foreground" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Foreground` ist die Farbe, die Text, Icons, Vektoren und Spinner in einer Box annehmen, wenn sie keine
+eigene nennen, Flutters `DefaultTextStyle` und `IconTheme`. Der Diff eines Zustands kann sie ändern, also
+werden eine Beschriftung und ihr Pfeil zusammen heller:
+
+```csharp
+Pressable(Box(new BoxStyle
+{
+    Background = theme.Surface,
+    Foreground = theme.TextSecondary,
+    Hover = new StyleDiff { Foreground = theme.TextPrimary },
+}, Row(gap: Space.S2, children: [
+    Text("Read the docs", TypeRole.Label),
+    Icon(Icons.ChevronRight, 16),
+])), onPressed: open)
+```
+
+Es entscheidet die nächste Box darüber, die eine angibt, und ohne eine ist der Text das `TextPrimary` des
+Themes, wie bisher. Eine `Color`, die der Text oder das Icon nennt, ist seine eigene und bleibt. Im Web
+schreibt ein Text ohne Farbe keine und erbt sie, wie es ein Icon schon tat.
+
+`Transform2D.FractionalTranslate(x, y)` verschiebt eine Box um Bruchteile ihrer eigenen Größe, Flutters
+`FractionalTranslation`: `-1.3` sind 130 % ihrer Breite nach links, wie breit sie auch ist, also kann ein
+Streifen außerhalb des Buttons beginnen, den er beim Hover überquert. Es addiert sich zur Verschiebung in
+Einheiten.
 
 ### Ein Header, unter dem der Inhalt scrollt
 

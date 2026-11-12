@@ -208,8 +208,7 @@ et une valeur d'un autre type lève l'InvalidCastException de .NET ; un char con
 texte d'un seul caractère, puisqu'une valeur boxée ne porte pas son type
 ([#552](https://github.com/eQuantic/equantic-ui/issues/552)) (*Depuis 0.2.0-preview.62*, là où chaque
 lecteur lisait les formes invariantes, un fournisseur faisait échouer la page et `Convert.ToDateTime` renvoyait le
-texte). Le nom d'un mois, une date de deux nombres, une heure sans date et les calendriers autres que le
-grégorien ne sont pas encore lus ([#807](https://github.com/eQuantic/equantic-ui/issues/807)). Un
+texte). Le nom d'un mois se lit dans la langue de la culture et en anglais, sans égard à la casse, avec le jour et l'année dans l'ordre que donnent les modèles de la culture, le nom d'un jour devant une date doit être le sien, et deux nombres sont un mois et un jour de cette année ; une heure seule est celle d'aujourd'hui, `GMT` est un fuseau, et de simples espaces peuvent séparer les nombres d'une date (*Depuis 0.2.0-preview.68*). Une date dans un calendrier autre que le grégorien est lue comme grégorienne ([#1191](https://github.com/eQuantic/equantic-ui/issues/1191)). Un
 constructeur qui prend un `Calendar` fait échouer le build (EQ1004), puisque le navigateur n'a aucun des calendriers
 de .NET, y compris celui de `DateOnly` (*Depuis 0.2.0-preview.62*, là où il abandonnait le calendrier).
 Chaque membre des cinq répond comme celui de .NET là où son jumeau le porte, et casse la compilation

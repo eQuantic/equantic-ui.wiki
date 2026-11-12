@@ -54,7 +54,7 @@ vez:
 | `CodeHistory` | Deshacer y rehacer: un paso son las ediciones que hizo un comando, y una tirada de tecleo se fusiona en uno. |
 | `CodeEditorController` | Todo comando de edición, sobre un documento y una selección: el editor menos los píxeles. |
 | `CodeLineCells` | Dónde aterriza una línea en la rejilla: la celda en la que empieza cada elemento de texto, y el ancho de la línea en celdas. |
-| `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar). En Primitives, al lado de `CodeSurface`. |
+| `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar, y lo que un lector de pantalla oye que contiene, `Reading`). En Primitives, al lado de `CodeSurface`. |
 
 ---
 

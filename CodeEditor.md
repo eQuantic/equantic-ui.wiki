@@ -51,7 +51,7 @@ those numbers. Four rules keep them agreeing, each of them a bug that shipped on
 | `CodeHistory` | Undo/redo: a step is the edits one command made, and a run of typing coalesces into one. |
 | `CodeEditorController` | Every editing command, on a document and a selection: the editor minus the pixels. |
 | `CodeLineCells` | Where one line lands on the grid: the cell each text element begins at, and the line's width in cells. |
-| `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint). In Primitives, beside `CodeSurface`. |
+| `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint, and what a screen reader hears it hold, `Reading`). In Primitives, beside `CodeSurface`. |
 
 ---
 

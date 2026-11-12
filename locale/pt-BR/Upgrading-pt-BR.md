@@ -21,6 +21,17 @@ app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre
 Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes. Um Paste que o app liga a uma tecla própria num
 `CodeEditor` cola na web.
 
+### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
+
+```csharp
+public TextReading Reading => new(text, anchor, focus);   // um membro novo de ICodeSurfaceModel
+```
+
+Um leitor de tela agora ouve uma superfície de código como um campo com o seu texto, na web e no Photon, e
+não um campo vazio ao lado das linhas que ela desenha. O texto vem do modelo, então o `ICodeSurfaceModel` tem
+um membro a mais: um app que implementa a interface por conta própria (o editor de código e a planilha do SDK
+já implementam) responde o texto que um leitor ouve e a seleção dentro dele, em unidades UTF-16 desse texto.
+
 ### O `UseGtm` espera o consentimento
 
 ```csharp

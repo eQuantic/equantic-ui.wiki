@@ -210,6 +210,8 @@ Bound from `EQuantic:ServerEvents` in `appsettings.json`, or set with `Configure
 | `MaxTopicsPerConnection` | `64` | The topics one page may hold at once |
 | `MaxPayloadBytes` | `65536` | The size of one payload, checked where it is published |
 | `MaxQueuedEventsPerConnection` | `256` | The events waiting for a page that reads slowly; past it the connection closes, and the page connects again |
+| `MaxConnections` | `10000` | The streams one instance holds at once; one more is answered 503 and the page tries again |
+| `MaxConnectionLifetime` | `00:30:00` | How long a stream lives; the page connects again and binds its topics again, each authorized as it stands then |
 
 ```json
 {
@@ -223,6 +225,12 @@ Bound from `EQuantic:ServerEvents` in `appsettings.json`, or set with `Configure
 
 A value the connections cannot run with, a heartbeat of zero or less or a limit below one, stops the
 app from starting, and the error names the key and the value it was given.
+
+A stream, a bind and a release are taken only from the app's own pages and the origins it allows in
+`EQuantic:ServerActions:AllowedOrigins`, the rule the Server Actions and the uploads apply. A cap per
+client is the app's to set, with ASP.NET Core's rate limiter: `ConfigureEndpoints(…)` on the builder
+attaches `RequireRateLimiting`, `RequireCors` or any other convention to the three endpoints. What a
+backplane delivers is written to a page only when it is an event the publisher could have sent.
 
 ## On the wire
 

@@ -77,6 +77,20 @@ Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `
 com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
 leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
 
+### Um valor guardado como `object` mantém o seu tipo
+
+```csharp
+object o = Tone.Warm;   // uma caixa que leva Tone, onde era a string "warm"
+object f = 0.1f;        // uma caixa que leva float, onde era o número 0.10000000149011612
+```
+
+Não é erro de compilação. Código TypeScript escrito à mão que lê uma `List<object>`, um
+`Dictionary<string, object>` ou qualquer valor tipado como `object` encontra uma caixa para um membro de
+enum e para um float: `typeof x` é `'object'`, o valor é `x.value`, e `String(x)` é o texto do .NET
+(`Warm`, `0.1`). O JSON não mudou, então o que atravessa a rede é lido como antes. Um valor que chega do
+servidor num `object` é o valor simples, e um cast de desencaixotamento para um enum recusa uma string,
+como o .NET: desencaixote-o onde o seu tipo é conhecido, ou declare o membro com o tipo do enum.
+
 ---
 
 ## Para 0.2.0-preview.68

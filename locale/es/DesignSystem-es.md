@@ -117,6 +117,40 @@ envuelto a mano reenvía solo los miembros que declara. Los slots llegan al nave
 tema, así que una página los conserva tras hidratarse. PhotonTheme los llena con los tamaños del
 propio sistema de diseño, y el Button de MaterialTheme es el botón común de Material 3.
 
+#### Los slots de los controles de formulario
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Los controles de formulario tienen un slot por familia, leído en el mismo orden:
+
+| Slot | Estiliza |
+|---|---|
+| `IconButton` | IconButton: la escala del glifo, la forma, el contorno, y el relleno y el tinte de los tipos discretos |
+| `Input` | TextInput, SearchField, Select, TimePicker: márgenes, el borde en reposo y con foco, las esquinas, los rellenos, el tipo de la etiqueta y de la ayuda, y el panel de un selector y sus filas |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: la caja, el punto, el carril y el botón del switch, el carril y el pulgar del slider |
+| `Segmented` | SegmentedControl, Stepper: el borde interior, el carril y su contorno, el segmento elegido, el borde y los glifos del stepper |
+| `Chip` | Chip: margen, etiqueta, esquina, relleno, el contorno de un chip de filtro sin elegir y el borde cuando está elegido |
+
+Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityPair`, con un
+lado cómodo y uno compacto. El tamaño de un glifo se queda en los tamaños de icono 16, 20, 24 y 32. Un
+color que el control toma de su variante sigue siendo de la variante; el slot guarda los que el propio
+control eligió.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme llena los cinco con las especificaciones de componente de Material 3: un campo de texto
+de 56dp, un checkbox de 18dp, un switch de 52 por 32 y un chip de 32dp con esquina pequeña.
+
+#### Los slots de las superficies
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
 Las superficies, los menús, los avisos, el progreso y las tarjetas tienen slots propios: `Modal` (el
 Dialog, el BottomSheet y el Drawer), `Menu` (el Popover, el Menu y el Tooltip), `Notice` (el Toast, el
 Banner y la tarjeta de consentimiento de cookies), `Progress` (el ProgressBar, PullToRefresh y el
@@ -124,6 +158,9 @@ Skeleton) y `Card`. Cada uno guarda lo que sus componentes escribían como const
 los márgenes de un diálogo, elevaciones, formas y colores, mientras que lo que es comportamiento (el
 umbral de un tirón, una duración) sigue siendo del componente. PhotonTheme los llena con los tamaños que
 sus componentes siempre tuvieron, y MaterialTheme con las especificaciones de componentes de Material 3.
+
+Un color que ya da uno de los roles del tema, como el texto de un tooltip o de un toast, queda nulo en los
+dos temas, así que un tema que cambia el color del rol cambia también el del componente.
 
 ```csharp
 ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));

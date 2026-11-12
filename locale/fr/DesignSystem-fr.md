@@ -108,6 +108,41 @@ par niveau. Sur le web, les variables de couleur du thème sont déclarées à n
 `@media (prefers-contrast: more)`, si bien que chaque classe atomique suit sans classe à elle.
 Photon résout chaque token avec le niveau au moment de peindre.
 
+### Slots du thème
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+Ce qui donne à un contrôle son allure, c'est au thème de le dire, par des slots : un record par
+famille de composants, chaque membre facultatif. `Controls` est l'échelle que lit tout contrôle à
+taille (hauteur, marge horizontale et taille du libellé par taille et densité, et l'espacement,
+l'icône et le rayon par taille), et `Button` porte l'échelle propre au bouton et ce qu'il écrivait
+en constantes (sa largeur minimale, la graisse et l'approche de son libellé, la largeur et la couleur du contour,
+la marge d'un lien, et le
+remplissage des variantes outline et ghost sous le pointeur ou à l'appui).
+
+Un contrôle prend chaque valeur du slot de sa famille, puis du `Controls` du thème, puis de sa propre
+valeur par défaut, à la densité de la cible. Ainsi un thème qui change la hauteur d'un contrôle moyen
+change tous les contrôles moyens d'un coup :
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: new ControlsTheme
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Un échelon omis garde celui du design system : `With` superpose chaque slot qu'il reçoit à celui du
+thème, membre par membre, si bien que nommer une valeur garde toutes les autres que le design system
+a fixées, échelles imbriquées comprises. Il transmet tous les autres membres du thème, ses valeurs par défaut comprises, là où un thème enveloppé à la
+main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateur avec le reste du
+thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
+design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
+
 ## Le document est au thème
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

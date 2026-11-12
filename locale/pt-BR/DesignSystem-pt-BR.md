@@ -166,6 +166,40 @@ baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port C
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
 
+### Slots do tema
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+O que faz um controle parecer ele mesmo é o tema que diz, por slots: um record por família de
+componentes, todo membro opcional. `Controls` é a escada que todo controle com tamanho lê (altura,
+padding horizontal e tamanho do rótulo por tamanho e densidade, e o espaço, o ícone e o raio por
+tamanho), e `Button` guarda a escada do próprio botão e o que ele escrevia como constantes (a largura
+mínima, o peso e o espaçamento do rótulo, a largura e a cor do contorno, o padding de um link, e o
+preenchimento das variantes outline e ghost sob o ponteiro ou ao pressionar).
+
+Um controle pega cada valor do slot da sua família, depois do `Controls` do tema, depois do seu
+próprio padrão, na densidade do alvo. Então um tema que muda a altura de um controle médio muda
+todos os controles médios de uma vez:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: new ControlsTheme
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Um degrau deixado de fora fica com o do design system: `With` sobrepõe cada slot que recebe ao do
+próprio tema, membro a membro, então nomear um valor mantém todos os outros que o design system
+definiu, as escadas aninhadas incluídas. Ele repassa todos os outros membros do tema, os padrões incluídos, enquanto um tema embrulhado à mão repassa só
+os membros que declara. Os slots chegam ao navegador com o resto do tema, então uma página os mantém
+depois de hidratar. O PhotonTheme os preenche com os tamanhos do próprio design system, e o Button do
+MaterialTheme é o botão comum do Material 3.
+
 ## O documento é do tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

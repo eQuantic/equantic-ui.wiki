@@ -281,8 +281,10 @@ Dialog schließt das Escape der Suchleiste die Leiste, und das nächste Escape s
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
 `TextInput` gibt sein Label an die Eingabe als zugänglichen Namen weiter, seinen Hilfe- oder
-Fehlertext als zugängliche *Beschreibung* (über `aria-describedby` verknüpft, höflich angekündigt,
-wenn sie auf einen Fehler umschlägt), und die Fehlerhaftigkeit als `aria-invalid`. Was ein
+Fehlertext als zugängliche *Beschreibung* (über `aria-describedby` verknüpft), und die
+Fehlerhaftigkeit als `aria-invalid`. Die Textzeile unter dem Feld ist auf jedem Ziel eine
+Live-Region, vom ersten Frame an da, also wird eine Meldung, die darin erscheint, einmal
+angekündigt, und wer die Seite mit einem Screenreader durchgeht, trifft sie einmal. Was ein
 Screenreader hört, ist genau die Zeichenkette, die die sehende Person liest. `SearchField` und die
 Suchleiste des Code-Editors erheben ihren Platzhalter zu einem echten Namen: Ein Platzhalter
 verschwindet unter dem Text, er tritt also nie an die Stelle eines Namens.
@@ -373,11 +375,13 @@ jenem, der zur Route passt.
 
 Tastaturfokus enthüllt einen `Tooltip` genau wie Hover (`:has(:focus-visible)`, focus-visible und
 nicht focus-within, weil ein Tooltip, der bei jedem Mausklick aufspringt, im Weg ist), die Pille ist
-eine echte `role="tooltip"`, auf die der Auslöser mit `aria-describedby` zeigt (ein Screenreader hört
-den Hinweis nach dem Namen des Controls, ohne dass etwas enthüllt wird), und Escape verbirgt einen
-enthüllten Tooltip, OHNE Zeiger oder Fokus zu bewegen, und das ist die Verwerfbarkeitsklausel von
-WCAG 1.4.13. Den Auslöser zu verlassen hebt die Unterdrückung auf, der nächste Besuch enthüllt also
-wieder: Esc ist ein "nicht jetzt", nie ein "nie wieder".
+eine echte `role="tooltip"`, auf die der Auslöser mit `aria-describedby` zeigt (ein Screenreader
+hört den Hinweis nach dem Namen des Controls, ohne dass etwas enthüllt wird), und Escape verbirgt
+einen enthüllten Tooltip, OHNE Zeiger oder Fokus zu bewegen, und das ist die Verwerfbarkeitsklausel
+von WCAG 1.4.13. Den Auslöser zu verlassen hebt die Unterdrückung auf, der nächste Besuch enthüllt
+also wieder: Esc ist ein "nicht jetzt", nie ein "nie wieder". Im Ruhezustand ist die Pille vor dem
+Screenreader so verborgen wie vor dem Auge, auf jedem Ziel, sodass beim Durchgehen der Seite nie
+eine eigene Zeile für sie kommt.
 
 ### Ein Auslöser sagt, ob er offen ist
 

@@ -761,6 +761,33 @@ Build nicht sehen kann, was ein Wert ist.
 Vor 0.2.0-preview.60 ging ein solcher Dienst ganz in das HTML einer Seite, die vorlud, und die Seite
 einer, die es nicht tat, trug nichts davon, also zeichnete der Browser den anderen Zweig.
 
+#### Ein Service, den eine Komponente über ein Interface erhält
+
+Eine Komponente, die einen eigenen Service der App über ihren Konstruktor als Interface erhält, bekommt
+ihn auf jedem Ziel aus einer Registrierung in `Program.cs`:
+
+```csharp
+// Program.cs
+builder.Services.AddSingleton<IWalletLedger, WalletLedger>();
+
+// The component
+public sealed class WalletApp(IWalletLedger ledger) : StatefulComponent { … }
+```
+
+Der Server und Photon lösen ihn aus dem Container auf. Der Build schreibt dieselbe Registrierung in den
+Browser: Wo immer Browser-Code `IWalletLedger` auflöst, baut er `WalletLedger` so, wie der Container es
+tut, über seinen breitesten öffentlichen Konstruktor, jeden Service, den er erhält, auf dieselbe Weise
+aufgelöst, und hält für ein Singleton eine Instanz (ein Scoped-Service lebt genauso lange, da eine
+Browser-Sitzung ein Scope ist). So gelangt `WalletLedger` in den Browser wie jeder Typ, den eine Seite
+erreicht, und eine Klasse, die der Browser nicht ausführen kann, lässt den Build an der Client-Grenze
+scheitern, nie bei der Hydration. Eine Registrierung gelangt nur dorthin, wo der Browser ihren Service
+auflöst, sodass ein Service, den nur der Server nutzt, nie für den Browser kompiliert wird.
+
+Der Build lehnt mit `EQ2116` eine Komponente ab, die ohne einen Service nicht arbeiten kann, den der
+Browser nicht bauen kann: einen, den `Program.cs` nicht registriert, nur als Factory oder Instanz
+registriert oder mehr als einmal registriert. Deklarieren Sie den Parameter als `IWalletLedger?`, wenn die
+Komponente ohne ihn arbeiten kann.
+
 ### …und bei einer Client-NAVIGATION
 
 *Seit **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->

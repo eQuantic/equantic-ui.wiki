@@ -132,6 +132,14 @@ Browser dort die Kultur der Seite, wie .NET die aktuelle liest.
 |---|---|---|
 | `EQ2115` | Ein Inline-Handler des Escape Hatch in einer App, die die Content-Security-Policy eingeschaltet hat: `HtmlElement.OnClientClick` oder `OnLoad`, oder ein Schlüssel von `DynamicElement.CustomAttributes`, der mit `on` beginnt. Sie schreiben JavaScript als Text in ein `onclick` oder ein `onload`, und eine strikte Policy lehnt im Browser jeden Inline-Handler ab, wo auch immer das Markup geschrieben wurde. Gelesen in jeder Quelle des Builds, die Projekte, die die App referenziert, eingeschlossen. | Behandeln Sie das Ereignis in C#: ein `OnClick` oder ein Eintrag von `CustomEvents`, den die Runtime als Listener anhängt. |
 
+## EQ2116: ein eigener Service der App im Browser
+
+Eine Komponente, die einen eigenen Service der App über ihren Konstruktor erhält, bekommt ihn im Browser aus der Registrierung der App in `Program.cs`, so gebaut, wie der Container ihn baut. Der Build lehnt die Fälle ab, in denen der Browser nichts aufzulösen hätte, statt dass die Seite bei der Hydration scheitert.
+
+| Code | Bedeutung | Was tun |
+|---|---|---|
+| `EQ2116` | Ein Service, den der Browser auflöst, kann dort nicht gebaut werden: Eine Komponente braucht einen Service der App, den `Program.cs` nicht registriert (`AddSingleton`, `AddScoped`, `AddTransient` oder ihre `TryAdd`-Formen), nur als etwas registriert, das der Server ausführt (eine Factory, eine Instanz), oder mehr als einmal registriert; oder seine Implementierung hat keinen öffentlichen Konstruktor, erhält einen Parameter, den kein Container liefert, hat zwei öffentliche Konstruktoren mit den meisten Parametern, zwischen denen der Container nicht wählen kann, oder hängt über ihre eigenen Registrierungen von sich selbst ab; oder die App deklariert zwei Interfaces gleichen Namens, die der nach dem Namen geschlüsselte Container des Browsers nicht unterscheiden kann. Gelesen in den Quellen der App und den Projekten, die sie referenziert. | Registrieren Sie die Klasse selbst, `builder.Services.AddSingleton<IService, Service>()`, einmal; geben Sie einem Konstruktorparameter, der kein Service ist, einen Standardwert; oder deklarieren Sie den Parameter der Komponente als `IService?`, wenn sie ohne ihn arbeiten kann. |
+
 ## EQ3001–EQ3007: der Photon-App-Generator
 
 | Code | Bedeutung |

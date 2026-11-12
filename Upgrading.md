@@ -20,6 +20,17 @@ a whole subtree reads is placed over it once, as an `InheritedComponent`, and re
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
 density, where it used to build every component.
 
+### A code surface's model says what a reader hears it hold
+
+```csharp
+public TextReading Reading => new(text, anchor, focus);   // a new member of ICodeSurfaceModel
+```
+
+A screen reader now hears a code surface as one field holding its text, on the web and on Photon, rather
+than an empty field beside the lines it draws. The text comes from the model, so `ICodeSurfaceModel` has a
+member more: an app that implements the interface itself (the SDK's code editor and spreadsheet already do)
+answers the text a reader hears and the selection in it, in UTF-16 code units of that text.
+
 ### `UseGtm` waits for consent
 
 ```csharp

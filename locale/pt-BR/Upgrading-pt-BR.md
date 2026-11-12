@@ -51,6 +51,23 @@ Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `
 com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
 leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
 
+### A fronteira de erro de uma árvore é dela
+
+```csharp
+host.Boundary.Contained                        // era ComponentBoundary.Contained, a do processo
+host.Boundary.Report = (component, error) => …; // era ComponentBoundary.Report = …
+var owner = new ComponentBoundary().Owner();    // era ComponentBoundary.Owner()
+```
+
+Só o código que hospeda uma árvore por conta própria encontra esta mudança, um host próprio, uma
+ferramenta ou um teste: as páginas e os componentes de uma app não mudam nada, e toda janela Photon
+continua reportando ao logger da app, ou ao stderr quando ela não tem um. O `ComponentBoundary` agora é
+uma instância, uma por árvore, e os seus `Diagnostics`, `Report`, `Contained`, `ClearContained()`,
+`Owner()`, `StructuralOwner()`, `BuildAtDepth`, `BuildContained` e `ExpandContained` são dela. Um
+`PhotonHost` guarda a da sua janela em `Boundary` (ou recebe uma no construtor), um `MarkupHost` e um
+`RenderChannels` recebem uma, e `PhotonApplication.ArmBoundary` arma uma com o report da app.
+`component.BuildContained(context)` passa a ser `boundary.BuildContained(component, context)`.
+
 ---
 
 ## Para 0.2.0-preview.68

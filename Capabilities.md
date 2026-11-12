@@ -720,7 +720,7 @@ A file with nullable disabled gives no signal either way, and keeps the meaning 
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = ComponentBoundary.Owner();
+var owner = new ComponentBoundary().Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -728,7 +728,7 @@ owner.EndFrame();
 One capability, over whatever is already in force, put back on dispose. Nesting composes. The
 section mounts when the frame that built it ends, so its `OnMount` asks for the clock inside the
 scope (*Since 0.2.0-preview.64*: a test called `NotifyMounted` itself, which only the tree's owner
-calls now). The owner comes from `ComponentBoundary.Owner()` (*Since 0.2.0-preview.68*), which hands it the error boundary every target builds through, so a build that throws is contained and reported as it is in the app. The ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
+calls now). The owner comes from `new ComponentBoundary().Owner()` (*Since 0.2.0-preview.68*), which hands it the error boundary every target builds through, so a build that throws is contained and reported as it is in the app. The ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
 the component might ask for and had to be undone in a `finally` that a test could forget.
 
 ## Rendering on the server

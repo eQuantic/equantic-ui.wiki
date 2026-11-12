@@ -103,15 +103,15 @@ blanc.
 | Navigateur        | le mount a levé, la racine jamais écrite | panneau, les voisins interactifs          |
 | Fenêtre (Photon)  | la frame n'est jamais arrivée           | panneau, l'application continue de présenter |
 
-Le panneau est construit avec le **vocabulaire**, c'est donc la même surface sur une page et dans une
-fenêtre. En développement il nomme le composant et cite l'exception ; en production il dit seulement
-qu'une section n'a pas pu être affichée, parce qu'un message d'exception est écrit pour qui a écrit
-le code, et peut nommer un id, un chemin ou une requête. Dans les deux cas la panne atteint le log
-de l'hôte via `ComponentBoundary.Report` : une frontière qui ne fait qu'avaler échange un crash
-bruyant contre un crash silencieux. Depuis la 0.2.0-preview.49 l'hôte Photon l'arme par défaut
-(votre logger si vous en avez un, stderr sinon), et une affectation faite avant le démarrage de
-l'application gagne (`??=`) : un report que vous aviez déjà câblé reste le vôtre, et une vérification
-qui cherche sa marque littérale continue de la trouver.
+Le panneau est construit avec le **vocabulaire**, c'est donc la même surface sur une page et dans
+une fenêtre. En développement il nomme le composant et cite l'exception ; en production il dit
+seulement qu'une section n'a pas pu être affichée, parce qu'un message d'exception est écrit pour
+qui a écrit le code, et peut nommer un id, un chemin ou une requête. Dans les deux cas la panne
+atteint le log de l'hôte via le `Report` du `ComponentBoundary` de l'arbre, un par arbre : le
+serveur en garde un par requête, et un hôte Photon un pour sa fenêtre (`PhotonHost.Boundary`). Une
+frontière qui ne fait qu'avaler échange un crash bruyant contre un crash silencieux. Depuis la
+0.2.0-preview.49 chaque fenêtre Photon rapporte par défaut (votre logger si vous en avez un, stderr
+sinon), et un report que la frontière porte déjà reste le vôtre.
 
 Rien n'est mémorisé. Un composant qui cesse de lever (une nouvelle tentative, de nouvelles props, un
 hot reload) se construit simplement de nouveau à la passe suivante.
@@ -123,7 +123,7 @@ de la même manière. Chaque réalisateur déplie ce que `Build` a renvoyé, don
 `Build` jusqu'au débordement de pile, et .NET ne laisse personne attraper une
 `StackOverflowException` : la requête, la frame ou la fenêtre partaient avec elle. La couture compte
 désormais la profondeur d'imbrication des composants, et au-delà de 64 elle traite le parcours comme
-un parcours sans fin : le même panneau, la même entrée dans `ComponentBoundary.Contained`, le même
+un parcours sans fin : le même panneau, la même entrée dans le `Contained` de la frontière, le même
 report. Un arbre fini imbriqué plus profondément que cela est identique vu de l'intérieur, donc le
 panneau nomme ce qu'il a observé (un composant qui construit encore des composants après 64
 dépliages) plutôt que de l'appeler un cycle.

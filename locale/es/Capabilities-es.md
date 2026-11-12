@@ -763,7 +763,7 @@ siempre tuvo.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = ComponentBoundary.Owner();
+var owner = new ComponentBoundary().Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -771,7 +771,7 @@ owner.EndFrame();
 Una capacidad, por encima de lo que ya esté en vigor, devuelta a su sitio al liberar. El anidamiento
 compone. La sección se monta cuando termina el fotograma que la construyó, así que su `OnMount` pide el
 reloj dentro del ámbito (*Desde 0.2.0-preview.64*: una prueba llamaba ella misma a `NotifyMounted`,
-que ahora solo llama el dueño del árbol). El dueño viene de `ComponentBoundary.Owner()` (*Desde 0.2.0-preview.68*), que le entrega la frontera de errores por la que construye todo destino, así que un build que lanza queda contenido y reportado como en la app. La ceremonia que reemplaza era un resolver escrito a mano, que respondía `null` a
+que ahora solo llama el dueño del árbol). El dueño viene de `new ComponentBoundary().Owner()` (*Desde 0.2.0-preview.68*), que le entrega la frontera de errores por la que construye todo destino, así que un build que lanza queda contenido y reportado como en la app. La ceremonia que reemplaza era un resolver escrito a mano, que respondía `null` a
 cualquier OTRA capacidad que el componente pudiera pedir y había que deshacer en un `finally` que
 una prueba podía olvidar.
 

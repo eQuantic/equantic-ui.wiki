@@ -122,14 +122,15 @@ costura de render, então uma página quebrada vira um painel, nunca um document
 | Browser         | o mount lançou, a raiz nunca escreveu| painel, irmãos interativos                |
 | Janela (Photon) | o frame nunca chegou                 | painel, o app segue apresentando          |
 
-O painel é construído com o **vocabulário**, então é a mesma superfície numa página e numa janela. Em
-desenvolvimento ele nomeia o componente e cita o que foi lançado; em produção diz apenas que uma
+O painel é construído com o **vocabulário**, então é a mesma superfície numa página e numa janela.
+Em desenvolvimento ele nomeia o componente e cita o que foi lançado; em produção diz apenas que uma
 seção não pôde ser exibida, porque uma mensagem de exceção é escrita para quem escreveu o código e
-pode citar um id, um caminho ou uma query. De qualquer forma a falha chega ao log do host por
-`ComponentBoundary.Report`: uma fronteira que só engole troca um crash barulhento por um silencioso.
-Desde a 0.2.0-preview.49 o host Photon arma-o por omissão (o seu logger se tiver um, stderr caso
-contrário), e uma atribuição feita antes de a app arrancar vence (`??=`): um report que você já
-ligou continua sendo o seu, e um gate que procura a marca literal dele continua a encontrá-la.
+pode citar um id, um caminho ou uma query. De qualquer forma a falha chega ao log do host pelo
+`Report` do `ComponentBoundary` da árvore, um por árvore: o servidor mantém um por pedido, e um host
+Photon um para a sua janela (`PhotonHost.Boundary`). Uma fronteira que só engole troca um crash
+barulhento por um silencioso. Desde a 0.2.0-preview.49 toda janela Photon reporta por omissão (o seu
+logger se tiver um, stderr caso contrário), e um report que a fronteira já traz continua sendo o
+seu.
 
 Nada é lembrado. Um componente que para de lançar (uma nova tentativa, novas props, um hot reload)
 simplesmente constrói de novo na próxima passada.
@@ -140,10 +141,10 @@ Um componente cujo `Build` devolve ele mesmo, ou dois que devolvem um ao outro, 
 jeito. Todo realizador expande o que o `Build` devolveu, então um ciclo voltava ao `Build` até
 estourar a pilha, e o .NET não deixa ninguém capturar um `StackOverflowException`: a requisição, o
 frame ou a janela iam junto. A costura agora conta a profundidade de aninhamento dos componentes, e
-depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma entrada em
-`ComponentBoundary.Contained`, o mesmo relatório. Uma árvore finita aninhada mais fundo que isso
-parece idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda
-construindo componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
+depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma entrada no
+`Contained` da fronteira, o mesmo relatório. Uma árvore finita aninhada mais fundo que isso parece
+idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda construindo
+componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
 
 O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
 é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção

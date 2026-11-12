@@ -13,6 +13,27 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.69
+
+**What got simpler.** Consent before analytics is what a page does unless the app says otherwise.
+
+### `UseGtm` waits for consent
+
+```csharp
+.UseGtm("GTM-XXXXXXX")                                            // waits for the visitor's consent
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithoutConsent())               // loads without asking, as before
+.UseGtm("GTM-XXXXXXX", gtm => gtm.WithConsentGrants(GtmConsentSignals.All)) // a grant covers advertising too
+```
+
+A plain `UseGtm` now loads the container only once the visitor consents, with every Google Consent Mode
+signal `denied` until then: pair it with `CookieConsent` and a policy page. An app whose visitors no
+consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_storage` alone; the three
+advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
+for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
+`__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
+---
+
 ## To 0.2.0-preview.68
 
 **What got simpler.** This release carries two security fixes, and every app on an earlier preview

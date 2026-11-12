@@ -298,7 +298,9 @@ keystroke after that, here and at once: a language service is asked per word, ne
 | ⌃Space (Ctrl+Space on Windows and Linux) | every provider | at the word before the caret, or at the caret |
 
 A provider that answers `IsIncomplete` is asked again whenever the word changes, with the trigger
-`Incomplete`; the others keep their answers. An answer that arrives after its word was left, or
+`Incomplete`; the others keep their answers while the word grows. A complete answer covers the words that
+extend the word it was asked for, and no other: once the caret goes back past that word, its provider is
+asked again for the word as it stands, with the trigger the list opened with. An answer that arrives after its word was left, or
 after a newer request, is dropped, and its request's token is cancelled. An answer that finishes on
 another thread is applied on the UI thread, as `SetState` is.
 

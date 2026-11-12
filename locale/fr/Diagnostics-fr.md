@@ -134,6 +134,14 @@ navigateur y lit la culture de la page, comme .NET lit la culture courante.
 |---|---|---|
 | `EQ2115` | Un handler inline de l'escape hatch dans une app qui a activé la Content-Security-Policy : `HtmlElement.OnClientClick` ou `OnLoad`, ou une clé de `DynamicElement.CustomAttributes` qui commence par `on`. Ils écrivent du JavaScript comme texte dans un `onclick` ou un `onload`, et une politique stricte refuse tout handler inline dans le navigateur, où que le markup ait été écrit. Lu dans chaque source du build, les projets que l'app référence compris. | Gérez l'événement en C# : un `OnClick`, ou une entrée de `CustomEvents`, que le runtime attache comme listener. |
 
+## EQ2116 : un service propre à l'app dans le navigateur
+
+Un composant qui reçoit un service propre à l'app par son constructeur le reçoit dans le navigateur à partir de l'enregistrement de l'app dans `Program.cs`, construit comme le conteneur le construit. Le build refuse les cas où le navigateur n'aurait rien à résoudre, au lieu que la page échoue à l'hydratation.
+
+| Code | Signification | Que faire |
+|---|---|---|
+| `EQ2116` | Un service que le navigateur résout ne peut pas y être construit : un composant a besoin d'un service de l'app que `Program.cs` n'enregistre pas (`AddSingleton`, `AddScoped`, `AddTransient` ou leurs formes `TryAdd`), ou enregistre seulement comme quelque chose que le serveur exécute (une factory, une instance), ou enregistre plus d'une fois ; ou son implémentation n'a pas de constructeur public, reçoit un paramètre qu'aucun conteneur ne fournit, a deux constructeurs publics au plus grand nombre de paramètres, entre lesquels le conteneur ne sait pas choisir, ou dépend d'elle-même par ses propres enregistrements ; ou l'app déclare deux interfaces du même nom, que le conteneur du navigateur, indexé par le nom, ne distingue pas. Lu dans les sources de l'app et les projets qu'elle référence. | Enregistrez la classe elle-même, `builder.Services.AddSingleton<IService, Service>()`, une fois ; donnez une valeur par défaut à un paramètre du constructeur qui n'est pas un service ; ou déclarez le paramètre du composant comme `IService?` quand il peut fonctionner sans lui. |
+
 ## EQ3001–EQ3007 : le générateur d'apps Photon
 
 | Code | Signification |

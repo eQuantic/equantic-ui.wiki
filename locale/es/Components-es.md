@@ -278,9 +278,11 @@ Escape de la barra de buscar cierra la barra, y el siguiente Escape cierra el di
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
-`TextInput` pasa su etiqueta a la entrada como el nombre accesible, su texto de ayuda o de error como
-la *descripción* accesible (asociada vía `aria-describedby`, anunciada con cortesía cuando cambia a
-un error), y la condición de error como `aria-invalid`. Lo que oye un lector de pantalla es
+`TextInput` pasa su etiqueta a la entrada como el nombre accesible, su texto de ayuda o de error
+como la *descripción* accesible (asociada vía `aria-describedby`), y la condición de error como
+`aria-invalid`. La línea del texto bajo el campo es una región viva en todos los destinos, presente
+desde el primer fotograma, así que un mensaje que aparece en ella se anuncia una vez, y quien
+recorre la página con un lector la encuentra una vez. Lo que oye un lector de pantalla es
 exactamente la cadena que lee quien ve. `SearchField` y la barra de buscar del editor de código
 promueven su placeholder a nombre real: un placeholder desaparece bajo el texto, así que nunca
 sustituye a uno.
@@ -367,12 +369,13 @@ en el que coincide con la ruta.
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="DescribesAnchor" src="src/eQuantic.UI.Primitives" -->
 
 El foco del teclado revela un `Tooltip` exactamente como el hover (`:has(:focus-visible)`,
-focus-visible y no focus-within, porque un tooltip que salta en cada clic de ratón está en medio), la
-píldora es un `role="tooltip"` real al que el disparador apunta con `aria-describedby` (un lector de
-pantalla oye la pista después del nombre del control sin que nada se revele), y Escape oculta un
+focus-visible y no focus-within, porque un tooltip que salta en cada clic de ratón está en medio),
+la píldora es un `role="tooltip"` real al que el disparador apunta con `aria-describedby` (un lector
+de pantalla oye la pista después del nombre del control sin que nada se revele), y Escape oculta un
 tooltip revelado SIN mover puntero ni foco, que es la cláusula de descartabilidad de la WCAG 1.4.13.
-Salir del disparador limpia la supresión, así que la siguiente visita vuelve a revelar: Esc es un "no
-ahora", nunca un "nunca más".
+Salir del disparador limpia la supresión, así que la siguiente visita vuelve a revelar: Esc es un
+"no ahora", nunca un "nunca más". En reposo la píldora queda oculta al lector igual que a la vista,
+en todos los destinos, así que quien recorre la página nunca la encuentra como una línea aparte.
 
 ### Un disparador dice si está abierto
 

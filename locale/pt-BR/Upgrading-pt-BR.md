@@ -66,6 +66,19 @@ Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `
 com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
 leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
 
+### Uma edição de planilha registra a seleção inteira
+
+```csharp
+SheetSelection before = edit.SelectionBefore;   // era um SheetRange
+SheetRange active = before.Range;               // o intervalo ativo, o último de before.Ranges
+CellRef cell = before.Active;                   // a célula ativa, onde estava
+```
+
+`SheetEdit.SelectionBefore` e `SelectionAfter` são `SheetSelection`s: todos os intervalos, o ativo por
+último, e a célula ativa, de modo que desfazer e refazer um passo dado sobre vários intervalos devolvem
+todos eles. O código que os lia como `SheetRange` lê `.Range`. `SheetController.Fill` recebe uma
+`SheetSelection` como `selectionBefore`, e nada mais muda numa app.
+
 ---
 
 ## Para 0.2.0-preview.68

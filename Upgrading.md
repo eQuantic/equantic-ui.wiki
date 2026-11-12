@@ -65,6 +65,19 @@ as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChan
 an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
 answered, `RenderChannels.ResolveDestination` answers.
 
+### A spreadsheet's edit records the whole selection
+
+```csharp
+SheetSelection before = edit.SelectionBefore;   // was a SheetRange
+SheetRange active = before.Range;               // the active range, the last of before.Ranges
+CellRef cell = before.Active;                   // the active cell, where it was
+```
+
+`SheetEdit.SelectionBefore` and `SelectionAfter` are `SheetSelection`s: every range, the active one
+last, and the active cell, so an undo and a redo of a step taken over several ranges bring all of them
+back. Code that read them as a `SheetRange` reads `.Range`. `SheetController.Fill` takes a
+`SheetSelection` as its `selectionBefore`, and nothing else in an app changes.
+
 ---
 
 ## To 0.2.0-preview.68

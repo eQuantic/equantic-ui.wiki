@@ -139,6 +139,10 @@ sodass ein Screenreader weiß, wo er in einer Million Zeilen steht, von denen vi
 einem Raster sagt `selected`, welche Zellen in der Auswahl liegen, und `current`, auf welche die nächste
 Taste wirkt.
 
+Auch eine Gruppe wird Zeile für Zeile gelesen, und in einer Zeile Spalte für Spalte, im Web wie auf
+Photon, gleich welches Band eine Zelle zeichnet: Eine angeheftete Zeile und Spalte werden nie Band
+für Band gelesen.
+
 ```csharp
 var table = TableView(rows, columns, Cell,
     pinnedRows: 1,

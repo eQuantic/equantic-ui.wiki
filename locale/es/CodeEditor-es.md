@@ -307,7 +307,9 @@ pregunta por palabra, nunca por tecla.
 | ⌃Espacio (Ctrl+Espacio en Windows y Linux) | todo proveedor | en la palabra antes del caret, o en el caret |
 
 A un proveedor que responde `IsIncomplete` se le pregunta otra vez cuando la palabra cambia, con el
-disparador `Incomplete`; los demás conservan sus respuestas. Una respuesta que llega después de que su
+disparador `Incomplete`; los demás conservan sus respuestas mientras la palabra crece. Una respuesta completa vale para
+las palabras que extienden la palabra pedida, y solo para ellas: cuando el cursor vuelve antes de esa palabra,
+se le pregunta otra vez al proveedor por la palabra tal como está, con el disparador con el que se abrió la lista. Una respuesta que llega después de que su
 palabra fue dejada, o después de una petición más nueva, se descarta, y el token de su petición se
 cancela. Una respuesta que termina en otro hilo se aplica en el hilo de UI, como lo hace `SetState`.
 

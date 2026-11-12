@@ -101,7 +101,7 @@ Controls ändert, ändert also alle mittleren Controls zugleich:
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
-    controls: PhotonTheme.Instance.Controls! with
+    controls: new ControlsTheme
     {
         Height = new DensityLadder
         {
@@ -111,8 +111,9 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
     })));
 ```
 
-Eine ausgelassene Sprosse behält die des Designsystems. `With` ersetzt die Slots, die es bekommt, und
-reicht jedes andere Mitglied des Themes weiter, die Standards eingeschlossen, während ein von Hand
+Eine ausgelassene Sprosse behält die des Designsystems: `With` legt jeden Slot, den es bekommt, Mitglied
+für Mitglied über den des Themes, sodass ein genannter Wert alle anderen behält, die das Designsystem
+gesetzt hat, verschachtelte Leitern eingeschlossen. Es reicht jedes andere Mitglied des Themes weiter, die Standards eingeschlossen, während ein von Hand
 umhülltes Theme nur die Mitglieder weiterreicht, die es deklariert. Die Slots erreichen den Browser
 mit dem Rest des Themes, sodass eine Seite sie nach der Hydratation behält. PhotonTheme füllt sie mit
 den Größen des Designsystems selbst, und der Button von MaterialTheme ist der Standardbutton von

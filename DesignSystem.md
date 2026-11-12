@@ -98,7 +98,7 @@ every medium control at once:
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
-    controls: PhotonTheme.Instance.Controls! with
+    controls: new ControlsTheme
     {
         Height = new DensityLadder
         {
@@ -108,8 +108,9 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
     })));
 ```
 
-A rung left out keeps the design system's. `With` replaces the slots it is given and forwards every
-other member of the theme, its defaults included, where a theme wrapped by hand forwards only the
+A rung left out keeps the design system's: `With` lays each slot it is given over the theme's own,
+member by member, so naming one value keeps every other the design system set, nested ladders
+included. It forwards every other member of the theme, its defaults included, where a theme wrapped by hand forwards only the
 members it declares. The slots reach the browser with the rest of the theme, so a page keeps them
 after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
 Button is Material 3's common button.

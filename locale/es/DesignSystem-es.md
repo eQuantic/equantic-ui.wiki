@@ -100,7 +100,7 @@ mediano cambia todos los controles medianos a la vez:
 
 ```csharp
 builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
-    controls: PhotonTheme.Instance.Controls! with
+    controls: new ControlsTheme
     {
         Height = new DensityLadder
         {
@@ -110,8 +110,9 @@ builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
     })));
 ```
 
-Un peldaño que se omite conserva el del sistema de diseño. `With` reemplaza los slots que recibe y
-reenvía todos los demás miembros del tema, sus valores por defecto incluidos, mientras que un tema
+Un peldaño que se omite conserva el del sistema de diseño: `With` superpone cada slot que recibe al
+del propio tema, miembro a miembro, así que nombrar un valor conserva todos los demás que fijó el
+sistema de diseño, las escaleras anidadas incluidas. Reenvía todos los demás miembros del tema, sus valores por defecto incluidos, mientras que un tema
 envuelto a mano reenvía solo los miembros que declara. Los slots llegan al navegador con el resto del
 tema, así que una página los conserva tras hidratarse. PhotonTheme los llena con los tamaños del
 propio sistema de diseño, y el Button de MaterialTheme es el botón común de Material 3.

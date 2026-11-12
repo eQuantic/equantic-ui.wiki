@@ -282,11 +282,13 @@ suivant ferme le dialogue.
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
 `TextInput` passe son libellé à la saisie comme nom accessible, son texte d'aide ou d'erreur comme
-*description* accessible (associée via `aria-describedby`, annoncée poliment quand elle bascule en
-erreur), et le caractère erroné comme `aria-invalid`. Ce qu'un lecteur d'écran entend est exactement
-la chaîne que lit la personne qui voit. `SearchField` et la barre de recherche de l'éditeur de code
-promeuvent leur placeholder en nom réel : un placeholder disparaît sous le texte, il ne se substitue
-donc jamais à un nom.
+*description* accessible (associée via `aria-describedby`), et le caractère erroné comme
+`aria-invalid`. La ligne du texte sous le champ est une région vivante sur chaque cible, présente
+dès la première image, donc un message qui y apparaît est annoncé une fois, et qui parcourt la page
+avec un lecteur la rencontre une fois. Ce qu'un lecteur d'écran entend est exactement la chaîne que
+lit la personne qui voit. `SearchField` et la barre de recherche de l'éditeur de code promeuvent
+leur placeholder en nom réel : un placeholder disparaît sous le texte, il ne se substitue donc
+jamais à un nom.
 
 ### L'état d'une case est un attribut, jamais son nom
 
@@ -372,12 +374,14 @@ sur celui qui correspond à la route.
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="DescribesAnchor" src="src/eQuantic.UI.Primitives" -->
 
 Le focus clavier révèle un `Tooltip` exactement comme le survol (`:has(:focus-visible)`,
-focus-visible et non focus-within, parce qu'une infobulle qui surgit à chaque clic de souris est dans
-le chemin), la pilule est un vrai `role="tooltip"` que le déclencheur désigne avec
+focus-visible et non focus-within, parce qu'une infobulle qui surgit à chaque clic de souris est
+dans le chemin), la pilule est un vrai `role="tooltip"` que le déclencheur désigne avec
 `aria-describedby` (un lecteur d'écran entend l'indication après le nom du contrôle sans que rien ne
 soit révélé), et Escape masque une infobulle révélée SANS déplacer pointeur ni focus, ce qui est la
 clause de rejet de la WCAG 1.4.13. Quitter le déclencheur efface la suppression, donc la visite
-suivante révèle à nouveau : Échap est un "pas maintenant", jamais un "plus jamais".
+suivante révèle à nouveau : Échap est un "pas maintenant", jamais un "plus jamais". Au repos la
+pilule est cachée au lecteur autant qu'à la vue, sur chaque cible, donc qui parcourt la page ne la
+rencontre jamais comme une ligne à part.
 
 ### Un déclencheur dit s'il est ouvert
 

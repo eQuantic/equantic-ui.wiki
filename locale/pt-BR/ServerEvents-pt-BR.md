@@ -212,6 +212,8 @@ builder:
 | `MaxTopicsPerConnection` | `64` | Os tópicos que uma página pode ter ao mesmo tempo |
 | `MaxPayloadBytes` | `65536` | O tamanho de um payload, verificado onde é publicado |
 | `MaxQueuedEventsPerConnection` | `256` | Os eventos esperando uma página que lê devagar; passado isso a conexão fecha, e a página conecta de novo |
+| `MaxConnections` | `10000` | Os streams que uma instância mantém ao mesmo tempo; um a mais recebe 503 e a página tenta de novo |
+| `MaxConnectionLifetime` | `00:30:00` | Quanto tempo um stream vive; a página conecta de novo e vincula os seus tópicos de novo, cada um autorizado como está então |
 
 ```json
 {
@@ -225,6 +227,13 @@ builder:
 
 Um valor com que as conexões não conseguem rodar, um heartbeat de zero ou menos ou um limite abaixo
 de um, impede o app de iniciar, e o erro nomeia a chave e o valor que recebeu.
+
+Um stream, um vínculo e uma liberação só são aceitos das páginas do próprio app e das origens que ele
+permite em `EQuantic:ServerActions:AllowedOrigins`, a regra que as Server Actions e os uploads aplicam.
+Um limite por cliente fica a cargo do app, com o rate limiter do ASP.NET Core: `ConfigureEndpoints(…)`
+no builder acrescenta `RequireRateLimiting`, `RequireCors` ou qualquer outra convenção aos três
+endpoints. O que um backplane entrega só é escrito para uma página quando é um evento que o publisher
+poderia ter enviado.
 
 ## No fio
 

@@ -406,6 +406,22 @@ die Tastaturhervorhebung, die die Pfeile bewegen und die sonst nur Farbe wäre, 
 Schritt hört. Der Fokus selbst verlässt den Auslöser nie, und das ist die eigene Anordnung des
 Combobox-Musters.
 
+Ein `Select` gruppiert seine Optionen: `groups` nimmt `OptionGroup(label, options)`-Werte, gezeichnet nach den
+ungruppierten `options` und jeweils unter ihrer Überschrift, die ein Screenreader als `role="group"` mit dem
+Label als Namen ansagt. `selectedIndex`, `onChanged` und die Pfeile zählen in Lesereihenfolge über die Gruppen
+hinweg, als eine einzige Liste, und halten nie an einer Überschrift an. Eine Gruppe mit leerem Label zeichnet
+keine Überschrift und umschließt keine Gruppe.
+
+```csharp
+Select(
+    selectedIndex: i, onChanged: choose,
+    groups:
+    [
+        new OptionGroup("Open", [.. open.Select(c => c.Name)]),
+        new OptionGroup("Next", [.. next.Select(c => c.Name)]),
+    ])
+```
+
 ### Eingebaute Zeichenketten leben hinter einer Naht
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->

@@ -24,6 +24,22 @@ a whole subtree reads is placed over it once, as an `InheritedComponent`, and re
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
 density, where it used to build every component.
 
+### A `Select` takes `groups`, and its constructor widens
+
+```csharp
+Select(IReadOnlyList<string> options, int selectedIndex = -1, Action<int>? onChanged = null, string? placeholder = null)
+// is now
+Select(IReadOnlyList<string>? options = null, int selectedIndex = -1, Action<int>? onChanged = null,
+       string? placeholder = null, IReadOnlyList<OptionGroup>? groups = null)
+```
+
+The `Select` constructor and the `UI.Select` factory gain an optional trailing `groups`, and `options` becomes
+optional, so the two earlier signatures are replaced by these. Nothing to change in source: a call that
+passes the options, the index and `onChanged` compiles as it did, and an app recompiles against the new
+packages. A call through a method group or a reflection lookup of the old signature is the one that notices.
+A grouped `Select` writes `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
+the index counts across the groups in reading order.
+
 ### A code surface's model says what a reader hears it hold
 
 ```csharp

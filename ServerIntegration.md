@@ -497,8 +497,9 @@ Behaviors that make the circuit reliable:
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - No MSBuild runs for a save. The server asks the project's MSBuild once, while the app starts, how
   to start eqc, with the response file the build writes, and keeps that eqc running: each save is a
-  compile it answers in one line, loading the project's compilation again from the sources as they
-  are. The server owns the process: eqc ends with the server, a compile past its limit stops it, and
+  compile it answers in one line, from the project's compilation it keeps between saves, with the
+  files a save changed replaced in it. A file added or removed, or a changed reference, loads the
+  compilation again. The server owns the process: eqc ends with the server, a compile past its limit stops it, and
   the next save starts it again, as it does after eqc dies. A save that does not compile shows its
   errors in the overlay, and the next one compiles again with nothing restarted. The project file is
   not among what a save changes: `dotnet watch` restarts the app when it changes.

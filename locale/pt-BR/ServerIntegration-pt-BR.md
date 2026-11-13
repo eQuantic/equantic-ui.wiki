@@ -500,8 +500,9 @@ Comportamentos que tornam o circuito confiável:
   trata quedas transitórias.
 - Nenhum MSBuild roda por save. O servidor pergunta uma vez ao MSBuild do projeto, enquanto o app
   arranca, como iniciar o eqc, com o arquivo de respostas que o build escreve, e mantém esse eqc
-  rodando: cada save é uma compilação que ele responde numa linha, carregando de novo a compilação do
-  projeto a partir das fontes como estão. O servidor é dono do processo: o eqc termina com o servidor,
+  rodando: cada save é uma compilação que ele responde numa linha, a partir da compilação do projeto
+  que mantém entre saves, com os arquivos que o save mudou substituídos nela. Um arquivo adicionado ou
+  removido, ou uma referência que mudou, carrega a compilação de novo. O servidor é dono do processo: o eqc termina com o servidor,
   uma compilação que passa do limite o para, e o save seguinte o inicia de novo, como faz depois que o
   eqc morre. Um save que não compila mostra os erros no overlay, e o próximo compila de novo sem nada
   reiniciado. O arquivo do projeto não está entre o que um save muda: o `dotnet watch` reinicia o app
@@ -725,6 +726,32 @@ fora da página, e o log diz qual membro o guardava e como que serviço está re
 
 Antes da 0.2.0-preview.60 um serviço assim atravessava inteiro para o HTML de uma página que fazia
 prefetch, e a página de uma que não fazia não levava nada, então o browser desenhava o outro ramo.
+
+#### Um serviço que um componente recebe por uma interface
+
+Um componente que recebe um serviço do próprio app pelo construtor, como interface, o recebe em todo
+alvo a partir de um registro em `Program.cs`:
+
+```csharp
+// Program.cs
+builder.Services.AddSingleton<IWalletLedger, WalletLedger>();
+
+// The component
+public sealed class WalletApp(IWalletLedger ledger) : StatefulComponent { … }
+```
+
+O servidor e o Photon o resolvem pelo container. O build escreve o mesmo registro no browser: onde quer
+que o código do browser resolva `IWalletLedger`, ele constrói `WalletLedger` como o container constrói,
+pelo construtor público mais amplo, com cada serviço que ele recebe resolvido do mesmo jeito, e mantém
+uma instância para um singleton (um serviço scoped vive o mesmo tanto, já que uma sessão do browser é um
+escopo). Assim `WalletLedger` cruza para o browser como qualquer tipo que uma página alcança, e uma
+classe que o browser não consegue rodar falha o build na fronteira do cliente, nunca na hidratação. Um
+registro só cruza onde o browser resolve o seu serviço, então um serviço que só o servidor usa nunca é
+compilado para o browser.
+
+O build recusa com `EQ2116` um componente que não funciona sem um serviço que o browser não consegue
+construir: um que `Program.cs` não registra, registra só como factory ou instância, ou registra mais de
+uma vez. Declare o parâmetro como `IWalletLedger?` quando o componente funciona sem ele.
 
 ### …e numa NAVEGAÇÃO do cliente
 

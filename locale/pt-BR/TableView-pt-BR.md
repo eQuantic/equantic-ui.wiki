@@ -143,6 +143,10 @@ tabela diz quantas linhas e colunas a grade inteira tem, então um leitor sabe o
 linhas das quais quarenta foram construídas. Numa grade, `selected` diz quais células estão na seleção e
 `current` em qual a próxima tecla age.
 
+Um grupo também é lido linha por linha, e numa linha coluna por coluna, na web como no Photon,
+qualquer que seja a faixa que desenha a célula: uma linha e uma coluna fixadas nunca são lidas faixa
+por faixa.
+
 ```csharp
 var table = TableView(rows, columns, Cell,
     pinnedRows: 1,

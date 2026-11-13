@@ -289,6 +289,40 @@ Four things worth knowing:
 A page ROOT has no parent to mount it: on Photon it is a position like the others and mounts when
 the first frame ends, and on the web the base mounts it on mount/hydrate.
 
+## A value for a subtree
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class Basket(int count, VisualNode child) : InheritedComponent(child)
+{
+    public int Count { get; } = count;
+
+    protected override bool UpdateShouldNotify(InheritedComponent old) => ((Basket)old).Count != Count;
+}
+
+public sealed class BasketBadge : StatelessComponent
+{
+    public override VisualNode Build(ComponentContext context) =>
+        Text($"{context.DependOn<Basket>()?.Count ?? 0}", TypeRole.BodyM);
+}
+```
+
+A page that holds a value its whole subtree reads no longer hands it down through every constructor
+between them. It places an `InheritedComponent` over the subtree, and a component anywhere below reads
+the nearest one with `context.DependOn<T>()`. When the page builds again and places a value whose
+`UpdateShouldNotify` answers true, the components that read it build again in the same frame, and the
+subtree between them does not. `context.Find<T>()` reads a value once, and does not build again when it
+changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, before it builds.
+
+- Keep the value's child built once (a field of the page's state): a child built again in every build
+  is a new subtree, and builds everything it holds.
+- On Photon a component reads the theme, the density and the type scale the same way, so a density
+  switch builds what reads the density, and nothing else.
+- On the web and the server a component reads no inherited value yet (`DependOn` and `Find` answer
+  null). That comes with the browser's and the server's element trees. An email builds with no tree,
+  and answers null too.
+
 ## Testing a tree without a server
 
 A component is a value, so asserting on what it renders costs an assert, not a process. The web

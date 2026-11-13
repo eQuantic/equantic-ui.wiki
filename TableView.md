@@ -133,6 +133,9 @@ spans, and the table says how many rows
 and columns the whole grid has, so a reader knows where it is in a million rows of which forty are built.
 In a grid, `selected` says which cells are in the selection and `current` which one the next key acts on.
 
+A group is read row by row too, and in a row column by column, on the web as on Photon, whichever
+band draws a cell: a pinned row and a pinned column are never read band by band.
+
 ```csharp
 var table = TableView(rows, columns, Cell,
     pinnedRows: 1,

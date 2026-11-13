@@ -82,6 +82,116 @@ Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos,
 
 **Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
+### Niveles de contraste
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Quien sube el contraste de su sistema recibe una paleta un escalón más fuerte, y la app no escribe
+nada para ello. La configuración del sistema es la entrada, como lo es para claro y oscuro: Aumentar
+contraste en iOS y macOS, el nivel de contraste en Android 14 y posteriores, y
+`prefers-contrast: more` en el navegador. Los temas de alto contraste de Windows reemplazan toda la
+paleta por la del sistema, y son una petición aparte.
+
+Cada `ColorToken` se resuelve en dos ejes, `token.Resolve(ThemeMode, ContrastLevel)`, y un tema dice
+en qué se convierte un token en `ContrastLevel.More` con `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Un token sin par More se resuelve a su par Standard, así que un tema que nunca oyó hablar de niveles
+de contraste pinta igual en ambos. PhotonTheme trae la paleta More del handoff: un nivel APCA más
+arriba (texto Muted 60 → 75, Secondary 75 → 90, etiquetas sobre rellenos y Subtles 60 → 75,
+BorderStrong 15 → 30), nunca por debajo de los objetivos WCAG 2, y sus pruebas se ejecutan una vez
+por nivel. En la web las variables de color del tema se declaran de nuevo bajo
+`@media (prefers-contrast: more)`, así que toda clase atómica las sigue sin clase propia. Photon
+resuelve cada token con el nivel al pintar.
+
+### Slots del tema
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+
+Lo que hace que un control se vea como sí mismo lo dice el tema, mediante slots: un record por
+familia de componentes, cada miembro opcional. `Controls` es la escalera que lee todo control con
+tamaño (altura, padding horizontal y tamaño de la etiqueta por tamaño y densidad, y el espacio, el
+icono y el radio por tamaño), y `Button` guarda la escalera del propio botón y lo que antes escribía
+como constantes (su ancho mínimo, el peso y el espaciado de su etiqueta, el ancho y el color del contorno, el
+padding de un enlace, y el
+relleno de las variantes outline y ghost bajo el puntero o al pulsar).
+
+Un control toma cada valor del slot de su familia, luego del `Controls` del tema y luego de su propio
+valor por defecto, en la densidad del destino. Así, un tema que cambia la altura de un control
+mediano cambia todos los controles medianos a la vez:
+
+```csharp
+builder.Services.AddUI(ui => ui.UseTheme(PhotonTheme.Instance.With(
+    controls: new ControlsTheme
+    {
+        Height = new DensityLadder
+        {
+            Comfortable = new SizeLadder { Medium = 44 },
+            Compact = new SizeLadder { Medium = 36 },
+        },
+    })));
+```
+
+Un peldaño que se omite conserva el del sistema de diseño: `With` superpone cada slot que recibe al
+del propio tema, miembro a miembro, así que nombrar un valor conserva todos los demás que fijó el
+sistema de diseño, las escaleras anidadas incluidas. Reenvía todos los demás miembros del tema, sus valores por defecto incluidos, mientras que un tema
+envuelto a mano reenvía solo los miembros que declara. Los slots llegan al navegador con el resto del
+tema, así que una página los conserva tras hidratarse. PhotonTheme los llena con los tamaños del
+propio sistema de diseño, y el Button de MaterialTheme es el botón común de Material 3.
+
+#### Los slots de los controles de formulario
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Los controles de formulario tienen un slot por familia, leído en el mismo orden:
+
+| Slot | Estiliza |
+|---|---|
+| `IconButton` | IconButton: la escala del glifo, la forma, el contorno, y el relleno y el tinte de los tipos discretos |
+| `Input` | TextInput, SearchField, Select, TimePicker: márgenes, el borde en reposo y con foco, las esquinas, los rellenos, el tipo de la etiqueta y de la ayuda, y el panel de un selector y sus filas |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: la caja, el punto, el carril y el botón del switch, el carril y el pulgar del slider |
+| `Segmented` | SegmentedControl, Stepper: el borde interior, el carril y su contorno, el segmento elegido, el borde y los glifos del stepper |
+| `Chip` | Chip: margen, etiqueta, esquina, relleno, el contorno de un chip de filtro sin elegir y el borde cuando está elegido |
+
+Un control de selección varía solo con la densidad, así que sus tamaños son un `DensityPair`, con un
+lado cómodo y uno compacto. El tamaño de un glifo se queda en los tamaños de icono 16, 20, 24 y 32. Un
+color que el control toma de su variante sigue siendo de la variante; el slot guarda los que el propio
+control eligió.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme llena los cinco con las especificaciones de componente de Material 3: un campo de texto
+de 56dp, un checkbox de 18dp, un switch de 52 por 32 y un chip de 32dp con esquina pequeña.
+
+#### Los slots de las superficies
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
+Las superficies, los menús, los avisos, el progreso y las tarjetas tienen slots propios: `Modal` (el
+Dialog, el BottomSheet y el Drawer), `Menu` (el Popover, el Menu y el Tooltip), `Notice` (el Toast, el
+Banner y la tarjeta de consentimiento de cookies), `Progress` (el ProgressBar, PullToRefresh y el
+Skeleton) y `Card`. Cada uno guarda lo que sus componentes escribían como constantes, el ancho máximo y
+los márgenes de un diálogo, elevaciones, formas y colores, mientras que lo que es comportamiento (el
+umbral de un tirón, una duración) sigue siendo del componente. PhotonTheme los llena con los tamaños que
+sus componentes siempre tuvieron, y MaterialTheme con las especificaciones de componentes de Material 3.
+
+Un color que ya da uno de los roles del tema, como el texto de un tooltip o de un toast, queda nulo en los
+dos temas, así que un tema que cambia el color del rol cambia también el del componente.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
+
 ## El documento es del tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

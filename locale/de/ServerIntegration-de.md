@@ -183,6 +183,43 @@ options.ConfigureHtmlShell(shell => shell
     .AddDescription("Was die App ist, für eine Suchmaschine und einen geteilten Link"));
 ```
 
+### UseLayout: ein Rahmen um jede Seite
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="UseLayout" src="src/eQuantic.UI.Server" -->
+
+Der Rahmen einer App (eine Seitenleiste, eine Werkzeugleiste) wird EINMAL deklariert, als Layout, in
+dem jede Seite gerendert wird. Es bleibt montiert, während der Leser von Seite zu Seite wechselt: Das
+Layout behält seine Instanz und seinen Zustand, und nur die Seite wird darunter ersetzt, wobei die
+alte geht, bevor die neue ankommt. Eine auf einer Seite geöffnete Seitenleiste ist auf der nächsten
+noch offen.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseLayout<ConsoleLayout>());
+
+public sealed class ConsoleLayout(VisualNode body) : StatefulComponent
+{
+    private bool _navOpen;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [
+            Button(_navOpen ? "Close menu" : "Menu", Variant.Secondary,
+                onPressed: () => SetState(() => _navOpen = !_navOpen)),
+            Text($"You are at {Navigator.Of(context).Location}", TypeRole.Label),
+            body,
+        ]);
+}
+```
+
+Ein Layout ist eine Komponente mit einem öffentlichen Konstruktor, der die Seite erhält,
+`VisualNode body`, und sie dort platziert, wo sie hingehört. `UseLayout` lehnt einen Typ ohne diesen
+Konstruktor beim Aufruf ab und nennt ihn. `Navigator.Of(context).Location` ist der Pfad der angezeigten
+Seite, so wie die App ihn schreibt (`/charts`, nie `/pt-BR/charts`), und so markiert das Layout sein
+aktives Ziel, indem es ihn mit den hrefs vergleicht, die es geschrieben hat. Der Server rendert jede
+Seite im selben Layout, sodass der erste Ladevorgang vollständig ankommt. *Wie löst Flutter das?*
+go_routers `ShellRoute`, und in .NET Blazors `DefaultLayout`.
+
 ### Der Herkunfts-Header
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->

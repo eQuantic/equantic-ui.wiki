@@ -144,6 +144,25 @@ ui.UseTheme(PhotonTheme.Instance.With(
 MaterialTheme fills the five from Material 3's component specifications: a 56dp text field, an 18dp
 checkbox, a 52 by 32 switch, and a 32dp chip with a small corner.
 
+#### The surfaces' slots
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
+The surfaces, menus, notices, progress and cards have slots of their own: `Modal` (the Dialog, the
+BottomSheet and the Drawer), `Menu` (the Popover, the Menu and the Tooltip), `Notice` (the Toast, the
+Banner and the cookie consent card), `Progress` (the ProgressBar, PullToRefresh and the Skeleton) and
+`Card`. Each holds what its components used to write as constants, a dialog's maximum width and
+paddings, elevations, shapes and colours, while what is behaviour (a pull's threshold, a duration)
+stays the component's. PhotonTheme fills them with the sizes its components always had, and
+MaterialTheme with Material 3's component specifications.
+
+A colour one of the theme's roles already gives, such as the words on a tooltip or a toast, stays
+null in both themes, so a theme that recolours the role recolours the component too.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
+
 ## The document is the theme's
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

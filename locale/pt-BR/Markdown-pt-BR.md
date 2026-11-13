@@ -15,7 +15,7 @@ Markdown(source)
 
 Markdown(source)
 {
-    Style = new MarkdownStyle          // opcional; os defaults leem do tema
+    Style = new MarkdownTheme          // opcional; um membro nulo fica com o do tema
     {
         Heading1 = TypeRole.Display,   // papéis por nível de título
         CodeLineNumbers = true,        // numeração nas fences (desligada por padrão)
@@ -23,6 +23,11 @@ Markdown(source)
     },
 }
 ```
+
+O `Style` de um documento é um `MarkdownTheme`, o record que o slot `Markdown` do tema guarda (veja
+[DesignSystem](DesignSystem-pt-BR#slots-do-tema)): o que ele nomeia vence, membro a membro, e o que
+deixa nulo é do tema, depois o padrão. Assim um tema estiliza todos os documentos de uma vez, e um
+documento ainda pode dizer outra coisa.
 
 ## O que desce para quê
 

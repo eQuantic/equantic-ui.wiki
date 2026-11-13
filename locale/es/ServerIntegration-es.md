@@ -527,8 +527,9 @@ Comportamientos que hacen fiable el circuito:
   en el overlay, y el siguiente compila de nuevo sin reiniciar nada. El archivo del proyecto no está
   entre lo que cambia un guardado: `dotnet watch` reinicia la app cuando cambia.
 - La recompilación registra su duración.
-- eqc reescribe su salida en el sitio, y quita lo que dejó de escribir solo después de escribir el
-  resto, y `wwwroot/_equantic` se declara como salida de compilación (`DefaultItemExcludes`), lo cual
+- eqc escribe su salida en el sitio, un módulo, un mapa o un catálogo solo cuando su texto cambió, y
+  quita él mismo lo que dejó de producir, solo después de escribir el resto y por lo que la compilación
+  produjo, nunca por la hora de un archivo, y `wwwroot/_equantic` se declara como salida de compilación (`DefaultItemExcludes`), lo cual
   `dotnet watch` ignora: una recompilación ni deja a la página sin sus módulos ni agrega un archivo en
   el que `dotnet watch` se detendría.
 - Detener la app detiene una recompilación todavía en curso y termina todo flujo, así que un reinicio

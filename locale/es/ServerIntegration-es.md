@@ -556,8 +556,9 @@ Comportamientos que hacen fiable el circuito:
   se encarga de las caídas pasajeras.
 - Ningún MSBuild corre por guardado. El servidor le pregunta una vez al MSBuild del proyecto, mientras
   la app arranca, cómo iniciar eqc, con el archivo de respuestas que escribe la compilación, y mantiene
-  ese eqc en marcha: cada guardado es una compilación que responde en una línea, cargando de nuevo la
-  compilación del proyecto desde las fuentes tal como están. El servidor es dueño del proceso: eqc
+  ese eqc en marcha: cada guardado es una compilación que responde en una línea, desde la compilación
+  del proyecto que mantiene entre guardados, con los archivos que el guardado cambió reemplazados en
+  ella. Un archivo añadido o quitado, o una referencia que cambió, carga la compilación de nuevo. El servidor es dueño del proceso: eqc
   termina con el servidor, una compilación que pasa su límite lo detiene, y el guardado siguiente lo
   inicia de nuevo, como hace después de que eqc muere. Un guardado que no compila muestra sus errores
   en el overlay, y el siguiente compila de nuevo sin reiniciar nada. El archivo del proyecto no está

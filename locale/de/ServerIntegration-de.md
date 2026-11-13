@@ -557,8 +557,10 @@ Verhalten, die den Kreis verlässlich machen:
   Browsers kümmert sich um vorübergehende Abbrüche.
 - Für ein Speichern läuft kein MSBuild. Der Server fragt das MSBuild des Projekts einmal, während die
   App startet, wie eqc zu starten ist, mit der Antwortdatei, die der Build schreibt, und lässt dieses
-  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, wobei es die
-  Kompilierung des Projekts aus den Quellen, wie sie sind, neu lädt. Der Server besitzt den Prozess:
+  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, aus der
+  Kompilierung des Projekts, die es zwischen den Speicherungen behält, mit den Dateien, die ein
+  Speichern geändert hat, darin ersetzt. Eine hinzugefügte oder entfernte Datei oder eine geänderte
+  Referenz lädt die Kompilierung neu. Der Server besitzt den Prozess:
   eqc endet mit dem Server, eine Kompilierung über ihrem Limit beendet es, und das nächste Speichern
   startet es neu, wie nachdem eqc gestorben ist. Ein Speichern, das nicht kompiliert, zeigt seine
   Fehler im Overlay, und das nächste kompiliert erneut, ohne dass etwas neu startet. Die Projektdatei

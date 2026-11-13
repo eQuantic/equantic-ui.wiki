@@ -552,7 +552,9 @@ Les comportements qui rendent le circuit fiable :
 - Aucun MSBuild ne tourne pour un enregistrement. Le serveur demande une fois au MSBuild du projet,
   pendant que l'app démarre, comment lancer eqc, avec le fichier de réponses que le build écrit, et
   garde cet eqc en marche : chaque enregistrement est une compilation à laquelle il répond en une
-  ligne, en rechargeant la compilation du projet depuis les sources telles qu'elles sont. Le serveur
+  ligne, depuis la compilation du projet qu'il garde entre les enregistrements, avec les fichiers
+  qu'un enregistrement a changés remplacés dedans. Un fichier ajouté ou retiré, ou une référence qui
+  a changé, recharge la compilation. Le serveur
   possède le processus : eqc s'arrête avec le serveur, une compilation qui dépasse sa limite l'arrête,
   et l'enregistrement suivant le relance, comme après la mort d'eqc. Un enregistrement qui ne compile
   pas montre ses erreurs dans l'overlay, et le suivant compile à nouveau sans rien redémarrer. Le

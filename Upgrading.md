@@ -45,7 +45,7 @@ the index counts across the groups in reading order.
 `UI.Group(child, label)` joins the factories every file has in scope, so an app that declares its own
 `Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
 component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
-walk honours by passing over the paragraph; nothing in an existing call changes. A group with an empty
+walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes. A group with an empty
 label is no group on any target.
 
 

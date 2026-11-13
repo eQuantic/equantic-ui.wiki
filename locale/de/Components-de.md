@@ -409,7 +409,7 @@ Combobox-Musters.
 Ein `Select` gruppiert seine Optionen: `groups` nimmt `OptionGroup(label, options)`-Werte, gezeichnet nach den
 ungruppierten `options` und jeweils unter ihrer Überschrift, die ein Screenreader als `role="group"` mit dem
 Label als Namen ansagt. `selectedIndex`, `onChanged` und die Pfeile zählen in Lesereihenfolge über die Gruppen
-hinweg, als eine einzige Liste, und halten nie an einer Überschrift an. Eine Gruppe mit leerem Label ist keine Gruppe: Sie zeichnet keine Überschrift, und ein Screenreader trifft nur ihre Optionen. Die Überschrift ist ein `Text` mit `ExcludeFromSemantics`, den ein Screenreader übergeht, und der Name der Gruppe wird nur einmal gehört, als der der Gruppe selbst.
+hinweg, als eine einzige Liste, und halten nie an einer Überschrift an. Eine Gruppe mit leerem Label ist keine Gruppe: Sie zeichnet keine Überschrift, und ein Screenreader trifft nur ihre Optionen. Die Überschrift ist ein `Text` mit `ExcludeFromSemantics`, den ein Screenreader übergeht (außer der Absatz enthält einen Link, der trotzdem gelesen wird), und der Name der Gruppe wird nur einmal gehört, als der der Gruppe selbst.
 
 ```csharp
 Select(

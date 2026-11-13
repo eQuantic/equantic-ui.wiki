@@ -55,7 +55,7 @@ une fois :
 | `CodeHistory` | Annuler et refaire : une étape est l'ensemble des éditions qu'une commande a faites, et une suite de frappes fusionne en une. |
 | `CodeEditorController` | Chaque commande d'édition, sur un document et une sélection : l'éditeur moins les pixels. |
 | `CodeLineCells` | Où une ligne atterrit sur la grille : la cellule où commence chaque élément de texte, et la largeur de la ligne en cellules. |
-| `ICodeSurfaceModel` | Ce qu'un réalisateur peut dire à l'éditeur (une touche, du texte, une composition, le pointeur, le presse-papiers, le focus) et lui demander (les carets à peindre). Dans Primitives, à côté de `CodeSurface`. |
+| `ICodeSurfaceModel` | Ce qu'un réalisateur peut dire à l'éditeur (une touche, du texte, une composition, le pointeur, le presse-papiers, le focus) et lui demander (les carets à peindre, et ce qu'un lecteur d'écran entend qu'il contient, `Reading`). Dans Primitives, à côté de `CodeSurface`. |
 
 ---
 

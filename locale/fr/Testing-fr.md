@@ -150,6 +150,7 @@ demandées : le serveur aurait dessiné les valeurs par défaut.
 | `Find(name)`, `Find(role, name)` | L'unique `Announcement` de ce nom. |
 | `Semantics` | Tout ce qu'annonce un lecteur d'écran, dans l'ordre de lecture. |
 | `Html` | Le markup du frame courant, tel que le serveur l'écrit. |
+| `Css` | La feuille de style atomique avec laquelle le markup du frame est écrit : la règle de chaque classe qu'il nomme, pour qu'un test lise l'apparence d'un composant. Depuis 0.2.0-preview.69. |
 | `HasScheduledFrame` | Si un `SetState` a demandé un frame pas encore dessiné. |
 | `Dispose()` | Démonte l'arbre, pour que chaque `OnUnmount` s'exécute. |
 

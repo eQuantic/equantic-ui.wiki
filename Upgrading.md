@@ -15,6 +15,10 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.69
 
+**What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a
+person who turns their system's contrast up gets a stronger palette, on the web and on Photon, with
+the app writing nothing for it ([Contrast levels](DesignSystem#contrast-levels)).
+
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
 a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
@@ -45,6 +49,32 @@ consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_stora
 advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
 for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
 `__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
+### A colour token resolves at a contrast level
+
+```csharp
+token.Resolve(ThemeMode.Dark);                          // CS7036 since 0.2.0-preview.69
+token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // the colour it answered before
+```
+
+`ColorToken.Resolve` takes the contrast level beside the mode. Code that resolves a token itself, a
+custom realizer, a test or a renderer of its own, passes `ContrastLevel.Standard` for the colour it
+painted before, or the level it read from the system. Photon's `PhotonRealizer.Realize` takes the
+level after the mode in the same way, and `PhotonHost.Contrast` is set by the shells.
+
+### `MarkdownStyle` is `MarkdownTheme`
+
+```csharp
+Style = new MarkdownStyle { BlockGap = 18 }   // CS0246 since 0.2.0-preview.69
+Style = new MarkdownTheme { BlockGap = 18 }   // the same style, and now the theme's Markdown slot too
+```
+
+A document's style is the record the theme's `Markdown` slot holds, so a theme can style every
+document at once. Its members are nullable: one a document leaves null is the theme's, then the
+default, so a style that named its members draws as before. `SwipeableRow.ActionWidth` and
+`DataTable.RowHeight` are gone with the other constants the navigation and collection components wrote:
+they are `ListTheme.SwipeActionWidth` and `TableTheme.DataRowHeight`, and code that read them reads its
+theme's (`PhotonTheme.Instance.List!.SwipeActionWidth`).
 
 ### A component navigates through its context
 

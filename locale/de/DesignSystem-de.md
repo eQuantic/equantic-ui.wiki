@@ -83,6 +83,32 @@ Eine Schnittstelle (Farben als helle/dunkle `ColorToken`-Paare, Typrollen, Forms
 
 **Hell/dunkel zur Laufzeit umzuschalten ist ein DIENST**: `IThemeController` (`Mode` + `Apply`) wird wie jede Fähigkeit über einen Konstruktor genommen, und die Komponente erfährt niemals, welches Ziel geantwortet hat. Der native Runner übermalt das Fenster gegen die andere Palette, der Browser kippt eine einzige `color-scheme`-Deklaration (die ganze Web-Palette ist als `light-dark()`-Paare geschrieben, der Tausch kostet also kein Neurendern). `ITextClipboard` wird auf dieselbe Weise für den eigenen Kopieren-Button einer Seite angeboten. Zwei Implementierungen werden ausgeliefert: **PhotonTheme** (die Vorgabe) und **MaterialTheme** (echtes Material 3: Grundlinie `MaterialTheme.Instance` oder dynamische Farbe `FromSeed(color)` über eine CAM16/HCT-Portierung, die gegen Googles Werte validiert ist). Die Form wird vom Theme getrieben; derselbe Komponentenbaum trägt mit einer Zeile eine andere Marke.
 
+### Kontraststufen
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Wer den Kontrast seines Systems erhöht, bekommt eine Palette eine Stufe kräftiger, und die App
+schreibt nichts dafür. Die Einstellung des Systems ist die Eingabe, wie bei Hell und Dunkel: Kontrast
+erhöhen auf iOS und macOS, die Kontraststufe ab Android 14 und `prefers-contrast: more` im Browser.
+Die Kontrastdesigns von Windows ersetzen die ganze Palette durch die des Systems und sind eine eigene
+Anfrage.
+
+Jedes `ColorToken` wird auf zwei Achsen aufgelöst, `token.Resolve(ThemeMode, ContrastLevel)`, und ein
+Theme sagt mit `WithMore`, was aus einem Token bei `ContrastLevel.More` wird:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Ein Token ohne More-Paar wird zu seinem Standard-Paar aufgelöst, sodass ein Theme, das nie von
+Kontraststufen gehört hat, auf beiden gleich malt. PhotonTheme liefert die More-Palette des Handoffs:
+eine APCA-Stufe höher (Muted-Text 60 → 75, Secondary 75 → 90, Beschriftungen auf Füllungen und
+Subtles 60 → 75, BorderStrong 15 → 30), nie unter den WCAG-2-Zielen, und seine Tests laufen einmal je
+Stufe. Im Web werden die Farbvariablen des Themes unter `@media (prefers-contrast: more)` neu
+deklariert, sodass jede atomare Klasse ohne eigene Klasse folgt. Photon löst jedes Token beim Malen
+mit der Stufe auf.
+
 ### Theme-Slots
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -167,6 +193,23 @@ beiden Themes null, sodass ein Theme, das die Rolle umfärbt, auch die Komponent
 ```csharp
 ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
 ```
+
+#### Die Slots der Navigation und der Sammlungen
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
+Navigation und Sammlungen lesen ihre auf dieselbe Weise. `Navigation` hält das Aussehen der Tabs, der
+Navigationsleiste und -schiene, der App-Leiste, der Brotkrumen, der Seitennavigation und der
+Seitenanzeige, `List` das des Listeneintrags, des Trenners, des Akkordeons und der Wischzeile, `Table`
+das der beiden Tabellen, `Badge` das des Badges, des Avatars und des leeren Zustands, und `Calendar`
+das des Kalenders und der Datumsauswahl: ihre Größen, Abstände, Ränder und den Typ der Beschriftung,
+und die Farben, die jedes selbst wählt. Eine Farbe, die eine Variante gibt, bleibt die der Variante.
+PhotonTheme lässt eine Farbe, die eine seiner Rollen ist, leer, auch die Kontur und die ruhige Füllung
+des Button: die Komponente liest die Rolle selbst, sodass ein Theme, das die Rolle umfärbt, auch sie
+umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe
+[Markdown](Markdown-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
+Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
+64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
 
 ## Das Dokument gehört dem Theme
 

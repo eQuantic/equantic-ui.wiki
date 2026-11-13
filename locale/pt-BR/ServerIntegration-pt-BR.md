@@ -180,6 +180,41 @@ options.ConfigureHtmlShell(shell => shell
     .AddDescription("O que o app é, para um buscador e para um link compartilhado"));
 ```
 
+### UseLayout: uma moldura em volta de cada página
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="UseLayout" src="src/eQuantic.UI.Server" -->
+
+A moldura de um app (uma barra lateral, uma barra de ferramentas) é declarada UMA vez, como um layout
+dentro do qual cada página é renderizada. Ele continua montado enquanto o leitor passa de página em
+página: o layout mantém a sua instância e o seu estado, e só a página é trocada debaixo dele, a antiga
+saindo antes de a nova chegar. Uma barra lateral aberta numa página continua aberta na seguinte.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseLayout<ConsoleLayout>());
+
+public sealed class ConsoleLayout(VisualNode body) : StatefulComponent
+{
+    private bool _navOpen;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [
+            Button(_navOpen ? "Close menu" : "Menu", Variant.Secondary,
+                onPressed: () => SetState(() => _navOpen = !_navOpen)),
+            Text($"You are at {Navigator.Of(context).Location}", TypeRole.Label),
+            body,
+        ]);
+}
+```
+
+Um layout é um componente com um construtor público que recebe a página, `VisualNode body`, e a põe
+onde ela fica. `UseLayout` recusa um tipo sem esse construtor no momento da chamada, e diz qual é.
+`Navigator.Of(context).Location` é o caminho da página mostrada, como o app o escreve (`/charts`, nunca
+`/pt-BR/charts`), e é assim que o layout marca o destino ativo, comparando-o com os hrefs que escreveu.
+O servidor renderiza cada página dentro do mesmo layout, então o primeiro carregamento chega inteiro.
+*Como o Flutter resolve isso?* O `ShellRoute` do go_router, e no .NET, o `DefaultLayout` do Blazor.
+
 ### O header de proveniência
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->

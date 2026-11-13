@@ -82,6 +82,32 @@ Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos,
 
 **Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
+### Niveles de contraste
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Quien sube el contraste de su sistema recibe una paleta un escalón más fuerte, y la app no escribe
+nada para ello. La configuración del sistema es la entrada, como lo es para claro y oscuro: Aumentar
+contraste en iOS y macOS, el nivel de contraste en Android 14 y posteriores, y
+`prefers-contrast: more` en el navegador. Los temas de alto contraste de Windows reemplazan toda la
+paleta por la del sistema, y son una petición aparte.
+
+Cada `ColorToken` se resuelve en dos ejes, `token.Resolve(ThemeMode, ContrastLevel)`, y un tema dice
+en qué se convierte un token en `ContrastLevel.More` con `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Un token sin par More se resuelve a su par Standard, así que un tema que nunca oyó hablar de niveles
+de contraste pinta igual en ambos. PhotonTheme trae la paleta More del handoff: un nivel APCA más
+arriba (texto Muted 60 → 75, Secondary 75 → 90, etiquetas sobre rellenos y Subtles 60 → 75,
+BorderStrong 15 → 30), nunca por debajo de los objetivos WCAG 2, y sus pruebas se ejecutan una vez
+por nivel. En la web las variables de color del tema se declaran de nuevo bajo
+`@media (prefers-contrast: more)`, así que toda clase atómica las sigue sin clase propia. Photon
+resuelve cada token con el nivel al pintar.
+
 ### Slots del tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -146,6 +172,25 @@ ui.UseTheme(PhotonTheme.Instance.With(
 
 MaterialTheme llena los cinco con las especificaciones de componente de Material 3: un campo de texto
 de 56dp, un checkbox de 18dp, un switch de 52 por 32 y un chip de 32dp con esquina pequeña.
+
+#### Los slots de las superficies
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
+Las superficies, los menús, los avisos, el progreso y las tarjetas tienen slots propios: `Modal` (el
+Dialog, el BottomSheet y el Drawer), `Menu` (el Popover, el Menu y el Tooltip), `Notice` (el Toast, el
+Banner y la tarjeta de consentimiento de cookies), `Progress` (el ProgressBar, PullToRefresh y el
+Skeleton) y `Card`. Cada uno guarda lo que sus componentes escribían como constantes, el ancho máximo y
+los márgenes de un diálogo, elevaciones, formas y colores, mientras que lo que es comportamiento (el
+umbral de un tirón, una duración) sigue siendo del componente. PhotonTheme los llena con los tamaños que
+sus componentes siempre tuvieron, y MaterialTheme con las especificaciones de componentes de Material 3.
+
+Un color que ya da uno de los roles del tema, como el texto de un tooltip o de un toast, queda nulo en los
+dos temas, así que un tema que cambia el color del rol cambia también el del componente.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
 
 #### Los slots de la navegación y las colecciones
 

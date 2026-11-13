@@ -500,8 +500,9 @@ Comportamentos que tornam o circuito confiável:
   trata quedas transitórias.
 - Nenhum MSBuild roda por save. O servidor pergunta uma vez ao MSBuild do projeto, enquanto o app
   arranca, como iniciar o eqc, com o arquivo de respostas que o build escreve, e mantém esse eqc
-  rodando: cada save é uma compilação que ele responde numa linha, carregando de novo a compilação do
-  projeto a partir das fontes como estão. O servidor é dono do processo: o eqc termina com o servidor,
+  rodando: cada save é uma compilação que ele responde numa linha, a partir da compilação do projeto
+  que mantém entre saves, com os arquivos que o save mudou substituídos nela. Um arquivo adicionado ou
+  removido, ou uma referência que mudou, carrega a compilação de novo. O servidor é dono do processo: o eqc termina com o servidor,
   uma compilação que passa do limite o para, e o save seguinte o inicia de novo, como faz depois que o
   eqc morre. Um save que não compila mostra os erros no overlay, e o próximo compila de novo sem nada
   reiniciado. O arquivo do projeto não está entre o que um save muda: o `dotnet watch` reinicia o app

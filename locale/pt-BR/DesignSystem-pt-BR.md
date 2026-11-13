@@ -166,6 +166,31 @@ baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port C
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
 
+### Níveis de contraste
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Quem aumenta o contraste do sistema recebe uma paleta um degrau mais forte, e a app não escreve nada
+para isso. A configuração do sistema é a entrada, como é para claro e escuro: Aumentar Contraste no
+iOS e no macOS, o nível de contraste no Android 14 em diante, e `prefers-contrast: more` no
+navegador. Os temas de alto contraste do Windows trocam a paleta inteira pela do sistema, e são um
+pedido à parte.
+
+Todo `ColorToken` resolve em dois eixos, `token.Resolve(ThemeMode, ContrastLevel)`, e um tema diz
+no que um token se torna em `ContrastLevel.More` com `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Um token sem par More resolve para o seu par Standard, então um tema que nunca ouviu falar de níveis
+de contraste pinta igual nos dois. O PhotonTheme traz a paleta More do handoff: um nível APCA acima
+(texto Muted 60 → 75, Secondary 75 → 90, rótulos sobre preenchimentos e Subtles 60 → 75,
+BorderStrong 15 → 30), nunca abaixo das metas WCAG 2, e os testes dele rodam uma vez por nível. Na
+web as variáveis de cor do tema são declaradas de novo sob `@media (prefers-contrast: more)`, então
+toda classe atômica acompanha sem classe própria. O Photon resolve cada token com o nível na pintura.
+
 ### Slots do tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -229,6 +254,25 @@ ui.UseTheme(PhotonTheme.Instance.With(
 
 O MaterialTheme preenche os cinco com as especificações de componente do Material 3: um campo de texto
 de 56dp, um checkbox de 18dp, um switch de 52 por 32 e um chip de 32dp com canto pequeno.
+
+#### Os slots das superfícies
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
+As superfícies, os menus, os avisos, o progresso e os cards têm slots próprios: `Modal` (o Dialog, o
+BottomSheet e o Drawer), `Menu` (o Popover, o Menu e o Tooltip), `Notice` (o Toast, o Banner e o card de
+consentimento de cookies), `Progress` (o ProgressBar, o PullToRefresh e o Skeleton) e `Card`. Cada um
+guarda o que os seus componentes escreviam como constantes, a largura máxima e os espaçamentos de um
+diálogo, elevações, formas e cores, enquanto o que é comportamento (o limiar de um puxão, uma duração)
+continua do componente. O PhotonTheme os preenche com os tamanhos que os seus componentes sempre
+tiveram, e o MaterialTheme com as especificações de componentes do Material 3.
+
+Uma cor que um dos papéis do tema já dá, como o texto de um tooltip ou de um toast, fica nula nos dois
+temas, então um tema que recolore o papel recolore também o componente.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
 
 #### Os slots da navegação e das coleções
 

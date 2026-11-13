@@ -83,6 +83,32 @@ Eine Schnittstelle (Farben als helle/dunkle `ColorToken`-Paare, Typrollen, Forms
 
 **Hell/dunkel zur Laufzeit umzuschalten ist ein DIENST**: `IThemeController` (`Mode` + `Apply`) wird wie jede Fähigkeit über einen Konstruktor genommen, und die Komponente erfährt niemals, welches Ziel geantwortet hat. Der native Runner übermalt das Fenster gegen die andere Palette, der Browser kippt eine einzige `color-scheme`-Deklaration (die ganze Web-Palette ist als `light-dark()`-Paare geschrieben, der Tausch kostet also kein Neurendern). `ITextClipboard` wird auf dieselbe Weise für den eigenen Kopieren-Button einer Seite angeboten. Zwei Implementierungen werden ausgeliefert: **PhotonTheme** (die Vorgabe) und **MaterialTheme** (echtes Material 3: Grundlinie `MaterialTheme.Instance` oder dynamische Farbe `FromSeed(color)` über eine CAM16/HCT-Portierung, die gegen Googles Werte validiert ist). Die Form wird vom Theme getrieben; derselbe Komponentenbaum trägt mit einer Zeile eine andere Marke.
 
+### Kontraststufen
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Wer den Kontrast seines Systems erhöht, bekommt eine Palette eine Stufe kräftiger, und die App
+schreibt nichts dafür. Die Einstellung des Systems ist die Eingabe, wie bei Hell und Dunkel: Kontrast
+erhöhen auf iOS und macOS, die Kontraststufe ab Android 14 und `prefers-contrast: more` im Browser.
+Die Kontrastdesigns von Windows ersetzen die ganze Palette durch die des Systems und sind eine eigene
+Anfrage.
+
+Jedes `ColorToken` wird auf zwei Achsen aufgelöst, `token.Resolve(ThemeMode, ContrastLevel)`, und ein
+Theme sagt mit `WithMore`, was aus einem Token bei `ContrastLevel.More` wird:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Ein Token ohne More-Paar wird zu seinem Standard-Paar aufgelöst, sodass ein Theme, das nie von
+Kontraststufen gehört hat, auf beiden gleich malt. PhotonTheme liefert die More-Palette des Handoffs:
+eine APCA-Stufe höher (Muted-Text 60 → 75, Secondary 75 → 90, Beschriftungen auf Füllungen und
+Subtles 60 → 75, BorderStrong 15 → 30), nie unter den WCAG-2-Zielen, und seine Tests laufen einmal je
+Stufe. Im Web werden die Farbvariablen des Themes unter `@media (prefers-contrast: more)` neu
+deklariert, sodass jede atomare Klasse ohne eigene Klasse folgt. Photon löst jedes Token beim Malen
+mit der Stufe auf.
+
 ### Theme-Slots
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -148,6 +174,25 @@ ui.UseTheme(PhotonTheme.Instance.With(
 
 MaterialTheme füllt die fünf aus den Komponentenspezifikationen von Material 3: ein Textfeld mit 56dp,
 eine Checkbox mit 18dp, ein Switch mit 52 mal 32 und ein Chip mit 32dp und kleiner Ecke.
+
+#### Die Slots der Oberflächen
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
+Die Oberflächen, Menüs, Hinweise, der Fortschritt und die Karten haben eigene Slots: `Modal` (der
+Dialog, das BottomSheet und der Drawer), `Menu` (das Popover, das Menu und der Tooltip), `Notice` (der
+Toast, das Banner und die Cookie-Einwilligungskarte), `Progress` (die ProgressBar, PullToRefresh und
+das Skeleton) und `Card`. Jeder hält, was seine Komponenten als Konstanten schrieben, die maximale
+Breite und die Abstände eines Dialogs, Erhebungen, Formen und Farben, während das Verhalten (die Schwelle
+eines Ziehens, eine Dauer) bei der Komponente bleibt. PhotonTheme füllt sie mit den Größen, die seine
+Komponenten immer hatten, und MaterialTheme mit den Komponentenspezifikationen von Material 3.
+
+Eine Farbe, die schon eine der Rollen des Themes gibt, etwa die Schrift eines Tooltips oder eines Toasts, bleibt in
+beiden Themes null, sodass ein Theme, das die Rolle umfärbt, auch die Komponente umfärbt.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
 
 #### Die Slots der Navigation und der Sammlungen
 

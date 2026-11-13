@@ -62,6 +62,20 @@ conta própria, um realizer próprio, um teste ou um renderizador seu, passa `Co
 para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
 recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
 
+### `MarkdownStyle` é `MarkdownTheme`
+
+```csharp
+Style = new MarkdownStyle { BlockGap = 18 }   // CS0246 desde 0.2.0-preview.69
+Style = new MarkdownTheme { BlockGap = 18 }   // o mesmo estilo, e agora também o slot Markdown do tema
+```
+
+O estilo de um documento é o record que o slot `Markdown` do tema guarda, então um tema pode estilizar
+todos os documentos de uma vez. Os membros são anuláveis: um que o documento deixa nulo é do tema,
+depois o padrão, então um estilo que nomeava os seus membros desenha como antes. `SwipeableRow.ActionWidth`
+e `DataTable.RowHeight` saíram junto com as outras constantes que os componentes de navegação e coleções
+escreviam: são `ListTheme.SwipeActionWidth` e `TableTheme.DataRowHeight`, e um código que os lia lê os do
+seu tema (`PhotonTheme.Instance.List!.SwipeActionWidth`).
+
 ### Um componente navega pelo seu contexto
 
 ```csharp

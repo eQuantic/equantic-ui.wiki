@@ -16,7 +16,7 @@ Markdown(source)
 
 Markdown(source)
 {
-    Style = new MarkdownStyle          // optional; die Voreinstellungen kommen aus dem Theme
+    Style = new MarkdownTheme          // optional; ein leeres Mitglied nimmt das des Themes
     {
         Heading1 = TypeRole.Display,   // Rollen je Überschriftenebene
         CodeLineNumbers = true,        // Rinne am eingezäunten Code (standardmäßig aus)
@@ -24,6 +24,11 @@ Markdown(source)
     },
 }
 ```
+
+Der `Style` eines Dokuments ist ein `MarkdownTheme`, der Record, den der Slot `Markdown` des Themes
+hält (siehe [DesignSystem](DesignSystem-de#theme-slots)): Was er nennt, gewinnt, Mitglied für
+Mitglied, und was er leer lässt, nimmt das des Themes, dann den Standard. So gestaltet ein Theme
+alle Dokumente auf einmal, und ein Dokument kann trotzdem etwas anderes sagen.
 
 ## Was sich zu was absenkt
 

@@ -497,14 +497,16 @@ Behaviors that make the circuit reliable:
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - No MSBuild runs for a save. The server asks the project's MSBuild once, while the app starts, how
   to start eqc, with the response file the build writes, and keeps that eqc running: each save is a
-  compile it answers in one line, loading the project's compilation again from the sources as they
-  are. The server owns the process: eqc ends with the server, a compile past its limit stops it, and
+  compile it answers in one line, from the project's compilation it keeps between saves, with the
+  files a save changed replaced in it. A file added or removed, or a changed reference, loads the
+  compilation again. The server owns the process: eqc ends with the server, a compile past its limit stops it, and
   the next save starts it again, as it does after eqc dies. A save that does not compile shows its
   errors in the overlay, and the next one compiles again with nothing restarted. The project file is
   not among what a save changes: `dotnet watch` restarts the app when it changes.
 - The rebuild logs its duration.
-- eqc rewrites its output in place, and removes what it stopped writing only after it wrote the rest,
-  and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
+- eqc writes its output in place, a module, a map or a catalog only when its text changed, and
+  removes what it stopped producing itself, only after it wrote the rest and by what the compile
+  produced, never by a file's time, and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
   ignores: a rebuild neither leaves the page without its modules nor adds a file `dotnet watch` would
   stop on.
 - Stopping the app stops a rebuild still running and ends every stream, so a restart (the one
@@ -716,6 +718,31 @@ typed `object` is the one place the build cannot see what a value is.
 
 Before 0.2.0-preview.60 such a service crossed whole into the HTML of a page that prefetched, and the
 page of one that did not carried nothing, so the browser drew the other branch.
+
+#### A service a component takes through an interface
+
+A component that takes an app's own service through its constructor, as an interface, gets it on every
+target from one registration in `Program.cs`:
+
+```csharp
+// Program.cs
+builder.Services.AddSingleton<IWalletLedger, WalletLedger>();
+
+// The component
+public sealed class WalletApp(IWalletLedger ledger) : StatefulComponent { … }
+```
+
+The server and Photon resolve it from the container. The build writes the same registration into the
+browser: wherever browser code resolves `IWalletLedger`, it builds `WalletLedger` as the container does,
+through its widest public constructor with each service it takes resolved the same way, and keeps one
+instance for a singleton (a scoped service lives as long, since a browser session is one scope). So
+`WalletLedger` crosses to the browser as any type a page reaches, and a class the browser cannot run
+fails the build at the client boundary, never at hydration. A registration crosses only where the
+browser resolves its service, so a service only the server uses is never compiled for the browser.
+
+The build refuses with `EQ2116` a component that cannot work without a service the browser cannot
+build: one `Program.cs` does not register, registers only as a factory or an instance, or registers more
+than once. Declare the parameter as `IWalletLedger?` when the component can work without it.
 
 ### …and on a client NAVIGATION
 

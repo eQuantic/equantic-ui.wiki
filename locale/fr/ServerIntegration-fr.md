@@ -516,15 +516,18 @@ Les comportements qui rendent le circuit fiable :
 - Aucun MSBuild ne tourne pour un enregistrement. Le serveur demande une fois au MSBuild du projet,
   pendant que l'app démarre, comment lancer eqc, avec le fichier de réponses que le build écrit, et
   garde cet eqc en marche : chaque enregistrement est une compilation à laquelle il répond en une
-  ligne, en rechargeant la compilation du projet depuis les sources telles qu'elles sont. Le serveur
+  ligne, depuis la compilation du projet qu'il garde entre les enregistrements, avec les fichiers
+  qu'un enregistrement a changés remplacés dedans. Un fichier ajouté ou retiré, ou une référence qui
+  a changé, recharge la compilation. Le serveur
   possède le processus : eqc s'arrête avec le serveur, une compilation qui dépasse sa limite l'arrête,
   et l'enregistrement suivant le relance, comme après la mort d'eqc. Un enregistrement qui ne compile
   pas montre ses erreurs dans l'overlay, et le suivant compile à nouveau sans rien redémarrer. Le
   fichier du projet n'est pas de ce qu'un enregistrement change : `dotnet watch` redémarre l'app quand
   il change.
 - La recompilation journalise sa durée.
-- eqc réécrit sa sortie sur place, et ne retire ce qu'il a cessé d'écrire qu'après avoir écrit le
-  reste, et `wwwroot/_equantic` est déclaré en sortie de compilation (`DefaultItemExcludes`), ce que
+- eqc écrit sa sortie sur place, un module, une carte ou un catalogue seulement quand son texte a
+  changé, et retire lui-même ce qu'il a cessé de produire, seulement après avoir écrit le reste et
+  d'après ce que la compilation a produit, jamais d'après l'heure d'un fichier, et `wwwroot/_equantic` est déclaré en sortie de compilation (`DefaultItemExcludes`), ce que
   `dotnet watch` ignore : une recompilation ne laisse ni la page sans ses modules, ni n'ajoute un
   fichier sur lequel `dotnet watch` s'arrêterait.
 - Arrêter l'app arrête une recompilation encore en cours et termine chaque flux, donc un redémarrage
@@ -752,6 +755,33 @@ valeur est.
 
 Avant 0.2.0-preview.60 un tel service traversait entier dans le HTML d'une page qui préchargeait, et la
 page d'une qui ne le faisait pas n'en portait rien, donc le navigateur dessinait l'autre branche.
+
+#### Un service qu'un composant reçoit par une interface
+
+Un composant qui reçoit un service propre à l'app par son constructeur, comme interface, le reçoit sur
+chaque cible à partir d'un enregistrement dans `Program.cs` :
+
+```csharp
+// Program.cs
+builder.Services.AddSingleton<IWalletLedger, WalletLedger>();
+
+// The component
+public sealed class WalletApp(IWalletLedger ledger) : StatefulComponent { … }
+```
+
+Le serveur et Photon le résolvent depuis le conteneur. Le build écrit le même enregistrement dans le
+navigateur : partout où le code du navigateur résout `IWalletLedger`, il construit `WalletLedger` comme
+le fait le conteneur, par son constructeur public le plus large, chaque service qu'il reçoit résolu de la
+même manière, et garde une instance pour un singleton (un service scoped vit aussi longtemps, puisqu'une
+session du navigateur est une portée). Ainsi `WalletLedger` passe au navigateur comme tout type qu'une
+page atteint, et une classe que le navigateur ne peut pas exécuter fait échouer le build à la frontière
+du client, jamais à l'hydratation. Un enregistrement ne passe que là où le navigateur résout son service,
+donc un service que seul le serveur utilise n'est jamais compilé pour le navigateur.
+
+Le build refuse avec `EQ2116` un composant qui ne peut pas fonctionner sans un service que le navigateur
+ne peut pas construire : un que `Program.cs` n'enregistre pas, enregistre seulement comme factory ou
+instance, ou enregistre plus d'une fois. Déclarez le paramètre comme `IWalletLedger?` quand le composant
+peut fonctionner sans lui.
 
 ### …et lors d'une NAVIGATION client
 

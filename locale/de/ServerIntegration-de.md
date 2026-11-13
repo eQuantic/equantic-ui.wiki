@@ -520,16 +520,19 @@ Verhalten, die den Kreis verlässlich machen:
   Browsers kümmert sich um vorübergehende Abbrüche.
 - Für ein Speichern läuft kein MSBuild. Der Server fragt das MSBuild des Projekts einmal, während die
   App startet, wie eqc zu starten ist, mit der Antwortdatei, die der Build schreibt, und lässt dieses
-  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, wobei es die
-  Kompilierung des Projekts aus den Quellen, wie sie sind, neu lädt. Der Server besitzt den Prozess:
+  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, aus der
+  Kompilierung des Projekts, die es zwischen den Speicherungen behält, mit den Dateien, die ein
+  Speichern geändert hat, darin ersetzt. Eine hinzugefügte oder entfernte Datei oder eine geänderte
+  Referenz lädt die Kompilierung neu. Der Server besitzt den Prozess:
   eqc endet mit dem Server, eine Kompilierung über ihrem Limit beendet es, und das nächste Speichern
   startet es neu, wie nachdem eqc gestorben ist. Ein Speichern, das nicht kompiliert, zeigt seine
   Fehler im Overlay, und das nächste kompiliert erneut, ohne dass etwas neu startet. Die Projektdatei
   gehört nicht zu dem, was ein Speichern ändert: `dotnet watch` startet die App neu, wenn sie sich
   ändert.
 - Der Neubau protokolliert seine Dauer.
-- eqc schreibt seine Ausgabe an Ort und Stelle neu und entfernt, was es nicht mehr schreibt, erst
-  nachdem es den Rest geschrieben hat, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
+- eqc schreibt seine Ausgabe an Ort und Stelle, ein Modul, eine Map oder einen Katalog nur, wenn sich
+  sein Text geändert hat, und entfernt selbst, was es nicht mehr erzeugt, erst nachdem es den Rest
+  geschrieben hat und nach dem, was die Kompilierung erzeugt hat, nie nach der Zeit einer Datei, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
   (`DefaultItemExcludes`), was `dotnet watch` ignoriert: ein Neubau lässt die Seite weder ohne ihre
   Module, noch fügt er eine Datei hinzu, an der `dotnet watch` stehen bliebe.
 - Die App zu stoppen stoppt einen noch laufenden Neubau und beendet jeden Stream, also lässt ein
@@ -758,6 +761,33 @@ Build nicht sehen kann, was ein Wert ist.
 
 Vor 0.2.0-preview.60 ging ein solcher Dienst ganz in das HTML einer Seite, die vorlud, und die Seite
 einer, die es nicht tat, trug nichts davon, also zeichnete der Browser den anderen Zweig.
+
+#### Ein Service, den eine Komponente über ein Interface erhält
+
+Eine Komponente, die einen eigenen Service der App über ihren Konstruktor als Interface erhält, bekommt
+ihn auf jedem Ziel aus einer Registrierung in `Program.cs`:
+
+```csharp
+// Program.cs
+builder.Services.AddSingleton<IWalletLedger, WalletLedger>();
+
+// The component
+public sealed class WalletApp(IWalletLedger ledger) : StatefulComponent { … }
+```
+
+Der Server und Photon lösen ihn aus dem Container auf. Der Build schreibt dieselbe Registrierung in den
+Browser: Wo immer Browser-Code `IWalletLedger` auflöst, baut er `WalletLedger` so, wie der Container es
+tut, über seinen breitesten öffentlichen Konstruktor, jeden Service, den er erhält, auf dieselbe Weise
+aufgelöst, und hält für ein Singleton eine Instanz (ein Scoped-Service lebt genauso lange, da eine
+Browser-Sitzung ein Scope ist). So gelangt `WalletLedger` in den Browser wie jeder Typ, den eine Seite
+erreicht, und eine Klasse, die der Browser nicht ausführen kann, lässt den Build an der Client-Grenze
+scheitern, nie bei der Hydration. Eine Registrierung gelangt nur dorthin, wo der Browser ihren Service
+auflöst, sodass ein Service, den nur der Server nutzt, nie für den Browser kompiliert wird.
+
+Der Build lehnt mit `EQ2116` eine Komponente ab, die ohne einen Service nicht arbeiten kann, den der
+Browser nicht bauen kann: einen, den `Program.cs` nicht registriert, nur als Factory oder Instanz
+registriert oder mehr als einmal registriert. Deklarieren Sie den Parameter als `IWalletLedger?`, wenn die
+Komponente ohne ihn arbeiten kann.
 
 ### …und bei einer Client-NAVIGATION
 

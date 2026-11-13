@@ -51,7 +51,7 @@ those numbers. Four rules keep them agreeing, each of them a bug that shipped on
 | `CodeHistory` | Undo/redo: a step is the edits one command made, and a run of typing coalesces into one. |
 | `CodeEditorController` | Every editing command, on a document and a selection: the editor minus the pixels. |
 | `CodeLineCells` | Where one line lands on the grid: the cell each text element begins at, and the line's width in cells. |
-| `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint). In Primitives, beside `CodeSurface`. |
+| `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint, and what a screen reader hears it hold, `Reading`). In Primitives, beside `CodeSurface`. |
 
 ---
 
@@ -298,7 +298,9 @@ keystroke after that, here and at once: a language service is asked per word, ne
 | ⌃Space (Ctrl+Space on Windows and Linux) | every provider | at the word before the caret, or at the caret |
 
 A provider that answers `IsIncomplete` is asked again whenever the word changes, with the trigger
-`Incomplete`; the others keep their answers. An answer that arrives after its word was left, or
+`Incomplete`; the others keep their answers while the word grows. A complete answer covers the words that
+extend the word it was asked for, and no other: once the caret goes back past that word, its provider is
+asked again for the word as it stands, with the trigger the list opened with. An answer that arrives after its word was left, or
 after a newer request, is dropped, and its request's token is cancelled. An answer that finishes on
 another thread is applied on the UI thread, as `SetState` is.
 

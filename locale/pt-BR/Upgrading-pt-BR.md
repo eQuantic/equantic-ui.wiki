@@ -16,11 +16,37 @@ se valeu a pena atualizar.
 ## Para 0.2.0-preview.69
 
 **O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
+app diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no
+Photon, sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
+
 app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
 `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
 Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes. Na
 web e no servidor também, uma navegação que mantém o tipo de página constrói o que leu a rota, e um
 componente abaixo de `new Theme(value, child)` lê esse tema.
+
+### Um `Select` recebe `groups`, e seu construtor se alarga
+
+```csharp
+Select(IReadOnlyList<string> options, int selectedIndex = -1, Action<int>? onChanged = null, string? placeholder = null)
+// agora é
+Select(IReadOnlyList<string>? options = null, int selectedIndex = -1, Action<int>? onChanged = null,
+       string? placeholder = null, IReadOnlyList<OptionGroup>? groups = null)
+```
+
+O construtor de `Select` e a fábrica `UI.Select` ganham um `groups` final opcional, e `options` passa a ser
+opcional, de modo que as duas assinaturas anteriores são substituídas por estas. Nada a mudar no código-fonte:
+uma chamada que passa as opções, o índice e `onChanged` compila como antes, e o app só recompila contra os novos
+pacotes. Quem nota é uma chamada por grupo de métodos ou uma busca por reflexão da assinatura antiga.
+Um `Select` agrupado escreve `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
+o índice conta através dos grupos, na ordem de leitura.
+
+### `Group` está no escopo de todo arquivo, e `Text` ganha um membro
+
+`UI.Group(child, label)` entra nas fábricas que todo arquivo tem no escopo, então um app que declara um
+componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(...)` depois de atualizar:
+renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
+propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
 
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 
@@ -48,6 +74,32 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+### Um token de cor resolve num nível de contraste
+
+```csharp
+token.Resolve(ThemeMode.Dark);                          // CS7036 desde 0.2.0-preview.69
+token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // a cor que respondia antes
+```
+
+`ColorToken.Resolve` recebe o nível de contraste ao lado do modo. Código que resolve um token por
+conta própria, um realizer próprio, um teste ou um renderizador seu, passa `ContrastLevel.Standard`
+para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
+recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
+
+### `MarkdownStyle` é `MarkdownTheme`
+
+```csharp
+Style = new MarkdownStyle { BlockGap = 18 }   // CS0246 desde 0.2.0-preview.69
+Style = new MarkdownTheme { BlockGap = 18 }   // o mesmo estilo, e agora também o slot Markdown do tema
+```
+
+O estilo de um documento é o record que o slot `Markdown` do tema guarda, então um tema pode estilizar
+todos os documentos de uma vez. Os membros são anuláveis: um que o documento deixa nulo é do tema,
+depois o padrão, então um estilo que nomeava os seus membros desenha como antes. `SwipeableRow.ActionWidth`
+e `DataTable.RowHeight` saíram junto com as outras constantes que os componentes de navegação e coleções
+escreviam: são `ListTheme.SwipeActionWidth` e `TableTheme.DataRowHeight`, e um código que os lia lê os do
+seu tema (`PhotonTheme.Instance.List!.SwipeActionWidth`).
 
 ### Um prefetch lê a rota da requisição dos seus serviços
 

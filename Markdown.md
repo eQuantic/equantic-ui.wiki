@@ -15,7 +15,7 @@ Markdown(source)
 
 Markdown(source)
 {
-    Style = new MarkdownStyle          // optional; defaults read from the theme
+    Style = new MarkdownTheme          // optional; a member left null is the theme's
     {
         Heading1 = TypeRole.Display,   // roles per heading level
         CodeLineNumbers = true,        // gutter on fenced code (off by default)
@@ -23,6 +23,11 @@ Markdown(source)
     },
 }
 ```
+
+A document's `Style` is a `MarkdownTheme`, the record the theme's `Markdown` slot holds (see
+[DesignSystem](DesignSystem#theme-slots)): what it names wins, member by member, and what it
+leaves null is the theme's, then the default. So a theme styles every document at once, and one
+document can still say otherwise.
 
 ## What lowers to what
 

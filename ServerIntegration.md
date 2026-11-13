@@ -504,8 +504,9 @@ Behaviors that make the circuit reliable:
   errors in the overlay, and the next one compiles again with nothing restarted. The project file is
   not among what a save changes: `dotnet watch` restarts the app when it changes.
 - The rebuild logs its duration.
-- eqc rewrites its output in place, and removes what it stopped writing only after it wrote the rest,
-  and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
+- eqc writes its output in place, a module, a map or a catalog only when its text changed, and
+  removes what it stopped producing itself, only after it wrote the rest and by what the compile
+  produced, never by a file's time, and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
   ignores: a rebuild neither leaves the page without its modules nor adds a file `dotnet watch` would
   stop on.
 - Stopping the app stops a rebuild still running and ends every stream, so a restart (the one

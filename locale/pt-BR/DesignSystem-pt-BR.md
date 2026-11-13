@@ -166,6 +166,31 @@ baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port C
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
 
+### Níveis de contraste
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Quem aumenta o contraste do sistema recebe uma paleta um degrau mais forte, e a app não escreve nada
+para isso. A configuração do sistema é a entrada, como é para claro e escuro: Aumentar Contraste no
+iOS e no macOS, o nível de contraste no Android 14 em diante, e `prefers-contrast: more` no
+navegador. Os temas de alto contraste do Windows trocam a paleta inteira pela do sistema, e são um
+pedido à parte.
+
+Todo `ColorToken` resolve em dois eixos, `token.Resolve(ThemeMode, ContrastLevel)`, e um tema diz
+no que um token se torna em `ContrastLevel.More` com `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Um token sem par More resolve para o seu par Standard, então um tema que nunca ouviu falar de níveis
+de contraste pinta igual nos dois. O PhotonTheme traz a paleta More do handoff: um nível APCA acima
+(texto Muted 60 → 75, Secondary 75 → 90, rótulos sobre preenchimentos e Subtles 60 → 75,
+BorderStrong 15 → 30), nunca abaixo das metas WCAG 2, e os testes dele rodam uma vez por nível. Na
+web as variáveis de cor do tema são declaradas de novo sob `@media (prefers-contrast: more)`, então
+toda classe atômica acompanha sem classe própria. O Photon resolve cada token com o nível na pintura.
+
 ### Slots do tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -248,6 +273,22 @@ temas, então um tema que recolore o papel recolore também o componente.
 ```csharp
 ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
 ```
+
+#### Os slots da navegação e das coleções
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
+A navegação e as coleções leem os seus do mesmo jeito. `Navigation` guarda a aparência das abas, da
+barra e do trilho de navegação, da barra do app, do breadcrumb, da paginação e do indicador de página,
+`List` a do item de lista, do divisor, do acordeão e da linha deslizante, `Table` a das duas tabelas,
+`Badge` a do badge, do avatar e do estado vazio, e `Calendar` a do calendário e do seletor de data: os
+tamanhos, paddings, espaços, bordas e o tipo do rótulo, e as cores que cada um escolhe. Uma cor que
+uma variante dá continua sendo da variante. O PhotonTheme deixa nula a cor que é um dos seus papéis,
+incluindo o contorno e o preenchimento discreto do Button: o componente lê o papel ele mesmo, então um
+tema que recolore o papel recolore o componente. O estilo do documento renderizado também é um slot,
+`Markdown` (veja [Markdown](Markdown-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
+Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
+32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
 
 ## O documento é do tema
 

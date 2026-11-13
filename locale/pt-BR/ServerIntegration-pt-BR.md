@@ -508,7 +508,9 @@ Comportamentos que tornam o circuito confiável:
   reiniciado. O arquivo do projeto não está entre o que um save muda: o `dotnet watch` reinicia o app
   quando ele muda.
 - A reconstrução loga a duração.
-- O eqc reescreve a saída no lugar, e remove o que deixou de escrever só depois de escrever o resto, e
+- O eqc escreve a saída no lugar, um módulo, um mapa ou um catálogo só quando o texto mudou, e remove
+  ele mesmo o que deixou de produzir, só depois de escrever o resto e pelo que a compilação produziu,
+  nunca pela hora de um arquivo, e
   `wwwroot/_equantic` é declarada como saída de build (`DefaultItemExcludes`), que o `dotnet watch`
   ignora: uma reconstrução nem deixa a página sem os módulos, nem adiciona um arquivo em que o
   `dotnet watch` pararia.

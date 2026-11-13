@@ -45,7 +45,6 @@ o índice conta através dos grupos, na ordem de leitura.
 componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(...)` depois de atualizar:
 renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
 propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
-Um grupo com rótulo vazio não é um grupo em nenhum alvo.
 
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 

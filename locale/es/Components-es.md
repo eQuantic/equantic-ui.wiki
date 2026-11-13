@@ -404,7 +404,7 @@ propia del patrón combobox.
 Un `Select` agrupa sus opciones: `groups` recibe valores `OptionGroup(label, options)`, dibujados después de las
 `options` sin grupo y cada uno bajo su encabezado, que un lector anuncia como un `role="group"` nombrado por la
 etiqueta. `selectedIndex`, `onChanged` y las flechas cuentan en el orden de lectura a través de los grupos,
-como una sola lista, y nunca se detienen en un encabezado. Un grupo con etiqueta vacía no es un grupo: no dibuja encabezado y un lector solo encuentra sus opciones. El encabezado es un `Text` con `ExcludeFromSemantics`, que el lector omite (salvo que el párrafo contenga un enlace, que se lee de todos modos), y el nombre del grupo se oye una sola vez, como el del propio grupo.
+como una sola lista, y nunca se detienen en un encabezado. Un grupo cuya etiqueta está en blanco no se dibuja como grupo: el `Select` no envuelve ninguno ni dibuja encabezado, así que un lector solo encuentra sus opciones. El encabezado es un `Text` con `ExcludeFromSemantics`, que el lector omite (salvo que el párrafo contenga un enlace, que se lee de todos modos), y el nombre del grupo se oye una sola vez, como el del propio grupo.
 
 ```csharp
 Select(

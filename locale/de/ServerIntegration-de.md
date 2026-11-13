@@ -530,8 +530,9 @@ Verhalten, die den Kreis verlässlich machen:
   gehört nicht zu dem, was ein Speichern ändert: `dotnet watch` startet die App neu, wenn sie sich
   ändert.
 - Der Neubau protokolliert seine Dauer.
-- eqc schreibt seine Ausgabe an Ort und Stelle neu und entfernt, was es nicht mehr schreibt, erst
-  nachdem es den Rest geschrieben hat, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
+- eqc schreibt seine Ausgabe an Ort und Stelle, ein Modul, eine Map oder einen Katalog nur, wenn sich
+  sein Text geändert hat, und entfernt selbst, was es nicht mehr erzeugt, erst nachdem es den Rest
+  geschrieben hat und nach dem, was die Kompilierung erzeugt hat, nie nach der Zeit einer Datei, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
   (`DefaultItemExcludes`), was `dotnet watch` ignoriert: ein Neubau lässt die Seite weder ohne ihre
   Module, noch fügt er eine Datei hinzu, an der `dotnet watch` stehen bliebe.
 - Die App zu stoppen stoppt einen noch laufenden Neubau und beendet jeden Stream, also lässt ein

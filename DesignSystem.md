@@ -81,6 +81,31 @@ One interface (colors as light/dark `ColorToken` pairs, type roles, shape scale,
 
 **Switching light/dark at run time is a SERVICE**: `IThemeController` (`Mode` + `Apply`) is taken through a constructor like any capability, and the component never learns which target answered. The native runner repaints the window against the other palette, the browser flips one `color-scheme` declaration (the whole web palette is authored as `light-dark()` pairs, so the swap costs no re-render). `ITextClipboard` is offered the same way for a page's own Copy button. Two implementations ship: **PhotonTheme** (the default) and **MaterialTheme** (real Material 3: `MaterialTheme.Instance` baseline or `FromSeed(color)` dynamic color via a CAM16/HCT port validated against Google's values). Shape is theme-driven; the same component tree rebrands with one line.
 
+### Contrast levels
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+A person who turns their system's contrast up gets a palette one step stronger, and the app writes
+nothing for it. The system's setting is the input, as it is for light and dark: Increase Contrast on
+iOS and macOS, the contrast level on Android 14 and later, and `prefers-contrast: more` in the
+browser. Windows high-contrast themes replace the whole palette with the system's, and are a
+separate request.
+
+Every `ColorToken` resolves on two axes, `token.Resolve(ThemeMode, ContrastLevel)`, and a theme
+says what a token becomes at `ContrastLevel.More` with `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+A token without a More pair resolves to its Standard one, so a theme that never heard of contrast
+levels paints the same at both. PhotonTheme ships the handoff's More palette: one APCA level up
+(Muted text 60 → 75, Secondary 75 → 90, labels on fills and Subtles 60 → 75, BorderStrong 15 → 30),
+never below the WCAG 2 targets, and its tests run once per level. On the web the theme's colour
+variables are declared again under `@media (prefers-contrast: more)`, so every atomic class follows
+with no class of its own. Photon resolves every token with the level at paint.
+
 ### Theme slots
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->

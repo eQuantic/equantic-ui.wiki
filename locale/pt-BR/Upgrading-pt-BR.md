@@ -16,6 +16,9 @@ se valeu a pena atualizar.
 ## Para 0.2.0-preview.69
 
 **O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
+app diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no
+Photon, sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
+
 app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
 `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
 Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
@@ -46,6 +49,18 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+### Um token de cor resolve num nível de contraste
+
+```csharp
+token.Resolve(ThemeMode.Dark);                          // CS7036 desde 0.2.0-preview.69
+token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // a cor que respondia antes
+```
+
+`ColorToken.Resolve` recebe o nível de contraste ao lado do modo. Código que resolve um token por
+conta própria, um realizer próprio, um teste ou um renderizador seu, passa `ContrastLevel.Standard`
+para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
+recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
 
 ### Um componente navega pelo seu contexto
 

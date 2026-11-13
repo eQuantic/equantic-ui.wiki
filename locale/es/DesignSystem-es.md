@@ -82,6 +82,32 @@ Una interfaz (colores como pares `ColorToken` claro/oscuro, roles tipográficos,
 
 **Cambiar claro/oscuro en tiempo de ejecución es un SERVICIO**: `IThemeController` (`Mode` + `Apply`) se toma por constructor como cualquier capacidad, y el componente nunca se entera de qué destino respondió. El ejecutor nativo repinta la ventana contra la otra paleta, el navegador invierte una sola declaración `color-scheme` (toda la paleta web está escrita como pares `light-dark()`, así que el cambio no cuesta re-renderizado). `ITextClipboard` se ofrece del mismo modo para el botón Copiar de una página. Se entregan dos implementaciones: **PhotonTheme** (la predeterminada) y **MaterialTheme** (Material 3 real: línea base `MaterialTheme.Instance` o color dinámico `FromSeed(color)` mediante un port de CAM16/HCT validado contra los valores de Google). La forma la dirige el tema; el mismo árbol de componentes cambia de marca con una línea.
 
+### Niveles de contraste
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Quien sube el contraste de su sistema recibe una paleta un escalón más fuerte, y la app no escribe
+nada para ello. La configuración del sistema es la entrada, como lo es para claro y oscuro: Aumentar
+contraste en iOS y macOS, el nivel de contraste en Android 14 y posteriores, y
+`prefers-contrast: more` en el navegador. Los temas de alto contraste de Windows reemplazan toda la
+paleta por la del sistema, y son una petición aparte.
+
+Cada `ColorToken` se resuelve en dos ejes, `token.Resolve(ThemeMode, ContrastLevel)`, y un tema dice
+en qué se convierte un token en `ContrastLevel.More` con `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Un token sin par More se resuelve a su par Standard, así que un tema que nunca oyó hablar de niveles
+de contraste pinta igual en ambos. PhotonTheme trae la paleta More del handoff: un nivel APCA más
+arriba (texto Muted 60 → 75, Secondary 75 → 90, etiquetas sobre rellenos y Subtles 60 → 75,
+BorderStrong 15 → 30), nunca por debajo de los objetivos WCAG 2, y sus pruebas se ejecutan una vez
+por nivel. En la web las variables de color del tema se declaran de nuevo bajo
+`@media (prefers-contrast: more)`, así que toda clase atómica las sigue sin clase propia. Photon
+resuelve cada token con el nivel al pintar.
+
 ### Slots del tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -165,6 +191,23 @@ dos temas, así que un tema que cambia el color del rol cambia también el del c
 ```csharp
 ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
 ```
+
+#### Los slots de la navegación y las colecciones
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
+La navegación y las colecciones leen los suyos de la misma manera. `Navigation` guarda el aspecto de
+las pestañas, de la barra y el riel de navegación, de la barra de la app, del breadcrumb, de la
+paginación y del indicador de página, `List` el del elemento de lista, el divisor, el acordeón y la
+fila deslizable, `Table` el de las dos tablas, `Badge` el del badge, el avatar y el estado vacío, y
+`Calendar` el del calendario y el selector de fecha: sus tamaños, paddings, espacios, bordes y el tipo
+de la etiqueta, y los colores que cada uno elige. Un color que da una variante sigue siendo de la
+variante. PhotonTheme deja nulo el color que es uno de sus roles, incluidos el contorno y el relleno
+discreto del Button: el componente lee el rol él mismo, así que un tema que recolorea el rol recolorea
+el componente. El estilo del documento renderizado también es un slot, `Markdown` (ver
+[Markdown](Markdown-es)). MaterialTheme llena Navigation, List, Badge y Calendar con las
+especificaciones de Material 3: una barra de navegación de 80dp con indicadores de 64 por 32, una
+barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y días de 40dp.
 
 ## El documento es del tema
 

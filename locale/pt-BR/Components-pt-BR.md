@@ -389,6 +389,21 @@ de teclado que as setas movem, que de outro modo seria só pintura, é declarado
 `aria-activedescendant` no gatilho, então um leitor de tela seguindo o teclado ouve cada passo. O
 foco em si nunca sai do gatilho, que é o arranjo do próprio padrão combobox.
 
+Um `Select` agrupa suas opções: `groups` recebe valores `OptionGroup(label, options)`, desenhados depois das
+`options` sem grupo e cada um sob o seu título, que um leitor anuncia como um `role="group"` nomeado pelo rótulo.
+`selectedIndex`, `onChanged` e as setas contam na ordem de leitura através dos grupos, como uma só lista, e
+nunca param num título. Um grupo cujo rótulo está em branco ou que não tem opções não é desenhado como grupo: o `Select` não envolve nenhum e não desenha título, então um leitor encontra só as suas opções. O título é um `Text` com `ExcludeFromSemantics`, que o leitor ignora (a não ser que o parágrafo tenha um link, que é lido de qualquer modo), e o nome do grupo é ouvido uma só vez, como o do próprio grupo.
+
+```csharp
+Select(
+    selectedIndex: i, onChanged: choose,
+    groups:
+    [
+        new OptionGroup("Open", [.. open.Select(c => c.Name)]),
+        new OptionGroup("Next", [.. next.Select(c => c.Name)]),
+    ])
+```
+
 ### As strings embutidas vivem atrás de uma única costura
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->

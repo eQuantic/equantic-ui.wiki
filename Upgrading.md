@@ -15,10 +15,38 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.69
 
+**What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a
+person who turns their system's contrast up gets a stronger palette, on the web and on Photon, with
+the app writing nothing for it ([Contrast levels](DesignSystem#contrast-levels)).
+
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
 a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
 density, where it used to build every component.
+
+### A `Select` takes `groups`, and its constructor widens
+
+```csharp
+Select(IReadOnlyList<string> options, int selectedIndex = -1, Action<int>? onChanged = null, string? placeholder = null)
+// is now
+Select(IReadOnlyList<string>? options = null, int selectedIndex = -1, Action<int>? onChanged = null,
+       string? placeholder = null, IReadOnlyList<OptionGroup>? groups = null)
+```
+
+The `Select` constructor and the `UI.Select` factory gain an optional trailing `groups`, and `options` becomes
+optional, so the two earlier signatures are replaced by these. Nothing to change in source: a call that
+passes the options, the index and `onChanged` compiles as it did, and an app recompiles against the new
+packages. A call through a method group or a reflection lookup of the old signature is the one that notices.
+A grouped `Select` writes `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
+the index counts across the groups in reading order.
+
+### `Group` is in scope in every file, and `Text` gains a member
+
+`UI.Group(child, label)` joins the factories every file has in scope, so an app that declares its own
+`Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
+component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
+walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
+
 
 ### A code surface's model says what a reader hears it hold
 
@@ -45,6 +73,32 @@ consent rule covers writes `WithoutConsent()`. A grant turns on `analytics_stora
 advertising signals are granted only when the app names them with `WithConsentGrants(…)`, so its card asks
 for them. `WithConsent()` is gone: consent is the default. Over HTTPS the answer is kept in
 `__Host-eq-consent`, so a visitor who answered before the upgrade is asked once more.
+
+### A colour token resolves at a contrast level
+
+```csharp
+token.Resolve(ThemeMode.Dark);                          // CS7036 since 0.2.0-preview.69
+token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // the colour it answered before
+```
+
+`ColorToken.Resolve` takes the contrast level beside the mode. Code that resolves a token itself, a
+custom realizer, a test or a renderer of its own, passes `ContrastLevel.Standard` for the colour it
+painted before, or the level it read from the system. Photon's `PhotonRealizer.Realize` takes the
+level after the mode in the same way, and `PhotonHost.Contrast` is set by the shells.
+
+### `MarkdownStyle` is `MarkdownTheme`
+
+```csharp
+Style = new MarkdownStyle { BlockGap = 18 }   // CS0246 since 0.2.0-preview.69
+Style = new MarkdownTheme { BlockGap = 18 }   // the same style, and now the theme's Markdown slot too
+```
+
+A document's style is the record the theme's `Markdown` slot holds, so a theme can style every
+document at once. Its members are nullable: one a document leaves null is the theme's, then the
+default, so a style that named its members draws as before. `SwipeableRow.ActionWidth` and
+`DataTable.RowHeight` are gone with the other constants the navigation and collection components wrote:
+they are `ListTheme.SwipeActionWidth` and `TableTheme.DataRowHeight`, and code that read them reads its
+theme's (`PhotonTheme.Instance.List!.SwipeActionWidth`).
 
 ### A component navigates through its context
 

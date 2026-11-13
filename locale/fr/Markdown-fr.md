@@ -15,7 +15,7 @@ Markdown(source)
 
 Markdown(source)
 {
-    Style = new MarkdownStyle          // facultatif ; les défauts se lisent dans le thème
+    Style = new MarkdownTheme          // facultatif ; un membre nul garde celui du thème
     {
         Heading1 = TypeRole.Display,   // des rôles par niveau de titre
         CodeLineNumbers = true,        // gouttière sur le code clôturé (désactivée par défaut)
@@ -23,6 +23,11 @@ Markdown(source)
     },
 }
 ```
+
+Le `Style` d'un document est un `MarkdownTheme`, le record que porte le slot `Markdown` du thème
+(voir [DesignSystem](DesignSystem-fr#slots-du-thème)) : ce qu'il nomme l'emporte, membre par
+membre, et ce qu'il laisse nul est celui du thème, puis la valeur par défaut. Un thème donne ainsi
+son style à tous les documents d'un coup, et un document peut encore dire autre chose.
 
 ## Ce qui s'abaisse vers quoi
 

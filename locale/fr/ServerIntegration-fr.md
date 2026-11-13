@@ -561,8 +561,9 @@ Les comportements qui rendent le circuit fiable :
   fichier du projet n'est pas de ce qu'un enregistrement change : `dotnet watch` redémarre l'app quand
   il change.
 - La recompilation journalise sa durée.
-- eqc réécrit sa sortie sur place, et ne retire ce qu'il a cessé d'écrire qu'après avoir écrit le
-  reste, et `wwwroot/_equantic` est déclaré en sortie de compilation (`DefaultItemExcludes`), ce que
+- eqc écrit sa sortie sur place, un module, une carte ou un catalogue seulement quand son texte a
+  changé, et retire lui-même ce qu'il a cessé de produire, seulement après avoir écrit le reste et
+  d'après ce que la compilation a produit, jamais d'après l'heure d'un fichier, et `wwwroot/_equantic` est déclaré en sortie de compilation (`DefaultItemExcludes`), ce que
   `dotnet watch` ignore : une recompilation ne laisse ni la page sans ses modules, ni n'ajoute un
   fichier sur lequel `dotnet watch` s'arrêterait.
 - Arrêter l'app arrête une recompilation encore en cours et termine chaque flux, donc un redémarrage

@@ -401,6 +401,21 @@ solo pintura, se declara como `aria-activedescendant` en el disparador, así que
 que sigue al teclado oye cada paso. El foco mismo nunca sale del disparador, que es la disposición
 propia del patrón combobox.
 
+Un `Select` agrupa sus opciones: `groups` recibe valores `OptionGroup(label, options)`, dibujados después de las
+`options` sin grupo y cada uno bajo su encabezado, que un lector anuncia como un `role="group"` nombrado por la
+etiqueta. `selectedIndex`, `onChanged` y las flechas cuentan en el orden de lectura a través de los grupos,
+como una sola lista, y nunca se detienen en un encabezado. Un grupo cuya etiqueta está en blanco o que no tiene opciones no se dibuja como grupo: el `Select` no envuelve ninguno ni dibuja encabezado, así que un lector solo encuentra sus opciones. El encabezado es un `Text` con `ExcludeFromSemantics`, que el lector omite (salvo que el párrafo contenga un enlace, que se lee de todos modos), y el nombre del grupo se oye una sola vez, como el del propio grupo.
+
+```csharp
+Select(
+    selectedIndex: i, onChanged: choose,
+    groups:
+    [
+        new OptionGroup("Open", [.. open.Select(c => c.Name)]),
+        new OptionGroup("Next", [.. next.Select(c => c.Name)]),
+    ])
+```
+
 ### Las cadenas incorporadas viven detrás de una sola costura
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->

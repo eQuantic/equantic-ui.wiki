@@ -23,6 +23,29 @@ app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre
 `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
 Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
 
+### Um `Select` recebe `groups`, e seu construtor se alarga
+
+```csharp
+Select(IReadOnlyList<string> options, int selectedIndex = -1, Action<int>? onChanged = null, string? placeholder = null)
+// agora é
+Select(IReadOnlyList<string>? options = null, int selectedIndex = -1, Action<int>? onChanged = null,
+       string? placeholder = null, IReadOnlyList<OptionGroup>? groups = null)
+```
+
+O construtor de `Select` e a fábrica `UI.Select` ganham um `groups` final opcional, e `options` passa a ser
+opcional, de modo que as duas assinaturas anteriores são substituídas por estas. Nada a mudar no código-fonte:
+uma chamada que passa as opções, o índice e `onChanged` compila como antes, e o app só recompila contra os novos
+pacotes. Quem nota é uma chamada por grupo de métodos ou uma busca por reflexão da assinatura antiga.
+Um `Select` agrupado escreve `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
+o índice conta através dos grupos, na ordem de leitura.
+
+### `Group` está no escopo de todo arquivo, e `Text` ganha um membro
+
+`UI.Group(child, label)` entra nas fábricas que todo arquivo tem no escopo, então um app que declara um
+componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(...)` depois de atualizar:
+renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
+propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
+
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 
 ```csharp

@@ -115,6 +115,54 @@ members it declares. The slots reach the browser with the rest of the theme, so 
 after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
 Button is Material 3's common button.
 
+#### The form controls' slots
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+The form controls have a slot per family, read in the same order:
+
+| Slot | Styles |
+|---|---|
+| `IconButton` | IconButton: its glyph ladder, its shape, the outline, and the quiet kinds' fill and tint |
+| `Input` | TextInput, SearchField, Select, TimePicker: paddings, gaps, the border at rest and focused, the corners, the fills, the label's and the helper's type, and a picker's panel and its rows |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: the box, the dot, the switch's track and knob, the slider's track and thumb |
+| `Segmented` | SegmentedControl, Stepper: the lip, the track and its outline, the selected segment, the stepper's border and glyphs |
+| `Chip` | Chip: its padding, gap, label, corner, fill, the unselected filter chip's outline and the selected border |
+
+A selection control varies by density alone, so its sizes are a `DensityPair` with a comfortable and
+a compact side. A glyph's size stays on the icon sizes 16, 20, 24 and 32. A colour a control takes from
+its variant stays the variant's; a slot holds the ones the control chose itself.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+MaterialTheme fills the five from Material 3's component specifications: a 56dp text field, an 18dp
+checkbox, a 52 by 32 switch, and a 32dp chip with a small corner.
+
+#### The surfaces' slots
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
+The surfaces, menus, notices, progress and cards have slots of their own: `Modal` (the Dialog, the
+BottomSheet and the Drawer), `Menu` (the Popover, the Menu and the Tooltip), `Notice` (the Toast, the
+Banner and the cookie consent card), `Progress` (the ProgressBar, PullToRefresh and the Skeleton) and
+`Card`. Each holds what its components used to write as constants, a dialog's maximum width and
+paddings, elevations, shapes and colours, while what is behaviour (a pull's threshold, a duration)
+stays the component's. PhotonTheme fills them with the sizes its components always had, and
+MaterialTheme with Material 3's component specifications.
+
+A colour one of the theme's roles already gives, such as the words on a tooltip or a toast, stays
+null in both themes, so a theme that recolours the role recolours the component too.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
+
 ## The document is the theme's
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

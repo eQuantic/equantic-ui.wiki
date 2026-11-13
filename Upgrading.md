@@ -40,6 +40,15 @@ packages. A call through a method group or a reflection lookup of the old signat
 A grouped `Select` writes `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
 the index counts across the groups in reading order.
 
+### `Group` is in scope in every file, and `Text` gains a member
+
+`UI.Group(child, label)` joins the factories every file has in scope, so an app that declares its own
+`Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
+component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
+walk honours by passing over the paragraph; nothing in an existing call changes. A group with an empty
+label is no group on any target.
+
+
 ### A code surface's model says what a reader hears it hold
 
 ```csharp

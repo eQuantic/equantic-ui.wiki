@@ -410,8 +410,7 @@ déclencheur, ce qui est l'arrangement propre au motif combobox.
 Un `Select` regroupe ses options : `groups` reçoit des valeurs `OptionGroup(label, options)`, dessinées après
 les `options` sans groupe et chacune sous son titre, qu'un lecteur annonce comme un `role="group"` nommé par
 l'étiquette. `selectedIndex`, `onChanged` et les flèches comptent dans l'ordre de lecture à travers les
-groupes, comme une seule liste, et ne s'arrêtent jamais sur un titre. Un groupe à l'étiquette vide ne
-dessine pas de titre et n'enveloppe aucun groupe.
+groupes, comme une seule liste, et ne s'arrêtent jamais sur un titre. Un groupe à l'étiquette vide n'est pas un groupe : il ne dessine pas de titre et un lecteur ne rencontre que ses options. Le titre est un `Text` avec `ExcludeFromSemantics`, qu'un lecteur passe, et le nom du groupe est entendu une seule fois, comme celui du groupe lui-même.
 
 ```csharp
 Select(

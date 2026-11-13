@@ -39,6 +39,14 @@ pacotes. Quem nota é uma chamada por grupo de métodos ou uma busca por reflex�
 Um `Select` agrupado escreve `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
 o índice conta através dos grupos, na ordem de leitura.
 
+### `Group` está no escopo de todo arquivo, e `Text` ganha um membro
+
+`UI.Group(child, label)` entra nas fábricas que todo arquivo tem no escopo, então um app que declara um
+componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(...)` depois de atualizar:
+renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
+propriedade que o percurso de um leitor respeita ignorando o parágrafo; nada muda numa chamada existente.
+Um grupo com rótulo vazio não é um grupo em nenhum alvo.
+
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 
 ```csharp

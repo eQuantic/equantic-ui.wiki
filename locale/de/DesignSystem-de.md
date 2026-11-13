@@ -194,6 +194,23 @@ beiden Themes null, sodass ein Theme, das die Rolle umfärbt, auch die Komponent
 ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
 ```
 
+#### Die Slots der Navigation und der Sammlungen
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
+Navigation und Sammlungen lesen ihre auf dieselbe Weise. `Navigation` hält das Aussehen der Tabs, der
+Navigationsleiste und -schiene, der App-Leiste, der Brotkrumen, der Seitennavigation und der
+Seitenanzeige, `List` das des Listeneintrags, des Trenners, des Akkordeons und der Wischzeile, `Table`
+das der beiden Tabellen, `Badge` das des Badges, des Avatars und des leeren Zustands, und `Calendar`
+das des Kalenders und der Datumsauswahl: ihre Größen, Abstände, Ränder und den Typ der Beschriftung,
+und die Farben, die jedes selbst wählt. Eine Farbe, die eine Variante gibt, bleibt die der Variante.
+PhotonTheme lässt eine Farbe, die eine seiner Rollen ist, leer, auch die Kontur und die ruhige Füllung
+des Button: die Komponente liest die Rolle selbst, sodass ein Theme, das die Rolle umfärbt, auch sie
+umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe
+[Markdown](Markdown-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
+Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
+64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
+
 ## Das Dokument gehört dem Theme
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

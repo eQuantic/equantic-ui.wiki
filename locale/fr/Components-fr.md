@@ -407,6 +407,21 @@ sinon que de la peinture, est énoncée comme `aria-activedescendant` sur le dé
 lecteur d'écran qui suit le clavier entend chaque étape. Le focus lui-même ne quitte jamais le
 déclencheur, ce qui est l'arrangement propre au motif combobox.
 
+Un `Select` regroupe ses options : `groups` reçoit des valeurs `OptionGroup(label, options)`, dessinées après
+les `options` sans groupe et chacune sous son titre, qu'un lecteur annonce comme un `role="group"` nommé par
+l'étiquette. `selectedIndex`, `onChanged` et les flèches comptent dans l'ordre de lecture à travers les
+groupes, comme une seule liste, et ne s'arrêtent jamais sur un titre. Un groupe dont l'étiquette est vide ou qui n'a aucune option n'est pas dessiné comme un groupe : le `Select` n'en enveloppe aucun et ne dessine pas de titre, donc un lecteur ne rencontre que ses options. Le titre est un `Text` avec `ExcludeFromSemantics`, qu'un lecteur passe (sauf si le paragraphe contient un lien, qui est lu malgré tout), et le nom du groupe est entendu une seule fois, comme celui du groupe lui-même.
+
+```csharp
+Select(
+    selectedIndex: i, onChanged: choose,
+    groups:
+    [
+        new OptionGroup("Open", [.. open.Select(c => c.Name)]),
+        new OptionGroup("Next", [.. next.Select(c => c.Name)]),
+    ])
+```
+
 ### Les chaînes intégrées vivent derrière une seule couture
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->

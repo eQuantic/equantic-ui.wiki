@@ -274,6 +274,22 @@ temas, então um tema que recolore o papel recolore também o componente.
 ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
 ```
 
+#### Os slots da navegação e das coleções
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
+A navegação e as coleções leem os seus do mesmo jeito. `Navigation` guarda a aparência das abas, da
+barra e do trilho de navegação, da barra do app, do breadcrumb, da paginação e do indicador de página,
+`List` a do item de lista, do divisor, do acordeão e da linha deslizante, `Table` a das duas tabelas,
+`Badge` a do badge, do avatar e do estado vazio, e `Calendar` a do calendário e do seletor de data: os
+tamanhos, paddings, espaços, bordas e o tipo do rótulo, e as cores que cada um escolhe. Uma cor que
+uma variante dá continua sendo da variante. O PhotonTheme deixa nula a cor que é um dos seus papéis,
+incluindo o contorno e o preenchimento discreto do Button: o componente lê o papel ele mesmo, então um
+tema que recolore o papel recolore o componente. O estilo do documento renderizado também é um slot,
+`Markdown` (veja [Markdown](Markdown-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
+Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
+32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
+
 ## O documento é do tema
 
 *Desde **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

@@ -381,6 +381,21 @@ move, which would otherwise be only paint, is stated as `aria-activedescendant` 
 reader following the keyboard hears every step. Focus itself never leaves the trigger, which is
 the combobox pattern's own arrangement.
 
+A `Select` groups its options: `groups` takes `OptionGroup(label, options)` values, drawn after the ungrouped
+`options` and each under its heading, which a reader announces as a `role="group"` named by the label.
+`selectedIndex`, `onChanged` and the arrows count in reading order across the groups, as one list, and
+never stop on a heading. A group whose label is blank or that has no options is not drawn as a group: the `Select` wraps none and draws no heading, so a reader meets only its options. The heading is a `Text` with `ExcludeFromSemantics`, a reader passes over it (unless the paragraph holds a link, which is read anyway), and the group's name is heard once, as the group's own.
+
+```csharp
+Select(
+    selectedIndex: i, onChanged: choose,
+    groups:
+    [
+        new OptionGroup("Open", [.. open.Select(c => c.Name)]),
+        new OptionGroup("Next", [.. next.Select(c => c.Name)]),
+    ])
+```
+
 ### Built-in strings live behind one seam
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->

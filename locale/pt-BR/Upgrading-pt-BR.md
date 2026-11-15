@@ -207,6 +207,26 @@ O `PhotonOptions.Theme` saiu, e o `PhotonApplication.Theme` carrega o tema que o
 Photon quando o app não escolhe nenhum. A configuração nunca chegava nele, e o binder o percorria assim
 mesmo.
 
+### A fronteira de erro de uma árvore é dela
+
+```csharp
+host.Boundary.Contained                        // era ComponentBoundary.Contained, a do processo
+host.Boundary.Report = (component, error) => …; // era ComponentBoundary.Report = …
+var owner = new ComponentBoundary().Owner();    // era ComponentBoundary.Owner()
+```
+
+Só o código que hospeda uma árvore por conta própria encontra esta mudança, um host próprio, uma
+ferramenta ou um teste: as páginas e os componentes de uma app não mudam nada, e toda janela Photon
+continua reportando ao logger da app, ou ao stderr quando ela não tem um. O `ComponentBoundary`
+agora é uma instância, uma por árvore, e os seus `Diagnostics`, `Report`, `Contained`,
+`ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`, `BuildContained` e
+`ExpandContained` são dela. Um `PhotonHost` guarda a da sua janela em `Boundary` (ou recebe uma no
+construtor), um `MarkupHost`, um `RenderChannels` e o `WebRealizer.Lower` recebem uma, e `PhotonApplication.ArmBoundary`
+arma uma com o report da app, que `PhotonApplication.ContainedReport` substitui quando é definido
+antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`ComponentTester`,
+`PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,
+context)`.
+
 ---
 
 ## Para 0.2.0-preview.68

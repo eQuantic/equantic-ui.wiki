@@ -105,11 +105,11 @@ El panel se construye con el **vocabulario**, así que es la misma superficie en
 ventana. En desarrollo nombra el componente y cita la excepción; en producción dice solo que una
 sección no pudo mostrarse, porque un mensaje de excepción está escrito para quien escribió el
 código, y puede nombrar un id, una ruta o una consulta. En cualquier caso el fallo llega al log del
-host a través de `ComponentBoundary.Report`: una frontera que solo se traga las cosas cambia un
-fallo ruidoso por uno silencioso. Desde la 0.2.0-preview.49 el host Photon lo arma por defecto (tu
-logger si tienes uno, stderr si no), y una asignación hecha antes de que la aplicación arranque gana
-(`??=`): un report que ya tenías conectado sigue siendo tuyo, y una verificación que busca su marca
-literal la sigue encontrando.
+host a través del `Report` del `ComponentBoundary` del árbol, uno por árbol: el servidor guarda uno
+por petición, y un host Photon uno para su ventana (`PhotonHost.Boundary`). Una frontera que solo se
+traga las cosas cambia un fallo ruidoso por uno silencioso. Desde la 0.2.0-preview.49 toda ventana
+Photon reporta por defecto (tu logger si tienes uno, stderr si no), y
+`PhotonApplication.ContainedReport`, asignado antes de `Run`, lo envía a otro sitio.
 
 Nada se recuerda. Un componente que deja de lanzar (un reintento, props nuevas, un hot reload)
 simplemente se construye otra vez en la siguiente pasada.
@@ -121,7 +121,7 @@ contenido de la misma forma. Cada realizador expande lo que devolvió `Build`, a
 volvía a entrar en `Build` hasta desbordar la pila, y .NET no permite a nadie capturar una
 `StackOverflowException`: la petición, el frame o la ventana se iban con ella. Ahora la costura
 cuenta cuán profundo se anidan los componentes, y pasados 64 trata el recorrido como uno que no
-termina nunca: el mismo panel, la misma entrada en `ComponentBoundary.Contained`, el mismo report.
+termina nunca: el mismo panel, la misma entrada en el `Contained` de la frontera, el mismo report.
 Un árbol finito anidado más profundo que eso se ve idéntico desde dentro, así que el panel nombra lo
 que observó (un componente que sigue construyendo componentes después de 64 expansiones) en lugar de
 llamarlo un ciclo.

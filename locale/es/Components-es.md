@@ -147,7 +147,7 @@ vocabulario todavía no tiene un "enfoca este subárbol" neutral respecto al des
 
 **Listas y datos**: `List`/`ListItem`, `ListView` (con reciclado, más abajo), `Accordion`, `Table`,
 `DataTable`, [`TableView`](TableView-es) (una ventana a una cuadrícula en dos ejes), `Spreadsheet`
-(más abajo).
+(más abajo), `TreeView` (un árbol que carga a medida que se abre, más abajo).
 
 Una fila mide 52 / 68 / 88 de alto para una, dos y tres líneas (`SubtitleLines = 2` pide la tercera,
 que existe para que el subtítulo de un ajuste pueda tomar una segunda frase), y la `List` mete cada
@@ -472,6 +472,55 @@ de la aplicación):
 - La hidratación adopta los marcadores `data-eq-*` del framework del árbol del cliente, porque el SSR
   no puede conocer identidades del lado del cliente, y las pasadas posteriores encuentran sus
   elementos por ellos.
+
+## TreeView: un árbol que recorre el teclado
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
+
+Una jerarquía que la app tiene, o que carga a medida que la persona la abre: las carpetas de un
+workspace, los archivos de un repositorio. Cada `TreeNode` tiene una `Key`, única en el árbol, y un
+`Label`; trae sus `Children` cuando la app los tiene, e `IsLeaf` cuando nunca tiene ninguno. Un nodo cuyos
+hijos no se dieron se carga la primera vez que se abre, mediante `loadChildren`.
+
+```csharp
+TreeView(
+    roots: Top.Select(entry => new TreeNode(entry.Path, entry.Name)
+    {
+        Icon = entry.IsDirectory ? LucideIcons.Folder : LucideIcons.File,
+        IsLeaf = !entry.IsDirectory,
+    }).ToList(),
+    selectedKey: _open,
+    onPressed: node => SetState(() => _open = node.Key),
+    loadChildren: async folder => (await ListFolder(folder.Key)).Select(Node).ToList(),
+    label: "Repository",
+    height: SizeValue.Fill)
+```
+
+- **Qué es de quién.** Los nodos y el actual (`selectedKey`, el único elemento leído como seleccionado)
+  son de la app. Qué nodos están abiertos (a partir de `expandedKeys`), qué se cargó y dónde está el
+  teclado son del árbol. Una pulsación, o Enter, informa el nodo mediante `onPressed`, y un nodo que
+  puede tener hijos además se abre o se cierra, lo que se informa mediante `onToggled`.
+- **Carga.** Mientras una carpeta carga, un elemento de carga queda debajo de ella; cuando la carga
+  falla, un elemento lo dice, y pulsarlo carga de nuevo. Lo cargado se guarda por la clave del nodo, y
+  los hijos que da la app ganan sobre ello: así una app que vuelve a leer su árbol tras un cambio
+  muestra el cambio.
+- **El teclado** es el patrón de árbol de WAI-ARIA, en una sola parada de Tab: Abajo y Arriba recorren
+  los elementos visibles, Derecha abre un nodo y luego entra en él, Izquierda lo cierra y luego va al
+  padre, Inicio y Fin, Re Pág y Av Pág, Enter pulsa, y escribir las primeras letras de una etiqueta (a
+  menos de 700 ms entre sí) salta a ella. Moverse no cambia nada de la app, y una pulsación deja el
+  teclado en el árbol.
+- **Un lector de pantalla** oye un árbol cuyos elementos dicen su nivel, su lugar entre sus hermanos y
+  si están abiertos y seleccionados: `role="tree"` y `treeitem`s con `aria-level`, `aria-posinset` y
+  `aria-setsize` en la web, un outline en el Mac, y los mismos elementos en los puentes móviles.
+- `revealPath` abre los ancestros de un nodo, cargándolos por el camino, y pone el teclado en él: pásale
+  la ruta actual. Con una `height`, el árbol se desplaza y mantiene a la vista el elemento del teclado.
+
+El vocabulario que tiene debajo está ahí para un compuesto propio: un `Navigable` con
+`Role = NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
+`TreePlace` (`Level`, `PositionInSet` y `SizeOfSet`, todos desde uno, los nombres del propio .NET), y
+`Navigable.OnTextSearch` para la búsqueda al escribir.
+
+Alcance (v1): un solo nodo seleccionado, y sin virtualización.
 
 ## Spreadsheet: la cuadrícula editable
 

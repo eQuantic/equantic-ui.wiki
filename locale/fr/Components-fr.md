@@ -148,7 +148,7 @@ au survol, pointeur seulement, zéro JS).
 
 **Listes et données** : `List`/`ListItem`, `ListView` (à recyclage, plus bas), `Accordion`, `Table`,
 `DataTable`, [`TableView`](TableView-fr) (une fenêtre sur une grille à deux axes), `Spreadsheet`
-(plus bas).
+(plus bas), `TreeView` (un arbre qui se charge à mesure qu'il s'ouvre, plus bas).
 
 Une rangée mesure 52 / 68 / 88 de haut pour une, deux et trois lignes (`SubtitleLines = 2` demande la
 troisième, qui existe pour qu'un sous-titre de réglage puisse prendre une seconde phrase), et la
@@ -478,6 +478,57 @@ d'application) :
 - L'hydratation adopte les marqueurs `data-eq-*` du framework depuis l'arbre du client, parce que le
   SSR ne peut pas connaître les identités côté client, et les passes ultérieures retrouvent leurs
   éléments par eux.
+
+## TreeView : un arbre que parcourt le clavier
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
+
+Une hiérarchie que l'app possède, ou qu'elle charge à mesure que la personne l'ouvre : les dossiers d'un
+espace de travail, les fichiers d'un dépôt. Chaque `TreeNode` a une `Key`, unique dans l'arbre, et un
+`Label` ; il porte ses `Children` quand l'app les a, et `IsLeaf` quand il n'en a jamais. Un nœud dont les
+enfants ne sont pas donnés est chargé la première fois qu'il s'ouvre, par `loadChildren`.
+
+```csharp
+TreeView(
+    roots: Top.Select(entry => new TreeNode(entry.Path, entry.Name)
+    {
+        Icon = entry.IsDirectory ? LucideIcons.Folder : LucideIcons.File,
+        IsLeaf = !entry.IsDirectory,
+    }).ToList(),
+    selectedKey: _open,
+    onPressed: node => SetState(() => _open = node.Key),
+    loadChildren: async folder => (await ListFolder(folder.Key)).Select(Node).ToList(),
+    label: "Repository",
+    height: SizeValue.Fill)
+```
+
+- **Ce qui est à qui.** Les nœuds et le nœud courant (`selectedKey`, le seul élément lu comme
+  sélectionné) sont à l'app. Les nœuds ouverts (à partir de `expandedKeys`), ce qui a été chargé et
+  l'endroit où se trouve le clavier sont à l'arbre. Un appui, ou Entrée, signale le nœud par
+  `onPressed`, et un nœud qui peut avoir des enfants s'ouvre ou se ferme aussi, ce que signale
+  `onToggled`.
+- **Chargement.** Pendant qu'un dossier se charge, un élément de chargement se tient sous lui ; quand le
+  chargement échoue, un élément le dit, et l'appuyer charge à nouveau. Ce qui a été chargé est gardé par
+  la clé du nœud, et les enfants que donne l'app l'emportent : c'est ainsi qu'une app qui relit son arbre
+  après un changement montre le changement.
+- **Le clavier** suit le motif d'arbre de WAI-ARIA, sur un seul arrêt de Tab : Bas et Haut parcourent les
+  éléments visibles, Droite ouvre un nœud puis y entre, Gauche le ferme puis va au parent, Début et Fin,
+  Page préc. et Page suiv., Entrée appuie, et taper les premières lettres d'un libellé (à moins de
+  700 ms d'intervalle) y saute. Se déplacer ne change rien de l'app, et un appui garde le clavier sur
+  l'arbre.
+- **Un lecteur d'écran** entend un arbre dont les éléments disent leur niveau, leur place parmi leurs
+  frères et s'ils sont ouverts et sélectionnés : `role="tree"` et des `treeitem` avec `aria-level`,
+  `aria-posinset` et `aria-setsize` sur le web, un outline sur le Mac, et les mêmes éléments sur les
+  ponts mobiles.
+- `revealPath` ouvre les ancêtres d'un nœud, en les chargeant en chemin, et y place le clavier : donnez-lui
+  le chemin de la route courante. Avec une `height`, l'arbre défile et garde en vue l'élément du clavier.
+
+Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` avec
+`Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
+`Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
+de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe.
+
+Portée (v1) : un seul nœud sélectionné, et pas de virtualisation.
 
 ## Spreadsheet : la grille éditable
 

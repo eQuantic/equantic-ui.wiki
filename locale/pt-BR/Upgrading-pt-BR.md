@@ -15,15 +15,15 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
-app diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no
-Photon, sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
-
-app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
-`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
-Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes. Na
-web e no servidor também, uma navegação que mantém o tipo de página constrói o que leu a rota, e um
-componente abaixo de `new Theme(value, child)` lê esse tema.
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app
+diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no Photon,
+sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)). Um valor
+lido por uma subárvore inteira é colocado sobre ela uma vez, como um `InheritedComponent`, e lido onde for
+preciso, e uma mudança nele constrói o que o leu e nada mais. No Photon uma troca de densidade constrói o
+que lê a densidade, onde antes construía todos os componentes. Na web e no servidor também, uma navegação
+que mantém o tipo de página constrói o que leu a rota, e um componente abaixo de `new Theme(value, child)`
+lê esse tema. Um slot de tema pode levar um estilo de texto: o host do Photon não entrega mais ao binder de
+configuração nada que um tema contenha.
 
 ### Um `Select` recebe `groups`, e seu construtor se alarga
 
@@ -170,13 +170,6 @@ CellRef cell = before.Active;                   // a célula ativa, onde estava
 último, e a célula ativa, de modo que desfazer e refazer um passo dado sobre vários intervalos devolvem
 todos eles. O código que os lia como `SheetRange` lê `.Range`. `SheetController.Fill` recebe uma
 `SheetSelection` como `selectionBefore`, e nada mais muda numa app.
-
----
-
-## Para 0.2.0-preview.69
-
-**O que ficou mais simples.** Um slot de tema pode levar um estilo de texto: o host do Photon não
-entrega mais ao binder de configuração nada que um tema contenha.
 
 ### O tema de um app Photon é escolhido com `UseTheme`
 

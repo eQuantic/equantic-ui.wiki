@@ -16,14 +16,13 @@ whether the upgrade was worth taking.
 ## To 0.2.0-preview.69
 
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a
-person who turns their system's contrast up gets a stronger palette, on the web and on Photon, with
-the app writing nothing for it ([Contrast levels](DesignSystem#contrast-levels)).
-
-**What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
-a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
-and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
-density, where it used to build every component. On the web and the server too, a navigation that keeps the
-page type builds what read the route, and a component below `new Theme(value, child)` reads that theme.
+person who turns their system's contrast up gets a stronger palette, on the web and on Photon, with the app
+writing nothing for it ([Contrast levels](DesignSystem#contrast-levels)). A value a whole subtree reads is
+placed over it once, as an `InheritedComponent`, and read where it is needed, and a change to it builds what
+read it and nothing else. On Photon a density switch builds what reads the density, where it used to build
+every component. On the web and the server too, a navigation that keeps the page type builds what read the
+route, and a component below `new Theme(value, child)` reads that theme. A theme slot can carry a type
+style: the Photon host no longer hands the configuration binder anything a theme holds.
 
 ### A `Select` takes `groups`, and its constructor widens
 
@@ -170,13 +169,6 @@ CellRef cell = before.Active;                   // the active cell, where it was
 last, and the active cell, so an undo and a redo of a step taken over several ranges bring all of them
 back. Code that read them as a `SheetRange` reads `.Range`. `SheetController.Fill` takes a
 `SheetSelection` as its `selectionBefore`, and nothing else in an app changes.
-
----
-
-## To 0.2.0-preview.69
-
-**What got simpler.** A theme slot can carry a type style: the Photon host no longer hands the
-configuration binder anything a theme holds.
 
 ### A Photon app's theme is chosen with `UseTheme`
 

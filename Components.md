@@ -685,6 +685,45 @@ vitest, plus web-surface specs with real DOM events.
 
 ---
 
+## Sortable: lists a pointer puts in order
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+A `Sortable` is a list whose `SortableItem`s a pointer puts in order along its `axis`, and the lists that
+share a `group` take each other's items, an empty one included: a board's columns. Both nodes mark their
+child and add no box, so the list is laid out as you wrote it.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **The drop is yours.** `onDropped` hands over a `SortDrop`: the item's id, the list it left (`From`), the
+  one it lands in (`To`) and its position there, counted in that list without it, so moving it is "take it
+  out, insert it at `Index`". Nothing is reordered behind your back; the next build shows where it went.
+- **Where it would land** is reported while an item is carried (`onHovered`, `null` once it leaves), so you
+  draw your own line or gap from the theme. `accepts` is asked first, and a place it refuses is neither
+  offered nor dropped on. A list with `nests: true` also takes an item INTO another one (the middle half of
+  its box), which `SortDrop.Into` names.
+- **On the web and on Photon**, a mouse picks an item up past 5 px, so a press that does not travel still presses it, and a
+  finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows the pointer and leans with
+  its speed across (up to 12°, never when the system asks for less motion), the item is dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it back, and the click a
+  drag ends in never reaches the item.
+
+- **The keyboard** sorts the same way, from the item's focus (a box with no focus of its own becomes a Tab
+  stop): Space picks it up, the arrows along the list move it, the cross arrows carry it to the
+  neighbouring list of its group, Space or Enter drops it, and Escape, Tab or a press puts it back. Each step
+  is said through a polite live region in the reader's language ("Picked up Draw the tree, position 1 of 3 in
+  To do."), naming the list by `label`, and after a drop the keyboard follows the item.
+
+Scope: on Photon the steps are not spoken yet, and the keyboard reaches an item through a control of its own (a
+box with none is not a Tab stop there).
+
 ## A corner badge, and the contract `Positioned` is
 
 `Positioned` is a contract with the PARENT: like a flex weight, it means nothing anywhere else. It

@@ -173,6 +173,23 @@ back. Code that read them as a `SheetRange` reads `.Range`. `SheetController.Fil
 
 ---
 
+## To 0.2.0-preview.69
+
+**What got simpler.** A theme slot can carry a type style: the Photon host no longer hands the
+configuration binder anything a theme holds.
+
+### A Photon app's theme is chosen with `UseTheme`
+
+```csharp
+builder.Configure(photon => photon.Theme = MaterialTheme.FromSeed(seed));   // before
+builder.UseTheme(MaterialTheme.FromSeed(seed));                              // now
+```
+
+`PhotonOptions.Theme` is gone, and `PhotonApplication.Theme` carries the theme `UseTheme` chose, Photon's
+own when the app chooses none. Configuration never reached it, and the binder walked it anyway.
+
+---
+
 ## To 0.2.0-preview.68
 
 **What got simpler.** This release carries two security fixes, and every app on an earlier preview

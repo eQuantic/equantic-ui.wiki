@@ -181,6 +181,41 @@ options.ConfigureHtmlShell(shell => shell
     .AddDescription("What the app is, for a search engine and a shared link"));
 ```
 
+### UseLayout: one frame around every page
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="UseLayout" src="src/eQuantic.UI.Server" -->
+
+An app's frame (a sidebar, a toolbar) is declared ONCE, as a layout every page is rendered inside. It
+stays mounted while the reader moves between pages: the layout keeps its instance and its state, and
+only the page is replaced under it, the old page leaving before the new one arrives. A sidebar opened
+on one page is still open on the next.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseLayout<ConsoleLayout>());
+
+public sealed class ConsoleLayout(VisualNode body) : StatefulComponent
+{
+    private bool _navOpen;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [
+            Button(_navOpen ? "Close menu" : "Menu", Variant.Secondary,
+                onPressed: () => SetState(() => _navOpen = !_navOpen)),
+            Text($"You are at {Navigator.Of(context).Location}", TypeRole.Label),
+            body,
+        ]);
+}
+```
+
+A layout is a component with a public constructor that takes the page, `VisualNode body`, and places
+it where the page belongs. `UseLayout` refuses a type without that constructor when it is called, and
+names it. `Navigator.Of(context).Location` is the path of the page shown, as the app writes it
+(`/charts`, never `/pt-BR/charts`), so the layout marks its active destination by comparing it with
+the hrefs it wrote. The server renders every page inside the same layout, so the first load arrives
+whole. *How does Flutter solve it?* go_router's `ShellRoute`, and in .NET, Blazor's `DefaultLayout`.
+
 ### The provenance header
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
@@ -497,14 +532,19 @@ Behaviors that make the circuit reliable:
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - No MSBuild runs for a save. The server asks the project's MSBuild once, while the app starts, how
   to start eqc, with the response file the build writes, and keeps that eqc running: each save is a
-  compile it answers in one line, loading the project's compilation again from the sources as they
-  are. The server owns the process: eqc ends with the server, a compile past its limit stops it, and
+  compile it answers in one line, from the project's compilation it keeps between saves, with the
+  files a save changed replaced in it. A file added or removed, or a changed reference, loads the
+  compilation again. A save that changes code inside bodies alone compiles again only the files it
+  changed and the files whose compile read them, and takes every other file as it compiled it: an edit
+  to one screen compiles that screen. A save that changes a declaration (a signature, a constant, an
+  attribute) compiles every file. The server owns the process: eqc ends with the server, a compile past its limit stops it, and
   the next save starts it again, as it does after eqc dies. A save that does not compile shows its
   errors in the overlay, and the next one compiles again with nothing restarted. The project file is
   not among what a save changes: `dotnet watch` restarts the app when it changes.
 - The rebuild logs its duration.
-- eqc rewrites its output in place, and removes what it stopped writing only after it wrote the rest,
-  and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
+- eqc writes its output in place, a module, a map or a catalog only when its text changed, and
+  removes what it stopped producing itself, only after it wrote the rest and by what the compile
+  produced, never by a file's time, and `wwwroot/_equantic` is declared as build output (`DefaultItemExcludes`), which `dotnet watch`
   ignores: a rebuild neither leaves the page without its modules nor adds a file `dotnet watch` would
   stop on.
 - Stopping the app stops a rebuild still running and ends every stream, so a restart (the one

@@ -183,6 +183,42 @@ options.ConfigureHtmlShell(shell => shell
     .AddDescription("Ce qu'est l'app, pour un moteur de recherche et un lien partagé"));
 ```
 
+### UseLayout : un cadre autour de chaque page
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="UseLayout" src="src/eQuantic.UI.Server" -->
+
+Le cadre d'une app (une barre latérale, une barre d'outils) se déclare UNE fois, comme un layout dans
+lequel chaque page est rendue. Il reste monté pendant que le lecteur passe d'une page à l'autre : le
+layout garde son instance et son état, et seule la page est remplacée sous lui, l'ancienne partant
+avant que la nouvelle n'arrive. Une barre latérale ouverte sur une page reste ouverte sur la suivante.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseLayout<ConsoleLayout>());
+
+public sealed class ConsoleLayout(VisualNode body) : StatefulComponent
+{
+    private bool _navOpen;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [
+            Button(_navOpen ? "Close menu" : "Menu", Variant.Secondary,
+                onPressed: () => SetState(() => _navOpen = !_navOpen)),
+            Text($"You are at {Navigator.Of(context).Location}", TypeRole.Label),
+            body,
+        ]);
+}
+```
+
+Un layout est un composant avec un constructeur public qui reçoit la page, `VisualNode body`, et la
+place là où elle va. `UseLayout` refuse un type sans ce constructeur au moment de l'appel, et le nomme.
+`Navigator.Of(context).Location` est le chemin de la page affichée, tel que l'app l'écrit (`/charts`,
+jamais `/pt-BR/charts`), et c'est ainsi que le layout marque sa destination active, en le comparant
+aux hrefs qu'il a écrits. Le serveur rend chaque page dans le même layout, si bien que le premier
+chargement arrive entier. *Comment Flutter le résout-il ?* Le `ShellRoute` de go_router, et en .NET,
+le `DefaultLayout` de Blazor.
+
 ### L'en-tête de provenance
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
@@ -516,15 +552,21 @@ Les comportements qui rendent le circuit fiable :
 - Aucun MSBuild ne tourne pour un enregistrement. Le serveur demande une fois au MSBuild du projet,
   pendant que l'app démarre, comment lancer eqc, avec le fichier de réponses que le build écrit, et
   garde cet eqc en marche : chaque enregistrement est une compilation à laquelle il répond en une
-  ligne, en rechargeant la compilation du projet depuis les sources telles qu'elles sont. Le serveur
+  ligne, depuis la compilation du projet qu'il garde entre les enregistrements, avec les fichiers
+  qu'un enregistrement a changés remplacés dedans. Un fichier ajouté ou retiré, ou une référence qui
+  a changé, recharge la compilation. Un enregistrement qui ne change que du code à l'intérieur des
+  corps ne recompile que les fichiers qu'il a changés et ceux dont la compilation les a lus, et reprend
+  chaque autre fichier tel qu'il l'a compilé : modifier un écran compile cet écran. Un enregistrement
+  qui change une déclaration (une signature, une constante, un attribut) compile chaque fichier. Le serveur
   possède le processus : eqc s'arrête avec le serveur, une compilation qui dépasse sa limite l'arrête,
   et l'enregistrement suivant le relance, comme après la mort d'eqc. Un enregistrement qui ne compile
   pas montre ses erreurs dans l'overlay, et le suivant compile à nouveau sans rien redémarrer. Le
   fichier du projet n'est pas de ce qu'un enregistrement change : `dotnet watch` redémarre l'app quand
   il change.
 - La recompilation journalise sa durée.
-- eqc réécrit sa sortie sur place, et ne retire ce qu'il a cessé d'écrire qu'après avoir écrit le
-  reste, et `wwwroot/_equantic` est déclaré en sortie de compilation (`DefaultItemExcludes`), ce que
+- eqc écrit sa sortie sur place, un module, une carte ou un catalogue seulement quand son texte a
+  changé, et retire lui-même ce qu'il a cessé de produire, seulement après avoir écrit le reste et
+  d'après ce que la compilation a produit, jamais d'après l'heure d'un fichier, et `wwwroot/_equantic` est déclaré en sortie de compilation (`DefaultItemExcludes`), ce que
   `dotnet watch` ignore : une recompilation ne laisse ni la page sans ses modules, ni n'ajoute un
   fichier sur lequel `dotnet watch` s'arrêterait.
 - Arrêter l'app arrête une recompilation encore en cours et termine chaque flux, donc un redémarrage

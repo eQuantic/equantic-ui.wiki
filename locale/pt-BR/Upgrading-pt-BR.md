@@ -15,10 +15,49 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
-app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
-`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
-Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app
+diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no Photon,
+sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)). Um valor
+lido por uma subárvore inteira é colocado sobre ela uma vez, como um `InheritedComponent`, e lido onde for
+preciso, e uma mudança nele constrói o que o leu e nada mais. No Photon uma troca de densidade constrói o
+que lê a densidade, onde antes construía todos os componentes. Na web e no servidor também, uma navegação
+que mantém o tipo de página constrói o que leu a rota, e um componente abaixo de `new Theme(value, child)`
+lê esse tema. Um slot de tema pode levar um estilo de texto: o host do Photon não entrega mais ao binder de
+configuração nada que um tema contenha.
+
+### Um `Select` recebe `groups`, e seu construtor se alarga
+
+```csharp
+Select(IReadOnlyList<string> options, int selectedIndex = -1, Action<int>? onChanged = null, string? placeholder = null)
+// agora é
+Select(IReadOnlyList<string>? options = null, int selectedIndex = -1, Action<int>? onChanged = null,
+       string? placeholder = null, IReadOnlyList<OptionGroup>? groups = null)
+```
+
+O construtor de `Select` e a fábrica `UI.Select` ganham um `groups` final opcional, e `options` passa a ser
+opcional, de modo que as duas assinaturas anteriores são substituídas por estas. Nada a mudar no código-fonte:
+uma chamada que passa as opções, o índice e `onChanged` compila como antes, e o app só recompila contra os novos
+pacotes. Quem nota é uma chamada por grupo de métodos ou uma busca por reflexão da assinatura antiga.
+Um `Select` agrupado escreve `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
+o índice conta através dos grupos, na ordem de leitura.
+
+### `Group` está no escopo de todo arquivo, e `Text` ganha um membro
+
+`UI.Group(child, label)` entra nas fábricas que todo arquivo tem no escopo, então um app que declara um
+componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(...)` depois de atualizar:
+renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
+propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
+
+### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
+
+```csharp
+public TextReading Reading => new(text, anchor, focus);   // um membro novo de ICodeSurfaceModel
+```
+
+Um leitor de tela agora ouve uma superfície de código como um campo com o seu texto, na web e no Photon, e
+não um campo vazio ao lado das linhas que ela desenha. O texto vem do modelo, então o `ICodeSurfaceModel` tem
+um membro a mais: um app que implementa a interface por conta própria (o editor de código e a planilha do SDK
+já implementam) responde o texto que um leitor ouve e a seleção dentro dele, em unidades UTF-16 desse texto.
 
 ### O `UseGtm` espera o consentimento
 
@@ -35,6 +74,45 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+### Um token de cor resolve num nível de contraste
+
+```csharp
+token.Resolve(ThemeMode.Dark);                          // CS7036 desde 0.2.0-preview.69
+token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // a cor que respondia antes
+```
+
+`ColorToken.Resolve` recebe o nível de contraste ao lado do modo. Código que resolve um token por
+conta própria, um realizer próprio, um teste ou um renderizador seu, passa `ContrastLevel.Standard`
+para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
+recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
+
+### `MarkdownStyle` é `MarkdownTheme`
+
+```csharp
+Style = new MarkdownStyle { BlockGap = 18 }   // CS0246 desde 0.2.0-preview.69
+Style = new MarkdownTheme { BlockGap = 18 }   // o mesmo estilo, e agora também o slot Markdown do tema
+```
+
+O estilo de um documento é o record que o slot `Markdown` do tema guarda, então um tema pode estilizar
+todos os documentos de uma vez. Os membros são anuláveis: um que o documento deixa nulo é do tema,
+depois o padrão, então um estilo que nomeava os seus membros desenha como antes. `SwipeableRow.ActionWidth`
+e `DataTable.RowHeight` saíram junto com as outras constantes que os componentes de navegação e coleções
+escreviam: são `ListTheme.SwipeActionWidth` e `TableTheme.DataRowHeight`, e um código que os lia lê os do
+seu tema (`PhotonTheme.Instance.List!.SwipeActionWidth`).
+
+### Um prefetch lê a rota da requisição dos seus serviços
+
+```csharp
+RouteValues.Current.Param("slug")                          // antes, num prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // agora
+```
+
+A rota não é mais um canal ambiente. Um componente a lê do seu contexto como antes (`context.Route`), que
+responde a rota para a qual a sua árvore é desenhada; um prefetch recebe os serviços da requisição e resolve
+`RouteValues` a partir deles. `RouteValues.Current` e `RouteValues.ClearCurrent` saíram, e o
+`InFlow.Current` também: um componente lê `context.InFlow`. Um host próprio que constrói uma árvore entrega a
+rota ao `ComponentContext`, ao `MarkupHost` ou ao `RenderChannels` (`route:`).
 
 ### Um componente navega pelo seu contexto
 
@@ -65,6 +143,44 @@ as páginas e os componentes de uma app não mudam nada. `StyleSink.Ambient`, `G
 Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `MarkupHost.Lower`, ou armado
 com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
 leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
+
+### Um valor guardado como `object` mantém o seu tipo
+
+```csharp
+object o = Tone.Warm;   // uma caixa que leva Tone, onde era a string "warm"
+object f = 0.1f;        // uma caixa que leva float, onde era o número 0.10000000149011612
+```
+
+Não é erro de compilação. Código TypeScript escrito à mão que lê uma `List<object>`, um
+`Dictionary<string, object>` ou qualquer valor tipado como `object` encontra uma caixa para um membro de
+enum e para um float: `typeof x` é `'object'`, o valor é `x.value`, e `String(x)` é o texto do .NET
+(`Warm`, `0.1`). O JSON não mudou, então o que atravessa a rede é lido como antes. Um valor que chega do
+servidor num `object` é o valor simples, e um cast de desencaixotamento para um enum recusa uma string,
+como o .NET: desencaixote-o onde o seu tipo é conhecido, ou declare o membro com o tipo do enum.
+
+### Uma edição de planilha registra a seleção inteira
+
+```csharp
+SheetSelection before = edit.SelectionBefore;   // era um SheetRange
+SheetRange active = before.Range;               // o intervalo ativo, o último de before.Ranges
+CellRef cell = before.Active;                   // a célula ativa, onde estava
+```
+
+`SheetEdit.SelectionBefore` e `SelectionAfter` são `SheetSelection`s: todos os intervalos, o ativo por
+último, e a célula ativa, de modo que desfazer e refazer um passo dado sobre vários intervalos devolvem
+todos eles. O código que os lia como `SheetRange` lê `.Range`. `SheetController.Fill` recebe uma
+`SheetSelection` como `selectionBefore`, e nada mais muda numa app.
+
+### O tema de um app Photon é escolhido com `UseTheme`
+
+```csharp
+builder.Configure(photon => photon.Theme = MaterialTheme.FromSeed(seed));   // antes
+builder.UseTheme(MaterialTheme.FromSeed(seed));                              // agora
+```
+
+O `PhotonOptions.Theme` saiu, e o `PhotonApplication.Theme` carrega o tema que o `UseTheme` escolheu, o do
+Photon quando o app não escolhe nenhum. A configuração nunca chegava nele, e o binder o percorria assim
+mesmo.
 
 ---
 

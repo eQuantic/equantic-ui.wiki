@@ -24,6 +24,21 @@ every component. On the web and the server too, a navigation that keeps the page
 route, and a component below `new Theme(value, child)` reads that theme. A theme slot can carry a type
 style: the Photon host no longer hands the configuration binder anything a theme holds.
 
+### An adaptive node switches at its own thresholds on every target
+
+```csharp
+new AdaptiveNode(stacked, expanded: grid) { ExpandedFrom = 1024 }   // the grid from 1024 dp, everywhere
+node.ResolveWidth(windowWidth)                                      // was node.Resolve(sizeClass)
+owner.Build(root, context, windowWidth, rebuildAll)                 // was owner.Build(root, context, sizeClass, rebuildAll)
+```
+
+Photon and the element tree resolved an `AdaptiveNode` by the spec's size classes, 600 and 840 dp, while
+the web switched at the node's own `MediumFrom` and `ExpandedFrom`. A node with `ExpandedFrom = 1024`
+drew its expanded arm on Photon from 840 dp, where the web still showed the compact one. Every target now
+resolves the arm for the window's width at the node's own thresholds. `AdaptiveNode.Resolve(WindowSizeClass)`
+is gone, since nothing could honour a node's thresholds through it, and `BuildOwner.Build` takes the window's
+width rather than its size class: code that hosts the element tree itself passes the width it lays out at.
+
 ### A `Select` takes `groups`, and its constructor widens
 
 ```csharp
@@ -46,7 +61,6 @@ the index counts across the groups in reading order.
 `Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
 component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
-
 
 ### A code surface's model says what a reader hears it hold
 

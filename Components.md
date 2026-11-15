@@ -139,7 +139,8 @@ no target-neutral "focus this subtree" yet).
 (hover-revealed, pointer-only, zero JS).
 
 **Lists & data**: `List`/`ListItem`, `ListView` (recycling, below), `Accordion`, `Table`,
-`DataTable`, [`TableView`](TableView) (a window onto a grid on two axes), `Spreadsheet` (below).
+`DataTable`, [`TableView`](TableView) (a window onto a grid on two axes), `Spreadsheet` (below),
+`TreeView` (a tree that loads as it opens, below).
 
 A row is 52 / 68 / 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third,
 which exists so a settings subtitle can take a second sentence), and the `List` insets each divider
@@ -448,6 +449,55 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   scroll views. *Since 0.2.0-preview.66*.
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
+
+## TreeView: a tree the keyboard walks
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
+
+A hierarchy an app has, or loads as the person opens it: a workspace's folders, a repository's files.
+Every `TreeNode` has a `Key`, unique in the tree, and a `Label`; it carries its `Children` when the app
+has them, and `IsLeaf` when it never has any. A node whose children are not given is loaded the first
+time it opens, through `loadChildren`.
+
+```csharp
+TreeView(
+    roots: Top.Select(entry => new TreeNode(entry.Path, entry.Name)
+    {
+        Icon = entry.IsDirectory ? LucideIcons.Folder : LucideIcons.File,
+        IsLeaf = !entry.IsDirectory,
+    }).ToList(),
+    selectedKey: _open,
+    onPressed: node => SetState(() => _open = node.Key),
+    loadChildren: async folder => (await ListFolder(folder.Key)).Select(Node).ToList(),
+    label: "Repository",
+    height: SizeValue.Fill)
+```
+
+- **What is whose.** The nodes and the current one (`selectedKey`, the one item read as selected) are
+  the app's. Which nodes are open (started from `expandedKeys`), what was loaded and where the keyboard
+  is are the tree's. A press, or Enter, reports the node through `onPressed`, and a node that may have
+  children opens or closes as well, reported through `onToggled`.
+- **Loading.** While a folder loads, a loading item stands under it; when the load fails, an item says
+  so, and pressing it loads again. What was loaded is kept by the node's key, and children the app gives
+  win over it, which is how an app that reads its tree again after a change shows the change.
+- **The keyboard** is the WAI-ARIA tree pattern, on one Tab stop: Down and Up walk the visible items,
+  Right opens a node and then enters it, Left closes it and then goes to the parent, Home and End,
+  Page Up and Page Down, Enter presses, and typing a label's first letters (within 700 ms of each
+  other) jumps to it. Moving changes nothing of the app's, and a press keeps the keyboard on the tree.
+- **A reader** hears a tree whose items say their level, their place among their siblings, and
+  whether they are open and selected: `role="tree"` and `treeitem`s with `aria-level`,
+  `aria-posinset` and `aria-setsize` on the web, an outline on the Mac, and the same items on the
+  mobile bridges.
+- `revealPath` opens a node's ancestors, loading them as it goes, and puts the keyboard on it: give it
+  the path of the current route. Given a `height`, the tree scrolls and keeps the keyboard's item in
+  view.
+
+The vocabulary under it is there for a composite of your own: a `Navigable` with
+`Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
+`TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
+`Navigable.OnTextSearch` for type-ahead.
+
+Scope (v1): one selected node, and no virtualization.
 
 ## Spreadsheet: the editable grid
 

@@ -166,6 +166,31 @@ baseline `MaterialTheme.Instance` ou cor dinâmica `FromSeed(cor)` via um port C
 contra os valores do Google). A forma é dirigida pelo tema; a mesma árvore de componentes se
 rebrandiza com uma linha.
 
+### Níveis de contraste
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="enum ContrastLevel" src="src/eQuantic.UI.Primitives" -->
+
+Quem aumenta o contraste do sistema recebe uma paleta um degrau mais forte, e a app não escreve nada
+para isso. A configuração do sistema é a entrada, como é para claro e escuro: Aumentar Contraste no
+iOS e no macOS, o nível de contraste no Android 14 em diante, e `prefers-contrast: more` no
+navegador. Os temas de alto contraste do Windows trocam a paleta inteira pela do sistema, e são um
+pedido à parte.
+
+Todo `ColorToken` resolve em dois eixos, `token.Resolve(ThemeMode, ContrastLevel)`, e um tema diz
+no que um token se torna em `ContrastLevel.More` com `WithMore`:
+
+```csharp
+public ColorToken TextMuted { get; } =
+    new ColorToken(light, dark).WithMore(moreLight, moreDark);
+```
+
+Um token sem par More resolve para o seu par Standard, então um tema que nunca ouviu falar de níveis
+de contraste pinta igual nos dois. O PhotonTheme traz a paleta More do handoff: um nível APCA acima
+(texto Muted 60 → 75, Secondary 75 → 90, rótulos sobre preenchimentos e Subtles 60 → 75,
+BorderStrong 15 → 30), nunca abaixo das metas WCAG 2, e os testes dele rodam uma vez por nível. Na
+web as variáveis de cor do tema são declaradas de novo sob `@media (prefers-contrast: more)`, então
+toda classe atômica acompanha sem classe própria. O Photon resolve cada token com o nível na pintura.
+
 ### Slots do tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -199,6 +224,71 @@ definiu, as escadas aninhadas incluídas. Ele repassa todos os outros membros do
 os membros que declara. Os slots chegam ao navegador com o resto do tema, então uma página os mantém
 depois de hidratar. O PhotonTheme os preenche com os tamanhos do próprio design system, e o Button do
 MaterialTheme é o botão comum do Material 3.
+
+#### Os slots dos controles de formulário
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+
+Os controles de formulário têm um slot por família, lido na mesma ordem:
+
+| Slot | Estiliza |
+|---|---|
+| `IconButton` | IconButton: a escala do glifo, a forma, o contorno, e o preenchimento e a cor dos tipos discretos |
+| `Input` | TextInput, SearchField, Select, TimePicker: espaçamentos, a borda em repouso e com foco, os cantos, os preenchimentos, o tipo do rótulo e da ajuda, e o painel de um seletor e as suas linhas |
+| `SelectionControls` | Checkbox, RadioGroup, Switch, Slider: a caixa, o ponto, o trilho e o botão do switch, o trilho e o polegar do slider |
+| `Segmented` | SegmentedControl, Stepper: a borda interna, o trilho e o seu contorno, o segmento escolhido, a borda e os glifos do stepper |
+| `Chip` | Chip: espaçamento, rótulo, canto, preenchimento, o contorno de um chip de filtro não escolhido e a borda quando escolhido |
+
+Um controle de seleção varia só com a densidade, então os seus tamanhos são um `DensityPair`, com um
+lado confortável e um compacto. O tamanho de um glifo fica nos tamanhos de ícone 16, 20, 24 e 32. Uma
+cor que o controle tira da sua variante continua da variante; o slot guarda as que o próprio controle
+escolheu.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(
+    selectionControls: new SelectionControlsTheme
+    {
+        Box = new DensityPair { Comfortable = 24, Compact = 20 },
+    }));
+```
+
+O MaterialTheme preenche os cinco com as especificações de componente do Material 3: um campo de texto
+de 56dp, um checkbox de 18dp, um switch de 52 por 32 e um chip de 32dp com canto pequeno.
+
+#### Os slots das superfícies
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+
+As superfícies, os menus, os avisos, o progresso e os cards têm slots próprios: `Modal` (o Dialog, o
+BottomSheet e o Drawer), `Menu` (o Popover, o Menu e o Tooltip), `Notice` (o Toast, o Banner e o card de
+consentimento de cookies), `Progress` (o ProgressBar, o PullToRefresh e o Skeleton) e `Card`. Cada um
+guarda o que os seus componentes escreviam como constantes, a largura máxima e os espaçamentos de um
+diálogo, elevações, formas e cores, enquanto o que é comportamento (o limiar de um puxão, uma duração)
+continua do componente. O PhotonTheme os preenche com os tamanhos que os seus componentes sempre
+tiveram, e o MaterialTheme com as especificações de componentes do Material 3.
+
+Uma cor que um dos papéis do tema já dá, como o texto de um tooltip ou de um toast, fica nula nos dois
+temas, então um tema que recolore o papel recolore também o componente.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 560 }));
+```
+
+#### Os slots da navegação e das coleções
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+
+A navegação e as coleções leem os seus do mesmo jeito. `Navigation` guarda a aparência das abas, da
+barra e do trilho de navegação, da barra do app, do breadcrumb, da paginação e do indicador de página,
+`List` a do item de lista, do divisor, do acordeão e da linha deslizante, `Table` a das duas tabelas,
+`Badge` a do badge, do avatar e do estado vazio, e `Calendar` a do calendário e do seletor de data: os
+tamanhos, paddings, espaços, bordas e o tipo do rótulo, e as cores que cada um escolhe. Uma cor que
+uma variante dá continua sendo da variante. O PhotonTheme deixa nula a cor que é um dos seus papéis,
+incluindo o contorno e o preenchimento discreto do Button: o componente lê o papel ele mesmo, então um
+tema que recolore o papel recolore o componente. O estilo do documento renderizado também é um slot,
+`Markdown` (veja [Markdown](Markdown-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
+Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
+32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
 
 ## O documento é do tema
 

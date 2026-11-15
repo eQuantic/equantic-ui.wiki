@@ -180,6 +180,41 @@ options.ConfigureHtmlShell(shell => shell
     .AddDescription("O que o app é, para um buscador e para um link compartilhado"));
 ```
 
+### UseLayout: uma moldura em volta de cada página
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="UseLayout" src="src/eQuantic.UI.Server" -->
+
+A moldura de um app (uma barra lateral, uma barra de ferramentas) é declarada UMA vez, como um layout
+dentro do qual cada página é renderizada. Ele continua montado enquanto o leitor passa de página em
+página: o layout mantém a sua instância e o seu estado, e só a página é trocada debaixo dele, a antiga
+saindo antes de a nova chegar. Uma barra lateral aberta numa página continua aberta na seguinte.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseLayout<ConsoleLayout>());
+
+public sealed class ConsoleLayout(VisualNode body) : StatefulComponent
+{
+    private bool _navOpen;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [
+            Button(_navOpen ? "Close menu" : "Menu", Variant.Secondary,
+                onPressed: () => SetState(() => _navOpen = !_navOpen)),
+            Text($"You are at {Navigator.Of(context).Location}", TypeRole.Label),
+            body,
+        ]);
+}
+```
+
+Um layout é um componente com um construtor público que recebe a página, `VisualNode body`, e a põe
+onde ela fica. `UseLayout` recusa um tipo sem esse construtor no momento da chamada, e diz qual é.
+`Navigator.Of(context).Location` é o caminho da página mostrada, como o app o escreve (`/charts`, nunca
+`/pt-BR/charts`), e é assim que o layout marca o destino ativo, comparando-o com os hrefs que escreveu.
+O servidor renderiza cada página dentro do mesmo layout, então o primeiro carregamento chega inteiro.
+*Como o Flutter resolve isso?* O `ShellRoute` do go_router, e no .NET, o `DefaultLayout` do Blazor.
+
 ### O header de proveniência
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
@@ -500,14 +535,20 @@ Comportamentos que tornam o circuito confiável:
   trata quedas transitórias.
 - Nenhum MSBuild roda por save. O servidor pergunta uma vez ao MSBuild do projeto, enquanto o app
   arranca, como iniciar o eqc, com o arquivo de respostas que o build escreve, e mantém esse eqc
-  rodando: cada save é uma compilação que ele responde numa linha, carregando de novo a compilação do
-  projeto a partir das fontes como estão. O servidor é dono do processo: o eqc termina com o servidor,
+  rodando: cada save é uma compilação que ele responde numa linha, a partir da compilação do projeto
+  que mantém entre saves, com os arquivos que o save mudou substituídos nela. Um arquivo adicionado ou
+  removido, ou uma referência que mudou, carrega a compilação de novo. Um save que muda só código dentro dos corpos compila de novo apenas os
+  arquivos que mudou e os arquivos cuja compilação os leu, e aproveita cada outro arquivo como o
+  compilou: editar uma tela compila essa tela. Um save que muda uma declaração (uma assinatura, uma
+  constante, um atributo) compila todos os arquivos. O servidor é dono do processo: o eqc termina com o servidor,
   uma compilação que passa do limite o para, e o save seguinte o inicia de novo, como faz depois que o
   eqc morre. Um save que não compila mostra os erros no overlay, e o próximo compila de novo sem nada
   reiniciado. O arquivo do projeto não está entre o que um save muda: o `dotnet watch` reinicia o app
   quando ele muda.
 - A reconstrução loga a duração.
-- O eqc reescreve a saída no lugar, e remove o que deixou de escrever só depois de escrever o resto, e
+- O eqc escreve a saída no lugar, um módulo, um mapa ou um catálogo só quando o texto mudou, e remove
+  ele mesmo o que deixou de produzir, só depois de escrever o resto e pelo que a compilação produziu,
+  nunca pela hora de um arquivo, e
   `wwwroot/_equantic` é declarada como saída de build (`DefaultItemExcludes`), que o `dotnet watch`
   ignora: uma reconstrução nem deixa a página sem os módulos, nem adiciona um arquivo em que o
   `dotnet watch` pararia.

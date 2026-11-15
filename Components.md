@@ -635,6 +635,38 @@ vitest, plus web-surface specs with real DOM events.
 
 ---
 
+## Sortable: lists a pointer puts in order
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+A `Sortable` is a list whose `SortableItem`s a pointer puts in order along its `axis`, and the lists that
+share a `group` take each other's items, an empty one included: a board's columns. Both nodes mark their
+child and add no box, so the list is laid out as you wrote it.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **The drop is yours.** `onDropped` hands over a `SortDrop`: the item's id, the list it left (`From`), the
+  one it lands in (`To`) and its position there, counted in that list without it, so moving it is "take it
+  out, insert it at `Index`". Nothing is reordered behind your back; the next build shows where it went.
+- **Where it would land** is reported while an item is carried (`onHovered`, `null` once it leaves), so you
+  draw your own line or gap from the theme. `accepts` is asked first, and a place it refuses is neither
+  offered nor dropped on. A list with `nests: true` also takes an item INTO another one (the middle half of
+  its box), which `SortDrop.Into` names.
+- **On the web**, a mouse picks an item up past 5 px, so a press that does not travel still presses it, and a
+  finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows the pointer, the item is
+  dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it back, and the click a
+  drag ends in never reaches the item.
+
+Scope: on Photon the items are drawn and take no drag yet, and the keyboard's way to sort comes next.
+
 ## A corner badge, and the contract `Positioned` is
 
 `Positioned` is a contract with the PARENT: like a flex weight, it means nothing anywhere else. It

@@ -653,6 +653,39 @@ mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de
 
 ---
 
+## Sortable: listas que um ponteiro põe em ordem
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+Um `Sortable` é uma lista cujos `SortableItem`s um ponteiro põe em ordem ao longo do seu `axis`, e as listas
+que compartilham um `group` recebem os itens umas das outras, inclusive uma vazia: as colunas de um quadro.
+Os dois nós marcam o seu filho e não acrescentam caixa, então a lista é disposta como você a escreveu.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **A soltura é sua.** `onDropped` entrega um `SortDrop`: o id do item, a lista que ele deixou (`From`), a
+  lista onde cai (`To`) e a posição que toma ali, contada nessa lista sem ele, então movê-lo é "tirar e
+  inserir em `Index`". Nada é reordenado pelas suas costas; o próximo build mostra para onde ele foi.
+- **Onde cairia** é informado enquanto um item é carregado (`onHovered`, `null` quando ele sai), então você
+  desenha a sua linha ou o seu vão a partir do tema. `accepts` é perguntado antes, e um lugar que ele recusa
+  não é oferecido nem recebe a soltura. Uma lista com `nests: true` também recebe um item DENTRO de outro (a
+  metade do meio da caixa dele), que `SortDrop.Into` nomeia.
+- **Na web**, um mouse pega um item depois de 5 px, então um toque que não se desloca continua tocando, e um
+  dedo depois de segurá-lo parado por 250 ms, então um gesto de deslizar continua rolando. Uma cópia segue o
+  ponteiro, o item fica esmaecido no lugar, o rolador sob o ponteiro rola perto da borda, Escape o devolve, e
+  o clique em que um arrasto termina nunca chega ao item.
+
+Escopo: no Photon os itens são desenhados e ainda não aceitam arrasto, e o jeito de ordenar pelo teclado vem
+a seguir.
+
 ## Um selo de canto, e o contrato que o `Positioned` é
 
 O `Positioned` é um contrato com o PAI: como um peso de flex, ele não significa nada em nenhum outro

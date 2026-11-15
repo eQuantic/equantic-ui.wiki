@@ -678,6 +678,39 @@ eventos de DOM reales.
 
 ---
 
+## Sortable: listas que un puntero pone en orden
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+Un `Sortable` es una lista cuyos `SortableItem`s un puntero pone en orden a lo largo de su `axis`, y las listas
+que comparten un `group` toman los elementos de las otras, incluida una vacía: las columnas de un tablero. Los
+dos nodos marcan a su hijo y no añaden caja, así que la lista se dispone como la escribiste.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **La soltada es tuya.** `onDropped` entrega un `SortDrop`: el id del elemento, la lista que dejó (`From`),
+  la lista donde cae (`To`) y la posición que toma ahí, contada en esa lista sin él, así que moverlo es
+  "sacarlo e insertarlo en `Index`". Nada se reordena a tus espaldas; el siguiente build muestra adónde fue.
+- **Dónde caería** se informa mientras se lleva un elemento (`onHovered`, `null` cuando sale), así que
+  dibujas tu propia línea o hueco a partir del tema. Antes se pregunta a `accepts`, y un lugar que rechaza ni
+  se ofrece ni recibe la soltada. Una lista con `nests: true` también toma un elemento DENTRO de otro (la mitad
+  central de su caja), que `SortDrop.Into` nombra.
+- **En la web**, un ratón toma un elemento pasados 5 px, así que una pulsación que no se desplaza sigue
+  pulsándolo, y un dedo tras mantenerlo quieto 250 ms, así que deslizar sigue desplazando. Una copia sigue al
+  puntero, el elemento se atenúa en su sitio, el contenedor desplazable bajo el puntero se desplaza cerca de su
+  borde, Escape lo devuelve, y el clic con que termina un arrastre nunca llega al elemento.
+
+Alcance: en Photon los elementos se dibujan y aún no aceptan arrastre, y la forma de ordenar con el teclado
+viene después.
+
 ## Una insignia en la esquina, y el contrato que `Positioned` es
 
 `Positioned` es un contrato con el PADRE: como un peso de flex, no significa nada en ningún otro

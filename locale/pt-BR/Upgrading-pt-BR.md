@@ -196,7 +196,7 @@ continua reportando ao logger da app, ou ao stderr quando ela não tem um. O `Co
 agora é uma instância, uma por árvore, e os seus `Diagnostics`, `Report`, `Contained`,
 `ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`, `BuildContained` e
 `ExpandContained` são dela. Um `PhotonHost` guarda a da sua janela em `Boundary` (ou recebe uma no
-construtor), um `MarkupHost` e um `RenderChannels` recebem uma, e `PhotonApplication.ArmBoundary`
+construtor), um `MarkupHost`, um `RenderChannels` e o `WebRealizer.Lower` recebem uma, e `PhotonApplication.ArmBoundary`
 arma uma com o report da app, que `PhotonApplication.ContainedReport` substitui quando é definido
 antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`ComponentTester`,
 `PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,

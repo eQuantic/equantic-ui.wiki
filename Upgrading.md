@@ -193,7 +193,7 @@ and components change nothing, and every Photon window still reports to the app'
 when it has none. `ComponentBoundary` is an instance now, one per tree, and its `Diagnostics`,
 `Report`, `Contained`, `ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`,
 `BuildContained` and `ExpandContained` are its own. A `PhotonHost` keeps its window's as `Boundary`
-(or takes one in its constructor), a `MarkupHost` and a `RenderChannels` take one, and
+(or takes one in its constructor), a `MarkupHost`, a `RenderChannels` and `WebRealizer.Lower` take one, and
 `PhotonApplication.ArmBoundary` arms one with the app's report, which
 `PhotonApplication.ContainedReport` replaces when it is set before `Run`. A test reads what was
 contained from its tester's `Boundary` (`ComponentTester`, `PhotonTester`).

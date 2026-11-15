@@ -487,8 +487,8 @@ Ein `ContextTarget` umschließt jeden Knoten, eine Zeile, eine Karte, einen Absa
 wenn eine Person sein Menü verlangt: ein Rechtsklick (ein Control-Klick auf dem Mac), ein Finger, der eine halbe
 Sekunde stillhält, oder die Menütaste oder Umschalt+F10 mit dem Fokus darin. `onRequested` erhält eine
 `ContextRequest`, deren `At` angibt, wo der Zeiger verlangt hat, in der eigenen Box des Ziels, oder null, wenn es
-die Tastatur war. Ziele verschachteln sich, und nur das innerste antwortet; ein deaktiviertes antwortet nichts. Im
-Web bleibt das eigene Menü des Browsers nur dort aus, wo ein Ziel antwortet.
+die Tastatur war. Ziele verschachteln sich, und nur das innerste antwortet; ein deaktiviertes antwortet nichts, und ein Textfeld in einem Ziel behält sein eigenes Menü. Im Web bleibt das
+eigene Menü des Browsers nur dort aus, wo ein Ziel antwortet.
 
 `ContextMenu` ist die fertige Komposition: das Panel, die Tasten und die Auswahl des `Menu`, geöffnet dort, wo der
 Zeiger verlangt hat, oder unter dem Kind, wenn es die Tastatur war.

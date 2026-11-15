@@ -487,8 +487,8 @@ Un `ContextTarget` enveloppe n'importe quel nœud, une ligne, une carte, un para
 la personne demander son menu : un clic droit (un Contrôle-clic sur Mac), un doigt immobile une demi-seconde, ou
 la touche de menu ou Maj+F10 avec le focus à l'intérieur. `onRequested` reçoit une `ContextRequest` dont `At` est
 l'endroit où le pointeur a demandé, dans la boîte de la cible, ou null quand c'était le clavier. Les cibles
-s'imbriquent, et seule la plus intérieure répond ; une cible désactivée ne répond rien. Sur le web le menu du
-navigateur reste dehors seulement là où une cible répond.
+s'imbriquent, et seule la plus intérieure répond ; une cible désactivée ne répond rien, et un champ de texte dans une cible garde son propre menu. Sur le web le menu
+du navigateur reste dehors seulement là où une cible répond.
 
 `ContextMenu` est la composition prête : le panneau, les touches et le choix du `Menu`, ouvert là où le pointeur a
 demandé ou sous l'enfant quand c'était le clavier.

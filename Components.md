@@ -458,7 +458,8 @@ A `ContextTarget` wraps any node, a row, a card, a paragraph or a chart, and hea
 right-click (a Control-click on a Mac), a finger held still for half a second, or the menu key or Shift+F10 with
 the focus inside it. `onRequested` gets a `ContextRequest` whose `At` is where the pointer asked, in the target's
 own box, or null when the keyboard did. Targets nest, and the innermost one answers alone; a disabled one answers
-nothing. On the web the browser's own menu stays out only where a target answers.
+nothing, and a text field inside one keeps its own menu. On the web the browser's own menu stays out only where a
+target answers.
 
 `ContextMenu` is the ready-made composition: the `Menu`'s panel, keys and choice, opened where the pointer asked
 or under the child when the keyboard did.

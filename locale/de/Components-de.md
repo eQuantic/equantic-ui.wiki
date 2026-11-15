@@ -766,6 +766,47 @@ echten DOM-Events.
 
 ---
 
+## Sortable: Listen, die ein Zeiger ordnet
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+Ein `Sortable` ist eine Liste, deren `SortableItem`s ein Zeiger entlang ihrer `axis` ordnet, und Listen, die
+eine `group` teilen, nehmen einander die Elemente ab, eine leere eingeschlossen: die Spalten eines Boards.
+Beide Knoten markieren ihr Kind und fügen keine eigene Box hinzu, die Liste wird also so angeordnet, wie Sie
+sie geschrieben haben.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **Das Ablegen gehört Ihnen.** `onDropped` übergibt einen `SortDrop`: die Id des Elements, die Liste, die es
+  verlassen hat (`From`), die, in der es landet (`To`), und seine Position dort, gezählt in dieser Liste ohne
+  es, Verschieben heißt also „herausnehmen, bei `Index` einfügen“. Nichts wird hinter Ihrem Rücken
+  umsortiert; der nächste Build zeigt, wohin es ging.
+- **Wo es landen würde**, wird gemeldet, während ein Element getragen wird (`onHovered`, `null`, sobald es
+  die Liste verlässt), Sie zeichnen also Ihre eigene Linie oder Lücke aus dem Theme. Zuerst wird `accepts`
+  gefragt, und ein Platz, den es ablehnt, wird weder angeboten noch angenommen. Eine Liste mit `nests: true`
+  nimmt ein Element auch IN ein anderes auf (die mittlere Hälfte seiner Box), das `SortDrop.Into` nennt.
+- **Im Web und auf Photon** hebt eine Maus ein Element nach 5 px an, ein Druck ohne Bewegung drückt es also weiterhin, und
+  ein Finger, nachdem er es 250 ms stillgehalten hat, ein Wischen scrollt also weiterhin. Eine Kopie folgt dem
+  Zeiger und neigt sich mit seiner seitlichen Geschwindigkeit (bis 12°, nie, wenn das System weniger Bewegung wünscht), das Element wird an seinem Platz abgeblendet, der Scrollbereich unter dem Zeiger scrollt nahe seinem
+  Rand, Escape legt es zurück, und der Klick, mit dem ein Ziehen endet, erreicht das Element nie.
+
+- **Die Tastatur** sortiert ebenso, vom Fokus des Elements aus (eine Box ohne eigenen Fokus wird zum
+  Tab-Stopp): Leertaste hebt es an, die Pfeile entlang der Liste bewegen es, die Querpfeile tragen es in die
+  benachbarte Liste seiner Gruppe, Leertaste oder Enter legen es ab, und Escape, Tab oder ein Druck legen es
+  zurück. Jeder Schritt wird in einer höflichen Live-Region in der Sprache des Lesers gesagt, die Liste mit
+  `label` benannt, und nach dem Ablegen folgt die Tastatur dem Element.
+
+Umfang: Auf Photon werden die Schritte noch nicht gesagt, und die Tastatur erreicht ein Element über ein eigenes
+Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp).
+
 ## Ein Abzeichen in der Ecke, und der Kontrakt, der `Positioned` ist
 
 `Positioned` ist ein Kontrakt mit dem ELTERNTEIL: wie ein Flex-Gewicht bedeutet es sonst nirgends

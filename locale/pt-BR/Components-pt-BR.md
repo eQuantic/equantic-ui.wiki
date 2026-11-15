@@ -729,6 +729,45 @@ mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de
 
 ---
 
+## Sortable: listas que um ponteiro põe em ordem
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+Um `Sortable` é uma lista cujos `SortableItem`s um ponteiro põe em ordem ao longo do seu `axis`, e as listas
+que compartilham um `group` recebem os itens umas das outras, inclusive uma vazia: as colunas de um quadro.
+Os dois nós marcam o seu filho e não acrescentam caixa, então a lista é disposta como você a escreveu.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **A soltura é sua.** `onDropped` entrega um `SortDrop`: o id do item, a lista que ele deixou (`From`), a
+  lista onde cai (`To`) e a posição que toma ali, contada nessa lista sem ele, então movê-lo é "tirar e
+  inserir em `Index`". Nada é reordenado pelas suas costas; o próximo build mostra para onde ele foi.
+- **Onde cairia** é informado enquanto um item é carregado (`onHovered`, `null` quando ele sai), então você
+  desenha a sua linha ou o seu vão a partir do tema. `accepts` é perguntado antes, e um lugar que ele recusa
+  não é oferecido nem recebe a soltura. Uma lista com `nests: true` também recebe um item DENTRO de outro (a
+  metade do meio da caixa dele), que `SortDrop.Into` nomeia.
+- **Na web e no Photon**, um mouse pega um item depois de 5 px, então um toque que não se desloca continua tocando, e um
+  dedo depois de segurá-lo parado por 250 ms, então um gesto de deslizar continua rolando. Uma cópia segue o
+  ponteiro e se inclina conforme a velocidade lateral (até 12°, nunca quando o sistema pede menos movimento), o item fica esmaecido no lugar, o rolador sob o ponteiro rola perto da borda, Escape o devolve, e
+  o clique em que um arrasto termina nunca chega ao item.
+
+- **O teclado** ordena do mesmo jeito, a partir do foco do item (uma caixa sem foco próprio vira uma parada
+  de Tab): Espaço pega o item, as setas ao longo da lista o movem, as setas transversais o levam à lista
+  vizinha do grupo, Espaço ou Enter o soltam, e Escape, Tab ou um toque o devolvem. Cada passo é dito numa
+  região viva educada, no idioma do leitor ("Draw the tree pego, posição 1 de 3 em To do."), nomeando a lista
+  por `label`, e depois de soltar o teclado acompanha o item.
+
+Escopo: no Photon os passos ainda não são ditos, e o teclado chega a um item por um controle dele (uma caixa
+sem nenhum não é parada de Tab lá).
+
 ## Um selo de canto, e o contrato que o `Positioned` é
 
 O `Positioned` é um contrato com o PAI: como um peso de flex, ele não significa nada em nenhum outro

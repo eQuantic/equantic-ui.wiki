@@ -764,6 +764,48 @@ de vrais événements DOM.
 
 ---
 
+## Sortable : des listes qu'un pointeur met en ordre
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+Un `Sortable` est une liste dont un pointeur met les `SortableItem` en ordre le long de son `axis`, et les
+listes qui partagent un `group` prennent les éléments les unes des autres, une liste vide comprise : les
+colonnes d'un tableau. Les deux nœuds marquent leur enfant et n'ajoutent aucune boîte, si bien que la liste est
+disposée comme vous l'avez écrite.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **Le dépôt est à vous.** `onDropped` remet un `SortDrop` : l'id de l'élément, la liste qu'il a quittée
+  (`From`), celle où il arrive (`To`) et la position qu'il y prend, comptée dans cette liste sans lui, si bien
+  que le déplacer revient à « le retirer, l'insérer à `Index` ». Rien n'est réordonné dans votre dos ; le
+  build suivant montre où il est allé.
+- **Où il arriverait** est signalé pendant qu'un élément est porté (`onHovered`, `null` quand il sort), si bien
+  que vous dessinez votre propre ligne ou espace à partir du thème. `accepts` est consulté d'abord, et une
+  place qu'il refuse n'est ni proposée ni ne reçoit le dépôt. Une liste avec `nests: true` prend aussi un
+  élément DANS un autre (la moitié centrale de sa boîte), que nomme `SortDrop.Into`.
+- **Sur le web et sur Photon**, une souris prend un élément au-delà de 5 px, si bien qu'un appui qui ne se déplace pas
+  l'appuie toujours, et un doigt après l'avoir tenu immobile 250 ms, si bien qu'un balayage fait toujours
+  défiler. Une copie suit le pointeur et s'incline selon sa vitesse latérale (jusqu'à 12°, jamais quand le système demande moins de mouvement), l'élément est estompé sur place, le conteneur défilant sous le pointeur
+  défile près de son bord, Échap le remet en place, et le clic par lequel finit un glisser n'atteint jamais
+  l'élément.
+
+- **Le clavier** trie de la même façon, depuis le focus de l'élément (une boîte sans focus propre devient un
+  arrêt de Tab) : Espace le prend, les flèches le long de la liste le déplacent, les flèches transversales le
+  portent à la liste voisine du groupe, Espace ou Entrée le déposent, et Échap, Tab ou un appui le remettent en
+  place. Chaque étape est dite dans une région vivante polie, dans la langue du lecteur, en nommant la liste
+  par `label`, et après le dépôt le clavier suit l'élément.
+
+Portée : sur Photon les étapes ne sont pas encore dites, et le clavier atteint un élément par un contrôle à lui
+(une boîte qui n'en a pas n'y est pas un arrêt de Tab).
+
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 
 `Positioned` est un contrat avec le PARENT : comme un poids de flex, il ne signifie rien ailleurs. Il

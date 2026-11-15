@@ -70,6 +70,12 @@ scope, so an app that declares its own `ContextTarget` or `ContextMenu` componen
 it calls one after upgrading: rename the app's component, or call it as `MyApp.ContextMenu(...)`. `Anchored` gains
 `At`, and `IVisualNodeVisitor` a member for the new node; an app that implements the visitor adds it.
 
+### `Sortable` and `SortableItem` are in scope in every file
+
+`UI.Sortable(child, id, onDropped, …)` and `UI.SortableItem(child, id)` join the factories every file has in
+scope, so an app that declares its own `Sortable` or `SortableItem` component meets an ambiguity (CS0121)
+where it calls one after upgrading: rename the app's component, or call it as `MyApp.Sortable(...)`.
+
 ### `TreeView` is in scope in every file, and `SemanticNode` carries a tree item's place
 
 `UI.TreeView(roots, …)` joins the factories every file has in scope, so an app that declares its own

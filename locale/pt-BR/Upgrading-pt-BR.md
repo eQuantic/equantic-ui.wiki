@@ -72,6 +72,13 @@ ambiguidade (CS0121) onde chama um deles depois de atualizar: renomeie o compone
 `MyApp.ContextMenu(...)`. `Anchored` ganha `At`, e `IVisualNodeVisitor` um membro para o nó novo; um app que
 implementa o visitor o acrescenta.
 
+### `Sortable` e `SortableItem` estão no escopo de todo arquivo
+
+`UI.Sortable(child, id, onDropped, …)` e `UI.SortableItem(child, id)` entram nas factories que todo arquivo
+tem no escopo, então um app que declara o seu próprio componente `Sortable` ou `SortableItem` encontra uma
+ambiguidade (CS0121) onde o chama depois de atualizar: renomeie o componente do app, ou chame-o como
+`MyApp.Sortable(...)`.
+
 ### `TreeView` está no escopo de todo arquivo, e `SemanticNode` carrega o lugar de um item de árvore
 
 `UI.TreeView(roots, …)` entra nas factories que todo arquivo tem no escopo, então um app que declara o seu

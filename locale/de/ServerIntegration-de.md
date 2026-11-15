@@ -560,7 +560,11 @@ Verhalten, die den Kreis verlässlich machen:
   eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, aus der
   Kompilierung des Projekts, die es zwischen den Speicherungen behält, mit den Dateien, die ein
   Speichern geändert hat, darin ersetzt. Eine hinzugefügte oder entfernte Datei oder eine geänderte
-  Referenz lädt die Kompilierung neu. Der Server besitzt den Prozess:
+  Referenz lädt die Kompilierung neu. Ein Speichern, das nur Code innerhalb von Methodenrümpfen ändert,
+  kompiliert nur die geänderten Dateien neu und die Dateien, deren Kompilierung sie gelesen hat, und
+  übernimmt jede andere Datei so, wie es sie kompiliert hat: die Änderung eines Bildschirms kompiliert
+  diesen Bildschirm. Ein Speichern, das eine Deklaration ändert (eine Signatur, eine Konstante, ein
+  Attribut), kompiliert jede Datei. Der Server besitzt den Prozess:
   eqc endet mit dem Server, eine Kompilierung über ihrem Limit beendet es, und das nächste Speichern
   startet es neu, wie nachdem eqc gestorben ist. Ein Speichern, das nicht kompiliert, zeigt seine
   Fehler im Overlay, und das nächste kompiliert erneut, ohne dass etwas neu startet. Die Projektdatei

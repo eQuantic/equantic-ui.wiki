@@ -216,15 +216,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` in `Build`, `RouteValues.Current.Param("slug")` in a prefetch (which
-  runs before there is a context).
+- `context.Route.Param("slug")` in `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  in a prefetch (which runs before there is a context, and is handed the request's services).
+- A navigation that keeps the page type rebuilds the components that read the route, and no other.
 - `context.Route.Query("page")` for the query string.
 - Never null; an unmatched name answers `null`.
 
@@ -320,9 +321,13 @@ changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, be
   is a new subtree, and builds everything it holds.
 - On Photon a component reads the theme, the density and the type scale the same way, so a density
   switch builds what reads the density, and nothing else.
-- On the web and the server a component reads no inherited value yet (`DependOn` and `Find` answer
-  null). That comes with the browser's and the server's element trees. An email builds with no tree,
-  and answers null too.
+- On the web and the server a component reads them the same way, the browser included, and a
+  navigation that keeps the page type builds what read the route (`context.Route`) and nothing else.
+  An email builds with no tree, and its lookups answer null.
+- `new Theme(value, child)` hands its subtree another theme: a component below it reads that one from
+  `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. A colour
+  a target picks for a node by itself (a field's text, a caret, an elevation's shadow) still follows
+  the app's theme.
 
 ## Testing a tree without a server
 

@@ -152,6 +152,7 @@ wer sie angefordert hat: Der Server hätte die Standardwerte gezeichnet.
 | `Find(name)`, `Find(role, name)` | Das eine `Announcement` mit diesem Namen. |
 | `Semantics` | Alles, was ein Screenreader ansagt, in Lesereihenfolge. |
 | `Html` | Das Markup des aktuellen Frames, so wie der Server es schreibt. |
+| `Css` | Das atomare Stylesheet, mit dem das Markup des Frames geschrieben ist: die Regel jeder Klasse, die es nennt, damit ein Test liest, wie eine Komponente aussieht. Seit 0.2.0-preview.69. |
 | `HasScheduledFrame` | Ob ein `SetState` einen noch nicht gezeichneten Frame angefordert hat. |
 | `Dispose()` | Baut den Baum ab, damit jedes `OnUnmount` läuft. |
 

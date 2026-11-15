@@ -148,6 +148,7 @@ naming what asked: the server would have drawn its defaults.
 | `Find(name)`, `Find(role, name)` | The one `Announcement` of that name. |
 | `Semantics` | Everything a screen reader announces, in reading order. |
 | `Html` | The markup of the current frame, as the server writes it. |
+| `Css` | The atomic stylesheet the frame's markup is written against: the rule of every class it names, so a test reads what a component looks like. Since 0.2.0-preview.69. |
 | `HasScheduledFrame` | Whether a `SetState` asked for a frame not yet drawn. |
 | `Dispose()` | Takes the tree down, so every `OnUnmount` runs. |
 

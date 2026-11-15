@@ -251,15 +251,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` no `Build`, `RouteValues.Current.Param("slug")` num prefetch (que roda
-  antes de existir um contexto).
+- `context.Route.Param("slug")` no `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  num prefetch (que roda antes de existir um contexto, e recebe os serviços da requisição).
+- Uma navegação que mantém o tipo de página reconstrói os componentes que leram a rota, e nenhum outro.
 - `context.Route.Query("page")` para a query string.
 - Nunca nulo; um nome sem correspondência responde `null`.
 
@@ -357,9 +358,13 @@ construir.
   novo a cada build é uma subárvore nova, e constrói tudo o que contém.
 - No Photon um componente lê o tema, a densidade e a escala de texto do mesmo jeito, então uma troca
   de densidade constrói o que lê a densidade, e nada mais.
-- Na web e no servidor um componente ainda não lê valor herdado (`DependOn` e `Find` respondem null).
-  Isso chega com as árvores de elementos do navegador e do servidor. Um e-mail é construído sem
-  árvore, e também responde null.
+- Na web e no servidor um componente os lê do mesmo jeito, no navegador também, e uma navegação que
+  mantém o tipo de página constrói o que leu a rota (`context.Route`) e nada mais. Um e-mail é
+  construído sem árvore, e suas buscas respondem null.
+- `new Theme(value, child)` entrega outro tema à sua subárvore: um componente abaixo dele lê esse tema em
+  `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. Uma cor que
+  um alvo escolhe sozinho para um nó (o texto de um campo, um cursor, a sombra de uma elevação) ainda
+  segue o tema do app.
 
 ## Testar uma árvore sem servidor
 

@@ -48,6 +48,14 @@ component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
 
 
+### `TreeView` is in scope in every file, and `SemanticNode` carries a tree item's place
+
+`UI.TreeView(roots, …)` joins the factories every file has in scope, so an app that declares its own
+`TreeView` component meets an ambiguity (CS0121) where it calls `TreeView(...)` after upgrading: rename the
+app's component, or call it as `MyApp.TreeView(...)`. `SemanticNode`, the node Photon's semantics walk
+hands its bridges, gains a trailing optional `TreePlace`, so its constructor and its `Deconstruct` change
+shape. No app builds one; a shell or a test that does recompiles, and nothing in its source changes.
+
 ### A code surface's model says what a reader hears it hold
 
 ```csharp

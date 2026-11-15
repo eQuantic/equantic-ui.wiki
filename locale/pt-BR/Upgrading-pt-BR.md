@@ -46,6 +46,15 @@ componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(
 renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
 propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
 
+### `TreeView` está no escopo de todo arquivo, e `SemanticNode` carrega o lugar de um item de árvore
+
+`UI.TreeView(roots, …)` entra nas factories que todo arquivo tem no escopo, então um app que declara o seu
+próprio componente `TreeView` encontra uma ambiguidade (CS0121) onde chama `TreeView(...)` depois de
+atualizar: renomeie o componente do app, ou chame-o como `MyApp.TreeView(...)`. `SemanticNode`, o nó que o
+percurso de semântica do Photon entrega às suas pontes, ganha um `TreePlace` opcional no fim, então o seu
+construtor e o seu `Deconstruct` mudam de forma. Nenhum app constrói um; um shell ou um teste que constrói
+recompila, e nada no seu código muda.
+
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 
 ```csharp

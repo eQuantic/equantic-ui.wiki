@@ -714,7 +714,7 @@ Sortable(
   die Liste verlässt), Sie zeichnen also Ihre eigene Linie oder Lücke aus dem Theme. Zuerst wird `accepts`
   gefragt, und ein Platz, den es ablehnt, wird weder angeboten noch angenommen. Eine Liste mit `nests: true`
   nimmt ein Element auch IN ein anderes auf (die mittlere Hälfte seiner Box), das `SortDrop.Into` nennt.
-- **Im Web** hebt eine Maus ein Element nach 5 px an, ein Druck ohne Bewegung drückt es also weiterhin, und
+- **Im Web und auf Photon** hebt eine Maus ein Element nach 5 px an, ein Druck ohne Bewegung drückt es also weiterhin, und
   ein Finger, nachdem er es 250 ms stillgehalten hat, ein Wischen scrollt also weiterhin. Eine Kopie folgt dem
   Zeiger und neigt sich mit seiner seitlichen Geschwindigkeit (bis 12°, nie, wenn das System weniger Bewegung wünscht), das Element wird an seinem Platz abgeblendet, der Scrollbereich unter dem Zeiger scrollt nahe seinem
   Rand, Escape legt es zurück, und der Klick, mit dem ein Ziehen endet, erreicht das Element nie.
@@ -725,7 +725,8 @@ Sortable(
   zurück. Jeder Schritt wird in einer höflichen Live-Region in der Sprache des Lesers gesagt, die Liste mit
   `label` benannt, und nach dem Ablegen folgt die Tastatur dem Element.
 
-Umfang: Auf Photon werden die Elemente gezeichnet und nehmen noch kein Ziehen an.
+Umfang: Auf Photon werden die Schritte noch nicht gesagt, und die Tastatur erreicht ein Element über ein eigenes
+Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp).
 
 ## Ein Abzeichen in der Ecke, und der Kontrakt, der `Positioned` ist
 

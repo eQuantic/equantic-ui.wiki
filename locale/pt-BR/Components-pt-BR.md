@@ -678,7 +678,7 @@ Sortable(
   desenha a sua linha ou o seu vão a partir do tema. `accepts` é perguntado antes, e um lugar que ele recusa
   não é oferecido nem recebe a soltura. Uma lista com `nests: true` também recebe um item DENTRO de outro (a
   metade do meio da caixa dele), que `SortDrop.Into` nomeia.
-- **Na web**, um mouse pega um item depois de 5 px, então um toque que não se desloca continua tocando, e um
+- **Na web e no Photon**, um mouse pega um item depois de 5 px, então um toque que não se desloca continua tocando, e um
   dedo depois de segurá-lo parado por 250 ms, então um gesto de deslizar continua rolando. Uma cópia segue o
   ponteiro e se inclina conforme a velocidade lateral (até 12°, nunca quando o sistema pede menos movimento), o item fica esmaecido no lugar, o rolador sob o ponteiro rola perto da borda, Escape o devolve, e
   o clique em que um arrasto termina nunca chega ao item.
@@ -689,7 +689,8 @@ Sortable(
   região viva educada, no idioma do leitor ("Draw the tree pego, posição 1 de 3 em To do."), nomeando a lista
   por `label`, e depois de soltar o teclado acompanha o item.
 
-Escopo: no Photon os itens são desenhados e ainda não aceitam arrasto.
+Escopo: no Photon os passos ainda não são ditos, e o teclado chega a um item por um controle dele (uma caixa
+sem nenhum não é parada de Tab lá).
 
 ## Um selo de canto, e o contrato que o `Positioned` é
 

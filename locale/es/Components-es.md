@@ -703,7 +703,7 @@ Sortable(
   dibujas tu propia línea o hueco a partir del tema. Antes se pregunta a `accepts`, y un lugar que rechaza ni
   se ofrece ni recibe la soltada. Una lista con `nests: true` también toma un elemento DENTRO de otro (la mitad
   central de su caja), que `SortDrop.Into` nombra.
-- **En la web**, un ratón toma un elemento pasados 5 px, así que una pulsación que no se desplaza sigue
+- **En la web y en Photon**, un ratón toma un elemento pasados 5 px, así que una pulsación que no se desplaza sigue
   pulsándolo, y un dedo tras mantenerlo quieto 250 ms, así que deslizar sigue desplazando. Una copia sigue al
   puntero y se inclina según su velocidad lateral (hasta 12°, nunca cuando el sistema pide menos movimiento), el elemento se atenúa en su sitio, el contenedor desplazable bajo el puntero se desplaza cerca de su
   borde, Escape lo devuelve, y el clic con que termina un arrastre nunca llega al elemento.
@@ -714,7 +714,8 @@ Sortable(
   Cada paso se dice en una región viva cortés, en el idioma del lector ("Tomaste Draw the tree, posición 1 de 3
   en To do."), nombrando la lista por `label`, y tras soltarlo el teclado sigue al elemento.
 
-Alcance: en Photon los elementos se dibujan y aún no aceptan arrastre.
+Alcance: en Photon los pasos aún no se dicen, y el teclado llega a un elemento por un control propio (una caja
+sin ninguno no es parada de Tab allí).
 
 ## Una insignia en la esquina, y el contrato que `Positioned` es
 

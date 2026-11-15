@@ -660,7 +660,7 @@ Sortable(
   draw your own line or gap from the theme. `accepts` is asked first, and a place it refuses is neither
   offered nor dropped on. A list with `nests: true` also takes an item INTO another one (the middle half of
   its box), which `SortDrop.Into` names.
-- **On the web**, a mouse picks an item up past 5 px, so a press that does not travel still presses it, and a
+- **On the web and on Photon**, a mouse picks an item up past 5 px, so a press that does not travel still presses it, and a
   finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows the pointer and leans with
   its speed across (up to 12°, never when the system asks for less motion), the item is dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it back, and the click a
   drag ends in never reaches the item.
@@ -671,7 +671,8 @@ Sortable(
   is said through a polite live region in the reader's language ("Picked up Draw the tree, position 1 of 3 in
   To do."), naming the list by `label`, and after a drop the keyboard follows the item.
 
-Scope: on Photon the items are drawn and take no drag yet.
+Scope: on Photon the steps are not spoken yet, and the keyboard reaches an item through a control of its own (a
+box with none is not a Tab stop there).
 
 ## A corner badge, and the contract `Positioned` is
 

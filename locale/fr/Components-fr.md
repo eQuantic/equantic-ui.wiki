@@ -712,7 +712,7 @@ Sortable(
   que vous dessinez votre propre ligne ou espace à partir du thème. `accepts` est consulté d'abord, et une
   place qu'il refuse n'est ni proposée ni ne reçoit le dépôt. Une liste avec `nests: true` prend aussi un
   élément DANS un autre (la moitié centrale de sa boîte), que nomme `SortDrop.Into`.
-- **Sur le web**, une souris prend un élément au-delà de 5 px, si bien qu'un appui qui ne se déplace pas
+- **Sur le web et sur Photon**, une souris prend un élément au-delà de 5 px, si bien qu'un appui qui ne se déplace pas
   l'appuie toujours, et un doigt après l'avoir tenu immobile 250 ms, si bien qu'un balayage fait toujours
   défiler. Une copie suit le pointeur et s'incline selon sa vitesse latérale (jusqu'à 12°, jamais quand le système demande moins de mouvement), l'élément est estompé sur place, le conteneur défilant sous le pointeur
   défile près de son bord, Échap le remet en place, et le clic par lequel finit un glisser n'atteint jamais
@@ -724,7 +724,8 @@ Sortable(
   place. Chaque étape est dite dans une région vivante polie, dans la langue du lecteur, en nommant la liste
   par `label`, et après le dépôt le clavier suit l'élément.
 
-Portée : sur Photon les éléments sont dessinés et n'acceptent pas encore de glisser.
+Portée : sur Photon les étapes ne sont pas encore dites, et le clavier atteint un élément par un contrôle à lui
+(une boîte qui n'en a pas n'y est pas un arrêt de Tab).
 
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 

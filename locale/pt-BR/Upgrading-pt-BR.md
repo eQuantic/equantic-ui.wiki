@@ -21,7 +21,9 @@ Photon, sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-p
 
 app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
 `InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
-Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes. Na
+web e no servidor também, uma navegação que mantém o tipo de página constrói o que leu a rota, e um
+componente abaixo de `new Theme(value, child)` lê esse tema.
 
 ### Um `Select` recebe `groups`, e seu construtor se alarga
 
@@ -98,6 +100,19 @@ depois o padrão, então um estilo que nomeava os seus membros desenha como ante
 e `DataTable.RowHeight` saíram junto com as outras constantes que os componentes de navegação e coleções
 escreviam: são `ListTheme.SwipeActionWidth` e `TableTheme.DataRowHeight`, e um código que os lia lê os do
 seu tema (`PhotonTheme.Instance.List!.SwipeActionWidth`).
+
+### Um prefetch lê a rota da requisição dos seus serviços
+
+```csharp
+RouteValues.Current.Param("slug")                          // antes, num prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // agora
+```
+
+A rota não é mais um canal ambiente. Um componente a lê do seu contexto como antes (`context.Route`), que
+responde a rota para a qual a sua árvore é desenhada; um prefetch recebe os serviços da requisição e resolve
+`RouteValues` a partir deles. `RouteValues.Current` e `RouteValues.ClearCurrent` saíram, e o
+`InFlow.Current` também: um componente lê `context.InFlow`. Um host próprio que constrói uma árvore entrega a
+rota ao `ComponentContext`, ao `MarkupHost` ou ao `RenderChannels` (`route:`).
 
 ### Um componente navega pelo seu contexto
 

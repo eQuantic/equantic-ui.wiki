@@ -22,7 +22,8 @@ the app writing nothing for it ([Contrast levels](DesignSystem#contrast-levels))
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
 a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
 and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
-density, where it used to build every component.
+density, where it used to build every component. On the web and the server too, a navigation that keeps the
+page type builds what read the route, and a component below `new Theme(value, child)` reads that theme.
 
 ### A `Select` takes `groups`, and its constructor widens
 
@@ -99,6 +100,19 @@ default, so a style that named its members draws as before. `SwipeableRow.Action
 `DataTable.RowHeight` are gone with the other constants the navigation and collection components wrote:
 they are `ListTheme.SwipeActionWidth` and `TableTheme.DataRowHeight`, and code that read them reads its
 theme's (`PhotonTheme.Instance.List!.SwipeActionWidth`).
+
+### A prefetch reads the request's route from its services
+
+```csharp
+RouteValues.Current.Param("slug")                          // before, in a prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // now
+```
+
+The route is no longer an ambient channel. A component reads it from its context as before
+(`context.Route`), which answers the route its tree is drawn for; a prefetch is handed the request's
+services and resolves `RouteValues` from them. `RouteValues.Current` and `RouteValues.ClearCurrent` are
+gone, and so is `InFlow.Current`: a component reads `context.InFlow`. A host of its own that builds a
+tree hands the route to `ComponentContext`, `MarkupHost` or `RenderChannels` (`route:`).
 
 ### A component navigates through its context
 

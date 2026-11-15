@@ -16,13 +16,28 @@ whether the upgrade was worth taking.
 ## To 0.2.0-preview.69
 
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a
-person who turns their system's contrast up gets a stronger palette, on the web and on Photon, with
-the app writing nothing for it ([Contrast levels](DesignSystem#contrast-levels)).
+person who turns their system's contrast up gets a stronger palette, on the web and on Photon, with the app
+writing nothing for it ([Contrast levels](DesignSystem#contrast-levels)). A value a whole subtree reads is
+placed over it once, as an `InheritedComponent`, and read where it is needed, and a change to it builds what
+read it and nothing else. On Photon a density switch builds what reads the density, where it used to build
+every component. On the web and the server too, a navigation that keeps the page type builds what read the
+route, and a component below `new Theme(value, child)` reads that theme. A theme slot can carry a type
+style: the Photon host no longer hands the configuration binder anything a theme holds.
 
-**What got simpler.** Consent before analytics is what a page does unless the app says otherwise. A value
-a whole subtree reads is placed over it once, as an `InheritedComponent`, and read where it is needed,
-and a change to it builds what read it and nothing else. On Photon a density switch builds what reads the
-density, where it used to build every component.
+### An adaptive node switches at its own thresholds on every target
+
+```csharp
+new AdaptiveNode(stacked, expanded: grid) { ExpandedFrom = 1024 }   // the grid from 1024 dp, everywhere
+node.ResolveWidth(windowWidth)                                      // was node.Resolve(sizeClass)
+owner.Build(root, context, windowWidth, rebuildAll)                 // was owner.Build(root, context, sizeClass, rebuildAll)
+```
+
+Photon and the element tree resolved an `AdaptiveNode` by the spec's size classes, 600 and 840 dp, while
+the web switched at the node's own `MediumFrom` and `ExpandedFrom`. A node with `ExpandedFrom = 1024`
+drew its expanded arm on Photon from 840 dp, where the web still showed the compact one. Every target now
+resolves the arm for the window's width at the node's own thresholds. `AdaptiveNode.Resolve(WindowSizeClass)`
+is gone, since nothing could honour a node's thresholds through it, and `BuildOwner.Build` takes the window's
+width rather than its size class: code that hosts the element tree itself passes the width it lays out at.
 
 ### A `Select` takes `groups`, and its constructor widens
 
@@ -108,6 +123,19 @@ default, so a style that named its members draws as before. `SwipeableRow.Action
 they are `ListTheme.SwipeActionWidth` and `TableTheme.DataRowHeight`, and code that read them reads its
 theme's (`PhotonTheme.Instance.List!.SwipeActionWidth`).
 
+### A prefetch reads the request's route from its services
+
+```csharp
+RouteValues.Current.Param("slug")                          // before, in a prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // now
+```
+
+The route is no longer an ambient channel. A component reads it from its context as before
+(`context.Route`), which answers the route its tree is drawn for; a prefetch is handed the request's
+services and resolves `RouteValues` from them. `RouteValues.Current` and `RouteValues.ClearCurrent` are
+gone, and so is `InFlow.Current`: a component reads `context.InFlow`. A host of its own that builds a
+tree hands the route to `ComponentContext`, `MarkupHost` or `RenderChannels` (`route:`).
+
 ### A component navigates through its context
 
 ```csharp
@@ -151,6 +179,29 @@ value is `x.value`, and `String(x)` is .NET's text (`Warm`, `0.1`). JSON is unch
 the wire reads as before. A value that arrives from the server into `object` is the plain value, and an
 unboxing cast to an enum refuses a string, as .NET does: unbox it where its type is known, or type the
 member as the enum.
+
+### A spreadsheet's edit records the whole selection
+
+```csharp
+SheetSelection before = edit.SelectionBefore;   // was a SheetRange
+SheetRange active = before.Range;               // the active range, the last of before.Ranges
+CellRef cell = before.Active;                   // the active cell, where it was
+```
+
+`SheetEdit.SelectionBefore` and `SelectionAfter` are `SheetSelection`s: every range, the active one
+last, and the active cell, so an undo and a redo of a step taken over several ranges bring all of them
+back. Code that read them as a `SheetRange` reads `.Range`. `SheetController.Fill` takes a
+`SheetSelection` as its `selectionBefore`, and nothing else in an app changes.
+
+### A Photon app's theme is chosen with `UseTheme`
+
+```csharp
+builder.Configure(photon => photon.Theme = MaterialTheme.FromSeed(seed));   // before
+builder.UseTheme(MaterialTheme.FromSeed(seed));                              // now
+```
+
+`PhotonOptions.Theme` is gone, and `PhotonApplication.Theme` carries the theme `UseTheme` chose, Photon's
+own when the app chooses none. Configuration never reached it, and the binder walked it anyway.
 
 ---
 

@@ -15,13 +15,31 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
-app diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no
-Photon, sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)).
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app
+diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no Photon,
+sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)). Um valor
+lido por uma subárvore inteira é colocado sobre ela uma vez, como um `InheritedComponent`, e lido onde for
+preciso, e uma mudança nele constrói o que o leu e nada mais. No Photon uma troca de densidade constrói o
+que lê a densidade, onde antes construía todos os componentes. Na web e no servidor também, uma navegação
+que mantém o tipo de página constrói o que leu a rota, e um componente abaixo de `new Theme(value, child)`
+lê esse tema. Um slot de tema pode levar um estilo de texto: o host do Photon não entrega mais ao binder de
+configuração nada que um tema contenha.
 
-app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
-`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
-Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+### Um nó adaptativo troca de braço nos próprios limites em todos os alvos
+
+```csharp
+new AdaptiveNode(stacked, expanded: grid) { ExpandedFrom = 1024 }   // a grade a partir de 1024 dp, em todo lugar
+node.ResolveWidth(windowWidth)                                      // era node.Resolve(sizeClass)
+owner.Build(root, context, windowWidth, rebuildAll)                 // era owner.Build(root, context, sizeClass, rebuildAll)
+```
+
+O Photon e a árvore de elementos resolviam um `AdaptiveNode` pelas classes de tamanho da spec, 600 e 840
+dp, enquanto a web trocava nos `MediumFrom` e `ExpandedFrom` do próprio nó. Um nó com `ExpandedFrom = 1024`
+desenhava o braço expandido no Photon a partir de 840 dp, onde a web ainda mostrava o compacto. Agora todo
+alvo resolve o braço pela largura da janela, nos limites do próprio nó. O `AdaptiveNode.Resolve(WindowSizeClass)`
+saiu, porque nada respeitava os limites de um nó por ele, e o `BuildOwner.Build` recebe a largura da janela em
+vez da classe de tamanho: um código que hospeda a árvore de elementos por conta própria passa a largura em que
+faz o layout.
 
 ### Um `Select` recebe `groups`, e seu construtor se alarga
 
@@ -108,6 +126,19 @@ e `DataTable.RowHeight` saíram junto com as outras constantes que os componente
 escreviam: são `ListTheme.SwipeActionWidth` e `TableTheme.DataRowHeight`, e um código que os lia lê os do
 seu tema (`PhotonTheme.Instance.List!.SwipeActionWidth`).
 
+### Um prefetch lê a rota da requisição dos seus serviços
+
+```csharp
+RouteValues.Current.Param("slug")                          // antes, num prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // agora
+```
+
+A rota não é mais um canal ambiente. Um componente a lê do seu contexto como antes (`context.Route`), que
+responde a rota para a qual a sua árvore é desenhada; um prefetch recebe os serviços da requisição e resolve
+`RouteValues` a partir deles. `RouteValues.Current` e `RouteValues.ClearCurrent` saíram, e o
+`InFlow.Current` também: um componente lê `context.InFlow`. Um host próprio que constrói uma árvore entrega a
+rota ao `ComponentContext`, ao `MarkupHost` ou ao `RenderChannels` (`route:`).
+
 ### Um componente navega pelo seu contexto
 
 ```csharp
@@ -151,6 +182,30 @@ enum e para um float: `typeof x` é `'object'`, o valor é `x.value`, e `String(
 (`Warm`, `0.1`). O JSON não mudou, então o que atravessa a rede é lido como antes. Um valor que chega do
 servidor num `object` é o valor simples, e um cast de desencaixotamento para um enum recusa uma string,
 como o .NET: desencaixote-o onde o seu tipo é conhecido, ou declare o membro com o tipo do enum.
+
+### Uma edição de planilha registra a seleção inteira
+
+```csharp
+SheetSelection before = edit.SelectionBefore;   // era um SheetRange
+SheetRange active = before.Range;               // o intervalo ativo, o último de before.Ranges
+CellRef cell = before.Active;                   // a célula ativa, onde estava
+```
+
+`SheetEdit.SelectionBefore` e `SelectionAfter` são `SheetSelection`s: todos os intervalos, o ativo por
+último, e a célula ativa, de modo que desfazer e refazer um passo dado sobre vários intervalos devolvem
+todos eles. O código que os lia como `SheetRange` lê `.Range`. `SheetController.Fill` recebe uma
+`SheetSelection` como `selectionBefore`, e nada mais muda numa app.
+
+### O tema de um app Photon é escolhido com `UseTheme`
+
+```csharp
+builder.Configure(photon => photon.Theme = MaterialTheme.FromSeed(seed));   // antes
+builder.UseTheme(MaterialTheme.FromSeed(seed));                              // agora
+```
+
+O `PhotonOptions.Theme` saiu, e o `PhotonApplication.Theme` carrega o tema que o `UseTheme` escolheu, o do
+Photon quando o app não escolhe nenhum. A configuração nunca chegava nele, e o binder o percorria assim
+mesmo.
 
 ---
 

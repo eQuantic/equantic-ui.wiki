@@ -95,7 +95,9 @@ eigenen Scrollleisten.
   Abheben während der Bewegung schleudert es. Ein Druck, der nie wandert, ist weiterhin ein Tippen
   auf die Zelle darunter.
 - **Was das Gitter an einem Rand nicht aufnehmen kann**, geht an den Scroller um es herum weiter,
-  sodass eine Seite weiterscrollt, sobald das Gitter an seinem Ende ist.
+  sodass eine Seite weiterscrollt, sobald das Gitter an seinem Ende ist, mit dem Mausrad wie mit dem
+  Finger. Eine Ziehfläche in einer Zelle behält ihre eigene Geste: ein Finger darauf zieht sie, nicht
+  das Gitter.
 - **Die Tastatur**: die Tabelle ist selbst ein Halt der Tab-Reihenfolge, vor den Steuerelementen
   ihrer Zellen. Mit dem Fokus bewegen die Pfeile einen Schritt, Bild auf und Bild ab eine Seite,
   Pos1 und Ende zur ersten und letzten Zeile, und mit Strg oder Befehl auch zur ersten und letzten
@@ -123,9 +125,11 @@ nach ihren festen Geschwistern misst, sie trotzdem dorthin bringt, wo der letzte
 
 Eine Tabelle IST ein Fenster, also gib ihr eines: eine feste Größe oder `SizeValue.Fill` innerhalb
 von etwas, das eine Größe hat. Eine `Fill`-Achse ohne Grenze, was eine Seite, die auf dieser Achse
-scrollt, ihrem Inhalt übergibt, nimmt die sichtbare Ausdehnung des nächsten Scrollers um sie herum,
-oder die des Fensters, und das Entwicklungsprotokoll sagt das einmal und nennt die Ausdehnung, die
-es genommen hat. Ihr eigener Inhalt entscheidet nie über ihre Größe, und eine eigene Breite, die breiter ist als
+scrollt, ihrem Inhalt übergibt, nimmt, was der nächste Scroller um sie herum oder das Fenster ab der Stelle zeigt, an der die Tabelle
+beginnt, sodass die Tabelle dort endet, wo dieser sichtbare Teil endet. Ist das, was bleibt, weniger als
+die Hälfte dessen, was der Scroller zeigt, wie bei einer Tabelle weit unten auf einer langen Seite, nimmt
+die Tabelle stattdessen die ganze Ausdehnung und scrollt ganz ins Bild. Das Entwicklungsprotokoll sagt
+das einmal und nennt die Ausdehnung, die es genommen hat, und welche der beiden es war. Ihr eigener Inhalt entscheidet nie über ihre Größe, und eine eigene Breite, die breiter ist als
 der Platz, den ihr Elternteil gibt, wird auf diesen Platz begrenzt, auf beiden Zielen.
 
 ## Barrierefreiheit

@@ -95,7 +95,9 @@ rolagem.
   ela se move a lança com inércia. Um toque que nunca percorre distância continua sendo um toque na
   célula sob ele.
 - **O que a grade não consegue absorver** numa borda passa para o rolador ao redor, então uma página
-  continua rolando quando a grade chega ao fim.
+  continua rolando quando a grade chega ao fim, com a roda ou com um dedo. Uma superfície de arrasto
+  dentro de uma célula guarda o próprio gesto: um dedo pressionado nela arrasta a superfície, não a
+  grade.
 - **O teclado**: a tabela é ela mesma uma parada do Tab, antes dos controles das suas células. Com
   o foco, as setas movem um passo, PageUp e PageDown uma página, Home e End até a primeira e a
   última linha, e com Control ou Command até a primeira e a última coluna também. O Tab visita os
@@ -123,8 +125,11 @@ leva aonde a última passada diz.
 
 Uma tabela É uma janela, então dê uma a ela: um tamanho fixo, ou `SizeValue.Fill` dentro de algo que
 tenha tamanho. Um eixo `Fill` sem limite, que é o que uma página que rola naquele eixo entrega ao seu
-conteúdo, assume a extensão visível do rolador mais próximo ao redor, ou a da janela, e o log de
-desenvolvimento avisa isso uma vez, nomeando a extensão que assumiu. O conteúdo dela nunca decide o
+conteúdo, assume o que o rolador mais próximo ao redor, ou a janela, mostra a partir de onde a tabela começa, de
+modo que a tabela termina onde termina essa parte visível. Quando o que sobra é menos da metade do que o
+rolador mostra, como numa tabela lá embaixo de uma página longa, a tabela assume a extensão inteira e
+entra na tela inteira ao rolar. O log de desenvolvimento avisa isso uma vez, nomeando a extensão que
+assumiu e qual das duas foi. O conteúdo dela nunca decide o
 tamanho dela, e uma largura própria maior que o espaço que o pai dá é limitada a esse espaço, nos
 dois alvos.
 

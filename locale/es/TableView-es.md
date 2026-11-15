@@ -93,7 +93,9 @@ propias barras de desplazamiento.
   mientras se mueve la lanza con inercia. Una pulsación que nunca recorre distancia sigue siendo un
   toque en la celda que tiene debajo.
 - **Lo que la cuadrícula no puede absorber** en un borde pasa al scroller que la rodea, así que una
-  página sigue haciendo scroll cuando la cuadrícula llega a su final.
+  página sigue haciendo scroll cuando la cuadrícula llega a su final, con la rueda o con un dedo. Una
+  superficie de arrastre dentro de una celda conserva su propio gesto: un dedo que la presiona la
+  arrastra a ella, no a la cuadrícula.
 - **El teclado**: la tabla es ella misma una parada del Tab, antes de los controles de sus celdas.
   Con el foco, las flechas mueven un paso, RePág y AvPág una página, Inicio y Fin hasta la primera
   y la última fila, y con Control o Command hasta la primera y la última columna también. El Tab
@@ -122,8 +124,11 @@ cambio.
 
 Una tabla ES una ventana, así que dale una: un tamaño fijo, o `SizeValue.Fill` dentro de algo que
 tenga tamaño. Un eje `Fill` sin límite, que es lo que una página que hace scroll en ese eje entrega a
-su contenido, toma la extensión visible del scroller más cercano que la rodea, o la de la ventana, y
-el log de desarrollo lo avisa una vez, nombrando la extensión que tomó. Su propio contenido nunca
+su contenido, toma lo que el scroller más cercano que la rodea, o la ventana, muestra desde donde empieza la tabla,
+de modo que la tabla termina donde termina esa parte visible. Cuando lo que queda es menos de la mitad
+de lo que muestra el scroller, como en una tabla muy abajo en una página larga, la tabla toma la
+extensión entera y entra en la vista entera al hacer scroll. El log de desarrollo lo avisa una vez,
+nombrando la extensión que tomó y cuál de las dos fue. Su propio contenido nunca
 decide su tamaño, y un ancho propio mayor que el espacio que le da su padre se limita a ese
 espacio, en los dos destinos.
 

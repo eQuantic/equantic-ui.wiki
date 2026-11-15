@@ -46,6 +46,13 @@ componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(
 renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
 propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
 
+### `Sortable` e `SortableItem` estão no escopo de todo arquivo
+
+`UI.Sortable(child, id, onDropped, …)` e `UI.SortableItem(child, id)` entram nas factories que todo arquivo
+tem no escopo, então um app que declara o seu próprio componente `Sortable` ou `SortableItem` encontra uma
+ambiguidade (CS0121) onde o chama depois de atualizar: renomeie o componente do app, ou chame-o como
+`MyApp.Sortable(...)`.
+
 ### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
 
 ```csharp

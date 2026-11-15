@@ -48,6 +48,12 @@ component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
 
 
+### `Sortable` and `SortableItem` are in scope in every file
+
+`UI.Sortable(child, id, onDropped, …)` and `UI.SortableItem(child, id)` join the factories every file has in
+scope, so an app that declares its own `Sortable` or `SortableItem` component meets an ambiguity (CS0121)
+where it calls one after upgrading: rename the app's component, or call it as `MyApp.Sortable(...)`.
+
 ### A code surface's model says what a reader hears it hold
 
 ```csharp

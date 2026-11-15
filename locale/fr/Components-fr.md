@@ -718,8 +718,13 @@ Sortable(
   défile près de son bord, Échap le remet en place, et le clic par lequel finit un glisser n'atteint jamais
   l'élément.
 
-Portée : sur Photon les éléments sont dessinés et n'acceptent pas encore de glisser, et la façon de trier au
-clavier vient ensuite.
+- **Le clavier** trie de la même façon, depuis le focus de l'élément (une boîte sans focus propre devient un
+  arrêt de Tab) : Espace le prend, les flèches le long de la liste le déplacent, les flèches transversales le
+  portent à la liste voisine du groupe, Espace ou Entrée le déposent, et Échap, Tab ou un appui le remettent en
+  place. Chaque étape est dite dans une région vivante polie, dans la langue du lecteur, en nommant la liste
+  par `label`, et après le dépôt le clavier suit l'élément.
+
+Portée : sur Photon les éléments sont dessinés et n'acceptent pas encore de glisser.
 
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 

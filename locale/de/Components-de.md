@@ -719,8 +719,13 @@ Sortable(
   Zeiger, das Element wird an seinem Platz abgeblendet, der Scrollbereich unter dem Zeiger scrollt nahe seinem
   Rand, Escape legt es zurück, und der Klick, mit dem ein Ziehen endet, erreicht das Element nie.
 
-Umfang: Auf Photon werden die Elemente gezeichnet und nehmen noch kein Ziehen an, und das Sortieren per
-Tastatur folgt als Nächstes.
+- **Die Tastatur** sortiert ebenso, vom Fokus des Elements aus (eine Box ohne eigenen Fokus wird zum
+  Tab-Stopp): Leertaste hebt es an, die Pfeile entlang der Liste bewegen es, die Querpfeile tragen es in die
+  benachbarte Liste seiner Gruppe, Leertaste oder Enter legen es ab, und Escape, Tab oder ein Druck legen es
+  zurück. Jeder Schritt wird in einer höflichen Live-Region in der Sprache des Lesers gesagt, die Liste mit
+  `label` benannt, und nach dem Ablegen folgt die Tastatur dem Element.
+
+Umfang: Auf Photon werden die Elemente gezeichnet und nehmen noch kein Ziehen an.
 
 ## Ein Abzeichen in der Ecke, und der Kontrakt, der `Positioned` ist
 

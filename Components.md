@@ -665,7 +665,13 @@ Sortable(
   dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it back, and the click a
   drag ends in never reaches the item.
 
-Scope: on Photon the items are drawn and take no drag yet, and the keyboard's way to sort comes next.
+- **The keyboard** sorts the same way, from the item's focus (a box with no focus of its own becomes a Tab
+  stop): Space picks it up, the arrows along the list move it, the cross arrows carry it to the
+  neighbouring list of its group, Space or Enter drops it, and Escape, Tab or a press puts it back. Each step
+  is said through a polite live region in the reader's language ("Picked up Draw the tree, position 1 of 3 in
+  To do."), naming the list by `label`, and after a drop the keyboard follows the item.
+
+Scope: on Photon the items are drawn and take no drag yet.
 
 ## A corner badge, and the contract `Positioned` is
 

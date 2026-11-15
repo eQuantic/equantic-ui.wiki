@@ -683,8 +683,13 @@ Sortable(
   ponteiro, o item fica esmaecido no lugar, o rolador sob o ponteiro rola perto da borda, Escape o devolve, e
   o clique em que um arrasto termina nunca chega ao item.
 
-Escopo: no Photon os itens são desenhados e ainda não aceitam arrasto, e o jeito de ordenar pelo teclado vem
-a seguir.
+- **O teclado** ordena do mesmo jeito, a partir do foco do item (uma caixa sem foco próprio vira uma parada
+  de Tab): Espaço pega o item, as setas ao longo da lista o movem, as setas transversais o levam à lista
+  vizinha do grupo, Espaço ou Enter o soltam, e Escape, Tab ou um toque o devolvem. Cada passo é dito numa
+  região viva educada, no idioma do leitor ("Draw the tree pego, posição 1 de 3 em To do."), nomeando a lista
+  por `label`, e depois de soltar o teclado acompanha o item.
+
+Escopo: no Photon os itens são desenhados e ainda não aceitam arrasto.
 
 ## Um selo de canto, e o contrato que o `Positioned` é
 

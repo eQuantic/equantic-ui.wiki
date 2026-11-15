@@ -708,8 +708,13 @@ Sortable(
   puntero, el elemento se atenúa en su sitio, el contenedor desplazable bajo el puntero se desplaza cerca de su
   borde, Escape lo devuelve, y el clic con que termina un arrastre nunca llega al elemento.
 
-Alcance: en Photon los elementos se dibujan y aún no aceptan arrastre, y la forma de ordenar con el teclado
-viene después.
+- **El teclado** ordena del mismo modo, desde el foco del elemento (una caja sin foco propio se vuelve una
+  parada de Tab): Espacio lo toma, las flechas a lo largo de la lista lo mueven, las flechas transversales lo
+  llevan a la lista vecina del grupo, Espacio o Enter lo sueltan, y Escape, Tab o una pulsación lo devuelven.
+  Cada paso se dice en una región viva cortés, en el idioma del lector ("Tomaste Draw the tree, posición 1 de 3
+  en To do."), nombrando la lista por `label`, y tras soltarlo el teclado sigue al elemento.
+
+Alcance: en Photon los elementos se dibujan y aún no aceptan arrastre.
 
 ## Una insignia en la esquina, y el contrato que `Positioned` es
 

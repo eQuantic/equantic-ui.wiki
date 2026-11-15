@@ -25,6 +25,22 @@ que mantém o tipo de página constrói o que leu a rota, e um componente abaixo
 lê esse tema. Um slot de tema pode levar um estilo de texto: o host do Photon não entrega mais ao binder de
 configuração nada que um tema contenha.
 
+### Um nó adaptativo troca de braço nos próprios limites em todos os alvos
+
+```csharp
+new AdaptiveNode(stacked, expanded: grid) { ExpandedFrom = 1024 }   // a grade a partir de 1024 dp, em todo lugar
+node.ResolveWidth(windowWidth)                                      // era node.Resolve(sizeClass)
+owner.Build(root, context, windowWidth, rebuildAll)                 // era owner.Build(root, context, sizeClass, rebuildAll)
+```
+
+O Photon e a árvore de elementos resolviam um `AdaptiveNode` pelas classes de tamanho da spec, 600 e 840
+dp, enquanto a web trocava nos `MediumFrom` e `ExpandedFrom` do próprio nó. Um nó com `ExpandedFrom = 1024`
+desenhava o braço expandido no Photon a partir de 840 dp, onde a web ainda mostrava o compacto. Agora todo
+alvo resolve o braço pela largura da janela, nos limites do próprio nó. O `AdaptiveNode.Resolve(WindowSizeClass)`
+saiu, porque nada respeitava os limites de um nó por ele, e o `BuildOwner.Build` recebe a largura da janela em
+vez da classe de tamanho: um código que hospeda a árvore de elementos por conta própria passa a largura em que
+faz o layout.
+
 ### Um `Select` recebe `groups`, e seu construtor se alarga
 
 ```csharp

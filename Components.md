@@ -450,6 +450,33 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
 
+## ContextTarget and ContextMenu: a menu asked for anywhere
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+
+A `ContextTarget` wraps any node, a row, a card, a paragraph or a chart, and hears a person ask for its menu: a
+right-click (a Control-click on a Mac), a finger held still for half a second, or the menu key or Shift+F10 with
+the focus inside it. `onRequested` gets a `ContextRequest` whose `At` is where the pointer asked, in the target's
+own box, or null when the keyboard did. Targets nest, and the innermost one answers alone; a disabled one answers
+nothing. On the web the browser's own menu stays out only where a target answers.
+
+`ContextMenu` is the ready-made composition: the `Menu`'s panel, keys and choice, opened where the pointer asked
+or under the child when the keyboard did.
+
+```csharp
+ContextMenu(
+    FileCard(file),
+    [new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    index => Run(file, index))
+```
+
+For another look, compose the blocks it is made of: a `ContextTarget` under an `Anchored` whose `At` is the
+request's point opens any panel there.
+
+Scope: a reader's own "show menu" action is not offered yet, a panel does not flip at the viewport's edge, and
+the menu key in a composite whose focus is its active item (a tree, a grid) reaches the composite's target, not
+the item's.
+
 ## TreeView: a tree the keyboard walks
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

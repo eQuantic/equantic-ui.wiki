@@ -63,6 +63,13 @@ component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
 
 
+### `ContextTarget` and `ContextMenu` are in scope in every file
+
+`UI.ContextTarget(child, onRequested)` and `UI.ContextMenu(child, items)` join the factories every file has in
+scope, so an app that declares its own `ContextTarget` or `ContextMenu` component meets an ambiguity (CS0121) where
+it calls one after upgrading: rename the app's component, or call it as `MyApp.ContextMenu(...)`. `Anchored` gains
+`At`, and `IVisualNodeVisitor` a member for the new node; an app that implements the visitor adds it.
+
 ### `TreeView` is in scope in every file, and `SemanticNode` carries a tree item's place
 
 `UI.TreeView(roots, …)` joins the factories every file has in scope, so an app that declares its own

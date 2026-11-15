@@ -473,6 +473,34 @@ de la aplicación):
   no puede conocer identidades del lado del cliente, y las pasadas posteriores encuentran sus
   elementos por ellos.
 
+## ContextTarget y ContextMenu: un menú pedido en cualquier lugar
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+
+Un `ContextTarget` envuelve cualquier nodo, una fila, una tarjeta, un párrafo o un gráfico, y oye a la persona
+pedir su menú: un clic derecho (un Control-clic en un Mac), un dedo quieto medio segundo, o la tecla de menú o
+Shift+F10 con el foco dentro. `onRequested` recibe un `ContextRequest` cuyo `At` es donde pidió el puntero, en la
+caja del propio objetivo, o null cuando fue el teclado. Los objetivos se anidan, y solo responde el más interno;
+uno deshabilitado no responde nada. En la web el menú del propio navegador queda fuera solo donde responde un
+objetivo.
+
+`ContextMenu` es la composición lista: el panel, las teclas y la elección del `Menu`, abierto donde pidió el
+puntero o bajo el hijo cuando fue el teclado.
+
+```csharp
+ContextMenu(
+    FileCard(file),
+    [new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    index => Run(file, index))
+```
+
+Para otro aspecto, componga los bloques de los que está hecho: un `ContextTarget` bajo un `Anchored` cuyo `At` es
+el punto de la petición abre cualquier panel allí.
+
+Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece, un panel no se voltea en el borde de
+la ventana, y la tecla de menú en un compuesto cuyo foco es su elemento activo (un árbol, una cuadrícula) llega al
+objetivo del compuesto, no al del elemento.
+
 ## TreeView: un árbol que recorre el teclado
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

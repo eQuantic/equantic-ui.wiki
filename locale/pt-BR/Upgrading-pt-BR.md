@@ -64,6 +64,14 @@ componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(
 renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
 propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
 
+### `ContextTarget` e `ContextMenu` estão no escopo de todo arquivo
+
+`UI.ContextTarget(child, onRequested)` e `UI.ContextMenu(child, items)` entram nas factories que todo arquivo tem
+no escopo, então um app que declara o seu próprio componente `ContextTarget` ou `ContextMenu` encontra uma
+ambiguidade (CS0121) onde chama um deles depois de atualizar: renomeie o componente do app, ou chame-o como
+`MyApp.ContextMenu(...)`. `Anchored` ganha `At`, e `IVisualNodeVisitor` um membro para o nó novo; um app que
+implementa o visitor o acrescenta.
+
 ### `TreeView` está no escopo de todo arquivo, e `SemanticNode` carrega o lugar de um item de árvore
 
 `UI.TreeView(roots, …)` entra nas factories que todo arquivo tem no escopo, então um app que declara o seu

@@ -459,6 +459,33 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
   não pode conhecer identidades do lado do cliente, e as varreduras da passada posterior acham os
   elementos delas por eles.
 
+## ContextTarget e ContextMenu: um menu pedido em qualquer lugar
+
+*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+
+Um `ContextTarget` envolve qualquer nó, uma linha, um cartão, um parágrafo ou um gráfico, e ouve a pessoa pedir o
+menu dele: um clique direito (um Control-clique no Mac), um dedo parado por meio segundo, ou a tecla de menu ou
+Shift+F10 com o foco dentro dele. `onRequested` recebe um `ContextRequest` cujo `At` é onde o ponteiro pediu, no
+próprio box do alvo, ou nulo quando foi o teclado. Alvos se aninham, e só o mais interno responde; um desabilitado
+não responde nada. Na web o menu do próprio navegador fica de fora só onde um alvo responde.
+
+`ContextMenu` é a composição pronta: o painel, as teclas e a escolha do `Menu`, aberto onde o ponteiro pediu ou
+abaixo do filho quando foi o teclado.
+
+```csharp
+ContextMenu(
+    FileCard(file),
+    [new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    index => Run(file, index))
+```
+
+Para outra aparência, componha os blocos de que ele é feito: um `ContextTarget` sob um `Anchored` cujo `At` é o
+ponto do pedido abre qualquer painel ali.
+
+Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, um painel não se vira na borda da
+janela, e a tecla de menu num composto cujo foco é o item ativo (uma árvore, uma grade) chega ao alvo do composto,
+não ao do item.
+
 ## TreeView: uma árvore que o teclado percorre
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

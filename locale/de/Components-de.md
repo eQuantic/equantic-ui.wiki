@@ -479,6 +479,34 @@ Anwendung):
   clientseitige Identitäten nicht kennen kann, und die späteren Durchgänge finden ihre Elemente
   daran.
 
+## ContextTarget und ContextMenu: ein Menü, überall angefragt
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+
+Ein `ContextTarget` umschließt jeden Knoten, eine Zeile, eine Karte, einen Absatz oder ein Diagramm, und hört,
+wenn eine Person sein Menü verlangt: ein Rechtsklick (ein Control-Klick auf dem Mac), ein Finger, der eine halbe
+Sekunde stillhält, oder die Menütaste oder Umschalt+F10 mit dem Fokus darin. `onRequested` erhält eine
+`ContextRequest`, deren `At` angibt, wo der Zeiger verlangt hat, in der eigenen Box des Ziels, oder null, wenn es
+die Tastatur war. Ziele verschachteln sich, und nur das innerste antwortet; ein deaktiviertes antwortet nichts. Im
+Web bleibt das eigene Menü des Browsers nur dort aus, wo ein Ziel antwortet.
+
+`ContextMenu` ist die fertige Komposition: das Panel, die Tasten und die Auswahl des `Menu`, geöffnet dort, wo der
+Zeiger verlangt hat, oder unter dem Kind, wenn es die Tastatur war.
+
+```csharp
+ContextMenu(
+    FileCard(file),
+    [new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    index => Run(file, index))
+```
+
+Für ein anderes Aussehen setzen Sie die Bausteine zusammen, aus denen es besteht: ein `ContextTarget` unter einem
+`Anchored`, dessen `At` der Punkt der Anfrage ist, öffnet dort jedes Panel.
+
+Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten, ein Panel klappt am
+Fensterrand nicht um, und die Menütaste in einem Verbund, dessen Fokus sein aktives Element ist (ein Baum, ein
+Raster), erreicht das Ziel des Verbunds, nicht das des Elements.
+
 ## TreeView: ein Baum, den die Tastatur durchläuft
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

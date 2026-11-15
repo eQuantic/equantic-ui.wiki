@@ -479,6 +479,34 @@ d'application) :
   SSR ne peut pas connaître les identités côté client, et les passes ultérieures retrouvent leurs
   éléments par eux.
 
+## ContextTarget et ContextMenu : un menu demandé partout
+
+*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+
+Un `ContextTarget` enveloppe n'importe quel nœud, une ligne, une carte, un paragraphe ou un graphique, et entend
+la personne demander son menu : un clic droit (un Contrôle-clic sur Mac), un doigt immobile une demi-seconde, ou
+la touche de menu ou Maj+F10 avec le focus à l'intérieur. `onRequested` reçoit une `ContextRequest` dont `At` est
+l'endroit où le pointeur a demandé, dans la boîte de la cible, ou null quand c'était le clavier. Les cibles
+s'imbriquent, et seule la plus intérieure répond ; une cible désactivée ne répond rien. Sur le web le menu du
+navigateur reste dehors seulement là où une cible répond.
+
+`ContextMenu` est la composition prête : le panneau, les touches et le choix du `Menu`, ouvert là où le pointeur a
+demandé ou sous l'enfant quand c'était le clavier.
+
+```csharp
+ContextMenu(
+    FileCard(file),
+    [new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    index => Run(file, index))
+```
+
+Pour un autre aspect, composez les blocs dont il est fait : un `ContextTarget` sous un `Anchored` dont `At` est le
+point de la demande ouvre n'importe quel panneau à cet endroit.
+
+Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, un panneau ne se retourne
+pas au bord de la fenêtre, et la touche de menu dans un composé dont le focus est l'élément actif (un arbre, une
+grille) atteint la cible du composé, pas celle de l'élément.
+
 ## TreeView : un arbre que parcourt le clavier
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

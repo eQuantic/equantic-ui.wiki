@@ -147,7 +147,7 @@ Hover enthüllt, nur Zeiger, null JS).
 
 **Listen und Daten**: `List`/`ListItem`, `ListView` (recycelnd, siehe unten), `Accordion`, `Table`,
 `DataTable`, [`TableView`](TableView-de) (ein Fenster auf ein Gitter auf zwei Achsen), `Spreadsheet`
-(siehe unten).
+(siehe unten), `TreeView` (ein Baum, der beim Öffnen lädt, siehe unten).
 
 Eine Reihe ist 52 / 68 / 88 hoch für eine, zwei und drei Zeilen (`SubtitleLines = 2` bittet um die
 dritte, die existiert, damit ein Untertitel einer Einstellung einen zweiten Satz nehmen kann), und
@@ -478,6 +478,57 @@ Anwendung):
 - Die Hydration übernimmt die `data-eq-*`-Marker des Frameworks aus dem Client-Baum, weil SSR
   clientseitige Identitäten nicht kennen kann, und die späteren Durchgänge finden ihre Elemente
   daran.
+
+## TreeView: ein Baum, den die Tastatur durchläuft
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
+
+Eine Hierarchie, die die App hat oder lädt, während die Person sie öffnet: die Ordner eines Workspace,
+die Dateien eines Repositorys. Jeder `TreeNode` hat einen `Key`, eindeutig im Baum, und ein `Label`; er
+trägt seine `Children`, wenn die App sie hat, und `IsLeaf`, wenn er nie welche hat. Ein Knoten, dessen
+Kinder nicht gegeben sind, wird beim ersten Öffnen über `loadChildren` geladen.
+
+```csharp
+TreeView(
+    roots: Top.Select(entry => new TreeNode(entry.Path, entry.Name)
+    {
+        Icon = entry.IsDirectory ? LucideIcons.Folder : LucideIcons.File,
+        IsLeaf = !entry.IsDirectory,
+    }).ToList(),
+    selectedKey: _open,
+    onPressed: node => SetState(() => _open = node.Key),
+    loadChildren: async folder => (await ListFolder(folder.Key)).Select(Node).ToList(),
+    label: "Repository",
+    height: SizeValue.Fill)
+```
+
+- **Was wem gehört.** Die Knoten und der aktuelle (`selectedKey`, das einzige als ausgewählt gelesene
+  Element) gehören der App. Welche Knoten offen sind (ausgehend von `expandedKeys`), was geladen wurde
+  und wo die Tastatur steht, gehört dem Baum. Ein Druck oder Enter meldet den Knoten über `onPressed`,
+  und ein Knoten, der Kinder haben kann, öffnet oder schließt sich zudem, gemeldet über `onToggled`.
+- **Laden.** Während ein Ordner lädt, steht ein Lade-Element darunter; schlägt das Laden fehl, sagt ein
+  Element das, und ein Druck darauf lädt erneut. Geladenes wird unter dem Schlüssel des Knotens
+  behalten, und Kinder, die die App gibt, haben Vorrang: so zeigt eine App, die ihren Baum nach einer
+  Änderung neu liest, die Änderung.
+- **Die Tastatur** folgt dem Baum-Muster von WAI-ARIA, auf einem einzigen Tab-Stopp: Unten und Oben
+  durchlaufen die sichtbaren Elemente, Rechts öffnet einen Knoten und betritt ihn dann, Links schließt
+  ihn und geht dann zum Elternknoten, Pos1 und Ende, Bild auf und Bild ab, Enter drückt, und die ersten
+  Buchstaben einer Beschriftung (mit weniger als 700 ms Abstand getippt) springen dorthin. Bewegen
+  ändert nichts an der App, und ein Druck lässt die Tastatur im Baum.
+- **Ein Screenreader** hört einen Baum, dessen Elemente ihre Ebene, ihren Platz unter den Geschwistern
+  und ob sie offen und ausgewählt sind, nennen: `role="tree"` und `treeitem`s mit `aria-level`,
+  `aria-posinset` und `aria-setsize` im Web, eine Gliederung (Outline) auf dem Mac, und dieselben
+  Elemente auf den mobilen Brücken.
+- `revealPath` öffnet die Vorfahren eines Knotens, lädt sie unterwegs und setzt die Tastatur auf ihn:
+  Geben Sie ihm den Pfad der aktuellen Route. Mit einer `height` scrollt der Baum und hält das Element
+  der Tastatur im Blick.
+
+Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` mit
+`Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
+`TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
+und `Navigable.OnTextSearch` für die Tippsuche.
+
+Umfang (v1): ein einziger ausgewählter Knoten, und keine Virtualisierung.
 
 ## Spreadsheet: das editierbare Gitter
 

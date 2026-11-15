@@ -225,15 +225,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` in `Build`, `RouteValues.Current.Param("slug")` in einem Prefetch
-  (der läuft, bevor es einen Kontext gibt).
+- `context.Route.Param("slug")` in `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  in einem Prefetch (der läuft, bevor es einen Kontext gibt, und die Dienste der Anfrage erhält).
+- Eine Navigation, die den Seitentyp behält, baut die Komponenten neu, die die Route gelesen haben, und keine andere.
 - `context.Route.Query("page")` für den Query-String.
 - Nie null; ein Name ohne Treffer antwortet `null`.
 
@@ -334,9 +335,13 @@ und baut nicht erneut, wenn er sich ändert. Eine `StatefulComponent` hört die 
   das in jedem Build neu gebaut wird, ist ein neuer Teilbaum und baut alles, was es enthält.
 - Auf Photon liest eine Komponente das Theme, die Dichte und die Textskalierung auf dieselbe Weise, so
   dass ein Wechsel der Dichte baut, was die Dichte liest, und nichts sonst.
-- Im Web und auf dem Server liest eine Komponente noch keinen geerbten Wert (`DependOn` und `Find`
-  antworten null). Das kommt mit den Elementbäumen des Browsers und des Servers. Eine E-Mail wird
-  ohne Baum gebaut und antwortet ebenfalls null.
+- Im Web und auf dem Server liest eine Komponente sie auf dieselbe Weise, auch im Browser, und eine
+  Navigation, die den Seitentyp behält, baut, was die Route gelesen hat (`context.Route`), und nichts
+  sonst. Eine E-Mail wird ohne Baum gebaut, und ihre Suchen antworten null.
+- `new Theme(value, child)` gibt seinem Teilbaum ein anderes Theme: eine Komponente darunter liest es aus
+  `context.Theme`, eine Komponente daneben liest das der App, und ein neues Theme baut, was es gelesen
+  hat. Eine Farbe, die ein Ziel selbst für einen Knoten wählt (der Text eines Felds, ein Cursor, der
+  Schatten einer Erhebung), folgt weiterhin dem Theme der App.
 
 ## Einen Baum ohne Server testen
 

@@ -104,15 +104,16 @@ Dokument.
 | Browser          | der Mount warf, die Wurzel nie geschrieben  | Panel, die Geschwister interaktiv          |
 | Fenster (Photon) | der Frame kam nie an                        | Panel, die App präsentiert weiter          |
 
-Das Panel ist aus dem **Vokabular** gebaut, also ist es auf einer Seite und in einem Fenster dieselbe
-Fläche. In der Entwicklung nennt es die Komponente und zitiert den Wurf; in der Produktion sagt es
-nur, dass ein Abschnitt nicht angezeigt werden konnte, denn eine Ausnahmemeldung ist für den
+Das Panel ist aus dem **Vokabular** gebaut, also ist es auf einer Seite und in einem Fenster
+dieselbe Fläche. In der Entwicklung nennt es die Komponente und zitiert den Wurf; in der Produktion
+sagt es nur, dass ein Abschnitt nicht angezeigt werden konnte, denn eine Ausnahmemeldung ist für den
 geschrieben, der den Code geschrieben hat, und kann eine Id, einen Pfad oder eine Query nennen. In
-beiden Fällen erreicht der Fehler das Log des Hosts über `ComponentBoundary.Report`: Eine Grenze, die
-nur verschluckt, tauscht einen lauten Absturz gegen einen stillen. Seit 0.2.0-preview.49 armiert der
-Photon-Host ihn standardmäßig (Ihr Logger, wenn Sie einen haben, sonst stderr), und eine Zuweisung,
-die vor dem Start der App erfolgt, gewinnt (`??=`): Ein Report, den Sie schon verdrahtet hatten,
-bleibt Ihrer, und eine Prüfung, die nach seiner wörtlichen Marke sucht, findet sie weiterhin.
+beiden Fällen erreicht der Fehler das Log des Hosts über den `Report` der `ComponentBoundary` des
+Baums, eine pro Baum: Der Server hält eine pro Anfrage, ein Photon-Host eine für sein Fenster
+(`PhotonHost.Boundary`). Eine Grenze, die nur verschluckt, tauscht einen lauten Absturz gegen einen
+stillen. Seit 0.2.0-preview.49 meldet jedes Photon-Fenster standardmäßig (Ihr Logger, wenn Sie einen
+haben, sonst stderr), und `PhotonApplication.ContainedReport`, vor `Run` gesetzt, schickt ihn
+anderswohin.
 
 Nichts wird erinnert. Eine Komponente, die aufhört zu werfen (ein erneuter Versuch, neue Props, ein
 Hot Reload), baut im nächsten Durchgang einfach wieder.
@@ -124,7 +125,7 @@ genauso eingefasst. Jeder Realisierer entfaltet, was `Build` zurückgab, also li
 in `Build`, bis der Stack überlief, und .NET lässt niemanden eine `StackOverflowException` fangen:
 Die Anfrage, der Frame oder das Fenster gingen mit ihr. Die Naht zählt nun, wie tief Komponenten
 schachteln, und jenseits von 64 behandelt sie den Gang als einen, der nie endet: dasselbe Panel,
-derselbe Eintrag in `ComponentBoundary.Contained`, derselbe Report. Ein endlicher Baum, der tiefer
+derselbe Eintrag in `Contained` der Grenze, derselbe Report. Ein endlicher Baum, der tiefer
 geschachtelt ist, sieht von innen identisch aus, also nennt das Panel, was es beobachtet hat (eine
 Komponente, die nach 64 Entfaltungen noch Komponenten baut), statt es einen Zyklus zu nennen.
 

@@ -63,6 +63,15 @@ the index counts across the groups in reading order.
 component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
 
+
+### `TreeView` is in scope in every file, and `SemanticNode` carries a tree item's place
+
+`UI.TreeView(roots, …)` joins the factories every file has in scope, so an app that declares its own
+`TreeView` component meets an ambiguity (CS0121) where it calls `TreeView(...)` after upgrading: rename the
+app's component, or call it as `MyApp.TreeView(...)`. `SemanticNode`, the node Photon's semantics walk
+hands its bridges, gains a trailing optional `TreePlace`, so its constructor and its `Deconstruct` change
+shape. No app builds one; a shell or a test that does recompiles, and nothing in its source changes.
+
 ### A code surface's model says what a reader hears it hold
 
 ```csharp
@@ -207,6 +216,25 @@ builder.UseTheme(MaterialTheme.FromSeed(seed));                              // 
 
 `PhotonOptions.Theme` is gone, and `PhotonApplication.Theme` carries the theme `UseTheme` chose, Photon's
 own when the app chooses none. Configuration never reached it, and the binder walked it anyway.
+
+### A tree's error boundary is its own
+
+```csharp
+host.Boundary.Contained                        // was ComponentBoundary.Contained, the process's
+host.Boundary.Report = (component, error) => …; // was ComponentBoundary.Report = …
+var owner = new ComponentBoundary().Owner();    // was ComponentBoundary.Owner()
+```
+
+Only code that hosts a tree itself meets this, a host of its own, a tool or a test: an app's pages
+and components change nothing, and every Photon window still reports to the app's logger, or stderr
+when it has none. `ComponentBoundary` is an instance now, one per tree, and its `Diagnostics`,
+`Report`, `Contained`, `ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`,
+`BuildContained` and `ExpandContained` are its own. A `PhotonHost` keeps its window's as `Boundary`
+(or takes one in its constructor), a `MarkupHost`, a `RenderChannels` and `WebRealizer.Lower` take one, and
+`PhotonApplication.ArmBoundary` arms one with the app's report, which
+`PhotonApplication.ContainedReport` replaces when it is set before `Run`. A test reads what was
+contained from its tester's `Boundary` (`ComponentTester`, `PhotonTester`).
+`component.BuildContained(context)` becomes `boundary.BuildContained(component, context)`.
 
 ---
 

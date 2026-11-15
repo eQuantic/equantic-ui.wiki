@@ -680,7 +680,7 @@ Sortable(
   metade do meio da caixa dele), que `SortDrop.Into` nomeia.
 - **Na web**, um mouse pega um item depois de 5 px, então um toque que não se desloca continua tocando, e um
   dedo depois de segurá-lo parado por 250 ms, então um gesto de deslizar continua rolando. Uma cópia segue o
-  ponteiro, o item fica esmaecido no lugar, o rolador sob o ponteiro rola perto da borda, Escape o devolve, e
+  ponteiro e se inclina conforme a velocidade lateral (até 12°, nunca quando o sistema pede menos movimento), o item fica esmaecido no lugar, o rolador sob o ponteiro rola perto da borda, Escape o devolve, e
   o clique em que um arrasto termina nunca chega ao item.
 
 - **O teclado** ordena do mesmo jeito, a partir do foco do item (uma caixa sem foco próprio vira uma parada

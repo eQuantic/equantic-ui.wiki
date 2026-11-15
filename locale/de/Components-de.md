@@ -716,7 +716,7 @@ Sortable(
   nimmt ein Element auch IN ein anderes auf (die mittlere Hälfte seiner Box), das `SortDrop.Into` nennt.
 - **Im Web** hebt eine Maus ein Element nach 5 px an, ein Druck ohne Bewegung drückt es also weiterhin, und
   ein Finger, nachdem er es 250 ms stillgehalten hat, ein Wischen scrollt also weiterhin. Eine Kopie folgt dem
-  Zeiger, das Element wird an seinem Platz abgeblendet, der Scrollbereich unter dem Zeiger scrollt nahe seinem
+  Zeiger und neigt sich mit seiner seitlichen Geschwindigkeit (bis 12°, nie, wenn das System weniger Bewegung wünscht), das Element wird an seinem Platz abgeblendet, der Scrollbereich unter dem Zeiger scrollt nahe seinem
   Rand, Escape legt es zurück, und der Klick, mit dem ein Ziehen endet, erreicht das Element nie.
 
 - **Die Tastatur** sortiert ebenso, vom Fokus des Elements aus (eine Box ohne eigenen Fokus wird zum

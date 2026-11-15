@@ -661,8 +661,8 @@ Sortable(
   offered nor dropped on. A list with `nests: true` also takes an item INTO another one (the middle half of
   its box), which `SortDrop.Into` names.
 - **On the web**, a mouse picks an item up past 5 px, so a press that does not travel still presses it, and a
-  finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows the pointer, the item is
-  dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it back, and the click a
+  finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows the pointer and leans with
+  its speed across (up to 12°, never when the system asks for less motion), the item is dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it back, and the click a
   drag ends in never reaches the item.
 
 - **The keyboard** sorts the same way, from the item's focus (a box with no focus of its own becomes a Tab

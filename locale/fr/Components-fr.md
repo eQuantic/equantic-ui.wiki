@@ -714,7 +714,7 @@ Sortable(
   élément DANS un autre (la moitié centrale de sa boîte), que nomme `SortDrop.Into`.
 - **Sur le web**, une souris prend un élément au-delà de 5 px, si bien qu'un appui qui ne se déplace pas
   l'appuie toujours, et un doigt après l'avoir tenu immobile 250 ms, si bien qu'un balayage fait toujours
-  défiler. Une copie suit le pointeur, l'élément est estompé sur place, le conteneur défilant sous le pointeur
+  défiler. Une copie suit le pointeur et s'incline selon sa vitesse latérale (jusqu'à 12°, jamais quand le système demande moins de mouvement), l'élément est estompé sur place, le conteneur défilant sous le pointeur
   défile près de son bord, Échap le remet en place, et le clic par lequel finit un glisser n'atteint jamais
   l'élément.
 

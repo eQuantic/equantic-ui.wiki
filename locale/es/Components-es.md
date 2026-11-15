@@ -705,7 +705,7 @@ Sortable(
   central de su caja), que `SortDrop.Into` nombra.
 - **En la web**, un ratón toma un elemento pasados 5 px, así que una pulsación que no se desplaza sigue
   pulsándolo, y un dedo tras mantenerlo quieto 250 ms, así que deslizar sigue desplazando. Una copia sigue al
-  puntero, el elemento se atenúa en su sitio, el contenedor desplazable bajo el puntero se desplaza cerca de su
+  puntero y se inclina según su velocidad lateral (hasta 12°, nunca cuando el sistema pide menos movimiento), el elemento se atenúa en su sitio, el contenedor desplazable bajo el puntero se desplaza cerca de su
   borde, Escape lo devuelve, y el clic con que termina un arrastre nunca llega al elemento.
 
 - **El teclado** ordena del mismo modo, desde el foco del elemento (una caja sin foco propio se vuelve una

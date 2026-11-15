@@ -159,6 +159,19 @@ enum e para um float: `typeof x` é `'object'`, o valor é `x.value`, e `String(
 servidor num `object` é o valor simples, e um cast de desencaixotamento para um enum recusa uma string,
 como o .NET: desencaixote-o onde o seu tipo é conhecido, ou declare o membro com o tipo do enum.
 
+### Uma edição de planilha registra a seleção inteira
+
+```csharp
+SheetSelection before = edit.SelectionBefore;   // era um SheetRange
+SheetRange active = before.Range;               // o intervalo ativo, o último de before.Ranges
+CellRef cell = before.Active;                   // a célula ativa, onde estava
+```
+
+`SheetEdit.SelectionBefore` e `SelectionAfter` são `SheetSelection`s: todos os intervalos, o ativo por
+último, e a célula ativa, de modo que desfazer e refazer um passo dado sobre vários intervalos devolvem
+todos eles. O código que os lia como `SheetRange` lê `.Range`. `SheetController.Fill` recebe uma
+`SheetSelection` como `selectionBefore`, e nada mais muda numa app.
+
 ---
 
 ## Para 0.2.0-preview.68

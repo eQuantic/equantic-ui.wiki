@@ -180,8 +180,8 @@ export class Divider extends StatelessComponent {
 ### 2.3 What a build writes
 
 Sizes are not quoted here, since they move with every change: the served runtime's gzip size is a
-budget the suite enforces (`ServedRuntimeBudgetTests`, against the record in
-`tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`), and CI reports each page module's
+budget the suite enforces (`ServedRuntimeBudgetTests`, against the base in
+`tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json` and each change's delta beside it), and CI reports each page module's
 size on every pull request.
 
 | File | What it is |

@@ -721,7 +721,7 @@ um chunk, porque o laço lê as próprias classes do runtime, e uma segunda cóp
 - **Entrega simplificada**: só um arquivo para copiar (runtime.js)
 - **Sem gestão de chunks**: nenhuma parte do runtime é separada num arquivo próprio que uma página teria de encontrar
 - **Distribuição confiável**: todo recurso do runtime que uma página roda está no único arquivo que ela carrega, o laço de dev no de dev
-- **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip os bytes que o Server embarca (`CompressionLevel.SmallestSize`) e os compara com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. `EQ_UPDATE_RUNTIME_BUDGET=1` reescreve o registro, e o commit que faz isso diz o que o moveu
+- **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip os bytes que o Server embarca (`CompressionLevel.SmallestSize`) e os compara com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. Uma mudança que passa de um dos dois grava o próprio delta ao lado da base, `Budgets/served-runtime/<branch>.json`, com `EQ_UPDATE_RUNTIME_BUDGET=1` e `EQ_RUNTIME_BOUGHT` dizendo o que os bytes compraram, e uma release soma os deltas na base (`./scripts/fold-runtime-budget.sh`), então dois pull requests nunca reescrevem o mesmo número
 
 Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais
 módulos compartilham é um chunk com o nome de um deles e um hash (`NotFoundScreen-<hash>.js`

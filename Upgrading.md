@@ -22,7 +22,8 @@ placed over it once, as an `InheritedComponent`, and read where it is needed, an
 read it and nothing else. On Photon a density switch builds what reads the density, where it used to build
 every component. On the web and the server too, a navigation that keeps the page type builds what read the
 route, and a component below `new Theme(value, child)` reads that theme. A theme slot can carry a type
-style: the Photon host no longer hands the configuration binder anything a theme holds.
+style: the Photon host no longer hands the configuration binder anything a theme holds. A Paste an
+app binds to a key of its own in a `CodeEditor` pastes on the web.
 
 ### An adaptive node switches at its own thresholds on every target
 
@@ -171,6 +172,19 @@ are gone, with `RenderContext.LinkPolicy` and `RenderContext.ResolveDestination`
 as one `RenderChannels`, handed to `MarkupHost.Lower`, or armed with `RenderChannels.BridgeWith` around
 an escape-hatch page, whose write-once bridges read it there. What `RenderContext.ResolveDestination`
 answered, `RenderChannels.ResolveDestination` answers.
+
+### The clipboard is read asynchronously
+
+```csharp
+var text = await clipboard.ReadAsync();                     // was clipboard.Read()
+
+public Task<string?> ReadAsync() => Task.FromResult(Read()); // a clipboard of the app's own that answers at once
+```
+
+`ITextClipboard.Read()` is now `ReadAsync()`, as Flutter's `Clipboard.getData` is: the web reads the
+clipboard only later, in the browser's paste event or through `navigator.clipboard.readText()`, which may
+first ask the person's permission. Await it where a page reads the clipboard, and give a clipboard the app
+implements itself a `ReadAsync` that answers with `Task.FromResult`. `Write` stays as it was.
 
 ### A value held as `object` keeps its type
 

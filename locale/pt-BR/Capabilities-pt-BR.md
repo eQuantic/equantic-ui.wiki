@@ -29,7 +29,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / o da plataforma | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` para leituras de movimento do dispositivo | 0.2.0-preview.1 |
 | `INetworkStatus` | `Current`, e `Subscribe(…)`: alcançabilidade e o que a transporta | 0.2.0-preview.1 |
-| `ITextClipboard` | `Read()` / `Write(text)`, para o botão de copiar de uma página e para o que um campo nativo copia, recorta e cola. Todos os alvos, os telefones inclusive | 0.2.0-preview.1 |
+| `ITextClipboard` | `ReadAsync()` / `Write(text)`, para o botão de copiar de uma página e para o que um campo nativo copia, recorta e cola. Todos os alvos, os telefones inclusive | 0.2.0-preview.1 |
 | `IThemeController` | O interruptor claro/escuro. Veja [ServerIntegration](ServerIntegration-pt-BR) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Preferências duráveis e segredos. Veja [Storage](Storage-pt-BR) | **0.2.0-preview.10** |
 | `IClock` | `Every(intervalo, onTick)`: o tempo, como algo que um componente pode assinar | **0.2.0-preview.31** |

@@ -23,7 +23,8 @@ preciso, e uma mudança nele constrói o que o leu e nada mais. No Photon uma tr
 que lê a densidade, onde antes construía todos os componentes. Na web e no servidor também, uma navegação
 que mantém o tipo de página constrói o que leu a rota, e um componente abaixo de `new Theme(value, child)`
 lê esse tema. Um slot de tema pode levar um estilo de texto: o host do Photon não entrega mais ao binder de
-configuração nada que um tema contenha.
+configuração nada que um tema contenha. Um Paste que o app liga a uma tecla própria num `CodeEditor` cola
+na web.
 
 ### Um nó adaptativo troca de braço nos próprios limites em todos os alvos
 
@@ -175,6 +176,20 @@ as páginas e os componentes de uma app não mudam nada. `StyleSink.Ambient`, `G
 Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `MarkupHost.Lower`, ou armado
 com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
 leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
+
+### A área de transferência é lida de forma assíncrona
+
+```csharp
+var text = await clipboard.ReadAsync();                     // era clipboard.Read()
+
+public Task<string?> ReadAsync() => Task.FromResult(Read()); // uma área de transferência do próprio app que responde na hora
+```
+
+O `ITextClipboard.Read()` agora é `ReadAsync()`, como o `Clipboard.getData` do Flutter: a web só lê a área
+de transferência depois, no evento de colar do browser ou pelo `navigator.clipboard.readText()`, que pode
+antes pedir a permissão da pessoa. Use `await` onde uma página lê a área de transferência, e dê a uma área
+de transferência que o próprio app implementa um `ReadAsync` que responde com `Task.FromResult`. O `Write`
+fica como estava.
 
 ### Um valor guardado como `object` mantém o seu tipo
 

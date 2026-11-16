@@ -1021,8 +1021,10 @@ built, underlined in the code's own ink, and commits as one edit; cancelling it 
 as it was. The clipboard is the platform's too: on the web the copy keys are left to the browser's
 own copy, cut and paste events, which carry the text, so a paste from another application lands. Copy and Cut write through the browser's own copy event, which
 the key fires, on whatever key they are bound to, as VS Code's do, and a cut deletes only what reached
-the clipboard. A Paste bound to a key the browser does not paste on finds nothing to read, since a page
-reads the clipboard only in a paste event
+the clipboard. A Paste on a key the browser pastes on waits for its paste event, which brings the text
+with no prompt, and a Paste bound to any other key reads through the Clipboard API
+(`navigator.clipboard.readText()`), as VS Code's web build does: the browser may first ask the person's
+permission, and a refused read pastes nothing
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### Geometry is arithmetic

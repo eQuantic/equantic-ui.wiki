@@ -103,7 +103,12 @@ précédent. Ainsi une chaîne d'opérateurs entrelace ses callbacks comme celle
 ajouté, et `Any`, `All`, `First`, `ElementAt`, `Last` et `Take` s'arrêtent à l'élément qui répond, une
 projection d'une liste répondant à `First`, `Last` et `ElementAt` à partir de ce seul élément
 ([#685](https://github.com/eQuantic/equantic-ui/issues/685)) (*Depuis 0.2.0-preview.69*, là où chaque
-opérateur lisait toute sa source, copiée, à son appel).
+opérateur lisait toute sa source, copiée, à son appel). Un callback qui modifie la liste que sa requête
+parcourt termine le parcours par l'`InvalidOperationException` de .NET, « Collection was modified », comme
+répond le .NET qui tourne en WebAssembly, dont le LINQ énumère la liste dans chaque opérateur. Le .NET d'un
+serveur peut répondre pour `ToList`, `ToArray`, `Count`, `First`, `Last`, `ElementAt` et `Any()` sur un
+`Where` ou un `Select` d'une liste, qu'il lit par un span de la longueur qu'avait la liste, une optimisation
+que sa documentation ne promet pas.
 
 Un opérateur qui garde une clé ou un élément le trouve comme `EqualityComparer<T>.Default` le trouve, la
 même décision que lisent un dictionnaire, un ensemble et `Contains` : un record, une struct, un décimal

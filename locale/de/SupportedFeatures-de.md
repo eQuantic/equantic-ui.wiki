@@ -104,7 +104,12 @@ eine vor einem `Add` erstellte Abfrage liest das hinzugefügte Element, und `Any
 `ElementAt`, `Last` und `Take` halten bei dem Element an, das antwortet, wobei eine Projektion einer
 Liste `First`, `Last` und `ElementAt` allein aus diesem Element beantwortet
 ([#685](https://github.com/eQuantic/equantic-ui/issues/685)) (*Seit 0.2.0-preview.69*, wo jeder Operator
-beim Aufruf seine ganze Quelle als Kopie las).
+beim Aufruf seine ganze Quelle als Kopie las). Ein Callback, der die Liste ändert, die seine Abfrage
+durchläuft, beendet den Durchlauf mit der `InvalidOperationException` von .NET, „Collection was modified“, wie
+das .NET in WebAssembly antwortet, dessen LINQ die Liste in jedem Operator aufzählt. .NET auf einem Server
+kann bei `ToList`, `ToArray`, `Count`, `First`, `Last`, `ElementAt` und `Any()` über einem `Where` oder einem
+`Select` einer Liste stattdessen antworten, die es über einen Span der Länge liest, die die Liste hatte, eine
+Optimierung, die seine Dokumentation nicht zusagt.
 
 Ein Operator, der einen Schlüssel oder ein Element hält, findet es, wie `EqualityComparer<T>.Default`
 es findet, dieselbe Entscheidung, die ein Dictionary, eine Menge und `Contains` lesen: einen Record, eine

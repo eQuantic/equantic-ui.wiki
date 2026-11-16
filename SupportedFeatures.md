@@ -102,7 +102,12 @@ callbacks as .NET's does (`Where` then `Select` over `{ 1, 2, 3 }` runs `w1 s1 w
 before an `Add` reads the added element, and `Any`, `All`, `First`, `ElementAt`, `Last` and `Take` stop
 at the element that answers, a projection of a list answering `First`, `Last` and `ElementAt` from that
 element alone ([#685](https://github.com/eQuantic/equantic-ui/issues/685)) (*Since 0.2.0-preview.69*,
-where every operator read its whole source, copied, when it was called).
+where every operator read its whole source, copied, when it was called). A callback that changes the list its
+query walks ends the walk with .NET's `InvalidOperationException`, "Collection was modified", as .NET
+running in WebAssembly answers, whose LINQ enumerates the list in every operator. .NET on a server can answer
+instead for `ToList`, `ToArray`, `Count`, `First`, `Last`, `ElementAt` and `Any()` over a `Where` or a
+`Select` of a list, which it reads by a span of the length the list had, an optimization its documentation
+does not promise.
 
 An operator that holds a key or an element finds it as `EqualityComparer<T>.Default` does, the one
 decision a dictionary, a set and `Contains` read: a record, a struct, a decimal and a date by value, an

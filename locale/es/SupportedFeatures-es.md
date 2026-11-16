@@ -103,7 +103,12 @@ retornado. Así, una cadena de operadores intercala sus callbacks como la de .NE
 elemento añadido, y `Any`, `All`, `First`, `ElementAt`, `Last` y `Take` se detienen en el elemento que
 responde, con una proyección de una lista que responde `First`, `Last` y `ElementAt` solo a partir de
 ese elemento ([#685](https://github.com/eQuantic/equantic-ui/issues/685)) (*Desde 0.2.0-preview.69*,
-cuando todo operador leía su fuente entera, copiada, al ser llamado).
+cuando todo operador leía su fuente entera, copiada, al ser llamado). Un callback que cambia la lista que su
+consulta recorre termina el recorrido con la `InvalidOperationException` de .NET, "Collection was modified",
+como responde el .NET que se ejecuta en WebAssembly, cuyo LINQ enumera la lista en todo operador. El .NET en
+un servidor puede responder en `ToList`, `ToArray`, `Count`, `First`, `Last`, `ElementAt` y `Any()` sobre un
+`Where` o un `Select` de una lista, que lee por un span de la longitud que la lista tenía, una optimización
+que su documentación no promete.
 
 Un operador que guarda una clave o un elemento lo encuentra como lo encuentra
 `EqualityComparer<T>.Default`, la misma decisión que leen un diccionario, un conjunto y `Contains`: un

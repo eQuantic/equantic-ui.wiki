@@ -507,6 +507,38 @@ Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore
 pas au bord de la fenêtre, et la touche de menu dans un composé dont le focus est l'élément actif (un arbre, une
 grille) atteint la cible du composé, pas celle de l'élément.
 
+## Listener : le pointeur brut sur n'importe quel sous-arbre
+
+*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+Un `Listener` enveloppe n'importe quel nœud et entend le pointeur au-dessus de lui, dans ses propres coordonnées :
+`onPointerDown`, `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (une souris ou un stylet sans
+rien d'enfoncé, jamais un doigt) et `onPointerScroll` (une molette ou un pavé tactile). Chacun reçoit un
+`PointerEvent` avec la `Position` dans la boîte du listener, le `Kind` d'appareil, les `Buttons` enfoncés
+(`PointerButtons`, les constantes de Flutter), les `Modifiers`, quel `Pointer` il est, et le `ScrollDelta` d'un
+défilement. Un appui est suivi jusqu'à son relâchement ou son annulation, où qu'il aille, si bien qu'un glisser qui
+sort de la boîte est encore entendu. Un listener ne fait qu'écouter : un bouton à l'intérieur s'enfonce toujours et
+une vue défilante défile toujours.
+
+`behavior` dit où il entend, comme le `HitTestBehavior` de Flutter. `DeferToChild`, la valeur par défaut, n'entend
+que là où son enfant dessine ou répond (un texte, une icône, une image, une boîte avec un remplissage, une bordure
+ou une ombre, un contrôle, un champ), si bien que l'espace entre les éléments d'une colonne n'est pas le sien.
+`Opaque` entend partout dans sa boîte et cache les listeners derrière lui. `Translucent` entend partout dans sa
+boîte et laisse aussi entendre les listeners derrière lui. Un interstice qui redimensionne un panneau est une boîte
+vide, il est donc opaque :
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Portée : Photon rapporte un seul pointeur, comme ses shells en livrent un, et un clic secondaire comme sa descente
+et sa remontée d'un coup. Un comportement décide quels listeners entendent, jamais qui prend un appui : un listener
+opaque cache les listeners derrière lui, pas un bouton.
+
 ## TreeView : un arbre que parcourt le clavier
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

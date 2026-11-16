@@ -20,7 +20,7 @@ La promesse centrale du récit multi-cible d'eQuantic.UI : **les composants sont
 
 ## Le vocabulaire abstrait
 
-Structure : `Box` (+`BoxStyle` : peinture, opacité, transform, aspect-ratio, diffs hover/focus), `Row`/`Column` (flex dont le gap est propriétaire + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, le jumeau de CSS Grid), `Stack`/`Positioned` (ordre z + `Layer`), `AdaptiveNode` (classes de taille de fenêtre, zéro listener), `ScrollView` (+`Pinned`), `Overlay` (couche du viewport, drapeau `Modal`), `Anchored` (panneaux flottants : placements, scrim au tap extérieur, `MatchAnchorWidth`, `OpenOnHover`).
+Structure : `Box` (+`BoxStyle` : peinture, opacité, transform, aspect-ratio, diffs hover/focus), `Row`/`Column` (flex dont le gap est propriétaire + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, le jumeau de CSS Grid), `Stack`/`Positioned` (ordre z + `Layer`), `AdaptiveNode` (classes de taille de fenêtre, zéro listener), `LayoutBuilder` (un enfant construit contre sa propre boîte), `ScrollView` (+`Pinned`), `Overlay` (couche du viewport, drapeau `Modal`), `Anchored` (panneaux flottants : placements, scrim au tap extérieur, `MatchAnchorWidth`, `OpenOnHover`).
 Contenu : `Text` (rôles typographiques), `TextEntry`, `Icon` (glyphes curés + n'importe quel glyphe d'un pack), `Image`, `Spinner`, [`Markdown`](Markdown-fr) (un document rendu comme le design system), [`Mermaid`](Mermaid-fr) (des diagrammes qu'il dessine lui-même).
 Interaction et mouvement : `Pressable` (contrat de zone tactile ≥48dp sous un doigt, 24dp sous un pointeur), `Link` (de vraies ancres sur le web, la couture de navigation de l'hôte en natif), `DragDismiss` (le geste de la feuille), `LoopMotion`, `Presence` (mouvement d'entrée/sortie).
 Plus les types valeur (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` en paires clair/sombre, `StyleDiff`, `Transform2D`) et le modèle de composants (`StatelessComponent`, `StatefulComponent` + `SetState`, `ComponentContext` sans modes).
@@ -80,6 +80,32 @@ nombre que personne n'a écrit.
 Un `Spacer` n'a pas d'enfant dont garder la taille, donc son poids est 1 ou plus, comme celui de
 Flutter : `Spacer(0)` est refusé de la même façon, là où il était élevé à 1, et un espace rigide est
 `Gap(dp)`.
+
+### Construire un enfant contre sa propre boîte : `LayoutBuilder`, `BoxConstraints` et `ConstrainedBox`
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`AdaptiveNode` répond par la classe de taille de la FENÊTRE. Une carte large de trois colonnes dans une fenêtre large est aussi étroite qu'un téléphone, et la fenêtre ne peut pas le dire. `LayoutBuilder(builder)` est le nœud dont l'enfant est ce que `builder` répond pour les `BoxConstraints` de sa propre boîte :
+
+```csharp
+LayoutBuilder(constraints => constraints.MaxWidth >= 480
+    ? Row(gap: Space.S4, children: [Flexible(Amount()), Flexible(Category())])
+    : Column(gap: Space.S3, children: [Amount(), Category()]))
+```
+
+`BoxConstraints` est la place qu'une boîte peut prendre, la valeur de Flutter par le nom et par la forme : `MinWidth`, `MaxWidth`, `MinHeight` et `MaxHeight`, un maximum non borné étant `float.PositiveInfinity`. `new BoxConstraints()` est `BoxConstraints.Unbounded` (c'est une classe parce que la valeur par défaut d'un struct serait serrée à 0×0). Elle offre `Tight(size)`, `Loose(size)`, `IsTight`, `HasBoundedWidth`, `HasBoundedHeight`, `Biggest`, `Smallest`, `Constrain(size)`, `Enforce(parent)`, `Loosen()` et `Deflate(insets)`, et refuse un minimum négatif, infini ou NaN, ou un minimum au-dessus de son maximum, par une `ArgumentOutOfRangeException`.
+
+La boîte remplit les deux axes, comme un `Box` dont `Width` et `Height` valent `Fill`. Le builder reçoit pour maximum la taille que le parent décide sur chaque axe, et un maximum non borné là où la taille de la boîte est laissée à ce qu'elle contient (une colonne qui calcule sa hauteur d'après ses enfants, l'axe d'un scroller). Les minimums sont zéro : le builder peut donc toujours recevoir une place plus étroite que celle de l'enfant qu'il a construit en dernier.
+
+Sur Photon le builder s'exécute dans la passe de mise en page, comme celui de Flutter, et de nouveau seulement quand la place ou le nœud change ; il s'exécute aussi chaque fois que le composant qui le contient se reconstruit. Sur le web le serveur écrit la boîte VIDE, faute de boîte à mesurer. Après l'hydratation, le navigateur mesure la place donnée à la boîte, comme si elle était vide, construit l'enfant et reconstruit quand la place change. Les composants sous un builder ne reçoivent donc aucune donnée du serveur, et le serveur ne dessine rien dessous. Une décision qui doit être rendue par le serveur relève de la classe de taille de fenêtre, que sert `AdaptiveNode`. L'e-mail refuse un `LayoutBuilder`.
+
+`ConstrainedBox(constraints, child)` est l'autre sens : il APPLIQUE des `BoxConstraints` que l'auteur détient. L'enfant reçoit la place du parent, au plus les maximums, et la boîte est au moins les minimums. Il construit un `Box` avec ces bornes, qui suivent CSS, où un maximum déclaré l'emporte sur l'étirement du parent : dans un emplacement qui s'étire plus que le maximum, la boîte a la largeur du maximum (l'`enforce` de Flutter garderait la largeur de l'emplacement).
+
+```csharp
+ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
+```
+
+Employez `LayoutBuilder` quand l'enfant doit CHANGER avec la place qu'il reçoit. Employez `ConstrainedBox` quand la place est déjà connue et doit seulement être bornée. Employez `AdaptiveNode` quand le choix doit figurer dans la page qu'envoie le serveur.
 
 ## Comment la même classe atteint les deux cibles
 

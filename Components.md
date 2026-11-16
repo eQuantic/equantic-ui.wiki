@@ -323,6 +323,29 @@ semantics walk: that walk answers a platform bridge whenever assistive tech is c
 never, once or three times in the same frame, and an announcement hung off it would repeat itself a
 number of times nobody chose.
 
+### A subtree is heard as one, or not at all
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+
+A row that draws a switch beside its label is two stops for a reader, a line of text and a switch with no
+name, and the initials an avatar draws are read before the name the row already says. Two wrappers say what a
+reader should hear, and both draw nothing and add no geometry.
+
+`MergeSemantics` makes its subtree ONE stop, named by everything it says in reading order. When a control is
+in it, the stop is the first control, with its role, its value and its state, and pressing the stop presses
+it. With no control, the stop is a group named the same way. A second control stays a stop of its own.
+`ExcludeSemantics` leaves its subtree out of what a reader hears, on the web and on every native bridge, and
+`excluding: false` turns that off without changing the tree.
+
+```csharp
+MergeSemantics(Row(children: [Text("Wi-Fi"), Switch(_on, Toggle)]));   // one switch, named "Wi-Fi"
+Row(children: [ExcludeSemantics(Avatar("JD")), Text("Jane Doe")]);      // the initials are not read
+```
+
+Wrap no control in `ExcludeSemantics`: like Flutter's, it hides everything it holds, so a control inside still
+takes a press and a Tab while no reader can tell anyone it is there. On the web the merged stop names itself by
+the parts it hides with `aria-labelledby`, so the browser computes the name and it changes when the text does.
+
 ### A navigation says WHERE YOU ARE
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

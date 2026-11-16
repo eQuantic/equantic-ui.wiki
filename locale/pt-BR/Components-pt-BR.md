@@ -329,6 +329,30 @@ passada de semântica: essa passada responde a uma ponte da plataforma sempre qu
 assistiva pergunta, o que pode ser nunca, uma vez ou três vezes no mesmo frame, e um anúncio pendurado
 nela se repetiria um número de vezes que ninguém escolheu.
 
+### Uma subárvore é ouvida como uma só, ou não é ouvida
+
+*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+
+Uma linha que desenha um switch ao lado do rótulo vira duas paradas para o leitor de tela: uma linha de texto e
+um switch sem nome. E as iniciais que um avatar desenha são lidas antes do nome que a linha já diz. Dois
+invólucros dizem o que o leitor deve ouvir, e nenhum dos dois desenha nada nem acrescenta geometria.
+
+`MergeSemantics` faz da subárvore UMA parada, nomeada por tudo o que ela diz, na ordem de leitura. Quando há um
+controle nela, a parada é o primeiro controle, com o papel, o valor e o estado dele, e pressionar a parada
+pressiona o controle. Sem controle, a parada é um grupo nomeado do mesmo jeito. Um segundo controle continua
+sendo uma parada própria. `ExcludeSemantics` tira a subárvore do que o leitor ouve, na web e em todas as pontes
+nativas, e `excluding: false` desliga isso sem mudar a árvore.
+
+```csharp
+MergeSemantics(Row(children: [Text("Wi-Fi"), Switch(_on, Toggle)]));   // one switch, named "Wi-Fi"
+Row(children: [ExcludeSemantics(Avatar("JD")), Text("Jane Doe")]);      // the initials are not read
+```
+
+Não envolva um controle em `ExcludeSemantics`: como o do Flutter, ele esconde tudo o que contém, então um
+controle lá dentro continua recebendo o toque e o Tab sem que nenhum leitor possa dizer que ele existe. Na web,
+a parada mesclada se nomeia pelas partes que esconde com `aria-labelledby`, então o próprio navegador calcula o
+nome, e ele muda quando o texto muda.
+
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

@@ -146,6 +146,12 @@ depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma
 idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda construindo
 componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
 
+Vale também onde um host constrói a árvore antes de desenhá-la, como o servidor faz em toda página e o
+navegador em todo render: um componente que constrói a si mesmo, ou uma caixa em volta de si, custa ali
+também só a própria subárvore e é relatado uma vez. Uma página que o servidor desenhava pelo host levava
+o processo do servidor junto, e a aba do navegador congelava, até o desenho aprender a seguir as
+posições que a árvore construiu, como uma janela já fazia.
+
 O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
 é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
 na linha que errou em vez de um painel vermelho uma vez por frame.

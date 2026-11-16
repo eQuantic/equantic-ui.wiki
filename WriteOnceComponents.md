@@ -123,6 +123,12 @@ report. A finite tree nested deeper than that looks identical from inside, so th
 it observed (a component still building components after 64 expansions) rather than calling it a
 cycle.
 
+It holds where a host builds the tree before it draws it, as the server does for every page and the
+browser for every render: a component that builds itself, or a box around itself, costs its own
+subtree there too and is reported once. A page the server drew through its host took the server's
+process down with it, and the browser's tab froze, until the drawing learned to follow the positions
+the tree built, as a window already did.
+
 A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
 mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an
 exception at the line that got it wrong instead of a red panel once per frame.

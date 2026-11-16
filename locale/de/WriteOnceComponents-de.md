@@ -129,6 +129,12 @@ derselbe Eintrag in `Contained` der Grenze, derselbe Report. Ein endlicher Baum,
 geschachtelt ist, sieht von innen identisch aus, also nennt das Panel, was es beobachtet hat (eine
 Komponente, die nach 64 Entfaltungen noch Komponenten baut), statt es einen Zyklus zu nennen.
 
+Das gilt auch dort, wo ein Host den Baum baut, bevor er ihn zeichnet, wie der Server für jede Seite und
+der Browser für jedes Rendern: Eine Komponente, die sich selbst baut oder eine Box um sich selbst,
+kostet auch dort nur ihren eigenen Teilbaum und wird einmal gemeldet. Eine Seite, die der Server über
+seinen Host zeichnete, riss den Prozess des Servers mit, und der Tab des Browsers fror ein, bis das
+Zeichnen lernte, den Positionen zu folgen, die der Baum gebaut hat, wie es ein Fenster schon tat.
+
 Der eigene KONTRAKT einer Komponente ist kein Fehler zur Renderzeit und gehört nicht hierher:
 Formulieren Sie ihn dort, wo der Fehler geschrieben wird (`init => field = value.Count > 3 ? throw …
 : value`), damit die Autorin eine Ausnahme an der Zeile bekommt, die falsch war, statt einmal pro

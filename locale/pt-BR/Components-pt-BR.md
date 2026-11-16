@@ -483,9 +483,10 @@ ContextMenu(
 Para outra aparência, componha os blocos de que ele é feito: um `ContextTarget` sob um `Anchored` cujo `At` é o
 ponto do pedido abre qualquer painel ali.
 
-Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, um painel não se vira na borda da
-janela, e a tecla de menu num composto cujo foco é o item ativo (uma árvore, uma grade) chega ao alvo do composto,
-não ao do item.
+Num composto que mantém o foco na sua única parada e nomeia o item ativo (uma árvore, uma grade), a tecla de menu e
+Shift+F10 chegam ao alvo em volta desse item: um `ContextTarget` por linha dá a cada linha de uma árvore o seu menu.
+
+Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, e um painel não se vira na borda da janela.
 
 ## Listener: o ponteiro bruto sobre qualquer subárvore
 
@@ -558,12 +559,54 @@ TreeView(
 - `revealPath` abre os ancestrais de um nó, carregando-os pelo caminho, e põe o teclado nele: passe o
   caminho da rota atual. Com uma `height`, a árvore rola e mantém à vista o item do teclado.
 
+### Edição no lugar, um menu por nó, e uma linha sua
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Renomear** com F2 no nó do teclado, ou dando a `edit` um `TreeEditRequest(version, key)` (o "Renomear" de um
+  menu). Um campo fica onde estava o rótulo, com o texto selecionado. Enter, ou sair do campo, entrega o nome (sem
+  os espaços em volta) a `onRenamed`. Escape, um nome vazio ou o mesmo nome cancelam. Enter e Escape devolvem o
+  teclado à árvore.
+- **Criar** com um pedido cujo `Creates` é verdadeiro: o nó abre, carregando se precisar, e um campo fica em
+  primeiro lugar debaixo dele, com o `Icon` do pedido. O nome vai para `onCreated`.
+- **A tarefa do app.** As duas callbacks devolvem uma tarefa. Enquanto ela corre, o nó fica ocupado. Quando ela
+  termina, a árvore lê de novo a pasta alterada por `loadChildren`, e a mudança aparece sozinha. Uma tarefa que
+  falha deixa a árvore como estava, e o app diz por quê.
+- **Um menu por nó.** `menuBuilder` dá os itens de um nó quando o seu menu abre: um clique secundário, um dedo
+  parado, ou a tecla de menu ou Shift+F10 no nó do teclado. A escolha chega a `onMenuSelect` com o nó e o índice do
+  item. O que ela faz é do app. Depois de uma mudança feita por ele mesmo (uma exclusão), dê a `reload` um
+  `TreeReloadRequest(version, keys)` e a árvore lê essas pastas de novo.
+- **Ocupado.** Um nó em `busyKeys` fica esmaecido e não aceita toque, menu nem edição. O teclado ainda passa por
+  ele.
+- **Uma linha sua.** `rowBuilder` constrói o que uma linha mostra depois da seta, a partir de um `TreeRowState` (o
+  nó, o nível, se está aberto, selecionado e ocupado). A árvore mantém a linha: o recuo, a seta, o fundo, o anel de
+  foco e o que um leitor ouve. `style` recebe o `ListTheme` da família das listas, posto sobre o do tema:
+  `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`, `TreeRowShape` e `TreeIconColor`, com o `QuietFill`, o
+  `ChevronColor` e o `TitleColor` da família.
+
+Um pedido é atendido uma vez por `Version`, como um `ScrollRequest`: aumente a versão a cada nova edição ou
+recarga.
+
 O vocabulário por baixo dela está disponível para um composto seu: um `Navigable` com
 `Role = NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
 `TreePlace` (`Level`, `PositionInSet` e `SizeOfSet`, todos a partir de um, os nomes do próprio .NET), e
-`Navigable.OnTextSearch` para a busca por digitação.
+`Navigable.OnTextSearch` para a busca por digitação. Uma tecla digitada num campo dentro de um `Navigable` é do
+campo, e `Navigable.FocusVersion` devolve o teclado ao composto depois que um campo assim fecha.
+`TextEntry.SelectOnFocus` seleciona o texto de um campo quando ele recebe o teclado.
 
-Escopo (v1): um único nó selecionado, e sem virtualização.
+Escopo (v1): um único nó selecionado, sem virtualização, e sem conferir um nome enquanto é digitado.
 
 ## Spreadsheet: a grade editável
 

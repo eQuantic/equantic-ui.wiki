@@ -29,7 +29,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / o da plataforma | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` para leituras de movimento do dispositivo | 0.2.0-preview.1 |
 | `INetworkStatus` | `Current`, e `Subscribe(…)`: alcançabilidade e o que a transporta | 0.2.0-preview.1 |
-| `ITextClipboard` | `Read()` / `Write(text)`, para o botão de copiar de uma página e para o que um campo nativo copia, recorta e cola. Todos os alvos, os telefones inclusive | 0.2.0-preview.1 |
+| `ITextClipboard` | `ReadAsync()` / `Write(text)`, para o botão de copiar de uma página e para o que um campo nativo copia, recorta e cola. Todos os alvos, os telefones inclusive | 0.2.0-preview.1 |
 | `IThemeController` | O interruptor claro/escuro. Veja [ServerIntegration](ServerIntegration-pt-BR) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Preferências duráveis e segredos. Veja [Storage](Storage-pt-BR) | **0.2.0-preview.10** |
 | `IClock` | `Every(intervalo, onTick)`: o tempo, como algo que um componente pode assinar | **0.2.0-preview.31** |
@@ -732,7 +732,7 @@ Um arquivo com nullable desligado não dá sinal nenhum, e mantém o significado
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = ComponentBoundary.Owner();
+var owner = new ComponentBoundary().Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -740,7 +740,7 @@ owner.EndFrame();
 Uma capability, sobre o que já estiver em vigor, devolvida no dispose. Aninhar compõe. A seção
 monta quando o frame que a construiu termina, então o `OnMount` dela pede o relógio dentro do escopo
 (*Desde 0.2.0-preview.64*: um teste chamava o `NotifyMounted` ele mesmo, que agora só o dono da árvore
-chama). O dono vem de `ComponentBoundary.Owner()` (*Desde 0.2.0-preview.68*), que lhe entrega a fronteira de erro pela qual todo alvo constrói, então um build que lança é contido e reportado como no app. A cerimônia que ela substitui era um resolver escrito à mão, que respondia `null` a toda OUTRA capability que o
+chama). O dono vem de `new ComponentBoundary().Owner()` (*Desde 0.2.0-preview.68*), que lhe entrega a fronteira de erro pela qual todo alvo constrói, então um build que lança é contido e reportado como no app. A cerimônia que ela substitui era um resolver escrito à mão, que respondia `null` a toda OUTRA capability que o
 componente pudesse pedir e precisava ser desfeito num `finally` que um teste podia esquecer.
 
 ## Renderizando no servidor

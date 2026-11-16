@@ -102,11 +102,12 @@ seam, so a broken page is a panel, never a blank document.
 The panel is built from the **vocabulary**, so it is the same surface on a page and in a window. In
 development it names the component and quotes the throw; in production it says only that a section
 could not be displayed, because an exception message is written for whoever wrote the code, and can
-name an id, a path or a query. Either way the failure reaches the host's log through
-`ComponentBoundary.Report`: a boundary that only swallows trades a loud crash for a silent one.
-Since 0.2.0-preview.49 the Photon host arms it by default (your logger if you have one, stderr
-otherwise), and an assignment made before the app starts wins (`??=`): a report you already
-wired stays yours, and a gate that looks for its literal mark keeps finding it.
+name an id, a path or a query. Either way the failure reaches the host's log through the `Report` of
+the tree's `ComponentBoundary`, one per tree: the server keeps one for a request, and a Photon host
+one for its window (`PhotonHost.Boundary`). A boundary that only swallows trades a loud crash for a
+silent one. Since 0.2.0-preview.49 every Photon window reports by default (your logger if you have
+one, stderr otherwise), and `PhotonApplication.ContainedReport`, set before `Run`, sends it
+somewhere else.
 
 Nothing is remembered. A component that stops throwing (a retry, new props, a hot reload) simply
 builds again on the next pass.
@@ -117,10 +118,10 @@ A component whose `Build` returns itself, or two that return each other, is cont
 Every realizer expands what `Build` returned, so a cycle walked back into `Build` until the stack
 overflowed, and .NET does not let anyone catch a `StackOverflowException`: the request, the frame or
 the window went with it. The seam now counts how deeply components nest, and past 64 it treats the
-walk as one that never ends: the same panel, the same entry in `ComponentBoundary.Contained`, the
-same report. A finite tree nested deeper than that looks identical from inside, so the panel names
-what it observed (a component still building components after 64 expansions) rather than calling
-it a cycle.
+walk as one that never ends: the same panel, the same entry in the boundary's `Contained`, the same
+report. A finite tree nested deeper than that looks identical from inside, so the panel names what
+it observed (a component still building components after 64 expansions) rather than calling it a
+cycle.
 
 A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
 mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an
@@ -215,15 +216,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` in `Build`, `RouteValues.Current.Param("slug")` in a prefetch (which
-  runs before there is a context).
+- `context.Route.Param("slug")` in `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  in a prefetch (which runs before there is a context, and is handed the request's services).
+- A navigation that keeps the page type rebuilds the components that read the route, and no other.
 - `context.Route.Query("page")` for the query string.
 - Never null; an unmatched name answers `null`.
 
@@ -319,9 +321,13 @@ changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, be
   is a new subtree, and builds everything it holds.
 - On Photon a component reads the theme, the density and the type scale the same way, so a density
   switch builds what reads the density, and nothing else.
-- On the web and the server a component reads no inherited value yet (`DependOn` and `Find` answer
-  null). That comes with the browser's and the server's element trees. An email builds with no tree,
-  and answers null too.
+- On the web and the server a component reads them the same way, the browser included, and a
+  navigation that keeps the page type builds what read the route (`context.Route`) and nothing else.
+  An email builds with no tree, and its lookups answer null.
+- `new Theme(value, child)` hands its subtree another theme: a component below it reads that one from
+  `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. A colour
+  a target picks for a node by itself (a field's text, a caret, an elevation's shadow) still follows
+  the app's theme.
 
 ## Testing a tree without a server
 

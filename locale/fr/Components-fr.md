@@ -148,7 +148,7 @@ au survol, pointeur seulement, zéro JS).
 
 **Listes et données** : `List`/`ListItem`, `ListView` (à recyclage, plus bas), `Accordion`, `Table`,
 `DataTable`, [`TableView`](TableView-fr) (une fenêtre sur une grille à deux axes), `Spreadsheet`
-(plus bas).
+(plus bas), `TreeView` (un arbre qui se charge à mesure qu'il s'ouvre, plus bas).
 
 Une rangée mesure 52 / 68 / 88 de haut pour une, deux et trois lignes (`SubtitleLines = 2` demande la
 troisième, qui existe pour qu'un sous-titre de réglage puisse prendre une seconde phrase), et la
@@ -407,6 +407,21 @@ sinon que de la peinture, est énoncée comme `aria-activedescendant` sur le dé
 lecteur d'écran qui suit le clavier entend chaque étape. Le focus lui-même ne quitte jamais le
 déclencheur, ce qui est l'arrangement propre au motif combobox.
 
+Un `Select` regroupe ses options : `groups` reçoit des valeurs `OptionGroup(label, options)`, dessinées après
+les `options` sans groupe et chacune sous son titre, qu'un lecteur annonce comme un `role="group"` nommé par
+l'étiquette. `selectedIndex`, `onChanged` et les flèches comptent dans l'ordre de lecture à travers les
+groupes, comme une seule liste, et ne s'arrêtent jamais sur un titre. Un groupe dont l'étiquette est vide ou qui n'a aucune option n'est pas dessiné comme un groupe : le `Select` n'en enveloppe aucun et ne dessine pas de titre, donc un lecteur ne rencontre que ses options. Le titre est un `Text` avec `ExcludeFromSemantics`, qu'un lecteur passe (sauf si le paragraphe contient un lien, qui est lu malgré tout), et le nom du groupe est entendu une seule fois, comme celui du groupe lui-même.
+
+```csharp
+Select(
+    selectedIndex: i, onChanged: choose,
+    groups:
+    [
+        new OptionGroup("Open", [.. open.Select(c => c.Name)]),
+        new OptionGroup("Next", [.. next.Select(c => c.Name)]),
+    ])
+```
+
 ### Les chaînes intégrées vivent derrière une seule couture
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->
@@ -463,6 +478,85 @@ d'application) :
 - L'hydratation adopte les marqueurs `data-eq-*` du framework depuis l'arbre du client, parce que le
   SSR ne peut pas connaître les identités côté client, et les passes ultérieures retrouvent leurs
   éléments par eux.
+
+## ContextTarget et ContextMenu : un menu demandé partout
+
+*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+
+Un `ContextTarget` enveloppe n'importe quel nœud, une ligne, une carte, un paragraphe ou un graphique, et entend
+la personne demander son menu : un clic droit (un Contrôle-clic sur Mac), un doigt immobile une demi-seconde, ou
+la touche de menu ou Maj+F10 avec le focus à l'intérieur. `onRequested` reçoit une `ContextRequest` dont `At` est
+l'endroit où le pointeur a demandé, dans la boîte de la cible, ou null quand c'était le clavier. Les cibles
+s'imbriquent, et seule la plus intérieure répond ; une cible désactivée ne répond rien, et un champ de texte dans une cible garde son propre menu. Sur le web le menu
+du navigateur reste dehors seulement là où une cible répond.
+
+`ContextMenu` est la composition prête : le panneau, les touches et le choix du `Menu`, ouvert là où le pointeur a
+demandé ou sous l'enfant quand c'était le clavier.
+
+```csharp
+ContextMenu(
+    FileCard(file),
+    [new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    index => Run(file, index))
+```
+
+Pour un autre aspect, composez les blocs dont il est fait : un `ContextTarget` sous un `Anchored` dont `At` est le
+point de la demande ouvre n'importe quel panneau à cet endroit.
+
+Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, un panneau ne se retourne
+pas au bord de la fenêtre, et la touche de menu dans un composé dont le focus est l'élément actif (un arbre, une
+grille) atteint la cible du composé, pas celle de l'élément.
+
+## TreeView : un arbre que parcourt le clavier
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
+
+Une hiérarchie que l'app possède, ou qu'elle charge à mesure que la personne l'ouvre : les dossiers d'un
+espace de travail, les fichiers d'un dépôt. Chaque `TreeNode` a une `Key`, unique dans l'arbre, et un
+`Label` ; il porte ses `Children` quand l'app les a, et `IsLeaf` quand il n'en a jamais. Un nœud dont les
+enfants ne sont pas donnés est chargé la première fois qu'il s'ouvre, par `loadChildren`.
+
+```csharp
+TreeView(
+    roots: Top.Select(entry => new TreeNode(entry.Path, entry.Name)
+    {
+        Icon = entry.IsDirectory ? LucideIcons.Folder : LucideIcons.File,
+        IsLeaf = !entry.IsDirectory,
+    }).ToList(),
+    selectedKey: _open,
+    onPressed: node => SetState(() => _open = node.Key),
+    loadChildren: async folder => (await ListFolder(folder.Key)).Select(Node).ToList(),
+    label: "Repository",
+    height: SizeValue.Fill)
+```
+
+- **Ce qui est à qui.** Les nœuds et le nœud courant (`selectedKey`, le seul élément lu comme
+  sélectionné) sont à l'app. Les nœuds ouverts (à partir de `expandedKeys`), ce qui a été chargé et
+  l'endroit où se trouve le clavier sont à l'arbre. Un appui, ou Entrée, signale le nœud par
+  `onPressed`, et un nœud qui peut avoir des enfants s'ouvre ou se ferme aussi, ce que signale
+  `onToggled`.
+- **Chargement.** Pendant qu'un dossier se charge, un élément de chargement se tient sous lui ; quand le
+  chargement échoue, un élément le dit, et l'appuyer charge à nouveau. Ce qui a été chargé est gardé par
+  la clé du nœud, et les enfants que donne l'app l'emportent : c'est ainsi qu'une app qui relit son arbre
+  après un changement montre le changement.
+- **Le clavier** suit le motif d'arbre de WAI-ARIA, sur un seul arrêt de Tab : Bas et Haut parcourent les
+  éléments visibles, Droite ouvre un nœud puis y entre, Gauche le ferme puis va au parent, Début et Fin,
+  Page préc. et Page suiv., Entrée appuie, et taper les premières lettres d'un libellé (à moins de
+  700 ms d'intervalle) y saute. Se déplacer ne change rien de l'app, et un appui garde le clavier sur
+  l'arbre.
+- **Un lecteur d'écran** entend un arbre dont les éléments disent leur niveau, leur place parmi leurs
+  frères et s'ils sont ouverts et sélectionnés : `role="tree"` et des `treeitem` avec `aria-level`,
+  `aria-posinset` et `aria-setsize` sur le web, un outline sur le Mac, et les mêmes éléments sur les
+  ponts mobiles.
+- `revealPath` ouvre les ancêtres d'un nœud, en les chargeant en chemin, et y place le clavier : donnez-lui
+  le chemin de la route courante. Avec une `height`, l'arbre défile et garde en vue l'élément du clavier.
+
+Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` avec
+`Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
+`Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
+de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe.
+
+Portée (v1) : un seul nœud sélectionné, et pas de virtualisation.
 
 ## Spreadsheet : la grille éditable
 
@@ -669,6 +763,48 @@ jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécificatio
 de vrais événements DOM.
 
 ---
+
+## Sortable : des listes qu'un pointeur met en ordre
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+Un `Sortable` est une liste dont un pointeur met les `SortableItem` en ordre le long de son `axis`, et les
+listes qui partagent un `group` prennent les éléments les unes des autres, une liste vide comprise : les
+colonnes d'un tableau. Les deux nœuds marquent leur enfant et n'ajoutent aucune boîte, si bien que la liste est
+disposée comme vous l'avez écrite.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **Le dépôt est à vous.** `onDropped` remet un `SortDrop` : l'id de l'élément, la liste qu'il a quittée
+  (`From`), celle où il arrive (`To`) et la position qu'il y prend, comptée dans cette liste sans lui, si bien
+  que le déplacer revient à « le retirer, l'insérer à `Index` ». Rien n'est réordonné dans votre dos ; le
+  build suivant montre où il est allé.
+- **Où il arriverait** est signalé pendant qu'un élément est porté (`onHovered`, `null` quand il sort), si bien
+  que vous dessinez votre propre ligne ou espace à partir du thème. `accepts` est consulté d'abord, et une
+  place qu'il refuse n'est ni proposée ni ne reçoit le dépôt. Une liste avec `nests: true` prend aussi un
+  élément DANS un autre (la moitié centrale de sa boîte), que nomme `SortDrop.Into`.
+- **Sur le web et sur Photon**, une souris prend un élément au-delà de 5 px, si bien qu'un appui qui ne se déplace pas
+  l'appuie toujours, et un doigt après l'avoir tenu immobile 250 ms, si bien qu'un balayage fait toujours
+  défiler. Une copie suit le pointeur et s'incline selon sa vitesse latérale (jusqu'à 12°, jamais quand le système demande moins de mouvement), l'élément est estompé sur place, le conteneur défilant sous le pointeur
+  défile près de son bord, Échap le remet en place, et le clic par lequel finit un glisser n'atteint jamais
+  l'élément.
+
+- **Le clavier** trie de la même façon, depuis le focus de l'élément (une boîte sans focus propre devient un
+  arrêt de Tab) : Espace le prend, les flèches le long de la liste le déplacent, les flèches transversales le
+  portent à la liste voisine du groupe, Espace ou Entrée le déposent, et Échap, Tab ou un appui le remettent en
+  place. Chaque étape est dite dans une région vivante polie, dans la langue du lecteur, en nommant la liste
+  par `label`, et après le dépôt le clavier suit l'élément.
+
+Portée : sur Photon les étapes ne sont pas encore dites, et le clavier atteint un élément par un contrôle à lui
+(une boîte qui n'en a pas n'y est pas un arrêt de Tab).
 
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 

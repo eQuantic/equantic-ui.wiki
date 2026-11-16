@@ -122,14 +122,15 @@ costura de render, então uma página quebrada vira um painel, nunca um document
 | Browser         | o mount lançou, a raiz nunca escreveu| painel, irmãos interativos                |
 | Janela (Photon) | o frame nunca chegou                 | painel, o app segue apresentando          |
 
-O painel é construído com o **vocabulário**, então é a mesma superfície numa página e numa janela. Em
-desenvolvimento ele nomeia o componente e cita o que foi lançado; em produção diz apenas que uma
+O painel é construído com o **vocabulário**, então é a mesma superfície numa página e numa janela.
+Em desenvolvimento ele nomeia o componente e cita o que foi lançado; em produção diz apenas que uma
 seção não pôde ser exibida, porque uma mensagem de exceção é escrita para quem escreveu o código e
-pode citar um id, um caminho ou uma query. De qualquer forma a falha chega ao log do host por
-`ComponentBoundary.Report`: uma fronteira que só engole troca um crash barulhento por um silencioso.
-Desde a 0.2.0-preview.49 o host Photon arma-o por omissão (o seu logger se tiver um, stderr caso
-contrário), e uma atribuição feita antes de a app arrancar vence (`??=`): um report que você já
-ligou continua sendo o seu, e um gate que procura a marca literal dele continua a encontrá-la.
+pode citar um id, um caminho ou uma query. De qualquer forma a falha chega ao log do host pelo
+`Report` do `ComponentBoundary` da árvore, um por árvore: o servidor mantém um por pedido, e um host
+Photon um para a sua janela (`PhotonHost.Boundary`). Uma fronteira que só engole troca um crash
+barulhento por um silencioso. Desde a 0.2.0-preview.49 toda janela Photon reporta por omissão (o seu
+logger se tiver um, stderr caso contrário), e `PhotonApplication.ContainedReport`, definido antes de
+`Run`, manda-o para outro lugar.
 
 Nada é lembrado. Um componente que para de lançar (uma nova tentativa, novas props, um hot reload)
 simplesmente constrói de novo na próxima passada.
@@ -140,10 +141,10 @@ Um componente cujo `Build` devolve ele mesmo, ou dois que devolvem um ao outro, 
 jeito. Todo realizador expande o que o `Build` devolveu, então um ciclo voltava ao `Build` até
 estourar a pilha, e o .NET não deixa ninguém capturar um `StackOverflowException`: a requisição, o
 frame ou a janela iam junto. A costura agora conta a profundidade de aninhamento dos componentes, e
-depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma entrada em
-`ComponentBoundary.Contained`, o mesmo relatório. Uma árvore finita aninhada mais fundo que isso
-parece idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda
-construindo componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
+depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma entrada no
+`Contained` da fronteira, o mesmo relatório. Uma árvore finita aninhada mais fundo que isso parece
+idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda construindo
+componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
 
 O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
 é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
@@ -250,15 +251,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` no `Build`, `RouteValues.Current.Param("slug")` num prefetch (que roda
-  antes de existir um contexto).
+- `context.Route.Param("slug")` no `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  num prefetch (que roda antes de existir um contexto, e recebe os serviços da requisição).
+- Uma navegação que mantém o tipo de página reconstrói os componentes que leram a rota, e nenhum outro.
 - `context.Route.Query("page")` para a query string.
 - Nunca nulo; um nome sem correspondência responde `null`.
 
@@ -356,9 +358,13 @@ construir.
   novo a cada build é uma subárvore nova, e constrói tudo o que contém.
 - No Photon um componente lê o tema, a densidade e a escala de texto do mesmo jeito, então uma troca
   de densidade constrói o que lê a densidade, e nada mais.
-- Na web e no servidor um componente ainda não lê valor herdado (`DependOn` e `Find` respondem null).
-  Isso chega com as árvores de elementos do navegador e do servidor. Um e-mail é construído sem
-  árvore, e também responde null.
+- Na web e no servidor um componente os lê do mesmo jeito, no navegador também, e uma navegação que
+  mantém o tipo de página constrói o que leu a rota (`context.Route`) e nada mais. Um e-mail é
+  construído sem árvore, e suas buscas respondem null.
+- `new Theme(value, child)` entrega outro tema à sua subárvore: um componente abaixo dele lê esse tema em
+  `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. Uma cor que
+  um alvo escolhe sozinho para um nó (o texto de um campo, um cursor, a sombra de uma elevação) ainda
+  segue o tema do app.
 
 ## Testar uma árvore sem servidor
 

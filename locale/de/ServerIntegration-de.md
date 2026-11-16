@@ -183,6 +183,43 @@ options.ConfigureHtmlShell(shell => shell
     .AddDescription("Was die App ist, für eine Suchmaschine und einen geteilten Link"));
 ```
 
+### UseLayout: ein Rahmen um jede Seite
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="UseLayout" src="src/eQuantic.UI.Server" -->
+
+Der Rahmen einer App (eine Seitenleiste, eine Werkzeugleiste) wird EINMAL deklariert, als Layout, in
+dem jede Seite gerendert wird. Es bleibt montiert, während der Leser von Seite zu Seite wechselt: Das
+Layout behält seine Instanz und seinen Zustand, und nur die Seite wird darunter ersetzt, wobei die
+alte geht, bevor die neue ankommt. Eine auf einer Seite geöffnete Seitenleiste ist auf der nächsten
+noch offen.
+
+```csharp
+builder.Services.AddUI(options => options
+    .ScanAssembly(typeof(Program).Assembly)
+    .UseLayout<ConsoleLayout>());
+
+public sealed class ConsoleLayout(VisualNode body) : StatefulComponent
+{
+    private bool _navOpen;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(children: [
+            Button(_navOpen ? "Close menu" : "Menu", Variant.Secondary,
+                onPressed: () => SetState(() => _navOpen = !_navOpen)),
+            Text($"You are at {Navigator.Of(context).Location}", TypeRole.Label),
+            body,
+        ]);
+}
+```
+
+Ein Layout ist eine Komponente mit einem öffentlichen Konstruktor, der die Seite erhält,
+`VisualNode body`, und sie dort platziert, wo sie hingehört. `UseLayout` lehnt einen Typ ohne diesen
+Konstruktor beim Aufruf ab und nennt ihn. `Navigator.Of(context).Location` ist der Pfad der angezeigten
+Seite, so wie die App ihn schreibt (`/charts`, nie `/pt-BR/charts`), und so markiert das Layout sein
+aktives Ziel, indem es ihn mit den hrefs vergleicht, die es geschrieben hat. Der Server rendert jede
+Seite im selben Layout, sodass der erste Ladevorgang vollständig ankommt. *Wie löst Flutter das?*
+go_routers `ShellRoute`, und in .NET Blazors `DefaultLayout`.
+
 ### Der Herkunfts-Header
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PoweredByHeader" src="src/eQuantic.UI.Server" -->
@@ -520,16 +557,23 @@ Verhalten, die den Kreis verlässlich machen:
   Browsers kümmert sich um vorübergehende Abbrüche.
 - Für ein Speichern läuft kein MSBuild. Der Server fragt das MSBuild des Projekts einmal, während die
   App startet, wie eqc zu starten ist, mit der Antwortdatei, die der Build schreibt, und lässt dieses
-  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, wobei es die
-  Kompilierung des Projekts aus den Quellen, wie sie sind, neu lädt. Der Server besitzt den Prozess:
+  eqc laufen: jedes Speichern ist eine Kompilierung, die es in einer Zeile beantwortet, aus der
+  Kompilierung des Projekts, die es zwischen den Speicherungen behält, mit den Dateien, die ein
+  Speichern geändert hat, darin ersetzt. Eine hinzugefügte oder entfernte Datei oder eine geänderte
+  Referenz lädt die Kompilierung neu. Ein Speichern, das nur Code innerhalb von Methodenrümpfen ändert,
+  kompiliert nur die geänderten Dateien neu und die Dateien, deren Kompilierung sie gelesen hat, und
+  übernimmt jede andere Datei so, wie es sie kompiliert hat: die Änderung eines Bildschirms kompiliert
+  diesen Bildschirm. Ein Speichern, das eine Deklaration ändert (eine Signatur, eine Konstante, ein
+  Attribut), kompiliert jede Datei. Der Server besitzt den Prozess:
   eqc endet mit dem Server, eine Kompilierung über ihrem Limit beendet es, und das nächste Speichern
   startet es neu, wie nachdem eqc gestorben ist. Ein Speichern, das nicht kompiliert, zeigt seine
   Fehler im Overlay, und das nächste kompiliert erneut, ohne dass etwas neu startet. Die Projektdatei
   gehört nicht zu dem, was ein Speichern ändert: `dotnet watch` startet die App neu, wenn sie sich
   ändert.
 - Der Neubau protokolliert seine Dauer.
-- eqc schreibt seine Ausgabe an Ort und Stelle neu und entfernt, was es nicht mehr schreibt, erst
-  nachdem es den Rest geschrieben hat, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
+- eqc schreibt seine Ausgabe an Ort und Stelle, ein Modul, eine Map oder einen Katalog nur, wenn sich
+  sein Text geändert hat, und entfernt selbst, was es nicht mehr erzeugt, erst nachdem es den Rest
+  geschrieben hat und nach dem, was die Kompilierung erzeugt hat, nie nach der Zeit einer Datei, und `wwwroot/_equantic` ist als Build-Ausgabe deklariert
   (`DefaultItemExcludes`), was `dotnet watch` ignoriert: ein Neubau lässt die Seite weder ohne ihre
   Module, noch fügt er eine Datei hinzu, an der `dotnet watch` stehen bliebe.
 - Die App zu stoppen stoppt einen noch laufenden Neubau und beendet jeden Stream, also lässt ein

@@ -103,15 +103,15 @@ blanc.
 | Navigateur        | le mount a levé, la racine jamais écrite | panneau, les voisins interactifs          |
 | Fenêtre (Photon)  | la frame n'est jamais arrivée           | panneau, l'application continue de présenter |
 
-Le panneau est construit avec le **vocabulaire**, c'est donc la même surface sur une page et dans une
-fenêtre. En développement il nomme le composant et cite l'exception ; en production il dit seulement
-qu'une section n'a pas pu être affichée, parce qu'un message d'exception est écrit pour qui a écrit
-le code, et peut nommer un id, un chemin ou une requête. Dans les deux cas la panne atteint le log
-de l'hôte via `ComponentBoundary.Report` : une frontière qui ne fait qu'avaler échange un crash
-bruyant contre un crash silencieux. Depuis la 0.2.0-preview.49 l'hôte Photon l'arme par défaut
-(votre logger si vous en avez un, stderr sinon), et une affectation faite avant le démarrage de
-l'application gagne (`??=`) : un report que vous aviez déjà câblé reste le vôtre, et une vérification
-qui cherche sa marque littérale continue de la trouver.
+Le panneau est construit avec le **vocabulaire**, c'est donc la même surface sur une page et dans
+une fenêtre. En développement il nomme le composant et cite l'exception ; en production il dit
+seulement qu'une section n'a pas pu être affichée, parce qu'un message d'exception est écrit pour
+qui a écrit le code, et peut nommer un id, un chemin ou une requête. Dans les deux cas la panne
+atteint le log de l'hôte via le `Report` du `ComponentBoundary` de l'arbre, un par arbre : le
+serveur en garde un par requête, et un hôte Photon un pour sa fenêtre (`PhotonHost.Boundary`). Une
+frontière qui ne fait qu'avaler échange un crash bruyant contre un crash silencieux. Depuis la
+0.2.0-preview.49 chaque fenêtre Photon rapporte par défaut (votre logger si vous en avez un, stderr
+sinon), et `PhotonApplication.ContainedReport`, défini avant `Run`, l'envoie ailleurs.
 
 Rien n'est mémorisé. Un composant qui cesse de lever (une nouvelle tentative, de nouvelles props, un
 hot reload) se construit simplement de nouveau à la passe suivante.
@@ -123,7 +123,7 @@ de la même manière. Chaque réalisateur déplie ce que `Build` a renvoyé, don
 `Build` jusqu'au débordement de pile, et .NET ne laisse personne attraper une
 `StackOverflowException` : la requête, la frame ou la fenêtre partaient avec elle. La couture compte
 désormais la profondeur d'imbrication des composants, et au-delà de 64 elle traite le parcours comme
-un parcours sans fin : le même panneau, la même entrée dans `ComponentBoundary.Contained`, le même
+un parcours sans fin : le même panneau, la même entrée dans le `Contained` de la frontière, le même
 report. Un arbre fini imbriqué plus profondément que cela est identique vu de l'intérieur, donc le
 panneau nomme ce qu'il a observé (un composant qui construit encore des composants après 64
 dépliages) plutôt que de l'appeler un cycle.
@@ -224,15 +224,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` dans `Build`, `RouteValues.Current.Param("slug")` dans un prefetch
-  (qui tourne avant qu'il y ait un contexte).
+- `context.Route.Param("slug")` dans `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  dans un prefetch (qui tourne avant qu'il y ait un contexte, et reçoit les services de la requête).
+- Une navigation qui garde le type de page reconstruit les composants qui ont lu la route, et aucun autre.
 - `context.Route.Query("page")` pour la query string.
 - Jamais null ; un nom sans correspondance répond `null`.
 
@@ -334,9 +335,13 @@ et ne construit pas de nouveau quand elle change. Un `StatefulComponent` entend 
   de nouveau à chaque build est un nouveau sous-arbre, et construit tout ce qu'il contient.
 - Sur Photon un composant lit le thème, la densité et l'échelle du texte de la même manière, donc un
   changement de densité construit ce qui lit la densité, et rien d'autre.
-- Sur le web et le serveur un composant ne lit encore aucune valeur héritée (`DependOn` et `Find`
-  répondent null). Cela arrive avec les arbres d'éléments du navigateur et du serveur. Un e-mail est
-  construit sans arbre, et répond null lui aussi.
+- Sur le web et le serveur un composant les lit de la même manière, dans le navigateur aussi, et une
+  navigation qui garde le type de page construit ce qui a lu la route (`context.Route`) et rien d'autre.
+  Un e-mail est construit sans arbre, et ses recherches répondent null.
+- `new Theme(value, child)` donne un autre thème à son sous-arbre : un composant en dessous lit ce thème dans
+  `context.Theme`, un composant à côté lit celui de l'app, et un nouveau thème construit ce qui l'a lu.
+  Une couleur qu'une cible choisit d'elle-même pour un nœud (le texte d'un champ, un curseur, l'ombre
+  d'une élévation) suit toujours le thème de l'app.
 
 ## Tester un arbre sans serveur
 

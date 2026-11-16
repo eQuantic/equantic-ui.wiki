@@ -15,10 +15,90 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.69
 
-**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o
-app diga outra coisa. Um valor lido por uma subárvore inteira é colocado sobre ela uma vez, como um
-`InheritedComponent`, e lido onde for preciso, e uma mudança nele constrói o que o leu e nada mais. No
-Photon uma troca de densidade constrói o que lê a densidade, onde antes construía todos os componentes.
+**O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app
+diga outra coisa, e quem aumenta o contraste do sistema recebe uma paleta mais forte, na web e no Photon,
+sem a app escrever nada para isso ([Níveis de contraste](DesignSystem-pt-BR#níveis-de-contraste)). Um valor
+lido por uma subárvore inteira é colocado sobre ela uma vez, como um `InheritedComponent`, e lido onde for
+preciso, e uma mudança nele constrói o que o leu e nada mais. No Photon uma troca de densidade constrói o
+que lê a densidade, onde antes construía todos os componentes. Na web e no servidor também, uma navegação
+que mantém o tipo de página constrói o que leu a rota, e um componente abaixo de `new Theme(value, child)`
+lê esse tema. Um slot de tema pode levar um estilo de texto: o host do Photon não entrega mais ao binder de
+configuração nada que um tema contenha. Um Paste que o app liga a uma tecla própria num `CodeEditor` cola
+na web.
+
+### Um nó adaptativo troca de braço nos próprios limites em todos os alvos
+
+```csharp
+new AdaptiveNode(stacked, expanded: grid) { ExpandedFrom = 1024 }   // a grade a partir de 1024 dp, em todo lugar
+node.ResolveWidth(windowWidth)                                      // era node.Resolve(sizeClass)
+owner.Build(root, context, windowWidth, rebuildAll)                 // era owner.Build(root, context, sizeClass, rebuildAll)
+```
+
+O Photon e a árvore de elementos resolviam um `AdaptiveNode` pelas classes de tamanho da spec, 600 e 840
+dp, enquanto a web trocava nos `MediumFrom` e `ExpandedFrom` do próprio nó. Um nó com `ExpandedFrom = 1024`
+desenhava o braço expandido no Photon a partir de 840 dp, onde a web ainda mostrava o compacto. Agora todo
+alvo resolve o braço pela largura da janela, nos limites do próprio nó. O `AdaptiveNode.Resolve(WindowSizeClass)`
+saiu, porque nada respeitava os limites de um nó por ele, e o `BuildOwner.Build` recebe a largura da janela em
+vez da classe de tamanho: um código que hospeda a árvore de elementos por conta própria passa a largura em que
+faz o layout.
+
+### Um `Select` recebe `groups`, e seu construtor se alarga
+
+```csharp
+Select(IReadOnlyList<string> options, int selectedIndex = -1, Action<int>? onChanged = null, string? placeholder = null)
+// agora é
+Select(IReadOnlyList<string>? options = null, int selectedIndex = -1, Action<int>? onChanged = null,
+       string? placeholder = null, IReadOnlyList<OptionGroup>? groups = null)
+```
+
+O construtor de `Select` e a fábrica `UI.Select` ganham um `groups` final opcional, e `options` passa a ser
+opcional, de modo que as duas assinaturas anteriores são substituídas por estas. Nada a mudar no código-fonte:
+uma chamada que passa as opções, o índice e `onChanged` compila como antes, e o app só recompila contra os novos
+pacotes. Quem nota é uma chamada por grupo de métodos ou uma busca por reflexão da assinatura antiga.
+Um `Select` agrupado escreve `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
+o índice conta através dos grupos, na ordem de leitura.
+
+### `Group` está no escopo de todo arquivo, e `Text` ganha um membro
+
+`UI.Group(child, label)` entra nas fábricas que todo arquivo tem no escopo, então um app que declara um
+componente próprio `Group` encontra uma ambiguidade (CS0121) onde chama `Group(...)` depois de atualizar:
+renomeie o componente do app, ou chame-o como `MyApp.Group(...)`. `Text` ganha `ExcludeFromSemantics`, uma
+propriedade que o percurso de um leitor respeita ignorando o parágrafo (um parágrafo com um link é lido de qualquer modo); nada muda numa chamada existente.
+
+### `ContextTarget` e `ContextMenu` estão no escopo de todo arquivo
+
+`UI.ContextTarget(child, onRequested)` e `UI.ContextMenu(child, items)` entram nas factories que todo arquivo tem
+no escopo, então um app que declara o seu próprio componente `ContextTarget` ou `ContextMenu` encontra uma
+ambiguidade (CS0121) onde chama um deles depois de atualizar: renomeie o componente do app, ou chame-o como
+`MyApp.ContextMenu(...)`. `Anchored` ganha `At`, e `IVisualNodeVisitor` um membro para o nó novo; um app que
+implementa o visitor o acrescenta.
+
+### `Sortable` e `SortableItem` estão no escopo de todo arquivo
+
+`UI.Sortable(child, id, onDropped, …)` e `UI.SortableItem(child, id)` entram nas factories que todo arquivo
+tem no escopo, então um app que declara o seu próprio componente `Sortable` ou `SortableItem` encontra uma
+ambiguidade (CS0121) onde o chama depois de atualizar: renomeie o componente do app, ou chame-o como
+`MyApp.Sortable(...)`.
+
+### `TreeView` está no escopo de todo arquivo, e `SemanticNode` carrega o lugar de um item de árvore
+
+`UI.TreeView(roots, …)` entra nas factories que todo arquivo tem no escopo, então um app que declara o seu
+próprio componente `TreeView` encontra uma ambiguidade (CS0121) onde chama `TreeView(...)` depois de
+atualizar: renomeie o componente do app, ou chame-o como `MyApp.TreeView(...)`. `SemanticNode`, o nó que o
+percurso de semântica do Photon entrega às suas pontes, ganha um `TreePlace` opcional no fim, então o seu
+construtor e o seu `Deconstruct` mudam de forma. Nenhum app constrói um; um shell ou um teste que constrói
+recompila, e nada no seu código muda.
+
+### O modelo de uma superfície de código diz o que um leitor ouve que ela contém
+
+```csharp
+public TextReading Reading => new(text, anchor, focus);   // um membro novo de ICodeSurfaceModel
+```
+
+Um leitor de tela agora ouve uma superfície de código como um campo com o seu texto, na web e no Photon, e
+não um campo vazio ao lado das linhas que ela desenha. O texto vem do modelo, então o `ICodeSurfaceModel` tem
+um membro a mais: um app que implementa a interface por conta própria (o editor de código e a planilha do SDK
+já implementam) responde o texto que um leitor ouve e a seleção dentro dele, em unidades UTF-16 desse texto.
 
 ### O `UseGtm` espera o consentimento
 
@@ -35,6 +115,45 @@ cujos visitantes nenhuma regra de consentimento cobre escreve `WithoutConsent()`
 `WithConsentGrants(…)`, para que o card dele peça por eles. O `WithConsent()` saiu: o consentimento é o
 padrão. Em HTTPS a resposta fica em `__Host-eq-consent`, então um visitante que respondeu antes da
 atualização é perguntado mais uma vez.
+
+### Um token de cor resolve num nível de contraste
+
+```csharp
+token.Resolve(ThemeMode.Dark);                          // CS7036 desde 0.2.0-preview.69
+token.Resolve(ThemeMode.Dark, ContrastLevel.Standard);  // a cor que respondia antes
+```
+
+`ColorToken.Resolve` recebe o nível de contraste ao lado do modo. Código que resolve um token por
+conta própria, um realizer próprio, um teste ou um renderizador seu, passa `ContrastLevel.Standard`
+para a cor que pintava antes, ou o nível que leu do sistema. O `PhotonRealizer.Realize` do Photon
+recebe o nível depois do modo do mesmo jeito, e as shells definem `PhotonHost.Contrast`.
+
+### `MarkdownStyle` é `MarkdownTheme`
+
+```csharp
+Style = new MarkdownStyle { BlockGap = 18 }   // CS0246 desde 0.2.0-preview.69
+Style = new MarkdownTheme { BlockGap = 18 }   // o mesmo estilo, e agora também o slot Markdown do tema
+```
+
+O estilo de um documento é o record que o slot `Markdown` do tema guarda, então um tema pode estilizar
+todos os documentos de uma vez. Os membros são anuláveis: um que o documento deixa nulo é do tema,
+depois o padrão, então um estilo que nomeava os seus membros desenha como antes. `SwipeableRow.ActionWidth`
+e `DataTable.RowHeight` saíram junto com as outras constantes que os componentes de navegação e coleções
+escreviam: são `ListTheme.SwipeActionWidth` e `TableTheme.DataRowHeight`, e um código que os lia lê os do
+seu tema (`PhotonTheme.Instance.List!.SwipeActionWidth`).
+
+### Um prefetch lê a rota da requisição dos seus serviços
+
+```csharp
+RouteValues.Current.Param("slug")                          // antes, num prefetch
+services.GetRequiredService<RouteValues>().Param("slug")   // agora
+```
+
+A rota não é mais um canal ambiente. Um componente a lê do seu contexto como antes (`context.Route`), que
+responde a rota para a qual a sua árvore é desenhada; um prefetch recebe os serviços da requisição e resolve
+`RouteValues` a partir deles. `RouteValues.Current` e `RouteValues.ClearCurrent` saíram, e o
+`InFlow.Current` também: um componente lê `context.InFlow`. Um host próprio que constrói uma árvore entrega a
+rota ao `ComponentContext`, ao `MarkupHost` ou ao `RenderChannels` (`route:`).
 
 ### Um componente navega pelo seu contexto
 
@@ -65,6 +184,78 @@ as páginas e os componentes de uma app não mudam nada. `StyleSink.Ambient`, `G
 Uma renderização recebe tudo isso agora como um `RenderChannels`, entregue a `MarkupHost.Lower`, ou armado
 com `RenderChannels.BridgeWith` em volta de uma página da escotilha de escape, cujas pontes write-once o
 leem ali. O que `RenderContext.ResolveDestination` respondia, `RenderChannels.ResolveDestination` responde.
+
+### A área de transferência é lida de forma assíncrona
+
+```csharp
+var text = await clipboard.ReadAsync();                     // era clipboard.Read()
+
+public Task<string?> ReadAsync() => Task.FromResult(Read()); // uma área de transferência do próprio app que responde na hora
+```
+
+O `ITextClipboard.Read()` agora é `ReadAsync()`, como o `Clipboard.getData` do Flutter: a web só lê a área
+de transferência depois, no evento de colar do browser ou pelo `navigator.clipboard.readText()`, que pode
+antes pedir a permissão da pessoa. Use `await` onde uma página lê a área de transferência, e dê a uma área
+de transferência que o próprio app implementa um `ReadAsync` que responde com `Task.FromResult`. O `Write`
+fica como estava.
+
+### Um valor guardado como `object` mantém o seu tipo
+
+```csharp
+object o = Tone.Warm;   // uma caixa que leva Tone, onde era a string "warm"
+object f = 0.1f;        // uma caixa que leva float, onde era o número 0.10000000149011612
+```
+
+Não é erro de compilação. Código TypeScript escrito à mão que lê uma `List<object>`, um
+`Dictionary<string, object>` ou qualquer valor tipado como `object` encontra uma caixa para um membro de
+enum e para um float: `typeof x` é `'object'`, o valor é `x.value`, e `String(x)` é o texto do .NET
+(`Warm`, `0.1`). O JSON não mudou, então o que atravessa a rede é lido como antes. Um valor que chega do
+servidor num `object` é o valor simples, e um cast de desencaixotamento para um enum recusa uma string,
+como o .NET: desencaixote-o onde o seu tipo é conhecido, ou declare o membro com o tipo do enum.
+
+### Uma edição de planilha registra a seleção inteira
+
+```csharp
+SheetSelection before = edit.SelectionBefore;   // era um SheetRange
+SheetRange active = before.Range;               // o intervalo ativo, o último de before.Ranges
+CellRef cell = before.Active;                   // a célula ativa, onde estava
+```
+
+`SheetEdit.SelectionBefore` e `SelectionAfter` são `SheetSelection`s: todos os intervalos, o ativo por
+último, e a célula ativa, de modo que desfazer e refazer um passo dado sobre vários intervalos devolvem
+todos eles. O código que os lia como `SheetRange` lê `.Range`. `SheetController.Fill` recebe uma
+`SheetSelection` como `selectionBefore`, e nada mais muda numa app.
+
+### O tema de um app Photon é escolhido com `UseTheme`
+
+```csharp
+builder.Configure(photon => photon.Theme = MaterialTheme.FromSeed(seed));   // antes
+builder.UseTheme(MaterialTheme.FromSeed(seed));                              // agora
+```
+
+O `PhotonOptions.Theme` saiu, e o `PhotonApplication.Theme` carrega o tema que o `UseTheme` escolheu, o do
+Photon quando o app não escolhe nenhum. A configuração nunca chegava nele, e o binder o percorria assim
+mesmo.
+
+### A fronteira de erro de uma árvore é dela
+
+```csharp
+host.Boundary.Contained                        // era ComponentBoundary.Contained, a do processo
+host.Boundary.Report = (component, error) => …; // era ComponentBoundary.Report = …
+var owner = new ComponentBoundary().Owner();    // era ComponentBoundary.Owner()
+```
+
+Só o código que hospeda uma árvore por conta própria encontra esta mudança, um host próprio, uma
+ferramenta ou um teste: as páginas e os componentes de uma app não mudam nada, e toda janela Photon
+continua reportando ao logger da app, ou ao stderr quando ela não tem um. O `ComponentBoundary`
+agora é uma instância, uma por árvore, e os seus `Diagnostics`, `Report`, `Contained`,
+`ClearContained()`, `Owner()`, `StructuralOwner()`, `BuildAtDepth`, `BuildContained` e
+`ExpandContained` são dela. Um `PhotonHost` guarda a da sua janela em `Boundary` (ou recebe uma no
+construtor), um `MarkupHost`, um `RenderChannels` e o `WebRealizer.Lower` recebem uma, e `PhotonApplication.ArmBoundary`
+arma uma com o report da app, que `PhotonApplication.ContainedReport` substitui quando é definido
+antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`ComponentTester`,
+`PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,
+context)`.
 
 ---
 

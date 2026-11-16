@@ -30,7 +30,7 @@ einem schlechteren Moment.
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)`: Face ID / Touch ID / das Eigene der Plattform | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` für Bewegungsmesswerte des Geräts | 0.2.0-preview.1 |
 | `INetworkStatus` | `Current`, und `Subscribe(…)`: Erreichbarkeit und was sie trägt | 0.2.0-preview.1 |
-| `ITextClipboard` | `Read()` / `Write(text)`, für den eigenen Kopieren-Button einer Seite und das, worüber ein natives Feld kopiert, ausschneidet und einfügt. Jedes Ziel, die Telefone eingeschlossen | 0.2.0-preview.1 |
+| `ITextClipboard` | `ReadAsync()` / `Write(text)`, für den eigenen Kopieren-Button einer Seite und das, worüber ein natives Feld kopiert, ausschneidet und einfügt. Jedes Ziel, die Telefone eingeschlossen | 0.2.0-preview.1 |
 | `IThemeController` | Der Hell/Dunkel-Schalter. Siehe [ServerIntegration](ServerIntegration-de) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Dauerhafte Einstellungen und Geheimnisse. Siehe [Speicher](Storage-de) | **0.2.0-preview.10** |
 | `IClock` | `Every(interval, onTick)`: die Zeit selbst, als etwas, das eine Komponente abonnieren kann | **0.2.0-preview.31** |
@@ -776,7 +776,7 @@ die sie immer hatte.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = ComponentBoundary.Owner();
+var owner = new ComponentBoundary().Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -784,7 +784,7 @@ owner.EndFrame();
 Eine Fähigkeit, über dem, was schon gilt, bei Dispose zurückgestellt. Verschachtelung setzt sich
 zusammen. Die Sektion wird gemountet, wenn das Bild endet, das sie gebaut hat, also fragt ihr
 `OnMount` innerhalb des Bereichs nach der Uhr (*Seit 0.2.0-preview.64*: ein Test rief `NotifyMounted`
-selbst auf, das jetzt nur der Besitzer des Baums aufruft). Der Besitzer kommt von `ComponentBoundary.Owner()` (*Seit 0.2.0-preview.68*), der ihm die Fehlergrenze übergibt, durch die jedes Ziel baut, sodass ein Build, der wirft, eingegrenzt und gemeldet wird wie in der App. Die Zeremonie, die es ersetzt, war ein von Hand geschriebener Resolver, der auf jede
+selbst auf, das jetzt nur der Besitzer des Baums aufruft). Der Besitzer kommt von `new ComponentBoundary().Owner()` (*Seit 0.2.0-preview.68*), der ihm die Fehlergrenze übergibt, durch die jedes Ziel baut, sodass ein Build, der wirft, eingegrenzt und gemeldet wird wie in der App. Die Zeremonie, die es ersetzt, war ein von Hand geschriebener Resolver, der auf jede
 ANDERE Fähigkeit, nach der die Komponente fragen könnte, `null` antwortete und in einem `finally`
 rückgängig gemacht werden musste, das ein Test vergessen konnte.
 

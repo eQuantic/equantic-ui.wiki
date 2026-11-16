@@ -51,7 +51,7 @@ esses números. Quatro regras os mantêm concordando, cada uma delas um bug que 
 | `CodeHistory` | Desfazer/refazer: um passo é o conjunto das edições que um comando fez, e uma sequência de digitação vira um passo só. |
 | `CodeEditorController` | Todo comando de edição, sobre um documento e uma seleção: o editor menos os pixels. |
 | `CodeLineCells` | Onde uma linha cai na grade: a célula em que cada elemento de texto começa, e a largura da linha em células. |
-| `ICodeSurfaceModel` | O que um realizador pode dizer ao editor (uma tecla, algum texto, uma composição, o ponteiro, a área de transferência, o foco) e perguntar a ele (os cursores a pintar). No Primitives, ao lado do `CodeSurface`. |
+| `ICodeSurfaceModel` | O que um realizador pode dizer ao editor (uma tecla, algum texto, uma composição, o ponteiro, a área de transferência, o foco) e perguntar a ele (os cursores a pintar, e o que um leitor de tela ouve que ele contém, `Reading`). No Primitives, ao lado do `CodeSurface`. |
 
 ---
 
@@ -1041,8 +1041,10 @@ confirmada como uma edição só; cancelá-la deixa o documento como estava. A �
 é da plataforma: no web as teclas de cópia ficam para os eventos de copiar, recortar e colar do próprio
 browser, que carregam o texto, então uma colagem vinda de outro aplicativo chega. Copy e Cut gravam pelo próprio evento de copiar do browser,
 que a tecla dispara, em qualquer tecla a que estejam ligados, como os do VS Code, e um corte apaga só o
-que chegou à área de transferência. Um Paste ligado a uma tecla em que o browser não cola não encontra
-nada para ler, já que uma página lê a área de transferência só num evento de colar
+que chegou à área de transferência. Um Paste numa tecla em que o browser cola espera o evento de colar
+dele, que traz o texto sem pedir nada, e um Paste ligado a qualquer outra tecla lê pela Clipboard API
+(`navigator.clipboard.readText()`), como o build web do VS Code: o browser pode antes pedir a permissão
+da pessoa, e uma leitura recusada não cola nada
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### A geometria é aritmética

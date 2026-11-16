@@ -30,7 +30,7 @@ tard, à un pire moment.
 | `IBiometrics` | `IsAvailable`, `AuthenticateAsync(reason)` : Face ID / Touch ID / celui de la plateforme | 0.2.0-preview.1 |
 | `IMotionSensor` | `Subscribe(…)` pour les relevés de mouvement de l'appareil | 0.2.0-preview.1 |
 | `INetworkStatus` | `Current`, et `Subscribe(…)` : la joignabilité et ce qui la porte | 0.2.0-preview.1 |
-| `ITextClipboard` | `Read()` / `Write(text)`, pour le bouton Copier propre à une page et ce par quoi un champ natif copie, coupe et colle. Chaque cible, téléphones compris | 0.2.0-preview.1 |
+| `ITextClipboard` | `ReadAsync()` / `Write(text)`, pour le bouton Copier propre à une page et ce par quoi un champ natif copie, coupe et colle. Chaque cible, téléphones compris | 0.2.0-preview.1 |
 | `IThemeController` | La bascule clair/sombre. Voir [ServerIntegration](ServerIntegration-fr) | 0.2.0-preview.1 |
 | `IAppStorage` / `ISecretStore` | Préférences et secrets durables. Voir [Stockage](Storage-fr) | **0.2.0-preview.10** |
 | `IClock` | `Every(interval, onTick)` : le temps lui-même, comme quelque chose à quoi un composant peut s'abonner | **0.2.0-preview.31** |
@@ -769,7 +769,7 @@ sens qu'il a toujours eu.
 ```csharp
 using var _ = CapabilityScope.With<IClock>(fake);
 
-var owner = ComponentBoundary.Owner();
+var owner = new ComponentBoundary().Owner();
 owner.Build(new PairLoop(), new ComponentContext(theme), WindowSizeClass.Compact, rebuildAll: true);
 owner.EndFrame();
 ```
@@ -777,7 +777,7 @@ owner.EndFrame();
 Une capacité, par-dessus ce qui est déjà en vigueur, remise en place à la libération. L'imbrication
 se compose. La section se monte quand l'image qui l'a construite se termine, donc son `OnMount` demande
 l'horloge dans la portée (*Depuis 0.2.0-preview.64* : un test appelait lui-même `NotifyMounted`, que
-seul le propriétaire de l'arbre appelle désormais). Le propriétaire vient de `ComponentBoundary.Owner()` (*Depuis 0.2.0-preview.68*), qui lui confie la frontière d'erreurs par laquelle chaque cible construit, si bien qu'un build qui lève est contenu et signalé comme dans l'application. La cérémonie que cela remplace était un résolveur écrit à la main, qui répondait `null`
+seul le propriétaire de l'arbre appelle désormais). Le propriétaire vient de `new ComponentBoundary().Owner()` (*Depuis 0.2.0-preview.68*), qui lui confie la frontière d'erreurs par laquelle chaque cible construit, si bien qu'un build qui lève est contenu et signalé comme dans l'application. La cérémonie que cela remplace était un résolveur écrit à la main, qui répondait `null`
 à toute AUTRE capacité que le composant pouvait demander et devait être défait dans un `finally`
 qu'un test pouvait oublier.
 

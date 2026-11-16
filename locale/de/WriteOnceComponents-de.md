@@ -104,15 +104,16 @@ Dokument.
 | Browser          | der Mount warf, die Wurzel nie geschrieben  | Panel, die Geschwister interaktiv          |
 | Fenster (Photon) | der Frame kam nie an                        | Panel, die App präsentiert weiter          |
 
-Das Panel ist aus dem **Vokabular** gebaut, also ist es auf einer Seite und in einem Fenster dieselbe
-Fläche. In der Entwicklung nennt es die Komponente und zitiert den Wurf; in der Produktion sagt es
-nur, dass ein Abschnitt nicht angezeigt werden konnte, denn eine Ausnahmemeldung ist für den
+Das Panel ist aus dem **Vokabular** gebaut, also ist es auf einer Seite und in einem Fenster
+dieselbe Fläche. In der Entwicklung nennt es die Komponente und zitiert den Wurf; in der Produktion
+sagt es nur, dass ein Abschnitt nicht angezeigt werden konnte, denn eine Ausnahmemeldung ist für den
 geschrieben, der den Code geschrieben hat, und kann eine Id, einen Pfad oder eine Query nennen. In
-beiden Fällen erreicht der Fehler das Log des Hosts über `ComponentBoundary.Report`: Eine Grenze, die
-nur verschluckt, tauscht einen lauten Absturz gegen einen stillen. Seit 0.2.0-preview.49 armiert der
-Photon-Host ihn standardmäßig (Ihr Logger, wenn Sie einen haben, sonst stderr), und eine Zuweisung,
-die vor dem Start der App erfolgt, gewinnt (`??=`): Ein Report, den Sie schon verdrahtet hatten,
-bleibt Ihrer, und eine Prüfung, die nach seiner wörtlichen Marke sucht, findet sie weiterhin.
+beiden Fällen erreicht der Fehler das Log des Hosts über den `Report` der `ComponentBoundary` des
+Baums, eine pro Baum: Der Server hält eine pro Anfrage, ein Photon-Host eine für sein Fenster
+(`PhotonHost.Boundary`). Eine Grenze, die nur verschluckt, tauscht einen lauten Absturz gegen einen
+stillen. Seit 0.2.0-preview.49 meldet jedes Photon-Fenster standardmäßig (Ihr Logger, wenn Sie einen
+haben, sonst stderr), und `PhotonApplication.ContainedReport`, vor `Run` gesetzt, schickt ihn
+anderswohin.
 
 Nichts wird erinnert. Eine Komponente, die aufhört zu werfen (ein erneuter Versuch, neue Props, ein
 Hot Reload), baut im nächsten Durchgang einfach wieder.
@@ -124,7 +125,7 @@ genauso eingefasst. Jeder Realisierer entfaltet, was `Build` zurückgab, also li
 in `Build`, bis der Stack überlief, und .NET lässt niemanden eine `StackOverflowException` fangen:
 Die Anfrage, der Frame oder das Fenster gingen mit ihr. Die Naht zählt nun, wie tief Komponenten
 schachteln, und jenseits von 64 behandelt sie den Gang als einen, der nie endet: dasselbe Panel,
-derselbe Eintrag in `ComponentBoundary.Contained`, derselbe Report. Ein endlicher Baum, der tiefer
+derselbe Eintrag in `Contained` der Grenze, derselbe Report. Ein endlicher Baum, der tiefer
 geschachtelt ist, sieht von innen identisch aus, also nennt das Panel, was es beobachtet hat (eine
 Komponente, die nach 64 Entfaltungen noch Komponenten baut), statt es einen Zyklus zu nennen.
 
@@ -225,15 +226,16 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
     [ServerOnly]
     public async Task PrefetchAsync(IServiceProvider services, CancellationToken cancellationToken)
         => _doc = await services.GetRequiredService<IDocs>()
-            .FindAsync(RouteValues.Current.Param("slug"), cancellationToken);
+            .FindAsync(services.GetRequiredService<RouteValues>().Param("slug"), cancellationToken);
 
     public override VisualNode Build(ComponentContext context) =>
         Text(_doc?.Title ?? "Not found", TypeRole.Heading);
 }
 ```
 
-- `context.Route.Param("slug")` in `Build`, `RouteValues.Current.Param("slug")` in einem Prefetch
-  (der läuft, bevor es einen Kontext gibt).
+- `context.Route.Param("slug")` in `Build`, `services.GetRequiredService<RouteValues>().Param("slug")`
+  in einem Prefetch (der läuft, bevor es einen Kontext gibt, und die Dienste der Anfrage erhält).
+- Eine Navigation, die den Seitentyp behält, baut die Komponenten neu, die die Route gelesen haben, und keine andere.
 - `context.Route.Query("page")` für den Query-String.
 - Nie null; ein Name ohne Treffer antwortet `null`.
 
@@ -334,9 +336,13 @@ und baut nicht erneut, wenn er sich ändert. Eine `StatefulComponent` hört die 
   das in jedem Build neu gebaut wird, ist ein neuer Teilbaum und baut alles, was es enthält.
 - Auf Photon liest eine Komponente das Theme, die Dichte und die Textskalierung auf dieselbe Weise, so
   dass ein Wechsel der Dichte baut, was die Dichte liest, und nichts sonst.
-- Im Web und auf dem Server liest eine Komponente noch keinen geerbten Wert (`DependOn` und `Find`
-  antworten null). Das kommt mit den Elementbäumen des Browsers und des Servers. Eine E-Mail wird
-  ohne Baum gebaut und antwortet ebenfalls null.
+- Im Web und auf dem Server liest eine Komponente sie auf dieselbe Weise, auch im Browser, und eine
+  Navigation, die den Seitentyp behält, baut, was die Route gelesen hat (`context.Route`), und nichts
+  sonst. Eine E-Mail wird ohne Baum gebaut, und ihre Suchen antworten null.
+- `new Theme(value, child)` gibt seinem Teilbaum ein anderes Theme: eine Komponente darunter liest es aus
+  `context.Theme`, eine Komponente daneben liest das der App, und ein neues Theme baut, was es gelesen
+  hat. Eine Farbe, die ein Ziel selbst für einen Knoten wählt (der Text eines Felds, ein Cursor, der
+  Schatten einer Erhebung), folgt weiterhin dem Theme der App.
 
 ## Einen Baum ohne Server testen
 

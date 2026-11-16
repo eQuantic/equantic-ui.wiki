@@ -139,7 +139,8 @@ no target-neutral "focus this subtree" yet).
 (hover-revealed, pointer-only, zero JS).
 
 **Lists & data**: `List`/`ListItem`, `ListView` (recycling, below), `Accordion`, `Table`,
-`DataTable`, [`TableView`](TableView) (a window onto a grid on two axes), `Spreadsheet` (below).
+`DataTable`, [`TableView`](TableView) (a window onto a grid on two axes), `Spreadsheet` (below),
+`TreeView` (a tree that loads as it opens, below).
 
 A row is 52 / 68 / 88 tall for one, two and three lines (`SubtitleLines = 2` asks for the third,
 which exists so a settings subtitle can take a second sentence), and the `List` insets each divider
@@ -381,6 +382,21 @@ move, which would otherwise be only paint, is stated as `aria-activedescendant` 
 reader following the keyboard hears every step. Focus itself never leaves the trigger, which is
 the combobox pattern's own arrangement.
 
+A `Select` groups its options: `groups` takes `OptionGroup(label, options)` values, drawn after the ungrouped
+`options` and each under its heading, which a reader announces as a `role="group"` named by the label.
+`selectedIndex`, `onChanged` and the arrows count in reading order across the groups, as one list, and
+never stop on a heading. A group whose label is blank or that has no options is not drawn as a group: the `Select` wraps none and draws no heading, so a reader meets only its options. The heading is a `Text` with `ExcludeFromSemantics`, a reader passes over it (unless the paragraph holds a link, which is read anyway), and the group's name is heard once, as the group's own.
+
+```csharp
+Select(
+    selectedIndex: i, onChanged: choose,
+    groups:
+    [
+        new OptionGroup("Open", [.. open.Select(c => c.Name)]),
+        new OptionGroup("Next", [.. next.Select(c => c.Name)]),
+    ])
+```
+
 ### Built-in strings live behind one seam
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class SdkStrings" src="src/eQuantic.UI.Components" -->
@@ -433,6 +449,83 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   scroll views. *Since 0.2.0-preview.66*.
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
+
+## ContextTarget and ContextMenu: a menu asked for anywhere
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+
+A `ContextTarget` wraps any node, a row, a card, a paragraph or a chart, and hears a person ask for its menu: a
+right-click (a Control-click on a Mac), a finger held still for half a second, or the menu key or Shift+F10 with
+the focus inside it. `onRequested` gets a `ContextRequest` whose `At` is where the pointer asked, in the target's
+own box, or null when the keyboard did. Targets nest, and the innermost one answers alone; a disabled one answers
+nothing, and a text field inside one keeps its own menu. On the web the browser's own menu stays out only where a
+target answers.
+
+`ContextMenu` is the ready-made composition: the `Menu`'s panel, keys and choice, opened where the pointer asked
+or under the child when the keyboard did.
+
+```csharp
+ContextMenu(
+    FileCard(file),
+    [new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    index => Run(file, index))
+```
+
+For another look, compose the blocks it is made of: a `ContextTarget` under an `Anchored` whose `At` is the
+request's point opens any panel there.
+
+Scope: a reader's own "show menu" action is not offered yet, a panel does not flip at the viewport's edge, and
+the menu key in a composite whose focus is its active item (a tree, a grid) reaches the composite's target, not
+the item's.
+
+## TreeView: a tree the keyboard walks
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
+
+A hierarchy an app has, or loads as the person opens it: a workspace's folders, a repository's files.
+Every `TreeNode` has a `Key`, unique in the tree, and a `Label`; it carries its `Children` when the app
+has them, and `IsLeaf` when it never has any. A node whose children are not given is loaded the first
+time it opens, through `loadChildren`.
+
+```csharp
+TreeView(
+    roots: Top.Select(entry => new TreeNode(entry.Path, entry.Name)
+    {
+        Icon = entry.IsDirectory ? LucideIcons.Folder : LucideIcons.File,
+        IsLeaf = !entry.IsDirectory,
+    }).ToList(),
+    selectedKey: _open,
+    onPressed: node => SetState(() => _open = node.Key),
+    loadChildren: async folder => (await ListFolder(folder.Key)).Select(Node).ToList(),
+    label: "Repository",
+    height: SizeValue.Fill)
+```
+
+- **What is whose.** The nodes and the current one (`selectedKey`, the one item read as selected) are
+  the app's. Which nodes are open (started from `expandedKeys`), what was loaded and where the keyboard
+  is are the tree's. A press, or Enter, reports the node through `onPressed`, and a node that may have
+  children opens or closes as well, reported through `onToggled`.
+- **Loading.** While a folder loads, a loading item stands under it; when the load fails, an item says
+  so, and pressing it loads again. What was loaded is kept by the node's key, and children the app gives
+  win over it, which is how an app that reads its tree again after a change shows the change.
+- **The keyboard** is the WAI-ARIA tree pattern, on one Tab stop: Down and Up walk the visible items,
+  Right opens a node and then enters it, Left closes it and then goes to the parent, Home and End,
+  Page Up and Page Down, Enter presses, and typing a label's first letters (within 700 ms of each
+  other) jumps to it. Moving changes nothing of the app's, and a press keeps the keyboard on the tree.
+- **A reader** hears a tree whose items say their level, their place among their siblings, and
+  whether they are open and selected: `role="tree"` and `treeitem`s with `aria-level`,
+  `aria-posinset` and `aria-setsize` on the web, an outline on the Mac, and the same items on the
+  mobile bridges.
+- `revealPath` opens a node's ancestors, loading them as it goes, and puts the keyboard on it: give it
+  the path of the current route. Given a `height`, the tree scrolls and keeps the keyboard's item in
+  view.
+
+The vocabulary under it is there for a composite of your own: a `Navigable` with
+`Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
+`TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
+`Navigable.OnTextSearch` for type-ahead.
+
+Scope (v1): one selected node, and no virtualization.
 
 ## Spreadsheet: the editable grid
 
@@ -619,6 +712,45 @@ component suites drive the grid through the host; the transpiled twin runs the s
 vitest, plus web-surface specs with real DOM events.
 
 ---
+
+## Sortable: lists a pointer puts in order
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Sortable" src="src/eQuantic.UI.Primitives" -->
+
+A `Sortable` is a list whose `SortableItem`s a pointer puts in order along its `axis`, and the lists that
+share a `group` take each other's items, an empty one included: a board's columns. Both nodes mark their
+child and add no box, so the list is laid out as you wrote it.
+
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    group: "board",
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => !drop.Item.StartsWith("locked", StringComparison.Ordinal))
+```
+
+- **The drop is yours.** `onDropped` hands over a `SortDrop`: the item's id, the list it left (`From`), the
+  one it lands in (`To`) and its position there, counted in that list without it, so moving it is "take it
+  out, insert it at `Index`". Nothing is reordered behind your back; the next build shows where it went.
+- **Where it would land** is reported while an item is carried (`onHovered`, `null` once it leaves), so you
+  draw your own line or gap from the theme. `accepts` is asked first, and a place it refuses is neither
+  offered nor dropped on. A list with `nests: true` also takes an item INTO another one (the middle half of
+  its box), which `SortDrop.Into` names.
+- **On the web and on Photon**, a mouse picks an item up past 5 px, so a press that does not travel still presses it, and a
+  finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows the pointer and leans with
+  its speed across (up to 12°, never when the system asks for less motion), the item is dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it back, and the click a
+  drag ends in never reaches the item.
+
+- **The keyboard** sorts the same way, from the item's focus (a box with no focus of its own becomes a Tab
+  stop): Space picks it up, the arrows along the list move it, the cross arrows carry it to the
+  neighbouring list of its group, Space or Enter drops it, and Escape, Tab or a press puts it back. Each step
+  is said through a polite live region in the reader's language ("Picked up Draw the tree, position 1 of 3 in
+  To do."), naming the list by `label`, and after a drop the keyboard follows the item.
+
+Scope: on Photon the steps are not spoken yet, and the keyboard reaches an item through a control of its own (a
+box with none is not a Tab stop there).
 
 ## A corner badge, and the contract `Positioned` is
 

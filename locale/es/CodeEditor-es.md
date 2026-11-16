@@ -54,7 +54,7 @@ vez:
 | `CodeHistory` | Deshacer y rehacer: un paso son las ediciones que hizo un comando, y una tirada de tecleo se fusiona en uno. |
 | `CodeEditorController` | Todo comando de edición, sobre un documento y una selección: el editor menos los píxeles. |
 | `CodeLineCells` | Dónde aterriza una línea en la rejilla: la celda en la que empieza cada elemento de texto, y el ancho de la línea en celdas. |
-| `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar). En Primitives, al lado de `CodeSurface`. |
+| `ICodeSurfaceModel` | Lo que un realizador puede decirle al editor (una tecla, algo de texto, una composición, el puntero, el portapapeles, el foco) y preguntarle (los carets que pintar, y lo que un lector de pantalla oye que contiene, `Reading`). En Primitives, al lado de `CodeSurface`. |
 
 ---
 
@@ -1060,8 +1060,10 @@ como una sola edición; cancelarla deja el documento como estaba. El portapapele
 plataforma: en la web las teclas de copiar se dejan a los eventos propios de copiar, cortar y pegar
 del navegador, que llevan el texto, así que un pegado desde otra aplicación aterriza. Copy y Cut escriben por el propio evento de copiar del
 navegador, que la tecla dispara, en cualquier tecla a la que estén enlazados, como los de VS Code, y un
-corte borra solo lo que llegó al portapapeles. Un Paste enlazado a una tecla en la que el navegador no
-pega no encuentra nada que leer, ya que una página lee el portapapeles solo en un evento de pegar
+corte borra solo lo que llegó al portapapeles. Un Paste en una tecla en la que el navegador pega espera
+su evento de pegar, que trae el texto sin preguntar nada, y un Paste enlazado a cualquier otra tecla lee
+por la Clipboard API (`navigator.clipboard.readText()`), como la versión web de VS Code: el navegador
+puede pedir antes el permiso de la persona, y una lectura rechazada no pega nada
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### La geometría es aritmética

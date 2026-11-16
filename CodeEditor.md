@@ -51,7 +51,7 @@ those numbers. Four rules keep them agreeing, each of them a bug that shipped on
 | `CodeHistory` | Undo/redo: a step is the edits one command made, and a run of typing coalesces into one. |
 | `CodeEditorController` | Every editing command, on a document and a selection: the editor minus the pixels. |
 | `CodeLineCells` | Where one line lands on the grid: the cell each text element begins at, and the line's width in cells. |
-| `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint). In Primitives, beside `CodeSurface`. |
+| `ICodeSurfaceModel` | What a realizer may tell the editor (a key, some text, a composition, the pointer, the clipboard, focus) and ask it (the carets to paint, and what a screen reader hears it hold, `Reading`). In Primitives, beside `CodeSurface`. |
 
 ---
 
@@ -1021,8 +1021,10 @@ built, underlined in the code's own ink, and commits as one edit; cancelling it 
 as it was. The clipboard is the platform's too: on the web the copy keys are left to the browser's
 own copy, cut and paste events, which carry the text, so a paste from another application lands. Copy and Cut write through the browser's own copy event, which
 the key fires, on whatever key they are bound to, as VS Code's do, and a cut deletes only what reached
-the clipboard. A Paste bound to a key the browser does not paste on finds nothing to read, since a page
-reads the clipboard only in a paste event
+the clipboard. A Paste on a key the browser pastes on waits for its paste event, which brings the text
+with no prompt, and a Paste bound to any other key reads through the Clipboard API
+(`navigator.clipboard.readText()`), as VS Code's web build does: the browser may first ask the person's
+permission, and a refused read pastes nothing
 ([#1028](https://github.com/eQuantic/equantic-ui/issues/1028)).
 
 ### Geometry is arithmetic

@@ -478,6 +478,36 @@ Scope: a reader's own "show menu" action is not offered yet, a panel does not fl
 the menu key in a composite whose focus is its active item (a tree, a grid) reaches the composite's target, not
 the item's.
 
+## Listener: the raw pointer over any subtree
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+A `Listener` wraps any node and hears the pointer over it, in its own coordinates: `onPointerDown`,
+`onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (a mouse or a pen with nothing pressed, never a
+finger) and `onPointerScroll` (a wheel or a trackpad). Each gets a `PointerEvent` with the `Position` in the
+listener's box, the `Kind` of device, the `Buttons` held (`PointerButtons`, Flutter's constants), the `Modifiers`,
+which `Pointer` it is, and a scroll's `ScrollDelta`. A press is followed to its up or its cancel wherever it goes,
+so a drag that leaves the box still reports. A listener only listens: a button inside it still presses and a
+scroll view still scrolls.
+
+`behavior` says where it hears, as Flutter's `HitTestBehavior` does. `DeferToChild`, the default, hears only where
+its child draws or answers (a text, an icon, an image, a box with a fill, a border or a shadow, a control, a
+field), so a column's gap is not its own. `Opaque` hears anywhere in its box and hides the listeners behind it.
+`Translucent` hears anywhere in its box and lets the listeners behind it hear too. A gap that resizes a pane is
+an empty box, so it is opaque:
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Scope: Photon reports one pointer, as its shells deliver one, and a secondary click as its down and its up at
+once. A behaviour decides which listeners hear, never who takes a press: an opaque listener hides the listeners
+behind it and not a button.
+
 ## TreeView: a tree the keyboard walks
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

@@ -590,12 +590,39 @@ TreeView(
 
 A request is honoured once per `Version`, as a `ScrollRequest` is: raise the version for each new edit or reload.
 
+### Moving a node
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **By pointer.** Press a node and drag it. Over the middle half of a row it lands inside that node, as its first
+  child; over the rest it lands before or after it. A line at the row's indentation, or a ring on the row it lands
+  inside, says where (`TreeDropColor` in the list family's `ListTheme`, the theme's focus ring by default). Hold it
+  a moment inside a closed folder and the folder opens.
+- **By keyboard.** Space on the tree's node picks it up, the up and down arrows step it through every place
+  (before, inside and after each row), Space or Enter drops it, and Escape puts it back. Each step is said to a
+  reader.
+- **Where it lands.** `onMoved` receives a `TreeMove`: the node, its new parent (null at the top level) and the
+  sibling it lands after (null when it lands first). Moving it in your data is the app's. While the task runs the
+  node is busy, and after it the tree reads both folders again.
+- **What is refused.** The tree never offers a place inside a file, or inside the node itself or one of its
+  descendants. `canMove` refuses more: a place it refuses is neither shown nor dropped on, and the keyboard passes
+  over it.
+
 The vocabulary under it is there for a composite of your own: a `Navigable` with
 `Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
 `TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
 `Navigable.OnTextSearch` for type-ahead. A key typed into a field inside a `Navigable` is the field's, and
 `Navigable.FocusVersion` gives the keyboard back to the composite after such a field closes.
-`TextEntry.SelectOnFocus` selects an entry's text as it takes the keyboard.
+`TextEntry.SelectOnFocus` selects an entry's text as it takes the keyboard. A `Sortable` around a
+`Navigable` takes its keyboard sort from the composite's active item, and in a list that nests the arrows step
+through the places inside its items (`SortPlacement.KeyStep`).
 
 Scope (v1): one selected node, no virtualization, and no check of a name while it is typed.
 

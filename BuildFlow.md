@@ -717,7 +717,7 @@ reads the runtime's own classes and a second copy of them would answer `instance
 - **Simplified Deployment**: Only one file to copy (runtime.js)
 - **No Chunk Management**: no part of the runtime is split into a file of its own that a page would have to find
 - **Reliable Distribution**: every runtime feature a page runs is in the one file it loads, the dev loop in the dev one
-- **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips the bytes the Server embeds (`CompressionLevel.SmallestSize`) and compares them with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. `EQ_UPDATE_RUNTIME_BUDGET=1` writes the record, and the commit that does says what moved it
+- **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips the bytes the Server embeds (`CompressionLevel.SmallestSize`) and compares them with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. A change past either writes its own delta beside the base, `Budgets/served-runtime/<branch>.json`, with `EQ_UPDATE_RUNTIME_BUDGET=1` and `EQ_RUNTIME_BOUGHT` saying what the bytes bought, and a release folds the deltas into the base (`./scripts/fold-runtime-budget.sh`), so two pull requests never rewrite one number
 
 The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules
 share is a chunk named after one of them with a hash (`NotFoundScreen-<hash>.js` in the

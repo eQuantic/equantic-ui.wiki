@@ -181,8 +181,8 @@ export class Divider extends StatelessComponent {
 ### 2.3 O que um build escreve
 
 Os tamanhos não são citados aqui, porque mudam a cada alteração: o tamanho gzip do runtime servido é um
-orçamento que a suíte de testes impõe (`ServedRuntimeBudgetTests`, contra o registro em
-`tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`), e o CI reporta o tamanho de cada módulo
+orçamento que a suíte de testes impõe (`ServedRuntimeBudgetTests`, contra a base em
+`tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json` e o delta de cada mudança ao lado dela), e o CI reporta o tamanho de cada módulo
 de página em todo pull request.
 
 | Ficheiro | O que é |

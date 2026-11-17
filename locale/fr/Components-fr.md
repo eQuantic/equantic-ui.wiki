@@ -626,13 +626,39 @@ TreeView(
 Une demande est honorée une fois par `Version`, comme un `ScrollRequest` : augmentez la version à chaque nouvelle
 édition ou relecture.
 
+### Déplacer un nœud
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **Au pointeur.** Appuyez sur un nœud et faites-le glisser. Sur la moitié centrale d'une ligne il tombe dans ce
+  nœud, comme son premier enfant ; sur le reste il tombe avant ou après lui. Une ligne au retrait de la ligne, ou un
+  anneau sur la ligne où il tombe dedans, dit où (`TreeDropColor` dans le `ListTheme` de la famille des listes,
+  l'anneau de focus du thème par défaut). Tenez-le un instant dans un dossier fermé et le dossier s'ouvre.
+- **Au clavier.** Espace sur le nœud de l'arbre le prend, les flèches haut et bas le font passer par chaque place
+  (avant, dans et après chaque ligne), Espace ou Entrée le lâchent, et Échap le remet en place. Chaque pas est dit à
+  un lecteur.
+- **Où il tombe.** `onMoved` reçoit un `TreeMove` : le nœud, son nouveau parent (null au niveau du haut) et le
+  frère après lequel il tombe (null quand il tombe en premier). Le déplacer dans vos données revient à l'app.
+  Pendant que la tâche tourne le nœud est occupé, et après elle l'arbre relit les deux dossiers.
+- **Ce qui est refusé.** L'arbre n'offre jamais une place dans un fichier, ni dans le nœud lui-même ou l'un de ses
+  descendants. `canMove` refuse davantage : une place qu'il refuse n'est ni montrée ni acceptée, et le clavier la
+  saute.
+
 Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` avec
 `Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
 `Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
 de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe. Une touche tapée
 dans un champ à l'intérieur d'un `Navigable` est celle du champ, et `Navigable.FocusVersion` rend le clavier au
 composite après la fermeture d'un tel champ. `TextEntry.SelectOnFocus` sélectionne le texte d'un champ quand il
-reçoit le clavier.
+reçoit le clavier. Un `Sortable` autour d'un `Navigable` commence le tri au clavier par l'élément actif du composite, et dans une
+liste qui imbrique, les flèches passent par les places à l'intérieur de ses éléments (`SortPlacement.KeyStep`).
 
 Portée (v1) : un seul nœud sélectionné, pas de virtualisation, et pas de vérification d'un nom pendant la frappe.
 

@@ -599,12 +599,39 @@ TreeView(
 Um pedido é atendido uma vez por `Version`, como um `ScrollRequest`: aumente a versão a cada nova edição ou
 recarga.
 
+### Mover um nó
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **Com o ponteiro.** Pressione um nó e arraste. Sobre a metade do meio de uma linha ele cai dentro daquele nó,
+  como o primeiro filho; sobre o resto cai antes ou depois dele. Uma linha no recuo da linha, ou um anel na linha
+  em que ele cai dentro, diz onde (`TreeDropColor` no `ListTheme` da família das listas, o anel de foco do tema por
+  padrão). Segure um instante dentro de uma pasta fechada e a pasta abre.
+- **Com o teclado.** Espaço no nó da árvore o pega, as setas para cima e para baixo o passam por todos os lugares
+  (antes, dentro e depois de cada linha), Espaço ou Enter o soltam, e Escape o devolve. Cada passo é dito a um
+  leitor.
+- **Onde ele cai.** `onMoved` recebe um `TreeMove`: o nó, o novo pai (nulo no nível de cima) e o irmão depois do
+  qual ele cai (nulo quando cai primeiro). Mover nos seus dados é do app. Enquanto a tarefa roda o nó fica ocupado,
+  e depois dela a árvore lê as duas pastas de novo.
+- **O que é recusado.** A árvore nunca oferece um lugar dentro de um arquivo, ou dentro do próprio nó ou de um
+  descendente dele. `canMove` recusa mais: um lugar que ele recusa não é mostrado nem recebe o drop, e o teclado
+  passa por cima dele.
+
 O vocabulário por baixo dela está disponível para um composto seu: um `Navigable` com
 `Role = NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
 `TreePlace` (`Level`, `PositionInSet` e `SizeOfSet`, todos a partir de um, os nomes do próprio .NET), e
 `Navigable.OnTextSearch` para a busca por digitação. Uma tecla digitada num campo dentro de um `Navigable` é do
 campo, e `Navigable.FocusVersion` devolve o teclado ao composto depois que um campo assim fecha.
-`TextEntry.SelectOnFocus` seleciona o texto de um campo quando ele recebe o teclado.
+`TextEntry.SelectOnFocus` seleciona o texto de um campo quando ele recebe o teclado. Um `Sortable` em volta de
+um `Navigable` começa a ordenação pelo teclado no item ativo do composto, e numa lista que aninha as setas passam
+pelos lugares dentro dos itens (`SortPlacement.KeyStep`).
 
 Escopo (v1): um único nó selecionado, sem virtualização, e sem conferir um nome enquanto é digitado.
 

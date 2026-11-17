@@ -627,12 +627,41 @@ TreeView(
 Eine Anfrage wird einmal je `Version` erfüllt, wie ein `ScrollRequest`: erhöhen Sie die Version für jede neue
 Bearbeitung oder jedes neue Lesen.
 
+### Einen Knoten verschieben
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **Mit dem Zeiger.** Drücken Sie einen Knoten und ziehen Sie ihn. Über der mittleren Hälfte einer Zeile landet er
+  in diesem Knoten, als sein erstes Kind; über dem Rest landet er davor oder dahinter. Eine Linie am Einzug der
+  Zeile, oder ein Ring an der Zeile, in der er landet, zeigt wo (`TreeDropColor` im `ListTheme` der Listenfamilie,
+  standardmäßig der Fokusring des Themes). Halten Sie ihn einen Moment in einem geschlossenen Ordner, und der
+  Ordner öffnet sich.
+- **Mit der Tastatur.** Leertaste auf dem Knoten des Baums nimmt ihn auf, die Pfeile nach oben und unten führen ihn
+  durch jeden Platz (vor, in und nach jeder Zeile), Leertaste oder Enter legen ihn ab, und Escape legt ihn zurück.
+  Jeder Schritt wird einem Screenreader angesagt.
+- **Wo er landet.** `onMoved` erhält einen `TreeMove`: den Knoten, seinen neuen Elternknoten (null auf der obersten
+  Ebene) und das Geschwister, nach dem er landet (null, wenn er als erster landet). Ihn in Ihren Daten zu
+  verschieben ist Sache der App. Während die Aufgabe läuft, ist der Knoten beschäftigt, und danach liest der Baum
+  beide Ordner neu.
+- **Was abgelehnt wird.** Der Baum bietet nie einen Platz in einer Datei an, noch im Knoten selbst oder einem seiner
+  Nachkommen. `canMove` lehnt mehr ab: ein Platz, den es ablehnt, wird weder gezeigt noch angenommen, und die
+  Tastatur überspringt ihn.
+
 Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` mit
 `Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
 `TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
 und `Navigable.OnTextSearch` für die Tippsuche. Eine Taste, die in ein Feld innerhalb eines `Navigable` getippt
 wird, gehört dem Feld, und `Navigable.FocusVersion` gibt die Tastatur an das Komposit zurück, wenn ein solches Feld
-schließt. `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt.
+schließt. `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt. Ein `Sortable` um ein
+`Navigable` beginnt das Sortieren per Tastatur beim aktiven Element des Komposits, und in einer verschachtelnden
+Liste durchlaufen die Pfeile auch die Plätze innerhalb seiner Elemente (`SortPlacement.KeyStep`).
 
 Umfang (v1): ein einziger ausgewählter Knoten, keine Virtualisierung, und keine Prüfung eines Namens beim Tippen.
 

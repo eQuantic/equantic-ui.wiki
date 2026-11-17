@@ -616,12 +616,39 @@ TreeView(
 Una petición se atiende una vez por `Version`, como un `ScrollRequest`: sube la versión en cada nueva edición o
 recarga.
 
+### Mover un nodo
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **Con el puntero.** Pulsa un nodo y arrástralo. Sobre la mitad central de una fila cae dentro de ese nodo, como
+  su primer hijo; sobre el resto cae antes o después de él. Una línea en la sangría de la fila, o un anillo en la
+  fila dentro de la que cae, dice dónde (`TreeDropColor` en el `ListTheme` de la familia de las listas, el anillo de
+  foco del tema por defecto). Mantenlo un momento dentro de una carpeta cerrada y la carpeta se abre.
+- **Con el teclado.** Espacio en el nodo del árbol lo toma, las flechas arriba y abajo lo pasan por cada lugar
+  (antes, dentro y después de cada fila), Espacio o Enter lo sueltan, y Escape lo devuelve. Cada paso se le dice a
+  un lector.
+- **Dónde cae.** `onMoved` recibe un `TreeMove`: el nodo, su nuevo padre (nulo en el nivel superior) y el hermano
+  tras el que cae (nulo cuando cae primero). Moverlo en tus datos es cosa de la app. Mientras la tarea corre el nodo
+  está ocupado, y después el árbol lee las dos carpetas de nuevo.
+- **Lo que se rechaza.** El árbol nunca ofrece un lugar dentro de un archivo, ni dentro del propio nodo o de uno de
+  sus descendientes. `canMove` rechaza más: un lugar que rechaza no se muestra ni recibe la suelta, y el teclado lo
+  salta.
+
 El vocabulario que tiene debajo está ahí para un compuesto propio: un `Navigable` con
 `Role = NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
 `TreePlace` (`Level`, `PositionInSet` y `SizeOfSet`, todos desde uno, los nombres del propio .NET), y
 `Navigable.OnTextSearch` para la búsqueda al escribir. Una tecla escrita en un campo dentro de un `Navigable` es
 del campo, y `Navigable.FocusVersion` devuelve el teclado al compuesto cuando ese campo se cierra.
-`TextEntry.SelectOnFocus` selecciona el texto de un campo cuando recibe el teclado.
+`TextEntry.SelectOnFocus` selecciona el texto de un campo cuando recibe el teclado. Un `Sortable` alrededor de
+un `Navigable` empieza la ordenación por teclado en el elemento activo del compuesto, y en una lista que anida las
+flechas pasan por los lugares dentro de sus elementos (`SortPlacement.KeyStep`).
 
 Alcance (v1): un solo nodo seleccionado, sin virtualización, y sin comprobar un nombre mientras se escribe.
 

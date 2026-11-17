@@ -501,6 +501,36 @@ Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece, 
 la ventana, y la tecla de menú en un compuesto cuyo foco es su elemento activo (un árbol, una cuadrícula) llega al
 objetivo del compuesto, no al del elemento.
 
+## Listener: el puntero en bruto sobre cualquier subárbol
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+Un `Listener` envuelve cualquier nodo y oye el puntero sobre él, en sus propias coordenadas: `onPointerDown`,
+`onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (un ratón o un lápiz sin nada pulsado, nunca un
+dedo) y `onPointerScroll` (una rueda o un trackpad). Cada uno recibe un `PointerEvent` con la `Position` en la caja
+del listener, el `Kind` de dispositivo, los `Buttons` pulsados (`PointerButtons`, las constantes de Flutter), los
+`Modifiers`, qué `Pointer` es y el `ScrollDelta` de un desplazamiento. Una pulsación se sigue hasta que se suelta o
+se cancela, vaya a donde vaya, así que un arrastre que sale de la caja se sigue oyendo. Un listener solo escucha:
+un botón dentro de él sigue pulsándose y una vista desplazable sigue desplazándose.
+
+`behavior` dice dónde oye, como el `HitTestBehavior` de Flutter. `DeferToChild`, el valor por defecto, oye solo
+donde su hijo dibuja o responde (un texto, un icono, una imagen, una caja con relleno, borde o sombra, un control,
+un campo), así que el hueco entre los elementos de una columna no es suyo. `Opaque` oye en cualquier punto de su
+caja y oculta los listeners que tiene detrás. `Translucent` oye en cualquier punto de su caja y deja que los
+listeners de detrás también oigan. Un hueco que redimensiona un panel es una caja vacía, así que es opaco:
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Alcance: Photon informa de un puntero, como sus shells entregan uno, y de un clic secundario como su bajada y su
+subida a la vez. Un comportamiento decide qué listeners oyen, nunca quién se queda con una pulsación: un listener
+opaco oculta los listeners de detrás, no un botón.
+
 ## TreeView: un árbol que recorre el teclado
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

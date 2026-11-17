@@ -507,6 +507,38 @@ Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nic
 Fensterrand nicht um, und die Menütaste in einem Verbund, dessen Fokus sein aktives Element ist (ein Baum, ein
 Raster), erreicht das Ziel des Verbunds, nicht das des Elements.
 
+## Listener: der rohe Zeiger über jedem Teilbaum
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+Ein `Listener` umschließt einen beliebigen Knoten und hört den Zeiger über ihm, in seinen eigenen Koordinaten:
+`onPointerDown`, `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (eine Maus oder ein Stift ohne
+gedrückte Taste, nie ein Finger) und `onPointerScroll` (ein Mausrad oder ein Trackpad). Jeder bekommt ein
+`PointerEvent` mit der `Position` in der Box des Listeners, der `Kind` des Geräts, den gedrückten `Buttons`
+(`PointerButtons`, die Konstanten von Flutter), den `Modifiers`, welcher `Pointer` es ist, und dem `ScrollDelta`
+eines Bildlaufs. Ein Druck wird bis zum Loslassen oder Abbrechen verfolgt, wohin er auch geht, sodass ein Ziehen,
+das die Box verlässt, weiter gehört wird. Ein Listener hört nur zu: ein Button darin lässt sich weiter drücken, und
+eine scrollbare Ansicht scrollt weiter.
+
+`behavior` sagt, wo er hört, wie Flutters `HitTestBehavior`. `DeferToChild`, der Standard, hört nur dort, wo sein
+Kind zeichnet oder antwortet (ein Text, ein Icon, ein Bild, eine Box mit Füllung, Rahmen oder Schatten, ein
+Steuerelement, ein Feld), sodass der Abstand zwischen den Elementen einer Spalte nicht seiner ist. `Opaque` hört
+überall in seiner Box und verdeckt die Listener dahinter. `Translucent` hört überall in seiner Box und lässt die
+Listener dahinter ebenfalls hören. Ein Spalt, der ein Panel in der Größe ändert, ist eine leere Box, also ist er
+opak:
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Umfang: Photon meldet einen Zeiger, wie seine Shells einen liefern, und einen Sekundärklick als sein Drücken und
+Loslassen auf einmal. Ein Verhalten entscheidet, welche Listener hören, nie wer einen Druck bekommt: ein opaker
+Listener verdeckt die Listener dahinter, keinen Button.
+
 ## TreeView: ein Baum, den die Tastatur durchläuft
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

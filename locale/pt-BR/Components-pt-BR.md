@@ -487,6 +487,36 @@ Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, um
 janela, e a tecla de menu num composto cujo foco é o item ativo (uma árvore, uma grade) chega ao alvo do composto,
 não ao do item.
 
+## Listener: o ponteiro bruto sobre qualquer subárvore
+
+*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+Um `Listener` envolve qualquer nó e ouve o ponteiro sobre ele, nas coordenadas dele: `onPointerDown`,
+`onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (um mouse ou uma caneta sem nada pressionado,
+nunca um dedo) e `onPointerScroll` (uma roda ou um trackpad). Cada um recebe um `PointerEvent` com a `Position` na
+caixa do listener, o `Kind` do dispositivo, os `Buttons` pressionados (`PointerButtons`, as constantes do Flutter),
+os `Modifiers`, qual `Pointer` ele é, e o `ScrollDelta` de uma rolagem. Uma pressão é seguida até soltar ou ser
+cancelada, aonde quer que vá, então um arraste que sai da caixa continua sendo ouvido. Um listener só escuta: um
+botão dentro dele ainda pressiona e uma área de rolagem ainda rola.
+
+`behavior` diz onde ele ouve, como o `HitTestBehavior` do Flutter. `DeferToChild`, o padrão, ouve só onde o filho
+desenha ou responde (um texto, um ícone, uma imagem, uma caixa com preenchimento, borda ou sombra, um controle, um
+campo), então o espaço entre os itens de uma coluna não é dele. `Opaque` ouve em qualquer ponto da caixa e esconde
+os listeners atrás dele. `Translucent` ouve em qualquer ponto da caixa e deixa os listeners atrás dele ouvirem
+também. Um vão que redimensiona um painel é uma caixa vazia, então ele é opaco:
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Escopo: o Photon reporta um ponteiro, como os shells entregam um, e um clique secundário como a descida e a subida
+de uma vez. Um comportamento decide quais listeners ouvem, nunca quem fica com uma pressão: um listener opaco
+esconde os listeners atrás dele, não um botão.
+
 ## TreeView: uma árvore que o teclado percorre
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

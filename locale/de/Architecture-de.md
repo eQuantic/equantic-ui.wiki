@@ -184,8 +184,8 @@ export class Divider extends StatelessComponent {
 ### 2.3 Was ein Build schreibt
 
 Größen werden hier nicht genannt, weil sie sich mit jeder Änderung bewegen: Die gzip-Größe der
-ausgelieferten Runtime ist ein Budget, das die Suite erzwingt (`ServedRuntimeBudgetTests`, gegen den
-Eintrag in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`), und die CI berichtet die
+ausgelieferten Runtime ist ein Budget, das die Suite erzwingt (`ServedRuntimeBudgetTests`, gegen die
+Basis in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json` und das Delta jeder Änderung daneben), und die CI berichtet die
 Größe jedes Seitenmoduls bei jedem Pull Request.
 
 | Datei | Was sie ist |

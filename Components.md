@@ -474,9 +474,10 @@ ContextMenu(
 For another look, compose the blocks it is made of: a `ContextTarget` under an `Anchored` whose `At` is the
 request's point opens any panel there.
 
-Scope: a reader's own "show menu" action is not offered yet, a panel does not flip at the viewport's edge, and
-the menu key in a composite whose focus is its active item (a tree, a grid) reaches the composite's target, not
-the item's.
+In a composite that keeps the focus on its one stop and names its active item (a tree, a grid), the menu key and
+Shift+F10 reach the target around that item: a `ContextTarget` per row gives every row of a tree its own menu.
+
+Scope: a reader's own "show menu" action is not offered yet, and a panel does not flip at the viewport's edge.
 
 ## Listener: the raw pointer over any subtree
 
@@ -550,12 +551,53 @@ TreeView(
   the path of the current route. Given a `height`, the tree scrolls and keeps the keyboard's item in
   view.
 
+### Editing in place, a menu per node, and a row of your own
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Rename** with F2 on the keyboard's node, or by giving `edit` a `TreeEditRequest(version, key)` (a menu's
+  "Rename"). A field stands where the label was, its text selected. Enter, or leaving the field, hands the name
+  (without the spaces around it) to `onRenamed`. Escape, an empty name or the same name cancel. Enter and Escape
+  give the keyboard back to the tree.
+- **Create** with a request whose `Creates` is true: the node opens, loading if it must, and a field stands first
+  under it, with the request's `Icon`. The name goes to `onCreated`.
+- **The app's task.** Both callbacks return a task. While it runs, the node is busy. When it ends, the tree reads
+  the changed folder again through `loadChildren`, so the change shows by itself. A task that fails leaves the tree
+  as it was, and the app says why.
+- **A menu per node.** `menuBuilder` gives a node's items when its menu opens: a right-click, a finger's hold, or
+  the menu key or Shift+F10 on the keyboard's node. The choice arrives at `onMenuSelect` with the node and the
+  item's index. What it does is the app's. After a change of its own (a deletion), give `reload` a
+  `TreeReloadRequest(version, keys)` and the tree reads those folders again.
+- **Busy.** A node in `busyKeys` is dimmed and takes no press, no menu and no edit. The keyboard still walks over
+  it.
+- **A row of your own.** `rowBuilder` builds what a row shows after its chevron, from a `TreeRowState` (the node,
+  its level, whether it is open, selected and busy). The tree keeps the row itself: its indentation, chevron,
+  fill, focus ring and what a reader hears. `style` takes the list family's `ListTheme`, laid over the theme's:
+  `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`, `TreeRowShape` and `TreeIconColor`, with the family's
+  `QuietFill`, `ChevronColor` and `TitleColor`.
+
+A request is honoured once per `Version`, as a `ScrollRequest` is: raise the version for each new edit or reload.
+
 The vocabulary under it is there for a composite of your own: a `Navigable` with
 `Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
 `TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
-`Navigable.OnTextSearch` for type-ahead.
+`Navigable.OnTextSearch` for type-ahead. A key typed into a field inside a `Navigable` is the field's, and
+`Navigable.FocusVersion` gives the keyboard back to the composite after such a field closes.
+`TextEntry.SelectOnFocus` selects an entry's text as it takes the keyboard.
 
-Scope (v1): one selected node, and no virtualization.
+Scope (v1): one selected node, no virtualization, and no check of a name while it is typed.
 
 ## Spreadsheet: the editable grid
 

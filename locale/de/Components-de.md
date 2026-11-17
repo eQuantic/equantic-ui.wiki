@@ -503,9 +503,12 @@ ContextMenu(
 Für ein anderes Aussehen setzen Sie die Bausteine zusammen, aus denen es besteht: ein `ContextTarget` unter einem
 `Anchored`, dessen `At` der Punkt der Anfrage ist, öffnet dort jedes Panel.
 
-Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten, ein Panel klappt am
-Fensterrand nicht um, und die Menütaste in einem Verbund, dessen Fokus sein aktives Element ist (ein Baum, ein
-Raster), erreicht das Ziel des Verbunds, nicht das des Elements.
+In einem Komposit, das den Fokus auf seinem einen Halt hält und sein aktives Element benennt (ein Baum, ein Raster),
+erreichen die Menütaste und Umschalt+F10 das Ziel um dieses Element: ein `ContextTarget` je Zeile gibt jeder Zeile
+eines Baums ihr eigenes Menü.
+
+Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten, und ein Panel klappt am
+Fensterrand nicht um.
 
 ## Listener: der rohe Zeiger über jedem Teilbaum
 
@@ -583,12 +586,55 @@ TreeView(
   Geben Sie ihm den Pfad der aktuellen Route. Mit einer `height` scrollt der Baum und hält das Element
   der Tastatur im Blick.
 
+### Bearbeiten an Ort und Stelle, ein Menü je Knoten, und eine eigene Zeile
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Umbenennen** mit F2 auf dem Knoten der Tastatur, oder indem `edit` einen `TreeEditRequest(version, key)`
+  bekommt (das „Umbenennen“ eines Menüs). Ein Feld steht, wo die Beschriftung war, sein Text markiert. Enter, oder
+  das Feld zu verlassen, übergibt den Namen (ohne die Leerzeichen drumherum) an `onRenamed`. Escape, ein leerer Name
+  oder derselbe Name brechen ab. Enter und Escape geben die Tastatur an den Baum zurück.
+- **Anlegen** mit einer Anfrage, deren `Creates` wahr ist: der Knoten öffnet sich, lädt, wenn er muss, und ein Feld
+  steht als erstes darunter, mit dem `Icon` der Anfrage. Der Name geht an `onCreated`.
+- **Die Aufgabe der App.** Beide Callbacks geben eine Aufgabe zurück. Solange sie läuft, ist der Knoten beschäftigt.
+  Wenn sie endet, liest der Baum den geänderten Ordner über `loadChildren` neu, und die Änderung erscheint von
+  selbst. Eine Aufgabe, die scheitert, lässt den Baum, wie er war, und die App sagt, warum.
+- **Ein Menü je Knoten.** `menuBuilder` gibt die Einträge eines Knotens, wenn sein Menü aufgeht: ein Sekundärklick,
+  ein ruhig gehaltener Finger, oder die Menütaste oder Umschalt+F10 auf dem Knoten der Tastatur. Die Wahl kommt bei
+  `onMenuSelect` an, mit dem Knoten und dem Index des Eintrags. Was sie tut, gehört der App. Nach einer eigenen
+  Änderung (einem Löschen) bekommt `reload` einen `TreeReloadRequest(version, keys)`, und der Baum liest diese
+  Ordner neu.
+- **Beschäftigt.** Ein Knoten in `busyKeys` ist abgeblendet und nimmt keinen Druck, kein Menü und keine Bearbeitung
+  an. Die Tastatur läuft weiter über ihn.
+- **Eine eigene Zeile.** `rowBuilder` baut, was eine Zeile nach ihrem Pfeil zeigt, aus einem `TreeRowState` (der
+  Knoten, seine Ebene, ob er offen, ausgewählt und beschäftigt ist). Der Baum behält die Zeile selbst: ihren Einzug,
+  ihren Pfeil, ihre Füllung, ihren Fokusring und was ein Screenreader hört. `style` nimmt das `ListTheme` der
+  Listenfamilie, über das des Themes gelegt: `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`,
+  `TreeRowShape` und `TreeIconColor`, mit dem `QuietFill`, dem `ChevronColor` und dem `TitleColor` der Familie.
+
+Eine Anfrage wird einmal je `Version` erfüllt, wie ein `ScrollRequest`: erhöhen Sie die Version für jede neue
+Bearbeitung oder jedes neue Lesen.
+
 Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` mit
 `Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
 `TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
-und `Navigable.OnTextSearch` für die Tippsuche.
+und `Navigable.OnTextSearch` für die Tippsuche. Eine Taste, die in ein Feld innerhalb eines `Navigable` getippt
+wird, gehört dem Feld, und `Navigable.FocusVersion` gibt die Tastatur an das Komposit zurück, wenn ein solches Feld
+schließt. `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt.
 
-Umfang (v1): ein einziger ausgewählter Knoten, und keine Virtualisierung.
+Umfang (v1): ein einziger ausgewählter Knoten, keine Virtualisierung, und keine Prüfung eines Namens beim Tippen.
 
 ## Spreadsheet: das editierbare Gitter
 

@@ -503,9 +503,12 @@ ContextMenu(
 Pour un autre aspect, composez les blocs dont il est fait : un `ContextTarget` sous un `Anchored` dont `At` est le
 point de la demande ouvre n'importe quel panneau à cet endroit.
 
-Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, un panneau ne se retourne
-pas au bord de la fenêtre, et la touche de menu dans un composé dont le focus est l'élément actif (un arbre, une
-grille) atteint la cible du composé, pas celle de l'élément.
+Dans un composite qui garde le focus sur son unique arrêt et nomme son élément actif (un arbre, une grille), la
+touche de menu et Maj+F10 atteignent la cible autour de cet élément : un `ContextTarget` par ligne donne à chaque
+ligne d'un arbre son propre menu.
+
+Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, et un panneau ne se retourne
+pas au bord de la fenêtre.
 
 ## Listener : le pointeur brut sur n'importe quel sous-arbre
 
@@ -583,12 +586,55 @@ TreeView(
 - `revealPath` ouvre les ancêtres d'un nœud, en les chargeant en chemin, et y place le clavier : donnez-lui
   le chemin de la route courante. Avec une `height`, l'arbre défile et garde en vue l'élément du clavier.
 
+### Édition sur place, un menu par nœud, et une ligne à vous
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Renommer** avec F2 sur le nœud du clavier, ou en donnant à `edit` un `TreeEditRequest(version, key)` (le
+  « Renommer » d'un menu). Un champ se tient là où était le libellé, son texte sélectionné. Entrée, ou quitter le
+  champ, remet le nom (sans les espaces autour) à `onRenamed`. Échap, un nom vide ou le même nom annulent. Entrée et
+  Échap rendent le clavier à l'arbre.
+- **Créer** avec une demande dont `Creates` est vrai : le nœud s'ouvre, en chargeant s'il le faut, et un champ se
+  tient en premier sous lui, avec l'`Icon` de la demande. Le nom va à `onCreated`.
+- **La tâche de l'app.** Les deux callbacks renvoient une tâche. Pendant qu'elle tourne, le nœud est occupé. Quand
+  elle se termine, l'arbre relit le dossier modifié par `loadChildren`, et le changement apparaît de lui-même. Une
+  tâche qui échoue laisse l'arbre tel qu'il était, et l'app dit pourquoi.
+- **Un menu par nœud.** `menuBuilder` donne les éléments d'un nœud quand son menu s'ouvre : un clic secondaire, un
+  doigt immobile, ou la touche de menu ou Maj+F10 sur le nœud du clavier. Le choix arrive à `onMenuSelect` avec le
+  nœud et l'indice de l'élément. Ce qu'il fait appartient à l'app. Après un changement fait par elle (une
+  suppression), donnez à `reload` un `TreeReloadRequest(version, keys)` et l'arbre relit ces dossiers.
+- **Occupé.** Un nœud dans `busyKeys` est estompé et ne prend ni appui, ni menu, ni édition. Le clavier passe
+  toujours sur lui.
+- **Une ligne à vous.** `rowBuilder` construit ce qu'une ligne montre après son chevron, à partir d'un
+  `TreeRowState` (le nœud, son niveau, s'il est ouvert, sélectionné et occupé). L'arbre garde la ligne : son retrait,
+  son chevron, son fond, son anneau de focus et ce qu'entend un lecteur. `style` prend le `ListTheme` de la famille
+  des listes, posé sur celui du thème : `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`, `TreeRowShape` et
+  `TreeIconColor`, avec le `QuietFill`, le `ChevronColor` et le `TitleColor` de la famille.
+
+Une demande est honorée une fois par `Version`, comme un `ScrollRequest` : augmentez la version à chaque nouvelle
+édition ou relecture.
+
 Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` avec
 `Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
 `Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
-de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe.
+de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe. Une touche tapée
+dans un champ à l'intérieur d'un `Navigable` est celle du champ, et `Navigable.FocusVersion` rend le clavier au
+composite après la fermeture d'un tel champ. `TextEntry.SelectOnFocus` sélectionne le texte d'un champ quand il
+reçoit le clavier.
 
-Portée (v1) : un seul nœud sélectionné, et pas de virtualisation.
+Portée (v1) : un seul nœud sélectionné, pas de virtualisation, et pas de vérification d'un nom pendant la frappe.
 
 ## Spreadsheet : la grille éditable
 

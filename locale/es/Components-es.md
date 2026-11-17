@@ -497,9 +497,12 @@ ContextMenu(
 Para otro aspecto, componga los bloques de los que está hecho: un `ContextTarget` bajo un `Anchored` cuyo `At` es
 el punto de la petición abre cualquier panel allí.
 
-Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece, un panel no se voltea en el borde de
-la ventana, y la tecla de menú en un compuesto cuyo foco es su elemento activo (un árbol, una cuadrícula) llega al
-objetivo del compuesto, no al del elemento.
+En un compuesto que mantiene el foco en su única parada y nombra su elemento activo (un árbol, una cuadrícula), la
+tecla de menú y Shift+F10 llegan al objetivo que rodea ese elemento: un `ContextTarget` por fila da a cada fila de un
+árbol su propio menú.
+
+Alcance: la acción "mostrar menú" de un lector de pantalla aún no se ofrece, y un panel no se voltea en el borde de
+la ventana.
 
 ## Listener: el puntero en bruto sobre cualquier subárbol
 
@@ -573,12 +576,54 @@ TreeView(
 - `revealPath` abre los ancestros de un nodo, cargándolos por el camino, y pone el teclado en él: pásale
   la ruta actual. Con una `height`, el árbol se desplaza y mantiene a la vista el elemento del teclado.
 
+### Edición en el sitio, un menú por nodo, y una fila propia
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Renombrar** con F2 en el nodo del teclado, o dando a `edit` un `TreeEditRequest(version, key)` (el "Renombrar"
+  de un menú). Un campo queda donde estaba la etiqueta, con el texto seleccionado. Enter, o salir del campo, entrega
+  el nombre (sin los espacios alrededor) a `onRenamed`. Escape, un nombre vacío o el mismo nombre cancelan. Enter y
+  Escape devuelven el teclado al árbol.
+- **Crear** con una petición cuyo `Creates` es verdadero: el nodo se abre, cargando si hace falta, y un campo queda
+  el primero debajo de él, con el `Icon` de la petición. El nombre va a `onCreated`.
+- **La tarea de la app.** Los dos callbacks devuelven una tarea. Mientras corre, el nodo está ocupado. Cuando
+  termina, el árbol vuelve a leer la carpeta cambiada mediante `loadChildren`, y el cambio aparece solo. Una tarea
+  que falla deja el árbol como estaba, y la app dice por qué.
+- **Un menú por nodo.** `menuBuilder` da los elementos de un nodo cuando su menú se abre: un clic secundario, un
+  dedo quieto, o la tecla de menú o Shift+F10 en el nodo del teclado. La elección llega a `onMenuSelect` con el nodo
+  y el índice del elemento. Lo que hace es de la app. Tras un cambio propio (un borrado), da a `reload` un
+  `TreeReloadRequest(version, keys)` y el árbol vuelve a leer esas carpetas.
+- **Ocupado.** Un nodo en `busyKeys` queda atenuado y no acepta pulsación, menú ni edición. El teclado sigue
+  pasando por él.
+- **Una fila propia.** `rowBuilder` construye lo que una fila muestra tras su flecha, a partir de un
+  `TreeRowState` (el nodo, su nivel, si está abierto, seleccionado y ocupado). El árbol conserva la fila: su
+  sangría, su flecha, su fondo, su anillo de foco y lo que oye un lector. `style` recibe el `ListTheme` de la
+  familia de las listas, puesto sobre el del tema: `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`,
+  `TreeRowShape` y `TreeIconColor`, con el `QuietFill`, el `ChevronColor` y el `TitleColor` de la familia.
+
+Una petición se atiende una vez por `Version`, como un `ScrollRequest`: sube la versión en cada nueva edición o
+recarga.
+
 El vocabulario que tiene debajo está ahí para un compuesto propio: un `Navigable` con
 `Role = NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
 `TreePlace` (`Level`, `PositionInSet` y `SizeOfSet`, todos desde uno, los nombres del propio .NET), y
-`Navigable.OnTextSearch` para la búsqueda al escribir.
+`Navigable.OnTextSearch` para la búsqueda al escribir. Una tecla escrita en un campo dentro de un `Navigable` es
+del campo, y `Navigable.FocusVersion` devuelve el teclado al compuesto cuando ese campo se cierra.
+`TextEntry.SelectOnFocus` selecciona el texto de un campo cuando recibe el teclado.
 
-Alcance (v1): un solo nodo seleccionado, y sin virtualización.
+Alcance (v1): un solo nodo seleccionado, sin virtualización, y sin comprobar un nombre mientras se escribe.
 
 ## Spreadsheet: la cuadrícula editable
 

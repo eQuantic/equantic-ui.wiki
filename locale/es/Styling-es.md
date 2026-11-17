@@ -226,6 +226,33 @@ escribe ninguno y lo hereda, como ya hacía un icono.
 ancho, así que una banda puede empezar fuera del botón que cruza en el hover. Se suma a la traslación en
 unidades.
 
+### El aspecto que hereda el contenido
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` es un `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): lo que un `Text` y un `Icon`
+dentro de una caja toman cuando no nombran nada propio, junto a `Foreground`, el `DefaultTextStyle` y el `IconTheme`
+de Flutter. Dos `ContentStyle` se combinan miembro a miembro (`ContentStyle.Merge(under, over)`), así que una caja que
+declara solo `MaxLines` conserva el `Role` de la caja que la rodea.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+Decide la caja más cercana que declara un miembro, y sin ninguna el texto es `BodyL`, sin límite de líneas,
+alineado al inicio, y el icono mide 24 dp, así que un árbol existente se dibuja como antes. Un texto que nombra su
+propio `Role` conserva entero el tipo de ese papel. Por eso `Text.Role`, `Text.MaxLines`, `Text.Align` e `Icon.Size`
+son opcionales.
+
+Un `string` se convierte implícitamente en un nodo, un `Text` sin nombrar nada, así que `Column(children: ["Title"])`
+funciona y un componente que recibe su contenido como nodo sigue leyendo `Button("Save")`, con el aspecto de la caja en que está.
+
 ### Una cabecera por debajo de la que el contenido se desplaza
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->

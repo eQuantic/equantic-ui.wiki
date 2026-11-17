@@ -257,6 +257,22 @@ antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`Com
 `PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,
 context)`.
 
+### `Text` e `Icon` nomeiam o visual de forma opcional, e uma `string` é um nó
+
+```csharp
+text.Under(content)        // o visual em vigor, um membro só do servidor; era text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // era icon.Size
+EffectiveTypeStyle.Resolve(...)   // recebe o visual em vigor
+```
+
+`Text.Role` agora é `TypeRole?`, `Text.MaxLines` é `int?`, `Text.Align` é `TextAlignment?` e `Icon.Size` é `float?`:
+nulo significa que o nó não nomeia nada e toma o `BoxStyle.Content` da caixa mais próxima, senão `BodyL`, sem
+limite, início e 24. A assinatura antiga do construtor de `Text` foi substituída. Quem lê a árvore (um realizer, um
+teste) e lia a propriedade agora lê `text.Under(content)` ou `icon.SizeUnder(content)`, e `EffectiveTypeStyle.Resolve`
+recebe o visual em vigor. O alvo Email recusa um limite de linhas que uma caixa declara, como recusa o que um texto
+declara. Nada a mudar no código-fonte de uma árvore que só monta nós: ela se desenha como antes
+([O visual que o conteúdo herda](Styling-pt-BR#o-visual-que-o-conteúdo-herda)).
+
 ---
 
 ## Para 0.2.0-preview.68

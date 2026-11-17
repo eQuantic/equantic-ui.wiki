@@ -219,6 +219,33 @@ nenhuma e a herda, como um ícone já fazia.
 largura, então uma faixa pode começar fora do botão que atravessa no hover. Soma com a translação em
 unidades.
 
+### O visual que o conteúdo herda
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` é um `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): o que um `Text` e um `Icon`
+dentro de uma caixa tomam quando não nomeiam nada, ao lado de `Foreground`, o `DefaultTextStyle` e o `IconTheme` do
+Flutter. Dois `ContentStyle` se combinam membro a membro (`ContentStyle.Merge(under, over)`), então uma caixa que
+declara só `MaxLines` mantém o `Role` da caixa ao redor.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+A caixa mais próxima que declara um membro decide por ele, e sem nenhuma o texto é `BodyL`, sem limite de linhas,
+alinhado ao início, e o ícone tem 24 dp, então uma árvore existente se desenha como antes. Um texto que nomeia o
+próprio `Role` mantém o tipo desse papel inteiro. Por isso `Text.Role`, `Text.MaxLines`, `Text.Align` e `Icon.Size`
+são opcionais.
+
+Uma `string` converte implicitamente em um nó, um `Text` sem nomear nada, então `Column(children: ["Title"])`
+funciona e um componente que recebe o conteúdo como nó continua lendo `Button("Save")`, com o visual da caixa em que está.
+
 ### Um cabeçalho sob o qual o conteúdo rola
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->

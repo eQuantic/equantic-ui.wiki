@@ -228,6 +228,33 @@ Sur le web un texte sans couleur n'en écrit aucune et en hérite, comme une ic�
 cette largeur, donc une bande peut commencer hors du bouton qu'elle traverse au survol. Elle s'ajoute à la
 translation en unités.
 
+### L'aspect dont hérite le contenu
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` est un `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`) : ce que prennent un `Text` et
+une `Icon` dans une boîte quand ils n'en nomment aucun, à côté de `Foreground`, le `DefaultTextStyle` et l'`IconTheme`
+de Flutter. Deux `ContentStyle` se fusionnent membre par membre (`ContentStyle.Merge(under, over)`), donc une boîte
+qui ne déclare que `MaxLines` garde le `Role` de la boîte autour.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+La boîte la plus proche qui déclare un membre décide, et sans aucune le texte est `BodyL`, sans limite de lignes,
+aligné au début, et l'icône fait 24 dp, donc un arbre existant se dessine comme avant. Un texte qui nomme son propre
+`Role` garde entier le type de ce rôle. C'est pourquoi `Text.Role`, `Text.MaxLines`, `Text.Align` et `Icon.Size`
+sont optionnels.
+
+Un `string` se convertit implicitement en nœud, un `Text` sans rien nommer, donc `Column(children: ["Title"])`
+fonctionne et un composant qui prend son contenu comme nœud lit toujours `Button("Save")`, avec l'aspect de la boîte où il se trouve.
+
 ### Un en-tête sous lequel le contenu défile
 
 *Depuis **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->

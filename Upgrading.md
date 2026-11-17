@@ -249,6 +249,22 @@ when it has none. `ComponentBoundary` is an instance now, one per tree, and its 
 contained from its tester's `Boundary` (`ComponentTester`, `PhotonTester`).
 `component.BuildContained(context)` becomes `boundary.BuildContained(component, context)`.
 
+### `Text` and `Icon` name their look optionally, and a `string` is a node
+
+```csharp
+text.Under(content)        // the look in effect, a server-only member; was text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // was icon.Size
+EffectiveTypeStyle.Resolve(...)   // takes the look in effect
+```
+
+`Text.Role` is now `TypeRole?`, `Text.MaxLines` is `int?`, `Text.Align` is `TextAlignment?` and `Icon.Size` is
+`float?`: null means the node names none and takes the nearest box's `BoxStyle.Content`, else `BodyL`, no limit,
+start and 24. The `Text` constructor's old signature is replaced. A reader of the tree (a realizer, a test) that read
+the property now reads `text.Under(content)` or `icon.SizeUnder(content)`, and `EffectiveTypeStyle.Resolve` takes
+the look in effect. The Email target refuses a line limit a box states, as it refuses one a text states. Nothing
+to change in source for a tree that only builds nodes: it draws as before ([A look the content
+inherits](Styling#the-look-the-content-inherits)).
+
 ---
 
 ## To 0.2.0-preview.68

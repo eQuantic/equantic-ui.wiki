@@ -211,6 +211,32 @@ writes none and inherits it, as an icon already did.
 `FractionalTranslation`: `-1.3` is 130% of its width to the left, whatever that width is, so a band can
 start outside the button it crosses on hover. It adds to the translation in units.
 
+### The look the content inherits
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` is a `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): what a `Text` and an `Icon`
+inside a box take when they name none of their own, beside `Foreground`, Flutter's `DefaultTextStyle` and `IconTheme`.
+Two `ContentStyle` values merge member by member (`ContentStyle.Merge(under, over)`), so a box that states only
+`MaxLines` keeps the `Role` of the box around it.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+The nearest box that states a member decides it, and with none a text is `BodyL`, has no line limit, aligns to the
+start, and an icon is 24 dp, so an existing tree draws as before. A text that names its own `Role` keeps that
+role's type whole. `Text.Role`, `Text.MaxLines`, `Text.Align` and `Icon.Size` are optional for this reason.
+
+A `string` converts implicitly to a node, a `Text` naming nothing, so `Column(children: ["Title"])` works and a
+component that takes its content as a node still reads `Button("Save")`, taking the look of the box it sits in.
+
 ### A header the content scrolls under
 
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->

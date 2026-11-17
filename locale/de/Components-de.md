@@ -908,11 +908,33 @@ Sortable(
 - **Die Tastatur** sortiert ebenso, vom Fokus des Elements aus (eine Box ohne eigenen Fokus wird zum
   Tab-Stopp): Leertaste hebt es an, die Pfeile entlang der Liste bewegen es, die Querpfeile tragen es in die
   benachbarte Liste seiner Gruppe, Leertaste oder Enter legen es ab, und Escape, Tab oder ein Druck legen es
-  zurück. Jeder Schritt wird in einer höflichen Live-Region in der Sprache des Lesers gesagt, die Liste mit
-  `label` benannt, und nach dem Ablegen folgt die Tastatur dem Element.
+  zurück. Jeder Schritt wird in einer höflichen Live-Region gesagt, die Liste mit `label` benannt, im Web und
+  auf Photon, und nach dem Ablegen folgt die Tastatur dem Element.
+- **Die Worte gehören der Liste.** Was ein Leser hört, sind die `announcements` der Liste: die des SDK in der
+  Sprache des Lesers, es sei denn, Sie geben Ihre eigenen. Der Text jedes Schritts hat nummerierte Lücken, `{0}`
+  den Namen des Elements, dann `{1}` seine Position, `{2}` die Anzahl und `{3}` den Namen der Liste, oder `{1}`
+  das Element, in das es fällt, und ein Text darf jede davon auslassen. Ein Tragen spricht in den Worten der
+  Liste, aus der das Element genommen wurde.
 
-Umfang: Auf Photon werden die Schritte noch nicht gesagt, und die Tastatur erreicht ein Element über ein eigenes
-Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
+Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp).
 
 ## Ein Abzeichen in der Ecke, und der Kontrakt, der `Positioned` ist
 

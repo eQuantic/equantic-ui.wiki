@@ -862,11 +862,32 @@ Sortable(
 - **O teclado** ordena do mesmo jeito, a partir do foco do item (uma caixa sem foco próprio vira uma parada
   de Tab): Espaço pega o item, as setas ao longo da lista o movem, as setas transversais o levam à lista
   vizinha do grupo, Espaço ou Enter o soltam, e Escape, Tab ou um toque o devolvem. Cada passo é dito numa
-  região viva educada, no idioma do leitor ("Draw the tree pego, posição 1 de 3 em To do."), nomeando a lista
-  por `label`, e depois de soltar o teclado acompanha o item.
+  região viva educada ("Draw the tree pego, posição 1 de 3 em To do."), nomeando a lista por `label`, no web e
+  no Photon, e depois de soltar o teclado acompanha o item.
+- **As palavras são da lista.** O que um leitor ouve são os `announcements` da lista: os do SDK, no idioma do
+  leitor, a menos que você passe os seus. O texto de cada passo tem lacunas numeradas, `{0}` o nome do item,
+  depois `{1}` a posição, `{2}` a contagem e `{3}` o nome da lista, ou `{1}` o item dentro do qual ele cai, e um
+  texto pode deixar qualquer uma de fora. Um transporte fala nas palavras da lista de onde o item foi pego.
 
-Escopo: no Photon os passos ainda não são ditos, e o teclado chega a um item por um controle dele (uma caixa
-sem nenhum não é parada de Tab lá).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Escopo: no Photon um item focado ainda não descreve as teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), e o teclado chega a
+um item por um controle dele (uma caixa sem nenhum não é parada de Tab lá).
 
 ## Um selo de canto, e o contrato que o `Positioned` é
 

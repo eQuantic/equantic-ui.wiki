@@ -914,7 +914,8 @@ Sortable(
   Sprache des Lesers, es sei denn, Sie geben Ihre eigenen. Der Text jedes Schritts hat nummerierte Lücken, `{0}`
   den Namen des Elements, dann `{1}` seine Position, `{2}` die Anzahl und `{3}` den Namen der Liste, oder `{1}`
   das Element, in das es fällt, und ein Text darf jede davon auslassen. Ein Tragen spricht in den Worten der
-  Liste, aus der das Element genommen wurde.
+  Liste, aus der das Element genommen wurde. Ein Element wird darin bei seinem `label` genannt, wenn es eines hat,
+  und sonst bei dem, was es enthält: eine Überschrift mit einer Schaltfläche „Sort by Amount“ ist `label: "Amount"`.
 
 ```csharp
 Sortable(
@@ -934,7 +935,44 @@ Sortable(
 ```
 
 Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
-Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp).
+Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable: Spalten, die eine Person ordnet und bemisst
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+Eine `DataTable` lässt eine Person ihre Spalten in die gewünschte Reihenfolge bringen und einer Spalte die gewünschte
+Breite geben, und sagt es Ihnen, so wie sie Ihnen sagt, welche Überschrift zum Sortieren gedrückt wurde. Sie behalten
+beides, und der nächste Build zeichnet es.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **Die Reihenfolge ist eine Liste von Positionen** in `Columns`, in der Reihenfolge, in der sie gezeichnet werden;
+  null zeichnet sie wie deklariert. Die Zellen einer Zeile bleiben in der deklarierten Reihenfolge und folgen ihrer
+  Spalte, und `SortColumn`, `OnSort` und `OnColumnResized` benennen eine Spalte weiter nach ihrer deklarierten
+  Position. Eine Reihenfolge, die eine Spalte auslässt oder eine doppelt nennt, zeichnet trotzdem jede Spalte einmal.
+- **Eine Spalte verschieben.** Solange `OnColumnsReordered` gesetzt ist, wird eine Überschrift mit einem Zeiger an
+  eine andere Stelle gezogen oder mit der Tastatur verschoben: Leertaste nimmt sie auf, die Pfeile bewegen sie,
+  Leertaste legt sie ab, und jeder Schritt wird einem Screenreader gesagt. Eine Linie zeigt, wo sie landet, in der
+  `TableTheme.ColumnDropColor` des Themes. Eine Überschrift, die sortiert, sortiert weiter bei einem Klick ohne
+  Bewegung und bei Enter. Die Tabelle übergibt Ihnen die ganze neue Reihenfolge.
+- **Eine Spalte in der Breite ändern.** Solange `OnColumnResized` gesetzt ist, hat jede Spalte, deren Spur eine
+  Breite ist (`GridTrack.Fixed`), einen Griff am Rand ihrer Überschrift: Ziehen Sie ihn und die Breite folgt dem
+  Zeiger, oder fokussieren Sie ihn und die Pfeile ändern sie in Schritten von 16 dp. Eine Spalte bleibt zwischen
+  ihrer `MinWidth` (64 dp) und ihrer `MaxWidth` (1024 dp). Eine Spalte, deren Breite das Layout bestimmt (`Flex`,
+  `Auto`), hat keinen Griff und nimmt, was die anderen lassen. Ein Screenreader hört den Griff als Trenner mit seiner
+  Breite, im Web und auf Photon.
+
+Umfang: Auf Photon wird eine Überschrift, die nicht sortiert, nur mit einem Zeiger verschoben, da sie kein eigenes
+Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## Ein Abzeichen in der Ecke, und der Kontrakt, der `Positioned` ist
 

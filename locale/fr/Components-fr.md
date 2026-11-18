@@ -344,6 +344,31 @@ dessiné plutôt que depuis le parcours de sémantique : ce parcours répond à 
 que la technologie d'assistance est curieuse, ce qui peut être jamais, une fois ou trois fois dans la
 même frame, et une annonce accrochée à lui se répéterait un nombre de fois que personne n'a choisi.
 
+### Un sous-arbre s'entend comme un seul, ou pas du tout
+
+*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+
+Une ligne qui dessine un interrupteur à côté de son libellé fait deux arrêts pour un lecteur d'écran : une ligne
+de texte et un interrupteur sans nom. Et les initiales qu'un avatar dessine sont lues avant le nom que la ligne
+dit déjà. Deux enveloppes disent ce que le lecteur doit entendre, et aucune ne dessine quoi que ce soit ni
+n'ajoute de géométrie.
+
+`MergeSemantics` fait de son sous-arbre UN arrêt, nommé par tout ce qu'il dit dans l'ordre de lecture. Quand un
+contrôle s'y trouve, l'arrêt est le premier contrôle, avec son rôle, sa valeur et son état, et presser l'arrêt
+le presse. Sans contrôle, l'arrêt est un groupe nommé de la même façon. Un second contrôle reste un arrêt à part
+entière. `ExcludeSemantics` retire son sous-arbre de ce que le lecteur entend, sur le web et sur chaque pont
+natif, et `excluding: false` le désactive sans changer l'arbre.
+
+```csharp
+MergeSemantics(Row(children: [Text("Wi-Fi"), Switch(_on, Toggle)]));   // one switch, named "Wi-Fi"
+Row(children: [ExcludeSemantics(Avatar("JD")), Text("Jane Doe")]);      // the initials are not read
+```
+
+N'enveloppez aucun contrôle dans `ExcludeSemantics` : comme celui de Flutter, il cache tout ce qu'il contient,
+donc un contrôle à l'intérieur reçoit toujours l'appui et le Tab sans qu'aucun lecteur puisse dire qu'il est là.
+Sur le web, l'arrêt fusionné se nomme par les parties qu'il cache avec `aria-labelledby`, donc le navigateur
+calcule le nom, et il change quand le texte change.
+
 ### Une navigation dit OÙ VOUS ÊTES
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

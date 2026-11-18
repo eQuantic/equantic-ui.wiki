@@ -339,6 +339,30 @@ recorrido de semántica: ese recorrido responde a un puente de plataforma cuando
 apoyo tiene curiosidad, lo que puede ser nunca, una vez o tres veces en el mismo frame, y un anuncio
 colgado de él se repetiría un número de veces que nadie eligió.
 
+### Un subárbol se oye como uno solo, o no se oye
+
+*Desde la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+
+Una fila que dibuja un interruptor junto a su etiqueta son dos paradas para un lector de pantalla: una línea de
+texto y un interruptor sin nombre. Y las iniciales que dibuja un avatar se leen antes del nombre que la fila ya
+dice. Dos envoltorios dicen lo que el lector debe oír, y ninguno dibuja nada ni añade geometría.
+
+`MergeSemantics` hace de su subárbol UNA parada, nombrada por todo lo que dice en orden de lectura. Cuando hay un
+control dentro, la parada es el primer control, con su rol, su valor y su estado, y pulsar la parada lo pulsa.
+Sin control, la parada es un grupo nombrado de la misma forma. Un segundo control sigue siendo una parada propia.
+`ExcludeSemantics` saca su subárbol de lo que el lector oye, en la web y en cada puente nativo, y
+`excluding: false` lo desactiva sin cambiar el árbol.
+
+```csharp
+MergeSemantics(Row(children: [Text("Wi-Fi"), Switch(_on, Toggle)]));   // one switch, named "Wi-Fi"
+Row(children: [ExcludeSemantics(Avatar("JD")), Text("Jane Doe")]);      // the initials are not read
+```
+
+No envuelvas un control en `ExcludeSemantics`: como el de Flutter, oculta todo lo que contiene, así que un
+control dentro sigue recibiendo la pulsación y el Tab sin que ningún lector pueda decir que está ahí. En la web,
+la parada fusionada se nombra por las partes que oculta con `aria-labelledby`, así que el navegador calcula el
+nombre y cambia cuando cambia el texto.
+
 ### Una navegación dice DÓNDE ESTÁS
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

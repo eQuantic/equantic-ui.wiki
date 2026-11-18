@@ -344,6 +344,31 @@ immer assistive Technik neugierig ist, was nie, einmal oder dreimal im selben Fr
 eine Ankündigung, die daran hängt, würde sich eine Anzahl von Malen wiederholen, die niemand gewählt
 hat.
 
+### Ein Teilbaum wird als einer gehört, oder gar nicht
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+
+Eine Zeile, die einen Schalter neben seine Beschriftung zeichnet, ist für einen Screenreader zwei Stopps: eine
+Textzeile und ein Schalter ohne Namen. Und die Initialen, die ein Avatar zeichnet, werden vor dem Namen gelesen,
+den die Zeile schon sagt. Zwei Hüllen sagen, was ein Leser hören soll, und keine zeichnet etwas oder fügt
+Geometrie hinzu.
+
+`MergeSemantics` macht seinen Teilbaum zu EINEM Stopp, benannt durch alles, was er in Lesereihenfolge sagt.
+Steht ein Bedienelement darin, ist der Stopp das erste Bedienelement, mit seiner Rolle, seinem Wert und seinem
+Zustand, und den Stopp zu drücken drückt es. Ohne Bedienelement ist der Stopp eine Gruppe, gleich benannt. Ein
+zweites Bedienelement bleibt ein eigener Stopp. `ExcludeSemantics` nimmt seinen Teilbaum aus dem, was ein Leser
+hört, im Web und auf jeder nativen Brücke, und `excluding: false` schaltet das ab, ohne den Baum zu ändern.
+
+```csharp
+MergeSemantics(Row(children: [Text("Wi-Fi"), Switch(_on, Toggle)]));   // one switch, named "Wi-Fi"
+Row(children: [ExcludeSemantics(Avatar("JD")), Text("Jane Doe")]);      // the initials are not read
+```
+
+Hülle kein Bedienelement in `ExcludeSemantics`: wie das von Flutter verbirgt es alles, was es enthält, also
+nimmt ein Bedienelement darin weiter Druck und Tab an, während kein Leser sagen kann, dass es da ist. Im Web
+benennt sich der zusammengeführte Stopp mit `aria-labelledby` nach den Teilen, die er verbirgt, also berechnet
+der Browser den Namen, und er ändert sich, wenn sich der Text ändert.
+
 ### Eine Navigation sagt, WO SIE SIND
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

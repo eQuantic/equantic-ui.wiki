@@ -101,7 +101,9 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
   le `NumberFormatInfo` et le `DateTimeFormatInfo` propres à la culture de format, écrits depuis .NET
   sur chaque page, que l'application ait ou non une chaîne à traduire : le navigateur écrit chaque
   nombre et chaque date, et nomme chaque mois d'un calendrier, à partir de cela
-  (*Depuis 0.2.0-preview.61*).
+  (*Depuis 0.2.0-preview.61*). Il porte le calendrier dans lequel se comptent les nombres d'une date,
+  mesuré sur celui de .NET, donc th-TH écrit et lit les années bouddhistes thaïes, fa-IR celles du
+  calendrier persan et ar-SA celles de l'Umm al-Qura comme .NET (*Depuis 0.2.0-preview.69*).
 - **`string.Format` sur un accesseur est validé au build.** EQ2100 rejette les arguments qui ne sont
   pas des chaînes, les spécificateurs de format et les écarts d'arité face au resx neutre, le
   sous-ensemble M0 du D7 du plan.

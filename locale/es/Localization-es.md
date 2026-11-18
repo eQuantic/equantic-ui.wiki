@@ -100,7 +100,9 @@ Las piezas, reflejando la forma del puente de tema punto por punto:
   `format` son el `NumberFormatInfo` y el `DateTimeFormatInfo` propios de la cultura de formato,
   escritos desde .NET en cada página, tenga o no la aplicación una cadena que traducir: el navegador
   escribe cada número y cada fecha, y nombra cada mes de un calendario, a partir de ello
-  (*Desde 0.2.0-preview.61*).
+  (*Desde 0.2.0-preview.61*). Lleva el calendario en que se cuentan los números de una fecha, medido
+  del propio .NET, así que th-TH escribe y lee los años budistas tailandeses, fa-IR los del calendario
+  persa y ar-SA los del Um al-Qura como lo hace .NET (*Desde 0.2.0-preview.69*).
 - **`string.Format` sobre un accesor se valida en el build.** EQ2100 rechaza argumentos que no son
   cadenas, especificadores de formato y desvíos de aridad contra el resx neutro, el subconjunto M0
   del D7 del plan.

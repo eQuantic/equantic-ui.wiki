@@ -914,8 +914,8 @@ Sortable(
   Sprache des Lesers, es sei denn, Sie geben Ihre eigenen. Der Text jedes Schritts hat nummerierte Lücken, `{0}`
   den Namen des Elements, dann `{1}` seine Position, `{2}` die Anzahl und `{3}` den Namen der Liste, oder `{1}`
   das Element, in das es fällt, und ein Text darf jede davon auslassen. Ein Tragen spricht in den Worten der
-  Liste, aus der das Element genommen wurde. Ein Element wird darin bei seinem `label` genannt, wenn es eines hat,
-  und sonst bei dem, was es enthält: eine Überschrift mit einer Schaltfläche „Sort by Amount“ ist `label: "Amount"`.
+  Liste, aus der das Element genommen wurde. Ein Element wird darin bei seinem `name` genannt, wenn es eines hat,
+  und sonst bei dem, was es enthält: eine Überschrift mit einer Schaltfläche „Sort by Amount“ ist `name: "Amount"`.
 
 ```csharp
 Sortable(

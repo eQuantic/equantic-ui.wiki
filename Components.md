@@ -851,8 +851,8 @@ Sortable(
   language, unless you pass your own. Each step's text has numbered holes, `{0}` the item's name, then `{1}` its
   position, `{2}` the count and `{3}` the list's name, or `{1}` the item it lands inside, and a text may leave any
   of them out. A carry speaks in the words of the list the item was picked up from. An item is named in them by
-  its `label` when it has one, and by what it holds otherwise: a heading that holds a "Sort by Amount" press is
-  `label: "Amount"`.
+  its `name` when it has one, and by what it holds otherwise: a heading that holds a "Sort by Amount" press is
+  `name: "Amount"`.
 
 ```csharp
 Sortable(

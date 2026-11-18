@@ -868,8 +868,8 @@ Sortable(
   leitor, a menos que você passe os seus. O texto de cada passo tem lacunas numeradas, `{0}` o nome do item,
   depois `{1}` a posição, `{2}` a contagem e `{3}` o nome da lista, ou `{1}` o item dentro do qual ele cai, e um
   texto pode deixar qualquer uma de fora. Um transporte fala nas palavras da lista de onde o item foi pego. Um item
-  é nomeado nelas pelo seu `label` quando tem um, e pelo que contém caso contrário: um título que contém um botão
-  "Sort by Amount" é `label: "Amount"`.
+  é nomeado nelas pelo seu `name` quando tem um, e pelo que contém caso contrário: um título que contém um botão
+  "Sort by Amount" é `name: "Amount"`.
 
 ```csharp
 Sortable(

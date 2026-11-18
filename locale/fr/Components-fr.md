@@ -910,8 +910,8 @@ Sortable(
   SDK, dans la langue du lecteur, sauf si vous passez les vôtres. Le texte de chaque étape a des trous numérotés,
   `{0}` le nom de l'élément, puis `{1}` sa position, `{2}` le nombre et `{3}` le nom de la liste, ou `{1}`
   l'élément dans lequel il tombe, et un texte peut omettre n'importe lequel. Un transport parle avec les mots de
-  la liste d'où l'élément a été pris. Un élément y est nommé par son `label` quand il en a un, et sinon par ce
-  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `label: "Amount"`.
+  la liste d'où l'élément a été pris. Un élément y est nommé par son `name` quand il en a un, et sinon par ce
+  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `name: "Amount"`.
 
 ```csharp
 Sortable(

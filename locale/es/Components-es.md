@@ -896,8 +896,8 @@ Sortable(
   idioma del lector, a menos que pases los tuyos. El texto de cada paso tiene huecos numerados, `{0}` el nombre
   del elemento, luego `{1}` su posición, `{2}` la cuenta y `{3}` el nombre de la lista, o `{1}` el elemento dentro
   del cual cae, y un texto puede dejar fuera cualquiera. Un traslado habla con las palabras de la lista de la que
-  se tomó el elemento. Un elemento se nombra en ellas por su `label` cuando tiene uno, y por lo que contiene si no:
-  un encabezado que contiene un botón "Sort by Amount" es `label: "Amount"`.
+  se tomó el elemento. Un elemento se nombra en ellas por su `name` cuando tiene uno, y por lo que contiene si no:
+  un encabezado que contiene un botón "Sort by Amount" es `name: "Amount"`.
 
 ```csharp
 Sortable(

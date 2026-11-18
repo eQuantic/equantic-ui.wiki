@@ -503,9 +503,44 @@ ContextMenu(
 Pour un autre aspect, composez les blocs dont il est fait : un `ContextTarget` sous un `Anchored` dont `At` est le
 point de la demande ouvre n'importe quel panneau à cet endroit.
 
-Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, un panneau ne se retourne
-pas au bord de la fenêtre, et la touche de menu dans un composé dont le focus est l'élément actif (un arbre, une
-grille) atteint la cible du composé, pas celle de l'élément.
+Dans un composite qui garde le focus sur son unique arrêt et nomme son élément actif (un arbre, une grille), la
+touche de menu et Maj+F10 atteignent la cible autour de cet élément : un `ContextTarget` par ligne donne à chaque
+ligne d'un arbre son propre menu.
+
+Portée : l'action « afficher le menu » d'un lecteur d'écran n'est pas encore offerte, et un panneau ne se retourne
+pas au bord de la fenêtre.
+
+## Listener : le pointeur brut sur n'importe quel sous-arbre
+
+*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+Un `Listener` enveloppe n'importe quel nœud et entend le pointeur au-dessus de lui, dans ses propres coordonnées :
+`onPointerDown`, `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (une souris ou un stylet sans
+rien d'enfoncé, jamais un doigt) et `onPointerScroll` (une molette ou un pavé tactile). Chacun reçoit un
+`PointerEvent` avec la `Position` dans la boîte du listener, le `Kind` d'appareil, les `Buttons` enfoncés
+(`PointerButtons`, les constantes de Flutter), les `Modifiers`, quel `Pointer` il est, et le `ScrollDelta` d'un
+défilement. Un appui est suivi jusqu'à son relâchement ou son annulation, où qu'il aille, si bien qu'un glisser qui
+sort de la boîte est encore entendu. Un listener ne fait qu'écouter : un bouton à l'intérieur s'enfonce toujours et
+une vue défilante défile toujours.
+
+`behavior` dit où il entend, comme le `HitTestBehavior` de Flutter. `DeferToChild`, la valeur par défaut, n'entend
+que là où son enfant dessine ou répond (un texte, une icône, une image, une boîte avec un remplissage, une bordure
+ou une ombre, un contrôle, un champ), si bien que l'espace entre les éléments d'une colonne n'est pas le sien.
+`Opaque` entend partout dans sa boîte et cache les listeners derrière lui. `Translucent` entend partout dans sa
+boîte et laisse aussi entendre les listeners derrière lui. Un interstice qui redimensionne un panneau est une boîte
+vide, il est donc opaque :
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Portée : Photon rapporte un seul pointeur, comme ses shells en livrent un, et un clic secondaire comme sa descente
+et sa remontée d'un coup. Un comportement décide quels listeners entendent, jamais qui prend un appui : un listener
+opaque cache les listeners derrière lui, pas un bouton.
 
 ## TreeView : un arbre que parcourt le clavier
 
@@ -551,12 +586,81 @@ TreeView(
 - `revealPath` ouvre les ancêtres d'un nœud, en les chargeant en chemin, et y place le clavier : donnez-lui
   le chemin de la route courante. Avec une `height`, l'arbre défile et garde en vue l'élément du clavier.
 
+### Édition sur place, un menu par nœud, et une ligne à vous
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Renommer** avec F2 sur le nœud du clavier, ou en donnant à `edit` un `TreeEditRequest(version, key)` (le
+  « Renommer » d'un menu). Un champ se tient là où était le libellé, son texte sélectionné. Entrée, ou quitter le
+  champ, remet le nom (sans les espaces autour) à `onRenamed`. Échap, un nom vide ou le même nom annulent. Entrée et
+  Échap rendent le clavier à l'arbre.
+- **Créer** avec une demande dont `Creates` est vrai : le nœud s'ouvre, en chargeant s'il le faut, et un champ se
+  tient en premier sous lui, avec l'`Icon` de la demande. Le nom va à `onCreated`.
+- **La tâche de l'app.** Les deux callbacks renvoient une tâche. Pendant qu'elle tourne, le nœud est occupé. Quand
+  elle se termine, l'arbre relit le dossier modifié par `loadChildren`, et le changement apparaît de lui-même. Une
+  tâche qui échoue laisse l'arbre tel qu'il était, et l'app dit pourquoi.
+- **Un menu par nœud.** `menuBuilder` donne les éléments d'un nœud quand son menu s'ouvre : un clic secondaire, un
+  doigt immobile, ou la touche de menu ou Maj+F10 sur le nœud du clavier. Le choix arrive à `onMenuSelect` avec le
+  nœud et l'indice de l'élément. Ce qu'il fait appartient à l'app. Après un changement fait par elle (une
+  suppression), donnez à `reload` un `TreeReloadRequest(version, keys)` et l'arbre relit ces dossiers.
+- **Occupé.** Un nœud dans `busyKeys` est estompé et ne prend ni appui, ni menu, ni édition. Le clavier passe
+  toujours sur lui.
+- **Une ligne à vous.** `rowBuilder` construit ce qu'une ligne montre après son chevron, à partir d'un
+  `TreeRowState` (le nœud, son niveau, s'il est ouvert, sélectionné et occupé). L'arbre garde la ligne : son retrait,
+  son chevron, son fond, son anneau de focus et ce qu'entend un lecteur. `style` prend le `ListTheme` de la famille
+  des listes, posé sur celui du thème : `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`, `TreeRowShape` et
+  `TreeIconColor`, avec le `QuietFill`, le `ChevronColor` et le `TitleColor` de la famille.
+
+Une demande est honorée une fois par `Version`, comme un `ScrollRequest` : augmentez la version à chaque nouvelle
+édition ou relecture.
+
+### Déplacer un nœud
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **Au pointeur.** Appuyez sur un nœud et faites-le glisser. Sur la moitié centrale d'une ligne il tombe dans ce
+  nœud, comme son premier enfant ; sur le reste il tombe avant ou après lui. Une ligne au retrait de la ligne, ou un
+  anneau sur la ligne où il tombe dedans, dit où (`TreeDropColor` dans le `ListTheme` de la famille des listes,
+  l'anneau de focus du thème par défaut). Tenez-le un instant dans un dossier fermé et le dossier s'ouvre.
+- **Au clavier.** Espace sur le nœud de l'arbre le prend, les flèches haut et bas le font passer par chaque place
+  (avant, dans et après chaque ligne), Espace ou Entrée le lâchent, et Échap le remet en place. Chaque pas est dit à
+  un lecteur.
+- **Où il tombe.** `onMoved` reçoit un `TreeMove` : le nœud, son nouveau parent (null au niveau du haut) et le
+  frère après lequel il tombe (null quand il tombe en premier). Le déplacer dans vos données revient à l'app.
+  Pendant que la tâche tourne le nœud est occupé, et après elle l'arbre relit les deux dossiers.
+- **Ce qui est refusé.** L'arbre n'offre jamais une place dans un fichier, ni dans le nœud lui-même ou l'un de ses
+  descendants. `canMove` refuse davantage : une place qu'il refuse n'est ni montrée ni acceptée, et le clavier la
+  saute.
+
 Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` avec
 `Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
 `Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
-de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe.
+de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe. Une touche tapée
+dans un champ à l'intérieur d'un `Navigable` est celle du champ, et `Navigable.FocusVersion` rend le clavier au
+composite après la fermeture d'un tel champ. `TextEntry.SelectOnFocus` sélectionne le texte d'un champ quand il
+reçoit le clavier. Un `Sortable` autour d'un `Navigable` commence le tri au clavier par l'élément actif du composite, et dans une
+liste qui imbrique, les flèches passent par les places à l'intérieur de ses éléments (`SortPlacement.KeyStep`).
 
-Portée (v1) : un seul nœud sélectionné, et pas de virtualisation.
+Portée (v1) : un seul nœud sélectionné, pas de virtualisation, et pas de vérification d'un nom pendant la frappe.
 
 ## Spreadsheet : la grille éditable
 
@@ -800,11 +904,71 @@ Sortable(
 - **Le clavier** trie de la même façon, depuis le focus de l'élément (une boîte sans focus propre devient un
   arrêt de Tab) : Espace le prend, les flèches le long de la liste le déplacent, les flèches transversales le
   portent à la liste voisine du groupe, Espace ou Entrée le déposent, et Échap, Tab ou un appui le remettent en
-  place. Chaque étape est dite dans une région vivante polie, dans la langue du lecteur, en nommant la liste
-  par `label`, et après le dépôt le clavier suit l'élément.
+  place. Chaque étape est dite dans une région vivante polie, en nommant la liste par `label`, sur le web et sur
+  Photon, et après le dépôt le clavier suit l'élément.
+- **Les mots sont ceux de la liste.** Ce qu'entend un lecteur, ce sont les `announcements` de la liste : ceux du
+  SDK, dans la langue du lecteur, sauf si vous passez les vôtres. Le texte de chaque étape a des trous numérotés,
+  `{0}` le nom de l'élément, puis `{1}` sa position, `{2}` le nombre et `{3}` le nom de la liste, ou `{1}`
+  l'élément dans lequel il tombe, et un texte peut omettre n'importe lequel. Un transport parle avec les mots de
+  la liste d'où l'élément a été pris. Un élément y est nommé par son `name` quand il en a un, et sinon par ce
+  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `name: "Amount"`.
 
-Portée : sur Photon les étapes ne sont pas encore dites, et le clavier atteint un élément par un contrôle à lui
-(une boîte qui n'en a pas n'y est pas un arrêt de Tab).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
+clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable : des colonnes qu'une personne ordonne et dimensionne
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+Un `DataTable` laisse une personne mettre ses colonnes dans l'ordre qu'elle veut et donner à une colonne la largeur
+qu'elle veut, et vous le dit, comme il vous dit quel en-tête a été pressé pour trier. Vous gardez les deux, et le
+build suivant les dessine.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **L'ordre est une liste de positions** dans `Columns`, dans l'ordre où elles sont dessinées ; nul, il les dessine
+  comme elles ont été déclarées. Les cellules d'une ligne restent dans l'ordre déclaré et suivent leur colonne, et
+  `SortColumn`, `OnSort` et `OnColumnResized` continuent de nommer une colonne par sa position déclarée. Un ordre qui
+  oublie une colonne, ou en nomme une deux fois, dessine quand même chaque colonne une fois.
+- **Déplacer une colonne.** Tant que `OnColumnsReordered` est défini, un en-tête se glisse avec un pointeur vers une
+  autre place, ou se déplace au clavier : Espace le prend, les flèches le déplacent, Espace le dépose, et chaque
+  étape est dite à un lecteur d'écran. Une ligne montre où il tombe, dans la `TableTheme.ColumnDropColor` du thème.
+  Un en-tête qui trie trie toujours sur un clic qui ne se déplace pas et sur Entrée. Le tableau vous remet le nouvel
+  ordre en entier.
+- **Redimensionner une colonne.** Tant que `OnColumnResized` est défini, chaque colonne dont la piste est une largeur
+  (`GridTrack.Fixed`) a une poignée au bord de son en-tête : faites-la glisser et la largeur suit le pointeur, ou
+  donnez-lui le focus et les flèches la changent par pas de 16 dp. Une colonne reste entre sa `MinWidth` (64 dp) et
+  sa `MaxWidth` (1024 dp). Une colonne dont le layout décide la largeur (`Flex`, `Auto`) n'a pas de poignée et prend
+  ce que les autres laissent. Un lecteur d'écran entend la poignée comme un séparateur avec sa largeur, sur le web et
+  sur Photon.
+
+Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un pointeur, faute de contrôle à lui
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 

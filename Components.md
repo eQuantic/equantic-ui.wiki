@@ -474,9 +474,40 @@ ContextMenu(
 For another look, compose the blocks it is made of: a `ContextTarget` under an `Anchored` whose `At` is the
 request's point opens any panel there.
 
-Scope: a reader's own "show menu" action is not offered yet, a panel does not flip at the viewport's edge, and
-the menu key in a composite whose focus is its active item (a tree, a grid) reaches the composite's target, not
-the item's.
+In a composite that keeps the focus on its one stop and names its active item (a tree, a grid), the menu key and
+Shift+F10 reach the target around that item: a `ContextTarget` per row gives every row of a tree its own menu.
+
+Scope: a reader's own "show menu" action is not offered yet, and a panel does not flip at the viewport's edge.
+
+## Listener: the raw pointer over any subtree
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+A `Listener` wraps any node and hears the pointer over it, in its own coordinates: `onPointerDown`,
+`onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (a mouse or a pen with nothing pressed, never a
+finger) and `onPointerScroll` (a wheel or a trackpad). Each gets a `PointerEvent` with the `Position` in the
+listener's box, the `Kind` of device, the `Buttons` held (`PointerButtons`, Flutter's constants), the `Modifiers`,
+which `Pointer` it is, and a scroll's `ScrollDelta`. A press is followed to its up or its cancel wherever it goes,
+so a drag that leaves the box still reports. A listener only listens: a button inside it still presses and a
+scroll view still scrolls.
+
+`behavior` says where it hears, as Flutter's `HitTestBehavior` does. `DeferToChild`, the default, hears only where
+its child draws or answers (a text, an icon, an image, a box with a fill, a border or a shadow, a control, a
+field), so a column's gap is not its own. `Opaque` hears anywhere in its box and hides the listeners behind it.
+`Translucent` hears anywhere in its box and lets the listeners behind it hear too. A gap that resizes a pane is
+an empty box, so it is opaque:
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Scope: Photon reports one pointer, as its shells deliver one, and a secondary click as its down and its up at
+once. A behaviour decides which listeners hear, never who takes a press: an opaque listener hides the listeners
+behind it and not a button.
 
 ## TreeView: a tree the keyboard walks
 
@@ -520,12 +551,80 @@ TreeView(
   the path of the current route. Given a `height`, the tree scrolls and keeps the keyboard's item in
   view.
 
+### Editing in place, a menu per node, and a row of your own
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Rename** with F2 on the keyboard's node, or by giving `edit` a `TreeEditRequest(version, key)` (a menu's
+  "Rename"). A field stands where the label was, its text selected. Enter, or leaving the field, hands the name
+  (without the spaces around it) to `onRenamed`. Escape, an empty name or the same name cancel. Enter and Escape
+  give the keyboard back to the tree.
+- **Create** with a request whose `Creates` is true: the node opens, loading if it must, and a field stands first
+  under it, with the request's `Icon`. The name goes to `onCreated`.
+- **The app's task.** Both callbacks return a task. While it runs, the node is busy. When it ends, the tree reads
+  the changed folder again through `loadChildren`, so the change shows by itself. A task that fails leaves the tree
+  as it was, and the app says why.
+- **A menu per node.** `menuBuilder` gives a node's items when its menu opens: a right-click, a finger's hold, or
+  the menu key or Shift+F10 on the keyboard's node. The choice arrives at `onMenuSelect` with the node and the
+  item's index. What it does is the app's. After a change of its own (a deletion), give `reload` a
+  `TreeReloadRequest(version, keys)` and the tree reads those folders again.
+- **Busy.** A node in `busyKeys` is dimmed and takes no press, no menu and no edit. The keyboard still walks over
+  it.
+- **A row of your own.** `rowBuilder` builds what a row shows after its chevron, from a `TreeRowState` (the node,
+  its level, whether it is open, selected and busy). The tree keeps the row itself: its indentation, chevron,
+  fill, focus ring and what a reader hears. `style` takes the list family's `ListTheme`, laid over the theme's:
+  `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`, `TreeRowShape` and `TreeIconColor`, with the family's
+  `QuietFill`, `ChevronColor` and `TitleColor`.
+
+A request is honoured once per `Version`, as a `ScrollRequest` is: raise the version for each new edit or reload.
+
+### Moving a node
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **By pointer.** Press a node and drag it. Over the middle half of a row it lands inside that node, as its first
+  child; over the rest it lands before or after it. A line at the row's indentation, or a ring on the row it lands
+  inside, says where (`TreeDropColor` in the list family's `ListTheme`, the theme's focus ring by default). Hold it
+  a moment inside a closed folder and the folder opens.
+- **By keyboard.** Space on the tree's node picks it up, the up and down arrows step it through every place
+  (before, inside and after each row), Space or Enter drops it, and Escape puts it back. Each step is said to a
+  reader.
+- **Where it lands.** `onMoved` receives a `TreeMove`: the node, its new parent (null at the top level) and the
+  sibling it lands after (null when it lands first). Moving it in your data is the app's. While the task runs the
+  node is busy, and after it the tree reads both folders again.
+- **What is refused.** The tree never offers a place inside a file, or inside the node itself or one of its
+  descendants. `canMove` refuses more: a place it refuses is neither shown nor dropped on, and the keyboard passes
+  over it.
+
 The vocabulary under it is there for a composite of your own: a `Navigable` with
 `Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
 `TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
-`Navigable.OnTextSearch` for type-ahead.
+`Navigable.OnTextSearch` for type-ahead. A key typed into a field inside a `Navigable` is the field's, and
+`Navigable.FocusVersion` gives the keyboard back to the composite after such a field closes.
+`TextEntry.SelectOnFocus` selects an entry's text as it takes the keyboard. A `Sortable` around a
+`Navigable` takes its keyboard sort from the composite's active item, and in a list that nests the arrows step
+through the places inside its items (`SortPlacement.KeyStep`).
 
-Scope (v1): one selected node, and no virtualization.
+Scope (v1): one selected node, no virtualization, and no check of a name while it is typed.
 
 ## Spreadsheet: the editable grid
 
@@ -746,11 +845,68 @@ Sortable(
 - **The keyboard** sorts the same way, from the item's focus (a box with no focus of its own becomes a Tab
   stop): Space picks it up, the arrows along the list move it, the cross arrows carry it to the
   neighbouring list of its group, Space or Enter drops it, and Escape, Tab or a press puts it back. Each step
-  is said through a polite live region in the reader's language ("Picked up Draw the tree, position 1 of 3 in
-  To do."), naming the list by `label`, and after a drop the keyboard follows the item.
+  is said through a polite live region ("Picked up Draw the tree, position 1 of 3 in To do."), naming the list
+  by `label`, on the web and on Photon, and after a drop the keyboard follows the item.
+- **The words are the list's.** What a reader hears is the list's `announcements`: the SDK's, in the reader's
+  language, unless you pass your own. Each step's text has numbered holes, `{0}` the item's name, then `{1}` its
+  position, `{2}` the count and `{3}` the list's name, or `{1}` the item it lands inside, and a text may leave any
+  of them out. A carry speaks in the words of the list the item was picked up from. An item is named in them by
+  its `name` when it has one, and by what it holds otherwise: a heading that holds a "Sort by Amount" press is
+  `name: "Amount"`.
 
-Scope: on Photon the steps are not spoken yet, and the keyboard reaches an item through a control of its own (a
-box with none is not a Tab stop there).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
+and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable: columns a person orders and sizes
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+A `DataTable` lets a person put its columns in the order they want and give a column the width they want, and
+tells you, as it tells you which heading was pressed to sort. You keep both, and the next build draws them.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **The order is a list of positions** into `Columns`, in the order they are drawn; null draws them as declared.
+  A row's cells stay in the declared order and follow their column, and `SortColumn`, `OnSort` and
+  `OnColumnResized` keep naming a column by its declared position. An order that leaves a column out, or names
+  one twice, still draws every column once.
+- **Moving a column.** While `OnColumnsReordered` is set, a heading is dragged by a pointer to another place, or
+  moved with the keyboard: Space picks it up, the arrows move it, Space drops it, each step said to a reader. A
+  line shows where it lands, in the theme's `TableTheme.ColumnDropColor`. A heading that sorts still sorts on a
+  click that does not travel and on Enter. The table hands you the whole new order.
+- **Resizing a column.** While `OnColumnResized` is set, every column whose track is a width (`GridTrack.Fixed`)
+  has a handle at its heading's edge: drag it and the width follows the pointer, or focus it and the arrows step
+  it by 16 dp. A column keeps between its `MinWidth` (64 dp) and `MaxWidth` (1024 dp). A column whose width the
+  layout decides (`Flex`, `Auto`) has no handle and takes what the others leave. A reader hears the handle as a
+  separator with its width, on the web and on Photon.
+
+Scope: on Photon a heading that does not sort is moved by a pointer only, since it has no control of its own
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## A corner badge, and the contract `Positioned` is
 

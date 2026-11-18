@@ -503,9 +503,44 @@ ContextMenu(
 Für ein anderes Aussehen setzen Sie die Bausteine zusammen, aus denen es besteht: ein `ContextTarget` unter einem
 `Anchored`, dessen `At` der Punkt der Anfrage ist, öffnet dort jedes Panel.
 
-Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten, ein Panel klappt am
-Fensterrand nicht um, und die Menütaste in einem Verbund, dessen Fokus sein aktives Element ist (ein Baum, ein
-Raster), erreicht das Ziel des Verbunds, nicht das des Elements.
+In einem Komposit, das den Fokus auf seinem einen Halt hält und sein aktives Element benennt (ein Baum, ein Raster),
+erreichen die Menütaste und Umschalt+F10 das Ziel um dieses Element: ein `ContextTarget` je Zeile gibt jeder Zeile
+eines Baums ihr eigenes Menü.
+
+Umfang: die eigene „Menü anzeigen“-Aktion eines Screenreaders wird noch nicht angeboten, und ein Panel klappt am
+Fensterrand nicht um.
+
+## Listener: der rohe Zeiger über jedem Teilbaum
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+Ein `Listener` umschließt einen beliebigen Knoten und hört den Zeiger über ihm, in seinen eigenen Koordinaten:
+`onPointerDown`, `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (eine Maus oder ein Stift ohne
+gedrückte Taste, nie ein Finger) und `onPointerScroll` (ein Mausrad oder ein Trackpad). Jeder bekommt ein
+`PointerEvent` mit der `Position` in der Box des Listeners, der `Kind` des Geräts, den gedrückten `Buttons`
+(`PointerButtons`, die Konstanten von Flutter), den `Modifiers`, welcher `Pointer` es ist, und dem `ScrollDelta`
+eines Bildlaufs. Ein Druck wird bis zum Loslassen oder Abbrechen verfolgt, wohin er auch geht, sodass ein Ziehen,
+das die Box verlässt, weiter gehört wird. Ein Listener hört nur zu: ein Button darin lässt sich weiter drücken, und
+eine scrollbare Ansicht scrollt weiter.
+
+`behavior` sagt, wo er hört, wie Flutters `HitTestBehavior`. `DeferToChild`, der Standard, hört nur dort, wo sein
+Kind zeichnet oder antwortet (ein Text, ein Icon, ein Bild, eine Box mit Füllung, Rahmen oder Schatten, ein
+Steuerelement, ein Feld), sodass der Abstand zwischen den Elementen einer Spalte nicht seiner ist. `Opaque` hört
+überall in seiner Box und verdeckt die Listener dahinter. `Translucent` hört überall in seiner Box und lässt die
+Listener dahinter ebenfalls hören. Ein Spalt, der ein Panel in der Größe ändert, ist eine leere Box, also ist er
+opak:
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Umfang: Photon meldet einen Zeiger, wie seine Shells einen liefern, und einen Sekundärklick als sein Drücken und
+Loslassen auf einmal. Ein Verhalten entscheidet, welche Listener hören, nie wer einen Druck bekommt: ein opaker
+Listener verdeckt die Listener dahinter, keinen Button.
 
 ## TreeView: ein Baum, den die Tastatur durchläuft
 
@@ -551,12 +586,84 @@ TreeView(
   Geben Sie ihm den Pfad der aktuellen Route. Mit einer `height` scrollt der Baum und hält das Element
   der Tastatur im Blick.
 
+### Bearbeiten an Ort und Stelle, ein Menü je Knoten, und eine eigene Zeile
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Umbenennen** mit F2 auf dem Knoten der Tastatur, oder indem `edit` einen `TreeEditRequest(version, key)`
+  bekommt (das „Umbenennen“ eines Menüs). Ein Feld steht, wo die Beschriftung war, sein Text markiert. Enter, oder
+  das Feld zu verlassen, übergibt den Namen (ohne die Leerzeichen drumherum) an `onRenamed`. Escape, ein leerer Name
+  oder derselbe Name brechen ab. Enter und Escape geben die Tastatur an den Baum zurück.
+- **Anlegen** mit einer Anfrage, deren `Creates` wahr ist: der Knoten öffnet sich, lädt, wenn er muss, und ein Feld
+  steht als erstes darunter, mit dem `Icon` der Anfrage. Der Name geht an `onCreated`.
+- **Die Aufgabe der App.** Beide Callbacks geben eine Aufgabe zurück. Solange sie läuft, ist der Knoten beschäftigt.
+  Wenn sie endet, liest der Baum den geänderten Ordner über `loadChildren` neu, und die Änderung erscheint von
+  selbst. Eine Aufgabe, die scheitert, lässt den Baum, wie er war, und die App sagt, warum.
+- **Ein Menü je Knoten.** `menuBuilder` gibt die Einträge eines Knotens, wenn sein Menü aufgeht: ein Sekundärklick,
+  ein ruhig gehaltener Finger, oder die Menütaste oder Umschalt+F10 auf dem Knoten der Tastatur. Die Wahl kommt bei
+  `onMenuSelect` an, mit dem Knoten und dem Index des Eintrags. Was sie tut, gehört der App. Nach einer eigenen
+  Änderung (einem Löschen) bekommt `reload` einen `TreeReloadRequest(version, keys)`, und der Baum liest diese
+  Ordner neu.
+- **Beschäftigt.** Ein Knoten in `busyKeys` ist abgeblendet und nimmt keinen Druck, kein Menü und keine Bearbeitung
+  an. Die Tastatur läuft weiter über ihn.
+- **Eine eigene Zeile.** `rowBuilder` baut, was eine Zeile nach ihrem Pfeil zeigt, aus einem `TreeRowState` (der
+  Knoten, seine Ebene, ob er offen, ausgewählt und beschäftigt ist). Der Baum behält die Zeile selbst: ihren Einzug,
+  ihren Pfeil, ihre Füllung, ihren Fokusring und was ein Screenreader hört. `style` nimmt das `ListTheme` der
+  Listenfamilie, über das des Themes gelegt: `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`,
+  `TreeRowShape` und `TreeIconColor`, mit dem `QuietFill`, dem `ChevronColor` und dem `TitleColor` der Familie.
+
+Eine Anfrage wird einmal je `Version` erfüllt, wie ein `ScrollRequest`: erhöhen Sie die Version für jede neue
+Bearbeitung oder jedes neue Lesen.
+
+### Einen Knoten verschieben
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **Mit dem Zeiger.** Drücken Sie einen Knoten und ziehen Sie ihn. Über der mittleren Hälfte einer Zeile landet er
+  in diesem Knoten, als sein erstes Kind; über dem Rest landet er davor oder dahinter. Eine Linie am Einzug der
+  Zeile, oder ein Ring an der Zeile, in der er landet, zeigt wo (`TreeDropColor` im `ListTheme` der Listenfamilie,
+  standardmäßig der Fokusring des Themes). Halten Sie ihn einen Moment in einem geschlossenen Ordner, und der
+  Ordner öffnet sich.
+- **Mit der Tastatur.** Leertaste auf dem Knoten des Baums nimmt ihn auf, die Pfeile nach oben und unten führen ihn
+  durch jeden Platz (vor, in und nach jeder Zeile), Leertaste oder Enter legen ihn ab, und Escape legt ihn zurück.
+  Jeder Schritt wird einem Screenreader angesagt.
+- **Wo er landet.** `onMoved` erhält einen `TreeMove`: den Knoten, seinen neuen Elternknoten (null auf der obersten
+  Ebene) und das Geschwister, nach dem er landet (null, wenn er als erster landet). Ihn in Ihren Daten zu
+  verschieben ist Sache der App. Während die Aufgabe läuft, ist der Knoten beschäftigt, und danach liest der Baum
+  beide Ordner neu.
+- **Was abgelehnt wird.** Der Baum bietet nie einen Platz in einer Datei an, noch im Knoten selbst oder einem seiner
+  Nachkommen. `canMove` lehnt mehr ab: ein Platz, den es ablehnt, wird weder gezeigt noch angenommen, und die
+  Tastatur überspringt ihn.
+
 Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` mit
 `Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
 `TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
-und `Navigable.OnTextSearch` für die Tippsuche.
+und `Navigable.OnTextSearch` für die Tippsuche. Eine Taste, die in ein Feld innerhalb eines `Navigable` getippt
+wird, gehört dem Feld, und `Navigable.FocusVersion` gibt die Tastatur an das Komposit zurück, wenn ein solches Feld
+schließt. `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt. Ein `Sortable` um ein
+`Navigable` beginnt das Sortieren per Tastatur beim aktiven Element des Komposits, und in einer verschachtelnden
+Liste durchlaufen die Pfeile auch die Plätze innerhalb seiner Elemente (`SortPlacement.KeyStep`).
 
-Umfang (v1): ein einziger ausgewählter Knoten, und keine Virtualisierung.
+Umfang (v1): ein einziger ausgewählter Knoten, keine Virtualisierung, und keine Prüfung eines Namens beim Tippen.
 
 ## Spreadsheet: das editierbare Gitter
 
@@ -801,11 +908,71 @@ Sortable(
 - **Die Tastatur** sortiert ebenso, vom Fokus des Elements aus (eine Box ohne eigenen Fokus wird zum
   Tab-Stopp): Leertaste hebt es an, die Pfeile entlang der Liste bewegen es, die Querpfeile tragen es in die
   benachbarte Liste seiner Gruppe, Leertaste oder Enter legen es ab, und Escape, Tab oder ein Druck legen es
-  zurück. Jeder Schritt wird in einer höflichen Live-Region in der Sprache des Lesers gesagt, die Liste mit
-  `label` benannt, und nach dem Ablegen folgt die Tastatur dem Element.
+  zurück. Jeder Schritt wird in einer höflichen Live-Region gesagt, die Liste mit `label` benannt, im Web und
+  auf Photon, und nach dem Ablegen folgt die Tastatur dem Element.
+- **Die Worte gehören der Liste.** Was ein Leser hört, sind die `announcements` der Liste: die des SDK in der
+  Sprache des Lesers, es sei denn, Sie geben Ihre eigenen. Der Text jedes Schritts hat nummerierte Lücken, `{0}`
+  den Namen des Elements, dann `{1}` seine Position, `{2}` die Anzahl und `{3}` den Namen der Liste, oder `{1}`
+  das Element, in das es fällt, und ein Text darf jede davon auslassen. Ein Tragen spricht in den Worten der
+  Liste, aus der das Element genommen wurde. Ein Element wird darin bei seinem `name` genannt, wenn es eines hat,
+  und sonst bei dem, was es enthält: eine Überschrift mit einer Schaltfläche „Sort by Amount“ ist `name: "Amount"`.
 
-Umfang: Auf Photon werden die Schritte noch nicht gesagt, und die Tastatur erreicht ein Element über ein eigenes
-Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
+Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable: Spalten, die eine Person ordnet und bemisst
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+Eine `DataTable` lässt eine Person ihre Spalten in die gewünschte Reihenfolge bringen und einer Spalte die gewünschte
+Breite geben, und sagt es Ihnen, so wie sie Ihnen sagt, welche Überschrift zum Sortieren gedrückt wurde. Sie behalten
+beides, und der nächste Build zeichnet es.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **Die Reihenfolge ist eine Liste von Positionen** in `Columns`, in der Reihenfolge, in der sie gezeichnet werden;
+  null zeichnet sie wie deklariert. Die Zellen einer Zeile bleiben in der deklarierten Reihenfolge und folgen ihrer
+  Spalte, und `SortColumn`, `OnSort` und `OnColumnResized` benennen eine Spalte weiter nach ihrer deklarierten
+  Position. Eine Reihenfolge, die eine Spalte auslässt oder eine doppelt nennt, zeichnet trotzdem jede Spalte einmal.
+- **Eine Spalte verschieben.** Solange `OnColumnsReordered` gesetzt ist, wird eine Überschrift mit einem Zeiger an
+  eine andere Stelle gezogen oder mit der Tastatur verschoben: Leertaste nimmt sie auf, die Pfeile bewegen sie,
+  Leertaste legt sie ab, und jeder Schritt wird einem Screenreader gesagt. Eine Linie zeigt, wo sie landet, in der
+  `TableTheme.ColumnDropColor` des Themes. Eine Überschrift, die sortiert, sortiert weiter bei einem Klick ohne
+  Bewegung und bei Enter. Die Tabelle übergibt Ihnen die ganze neue Reihenfolge.
+- **Eine Spalte in der Breite ändern.** Solange `OnColumnResized` gesetzt ist, hat jede Spalte, deren Spur eine
+  Breite ist (`GridTrack.Fixed`), einen Griff am Rand ihrer Überschrift: Ziehen Sie ihn und die Breite folgt dem
+  Zeiger, oder fokussieren Sie ihn und die Pfeile ändern sie in Schritten von 16 dp. Eine Spalte bleibt zwischen
+  ihrer `MinWidth` (64 dp) und ihrer `MaxWidth` (1024 dp). Eine Spalte, deren Breite das Layout bestimmt (`Flex`,
+  `Auto`), hat keinen Griff und nimmt, was die anderen lassen. Ein Screenreader hört den Griff als Trenner mit seiner
+  Breite, im Web und auf Photon.
+
+Umfang: Auf Photon wird eine Überschrift, die nicht sortiert, nur mit einem Zeiger verschoben, da sie kein eigenes
+Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## Ein Abzeichen in der Ecke, und der Kontrakt, der `Positioned` ist
 

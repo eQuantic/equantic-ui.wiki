@@ -200,7 +200,8 @@ picker's: their sizes, paddings, gaps, borders and label type, and the colours e
 colour a variant gives stays the variant's. PhotonTheme leaves a colour that is one of its roles null,
 the Button's outline and quiet fill included: the component reads the role itself, so a theme that
 recolours the role recolours it. The rendered document's style is a slot too, `Markdown` (see
-[Markdown](Markdown)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
+[Markdown](Markdown)), and so is the look of an item a sortable list carries, `Sortable` (see
+[Components](Components)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
 specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp list items, a
 6dp small badge and 40dp days.
 

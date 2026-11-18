@@ -955,6 +955,23 @@ Sortable(
         PutBack: "{0} is back where it was."))
 ```
 
+- **L'aspect est celui du thème.** Un élément porté est estompé à sa place, et sa copie suit le pointeur sous une
+  ombre, en s'inclinant avec sa vitesse. Un thème fixe cet aspect pour toutes les listes
+  (`With(sortable: new SortableTheme { … })`), et une liste pose son propre `style` par-dessus, membre par membre :
+  `LiftedOpacity` (0.4), `CopyOpacity` (0.92), `CopyElevation`, un niveau de l'échelle d'élévation du thème (4), et
+  `MaxLean`, l'inclinaison maximale de la copie en degrés (12 ; 0 la garde droite). Un élément porté garde l'aspect
+  de la liste d'où il a été pris, sur le web et sur Photon.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(sortable: new SortableTheme { CopyElevation = 5, MaxLean = 6 }));
+
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "done",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
 Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
 clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 

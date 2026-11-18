@@ -940,6 +940,23 @@ Sortable(
         PutBack: "{0} is back where it was."))
 ```
 
+- **El aspecto es del tema.** Un elemento llevado se atenúa en su lugar, y su copia sigue al puntero bajo una sombra,
+  inclinándose con su velocidad. Un tema define ese aspecto para todas las listas
+  (`With(sortable: new SortableTheme { … })`), y una lista pone su propio `style` encima, miembro a miembro:
+  `LiftedOpacity` (0.4), `CopyOpacity` (0.92), `CopyElevation`, un nivel de la escala de elevación del tema (4), y
+  `MaxLean`, lo más que se inclina la copia, en grados (12; 0 la mantiene derecha). Un elemento llevado conserva el
+  aspecto de la lista de la que se tomó, en la web y en Photon.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(sortable: new SortableTheme { CopyElevation = 5, MaxLean = 6 }));
+
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "done",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
 Alcance: en Photon un elemento enfocado aún no describe las teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), y el teclado llega
 a un elemento por un control propio (una caja sin ninguno no es parada de Tab allí) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 

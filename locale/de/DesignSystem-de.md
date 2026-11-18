@@ -207,7 +207,8 @@ und die Farben, die jedes selbst wählt. Eine Farbe, die eine Variante gibt, ble
 PhotonTheme lässt eine Farbe, die eine seiner Rollen ist, leer, auch die Kontur und die ruhige Füllung
 des Button: die Komponente liest die Rolle selbst, sodass ein Theme, das die Rolle umfärbt, auch sie
 umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe
-[Markdown](Markdown-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
+[Markdown](Markdown-de)), ebenso das Aussehen eines Elements, das eine sortierbare Liste trägt, `Sortable` (siehe
+[Components](Components-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
 Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
 64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
 

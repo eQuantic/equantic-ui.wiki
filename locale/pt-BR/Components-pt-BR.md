@@ -507,9 +507,40 @@ ContextMenu(
 Para outra aparência, componha os blocos de que ele é feito: um `ContextTarget` sob um `Anchored` cujo `At` é o
 ponto do pedido abre qualquer painel ali.
 
-Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, um painel não se vira na borda da
-janela, e a tecla de menu num composto cujo foco é o item ativo (uma árvore, uma grade) chega ao alvo do composto,
-não ao do item.
+Num composto que mantém o foco na sua única parada e nomeia o item ativo (uma árvore, uma grade), a tecla de menu e
+Shift+F10 chegam ao alvo em volta desse item: um `ContextTarget` por linha dá a cada linha de uma árvore o seu menu.
+
+Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, e um painel não se vira na borda da janela.
+
+## Listener: o ponteiro bruto sobre qualquer subárvore
+
+*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+
+Um `Listener` envolve qualquer nó e ouve o ponteiro sobre ele, nas coordenadas dele: `onPointerDown`,
+`onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (um mouse ou uma caneta sem nada pressionado,
+nunca um dedo) e `onPointerScroll` (uma roda ou um trackpad). Cada um recebe um `PointerEvent` com a `Position` na
+caixa do listener, o `Kind` do dispositivo, os `Buttons` pressionados (`PointerButtons`, as constantes do Flutter),
+os `Modifiers`, qual `Pointer` ele é, e o `ScrollDelta` de uma rolagem. Uma pressão é seguida até soltar ou ser
+cancelada, aonde quer que vá, então um arraste que sai da caixa continua sendo ouvido. Um listener só escuta: um
+botão dentro dele ainda pressiona e uma área de rolagem ainda rola.
+
+`behavior` diz onde ele ouve, como o `HitTestBehavior` do Flutter. `DeferToChild`, o padrão, ouve só onde o filho
+desenha ou responde (um texto, um ícone, uma imagem, uma caixa com preenchimento, borda ou sombra, um controle, um
+campo), então o espaço entre os itens de uma coluna não é dele. `Opaque` ouve em qualquer ponto da caixa e esconde
+os listeners atrás dele. `Translucent` ouve em qualquer ponto da caixa e deixa os listeners atrás dele ouvirem
+também. Um vão que redimensiona um painel é uma caixa vazia, então ele é opaco:
+
+```csharp
+Listener(
+    Box(new BoxStyle { Width = Space.S4, Height = 440, Cursor = PointerCursor.ColResize }),
+    onPointerDown: e => _grabbedAt = e.Position.X,
+    onPointerMove: e => SetState(() => _treeWidth += e.Position.X - _grabbedAt),
+    behavior: HitTestBehavior.Opaque)
+```
+
+Escopo: o Photon reporta um ponteiro, como os shells entregam um, e um clique secundário como a descida e a subida
+de uma vez. Um comportamento decide quais listeners ouvem, nunca quem fica com uma pressão: um listener opaco
+esconde os listeners atrás dele, não um botão.
 
 ## TreeView: uma árvore que o teclado percorre
 
@@ -552,12 +583,81 @@ TreeView(
 - `revealPath` abre os ancestrais de um nó, carregando-os pelo caminho, e põe o teclado nele: passe o
   caminho da rota atual. Com uma `height`, a árvore rola e mantém à vista o item do teclado.
 
+### Edição no lugar, um menu por nó, e uma linha sua
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onRenamed: async (node, name) => await Files.RenameAsync(node.Key, name),
+    onCreated: async (folder, name) => await Files.CreateAsync(folder.Key, name),
+    edit: _edit,
+    reload: _reload,
+    busyKeys: _busy,
+    menuBuilder: node => [new MenuItem("New file"), new MenuItem("Rename"), new MenuItem("Delete") { Destructive = true }],
+    onMenuSelect: Choose)
+```
+
+- **Renomear** com F2 no nó do teclado, ou dando a `edit` um `TreeEditRequest(version, key)` (o "Renomear" de um
+  menu). Um campo fica onde estava o rótulo, com o texto selecionado. Enter, ou sair do campo, entrega o nome (sem
+  os espaços em volta) a `onRenamed`. Escape, um nome vazio ou o mesmo nome cancelam. Enter e Escape devolvem o
+  teclado à árvore.
+- **Criar** com um pedido cujo `Creates` é verdadeiro: o nó abre, carregando se precisar, e um campo fica em
+  primeiro lugar debaixo dele, com o `Icon` do pedido. O nome vai para `onCreated`.
+- **A tarefa do app.** As duas callbacks devolvem uma tarefa. Enquanto ela corre, o nó fica ocupado. Quando ela
+  termina, a árvore lê de novo a pasta alterada por `loadChildren`, e a mudança aparece sozinha. Uma tarefa que
+  falha deixa a árvore como estava, e o app diz por quê.
+- **Um menu por nó.** `menuBuilder` dá os itens de um nó quando o seu menu abre: um clique secundário, um dedo
+  parado, ou a tecla de menu ou Shift+F10 no nó do teclado. A escolha chega a `onMenuSelect` com o nó e o índice do
+  item. O que ela faz é do app. Depois de uma mudança feita por ele mesmo (uma exclusão), dê a `reload` um
+  `TreeReloadRequest(version, keys)` e a árvore lê essas pastas de novo.
+- **Ocupado.** Um nó em `busyKeys` fica esmaecido e não aceita toque, menu nem edição. O teclado ainda passa por
+  ele.
+- **Uma linha sua.** `rowBuilder` constrói o que uma linha mostra depois da seta, a partir de um `TreeRowState` (o
+  nó, o nível, se está aberto, selecionado e ocupado). A árvore mantém a linha: o recuo, a seta, o fundo, o anel de
+  foco e o que um leitor ouve. `style` recebe o `ListTheme` da família das listas, posto sobre o do tema:
+  `TreeRowHeight`, `TreeIndent`, `TreePaddingX`, `TreeGap`, `TreeRowShape` e `TreeIconColor`, com o `QuietFill`, o
+  `ChevronColor` e o `TitleColor` da família.
+
+Um pedido é atendido uma vez por `Version`, como um `ScrollRequest`: aumente a versão a cada nova edição ou
+recarga.
+
+### Mover um nó
+
+```csharp
+TreeView(
+    roots: Roots,
+    loadChildren: Load,
+    label: "Repository",
+    onMoved: async move => await Files.MoveAsync(move.Node.Key, move.Parent?.Key, move.After?.Key),
+    canMove: move => move.Parent?.Key != "archive")
+```
+
+- **Com o ponteiro.** Pressione um nó e arraste. Sobre a metade do meio de uma linha ele cai dentro daquele nó,
+  como o primeiro filho; sobre o resto cai antes ou depois dele. Uma linha no recuo da linha, ou um anel na linha
+  em que ele cai dentro, diz onde (`TreeDropColor` no `ListTheme` da família das listas, o anel de foco do tema por
+  padrão). Segure um instante dentro de uma pasta fechada e a pasta abre.
+- **Com o teclado.** Espaço no nó da árvore o pega, as setas para cima e para baixo o passam por todos os lugares
+  (antes, dentro e depois de cada linha), Espaço ou Enter o soltam, e Escape o devolve. Cada passo é dito a um
+  leitor.
+- **Onde ele cai.** `onMoved` recebe um `TreeMove`: o nó, o novo pai (nulo no nível de cima) e o irmão depois do
+  qual ele cai (nulo quando cai primeiro). Mover nos seus dados é do app. Enquanto a tarefa roda o nó fica ocupado,
+  e depois dela a árvore lê as duas pastas de novo.
+- **O que é recusado.** A árvore nunca oferece um lugar dentro de um arquivo, ou dentro do próprio nó ou de um
+  descendente dele. `canMove` recusa mais: um lugar que ele recusa não é mostrado nem recebe o drop, e o teclado
+  passa por cima dele.
+
 O vocabulário por baixo dela está disponível para um composto seu: um `Navigable` com
 `Role = NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
 `TreePlace` (`Level`, `PositionInSet` e `SizeOfSet`, todos a partir de um, os nomes do próprio .NET), e
-`Navigable.OnTextSearch` para a busca por digitação.
+`Navigable.OnTextSearch` para a busca por digitação. Uma tecla digitada num campo dentro de um `Navigable` é do
+campo, e `Navigable.FocusVersion` devolve o teclado ao composto depois que um campo assim fecha.
+`TextEntry.SelectOnFocus` seleciona o texto de um campo quando ele recebe o teclado. Um `Sortable` em volta de
+um `Navigable` começa a ordenação pelo teclado no item ativo do composto, e numa lista que aninha as setas passam
+pelos lugares dentro dos itens (`SortPlacement.KeyStep`).
 
-Escopo (v1): um único nó selecionado, e sem virtualização.
+Escopo (v1): um único nó selecionado, sem virtualização, e sem conferir um nome enquanto é digitado.
 
 ## Spreadsheet: a grade editável
 
@@ -786,11 +886,68 @@ Sortable(
 - **O teclado** ordena do mesmo jeito, a partir do foco do item (uma caixa sem foco próprio vira uma parada
   de Tab): Espaço pega o item, as setas ao longo da lista o movem, as setas transversais o levam à lista
   vizinha do grupo, Espaço ou Enter o soltam, e Escape, Tab ou um toque o devolvem. Cada passo é dito numa
-  região viva educada, no idioma do leitor ("Draw the tree pego, posição 1 de 3 em To do."), nomeando a lista
-  por `label`, e depois de soltar o teclado acompanha o item.
+  região viva educada ("Draw the tree pego, posição 1 de 3 em To do."), nomeando a lista por `label`, no web e
+  no Photon, e depois de soltar o teclado acompanha o item.
+- **As palavras são da lista.** O que um leitor ouve são os `announcements` da lista: os do SDK, no idioma do
+  leitor, a menos que você passe os seus. O texto de cada passo tem lacunas numeradas, `{0}` o nome do item,
+  depois `{1}` a posição, `{2}` a contagem e `{3}` o nome da lista, ou `{1}` o item dentro do qual ele cai, e um
+  texto pode deixar qualquer uma de fora. Um transporte fala nas palavras da lista de onde o item foi pego. Um item
+  é nomeado nelas pelo seu `name` quando tem um, e pelo que contém caso contrário: um título que contém um botão
+  "Sort by Amount" é `name: "Amount"`.
 
-Escopo: no Photon os passos ainda não são ditos, e o teclado chega a um item por um controle dele (uma caixa
-sem nenhum não é parada de Tab lá).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Escopo: no Photon um item focado ainda não descreve as teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), e o teclado chega a
+um item por um controle dele (uma caixa sem nenhum não é parada de Tab lá) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable: colunas que a pessoa ordena e dimensiona
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+Um `DataTable` deixa a pessoa pôr as colunas na ordem que quiser e dar a uma coluna a largura que quiser, e avisa
+você, como avisa qual título foi pressionado para ordenar. Você guarda as duas, e o build seguinte as desenha.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **A ordem é uma lista de posições** em `Columns`, na ordem em que são desenhadas; nula, desenha-as como foram
+  declaradas. As células de uma linha ficam na ordem declarada e seguem a sua coluna, e `SortColumn`, `OnSort` e
+  `OnColumnResized` continuam a nomear uma coluna pela posição declarada. Uma ordem que deixa uma coluna de fora,
+  ou nomeia uma duas vezes, ainda desenha cada coluna uma vez.
+- **Mover uma coluna.** Enquanto `OnColumnsReordered` estiver definido, um título é arrastado por um ponteiro para
+  outro lugar, ou movido pelo teclado: Espaço o pega, as setas o movem, Espaço o solta, e cada passo é dito a quem
+  usa um leitor de tela. Uma linha mostra onde ele cai, na `TableTheme.ColumnDropColor` do tema. Um título que
+  ordena ainda ordena com um clique que não se desloca e com Enter. A tabela entrega a nova ordem inteira.
+- **Redimensionar uma coluna.** Enquanto `OnColumnResized` estiver definido, toda coluna cuja trilha é uma largura
+  (`GridTrack.Fixed`) tem uma alça na borda do título: arraste-a e a largura segue o ponteiro, ou foque-a e as setas
+  a mudam de 16 em 16 dp. Uma coluna fica entre a sua `MinWidth` (64 dp) e a sua `MaxWidth` (1024 dp). Uma coluna
+  cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam. Um leitor de tela
+  ouve a alça como um separador com a sua largura, na web e no Photon.
+
+Escopo: no Photon um título que não ordena só é movido por um ponteiro, já que não tem controle próprio
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## Um selo de canto, e o contrato que o `Positioned` é
 

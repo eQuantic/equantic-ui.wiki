@@ -257,6 +257,22 @@ antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`Com
 `PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,
 context)`.
 
+### Uma consulta roda quando é percorrida, e uma lista alterada durante o percurso lança exceção
+
+```csharp
+var big = orders.Where(o => o.Total > 100);   // roda quando big é percorrida, um pedido por vez, como no .NET
+orders.Add(order);                            // big agora lê também o pedido adicionado
+foreach (var o in orders) orders.Remove(o);   // InvalidOperationException também no navegador, como no .NET
+```
+
+Não é um erro de compilação. No navegador, um operador LINQ lia toda a sua fonte quando era chamado, e uma
+lista alterada dentro de um `foreach` continuava sendo percorrida, então um laço que adicionava à própria
+lista nunca terminava (#685, #863). As duas coisas agora respondem como no .NET: os callbacks rodam na ordem
+do .NET, `Any`, `First` e `Take` param onde respondem, e um `foreach`, uma consulta ou um `List.ForEach` sobre
+uma lista alterada durante o percurso lança a exceção do .NET. Um código que dependia do comportamento antigo
+do navegador já lançava a exceção quando o mesmo C# rodava no .NET, então a correção é a que o .NET pede:
+percorrer uma cópia (`orders.ToList()`) ou juntar as alterações e aplicá-las depois do laço.
+
 ### Quatro assinaturas se alargam, e uma entrada provisória sai
 
 ```csharp

@@ -249,6 +249,21 @@ when it has none. `ComponentBoundary` is an instance now, one per tree, and its 
 contained from its tester's `Boundary` (`ComponentTester`, `PhotonTester`).
 `component.BuildContained(context)` becomes `boundary.BuildContained(component, context)`.
 
+### A query runs when it is walked, and a list changed under its walk throws
+
+```csharp
+var big = orders.Where(o => o.Total > 100);   // runs when big is walked, one order at a time, as .NET's does
+orders.Add(order);                            // big now reads the added order too
+foreach (var o in orders) orders.Remove(o);   // InvalidOperationException in the browser too, as in .NET
+```
+
+Not a compile error. In the browser a LINQ operator read its whole source when it was called, and a list
+changed inside a `foreach` was walked on, so a loop that added to its list as it went never ended (#685,
+#863). Both now answer as .NET does: callbacks run in .NET's order, `Any`, `First` and `Take` stop where they
+answer, and a `foreach`, a query or `List.ForEach` over a list changed under it throws .NET's exception. Code
+that relied on the old browser behaviour already threw when the same C# ran in .NET, so its fix is the one
+.NET asks for: walk a copy (`orders.ToList()`) or collect the changes and apply them after the loop.
+
 ### Four signatures widen, and one provisional entry point goes
 
 ```csharp

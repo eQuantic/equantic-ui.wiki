@@ -890,11 +890,33 @@ Sortable(
 - **El teclado** ordena del mismo modo, desde el foco del elemento (una caja sin foco propio se vuelve una
   parada de Tab): Espacio lo toma, las flechas a lo largo de la lista lo mueven, las flechas transversales lo
   llevan a la lista vecina del grupo, Espacio o Enter lo sueltan, y Escape, Tab o una pulsación lo devuelven.
-  Cada paso se dice en una región viva cortés, en el idioma del lector ("Tomaste Draw the tree, posición 1 de 3
-  en To do."), nombrando la lista por `label`, y tras soltarlo el teclado sigue al elemento.
+  Cada paso se dice en una región viva cortés ("Tomaste Draw the tree, posición 1 de 3 en To do."), nombrando la
+  lista por `label`, en la web y en Photon, y tras soltarlo el teclado sigue al elemento.
+- **Las palabras son de la lista.** Lo que oye un lector son los `announcements` de la lista: los del SDK, en el
+  idioma del lector, a menos que pases los tuyos. El texto de cada paso tiene huecos numerados, `{0}` el nombre
+  del elemento, luego `{1}` su posición, `{2}` la cuenta y `{3}` el nombre de la lista, o `{1}` el elemento dentro
+  del cual cae, y un texto puede dejar fuera cualquiera. Un traslado habla con las palabras de la lista de la que
+  se tomó el elemento.
 
-Alcance: en Photon los pasos aún no se dicen, y el teclado llega a un elemento por un control propio (una caja
-sin ninguno no es parada de Tab allí).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Alcance: en Photon un elemento enfocado aún no describe las teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), y el teclado llega
+a un elemento por un control propio (una caja sin ninguno no es parada de Tab allí).
 
 ## Una insignia en la esquina, y el contrato que `Positioned` es
 

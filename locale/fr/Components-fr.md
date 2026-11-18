@@ -904,11 +904,33 @@ Sortable(
 - **Le clavier** trie de la même façon, depuis le focus de l'élément (une boîte sans focus propre devient un
   arrêt de Tab) : Espace le prend, les flèches le long de la liste le déplacent, les flèches transversales le
   portent à la liste voisine du groupe, Espace ou Entrée le déposent, et Échap, Tab ou un appui le remettent en
-  place. Chaque étape est dite dans une région vivante polie, dans la langue du lecteur, en nommant la liste
-  par `label`, et après le dépôt le clavier suit l'élément.
+  place. Chaque étape est dite dans une région vivante polie, en nommant la liste par `label`, sur le web et sur
+  Photon, et après le dépôt le clavier suit l'élément.
+- **Les mots sont ceux de la liste.** Ce qu'entend un lecteur, ce sont les `announcements` de la liste : ceux du
+  SDK, dans la langue du lecteur, sauf si vous passez les vôtres. Le texte de chaque étape a des trous numérotés,
+  `{0}` le nom de l'élément, puis `{1}` sa position, `{2}` le nombre et `{3}` le nom de la liste, ou `{1}`
+  l'élément dans lequel il tombe, et un texte peut omettre n'importe lequel. Un transport parle avec les mots de
+  la liste d'où l'élément a été pris.
 
-Portée : sur Photon les étapes ne sont pas encore dites, et le clavier atteint un élément par un contrôle à lui
-(une boîte qui n'en a pas n'y est pas un arrêt de Tab).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
+clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab).
 
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 

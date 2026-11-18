@@ -845,11 +845,32 @@ Sortable(
 - **The keyboard** sorts the same way, from the item's focus (a box with no focus of its own becomes a Tab
   stop): Space picks it up, the arrows along the list move it, the cross arrows carry it to the
   neighbouring list of its group, Space or Enter drops it, and Escape, Tab or a press puts it back. Each step
-  is said through a polite live region in the reader's language ("Picked up Draw the tree, position 1 of 3 in
-  To do."), naming the list by `label`, and after a drop the keyboard follows the item.
+  is said through a polite live region ("Picked up Draw the tree, position 1 of 3 in To do."), naming the list
+  by `label`, on the web and on Photon, and after a drop the keyboard follows the item.
+- **The words are the list's.** What a reader hears is the list's `announcements`: the SDK's, in the reader's
+  language, unless you pass your own. Each step's text has numbered holes, `{0}` the item's name, then `{1}` its
+  position, `{2}` the count and `{3}` the list's name, or `{1}` the item it lands inside, and a text may leave any
+  of them out. A carry speaks in the words of the list the item was picked up from.
 
-Scope: on Photon the steps are not spoken yet, and the keyboard reaches an item through a control of its own (a
-box with none is not a Tab stop there).
+```csharp
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "todo",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    label: "To do",
+    announcements: new SortAnnouncements(
+        Instructions: "Space picks the card up, the arrows move it, Space drops it.",
+        PickedUp: "{0} lifted from {3}.",
+        Moved: "{0}: slot {1} of {2}.",
+        MovedInto: "{0} on top of {1}.",
+        Refused: "{0} cannot go there.",
+        Dropped: "{0} placed in {3}, slot {1}.",
+        DroppedInto: "{0} placed on {1}.",
+        PutBack: "{0} is back where it was."))
+```
+
+Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
+and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there).
 
 ## A corner badge, and the contract `Positioned` is
 

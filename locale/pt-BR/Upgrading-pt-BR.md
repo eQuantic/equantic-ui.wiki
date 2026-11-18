@@ -257,6 +257,24 @@ antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`Com
 `PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,
 context)`.
 
+### Quatro assinaturas se alargam, e uma entrada provisória sai
+
+```csharp
+new DataColumn("Name", GridTrack.Flex(), MinWidth: 96)         // MinWidth e MaxWidth são novos, 64 e 1024 por padrão
+var (header, track, align, sortable, min, max) = column;      // eram quatro saídas
+var (x, y, turn, sx, sy, fx, fy) = transform;                 // Transform2D: TranslateFractionX e Y são novos
+Adjustable(child, onAdjust, axis: DragAxis.Vertical)          // axis é novo, horizontal por padrão
+new MarkupHost(…)                                             // era WebRealizer.LowerFrame(…)
+```
+
+Uma chamada que nomeia os argumentos, ou os passa em ordem, compila como antes: cada parâmetro novo é opcional
+e mantém o comportamento de hoje. O que falha é uma desconstrução posicional de um `DataColumn` (#1601, os
+limites de redimensionamento de uma coluna) ou de um `Transform2D` (#1391, uma translação por uma fração da
+caixa), que agora recebe todas as saídas. `WebRealizer.LowerFrame`, a renderização provisória de um frame na
+web, saiu: um host que renderizava um frame por conta própria o constrói pelo `MarkupHost` (`Build`, `Lower`,
+`EndFrame`), que também escreve a marca de não medido da hidratação (#1450). As páginas e os componentes de
+um app não encontram nada disso.
+
 ---
 
 ## Para 0.2.0-preview.68

@@ -143,6 +143,24 @@ main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateu
 thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
 design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
 
+#### Le style propre d'un composant
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Un composant prend aussi l'enregistrement du slot de sa famille comme `style:`, posé sur le slot du thème
+membre par membre : ce qu'il nomme l'emporte, et ce qu'il laisse nul est celui du slot, puis de l'échelle et
+du défaut. C'est la première étape de l'ordre, pour une instance, là où `With` vaut pour un thème entier :
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+```
+
+Les boutons (`Button` et `FormSubmit` avec `ButtonTheme`, `IconButton` avec `IconButtonTheme`), les chips
+(`ChipTheme`), les contrôles de sélection (`Checkbox`, `RadioGroup`, `Switch` et `Slider` avec
+`SelectionControlsTheme`) et la progression (`ProgressBar`, `PullToRefresh` et `Skeleton` avec
+`ProgressTheme`) le prennent, sur le web comme sur Photon.
+
 #### Les slots des contrôles de formulaire
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->

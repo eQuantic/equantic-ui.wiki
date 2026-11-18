@@ -211,6 +211,22 @@ la forma se ha adoptado desde entonces en los compuestos: los elementos de `Tabs
 que declaran `aria-selected` (una pestaña se escoge, no se marca) bajo la única parada de la tira, y
 las filas de Menu/Select son `menuitem`/`option` (ver más abajo).
 
+### Las opciones de un grupo de radio reciben un builder
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` dibuja lo que muestra una opción, por su índice, junto al anillo que el grupo conserva:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+El nombre de la opción en `options` sigue siendo su nombre accesible, así que un lector anuncia el plan
+mientras la pantalla lo muestra con su precio, y el grupo conserva su única parada de tabulación, sus flechas
+y sus filas. Un texto al que el builder no da color toma el de la opción, atenuado mientras el grupo está
+deshabilitado.
+
 ### Las superficies modales son dueñas del teclado, y lo devuelven
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

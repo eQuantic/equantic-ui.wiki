@@ -212,6 +212,22 @@ außerhalb der Tab-Reihenfolge, per Zeiger weiterhin drückbar. Das Vokabular tr
 `Tabs` sind `role="tab"` und nennen `aria-selected` (ein Tab wird gewählt, nicht angehakt) unter dem
 einzelnen Stopp der Leiste, und die Reihen von Menu/Select sind `menuitem`/`option` (siehe unten).
 
+### Die Optionen einer Radiogruppe nehmen einen Builder
+
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` zeichnet, was eine Option zeigt, nach ihrem Index, neben dem Ring, den die Gruppe behält:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+Der Name der Option in `options` bleibt ihr zugänglicher Name, sodass ein Screenreader den Tarif ansagt,
+während der Bildschirm ihn mit seinem Preis zeigt, und die Gruppe behält ihren einzigen Tab-Stopp, ihre
+Pfeile und ihre Zeilen. Ein Text, dem der Builder keine Farbe gibt, nimmt die der Option, gedämpft, solange
+die Gruppe deaktiviert ist.
+
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

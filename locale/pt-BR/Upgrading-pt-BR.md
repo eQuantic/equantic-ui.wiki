@@ -58,6 +58,24 @@ pacotes. Quem nota é uma chamada por grupo de métodos ou uma busca por reflex�
 Um `Select` agrupado escreve `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
 o índice conta através dos grupos, na ordem de leitura.
 
+### Botões, controles de seleção e progresso recebem um estilo próprio
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Onze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` e `Skeleton`. Cada construtor o ganha como parâmetro opcional no fim, e cada factory o recebe
+no lugar do construtor, que fica antes da cauda que quatro factories tinham para o inicializador (o `label` do
+`Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
+esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
+no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
+([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+
 ### `Group` está no escopo de todo arquivo, e `Text` ganha um membro
 
 `UI.Group(child, label)` entra nas fábricas que todo arquivo tem no escopo, então um app que declara um

@@ -213,6 +213,22 @@ la forme a depuis été adoptée dans les composites : les éléments de `Tabs` 
 énoncent `aria-selected` (un onglet est choisi, pas coché) sous l'arrêt unique de la bande, et les
 rangées de Menu/Select sont `menuitem`/`option` (voir plus bas).
 
+### Les options d'un groupe radio prennent un builder
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` dessine ce qu'une option montre, par son index, à côté de l'anneau que le groupe garde :
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+Le nom de l'option dans `options` reste son nom accessible, donc un lecteur annonce le forfait pendant que
+l'écran le montre avec son prix, et le groupe garde son seul arrêt de tabulation, ses flèches et ses lignes.
+Un texte auquel le builder ne donne pas de couleur prend celle de l'option, atténuée tant que le groupe est
+désactivé.
+
 ### Les surfaces modales possèdent le clavier, et le rendent
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

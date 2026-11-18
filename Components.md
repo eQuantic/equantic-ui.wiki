@@ -850,7 +850,9 @@ Sortable(
 - **The words are the list's.** What a reader hears is the list's `announcements`: the SDK's, in the reader's
   language, unless you pass your own. Each step's text has numbered holes, `{0}` the item's name, then `{1}` its
   position, `{2}` the count and `{3}` the list's name, or `{1}` the item it lands inside, and a text may leave any
-  of them out. A carry speaks in the words of the list the item was picked up from.
+  of them out. A carry speaks in the words of the list the item was picked up from. An item is named in them by
+  its `name` when it has one, and by what it holds otherwise: a heading that holds a "Sort by Amount" press is
+  `name: "Amount"`.
 
 ```csharp
 Sortable(
@@ -870,7 +872,41 @@ Sortable(
 ```
 
 Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
-and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there).
+and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable: columns a person orders and sizes
+
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+A `DataTable` lets a person put its columns in the order they want and give a column the width they want, and
+tells you, as it tells you which heading was pressed to sort. You keep both, and the next build draws them.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **The order is a list of positions** into `Columns`, in the order they are drawn; null draws them as declared.
+  A row's cells stay in the declared order and follow their column, and `SortColumn`, `OnSort` and
+  `OnColumnResized` keep naming a column by its declared position. An order that leaves a column out, or names
+  one twice, still draws every column once.
+- **Moving a column.** While `OnColumnsReordered` is set, a heading is dragged by a pointer to another place, or
+  moved with the keyboard: Space picks it up, the arrows move it, Space drops it, each step said to a reader. A
+  line shows where it lands, in the theme's `TableTheme.ColumnDropColor`. A heading that sorts still sorts on a
+  click that does not travel and on Enter. The table hands you the whole new order.
+- **Resizing a column.** While `OnColumnResized` is set, every column whose track is a width (`GridTrack.Fixed`)
+  has a handle at its heading's edge: drag it and the width follows the pointer, or focus it and the arrows step
+  it by 16 dp. A column keeps between its `MinWidth` (64 dp) and `MaxWidth` (1024 dp). A column whose width the
+  layout decides (`Flex`, `Auto`) has no handle and takes what the others leave. A reader hears the handle as a
+  separator with its width, on the web and on Photon.
+
+Scope: on Photon a heading that does not sort is moved by a pointer only, since it has no control of its own
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## A corner badge, and the contract `Positioned` is
 

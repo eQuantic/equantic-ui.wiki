@@ -910,7 +910,8 @@ Sortable(
   SDK, dans la langue du lecteur, sauf si vous passez les vôtres. Le texte de chaque étape a des trous numérotés,
   `{0}` le nom de l'élément, puis `{1}` sa position, `{2}` le nombre et `{3}` le nom de la liste, ou `{1}`
   l'élément dans lequel il tombe, et un texte peut omettre n'importe lequel. Un transport parle avec les mots de
-  la liste d'où l'élément a été pris.
+  la liste d'où l'élément a été pris. Un élément y est nommé par son `name` quand il en a un, et sinon par ce
+  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `name: "Amount"`.
 
 ```csharp
 Sortable(
@@ -930,7 +931,44 @@ Sortable(
 ```
 
 Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
-clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab).
+clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable : des colonnes qu'une personne ordonne et dimensionne
+
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+Un `DataTable` laisse une personne mettre ses colonnes dans l'ordre qu'elle veut et donner à une colonne la largeur
+qu'elle veut, et vous le dit, comme il vous dit quel en-tête a été pressé pour trier. Vous gardez les deux, et le
+build suivant les dessine.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **L'ordre est une liste de positions** dans `Columns`, dans l'ordre où elles sont dessinées ; nul, il les dessine
+  comme elles ont été déclarées. Les cellules d'une ligne restent dans l'ordre déclaré et suivent leur colonne, et
+  `SortColumn`, `OnSort` et `OnColumnResized` continuent de nommer une colonne par sa position déclarée. Un ordre qui
+  oublie une colonne, ou en nomme une deux fois, dessine quand même chaque colonne une fois.
+- **Déplacer une colonne.** Tant que `OnColumnsReordered` est défini, un en-tête se glisse avec un pointeur vers une
+  autre place, ou se déplace au clavier : Espace le prend, les flèches le déplacent, Espace le dépose, et chaque
+  étape est dite à un lecteur d'écran. Une ligne montre où il tombe, dans la `TableTheme.ColumnDropColor` du thème.
+  Un en-tête qui trie trie toujours sur un clic qui ne se déplace pas et sur Entrée. Le tableau vous remet le nouvel
+  ordre en entier.
+- **Redimensionner une colonne.** Tant que `OnColumnResized` est défini, chaque colonne dont la piste est une largeur
+  (`GridTrack.Fixed`) a une poignée au bord de son en-tête : faites-la glisser et la largeur suit le pointeur, ou
+  donnez-lui le focus et les flèches la changent par pas de 16 dp. Une colonne reste entre sa `MinWidth` (64 dp) et
+  sa `MaxWidth` (1024 dp). Une colonne dont le layout décide la largeur (`Flex`, `Auto`) n'a pas de poignée et prend
+  ce que les autres laissent. Un lecteur d'écran entend la poignée comme un séparateur avec sa largeur, sur le web et
+  sur Photon.
+
+Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un pointeur, faute de contrôle à lui
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 

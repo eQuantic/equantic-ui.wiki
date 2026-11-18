@@ -867,7 +867,9 @@ Sortable(
 - **As palavras são da lista.** O que um leitor ouve são os `announcements` da lista: os do SDK, no idioma do
   leitor, a menos que você passe os seus. O texto de cada passo tem lacunas numeradas, `{0}` o nome do item,
   depois `{1}` a posição, `{2}` a contagem e `{3}` o nome da lista, ou `{1}` o item dentro do qual ele cai, e um
-  texto pode deixar qualquer uma de fora. Um transporte fala nas palavras da lista de onde o item foi pego.
+  texto pode deixar qualquer uma de fora. Um transporte fala nas palavras da lista de onde o item foi pego. Um item
+  é nomeado nelas pelo seu `name` quando tem um, e pelo que contém caso contrário: um título que contém um botão
+  "Sort by Amount" é `name: "Amount"`.
 
 ```csharp
 Sortable(
@@ -887,7 +889,41 @@ Sortable(
 ```
 
 Escopo: no Photon um item focado ainda não descreve as teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), e o teclado chega a
-um item por um controle dele (uma caixa sem nenhum não é parada de Tab lá).
+um item por um controle dele (uma caixa sem nenhum não é parada de Tab lá) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DataTable: colunas que a pessoa ordena e dimensiona
+
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->
+
+Um `DataTable` deixa a pessoa pôr as colunas na ordem que quiser e dar a uma coluna a largura que quiser, e avisa
+você, como avisa qual título foi pressionado para ordenar. Você guarda as duas, e o build seguinte as desenha.
+
+```csharp
+new DataTable(_columns, rows)
+{
+    ColumnOrder = _order,
+    OnColumnsReordered = order => SetState(() => _order = order),
+    OnColumnResized = (column, width) => SetState(() =>
+        _columns[column] = _columns[column] with { Track = GridTrack.Fixed(width) }),
+}
+```
+
+- **A ordem é uma lista de posições** em `Columns`, na ordem em que são desenhadas; nula, desenha-as como foram
+  declaradas. As células de uma linha ficam na ordem declarada e seguem a sua coluna, e `SortColumn`, `OnSort` e
+  `OnColumnResized` continuam a nomear uma coluna pela posição declarada. Uma ordem que deixa uma coluna de fora,
+  ou nomeia uma duas vezes, ainda desenha cada coluna uma vez.
+- **Mover uma coluna.** Enquanto `OnColumnsReordered` estiver definido, um título é arrastado por um ponteiro para
+  outro lugar, ou movido pelo teclado: Espaço o pega, as setas o movem, Espaço o solta, e cada passo é dito a quem
+  usa um leitor de tela. Uma linha mostra onde ele cai, na `TableTheme.ColumnDropColor` do tema. Um título que
+  ordena ainda ordena com um clique que não se desloca e com Enter. A tabela entrega a nova ordem inteira.
+- **Redimensionar uma coluna.** Enquanto `OnColumnResized` estiver definido, toda coluna cuja trilha é uma largura
+  (`GridTrack.Fixed`) tem uma alça na borda do título: arraste-a e a largura segue o ponteiro, ou foque-a e as setas
+  a mudam de 16 em 16 dp. Uma coluna fica entre a sua `MinWidth` (64 dp) e a sua `MaxWidth` (1024 dp). Uma coluna
+  cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam. Um leitor de tela
+  ouve a alça como um separador com a sua largura, na web e no Photon.
+
+Escopo: no Photon um título que não ordena só é movido por um ponteiro, já que não tem controle próprio
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## Um selo de canto, e o contrato que o `Positioned` é
 

@@ -13,6 +13,21 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.70
+
+**O que ficou mais simples.** O evento padrão de uma interface funciona no navegador como no .NET, e uma base
+abstrata de componente ou um componente primitivo mantém no navegador o seu indexador, os seus estáticos e as
+suas propriedades calculadas. Uma marca que nunca podia significar nada num acessor agora é apontada na build,
+em vez de ser ignorada.
+
+### Um `[ServerAction]` ou `[ServerOnly]` em um acessor é recusado (EQ2016)
+
+Erro de compilação `EQ2016`, na palavra-chave do acessor. Um `[ServerAction]` em um getter, um setter, um acessor de indexador ou o `add`/`remove` de um evento (os padrões de uma interface e `[method: ServerAction]` num evento field-like incluídos) era aceito e não significava nada: nenhum stub era escrito, o servidor registrava o acessor como ação, e o navegador recebia o corpo do acessor, ou o perdia, em silêncio. Um `[ServerOnly]` em um acessor de propriedade ou de indexador, os padrões de uma interface incluídos, atravessava com o seu código de servidor. Mova o código para um método `[ServerAction]` e chame-o, ou para um método `[ServerOnly]` chamado do código do servidor, ou tire a marca. `[ServerOnly]` no `add` ou `remove` de um evento continua sendo como esse acessor fica no servidor.
+
+Ao lado disso, um evento padrão de interface agora atravessa (era descartado em silêncio), uma inscrição por uma interface ou por um evento virtual cujo acessor fica no servidor é recusada com EQ2010, e um indexador, um estático ordenado ou uma propriedade calculada de uma base abstrata de componente ou de um componente primitivo passa a ser escrito no seu gêmeo.
+
+---
+
 ## Para 0.2.0-preview.69
 
 **O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app

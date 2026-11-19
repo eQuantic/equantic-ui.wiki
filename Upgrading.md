@@ -13,6 +13,21 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.70
+
+**What got simpler.** An interface's default event works in the browser as it does in .NET, and an abstract
+component base or a primitive component keeps its indexer, its statics and its computed properties in the
+browser. A mark that could never mean anything on an accessor is now told at build time instead of being
+ignored.
+
+### A `[ServerAction]` or `[ServerOnly]` on an accessor is refused (EQ2016)
+
+Compile error `EQ2016`, at the accessor's keyword. A `[ServerAction]` on a getter, a setter, an indexer's accessor or an event's `add` or `remove` (an interface's default ones and `[method: ServerAction]` on a field-like event included) was accepted and meant nothing: no stub was written, the server registered the accessor as an action, and the browser got the accessor's body, or lost it, in silence. A `[ServerOnly]` on a property's or an indexer's accessor, an interface's default ones included, crossed with its server code. Move the code into a `[ServerAction]` method and call that, or into a `[ServerOnly]` method called from server code, or take the mark off. `[ServerOnly]` on an event's `add` or `remove` is still how that accessor stays on the server.
+
+Beside it, a default interface event now crosses (it was dropped in silence), a subscription through an interface or a virtual event whose accessor stays on the server is refused with EQ2010, and an indexer, an ordered static or a computed property of an abstract component base or a primitive component is written to its twin.
+
+---
+
 ## To 0.2.0-preview.69
 
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a

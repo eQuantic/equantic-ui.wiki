@@ -249,6 +249,38 @@ when it has none. `ComponentBoundary` is an instance now, one per tree, and its 
 contained from its tester's `Boundary` (`ComponentTester`, `PhotonTester`).
 `component.BuildContained(context)` becomes `boundary.BuildContained(component, context)`.
 
+### A query runs when it is walked, and a list changed under its walk throws
+
+```csharp
+var big = orders.Where(o => o.Total > 100);   // runs when big is walked, one order at a time, as .NET's does
+orders.Add(order);                            // big now reads the added order too
+foreach (var o in orders) orders.Remove(o);   // InvalidOperationException in the browser too, as in .NET
+```
+
+Not a compile error. In the browser a LINQ operator read its whole source when it was called, and a list
+changed inside a `foreach` was walked on, so a loop that added to its list as it went never ended (#685,
+#863). Both now answer as .NET does: callbacks run in .NET's order, `Any`, `First` and `Take` stop where they
+answer, and a `foreach`, a query or `List.ForEach` over a list changed under it throws .NET's exception. Code
+that relied on the old browser behaviour already threw when the same C# ran in .NET, so its fix is the one
+.NET asks for: walk a copy (`orders.ToList()`) or collect the changes and apply them after the loop.
+
+### Four signatures widen, and one provisional entry point goes
+
+```csharp
+new DataColumn("Name", GridTrack.Flex(), MinWidth: 96)         // MinWidth and MaxWidth are new, 64 and 1024 by default
+var (header, track, align, sortable, min, max) = column;      // was four outputs
+var (x, y, turn, sx, sy, fx, fy) = transform;                 // Transform2D: TranslateFractionX and Y are new
+Adjustable(child, onAdjust, axis: DragAxis.Vertical)          // axis is new, horizontal by default
+new MarkupHost(…)                                             // was WebRealizer.LowerFrame(…)
+```
+
+A call that names its arguments, or passes them in order, compiles as before: each new parameter is optional
+and keeps today's behaviour. What fails is a positional deconstruction of a `DataColumn` (#1601, a column's
+resize bounds) or a `Transform2D` (#1391, a translation by a fraction of the box), which now takes every
+output. `WebRealizer.LowerFrame`, the web's provisional frame lowering, is gone: a host that lowered a frame
+itself builds it through `MarkupHost` (`Build`, `Lower`, `EndFrame`), which also writes hydration's
+unmeasured mark (#1450). An app's pages and components meet none of this.
+
 ---
 
 ## To 0.2.0-preview.68

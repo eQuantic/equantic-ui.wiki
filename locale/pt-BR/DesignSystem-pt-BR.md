@@ -286,7 +286,8 @@ tamanhos, paddings, espaços, bordas e o tipo do rótulo, e as cores que cada um
 uma variante dá continua sendo da variante. O PhotonTheme deixa nula a cor que é um dos seus papéis,
 incluindo o contorno e o preenchimento discreto do Button: o componente lê o papel ele mesmo, então um
 tema que recolore o papel recolore o componente. O estilo do documento renderizado também é um slot,
-`Markdown` (veja [Markdown](Markdown-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
+`Markdown` (veja [Markdown](Markdown-pt-BR)), e também a aparência de um item que uma lista ordenável
+carrega, `Sortable` (veja [Components](Components-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
 Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
 32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
 

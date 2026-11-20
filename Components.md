@@ -978,6 +978,22 @@ Sortable(
         PutBack: "{0} is back where it was."))
 ```
 
+- **The look is the theme's.** A carried item is dimmed in its place, and its copy follows the pointer under a
+  shadow, leaning with its speed. A theme sets that look for every list (`With(sortable: new SortableTheme { … })`),
+  and a list lays its own `style` over it, member by member: `LiftedOpacity` (0.4), `CopyOpacity` (0.92),
+  `CopyElevation`, a level of the theme's elevation scale (4), and `MaxLean`, the most the copy leans in degrees (12;
+  0 keeps it upright). A carried item keeps the look of the list it was picked up from, on the web and on Photon.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(sortable: new SortableTheme { CopyElevation = 5, MaxLean = 6 }));
+
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "done",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
 Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
 and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 

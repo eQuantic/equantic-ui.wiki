@@ -206,7 +206,8 @@ marges, espacements, bordures et le type du libellé, et les couleurs que chacun
 qu'une variante donne reste celle de la variante. PhotonTheme laisse nulle une couleur qui est l'un de
 ses rôles, y compris le contour et le remplissage discret du Button : le composant lit le rôle
 lui-même, donc un thème qui recolore le rôle recolore le composant. Le style du document rendu est un
-slot lui aussi, `Markdown` (voir [Markdown](Markdown-fr)). MaterialTheme remplit Navigation, List,
+slot lui aussi, `Markdown` (voir [Markdown](Markdown-fr)), tout comme l'aspect d'un élément qu'une liste triable
+porte, `Sortable` (voir [Components](Components-fr)). MaterialTheme remplit Navigation, List,
 Badge et Calendar avec les spécifications de Material 3 : une barre de navigation de 80dp aux
 indicateurs de 64 sur 32, une barre d'application de 64dp, des éléments de liste de 56dp, un petit
 badge de 6dp et des jours de 40dp.

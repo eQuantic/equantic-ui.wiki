@@ -1045,6 +1045,23 @@ Sortable(
         PutBack: "{0} is back where it was."))
 ```
 
+- **Das Aussehen gehört dem Theme.** Ein getragenes Element wird an seinem Platz abgeblendet, und seine Kopie folgt
+  dem Zeiger unter einem Schatten und neigt sich mit seiner Geschwindigkeit. Ein Theme legt dieses Aussehen für alle
+  Listen fest (`With(sortable: new SortableTheme { … })`), und eine Liste legt ihren eigenen `style` darüber, Member für
+  Member: `LiftedOpacity` (0.4), `CopyOpacity` (0.92), `CopyElevation`, eine Stufe der Höhenskala des Themes (4), und
+  `MaxLean`, wie weit sich die Kopie höchstens neigt, in Grad (12; 0 hält sie aufrecht). Ein getragenes Element behält
+  das Aussehen der Liste, aus der es genommen wurde, im Web und auf Photon.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(sortable: new SortableTheme { CopyElevation = 5, MaxLean = 6 }));
+
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "done",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
 Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
 Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 

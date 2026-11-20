@@ -169,6 +169,14 @@ propriété ou un champ comme `CultureInfo.CurrentCulture.Name`, `Environment.Ne
 d'une liste sortait sous un nom que rien ne définit et lisait undefined dans le navigateur
 (*Depuis 0.2.0-preview.64*).
 
+Le `NumberFormatInfo` d'une culture se lit comme .NET le lit : `NumberFormatInfo.CurrentInfo` et
+`CultureInfo.CurrentCulture.NumberFormat` sont ceux de la culture de la page, `InvariantInfo` et
+`CultureInfo.InvariantCulture.NumberFormat` ceux de la culture invariante, et chaque membre scalaire
+répond ce que répond .NET (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). Une écriture dans
+l'un d'eux et ses tableaux de tailles de groupe font échouer la compilation (EQ2004).
+`decimal.Truncate`, `Floor` et `Ceiling`, et ceux de `Math` sur un décimal, arrondissent comme .NET
+(*Depuis 0.2.0-preview.70*).
+
 ### Primitifs
 
 | Type .NET                | Équivalent JavaScript |

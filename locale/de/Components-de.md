@@ -72,7 +72,7 @@ Form: Deklarieren Sie die Aktion auf der konkreten Komponente. Auf der Komponent
 ## Katalog
 
 **Aktionen und Eingaben**: `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,
-`RadioGroup`, `Select`, `Slider`, `Stepper`, `SegmentedControl`.
+`RadioGroup`, `Select`, `Slider`, `Stepper`, `NumberInput`, `MoneyInput`, `SegmentedControl`.
 
 **Flächen und Darstellung**: `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`, `ProgressBar`,
 `EmptyState`, `Skeleton`.
@@ -456,6 +456,92 @@ die [Lokalisierungsspur](Localization-de) je Kultur füllt. Der Satz SCHRUMPFTE 
 alten Umschaltankündigungen ("Checked", "On") gingen, als der Zustand einer Checkbox in
 `aria-checked` wanderte, weil die Plattform den Zustand in der Sprache des Nutzers ankündigt, was kein
 resx von uns erreichen könnte.
+
+## Typisierte Werte: ein Feld für jede Art von Wert
+
+Ein Wert, der einen Typ hat, wird nie in ein freies Textfeld getippt. Das Feld sagt, was es annimmt,
+und jedes Ziel gibt der Person die Tastatur, das automatische Ausfüllen und das Lesen, das diese Art
+braucht.
+
+### Ein Texteingabefeld sagt, welche Art von Wert es annimmt
+
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry.Kind` und das `kind:` von `TextInput` und `FormInput` ist ein `TextEntryKind`: `Text` (der
+Standard), `Email`, `Phone`, `Url`, `Number` oder `Decimal`.
+
+```csharp
+TextInput(email, v => SetState(() => email = v), "E-Mail", kind: TextEntryKind.Email)
+new FormInput(form, "phone", "Telefon", kind: TextEntryKind.Phone)
+```
+
+| Art | Web | iOS | Android |
+|---|---|---|---|
+| `Email` | `inputmode="email"`, `autocomplete="email"` | Tastatur und Inhaltstyp `EmailAddress` | `TextVariationEmailAddress` |
+| `Phone` | `type="tel"`, `autocomplete="tel"` | `PhonePad`, `TelephoneNumber` | `ClassPhone` |
+| `Url` | `inputmode="url"`, `autocomplete="url"` | Tastatur und Inhaltstyp `Url` | `TextVariationUri` |
+| `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
+| `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` mit `NumberFlagDecimal` |
+
+Ein Wert ist keine Prosa: Jede Art außer `Text` schaltet Rechtschreibprüfung, Autokorrektur und
+automatische Großschreibung ab. Das Web nimmt nie `type="email"` oder `type="number"`: Beide
+verweigern die Auswahl-API, mit der die Laufzeit den Cursor eines automatisch fokussierten Feldes
+setzt, und ein Zahlenfeld schreibt nur den invarianten Punkt. Ein verdecktes Feld behält die Tastatur
+seiner Art (eine PIN ist eine `Number`, die verbirgt, was getippt wird), und ein mehrzeiliges Feld ist
+Prosa, welche Art es auch hat. Das automatische Ausfüllen, das eine Art nicht mitbringt, ein Name oder
+eine Postleitzahl, ist [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Ein Präfix und ein Suffix neben dem Text
+
+`TextInput` und `FormInput` nehmen ein `prefix` und ein `suffix`, im Kasten des Feldes vor und nach
+dem Text gezeichnet, in der gedämpften Farbe, wie Flutters `InputDecoration.prefixText` und
+`suffixText`. Sie gehören zum Wert, also trägt der barrierefreie Name des Feldes sie mit: Ein Feld mit
+der Beschriftung `Gewicht` und dem Suffix `g` wird als `Gewicht (g)` angesagt.
+
+### Geld: `MoneyInput` und `Currency`
+
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class MoneyInput" src="src/eQuantic.UI.Components" -->
+
+Ein Geldbetrag ist eine ganze Zahl der kleineren Einheiten der Währung, ein `long`: Cent für den Euro.
+`MoneyInput` nimmt einen solchen und eine `Currency`, mit ISO-Code, Symbol und Nachkommastellen.
+`Currency.Euro`, `UsDollar`, `PoundSterling`, `BrazilianReal`, `SwissFranc` und `Yen` sind fertig, und
+`new Currency("SEK", "kr", 2)` erzeugt eine weitere.
+
+```csharp
+MoneyInput(priceCents, v => SetState(() => priceCents = v), "Preis", Currency.Euro, min: 0)
+```
+
+- Es schreibt den Betrag so, wie die Kultur der Seite eine Zahl mit den Stellen der Währung schreibt
+  (`1.234,50`), und setzt das Symbol auf die Seite, auf die die Kultur ihr eigenes setzt: `12,50 €` in
+  pt-PT, `€ 12.50` auf Englisch. Das Getippte bleibt, wie es getippt wurde, bis das Feld verlassen
+  wird, und der Fokus schreibt nichts um, also bleibt der Cursor, wo die Person getippt hat.
+- Es öffnet die Dezimaltastatur und liest das Getippte in der Kultur, dann mit dem jeweils anderen
+  von `.` und `,` als Dezimaltrennzeichen, weil die Tastatur eines Telefons das Trennzeichen des
+  Geräts zeigt, das nicht das der Seite sein muss, dann mit den Tausendertrennzeichen der Kultur.
+  Eine Lesung mit mehr Nachkommastellen, als die Währung hat, zählt nicht: `1,234` sind auf Englisch
+  eintausendzweihundertvierunddreißig Euro, und in pt-PT ist es gar kein Betrag.
+- Es gibt `OnChanged` den Betrag in kleineren Einheiten, sobald das Getippte einer innerhalb von
+  `min` und `max` ist, und null, wenn das Feld geleert wird. Alles andere wird nicht weitergegeben,
+  und das Feld sagt, was es erwartet, in den Zeichenketten des SDK. Ein `error` der App wird
+  stattdessen gezeigt.
+
+`Currency.Format(amount)` schreibt Geld, wie .NETs `C` es mit Symbol und Stellen der Währung schreibt,
+für einen Preis, der anderswo auf der Seite steht, und `ToMajor` und `ToMinor` rechnen zwischen den
+beiden Einheiten um.
+
+### Eine ganze Zahl mit ihrer Einheit: `NumberInput`
+
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class NumberInput" src="src/eQuantic.UI.Components" -->
+
+`NumberInput` nimmt ein `int?` und die Einheit daneben, auf der Zifferntastatur, mit `min` und `max`:
+
+```csharp
+NumberInput(days, v => SetState(() => days = v), "Lieferzeit", unit: "Tage", min: 1, max: 30)
+```
+
+Wo ein `Stepper` eine kleine Anzahl mit zwei Knöpfen weiterzählt, nimmt dieses die ganz getippte
+Zahl: 250 g sind hier ein Wort und dort fünfzig Tipper. Es liest kein Tausendertrennzeichen, weil .NET
+eines liest, wo es auch steht, und Englisch `2,5` wäre sonst fünfundzwanzig.
 
 ## ListView: die recycelnde Liste
 

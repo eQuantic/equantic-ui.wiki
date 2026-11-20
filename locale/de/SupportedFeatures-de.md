@@ -171,6 +171,13 @@ Eigenschaft oder ein Feld wie `CultureInfo.CurrentCulture.Name`, `Environment.Ne
 `Capacity` einer Liste ging als Name hinaus, den nichts definiert, und las im Browser undefined
 (*Seit 0.2.0-preview.64*).
 
+Das `NumberFormatInfo` einer Kultur wird gelesen, wie .NET es liest: `NumberFormatInfo.CurrentInfo` und
+`CultureInfo.CurrentCulture.NumberFormat` sind die der Kultur der Seite, `InvariantInfo` und
+`CultureInfo.InvariantCulture.NumberFormat` die der invarianten, und jedes skalare Mitglied antwortet,
+was .NET antwortet (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). Ein Schreiben in eines
+davon und seine Gruppengrößen-Arrays lassen den Build scheitern (EQ2004). `decimal.Truncate`, `Floor`
+und `Ceiling` sowie die von `Math` über einer Dezimalzahl runden wie .NET (*Seit 0.2.0-preview.70*).
+
 ### Primitive
 
 | .NET-Typ                 | JavaScript-Entsprechung |

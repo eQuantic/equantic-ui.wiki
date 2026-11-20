@@ -725,6 +725,10 @@ TreeView(
 - **Com o teclado.** Espaço no nó da árvore o pega, as setas para cima e para baixo o passam por todos os lugares
   (antes, dentro e depois de cada linha), Espaço ou Enter o soltam, e Escape o devolve. Cada passo é dito a um
   leitor.
+- **O nível.** Entre o fim de uma pasta aberta e a linha depois dela, o nó pode cair em mais de um nível. Arrastado
+  um recuo para a direita, ele vira o último filho da pasta, e arrastado de volta cai entre as linhas mais rasas; a
+  linha vai para o recuo daquele nível. Com o teclado, Direita e Esquerda escolhem o nível ali, e um leitor ouve onde
+  o nó está entre os irmãos: "README.md está na posição 4 de 4 em src."
 - **Onde ele cai.** `onMoved` recebe um `TreeMove`: o nó, o novo pai (nulo no nível de cima) e o irmão depois do
   qual ele cai (nulo quando cai primeiro). Mover nos seus dados é do app. Enquanto a tarefa roda o nó fica ocupado,
   e depois dela a árvore lê as duas pastas de novo.
@@ -1011,6 +1015,24 @@ Sortable(
     id: "done",
     onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
     style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
+- **Profundidades.** Uma lista cujos itens são as linhas de uma árvore diz a profundidade de cada um: `indent` na
+  lista, a distância transversal ao seu eixo entre dois níveis, e `depth` em cada item, 0 no topo. Um item então leva
+  consigo os itens mais fundos logo depois dele, a sua subárvore, e um lugar entre dois itens diz em `SortDrop.Depth`
+  a profundidade em que ele cai, da profundidade do item depois do lugar até uma a mais que a do item antes dele. O
+  ponteiro escolhe pelo deslocamento transversal, um nível por `indent` a partir da do próprio item, e as setas
+  transversais passo a passo, indo para a lista vizinha só quando o lugar não oferece outra profundidade. Uma
+  profundidade que `accepts` recusa cede à mais próxima que o lugar permite, e um leitor ouve a posição entre os
+  itens daquela profundidade e o nome do item que os contém. O `TreeView` é construído assim.
+
+```csharp
+Sortable(
+    Column(children: [.. rows.Select(row => SortableItem(Line(row), row.Id, depth: row.Depth))]),
+    id: "outline",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.Index, drop.Depth)),
+    nests: true,
+    indent: 24)
 ```
 
 Escopo: no Photon um item focado ainda não descreve as teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), e o teclado chega a

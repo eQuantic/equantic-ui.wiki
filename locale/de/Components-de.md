@@ -757,6 +757,11 @@ TreeView(
 - **Mit der Tastatur.** Leertaste auf dem Knoten des Baums nimmt ihn auf, die Pfeile nach oben und unten führen ihn
   durch jeden Platz (vor, in und nach jeder Zeile), Leertaste oder Enter legen ihn ab, und Escape legt ihn zurück.
   Jeder Schritt wird einem Screenreader angesagt.
+- **Die Ebene.** Zwischen dem Ende eines offenen Ordners und der Zeile danach kann der Knoten auf mehr als einer
+  Ebene landen. Um einen Einzug nach rechts gezogen, wird er das letzte Kind des Ordners, zurückgezogen landet er
+  zwischen den flacheren Zeilen; die Linie wandert zum Einzug dieser Ebene. Mit der Tastatur wählen Rechts und
+  Links dort die Ebene, und ein Screenreader hört, wo der Knoten unter seinen Geschwistern steht: „README.md is at
+  position 4 of 4 in src.“
 - **Wo er landet.** `onMoved` erhält einen `TreeMove`: den Knoten, seinen neuen Elternknoten (null auf der obersten
   Ebene) und das Geschwister, nach dem er landet (null, wenn er als erster landet). Ihn in Ihren Daten zu
   verschieben ist Sache der App. Während die Aufgabe läuft, ist der Knoten beschäftigt, und danach liest der Baum
@@ -1060,6 +1065,24 @@ Sortable(
     id: "done",
     onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
     style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
+- **Tiefen.** Eine Liste, deren Elemente die Zeilen eines Baums sind, sagt, wie tief jedes liegt: `indent` an der
+  Liste, der Abstand quer zu ihrer Achse zwischen zwei Ebenen, und `depth` an jedem Element, 0 ganz oben. Ein Element
+  trägt dann die tieferen Elemente direkt nach ihm mit, seinen Teilbaum, und ein Platz zwischen zwei Elementen sagt in
+  `SortDrop.Depth`, wie tief es landet, von der Tiefe des Elements nach dem Platz bis eine tiefer als das Element
+  davor. Der Zeiger wählt sie über seinen Weg quer zur Achse, eine Ebene je `indent` ab der eigenen, und die
+  Querpfeile schrittweise, wobei sie erst zur Nachbarliste wechseln, wenn der Platz keine andere Tiefe mehr bietet.
+  Eine Tiefe, die `accepts` ablehnt, weicht der nächsten, die der Platz erlaubt, und ein Screenreader hört die
+  Position unter den Elementen dieser Tiefe und den Namen des Elements, das sie enthält. `TreeView` ist so gebaut.
+
+```csharp
+Sortable(
+    Column(children: [.. rows.Select(row => SortableItem(Line(row), row.Id, depth: row.Depth))]),
+    id: "outline",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.Index, drop.Depth)),
+    nests: true,
+    indent: 24)
 ```
 
 Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die

@@ -171,6 +171,13 @@ build com EQ2004, que o nomeia, seja chamado ou lido: uma propriedade ou um camp
 `CultureInfo.CurrentCulture.Name`, `Environment.NewLine` ou o `Capacity` de uma lista saía como um nome
 que nada define e lia undefined no navegador (*Desde 0.2.0-preview.64*).
 
+O `NumberFormatInfo` de uma cultura é lido como o .NET o lê: `NumberFormatInfo.CurrentInfo` e
+`CultureInfo.CurrentCulture.NumberFormat` são os da cultura da página, `InvariantInfo` e
+`CultureInfo.InvariantCulture.NumberFormat` os da invariante, e cada membro escalar responde o que o
+.NET responde (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). Uma escrita num deles e os
+arrays de tamanhos de grupo falham o build (EQ2004). `decimal.Truncate`, `Floor` e `Ceiling`, e os do
+`Math` sobre um decimal, arredondam como o .NET (*Desde 0.2.0-preview.70*).
+
 ### Primitivos
 
 | Tipo .NET                | Equivalente JavaScript |

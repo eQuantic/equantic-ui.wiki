@@ -167,6 +167,13 @@ with EQ2004, naming it, whether it is called or read: a property or a field such
 `CultureInfo.CurrentCulture.Name`, `Environment.NewLine` or a list's `Capacity` went out as a name
 nothing defines and read undefined in the browser (*Since 0.2.0-preview.64*).
 
+A culture's `NumberFormatInfo` is read as .NET reads it: `NumberFormatInfo.CurrentInfo` and
+`CultureInfo.CurrentCulture.NumberFormat` are the page's culture's, `InvariantInfo` and
+`CultureInfo.InvariantCulture.NumberFormat` the invariant one's, and every scalar member answers what
+.NET answers (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). A write to one and its
+group-size arrays fail the build (EQ2004). `decimal.Truncate`, `Floor` and `Ceiling`, and `Math`'s
+over a decimal, round as .NET does (*Since 0.2.0-preview.70*).
+
 ### Primitives
 
 | .NET Type                | JavaScript Equivalent |

@@ -160,6 +160,22 @@ resposta, e o `SubmitAsync` toca em todos os campos primeiro.
 
 ---
 
+### Um campo de um tipo
+
+*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="TextEntryKind kind = TextEntryKind.Text" src="src/eQuantic.UI.Components/FormInput.cs" -->
+
+`FormInput` recebe o `kind` do seu campo e um `prefix` e um `suffix`, como o `TextInput` (veja
+Componentes): um campo de e-mail abre o teclado de e-mail e oferece o preenchimento automático do
+navegador para ele.
+
+```csharp
+card.Add(new FormInput(_form, "email", "E-mail", kind: TextEntryKind.Email));
+card.Add(new FormInput(_form, "phone", "Telefone", kind: TextEntryKind.Phone));
+```
+
+Um valor em dinheiro ou uma contagem não é um campo de texto do formulário: `MoneyInput` e
+`NumberInput` guardam um valor tipado da própria página.
+
 ## O modelo já disse
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->

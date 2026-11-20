@@ -165,6 +165,22 @@ champ.
 
 ---
 
+### Un champ d'une sorte
+
+*Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="TextEntryKind kind = TextEntryKind.Text" src="src/eQuantic.UI.Components/FormInput.cs" -->
+
+`FormInput` reçoit le `kind` de son champ ainsi qu'un `prefix` et un `suffix`, comme `TextInput` (voir
+Composants) : un champ d'e-mail ouvre le clavier d'e-mail et propose le remplissage automatique du
+navigateur.
+
+```csharp
+card.Add(new FormInput(_form, "email", "E-mail", kind: TextEntryKind.Email));
+card.Add(new FormInput(_form, "phone", "Téléphone", kind: TextEntryKind.Phone));
+```
+
+Un montant ou un compte n'est pas un champ de texte du formulaire : `MoneyInput` et `NumberInput`
+gardent une valeur typée de la page elle-même.
+
 ## Le modèle l'a déjà dit
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->

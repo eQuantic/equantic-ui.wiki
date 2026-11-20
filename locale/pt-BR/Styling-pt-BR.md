@@ -253,6 +253,49 @@ painel, não a janela. No Photon a página em si nunca rola, então um cabeçalh
 Antes disso a web escrevia quatro dos sete membros e uma borda sozinha, então um `Elevation`, um
 `Gradient`, um `Transform` e as `Shadows` não faziam nada, e o Photon não desenhava nada disso.
 
+### O que fica dentro de um cabeçalho que rola
+
+*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` é como uma caixa dentro de um cabeçalho `Pinned` fica enquanto esse cabeçalho está
+rolado, a partir do momento em que o `ScrolledStyle` dele próprio se aplicaria. Assim um cabeçalho troca
+o que mostra conforme a página rola, deslizando, sem reconstruir nada. Um cabeçalho de site com um selo
+grande no topo da página, que dá lugar a uma marca pequena com o nome da marca quando a página rola:
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+As duas camadas são desenhadas, uma sobre a outra, e cada uma diz como fica rolada; a `Transition` da
+própria caixa desliza a troca nos dois sentidos, na web e no Photon. As regras:
+
+- Decide o cabeçalho MAIS PRÓXIMO em volta da caixa. Uma lista com o próprio cabeçalho de grupo fixado,
+  dentro de um trilho fixado, segue a lista e não a página. Na web isso vale para um cabeçalho aninhado
+  em outro; um terceiro nível que alterna de novo vai além do que uma regra CSS consegue dizer, e o
+  Photon segue o cabeçalho mais próximo em qualquer profundidade.
+- Uma caixa fora de qualquer cabeçalho nunca mostra o diff `Scrolled`. Um cabeçalho que não estiliza
+  nada de si mesmo é acompanhado do mesmo jeito.
+- Os estados de um controle vêm por cima: o estilo da própria caixa, depois `Scrolled`, depois `Hover`,
+  `Focus` e `Pressed`, membro a membro. Um link num cabeçalho que escurece ao rolar ainda acende sob o
+  ponteiro.
+- Uma camada apagada com `Opacity = 0` continua lá para ser pressionada, e continua sendo lida: ponha as
+  duas camadas dentro do mesmo link, como acima, para que qualquer uma leve ao mesmo lugar com um só
+  nome.
+
 ### O que fica por cima
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->

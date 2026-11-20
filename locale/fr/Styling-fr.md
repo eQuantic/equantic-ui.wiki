@@ -262,6 +262,51 @@ panneau, pas la fenêtre. Sur Photon la page elle-même ne défile jamais, donc 
 Avant cela le web écrivait quatre membres sur sept et une bordure seule, donc une `Elevation`, un
 `Gradient`, un `Transform` et les `Shadows` ne faisaient rien, et Photon n'en dessinait rien.
 
+### Ce qui est à l'intérieur d'un en-tête qui défile
+
+*Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` est l'apparence d'une boîte à l'intérieur d'un en-tête `Pinned` tant que cet en-tête
+a défilé, dès que son propre `ScrolledStyle` s'appliquerait. Un en-tête change ainsi ce qu'il montre à
+mesure que la page défile, en glissant, sans rien reconstruire. Un en-tête de site avec un grand badge
+en haut de la page, qui laisse la place à une petite marque avec le nom de la marque une fois la page
+défilée :
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+Les deux calques sont dessinés, l'un sur l'autre, et chacun dit son apparence une fois défilé ; la
+`Transition` de la boîte elle-même fait glisser l'échange dans les deux sens, sur le web et sur Photon.
+Les règles :
+
+- C'est l'en-tête le PLUS PROCHE autour de la boîte qui décide. Une liste avec son propre en-tête de
+  groupe épinglé, dans un rail épinglé, suit la liste et non la page. Sur le web cela vaut pour un
+  en-tête imbriqué dans un autre ; un troisième niveau qui alterne encore dépasse ce qu'une règle CSS
+  peut dire, et Photon suit l'en-tête le plus proche à toute profondeur.
+- Une boîte hors de tout en-tête ne montre jamais son diff `Scrolled`. Un en-tête qui ne stylise rien
+  de lui-même est suivi tout de même.
+- Les états d'un contrôle passent par-dessus : le style de la boîte, puis `Scrolled`, puis `Hover`,
+  `Focus` et `Pressed`, membre par membre. Un lien dans un en-tête qui s'assombrit une fois défilé
+  s'éclaire toujours sous le pointeur.
+- Un calque effacé à `Opacity = 0` est toujours là pour être pressé, et toujours lu : mettez les deux
+  calques dans le même lien, comme ci-dessus, pour que l'un ou l'autre mène au même endroit sous un
+  seul nom.
+
 ### Ce qui est au-dessus
 
 *Depuis **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->

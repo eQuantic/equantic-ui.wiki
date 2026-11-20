@@ -260,6 +260,49 @@ fuera de todo `ScrollView` nunca está desplazada ahí.
 Antes de esto la web escribía cuatro miembros de siete y un borde a solas, así que una `Elevation`, un
 `Gradient`, un `Transform` y los `Shadows` no hacían nada, y Photon no dibujaba nada de ello.
 
+### Lo que hay dentro de una cabecera que se desplaza
+
+*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` es el aspecto de una caja dentro de una cabecera `Pinned` mientras esa cabecera está
+desplazada, desde el momento en que se aplicaría su propio `ScrolledStyle`. Así una cabecera cambia lo
+que muestra a medida que la página se desplaza, con una transición y sin reconstruir nada. Una cabecera
+de sitio con un sello grande arriba de la página, que deja paso a una marca pequeña con el nombre de la
+marca cuando la página se ha desplazado:
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+Las dos capas se dibujan, una sobre otra, y cada una dice qué aspecto tiene desplazada; la `Transition`
+de la propia caja desliza el cambio en los dos sentidos, en la web y en Photon. Las reglas:
+
+- Decide la cabecera MÁS CERCANA alrededor de la caja. Una lista con su propia cabecera de grupo fijada,
+  dentro de un riel fijado, sigue a la lista y no a la página. En la web eso vale para una cabecera
+  anidada en otra; un tercer nivel que vuelve a alternar va más allá de lo que una regla CSS puede
+  decir, y Photon sigue a la cabecera más cercana a cualquier profundidad.
+- Una caja fuera de toda cabecera nunca muestra su diff `Scrolled`. Una cabecera que no estiliza nada
+  propio se sigue igualmente.
+- Los estados de un control se aplican encima: el estilo de la propia caja, luego `Scrolled`, luego
+  `Hover`, `Focus` y `Pressed`, miembro a miembro. Un enlace en una cabecera que se oscurece al
+  desplazarse sigue iluminándose bajo el puntero.
+- Una capa desvanecida con `Opacity = 0` sigue ahí para pulsarla, y se sigue leyendo: pon las dos capas
+  dentro del mismo enlace, como arriba, para que cualquiera lleve al mismo sitio con un solo nombre.
+
 ### Qué está encima
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="ChromeLayer" src="src/eQuantic.UI.Web" -->

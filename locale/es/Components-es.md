@@ -504,9 +504,10 @@ y `new Currency("SEK", "kr", 2)` crea otra.
 MoneyInput(priceCents, v => SetState(() => priceCents = v), "Precio", Currency.Euro, min: 0)
 ```
 
-- Escribe el importe como la cultura de la página escribe un número con los dígitos de la moneda,
-  agrupado mientras el campo está en reposo (`1.234,50`) y simple mientras se edita (`1234,50`), y
-  pone el símbolo del lado en que la cultura pone el suyo: `12,50 €` en pt-PT, `€ 12.50` en inglés.
+- Escribe el importe como la cultura de la página escribe un número con los dígitos de la moneda
+  (`1.234,50`), y pone el símbolo del lado en que la cultura pone el suyo: `12,50 €` en pt-PT,
+  `€ 12.50` en inglés. Lo escrito se queda como se escribió hasta salir del campo, y tomar el foco no
+  reescribe nada, así que el cursor queda donde la persona pulsó.
 - Abre el teclado decimal y lee lo que se escribe en la cultura, luego con el otro entre `.` y `,`
   como separador decimal, porque el teclado de un teléfono muestra el separador del dispositivo, que
   no tiene por qué ser el de la página, y luego con los separadores de miles de la cultura. Una
@@ -532,8 +533,8 @@ NumberInput(days, v => SetState(() => days = v), "Plazo", unit: "días", min: 1,
 ```
 
 Donde un `Stepper` avanza un recuento pequeño con dos botones, este recibe el número escrito entero:
-250 g es una palabra aquí y cincuenta pulsaciones allí. No lee separador de miles, porque el campo
-muestra el número simple mientras se edita, y el `2,5` del inglés sería veinticinco.
+250 g es una palabra aquí y cincuenta pulsaciones allí. No lee separador de miles, porque .NET lo lee
+dondequiera que esté, y el `2,5` del inglés sería veinticinco.
 
 ## ListView: la lista con reciclado
 

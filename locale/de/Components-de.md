@@ -511,10 +511,10 @@ Ein Geldbetrag ist eine ganze Zahl der kleineren Einheiten der Währung, ein `lo
 MoneyInput(priceCents, v => SetState(() => priceCents = v), "Preis", Currency.Euro, min: 0)
 ```
 
-- Es schreibt den Betrag so, wie die Kultur der Seite eine Zahl mit den Stellen der Währung schreibt,
-  gruppiert, solange das Feld ruht (`1.234,50`), und schlicht, solange es bearbeitet wird
-  (`1234,50`), und setzt das Symbol auf die Seite, auf die die Kultur ihr eigenes setzt: `12,50 €` in
-  pt-PT, `€ 12.50` auf Englisch.
+- Es schreibt den Betrag so, wie die Kultur der Seite eine Zahl mit den Stellen der Währung schreibt
+  (`1.234,50`), und setzt das Symbol auf die Seite, auf die die Kultur ihr eigenes setzt: `12,50 €` in
+  pt-PT, `€ 12.50` auf Englisch. Das Getippte bleibt, wie es getippt wurde, bis das Feld verlassen
+  wird, und der Fokus schreibt nichts um, also bleibt der Cursor, wo die Person getippt hat.
 - Es öffnet die Dezimaltastatur und liest das Getippte in der Kultur, dann mit dem jeweils anderen
   von `.` und `,` als Dezimaltrennzeichen, weil die Tastatur eines Telefons das Trennzeichen des
   Geräts zeigt, das nicht das der Seite sein muss, dann mit den Tausendertrennzeichen der Kultur.
@@ -540,8 +540,8 @@ NumberInput(days, v => SetState(() => days = v), "Lieferzeit", unit: "Tage", min
 ```
 
 Wo ein `Stepper` eine kleine Anzahl mit zwei Knöpfen weiterzählt, nimmt dieses die ganz getippte
-Zahl: 250 g sind hier ein Wort und dort fünfzig Tipper. Es liest kein Tausendertrennzeichen, weil das
-Feld die Zahl beim Bearbeiten schlicht zeigt, und Englisch `2,5` wäre sonst fünfundzwanzig.
+Zahl: 250 g sind hier ein Wort und dort fünfzig Tipper. Es liest kein Tausendertrennzeichen, weil .NET
+eines liest, wo es auch steht, und Englisch `2,5` wäre sonst fünfundzwanzig.
 
 ## ListView: die recycelnde Liste
 

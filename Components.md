@@ -482,9 +482,10 @@ An amount of money is a whole number of the currency's minor units, a `long`: ce
 MoneyInput(priceCents, v => SetState(() => priceCents = v), "Price", Currency.Euro, min: 0)
 ```
 
-- It writes the amount as the page's culture writes a number with the currency's digits, grouped
-  while the field rests (`1 234,50`) and plain while it is edited (`1234,50`), and puts the symbol
-  on the side the culture puts its own: `12,50 €` in pt-PT, `€ 12.50` in English.
+- It writes the amount as the page's culture writes a number with the currency's digits
+  (`1 234,50`), and puts the symbol on the side the culture puts its own: `12,50 €` in pt-PT,
+  `€ 12.50` in English. What is typed stays as typed until the field is left, and taking the focus
+  rewrites nothing, so the caret stays where the person pressed.
 - It opens the decimal keypad, and reads what is typed in the culture, then with the other of `.`
   and `,` as the decimal point, since a phone's keypad shows the device's separator, which need not
   be the page's, then with the culture's group separators. A reading with more fraction digits than
@@ -510,8 +511,8 @@ NumberInput(days, v => SetState(() => days = v), "Lead time", unit: "days", min:
 ```
 
 Where a `Stepper` steps a small count with two buttons, this takes a number typed whole: 250 g is
-one word here and fifty presses there. It reads no group separator, since the field shows the
-number plain while it is edited, and English's `2,5` would otherwise be twenty-five.
+one word here and fifty presses there. It reads no group separator, since .NET reads one wherever
+it stands, and English's `2,5` would otherwise be twenty-five.
 
 ## ListView: the recycling list
 

@@ -512,9 +512,10 @@ prêtes, et `new Currency("SEK", "kr", 2)` en crée une autre.
 MoneyInput(priceCents, v => SetState(() => priceCents = v), "Prix", Currency.Euro, min: 0)
 ```
 
-- Il écrit le montant comme la culture de la page écrit un nombre avec les chiffres de la devise,
-  groupé quand le champ est au repos (`1 234,50`) et simple pendant la saisie (`1234,50`), et place
-  le symbole du côté où la culture place le sien : `12,50 €` en pt-PT, `€ 12.50` en anglais.
+- Il écrit le montant comme la culture de la page écrit un nombre avec les chiffres de la devise
+  (`1 234,50`), et place le symbole du côté où la culture place le sien : `12,50 €` en pt-PT,
+  `€ 12.50` en anglais. Ce qui est saisi reste tel quel jusqu'à ce qu'on quitte le champ, et prendre
+  le focus ne réécrit rien, donc le curseur reste là où la personne a appuyé.
 - Il ouvre le pavé décimal et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
   comme séparateur décimal, car le pavé d'un téléphone affiche le séparateur de l'appareil, qui n'est
   pas forcément celui de la page, puis avec les séparateurs de milliers de la culture. Une lecture
@@ -541,7 +542,7 @@ NumberInput(days, v => SetState(() => days = v), "Délai", unit: "jours", min: 1
 
 Là où un `Stepper` fait avancer un petit compte avec deux boutons, celui-ci reçoit le nombre saisi en
 entier : 250 g est un mot ici et cinquante appuis là-bas. Il ne lit aucun séparateur de milliers, car
-le champ montre le nombre simple pendant la saisie, et le `2,5` de l'anglais ferait vingt-cinq.
+.NET en lit un où qu'il soit, et le `2,5` de l'anglais ferait vingt-cinq.
 
 ## ListView : la liste à recyclage
 

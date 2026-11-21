@@ -653,7 +653,7 @@ Trois choses décident si cela marche :
   le build n'écrit un module que pour ce qu'un composant atteint par ce qu'il importe, donc un
   middleware, un endpoint ou un lecteur de configuration est du code serveur par inférence, et un
   `[GeneratedRegex]` que le générateur de regex implémente à côté aussi (#1779). Un composant passe au
-  navigateur quoi qui le nomme, et celui qui ne tourne que sur le serveur reste marqué.
+  navigateur quel que soit son marquage, et ce qui de lui ne tourne que sur le serveur est un membre `[ServerOnly]` ou une Server Action.
 - **Gardez un résultat là où la page le lit.** Un champ, une propriété automatique et un paramètre de
   constructeur primaire que le prefetch réécrit traversent tous, chacun sous le nom par lequel le code
   du navigateur le lit (plus bas).

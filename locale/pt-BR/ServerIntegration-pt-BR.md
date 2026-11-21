@@ -631,8 +631,8 @@ Três coisas decidem se isso funciona:
   Uma classe, um record ou uma classe estática que nenhum componente nomeia não precisa de marca
   nenhuma: o build escreve um módulo só para o que um componente alcança pelo que importa, então um
   middleware, um endpoint ou um leitor de configuração é código de servidor por inferência, e também um
-  `[GeneratedRegex]` que o gerador de regex implementa ao lado (#1779). Um componente atravessa o que
-  quer que o nomeie, e um que roda só no servidor continua marcado.
+  `[GeneratedRegex]` que o gerador de regex implementa ao lado (#1779). Um componente atravessa como
+  quer que esteja marcado, e o que dele roda só no servidor é um membro `[ServerOnly]` ou uma Server Action.
 - **Guarde o resultado onde a página o lê.** Um campo, uma auto-property e um parâmetro do construtor
   primário que o prefetch reescreve atravessam todos, cada um sob o nome pelo qual o código do browser
   o lê (abaixo).

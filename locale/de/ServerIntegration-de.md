@@ -660,8 +660,8 @@ Drei Dinge entscheiden, ob das funktioniert:
   Markierung: Der Build schreibt ein Modul nur für das, was eine Komponente über ihre Importe erreicht,
   also ist eine Middleware, ein Endpunkt oder ein Konfigurationsleser Servercode durch Schlussfolgerung,
   und ebenso ein `[GeneratedRegex]`, den der Regex-Generator daneben implementiert (#1779). Eine
-  Komponente gelangt in den Browser, was auch immer sie nennt, und eine, die nur auf dem Server läuft,
-  bleibt markiert.
+  Komponente gelangt in den Browser, wie auch immer sie markiert ist, und was von ihr nur auf dem Server
+  läuft, ist ein `[ServerOnly]`-Member oder eine Server Action.
 - **Halte ein Ergebnis dort, wo die Seite es liest.** Ein Feld, eine automatische Eigenschaft und ein
   Parameter eines primären Konstruktors, den der Prefetch neu schreibt, gehen alle hinüber, jedes unter
   dem Namen, unter dem der Code des Browsers es liest (unten).

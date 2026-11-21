@@ -289,6 +289,39 @@ Screenreader hört, ist genau die Zeichenkette, die die sehende Person liest. `S
 Suchleiste des Code-Editors erheben ihren Platzhalter zu einem echten Namen: Ein Platzhalter
 verschwindet unter dem Text, er tritt also nie an die Stelle eines Namens.
 
+### Ein Formular, das seine eigenen Beschriftungen zeichnet
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+Text("Delivery day", TypeRole.Label),
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+```
+
+Ein Formular, das seine Beschriftungen selbst anordnet, in einer eigenen Spalte oder neben jedem
+Feld, würde die Beschriftung eines Feldes ein zweites Mal zeigen. `labelHidden:` bei `TextInput`,
+`DatePicker` und `DateTimePicker` (die Beschriftung des Datums) oder `LabelHidden` an der Komponente
+lässt die Beschriftung aus der Zeichnung weg, und das Feld wird für assistive Technik weiterhin von
+ihr benannt: Ein Screenreader hört sie einmal, so wie ein sehender Leser sie einmal sieht.
+
+### Ein Picker zeigt den Wert, der ihm übergeben wird
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+```
+
+Ein `DatePicker`, ein `TimePicker` oder ein `DateTimePicker` zeigt den Wert, der ihm übergeben wird,
+und meldet eine Wahl über `onChanged`, damit die Seite sie behält und zurückgibt. Eine Seite, die
+den Tag behält und dem Picker `null` übergibt (`DatePicker(null, ChooseDay)`), sieht das Feld bei
+jedem Neuzeichnen leer, während der Tag darunter gewählt bleibt. In der Entwicklung sagt der Picker
+es: Die Konsole des Browsers und der Logger einer Photon-App in Development erhalten `A DatePicker
+reported 7/17/2026 through onChanged and was drawn again with no date…`, einmal für jeden Fehler,
+und ein `DateTimePicker` sagt es für den Zeitpunkt, nie wieder für seine Hälften. Eine
+Produktionsseite sagt nichts und zahlt nichts dafür. *Wie löst Flutter das?* Ein Controller, den die
+Seite besitzt; React sagt dasselbe von einem Input, das von kontrolliert zu unkontrolliert wechselt.
+
 ### Der Zustand einer Checkbox ist ein Attribut, nie ihr Name
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
@@ -1257,6 +1290,46 @@ Person, die hinsieht, genau so liest, als hätte die Seite neu geladen.
 
 Chrome, das sein EIGENES Scrollen behält, hatte das Problem nie und braucht dies nicht. Es ist für
 die Layouts, in denen Liste und Inhalt ein Scrollen teilen.
+
+## Ein Link, der neben der Seite öffnet
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool OpensBeside" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Link("/terms", Text("terms of use"), opensBeside: true)
+```
+
+Ein Formular, das seinen Entwurf im Zustand der Seite hält, verliert ihn, wenn ein Link neben seinem
+Einwilligungsfeld den Leser wegführt. `opensBeside:` öffnet das Ziel in einem neuen Tab, von der
+Seite getrennt (`target="_blank" rel="noopener noreferrer"`, auf dem Server und nach der Hydration
+gleichermaßen), und der Router überlässt den Klick dem Browser. Auf Photon geht ein absolutes
+`http`- oder `https`-Ziel an den Browser des Systems, und die App bleibt, wo sie ist; eine Route der
+App selbst navigiert an Ort und Stelle, da es keine zweite Seite gibt, in der sie sich öffnen ließe.
+
+## Öffnen, womit eine Aktion geantwortet hat
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="ValueTask<bool> OpenAsync" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("See the PDF", onPressed: async () =>
+{
+    var address = await PrepareCatalogue();           // a [ServerAction]
+    await Navigator.Of(context).OpenAsync(address);   // or DownloadAsync(address, "Catalogue.pdf")
+})
+```
+
+Ein Handler, der eine Server Action abgewartet hat, öffnet die Adresse, mit der sie geantwortet hat,
+ohne einen zweiten Druck auf einen Link. `OpenAsync` öffnet sie neben der App (im Web ein neuer, von
+der Seite getrennter Tab, auf Photon der Browser des Systems), und `DownloadAsync` übergibt die
+Datei unter einem Namen: Der Browser lädt eine Datei vom Origin der Seite selbst unter diesem Namen
+herunter und öffnet die eines anderen Origins in einem Tab, da er den Namen ignorieren und die Seite
+wegnavigieren würde. Beide antworten, ob es geschehen ist: false, wenn der Browser den Tab blockiert
+hat (ein Browser lässt eine Seite einige Sekunden nach dem Druck einer Person einen öffnen, und eine
+abgewartete Aktion bleibt innerhalb davon), wo das Ziel nichts öffnet (das Rendern eines Servers)
+und für jedes Schema außer `http` und `https`, das nie öffnet. Eine zur Seite relative Adresse wird
+im Web gegen sie aufgelöst; Photon hat keine Seite, also nimmt es eine absolute Adresse und lehnt
+den Rest ab. Eine Datei, die die App im Speicher hält, ist `IFileSaver`s. *Wie löst Flutter das?*
+`launchUrl` aus `url_launcher`, einem Plugin; hier wird es mit dem Navigator geliefert.
 
 ## Welche Ziele ein Link trägt
 

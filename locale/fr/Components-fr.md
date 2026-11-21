@@ -290,6 +290,39 @@ lit la personne qui voit. `SearchField` et la barre de recherche de l'éditeur d
 leur placeholder en nom réel : un placeholder disparaît sous le texte, il ne se substitue donc
 jamais à un nom.
 
+### Un formulaire qui dessine ses propres libellés
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+Text("Delivery day", TypeRole.Label),
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+```
+
+Un formulaire qui dispose lui-même ses libellés, dans une colonne à part ou à côté de chaque champ,
+montrerait le libellé d'un champ une seconde fois. `labelHidden:` sur `TextInput`, `DatePicker` et
+`DateTimePicker` (le libellé de la date), ou `LabelHidden` sur le composant, laisse le libellé hors
+du dessin, et le champ reste nommé par lui pour les technologies d'assistance : un lecteur d'écran
+l'entend une fois, comme un lecteur voyant le voit une fois.
+
+### Un sélecteur montre la valeur qu'on lui remet
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+```
+
+Un `DatePicker`, un `TimePicker` ou un `DateTimePicker` montre la valeur qu'on lui remet et signale
+un choix par `onChanged`, pour que la page le garde et le remette. Une page qui garde le jour et
+remet `null` au sélecteur (`DatePicker(null, ChooseDay)`) voit le champ vide à chaque redessin alors
+que le jour reste choisi en dessous. En développement le sélecteur le dit : la console du
+navigateur, et le logger d'une app Photon en Development, reçoivent `A DatePicker reported 7/17/2026
+through onChanged and was drawn again with no date…`, une fois pour chaque erreur, et un
+`DateTimePicker` le dit pour l'instant, jamais de nouveau pour ses moitiés. Une page en production
+ne dit rien, et ne paie rien pour cela. *Comment Flutter le résout-il ?* Un controller que la page
+possède ; React dit la même chose d'un input qui passe de contrôlé à non contrôlé.
+
 ### L'état d'une case est un attribut, jamais son nom
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
@@ -1251,6 +1284,46 @@ qui regarde, exactement comme si la page s'était rechargée.
 
 Le chrome qui garde son PROPRE défilement n'a jamais eu le problème et n'en a pas besoin. C'est pour
 les layouts où la liste et le contenu partagent un seul défilement.
+
+## Un lien qui s'ouvre à côté de la page
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool OpensBeside" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Link("/terms", Text("terms of use"), opensBeside: true)
+```
+
+Un formulaire qui garde son brouillon dans l'état de la page le perd quand un lien à côté de sa case
+de consentement emmène le lecteur ailleurs. `opensBeside:` ouvre la destination dans un nouvel
+onglet, coupé de la page (`target="_blank" rel="noopener noreferrer"`, sur le serveur comme après
+l'hydratation), et le routeur laisse le clic au navigateur. Sur Photon une destination `http` ou
+`https` absolue va au navigateur du système et l'app reste où elle est ; une route propre à l'app
+navigue sur place, puisqu'il n'y a pas de seconde page pour l'ouvrir.
+
+## Ouvrir ce qu'une action a répondu
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="ValueTask<bool> OpenAsync" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("See the PDF", onPressed: async () =>
+{
+    var address = await PrepareCatalogue();           // a [ServerAction]
+    await Navigator.Of(context).OpenAsync(address);   // or DownloadAsync(address, "Catalogue.pdf")
+})
+```
+
+Un handler qui a attendu une Server Action ouvre l'adresse qu'elle a répondue, sans un second appui
+sur un lien. `OpenAsync` l'ouvre à côté de l'app (un nouvel onglet coupé de la page sur le web, le
+navigateur du système sur Photon), et `DownloadAsync` remet le fichier sous un nom : le navigateur
+télécharge sous ce nom un fichier de l'origine de la page elle-même, et ouvre dans un onglet celui
+d'une autre origine, puisqu'il ignorerait le nom et ferait quitter la page. Les deux répondent si
+cela a eu lieu : false quand le navigateur a bloqué l'onglet (un navigateur laisse une page en
+ouvrir un pendant quelques secondes après l'appui d'une personne, et une action attendue reste dans
+ce délai), là où la cible n'ouvre rien (le rendu d'un serveur), et pour tout schéma autre que `http`
+et `https`, qui n'ouvre jamais. Une adresse relative à la page se résout contre elle sur le web ;
+Photon n'a pas de page, donc il prend une adresse absolue et refuse le reste. Un fichier que l'app
+tient en mémoire relève de `IFileSaver`. *Comment Flutter le résout-il ?* Le `launchUrl`
+d'`url_launcher`, un plugin ; ici il est livré avec le navigateur.
 
 ## Les destinations qu'un lien porte
 

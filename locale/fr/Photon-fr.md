@@ -359,6 +359,15 @@ et ne prétend pas savoir ce qui a été dessiné là. Une pression capture, don
 boîte appartient encore au canevas ; un canevas sans gestionnaires n'enregistre aucune région, donc
 l'ornement pur n'avale jamais la pression en dessous.
 
+**Un glissement sur un écran tactile appartient au canevas.** Un canevas dont les handlers suivent
+un glissement, un `onPointerDown` et un `onPointerMove`, réclame le doigt sur le web (`touch-action:
+none`), donc un téléphone ne fait pas défiler la page sous le glissement et n'annule pas le flux de
+pointeur que les handlers suivent. Un canevas qui ne fait que survoler (l'infobulle d'un graphique)
+ou ne prend qu'un appui laisse le doigt à la page, donc un graphique aussi large que l'écran ne
+piège jamais son défilement. Photon route déjà le toucher vers la région du canevas.
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+
 **Le vocabulaire du peintre est celui du MOTEUR**, rectangles arrondis, cercles, secteurs annulaires,
 traits, et il n'y a pas de tracés arbitraires, parce que Photon est un rastériseur SDF et qu'un moteur
 de tracés est une barrière de v2. Cette contrainte est ce qui achète une seconde cible gratuitement :

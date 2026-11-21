@@ -620,6 +620,11 @@ Three things decide whether this works:
   never read as client code (0.2.0-preview.46). A component crosses whatever it is marked, and a class
   the client's code names must not carry it: the build refuses that code (`EQ2010`), for the app's own
   class as for a referenced project's.
+  A class, a record or a static class no component names needs no mark at all: the build writes a
+  module only for what a component reaches through what it imports, so a middleware, an endpoint or a
+  configuration reader is server code by inference, and so is a `[GeneratedRegex]` the regex generator
+  implements beside it (#1779). A component crosses whatever it is marked, and what of it runs on the
+  server alone is a `[ServerOnly]` member or a Server Action.
 - **Keep a result where the page reads it.** A field, an auto-property and a primary-constructor
   parameter the prefetch rewrites all cross, each under the name the browser's code reads it by
   (below).

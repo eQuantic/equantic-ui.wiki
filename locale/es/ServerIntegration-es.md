@@ -649,6 +649,11 @@ Tres cosas deciden si esto funciona:
   llamadas de solo servidor nunca se leen como código de cliente (0.2.0-preview.46). Un componente cruza
   como sea que esté marcado, y una clase que el código del cliente nombra no debe llevarlo: el build
   rechaza ese código (`EQ2010`), para la clase de la propia app como para la de un proyecto referenciado.
+  Una clase, un record o una clase estática que ningún componente nombra no necesita marca alguna: el
+  build escribe un módulo solo para lo que un componente alcanza por lo que importa, así que un
+  middleware, un endpoint o un lector de configuración es código de servidor por inferencia, y también un
+  `[GeneratedRegex]` que el generador de regex implementa a su lado (#1779). Un componente cruza como
+  sea que esté marcado, y lo que de él corre solo en el servidor es un miembro `[ServerOnly]` o una Server Action.
 - **Guarda un resultado donde la página lo lea.** Un campo, una propiedad automática y un parámetro de
   constructor primario que el prefetch reescribe cruzan todos, cada uno bajo el nombre por el que lo
   lee el código del navegador (abajo).

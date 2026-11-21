@@ -245,6 +245,14 @@ C# resuelve los nombres declarados en el **namespace actual** antes que los impo
 así que tus propios componentes nunca quedan ensombrecidos por sus propias factories, y nunca
 necesitas el apaño de abajo.
 
+Eso vale en el namespace del propio componente. Desde otro, donde un archivo trae el componente con un
+`using` arriba, la fábrica y el tipo llegan al mismo nivel y C# se queda con el método, así que
+`ProductEditor.Toggled(true)` era CS0119 allí. El generador escribe un alias `global using` para cada
+componente tuyo que declara un miembro estático, que gana a ambos, y la fábrica sigue respondiendo a una
+llamada del nombre (#1781). No escribe ninguno para un componente con el nombre de un tipo que un archivo
+tuyo importa de otro lugar (`Timer`, junto a `System.Threading`), donde el alias cambiaría lo que ese
+archivo quiere decir.
+
 Los estáticos propios del framework que quedan detrás de un nombre de factory reciben una factory
 con un nombre propio:
 

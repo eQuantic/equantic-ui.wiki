@@ -13,6 +13,71 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.71
+
+**What got simpler.** The SDK writes what an app kept by hand. A neutral `.resx` with no `Designer.cs` beside
+it gets its accessor class from the build, so a catalog is the `.resx` alone; the SDK's version is written once,
+in `global.json`; and the components of a project the app references get factories like the app's own, so
+`Wordmark()` composes a library's component as it composes a page's. A page carries only the strings it reads and,
+once hydrated, only the arm of an adaptive node the window resolves, and a `GlobalKey` keeps a stateful
+component's state when a resize moves it to another parent. `HydrationAssert.PageAsync(factory, "/catalogue")`
+fails a test where a page would break only once it hydrates. A middleware or a configuration reader no component
+names needs no `[ServerOnly]` any more. A field can leave its label out of the drawing (`labelHidden`), an
+`Image` frames a photograph (`FocalPoint`, `Zoom`), a `Link` opens beside the page (`opensBeside`),
+`Navigator.OpenAsync` and `DownloadAsync` open what an action answered, and a date is written and read in the
+calendar of its culture.
+
+### `EQuanticUIVersion` is the SDK's own (EQ4010)
+
+```xml
+<!-- Directory.Build.props: delete the line -->
+<EQuanticUIVersion>0.2.0-preview.70</EQuanticUIVersion>
+```
+
+```json
+// global.json: the one place the version is written
+{ "msbuild-sdks": { "eQuantic.UI.Sdk": "0.2.0-preview.71" } }
+```
+
+The SDK pins its packages to its own version, the one `global.json` names. A project that sets
+`EQuanticUIVersion` to another version now fails with EQ4010 before the restore, naming both, where it used to
+restore packages of one version under an SDK of the other and fail later in ways that named neither. Remove the
+property and change the version in `global.json` alone. A project that sets it to the SDK's own version still
+builds.
+
+### The build refuses three things that broke only in the browser
+
+- **EQ3106**, an error: a constant outside the values its parameter allows. `Icon(Icons.Star, 22)` is one: an
+  icon takes `IconSize.Sm` (16), `Dense` (20), `Md` (24) or `Lg` (32), and threw when it ran with any
+  other.
+- **EQ1005**, an error: a type of the app's named like one of the SDK's, in a module that uses both. A module
+  imports a name once, so the code that used one of them got the other in the browser. Rename the app's type.
+- **EQ2011**, an error: a component member named `GlobalKey`, refused as `Key` already was, because it would
+  shadow the runtime's field. Rename the member.
+
+And one warning, **EQ3107**: a localized string read once into a `static`, which keeps the culture of the first
+read. Read it where the component draws it.
+
+### A referenced project's component named like one of the app's (EQ3102)
+
+The components of a referenced project now get factories. When one of them is named like a component of the
+app's own, the app's keeps the name and the factory, and the referenced one is reported as a warning (EQ3102)
+and gets none: compose it with `new`, or rename one of the two.
+
+### Four factories widen
+
+`UI.TextInput`, `UI.DatePicker` and `UI.DateTimePicker` gain `labelHidden`, and `UI.Link` gains
+`opensBeside`, each at the end and optional. Nothing to change in source: a call compiles as it did, and an app
+recompiles against the new packages.
+
+### Photon's `LinkRegion` carries `OpensBeside`
+
+The native track's `LinkRegion` record gains a fourth member, so a positional deconstruction of three names
+takes a fourth: `var (bounds, destination, id, opensBeside) = region;`. Only code that reads the link regions
+itself meets it, and the native track is experimental (EQX0001).
+
+---
+
 ## To 0.2.0-preview.70
 
 **What got simpler.** A field says what it takes, and every target opens the keyboard and the autofill made

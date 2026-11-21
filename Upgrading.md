@@ -13,6 +13,51 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.70
+
+**What got simpler.** A field says what it takes, and every target opens the keyboard and the autofill made
+for it: `TextInput(email, setEmail, "Email", kind: TextEntryKind.Email)` is the whole of it, on the web, iOS
+and Android. `MoneyInput(cents, setCents, "Price", Currency.BrazilianReal)` takes an amount in the currency's
+minor units and writes and reads it in the culture, and `NumberInput(count, setCount, "Guests", unit:
+"people")` takes a whole number with its unit. A carried item looks as the theme says (`SortableTheme`, or a
+list's own `style`), a `TreeView` drops a node at the depth the pointer picks, and a box inside a `Pinned`
+header says how it looks while the header is scrolled (`BoxStyle.Scrolled`).
+
+### `UI.Sortable` takes `style` before `group`
+
+```csharp
+Sortable(child, "todo", onDropped, announcements, group: "board")   // by name: compiles as before
+Sortable(child, "todo", onDropped, announcements, "board")           // by position: "board" is now style
+```
+
+The factory gains `style`, the list's own look laid over the theme's `SortableTheme`, right after
+`announcements`, and `indent` at the end. A call that names `group` and what follows it compiles as before.
+One that passes `group` by position meets a conversion error (CS1503) on the string: name it.
+
+### The copy's shadow is the theme's
+
+`SortPlacement.CopyShadowAlpha`, `CopyShadowBlur` and `CopyShadowOffsetY` are gone, and
+`SortPlacement.Tilt(across, milliseconds)` takes the most the copy leans as a third argument. The copy a
+sortable list lifts casts the theme's elevation level `SortPlacement.CopyElevation` (4) in the theme's own
+colour, where it cast a fixed shadow, and leans at most `SortableTheme.MaxLean`. Only code that drew its own
+copy read these: read the look with `SortPlacement.Look(theme.Sortable, own)` instead.
+
+### `MoneyInput` and `NumberInput` are in scope in every file
+
+`UI.MoneyInput(amount, onChanged, label, currency)` and `UI.NumberInput(value, onChanged, label)` join the
+factories every file has in scope, so an app that declares its own `MoneyInput` or `NumberInput` component
+meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's component, or call it as
+`MyApp.MoneyInput(...)`.
+
+### Six signatures widen
+
+`TextInput`, `FormInput` and `UI.TextInput` gain `kind`, `prefix` and `suffix`, the `Sortable` constructor
+gains `style`, `UI.SortableItem` gains `depth`, and a theme's `With` gains `sortable`, each at the end and
+optional. Nothing to change in source: a call compiles as it did, and an app recompiles against the new
+packages. A call through a method group or a reflection lookup of the old signature is the one that notices.
+
+---
+
 ## To 0.2.0-preview.69
 
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a

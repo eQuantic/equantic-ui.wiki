@@ -13,6 +13,53 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.70
+
+**O que ficou mais simples.** Um campo diz o que recebe, e todo alvo abre o teclado e o preenchimento
+automático feitos para isso: `TextInput(email, setEmail, "E-mail", kind: TextEntryKind.Email)` é tudo, na
+web, no iOS e no Android. `MoneyInput(centavos, setCentavos, "Preço", Currency.BrazilianReal)` recebe um
+valor nas unidades menores da moeda e o escreve e lê na cultura, e `NumberInput(quantos, setQuantos,
+"Convidados", unit: "pessoas")` recebe um número inteiro com a sua unidade. Um item carregado tem a aparência
+que o tema diz (`SortableTheme`, ou o `style` da própria lista), um `TreeView` solta um nó na profundidade
+que o ponteiro escolhe, e uma caixa dentro de um cabeçalho `Pinned` diz como fica enquanto o cabeçalho está
+rolado (`BoxStyle.Scrolled`).
+
+### `UI.Sortable` recebe `style` antes de `group`
+
+```csharp
+Sortable(child, "todo", onDropped, announcements, group: "board")   // por nome: compila como antes
+Sortable(child, "todo", onDropped, announcements, "board")           // por posição: "board" agora é o style
+```
+
+A factory ganha `style`, a aparência da própria lista posta sobre o `SortableTheme` do tema, logo depois de
+`announcements`, e `indent` no fim. Uma chamada que nomeia `group` e o que vem depois compila como antes.
+Uma que passa `group` por posição encontra um erro de conversão (CS1503) na string: nomeie-o.
+
+### A sombra da cópia é a do tema
+
+`SortPlacement.CopyShadowAlpha`, `CopyShadowBlur` e `CopyShadowOffsetY` saíram, e
+`SortPlacement.Tilt(across, milliseconds)` recebe como terceiro argumento o máximo que a cópia inclina. A
+cópia que uma lista ordenável levanta projeta o nível de elevação do tema `SortPlacement.CopyElevation` (4),
+na cor do próprio tema, onde projetava uma sombra fixa, e inclina no máximo `SortableTheme.MaxLean`. Só o
+código que desenhava a sua própria cópia lia esses valores: leia a aparência com
+`SortPlacement.Look(theme.Sortable, own)`.
+
+### `MoneyInput` e `NumberInput` estão no escopo de todo arquivo
+
+`UI.MoneyInput(amount, onChanged, label, currency)` e `UI.NumberInput(value, onChanged, label)` entram nas
+factories que todo arquivo tem no escopo, então um app que declara o seu próprio componente `MoneyInput` ou
+`NumberInput` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie o componente do
+app, ou chame-o como `MyApp.MoneyInput(...)`.
+
+### Seis assinaturas se alargam
+
+`TextInput`, `FormInput` e `UI.TextInput` ganham `kind`, `prefix` e `suffix`, o construtor de `Sortable`
+ganha `style`, `UI.SortableItem` ganha `depth`, e o `With` de um tema ganha `sortable`, cada um no fim e
+opcional. Nada a mudar no código: uma chamada compila como compilava, e o app recompila contra os pacotes
+novos. Uma chamada por um method group ou uma busca por reflexão da assinatura antiga é a que percebe.
+
+---
+
 ## Para 0.2.0-preview.69
 
 **O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app

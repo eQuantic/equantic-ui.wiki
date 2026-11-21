@@ -61,12 +61,27 @@ einem Moduswechsel neu malt. Weil Photon echtes .NET ohne Transpilation ausführ
 `ResourceManager` und Satellitenassemblys dort schon: Eine native Anwendung lokalisiert heute mit
 gewöhnlichem resx.
 
+### Der Build schreibt die Accessoren
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+Eine `Strings.resx` ist alles, was eine App schreibt: Der Build schreibt `Strings.Hero_Title` und ihre
+Geschwister, die Klasse, die der Designer von Visual Studio schreiben würde, also wird keine
+`Strings.Designer.cs` gepflegt, committet oder in der CI verglichen. Es ist der Generator von MSBuild
+selbst, im Root-Namespace gefolgt vom Ordner der Datei (`MyApp.Resources.Strings`), mit einer
+Eigenschaft je Schlüssel: In einem Schlüssel, der kein Bezeichner ist, wird, was er nicht enthalten
+kann, zu `_` (`Hero.Title` wird zu `Hero_Title`). Die Datei einer Kultur (`Strings.pt-BR.resx`)
+trägt keine eigenen Schlüssel und bekommt nichts. Der Browser liest dieselben Kataloge, ob die Klasse
+vom Build geschrieben oder von Hand gepflegt wurde, also ändert das Löschen eines Designers keine
+Seite. Eine `.resx` mit einer `Strings.Designer.cs` daneben behält sie, ebenso ein Projekt auf einem
+der beiden SDKs, Web oder nativ.
+
 ### Eine Seite spricht resx im Web, Ende zu Ende
 
 *Seit **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Das M0 von Track L: Eine Anwendung schreibt Lokalisierung genau so, wie jede .NET-Anwendung es tut:
-ein `Resources/Strings.resx` plus `Strings.pt-BR.resx`, die gewöhnlichen Designer-Accessoren,
+ein `Resources/Strings.resx` plus `Strings.pt-BR.resx`, die gewöhnlichen Accessoren (die der Build schreibt),
 `string.Format(Strings.Greeting, name)`, und die Seite antwortet in der Kultur der Anfrage auf BEIDEN
 Hälften des Web-Ziels.
 

@@ -36,8 +36,7 @@ MonApp/
 │  └─ HomePage.cs      # [Page("/")], un StatefulComponent write-once
 └─ Resources/
    ├─ Strings.resx     # vos chaînes : du resx .NET ordinaire, le seul artefact de localisation
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # ses accesseurs (Strings.Tagline) sont écrits par le build
 ```
 
 - **Les pages** sont des classes avec `[Page("/route")]`. SSR, hydratation, navigation côté client,

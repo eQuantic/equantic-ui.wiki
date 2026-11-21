@@ -199,6 +199,26 @@ qu'il est généré à partir d'eux.
 **Les pages n'ont pas de factory.** Une `[Page]` est atteinte par sa route, jamais composée à la
 main.
 
+### Les composants d'un projet référencé la rejoignent aussi
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EqReferencedProjects" src="src/eQuantic.UI.Sdk" -->
+
+```csharp
+// SharedLibrary.Web/Pages/HomePage.cs : Wordmark est déclaré dans la bibliothèque de classes qu'elle référence
+Column(gap: Space.S4, children: [
+    Wordmark(),
+    Text(Strings.Title, TypeRole.Heading),
+])
+```
+
+Un composant déclaré dans une bibliothèque de classes que l'app référence avec un `ProjectReference`
+reçoit sa factory comme ceux de l'app elle-même, sans réglage et sans attribut. Le build sait déjà
+quelles références viennent de projets (celles qu'il compile depuis les sources pour le navigateur) et
+remet cet ensemble au générateur, qui lit leurs composants publics avec les mêmes règles. Un composant
+venu d'un paquet n'en reçoit aucune : le navigateur n'a pas de module de lui à construire. Quand l'app
+et une bibliothèque déclarent un composant du même nom, celui de l'app garde la factory, et EQ3102
+nomme l'autre. La surface reste dans le namespace de votre app.
+
 ### Quel constructeur est reflété
 
 Le **plus large**, la même règle que le transpileur applique quand il réduit les surcharges de

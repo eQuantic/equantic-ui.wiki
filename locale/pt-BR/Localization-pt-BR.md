@@ -48,12 +48,26 @@ formato na Apple (a mesma divisão que o .NET modela como `CurrentUICulture` ver
 os statics do processo, repintando num `Apply` posterior exatamente como o controller de tema
 repinta numa troca de modo.
 
+## O build escreve os acessores
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+Um `Strings.resx` é tudo o que um app escreve: o build escreve `Strings.Hero_Title` e as irmãs dela, a
+classe que o designer do Visual Studio escreveria, então nenhum `Strings.Designer.cs` é mantido,
+commitado nem comparado no CI. É o gerador do próprio MSBuild, no namespace raiz seguido da pasta do
+arquivo (`MyApp.Resources.Strings`), com uma propriedade por chave: numa chave que não é um
+identificador, o que ela não pode conter vira `_` (`Hero.Title` vira `Hero_Title`). O arquivo de uma
+cultura (`Strings.pt-BR.resx`) não traz chaves próprias e não ganha nada. O browser lê os mesmos
+catálogos, quer a classe tenha sido escrita pelo build, quer mantida na mão, então apagar um Designer
+não muda nenhuma página. Um `.resx` com um `Strings.Designer.cs` ao lado o mantém, e o mesmo vale para
+um projeto em qualquer dos SDKs, web ou nativo.
+
 ## Uma página fala resx no web, de ponta a ponta
 
 *Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Um app escreve localização exatamente como qualquer app .NET: um `Resources/Strings.resx` mais um
-`Strings.pt-BR.resx`, os acessores comuns do Designer, `string.Format(Strings.Greeting, nome)`, e
+`Strings.pt-BR.resx`, os acessores comuns (que o build escreve), `string.Format(Strings.Greeting, nome)`, e
 a página responde na cultura do request nas DUAS metades do alvo web.
 
 ```mermaid

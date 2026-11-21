@@ -36,8 +36,7 @@ MeuApp/
 │  └─ HomePage.cs      # [Page("/")], um StatefulComponent write-once
 └─ Resources/
    ├─ Strings.resx     # suas strings: resx .NET comum, o único artefato de localização
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # seus acessores (Strings.Tagline) são escritos pelo build
 ```
 
 - **Páginas** são classes com `[Page("/rota")]`. SSR, hidratação, navegação client-side, um 404 de

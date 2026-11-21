@@ -62,12 +62,26 @@ culture de format chez Apple (la même séparation que .NET modélise entre `Cur
 Comme Photon exécute du vrai .NET sans transpilation, `ResourceManager` et les assemblys satellites y
 fonctionnent déjà : une application native se localise aujourd'hui avec du resx ordinaire.
 
+### Le build écrit les accesseurs
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+Un `Strings.resx` est tout ce qu'une app écrit : le build écrit `Strings.Hero_Title` et ses sœurs, la
+classe que le concepteur de Visual Studio écrirait, donc aucun `Strings.Designer.cs` n'est conservé,
+commité ni comparé en CI. C'est le générateur de MSBuild lui-même, dans le namespace racine suivi du
+dossier du fichier (`MyApp.Resources.Strings`), avec une propriété par clé : dans une clé qui n'est
+pas un identifiant, ce qu'elle ne peut pas contenir devient `_` (`Hero.Title` devient `Hero_Title`).
+Le fichier d'une culture (`Strings.pt-BR.resx`) ne porte aucune clé propre et ne reçoit rien. Le
+navigateur lit les mêmes catalogues, que la classe ait été écrite par le build ou tenue à la main,
+donc supprimer un Designer ne change aucune page. Un `.resx` avec un `Strings.Designer.cs` à côté le
+garde, et de même un projet sur l'un ou l'autre SDK, web ou natif.
+
 ### Une page parle resx sur le web, de bout en bout
 
 *Depuis **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Le M0 du Track L : une application écrit la localisation exactement comme le fait toute application
-.NET : un `Resources/Strings.resx` plus `Strings.pt-BR.resx`, les accesseurs Designer ordinaires,
+.NET : un `Resources/Strings.resx` plus `Strings.pt-BR.resx`, les accesseurs ordinaires (que le build écrit),
 `string.Format(Strings.Greeting, name)`, et la page répond dans la culture de la requête sur LES DEUX
 moitiés de la cible web.
 

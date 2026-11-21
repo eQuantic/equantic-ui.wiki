@@ -654,6 +654,13 @@ Tres cosas deciden si esto funciona:
   lee el código del navegador (abajo).
 - Corre **una vez por petición, antes del primer build**, que es lo que lo hace distinto de cargar en
   un manejador y llamar a `SetState`.
+- **Una sección stateful se dibuja con lo que su página cargó.** La página se construye antes de que
+  corra su prefetch y otra vez después, y una posición conserva un `StatefulComponent` de un build al
+  siguiente. Mientras el servidor carga los datos de una página, conserva solo el componente que carga
+  datos él mismo: cualquier otro componente stateful que la página construye, `new HeroSection(_stats)`
+  escrito como `StatefulComponent`, se construye de nuevo con lo que la página tiene una vez cargado,
+  como lo construye el navegador. Antes, una sección stateful conservaba lo que la página tenía antes de
+  su prefetch, y la página servida mostraba sus valores por defecto.
 
 Los hosts nativos renderizan localmente y no hacen prefetch de nada: un shell de Photon carga los
 mismos datos antes de construir el árbol, como una llamada explícita.

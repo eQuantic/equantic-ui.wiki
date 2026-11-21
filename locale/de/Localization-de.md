@@ -76,6 +76,20 @@ vom Build geschrieben oder von Hand gepflegt wurde, also ändert das Löschen ei
 Seite. Eine `.resx` mit einer `Strings.Designer.cs` daneben behält sie, ebenso ein Projekt auf einem
 der beiden SDKs, Web oder nativ.
 
+### Eine Seite trägt nur die Strings, die sie liest
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+Das Dokument einer Seite bettet die Strings ein, die ihre eigenen Module lesen, und die ihres Layouts, nicht den
+ganzen Katalog: die Seiten des Shops tragen die Wörter des Back Office nicht mehr, und ein Test kann sagen, dass
+ein Wort auf einer Seite fehlt. eqc schreibt neben die Kataloge, welche Strings jede Seite über die Module liest,
+die sie erreicht (`page-strings.json`), und die Nutzlast einer Navigation im Client bringt die der nächsten
+Seite mit. Ein Katalog enthält nur, was Code liest, den der Browser ausführt, also wird ein String, den nur
+Servercode liest (der Betreff einer E-Mail), nie ausgeliefert. Der Katalog des SDK selbst reist vollständig mit
+jeder Seite, weil die Komponenten, die die Runtime trägt, ihn lesen. An dem, was eine App schreibt, ändert sich
+nichts: eine Seite, die der Build nicht indiziert hat, bekommt den ganzen Katalog, und ein Schlüssel, den der
+Browser nicht bekommen hat, wird mit dem Rest seines Katalogs nachgeladen, bevor er als fehlend gemeldet wird.
+
 ### Eine Seite spricht resx im Web, Ende zu Ende
 
 *Seit **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->

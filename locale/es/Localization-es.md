@@ -76,6 +76,20 @@ escrito el build o se mantuviera a mano, así que borrar un Designer no cambia n
 `.resx` con un `Strings.Designer.cs` al lado lo conserva, y lo mismo un proyecto en cualquiera de los
 SDK, web o nativo.
 
+### Una página lleva solo las cadenas que lee
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+El documento de una página incrusta las cadenas que leen sus propios módulos, y las de su layout, no el catálogo
+entero: las páginas de la tienda ya no llevan las palabras del back office, y una prueba puede decir que una
+palabra no está en una página. eqc escribe, junto a los catálogos, qué cadenas lee cada página a través de los
+módulos que alcanza (`page-strings.json`), y el payload de una navegación en el cliente trae las de la página
+siguiente. Un catálogo guarda solo lo que lee el código que corre el navegador, así que una cadena que solo lee
+código de servidor (el asunto de un correo) nunca se envía. El catálogo del propio SDK viaja entero en cada
+página, porque los componentes que lleva el runtime lo leen. Nada cambia en lo que escribe una app: una página
+que el build no indexó recibe el catálogo entero, y una clave que el navegador no recibió se pide junto con el
+resto de su catálogo antes de darla por ausente.
+
 ### Una página habla resx en la web, de punta a punta
 
 *Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->

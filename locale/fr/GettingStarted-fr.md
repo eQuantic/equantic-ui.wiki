@@ -98,15 +98,18 @@ quel que soit votre choix ; sur le web un shell est un composant ordinaire que c
 il a donc une factory générée comme n'importe quel autre et une page écrit `AppShell("/", …)`.
 Changer de forme plus tard, c'est un fichier, jamais le point d'entrée.
 
-Les moitiés adaptatives ne portent aucun listener : `AdaptiveNode` détient les deux arbres, le web
-émet les deux derrière des media queries résolues au build (la bonne est à l'écran au premier
-affichage, avant que le moindre JavaScript ne tourne) et Photon met en page celle qui tient dans la
-fenêtre. Comme le web MONTE les deux moitiés, tout ce qui est placé dans les deux tourne deux fois,
-une instance de composant à deux endroits ; un shell garde donc la page et l'en-tête hors des
-moitiés et n'adapte que la navigation autour d'eux. La page est alors une seule fois dans l'arbre,
-au même endroit à toutes les largeurs. Un `AppShell` généré avec `--shell dashboard` jusqu'à la
-0.2.0-preview.57 mettait la page et l'en-tête dans les deux moitiés, et gagne à passer à cette
-forme. Voir [Composants write-once](WriteOnceComponents-fr).
+Les moitiés adaptatives ne portent aucun listener : `AdaptiveNode` détient les deux arbres, le serveur écrit les
+deux derrière des media queries (la bonne est à l'écran au premier affichage, avant que le moindre JavaScript ne
+tourne) et, une fois la page hydratée, le navigateur garde celle qui tient dans la fenêtre, comme Photon ne met
+en page que celle-là : un contrôle est une seule fois dans le document, et la moitié que la fenêtre cache ne
+tourne pas (*Depuis 0.2.0-preview.71*). Une fenêtre qui franchit le seuil dessine l'autre moitié. Comme une page
+servie MONTE encore les deux moitiés pendant son hydratation, tout ce qui est placé dans les deux tourne deux
+fois, une instance de composant à deux endroits ; chaque moitié construit donc ses propres nœuds, et un shell
+garde la page et l'en-tête hors des moitiés et n'adapte que la navigation autour d'eux. La page est alors une
+seule fois dans l'arbre, au même endroit à toutes les largeurs. Un écran qui doit se trouver dans les deux
+moitiés garde son état entre elles avec une `GlobalKey`, comme le font les shells natifs `tabs` et `drawer`
+(voir [Composants write-once](WriteOnceComponents-fr#une-position-qui-se-déplace--globalkey)). Un `AppShell` généré avec `--shell dashboard` jusqu'à la 0.2.0-preview.57
+mettait la page et l'en-tête dans les deux moitiés, et gagne à passer à cette forme.
 
 ## Feeds locaux ou de preview
 

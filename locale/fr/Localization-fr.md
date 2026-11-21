@@ -76,6 +76,20 @@ navigateur lit les mêmes catalogues, que la classe ait été écrite par le bui
 donc supprimer un Designer ne change aucune page. Un `.resx` avec un `Strings.Designer.cs` à côté le
 garde, et de même un projet sur l'un ou l'autre SDK, web ou natif.
 
+### Une page ne porte que les chaînes qu'elle lit
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+Le document d'une page intègre les chaînes que lisent ses propres modules, et celles de son layout, pas le
+catalogue entier : les pages de la boutique ne portent plus les mots du back office, et un test peut dire qu'un
+mot est absent d'une page. eqc écrit, à côté des catalogues, les chaînes que lit chaque page à travers les
+modules qu'elle atteint (`page-strings.json`), et la charge d'une navigation côté client apporte celles de la
+page suivante. Un catalogue ne contient que ce que lit le code que le navigateur exécute, donc une chaîne que
+seul du code serveur lit (l'objet d'un e-mail) n'est jamais livrée. Le catalogue du SDK lui-même accompagne
+chaque page en entier, puisque les composants que porte le runtime le lisent. Rien ne change pour ce qu'écrit
+une app : une page que le build n'a pas indexée reçoit le catalogue entier, et une clé que le navigateur n'a pas
+reçue est récupérée avec le reste de son catalogue avant d'être déclarée manquante.
+
 ### Une page parle resx sur le web, de bout en bout
 
 *Depuis **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->

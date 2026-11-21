@@ -70,6 +70,19 @@ carries no keys of its own and gets nothing. The browser reads the same catalogs
 written by the build or kept by hand, so deleting a Designer changes no page. A `.resx` with a
 `Strings.Designer.cs` beside it keeps it, and so does a project on either SDK, web or native.
 
+### A page carries only the strings it reads
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+A page's document inlines the strings its own modules read, and its layout's, not the whole catalog:
+the shop's pages no longer carry the back office's words, and a test can say a word is absent from a
+page. eqc writes, beside the catalogs, which strings each page reads through the modules it reaches
+(`page-strings.json`), and a client navigation's payload brings the next page's. A catalog holds only
+what code the browser runs reads, so a string only server code reads (an email's subject) never ships.
+The SDK's own catalog rides every page whole, since the components the runtime carries read it. Nothing
+changes in what an app writes: a page the build did not index gets the whole catalog, and a key the
+browser was not handed is fetched with the rest of its catalog before it is reported missing.
+
 ### A page speaks resx on the web, end to end
 
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->

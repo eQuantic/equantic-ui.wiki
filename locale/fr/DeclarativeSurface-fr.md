@@ -246,6 +246,14 @@ C# résout les noms déclarés dans le **namespace courant** avant les imports `
 propres composants ne sont jamais masqués par leurs propres factories, et vous n'avez jamais besoin
 du contournement ci-dessous.
 
+Cela vaut dans le namespace du composant lui-même. Depuis un autre, où un fichier fait venir le composant
+par un `using` en tête, la fabrique et le type arrivent au même niveau et C# retient la méthode, donc
+`ProductEditor.Toggled(true)` était CS0119 là. Le générateur écrit un alias `global using` pour chacun
+de vos composants qui déclare un membre statique, qui l'emporte sur les deux, et la fabrique répond
+toujours à un appel du nom (#1781). Il n'en écrit aucun pour un composant nommé comme un type qu'un de vos
+fichiers importe d'ailleurs (`Timer`, à côté de `System.Threading`), où l'alias changerait le sens de ce
+fichier.
+
 Les statiques propres au framework qui se trouvent derrière un nom de factory reçoivent une factory
 sous un nom à eux :
 

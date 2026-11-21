@@ -251,6 +251,14 @@ C# löst Namen, die im **aktuellen Namespace** deklariert sind, vor `using stati
 eigenen Komponenten werden also nie von ihren eigenen Factories verdeckt, und Sie brauchen den
 Umweg unten nie.
 
+Das gilt im Namespace der Komponente selbst. Aus einem anderen, in dem eine Datei die Komponente mit einem
+`using` am Anfang hereinholt, kommen die Fabrik und der Typ auf einer Ebene an, und C# nimmt die Methode,
+also war `ProductEditor.Toggled(true)` dort CS0119. Der Generator schreibt einen `global using`-Alias für
+jede Ihrer Komponenten, die ein statisches Member deklariert, der beide schlägt, und die Fabrik antwortet
+weiter auf einen Aufruf des Namens (#1781). Er schreibt keinen für eine Komponente, die wie ein Typ heißt,
+den eine Ihrer Dateien von anderswo importiert (`Timer`, neben `System.Threading`), wo der Alias ändern
+würde, was diese Datei bedeutet.
+
 Die eigenen Statics des Frameworks, die hinter einem Factory-Namen liegen, bekommen eine Factory
 unter einem eigenen Namen:
 

@@ -656,6 +656,12 @@ Drei Dinge entscheiden, ob das funktioniert:
   gelangt in den Browser, wie auch immer sie markiert ist, und eine Klasse, die der Code des Clients
   benennt, darf es nicht tragen: Der Build lehnt diesen Code ab (`EQ2010`), für die Klasse der App selbst
   wie für die eines referenzierten Projekts.
+  Eine Klasse, ein Record oder eine statische Klasse, die keine Komponente nennt, braucht gar keine
+  Markierung: Der Build schreibt ein Modul nur für das, was eine Komponente über ihre Importe erreicht,
+  also ist eine Middleware, ein Endpunkt oder ein Konfigurationsleser Servercode durch Schlussfolgerung,
+  und ebenso ein `[GeneratedRegex]`, den der Regex-Generator daneben implementiert (#1779). Eine
+  Komponente gelangt in den Browser, wie auch immer sie markiert ist, und was von ihr nur auf dem Server
+  läuft, ist ein `[ServerOnly]`-Member oder eine Server Action.
 - **Halte ein Ergebnis dort, wo die Seite es liest.** Ein Feld, eine automatische Eigenschaft und ein
   Parameter eines primären Konstruktors, den der Prefetch neu schreibt, gehen alle hinüber, jedes unter
   dem Namen, unter dem der Code des Browsers es liest (unten).

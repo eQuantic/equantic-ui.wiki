@@ -62,6 +62,20 @@ catálogos, quer a classe tenha sido escrita pelo build, quer mantida na mão, e
 não muda nenhuma página. Um `.resx` com um `Strings.Designer.cs` ao lado o mantém, e o mesmo vale para
 um projeto em qualquer dos SDKs, web ou nativo.
 
+## Uma página carrega só as strings que lê
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+O documento de uma página embute as strings que os módulos dela leem, e as do layout, não o catálogo inteiro:
+as páginas da loja não carregam mais as palavras do back office, e um teste pode dizer que uma palavra está
+ausente de uma página. O eqc escreve, ao lado dos catálogos, quais strings cada página lê pelos módulos que
+alcança (`page-strings.json`), e o payload de uma navegação no cliente traz as da próxima página. Um catálogo
+guarda só o que o código que o browser executa lê, então uma string que só o código de servidor lê (o assunto
+de um e-mail) nunca é enviada. O catálogo do próprio SDK vai inteiro em toda página, já que os componentes que
+o runtime carrega o leem. Nada muda no que um app escreve: uma página que o build não indexou recebe o catálogo
+inteiro, e uma chave que o browser não recebeu é buscada junto com o resto do catálogo dela antes de ser
+reportada como ausente.
+
 ## Uma página fala resx no web, de ponta a ponta
 
 *Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->

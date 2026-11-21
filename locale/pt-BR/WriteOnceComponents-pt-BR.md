@@ -327,6 +327,41 @@ Quatro coisas que vale saber:
 A RAIZ de uma página não tem pai para montá-la: no Photon ela é uma posição como as outras e monta
 quando o primeiro frame termina, e na web a base a monta no mount/hydrate.
 
+## Uma posição que se move: `GlobalKey`
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class AppShell : StatefulComponent
+{
+    private readonly GlobalKey _screen = new("screen");
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var phone = Column(children: [new ActivityScreen { GlobalKey = _screen }]);
+        var wide = Row(children: [NavigationRail(…), new ActivityScreen { GlobalKey = _screen }]);
+        return AdaptiveNode(phone, expanded: wide);
+    }
+}
+```
+
+Um componente mantém o estado enquanto o mesmo tipo está na mesma posição. Uma tela construída nas duas metades
+de um `AdaptiveNode` está em duas posições, então uma janela que cruza o limiar (um telefone indo para a
+paisagem) a recomeçava. Uma `GlobalKey` faz dela uma posição só: colocada sob outro pai no mesmo frame, a
+posição vai junto, com todo componente com estado abaixo dela, e nada desmonta nem monta por causa da mudança.
+É a `GlobalKey` do Flutter, e funciona do mesmo jeito no Photon e no browser.
+
+- **A identidade é a instância.** Crie a chave uma vez, em um campo do componente que constrói a árvore, e
+  entregue a mesma instância ao nó em cada build. Uma chave criada dentro de `Build` é uma chave nova a cada
+  frame.
+- **Uma posição por vez.** Uma chave colocada em duas posições no mesmo frame preenche as duas, recomeça uma
+  delas e avisa em desenvolvimento. Uma página servida que guarda todas as metades de um nó adaptativo
+  enquanto hidrata é a exceção: a posição de cada metade é só dela até o browser manter uma.
+- **O que se move lê onde pousa.** Um componente abaixo da chave lê o valor do `InheritedComponent` acima do
+  novo lugar dele e recebe `OnDependenciesChanged`.
+- **Nenhuma chave é necessária entre duas metades do mesmo tipo.** Quando as duas metades são o mesmo
+  componente, o que está na tela mantém a posição ao cruzar o limiar por conta própria.
+
 ## Um valor para uma subárvore
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->

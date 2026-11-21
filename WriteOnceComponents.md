@@ -291,6 +291,42 @@ Four things worth knowing:
 A page ROOT has no parent to mount it: on Photon it is a position like the others and mounts when
 the first frame ends, and on the web the base mounts it on mount/hydrate.
 
+## A position that moves: `GlobalKey`
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class AppShell : StatefulComponent
+{
+    private readonly GlobalKey _screen = new("screen");
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var phone = Column(children: [new ActivityScreen { GlobalKey = _screen }]);
+        var wide = Row(children: [NavigationRail(…), new ActivityScreen { GlobalKey = _screen }]);
+        return AdaptiveNode(phone, expanded: wide);
+    }
+}
+```
+
+A component keeps its state while the same type stands at the same position. A screen built in both
+halves of an `AdaptiveNode` stands at two positions, so a window crossing the threshold (a phone turning
+to landscape) used to start it again. A `GlobalKey` makes it one position: placed under another parent
+in the same frame, the position goes along, with every stateful component below it, and nothing
+unmounts or mounts for the move. It is Flutter's `GlobalKey`, and works the same way on Photon and in
+the browser.
+
+- **The identity is the instance.** Make the key once, in a field of the component that builds the
+  tree, and hand the same instance to the node on every build. A key made inside `Build` is a new key
+  every frame.
+- **One position at a time.** A key placed at two positions in one frame fills both, starts one of them
+  again, and says so in development. A served page that holds every half of an adaptive node while it
+  hydrates is the exception: each half's position is its own until the browser keeps one.
+- **What moves reads where it lands.** A component below the key reads the value of the
+  `InheritedComponent` above its new place, and hears `OnDependenciesChanged`.
+- **No key is needed between two halves of one type.** When both halves are the same component, the one
+  on screen keeps its position across the threshold by itself.
+
 ## A value for a subtree
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->

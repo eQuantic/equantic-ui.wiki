@@ -863,6 +863,22 @@ navegación del cliente ya tiene el componente y construye el árbol ella misma,
 renderizado aquí sería HTML tirado. Asumible una vez por navegación, y nada por cada enlace señalado,
 que es de lo que trata la sección siguiente.
 
+### El enrutador y el servidor eligen la misma página
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+El servidor dibuja la página que su enrutamiento resuelve para una petición, después de todo lo que el middleware de la app hizo con ella; el enrutador del navegador resuelve una URL solo con la tabla de rutas. Cuando los dos eligen distinto, una navegación que atiende el enrutador muestra su página con los datos que el servidor carga para la otra: un sitio que reescribió `/` a su catálogo en el servidor vio que su página de inicio dibujaba textos vacíos tras un cambio de idioma, y nada decía por qué.
+
+Por eso el navegador los compara, al cargar (la página que el documento dice que dibujó el servidor) y después de cada navegación del cliente (el payload nombra la página del servidor, `"page": "CataloguePage"`). En desarrollo, una página distinta es un error en la consola:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+Producción no dice nada. `HydrationAssert` falla con ello en cualquiera de los dos entornos (véase [Testing](Testing-es)).
+
+Para servir una página en la ruta de otra, declárela allí en lugar de reescribir la petición: dele a la página la ruta (`[Page("/")]`, o `MapPage`), o deje que la página que la ruta declara dibuje lo que ese host debe mostrar. Una reescritura oculta la ruta de la tabla de rutas que lee el navegador.
+
 ### Un enlace señalado llega caliente
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->

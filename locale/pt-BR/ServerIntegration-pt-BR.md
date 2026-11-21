@@ -837,6 +837,22 @@ navegação de cliente já tem o componente e constrói a árvore sozinha, entã
 HTML jogado fora. Acessível uma vez por navegação, e nem um pouco uma vez por link sob o ponteiro,
 que é sobre o que a próxima seção fala.
 
+### O roteador e o servidor escolhem a mesma página
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+O servidor desenha a página que o seu roteamento resolve para uma requisição, depois de tudo o que o middleware do app fez com ela; o roteador do navegador resolve uma URL só pela tabela de rotas. Quando os dois escolhem diferente, uma navegação que o roteador atende mostra a sua página com os dados que o servidor carrega para a outra: um site que reescreveu `/` para o seu catálogo no servidor viu a página inicial desenhar textos vazios depois de uma troca de idioma, e nada dizia por quê.
+
+Por isso o navegador os compara, no carregamento (a página que o documento diz que o servidor desenhou) e depois de cada navegação do cliente (o payload nomeia a página do servidor, `"page": "CataloguePage"`). Em desenvolvimento, uma página diferente é um erro no console:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+A produção não diz nada. O `HydrationAssert` falha com isso em qualquer um dos ambientes (veja [Testing](Testing-pt-BR)).
+
+Para servir uma página no caminho de outra, declare-a ali em vez de reescrever a requisição: dê à página a rota (`[Page("/")]`, ou `MapPage`), ou deixe a página que a rota declara desenhar o que aquele host deve mostrar. Uma reescrita esconde o caminho da tabela de rotas que o navegador lê.
+
 ### Um link sob o ponteiro chega quente
 
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->

@@ -36,8 +36,7 @@ MyApp/
 │  └─ HomePage.cs      # [Page("/")], a write-once StatefulComponent
 └─ Resources/
    ├─ Strings.resx     # your strings: ordinary .NET resx, the only localization artifact
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # its accessors (Strings.Tagline) are written by the build
 ```
 
 - **Pages** are classes with `[Page("/route")]`. SSR, hydration, client-side navigation, a true

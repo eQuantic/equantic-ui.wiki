@@ -36,8 +36,7 @@ MiApp/
 │  └─ HomePage.cs      # [Page("/")], un StatefulComponent write-once
 └─ Resources/
    ├─ Strings.resx     # tus cadenas: resx .NET corriente, el único artefacto de localización
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # sus accesores (Strings.Tagline) los escribe el build
 ```
 
 - **Las páginas** son clases con `[Page("/ruta")]`. SSR, hidratación, navegación en el cliente y un

@@ -204,6 +204,26 @@ Ihren Komponenten, weil er aus ihnen generiert wird.
 **Seiten bekommen keine Factory.** Eine `[Page]` wird über ihre Route erreicht, nie von Hand
 komponiert.
 
+### Auch die Komponenten eines referenzierten Projekts gehören dazu
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EqReferencedProjects" src="src/eQuantic.UI.Sdk" -->
+
+```csharp
+// SharedLibrary.Web/Pages/HomePage.cs: Wordmark ist in der Klassenbibliothek deklariert, die sie referenziert
+Column(gap: Space.S4, children: [
+    Wordmark(),
+    Text(Strings.Title, TypeRole.Heading),
+])
+```
+
+Eine Komponente, die in einer Klassenbibliothek deklariert ist, die die App mit einem `ProjectReference`
+referenziert, bekommt ihre Factory wie die der App selbst, ohne Einstellung und ohne Attribut. Der
+Build weiß bereits, welche Referenzen aus Projekten stammen (die er für den Browser aus dem Quelltext
+kompiliert), und übergibt diese Menge dem Generator, der ihre öffentlichen Komponenten nach denselben
+Regeln liest. Eine Komponente aus einem Paket bekommt keine: Der Browser hat kein Modul von ihr zu
+bauen. Deklarieren die App und eine Bibliothek eine Komponente gleichen Namens, behält die der App die
+Factory, und EQ3102 nennt die andere. Die Oberfläche bleibt im Namespace Ihrer App.
+
 ### Welcher Konstruktor gespiegelt wird
 
 Der **breiteste**, dieselbe Regel, die der Transpiler anwendet, wenn er Konstruktor-Überladungen

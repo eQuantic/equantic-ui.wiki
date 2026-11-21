@@ -57,12 +57,25 @@ repainting on a later `Apply` exactly as the theme controller repaints on a mode
 Photon runs real .NET with no transpilation, `ResourceManager` and satellite assemblies already
 work there: a native app localizes today with ordinary resx.
 
+### The build writes the accessors
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+A `Strings.resx` is all an app writes: the build writes `Strings.Hero_Title` and its siblings, the class
+Visual Studio's designer would write, so no `Strings.Designer.cs` is kept, committed or compared in CI.
+It is MSBuild's own generator, in the root namespace followed by the file's folder
+(`MyApp.Resources.Strings`), with one property per key: a key that is no identifier has what it cannot
+hold turned into `_` (`Hero.Title` becomes `Hero_Title`). A culture's file (`Strings.pt-BR.resx`)
+carries no keys of its own and gets nothing. The browser reads the same catalogs whether the class was
+written by the build or kept by hand, so deleting a Designer changes no page. A `.resx` with a
+`Strings.Designer.cs` beside it keeps it, and so does a project on either SDK, web or native.
+
 ### A page speaks resx on the web, end to end
 
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Track L's M0: an app writes localization exactly as any .NET app does: a `Resources/Strings.resx`
-plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`,
+plus `Strings.pt-BR.resx`, the ordinary accessors (which the build writes), `string.Format(Strings.Greeting, name)`,
 and the page answers in the request's culture on BOTH halves of the web target.
 
 ```mermaid

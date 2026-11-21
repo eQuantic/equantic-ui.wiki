@@ -61,13 +61,28 @@ posterior exactamente como el controlador de tema repinta al cambiar de modo. Co
 de verdad sin transpilación, `ResourceManager` y los ensamblados satélite ya funcionan ahí: una
 aplicación nativa se localiza hoy con resx corriente.
 
+### El build escribe los accesores
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+Un `Strings.resx` es todo lo que una app escribe: el build escribe `Strings.Hero_Title` y sus
+hermanas, la clase que el diseñador de Visual Studio escribiría, así que no se mantiene, ni se
+commitea, ni se compara en CI ningún `Strings.Designer.cs`. Es el generador del propio MSBuild, en el
+namespace raíz seguido de la carpeta del archivo (`MyApp.Resources.Strings`), con una propiedad por
+clave: en una clave que no es un identificador, lo que no puede contener se convierte en `_`
+(`Hero.Title` pasa a ser `Hero_Title`). El archivo de una cultura (`Strings.pt-BR.resx`) no lleva
+claves propias y no recibe nada. El navegador lee los mismos catálogos, sea que la clase la haya
+escrito el build o se mantuviera a mano, así que borrar un Designer no cambia ninguna página. Un
+`.resx` con un `Strings.Designer.cs` al lado lo conserva, y lo mismo un proyecto en cualquiera de los
+SDK, web o nativo.
+
 ### Una página habla resx en la web, de punta a punta
 
 *Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 El M0 del Track L: una aplicación escribe la localización exactamente como lo hace cualquier
-aplicación .NET: un `Resources/Strings.resx` más `Strings.pt-BR.resx`, los accesores Designer
-corrientes, `string.Format(Strings.Greeting, name)`, y la página responde en la cultura de la
+aplicación .NET: un `Resources/Strings.resx` más `Strings.pt-BR.resx`, los accesores corrientes
+(que escribe el build), `string.Format(Strings.Greeting, name)`, y la página responde en la cultura de la
 petición en LAS DOS mitades del destino web.
 
 ```mermaid

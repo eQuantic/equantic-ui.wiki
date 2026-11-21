@@ -272,6 +272,38 @@ screen reader hears is exactly the string the sighted user reads. `SearchField` 
 editor's find bar promote their placeholder to a real name: a placeholder vanishes under text, so it
 never substitutes for one.
 
+### A form that draws its own labels
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+Text("Delivery day", TypeRole.Label),
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+```
+
+A form that lays its labels out itself, in a column of their own or beside each field, would show a
+field's label a second time. `labelHidden:` on `TextInput`, `DatePicker` and `DateTimePicker` (the
+date's label), or `LabelHidden` on the component, leaves the label out of the drawing, and the field is
+still named by it for assistive technology: a screen reader hears it once, as a sighted reader sees it
+once.
+
+### A picker shows the value it is handed
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+```
+
+A `DatePicker`, a `TimePicker` or a `DateTimePicker` shows the value it is handed and reports a choice
+through `onChanged`, for the page to keep and hand back. A page that keeps the day and hands the picker
+`null` (`DatePicker(null, ChooseDay)`) sees the field empty on every redraw while the day stays chosen
+underneath. In development the picker says so: the browser's console, and a Photon app's logger in
+Development, get `A DatePicker reported 7/17/2026 through onChanged and was drawn again with no date…`,
+once for each mistake, and a `DateTimePicker` says it for the moment, never again for its halves. A
+production page says nothing, and pays nothing for it. *How does Flutter solve it?* A controller the
+page owns; React says the same of an input that turns from controlled to uncontrolled.
+
 ### A check's state is an attribute, never its name
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
@@ -1177,6 +1209,45 @@ like the page reloaded.
 
 Chrome that keeps its OWN scrolling never had the problem and does not need this. It is for the
 layouts where the list and the content share one scroll.
+
+## A link that opens beside the page
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool OpensBeside" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Link("/terms", Text("terms of use"), opensBeside: true)
+```
+
+A form that keeps its draft in the page's state loses it when a link beside its consent box takes the
+reader away. `opensBeside:` opens the destination in a new tab, cut from the page (`target="_blank"
+rel="noopener noreferrer"`, on the server and after hydration alike), and the router leaves the click to
+the browser. On Photon an absolute `http` or `https` destination goes to the system's browser and the
+app stays where it is; a route of the app's own navigates in place, since there is no second page to
+open it in.
+
+## Opening what an action answered with
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="ValueTask<bool> OpenAsync" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("See the PDF", onPressed: async () =>
+{
+    var address = await PrepareCatalogue();           // a [ServerAction]
+    await Navigator.Of(context).OpenAsync(address);   // or DownloadAsync(address, "Catalogue.pdf")
+})
+```
+
+A handler that awaited a Server Action opens the address it answered with, without a second press on a
+link. `OpenAsync` opens it beside the app (a new tab cut from the page on the web, the system's browser
+on Photon), and `DownloadAsync` hands the file over under a name: the browser downloads a file of the
+page's own origin under it, and opens another origin's in a tab, since it would ignore the name and
+navigate the page away. Both answer whether it happened: false when the browser blocked the tab (a
+browser lets a page open one for a few seconds after a person's press, and an awaited action stays
+inside them), where the target opens nothing (a server's render), and for any scheme but `http` and
+`https`, which never opens. An address relative to the page resolves against it on the web; Photon has
+no page, so it takes an absolute address and refuses the rest. A file the app holds in memory is
+`IFileSaver`'s. *How does Flutter solve it?* `url_launcher`'s `launchUrl`, a plugin; here it ships with
+the navigator.
 
 ## Which destinations a link carries
 

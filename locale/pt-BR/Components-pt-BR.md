@@ -278,6 +278,39 @@ leitor a encontra uma vez. O que um leitor de tela ouve é exatamente a string q
 enxerga lê. O `SearchField` e a barra de busca do editor de código promovem o placeholder deles a um
 nome de verdade: um placeholder some sob o texto, então ele nunca substitui um nome.
 
+### Um formulário que desenha os próprios rótulos
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+Text("Delivery day", TypeRole.Label),
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+```
+
+Um formulário que posiciona ele mesmo seus rótulos, em uma coluna própria ou ao lado de cada campo,
+mostraria o rótulo de um campo uma segunda vez. `labelHidden:` no `TextInput`, no `DatePicker` e no
+`DateTimePicker` (o rótulo da data), ou `LabelHidden` no componente, deixa o rótulo fora do desenho,
+e o campo continua nomeado por ele para a tecnologia assistiva: um leitor de tela o ouve uma vez,
+como quem enxerga o vê uma vez.
+
+### Um seletor mostra o valor que recebe
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+```
+
+Um `DatePicker`, um `TimePicker` ou um `DateTimePicker` mostra o valor que recebe e informa uma
+escolha por `onChanged`, para a página guardar e devolver. Uma página que guarda o dia e entrega
+`null` ao seletor (`DatePicker(null, ChooseDay)`) vê o campo vazio a cada redesenho enquanto o dia
+continua escolhido por baixo. Em desenvolvimento o seletor avisa: o console do navegador, e o logger
+de um app Photon em Development, recebem `A DatePicker reported 7/17/2026 through onChanged and was
+drawn again with no date…`, uma vez para cada erro, e um `DateTimePicker` diz isso pelo momento,
+nunca de novo pelas metades dele. Uma página em produção não diz nada, e não paga nada por isso.
+*Como o Flutter resolve isso?* Um controller que a página possui; o React diz o mesmo de um input
+que passa de controlado a não controlado.
+
 ### O estado de um check é um atributo, nunca o nome
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
@@ -1196,6 +1229,45 @@ tivesse recarregado.
 
 Chrome que mantém a PRÓPRIA rolagem nunca teve o problema e não precisa disto. Isto é para os layouts em
 que a lista e o conteúdo dividem uma rolagem.
+
+## Um link que abre ao lado da página
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool OpensBeside" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Link("/terms", Text("terms of use"), opensBeside: true)
+```
+
+Um formulário que guarda o rascunho no estado da página o perde quando um link ao lado da caixa de
+consentimento leva a pessoa embora. `opensBeside:` abre o destino em uma nova aba, separada da
+página (`target="_blank" rel="noopener noreferrer"`, no servidor e depois da hidratação), e o
+roteador deixa o clique para o navegador. No Photon um destino `http` ou `https` absoluto vai para o
+navegador do sistema e o app fica onde está; uma rota do próprio app navega no lugar, já que não há
+segunda página para abri-la.
+
+## Abrir o que uma ação respondeu
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="ValueTask<bool> OpenAsync" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("See the PDF", onPressed: async () =>
+{
+    var address = await PrepareCatalogue();           // a [ServerAction]
+    await Navigator.Of(context).OpenAsync(address);   // or DownloadAsync(address, "Catalogue.pdf")
+})
+```
+
+Um handler que aguardou uma Server Action abre o endereço com que ela respondeu, sem uma segunda
+pressão em um link. `OpenAsync` o abre ao lado do app (uma nova aba separada da página na web, o
+navegador do sistema no Photon), e `DownloadAsync` entrega o arquivo sob um nome: o navegador baixa
+sob esse nome um arquivo da origem da própria página, e abre em uma aba o de outra origem, pois
+ignoraria o nome e navegaria para longe da página. Os dois respondem se aconteceu: false quando o
+navegador bloqueou a aba (um navegador deixa uma página abrir uma por alguns segundos depois da
+pressão de uma pessoa, e uma ação aguardada fica dentro deles), onde o alvo não abre nada (a
+renderização de um servidor), e para qualquer esquema que não seja `http` e `https`, que nunca abre.
+Um endereço relativo à página se resolve contra ela na web; o Photon não tem página, então aceita um
+endereço absoluto e recusa o resto. Um arquivo que o app guarda em memória é do `IFileSaver`. *Como
+o Flutter resolve isso?* O `launchUrl` do `url_launcher`, um plugin; aqui ele vem com o navegador.
 
 ## Que destinos um link leva
 

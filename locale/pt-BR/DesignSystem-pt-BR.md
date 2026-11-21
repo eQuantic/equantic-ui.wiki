@@ -43,7 +43,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   ```
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
   (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (whitelist §07 16/20/24/32;
-  tamanhos arbitrários lançam), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
+  uma constante fora dela falha o build, `EQ3106`, e qualquer outro tamanho lança), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
   analítica por nó), **movimento** (durações + curvas + mola).
 
 ## Densidade: o mesmo botão, 32dp sob um polegar e 26dp sob um mouse

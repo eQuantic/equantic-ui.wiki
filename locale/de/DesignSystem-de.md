@@ -16,7 +16,7 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (§07-Whitelist 16/20/24/32; beliebige Größen werfen), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
+- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (§07-Whitelist 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
 
 ## Dichte: derselbe Button, 32dp unter einem Daumen und 26dp unter einer Maus
 

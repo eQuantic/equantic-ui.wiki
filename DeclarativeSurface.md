@@ -236,6 +236,13 @@ Panel.Empty("x")   // ✓ your own type, declared in your own namespace, wins
 C# resolves names declared in the **current namespace** ahead of `using static` imports, so your own
 components are never shadowed by their own factories, and you never need the workaround below.
 
+That holds in the component's own namespace. From another one, where a file brings the component in
+with a `using` at its top, the factory and the type arrive at one level and C# takes the method, so
+`ProductEditor.Toggled(true)` was CS0119 there. The generator writes a `global using` alias for each of
+your components that declares a static member, which outranks both, and the factory still answers a
+call of the name (#1781). It writes none for a component named like a type a file of yours imports from
+elsewhere (`Timer`, beside `System.Threading`), where the alias would change what that file means.
+
 The framework's own statics that sit behind a factory name get a factory under a name of their own:
 
 | Instead of | Write |

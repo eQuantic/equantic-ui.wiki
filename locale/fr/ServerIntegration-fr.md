@@ -649,6 +649,11 @@ Trois choses décident si cela marche :
   au navigateur quel que soit son marquage, et une classe que le code du client nomme ne doit pas le
   porter : le build refuse ce code (`EQ2010`), pour la classe de l'application elle-même comme pour celle
   d'un projet référencé.
+  Une classe, un record ou une classe statique qu'aucun composant ne nomme n'a besoin d'aucune marque :
+  le build n'écrit un module que pour ce qu'un composant atteint par ce qu'il importe, donc un
+  middleware, un endpoint ou un lecteur de configuration est du code serveur par inférence, et un
+  `[GeneratedRegex]` que le générateur de regex implémente à côté aussi (#1779). Un composant passe au
+  navigateur quoi qui le nomme, et celui qui ne tourne que sur le serveur reste marqué.
 - **Gardez un résultat là où la page le lit.** Un champ, une propriété automatique et un paramètre de
   constructeur primaire que le prefetch réécrit traversent tous, chacun sous le nom par lequel le code
   du navigateur le lit (plus bas).

@@ -236,6 +236,14 @@ Panel.Empty("x")   // ✓ seu próprio tipo, declarado no seu namespace, vence
 O C# resolve nomes declarados no **namespace atual** antes dos imports `using static`, então os seus
 componentes nunca são sombreados pelas próprias fábricas, e você nunca precisa do contorno abaixo.
 
+Isso vale no namespace do próprio componente. De outro, onde um arquivo traz o componente com um
+`using` no topo, a factory e o tipo chegam no mesmo nível e o C# fica com o método, então
+`ProductEditor.Toggled(true)` era CS0119 ali. O gerador escreve um alias `global using` para cada
+componente seu que declara um membro estático, que vence os dois, e a factory continua respondendo a uma
+chamada do nome (#1781). Não escreve nenhum para um componente com o nome de um tipo que um arquivo seu
+importa de outro lugar (`Timer`, ao lado de `System.Threading`), onde o alias mudaria o que aquele arquivo
+quer dizer.
+
 Os statics do próprio framework que ficam atrás de um nome de fábrica ganham uma fábrica com nome
 próprio:
 

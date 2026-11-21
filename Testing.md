@@ -241,6 +241,49 @@ time. In xUnit that is one line in the test project:
 
 A tester pumped from a second thread while another one is mounted fails, and says so.
 
+## A page that hydrates
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class HydrationAssert" src="src/eQuantic.UI.Testing" -->
+
+```csharp
+public sealed class SiteFactory : WebApplicationFactory<Program>;
+
+public class CataloguePageTests(SiteFactory site) : IClassFixture<SiteFactory>
+{
+    [Fact]
+    public Task TheCatalogueHydratesAsTheServerDrewIt() => HydrationAssert.PageAsync(site, "/catalogue");
+}
+```
+
+The tester above draws a component the way the server draws it. A page also has to survive the browser
+taking it over, and that is where a real site's pages broke while every test of the server's HTML passed: a
+label the browser drew blank, an icon size the browser refused, a string a static field kept in the first
+request's language, a path the server rewrote to another page than the browser's router chose.
+`HydrationAssert.PageAsync` serves the app on a port of the machine, loads the page as a browser does, runs
+its own scripts against the server's markup, and throws a `HydrationException` that names, the most telling
+first:
+
+- an error the page reported (a component that threw in the browser, an icon size it refused);
+- the browser's router choosing another page for the path than the server drew;
+- a page the browser drew over instead of adopting, and why;
+- a string the page read that no catalog holds;
+- each text, attribute or element the browser drew differently from the server, with where it is and both
+  values: `the text of div#app > section > p was 'Our cakes' on the server and '' in the browser`.
+
+A page that hydrates as the server drew it returns its `HydrationReport`. The page runs in happy-dom, the DOM
+the runtime's own tests run in, under the embedded bun the app was built with: the test project references the
+app's project and `eQuantic.UI.Testing`, and installs nothing else, no Node, no npm, no browser. The package's
+build finds the bun from the app the test project references.
+
+- **The factory is served by Kestrel**, since a page's scripts are fetched over a socket. Hand it to
+  `HydrationAssert` before anything starts it in memory (a client it created), or call `UseKestrel()` on it first,
+  as the factory above may in its constructor.
+- **The window is 1280 pixels wide** unless `HydrationOptions.Width` says otherwise, which decides the arm of
+  every adaptive node, and the page has thirty seconds to load (`HydrationOptions.Timeout`).
+- **Classes in another order, and the runtime's own `data-eq-*` markers, are no difference.**
+
+The cases are `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, over the pages of `tests/HydrationSite`.
+
 ## Not yet
 
 - Work a component starts in `OnMount` and finishes after an `await` sets its state on whichever

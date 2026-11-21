@@ -868,6 +868,22 @@ balisage : une navigation client a déjà le composant et construit l'arbre elle
 ici serait du HTML jeté. Abordable une fois par navigation, et pas du tout une fois par lien survolé,
 ce dont parle la section suivante.
 
+### Le routeur et le serveur choisissent la même page
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+Le serveur dessine la page que son routage résout pour une requête, après tout ce que le middleware de l'application en a fait ; le routeur du navigateur résout une URL à partir de la seule table de routes. Quand les deux choisissent différemment, une navigation que le routeur prend en charge affiche sa page avec les données que le serveur charge pour l'autre : un site qui réécrivait `/` vers son catalogue côté serveur a vu sa page d'accueil dessiner des textes vides après un changement de langue, sans que rien n'explique pourquoi.
+
+Le navigateur les compare donc, au chargement (la page que le document dit avoir été dessinée par le serveur) et après chaque navigation du client (le payload nomme la page du serveur, `"page": "CataloguePage"`). En développement, une page différente est une erreur dans la console :
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+La production ne dit rien. `HydrationAssert` échoue dessus dans l'un comme l'autre environnement (voir [Testing](Testing-fr)).
+
+Pour servir une page au chemin d'une autre, déclarez-la là plutôt que de réécrire la requête : donnez à la page la route (`[Page("/")]`, ou `MapPage`), ou laissez la page que la route déclare dessiner ce que cet hôte doit montrer. Une réécriture cache le chemin à la table de routes que lit le navigateur.
+
 ### Un lien survolé arrive chaud
 
 *Depuis **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->

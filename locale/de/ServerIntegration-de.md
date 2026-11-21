@@ -875,6 +875,22 @@ Markup: eine Client-Navigation hat die Komponente schon und baut den Baum selbst
 wäre also weggeworfenes HTML. Einmal je Navigation tragbar, und überhaupt nicht einmal je überfahrenem
 Link, worum es im nächsten Abschnitt geht.
 
+### Router und Server wählen dieselbe Seite
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+Der Server zeichnet die Seite, die sein Routing für eine Anfrage auflöst, nachdem die Middleware der App damit getan hat, was sie tut; der Router des Browsers löst eine URL allein aus der Routentabelle auf. Wählen die beiden verschieden, zeigt eine Navigation, die der Router beantwortet, seine Seite mit den Daten, die der Server für die andere lädt: Eine Site, die `/` auf dem Server auf ihren Katalog umschrieb, sah ihre Startseite nach einem Sprachwechsel leere Texte zeichnen, und nichts sagte, warum.
+
+Deshalb vergleicht der Browser beide, beim Laden (die Seite, die laut Dokument der Server gezeichnet hat) und nach jeder Client-Navigation (der Payload nennt die Seite des Servers, `"page": "CataloguePage"`). In der Entwicklung ist eine abweichende Seite ein Fehler in der Konsole:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+Die Produktion sagt nichts. `HydrationAssert` schlägt dabei in beiden Umgebungen fehl (siehe [Testing](Testing-de)).
+
+Um eine Seite unter dem Pfad einer anderen auszuliefern, deklarieren Sie sie dort, statt die Anfrage umzuschreiben: Geben Sie der Seite die Route (`[Page("/")]`, oder `MapPage`), oder lassen Sie die Seite, die die Route deklariert, zeichnen, was dieser Host zeigen soll. Ein Umschreiben verbirgt den Pfad vor der Routentabelle, die der Browser liest.
+
 ### Ein überfahrener Link kommt warm an
 
 *Seit **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->

@@ -824,6 +824,29 @@ client navigation has the component already and builds the tree itself, so HTML 
 be HTML thrown away. Affordable once per navigation, and not at all once per hovered link, which is
 what the next section is about.
 
+### The router and the server choose the same page
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+The server draws the page its routing resolves for a request, after whatever the app's middleware did to it;
+the browser's router resolves a URL from the route table alone. When the two choose differently, a navigation
+the router answers shows its page with the data the server loads for the other: a site that rewrote `/` to its
+catalogue on the server saw its home page draw empty texts after a language change, and nothing said why.
+
+So the browser compares them, at load (the page the document says the server drew) and after each client
+navigation (the payload names the server's page, `"page": "CataloguePage"`). In development a different page
+is an error in the console:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+Production says nothing. `HydrationAssert` fails on it in either environment (see [Testing](Testing)).
+
+To serve one page at another page's path, declare it there instead of rewriting the request: give the page the
+route (`[Page("/")]`, or `MapPage`), or let the page the route declares draw what that host should show. A
+rewrite hides the path from the route table the browser reads.
+
 ### A hovered link arrives warm
 
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="data-prefetch" src="src/eQuantic.UI.Web" -->

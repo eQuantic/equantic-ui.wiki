@@ -667,6 +667,13 @@ Drei Dinge entscheiden, ob das funktioniert:
   dem Namen, unter dem der Code des Browsers es liest (unten).
 - Es läuft **einmal je Anfrage, vor dem ersten Build**, und das unterscheidet es vom Laden in einem
   Handler und einem Aufruf von `SetState`.
+- **Ein Stateful-Abschnitt wird mit dem gezeichnet, was seine Seite geladen hat.** Die Seite wird gebaut,
+  bevor ihr Prefetch läuft, und danach noch einmal, und eine Position behält eine `StatefulComponent` von
+  einem Build zum nächsten. Während der Server die Daten einer Seite lädt, behält er nur eine Komponente,
+  die selbst Daten lädt: Jede andere Stateful-Komponente, die die Seite baut, `new HeroSection(_stats)`
+  als `StatefulComponent` geschrieben, wird mit dem neu gebaut, was die Seite nach dem Laden hält, so wie
+  der Browser sie baut. Ein Stateful-Abschnitt behielt früher, was die Seite vor ihrem Prefetch hielt, und
+  die ausgelieferte Seite zeigte ihre Standardwerte.
 
 Native Hosts rendern lokal und laden nichts vor: eine Photon-Shell lädt dieselben Daten, bevor sie den
 Baum konstruiert, als ausdrücklichen Aufruf.

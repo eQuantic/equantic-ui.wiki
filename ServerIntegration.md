@@ -630,6 +630,12 @@ Three things decide whether this works:
   (below).
 - It runs **once per request, before the first build**, which is what makes it different from
   loading in a handler and calling `SetState`.
+- **A stateful section is drawn with what its page loaded.** The page is built before its prefetch
+  runs and again after it, and a position keeps a `StatefulComponent` from one build to the next. While
+  the server loads a page's data it keeps only a component that loads data itself: any other stateful
+  component the page builds, `new HeroSection(_stats)` written as a `StatefulComponent`, is built again
+  with what the page holds once it has loaded, as the browser builds it. A stateful section used to keep
+  what the page held before its prefetch ran, and the served page showed its defaults.
 
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.

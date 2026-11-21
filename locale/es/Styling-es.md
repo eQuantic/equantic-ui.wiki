@@ -262,7 +262,7 @@ Antes de esto la web escribía cuatro miembros de siete y un borde a solas, así
 
 ### Lo que hay dentro de una cabecera que se desplaza
 
-*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Scrolled` es el aspecto de una caja dentro de una cabecera `Pinned` mientras esa cabecera está
 desplazada, desde el momento en que se aplicaría su propio `ScrolledStyle`. Así una cabecera cambia lo

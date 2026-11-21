@@ -264,7 +264,7 @@ ein `Gradient`, ein `Transform` und die `Shadows` nichts, und Photon zeichnete d
 
 ### Was in einem Header liegt, der scrollt
 
-*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Scrolled` ist das Aussehen einer Box in einem `Pinned`-Header, solange dieser Header gescrollt
 ist, ab dem Moment, in dem sein eigener `ScrolledStyle` gälte. So tauscht ein Header aus, was er zeigt,

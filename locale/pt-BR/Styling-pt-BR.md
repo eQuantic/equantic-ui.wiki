@@ -255,7 +255,7 @@ Antes disso a web escrevia quatro dos sete membros e uma borda sozinha, então u
 
 ### O que fica dentro de um cabeçalho que rola
 
-*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Scrolled` é como uma caixa dentro de um cabeçalho `Pinned` fica enquanto esse cabeçalho está
 rolado, a partir do momento em que o `ScrolledStyle` dele próprio se aplicaria. Assim um cabeçalho troca

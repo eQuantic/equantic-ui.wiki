@@ -264,7 +264,7 @@ Avant cela le web écrivait quatre membres sur sept et une bordure seule, donc u
 
 ### Ce qui est à l'intérieur d'un en-tête qui défile
 
-*Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Scrolled` est l'apparence d'une boîte à l'intérieur d'un en-tête `Pinned` tant que cet en-tête
 a défilé, dès que son propre `ScrolledStyle` s'appliquerait. Un en-tête change ainsi ce qu'il montre à

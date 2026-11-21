@@ -245,7 +245,7 @@ a `Transform` and the `Shadows` did nothing, and Photon drew none of it.
 
 ### What is inside a header that scrolls
 
-*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="public StyleDiff? Scrolled" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Scrolled` is what a box inside a `Pinned` header looks like while that header is scrolled,
 from the moment its own `ScrolledStyle` would apply. A header swaps what it shows as the page scrolls

@@ -755,6 +755,10 @@ TreeView(
 - **Au clavier.** Espace sur le nœud de l'arbre le prend, les flèches haut et bas le font passer par chaque place
   (avant, dans et après chaque ligne), Espace ou Entrée le lâchent, et Échap le remet en place. Chaque pas est dit à
   un lecteur.
+- **Le niveau.** Entre la fin d'un dossier ouvert et la ligne qui le suit, le nœud peut tomber à plus d'un niveau.
+  Glissé d'un retrait vers la droite, il devient le dernier enfant du dossier, et glissé en arrière il tombe parmi
+  les lignes moins profondes ; la ligne passe au retrait de ce niveau. Au clavier, Droite et Gauche y choisissent le
+  niveau, et un lecteur entend où le nœud se trouve parmi ses frères : « README.md is at position 4 of 4 in src. »
 - **Où il tombe.** `onMoved` reçoit un `TreeMove` : le nœud, son nouveau parent (null au niveau du haut) et le
   frère après lequel il tombe (null quand il tombe en premier). Le déplacer dans vos données revient à l'app.
   Pendant que la tâche tourne le nœud est occupé, et après elle l'arbre relit les deux dossiers.
@@ -1056,6 +1060,25 @@ Sortable(
     id: "done",
     onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
     style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
+- **Profondeurs.** Une liste dont les éléments sont les lignes d'un arbre dit la profondeur de chacun : `indent` sur
+  la liste, la distance en travers de son axe entre deux niveaux, et `depth` sur chaque élément, 0 en haut. Un
+  élément emporte alors les éléments plus profonds qui le suivent, son sous-arbre, et une place entre deux éléments
+  dit dans `SortDrop.Depth` à quelle profondeur il tombe, de celle de l'élément après la place à une de plus que
+  celle de l'élément avant elle. Le pointeur la choisit par son déplacement en travers, un niveau par `indent` depuis
+  celle de l'élément, et les flèches transversales pas à pas, ne passant à la liste voisine que lorsque la place
+  n'offre aucune autre profondeur. Une profondeur que `accepts` refuse cède à la plus proche que la place permet, et
+  un lecteur entend la position parmi les éléments de cette profondeur et le nom de l'élément qui les contient.
+  `TreeView` est bâti ainsi.
+
+```csharp
+Sortable(
+    Column(children: [.. rows.Select(row => SortableItem(Line(row), row.Id, depth: row.Depth))]),
+    id: "outline",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.Index, drop.Depth)),
+    nests: true,
+    indent: 24)
 ```
 
 Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le

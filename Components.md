@@ -715,6 +715,10 @@ TreeView(
 - **By keyboard.** Space on the tree's node picks it up, the up and down arrows step it through every place
   (before, inside and after each row), Space or Enter drops it, and Escape puts it back. Each step is said to a
   reader.
+- **The level.** Between the end of an open folder and the row after it, the node can land at more than one level.
+  Dragged one indentation to the right it becomes the folder's last child, and dragged back it lands among the
+  shallower rows; the line moves to that level's indentation. With the keyboard, Right and Left choose the level
+  there, and a reader hears where the node is among its siblings: "README.md is at position 4 of 4 in src."
 - **Where it lands.** `onMoved` receives a `TreeMove`: the node, its new parent (null at the top level) and the
   sibling it lands after (null when it lands first). Moving it in your data is the app's. While the task runs the
   node is busy, and after it the tree reads both folders again.
@@ -992,6 +996,24 @@ Sortable(
     id: "done",
     onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
     style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
+- **Depths.** A list whose items are the rows of a tree says how deep each one is: `indent` on the list, the
+  distance across its axis between two levels, and `depth` on each item, 0 at the top. An item then carries the
+  deeper items right after it, its subtree, and a place between two items says in `SortDrop.Depth` how deep it
+  lands, from the depth of the item after the place to one deeper than the item before it. The pointer chooses by
+  its travel across, one level per `indent` from the item's own, and the cross arrows by steps, moving to the
+  neighbouring list only once the place offers no other depth. A depth `accepts` refuses gives way to the nearest
+  one the place allows, and a reader hears the position among the items at that depth and the name of the item
+  that holds them. `TreeView` is built this way.
+
+```csharp
+Sortable(
+    Column(children: [.. rows.Select(row => SortableItem(Line(row), row.Id, depth: row.Depth))]),
+    id: "outline",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.Index, drop.Depth)),
+    nests: true,
+    indent: 24)
 ```
 
 Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),

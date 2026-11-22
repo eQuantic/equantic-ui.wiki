@@ -226,6 +226,12 @@ cierre**. Los diálogos se apilan en orden inverso al de entrada. `Toast` nunca 
 modal), y `Popover` deliberadamente no está atrapado: un popover es una superficie no modal, así que
 Tab sale de él.
 
+Photon retiene el mismo recorrido. Mientras se muestra un `Overlay` modal y abierto, Tab y Shift+Tab
+visitan solo los controles del que está encima y dan la vuelta dentro de él: un menú abierto en el
+diálogo forma parte del recorrido, un toast no, y un diálogo sin controles retiene el teclado sin nada
+enfocado detrás. En los dos destinos el control que tiene el foco responde primero a Tab, así que un
+editor de código en un diálogo indenta, y el diálogo solo hace circular un Tab que el editor deja pasar.
+
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 La capa también declara su NOMBRE (`Overlay.Label`, ya que el `Dialog` pasa su título como
@@ -273,6 +279,13 @@ donde estaba.
 De dos atajos del mismo acorde donde uno envuelve al otro, responde el de dentro, en la web y en
 Photon, igual que los atajos más cercanos al foco responden primero en Flutter: en un diálogo, el
 Escape de la barra de buscar cierra la barra, y el siguiente Escape cierra el diálogo.
+
+Un atajo de Escape espera al editor de código o a la hoja de cálculo en que está el teclado, en la web
+y en Photon, mientras tenga algo propio que cerrar: una lista de autocompletado, una tarjeta, un
+snippet que se recorre, un segundo cursor, una celda en edición. En un diálogo, el Escape cierra la
+lista o cancela la edición y el diálogo sigue abierto; el siguiente Escape cierra el diálogo. Cualquier
+otro atajo sigue respondiendo antes que el editor, así que el ⌘K de una paleta es de la app también
+dentro de él, y el atrás de Android cierra el diálogo tenga lo que tenga el editor.
 
 ### Los campos le dicen a la tecnología de apoyo su nombre, y su error
 

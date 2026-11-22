@@ -410,6 +410,13 @@ del servidor también en el navegador. Se imprime como el decimal más corto que
 mismo simple, así que `0.1f + 0.2f` es "0.3" en los dos lados. `char++` avanza el carácter; un enum en
 aritmética (`day + 1`, `a.CompareTo(b)`) computa sobre el valor detrás del nombre del miembro.
 
+Algunos miembros de .NET comprueban el desbordamiento sea cual sea el contexto en que se llaman, y en el
+navegador también (*Desde 0.2.0-preview.72*). `Enumerable.Sum` sobre un `int` o un `long` lanza
+`OverflowException` en la suma que sale del rango del tipo, también dentro de `unchecked`, aunque los elementos
+siguientes devolvieran el total al rango, y la suma de un nullable pasa por alto un null. `Math.Abs` y
+`CopySign` del `MinValue` de un entero con signo lanzan, porque su magnitud no es un valor del tipo. Una suma
+de reales suma como siempre, sin nada que comprobar.
+
 ### Las conversiones implícitas las asienta el árbol enlazado
 
 La sintaxis nunca muestra una conversión implícita (`int i = c` con un char, `Twice(c)`, `a[c]`,

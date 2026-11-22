@@ -424,6 +424,13 @@ als die kürzeste Dezimalzahl, die als dasselbe Einfache zurückgelesen wird, al
 auf beiden Seiten "0.3". `char++` schreitet das Zeichen; ein Enum in einer Arithmetik (`day + 1`,
 `a.CompareTo(b)`) rechnet auf dem Wert hinter dem Mitgliedsnamen.
 
+Einige .NET-Member prüfen den Überlauf unabhängig vom Kontext, in dem sie aufgerufen werden, und im Browser
+ebenso (*Seit 0.2.0-preview.72*). `Enumerable.Sum` über einem `int` oder einem `long` wirft
+`OverflowException` bei der Addition, die den Bereich des Typs verlässt, auch innerhalb von `unchecked`, selbst
+wenn die folgenden Elemente die Summe zurückbrächten, und die Summe eines Nullable übergeht ein null.
+`Math.Abs` und `CopySign` des `MinValue` einer vorzeichenbehafteten Ganzzahl werfen, weil sein Betrag kein Wert
+des Typs ist. Eine Summe reeller Zahlen addiert wie immer, ohne etwas zu prüfen.
+
 ### Implizite Konvertierungen setzt der gebundene Baum
 
 Die Syntax zeigt eine implizite Konvertierung nie (`int i = c` mit einem char, `Twice(c)`, `a[c]`,

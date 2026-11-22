@@ -413,6 +413,13 @@ comme le même simple, donc `0.1f + 0.2f` vaut "0.3" des deux côtés. `char++` 
 enum dans une arithmétique (`day + 1`, `a.CompareTo(b)`) calcule sur la valeur derrière le nom du
 membre.
 
+Certains membres de .NET vérifient le dépassement quel que soit le contexte où ils sont appelés, et dans le
+navigateur aussi (*Depuis 0.2.0-preview.72*). `Enumerable.Sum` sur un `int` ou un `long` lève
+`OverflowException` à l'addition qui sort de la plage du type, dans `unchecked` aussi, même si les éléments
+suivants ramenaient le total dans la plage, et la somme d'un nullable ignore un null. `Math.Abs` et `CopySign`
+du `MinValue` d'un entier signé lèvent, car sa magnitude n'est pas une valeur du type. Une somme de réels
+additionne comme toujours, sans rien à vérifier.
+
 ### Les conversions implicites sont réglées par l'arbre lié
 
 La syntaxe ne montre jamais une conversion implicite (`int i = c` avec un char, `Twice(c)`, `a[c]`,

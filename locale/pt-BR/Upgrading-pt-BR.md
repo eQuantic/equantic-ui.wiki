@@ -13,6 +13,35 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.72
+
+**O que ficou mais simples.** A aritmética no navegador responde o que responde no servidor:
+- um `int` e um `long` dão a volta onde o .NET dá, sem `unchecked` escrito;
+- `Enumerable.Sum`, `Abs` e `CopySign` lançam exceção onde o .NET lança.
+
+Assim, uma regra trazida do servidor, como um hash, um total ou um checksum, dá o mesmo número dos dois lados.
+
+Um diálogo devolve o foco ao controle que o abriu, na web e no Photon. Quando esse controle já não existe, o foco vai para o controle no lugar dele, e quem apagou uma linha pelo teclado cai na seguinte. Os diálogos do Photon tomam o foco ao abrir e mantêm o Tab dentro deles.
+
+Todo projeto que um app referencia agora recebe as factories dos seus componentes, e o escape de `Uri` é o do .NET.
+
+### `ICodeSurfaceModel` e `ISheetSurfaceModel` ganham `ClaimsEscape`
+
+Só um app que escreve um motor de código ou de planilha próprio implementa essas interfaces. Ele ganha um membro, que responde se o Escape é da superfície neste momento: alguma coisa dela está aberta, como uma lista de completação ou uma célula em edição. Um diálogo em volta da superfície então deixa o Escape para ela.
+
+```csharp
+public bool ClaimsEscape(KeyboardConvention convention) => _completionOpen;
+```
+
+Ele responde sem fazer nada. O próprio mapa de teclas da superfície trata o Escape.
+
+### O que responde diferente
+
+- **Um `int` ou um `long` que estoura dá a volta** no navegador como no .NET, com `unchecked` escrito ou não. Um código que contava com o comportamento antigo, que só existia no navegador, em que `int.MaxValue + 1` continuava contando até 2147483648, agora encontra o `int.MinValue` do .NET. Use `long`, ou `checked` para o estouro lançar exceção.
+- **`Enumerable.Sum` sobre `int` ou `long` lança `OverflowException`** além do limite do tipo, como no .NET, mesmo dentro de `unchecked`. Some como `long` (`xs.Sum(x => (long)x)`) onde os totais podem ser grandes.
+- **`Math.Abs` e `CopySign` do `MinValue` de um inteiro com sinal lançam exceção**, como no .NET.
+- **`Uri.EscapeDataString`, `EscapeUriString` e `UnescapeDataString` são os do .NET.** Um link montado com eles fica igual depois que a página hidrata, e um escape malformado não lança mais exceção no navegador.
+
 ## Para 0.2.0-preview.71
 
 **O que ficou mais simples.** O SDK escreve o que uma app mantinha à mão. Um `.resx` neutro sem `Designer.cs` ao

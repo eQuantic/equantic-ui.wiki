@@ -396,11 +396,12 @@ Un `byte` de C# pasado de 255 da la vuelta; un número de JavaScript sigue conta
 el tipo del RESULTADO de todo `+ - * <<` (y de `++`, `--` y las formas compuestas) y asienta el valor
 donde C# lo haría: `byte`, `sbyte`, `short`, `ushort` y `uint` SIEMPRE dan la vuelta (`& 0xFF`,
 `<< 16 >> 16`, `>>> 0`: los valores empaquetados y los hashes dependen de ello, así que `h *= 16777619`
-en un `uint` es el paso FNV que es en .NET, por `Math.imul`). `int` y `long` dan la vuelta solo donde
-escribiste `unchecked` (`unchecked(a * a)` es 0 para 65536; un `long` da la vuelta por
-`BigInt.asIntN`), porque de otro modo todo `i + 1` simple en una UI llevaría un `| 0` por un
-desbordamiento que es un defecto en cualquier otro lugar, así que un `int.MaxValue + 1` simple conserva
-la cuenta del double, un límite documentado. Un contexto `checked` (el bloque, la expresión, o el ajuste
+en un `uint` es el paso FNV que es en .NET, por `Math.imul`). `int` y `long` dan la vuelta igual, en el contexto por defecto como
+en `unchecked` (`a * a` es 0 para 65536, por `Math.imul`, y un `long` da la vuelta por
+`BigInt.asIntN`), así que una regla traída del servidor que cuenta con ello, un hash escrito sin
+`unchecked` incluido, responde en el navegador lo que responde allí (*Desde 0.2.0-preview.72*). Una
+constante que el compilador de C# plegó queda como se escribió, porque cabe en el tipo o la compilación
+falló (CS0220). Un contexto `checked` (el bloque, la expresión, o el ajuste
 de todo el proyecto, leído del `IsChecked` del árbol enlazado y no de la sintaxis) lanza un
 desbordamiento exactamente donde C# lo lanza. Un `float` es un simple donde sea que se PRODUZCA, todo
 `+ - * /`, todo incremento y asignación compuesta sobre un destino `float` (uno `float?` todavía no se

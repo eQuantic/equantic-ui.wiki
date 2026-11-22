@@ -409,11 +409,12 @@ Ein C#-`byte` über 255 läuft um; eine JavaScript-Zahl zählt weiter. Der Compi
 ERGEBNIS-Typ jedes `+ - * <<` (und von `++`, `--` und den zusammengesetzten Formen) und setzt den Wert
 dort, wo C# es täte: `byte`, `sbyte`, `short`, `ushort` und `uint` laufen IMMER um (`& 0xFF`,
 `<< 16 >> 16`, `>>> 0`: gepackte Werte und Hashes bauen darauf, also ist `h *= 16777619` auf einem
-`uint` der FNV-Schritt, der es in .NET ist, über `Math.imul`). `int` und `long` laufen nur dort um, wo
-du `unchecked` geschrieben hast (`unchecked(a * a)` ist 0 für 65536; ein `long` läuft über
-`BigInt.asIntN` um), denn sonst würde jedes schlichte `i + 1` in einer UI ein `| 0` für einen
-Überlauf tragen, der überall sonst ein Fehler ist, also behält ein schlichtes `int.MaxValue + 1` den
-Zählstand des double, eine dokumentierte Grenze. Ein `checked`-Kontext (der Block, der Ausdruck oder
+`uint` der FNV-Schritt, der es in .NET ist, über `Math.imul`). `int` und `long` laufen genauso um, im Standardkontext wie in
+`unchecked` (`a * a` ist 0 für 65536, über `Math.imul`, und ein `long` läuft über `BigInt.asIntN` um),
+sodass eine vom Server übernommene Regel, die darauf baut, ein ohne `unchecked` geschriebener Hash
+eingeschlossen, im Browser antwortet, was sie dort antwortet (*Seit 0.2.0-preview.72*). Eine Konstante,
+die der C#-Compiler gefaltet hat, bleibt wie geschrieben, denn sie passt in den Typ oder der Build ist
+gescheitert (CS0220). Ein `checked`-Kontext (der Block, der Ausdruck oder
 die projektweite Einstellung, aus dem `IsChecked` des gebundenen Baums gelesen statt aus der Syntax)
 wirft einen Überlauf genau dort, wo C# ihn wirft. Ein `float` ist ein Einfaches überall, wo es
 ERZEUGT wird, jedes `+ - * /`, jedes Inkrement und jede zusammengesetzte Zuweisung auf ein

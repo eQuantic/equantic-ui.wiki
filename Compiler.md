@@ -394,6 +394,13 @@ answers the server's last bit in the browser too. It prints as the shortest deci
 as the same single, so `0.1f + 0.2f` is "0.3" on both sides. `char++` steps the character; an enum in arithmetic (`day + 1`, `a.CompareTo(b)`) computes
 on the value behind the member name.
 
+Some .NET members check overflow whatever the context they are called in, and they do in the browser too
+(*Since 0.2.0-preview.72*). `Enumerable.Sum` over an `int` or a `long` throws `OverflowException` at the
+addition that leaves the type's range, inside `unchecked` as well, however the elements after it would bring
+the total back, and a nullable's sum passes a null over. `Math.Abs` and `CopySign` of a signed integer's
+`MinValue` throw, since its magnitude is no value of its type. A sum of reals adds as it always did, with
+nothing to check.
+
 ### Implicit conversions are settled by the bound tree
 
 The syntax never shows an implicit conversion — `int i = c` with a char, `Twice(c)`, `a[c]`,

@@ -401,6 +401,13 @@ mais curto que lê de volta o mesmo single, então `0.1f + 0.2f` é "0.3" dos do
 `char++` avança o caractere; um enum em aritmética
 (`day + 1`, `a.CompareTo(b)`) computa no valor por trás do nome do membro.
 
+Alguns membros do .NET verificam o overflow seja qual for o contexto em que são chamados, e no navegador
+também (*Desde 0.2.0-preview.72*). `Enumerable.Sum` sobre um `int` ou um `long` lança `OverflowException` na
+adição que sai do intervalo do tipo, dentro de `unchecked` também, mesmo que os elementos seguintes trouxessem
+o total de volta, e a soma de um nullable ignora um null. `Math.Abs` e `CopySign` do `MinValue` de um inteiro
+com sinal lançam, porque a sua magnitude não é valor do tipo. Uma soma de reais soma como sempre, sem nada a
+verificar.
+
 ### Conversões implícitas assentam pela árvore vinculada
 
 A sintaxe nunca mostra uma conversão implícita — `int i = c` com um char, `Twice(c)`, `a[c]`,

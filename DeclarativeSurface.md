@@ -193,7 +193,7 @@ it is generated from them.
 
 ### A referenced project's components join it too
 
-*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EqReferencedProjects" src="src/eQuantic.UI.Sdk" -->
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
 
 ```csharp
 // SharedLibrary.Web/Pages/HomePage.cs: Wordmark is declared in the class library it references

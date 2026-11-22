@@ -386,10 +386,11 @@ Um `byte` do C# passando de 255 envolve; um número do JavaScript continua conta
 tipo do RESULTADO de cada `+ - * <<` (e de `++`, `--` e das formas compostas) e assenta o valor onde o
 C# assentaria: `byte`, `sbyte`, `short`, `ushort` e `uint` SEMPRE envolvem (`& 0xFF`, `<< 16 >> 16`,
 `>>> 0` — valores empacotados e hashes dependem disso, então `h *= 16777619` num `uint` é o passo FNV
-que é no .NET, via `Math.imul`). `int` e `long` só envolvem onde você escreveu `unchecked`
-(`unchecked(a * a)` é 0 para 65536; um `long` envolve via `BigInt.asIntN`), porque senão todo `i + 1`
-comum numa UI carregaria um `| 0` por um overflow que é bug em qualquer outro lugar — então um
-`int.MaxValue + 1` sem mais continua a contagem do double, um limite documentado. Um contexto `checked`
+que é no .NET, via `Math.imul`). `int` e `long` envolvem do mesmo jeito, no contexto padrão como em
+`unchecked` (`a * a` é 0 para 65536, via `Math.imul`, e um `long` envolve via `BigInt.asIntN`), então
+uma regra trazida do servidor que conta com isso, um hash escrito sem `unchecked` incluído, responde no
+navegador o que responde lá (*Desde 0.2.0-preview.72*). Uma constante que o compilador do C# dobrou
+fica como foi escrita, porque cabe no tipo ou o build falhou (CS0220). Um contexto `checked`
 — o bloco, a expressão ou a configuração do projeto inteiro, lida do `IsChecked` da árvore vinculada e
 não da sintaxe — lança overflow exatamente onde o C# lança. Um `float` é um single em todo lugar onde
 é PRODUZIDO — cada `+ - * /`, cada incremento e atribuição composta num alvo `float` (num `float?`

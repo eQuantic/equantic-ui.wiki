@@ -201,7 +201,7 @@ main.
 
 ### Les composants d'un projet référencé la rejoignent aussi
 
-*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EqReferencedProjects" src="src/eQuantic.UI.Sdk" -->
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
 
 ```csharp
 // SharedLibrary.Web/Pages/HomePage.cs : Wordmark est déclaré dans la bibliothèque de classes qu'elle référence

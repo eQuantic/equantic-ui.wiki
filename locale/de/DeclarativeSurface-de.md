@@ -206,7 +206,7 @@ komponiert.
 
 ### Auch die Komponenten eines referenzierten Projekts gehören dazu
 
-*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EqReferencedProjects" src="src/eQuantic.UI.Sdk" -->
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
 
 ```csharp
 // SharedLibrary.Web/Pages/HomePage.cs: Wordmark ist in der Klassenbibliothek deklariert, die sie referenziert

@@ -200,7 +200,7 @@ porque se genera a partir de ellos.
 
 ### Los componentes de un proyecto referenciado también entran
 
-*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EqReferencedProjects" src="src/eQuantic.UI.Sdk" -->
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
 
 ```csharp
 // SharedLibrary.Web/Pages/HomePage.cs: Wordmark se declara en la biblioteca de clases que referencia

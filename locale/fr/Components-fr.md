@@ -228,6 +228,14 @@ ouverte, sur tous les chemins de fermeture**. Les dialogues s'empilent en dernie
 sorti. `Toast` ne piège jamais (c'est la couche non modale), et `Popover` n'est délibérément pas
 piégé : un popover est une surface non modale, donc Tab en sort.
 
+Photon retient le même parcours. Tant qu'un `Overlay` modal et ouvert est affiché, Tab et Maj+Tab ne
+visitent que les contrôles de celui du dessus et bouclent à l'intérieur : un menu ouvert dans le
+dialogue fait partie du parcours, un toast non, et un dialogue sans contrôle garde le clavier sans rien
+de focalisé derrière lui. Sur les deux cibles, le contrôle qui a le focus répond d'abord à Tab, donc un
+éditeur de code dans un dialogue indente, et le dialogue ne fait circuler qu'un Tab que l'éditeur laisse.
+
+Quand l'élément qui a ouvert la couche n'existe plus à sa fermeture (la boîte de confirmation a supprimé la ligne dont le bouton l'a ouverte), le focus va au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche : le même contrôle de la ligne suivante, ou le dernier quand c'était la dernière ligne, comme le motif de dialogue de WAI-ARIA demande un élément logique. Une ligne qui ne part qu'après la fermeture du dialogue, quand une server action répond, passe alors le focus à sa place, sauf si l'utilisateur l'a déplacé entre-temps, et de deux dialogues qui se ferment ensemble, celui qui a ouvert celui du dessous reçoit le focus. Photon fait tout cela comme le web : une couche modale qui s'ouvre prend le focus, sur le contrôle marqué `InitialFocus` ou sur le premier, et le rend à sa fermeture, l'anneau n'étant visible que si le clavier l'a ouverte (*Depuis 0.2.0-preview.72*).
+
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 La couche énonce aussi son NOM (`Overlay.Label`, puisque le `Dialog` passe son titre comme
@@ -276,6 +284,13 @@ De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de
 répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
 dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
 suivant ferme le dialogue.
+
+Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
+sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
+que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
+la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
+autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
+dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
 
 ### Les champs disent aux technologies d'assistance leur nom, et leur erreur
 

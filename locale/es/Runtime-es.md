@@ -94,7 +94,7 @@ del reconciliador: una capa que apareció registra a quien la invocó y toma el 
 siguiente frame (una capa que se desvanece desde `visibility:hidden` no es enfocable hasta que el
 estilo aterriza); Tab y Shift+Tab circulan dentro, y una guarda de `focusin` recupera lo que se
 escapa; una capa que dejó de estar marcada (retirada, cerrada manteniéndose montada, o reparentada
-para su animación de salida) devuelve el foco a quien la invocó. Descubrir por marcador en lugar de
+para su animación de salida) devuelve el foco a quien la invocó, o, cuando ese elemento ya no existe, al control que ahora ocupa su lugar entre los que Tab alcanza debajo de la capa (*Desde 0.2.0-preview.72*). Descubrir por marcador en lugar de
 por ruta es lo que mantiene a los dos productores idénticos byte a byte.
 
 ## 💧 Hidratación (SSR)

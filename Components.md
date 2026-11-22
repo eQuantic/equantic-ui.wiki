@@ -215,6 +215,14 @@ element that opened it, on every close path**. Dialogs stack last-in-first-out. 
 traps (it is the non-modal layer), and `Popover` is deliberately not trapped: a popover is a
 non-modal surface, so Tab walks out of it.
 
+Photon holds the same walk. While a modal, open `Overlay` is shown, Tab and Shift+Tab visit the
+controls of the topmost one only and wrap inside it: a menu opened in the dialog is part of the walk,
+a toast is not, and a dialog with no control keeps the keyboard with nothing behind it focused. On
+both targets the control that has the focus answers Tab first, so a code editor in a dialog indents,
+and the dialog cycles only a Tab the editor leaves.
+
+When the element that opened the layer is gone by the time it closes (the confirm dialog deleted the row whose button opened it), the focus goes to the control that now stands at its place among those Tab reaches beneath the layer: the same control of the next row, or the last one when it was the last row, as WAI-ARIA's dialog pattern asks for a logical element. A row that leaves only after the dialog closed, when a server action answers, hands the focus to its place then, unless the user moved it meanwhile, and of two dialogs closing together, the outermost's opener takes the focus. Photon does all of it as the web does: a modal layer that opens takes the focus, on the control marked `InitialFocus` or on its first, and gives it back when it closes, the ring shown only when the keyboard opened it (*Since 0.2.0-preview.72*).
+
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 The layer also says its NAME (`Overlay.Label`, since the `Dialog` passes its title as `aria-label`), a
@@ -259,6 +267,13 @@ panel moves nothing in the tree and the keyboard focus stays where it was.
 Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
 Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
 Escape closes the bar, and the next Escape closes the dialog.
+
+A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
+on Photon, while it has something of its own to close: a completion list, a card, a snippet being
+walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
+and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
+the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
+whatever the editor holds.
 
 ### Fields tell assistive tech their name, and their error
 

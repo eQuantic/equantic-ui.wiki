@@ -13,6 +13,35 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.72
+
+**What got simpler.** Arithmetic answers in the browser what it answers on the server:
+- an `int` and a `long` wrap where .NET wraps them, with no `unchecked` written;
+- `Enumerable.Sum`, `Abs` and `CopySign` throw where .NET throws.
+
+So a rule ported from the server, such as a hash, a total or a checksum, gives the same number on both sides.
+
+A dialog gives the focus back to the control that opened it, on the web and on Photon. When that control is gone, the focus goes to the control in its place, so a keyboard user who deleted a row lands on the next one. Photon's dialogs take the focus when they open and keep Tab inside.
+
+Every project an app references now gets its components' factories, and `Uri`'s escaping is .NET's.
+
+### `ICodeSurfaceModel` and `ISheetSurfaceModel` gain `ClaimsEscape`
+
+Only an app that writes a code or sheet engine of its own implements these interfaces. It adds one member, which answers whether Escape is the surface's own right now: something of its own is open, such as a completion list or a cell being edited. A dialog around the surface then leaves Escape to it.
+
+```csharp
+public bool ClaimsEscape(KeyboardConvention convention) => _completionOpen;
+```
+
+It answers without doing anything. The surface's keymap handles the Escape itself.
+
+### What answers differently
+
+- **An `int` or a `long` that overflows wraps** in the browser as it does on .NET, `unchecked` written or not. Code that leaned on the old browser-only behavior, where `int.MaxValue + 1` kept counting to 2147483648, now meets .NET's `int.MinValue`. Use `long`, or `checked` to have the overflow throw.
+- **`Enumerable.Sum` over `int` or `long` throws `OverflowException`** past the type's range, as on .NET, inside `unchecked` too. Sum as `long` (`xs.Sum(x => (long)x)`) where totals can be large.
+- **`Math.Abs` and `CopySign` of a signed integer's `MinValue` throw**, as on .NET.
+- **`Uri.EscapeDataString`, `EscapeUriString` and `UnescapeDataString` are .NET's.** A link built with them reads the same after the page hydrates, and a malformed escape no longer throws in the browser.
+
 ## To 0.2.0-preview.71
 
 **What got simpler.** The SDK writes what an app kept by hand. A neutral `.resx` with no `Designer.cs` beside

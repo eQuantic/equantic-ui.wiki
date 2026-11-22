@@ -91,7 +91,7 @@ DOM at the same moment the Shortcut set commits after each reconciler pass: a la
 records the invoker and takes focus after the next frame (a layer fading out of
 `visibility:hidden` is not focusable until the style lands); Tab/Shift+Tab cycle inside, a
 `focusin` guard pulls back what escapes; a layer that stopped being marked (removed, closed
-keep-mounted, or reparented for its exit animation) restores focus to the invoker. Discovery by
+keep-mounted, or reparented for its exit animation) restores focus to the invoker, or, when the invoker is gone, to the control now at its place among those Tab reaches beneath the layer (*Since 0.2.0-preview.72*). Discovery by
 marker instead of by path is what keeps the two producers byte-identical.
 
 ## 💧 Hydration (SSR)

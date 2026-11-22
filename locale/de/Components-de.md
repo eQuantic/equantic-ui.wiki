@@ -234,6 +234,8 @@ dahinter etwas fokussiert wird. Auf beiden Zielen antwortet zuerst das Bedienele
 Tab, also rückt ein Code-Editor in einem Dialog ein, und der Dialog lässt nur ein Tab kreisen, das der
 Editor durchlässt.
 
+Gibt es das Element, das die Ebene geöffnet hat, beim Schließen nicht mehr (der Bestätigungsdialog hat die Zeile gelöscht, deren Schaltfläche ihn geöffnet hat), geht der Fokus an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht: dasselbe Steuerelement der nächsten Zeile, oder das letzte, wenn es die letzte Zeile war, wie das Dialogmuster von WAI-ARIA ein logisches Element verlangt. Photon macht all das wie das Web: Eine modale Ebene, die sich öffnet, nimmt den Fokus, auf dem mit `InitialFocus` markierten Steuerelement oder dem ersten, und gibt ihn beim Schließen zurück, der Ring nur sichtbar, wenn die Tastatur sie geöffnet hat (*Seit 0.2.0-preview.72*).
+
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 Die Ebene nennt auch ihren NAMEN (`Overlay.Label`, da der `Dialog` seinen Titel als `aria-label`

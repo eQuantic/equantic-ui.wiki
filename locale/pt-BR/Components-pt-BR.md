@@ -226,6 +226,8 @@ parte do percurso, um toast não, e um diálogo sem controle segura o teclado se
 Nos dois alvos o controle que tem o foco responde primeiro ao Tab, então um editor de código num diálogo
 indenta, e o diálogo só circula um Tab que o editor deixa passar.
 
+Quando o elemento que abriu a camada já não existe ao fechar (o diálogo de confirmação apagou a linha cujo botão o abriu), o foco vai para o controle que agora está no lugar dele entre os que o Tab alcança abaixo da camada: o mesmo controle da linha seguinte, ou o último quando era a última linha, como o padrão de diálogo da WAI-ARIA pede um elemento lógico. O Photon faz tudo isso como a web: uma camada modal que abre toma o foco, no controle marcado `InitialFocus` ou no primeiro, e o devolve ao fechar, com o anel visível só quando o teclado a abriu (*Desde 0.2.0-preview.72*).
+
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 A camada também diz o NOME dela (`Overlay.Label`, já que o `Dialog` passa o título como `aria-label`),

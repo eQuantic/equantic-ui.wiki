@@ -232,6 +232,8 @@ diálogo forma parte del recorrido, un toast no, y un diálogo sin controles ret
 enfocado detrás. En los dos destinos el control que tiene el foco responde primero a Tab, así que un
 editor de código en un diálogo indenta, y el diálogo solo hace circular un Tab que el editor deja pasar.
 
+Cuando el elemento que abrió la capa ya no existe al cerrarse (el diálogo de confirmación borró la fila cuyo botón lo abrió), el foco va al control que ahora ocupa su lugar entre los que Tab alcanza debajo de la capa: el mismo control de la fila siguiente, o el último cuando era la última fila, como el patrón de diálogo de WAI-ARIA pide un elemento lógico. Photon hace todo esto como la web: una capa modal que se abre toma el foco, en el control marcado `InitialFocus` o en el primero, y lo devuelve al cerrarse, con el anillo visible solo cuando el teclado la abrió (*Desde 0.2.0-preview.72*).
+
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 La capa también declara su NOMBRE (`Overlay.Label`, ya que el `Dialog` pasa su título como

@@ -88,9 +88,7 @@ es immer hatte: Ein Klick auf ein Label muss weiterhin seine Checkbox umschalten
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="commitFocusTraps" src="src/eQuantic.UI.Runtime" -->
 
 Modale Overlay-Ebenen kommen von beiden Erzeugern mit `role="dialog"`, `aria-modal`,
-`tabindex="-1"` und einem `data-eq-trap`-Marker. Der Controller des Clients gleicht die Fallen genau
-in dem Moment gegen das DOM ab, in dem sich der Shortcut-Satz nach jedem Reconciler-Durchgang
-festschreibt: Eine Ebene, die auftauchte, notiert, wer sie aufgerufen hat, und nimmt nach dem
+`tabindex="-1"` und einem `data-eq-trap`-Marker. Der Controller des Clients gleicht die Fallen gegen das DOM ab, sobald der Render-Manager geschrieben hat, was ein Reconciler-Durchgang erzeugt hat, im Microtask nach dem Schreiben: Eine Ebene, die auftauchte, notiert, wer sie aufgerufen hat, und nimmt nach dem
 nächsten Frame den Fokus (eine Ebene, die aus `visibility:hidden` einblendet, ist nicht
 fokussierbar, bis der Style landet); Tab und Umschalt+Tab kreisen darin, und eine
 `focusin`-Wache holt zurück, was entkommt; eine Ebene, die nicht mehr markiert ist (entfernt,

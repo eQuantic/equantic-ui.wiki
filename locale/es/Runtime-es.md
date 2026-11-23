@@ -89,8 +89,7 @@ navegador que siempre tuvo: un clic en una etiqueta debe seguir alternando su ca
 
 Las capas de overlay modales llegan de los dos productores llevando `role="dialog"`, `aria-modal`,
 `tabindex="-1"` y un marcador `data-eq-trap`. El controlador del cliente reconcilia las trampas
-contra el DOM en el mismo momento en que el conjunto de Shortcuts se confirma después de cada pasada
-del reconciliador: una capa que apareció registra a quien la invocó y toma el foco después del
+contra el DOM una vez que el render manager escribió lo que produjo una pasada del reconciliador, en la microtarea siguiente a la escritura: una capa que apareció registra a quien la invocó y toma el foco después del
 siguiente frame (una capa que se desvanece desde `visibility:hidden` no es enfocable hasta que el
 estilo aterriza); Tab y Shift+Tab circulan dentro, y una guarda de `focusin` recupera lo que se
 escapa; una capa que dejó de estar marcada (retirada, cerrada manteniéndose montada, o reparentada

@@ -120,7 +120,9 @@ The pieces, mirroring the theme bridge shape for shape:
   has a string to translate: the browser writes every number and date, and names every month of a
   calendar, from it (*Since 0.2.0-preview.61*). It carries the calendar a date's numbers are counted
   in, measured from .NET's own, so th-TH writes and reads the Thai Buddhist years, fa-IR the Persian
-  calendar's and ar-SA Um Al Qura's as .NET does (*Since 0.2.0-preview.69*).
+  calendar's and ar-SA Um Al Qura's as .NET does (*Since 0.2.0-preview.69*). A month grid counts in that
+  calendar too: `Calendar` and `DatePicker` show, title and page the culture calendar's month, and
+  `CultureCalendar` answers a day's year, month and day in it (*Since 0.2.0-preview.73*).
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
 

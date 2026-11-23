@@ -409,11 +409,12 @@ Ein C#-`byte` über 255 läuft um; eine JavaScript-Zahl zählt weiter. Der Compi
 ERGEBNIS-Typ jedes `+ - * <<` (und von `++`, `--` und den zusammengesetzten Formen) und setzt den Wert
 dort, wo C# es täte: `byte`, `sbyte`, `short`, `ushort` und `uint` laufen IMMER um (`& 0xFF`,
 `<< 16 >> 16`, `>>> 0`: gepackte Werte und Hashes bauen darauf, also ist `h *= 16777619` auf einem
-`uint` der FNV-Schritt, der es in .NET ist, über `Math.imul`). `int` und `long` laufen nur dort um, wo
-du `unchecked` geschrieben hast (`unchecked(a * a)` ist 0 für 65536; ein `long` läuft über
-`BigInt.asIntN` um), denn sonst würde jedes schlichte `i + 1` in einer UI ein `| 0` für einen
-Überlauf tragen, der überall sonst ein Fehler ist, also behält ein schlichtes `int.MaxValue + 1` den
-Zählstand des double, eine dokumentierte Grenze. Ein `checked`-Kontext (der Block, der Ausdruck oder
+`uint` der FNV-Schritt, der es in .NET ist, über `Math.imul`). `int` und `long` laufen genauso um, im Standardkontext wie in
+`unchecked` (`a * a` ist 0 für 65536, über `Math.imul`, und ein `long` läuft über `BigInt.asIntN` um),
+sodass eine vom Server übernommene Regel, die darauf baut, ein ohne `unchecked` geschriebener Hash
+eingeschlossen, im Browser antwortet, was sie dort antwortet (*Seit 0.2.0-preview.72*). Eine Konstante,
+die der C#-Compiler gefaltet hat, bleibt wie geschrieben, denn sie passt in den Typ oder der Build ist
+gescheitert (CS0220). Ein `checked`-Kontext (der Block, der Ausdruck oder
 die projektweite Einstellung, aus dem `IsChecked` des gebundenen Baums gelesen statt aus der Syntax)
 wirft einen Überlauf genau dort, wo C# ihn wirft. Ein `float` ist ein Einfaches überall, wo es
 ERZEUGT wird, jedes `+ - * /`, jedes Inkrement und jede zusammengesetzte Zuweisung auf ein
@@ -423,6 +424,13 @@ Float-Operation, und so antwortet `a*x - b*x` auch im Browser das letzte Bit des
 als die kürzeste Dezimalzahl, die als dasselbe Einfache zurückgelesen wird, also ist `0.1f + 0.2f`
 auf beiden Seiten "0.3". `char++` schreitet das Zeichen; ein Enum in einer Arithmetik (`day + 1`,
 `a.CompareTo(b)`) rechnet auf dem Wert hinter dem Mitgliedsnamen.
+
+Einige .NET-Member prüfen den Überlauf unabhängig vom Kontext, in dem sie aufgerufen werden, und im Browser
+ebenso (*Seit 0.2.0-preview.72*). `Enumerable.Sum` über einem `int` oder einem `long` wirft
+`OverflowException` bei der Addition, die den Bereich des Typs verlässt, auch innerhalb von `unchecked`, selbst
+wenn die folgenden Elemente die Summe zurückbrächten, und die Summe eines Nullable übergeht ein null.
+`Math.Abs` und `CopySign` des `MinValue` einer vorzeichenbehafteten Ganzzahl werfen, weil sein Betrag kein Wert
+des Typs ist. Eine Summe reeller Zahlen addiert wie immer, ohne etwas zu prüfen.
 
 ### Implizite Konvertierungen setzt der gebundene Baum
 

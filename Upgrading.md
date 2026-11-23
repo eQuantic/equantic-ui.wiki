@@ -13,6 +13,145 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.72
+
+**What got simpler.** Arithmetic answers in the browser what it answers on the server:
+- an `int` and a `long` wrap where .NET wraps them, with no `unchecked` written;
+- `Enumerable.Sum`, `Abs` and `CopySign` throw where .NET throws.
+
+So a rule ported from the server, such as a hash, a total or a checksum, gives the same number on both sides.
+
+A dialog gives the focus back to the control that opened it, on the web and on Photon. When that control is gone, the focus goes to the control in its place, so a keyboard user who deleted a row lands on the next one. Photon's dialogs take the focus when they open and keep Tab inside.
+
+Every project an app references now gets its components' factories, and `Uri`'s escaping is .NET's.
+
+### `ICodeSurfaceModel` and `ISheetSurfaceModel` gain `ClaimsEscape`
+
+Only an app that writes a code or sheet engine of its own implements these interfaces. It adds one member, which answers whether Escape is the surface's own right now: something of its own is open, such as a completion list or a cell being edited. A dialog around the surface then leaves Escape to it.
+
+```csharp
+public bool ClaimsEscape(KeyboardConvention convention) => _completionOpen;
+```
+
+It answers without doing anything. The surface's keymap handles the Escape itself.
+
+### What answers differently
+
+- **An `int` or a `long` that overflows wraps** in the browser as it does on .NET, `unchecked` written or not. Code that leaned on the old browser-only behavior, where `int.MaxValue + 1` kept counting to 2147483648, now meets .NET's `int.MinValue`. Use `long`, or `checked` to have the overflow throw.
+- **`Enumerable.Sum` over `int` or `long` throws `OverflowException`** past the type's range, as on .NET, inside `unchecked` too. Sum as `long` (`xs.Sum(x => (long)x)`) where totals can be large.
+- **`Math.Abs` and `CopySign` of a signed integer's `MinValue` throw**, as on .NET.
+- **`Uri.EscapeDataString`, `EscapeUriString` and `UnescapeDataString` are .NET's.** A link built with them reads the same after the page hydrates, and a malformed escape no longer throws in the browser.
+
+## To 0.2.0-preview.71
+
+**What got simpler.** The SDK writes what an app kept by hand. A neutral `.resx` with no `Designer.cs` beside
+it gets its accessor class from the build, so a catalog is the `.resx` alone; the SDK's version is written once,
+in `global.json`; and the components of a project the app references get factories like the app's own, so
+`Wordmark()` composes a library's component as it composes a page's. A page carries only the strings it reads and,
+once hydrated, only the arm of an adaptive node the window resolves, and a `GlobalKey` keeps a stateful
+component's state when a resize moves it to another parent. `HydrationAssert.PageAsync(factory, "/catalogue")`
+fails a test where a page would break only once it hydrates. A middleware or a configuration reader no component
+names needs no `[ServerOnly]` any more. A field can leave its label out of the drawing (`labelHidden`), an
+`Image` frames a photograph (`FocalPoint`, `Zoom`), a `Link` opens beside the page (`opensBeside`),
+`Navigator.OpenAsync` and `DownloadAsync` open what an action answered, and a date is written and read in the
+calendar of its culture.
+
+### `EQuanticUIVersion` is the SDK's own (EQ4010)
+
+```xml
+<!-- Directory.Build.props: delete the line -->
+<EQuanticUIVersion>0.2.0-preview.70</EQuanticUIVersion>
+```
+
+```json
+// global.json: the one place the version is written
+{ "msbuild-sdks": { "eQuantic.UI.Sdk": "0.2.0-preview.71" } }
+```
+
+The SDK pins its packages to its own version, the one `global.json` names. A project that sets
+`EQuanticUIVersion` to another version now fails with EQ4010 before the restore, naming both, where it used to
+restore packages of one version under an SDK of the other and fail later in ways that named neither. Remove the
+property and change the version in `global.json` alone. A project that sets it to the SDK's own version still
+builds.
+
+### The build refuses three things that broke only in the browser
+
+- **EQ3106**, an error: a constant outside the values its parameter allows. `Icon(Icons.Star, 22)` is one: an
+  icon takes `IconSize.Sm` (16), `Dense` (20), `Md` (24) or `Lg` (32), and threw when it ran with any
+  other.
+- **EQ1005**, an error: a type of the app's named like one of the SDK's, in a module that uses both. A module
+  imports a name once, so the code that used one of them got the other in the browser. Rename the app's type.
+- **EQ2011**, an error: a component member named `GlobalKey`, refused as `Key` already was, because it would
+  shadow the runtime's field. Rename the member.
+
+And one warning, **EQ3107**: a localized string read once into a `static`, which keeps the culture of the first
+read. Read it where the component draws it.
+
+### A referenced project's component named like one of the app's (EQ3102)
+
+The components of a referenced project now get factories. When one of them is named like a component of the
+app's own, the app's keeps the name and the factory, and the referenced one is reported as a warning (EQ3102)
+and gets none: compose it with `new`, or rename one of the two.
+
+### Four factories widen
+
+`UI.TextInput`, `UI.DatePicker` and `UI.DateTimePicker` gain `labelHidden`, and `UI.Link` gains
+`opensBeside`, each at the end and optional. Nothing to change in source: a call compiles as it did, and an app
+recompiles against the new packages.
+
+### Photon's `LinkRegion` carries `OpensBeside`
+
+The native track's `LinkRegion` record gains a fourth member, so a positional deconstruction of three names
+takes a fourth: `var (bounds, destination, id, opensBeside) = region;`. Only code that reads the link regions
+itself meets it, and the native track is experimental (EQX0001).
+
+---
+
+## To 0.2.0-preview.70
+
+**What got simpler.** A field says what it takes, and every target opens the keyboard and the autofill made
+for it: `TextInput(email, setEmail, "Email", kind: TextEntryKind.Email)` is the whole of it, on the web, iOS
+and Android. `MoneyInput(cents, setCents, "Price", Currency.BrazilianReal)` takes an amount in the currency's
+minor units and writes and reads it in the culture, and `NumberInput(count, setCount, "Guests", unit:
+"people")` takes a whole number with its unit. A carried item looks as the theme says (`SortableTheme`, or a
+list's own `style`), a `TreeView` drops a node at the depth the pointer picks, and a box inside a `Pinned`
+header says how it looks while the header is scrolled (`BoxStyle.Scrolled`).
+
+### `UI.Sortable` takes `style` before `group`
+
+```csharp
+Sortable(child, "todo", onDropped, announcements, group: "board")   // by name: compiles as before
+Sortable(child, "todo", onDropped, announcements, "board")           // by position: "board" is now style
+```
+
+The factory gains `style`, the list's own look laid over the theme's `SortableTheme`, right after
+`announcements`, and `indent` at the end. A call that names `group` and what follows it compiles as before.
+One that passes `group` by position meets a conversion error (CS1503) on the string: name it.
+
+### The copy's shadow is the theme's
+
+`SortPlacement.CopyShadowAlpha`, `CopyShadowBlur` and `CopyShadowOffsetY` are gone, and
+`SortPlacement.Tilt(across, milliseconds)` takes the most the copy leans as a third argument. The copy a
+sortable list lifts casts the theme's elevation level `SortPlacement.CopyElevation` (4) in the theme's own
+colour, where it cast a fixed shadow, and leans at most `SortableTheme.MaxLean`. Only code that drew its own
+copy read these: read the look with `SortPlacement.Look(theme.Sortable, own)` instead.
+
+### `MoneyInput` and `NumberInput` are in scope in every file
+
+`UI.MoneyInput(amount, onChanged, label, currency)` and `UI.NumberInput(value, onChanged, label)` join the
+factories every file has in scope, so an app that declares its own `MoneyInput` or `NumberInput` component
+meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's component, or call it as
+`MyApp.MoneyInput(...)`.
+
+### Six signatures widen
+
+`TextInput`, `FormInput` and `UI.TextInput` gain `kind`, `prefix` and `suffix`, the `Sortable` constructor
+gains `style`, `UI.SortableItem` gains `depth`, and a theme's `With` gains `sortable`, each at the end and
+optional. Nothing to change in source: a call compiles as it did, and an app recompiles against the new
+packages. A call through a method group or a reflection lookup of the old signature is the one that notices.
+
+---
+
 ## To 0.2.0-preview.69
 
 **What got simpler.** Consent before analytics is what a page does unless the app says otherwise, and a
@@ -248,6 +387,38 @@ when it has none. `ComponentBoundary` is an instance now, one per tree, and its 
 `PhotonApplication.ContainedReport` replaces when it is set before `Run`. A test reads what was
 contained from its tester's `Boundary` (`ComponentTester`, `PhotonTester`).
 `component.BuildContained(context)` becomes `boundary.BuildContained(component, context)`.
+
+### A query runs when it is walked, and a list changed under its walk throws
+
+```csharp
+var big = orders.Where(o => o.Total > 100);   // runs when big is walked, one order at a time, as .NET's does
+orders.Add(order);                            // big now reads the added order too
+foreach (var o in orders) orders.Remove(o);   // InvalidOperationException in the browser too, as in .NET
+```
+
+Not a compile error. In the browser a LINQ operator read its whole source when it was called, and a list
+changed inside a `foreach` was walked on, so a loop that added to its list as it went never ended (#685,
+#863). Both now answer as .NET does: callbacks run in .NET's order, `Any`, `First` and `Take` stop where they
+answer, and a `foreach`, a query or `List.ForEach` over a list changed under it throws .NET's exception. Code
+that relied on the old browser behaviour already threw when the same C# ran in .NET, so its fix is the one
+.NET asks for: walk a copy (`orders.ToList()`) or collect the changes and apply them after the loop.
+
+### Four signatures widen, and one provisional entry point goes
+
+```csharp
+new DataColumn("Name", GridTrack.Flex(), MinWidth: 96)         // MinWidth and MaxWidth are new, 64 and 1024 by default
+var (header, track, align, sortable, min, max) = column;      // was four outputs
+var (x, y, turn, sx, sy, fx, fy) = transform;                 // Transform2D: TranslateFractionX and Y are new
+Adjustable(child, onAdjust, axis: DragAxis.Vertical)          // axis is new, horizontal by default
+new MarkupHost(…)                                             // was WebRealizer.LowerFrame(…)
+```
+
+A call that names its arguments, or passes them in order, compiles as before: each new parameter is optional
+and keeps today's behaviour. What fails is a positional deconstruction of a `DataColumn` (#1601, a column's
+resize bounds) or a `Transform2D` (#1391, a translation by a fraction of the box), which now takes every
+output. `WebRealizer.LowerFrame`, the web's provisional frame lowering, is gone: a host that lowered a frame
+itself builds it through `MarkupHost` (`Build`, `Lower`, `EndFrame`), which also writes hydration's
+unmeasured mark (#1450). An app's pages and components meet none of this.
 
 ---
 

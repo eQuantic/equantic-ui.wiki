@@ -305,6 +305,43 @@ Cuatro cosas que vale saber:
 Una RAÍZ de página no tiene padre que la monte: en Photon es una posición como las demás y se monta
 cuando termina el primer fotograma, y en la web la base la monta en mount/hydrate.
 
+## Una posición que se mueve: `GlobalKey`
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class AppShell : StatefulComponent
+{
+    private readonly GlobalKey _screen = new("screen");
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var phone = Column(children: [new ActivityScreen { GlobalKey = _screen }]);
+        var wide = Row(children: [NavigationRail(…), new ActivityScreen { GlobalKey = _screen }]);
+        return AdaptiveNode(phone, expanded: wide);
+    }
+}
+```
+
+Un componente conserva su estado mientras el mismo tipo esté en la misma posición. Una pantalla construida en las
+dos mitades de un `AdaptiveNode` está en dos posiciones, así que una ventana que cruzaba el umbral (un teléfono
+que pasa a horizontal) la volvía a empezar. Una `GlobalKey` la hace una sola posición: colocada bajo otro padre
+en el mismo frame, la posición se va con ella, con todo componente con estado que tenga debajo, y nada se
+desmonta ni se monta por el movimiento. Es la `GlobalKey` de Flutter, y funciona igual en Photon y en el
+navegador.
+
+- **La identidad es la instancia.** Crea la clave una vez, en un campo del componente que construye el árbol, y
+  entrega la misma instancia al nodo en cada build. Una clave creada dentro de `Build` es una clave nueva en
+  cada frame.
+- **Una posición a la vez.** Una clave colocada en dos posiciones en un mismo frame llena las dos, vuelve a
+  empezar una de ellas y lo dice en desarrollo. Una página servida que guarda todas las mitades de un nodo
+  adaptativo mientras se hidrata es la excepción: la posición de cada mitad es solo suya hasta que el navegador
+  conserva una.
+- **Lo que se mueve lee donde aterriza.** Un componente debajo de la clave lee el valor del
+  `InheritedComponent` que hay encima de su nuevo lugar, y recibe `OnDependenciesChanged`.
+- **No hace falta clave entre dos mitades del mismo tipo.** Cuando las dos mitades son el mismo componente, el
+  que está en pantalla conserva su posición al cruzar el umbral por sí solo.
+
 ## Un valor para un subárbol
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->

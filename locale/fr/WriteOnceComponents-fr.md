@@ -311,6 +311,43 @@ Une RACINE de page n'a pas de parent pour la monter : sur Photon elle est une po
 autres et se monte quand la première image se termine, et sur le web la base la monte au
 mount/hydrate.
 
+## Une position qui se déplace : `GlobalKey`
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class AppShell : StatefulComponent
+{
+    private readonly GlobalKey _screen = new("screen");
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var phone = Column(children: [new ActivityScreen { GlobalKey = _screen }]);
+        var wide = Row(children: [NavigationRail(…), new ActivityScreen { GlobalKey = _screen }]);
+        return AdaptiveNode(phone, expanded: wide);
+    }
+}
+```
+
+Un composant garde son état tant que le même type reste à la même position. Un écran construit dans les deux
+moitiés d'un `AdaptiveNode` se trouve à deux positions, donc une fenêtre franchissant le seuil (un téléphone qui
+passe en paysage) le recommençait. Une `GlobalKey` en fait une seule position : placée sous un autre parent dans
+le même frame, la position suit, avec tout composant à état qui se trouve dessous, et rien ne se démonte ni ne
+se monte pour le déplacement. C'est la `GlobalKey` de Flutter, et elle fonctionne de la même façon sur Photon
+et dans le navigateur.
+
+- **L'identité, c'est l'instance.** Créez la clé une fois, dans un champ du composant qui construit l'arbre, et
+  donnez la même instance au nœud à chaque build. Une clé créée dans `Build` est une nouvelle clé à chaque
+  frame.
+- **Une position à la fois.** Une clé placée à deux positions dans un même frame remplit les deux, en recommence
+  une et le dit en développement. Une page servie qui détient toutes les moitiés d'un nœud adaptatif pendant
+  son hydratation fait exception : la position de chaque moitié lui est propre tant que le navigateur n'en
+  garde pas une.
+- **Ce qui se déplace lit là où il atterrit.** Un composant sous la clé lit la valeur de l'`InheritedComponent`
+  au-dessus de son nouvel emplacement, et reçoit `OnDependenciesChanged`.
+- **Aucune clé n'est nécessaire entre deux moitiés d'un même type.** Quand les deux moitiés sont le même
+  composant, celle qui est à l'écran garde sa position en franchissant le seuil, d'elle-même.
+
 ## Une valeur pour un sous-arbre
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->

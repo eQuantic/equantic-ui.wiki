@@ -285,13 +285,17 @@ archivo.
 ### El SDK fija a sus hermanos en su propia versión
 
 `Sdk.props` lee la versión del nuspec del propio paquete del SDK instalado y pide cada hermano a esa
-versión. La alternativa es un comodín, así que un build nunca falla por falta de un número:
+versión. La alternativa es un comodín, así que un build junto al árbol de código, que no tiene nuspec,
+nunca falla por falta de un número:
 
 ```xml
 <!-- Sdk/Sdk.props -->
-<PropertyGroup Condition="'$(EQuanticUIVersion)' == '' AND Exists('$(_EQuanticSdkNuspecPath)')">
-  <EQuanticUIVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EQuanticSdkNuspecPath)')),
-      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</EQuanticUIVersion>
+<PropertyGroup Condition="Exists('$(_EQuanticSdkNuspecPath)')">
+  <_EQuanticSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EQuanticSdkNuspecPath)')),
+      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</_EQuanticSdkVersion>
+</PropertyGroup>
+<PropertyGroup Condition="'$(EQuanticUIVersion)' == '' AND '$(_EQuanticSdkVersion)' != ''">
+  <EQuanticUIVersion>$(_EQuanticSdkVersion)</EQuanticUIVersion>
 </PropertyGroup>
 <PropertyGroup Condition="'$(EQuanticUIVersion)' == ''">
   <EQuanticUIVersion>*</EQuanticUIVersion>
@@ -315,16 +319,15 @@ Así el consumidor declara la versión UNA vez, en la entrada `msbuild-sdks` del
 sella la plantilla, y los hermanos siguen. El SDK nativo hace lo mismo con una alternativa `*-*`,
 para que un SDK preview pueda restaurar sus propios hermanos preview.
 
-**Quien lo usa puede sobreescribirla:**
+**Una segunda versión hace fallar el build.**
 
-```xml
-<PropertyGroup>
-  <EQuanticUIVersion>la-version-que-quieras</EQuanticUIVersion>
-</PropertyGroup>
-```
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 
-La propiedad mueve a todos los hermanos juntos; las condiciones de arriba solo la asignan cuando
-está vacía.
+`EQuanticUIVersion` se sigue leyendo, y un proyecto que la fija a cualquier versión que no sea la del
+propio SDK falla con [EQ4010](Diagnostics-es), nombrando las dos, antes de que un restore recolecte
+los paquetes. Paquetes de una versión bajo un SDK de otra compilaban y luego fallaban de maneras que
+no nombraban ninguna de las dos, así que un proyecto que fijaba ambas, en `Directory.Build.props` y
+en `global.json`, quita la propiedad y cambia la versión solo en `global.json`.
 
 ## Escenario de desarrollo frente al de consumo
 

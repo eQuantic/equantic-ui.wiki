@@ -94,7 +94,7 @@ couche qui est apparue enregistre qui l'a invoquée et prend le focus après la 
 couche qui s'estompe depuis `visibility:hidden` n'est pas focalisable avant que le style ne soit
 posé) ; Tab et Maj+Tab tournent à l'intérieur, et une garde `focusin` rattrape ce qui s'échappe ; une
 couche qui a cessé d'être marquée (retirée, fermée en restant montée, ou reparentée pour son animation
-de sortie) rend le focus à qui l'a invoquée. La découverte par marqueur plutôt que par chemin est ce
+de sortie) rend le focus à qui l'a invoquée, ou, quand cet élément n'existe plus, au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche (*Depuis 0.2.0-preview.72*). La découverte par marqueur plutôt que par chemin est ce
 qui garde les deux producteurs identiques octet pour octet.
 
 ## 💧 Hydratation (SSR)

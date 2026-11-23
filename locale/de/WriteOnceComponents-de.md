@@ -311,6 +311,43 @@ Eine Seiten-WURZEL hat kein Elternteil, das sie mountet: auf Photon ist sie eine
 anderen und wird gemountet, wenn das erste Bild endet, und im Web mountet die Basis sie bei
 Mount/Hydrate.
 
+## Eine Position, die wandert: `GlobalKey`
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class AppShell : StatefulComponent
+{
+    private readonly GlobalKey _screen = new("screen");
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var phone = Column(children: [new ActivityScreen { GlobalKey = _screen }]);
+        var wide = Row(children: [NavigationRail(…), new ActivityScreen { GlobalKey = _screen }]);
+        return AdaptiveNode(phone, expanded: wide);
+    }
+}
+```
+
+Eine Komponente behält ihren Zustand, solange derselbe Typ an derselben Position steht. Ein Screen, der in beiden
+Hälften eines `AdaptiveNode` gebaut wird, steht an zwei Positionen, daher fing ihn ein Fenster, das die Schwelle
+überschritt (ein Telefon, das ins Querformat dreht), früher neu an. Ein `GlobalKey` macht daraus eine Position:
+unter einen anderen Parent im selben Frame gesetzt, wandert die Position mit, samt jeder zustandsbehafteten
+Komponente darunter, und für den Umzug wird nichts ab- oder angemeldet. Es ist Flutters `GlobalKey` und
+funktioniert auf Photon und im Browser gleich.
+
+- **Die Identität ist die Instanz.** Erzeugen Sie den Schlüssel einmal, in einem Feld der Komponente, die den
+  Baum baut, und geben Sie bei jedem Build dieselbe Instanz an den Knoten. Ein in `Build` erzeugter Schlüssel
+  ist in jedem Frame ein neuer.
+- **Eine Position auf einmal.** Ein Schlüssel an zwei Positionen im selben Frame füllt beide, startet eine davon
+  neu und sagt es in der Entwicklung. Eine ausgelieferte Seite, die beim Hydratisieren alle Hälften eines
+  adaptiven Knotens hält, ist die Ausnahme: die Position jeder Hälfte gehört ihr allein, bis der Browser eine
+  behält.
+- **Was wandert, liest dort, wo es landet.** Eine Komponente unter dem Schlüssel liest den Wert der
+  `InheritedComponent` über ihrem neuen Platz und hört `OnDependenciesChanged`.
+- **Zwischen zwei Hälften desselben Typs braucht es keinen Schlüssel.** Sind beide Hälften dieselbe Komponente,
+  behält die auf dem Bildschirm ihre Position über die Schwelle hinweg von selbst.
+
 ## Ein Wert für einen Teilbaum
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="abstract class InheritedComponent" src="src/eQuantic.UI.Primitives" -->

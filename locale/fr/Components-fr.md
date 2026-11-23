@@ -72,7 +72,7 @@ ou stateless.
 ## Catalogue
 
 **Actions et saisies** : `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,
-`RadioGroup`, `Select`, `Slider`, `Stepper`, `SegmentedControl`.
+`RadioGroup`, `Select`, `Slider`, `Stepper`, `NumberInput`, `MoneyInput`, `SegmentedControl`.
 
 **Surfaces et affichage** : `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`, `ProgressBar`,
 `EmptyState`, `Skeleton`.
@@ -228,6 +228,14 @@ ouverte, sur tous les chemins de fermeture**. Les dialogues s'empilent en dernie
 sorti. `Toast` ne piège jamais (c'est la couche non modale), et `Popover` n'est délibérément pas
 piégé : un popover est une surface non modale, donc Tab en sort.
 
+Photon retient le même parcours. Tant qu'un `Overlay` modal et ouvert est affiché, Tab et Maj+Tab ne
+visitent que les contrôles de celui du dessus et bouclent à l'intérieur : un menu ouvert dans le
+dialogue fait partie du parcours, un toast non, et un dialogue sans contrôle garde le clavier sans rien
+de focalisé derrière lui. Sur les deux cibles, le contrôle qui a le focus répond d'abord à Tab, donc un
+éditeur de code dans un dialogue indente, et le dialogue ne fait circuler qu'un Tab que l'éditeur laisse.
+
+Quand l'élément qui a ouvert la couche n'existe plus à sa fermeture (la boîte de confirmation a supprimé la ligne dont le bouton l'a ouverte), le focus va au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche : le même contrôle de la ligne suivante, ou le dernier quand c'était la dernière ligne, comme le motif de dialogue de WAI-ARIA demande un élément logique. Une ligne qui ne part qu'après la fermeture du dialogue, quand une server action répond, passe alors le focus à sa place, sauf si l'utilisateur l'a déplacé entre-temps, et de deux dialogues qui se ferment ensemble, celui qui a ouvert celui du dessous reçoit le focus. Photon fait tout cela comme le web : une couche modale qui s'ouvre prend le focus, sur le contrôle marqué `InitialFocus` ou sur le premier, et le rend à sa fermeture, l'anneau n'étant visible que si le clavier l'a ouverte (*Depuis 0.2.0-preview.72*).
+
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
 La couche énonce aussi son NOM (`Overlay.Label`, puisque le `Dialog` passe son titre comme
@@ -277,6 +285,13 @@ répond, sur le web et sur Photon, comme les raccourcis les plus proches du focu
 dans Flutter : dans un dialogue, l'Escape de la barre de recherche ferme la barre, et l'Escape
 suivant ferme le dialogue.
 
+Un raccourci d'Escape attend l'éditeur de code ou le tableur où se trouve le clavier, sur le web et
+sur Photon, tant qu'il a quelque chose à lui à fermer : une liste de complétion, une carte, un snippet
+que l'on parcourt, un second curseur, une cellule en cours d'édition. Dans un dialogue, l'Escape ferme
+la liste ou annule l'édition et le dialogue reste ouvert ; l'Escape suivant ferme le dialogue. Tout
+autre raccourci répond toujours avant l'éditeur, si bien que le ⌘K d'une palette reste celui de l'app
+dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'éditeur ait d'ouvert.
+
 ### Les champs disent aux technologies d'assistance leur nom, et leur erreur
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
@@ -289,6 +304,39 @@ avec un lecteur la rencontre une fois. Ce qu'un lecteur d'écran entend est exac
 lit la personne qui voit. `SearchField` et la barre de recherche de l'éditeur de code promeuvent
 leur placeholder en nom réel : un placeholder disparaît sous le texte, il ne se substitue donc
 jamais à un nom.
+
+### Un formulaire qui dessine ses propres libellés
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+Text("Delivery day", TypeRole.Label),
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+```
+
+Un formulaire qui dispose lui-même ses libellés, dans une colonne à part ou à côté de chaque champ,
+montrerait le libellé d'un champ une seconde fois. `labelHidden:` sur `TextInput`, `DatePicker` et
+`DateTimePicker` (le libellé de la date), ou `LabelHidden` sur le composant, laisse le libellé hors
+du dessin, et le champ reste nommé par lui pour les technologies d'assistance : un lecteur d'écran
+l'entend une fois, comme un lecteur voyant le voit une fois.
+
+### Un sélecteur montre la valeur qu'on lui remet
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+```
+
+Un `DatePicker`, un `TimePicker` ou un `DateTimePicker` montre la valeur qu'on lui remet et signale
+un choix par `onChanged`, pour que la page le garde et le remette. Une page qui garde le jour et
+remet `null` au sélecteur (`DatePicker(null, ChooseDay)`) voit le champ vide à chaque redessin alors
+que le jour reste choisi en dessous. En développement le sélecteur le dit : la console du
+navigateur, et le logger d'une app Photon en Development, reçoivent `A DatePicker reported 7/17/2026
+through onChanged and was drawn again with no date…`, une fois pour chaque erreur, et un
+`DateTimePicker` le dit pour l'instant, jamais de nouveau pour ses moitiés. Une page en production
+ne dit rien, et ne paie rien pour cela. *Comment Flutter le résout-il ?* Un controller que la page
+possède ; React dit la même chose d'un input qui passe de contrôlé à non contrôlé.
 
 ### L'état d'une case est un attribut, jamais son nom
 
@@ -343,6 +391,31 @@ demande. L'annonce est calculée UNE FOIS PAR CHANGEMENT, depuis la frame dans l
 dessiné plutôt que depuis le parcours de sémantique : ce parcours répond à un pont de plateforme dès
 que la technologie d'assistance est curieuse, ce qui peut être jamais, une fois ou trois fois dans la
 même frame, et une annonce accrochée à lui se répéterait un nombre de fois que personne n'a choisi.
+
+### Un sous-arbre s'entend comme un seul, ou pas du tout
+
+*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+
+Une ligne qui dessine un interrupteur à côté de son libellé fait deux arrêts pour un lecteur d'écran : une ligne
+de texte et un interrupteur sans nom. Et les initiales qu'un avatar dessine sont lues avant le nom que la ligne
+dit déjà. Deux enveloppes disent ce que le lecteur doit entendre, et aucune ne dessine quoi que ce soit ni
+n'ajoute de géométrie.
+
+`MergeSemantics` fait de son sous-arbre UN arrêt, nommé par tout ce qu'il dit dans l'ordre de lecture. Quand un
+contrôle s'y trouve, l'arrêt est le premier contrôle, avec son rôle, sa valeur et son état, et presser l'arrêt
+le presse. Sans contrôle, l'arrêt est un groupe nommé de la même façon. Un second contrôle reste un arrêt à part
+entière. `ExcludeSemantics` retire son sous-arbre de ce que le lecteur entend, sur le web et sur chaque pont
+natif, et `excluding: false` le désactive sans changer l'arbre.
+
+```csharp
+MergeSemantics(Row(children: [Text("Wi-Fi"), Switch(_on, Toggle)]));   // one switch, named "Wi-Fi"
+Row(children: [ExcludeSemantics(Avatar("JD")), Text("Jane Doe")]);      // the initials are not read
+```
+
+N'enveloppez aucun contrôle dans `ExcludeSemantics` : comme celui de Flutter, il cache tout ce qu'il contient,
+donc un contrôle à l'intérieur reçoit toujours l'appui et le Tab sans qu'aucun lecteur puisse dire qu'il est là.
+Sur le web, l'arrêt fusionné se nomme par les parties qu'il cache avec `aria-labelledby`, donc le navigateur
+calcule le nom, et il change quand le texte change.
 
 ### Une navigation dit OÙ VOUS ÊTES
 
@@ -432,6 +505,92 @@ adossée au resx que la [voie de localisation](Localization-fr) remplit par cult
 RÉTRÉCI en preview.29 : les anciennes annonces de bascule ("Checked", "On") sont parties quand l'état
 d'une case est passé dans `aria-checked`, parce que la plateforme annonce l'état dans la langue de
 l'utilisateur, ce qu'aucun resx de notre part ne pourrait égaler.
+
+## Valeurs typées : un champ pour chaque sorte de valeur
+
+Une valeur qui a un type n'est jamais saisie dans une zone de texte libre. Le champ dit ce qu'il
+reçoit, et chaque cible donne à la personne le clavier, le remplissage automatique et la lecture que
+cette sorte demande.
+
+### Une saisie de texte dit quelle sorte de valeur elle reçoit
+
+*Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry.Kind`, et le `kind:` de `TextInput` et de `FormInput`, est un `TextEntryKind` : `Text` (par
+défaut), `Email`, `Phone`, `Url`, `Number` ou `Decimal`.
+
+```csharp
+TextInput(email, v => SetState(() => email = v), "E-mail", kind: TextEntryKind.Email)
+new FormInput(form, "phone", "Téléphone", kind: TextEntryKind.Phone)
+```
+
+| Sorte | Web | iOS | Android |
+|---|---|---|---|
+| `Email` | `inputmode="email"`, `autocomplete="email"` | clavier et type de contenu `EmailAddress` | `TextVariationEmailAddress` |
+| `Phone` | `type="tel"`, `autocomplete="tel"` | `PhonePad`, `TelephoneNumber` | `ClassPhone` |
+| `Url` | `inputmode="url"`, `autocomplete="url"` | clavier et type de contenu `Url` | `TextVariationUri` |
+| `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
+| `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` avec `NumberFlagDecimal` |
+
+Une valeur n'est pas de la prose : toute sorte sauf `Text` coupe l'orthographe, la correction
+automatique et les majuscules automatiques. Le web n'utilise jamais `type="email"` ni
+`type="number"` : tous deux refusent l'API de sélection avec laquelle le runtime place le curseur
+d'un champ à focus automatique, et un champ numérique n'écrit que le point invariant. Un champ masqué
+garde le clavier de sa sorte (un code PIN est un `Number` qui masque ce qui est saisi), et un champ
+de plusieurs lignes est de la prose quelle que soit sa sorte. Le remplissage automatique qu'une sorte
+n'implique pas, un nom ou un code postal, est le [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Un préfixe et un suffixe à côté du texte
+
+`TextInput` et `FormInput` reçoivent un `prefix` et un `suffix`, dessinés dans la boîte du champ avant
+et après le texte, dans la couleur atténuée, comme le `InputDecoration.prefixText` et le
+`suffixText` de Flutter. Ils font partie de la valeur, donc le nom accessible du champ les porte : un
+champ intitulé `Poids` avec le suffixe `g` est annoncé `Poids (g)`.
+
+### L'argent : `MoneyInput` et `Currency`
+
+*Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class MoneyInput" src="src/eQuantic.UI.Components" -->
+
+Un montant est un nombre entier des unités mineures de la devise, un `long` : des centimes pour
+l'euro. `MoneyInput` en reçoit un et une `Currency`, avec son code ISO, son symbole et ses chiffres
+mineurs. `Currency.Euro`, `UsDollar`, `PoundSterling`, `BrazilianReal`, `SwissFranc` et `Yen` sont
+prêtes, et `new Currency("SEK", "kr", 2)` en crée une autre.
+
+```csharp
+MoneyInput(priceCents, v => SetState(() => priceCents = v), "Prix", Currency.Euro, min: 0)
+```
+
+- Il écrit le montant comme la culture de la page écrit un nombre avec les chiffres de la devise
+  (`1 234,50`), et place le symbole du côté où la culture place le sien : `12,50 €` en pt-PT,
+  `€ 12.50` en anglais. Ce qui est saisi reste tel quel jusqu'à ce qu'on quitte le champ, et prendre
+  le focus ne réécrit rien, donc le curseur reste là où la personne a appuyé.
+- Il ouvre le pavé décimal et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
+  comme séparateur décimal, car le pavé d'un téléphone affiche le séparateur de l'appareil, qui n'est
+  pas forcément celui de la page, puis avec les séparateurs de milliers de la culture. Une lecture
+  avec plus de décimales que la devise n'en a ne compte pas : `1,234` en anglais fait mille deux cent
+  trente-quatre euros, et en pt-PT ce n'est aucun montant.
+- Il passe à `OnChanged` le montant en unités mineures dès que la saisie en est un dans `min` et
+  `max`, et null quand le champ est vidé. Tout le reste n'est pas transmis, et le champ dit ce qu'il
+  attend (`Enter an amount, such as 12,50`, dans les chaînes du SDK de la langue de la page). Une
+  `error` de l'app s'affiche à la place.
+
+`Currency.Format(amount)` écrit de l'argent comme le `C` de .NET l'écrit avec le symbole et les
+chiffres de la devise, pour un prix affiché ailleurs sur la page, et `ToMajor` et `ToMinor`
+convertissent entre les deux unités.
+
+### Un nombre entier avec son unité : `NumberInput`
+
+*Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class NumberInput" src="src/eQuantic.UI.Components" -->
+
+`NumberInput` reçoit un `int?` et l'unité à côté, sur le pavé numérique, avec `min` et `max` :
+
+```csharp
+NumberInput(days, v => SetState(() => days = v), "Délai", unit: "jours", min: 1, max: 30)
+```
+
+Là où un `Stepper` fait avancer un petit compte avec deux boutons, celui-ci reçoit le nombre saisi en
+entier : 250 g est un mot ici et cinquante appuis là-bas. Il ne lit aucun séparateur de milliers, car
+.NET en lit un où qu'il soit, et le `2,5` de l'anglais ferait vingt-cinq.
 
 ## ListView : la liste à recyclage
 
@@ -644,6 +803,10 @@ TreeView(
 - **Au clavier.** Espace sur le nœud de l'arbre le prend, les flèches haut et bas le font passer par chaque place
   (avant, dans et après chaque ligne), Espace ou Entrée le lâchent, et Échap le remet en place. Chaque pas est dit à
   un lecteur.
+- **Le niveau.** Entre la fin d'un dossier ouvert et la ligne qui le suit, le nœud peut tomber à plus d'un niveau.
+  Glissé d'un retrait vers la droite, il devient le dernier enfant du dossier, et glissé en arrière il tombe parmi
+  les lignes moins profondes ; la ligne passe au retrait de ce niveau. Au clavier, Droite et Gauche y choisissent le
+  niveau, et un lecteur entend où le nœud se trouve parmi ses frères : « README.md is at position 4 of 4 in src. »
 - **Où il tombe.** `onMoved` reçoit un `TreeMove` : le nœud, son nouveau parent (null au niveau du haut) et le
   frère après lequel il tombe (null quand il tombe en premier). Le déplacer dans vos données revient à l'app.
   Pendant que la tâche tourne le nœud est occupé, et après elle l'arbre relit les deux dossiers.
@@ -930,6 +1093,42 @@ Sortable(
         PutBack: "{0} is back where it was."))
 ```
 
+- **L'aspect est celui du thème.** Un élément porté est estompé à sa place, et sa copie suit le pointeur sous une
+  ombre, en s'inclinant avec sa vitesse. Un thème fixe cet aspect pour toutes les listes
+  (`With(sortable: new SortableTheme { … })`), et une liste pose son propre `style` par-dessus, membre par membre :
+  `LiftedOpacity` (0.4), `CopyOpacity` (0.92), `CopyElevation`, un niveau de l'échelle d'élévation du thème (4), et
+  `MaxLean`, l'inclinaison maximale de la copie en degrés (12 ; 0 la garde droite). Un élément porté garde l'aspect
+  de la liste d'où il a été pris, sur le web et sur Photon.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(sortable: new SortableTheme { CopyElevation = 5, MaxLean = 6 }));
+
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "done",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
+- **Profondeurs.** Une liste dont les éléments sont les lignes d'un arbre dit la profondeur de chacun : `indent` sur
+  la liste, la distance en travers de son axe entre deux niveaux, et `depth` sur chaque élément, 0 en haut. Un
+  élément emporte alors les éléments plus profonds qui le suivent, son sous-arbre, et une place entre deux éléments
+  dit dans `SortDrop.Depth` à quelle profondeur il tombe, de celle de l'élément après la place à une de plus que
+  celle de l'élément avant elle. Le pointeur la choisit par son déplacement en travers, un niveau par `indent` depuis
+  celle de l'élément, et les flèches transversales pas à pas, ne passant à la liste voisine que lorsque la place
+  n'offre aucune autre profondeur. Une profondeur que `accepts` refuse cède à la plus proche que la place permet, et
+  un lecteur entend la position parmi les éléments de cette profondeur et le nom de l'élément qui les contient.
+  `TreeView` est bâti ainsi.
+
+```csharp
+Sortable(
+    Column(children: [.. rows.Select(row => SortableItem(Line(row), row.Id, depth: row.Depth))]),
+    id: "outline",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.Index, drop.Depth)),
+    nests: true,
+    indent: 24)
+```
+
 Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
 clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
@@ -1100,6 +1299,46 @@ qui regarde, exactement comme si la page s'était rechargée.
 
 Le chrome qui garde son PROPRE défilement n'a jamais eu le problème et n'en a pas besoin. C'est pour
 les layouts où la liste et le contenu partagent un seul défilement.
+
+## Un lien qui s'ouvre à côté de la page
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool OpensBeside" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Link("/terms", Text("terms of use"), opensBeside: true)
+```
+
+Un formulaire qui garde son brouillon dans l'état de la page le perd quand un lien à côté de sa case
+de consentement emmène le lecteur ailleurs. `opensBeside:` ouvre la destination dans un nouvel
+onglet, coupé de la page (`target="_blank" rel="noopener noreferrer"`, sur le serveur comme après
+l'hydratation), et le routeur laisse le clic au navigateur. Sur Photon une destination `http` ou
+`https` absolue va au navigateur du système et l'app reste où elle est ; une route propre à l'app
+navigue sur place, puisqu'il n'y a pas de seconde page pour l'ouvrir.
+
+## Ouvrir ce qu'une action a répondu
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="ValueTask<bool> OpenAsync" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("See the PDF", onPressed: async () =>
+{
+    var address = await PrepareCatalogue();           // a [ServerAction]
+    await Navigator.Of(context).OpenAsync(address);   // or DownloadAsync(address, "Catalogue.pdf")
+})
+```
+
+Un handler qui a attendu une Server Action ouvre l'adresse qu'elle a répondue, sans un second appui
+sur un lien. `OpenAsync` l'ouvre à côté de l'app (un nouvel onglet coupé de la page sur le web, le
+navigateur du système sur Photon), et `DownloadAsync` remet le fichier sous un nom : le navigateur
+télécharge sous ce nom un fichier de l'origine de la page elle-même, et ouvre dans un onglet celui
+d'une autre origine, puisqu'il ignorerait le nom et ferait quitter la page. Les deux répondent si
+cela a eu lieu : false quand le navigateur a bloqué l'onglet (un navigateur laisse une page en
+ouvrir un pendant quelques secondes après l'appui d'une personne, et une action attendue reste dans
+ce délai), là où la cible n'ouvre rien (le rendu d'un serveur), et pour tout schéma autre que `http`
+et `https`, qui n'ouvre jamais. Une adresse relative à la page se résout contre elle sur le web ;
+Photon n'a pas de page, donc il prend une adresse absolue et refuse le reste. Un fichier que l'app
+tient en mémoire relève de `IFileSaver`. *Comment Flutter le résout-il ?* Le `launchUrl`
+d'`url_launcher`, un plugin ; ici il est livré avec le navigateur.
 
 ## Les destinations qu'un lien porte
 

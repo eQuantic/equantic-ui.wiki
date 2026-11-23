@@ -13,6 +13,147 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.72
+
+**O que ficou mais simples.** A aritmética no navegador responde o que responde no servidor:
+- um `int` e um `long` dão a volta onde o .NET dá, sem `unchecked` escrito;
+- `Enumerable.Sum`, `Abs` e `CopySign` lançam exceção onde o .NET lança.
+
+Assim, uma regra trazida do servidor, como um hash, um total ou um checksum, dá o mesmo número dos dois lados.
+
+Um diálogo devolve o foco ao controle que o abriu, na web e no Photon. Quando esse controle já não existe, o foco vai para o controle no lugar dele, e quem apagou uma linha pelo teclado cai na seguinte. Os diálogos do Photon tomam o foco ao abrir e mantêm o Tab dentro deles.
+
+Todo projeto que um app referencia agora recebe as factories dos seus componentes, e o escape de `Uri` é o do .NET.
+
+### `ICodeSurfaceModel` e `ISheetSurfaceModel` ganham `ClaimsEscape`
+
+Só um app que escreve um motor de código ou de planilha próprio implementa essas interfaces. Ele ganha um membro, que responde se o Escape é da superfície neste momento: alguma coisa dela está aberta, como uma lista de completação ou uma célula em edição. Um diálogo em volta da superfície então deixa o Escape para ela.
+
+```csharp
+public bool ClaimsEscape(KeyboardConvention convention) => _completionOpen;
+```
+
+Ele responde sem fazer nada. O próprio mapa de teclas da superfície trata o Escape.
+
+### O que responde diferente
+
+- **Um `int` ou um `long` que estoura dá a volta** no navegador como no .NET, com `unchecked` escrito ou não. Um código que contava com o comportamento antigo, que só existia no navegador, em que `int.MaxValue + 1` continuava contando até 2147483648, agora encontra o `int.MinValue` do .NET. Use `long`, ou `checked` para o estouro lançar exceção.
+- **`Enumerable.Sum` sobre `int` ou `long` lança `OverflowException`** além do limite do tipo, como no .NET, mesmo dentro de `unchecked`. Some como `long` (`xs.Sum(x => (long)x)`) onde os totais podem ser grandes.
+- **`Math.Abs` e `CopySign` do `MinValue` de um inteiro com sinal lançam exceção**, como no .NET.
+- **`Uri.EscapeDataString`, `EscapeUriString` e `UnescapeDataString` são os do .NET.** Um link montado com eles fica igual depois que a página hidrata, e um escape malformado não lança mais exceção no navegador.
+
+## Para 0.2.0-preview.71
+
+**O que ficou mais simples.** O SDK escreve o que uma app mantinha à mão. Um `.resx` neutro sem `Designer.cs` ao
+lado recebe a sua classe de acesso do build, então um catálogo é só o `.resx`; a versão do SDK é escrita uma vez,
+no `global.json`; e os componentes de um projeto que a app referencia ganham factories como os da própria app,
+então `Wordmark()` compõe o componente de uma biblioteca como compõe o de uma página. Uma página carrega só as
+strings que lê e, depois de hidratada, só o braço de um nó adaptativo que a janela resolve, e uma `GlobalKey`
+guarda o estado de um componente com estado quando um redimensionamento o move para outro pai.
+`HydrationAssert.PageAsync(factory, "/catalogo")` reprova um teste onde uma página só quebraria ao hidratar. Um
+middleware ou um leitor de configuração que nenhum componente nomeia não precisa mais de `[ServerOnly]`. Um campo
+pode deixar o rótulo fora do desenho (`labelHidden`), uma `Image` enquadra uma fotografia (`FocalPoint`, `Zoom`),
+um `Link` abre ao lado da página (`opensBeside`), `Navigator.OpenAsync` e `DownloadAsync` abrem o que uma ação
+respondeu, e uma data é escrita e lida no calendário da sua cultura.
+
+### `EQuanticUIVersion` é do próprio SDK (EQ4010)
+
+```xml
+<!-- Directory.Build.props: apague a linha -->
+<EQuanticUIVersion>0.2.0-preview.70</EQuanticUIVersion>
+```
+
+```json
+// global.json: o único lugar onde a versão é escrita
+{ "msbuild-sdks": { "eQuantic.UI.Sdk": "0.2.0-preview.71" } }
+```
+
+O SDK fixa os seus pacotes na própria versão, a que o `global.json` nomeia. Um projeto que define
+`EQuanticUIVersion` com outra versão agora falha com EQ4010 antes do restore, nomeando as duas, onde antes
+restaurava pacotes de uma versão sob um SDK da outra e falhava depois de formas que não nomeavam nenhuma. Remova a
+propriedade e mude a versão só no `global.json`. Um projeto que a define com a versão do próprio SDK continua a
+compilar.
+
+### O build recusa três coisas que só quebravam no navegador
+
+- **EQ3106**, um erro: uma constante fora dos valores que o seu parâmetro aceita. `Icon(Icons.Star, 22)` é uma:
+  um ícone aceita `IconSize.Sm` (16), `Dense` (20), `Md` (24) ou `Lg` (32), e lançava uma exceção ao rodar com
+  qualquer outro.
+- **EQ1005**, um erro: um tipo da app com o nome de um do SDK, num módulo que usa os dois. Um módulo importa um
+  nome uma vez, então o código que usava um deles recebia o outro no navegador. Renomeie o tipo da app.
+- **EQ2011**, um erro: um membro de componente chamado `GlobalKey`, recusado como `Key` já era, porque esconderia
+  o campo do runtime. Renomeie o membro.
+
+E um aviso, **EQ3107**: uma string localizada lida uma vez para um `static`, que guarda a cultura da primeira
+leitura. Leia-a onde o componente a desenha.
+
+### Um componente de projeto referenciado com o nome de um da app (EQ3102)
+
+Os componentes de um projeto referenciado agora ganham factories. Quando um deles tem o nome de um componente da
+própria app, o da app fica com o nome e a factory, e o referenciado é reportado com um aviso (EQ3102) e não ganha
+nenhuma: componha-o com `new`, ou renomeie um dos dois.
+
+### Quatro factories se alargam
+
+`UI.TextInput`, `UI.DatePicker` e `UI.DateTimePicker` ganham `labelHidden`, e `UI.Link` ganha `opensBeside`,
+cada um no fim e opcional. Nada a mudar no código: uma chamada compila como antes, e uma app recompila contra os
+pacotes novos.
+
+### O `LinkRegion` do Photon carrega `OpensBeside`
+
+O record `LinkRegion` da trilha nativa ganha um quarto membro, então uma desconstrução posicional de três nomes
+passa a levar um quarto: `var (bounds, destination, id, opensBeside) = region;`. Só o código que lê as regiões de
+link por conta própria o encontra, e a trilha nativa é experimental (EQX0001).
+
+---
+
+## Para 0.2.0-preview.70
+
+**O que ficou mais simples.** Um campo diz o que recebe, e todo alvo abre o teclado e o preenchimento
+automático feitos para isso: `TextInput(email, setEmail, "E-mail", kind: TextEntryKind.Email)` é tudo, na
+web, no iOS e no Android. `MoneyInput(centavos, setCentavos, "Preço", Currency.BrazilianReal)` recebe um
+valor nas unidades menores da moeda e o escreve e lê na cultura, e `NumberInput(quantos, setQuantos,
+"Convidados", unit: "pessoas")` recebe um número inteiro com a sua unidade. Um item carregado tem a aparência
+que o tema diz (`SortableTheme`, ou o `style` da própria lista), um `TreeView` solta um nó na profundidade
+que o ponteiro escolhe, e uma caixa dentro de um cabeçalho `Pinned` diz como fica enquanto o cabeçalho está
+rolado (`BoxStyle.Scrolled`).
+
+### `UI.Sortable` recebe `style` antes de `group`
+
+```csharp
+Sortable(child, "todo", onDropped, announcements, group: "board")   // por nome: compila como antes
+Sortable(child, "todo", onDropped, announcements, "board")           // por posição: "board" agora é o style
+```
+
+A factory ganha `style`, a aparência da própria lista posta sobre o `SortableTheme` do tema, logo depois de
+`announcements`, e `indent` no fim. Uma chamada que nomeia `group` e o que vem depois compila como antes.
+Uma que passa `group` por posição encontra um erro de conversão (CS1503) na string: nomeie-o.
+
+### A sombra da cópia é a do tema
+
+`SortPlacement.CopyShadowAlpha`, `CopyShadowBlur` e `CopyShadowOffsetY` saíram, e
+`SortPlacement.Tilt(across, milliseconds)` recebe como terceiro argumento o máximo que a cópia inclina. A
+cópia que uma lista ordenável levanta projeta o nível de elevação do tema `SortPlacement.CopyElevation` (4),
+na cor do próprio tema, onde projetava uma sombra fixa, e inclina no máximo `SortableTheme.MaxLean`. Só o
+código que desenhava a sua própria cópia lia esses valores: leia a aparência com
+`SortPlacement.Look(theme.Sortable, own)`.
+
+### `MoneyInput` e `NumberInput` estão no escopo de todo arquivo
+
+`UI.MoneyInput(amount, onChanged, label, currency)` e `UI.NumberInput(value, onChanged, label)` entram nas
+factories que todo arquivo tem no escopo, então um app que declara o seu próprio componente `MoneyInput` ou
+`NumberInput` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie o componente do
+app, ou chame-o como `MyApp.MoneyInput(...)`.
+
+### Seis assinaturas se alargam
+
+`TextInput`, `FormInput` e `UI.TextInput` ganham `kind`, `prefix` e `suffix`, o construtor de `Sortable`
+ganha `style`, `UI.SortableItem` ganha `depth`, e o `With` de um tema ganha `sortable`, cada um no fim e
+opcional. Nada a mudar no código: uma chamada compila como compilava, e o app recompila contra os pacotes
+novos. Uma chamada por um method group ou uma busca por reflexão da assinatura antiga é a que percebe.
+
+---
+
 ## Para 0.2.0-preview.69
 
 **O que ficou mais simples.** Consentimento antes do analytics é o que uma página faz, a não ser que o app
@@ -256,6 +397,40 @@ arma uma com o report da app, que `PhotonApplication.ContainedReport` substitui 
 antes de `Run`. Um teste lê o que foi contido no `Boundary` do seu tester (`ComponentTester`,
 `PhotonTester`). `component.BuildContained(context)` passa a ser `boundary.BuildContained(component,
 context)`.
+
+### Uma consulta roda quando é percorrida, e uma lista alterada durante o percurso lança exceção
+
+```csharp
+var big = orders.Where(o => o.Total > 100);   // roda quando big é percorrida, um pedido por vez, como no .NET
+orders.Add(order);                            // big agora lê também o pedido adicionado
+foreach (var o in orders) orders.Remove(o);   // InvalidOperationException também no navegador, como no .NET
+```
+
+Não é um erro de compilação. No navegador, um operador LINQ lia toda a sua fonte quando era chamado, e uma
+lista alterada dentro de um `foreach` continuava sendo percorrida, então um laço que adicionava à própria
+lista nunca terminava (#685, #863). As duas coisas agora respondem como no .NET: os callbacks rodam na ordem
+do .NET, `Any`, `First` e `Take` param onde respondem, e um `foreach`, uma consulta ou um `List.ForEach` sobre
+uma lista alterada durante o percurso lança a exceção do .NET. Um código que dependia do comportamento antigo
+do navegador já lançava a exceção quando o mesmo C# rodava no .NET, então a correção é a que o .NET pede:
+percorrer uma cópia (`orders.ToList()`) ou juntar as alterações e aplicá-las depois do laço.
+
+### Quatro assinaturas se alargam, e uma entrada provisória sai
+
+```csharp
+new DataColumn("Name", GridTrack.Flex(), MinWidth: 96)         // MinWidth e MaxWidth são novos, 64 e 1024 por padrão
+var (header, track, align, sortable, min, max) = column;      // eram quatro saídas
+var (x, y, turn, sx, sy, fx, fy) = transform;                 // Transform2D: TranslateFractionX e Y são novos
+Adjustable(child, onAdjust, axis: DragAxis.Vertical)          // axis é novo, horizontal por padrão
+new MarkupHost(…)                                             // era WebRealizer.LowerFrame(…)
+```
+
+Uma chamada que nomeia os argumentos, ou os passa em ordem, compila como antes: cada parâmetro novo é opcional
+e mantém o comportamento de hoje. O que falha é uma desconstrução posicional de um `DataColumn` (#1601, os
+limites de redimensionamento de uma coluna) ou de um `Transform2D` (#1391, uma translação por uma fração da
+caixa), que agora recebe todas as saídas. `WebRealizer.LowerFrame`, a renderização provisória de um frame na
+web, saiu: um host que renderizava um frame por conta própria o constrói pelo `MarkupHost` (`Build`, `Lower`,
+`EndFrame`), que também escreve a marca de não medido da hidratação (#1450). As páginas e os componentes de
+um app não encontram nada disso.
 
 ---
 

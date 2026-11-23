@@ -49,6 +49,36 @@ new Image("/brand/wordmark.svg", 180, 40)
 | `Contain` | En boîte à lettres dans l'emplacement, la source entière visible. |
 | `Stretch` | Remplissage déformant. Réservé à l'art qui le tolère. |
 
+## Cadrage : un point focal et un zoom
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
+{
+    CornerRadius = new CornerRadii(110),
+    FocalPoint = new Point(0.3f, 0.7f),
+    Zoom = 1.5f,
+}
+```
+
+Une photographie découpée en cercle ne garde son sujet que si quelque chose dit où il se trouve.
+`FocalPoint` est ce point, en fractions de l'image depuis son coin supérieur gauche (0 à 1 sur
+chaque axe) : le point de l'image à cette fraction se tient à la même fraction de l'emplacement,
+donc `(0.3, 0.7)` garde un visage situé en bas à gauche dans le cadre, quoi que le fit coupe. Le
+centre, la valeur par défaut, est le recadrage que le fit fait de lui-même. `Zoom` dessine l'image
+plus près que ne le fait son fit, autour du même point : 1, la valeur par défaut, est le fit, et 1.5
+la dessine une fois et demie plus grande. Le point focal garde sa place, donc une image zoomée
+remplit toujours son emplacement et ne montre jamais au-delà de son propre bord. Un point focal hors
+de 0 à 1, ou un zoom inférieur à 1, lève une exception là où il est défini.
+
+Sur le web, le point focal est `object-position`, et un zoom est un `scale` autour d'un
+`transform-origin` au même point, dans un cadre de la taille de l'emplacement qui découpe l'image et
+porte le rayon. Le serveur écrit tout cela, donc l'hydratation ne change rien, et une image qui ne
+définit ni l'un ni l'autre est le balisage qu'elle a toujours été. Photon place et zoome l'image par
+les deux mêmes règles. *Comment Flutter le résout-il ?* `Image.alignment` avec un
+`FractionalOffset`, et un `Transform.scale` autour de lui.
+
 ## L'illustration sombre est une PAIRE, pas un branchement
 
 Un logotype dessiné à l'encre pour les surfaces claires et en blanc pour les sombres ne peut pas être

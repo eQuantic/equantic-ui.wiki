@@ -167,6 +167,13 @@ with EQ2004, naming it, whether it is called or read: a property or a field such
 `CultureInfo.CurrentCulture.Name`, `Environment.NewLine` or a list's `Capacity` went out as a name
 nothing defines and read undefined in the browser (*Since 0.2.0-preview.64*).
 
+A culture's `NumberFormatInfo` is read as .NET reads it: `NumberFormatInfo.CurrentInfo` and
+`CultureInfo.CurrentCulture.NumberFormat` are the page's culture's, `InvariantInfo` and
+`CultureInfo.InvariantCulture.NumberFormat` the invariant one's, and every scalar member answers what
+.NET answers (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). A write to one and its
+group-size arrays fail the build (EQ2004). `decimal.Truncate`, `Floor` and `Ceiling`, and `Math`'s
+over a decimal, round as .NET does (*Since 0.2.0-preview.70*).
+
 ### Primitives
 
 | .NET Type                | JavaScript Equivalent |
@@ -223,7 +230,7 @@ and a value of another type throws .NET's InvalidCastException; a char held in a
 text of one character, since a char and a string held as `object` are one kind
 ([#552](https://github.com/eQuantic/equantic-ui/issues/552)) (*Since 0.2.0-preview.62*, where every
 reader read the invariant shapes, a provider failed the page and `Convert.ToDateTime` answered the
-text). A month's name is read in the culture's language and in English, in any case, with a day and a year in the order the culture's patterns give, a day's name before a date must be that date's, and two numbers are a month and a day of this year; a clock alone is today's, `GMT` is a zone, and white space alone may separate a date's numbers (*Since 0.2.0-preview.68*). A date in a calendar other than the Gregorian one is read as a Gregorian one ([#1191](https://github.com/eQuantic/equantic-ui/issues/1191)). A
+text). A month's name is read in the culture's language and in English, in any case, with a day and a year in the order the culture's patterns give, a day's name before a date must be that date's, and two numbers are a month and a day of this year; a clock alone is today's, `GMT` is a zone, and white space alone may separate a date's numbers (*Since 0.2.0-preview.68*). A date is read in the culture's calendar, as it is written: `15/1/2567` is the 15th of January 2024 in th-TH, whose Thai Buddhist years are 543 ahead, `1402/10/25` the same day in fa-IR's Persian calendar and `4/7/1445` the next one in ar-SA's Um Al Qura, a year of two digits falls in that calendar's century, the era's name or its abbreviation is read before or after a date in every culture (`1/15/2024 AD`), a designator beside a date with no clock is its noon or midnight (`1/15/2024 PM`), and the ISO form with its `T` is Gregorian in every culture (*Since 0.2.0-preview.69*, where a date in another calendar was read as a Gregorian one, [#1191](https://github.com/eQuantic/equantic-ui/issues/1191)). A
 constructor that takes a `Calendar` fails the build (EQ1004), since the browser has none of .NET's
 calendars, `DateOnly`'s included (*Since 0.2.0-preview.62*, where it dropped the calendar).
 Every member of the five answers as .NET's where its twin carries it, and fails the build naming it
@@ -493,7 +500,7 @@ Every construct resolves via one of three mechanisms (see `docs/DOTNET-COVERAGE-
 
 | Area | Status | Notes |
 | :--- | :----: | :--- |
-| Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native for an `int`; a `uint`'s `& | ^ >> ~` stay unsigned, and a `long`'s shifts mask their count to six bits and drop the bits past 64, as .NET's do (*Since 0.2.0-preview.58*); `checked(expr)` throws `OverflowException`, `unchecked(expr)` wraps to 32 bits (`\| 0`/`>>> 0`), a negation included, and an `await` inside either is the method's own (*Since 0.2.0-preview.60*). Default-context int overflow does **not** wrap (JS float64). |
+| Arithmetic / bitwise / comparison | ✅ | integer division truncates; `%`, shifts, `& | ^ ~` native for an `int`; a `uint`'s `& | ^ >> ~` stay unsigned, and a `long`'s shifts mask their count to six bits and drop the bits past 64, as .NET's do (*Since 0.2.0-preview.58*); `checked(expr)` throws `OverflowException`, `unchecked(expr)` wraps to 32 bits (`\| 0`/`>>> 0`), a negation included, and an `await` inside either is the method's own (*Since 0.2.0-preview.60*). In the default context an `int` and a `long` wrap too, as .NET wraps them (*Since 0.2.0-preview.72*). |
 | `Math.*` / `MathF.*` | ✅ | the same table as `double.*` / `float.*`, with .NET's own compositions; `Round` is .NET's (exact midpoint, every mode) |
 | `decimal` | ✅ | exact via `Decimal` (literals + `+ - * / % == != < > <= >=`, the remainder with the dividend's sign, *Since 0.2.0-preview.58* for `%`); the constants `MaxValue`, `MinValue`, `Zero`, `One` and `MinusOne` (*Since 0.2.0-preview.60*); `decimal.Parse`/`TryParse` by .NET's grammar and rounding, the `NumberStyles` a call names included; `Convert.ToDecimal` and the casts from `double`/`float` at .NET's 15 and 7 digits |
 | Numeric constants | ✅ | `int.MaxValue`, `double.Epsilon`, … → literals |

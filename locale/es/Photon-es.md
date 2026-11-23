@@ -355,6 +355,15 @@ pretende saber qué se dibujó ahí. Una presión captura, así que un arrastre 
 pertenece al lienzo; un lienzo sin manejadores no registra región alguna, así que el ornamento puro
 nunca se traga la presión de debajo.
 
+**Un arrastre en una pantalla táctil es del canvas.** Un canvas cuyos handlers siguen un arrastre,
+un `onPointerDown` y un `onPointerMove`, reclama el dedo en la web (`touch-action: none`), así que
+un teléfono no desplaza la página bajo el arrastre ni cancela el flujo de punteros que siguen los
+handlers. Uno que solo pasa el puntero por encima (el tooltip de un gráfico) o solo recibe una
+pulsación deja el dedo a la página, así que un gráfico tan ancho como la pantalla nunca atrapa su
+desplazamiento. Photon ya enruta el toque a la región del canvas.
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+
 **El vocabulario del pintor es el del MOTOR**, rectángulos redondeados, círculos, sectores anulares,
 trazos, y no hay trazados arbitrarios, porque Photon es un rasterizador de SDF y un motor de trazados
 es una cerca de v2. Esa restricción es lo que compra un segundo destino gratis: las mismas llamadas se

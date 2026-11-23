@@ -191,6 +191,26 @@ it is generated from them.
 
 **Pages get no factory.** A `[Page]` is reached by its route, never composed by hand.
 
+### A referenced project's components join it too
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
+
+```csharp
+// SharedLibrary.Web/Pages/HomePage.cs: Wordmark is declared in the class library it references
+Column(gap: Space.S4, children: [
+    Wordmark(),
+    Text(Strings.Title, TypeRole.Heading),
+])
+```
+
+A component declared in a class library the app references with a `ProjectReference` gets its factory
+like one of the app's own, with no setting and no attribute. The build already knows which references
+came from projects (the ones it compiles from source for the browser), and hands that set to the
+generator, which reads their public components with the same rules. A component that came from a
+package gets none: the browser has no module of it to build. When the app and a library both declare a
+component of one name, the app's keeps the factory, and EQ3102 names the other. The surface stays in
+your app's namespace.
+
 ### Which constructor is mirrored
 
 The **widest**, the same rule the transpiler applies when it collapses constructor overloads, so
@@ -235,6 +255,13 @@ Panel.Empty("x")   // ✓ your own type, declared in your own namespace, wins
 
 C# resolves names declared in the **current namespace** ahead of `using static` imports, so your own
 components are never shadowed by their own factories, and you never need the workaround below.
+
+That holds in the component's own namespace. From another one, where a file brings the component in
+with a `using` at its top, the factory and the type arrive at one level and C# takes the method, so
+`ProductEditor.Toggled(true)` was CS0119 there. The generator writes a `global using` alias for each of
+your components that declares a static member, which outranks both, and the factory still answers a
+call of the name (#1781). It writes none for a component named like a type a file of yours imports from
+elsewhere (`Timer`, beside `System.Threading`), where the alias would change what that file means.
 
 The framework's own statics that sit behind a factory name get a factory under a name of their own:
 

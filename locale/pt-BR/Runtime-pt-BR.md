@@ -94,7 +94,7 @@ reconciliador: uma camada que apareceu registra quem a invocou e toma o foco dep
 (uma camada saindo de `visibility:hidden` não é focável até o estilo assentar); Tab/Shift+Tab
 circulam dentro dela, uma guarda de `focusin` puxa de volta o que escapa; uma camada que deixou de
 estar marcada (removida, fechada mantendo a montagem, ou reparentada para a animação de saída)
-devolve o foco a quem a invocou. Descobrir por marcador em vez de por caminho é o que mantém os dois
+devolve o foco a quem a invocou, ou, quando esse elemento já não existe, ao controle que agora está no lugar dele entre os que o Tab alcança abaixo da camada (*Desde 0.2.0-preview.72*). Descobrir por marcador em vez de por caminho é o que mantém os dois
 produtores idênticos byte a byte.
 
 ## 💧 Hidratação (SSR)

@@ -168,6 +168,13 @@ fallar el build con EQ2004, que lo nombra, tanto si se llama como si se lee: una
 como `CultureInfo.CurrentCulture.Name`, `Environment.NewLine` o el `Capacity` de una lista salía como un
 nombre que nada define y leía undefined en el navegador (*Desde 0.2.0-preview.64*).
 
+El `NumberFormatInfo` de una cultura se lee como lo lee .NET: `NumberFormatInfo.CurrentInfo` y
+`CultureInfo.CurrentCulture.NumberFormat` son los de la cultura de la página, `InvariantInfo` y
+`CultureInfo.InvariantCulture.NumberFormat` los de la invariante, y cada miembro escalar responde lo
+que responde .NET (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). Una escritura en uno de
+ellos y sus arrays de tamaños de grupo hacen fallar la compilación (EQ2004). `decimal.Truncate`,
+`Floor` y `Ceiling`, y los de `Math` sobre un decimal, redondean como .NET (*Desde 0.2.0-preview.70*).
+
 ### Primitivos
 
 | Tipo de .NET             | Equivalente en JavaScript |
@@ -224,7 +231,7 @@ y un valor de otro tipo lanza la InvalidCastException de .NET; un char guardado 
 texto de un carácter, ya que un char y una cadena guardados como `object` son una misma cosa
 ([#552](https://github.com/eQuantic/equantic-ui/issues/552)) (*Desde 0.2.0-preview.62*, cuando todos los
 lectores leían las formas invariantes, un proveedor hacía fallar la página y `Convert.ToDateTime` respondía el
-texto). El nombre de un mes se lee en el idioma de la cultura y en inglés, en cualquier caja, con el día y el año en el orden que dan los patrones de la cultura, el nombre de un día antes de una fecha debe ser el suyo, y dos números son un mes y un día de este año; un reloj solo es de hoy, `GMT` es una zona, y solo espacio en blanco puede separar los números de una fecha (*Desde 0.2.0-preview.68*). Una fecha en un calendario distinto del gregoriano se lee como gregoriana ([#1191](https://github.com/eQuantic/equantic-ui/issues/1191)). Un
+texto). El nombre de un mes se lee en el idioma de la cultura y en inglés, en cualquier caja, con el día y el año en el orden que dan los patrones de la cultura, el nombre de un día antes de una fecha debe ser el suyo, y dos números son un mes y un día de este año; un reloj solo es de hoy, `GMT` es una zona, y solo espacio en blanco puede separar los números de una fecha (*Desde 0.2.0-preview.68*). Una fecha se lee en el calendario de la cultura, como se escribe: `15/1/2567` es el 15 de enero de 2024 en th-TH, cuyos años budistas tailandeses van 543 por delante, `1402/10/25` el mismo día en el calendario persa de fa-IR y `4/7/1445` el siguiente en el Um al-Qura de ar-SA, un año de dos dígitos cae en el siglo de ese calendario, el nombre de la era o su abreviatura se lee antes o después de una fecha en toda cultura (`1/15/2024 AD`), un designador junto a una fecha sin reloj es su mediodía o su medianoche (`1/15/2024 PM`), y la forma ISO con su `T` es gregoriana en toda cultura (*Desde 0.2.0-preview.69*, cuando una fecha en otro calendario se leía como gregoriana, [#1191](https://github.com/eQuantic/equantic-ui/issues/1191)). Un
 constructor que toma un `Calendar` hace fallar el build (EQ1004), ya que el navegador no tiene ninguno de los calendarios
 de .NET, incluido el de `DateOnly` (*Desde 0.2.0-preview.62*, cuando descartaba el calendario).
 Todo miembro de los cinco responde como el de .NET donde su gemelo lo lleva, y rompe la compilación
@@ -496,7 +503,7 @@ Cada construcción se resuelve mediante uno de tres mecanismos (vea `docs/DOTNET
 
 | Área | Estado | Notas |
 | :--- | :----: | :--- |
-| Aritmética / bit a bit / comparación | ✅ | la división entera trunca; `%`, los desplazamientos y `& | ^ ~` nativos para un `int`; los `& | ^ >> ~` de un `uint` siguen sin signo, y los desplazamientos de un `long` enmascaran su cuenta a seis bits y descartan los bits que pasan de 64, como los de .NET (*Desde 0.2.0-preview.58*); `checked(expr)` lanza `OverflowException`, `unchecked(expr)` da la vuelta a 32 bits (`\| 0`/`>>> 0`), incluida una negación, y un `await` dentro de cualquiera de los dos es del propio método (*Desde 0.2.0-preview.60*). El desbordamiento de int en el contexto por defecto **no** da la vuelta (float64 de JS). |
+| Aritmética / bit a bit / comparación | ✅ | la división entera trunca; `%`, los desplazamientos y `& | ^ ~` nativos para un `int`; los `& | ^ >> ~` de un `uint` siguen sin signo, y los desplazamientos de un `long` enmascaran su cuenta a seis bits y descartan los bits que pasan de 64, como los de .NET (*Desde 0.2.0-preview.58*); `checked(expr)` lanza `OverflowException`, `unchecked(expr)` da la vuelta a 32 bits (`\| 0`/`>>> 0`), incluida una negación, y un `await` dentro de cualquiera de los dos es del propio método (*Desde 0.2.0-preview.60*). En el contexto por defecto un `int` y un `long` también dan la vuelta, como en .NET (*Desde 0.2.0-preview.72*). |
 | `Math.*` / `MathF.*` | ✅ | la misma tabla que `double.*` / `float.*`, con las composiciones propias de .NET; `Round` es el de .NET (punto medio exacto, todos los modos) |
 | `decimal` | ✅ | exacto mediante `Decimal` (literales + `+ - * / % == != < > <= >=`, el resto con el signo del dividendo, *Desde 0.2.0-preview.58* para `%`); las constantes `MaxValue`, `MinValue`, `Zero`, `One` y `MinusOne` (*Desde 0.2.0-preview.60*); `decimal.Parse`/`TryParse` según la gramática y el redondeo de .NET, incluidos los `NumberStyles` que nombra una llamada; `Convert.ToDecimal` y las conversiones desde `double`/`float` con los 15 y 7 dígitos de .NET |
 | Constantes numéricas | ✅ | `int.MaxValue`, `double.Epsilon`, … → literales |

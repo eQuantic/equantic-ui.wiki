@@ -380,10 +380,11 @@ A C# `byte` past 255 wraps; a JavaScript number keeps counting. The compiler rea
 of every `+ - * <<` (and of `++`, `--` and the compound forms) and settles the value where C# would:
 `byte`, `sbyte`, `short`, `ushort` and `uint` ALWAYS wrap (`& 0xFF`, `<< 16 >> 16`, `>>> 0` — packed
 values and hashes rely on it, so `h *= 16777619` on a `uint` is the FNV step it is in .NET, through
-`Math.imul`). `int` and `long` wrap only where you wrote `unchecked` (`unchecked(a * a)` is 0 for
-65536; a `long` wraps through `BigInt.asIntN`), because every plain `i + 1` in a UI would otherwise
-carry a `| 0` for an overflow that is a bug anywhere else — so a plain `int.MaxValue + 1` keeps the
-double's count, a documented limit. A `checked` context — the block, the expression, or the
+`Math.imul`). `int` and `long` wrap the same way, in the default context as in
+`unchecked` (`a * a` is 0 for 65536, through `Math.imul`, and a `long` wraps through `BigInt.asIntN`),
+so a rule ported from the server that leans on the wrap, a hash written without `unchecked` included,
+answers in the browser what it answers there (*Since 0.2.0-preview.72*). A constant C#'s compiler
+folded is left as written, since it is in range or the build failed (CS0220). A `checked` context — the block, the expression, or the
 project-wide setting, read from the bound tree's `IsChecked` rather than from the syntax — throws an
 overflow exactly where C# throws it. A `float` is a single wherever it is PRODUCED — every
 `+ - * /`, every increment and compound assignment on a `float` target (a `float?` one is not rounded
@@ -392,6 +393,13 @@ value hydrated from the server — because RyuJIT rounds each float operation, a
 answers the server's last bit in the browser too. It prints as the shortest decimal that reads back
 as the same single, so `0.1f + 0.2f` is "0.3" on both sides. `char++` steps the character; an enum in arithmetic (`day + 1`, `a.CompareTo(b)`) computes
 on the value behind the member name.
+
+Some .NET members check overflow whatever the context they are called in, and they do in the browser too
+(*Since 0.2.0-preview.72*). `Enumerable.Sum` over an `int` or a `long` throws `OverflowException` at the
+addition that leaves the type's range, inside `unchecked` as well, however the elements after it would bring
+the total back, and a nullable's sum passes a null over. `Math.Abs` and `CopySign` of a signed integer's
+`MinValue` throw, since its magnitude is no value of its type. A sum of reals adds as it always did, with
+nothing to check.
 
 ### Implicit conversions are settled by the bound tree
 

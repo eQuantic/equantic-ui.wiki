@@ -620,11 +620,22 @@ Three things decide whether this works:
   never read as client code (0.2.0-preview.46). A component crosses whatever it is marked, and a class
   the client's code names must not carry it: the build refuses that code (`EQ2010`), for the app's own
   class as for a referenced project's.
+  A class, a record or a static class no component names needs no mark at all: the build writes a
+  module only for what a component reaches through what it imports, so a middleware, an endpoint or a
+  configuration reader is server code by inference, and so is a `[GeneratedRegex]` the regex generator
+  implements beside it (#1779). A component crosses whatever it is marked, and what of it runs on the
+  server alone is a `[ServerOnly]` member or a Server Action.
 - **Keep a result where the page reads it.** A field, an auto-property and a primary-constructor
   parameter the prefetch rewrites all cross, each under the name the browser's code reads it by
   (below).
 - It runs **once per request, before the first build**, which is what makes it different from
   loading in a handler and calling `SetState`.
+- **A stateful section is drawn with what its page loaded.** The page is built before its prefetch
+  runs and again after it, and a position keeps a `StatefulComponent` from one build to the next. While
+  the server loads a page's data it keeps only a component that loads data itself: any other stateful
+  component the page builds, `new HeroSection(_stats)` written as a `StatefulComponent`, is built again
+  with what the page holds once it has loaded, as the browser builds it. A stateful section used to keep
+  what the page held before its prefetch ran, and the served page showed its defaults.
 
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
@@ -812,6 +823,29 @@ this existed.
 client navigation has the component already and builds the tree itself, so HTML rendered here would
 be HTML thrown away. Affordable once per navigation, and not at all once per hovered link, which is
 what the next section is about.
+
+### The router and the server choose the same page
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+The server draws the page its routing resolves for a request, after whatever the app's middleware did to it;
+the browser's router resolves a URL from the route table alone. When the two choose differently, a navigation
+the router answers shows its page with the data the server loads for the other: a site that rewrote `/` to its
+catalogue on the server saw its home page draw empty texts after a language change, and nothing said why.
+
+So the browser compares them, at load (the page the document says the server drew) and after each client
+navigation (the payload names the server's page, `"page": "CataloguePage"`). In development a different page
+is an error in the console:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+Production says nothing. `HydrationAssert` fails on it in either environment (see [Testing](Testing)).
+
+To serve one page at another page's path, declare it there instead of rewriting the request: give the page the
+route (`[Page("/")]`, or `MapPage`), or let the page the route declares draw what that host should show. A
+rewrite hides the path from the route table the browser reads.
 
 ### A hovered link arrives warm
 

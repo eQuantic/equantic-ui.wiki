@@ -36,8 +36,7 @@ MyApp/
 │  └─ HomePage.cs      # [Page("/")], a write-once StatefulComponent
 └─ Resources/
    ├─ Strings.resx     # your strings: ordinary .NET resx, the only localization artifact
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # its accessors (Strings.Tagline) are written by the build
 ```
 
 - **Pages** are classes with `[Page("/route")]`. SSR, hydration, client-side navigation, a true
@@ -95,14 +94,19 @@ picked; on the web a shell is an ordinary component every page composes, so it h
 factory like any other and a page writes `AppShell("/", …)`. Swapping the shape later is one file,
 never the entry point.
 
-The adaptive halves carry no listener: `AdaptiveNode` holds both trees, the web emits both behind
-build-time media queries (the right one is on screen at first paint, before any JavaScript runs) and
-Photon lays out the one that fits the window. Because the web MOUNTS both halves, anything placed in
-both runs twice, one component instance at two places, so a shell keeps the page and the header out
-of the halves and adapts only the navigation around them. The page is then in the tree once, at the
-same place at every width. An `AppShell` scaffolded with `--shell dashboard` up to 0.2.0-preview.57
-put the page and the header in both halves, and is worth moving to that shape. See
-[Write-once components](WriteOnceComponents).
+The adaptive halves carry no listener: `AdaptiveNode` holds both trees, the server writes both behind
+media queries (the right one is on screen at first paint, before any JavaScript runs), and once the
+page has hydrated the browser keeps the one that fits the window, as Photon lays out only that one: a
+control is in the document once, and the half the window hides does not run (*Since
+0.2.0-preview.71*). A window crossing the threshold draws the other half. Because a served page still
+MOUNTS both halves while it hydrates, anything placed in both runs twice, one component instance at
+two places, so each half builds its own nodes, and a shell keeps the page and the header out of the
+halves and adapts only the navigation around them. The page is then in the tree once, at the same
+place at every width. A screen that has to sit inside both halves keeps its state across them with a
+`GlobalKey`, as the native `tabs` and `drawer` shells do (see
+[Write-once components](WriteOnceComponents#a-position-that-moves-globalkey)). An `AppShell`
+scaffolded with `--shell dashboard` up to 0.2.0-preview.57 put the page and the header in both halves,
+and is worth moving to that shape.
 
 ## Local/preview feeds
 

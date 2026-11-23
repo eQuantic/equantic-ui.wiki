@@ -136,6 +136,31 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
   pas des chaînes, les spécificateurs de format et les écarts d'arité face au resx neutre, le
   sous-ensemble M0 du D7 du plan.
 
+### Une page en arabe ou en hébreu se lit de droite à gauche
+
+*Depuis la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+
+Le vocabulaire de mise en page parle déjà de début et de fin, jamais de gauche et de droite : `EdgeInsets(Start,
+Top, End, Bottom)`, `Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. Le même écran se lit donc
+correctement dans une langue qui va de droite à gauche, sans rien écrire. Le serveur écrit `dir` à côté de `lang`
+d'après la culture d'interface de la requête, dont .NET dit si elle va de droite à gauche, et un changement de
+culture dans le navigateur le remet sans recharger. Le web écrit chaque début et chaque fin en CSS logique, donc le
+padding, les positions et l'alignement se reflètent avec ce seul attribut.
+
+```csharp
+// The page reads the way its culture does: nothing to write. A subtree that must read the other way:
+Directionality(TextDirection.LeftToRight, CodeBlock(snippet));
+
+// A component that draws something with a direction of its own asks which way it reads:
+var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+```
+
+`Directionality` fixe la direction d'un sous-arbre, et `context.TextDirection` la lit : le `Directionality` le plus
+proche, ou celle de la culture quand il n'y en a aucun. L'éditeur de code, le bloc de code, les diagrammes et les
+tableurs se lisent de gauche à droite dans toutes les langues, et un tableau garde ses colonnes de gauche à droite
+pour l'instant. Photon lit la direction et dispose de gauche à droite : le texte de droite à gauche sur la piste
+native viendra après la 1.0.
+
 ### Changer de langue re-rend, cela ne recharge jamais
 
 *Depuis **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->

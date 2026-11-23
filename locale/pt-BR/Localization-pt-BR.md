@@ -112,7 +112,10 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
   hidratação, então o cliente resolve exatamente as strings que o servidor renderizou. O `format` é o
   `NumberFormatInfo` e o `DateTimeFormatInfo` da própria cultura de formatação, escritos pelo .NET em
   toda página, tenha o app strings para traduzir ou não: o browser escreve cada número e cada data, e
-  nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*).
+  nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*). Ele leva o calendário
+  em que se contam os números de uma data, medido do próprio .NET, então th-TH escreve e lê os anos
+  budistas tailandeses, fa-IR os do calendário persa e ar-SA os do Umm al-Qura como o .NET faz
+  (*Desde 0.2.0-preview.69*).
 
 ## Trocar de idioma re-renderiza, nunca recarrega
 

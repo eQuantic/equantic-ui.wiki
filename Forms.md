@@ -161,6 +161,21 @@ that is wrong is usually one the user never visited. Pressing it is what reveals
 
 ---
 
+### A field of a kind
+
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="TextEntryKind kind = TextEntryKind.Text" src="src/eQuantic.UI.Components/FormInput.cs" -->
+
+`FormInput` takes the `kind` of its field and a `prefix` and a `suffix`, as `TextInput` does (see
+Components): an e-mail field opens the e-mail keyboard and offers the browser's autofill for it.
+
+```csharp
+card.Add(new FormInput(_form, "email", "Email", kind: TextEntryKind.Email));
+card.Add(new FormInput(_form, "phone", "Phone", kind: TextEntryKind.Phone));
+```
+
+An amount of money or a count is not a text field of the form: `MoneyInput` and `NumberInput` keep a
+typed value of the page's own.
+
 ## The model already said it
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->

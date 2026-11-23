@@ -398,11 +398,12 @@ Un `byte` C# au-delà de 255 boucle ; un nombre JavaScript continue de compter. 
 type du RÉSULTAT de chaque `+ - * <<` (et de `++`, `--` et des formes composées) et règle la valeur là
 où C# le ferait : `byte`, `sbyte`, `short`, `ushort` et `uint` bouclent TOUJOURS (`& 0xFF`,
 `<< 16 >> 16`, `>>> 0` : les valeurs empaquetées et les hachages en dépendent, donc `h *= 16777619`
-sur un `uint` est le pas FNV qu'il est dans .NET, via `Math.imul`). `int` et `long` ne bouclent que là
-où vous avez écrit `unchecked` (`unchecked(a * a)` vaut 0 pour 65536 ; un `long` boucle via
-`BigInt.asIntN`), parce que chaque `i + 1` ordinaire dans une UI porterait sinon un `| 0` pour un
-débordement qui est un bug partout ailleurs, donc un `int.MaxValue + 1` ordinaire garde le compte du
-double, une limite documentée. Un contexte `checked` (le bloc, l'expression, ou le réglage de tout le
+sur un `uint` est le pas FNV qu'il est dans .NET, via `Math.imul`). `int` et `long` bouclent de la même façon, dans le contexte par
+défaut comme dans `unchecked` (`a * a` vaut 0 pour 65536, via `Math.imul`, et un `long` boucle via
+`BigInt.asIntN`), donc une règle reprise du serveur qui compte dessus, un hachage écrit sans
+`unchecked` compris, répond dans le navigateur ce qu'elle répond là-bas (*Depuis 0.2.0-preview.72*).
+Une constante que le compilateur C# a pliée reste telle qu'écrite, puisqu'elle tient dans le type ou la
+compilation a échoué (CS0220). Un contexte `checked` (le bloc, l'expression, ou le réglage de tout le
 projet, lu depuis l'`IsChecked` de l'arbre lié plutôt que depuis la syntaxe) lève un débordement
 exactement là où C# le lève. Un `float` est un simple partout où il est PRODUIT, chaque `+ - * /`,
 chaque incrément et affectation composée sur une cible `float` (une `float?` n'est pas encore
@@ -412,6 +413,13 @@ dernier bit du serveur dans le navigateur aussi. Il s'imprime comme le plus cour
 comme le même simple, donc `0.1f + 0.2f` vaut "0.3" des deux côtés. `char++` avance le caractère ; un
 enum dans une arithmétique (`day + 1`, `a.CompareTo(b)`) calcule sur la valeur derrière le nom du
 membre.
+
+Certains membres de .NET vérifient le dépassement quel que soit le contexte où ils sont appelés, et dans le
+navigateur aussi (*Depuis 0.2.0-preview.72*). `Enumerable.Sum` sur un `int` ou un `long` lève
+`OverflowException` à l'addition qui sort de la plage du type, dans `unchecked` aussi, même si les éléments
+suivants ramenaient le total dans la plage, et la somme d'un nullable ignore un null. `Math.Abs` et `CopySign`
+du `MinValue` d'un entier signé lèvent, car sa magnitude n'est pas une valeur du type. Une somme de réels
+additionne comme toujours, sans rien à vérifier.
 
 ### Les conversions implicites sont réglées par l'arbre lié
 

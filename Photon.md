@@ -342,6 +342,14 @@ pretend to know what was drawn there. A press captures, so a drag that leaves th
 to the canvas; a canvas with no handlers registers no region at all, so pure ornament never swallows
 the press underneath it.
 
+**A drag on a touch screen is the canvas's.** A canvas whose handlers follow a drag, an
+`onPointerDown` and an `onPointerMove`, claims the finger on the web (`touch-action: none`), so a phone
+does not scroll the page under the drag and cancel the pointer stream the handlers follow. One that
+only hovers (a chart's tooltip) or only takes a press leaves the finger to the page, so a chart as wide
+as the screen never traps its scroll. Photon routes the touch to the canvas's region already.
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+
 **The painter's vocabulary is the ENGINE's** — rounded rectangles, circles, annular sectors,
 strokes — and there are no arbitrary paths, because Photon is an SDF rasterizer and a path engine is
 a v2 fence. That constraint is what buys a second target for free: the same calls become inline SVG

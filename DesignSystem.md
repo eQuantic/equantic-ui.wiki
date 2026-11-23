@@ -16,7 +16,7 @@ The design system behind the [write-once components](WriteOnceComponents): a com
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Spacing** (`Space.S1`–`S16`, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (§07 whitelist 16/20/24/32; arbitrary sizes throw), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
+- **Spacing** (`Space.S1`–`S16`, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (§07 whitelist 16/20/24/32; a constant off it fails the build, `EQ3106`, and any other size throws), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
 
 ## Density: the same button, 32dp under a thumb and 26dp under a mouse
 
@@ -218,7 +218,8 @@ picker's: their sizes, paddings, gaps, borders and label type, and the colours e
 colour a variant gives stays the variant's. PhotonTheme leaves a colour that is one of its roles null,
 the Button's outline and quiet fill included: the component reads the role itself, so a theme that
 recolours the role recolours it. The rendered document's style is a slot too, `Markdown` (see
-[Markdown](Markdown)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
+[Markdown](Markdown)), and so is the look of an item a sortable list carries, `Sortable` (see
+[Components](Components)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
 specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp list items, a
 6dp small badge and 40dp days.
 

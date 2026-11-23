@@ -279,13 +279,17 @@ every release, and a stale number in the docs is how a reader is misled. Read th
 ### The SDK Pins Its Siblings to Its Own Version
 
 `Sdk.props` reads the version from the installed SDK package's own nuspec and asks for every sibling
-at that version. The fallback is a wildcard, so a build never fails for lack of a number:
+at that version. The fallback is a wildcard, so a build beside the source tree, which has no nuspec,
+never fails for lack of a number:
 
 ```xml
 <!-- Sdk/Sdk.props -->
-<PropertyGroup Condition="'$(EQuanticUIVersion)' == '' AND Exists('$(_EQuanticSdkNuspecPath)')">
-  <EQuanticUIVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EQuanticSdkNuspecPath)')),
-      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</EQuanticUIVersion>
+<PropertyGroup Condition="Exists('$(_EQuanticSdkNuspecPath)')">
+  <_EQuanticSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EQuanticSdkNuspecPath)')),
+      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</_EQuanticSdkVersion>
+</PropertyGroup>
+<PropertyGroup Condition="'$(EQuanticUIVersion)' == '' AND '$(_EQuanticSdkVersion)' != ''">
+  <EQuanticUIVersion>$(_EQuanticSdkVersion)</EQuanticUIVersion>
 </PropertyGroup>
 <PropertyGroup Condition="'$(EQuanticUIVersion)' == ''">
   <EQuanticUIVersion>*</EQuanticUIVersion>
@@ -309,15 +313,15 @@ So the consumer states the version ONCE, in the `msbuild-sdks` entry in `global.
 template stamps, and the siblings follow. The native SDK does the same with a `*-*` fallback, so a
 preview SDK can restore its own preview siblings.
 
-**Users can override:**
+**A second version fails the build.**
 
-```xml
-<PropertyGroup>
-  <EQuanticUIVersion>the-version-you-want</EQuanticUIVersion>
-</PropertyGroup>
-```
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 
-The property moves every sibling together; the conditions above only assign it when it is empty.
+`EQuanticUIVersion` is still read, and a project that sets it to anything but the SDK's own version
+fails with [EQ4010](Diagnostics), naming both, before a restore collects the packages. Packages of one
+version under an SDK of another built and then failed in ways that named neither, so a project that
+once pinned both, in `Directory.Build.props` and `global.json`, removes the property and changes the
+version in `global.json` alone.
 
 ## Development vs. Consumer Scenarios
 

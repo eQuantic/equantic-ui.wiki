@@ -48,6 +48,35 @@ new Image("/brand/wordmark.svg", 180, 40)
 | `Contain` | Cabe inteira dentro do slot, com barras. A fonte toda fica visível. |
 | `Stretch` | Preenche distorcendo. Reservado para arte que aguenta. |
 
+## Enquadramento: um ponto focal e um zoom
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
+{
+    CornerRadius = new CornerRadii(110),
+    FocalPoint = new Point(0.3f, 0.7f),
+    Zoom = 1.5f,
+}
+```
+
+Uma fotografia recortada em um círculo só mantém o assunto se algo disser onde ele está.
+`FocalPoint` é esse ponto, em frações da imagem a partir do canto superior esquerdo (0 a 1 em cada
+eixo): o ponto da imagem nessa fração fica na mesma fração do slot, então `(0.3, 0.7)` mantém um
+rosto que está embaixo e à esquerda no quadro, não importa o que o fit corte. O centro, o padrão, é
+o recorte que o fit faz por conta própria. `Zoom` desenha a imagem mais perto do que o fit, em volta
+do mesmo ponto: 1, o padrão, é o fit, e 1.5 a desenha uma vez e meia maior. O ponto focal mantém o
+lugar dele, então uma imagem com zoom ainda preenche o slot e nunca mostra além da própria borda. Um
+ponto focal fora de 0 a 1, ou um zoom abaixo de 1, lança uma exceção onde é definido.
+
+Na web o ponto focal é `object-position`, e um zoom é um `scale` em volta de um `transform-origin`
+no mesmo ponto, dentro de um quadro do tamanho do slot que recorta a imagem e carrega o raio. O
+servidor escreve tudo isso, então a hidratação não muda nada, e uma imagem que não define nenhum dos
+dois é a marcação que sempre foi. O Photon posiciona e dá zoom na imagem pelas mesmas duas regras.
+*Como o Flutter resolve isso?* `Image.alignment` com um `FractionalOffset`, e um `Transform.scale`
+em volta dele.
+
 ## Arte escura é um PAR, não um desvio
 
 Um wordmark desenhado em tinta para superfícies claras e em branco para escuras não cabe num

@@ -628,11 +628,23 @@ Três coisas decidem se isso funciona:
   server-only nunca são lidas como código do cliente (0.2.0-preview.46). Um componente atravessa como
   quer que esteja marcado, e uma classe que o código do cliente nomeia não deve carregá-lo: o build
   recusa esse código (`EQ2010`), para a classe da própria app como para a de um projeto referenciado.
+  Uma classe, um record ou uma classe estática que nenhum componente nomeia não precisa de marca
+  nenhuma: o build escreve um módulo só para o que um componente alcança pelo que importa, então um
+  middleware, um endpoint ou um leitor de configuração é código de servidor por inferência, e também um
+  `[GeneratedRegex]` que o gerador de regex implementa ao lado (#1779). Um componente atravessa como
+  quer que esteja marcado, e o que dele roda só no servidor é um membro `[ServerOnly]` ou uma Server Action.
 - **Guarde o resultado onde a página o lê.** Um campo, uma auto-property e um parâmetro do construtor
   primário que o prefetch reescreve atravessam todos, cada um sob o nome pelo qual o código do browser
   o lê (abaixo).
 - Ele roda **uma vez por requisição, antes do primeiro build**, que é o que o diferencia de carregar
   num handler e chamar `SetState`.
+- **Uma seção stateful é desenhada com o que a página carregou.** A página é construída antes de o
+  prefetch rodar e de novo depois, e uma posição mantém um `StatefulComponent` de um build ao outro.
+  Enquanto o servidor carrega os dados da página, mantém só o componente que carrega dados ele mesmo:
+  qualquer outro componente stateful que a página constrói, `new HeroSection(_stats)` escrito como
+  `StatefulComponent`, é construído de novo com o que a página tem depois de carregar, como o browser o
+  constrói. Antes, uma seção stateful mantinha o que a página tinha antes do prefetch, e a página servida
+  mostrava os valores padrão.
 
 Hosts nativos renderizam localmente e não fazem prefetch nenhum: um shell Photon carrega os mesmos
 dados antes de construir a árvore, como uma chamada explícita.
@@ -824,6 +836,22 @@ renderizava antes disto existir.
 navegação de cliente já tem o componente e constrói a árvore sozinha, então HTML renderizado aqui seria
 HTML jogado fora. Acessível uma vez por navegação, e nem um pouco uma vez por link sob o ponteiro,
 que é sobre o que a próxima seção fala.
+
+### O roteador e o servidor escolhem a mesma página
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+O servidor desenha a página que o seu roteamento resolve para uma requisição, depois de tudo o que o middleware do app fez com ela; o roteador do navegador resolve uma URL só pela tabela de rotas. Quando os dois escolhem diferente, uma navegação que o roteador atende mostra a sua página com os dados que o servidor carrega para a outra: um site que reescreveu `/` para o seu catálogo no servidor viu a página inicial desenhar textos vazios depois de uma troca de idioma, e nada dizia por quê.
+
+Por isso o navegador os compara, no carregamento (a página que o documento diz que o servidor desenhou) e depois de cada navegação do cliente (o payload nomeia a página do servidor, `"page": "CataloguePage"`). Em desenvolvimento, uma página diferente é um erro no console:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+A produção não diz nada. O `HydrationAssert` falha com isso em qualquer um dos ambientes (veja [Testing](Testing-pt-BR)).
+
+Para servir uma página no caminho de outra, declare-a ali em vez de reescrever a requisição: dê à página a rota (`[Page("/")]`, ou `MapPage`), ou deixe a página que a rota declara desenhar o que aquele host deve mostrar. Uma reescrita esconde o caminho da tabela de rotas que o navegador lê.
 
 ### Um link sob o ponteiro chega quente
 

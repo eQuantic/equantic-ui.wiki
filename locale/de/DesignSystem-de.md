@@ -16,7 +16,7 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (§07-Whitelist 16/20/24/32; beliebige Größen werfen), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
+- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (§07-Whitelist 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
 
 ## Dichte: derselbe Button, 32dp unter einem Daumen und 26dp unter einer Maus
 
@@ -225,7 +225,8 @@ und die Farben, die jedes selbst wählt. Eine Farbe, die eine Variante gibt, ble
 PhotonTheme lässt eine Farbe, die eine seiner Rollen ist, leer, auch die Kontur und die ruhige Füllung
 des Button: die Komponente liest die Rolle selbst, sodass ein Theme, das die Rolle umfärbt, auch sie
 umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe
-[Markdown](Markdown-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
+[Markdown](Markdown-de)), ebenso das Aussehen eines Elements, das eine sortierbare Liste trägt, `Sortable` (siehe
+[Components](Components-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
 Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
 64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
 

@@ -62,12 +62,40 @@ culture de format chez Apple (la même séparation que .NET modélise entre `Cur
 Comme Photon exécute du vrai .NET sans transpilation, `ResourceManager` et les assemblys satellites y
 fonctionnent déjà : une application native se localise aujourd'hui avec du resx ordinaire.
 
+### Le build écrit les accesseurs
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+Un `Strings.resx` est tout ce qu'une app écrit : le build écrit `Strings.Hero_Title` et ses sœurs, la
+classe que le concepteur de Visual Studio écrirait, donc aucun `Strings.Designer.cs` n'est conservé,
+commité ni comparé en CI. C'est le générateur de MSBuild lui-même, dans le namespace racine suivi du
+dossier du fichier (`MyApp.Resources.Strings`), avec une propriété par clé : dans une clé qui n'est
+pas un identifiant, ce qu'elle ne peut pas contenir devient `_` (`Hero.Title` devient `Hero_Title`).
+Le fichier d'une culture (`Strings.pt-BR.resx`) ne porte aucune clé propre et ne reçoit rien. Le
+navigateur lit les mêmes catalogues, que la classe ait été écrite par le build ou tenue à la main,
+donc supprimer un Designer ne change aucune page. Un `.resx` avec un `Strings.Designer.cs` à côté le
+garde, et de même un projet sur l'un ou l'autre SDK, web ou natif.
+
+### Une page ne porte que les chaînes qu'elle lit
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+Le document d'une page intègre les chaînes que lisent ses propres modules, et celles de son layout, pas le
+catalogue entier : les pages de la boutique ne portent plus les mots du back office, et un test peut dire qu'un
+mot est absent d'une page. eqc écrit, à côté des catalogues, les chaînes que lit chaque page à travers les
+modules qu'elle atteint (`page-strings.json`), et la charge d'une navigation côté client apporte celles de la
+page suivante. Un catalogue ne contient que ce que lit le code que le navigateur exécute, donc une chaîne que
+seul du code serveur lit (l'objet d'un e-mail) n'est jamais livrée. Le catalogue du SDK lui-même accompagne
+chaque page en entier, puisque les composants que porte le runtime le lisent. Rien ne change pour ce qu'écrit
+une app : une page que le build n'a pas indexée reçoit le catalogue entier, et une clé que le navigateur n'a pas
+reçue est récupérée avec le reste de son catalogue avant d'être déclarée manquante.
+
 ### Une page parle resx sur le web, de bout en bout
 
 *Depuis **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Le M0 du Track L : une application écrit la localisation exactement comme le fait toute application
-.NET : un `Resources/Strings.resx` plus `Strings.pt-BR.resx`, les accesseurs Designer ordinaires,
+.NET : un `Resources/Strings.resx` plus `Strings.pt-BR.resx`, les accesseurs ordinaires (que le build écrit),
 `string.Format(Strings.Greeting, name)`, et la page répond dans la culture de la requête sur LES DEUX
 moitiés de la cible web.
 
@@ -101,7 +129,9 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
   le `NumberFormatInfo` et le `DateTimeFormatInfo` propres à la culture de format, écrits depuis .NET
   sur chaque page, que l'application ait ou non une chaîne à traduire : le navigateur écrit chaque
   nombre et chaque date, et nomme chaque mois d'un calendrier, à partir de cela
-  (*Depuis 0.2.0-preview.61*).
+  (*Depuis 0.2.0-preview.61*). Il porte le calendrier dans lequel se comptent les nombres d'une date,
+  mesuré sur celui de .NET, donc th-TH écrit et lit les années bouddhistes thaïes, fa-IR celles du
+  calendrier persan et ar-SA celles de l'Umm al-Qura comme .NET (*Depuis 0.2.0-preview.69*).
 - **`string.Format` sur un accesseur est validé au build.** EQ2100 rejette les arguments qui ne sont
   pas des chaînes, les spécificateurs de format et les écarts d'arité face au resx neutre, le
   sous-ensemble M0 du D7 du plan.

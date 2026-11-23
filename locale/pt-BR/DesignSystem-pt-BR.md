@@ -43,7 +43,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   ```
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
   (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (whitelist §07 16/20/24/32;
-  tamanhos arbitrários lançam), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
+  uma constante fora dela falha o build, `EQ3106`, e qualquer outro tamanho lança), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
   analítica por nó), **movimento** (durações + curvas + mola).
 
 ## Densidade: o mesmo botão, 32dp sob um polegar e 26dp sob um mouse
@@ -304,7 +304,8 @@ tamanhos, paddings, espaços, bordas e o tipo do rótulo, e as cores que cada um
 uma variante dá continua sendo da variante. O PhotonTheme deixa nula a cor que é um dos seus papéis,
 incluindo o contorno e o preenchimento discreto do Button: o componente lê o papel ele mesmo, então um
 tema que recolore o papel recolore o componente. O estilo do documento renderizado também é um slot,
-`Markdown` (veja [Markdown](Markdown-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
+`Markdown` (veja [Markdown](Markdown-pt-BR)), e também a aparência de um item que uma lista ordenável
+carrega, `Sortable` (veja [Components](Components-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
 Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
 32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
 

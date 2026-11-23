@@ -361,6 +361,15 @@ vor zu wissen, was dort gezeichnet wurde. Ein Druck fängt ein, also gehört ein
 verlässt, weiterhin dem Canvas; ein Canvas ohne Handler registriert überhaupt keine Region, also
 verschluckt reine Zierde nie den Druck darunter.
 
+**Ein Ziehen auf einem Touchscreen gehört dem Canvas.** Ein Canvas, dessen Handler einem Ziehen
+folgen, ein `onPointerDown` und ein `onPointerMove`, beansprucht den Finger im Web (`touch-action:
+none`), damit ein Telefon die Seite nicht unter dem Ziehen scrollt und den Zeigerstrom abbricht, dem
+die Handler folgen. Eines, das nur überfahren wird (der Tooltip eines Diagramms) oder nur einen
+Druck annimmt, überlässt den Finger der Seite, also fängt ein Diagramm, das so breit ist wie der
+Bildschirm, sein Scrollen nie ein. Photon leitet die Berührung bereits an die Region des Canvas.
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+
 **Das Vokabular des Malers ist das der ENGINE**, abgerundete Rechtecke, Kreise, Ringsektoren, Striche,
 und es gibt keine beliebigen Pfade, denn Photon ist ein SDF-Rasterisierer und eine Pfad-Engine ist eine
 Grenze für v2. Diese Beschränkung ist es, die ein zweites Ziel kostenlos kauft: dieselben Aufrufe werden

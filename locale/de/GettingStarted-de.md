@@ -37,8 +37,7 @@ MeineApp/
 │  └─ HomePage.cs      # [Page("/")], eine Write-once-StatefulComponent
 └─ Resources/
    ├─ Strings.resx     # Ihre Strings: gewöhnliches .NET-resx, das einzige Lokalisierungsartefakt
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # seine Accessoren (Strings.Tagline) schreibt der Build
 ```
 
 - **Seiten** sind Klassen mit `[Page("/route")]`. SSR, Hydration, clientseitige Navigation und ein
@@ -101,15 +100,18 @@ Komponente, die jede Seite komponiert, hat also wie jede andere eine generierte 
 Seite schreibt `AppShell("/", …)`. Die Form später zu tauschen ist eine Datei, nie der
 Einstiegspunkt.
 
-Die adaptiven Hälften tragen keinen Listener: `AdaptiveNode` hält beide Bäume, das Web gibt beide
-hinter Media Queries aus, die zur Build-Zeit entschieden werden (die richtige steht beim ersten
-Paint auf dem Bildschirm, bevor irgendein JavaScript läuft), und Photon layoutet die, die ins
-Fenster passt. Weil das Web beide Hälften MOUNTET, läuft alles, was in beiden steht, zweimal, eine
-Komponenteninstanz an zwei Stellen. Eine Shell hält die Seite und den Header deshalb aus den Hälften
-heraus und adaptiert nur die Navigation darum herum. Die Seite steht dann einmal im Baum, an
-derselben Stelle bei jeder Breite. Eine mit `--shell dashboard` erzeugte `AppShell` setzte bis
-0.2.0-preview.57 Seite und Header in beide Hälften und sollte auf diese Form umgestellt werden.
-Siehe [Write-once-Komponenten](WriteOnceComponents-de).
+Die adaptiven Hälften tragen keinen Listener: `AdaptiveNode` hält beide Bäume, der Server schreibt beide hinter
+Media Queries (die richtige steht beim ersten Paint auf dem Bildschirm, bevor irgendein JavaScript läuft), und
+sobald die Seite hydratisiert ist, behält der Browser die, die ins Fenster passt, so wie Photon nur diese
+layoutet: ein Control steht einmal im Dokument, und die Hälfte, die das Fenster verbirgt, läuft nicht (*Seit
+0.2.0-preview.71*). Ein Fenster, das die Schwelle überschreitet, zeichnet die andere Hälfte. Weil eine
+ausgelieferte Seite beim Hydratisieren noch beide Hälften MOUNTET, läuft alles, was in beiden steht, zweimal,
+eine Komponenteninstanz an zwei Stellen. Deshalb baut jede Hälfte ihre eigenen Knoten, und eine Shell hält die
+Seite und den Header aus den Hälften heraus und adaptiert nur die Navigation darum herum. Die Seite steht dann
+einmal im Baum, an derselben Stelle bei jeder Breite. Ein Screen, der in beiden Hälften stehen muss, behält
+seinen Zustand über sie hinweg mit einem `GlobalKey`, wie es die nativen Shells `tabs` und `drawer` tun (siehe
+[Write-once-Komponenten](WriteOnceComponents-de#eine-position-die-wandert-globalkey)). Eine mit `--shell dashboard` erzeugte `AppShell` setzte bis 0.2.0-preview.57
+Seite und Header in beide Hälften und sollte auf diese Form umgestellt werden.
 
 ## Lokale und Preview-Feeds
 

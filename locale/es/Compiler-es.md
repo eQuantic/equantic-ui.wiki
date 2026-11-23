@@ -396,11 +396,12 @@ Un `byte` de C# pasado de 255 da la vuelta; un número de JavaScript sigue conta
 el tipo del RESULTADO de todo `+ - * <<` (y de `++`, `--` y las formas compuestas) y asienta el valor
 donde C# lo haría: `byte`, `sbyte`, `short`, `ushort` y `uint` SIEMPRE dan la vuelta (`& 0xFF`,
 `<< 16 >> 16`, `>>> 0`: los valores empaquetados y los hashes dependen de ello, así que `h *= 16777619`
-en un `uint` es el paso FNV que es en .NET, por `Math.imul`). `int` y `long` dan la vuelta solo donde
-escribiste `unchecked` (`unchecked(a * a)` es 0 para 65536; un `long` da la vuelta por
-`BigInt.asIntN`), porque de otro modo todo `i + 1` simple en una UI llevaría un `| 0` por un
-desbordamiento que es un defecto en cualquier otro lugar, así que un `int.MaxValue + 1` simple conserva
-la cuenta del double, un límite documentado. Un contexto `checked` (el bloque, la expresión, o el ajuste
+en un `uint` es el paso FNV que es en .NET, por `Math.imul`). `int` y `long` dan la vuelta igual, en el contexto por defecto como
+en `unchecked` (`a * a` es 0 para 65536, por `Math.imul`, y un `long` da la vuelta por
+`BigInt.asIntN`), así que una regla traída del servidor que cuenta con ello, un hash escrito sin
+`unchecked` incluido, responde en el navegador lo que responde allí (*Desde 0.2.0-preview.72*). Una
+constante que el compilador de C# plegó queda como se escribió, porque cabe en el tipo o la compilación
+falló (CS0220). Un contexto `checked` (el bloque, la expresión, o el ajuste
 de todo el proyecto, leído del `IsChecked` del árbol enlazado y no de la sintaxis) lanza un
 desbordamiento exactamente donde C# lo lanza. Un `float` es un simple donde sea que se PRODUZCA, todo
 `+ - * /`, todo incremento y asignación compuesta sobre un destino `float` (uno `float?` todavía no se
@@ -409,6 +410,13 @@ del servidor, porque RyuJIT redondea cada operación de float, y así `a*x - b*x
 del servidor también en el navegador. Se imprime como el decimal más corto que se vuelve a leer como el
 mismo simple, así que `0.1f + 0.2f` es "0.3" en los dos lados. `char++` avanza el carácter; un enum en
 aritmética (`day + 1`, `a.CompareTo(b)`) computa sobre el valor detrás del nombre del miembro.
+
+Algunos miembros de .NET comprueban el desbordamiento sea cual sea el contexto en que se llaman, y en el
+navegador también (*Desde 0.2.0-preview.72*). `Enumerable.Sum` sobre un `int` o un `long` lanza
+`OverflowException` en la suma que sale del rango del tipo, también dentro de `unchecked`, aunque los elementos
+siguientes devolvieran el total al rango, y la suma de un nullable pasa por alto un null. `Math.Abs` y
+`CopySign` del `MinValue` de un entero con signo lanzan, porque su magnitud no es un valor del tipo. Una suma
+de reales suma como siempre, sin nada que comprobar.
 
 ### Las conversiones implícitas las asienta el árbol enlazado
 

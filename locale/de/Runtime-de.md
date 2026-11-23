@@ -95,7 +95,7 @@ nächsten Frame den Fokus (eine Ebene, die aus `visibility:hidden` einblendet, i
 fokussierbar, bis der Style landet); Tab und Umschalt+Tab kreisen darin, und eine
 `focusin`-Wache holt zurück, was entkommt; eine Ebene, die nicht mehr markiert ist (entfernt,
 montiert geschlossen, oder für ihre Ausgangsanimation umgehängt) gibt den Fokus an den Aufrufer
-zurück. Die Entdeckung über den Marker statt über den Pfad ist, was die beiden Erzeuger
+zurück, oder, wenn es ihn nicht mehr gibt, an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht (*Seit 0.2.0-preview.72*). Die Entdeckung über den Marker statt über den Pfad ist, was die beiden Erzeuger
 byte-identisch hält.
 
 ## 💧 Hydration (SSR)

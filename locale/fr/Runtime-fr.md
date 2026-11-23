@@ -89,7 +89,7 @@ par défaut du navigateur qu'il a toujours eus : un clic sur un libellé doit en
 
 Les couches d'overlay modales arrivent des deux producteurs en portant `role="dialog"`, `aria-modal`,
 `tabindex="-1"` et un marqueur `data-eq-trap`. Le contrôleur du client réconcilie les pièges contre le
-DOM au moment même où l'ensemble des Shortcuts se valide après chaque passe du réconciliateur : une
+DOM une fois que le render manager a écrit ce qu'une passe du réconciliateur a produit, dans la microtâche qui suit l'écriture : une
 couche qui est apparue enregistre qui l'a invoquée et prend le focus après la frame suivante (une
 couche qui s'estompe depuis `visibility:hidden` n'est pas focalisable avant que le style ne soit
 posé) ; Tab et Maj+Tab tournent à l'intérieur, et une garde `focusin` rattrape ce qui s'échappe ; une

@@ -87,7 +87,7 @@ browser defaults it always had: a label click must still toggle its checkbox.
 
 Modal overlay layers arrive from both producers carrying `role="dialog"`, `aria-modal`,
 `tabindex="-1"` and a `data-eq-trap` marker. The client controller reconciles traps against the
-DOM at the same moment the Shortcut set commits after each reconciler pass: a layer that appeared
+DOM once the render manager has written what a reconciler pass produced, in the microtask after the write: a layer that appeared
 records the invoker and takes focus after the next frame (a layer fading out of
 `visibility:hidden` is not focusable until the style lands); Tab/Shift+Tab cycle inside, a
 `focusin` guard pulls back what escapes; a layer that stopped being marked (removed, closed

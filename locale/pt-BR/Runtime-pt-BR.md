@@ -89,8 +89,7 @@ alternar o checkbox dele.
 
 As camadas de overlay modal chegam dos dois produtores carregando `role="dialog"`, `aria-modal`,
 `tabindex="-1"` e um marcador `data-eq-trap`. O controller do cliente reconcilia as armadilhas contra
-o DOM no mesmo momento em que o conjunto de atalhos é comitado depois de cada passada do
-reconciliador: uma camada que apareceu registra quem a invocou e toma o foco depois do próximo frame
+o DOM depois que o render manager escreve o que uma passada do reconciliador produziu, no microtask seguinte à escrita: uma camada que apareceu registra quem a invocou e toma o foco depois do próximo frame
 (uma camada saindo de `visibility:hidden` não é focável até o estilo assentar); Tab/Shift+Tab
 circulam dentro dela, uma guarda de `focusin` puxa de volta o que escapa; uma camada que deixou de
 estar marcada (removida, fechada mantendo a montagem, ou reparentada para a animação de saída)

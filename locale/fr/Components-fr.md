@@ -215,7 +215,7 @@ rangées de Menu/Select sont `menuitem`/`option` (voir plus bas).
 
 ### Les options d'un groupe radio prennent un builder
 
-*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
 
 `optionBuilder` dessine ce qu'une option montre, par son index, à côté de l'anneau que le groupe garde :
 

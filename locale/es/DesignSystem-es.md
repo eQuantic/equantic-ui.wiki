@@ -145,7 +145,7 @@ propio sistema de diseño, y el Button de MaterialTheme es el botón común de M
 
 #### El estilo propio de un componente
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
 
 Un componente también recibe el registro del slot de su familia como `style:`, superpuesto al slot del tema
 miembro a miembro: lo que nombra gana, y lo que deja nulo es del slot, luego de la escala y del valor por

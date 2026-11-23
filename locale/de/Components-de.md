@@ -214,7 +214,7 @@ einzelnen Stopp der Leiste, und die Reihen von Menu/Select sind `menuitem`/`opti
 
 ### Die Optionen einer Radiogruppe nehmen einen Builder
 
-*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
 
 `optionBuilder` zeichnet, was eine Option zeigt, nach ihrem Index, neben dem Ring, den die Gruppe behält:
 

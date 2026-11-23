@@ -13,6 +13,28 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.73
+
+**What got simpler.** One button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+
+### Buttons, selection controls and progress take a style of their own
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Eleven components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` and `Skeleton`. Each constructor gains it as an optional trailing parameter, and each factory
+takes it in the constructor's place, which is ahead of the tail four factories had for their initializer
+(`Switch`'s `label`, `Slider`'s `min`, `ProgressBar`'s `label`, `Checkbox`'s `disabled`). A call that names
+those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
+first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
+([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
+
 ## To 0.2.0-preview.72
 
 **What got simpler.** Arithmetic answers in the browser what it answers on the server:
@@ -194,24 +216,6 @@ passes the options, the index and `onChanged` compiles as it did, and an app rec
 packages. A call through a method group or a reflection lookup of the old signature is the one that notices.
 A grouped `Select` writes `Select(groups: [new OptionGroup(label, names)], selectedIndex: i, onChanged: f)`;
 the index counts across the groups in reading order.
-
-### Buttons, selection controls and progress take a style of their own
-
-```csharp
-Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
-Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
-ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
-Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
-```
-
-Eleven components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
-`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
-`PullToRefresh` and `Skeleton`. Each constructor gains it as an optional trailing parameter, and each factory
-takes it in the constructor's place, which is ahead of the tail four factories had for their initializer
-(`Switch`'s `label`, `Slider`'s `min`, `ProgressBar`'s `label`, `Checkbox`'s `disabled`). A call that names
-those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
-first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
-([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
 
 ### `Group` is in scope in every file, and `Text` gains a member
 

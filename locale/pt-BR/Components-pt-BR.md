@@ -208,7 +208,7 @@ marcada) sob a parada única da tira, e as linhas de Menu/Select são `menuitem`
 
 ### As opções de um grupo de rádio recebem um builder
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
 
 `optionBuilder` desenha o que uma opção mostra, pelo seu índice, ao lado do anel que o grupo mantém:
 

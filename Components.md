@@ -203,7 +203,7 @@ not checked) under the strip's single stop, and Menu/Select rows are `menuitem`/
 
 ### A radio group's options take a builder
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
 
 `optionBuilder` draws what an option shows, by its index, beside the ring the group keeps:
 

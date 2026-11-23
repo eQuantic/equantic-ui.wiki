@@ -227,7 +227,7 @@ MaterialTheme é o botão comum do Material 3.
 
 #### O estilo próprio de um componente
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
 
 Um componente também recebe o registro do slot da sua família como `style:`, sobreposto ao slot do tema
 membro a membro: o que ele nomeia vence, e o que deixa nulo é do slot, depois da escada e do padrão. É o

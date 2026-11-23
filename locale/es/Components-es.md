@@ -213,7 +213,7 @@ las filas de Menu/Select son `menuitem`/`option` (ver más abajo).
 
 ### Las opciones de un grupo de radio reciben un builder
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
 
 `optionBuilder` dibuja lo que muestra una opción, por su índice, junto al anillo que el grupo conserva:
 

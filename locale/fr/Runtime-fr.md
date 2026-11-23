@@ -97,6 +97,11 @@ couche qui a cessé d'être marquée (retirée, fermée en restant montée, ou r
 de sortie) rend le focus à qui l'a invoquée, ou, quand cet élément n'existe plus, au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche (*Depuis 0.2.0-preview.72*). La découverte par marqueur plutôt que par chemin est ce
 qui garde les deux producteurs identiques octet pour octet.
 
+Une couche à l'intérieur d'un bras adaptatif que la fenêtre cache ne retient rien : le contrôleur interroge les
+gates autour d'une couche quand le Tab ou le focus arrive, d'après les conditions de media qu'applique le CSS des
+gates, et la couche la plus haute dont tous les bras sont à l'écran garde le clavier. Un tiroir laissé ouvert dans le
+bras compact laisse le clavier à la page quand la fenêtre s'élargit, et le reprend quand son bras réapparaît.
+
 ## 💧 Hydratation (SSR)
 
 Le runtime prend en charge le processus d'"hydratation", où il prend le contrôle du HTML que le serveur a déjà rendu (SSR). Au lieu de détruire et de recréer, le runtime n'attache que les listeners d'événements nécessaires aux éléments existants, ce qui garantit un chargement initial instantané.

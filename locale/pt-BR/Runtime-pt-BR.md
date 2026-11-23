@@ -97,6 +97,11 @@ estar marcada (removida, fechada mantendo a montagem, ou reparentada para a anim
 devolve o foco a quem a invocou, ou, quando esse elemento já não existe, ao controle que agora está no lugar dele entre os que o Tab alcança abaixo da camada (*Desde 0.2.0-preview.72*). Descobrir por marcador em vez de por caminho é o que mantém os dois
 produtores idênticos byte a byte.
 
+Uma camada dentro de um braço adaptativo que a janela esconde não segura nada: o controller pergunta aos gates em
+volta de uma camada quando o Tab ou o foco chega, pelas mesmas condições de media que o CSS dos gates aplica, e a
+camada mais acima cujos braços estão todos na tela fica com o teclado. Uma gaveta deixada aberta no braço compacto
+deixa o teclado com a página quando a janela alarga, e o toma de volta quando o braço dela volta a aparecer.
+
 ## 💧 Hidratação (SSR)
 
 O runtime suporta o processo de "hidratação", em que ele assume o controle de HTML já renderizado pelo servidor (SSR). Em vez de destruir e recriar, o runtime apenas anexa os listeners de evento necessários aos elementos existentes, garantindo um carregamento inicial instantâneo.

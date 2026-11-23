@@ -175,7 +175,11 @@ Le `NumberFormatInfo` d'une culture se lit comme .NET le lit : `NumberFormatInfo
 répond ce que répond .NET (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). Une écriture dans
 l'un d'eux et ses tableaux de tailles de groupe font échouer la compilation (EQ2004).
 `decimal.Truncate`, `Floor` et `Ceiling`, et ceux de `Math` sur un décimal, arrondissent comme .NET
-(*Depuis 0.2.0-preview.70*).
+(*Depuis 0.2.0-preview.70*). `Math.Abs`, `Sign`, `Max`, `Min` et `Clamp` sur un décimal, et ceux de `decimal`
+lui-même, répondent comme le décimal de .NET, avec l'échelle qu'il garde (`Math.Max(1.0m, 1.00m)` vaut `1.0`), et un
+décimal converti en entier ou en char, ou lu par `decimal.ToInt32` et ses semblables, est tronqué vers zéro depuis ses
+propres chiffres et refusé hors de la plage du type dans les mots de .NET (*Depuis 0.2.0-preview.73*, où `Math`
+écrivait NaN et la conversion passait par un double : `(int)0.99999999999999999m` valait 1).
 
 ### Primitifs
 

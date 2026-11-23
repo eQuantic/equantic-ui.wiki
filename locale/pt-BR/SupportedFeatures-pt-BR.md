@@ -176,7 +176,12 @@ O `NumberFormatInfo` de uma cultura é lido como o .NET o lê: `NumberFormatInfo
 `CultureInfo.InvariantCulture.NumberFormat` os da invariante, e cada membro escalar responde o que o
 .NET responde (`CurrencyPositivePattern`, `NumberDecimalSeparator`, …). Uma escrita num deles e os
 arrays de tamanhos de grupo falham o build (EQ2004). `decimal.Truncate`, `Floor` e `Ceiling`, e os do
-`Math` sobre um decimal, arredondam como o .NET (*Desde 0.2.0-preview.70*).
+`Math` sobre um decimal, arredondam como o .NET (*Desde 0.2.0-preview.70*). `Math.Abs`, `Sign`, `Max`, `Min` e
+`Clamp` sobre um decimal, e os do próprio `decimal`, respondem como o decimal do .NET, com a escala que ele mantém
+(`Math.Max(1.0m, 1.00m)` é `1.0`), e um decimal convertido para um inteiro ou um char, ou lido por `decimal.ToInt32` e
+os irmãos, é cortado em direção a zero a partir dos próprios dígitos e recusado fora do intervalo do tipo nas palavras
+do .NET (*Desde 0.2.0-preview.73*, quando o `Math` escrevia NaN e a conversão passava por um double:
+`(int)0.99999999999999999m` era 1).
 
 ### Primitivos
 

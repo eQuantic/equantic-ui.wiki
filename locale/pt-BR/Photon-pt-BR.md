@@ -770,8 +770,13 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
 - **Ponte do macOS** (`PhotonAccessibility`): a view de conteúdo responde `accessibilityChildren` com
   `EQAXElement`s (um `NSAccessibilityElement` que pode ser pressionado): papel e subrole, rótulo, valor,
   habilitação, `accessibilityFrameInParentSpace` com y invertido, o id do nó como
-  `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `Activate`. Os elementos são
-  reconstruídos a cada consulta; o lote anterior é liberado.
+  `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `Activate`. Cada nó tem UM
+  elemento enquanto vive, informado do que o nó diz agora a cada consulta, e liberado só quando o nó sai
+  da árvore: quando cada consulta construía elementos novos, o elemento em que o VoiceOver estava morria,
+  e a navegação dele parava na barra de título ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)).
+  A view de conteúdo é ela mesma o `AXGroup` que a janela lista, o pai dos elementos. O elemento focado
+  dela é o do nó que tem o teclado, e o VoiceOver é avisado quando o teclado muda
+  (`NSAccessibilityFocusedUIElementChangedNotification`), depois que um app assistivo leu a árvore.
 - **Ponte do iOS** (`PhotonAccessibility`): a `PhotonView` é um CONTÊINER de acessibilidade cujos
   elementos são construídos da árvore em ordem de leitura: papel mapeado em `UIAccessibilityTrait`s,
   frames convertidos para o espaço da tela, o id do nó como `accessibilityIdentifier`, e o toque duplo

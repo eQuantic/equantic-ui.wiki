@@ -796,8 +796,14 @@ app es INVISIBLE para un lector de pantalla. El árbol es un artefacto de fotogr
 - **Puente de macOS** (`PhotonAccessibility`): la vista de contenido responde `accessibilityChildren`
   con `EQAXElement`s (un `NSAccessibilityElement` que se puede presionar): rol y subrol, etiqueta,
   valor, habilitado, `accessibilityFrameInParentSpace` volteado en y, el id del nodo como
-  `accessibilityIdentifier`, y `accessibilityPerformPress` enrutado por `Activate`. Los elementos
-  se reconstruyen por consulta; el lote anterior se libera.
+  `accessibilityIdentifier`, y `accessibilityPerformPress` enrutado por `Activate`. Cada nodo tiene UN
+  elemento mientras vive, informado de lo que el nodo dice ahora en cada consulta, y liberado solo cuando
+  el nodo sale del árbol: cuando cada consulta construía elementos nuevos, el elemento en el que estaba
+  VoiceOver moría, y su recorrido se detenía en la barra de título
+  ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)). La vista de contenido es ella misma el
+  `AXGroup` que la ventana lista, el padre de los elementos. Su elemento enfocado es el del nodo que tiene
+  el teclado, y VoiceOver recibe aviso cuando el teclado se mueve
+  (`NSAccessibilityFocusedUIElementChangedNotification`), una vez que una app de asistencia leyó el árbol.
 - **Puente de iOS** (`PhotonAccessibility`): el `PhotonView` es un CONTENEDOR de accesibilidad cuyos
   elementos se construyen desde el árbol en orden de lectura: el rol mapeado a `UIAccessibilityTrait`s,
   los marcos convertidos a espacio de pantalla, el id del nodo como `accessibilityIdentifier`, y el

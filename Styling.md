@@ -213,7 +213,7 @@ start outside the button it crosses on hover. It adds to the translation in unit
 
 ### The look the content inherits
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Content` is a `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): what a `Text` and an `Icon`
 inside a box take when they name none of their own, beside `Foreground`, Flutter's `DefaultTextStyle` and `IconTheme`.
@@ -268,6 +268,48 @@ Photon the page itself never scrolls, so a header outside every `ScrollView` is 
 
 Before this the web wrote four members of seven and a border alone, so an `Elevation`, a `Gradient`,
 a `Transform` and the `Shadows` did nothing, and Photon drew none of it.
+
+### What is inside a header that scrolls
+
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` is what a box inside a `Pinned` header looks like while that header is scrolled,
+from the moment its own `ScrolledStyle` would apply. A header swaps what it shows as the page scrolls
+that way, gliding, with nothing rebuilt. A site header with a large badge at the top of the page,
+which gives way to a small mark with the brand's name once the page has scrolled:
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+Both layers are drawn, one over the other, and each says what it looks like scrolled; the box's own
+`Transition` glides the swap both ways, on the web and on Photon. The rules:
+
+- The NEAREST header around the box decides. A list with its own pinned group header, inside a pinned
+  rail, follows the list and not the page. On the web that holds for one header nested in another;
+  a third level that alternates again is beyond what a CSS rule can say, and Photon follows the
+  nearest header at any depth.
+- A box in no header never shows its `Scrolled` diff. A header that styles nothing of its own is
+  tracked all the same.
+- A control's states are laid over it: the box's own style, then `Scrolled`, then `Hover`, `Focus`
+  and `Pressed`, member by member. A link in a header that darkens once scrolled still lights under
+  the pointer.
+- A layer faded to `Opacity = 0` is still there to press, and still read: put both layers inside the
+  one link, as above, so either one leads to the same place under one name.
 
 ### What is on top
 

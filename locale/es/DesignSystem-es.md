@@ -16,7 +16,7 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (lista blanca §07 de 16/20/24/32; los tamaños arbitrarios lanzan), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (lista blanca §07 de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
@@ -205,7 +205,8 @@ de la etiqueta, y los colores que cada uno elige. Un color que da una variante s
 variante. PhotonTheme deja nulo el color que es uno de sus roles, incluidos el contorno y el relleno
 discreto del Button: el componente lee el rol él mismo, así que un tema que recolorea el rol recolorea
 el componente. El estilo del documento renderizado también es un slot, `Markdown` (ver
-[Markdown](Markdown-es)). MaterialTheme llena Navigation, List, Badge y Calendar con las
+[Markdown](Markdown-es)), y también el aspecto de un elemento que lleva una lista ordenable, `Sortable` (ver
+[Components](Components-es)). MaterialTheme llena Navigation, List, Badge y Calendar con las
 especificaciones de Material 3: una barra de navegación de 80dp con indicadores de 64 por 32, una
 barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y días de 40dp.
 

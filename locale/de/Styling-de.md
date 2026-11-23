@@ -230,7 +230,7 @@ Einheiten.
 
 ### Das Aussehen, das der Inhalt erbt
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Content` ist ein `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): was ein `Text` und ein `Icon`
 in einer Box annehmen, wenn sie nichts Eigenes nennen, neben `Foreground`, Flutters `DefaultTextStyle` und `IconTheme`.
@@ -288,6 +288,50 @@ also nie gescrollt.
 
 Davor schrieb das Web vier von sieben Mitgliedern und einen Rand allein, also taten eine `Elevation`,
 ein `Gradient`, ein `Transform` und die `Shadows` nichts, und Photon zeichnete davon nichts.
+
+### Was in einem Header liegt, der scrollt
+
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` ist das Aussehen einer Box in einem `Pinned`-Header, solange dieser Header gescrollt
+ist, ab dem Moment, in dem sein eigener `ScrolledStyle` gälte. So tauscht ein Header aus, was er zeigt,
+während die Seite scrollt, gleitend und ohne etwas neu zu bauen. Ein Website-Header mit einem großen
+Abzeichen oben auf der Seite, das einem kleinen Zeichen mit dem Markennamen Platz macht, sobald die
+Seite gescrollt ist:
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+Beide Ebenen werden gezeichnet, übereinander, und jede sagt, wie sie gescrollt aussieht; die eigene
+`Transition` der Box lässt den Tausch in beide Richtungen gleiten, im Web und auf Photon. Die Regeln:
+
+- Es entscheidet der NÄCHSTE Header um die Box. Eine Liste mit eigenem angehefteten Gruppen-Header in
+  einer angehefteten Leiste folgt der Liste und nicht der Seite. Im Web gilt das für einen Header, der
+  in einem anderen steckt; eine dritte Ebene, die noch einmal wechselt, geht über das hinaus, was eine
+  CSS-Regel sagen kann, und Photon folgt dem nächsten Header in jeder Tiefe.
+- Eine Box außerhalb jedes Headers zeigt ihr `Scrolled`-Diff nie. Ein Header, der nichts an sich selbst
+  gestaltet, wird trotzdem verfolgt.
+- Die Zustände eines Steuerelements liegen darüber: der Stil der Box selbst, dann `Scrolled`, dann
+  `Hover`, `Focus` und `Pressed`, Mitglied für Mitglied. Ein Link in einem Header, der beim Scrollen
+  dunkler wird, leuchtet unter dem Zeiger trotzdem auf.
+- Eine auf `Opacity = 0` ausgeblendete Ebene ist weiter da, um gedrückt zu werden, und wird weiter
+  vorgelesen: Legen Sie beide Ebenen in denselben Link, wie oben, damit jede an denselben Ort führt,
+  unter einem Namen.
 
 ### Was obenauf liegt
 

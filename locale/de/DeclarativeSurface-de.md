@@ -204,6 +204,26 @@ Ihren Komponenten, weil er aus ihnen generiert wird.
 **Seiten bekommen keine Factory.** Eine `[Page]` wird über ihre Route erreicht, nie von Hand
 komponiert.
 
+### Auch die Komponenten eines referenzierten Projekts gehören dazu
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
+
+```csharp
+// SharedLibrary.Web/Pages/HomePage.cs: Wordmark ist in der Klassenbibliothek deklariert, die sie referenziert
+Column(gap: Space.S4, children: [
+    Wordmark(),
+    Text(Strings.Title, TypeRole.Heading),
+])
+```
+
+Eine Komponente, die in einer Klassenbibliothek deklariert ist, die die App mit einem `ProjectReference`
+referenziert, bekommt ihre Factory wie die der App selbst, ohne Einstellung und ohne Attribut. Der
+Build weiß bereits, welche Referenzen aus Projekten stammen (die er für den Browser aus dem Quelltext
+kompiliert), und übergibt diese Menge dem Generator, der ihre öffentlichen Komponenten nach denselben
+Regeln liest. Eine Komponente aus einem Paket bekommt keine: Der Browser hat kein Modul von ihr zu
+bauen. Deklarieren die App und eine Bibliothek eine Komponente gleichen Namens, behält die der App die
+Factory, und EQ3102 nennt die andere. Die Oberfläche bleibt im Namespace Ihrer App.
+
 ### Welcher Konstruktor gespiegelt wird
 
 Der **breiteste**, dieselbe Regel, die der Transpiler anwendet, wenn er Konstruktor-Überladungen
@@ -250,6 +270,14 @@ Panel.Empty("x")   // ✓ Ihr eigener Typ, in Ihrem eigenen Namespace deklariert
 C# löst Namen, die im **aktuellen Namespace** deklariert sind, vor `using static`-Importen auf, Ihre
 eigenen Komponenten werden also nie von ihren eigenen Factories verdeckt, und Sie brauchen den
 Umweg unten nie.
+
+Das gilt im Namespace der Komponente selbst. Aus einem anderen, in dem eine Datei die Komponente mit einem
+`using` am Anfang hereinholt, kommen die Fabrik und der Typ auf einer Ebene an, und C# nimmt die Methode,
+also war `ProductEditor.Toggled(true)` dort CS0119. Der Generator schreibt einen `global using`-Alias für
+jede Ihrer Komponenten, die ein statisches Member deklariert, der beide schlägt, und die Fabrik antwortet
+weiter auf einen Aufruf des Namens (#1781). Er schreibt keinen für eine Komponente, die wie ein Typ heißt,
+den eine Ihrer Dateien von anderswo importiert (`Timer`, neben `System.Threading`), wo der Alias ändern
+würde, was diese Datei bedeutet.
 
 Die eigenen Statics des Frameworks, die hinter einem Factory-Namen liegen, bekommen eine Factory
 unter einem eigenen Namen:

@@ -345,6 +345,15 @@ desenhado ali. Uma pressão captura, então um arrasto que sai da caixa continua
 uma tela sem handlers não regista região nenhuma, então ornamento puro nunca engole a pressão do que
 está por baixo.
 
+**Um arrasto numa tela de toque é do canvas.** Um canvas cujos handlers acompanham um arrasto, um
+`onPointerDown` e um `onPointerMove`, reivindica o dedo na web (`touch-action: none`), então um
+telefone não rola a página sob o arrasto e cancela o fluxo de ponteiro que os handlers acompanham.
+Um que só passa o ponteiro por cima (o tooltip de um gráfico) ou só recebe uma pressão deixa o dedo
+para a página, então um gráfico tão largo quanto a tela nunca prende a rolagem dela. O Photon já
+roteia o toque para a região do canvas.
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
+
 **O vocabulário do painter é o do ENGINE** — retângulos arredondados, círculos, setores anulares,
 traços — e não há caminhos arbitrários, porque o Photon é um rasterizador SDF e um motor de caminhos
 é cerca de v2. Essa restrição é o que compra um segundo alvo de graça: as mesmas chamadas viram SVG

@@ -165,6 +165,22 @@ besucht hat. Es zu drücken ist, was die Antwort enthüllt: `SubmitAsync` berüh
 
 ---
 
+### Ein Feld einer Art
+
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="TextEntryKind kind = TextEntryKind.Text" src="src/eQuantic.UI.Components/FormInput.cs" -->
+
+`FormInput` nimmt die `kind` seines Feldes und ein `prefix` und ein `suffix`, wie `TextInput` (siehe
+Komponenten): Ein E-Mail-Feld öffnet die E-Mail-Tastatur und bietet das automatische Ausfüllen des
+Browsers an.
+
+```csharp
+card.Add(new FormInput(_form, "email", "E-Mail", kind: TextEntryKind.Email));
+card.Add(new FormInput(_form, "phone", "Telefon", kind: TextEntryKind.Phone));
+```
+
+Ein Geldbetrag oder eine Anzahl ist kein Textfeld des Formulars: `MoneyInput` und `NumberInput`
+halten einen typisierten Wert der Seite selbst.
+
 ## Das Modell hat es schon gesagt
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class FormModelGenerator" src="src/eQuantic.UI.Generators" -->

@@ -57,12 +57,38 @@ repainting on a later `Apply` exactly as the theme controller repaints on a mode
 Photon runs real .NET with no transpilation, `ResourceManager` and satellite assemblies already
 work there: a native app localizes today with ordinary resx.
 
+### The build writes the accessors
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+A `Strings.resx` is all an app writes: the build writes `Strings.Hero_Title` and its siblings, the class
+Visual Studio's designer would write, so no `Strings.Designer.cs` is kept, committed or compared in CI.
+It is MSBuild's own generator, in the root namespace followed by the file's folder
+(`MyApp.Resources.Strings`), with one property per key: a key that is no identifier has what it cannot
+hold turned into `_` (`Hero.Title` becomes `Hero_Title`). A culture's file (`Strings.pt-BR.resx`)
+carries no keys of its own and gets nothing. The browser reads the same catalogs whether the class was
+written by the build or kept by hand, so deleting a Designer changes no page. A `.resx` with a
+`Strings.Designer.cs` beside it keeps it, and so does a project on either SDK, web or native.
+
+### A page carries only the strings it reads
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+A page's document inlines the strings its own modules read, and its layout's, not the whole catalog:
+the shop's pages no longer carry the back office's words, and a test can say a word is absent from a
+page. eqc writes, beside the catalogs, which strings each page reads through the modules it reaches
+(`page-strings.json`), and a client navigation's payload brings the next page's. A catalog holds only
+what code the browser runs reads, so a string only server code reads (an email's subject) never ships.
+The SDK's own catalog rides every page whole, since the components the runtime carries read it. Nothing
+changes in what an app writes: a page the build did not index gets the whole catalog, and a key the
+browser was not handed is fetched with the rest of its catalog before it is reported missing.
+
 ### A page speaks resx on the web, end to end
 
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Track L's M0: an app writes localization exactly as any .NET app does: a `Resources/Strings.resx`
-plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`,
+plus `Strings.pt-BR.resx`, the ordinary accessors (which the build writes), `string.Format(Strings.Greeting, name)`,
 and the page answers in the request's culture on BOTH halves of the web target.
 
 ```mermaid
@@ -92,7 +118,9 @@ The pieces, mirroring the theme bridge shape for shape:
   resolves exactly the strings the server rendered. `format` is the format culture's own
   `NumberFormatInfo` and `DateTimeFormatInfo`, written from .NET on every page, whether or not the app
   has a string to translate: the browser writes every number and date, and names every month of a
-  calendar, from it (*Since 0.2.0-preview.61*).
+  calendar, from it (*Since 0.2.0-preview.61*). It carries the calendar a date's numbers are counted
+  in, measured from .NET's own, so th-TH writes and reads the Thai Buddhist years, fa-IR the Persian
+  calendar's and ar-SA Um Al Qura's as .NET does (*Since 0.2.0-preview.69*).
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
 

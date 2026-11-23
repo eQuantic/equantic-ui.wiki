@@ -191,6 +191,26 @@ gerado a partir deles.
 
 **Páginas não ganham fábrica.** Uma `[Page]` é alcançada pela rota dela, nunca composta na mão.
 
+### Os componentes de um projeto referenciado entram também
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
+
+```csharp
+// SharedLibrary.Web/Pages/HomePage.cs: Wordmark é declarado na biblioteca de classes que ele referencia
+Column(gap: Space.S4, children: [
+    Wordmark(),
+    Text(Strings.Title, TypeRole.Heading),
+])
+```
+
+Um componente declarado numa biblioteca de classes que o app referencia com um `ProjectReference`
+ganha a fábrica dele como os do próprio app, sem configuração e sem atributo. O build já sabe quais
+referências vieram de projetos (as que ele compila a partir do código-fonte para o browser) e entrega
+esse conjunto ao gerador, que lê os componentes públicos delas com as mesmas regras. Um componente que
+veio de um pacote não ganha nenhuma: o browser não tem módulo dele para construir. Quando o app e uma
+biblioteca declaram um componente com o mesmo nome, o do app mantém a fábrica, e o EQ3102 nomeia o
+outro. A superfície continua no namespace do seu app.
+
 ### Qual construtor é espelhado
 
 O **mais largo**, a mesma regra que o transpilador aplica quando colapsa sobrecargas de construtor,
@@ -235,6 +255,14 @@ Panel.Empty("x")   // ✓ seu próprio tipo, declarado no seu namespace, vence
 
 O C# resolve nomes declarados no **namespace atual** antes dos imports `using static`, então os seus
 componentes nunca são sombreados pelas próprias fábricas, e você nunca precisa do contorno abaixo.
+
+Isso vale no namespace do próprio componente. De outro, onde um arquivo traz o componente com um
+`using` no topo, a factory e o tipo chegam no mesmo nível e o C# fica com o método, então
+`ProductEditor.Toggled(true)` era CS0119 ali. O gerador escreve um alias `global using` para cada
+componente seu que declara um membro estático, que vence os dois, e a factory continua respondendo a uma
+chamada do nome (#1781). Não escreve nenhum para um componente com o nome de um tipo que um arquivo seu
+importa de outro lugar (`Timer`, ao lado de `System.Threading`), onde o alias mudaria o que aquele arquivo
+quer dizer.
 
 Os statics do próprio framework que ficam atrás de um nome de fábrica ganham uma fábrica com nome
 próprio:

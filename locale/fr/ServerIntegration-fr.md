@@ -649,11 +649,23 @@ Trois choses décident si cela marche :
   au navigateur quel que soit son marquage, et une classe que le code du client nomme ne doit pas le
   porter : le build refuse ce code (`EQ2010`), pour la classe de l'application elle-même comme pour celle
   d'un projet référencé.
+  Une classe, un record ou une classe statique qu'aucun composant ne nomme n'a besoin d'aucune marque :
+  le build n'écrit un module que pour ce qu'un composant atteint par ce qu'il importe, donc un
+  middleware, un endpoint ou un lecteur de configuration est du code serveur par inférence, et un
+  `[GeneratedRegex]` que le générateur de regex implémente à côté aussi (#1779). Un composant passe au
+  navigateur quel que soit son marquage, et ce qui de lui ne tourne que sur le serveur est un membre `[ServerOnly]` ou une Server Action.
 - **Gardez un résultat là où la page le lit.** Un champ, une propriété automatique et un paramètre de
   constructeur primaire que le prefetch réécrit traversent tous, chacun sous le nom par lequel le code
   du navigateur le lit (plus bas).
 - Cela tourne **une fois par requête, avant le premier build**, et c'est ce qui le distingue d'un
   chargement dans un gestionnaire suivi d'un `SetState`.
+- **Une section stateful est dessinée avec ce que sa page a chargé.** La page est construite avant que
+  son prefetch ne tourne et à nouveau après, et une position garde un `StatefulComponent` d'un build à
+  l'autre. Pendant que le serveur charge les données d'une page, il ne garde que le composant qui charge
+  lui-même des données : tout autre composant stateful que la page construit, `new HeroSection(_stats)`
+  écrit comme un `StatefulComponent`, est construit à nouveau avec ce que la page tient une fois chargée,
+  comme le navigateur le construit. Une section stateful gardait ce que la page tenait avant son
+  prefetch, et la page servie montrait ses valeurs par défaut.
 
 Les hôtes natifs rendent localement et ne préchargent rien : un shell Photon charge les mêmes données
 avant de construire l'arbre, comme un appel explicite.
@@ -855,6 +867,22 @@ qu'elle rendait avant que ceci existe.
 balisage : une navigation client a déjà le composant et construit l'arbre elle-même, donc du HTML rendu
 ici serait du HTML jeté. Abordable une fois par navigation, et pas du tout une fois par lien survolé,
 ce dont parle la section suivante.
+
+### Le routeur et le serveur choisissent la même page
+
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+Le serveur dessine la page que son routage résout pour une requête, après tout ce que le middleware de l'application en a fait ; le routeur du navigateur résout une URL à partir de la seule table de routes. Quand les deux choisissent différemment, une navigation que le routeur prend en charge affiche sa page avec les données que le serveur charge pour l'autre : un site qui réécrivait `/` vers son catalogue côté serveur a vu sa page d'accueil dessiner des textes vides après un changement de langue, sans que rien n'explique pourquoi.
+
+Le navigateur les compare donc, au chargement (la page que le document dit avoir été dessinée par le serveur) et après chaque navigation du client (le payload nomme la page du serveur, `"page": "CataloguePage"`). En développement, une page différente est une erreur dans la console :
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+La production ne dit rien. `HydrationAssert` échoue dessus dans l'un comme l'autre environnement (voir [Testing](Testing-fr)).
+
+Pour servir une page au chemin d'une autre, déclarez-la là plutôt que de réécrire la requête : donnez à la page la route (`[Page("/")]`, ou `MapPage`), ou laissez la page que la route déclare dessiner ce que cet hôte doit montrer. Une réécriture cache le chemin à la table de routes que lit le navigateur.
 
 ### Un lien survolé arrive chaud
 

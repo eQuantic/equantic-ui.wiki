@@ -386,10 +386,11 @@ Um `byte` do C# passando de 255 envolve; um número do JavaScript continua conta
 tipo do RESULTADO de cada `+ - * <<` (e de `++`, `--` e das formas compostas) e assenta o valor onde o
 C# assentaria: `byte`, `sbyte`, `short`, `ushort` e `uint` SEMPRE envolvem (`& 0xFF`, `<< 16 >> 16`,
 `>>> 0` — valores empacotados e hashes dependem disso, então `h *= 16777619` num `uint` é o passo FNV
-que é no .NET, via `Math.imul`). `int` e `long` só envolvem onde você escreveu `unchecked`
-(`unchecked(a * a)` é 0 para 65536; um `long` envolve via `BigInt.asIntN`), porque senão todo `i + 1`
-comum numa UI carregaria um `| 0` por um overflow que é bug em qualquer outro lugar — então um
-`int.MaxValue + 1` sem mais continua a contagem do double, um limite documentado. Um contexto `checked`
+que é no .NET, via `Math.imul`). `int` e `long` envolvem do mesmo jeito, no contexto padrão como em
+`unchecked` (`a * a` é 0 para 65536, via `Math.imul`, e um `long` envolve via `BigInt.asIntN`), então
+uma regra trazida do servidor que conta com isso, um hash escrito sem `unchecked` incluído, responde no
+navegador o que responde lá (*Desde 0.2.0-preview.72*). Uma constante que o compilador do C# dobrou
+fica como foi escrita, porque cabe no tipo ou o build falhou (CS0220). Um contexto `checked`
 — o bloco, a expressão ou a configuração do projeto inteiro, lida do `IsChecked` da árvore vinculada e
 não da sintaxe — lança overflow exatamente onde o C# lança. Um `float` é um single em todo lugar onde
 é PRODUZIDO — cada `+ - * /`, cada incremento e atribuição composta num alvo `float` (num `float?`
@@ -399,6 +400,13 @@ float, e assim `a*x - b*x` dá no browser o mesmo último bit do servidor. Ele i
 mais curto que lê de volta o mesmo single, então `0.1f + 0.2f` é "0.3" dos dois lados.
 `char++` avança o caractere; um enum em aritmética
 (`day + 1`, `a.CompareTo(b)`) computa no valor por trás do nome do membro.
+
+Alguns membros do .NET verificam o overflow seja qual for o contexto em que são chamados, e no navegador
+também (*Desde 0.2.0-preview.72*). `Enumerable.Sum` sobre um `int` ou um `long` lança `OverflowException` na
+adição que sai do intervalo do tipo, dentro de `unchecked` também, mesmo que os elementos seguintes trouxessem
+o total de volta, e a soma de um nullable ignora um null. `Math.Abs` e `CopySign` do `MinValue` de um inteiro
+com sinal lançam, porque a sua magnitude não é valor do tipo. Uma soma de reais soma como sempre, sem nada a
+verificar.
 
 ### Conversões implícitas assentam pela árvore vinculada
 

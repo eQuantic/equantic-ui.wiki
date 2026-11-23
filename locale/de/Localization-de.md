@@ -150,7 +150,7 @@ Padding, Positionen und Ausrichtung mit diesem einen Attribut.
 
 ```csharp
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
-Directionality(TextDirection.LeftToRight, CodeBlock(snippet));
+Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
 // A component that draws something with a direction of its own asks which way it reads:
 var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;

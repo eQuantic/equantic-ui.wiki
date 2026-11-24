@@ -179,6 +179,10 @@ escala que mantiene (`Math.Max(1.0m, 1.00m)` es `1.0`), y un decimal convertido 
 `decimal.ToInt32` y sus hermanos, se corta hacia cero desde sus propios dígitos y se rechaza fuera del rango del tipo
 con las palabras de .NET (*Desde 0.2.0-preview.73*, cuando `Math` escribía NaN y la conversión pasaba por un double:
 `(int)0.99999999999999999m` era 1).
+`Math.Clamp` sobre cualquier otro número, y el `Clamp` y el `ClampNative` de cada tipo numérico, rechazan un mínimo
+mayor que el máximo con la `ArgumentException` de .NET, con los valores escritos en la cultura actual, y comparan en el
+orden de .NET, de modo que un límite NaN se ignora y un cero negativo conserva su signo (*Desde 0.2.0-preview.73*,
+cuando el navegador respondía el máximo).
 
 ### Primitivos
 

@@ -842,6 +842,7 @@ that expands, and a dialog a plain group with a name
 | `TabBar` | `AXTabGroup` | `TabWidget` | a group | a `Tabs` strip |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | a group | a `RadioGroup`, a `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | button, expanded or collapsed | a `Select`'s field, a `TimePicker`'s |
+| `EditableComboBox` | `AXComboBox` | `EditText` | a text field, expanded or collapsed | a text field a listbox hangs from: the code editor's go-to field |
 | `Dialog` | `AXGroup`, subrole `AXApplicationDialog` | `Dialog` | a group | an open modal `Overlay`, a `DatePicker`'s calendar |
 | `AlertDialog` | `AXGroup`, subrole `AXApplicationAlertDialog` | `AlertDialog` | a group | a `Dialog` whose action is destructive |
 
@@ -851,10 +852,10 @@ that expands, and a dialog a plain group with a name
   change: the bar is still one Tab stop, and its arrows still move the pick. The group itself takes
   no adjust gesture on any platform, as macOS's tab groups and Android's radio groups take none.
 - **The combobox is the field a list opens from**: the pressable a listbox panel hangs from, as on
-  the web, saying whether its list is open. A menu's trigger stays a button. Every combobox the library
-  builds is select-only, so it takes each platform's own drop-down words, NSPopUpButton's
-  `AXPopUpButton` and Android's `Spinner`, which TalkBack calls a "drop-down list", rather than the
-  editable combo box's that Core-AAM gives.
+  the web, saying whether its list is open. A menu's trigger stays a button. A select's field and a
+  time picker's are select-only, so they take each platform's own drop-down words, NSPopUpButton's
+  `AXPopUpButton` and Android's `Spinner`, which TalkBack calls a "drop-down list". A text field a
+  listbox hangs from takes the editable combo box's, below.
 - **A dialog is an open modal layer**, named by its label; a destructive confirm is an alert dialog.
   AppKit itself describes the dialog's `AXGroup` as "group", so the subrole is what marks it a dialog.
   The layer an open menu, select or tooltip opens on Photon is no dialog and no stop: the web has no
@@ -862,6 +863,16 @@ that expands, and a dialog a plain group with a name
 - **UIKit has no trait for any of the four containers.** It says a tab bar and a modal view with a
   property of a CONTAINER that is not itself an element, which the iOS bridge does not build, so it
   hears them as a group carrying the name.
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
+
+A text field a listbox hangs from is an **editable combobox**
+([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), the code editor's go-to field being one. It is named by its
+label, holds its text as its value and says whether its list is open, in Core-AAM's words for a combo box a
+person types into: NSComboBox's `AXComboBox`, which VoiceOver calls a "combo box", and Android's `EditText`.
+The option the keyboard is on is announced from the field as it moves, as a web reader follows the field's
+`aria-activedescendant`, and again when the list opens. VoiceOver hears it, on macOS and on iOS. TalkBack does not
+yet: Android reads a change only from a live region's node, and the field's node carries its own text.
 
 ## Status
 

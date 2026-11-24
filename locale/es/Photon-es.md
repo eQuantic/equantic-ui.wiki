@@ -885,6 +885,7 @@ expande, y un diálogo un grupo simple con un nombre
 | `TabBar` | `AXTabGroup` | `TabWidget` | un grupo | una tira de `Tabs` |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | un grupo | un `RadioGroup`, un `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | botón, expandido o colapsado | el campo de un `Select`, el de un `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | campo de texto, expandido o colapsado | un campo de texto del que cuelga un listbox: el campo de ir a del editor de código |
 | `Dialog` | `AXGroup`, subrol `AXApplicationDialog` | `Dialog` | un grupo | un `Overlay` modal abierto, el calendario de un `DatePicker` |
 | `AlertDialog` | `AXGroup`, subrol `AXApplicationAlertDialog` | `AlertDialog` | un grupo | un `Dialog` cuya acción es destructiva |
 
@@ -896,10 +897,10 @@ expande, y un diálogo un grupo simple con un nombre
   los grupos de pestañas de macOS ni los grupos de radios de Android.
 - **El combobox es el campo desde el que se abre una lista**: el presionable del que cuelga un panel
   de listbox, como en la web, diciendo si su lista está abierta. El disparador de un menú sigue siendo
-  un botón. Todo combobox que la biblioteca construye es de solo selección, así que toma las palabras
-  propias de cada plataforma para un desplegable, el `AXPopUpButton` de NSPopUpButton y el `Spinner` de
-  Android, que TalkBack llama «lista desplegable», en vez de las del combo box editable que da
-  Core-AAM.
+  un botón. El campo de un select y el de un selector de hora son de solo selección, así que toman las
+  palabras propias de cada plataforma para un desplegable, el `AXPopUpButton` de NSPopUpButton y el
+  `Spinner` de Android, que TalkBack llama «lista desplegable». Un campo de texto del que cuelga un
+  listbox toma las del combo box editable, abajo.
 - **Un diálogo es una capa modal abierta**, nombrada por su etiqueta; un confirmar destructivo es un
   diálogo de alerta. AppKit mismo describe el `AXGroup` del diálogo como «group», así que el subrol es
   lo que lo marca como diálogo. La capa que un menú, un select o un tooltip abierto abre en Photon no
@@ -908,6 +909,17 @@ expande, y un diálogo un grupo simple con un nombre
 - **UIKit no tiene rasgo para ninguno de los cuatro contenedores.** Dice una barra de pestañas y una
   vista modal con una propiedad de un CONTENEDOR que no es él mismo un elemento, que el puente de iOS
   no construye, así que los oye como un grupo que lleva el nombre.
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
+
+Un campo de texto del que cuelga un listbox es un **combobox editable**
+([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), y el campo de ir a del editor de código es uno de ellos. Se
+nombra por su etiqueta, tiene su texto como valor y dice si su lista está abierta, en las palabras de
+Core-AAM para un combo box en el que la persona escribe: el `AXComboBox` de NSComboBox, que VoiceOver llama
+«combo box», y el `EditText` de Android. La opción en la que está el teclado se anuncia desde el campo a
+medida que se mueve, como un lector web sigue el `aria-activedescendant` del campo, y de nuevo cuando la
+lista se abre. VoiceOver la oye, en macOS y en iOS. TalkBack todavía no: Android lee un cambio solo desde
+el nodo de una región viva, y el nodo del campo lleva su propio texto.
 
 ## Estado
 

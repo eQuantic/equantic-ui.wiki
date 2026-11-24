@@ -94,6 +94,11 @@ records the invoker and takes focus after the next frame (a layer fading out of
 keep-mounted, or reparented for its exit animation) restores focus to the invoker, or, when the invoker is gone, to the control now at its place among those Tab reaches beneath the layer (*Since 0.2.0-preview.72*). Discovery by
 marker instead of by path is what keeps the two producers byte-identical.
 
+A layer inside an adaptive arm the window hides holds nothing: the controller asks the gates around a layer when
+the Tab or the focus arrives, from the media conditions the gates' CSS applies, and the topmost layer whose every
+arm is on screen owns the keyboard. A drawer left open in the compact arm lets the page have the keyboard when the
+window widens, and takes it back when its arm shows again.
+
 ## 💧 Hydration (SSR)
 
 The runtime supports the "Hydration" process, where it takes control of HTML already rendered by the server (SSR). Instead of destroying and recreating, the runtime only attaches the necessary event listeners to the existing elements, ensuring an instantaneous initial load.

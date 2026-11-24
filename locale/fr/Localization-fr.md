@@ -131,7 +131,10 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
   nombre et chaque date, et nomme chaque mois d'un calendrier, à partir de cela
   (*Depuis 0.2.0-preview.61*). Il porte le calendrier dans lequel se comptent les nombres d'une date,
   mesuré sur celui de .NET, donc th-TH écrit et lit les années bouddhistes thaïes, fa-IR celles du
-  calendrier persan et ar-SA celles de l'Umm al-Qura comme .NET (*Depuis 0.2.0-preview.69*).
+  calendrier persan et ar-SA celles de l'Umm al-Qura comme .NET (*Depuis 0.2.0-preview.69*). La grille du mois compte aussi
+  dans ce calendrier : `Calendar` et `DatePicker` affichent, titrent et paginent le mois du calendrier de
+  la culture, et `CultureCalendar` donne l'année, le mois et le jour d'une date dans celui-ci
+  (*Depuis 0.2.0-preview.73*).
 - **`string.Format` sur un accesseur est validé au build.** EQ2100 rejette les arguments qui ne sont
   pas des chaînes, les spécificateurs de format et les écarts d'arité face au resx neutre, le
   sous-ensemble M0 du D7 du plan.

@@ -96,6 +96,12 @@ montiert geschlossen, oder für ihre Ausgangsanimation umgehängt) gibt den Foku
 zurück, oder, wenn es ihn nicht mehr gibt, an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht (*Seit 0.2.0-preview.72*). Die Entdeckung über den Marker statt über den Pfad ist, was die beiden Erzeuger
 byte-identisch hält.
 
+Eine Ebene in einem adaptiven Arm, den das Fenster verbirgt, hält nichts fest: Der Controller fragt die Gates um
+eine Ebene, wenn der Tab oder der Fokus ankommt, nach denselben Media-Bedingungen, die das CSS der Gates anwendet,
+und die oberste Ebene, deren Arme alle auf dem Bildschirm sind, behält die Tastatur. Eine im kompakten Arm offen
+gelassene Schublade überlässt der Seite die Tastatur, wenn das Fenster breiter wird, und nimmt sie zurück, sobald
+ihr Arm wieder erscheint.
+
 ## 💧 Hydration (SSR)
 
 Die Runtime unterstützt den Vorgang der "Hydration", bei dem sie die Kontrolle über HTML übernimmt, das der Server schon gerendert hat (SSR). Statt zu zerstören und neu zu erzeugen, hängt die Runtime nur die nötigen Event-Listener an die bestehenden Elemente, was ein augenblickliches erstes Laden sichert.

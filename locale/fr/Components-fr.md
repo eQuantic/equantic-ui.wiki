@@ -745,7 +745,7 @@ le glisser, et un appui qui a perdu n'appuie rien.
 Portée : un pointeur à la fois. Une arène ne reste pas ouverte après le relâchement, il n'y a donc pas encore de
 double toucher. Un champ de texte, un éditeur de code et une feuille de calcul prennent l'appui tout de suite et ne
 sont pas membres. Sur le web, un détecteur dont la fabrique change de type à la même place garde son ancien
-reconnaisseur jusqu'à la [#1846](https://github.com/eQuantic/equantic-ui/issues/1846).
+reconnaisseur jusqu'à la [#1863](https://github.com/eQuantic/equantic-ui/issues/1863).
 
 L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
 glisser emporte sur le côté.

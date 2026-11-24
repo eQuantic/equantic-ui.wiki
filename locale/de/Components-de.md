@@ -747,7 +747,7 @@ Drücken, das verloren hat, drückt nichts.
 Umfang: ein Zeiger zur Zeit. Eine Arena bleibt nach dem Loslassen nicht offen, einen Doppeltipp gibt es also noch
 nicht. Ein Textfeld, ein Code-Editor und ein Tabellenblatt übernehmen das Drücken sofort und sind keine Mitglieder.
 Im Web behält ein Detektor, dessen Fabrik am selben Platz den Typ wechselt, seinen alten Erkenner bis
-[#1846](https://github.com/eQuantic/equantic-ui/issues/1846).
+[#1863](https://github.com/eQuantic/equantic-ui/issues/1863).
 
 Der Bildschirm `/gestures` des Dashboards zeigt es: Karten in einer scrollenden Liste, die ein langer Druck anhebt
 und ein Ziehen zur Seite trägt.

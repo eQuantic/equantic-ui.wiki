@@ -183,6 +183,10 @@ ein char umgewandelt oder von `decimal.ToInt32` und seinen Geschwistern gelesen 
 zur Null hin abgeschnitten und außerhalb des Bereichs des Typs mit den Worten von .NET abgelehnt
 (*Seit 0.2.0-preview.73*, als `Math` NaN schrieb und die Umwandlung über ein double lief:
 `(int)0.99999999999999999m` war 1).
+`Math.Clamp` über jede andere Zahl sowie `Clamp` und `ClampNative` jedes Zahlentyps lehnen ein Minimum über dem Maximum
+mit der `ArgumentException` von .NET ab, die Werte in der aktuellen Kultur geschrieben, und vergleichen in der Reihenfolge
+von .NET, sodass eine NaN-Grenze übergangen wird und eine negative Null ihr Vorzeichen behält (*Seit 0.2.0-preview.73*,
+als der Browser das Maximum lieferte).
 
 ### Primitive
 

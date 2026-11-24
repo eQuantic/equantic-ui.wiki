@@ -154,9 +154,16 @@ alineación se reflejan con ese único atributo.
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
 Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
-// A component that draws something with a direction of its own asks which way it reads:
-var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
 ```
+
+Un glifo que fija `MatchTextDirection` (el `IconData.matchTextDirection` de Flutter) se dibuja reflejado donde su elemento se lee de derecha a izquierda, en la web. `Icons.ChevronLeft` e `Icons.ChevronRight` lo fijan, así que un enlace de volver dibuja `ChevronLeft` y se da la vuelta, sin comprobar la dirección en el componente. Dentro de una superficie de izquierda a derecha (código, una hoja, una tabla) queda como se dibujó, y Photon lo dibuja sin reflejar. Un glifo de un paquete de iconos aún no lo fija (#1875): la app marca el suyo con `MatchTextDirection: true`.
+
+Los gestos y las teclas siguen la dirección del mismo modo, sin nada que escribir en la web. Un arrastre horizontal (un `Switch`, un `SwipeableRow`, un `Slider`, el borde de redimensionado de una columna) y una lista ordenable horizontal cuentan "hacia el final". Las flechas Izquierda y Derecha de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` y `TreeView` significan anterior y siguiente en el orden de lectura. El desplazamiento de un `ScrollView` horizontal cuenta desde el inicio. Un componente nunca elige un glifo ni un signo a partir de `context.TextDirection`: la web enlaza la dirección donde está el elemento.
 
 `Directionality` fija la dirección de un subárbol, y `context.TextDirection` la lee: el `Directionality` más
 cercano, o el de la cultura cuando no hay ninguno. El editor de código, el bloque de código, los diagramas y las

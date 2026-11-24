@@ -13,6 +13,36 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.73
+
+**What got simpler.** On the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
+- `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
+- a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
+- the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
+
+### `IconGlyph` gains `MatchTextDirection`
+
+`IconGlyph`'s positional constructor and its `Deconstruct` gain a trailing `MatchTextDirection`. A call with five arguments still compiles. A deconstruction into five variables does not, and takes a sixth:
+
+```csharp
+var (name, path, style, box, width, _) = glyph;
+```
+
+### `NavigableKeys.Move` takes the direction
+
+`NavigableKeys.Move(key, shift)` is gone. Only an app that maps keys itself calls it. Pass the direction the element reads:
+
+```csharp
+var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
+```
+
+### What answers differently
+
+- **A back link that picked `Icons.ChevronRight` from `context.TextDirection` is flipped twice.** The Localization page used to teach that choice. Draw `Icons.ChevronLeft` and let it turn.
+- **A horizontal `ScrollView`'s `Offset`, `ScrollRequest` and `OnScrolled` count from the start** under right to left on the web, where they counted from the left. Nothing changes for left to right.
+
+---
+
 ## To 0.2.0-preview.72
 
 **What got simpler.** Arithmetic answers in the browser what it answers on the server:

@@ -154,9 +154,16 @@ padding, les positions et l'alignement se reflètent avec ce seul attribut.
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
 Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
-// A component that draws something with a direction of its own asks which way it reads:
-var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
 ```
+
+Un glyphe qui définit `MatchTextDirection` (le `IconData.matchTextDirection` de Flutter) est dessiné en miroir là où son élément se lit de droite à gauche, sur le web. `Icons.ChevronLeft` et `Icons.ChevronRight` le définissent, donc un lien de retour dessine `ChevronLeft` et il se retourne, sans tester la direction dans le composant. Dans une surface de gauche à droite (code, une feuille, un tableau) il reste tel que dessiné, et Photon le dessine sans miroir. Un glyphe d'un pack d'icônes ne le définit pas encore (#1875) : l'app marque le sien avec `MatchTextDirection: true`.
+
+Les gestes et les touches suivent la direction de la même façon, sans rien à écrire sur le web. Un glissement horizontal (un `Switch`, un `SwipeableRow`, un `Slider`, le bord de redimensionnement d'une colonne) et une liste triable horizontale comptent « vers la fin ». Les flèches Gauche et Droite de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` et `TreeView` signifient précédent et suivant dans l'ordre de lecture. Le décalage d'un `ScrollView` horizontal se compte depuis le début. Un composant ne choisit jamais un glyphe ni un signe à partir de `context.TextDirection` : le web lie la direction là où l'élément se trouve.
 
 `Directionality` fixe la direction d'un sous-arbre, et `context.TextDirection` la lit : le `Directionality` le plus
 proche, ou celle de la culture quand il n'y en a aucun. L'éditeur de code, le bloc de code, les diagrammes et les

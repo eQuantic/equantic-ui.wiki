@@ -154,9 +154,16 @@ Padding, Positionen und Ausrichtung mit diesem einen Attribut.
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
 Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
-// A component that draws something with a direction of its own asks which way it reads:
-var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
 ```
+
+Ein Glyph, der `MatchTextDirection` setzt (Flutters `IconData.matchTextDirection`), wird im Web gespiegelt gezeichnet, wo sein Element von rechts nach links liest. `Icons.ChevronLeft` und `Icons.ChevronRight` setzen es, also zeichnet ein Zurück-Link `ChevronLeft` und er dreht sich, ohne dass die Komponente die Richtung prüft. Innerhalb einer Oberfläche von links nach rechts (Code, eine Tabellenkalkulation, eine Tabelle) bleibt er wie gezeichnet, und Photon zeichnet ihn ungespiegelt. Ein Glyph aus einem Icon-Paket setzt es noch nicht (#1875): die App markiert ihren eigenen mit `MatchTextDirection: true`.
+
+Gesten und Tasten folgen der Richtung auf dieselbe Weise, im Web ohne etwas zu schreiben. Eine horizontale Ziehgeste (ein `Switch`, ein `SwipeableRow`, ein `Slider`, der Größenänderungsrand einer Spalte) und eine horizontale sortierbare Liste zählen „zum Ende hin“. Die Pfeiltasten Links und Rechts von `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` und `TreeView` bedeuten vorheriges und nächstes in Leserichtung. Der Offset eines horizontalen `ScrollView` zählt vom Anfang. Eine Komponente wählt nie einen Glyph oder ein Vorzeichen aus `context.TextDirection`: das Web bindet die Richtung dort, wo das Element sitzt.
 
 `Directionality` setzt die Richtung eines Teilbaums, und `context.TextDirection` liest sie: das nächste
 `Directionality` oder die der Kultur, wenn es keines gibt. Der Code-Editor, der Codeblock, Diagramme und

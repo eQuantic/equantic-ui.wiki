@@ -13,6 +13,36 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.73
+
+**O que ficou mais simples.** Na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
+- `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
+- um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
+- as setas Esquerda e Direita de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` e `TreeView` significam anterior e próximo na ordem de leitura.
+
+### `IconGlyph` ganha `MatchTextDirection`
+
+O construtor posicional de `IconGlyph` e o seu `Deconstruct` ganham um `MatchTextDirection` no fim. Uma chamada com cinco argumentos ainda compila. Uma desconstrução em cinco variáveis não compila, e pede uma sexta:
+
+```csharp
+var (name, path, style, box, width, _) = glyph;
+```
+
+### `NavigableKeys.Move` recebe a direção
+
+`NavigableKeys.Move(key, shift)` saiu. Só um app que mapeia teclas por conta própria o chama. Passe a direção em que o elemento lê:
+
+```csharp
+var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
+```
+
+### O que responde diferente
+
+- **Um link de voltar que escolhia `Icons.ChevronRight` a partir de `context.TextDirection` vira duas vezes.** A página Localization ensinava essa escolha. Desenhe `Icons.ChevronLeft` e deixe que ele se vire.
+- **`Offset`, `ScrollRequest` e `OnScrolled` de um `ScrollView` horizontal contam a partir do início** da direita para a esquerda na web, onde contavam a partir da esquerda. Nada muda da esquerda para a direita.
+
+---
+
 ## Para 0.2.0-preview.72
 
 **O que ficou mais simples.** A aritmética no navegador responde o que responde no servidor:

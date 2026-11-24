@@ -805,8 +805,14 @@ l'app est INVISIBLE pour un lecteur d'écran. L'arbre est un artefact d'image de
 - **Pont macOS** (`PhotonAccessibility`) : la vue de contenu répond à `accessibilityChildren` avec des
   `EQAXElement` (un `NSAccessibilityElement` qui peut être pressé) : rôle et sous-rôle, étiquette,
   valeur, activé, `accessibilityFrameInParentSpace` inversé en y, l'id du nœud comme
-  `accessibilityIdentifier`, et `accessibilityPerformPress` routé par `Activate`. Les éléments sont
-  rebâtis par requête ; le lot précédent est relâché.
+  `accessibilityIdentifier`, et `accessibilityPerformPress` routé par `Activate`. Chaque nœud garde UN
+  élément tant qu'il vit, informé de ce que le nœud dit maintenant à chaque requête, et relâché seulement
+  quand le nœud quitte l'arbre : quand chaque requête bâtissait des éléments neufs, l'élément où se
+  trouvait VoiceOver mourait sous lui, et son parcours s'arrêtait à la barre de titre
+  ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)). La vue de contenu est elle-même
+  l'`AXGroup` que la fenêtre liste, le parent des éléments. Son élément focalisé est celui du nœud qui a
+  le clavier, et VoiceOver est prévenu quand le clavier bouge
+  (`NSAccessibilityFocusedUIElementChangedNotification`), une fois qu'une app d'assistance a lu l'arbre.
 - **Pont iOS** (`PhotonAccessibility`) : la `PhotonView` est un CONTENEUR d'accessibilité dont les
   éléments sont bâtis depuis l'arbre en ordre de lecture : le rôle mappé en `UIAccessibilityTrait`s,
   les cadres convertis en espace écran, l'id du nœud comme `accessibilityIdentifier`, et le double

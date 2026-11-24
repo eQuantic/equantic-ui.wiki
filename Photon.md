@@ -757,8 +757,13 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   `EQAXElement`s (an `NSAccessibilityElement` that can be pressed): role and subrole, label, value,
   enabled,
   y-flipped `accessibilityFrameInParentSpace`, the node's id as `accessibilityIdentifier`, and
-  `accessibilityPerformPress` routed through `Activate`. Elements rebuild per query; the
-  previous batch is released.
+  `accessibilityPerformPress` routed through `Activate`. Each node keeps ONE element for as long as
+  it lives, told what the node says now at every query, and released only when the node leaves the
+  tree: when each query built new ones, the element VoiceOver stood on died under it, and its walk
+  stopped at the title bar ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)). The content
+  view is itself the `AXGroup` the window lists, the elements' parent. Its focused element is the
+  element of the node with the keyboard, and VoiceOver is told when the keyboard moves
+  (`NSAccessibilityFocusedUIElementChangedNotification`), once an assistive app has read the tree.
 - **iOS bridge** (`PhotonAccessibility`): the `PhotonView` is an accessibility CONTAINER whose
   elements are built from the tree in reading order: role mapped onto `UIAccessibilityTrait`s,
   frames converted into screen space, the node's id as `accessibilityIdentifier`, and the double tap

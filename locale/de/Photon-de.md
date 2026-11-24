@@ -812,8 +812,14 @@ Klasse:
 - **macOS-Brücke** (`PhotonAccessibility`): die Inhaltsansicht antwortet auf `accessibilityChildren`
   mit `EQAXElement`s (ein `NSAccessibilityElement`, das gedrückt werden kann): Rolle und Unterrolle,
   Beschriftung, Wert, aktiviert, y-gespiegeltes `accessibilityFrameInParentSpace`, die Id des Knotens
-  als `accessibilityIdentifier`, und `accessibilityPerformPress` über `Activate` geroutet. Die Elemente
-  werden je Abfrage neu gebaut; der vorige Satz wird freigegeben.
+  als `accessibilityIdentifier`, und `accessibilityPerformPress` über `Activate` geroutet. Jeder Knoten
+  behält EIN Element, solange er lebt, bei jeder Abfrage über das informiert, was der Knoten jetzt sagt,
+  und erst freigegeben, wenn der Knoten den Baum verlässt: als jede Abfrage neue Elemente baute, starb das
+  Element, auf dem VoiceOver stand, und sein Weg endete an der Titelleiste
+  ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)). Die Inhaltsansicht ist selbst die
+  `AXGroup`, die das Fenster listet, der Elternteil der Elemente. Ihr fokussiertes Element ist das des
+  Knotens mit der Tastatur, und VoiceOver erfährt, wenn die Tastatur wandert
+  (`NSAccessibilityFocusedUIElementChangedNotification`), sobald eine Assistenz-App den Baum gelesen hat.
 - **iOS-Brücke** (`PhotonAccessibility`): die `PhotonView` ist ein Accessibility-CONTAINER, dessen
   Elemente aus dem Baum in Leserichtung gebaut werden: die Rolle auf `UIAccessibilityTrait`s abgebildet,
   die Rahmen in den Bildschirmraum umgerechnet, die Id des Knotens als `accessibilityIdentifier`, und

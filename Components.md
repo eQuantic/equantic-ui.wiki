@@ -663,6 +663,50 @@ Scope: Photon reports one pointer, as its shells deliver one, and a secondary cl
 once. A behaviour decides which listeners hear, never who takes a press: an opaque listener hides the listeners
 behind it and not a button.
 
+## RawGestureDetector: a gesture of the app's own
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+A gesture the catalog does not ship is a class the app writes in C#, deriving from `GestureRecognizer`, with
+Flutter's protocol and names. `IsPointerAllowed` says which pointers it wants. `AddAllowedPointer` starts following
+one, and may `StartDeadline`. `HandleEvent` hears each move, up and cancel, in the detector's box.
+`Resolve(GestureDisposition.Accepted)` asks for the pointer and `Rejected` lets it go, and `DidExceedDeadline`,
+`AcceptGesture` and `RejectGesture` say what happened. Each `PointerEvent` carries its `TimeMs`, so a recognizer can
+measure a velocity.
+
+A `RawGestureDetector` wraps any node and hosts recognizers through their factories:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+The recognizer outlives a rebuild: `create` runs once for the detector's place, and `initialize` hands it each
+build's callbacks. A factory of another type at the same place makes a new one, as Flutter's `canUpdate` does.
+
+Every recognizer under a pointer competes for it in one arena with the SDK's own gestures: a button's press, a drag,
+a sortable list's pick-up, a context hold, a scroll view's or a table's pan. Each keeps its own rule for when it
+moves (a press wins only at the up, a drag once it travels past its slop), and the first to ask wins. At the up with
+nothing decided the innermost wins, so a tap on a button inside a detector still presses it. A screen with no
+detector behaves as it always did.
+
+On Photon the arena is Flutter's whole: a scroll view's pan waits, so a hold that accepted keeps the list from
+moving. In the browser the scroll is the browser's: it pans by its own slop and cancels the pointer, which every
+member then loses. A recognizer takes the pointer from it only by accepting before it pans, as a hold always can,
+since the finger is still. Once a recognizer has won, the page does not scroll, select text or open its menu under
+the drag, and a press that lost presses nothing.
+
+Scope: one pointer at a time. An arena is not held open past the up, so there is no double tap yet. A text field,
+a code editor and a sheet take the press at once and are not members. On the web, a detector whose factory changes
+type at the same place keeps its old recognizer until [#1846](https://github.com/eQuantic/equantic-ui/issues/1846).
+
+The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
+
 ## TreeView: a tree the keyboard walks
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

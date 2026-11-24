@@ -703,6 +703,55 @@ Umfang: Photon meldet einen Zeiger, wie seine Shells einen liefern, und einen Se
 Loslassen auf einmal. Ein Verhalten entscheidet, welche Listener hören, nie wer einen Druck bekommt: ein opaker
 Listener verdeckt die Listener dahinter, keinen Button.
 
+## RawGestureDetector: eine eigene Geste der App
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Eine Geste, die der Katalog nicht mitbringt, ist eine Klasse, die die App in C# schreibt, abgeleitet von
+`GestureRecognizer`, mit dem Protokoll und den Namen von Flutter. `IsPointerAllowed` sagt, welche Zeiger sie will.
+`AddAllowedPointer` beginnt, einem zu folgen, und kann `StartDeadline` aufrufen. `HandleEvent` hört jede Bewegung,
+jedes Loslassen und jeden Abbruch, in der Box des Detektors. `Resolve(GestureDisposition.Accepted)` fordert den
+Zeiger an und `Rejected` gibt ihn frei, und `DidExceedDeadline`, `AcceptGesture` und `RejectGesture` sagen, was
+geschehen ist. Jedes `PointerEvent` trägt seine `TimeMs`, sodass ein Erkenner eine Geschwindigkeit messen kann.
+
+Ein `RawGestureDetector` umschließt einen beliebigen Knoten und beherbergt Erkenner über ihre Fabriken:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+Der Erkenner überdauert einen Neuaufbau: `create` läuft einmal für den Platz des Detektors, und `initialize` gibt
+ihm die Callbacks jedes Builds. Eine Fabrik eines anderen Typs am selben Platz erzeugt einen neuen, wie es Flutters
+`canUpdate` tut.
+
+Jeder Erkenner unter einem Zeiger konkurriert um ihn in einer einzigen Arena mit den eigenen Gesten des SDK: dem
+Drücken eines Buttons, einem Ziehen, dem Aufnehmen einer sortierbaren Liste, einem langen Druck für ein Menü, dem
+Bildlauf eines Bildlaufbereichs oder einer Tabelle. Jede behält ihre eigene Regel, wann sie handelt (ein Drücken
+gewinnt erst beim Loslassen, ein Ziehen, sobald es seinen Spielraum überschreitet), und wer zuerst anfordert,
+gewinnt. Beim Loslassen ohne Entscheidung gewinnt der innerste, sodass ein Tippen auf einen Button in einem Detektor
+ihn weiterhin drückt. Ein Bildschirm ohne Detektor verhält sich wie immer.
+
+Auf Photon ist die Arena die von Flutter, vollständig: der Bildlauf eines Bildlaufbereichs wartet, sodass ein langer
+Druck, der angenommen hat, die Liste stillhält. Im Browser gehört der Bildlauf dem Browser: er scrollt nach seinem
+eigenen Spielraum und bricht den Zeiger ab, den dann alle Mitglieder verlieren. Ein Erkenner nimmt ihm den Zeiger nur
+ab, indem er annimmt, bevor er scrollt, wie es ein langer Druck immer kann, da der Finger stillsteht. Sobald ein
+Erkenner gewonnen hat, scrollt die Seite nicht, wählt keinen Text aus und öffnet kein Menü unter dem Ziehen, und ein
+Drücken, das verloren hat, drückt nichts.
+
+Umfang: ein Zeiger zur Zeit. Eine Arena bleibt nach dem Loslassen nicht offen, einen Doppeltipp gibt es also noch
+nicht. Ein Textfeld, ein Code-Editor und ein Tabellenblatt übernehmen das Drücken sofort und sind keine Mitglieder.
+Im Web behält ein Detektor, dessen Fabrik am selben Platz den Typ wechselt, seinen alten Erkenner bis
+[#1846](https://github.com/eQuantic/equantic-ui/issues/1846).
+
+Der Bildschirm `/gestures` des Dashboards zeigt es: Karten in einer scrollenden Liste, die ein langer Druck anhebt
+und ein Ziehen zur Seite trägt.
+
 ## TreeView: ein Baum, den die Tastatur durchläuft
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

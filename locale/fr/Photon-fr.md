@@ -888,6 +888,7 @@ s'étend, et un dialogue un groupe ordinaire avec un nom
 | `TabBar` | `AXTabGroup` | `TabWidget` | un groupe | une bande de `Tabs` |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | un groupe | un `RadioGroup`, un `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | bouton, étendu ou replié | le champ d'un `Select`, celui d'un `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | champ de texte, étendu ou replié | un champ de texte auquel une listbox est accrochée : le champ aller à de l'éditeur de code |
 | `Dialog` | `AXGroup`, sous-rôle `AXApplicationDialog` | `Dialog` | un groupe | un `Overlay` modal ouvert, le calendrier d'un `DatePicker` |
 | `AlertDialog` | `AXGroup`, sous-rôle `AXApplicationAlertDialog` | `AlertDialog` | un groupe | un `Dialog` dont l'action est destructive |
 
@@ -900,10 +901,10 @@ s'étend, et un dialogue un groupe ordinaire avec un nom
   prennent aucun.
 - **Le combobox est le champ depuis lequel une liste s'ouvre** : le pressable auquel un panneau de
   listbox est accroché, comme sur le web, en disant si sa liste est ouverte. Le déclencheur d'un menu
-  reste un bouton. Chaque combobox que la bibliothèque bâtit est en sélection seule, donc il prend les
-  mots propres de chaque plateforme pour un déroulant, l'`AXPopUpButton` de NSPopUpButton et le
-  `Spinner` d'Android, que TalkBack appelle une « liste déroulante », plutôt que ceux du combo box
-  éditable que donne Core-AAM.
+  reste un bouton. Le champ d'un select et celui d'un sélecteur d'heure sont en sélection seule, donc ils
+  prennent les mots propres de chaque plateforme pour un déroulant, l'`AXPopUpButton` de NSPopUpButton et
+  le `Spinner` d'Android, que TalkBack appelle une « liste déroulante ». Un champ de texte auquel une
+  listbox est accrochée prend ceux du combo box éditable, plus bas.
 - **Un dialogue est une couche modale ouverte**, nommée par son étiquette ; une confirmation destructive
   est un dialogue d'alerte. AppKit lui-même décrit l'`AXGroup` du dialogue comme « group », donc le
   sous-rôle est ce qui le marque comme dialogue. La couche qu'un menu, un select ou une infobulle
@@ -912,6 +913,17 @@ s'étend, et un dialogue un groupe ordinaire avec un nom
 - **UIKit n'a de trait pour aucun des quatre conteneurs.** Il dit une barre d'onglets et une vue modale
   avec une propriété d'un CONTENEUR qui n'est pas lui-même un élément, que le pont iOS ne bâtit pas,
   donc il les entend comme un groupe portant le nom.
+
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
+
+Un champ de texte auquel une listbox est accrochée est un **combobox éditable**
+([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), et le champ aller à de l'éditeur de code en est un. Il est
+nommé par son étiquette, a son texte pour valeur et dit si sa liste est ouverte, dans les mots de Core-AAM
+pour un combo box dans lequel la personne tape : l'`AXComboBox` de NSComboBox, que VoiceOver appelle
+« combo box », et l'`EditText` d'Android. L'option sur laquelle est le clavier est annoncée depuis le champ à
+mesure qu'elle bouge, comme un lecteur web suit l'`aria-activedescendant` du champ, et de nouveau quand la
+liste s'ouvre. VoiceOver l'entend, sur macOS et sur iOS. TalkBack pas encore : Android ne lit un changement
+que depuis le nœud d'une région vivante, et le nœud du champ porte son propre texte.
 
 ## État
 

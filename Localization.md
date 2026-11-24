@@ -126,6 +126,29 @@ The pieces, mirroring the theme bridge shape for shape:
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
 
+### A page in Arabic or Hebrew reads right to left
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+
+The layout vocabulary already says start and end, never left and right: `EdgeInsets(Start, Top, End, Bottom)`,
+`Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. So the same screen reads correctly in a language that
+runs right to left, with nothing to write. The server writes `dir` beside `lang` from the request's UI culture,
+which .NET says runs right to left or not, and a culture switch in the browser sets it again without a reload. The
+web writes every start and end as logical CSS, so padding, positions and alignment mirror with that one attribute.
+
+```csharp
+// The page reads the way its culture does: nothing to write. A subtree that must read the other way:
+Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
+
+// A component that draws something with a direction of its own asks which way it reads:
+var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+```
+
+`Directionality` sets the direction of a subtree, and `context.TextDirection` reads it: the nearest
+`Directionality`, or the culture's when there is none. The code editor, the code block, diagrams and spreadsheets
+read left to right in every language, and a table keeps its columns left to right for now. Photon reads the
+direction and lays out left to right: right-to-left text on the native track comes after 1.0.
+
 ### Switching language re-renders, it never reloads
 
 *Since **0.2.0-preview.27***  <!-- eq:since 0.2.0-preview.27 symbol="ICultureController" -->

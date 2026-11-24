@@ -87,12 +87,17 @@ browser defaults it always had: a label click must still toggle its checkbox.
 
 Modal overlay layers arrive from both producers carrying `role="dialog"`, `aria-modal`,
 `tabindex="-1"` and a `data-eq-trap` marker. The client controller reconciles traps against the
-DOM at the same moment the Shortcut set commits after each reconciler pass: a layer that appeared
+DOM once the render manager has written what a reconciler pass produced, in the microtask after the write: a layer that appeared
 records the invoker and takes focus after the next frame (a layer fading out of
 `visibility:hidden` is not focusable until the style lands); Tab/Shift+Tab cycle inside, a
 `focusin` guard pulls back what escapes; a layer that stopped being marked (removed, closed
 keep-mounted, or reparented for its exit animation) restores focus to the invoker, or, when the invoker is gone, to the control now at its place among those Tab reaches beneath the layer (*Since 0.2.0-preview.72*). Discovery by
 marker instead of by path is what keeps the two producers byte-identical.
+
+A layer inside an adaptive arm the window hides holds nothing: the controller asks the gates around a layer when
+the Tab or the focus arrives, from the media conditions the gates' CSS applies, and the topmost layer whose every
+arm is on screen owns the keyboard. A drawer left open in the compact arm lets the page have the keyboard when the
+window widens, and takes it back when its arm shows again.
 
 ## 💧 Hydration (SSR)
 

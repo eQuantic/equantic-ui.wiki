@@ -89,13 +89,17 @@ alternar o checkbox dele.
 
 As camadas de overlay modal chegam dos dois produtores carregando `role="dialog"`, `aria-modal`,
 `tabindex="-1"` e um marcador `data-eq-trap`. O controller do cliente reconcilia as armadilhas contra
-o DOM no mesmo momento em que o conjunto de atalhos é comitado depois de cada passada do
-reconciliador: uma camada que apareceu registra quem a invocou e toma o foco depois do próximo frame
+o DOM depois que o render manager escreve o que uma passada do reconciliador produziu, no microtask seguinte à escrita: uma camada que apareceu registra quem a invocou e toma o foco depois do próximo frame
 (uma camada saindo de `visibility:hidden` não é focável até o estilo assentar); Tab/Shift+Tab
 circulam dentro dela, uma guarda de `focusin` puxa de volta o que escapa; uma camada que deixou de
 estar marcada (removida, fechada mantendo a montagem, ou reparentada para a animação de saída)
 devolve o foco a quem a invocou, ou, quando esse elemento já não existe, ao controle que agora está no lugar dele entre os que o Tab alcança abaixo da camada (*Desde 0.2.0-preview.72*). Descobrir por marcador em vez de por caminho é o que mantém os dois
 produtores idênticos byte a byte.
+
+Uma camada dentro de um braço adaptativo que a janela esconde não segura nada: o controller pergunta aos gates em
+volta de uma camada quando o Tab ou o foco chega, pelas mesmas condições de media que o CSS dos gates aplica, e a
+camada mais acima cujos braços estão todos na tela fica com o teclado. Uma gaveta deixada aberta no braço compacto
+deixa o teclado com a página quando a janela alarga, e o toma de volta quando o braço dela volta a aparecer.
 
 ## 💧 Hidratação (SSR)
 

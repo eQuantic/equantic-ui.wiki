@@ -128,6 +128,13 @@ report. Un arbre fini imbriqué plus profondément que cela est identique vu de 
 panneau nomme ce qu'il a observé (un composant qui construit encore des composants après 64
 dépliages) plutôt que de l'appeler un cycle.
 
+Cela vaut aussi là où un hôte construit l'arbre avant de le dessiner, comme le serveur le fait pour
+chaque page et le navigateur pour chaque rendu : un composant qui se construit lui-même, ou une boîte
+autour de lui-même, n'y coûte que son propre sous-arbre et n'est signalé qu'une fois. Une page que le
+serveur dessinait par son hôte emportait le processus du serveur, et l'onglet du navigateur se figeait,
+jusqu'à ce que le dessin apprenne à suivre les positions que l'arbre a construites, comme une fenêtre
+le faisait déjà.
+
 Le CONTRAT propre d'un composant n'est pas une panne au moment du rendu et n'a pas sa place ici :
 énoncez-le là où l'erreur est écrite (`init => field = value.Count > 3 ? throw … : value`), pour que
 l'auteur reçoive une exception à la ligne qui s'est trompée plutôt qu'un panneau rouge une fois par

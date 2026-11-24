@@ -115,7 +115,9 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
   nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*). Ele leva o calendário
   em que se contam os números de uma data, medido do próprio .NET, então th-TH escreve e lê os anos
   budistas tailandeses, fa-IR os do calendário persa e ar-SA os do Umm al-Qura como o .NET faz
-  (*Desde 0.2.0-preview.69*).
+  (*Desde 0.2.0-preview.69*). A grade do mês conta nesse calendário
+  também: `Calendar` e `DatePicker` mostram, intitulam e paginam o mês do calendário da cultura, e
+  `CultureCalendar` responde o ano, o mês e o dia de uma data nele (*Desde 0.2.0-preview.73*).
 
 ## Uma página em árabe ou hebraico lê da direita para a esquerda
 

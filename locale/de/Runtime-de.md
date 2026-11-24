@@ -88,15 +88,19 @@ es immer hatte: Ein Klick auf ein Label muss weiterhin seine Checkbox umschalten
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="commitFocusTraps" src="src/eQuantic.UI.Runtime" -->
 
 Modale Overlay-Ebenen kommen von beiden Erzeugern mit `role="dialog"`, `aria-modal`,
-`tabindex="-1"` und einem `data-eq-trap`-Marker. Der Controller des Clients gleicht die Fallen genau
-in dem Moment gegen das DOM ab, in dem sich der Shortcut-Satz nach jedem Reconciler-Durchgang
-festschreibt: Eine Ebene, die auftauchte, notiert, wer sie aufgerufen hat, und nimmt nach dem
+`tabindex="-1"` und einem `data-eq-trap`-Marker. Der Controller des Clients gleicht die Fallen gegen das DOM ab, sobald der Render-Manager geschrieben hat, was ein Reconciler-Durchgang erzeugt hat, im Microtask nach dem Schreiben: Eine Ebene, die auftauchte, notiert, wer sie aufgerufen hat, und nimmt nach dem
 nächsten Frame den Fokus (eine Ebene, die aus `visibility:hidden` einblendet, ist nicht
 fokussierbar, bis der Style landet); Tab und Umschalt+Tab kreisen darin, und eine
 `focusin`-Wache holt zurück, was entkommt; eine Ebene, die nicht mehr markiert ist (entfernt,
 montiert geschlossen, oder für ihre Ausgangsanimation umgehängt) gibt den Fokus an den Aufrufer
 zurück, oder, wenn es ihn nicht mehr gibt, an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht (*Seit 0.2.0-preview.72*). Die Entdeckung über den Marker statt über den Pfad ist, was die beiden Erzeuger
 byte-identisch hält.
+
+Eine Ebene in einem adaptiven Arm, den das Fenster verbirgt, hält nichts fest: Der Controller fragt die Gates um
+eine Ebene, wenn der Tab oder der Fokus ankommt, nach denselben Media-Bedingungen, die das CSS der Gates anwendet,
+und die oberste Ebene, deren Arme alle auf dem Bildschirm sind, behält die Tastatur. Eine im kompakten Arm offen
+gelassene Schublade überlässt der Seite die Tastatur, wenn das Fenster breiter wird, und nimmt sie zurück, sobald
+ihr Arm wieder erscheint.
 
 ## 💧 Hydration (SSR)
 

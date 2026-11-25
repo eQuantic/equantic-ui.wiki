@@ -91,6 +91,11 @@ serveur (`[ServerOnly]`) : du code client qui appelle l'un ou l'autre est refus�
 - **En parties de 8 Mo**, chacune répondue avant l'envoi de la suivante, si bien que la progression
   avance à l'intérieur d'une partie et qu'aucune requête n'approche les 30 Mo qu'un serveur accepte en
   une fois, par défaut.
+- **Trois à la fois.** Une page envoie trois fichiers à la fois, et les autres attendent leur tour, en
+  `Waiting`, dans l'ordre où ils ont été choisis. Sa première création part seule, car c'est la réponse
+  du serveur à celle-ci qui nomme le navigateur d'un visiteur. Une création refusée parce que la personne
+  a déjà autant d'uploads inachevés que `MaxUnfinished` le permet attend le temps que le serveur indique
+  (`Retry-After`) et redemande, pendant dix minutes au plus.
 - **Une partie qui échoue est renvoyée**, après une pause qui grandit (0, 1, 3, 5 et 10 secondes), depuis
   l'offset que le serveur dit détenir. Passée la dernière pause, l'upload échoue avec "The connection to
   the server was lost."
@@ -148,6 +153,43 @@ démarrage, car les fichiers statiques serviraient chaque téléversement. Le co
 `Secure` sauf en HTTP simple vers la machine elle-même ou en Development, si bien qu'une application derrière un proxy qui
 termine le TLS l'écrit correctement sans en-têtes transférés.
 
+### Plusieurs instances
+
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="interface IUploadStorage" src="src/eQuantic.UI.Server" -->
+
+Le dossier appartient à l'instance qui l'écrit. Derrière un répartiteur, chaque partie d'un upload et la
+Server Action qui le reçoit peuvent atteindre une autre instance : une app qui en exécute plusieurs donne
+donc à ses uploads un stockage que toutes atteignent, une classe à elle sur son object store, son
+conteneur de blobs, sa base de données ou un volume partagé.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads
+    .Accept(Uploads.Models)
+    .UseStorage<BucketUploadStorage>()));
+```
+
+`BucketUploadStorage` implémente `IUploadStorage` et est enregistrée comme singleton. Elle garde
+l'enregistrement de chaque upload, un `StoredUpload` (son id, son propriétaire, sa politique, le nom du
+fichier, son type, sa taille, son début et son expiration), et ses octets, au travers de sept membres :
+`CreateAsync`, `FindAsync`, `LengthAsync`, `AppendAsync`, `OpenReadAsync`, `DeleteAsync` et `ListAsync`. Le
+serveur y lit tout, à qui est un upload, jusqu'où il est arrivé, les limites et l'expiration, si bien que
+chaque instance répond de même à chaque requête d'un upload.
+
+Ce qu'un stockage doit garantir :
+
+- `AppendAsync(id, offset, content)` ajoute le contenu seulement quand `offset` est la longueur qu'il
+  garde, et sinon ne garde rien et répond 0 : deux instances peuvent chacune accepter une partie pour le
+  même offset. Un object store écrit chaque partie comme un objet à part et les lit dans l'ordre ; une
+  base de données ajoute une ligne.
+- Une partie coupée peut laisser tous, certains ou aucun de ses octets, dans l'ordre, pourvu que
+  `LengthAsync` réponde ce qui est gardé : la page le demande et envoie le reste.
+- `ListAsync` est lu à chaque création, pour compter les limites, et toutes les dix minutes, pour retirer
+  ce qui a expiré.
+
+Le serveur ne remet à un stockage que les ids qu'il donne, 32 chiffres hexadécimaux en minuscules, et
+répond à tout autre comme à un upload qui n'existe pas. Entre instances, des créations qui arrivent au même
+instant sur des instances différentes peuvent chacune prendre la dernière place qu'une limite permet.
+
 ## Dessiner le vôtre
 
 `FileUpload` est dessiné sur la [capability](Capabilities-fr) `IUploads`, qu'une page prend pour
@@ -196,8 +238,7 @@ y tourne.
 
 ## Limites
 
-- Une seule instance du serveur : les enregistrements des uploads vivent dans sa mémoire et à côté des
-  octets, donc un répartiteur qui envoie les parties d'un upload à deux instances a d'abord besoin d'un
-  stockage partagé.
+- Derrière un répartiteur, les uploads ont besoin d'un stockage que toutes les instances atteignent
+  (Plusieurs instances, plus haut) : le dossier sert une seule instance.
 - Une page d'un autre domaine a aussi besoin que la politique CORS de l'app expose les en-têtes tus, ce
   que le SDK ne configure pas.

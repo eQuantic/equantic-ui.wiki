@@ -812,8 +812,14 @@ Klasse:
 - **macOS-Brücke** (`PhotonAccessibility`): die Inhaltsansicht antwortet auf `accessibilityChildren`
   mit `EQAXElement`s (ein `NSAccessibilityElement`, das gedrückt werden kann): Rolle und Unterrolle,
   Beschriftung, Wert, aktiviert, y-gespiegeltes `accessibilityFrameInParentSpace`, die Id des Knotens
-  als `accessibilityIdentifier`, und `accessibilityPerformPress` über `Activate` geroutet. Die Elemente
-  werden je Abfrage neu gebaut; der vorige Satz wird freigegeben.
+  als `accessibilityIdentifier`, und `accessibilityPerformPress` über `Activate` geroutet. Jeder Knoten
+  behält EIN Element, solange er lebt, bei jeder Abfrage über das informiert, was der Knoten jetzt sagt,
+  und erst freigegeben, wenn der Knoten den Baum verlässt: als jede Abfrage neue Elemente baute, starb das
+  Element, auf dem VoiceOver stand, und sein Weg endete an der Titelleiste
+  ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)). Die Inhaltsansicht ist selbst die
+  `AXGroup`, die das Fenster listet, der Elternteil der Elemente. Ihr fokussiertes Element ist das des
+  Knotens mit der Tastatur, und VoiceOver erfährt, wenn die Tastatur wandert
+  (`NSAccessibilityFocusedUIElementChangedNotification`), sobald eine Assistenz-App den Baum gelesen hat.
 - **iOS-Brücke** (`PhotonAccessibility`): die `PhotonView` ist ein Accessibility-CONTAINER, dessen
   Elemente aus dem Baum in Leserichtung gebaut werden: die Rolle auf `UIAccessibilityTrait`s abgebildet,
   die Rahmen in den Bildschirmraum umgerechnet, die Id des Knotens als `accessibilityIdentifier`, und
@@ -897,6 +903,7 @@ sich ausklappt, und ein Dialog eine schlichte Gruppe mit einem Namen
 | `TabBar` | `AXTabGroup` | `TabWidget` | eine Gruppe | ein `Tabs`-Streifen |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | eine Gruppe | ein `RadioGroup`, ein `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | Button, ausgeklappt oder eingeklappt | das Feld eines `Select`, das eines `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | Textfeld, ausgeklappt oder eingeklappt | ein Textfeld, an dem eine Listbox hängt: das Gehe-zu-Feld des Code-Editors |
 | `Dialog` | `AXGroup`, Unterrolle `AXApplicationDialog` | `Dialog` | eine Gruppe | ein offenes modales `Overlay`, der Kalender eines `DatePicker` |
 | `AlertDialog` | `AXGroup`, Unterrolle `AXApplicationAlertDialog` | `AlertDialog` | eine Gruppe | ein `Dialog`, dessen Aktion zerstörend ist |
 
@@ -909,9 +916,10 @@ sich ausklappt, und ein Dialog eine schlichte Gruppe mit einem Namen
   Radiogruppen keine nehmen.
 - **Die Combobox ist das Feld, aus dem eine Liste öffnet**: das Drückbare, an dem ein Listbox-Panel
   hängt, wie im Web, und das sagt, ob seine Liste offen ist. Der Auslöser eines Menüs bleibt ein Button.
-  Jede Combobox, die die Bibliothek baut, ist nur zur Auswahl, also nimmt sie die eigenen Worte jeder
-  Plattform für eine Aufklappliste, NSPopUpButtons `AXPopUpButton` und Androids `Spinner`, den TalkBack
-  eine „Dropdown-Liste“ nennt, statt die der editierbaren Combobox, die Core-AAM gibt.
+  Das Feld eines Selects und das eines Zeitauswählers sind nur zur Auswahl, also nehmen sie die eigenen
+  Worte jeder Plattform für eine Aufklappliste, NSPopUpButtons `AXPopUpButton` und Androids `Spinner`, den
+  TalkBack eine „Dropdown-Liste“ nennt. Ein Textfeld, an dem eine Listbox hängt, nimmt die der
+  editierbaren Combobox, weiter unten.
 - **Ein Dialog ist eine offene modale Schicht**, nach seiner Beschriftung benannt; eine zerstörende
   Bestätigung ist ein Warndialog. AppKit selbst beschreibt die `AXGroup` des Dialogs als „group“, also
   ist die Unterrolle das, was ihn als Dialog markiert. Die Schicht, die ein offenes Menü, ein Select
@@ -920,6 +928,17 @@ sich ausklappt, und ein Dialog eine schlichte Gruppe mit einem Namen
 - **UIKit hat für keinen der vier Container ein Merkmal.** Es sagt eine Tab-Leiste und eine modale
   Ansicht mit einer Eigenschaft eines CONTAINERS, der selbst kein Element ist, den die iOS-Brücke nicht
   baut, also hört es sie als Gruppe, die den Namen trägt.
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
+
+Ein Textfeld, an dem eine Listbox hängt, ist eine **editierbare Combobox**
+([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), und das Gehe-zu-Feld des Code-Editors ist eine. Es ist nach
+seiner Beschriftung benannt, hat seinen Text als Wert und sagt, ob seine Liste offen ist, in den Worten von
+Core-AAM für eine Combobox, in die eine Person tippt: NSComboBoxs `AXComboBox`, die VoiceOver „Combobox“
+nennt, und Androids `EditText`. Die Option, auf der die Tastatur steht, wird vom Feld aus angesagt, während
+sie wandert, wie ein Web-Leser dem `aria-activedescendant` des Feldes folgt, und erneut, wenn die Liste
+öffnet. VoiceOver hört sie, auf macOS und auf iOS. TalkBack noch nicht: Android liest eine Änderung nur vom
+Knoten einer Live-Region, und der Knoten des Feldes trägt seinen eigenen Text.
 
 ## Stand
 

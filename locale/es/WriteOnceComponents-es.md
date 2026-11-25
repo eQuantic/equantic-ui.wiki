@@ -126,6 +126,12 @@ Un árbol finito anidado más profundo que eso se ve idéntico desde dentro, as�
 que observó (un componente que sigue construyendo componentes después de 64 expansiones) en lugar de
 llamarlo un ciclo.
 
+Vale también donde un host construye el árbol antes de dibujarlo, como el servidor hace con cada página
+y el navegador con cada render: un componente que se construye a sí mismo, o una caja alrededor de sí,
+cuesta allí también solo su propio subárbol y se informa una vez. Una página que el servidor dibujaba
+por su host se llevaba consigo el proceso del servidor, y la pestaña del navegador se congelaba, hasta
+que el dibujo aprendió a seguir las posiciones que el árbol construyó, como ya hacía una ventana.
+
 El CONTRATO propio de un componente no es un fallo de tiempo de render y no pertenece aquí:
 decláralo donde se escribe el error (`init => field = value.Count > 3 ? throw … : value`), para que
 quien lo escribe reciba una excepción en la línea que se equivocó y no un panel rojo una vez por

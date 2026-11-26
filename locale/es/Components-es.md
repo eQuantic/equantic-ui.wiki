@@ -584,6 +584,41 @@ Donde un `Stepper` avanza un recuento pequeño con dos botones, este recibe el n
 250 g es una palabra aquí y cincuenta pulsaciones allí. No lee separador de miles, porque .NET lo lee
 dondequiera que esté, y el `2,5` del inglés sería veinticinco.
 
+## Un estilo propio, y builders para lo que se repite
+
+*Los campos y selectores del catálogo reciben el registro de tema de su familia como `style`, como las listas.*
+
+Cada componente de abajo recibe el parámetro de constructor `style:`, reflejado por la fábrica `UI`. Es el
+registro de slot de la familia, puesto sobre el slot del tema con el `Merge` del registro: un miembro que la
+instancia define gana, y uno que deja nulo sigue siendo el del tema.
+
+| Registro de la familia | Componentes |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Nombre", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **Un calendario junto al campo.** `DatePicker` y `DateTimePicker` reciben también `calendarStyle:`, un
+  `CalendarTheme` para el panel del calendario que abren. Su `style` es el del campo.
+- **Entregado.** `FormInput` entrega su `style` al `TextInput` que dibuja. `DateTimePicker` entrega `style` a los
+  campos de fecha y de hora y `calendarStyle` al calendario del campo de fecha. `CultureSwitcher` compone un
+  `SegmentedControl` o un menú y entrega su `style` a sus segmentos.
+- **Opciones y segmentos propios.** `Select` recibe `optionBuilder` y `SegmentedControl` recibe `segmentBuilder`,
+  cada uno un `Func<int, VisualNode>`. En un `Select` el índice es el índice plano a través de los grupos. Lo que
+  el builder devuelve se dibuja dentro del chrome de la propia parte, y el texto de la opción o del segmento sigue
+  siendo su nombre accesible.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView: la lista con reciclado
 
 Una lista que solo CONSTRUYE las filas que puedes ver: dale un recuento, una extensión fija por

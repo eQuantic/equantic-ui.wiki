@@ -592,6 +592,41 @@ Là où un `Stepper` fait avancer un petit compte avec deux boutons, celui-ci re
 entier : 250 g est un mot ici et cinquante appuis là-bas. Il ne lit aucun séparateur de milliers, car
 .NET en lit un où qu'il soit, et le `2,5` de l'anglais ferait vingt-cinq.
 
+## Un style à soi, et des builders pour ce qui se répète
+
+*Les champs et sélecteurs du catalogue reçoivent l'enregistrement de thème de leur famille comme `style`, comme les listes.*
+
+Chaque composant ci-dessous reçoit le paramètre de constructeur `style:`, reflété par la fabrique `UI`. C'est
+l'enregistrement de slot de la famille, posé sur le slot du thème avec le `Merge` de l'enregistrement : un membre
+que l'instance définit l'emporte, et un membre qu'elle laisse nul reste celui du thème.
+
+| Enregistrement de la famille | Composants |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Nom", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **Un calendrier à côté du champ.** `DatePicker` et `DateTimePicker` reçoivent aussi `calendarStyle:`, un
+  `CalendarTheme` pour le panneau du calendrier qu'ils ouvrent. Leur `style` est celui du champ.
+- **Transmis.** `FormInput` transmet son `style` au `TextInput` qu'il dessine. `DateTimePicker` transmet `style`
+  aux champs de date et d'heure et `calendarStyle` au calendrier du champ de date. `CultureSwitcher` compose un
+  `SegmentedControl` ou un menu et transmet son `style` à ses segments.
+- **Options et segments à soi.** `Select` reçoit `optionBuilder` et `SegmentedControl` reçoit `segmentBuilder`,
+  chacun un `Func<int, VisualNode>`. Dans un `Select`, l'indice est l'indice à plat à travers les groupes. Ce que
+  le builder répond est dessiné dans le chrome de la partie elle-même, et le texte de l'option ou du segment reste
+  son nom accessible.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView : la liste à recyclage
 
 Une liste qui ne CONSTRUIT que les rangées que vous pouvez voir : donnez-lui un compte, une étendue

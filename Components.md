@@ -561,6 +561,41 @@ Where a `Stepper` steps a small count with two buttons, this takes a number type
 one word here and fifty presses there. It reads no group separator, since .NET reads one wherever
 it stands, and English's `2,5` would otherwise be twenty-five.
 
+## A style of your own, and builders for what repeats
+
+*The inputs and pickers of the catalog take their family's theme record as a `style`, as the lists do.*
+
+Each component below takes a `style:` constructor parameter, mirrored by the `UI` factory. It is the family's
+slot record, laid over the theme's slot with the record's `Merge`: a member the instance sets wins, and a member
+it leaves null stays the theme's.
+
+| Family's record | Components |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Name", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **A calendar beside its field.** `DatePicker` and `DateTimePicker` also take `calendarStyle:`, a
+  `CalendarTheme` for the calendar panel they open. Their `style` is the field's.
+- **Handed on.** `FormInput` hands its `style` to the `TextInput` it draws. `DateTimePicker` hands `style` to its
+  date and time fields and `calendarStyle` to the date field's calendar. `CultureSwitcher` composes a
+  `SegmentedControl` or a menu and hands its `style` to its segments.
+- **Options and segments of your own.** `Select` takes `optionBuilder` and `SegmentedControl` takes
+  `segmentBuilder`, each a `Func<int, VisualNode>`. For a `Select` the index is the flat index across its groups.
+  What the builder answers is drawn inside the part's own chrome, and the option's or the segment's text stays
+  its accessible name.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView: the recycling list
 
 A list that only BUILDS the rows you can see: give it a count, a fixed per-item extent and a

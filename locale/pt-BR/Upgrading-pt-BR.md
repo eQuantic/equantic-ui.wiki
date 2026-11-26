@@ -15,10 +15,28 @@ se valeu a pena atualizar.
 
 ## Para 0.2.0-preview.73
 
-**O que ficou mais simples.** Na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
+**O que ficou mais simples.** Um texto e um ícone dentro de uma caixa tomam o visual que a caixa declara, então um componente pode receber o conteúdo como nó e uma `string` passada ainda se desenha como o texto dele se desenhava.
+
+Na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
 - `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
 - um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
 - as setas Esquerda e Direita de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` e `TreeView` significam anterior e próximo na ordem de leitura.
+
+### `Text` e `Icon` nomeiam o visual de forma opcional, e uma `string` é um nó
+
+```csharp
+text.Under(content)        // o visual em vigor, um membro só do servidor; era text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // era icon.Size
+EffectiveTypeStyle.Resolve(...)   // recebe o visual em vigor
+```
+
+`Text.Role` agora é `TypeRole?`, `Text.MaxLines` é `int?`, `Text.Align` é `TextAlignment?` e `Icon.Size` é `float?`:
+nulo significa que o nó não nomeia nada e toma o `BoxStyle.Content` da caixa mais próxima, senão `BodyL`, sem
+limite, início e 24. A assinatura antiga do construtor de `Text` foi substituída. Quem lê a árvore (um realizer, um
+teste) e lia a propriedade agora lê `text.Under(content)` ou `icon.SizeUnder(content)`, e `EffectiveTypeStyle.Resolve`
+recebe o visual em vigor. O alvo Email recusa um limite de linhas que uma caixa declara, como recusa o que um texto
+declara. Nada a mudar no código-fonte de uma árvore que só monta nós: ela se desenha como antes
+([O visual que o conteúdo herda](Styling-pt-BR#o-visual-que-o-conteúdo-herda)).
 
 ### `IconGlyph` ganha `MatchTextDirection`
 
@@ -40,8 +58,6 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 
 - **Um link de voltar que escolhia `Icons.ChevronRight` a partir de `context.TextDirection` vira duas vezes.** A página Localization ensinava essa escolha. Desenhe `Icons.ChevronLeft` e deixe que ele se vire.
 - **`Offset`, `ScrollRequest` e `OnScrolled` de um `ScrollView` horizontal contam a partir do início** da direita para a esquerda na web, onde contavam a partir da esquerda. Nada muda da esquerda para a direita.
-
----
 
 ## Para 0.2.0-preview.72
 

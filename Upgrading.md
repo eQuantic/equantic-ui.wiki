@@ -15,10 +15,28 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.73
 
-**What got simpler.** On the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
+**What got simpler.** A text and an icon inside a box take the look the box states, so a component can take its content as a node and a `string` you pass still draws as its own text did.
+
+On the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
 - `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
 - a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
 - the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
+
+### `Text` and `Icon` name their look optionally, and a `string` is a node
+
+```csharp
+text.Under(content)        // the look in effect, a server-only member; was text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // was icon.Size
+EffectiveTypeStyle.Resolve(...)   // takes the look in effect
+```
+
+`Text.Role` is now `TypeRole?`, `Text.MaxLines` is `int?`, `Text.Align` is `TextAlignment?` and `Icon.Size` is
+`float?`: null means the node names none and takes the nearest box's `BoxStyle.Content`, else `BodyL`, no limit,
+start and 24. The `Text` constructor's old signature is replaced. A reader of the tree (a realizer, a test) that read
+the property now reads `text.Under(content)` or `icon.SizeUnder(content)`, and `EffectiveTypeStyle.Resolve` takes
+the look in effect. The Email target refuses a line limit a box states, as it refuses one a text states. Nothing
+to change in source for a tree that only builds nodes: it draws as before ([A look the content
+inherits](Styling#the-look-the-content-inherits)).
 
 ### `IconGlyph` gains `MatchTextDirection`
 
@@ -40,8 +58,6 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 
 - **A back link that picked `Icons.ChevronRight` from `context.TextDirection` is flipped twice.** The Localization page used to teach that choice. Draw `Icons.ChevronLeft` and let it turn.
 - **A horizontal `ScrollView`'s `Offset`, `ScrollRequest` and `OnScrolled` count from the start** under right to left on the web, where they counted from the left. Nothing changes for left to right.
-
----
 
 ## To 0.2.0-preview.72
 

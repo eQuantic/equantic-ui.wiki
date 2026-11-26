@@ -228,6 +228,33 @@ schreibt ein Text ohne Farbe keine und erbt sie, wie es ein Icon schon tat.
 Streifen außerhalb des Buttons beginnen, den er beim Hover überquert. Es addiert sich zur Verschiebung in
 Einheiten.
 
+### Das Aussehen, das der Inhalt erbt
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` ist ein `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): was ein `Text` und ein `Icon`
+in einer Box annehmen, wenn sie nichts Eigenes nennen, neben `Foreground`, Flutters `DefaultTextStyle` und `IconTheme`.
+Zwei `ContentStyle`-Werte werden Member für Member zusammengeführt (`ContentStyle.Merge(under, over)`), eine Box, die
+nur `MaxLines` angibt, behält also das `Role` der Box darum herum.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+Es entscheidet die nächste Box, die einen Member angibt, und ohne eine ist ein Text `BodyL`, ohne Zeilenlimit, am
+Anfang ausgerichtet, und ein Icon ist 24 dp groß, ein bestehender Baum wird also wie bisher gezeichnet. Ein Text, der
+sein eigenes `Role` nennt, behält den Typ dieser Rolle ganz. Deshalb sind `Text.Role`, `Text.MaxLines`, `Text.Align`
+und `Icon.Size` optional.
+
+Ein `string` wird implizit zu einem Knoten, einem `Text`, der nichts nennt, daher funktioniert `Column(children: ["Title"])`
+und eine Komponente, die ihren Inhalt als Knoten nimmt, liest weiterhin `Button("Save")` mit dem Aussehen der Box, in der sie steht.
+
 ### Ein Header, unter dem der Inhalt scrollt
 
 *Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->

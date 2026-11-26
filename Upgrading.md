@@ -13,6 +13,26 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.73
+
+**What got simpler.** A text and an icon inside a box take the look the box states, so a component can take its content as a node and a `string` you pass still draws as its own text did.
+
+### `Text` and `Icon` name their look optionally, and a `string` is a node
+
+```csharp
+text.Under(content)        // the look in effect, a server-only member; was text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // was icon.Size
+EffectiveTypeStyle.Resolve(...)   // takes the look in effect
+```
+
+`Text.Role` is now `TypeRole?`, `Text.MaxLines` is `int?`, `Text.Align` is `TextAlignment?` and `Icon.Size` is
+`float?`: null means the node names none and takes the nearest box's `BoxStyle.Content`, else `BodyL`, no limit,
+start and 24. The `Text` constructor's old signature is replaced. A reader of the tree (a realizer, a test) that read
+the property now reads `text.Under(content)` or `icon.SizeUnder(content)`, and `EffectiveTypeStyle.Resolve` takes
+the look in effect. The Email target refuses a line limit a box states, as it refuses one a text states. Nothing
+to change in source for a tree that only builds nodes: it draws as before ([A look the content
+inherits](Styling#the-look-the-content-inherits)).
+
 ## To 0.2.0-preview.72
 
 **What got simpler.** Arithmetic answers in the browser what it answers on the server:

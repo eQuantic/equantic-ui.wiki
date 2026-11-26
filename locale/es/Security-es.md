@@ -18,6 +18,25 @@ public async Task<bool> DeleteUser(Guid userId) {
 }
 ```
 
+### Cuánto espera el navegador
+
+El navegador espera 30 segundos por una action y luego abandona la llamada: el `await` de la página
+lanza "Server action timed out", aunque el servidor sigue y termina el trabajo. Una action lenta pero
+acotada indica su propia espera, en segundos (*desde 0.2.0-preview.73*):
+
+```csharp
+[ServerAction(TimeoutSeconds = 120)]
+public async Task<Report> BuildReport(int year) {
+    // Un informe que tarda uno o dos minutos
+}
+```
+
+El build lee el valor como una constante (`2 * 60` y una `const` incluidas) y la llamada se lo entrega al
+navegador. 0, o ningún valor, mantiene los 30 segundos, y un valor por debajo de 0 o por encima de 600
+hace fallar el build con [`EQ2017`](Diagnostics-es). Nada en el servidor limita una action, pero un proxy
+inverso delante de la app puede cortar la petición antes (muchos la cortan a los 60 o 100 segundos). Un
+trabajo sin límite debe volver enseguida y enviar su resultado después, por un [`ServerTopic<T>`](ServerEvents-es).
+
 ## 🔒 Una página que exige autorización
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="WithPageAuthorization" src="src/eQuantic.UI.Server" -->

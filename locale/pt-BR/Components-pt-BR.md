@@ -674,6 +674,51 @@ Escopo: o Photon reporta um ponteiro, como os shells entregam um, e um clique se
 de uma vez. Um comportamento decide quais listeners ouvem, nunca quem fica com uma pressão: um listener opaco
 esconde os listeners atrás dele, não um botão.
 
+## RawGestureDetector: um gesto do próprio app
+
+*Desde a **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Um gesto que o catálogo não traz é uma classe que o app escreve em C#, derivada de `GestureRecognizer`, com o
+protocolo e os nomes do Flutter. `IsPointerAllowed` diz quais ponteiros ela quer. `AddAllowedPointer` começa a
+seguir um, e pode chamar `StartDeadline`. `HandleEvent` ouve cada movimento, soltura e cancelamento, na caixa do
+detector. `Resolve(GestureDisposition.Accepted)` pede o ponteiro e `Rejected` o larga, e `DidExceedDeadline`,
+`AcceptGesture` e `RejectGesture` dizem o que aconteceu. Cada `PointerEvent` traz o seu `TimeMs`, então um
+reconhecedor pode medir uma velocidade.
+
+Um `RawGestureDetector` envolve qualquer nó e hospeda reconhecedores pelas suas fábricas:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+O reconhecedor sobrevive a uma reconstrução: `create` roda uma vez para o lugar do detector, e `initialize` entrega
+a ele os callbacks de cada build. Uma fábrica de outro tipo no mesmo lugar cria um novo, como faz o `canUpdate` do
+Flutter.
+
+Todo reconhecedor sob um ponteiro disputa esse ponteiro numa arena só com os gestos do próprio SDK: a pressão de um
+botão, um arraste, a pegada de uma lista ordenável, um toque longo de menu, a rolagem de uma área de rolagem ou de
+uma tabela. Cada um mantém a sua regra de quando age (uma pressão só vence ao soltar, um arraste depois de passar da
+sua folga), e o primeiro a pedir vence. Ao soltar sem nada decidido vence o mais interno, então um toque num botão
+dentro de um detector ainda o pressiona. Uma tela sem detector se comporta como sempre se comportou.
+
+No Photon a arena é a do Flutter inteira: a rolagem de uma área de rolagem espera, então um toque longo que aceitou
+impede a lista de se mover. No navegador a rolagem é do navegador: ele rola pela sua própria folga e cancela o
+ponteiro, que todos os membros então perdem. Um reconhecedor só tira o ponteiro dela aceitando antes que ela role,
+como um toque longo sempre consegue, já que o dedo está parado. Depois que um reconhecedor venceu, a página não rola,
+não seleciona texto nem abre o seu menu sob o arraste, e uma pressão que perdeu não pressiona nada.
+
+Escopo: um ponteiro de cada vez. Uma arena não fica aberta depois da soltura, então ainda não há toque duplo. Um
+campo de texto, um editor de código e uma planilha ficam com a pressão na hora e não são membros.
+
+A tela `/gestures` do dashboard mostra isso: cartões numa lista com rolagem, que um toque longo levanta e um arraste
+leva para o lado.
+
 ## TreeView: uma árvore que o teclado percorre
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

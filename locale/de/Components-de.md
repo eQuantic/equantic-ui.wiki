@@ -686,7 +686,7 @@ setzt, gewinnt, und eines, das sie null lässt, bleibt das des Themes.
 
 | Record der Familie | Komponenten |
 |---|---|
-| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `InputTheme` | `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
 | `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
 | `CalendarTheme` | `Calendar` |
 
@@ -697,7 +697,8 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 
 - **Ein Kalender neben dem Feld.** `DatePicker` und `DateTimePicker` nehmen außerdem `calendarStyle:`, ein
   `CalendarTheme` für das Kalenderpanel, das sie öffnen. Ihr `style` ist der des Feldes.
-- **Weitergereicht.** `FormInput` reicht seinen `style` an das `TextInput` weiter, das es zeichnet.
+- **Weitergereicht.** `FormInput`, `NumberInput` und `MoneyInput` reichen ihren `style` an das `TextInput` weiter,
+  das sie zeichnen.
   `DateTimePicker` reicht `style` an seine Datums- und Zeitfelder weiter und `calendarStyle` an den Kalender des
   Datumsfelds. `CultureSwitcher` setzt ein `SegmentedControl` oder ein Menü zusammen und reicht seinen `style` an
   seine Segmente weiter.

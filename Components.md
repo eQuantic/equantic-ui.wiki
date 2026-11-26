@@ -649,7 +649,7 @@ it leaves null stays the theme's.
 
 | Family's record | Components |
 |---|---|
-| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `InputTheme` | `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
 | `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
 | `CalendarTheme` | `Calendar` |
 
@@ -660,8 +660,8 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 
 - **A calendar beside its field.** `DatePicker` and `DateTimePicker` also take `calendarStyle:`, a
   `CalendarTheme` for the calendar panel they open. Their `style` is the field's.
-- **Handed on.** `FormInput` hands its `style` to the `TextInput` it draws. `DateTimePicker` hands `style` to its
-  date and time fields and `calendarStyle` to the date field's calendar. `CultureSwitcher` composes a
+- **Handed on.** `FormInput`, `NumberInput` and `MoneyInput` hand their `style` to the `TextInput` they draw.
+  `DateTimePicker` hands `style` to its date and time fields and `calendarStyle` to the date field's calendar. `CultureSwitcher` composes a
   `SegmentedControl` or a menu and hands its `style` to its segments.
 - **Options and segments of your own.** `Select` takes `optionBuilder` and `SegmentedControl` takes
   `segmentBuilder`, each a `Func<int, VisualNode>`. For a `Select` the index is the flat index across its groups.

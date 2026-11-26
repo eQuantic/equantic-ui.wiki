@@ -15,7 +15,12 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.73
 
-**What got simpler.** A text and an icon inside a box take the look the box states, so a component can take its content as a node and a `string` you pass still draws as its own text did.
+**What got simpler.**
+- **Content and layout:** a text and an icon inside a box take the look the box states, so a component can take its content as a node and a `string` you pass still draws as its own text did. A `LayoutBuilder` builds its child against the room its parent gives it, and `ConstrainedBox` holds constraints of your own.
+- **Text direction:** an app in a right-to-left culture reads right to left on the web, and the page writes its `dir` beside its `lang`.
+- **Gestures:** a gesture of your own is a `GestureRecognizer` hosted by a `RawGestureDetector`, and it competes for the pointer with the SDK's in one arena.
+- **Inputs and pickers:** twelve of them take a `style:` of their own, and `Select` and `SegmentedControl` take a builder for what they repeat.
+- **Uploads and Server Actions:** a `FileUpload` sends many files at once, and an app on several instances keeps its uploads where `UseStorage<T>()` says. A Server Action states how long the browser waits for it (`[ServerAction(TimeoutSeconds = 120)]`).
 
 ### `Text` and `Icon` name their look optionally, and a `string` is a node
 
@@ -32,6 +37,62 @@ the property now reads `text.Under(content)` or `icon.SizeUnder(content)`, and `
 the look in effect. The Email target refuses a line limit a box states, as it refuses one a text states. Nothing
 to change in source for a tree that only builds nodes: it draws as before ([A look the content
 inherits](Styling#the-look-the-content-inherits)).
+
+### The inputs' and pickers' factories take `style` before `labelHidden`
+
+```csharp
+UI.TextInput(value, onChanged, "Name", labelHidden: true)   // a positional labelHidden is now named
+UI.SegmentedControl(segments, index, onChanged, stretch: false)
+```
+
+Every input and picker widened with `style:` (an `InputTheme`, a `SegmentedTheme` or a `CalendarTheme`), and
+`DatePicker` and `DateTimePicker` with `calendarStyle:`. In the factories of `TextInput`, `DatePicker` and
+`DateTimePicker` the new parameters stand before `labelHidden`, and in `SegmentedControl`'s `style` and
+`segmentBuilder` stand before `stretch`, so a call that passed one of those by position no longer compiles
+(CS1503): name it. A call that names its arguments, or stops before them, changes nothing.
+
+### `IconGlyph` carries its fill rule
+
+```csharp
+var (name, path, style, viewBox, strokeWidth, _) = glyph;   // was five outputs
+```
+
+`IconGlyph` gains a sixth member, `EvenOdd`, which Photon now fills by as the web does. Its constructor takes it
+as an optional last argument, so a glyph you build changes nothing. A deconstruction into five variables takes a
+sixth.
+
+### `PointerEvent` carries its time
+
+```csharp
+new PointerEvent(phase, position, kind, buttons, modifiers, pointer, scrollDelta, timeMs)
+```
+
+Each pointer event now says when it happened, `TimeMs`, which a gesture recognizer counts its deadlines from.
+Only code that builds a `PointerEvent` itself, a test usually, passes the time.
+
+### A type test against a type parameter is a build error (EQ2016)
+
+`x is T`, `x as T`, a type pattern `T t` and a `catch (T e)` were answered as `x != null` in the browser, true for
+any value. The build now refuses them, as it refuses a static generic class reached through a type argument known
+only at run time (EQ2018). Pass the test in (a `Func<object, bool>`, or the `Type` to compare), or test for a
+class the value is ([Diagnostics](Diagnostics)).
+
+### What answers differently
+
+- **A right-to-left culture mirrors on the web.** In Arabic, Hebrew or Persian the page is `dir="rtl"`, and
+  padding, positions, alignment and a shift toward the end mirror. A screen that set a culture like those and was
+  laid out left to right now reads right to left. Photon reads the direction and still lays out left to right.
+- **`Math.Clamp` refuses a minimum above its maximum** for every number, with .NET's `ArgumentException`, where
+  the browser answered the maximum.
+- **A decimal cast to an integer keeps its digits**, and is checked against the type's range in .NET's words.
+  `Math.Abs`, `Max`, `Min`, `Sign` and `Clamp` over a decimal answer, where they were NaN.
+- **A date is read as .NET reads it.** An ISO date that does not exist, as in `2024-02-30T10:00`, is refused
+  with a `FormatException`, and an ISO form after a designator, a clock or a zone is read.
+- **A static generic class keeps its statics per closed type**, as C# does, where every closed type shared one set.
+- **A `FileUpload` sends three files at a time** and waits out the server's `429` with `Retry-After`, where it
+  started every file at once and lost those past the server's limit.
+- **`TokenCss.Padding` answers `string?`.** It is null for no padding, and for a padding whose start and end
+  differ, which `PaddingInline` and `PaddingBlock` write instead, so it mirrors under `rtl`.
 
 ## To 0.2.0-preview.72
 

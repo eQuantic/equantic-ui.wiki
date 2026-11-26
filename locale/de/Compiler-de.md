@@ -534,6 +534,15 @@ ein Fehlschlag wird behalten, und jeder Gebrauch des Typs wirft dann eine
 TypeInitializationException, deren innere Ausnahme die ursprüngliche ist, wie .NET es tut. *Seit
 0.2.0-preview.61*.
 
+Eine statische generische Klasse hält einen Satz Statics pro geschlossenem Typ, wie C#: `Cache<int>` und
+`Cache<string>` haben ihre eigenen Felder, und jeder führt seine Initialisierer und seinen statischen
+Konstruktor beim eigenen ersten Gebrauch aus. Der Zwilling ist eine einzige Klasse für jedes Typargument,
+also ist jeder geschlossene Typ ein Objekt, das beim ersten Gebrauch aus der Klasse angelegt wird
+(`$eq.statics(Cache, 'int')`), und die statischen Mitglieder der Klasse, darauf erreicht, lesen ihre
+Statics über `this`. Der Zwilling deklariert keine Typparameter, die TypeScript einem statischen Mitglied zu
+lesen verbietet, und nennt sie `any`. Ein Typargument, das erst zur Laufzeit bekannt ist (`Cache<U>` in
+generischem Code), nennt keinen geschlossenen Typ und wird abgelehnt (EQ2018). *Seit 0.2.0-preview.73*.
+
 ### Was eine Typ-ANNOTATION benennen darf
 
 Das ausgegebene `.ts` wird typgeprüft (das ist die zweite der beiden Schichten), also darf eine

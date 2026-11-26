@@ -691,6 +691,53 @@ Alcance: Photon informa de un puntero, como sus shells entregan uno, y de un cli
 subida a la vez. Un comportamiento decide qué listeners oyen, nunca quién se queda con una pulsación: un listener
 opaco oculta los listeners de detrás, no un botón.
 
+## RawGestureDetector: un gesto propio de la app
+
+*Desde la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Un gesto que el catálogo no trae es una clase que la app escribe en C#, derivada de `GestureRecognizer`, con el
+protocolo y los nombres de Flutter. `IsPointerAllowed` dice qué punteros quiere. `AddAllowedPointer` empieza a
+seguir uno, y puede llamar a `StartDeadline`. `HandleEvent` oye cada movimiento, cada levantamiento y cada
+cancelación, en la caja del detector. `Resolve(GestureDisposition.Accepted)` pide el puntero y `Rejected` lo suelta,
+y `DidExceedDeadline`, `AcceptGesture` y `RejectGesture` dicen lo que pasó. Cada `PointerEvent` lleva su `TimeMs`,
+así que un reconocedor puede medir una velocidad.
+
+Un `RawGestureDetector` envuelve cualquier nodo y aloja reconocedores a través de sus fábricas:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+El reconocedor sobrevive a una reconstrucción: `create` se ejecuta una vez para el lugar del detector, e
+`initialize` le entrega los callbacks de cada build. Una fábrica de otro tipo en el mismo lugar crea uno nuevo, como
+hace el `canUpdate` de Flutter.
+
+Todo reconocedor bajo un puntero compite por él en una sola arena con los gestos propios del SDK: la pulsación de un
+botón, un arrastre, la recogida de una lista ordenable, una pulsación larga de menú, el desplazamiento de un área de
+desplazamiento o de una tabla. Cada uno conserva su regla de cuándo actúa (una pulsación solo gana al levantar, un
+arrastre una vez que pasa su holgura), y gana el primero que pide. Al levantar sin nada decidido gana el más
+interno, así que un toque en un botón dentro de un detector todavía lo pulsa. Una pantalla sin detector se comporta
+como siempre.
+
+En Photon la arena es la de Flutter entera: el desplazamiento de un área de desplazamiento espera, así que una
+pulsación larga que aceptó impide que la lista se mueva. En el navegador el desplazamiento es del navegador: se
+desplaza por su propia holgura y cancela el puntero, que entonces pierden todos los miembros. Un reconocedor solo le
+quita el puntero aceptando antes de que se desplace, como siempre puede una pulsación larga, ya que el dedo está
+quieto. Una vez que un reconocedor ganó, la página no se desplaza, no selecciona texto ni abre su menú bajo el
+arrastre, y una pulsación que perdió no pulsa nada.
+
+Alcance: un puntero a la vez. Una arena no se mantiene abierta después del levantamiento, así que aún no hay doble
+toque. Un campo de texto, un editor de código y una hoja de cálculo toman la pulsación en el acto y no son miembros.
+
+La pantalla `/gestures` del dashboard lo muestra: tarjetas en una lista desplazable que una pulsación larga levanta y
+un arrastre lleva hacia un lado.
+
 ## TreeView: un árbol que recorre el teclado
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

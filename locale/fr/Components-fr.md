@@ -701,6 +701,54 @@ Portée : Photon rapporte un seul pointeur, comme ses shells en livrent un, et u
 et sa remontée d'un coup. Un comportement décide quels listeners entendent, jamais qui prend un appui : un listener
 opaque cache les listeners derrière lui, pas un bouton.
 
+## RawGestureDetector : un geste propre à l'application
+
+*Depuis la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Un geste que le catalogue ne fournit pas est une classe que l'application écrit en C#, dérivée de
+`GestureRecognizer`, avec le protocole et les noms de Flutter. `IsPointerAllowed` dit quels pointeurs elle veut.
+`AddAllowedPointer` commence à en suivre un, et peut appeler `StartDeadline`. `HandleEvent` entend chaque
+déplacement, chaque relâchement et chaque annulation, dans la boîte du détecteur. `Resolve(GestureDisposition.Accepted)`
+demande le pointeur et `Rejected` le lâche, et `DidExceedDeadline`, `AcceptGesture` et `RejectGesture` disent ce qui
+s'est passé. Chaque `PointerEvent` porte son `TimeMs`, si bien qu'un reconnaisseur peut mesurer une vitesse.
+
+Un `RawGestureDetector` enveloppe n'importe quel nœud et héberge des reconnaisseurs par leurs fabriques :
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+Le reconnaisseur survit à une reconstruction : `create` s'exécute une fois pour la place du détecteur, et
+`initialize` lui remet les callbacks de chaque build. Une fabrique d'un autre type à la même place en crée un nouveau,
+comme le fait le `canUpdate` de Flutter.
+
+Tout reconnaisseur sous un pointeur le dispute dans une seule arène aux gestes du SDK lui-même : l'appui d'un bouton,
+un glisser, la prise d'une liste triable, un appui long de menu, le défilement d'une zone de défilement ou d'un
+tableau. Chacun garde sa règle pour agir (un appui ne gagne qu'au relâchement, un glisser une fois sa marge dépassée),
+et le premier qui demande gagne. Au relâchement sans rien de décidé, le plus intérieur gagne, si bien qu'un toucher
+sur un bouton à l'intérieur d'un détecteur l'appuie toujours. Un écran sans détecteur se comporte comme il l'a
+toujours fait.
+
+Sur Photon l'arène est celle de Flutter tout entière : le défilement d'une zone de défilement attend, si bien qu'un
+appui long qui a accepté empêche la liste de bouger. Dans le navigateur le défilement est celui du navigateur : il
+défile selon sa propre marge et annule le pointeur, que tous les membres perdent alors. Un reconnaisseur ne lui prend
+le pointeur qu'en acceptant avant qu'il défile, comme un appui long le peut toujours, puisque le doigt est immobile.
+Une fois qu'un reconnaisseur a gagné, la page ne défile pas, ne sélectionne pas de texte et n'ouvre pas son menu sous
+le glisser, et un appui qui a perdu n'appuie rien.
+
+Portée : un pointeur à la fois. Une arène ne reste pas ouverte après le relâchement, il n'y a donc pas encore de
+double toucher. Un champ de texte, un éditeur de code et une feuille de calcul prennent l'appui tout de suite et ne
+sont pas membres.
+
+L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
+glisser emporte sur le côté.
+
 ## TreeView : un arbre que parcourt le clavier
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->

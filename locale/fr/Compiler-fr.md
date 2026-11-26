@@ -520,6 +520,15 @@ un `return` dedans le termine seul ; et un échec est gardé, chaque usage du ty
 TypeInitializationException dont l'exception interne est l'originale, comme .NET le fait. *Depuis
 0.2.0-preview.61*.
 
+Une classe statique générique garde un jeu de statiques par type fermé, comme C# : `Cache<int>` et
+`Cache<string>` ont leurs propres champs, et chacun exécute ses initialiseurs et son constructeur statique
+à sa propre première utilisation. Le jumeau est une seule classe pour tout argument de type, donc chaque
+type fermé est un objet créé à partir de la classe à sa première utilisation (`$eq.statics(Cache, 'int')`),
+et les membres statiques de la classe, atteints sur lui, lisent leurs statiques par `this`. Le jumeau ne
+déclare pas de paramètres de type, que TypeScript interdit à un membre statique de lire, et les nomme
+`any`. Un argument de type connu seulement à l'exécution (`Cache<U>` dans du code générique) ne nomme aucun
+type fermé, et il est refusé (EQ2018). *Depuis 0.2.0-preview.73*.
+
 ### Ce qu'une ANNOTATION de type peut nommer
 
 Le `.ts` émis est vérifié en types (c'est la seconde des deux couches), donc une signature ne doit

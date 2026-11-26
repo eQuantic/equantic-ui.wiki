@@ -182,6 +182,10 @@ arrays de tamanhos de grupo falham o build (EQ2004). `decimal.Truncate`, `Floor`
 os irmãos, é cortado em direção a zero a partir dos próprios dígitos e recusado fora do intervalo do tipo nas palavras
 do .NET (*Desde 0.2.0-preview.73*, quando o `Math` escrevia NaN e a conversão passava por um double:
 `(int)0.99999999999999999m` era 1).
+`Math.Clamp` sobre qualquer outro número, e o `Clamp` e o `ClampNative` de cada tipo numérico, recusam um mínimo acima
+do máximo com a `ArgumentException` do .NET, com os valores escritos na cultura atual, e comparam na ordem do .NET, de
+modo que um limite NaN é ignorado e um zero negativo mantém o sinal (*Desde 0.2.0-preview.73*, quando o browser
+respondia o máximo).
 
 ### Primitivos
 

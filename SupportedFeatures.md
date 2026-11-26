@@ -177,6 +177,10 @@ decimal, and `decimal`'s own, answer as .NET's decimal does, the scale it keeps 
 `1.0`), and a decimal cast to an integer or a char, or read by `decimal.ToInt32` and its siblings, is cut toward zero
 from its own digits and refused past the type's range in .NET's words (*Since 0.2.0-preview.73*, where `Math` wrote
 NaN and a cast went through a double: `(int)0.99999999999999999m` was 1).
+`Math.Clamp` over any other number, and each number type's own `Clamp` and `ClampNative`, refuse a minimum above the
+maximum with .NET's `ArgumentException`, its values written in the current culture, and compare in .NET's order, so a
+NaN bound is passed over and a negative zero keeps its sign (*Since 0.2.0-preview.73*, where the browser answered the
+maximum).
 
 ### Primitives
 

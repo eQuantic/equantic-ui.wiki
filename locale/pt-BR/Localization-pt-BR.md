@@ -115,7 +115,34 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
   nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*). Ele leva o calendário
   em que se contam os números de uma data, medido do próprio .NET, então th-TH escreve e lê os anos
   budistas tailandeses, fa-IR os do calendário persa e ar-SA os do Umm al-Qura como o .NET faz
-  (*Desde 0.2.0-preview.69*).
+  (*Desde 0.2.0-preview.69*). A grade do mês conta nesse calendário
+  também: `Calendar` e `DatePicker` mostram, intitulam e paginam o mês do calendário da cultura, e
+  `CultureCalendar` responde o ano, o mês e o dia de uma data nele (*Desde 0.2.0-preview.73*).
+
+## Uma página em árabe ou hebraico lê da direita para a esquerda
+
+*Desde a **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+
+O vocabulário de layout já fala em início e fim, nunca em esquerda e direita: `EdgeInsets(Start, Top, End,
+Bottom)`, `Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. Então a mesma tela lê certo num idioma que
+corre da direita para a esquerda, sem nada a escrever. O servidor escreve `dir` ao lado de `lang` a partir da
+cultura de interface do pedido, que o .NET diz se corre da direita para a esquerda, e uma troca de cultura no
+navegador o atualiza sem recarregar. A web escreve todo início e fim como CSS lógico, então padding, posições e
+alinhamento espelham com esse único atributo.
+
+```csharp
+// The page reads the way its culture does: nothing to write. A subtree that must read the other way:
+Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
+
+// A component that draws something with a direction of its own asks which way it reads:
+var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+```
+
+`Directionality` define a direção de uma subárvore, e `context.TextDirection` a lê: o `Directionality` mais
+próximo, ou o da cultura quando não há nenhum. O editor de código, o bloco de código, os diagramas e as planilhas
+leem da esquerda para a direita em todo idioma, e uma tabela mantém as colunas da esquerda para a direita por
+enquanto. O Photon lê a direção e faz o layout da esquerda para a direita: texto da direita para a esquerda na
+trilha nativa vem depois do 1.0.
 
 ## Trocar de idioma re-renderiza, nunca recarrega
 

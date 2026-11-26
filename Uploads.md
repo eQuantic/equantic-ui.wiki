@@ -87,6 +87,11 @@ server's (`[ServerOnly]`): client code that calls either is refused at the build
 
 - **In parts of 8 MB**, each answered before the next is sent, so the progress moves inside a part and
   no request comes near the 30 MB a server takes in one by default.
+- **Three at a time.** A page sends three files at once, and the others wait their turn, `Waiting`, in
+  the order they were chosen. Its first creation goes alone, since the server's answer to it is what
+  names a visitor's browser. A creation refused because the person already has as many unfinished
+  uploads as `MaxUnfinished` allows waits as long as the server says (`Retry-After`) and asks again, for
+  up to ten minutes.
 - **A part that fails is sent again**, after a pause that grows (0, 1, 3, 5 and 10 seconds), from the
   offset the server says it holds. Past the last pause the upload fails with "The connection to the
   server was lost."
@@ -139,6 +144,41 @@ under the web root stops the app at start, since the static files would serve ev
 `eq-uploads` cookie is `Secure` but for plain HTTP to the machine itself or in Development, so an app behind a proxy that
 ends TLS writes it right without forwarded headers.
 
+### Several instances
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="interface IUploadStorage" src="src/eQuantic.UI.Server" -->
+
+The folder belongs to the instance that writes it. Behind a balancer, each part of an upload and the
+Server Action that receives it may reach another instance, so an app that runs several gives its uploads
+a storage they all reach: a class of its own over its object store, blob container, database or shared
+volume.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads
+    .Accept(Uploads.Models)
+    .UseStorage<BucketUploadStorage>()));
+```
+
+`BucketUploadStorage` implements `IUploadStorage` and is registered as a singleton. It keeps each upload's
+record, a `StoredUpload` (its id, owner, policy, file name, type, size, start and expiry), and its bytes,
+through seven members: `CreateAsync`, `FindAsync`, `LengthAsync`, `AppendAsync`, `OpenReadAsync`,
+`DeleteAsync` and `ListAsync`. The server reads everything from it, whose an upload is, how far it
+arrived, the limits and the expiry, so every instance answers every request of an upload alike.
+
+What a storage must hold to:
+
+- `AppendAsync(id, offset, content)` adds the content only when `offset` is the length it keeps, and
+  otherwise keeps nothing and answers 0: two instances may each accept a part for the same offset. An
+  object store writes each part as an object of its own and reads them in order; a database appends a row.
+- A part cut off may leave all, some or none of its bytes, in order, as long as `LengthAsync` answers what
+  is kept: the page asks for it and sends the rest.
+- `ListAsync` is read on every creation, to count the limits, and every ten minutes, to remove what
+  expired.
+
+The server hands a storage only the ids it gives, 32 lowercase hexadecimal digits, and answers any other
+as an upload that does not exist. Across instances, creations that arrive at the same instant on
+different ones may each take the last place a limit allows.
+
 ## Drawing your own
 
 `FileUpload` is drawn over the `IUploads` [capability](Capabilities), which a page takes to draw
@@ -187,7 +227,7 @@ there.
 
 ## Limits
 
-- One server instance: the records of the uploads live in its memory and beside the bytes, so a
-  balancer that sends the parts of one upload to two instances needs a shared store first.
+- Behind a balancer, the uploads need a storage every instance reaches (Several instances, above): the
+  folder serves one instance.
 - A page on another domain also needs the app's CORS policy to expose the tus headers, which the SDK
   does not configure.

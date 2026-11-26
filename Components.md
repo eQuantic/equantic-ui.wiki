@@ -702,8 +702,7 @@ since the finger is still. Once a recognizer has won, the page does not scroll, 
 the drag, and a press that lost presses nothing.
 
 Scope: one pointer at a time. An arena is not held open past the up, so there is no double tap yet. A text field,
-a code editor and a sheet take the press at once and are not members. On the web, a detector whose factory changes
-type at the same place keeps its old recognizer until [#1863](https://github.com/eQuantic/equantic-ui/issues/1863).
+a code editor and a sheet take the press at once and are not members.
 
 The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
 

@@ -734,8 +734,6 @@ arrastre, y una pulsación que perdió no pulsa nada.
 
 Alcance: un puntero a la vez. Una arena no se mantiene abierta después del levantamiento, así que aún no hay doble
 toque. Un campo de texto, un editor de código y una hoja de cálculo toman la pulsación en el acto y no son miembros.
-En la web, un detector cuya fábrica cambia de tipo en el mismo lugar conserva su reconocedor anterior hasta la
-[#1863](https://github.com/eQuantic/equantic-ui/issues/1863).
 
 La pantalla `/gestures` del dashboard lo muestra: tarjetas en una lista desplazable que una pulsación larga levanta y
 un arrastre lleva hacia un lado.

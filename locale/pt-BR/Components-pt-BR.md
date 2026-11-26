@@ -714,9 +714,7 @@ como um toque longo sempre consegue, já que o dedo está parado. Depois que um 
 não seleciona texto nem abre o seu menu sob o arraste, e uma pressão que perdeu não pressiona nada.
 
 Escopo: um ponteiro de cada vez. Uma arena não fica aberta depois da soltura, então ainda não há toque duplo. Um
-campo de texto, um editor de código e uma planilha ficam com a pressão na hora e não são membros. Na web, um detector
-cuja fábrica muda de tipo no mesmo lugar mantém o reconhecedor antigo até a
-[#1863](https://github.com/eQuantic/equantic-ui/issues/1863).
+campo de texto, um editor de código e uma planilha ficam com a pressão na hora e não são membros.
 
 A tela `/gestures` do dashboard mostra isso: cartões numa lista com rolagem, que um toque longo levanta e um arraste
 leva para o lado.

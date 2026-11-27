@@ -481,6 +481,13 @@ die Tastaturhervorhebung, die die Pfeile bewegen und die sonst nur Farbe wäre, 
 Schritt hört. Der Fokus selbst verlässt den Auslöser nie, und das ist die eigene Anordnung des
 Combobox-Musters.
 
+Ein `Select` wird durch sein `label` benannt, wie ein `TextInput`: über dem Feld gezeichnet und der Combobox als ihr
+Name übergeben, sodass ein Screenreader die Beschriftung, die Rolle und die Auswahl hört, die das Feld zeigt, im Web
+wie auf Photon. Die gezeichnete Beschriftung bleibt außerhalb des Vorlesens, damit die Worte einmal zu hören sind,
+und `LabelHidden` lässt sie für ein Formular, das seine Beschriftungen selbst anordnet, aus der Zeichnung weg,
+während das Feld den Namen behält. Eine Combobox wird nie aus ihrem Inhalt benannt, also hat ein `Select` ohne
+Beschriftung keinen Namen: Geben Sie jedem eine.
+
 Ein `Select` gruppiert seine Optionen: `groups` nimmt `OptionGroup(label, options)`-Werte, gezeichnet nach den
 ungruppierten `options` und jeweils unter ihrer Überschrift, die ein Screenreader als `role="group"` mit dem
 Label als Namen ansagt. `selectedIndex`, `onChanged` und die Pfeile zählen in Lesereihenfolge über die Gruppen

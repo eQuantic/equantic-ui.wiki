@@ -419,6 +419,36 @@ nimmt ein Bedienelement darin weiter Druck und Tab an, während kein Leser sagen
 benennt sich der zusammengeführte Stopp mit `aria-labelledby` nach den Teilen, die er verbirgt, also berechnet
 der Browser den Namen, und er ändert sich, wenn sich der Text ändert.
 
+### Ein Teil benennt oder beschreibt, was neben ihm steht
+
+*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+Ein Dialog, dessen Titel eine Zeile mit einem Symbol ist, oder ein Feld, dessen Beschriftung eine Komponente der App
+ist, hat keinen String, den es als Namen geben könnte. `LabelPart` markiert den Teil, der sein nächstes Benennbares
+BENENNT, und `DescriptionPart` den Teil, der es BESCHREIBT, was ein Leser nach dem Namen und dem Zustand hört. Keiner
+von beiden zeichnet etwas, fügt Geometrie hinzu oder ist ein eigener Halt, also wird das, was sie enthalten, weiterhin
+dort gelesen, wo es steht.
+
+Die Benennbaren sind eine modale Ebene, ein Dialogpanel, eine `Group`, eine `LiveRegion`, ein `TextEntry` und ein
+Kontrollkästchen, ein Optionsfeld oder ein Schalter. Ein Teil erreicht das nächste um sich herum, oder das einzige Feld
+neben sich in derselben Spalte, also benennt die Beschriftung eines Felds das Feld und der Titel eines Dialogs den
+Dialog. Ein Teil hat Vorrang vor dem String, den das Benennbare trägt, und der String bleibt sein Name, wenn der Teil
+nichts sagt.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+Eine Spalte mit einer Beschriftung und zwei Feldern wird beim Zeichnen abgelehnt, auf jedem Ziel, statt das erste Feld
+zu benennen: Geben Sie jedem Feld seine eigene `Column` oder `Group`. Ein Feld, das sein eigenes `Label` trägt, benennt
+sich selbst, also benennt ein Titel daneben den Dialog um beide. Im Web verweist das Benennbare mit `aria-labelledby`
+und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
+Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
+
 ### Eine Navigation sagt, WO SIE SIND
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

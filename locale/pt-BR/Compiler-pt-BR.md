@@ -499,6 +499,15 @@ zero que o C# vê; o corpo do construtor estático roda numa função própria d
 então um `return` nele termina só ele; e uma falha fica guardada, e todo uso do tipo passa a lançar uma
 TypeInitializationException cuja exceção interna é a original, como o .NET faz. *Desde 0.2.0-preview.61*.
 
+Uma classe estática genérica guarda um conjunto de estáticos por tipo fechado, como o C#: `Cache<int>` e
+`Cache<string>` têm os próprios campos, e cada um roda os inicializadores e o construtor estático no
+próprio primeiro uso. O gêmeo é uma classe só para todo argumento de tipo, então cada tipo fechado é um
+objeto criado a partir da classe no primeiro uso (`$eq.statics(Cache, 'int')`), e os membros estáticos da
+classe, alcançados nele, leem os estáticos por `this`. O gêmeo não declara parâmetros de tipo, que o
+TypeScript proíbe um membro estático de ler, e os nomeia `any`. Um argumento de tipo conhecido só em tempo
+de execução (`Cache<U>` em código genérico) não nomeia tipo fechado nenhum, e é recusado (EQ2018). *Desde
+0.2.0-preview.73*.
+
 ### O que uma ANOTAÇÃO de tipo pode nomear
 
 O `.ts` emitido é checado por tipos (essa é a segunda das duas camadas), então uma assinatura nunca pode

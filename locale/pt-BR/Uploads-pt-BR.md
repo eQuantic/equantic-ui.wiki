@@ -89,6 +89,11 @@ id. Ele liga o arquivo só para quem o enviou, e só quando está inteiro.
 
 - **Em partes de 8 MB**, cada uma respondida antes de a próxima sair, então o progresso anda dentro de
   uma parte e nenhum pedido chega perto dos 30 MB que um servidor aceita num só, por padrão.
+- **Três de cada vez.** Uma página envia três arquivos ao mesmo tempo, e os outros esperam a vez, em
+  `Waiting`, na ordem em que foram escolhidos. A primeira criação vai sozinha, porque é a resposta do
+  servidor a ela que dá nome ao navegador de um visitante. Uma criação recusada porque a pessoa já tem
+  tantos uploads por terminar quanto `MaxUnfinished` permite espera o que o servidor disser
+  (`Retry-After`) e pede de novo, por até dez minutos.
 - **Uma parte que falha é enviada de novo**, depois de uma pausa que cresce (0, 1, 3, 5 e 10 segundos),
   a partir do offset que o servidor diz ter. Passada a última pausa, o upload falha com "The connection
   to the server was lost."
@@ -142,6 +147,42 @@ dispositivos, e nunca é `.` ou `..`. Uma `Folder` dentro do web root para o app
 arquivos estáticos serviriam todo upload. O cookie `eq-uploads` é `Secure`, salvo em HTTP puro para a
 própria máquina ou em Development, então um app atrás de um proxy que termina o TLS o escreve certo sem forwarded headers.
 
+### Várias instâncias
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="interface IUploadStorage" src="src/eQuantic.UI.Server" -->
+
+A pasta pertence à instância que a escreve. Atrás de um balanceador, cada parte de um upload e a Server
+Action que o recebe podem chegar a outra instância, então um app que roda várias dá aos uploads um
+armazenamento que todas alcançam: uma classe sua sobre o seu object store, container de blobs, banco de
+dados ou volume compartilhado.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads
+    .Accept(Uploads.Models)
+    .UseStorage<BucketUploadStorage>()));
+```
+
+`BucketUploadStorage` implementa `IUploadStorage` e é registrada como singleton. Guarda o registro de cada
+upload, um `StoredUpload` (o id, o dono, a política, o nome do arquivo, o tipo, o tamanho, o início e a
+expiração), e os bytes dele, por sete membros: `CreateAsync`, `FindAsync`, `LengthAsync`, `AppendAsync`,
+`OpenReadAsync`, `DeleteAsync` e `ListAsync`. O servidor lê tudo dele, de quem é um upload, até onde
+chegou, os limites e a expiração, então toda instância responde igual a todo pedido de um upload.
+
+O que um armazenamento tem de garantir:
+
+- `AppendAsync(id, offset, content)` acrescenta o conteúdo só quando `offset` é o tamanho que guarda, e
+  senão não guarda nada e responde 0: duas instâncias podem aceitar cada uma uma parte para o mesmo
+  offset. Um object store grava cada parte como um objeto próprio e as lê em ordem; um banco acrescenta
+  uma linha.
+- Uma parte cortada pode deixar todos, alguns ou nenhum dos seus bytes, em ordem, desde que `LengthAsync`
+  responda o que ficou guardado: a página pergunta e envia o resto.
+- `ListAsync` é lido a cada criação, para contar os limites, e a cada dez minutos, para remover o que
+  expirou.
+
+O servidor só entrega a um armazenamento os ids que ele mesmo dá, 32 dígitos hexadecimais minúsculos, e
+responde qualquer outro como um upload que não existe. Entre instâncias, criações que chegam no mesmo
+instante a instâncias diferentes podem cada uma ocupar o último lugar que um limite permite.
+
 ## Desenhar o seu
 
 `FileUpload` é desenhado sobre a [capability](Capabilities-pt-BR) `IUploads`, que uma página recebe
@@ -190,8 +231,7 @@ quando a página roda nele.
 
 ## Limites
 
-- Uma instância do servidor: os registros dos uploads vivem na memória dela e ao lado dos bytes, então
-  um balanceador que manda as partes de um upload a duas instâncias precisa antes de um armazenamento
-  compartilhado.
+- Atrás de um balanceador, os uploads precisam de um armazenamento que todas as instâncias alcancem
+  (Várias instâncias, acima): a pasta serve uma instância.
 - Uma página de outro domínio também precisa que a política de CORS do app exponha os cabeçalhos do
   tus, o que o SDK não configura.

@@ -248,7 +248,7 @@ diálogo forma parte del recorrido, un toast no, y un diálogo sin controles ret
 enfocado detrás. En los dos destinos el control que tiene el foco responde primero a Tab, así que un
 editor de código en un diálogo indenta, y el diálogo solo hace circular un Tab que el editor deja pasar.
 
-Cuando el elemento que abrió la capa ya no existe al cerrarse (el diálogo de confirmación borró la fila cuyo botón lo abrió), el foco va al control que ahora ocupa su lugar entre los que Tab alcanza debajo de la capa: el mismo control de la fila siguiente, o el último cuando era la última fila, como el patrón de diálogo de WAI-ARIA pide un elemento lógico. Una fila que solo sale después de que el diálogo se cerró, cuando una server action responde, pasa el foco a su lugar en ese momento, salvo que el usuario lo haya movido, y de dos diálogos que se cierran juntos, quien abrió el de abajo recibe el foco. Photon hace todo esto como la web: una capa modal que se abre toma el foco, en el control marcado `InitialFocus` o en el primero, y lo devuelve al cerrarse, con el anillo visible solo cuando el teclado la abrió (*Desde 0.2.0-preview.72*).
+Cuando el elemento que abrió la capa ya no existe al cerrarse (el diálogo de confirmación borró la fila cuyo botón lo abrió), el foco va al control que ahora ocupa su lugar entre los que Tab alcanza debajo de la capa: el mismo control de la fila siguiente, o el último cuando era la última fila, como el patrón de diálogo de WAI-ARIA pide un elemento lógico. Una fila que solo sale después de que el diálogo se cerró, cuando una server action responde, pasa el foco a su lugar en ese momento, salvo que el usuario lo haya movido, y de dos diálogos que se cierran juntos, quien abrió el de abajo recibe el foco. Photon hace todo esto como la web: una capa modal que se abre toma el foco, en el control marcado `InitialFocus` o en el primero, y lo devuelve al cerrarse, con el anillo visible solo cuando el teclado la abrió (*Desde 0.2.0-preview.72*). Un diálogo abierto desde un elemento de menú devuelve el foco al disparador del menú: un elemento deja el teclado en el disparador cuando se pulsa, como las flechas lo dejan allí mientras recorren los elementos, así que el diálogo registra el disparador aunque el elemento se vaya con su menú.
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
@@ -600,6 +600,41 @@ Donde un `Stepper` avanza un recuento pequeño con dos botones, este recibe el n
 250 g es una palabra aquí y cincuenta pulsaciones allí. No lee separador de miles, porque .NET lo lee
 dondequiera que esté, y el `2,5` del inglés sería veinticinco.
 
+## Un estilo propio, y builders para lo que se repite
+
+*Los campos y selectores del catálogo reciben el registro de tema de su familia como `style`, como las listas.*
+
+Cada componente de abajo recibe el parámetro de constructor `style:`, reflejado por la fábrica `UI`. Es el
+registro de slot de la familia, puesto sobre el slot del tema con el `Merge` del registro: un miembro que la
+instancia define gana, y uno que deja nulo sigue siendo el del tema.
+
+| Registro de la familia | Componentes |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Nombre", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **Un calendario junto al campo.** `DatePicker` y `DateTimePicker` reciben también `calendarStyle:`, un
+  `CalendarTheme` para el panel del calendario que abren. Su `style` es el del campo.
+- **Entregado.** `FormInput` entrega su `style` al `TextInput` que dibuja. `DateTimePicker` entrega `style` a los
+  campos de fecha y de hora y `calendarStyle` al calendario del campo de fecha. `CultureSwitcher` compone un
+  `SegmentedControl` o un menú y entrega su `style` a sus segmentos.
+- **Opciones y segmentos propios.** `Select` recibe `optionBuilder` y `SegmentedControl` recibe `segmentBuilder`,
+  cada uno un `Func<int, VisualNode>`. En un `Select` el índice es el índice plano a través de los grupos. Lo que
+  el builder devuelve se dibuja dentro del chrome de la propia parte, y el texto de la opción o del segmento sigue
+  siendo su nombre accesible.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView: la lista con reciclado
 
 Una lista que solo CONSTRUYE las filas que puedes ver: dale un recuento, una extensión fija por
@@ -706,6 +741,53 @@ Listener(
 Alcance: Photon informa de un puntero, como sus shells entregan uno, y de un clic secundario como su bajada y su
 subida a la vez. Un comportamiento decide qué listeners oyen, nunca quién se queda con una pulsación: un listener
 opaco oculta los listeners de detrás, no un botón.
+
+## RawGestureDetector: un gesto propio de la app
+
+*Desde la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Un gesto que el catálogo no trae es una clase que la app escribe en C#, derivada de `GestureRecognizer`, con el
+protocolo y los nombres de Flutter. `IsPointerAllowed` dice qué punteros quiere. `AddAllowedPointer` empieza a
+seguir uno, y puede llamar a `StartDeadline`. `HandleEvent` oye cada movimiento, cada levantamiento y cada
+cancelación, en la caja del detector. `Resolve(GestureDisposition.Accepted)` pide el puntero y `Rejected` lo suelta,
+y `DidExceedDeadline`, `AcceptGesture` y `RejectGesture` dicen lo que pasó. Cada `PointerEvent` lleva su `TimeMs`,
+así que un reconocedor puede medir una velocidad.
+
+Un `RawGestureDetector` envuelve cualquier nodo y aloja reconocedores a través de sus fábricas:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+El reconocedor sobrevive a una reconstrucción: `create` se ejecuta una vez para el lugar del detector, e
+`initialize` le entrega los callbacks de cada build. Una fábrica de otro tipo en el mismo lugar crea uno nuevo, como
+hace el `canUpdate` de Flutter.
+
+Todo reconocedor bajo un puntero compite por él en una sola arena con los gestos propios del SDK: la pulsación de un
+botón, un arrastre, la recogida de una lista ordenable, una pulsación larga de menú, el desplazamiento de un área de
+desplazamiento o de una tabla. Cada uno conserva su regla de cuándo actúa (una pulsación solo gana al levantar, un
+arrastre una vez que pasa su holgura), y gana el primero que pide. Al levantar sin nada decidido gana el más
+interno, así que un toque en un botón dentro de un detector todavía lo pulsa. Una pantalla sin detector se comporta
+como siempre.
+
+En Photon la arena es la de Flutter entera: el desplazamiento de un área de desplazamiento espera, así que una
+pulsación larga que aceptó impide que la lista se mueva. En el navegador el desplazamiento es del navegador: se
+desplaza por su propia holgura y cancela el puntero, que entonces pierden todos los miembros. Un reconocedor solo le
+quita el puntero aceptando antes de que se desplace, como siempre puede una pulsación larga, ya que el dedo está
+quieto. Una vez que un reconocedor ganó, la página no se desplaza, no selecciona texto ni abre su menú bajo el
+arrastre, y una pulsación que perdió no pulsa nada.
+
+Alcance: un puntero a la vez. Una arena no se mantiene abierta después del levantamiento, así que aún no hay doble
+toque. Un campo de texto, un editor de código y una hoja de cálculo toman la pulsación en el acto y no son miembros.
+
+La pantalla `/gestures` del dashboard lo muestra: tarjetas en una lista desplazable que una pulsación larga levanta y
+un arrastre lleva hacia un lado.
 
 ## TreeView: un árbol que recorre el teclado
 

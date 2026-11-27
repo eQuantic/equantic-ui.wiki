@@ -20,7 +20,7 @@ The core promise of eQuantic.UI's multi-target story: **components are authored 
 
 ## The abstract vocabulary
 
-Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `Layer`), `AdaptiveNode` (window size classes, zero listeners), `ScrollView` (+`Pinned`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
+Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `Layer`), `AdaptiveNode` (window size classes, zero listeners), `LayoutBuilder` (a child built against its own box), `ScrollView` (+`Pinned`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
 Content: `Text` (type roles), `TextEntry`, `Icon` (curated + any pack glyph), `Image`, `Spinner`, [`Markdown`](Markdown) (a document rendered as the design system), [`Mermaid`](Mermaid) (diagrams drawn by it).
 Interaction & motion: `Pressable` (≥48dp hit contract under a finger, 24dp under a pointer), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion).
 Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` light/dark pairs, `StyleDiff`, `Transform2D`) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).
@@ -78,6 +78,32 @@ with an `ArgumentOutOfRangeException`, instead of being clamped into a number no
 A `Spacer` has no child to keep a size for, so its weight is 1 or more, as Flutter's is:
 `Spacer(0)` is refused the same way, where it used to be raised to 1, and a rigid gap is `Gap(dp)`.
 
+### Building a child against its own box: `LayoutBuilder`, `BoxConstraints` and `ConstrainedBox`
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`AdaptiveNode` answers by the WINDOW's size class. A card three columns wide in a wide window is as narrow as a phone, and the window cannot say so. `LayoutBuilder(builder)` is the node whose child is what `builder` answers for the `BoxConstraints` its own box has:
+
+```csharp
+LayoutBuilder(constraints => constraints.MaxWidth >= 480
+    ? Row(gap: Space.S4, children: [Flexible(Amount()), Flexible(Category())])
+    : Column(gap: Space.S3, children: [Amount(), Category()]))
+```
+
+`BoxConstraints` is the room a box may take, Flutter's value by name and shape: `MinWidth`, `MaxWidth`, `MinHeight` and `MaxHeight`, an unbounded maximum being `float.PositiveInfinity`. `new BoxConstraints()` is `BoxConstraints.Unbounded` (it is a class because a struct's default would be tight at 0×0). It offers `Tight(size)`, `Loose(size)`, `IsTight`, `HasBoundedWidth`, `HasBoundedHeight`, `Biggest`, `Smallest`, `Constrain(size)`, `Enforce(parent)`, `Loosen()` and `Deflate(insets)`, and refuses a negative, infinite or NaN minimum, or a minimum above its maximum, with an `ArgumentOutOfRangeException`.
+
+The box fills on both axes, like a `Box` with `Width` and `Height` set to `Fill`. The builder is told the size the parent decides on each axis as the maximum, and an unbounded maximum where the box's size is left to what it holds (a column sizing its height from its children, a scroller's axis). The minimums are zero, so the builder can always be told a narrower room than the child it last built.
+
+On Photon the builder runs in the layout pass, as Flutter's does, and again only when the room or the node changes; it also runs again whenever the component holding it builds again. On the web the server writes the box EMPTY, because it has no box to measure. After hydration the browser measures the room the box is given, as if it held nothing, builds the child, and builds again when the room changes. Components under a builder therefore get no server data, and the server draws nothing under one. A decision that must render on the server belongs to the window size class, which `AdaptiveNode` serves. Email refuses a `LayoutBuilder`.
+
+`ConstrainedBox(constraints, child)` is the other direction: it APPLIES a `BoxConstraints` an author holds. The child gets the parent's room, at most the maximums, and the box is at least the minimums. It builds a `Box` with those bounds, so they follow CSS, where a stated maximum wins over a parent's stretch: in a slot stretching wider than the maximum, the box is the maximum wide (Flutter's `enforce` would keep the slot's width).
+
+```csharp
+ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
+```
+
+Use `LayoutBuilder` when the child must CHANGE with the room it is given. Use `ConstrainedBox` when the room is already known and only has to be bounded. Use `AdaptiveNode` when the choice must be on the page the server sends.
+
 ## How the same class reaches both targets
 
 **Native**: `PhotonHost` expands `Build()` inline during layout and the realizer emits draw commands.
@@ -122,6 +148,12 @@ walk as one that never ends: the same panel, the same entry in the boundary's `C
 report. A finite tree nested deeper than that looks identical from inside, so the panel names what
 it observed (a component still building components after 64 expansions) rather than calling it a
 cycle.
+
+It holds where a host builds the tree before it draws it, as the server does for every page and the
+browser for every render: a component that builds itself, or a box around itself, costs its own
+subtree there too and is reported once. A page the server drew through its host took the server's
+process down with it, and the browser's tab froze, until the drawing learned to follow the positions
+the tree built, as a window already did.
 
 A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
 mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an

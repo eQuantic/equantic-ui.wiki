@@ -250,7 +250,7 @@ dialogue fait partie du parcours, un toast non, et un dialogue sans contrôle ga
 de focalisé derrière lui. Sur les deux cibles, le contrôle qui a le focus répond d'abord à Tab, donc un
 éditeur de code dans un dialogue indente, et le dialogue ne fait circuler qu'un Tab que l'éditeur laisse.
 
-Quand l'élément qui a ouvert la couche n'existe plus à sa fermeture (la boîte de confirmation a supprimé la ligne dont le bouton l'a ouverte), le focus va au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche : le même contrôle de la ligne suivante, ou le dernier quand c'était la dernière ligne, comme le motif de dialogue de WAI-ARIA demande un élément logique. Une ligne qui ne part qu'après la fermeture du dialogue, quand une server action répond, passe alors le focus à sa place, sauf si l'utilisateur l'a déplacé entre-temps, et de deux dialogues qui se ferment ensemble, celui qui a ouvert celui du dessous reçoit le focus. Photon fait tout cela comme le web : une couche modale qui s'ouvre prend le focus, sur le contrôle marqué `InitialFocus` ou sur le premier, et le rend à sa fermeture, l'anneau n'étant visible que si le clavier l'a ouverte (*Depuis 0.2.0-preview.72*).
+Quand l'élément qui a ouvert la couche n'existe plus à sa fermeture (la boîte de confirmation a supprimé la ligne dont le bouton l'a ouverte), le focus va au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche : le même contrôle de la ligne suivante, ou le dernier quand c'était la dernière ligne, comme le motif de dialogue de WAI-ARIA demande un élément logique. Une ligne qui ne part qu'après la fermeture du dialogue, quand une server action répond, passe alors le focus à sa place, sauf si l'utilisateur l'a déplacé entre-temps, et de deux dialogues qui se ferment ensemble, celui qui a ouvert celui du dessous reçoit le focus. Photon fait tout cela comme le web : une couche modale qui s'ouvre prend le focus, sur le contrôle marqué `InitialFocus` ou sur le premier, et le rend à sa fermeture, l'anneau n'étant visible que si le clavier l'a ouverte (*Depuis 0.2.0-preview.72*). Une boîte de dialogue ouverte par un élément de menu rend le focus au déclencheur du menu : un élément laisse le clavier sur le déclencheur quand on l'active, comme les flèches l'y laissent pendant qu'elles parcourent les éléments, si bien que la boîte enregistre le déclencheur même si l'élément part avec son menu.
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
@@ -608,6 +608,41 @@ Là où un `Stepper` fait avancer un petit compte avec deux boutons, celui-ci re
 entier : 250 g est un mot ici et cinquante appuis là-bas. Il ne lit aucun séparateur de milliers, car
 .NET en lit un où qu'il soit, et le `2,5` de l'anglais ferait vingt-cinq.
 
+## Un style à soi, et des builders pour ce qui se répète
+
+*Les champs et sélecteurs du catalogue reçoivent l'enregistrement de thème de leur famille comme `style`, comme les listes.*
+
+Chaque composant ci-dessous reçoit le paramètre de constructeur `style:`, reflété par la fabrique `UI`. C'est
+l'enregistrement de slot de la famille, posé sur le slot du thème avec le `Merge` de l'enregistrement : un membre
+que l'instance définit l'emporte, et un membre qu'elle laisse nul reste celui du thème.
+
+| Enregistrement de la famille | Composants |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Nom", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **Un calendrier à côté du champ.** `DatePicker` et `DateTimePicker` reçoivent aussi `calendarStyle:`, un
+  `CalendarTheme` pour le panneau du calendrier qu'ils ouvrent. Leur `style` est celui du champ.
+- **Transmis.** `FormInput` transmet son `style` au `TextInput` qu'il dessine. `DateTimePicker` transmet `style`
+  aux champs de date et d'heure et `calendarStyle` au calendrier du champ de date. `CultureSwitcher` compose un
+  `SegmentedControl` ou un menu et transmet son `style` à ses segments.
+- **Options et segments à soi.** `Select` reçoit `optionBuilder` et `SegmentedControl` reçoit `segmentBuilder`,
+  chacun un `Func<int, VisualNode>`. Dans un `Select`, l'indice est l'indice à plat à travers les groupes. Ce que
+  le builder répond est dessiné dans le chrome de la partie elle-même, et le texte de l'option ou du segment reste
+  son nom accessible.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView : la liste à recyclage
 
 Une liste qui ne CONSTRUIT que les rangées que vous pouvez voir : donnez-lui un compte, une étendue
@@ -716,6 +751,54 @@ Listener(
 Portée : Photon rapporte un seul pointeur, comme ses shells en livrent un, et un clic secondaire comme sa descente
 et sa remontée d'un coup. Un comportement décide quels listeners entendent, jamais qui prend un appui : un listener
 opaque cache les listeners derrière lui, pas un bouton.
+
+## RawGestureDetector : un geste propre à l'application
+
+*Depuis la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Un geste que le catalogue ne fournit pas est une classe que l'application écrit en C#, dérivée de
+`GestureRecognizer`, avec le protocole et les noms de Flutter. `IsPointerAllowed` dit quels pointeurs elle veut.
+`AddAllowedPointer` commence à en suivre un, et peut appeler `StartDeadline`. `HandleEvent` entend chaque
+déplacement, chaque relâchement et chaque annulation, dans la boîte du détecteur. `Resolve(GestureDisposition.Accepted)`
+demande le pointeur et `Rejected` le lâche, et `DidExceedDeadline`, `AcceptGesture` et `RejectGesture` disent ce qui
+s'est passé. Chaque `PointerEvent` porte son `TimeMs`, si bien qu'un reconnaisseur peut mesurer une vitesse.
+
+Un `RawGestureDetector` enveloppe n'importe quel nœud et héberge des reconnaisseurs par leurs fabriques :
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+Le reconnaisseur survit à une reconstruction : `create` s'exécute une fois pour la place du détecteur, et
+`initialize` lui remet les callbacks de chaque build. Une fabrique d'un autre type à la même place en crée un nouveau,
+comme le fait le `canUpdate` de Flutter.
+
+Tout reconnaisseur sous un pointeur le dispute dans une seule arène aux gestes du SDK lui-même : l'appui d'un bouton,
+un glisser, la prise d'une liste triable, un appui long de menu, le défilement d'une zone de défilement ou d'un
+tableau. Chacun garde sa règle pour agir (un appui ne gagne qu'au relâchement, un glisser une fois sa marge dépassée),
+et le premier qui demande gagne. Au relâchement sans rien de décidé, le plus intérieur gagne, si bien qu'un toucher
+sur un bouton à l'intérieur d'un détecteur l'appuie toujours. Un écran sans détecteur se comporte comme il l'a
+toujours fait.
+
+Sur Photon l'arène est celle de Flutter tout entière : le défilement d'une zone de défilement attend, si bien qu'un
+appui long qui a accepté empêche la liste de bouger. Dans le navigateur le défilement est celui du navigateur : il
+défile selon sa propre marge et annule le pointeur, que tous les membres perdent alors. Un reconnaisseur ne lui prend
+le pointeur qu'en acceptant avant qu'il défile, comme un appui long le peut toujours, puisque le doigt est immobile.
+Une fois qu'un reconnaisseur a gagné, la page ne défile pas, ne sélectionne pas de texte et n'ouvre pas son menu sous
+le glisser, et un appui qui a perdu n'appuie rien.
+
+Portée : un pointeur à la fois. Une arène ne reste pas ouverte après le relâchement, il n'y a donc pas encore de
+double toucher. Un champ de texte, un éditeur de code et une feuille de calcul prennent l'appui tout de suite et ne
+sont pas membres.
+
+L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
+glisser emporte sur le côté.
 
 ## TreeView : un arbre que parcourt le clavier
 

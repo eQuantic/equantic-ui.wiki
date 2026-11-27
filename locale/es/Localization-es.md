@@ -131,10 +131,38 @@ Las piezas, reflejando la forma del puente de tema punto por punto:
   escribe cada número y cada fecha, y nombra cada mes de un calendario, a partir de ello
   (*Desde 0.2.0-preview.61*). Lleva el calendario en que se cuentan los números de una fecha, medido
   del propio .NET, así que th-TH escribe y lee los años budistas tailandeses, fa-IR los del calendario
-  persa y ar-SA los del Um al-Qura como lo hace .NET (*Desde 0.2.0-preview.69*).
+  persa y ar-SA los del Um al-Qura como lo hace .NET (*Desde 0.2.0-preview.69*). La cuadrícula del mes también
+  cuenta en ese calendario: `Calendar` y `DatePicker` muestran, titulan y paginan el mes del calendario de
+  la cultura, y `CultureCalendar` responde el año, el mes y el día de una fecha en él
+  (*Desde 0.2.0-preview.73*).
 - **`string.Format` sobre un accesor se valida en el build.** EQ2100 rechaza argumentos que no son
   cadenas, especificadores de formato y desvíos de aridad contra el resx neutro, el subconjunto M0
   del D7 del plan.
+
+### Una página en árabe o hebreo se lee de derecha a izquierda
+
+*Desde la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+
+El vocabulario de layout ya habla de inicio y fin, nunca de izquierda y derecha: `EdgeInsets(Start, Top, End,
+Bottom)`, `Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. Así la misma pantalla se lee bien en un idioma
+que va de derecha a izquierda, sin escribir nada. El servidor escribe `dir` junto a `lang` a partir de la cultura de
+interfaz de la petición, que .NET dice si va de derecha a izquierda, y un cambio de cultura en el navegador lo vuelve
+a poner sin recargar. La web escribe cada inicio y fin como CSS lógico, así que el padding, las posiciones y la
+alineación se reflejan con ese único atributo.
+
+```csharp
+// The page reads the way its culture does: nothing to write. A subtree that must read the other way:
+Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
+
+// A component that draws something with a direction of its own asks which way it reads:
+var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+```
+
+`Directionality` fija la dirección de un subárbol, y `context.TextDirection` la lee: el `Directionality` más
+cercano, o el de la cultura cuando no hay ninguno. El editor de código, el bloque de código, los diagramas y las
+hojas de cálculo se leen de izquierda a derecha en todo idioma, y una tabla mantiene sus columnas de izquierda a
+derecha por ahora. Photon lee la dirección y hace el layout de izquierda a derecha: el texto de derecha a izquierda
+en la pista nativa llega después de la 1.0.
 
 ### Cambiar de idioma re-renderiza, nunca recarga
 

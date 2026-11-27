@@ -513,6 +513,15 @@ un `return` en él lo termina solo; y un fallo se conserva, y todo uso del tipo 
 TypeInitializationException cuya excepción interna es la original, como lo hace .NET. *Desde
 0.2.0-preview.61*.
 
+Una clase estática genérica guarda un conjunto de estáticos por tipo cerrado, como C#: `Cache<int>` y
+`Cache<string>` tienen sus propios campos, y cada uno corre sus inicializadores y su constructor estático
+en su propio primer uso. El gemelo es una sola clase para todo argumento de tipo, así que cada tipo cerrado
+es un objeto creado a partir de la clase la primera vez que se usa (`$eq.statics(Cache, 'int')`), y los
+miembros estáticos de la clase, alcanzados en él, leen sus estáticos por `this`. El gemelo no declara
+parámetros de tipo, que TypeScript prohíbe leer a un miembro estático, y los nombra `any`. Un argumento de
+tipo que solo se conoce en tiempo de ejecución (`Cache<U>` en código genérico) no nombra ningún tipo
+cerrado, y se rechaza (EQ2018). *Desde 0.2.0-preview.73*.
+
 ### Qué puede nombrar una ANOTACIÓN de tipo
 
 El `.ts` emitido se comprueba con tipos (esa es la segunda de las dos capas), así que una firma nunca

@@ -13,7 +13,7 @@ se valeu a pena atualizar.
 
 ---
 
-## Para 0.2.0-preview.73
+## Para 0.2.0-preview.74
 
 **O que ficou mais simples.** Um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
 
@@ -34,6 +34,89 @@ no lugar do construtor, que fica antes da cauda que quatro factories tinham para
 esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
 no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
 ([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+
+## Para 0.2.0-preview.73
+
+**O que ficou mais simples.**
+- **Conteúdo e layout:** um texto e um ícone dentro de uma caixa tomam o visual que a caixa declara, então um componente pode receber o conteúdo como nó e uma `string` passada ainda se desenha como o texto dele se desenhava. Um `LayoutBuilder` monta o filho conforme o espaço que o pai lhe dá, e `ConstrainedBox` aplica restrições suas.
+- **Direção do texto:** uma app numa cultura da direita para a esquerda lê da direita para a esquerda na web, e a página escreve o seu `dir` ao lado do `lang`.
+- **Gestos:** um gesto seu é um `GestureRecognizer` hospedado por um `RawGestureDetector`, e disputa o ponteiro com os do SDK numa só arena.
+- **Inputs e pickers:** doze deles recebem um `style:` próprio, e `Select` e `SegmentedControl` recebem um builder para o que repetem.
+- **Uploads e Server Actions:** um `FileUpload` envia muitos arquivos de uma vez, e uma app em várias instâncias guarda os uploads onde `UseStorage<T>()` disser. Uma Server Action declara quanto tempo o navegador espera por ela (`[ServerAction(TimeoutSeconds = 120)]`).
+
+### `Text` e `Icon` nomeiam o visual de forma opcional, e uma `string` é um nó
+
+```csharp
+text.Under(content)        // o visual em vigor, um membro só do servidor; era text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // era icon.Size
+EffectiveTypeStyle.Resolve(...)   // recebe o visual em vigor
+```
+
+`Text.Role` agora é `TypeRole?`, `Text.MaxLines` é `int?`, `Text.Align` é `TextAlignment?` e `Icon.Size` é `float?`:
+nulo significa que o nó não nomeia nada e toma o `BoxStyle.Content` da caixa mais próxima, senão `BodyL`, sem
+limite, início e 24. A assinatura antiga do construtor de `Text` foi substituída. Quem lê a árvore (um realizer, um
+teste) e lia a propriedade agora lê `text.Under(content)` ou `icon.SizeUnder(content)`, e `EffectiveTypeStyle.Resolve`
+recebe o visual em vigor. O alvo Email recusa um limite de linhas que uma caixa declara, como recusa o que um texto
+declara. Nada a mudar no código-fonte de uma árvore que só monta nós: ela se desenha como antes
+([O visual que o conteúdo herda](Styling-pt-BR#o-visual-que-o-conteúdo-herda)).
+
+### As factories dos inputs e pickers recebem `style` antes de `labelHidden`
+
+```csharp
+UI.TextInput(value, onChanged, "Nome", labelHidden: true)   // um labelHidden posicional agora é nomeado
+UI.SegmentedControl(segments, index, onChanged, stretch: false)
+```
+
+Todo input e picker ganhou `style:` (um `InputTheme`, um `SegmentedTheme` ou um `CalendarTheme`), e `DatePicker` e
+`DateTimePicker` ganharam `calendarStyle:`. Nas factories de `TextInput`, `DatePicker` e `DateTimePicker` os
+parâmetros novos ficam antes de `labelHidden`, e na de `SegmentedControl` `style` e `segmentBuilder` ficam antes de
+`stretch`, então uma chamada que passava um desses por posição não compila mais (CS1503): nomeie-o. Uma chamada que
+nomeia os argumentos, ou para antes deles, não muda nada.
+
+### `IconGlyph` carrega a regra de preenchimento
+
+```csharp
+var (name, path, style, viewBox, strokeWidth, _) = glyph;   // eram cinco saídas
+```
+
+`IconGlyph` ganha um sexto membro, `EvenOdd`, pelo qual o Photon agora preenche como a web. O construtor o recebe
+como último argumento opcional, então um glifo que você monta não muda nada. Uma desconstrução em cinco variáveis
+ganha uma sexta.
+
+### `PointerEvent` carrega o seu tempo
+
+```csharp
+new PointerEvent(phase, position, kind, buttons, modifiers, pointer, scrollDelta, timeMs)
+```
+
+Cada evento de ponteiro agora diz quando aconteceu, `TimeMs`, de onde um reconhecedor de gestos conta os seus
+prazos. Só o código que monta um `PointerEvent` ele mesmo, em geral um teste, passa o tempo.
+
+### Um teste de tipo contra um parâmetro de tipo é um erro de build (EQ2016)
+
+`x is T`, `x as T`, um padrão de tipo `T t` e um `catch (T e)` eram respondidos como `x != null` no navegador,
+verdadeiro para qualquer valor. O build agora os recusa, como recusa uma classe genérica estática alcançada por um
+argumento de tipo conhecido só em tempo de execução (EQ2018). Passe o teste para dentro (um `Func<object, bool>`, ou
+o `Type` a comparar), ou teste uma classe que o valor é ([Diagnósticos](Diagnostics-pt-BR)).
+
+### O que responde diferente
+
+- **Uma cultura da direita para a esquerda espelha na web.** Em árabe, hebraico ou persa a página é `dir="rtl"`, e
+  padding, posições, alinhamento e um deslocamento para o fim espelham. Uma tela que definia uma cultura dessas e era
+  disposta da esquerda para a direita agora lê da direita para a esquerda. O Photon lê a direção e ainda dispõe da
+  esquerda para a direita.
+- **`Math.Clamp` recusa um mínimo acima do máximo** para todo número, com a `ArgumentException` do .NET, onde o
+  navegador respondia o máximo.
+- **Um decimal convertido para inteiro mantém os seus dígitos**, e é conferido contra o intervalo do tipo nas
+  palavras do .NET. `Math.Abs`, `Max`, `Min`, `Sign` e `Clamp` sobre um decimal respondem, onde davam NaN.
+- **Uma data é lida como o .NET a lê.** Uma data ISO que não existe, como `2024-02-30T10:00`, é recusada com uma
+  `FormatException`, e uma forma ISO depois de um designador, de um relógio ou de um fuso é lida.
+- **Uma classe genérica estática mantém os seus estáticos por tipo fechado**, como no C#, onde todos os tipos
+  fechados partilhavam um só conjunto.
+- **Um `FileUpload` envia três arquivos de cada vez** e espera o `429` do servidor com `Retry-After`, onde começava
+  todos os arquivos de uma vez e perdia os que passavam do limite do servidor.
+- **`TokenCss.Padding` responde `string?`.** É nulo sem padding, e para um padding cujo início e fim diferem, que
+  `PaddingInline` e `PaddingBlock` escrevem no lugar, para que espelhe sob `rtl`.
 
 ## Para 0.2.0-preview.72
 

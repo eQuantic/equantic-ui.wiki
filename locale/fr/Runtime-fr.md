@@ -89,13 +89,18 @@ par défaut du navigateur qu'il a toujours eus : un clic sur un libellé doit en
 
 Les couches d'overlay modales arrivent des deux producteurs en portant `role="dialog"`, `aria-modal`,
 `tabindex="-1"` et un marqueur `data-eq-trap`. Le contrôleur du client réconcilie les pièges contre le
-DOM au moment même où l'ensemble des Shortcuts se valide après chaque passe du réconciliateur : une
+DOM une fois que le render manager a écrit ce qu'une passe du réconciliateur a produit, dans la microtâche qui suit l'écriture : une
 couche qui est apparue enregistre qui l'a invoquée et prend le focus après la frame suivante (une
 couche qui s'estompe depuis `visibility:hidden` n'est pas focalisable avant que le style ne soit
 posé) ; Tab et Maj+Tab tournent à l'intérieur, et une garde `focusin` rattrape ce qui s'échappe ; une
 couche qui a cessé d'être marquée (retirée, fermée en restant montée, ou reparentée pour son animation
 de sortie) rend le focus à qui l'a invoquée, ou, quand cet élément n'existe plus, au contrôle qui occupe maintenant sa place parmi ceux que Tab atteint sous la couche (*Depuis 0.2.0-preview.72*). La découverte par marqueur plutôt que par chemin est ce
 qui garde les deux producteurs identiques octet pour octet.
+
+Une couche à l'intérieur d'un bras adaptatif que la fenêtre cache ne retient rien : le contrôleur interroge les
+gates autour d'une couche quand le Tab ou le focus arrive, d'après les conditions de media qu'applique le CSS des
+gates, et la couche la plus haute dont tous les bras sont à l'écran garde le clavier. Un tiroir laissé ouvert dans le
+bras compact laisse le clavier à la page quand la fenêtre s'élargit, et le reprend quand son bras réapparaît.
 
 ## 💧 Hydratation (SSR)
 

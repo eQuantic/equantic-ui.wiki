@@ -241,7 +241,7 @@ parte do percurso, um toast não, e um diálogo sem controle segura o teclado se
 Nos dois alvos o controle que tem o foco responde primeiro ao Tab, então um editor de código num diálogo
 indenta, e o diálogo só circula um Tab que o editor deixa passar.
 
-Quando o elemento que abriu a camada já não existe ao fechar (o diálogo de confirmação apagou a linha cujo botão o abriu), o foco vai para o controle que agora está no lugar dele entre os que o Tab alcança abaixo da camada: o mesmo controle da linha seguinte, ou o último quando era a última linha, como o padrão de diálogo da WAI-ARIA pede um elemento lógico. Uma linha que só sai depois que o diálogo fechou, quando uma server action responde, passa o foco ao seu lugar nesse momento, a menos que o usuário o tenha movido, e de dois diálogos que fecham juntos, quem abriu o de baixo recebe o foco. O Photon faz tudo isso como a web: uma camada modal que abre toma o foco, no controle marcado `InitialFocus` ou no primeiro, e o devolve ao fechar, com o anel visível só quando o teclado a abriu (*Desde 0.2.0-preview.72*).
+Quando o elemento que abriu a camada já não existe ao fechar (o diálogo de confirmação apagou a linha cujo botão o abriu), o foco vai para o controle que agora está no lugar dele entre os que o Tab alcança abaixo da camada: o mesmo controle da linha seguinte, ou o último quando era a última linha, como o padrão de diálogo da WAI-ARIA pede um elemento lógico. Uma linha que só sai depois que o diálogo fechou, quando uma server action responde, passa o foco ao seu lugar nesse momento, a menos que o usuário o tenha movido, e de dois diálogos que fecham juntos, quem abriu o de baixo recebe o foco. O Photon faz tudo isso como a web: uma camada modal que abre toma o foco, no controle marcado `InitialFocus` ou no primeiro, e o devolve ao fechar, com o anel visível só quando o teclado a abriu (*Desde 0.2.0-preview.72*). Um diálogo aberto por um item de menu devolve o foco ao gatilho do menu: um item deixa o teclado no gatilho quando é pressionado, como as setas o deixam lá enquanto percorrem os itens, então o diálogo registra o gatilho mesmo que o item saia junto com o menu.
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
@@ -586,6 +586,41 @@ Onde um `Stepper` avança uma contagem pequena com dois botões, este recebe o n
 250 g é uma palavra aqui e cinquenta toques lá. Não lê separador de milhar, porque o .NET o lê onde
 quer que esteja, e o `2,5` do inglês seria vinte e cinco.
 
+## Um estilo próprio, e builders para o que se repete
+
+*Os campos e seletores do catálogo recebem o registro de tema da sua família como `style`, como as listas.*
+
+Cada componente abaixo recebe o parâmetro de construtor `style:`, espelhado pela fábrica `UI`. É o registro de
+slot da família, posto sobre o slot do tema com o `Merge` do registro: um membro que a instância define vence, e
+um membro que ela deixa nulo continua o do tema.
+
+| Registro da família | Componentes |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Nome", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **Um calendário ao lado do campo.** `DatePicker` e `DateTimePicker` também recebem `calendarStyle:`, um
+  `CalendarTheme` para o painel do calendário que abrem. O `style` deles é o do campo.
+- **Repassado.** `FormInput` repassa o seu `style` ao `TextInput` que desenha. `DateTimePicker` repassa `style` aos
+  campos de data e de hora e `calendarStyle` ao calendário do campo de data. `CultureSwitcher` compõe um
+  `SegmentedControl` ou um menu e repassa o seu `style` aos segmentos.
+- **Opções e segmentos próprios.** `Select` recebe `optionBuilder` e `SegmentedControl` recebe `segmentBuilder`,
+  cada um um `Func<int, VisualNode>`. Num `Select` o índice é o índice plano através dos grupos. O que o builder
+  devolve é desenhado dentro do chrome da própria parte, e o texto da opção ou do segmento continua sendo o seu
+  nome acessível.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView: a lista com reciclagem
 
 Uma lista que só CONSTRÓI as linhas que você consegue ver: dê a ela uma contagem, uma extensão fixa por
@@ -688,6 +723,51 @@ Listener(
 Escopo: o Photon reporta um ponteiro, como os shells entregam um, e um clique secundário como a descida e a subida
 de uma vez. Um comportamento decide quais listeners ouvem, nunca quem fica com uma pressão: um listener opaco
 esconde os listeners atrás dele, não um botão.
+
+## RawGestureDetector: um gesto do próprio app
+
+*Desde a **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Um gesto que o catálogo não traz é uma classe que o app escreve em C#, derivada de `GestureRecognizer`, com o
+protocolo e os nomes do Flutter. `IsPointerAllowed` diz quais ponteiros ela quer. `AddAllowedPointer` começa a
+seguir um, e pode chamar `StartDeadline`. `HandleEvent` ouve cada movimento, soltura e cancelamento, na caixa do
+detector. `Resolve(GestureDisposition.Accepted)` pede o ponteiro e `Rejected` o larga, e `DidExceedDeadline`,
+`AcceptGesture` e `RejectGesture` dizem o que aconteceu. Cada `PointerEvent` traz o seu `TimeMs`, então um
+reconhecedor pode medir uma velocidade.
+
+Um `RawGestureDetector` envolve qualquer nó e hospeda reconhecedores pelas suas fábricas:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+O reconhecedor sobrevive a uma reconstrução: `create` roda uma vez para o lugar do detector, e `initialize` entrega
+a ele os callbacks de cada build. Uma fábrica de outro tipo no mesmo lugar cria um novo, como faz o `canUpdate` do
+Flutter.
+
+Todo reconhecedor sob um ponteiro disputa esse ponteiro numa arena só com os gestos do próprio SDK: a pressão de um
+botão, um arraste, a pegada de uma lista ordenável, um toque longo de menu, a rolagem de uma área de rolagem ou de
+uma tabela. Cada um mantém a sua regra de quando age (uma pressão só vence ao soltar, um arraste depois de passar da
+sua folga), e o primeiro a pedir vence. Ao soltar sem nada decidido vence o mais interno, então um toque num botão
+dentro de um detector ainda o pressiona. Uma tela sem detector se comporta como sempre se comportou.
+
+No Photon a arena é a do Flutter inteira: a rolagem de uma área de rolagem espera, então um toque longo que aceitou
+impede a lista de se mover. No navegador a rolagem é do navegador: ele rola pela sua própria folga e cancela o
+ponteiro, que todos os membros então perdem. Um reconhecedor só tira o ponteiro dela aceitando antes que ela role,
+como um toque longo sempre consegue, já que o dedo está parado. Depois que um reconhecedor venceu, a página não rola,
+não seleciona texto nem abre o seu menu sob o arraste, e uma pressão que perdeu não pressiona nada.
+
+Escopo: um ponteiro de cada vez. Uma arena não fica aberta depois da soltura, então ainda não há toque duplo. Um
+campo de texto, um editor de código e uma planilha ficam com a pressão na hora e não são membros.
+
+A tela `/gestures` do dashboard mostra isso: cartões numa lista com rolagem, que um toque longo levanta e um arraste
+leva para o lado.
 
 ## TreeView: uma árvore que o teclado percorre
 

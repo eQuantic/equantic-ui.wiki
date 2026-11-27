@@ -490,6 +490,14 @@ constructor's body runs in a function of its own after the initialisers, so a `r
 alone; and a failure is kept, every use of the type then throwing a TypeInitializationException whose
 inner exception is the original, as .NET does. *Since 0.2.0-preview.61*.
 
+A static generic class keeps one set of statics per closed type, as C# does: `Cache<int>` and
+`Cache<string>` hold their own fields, and each runs its initialisers and its static constructor on its
+own first use. The twin is one class for every type argument, so each closed type is an object made from
+the class the first time it is used (`$eq.statics(Cache, 'int')`), and the class's static members, reached
+on it, read their statics through `this`. The twin declares no type parameters, which TypeScript refuses a
+static member to read, and names them `any`. A type argument known only at run time (`Cache<U>` in generic
+code) names no closed type, and is refused (EQ2018). *Since 0.2.0-preview.73*.
+
 ### What a type ANNOTATION may name
 
 The emitted `.ts` is type-checked (that is the second of the two layers), so a signature must never

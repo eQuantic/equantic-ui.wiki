@@ -20,7 +20,7 @@ Das zentrale Versprechen der Multi-Target-Geschichte von eQuantic.UI: **Komponen
 
 ## Das abstrakte Vokabular
 
-Struktur: `Box` (+`BoxStyle`: Farbe, Deckkraft, Transform, Aspect-Ratio, Hover-/Focus-Diffs), `Row`/`Column` (Flex, dem der Gap gehört, + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, der CSS-Grid-Zwilling), `Stack`/`Positioned` (z-Reihenfolge + `Layer`), `AdaptiveNode` (Fenstergrößenklassen, null Listener), `ScrollView` (+`Pinned`), `Overlay` (Viewport-Ebene, `Modal`-Flag), `Anchored` (schwebende Panels: Platzierungen, Scrim beim Tippen außerhalb, `MatchAnchorWidth`, `OpenOnHover`).
+Struktur: `Box` (+`BoxStyle`: Farbe, Deckkraft, Transform, Aspect-Ratio, Hover-/Focus-Diffs), `Row`/`Column` (Flex, dem der Gap gehört, + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, der CSS-Grid-Zwilling), `Stack`/`Positioned` (z-Reihenfolge + `Layer`), `AdaptiveNode` (Fenstergrößenklassen, null Listener), `LayoutBuilder` (ein Kind, gegen die eigene Box gebaut), `ScrollView` (+`Pinned`), `Overlay` (Viewport-Ebene, `Modal`-Flag), `Anchored` (schwebende Panels: Platzierungen, Scrim beim Tippen außerhalb, `MatchAnchorWidth`, `OpenOnHover`).
 Inhalt: `Text` (Typo-Rollen), `TextEntry`, `Icon` (kuratierte + jede Glyphe aus einem Pack), `Image`, `Spinner`, [`Markdown`](Markdown-de) (ein Dokument, gerendert als das Design System), [`Mermaid`](Mermaid-de) (Diagramme, die es selbst zeichnet).
 Interaktion und Bewegung: `Pressable` (Trefferkontrakt ≥48dp unter einem Finger, 24dp unter einem Zeiger), `Link` (echte Anker im Web, die Navigationsnaht des Hosts auf Native), `DragDismiss` (die Sheet-Gestik), `LoopMotion`, `Presence` (Ein-/Ausgangsbewegung).
 Dazu die Wertetypen (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` als Hell-/Dunkel-Paare, `StyleDiff`, `Transform2D`) und das Komponentenmodell (`StatelessComponent`, `StatefulComponent` + `SetState`, moduslose `ComponentContext`).
@@ -82,6 +82,32 @@ Ein `Spacer` hat kein Kind, dessen Größe er behalten könnte, also ist sein Ge
 in Flutter: `Spacer(0)` wird genauso abgelehnt, wo es früher auf 1 gehoben wurde, und ein starrer
 Abstand ist `Gap(dp)`.
 
+### Ein Kind gegen die eigene Box bauen: `LayoutBuilder`, `BoxConstraints` und `ConstrainedBox`
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`AdaptiveNode` antwortet mit der Größenklasse des FENSTERS. Eine Karte, die in einem breiten Fenster drei Spalten breit ist, ist so schmal wie ein Telefon, und das Fenster kann das nicht sagen. `LayoutBuilder(builder)` ist der Knoten, dessen Kind das ist, was `builder` für die `BoxConstraints` der eigenen Box antwortet:
+
+```csharp
+LayoutBuilder(constraints => constraints.MaxWidth >= 480
+    ? Row(gap: Space.S4, children: [Flexible(Amount()), Flexible(Category())])
+    : Column(gap: Space.S3, children: [Amount(), Category()]))
+```
+
+`BoxConstraints` ist der Platz, den eine Box einnehmen darf, der Wert von Flutter in Name und Form: `MinWidth`, `MaxWidth`, `MinHeight` und `MaxHeight`, wobei ein unbegrenztes Maximum `float.PositiveInfinity` ist. `new BoxConstraints()` ist `BoxConstraints.Unbounded` (es ist eine Klasse, weil der Standardwert eines Structs bei 0×0 fest wäre). Sie bietet `Tight(size)`, `Loose(size)`, `IsTight`, `HasBoundedWidth`, `HasBoundedHeight`, `Biggest`, `Smallest`, `Constrain(size)`, `Enforce(parent)`, `Loosen()` und `Deflate(insets)` und weist ein negatives, unendliches oder NaN-Minimum sowie ein Minimum über dem Maximum mit einer `ArgumentOutOfRangeException` zurück.
+
+Die Box füllt beide Achsen, wie eine `Box` mit `Width` und `Height` auf `Fill`. Der Builder bekommt als Maximum die Größe, die das Elternelement auf jeder Achse bestimmt, und ein unbegrenztes Maximum dort, wo die Größe der Box dem überlassen bleibt, was sie enthält (eine Spalte, die ihre Höhe aus ihren Kindern bestimmt, die Achse eines Scrollers). Die Minima sind null, der Builder kann also immer einen schmaleren Platz bekommen als das Kind, das er zuletzt gebaut hat.
+
+Auf Photon läuft der Builder im Layout-Durchgang, wie der von Flutter, und erneut nur, wenn sich der Platz oder der Knoten ändert; er läuft auch erneut, sooft die Komponente, die ihn hält, neu baut. Im Web schreibt der Server die Box LEER, weil er keine Box zum Messen hat. Nach der Hydratisierung misst der Browser den Platz, den die Box bekommt, als wäre sie leer, baut das Kind und baut neu, wenn sich der Platz ändert. Komponenten unter einem Builder erhalten daher keine Serverdaten, und der Server zeichnet darunter nichts. Eine Entscheidung, die auf dem Server gerendert werden muss, gehört zur Fenster-Größenklasse, die `AdaptiveNode` bedient. E-Mail weist einen `LayoutBuilder` zurück.
+
+`ConstrainedBox(constraints, child)` ist die andere Richtung: Er WENDET `BoxConstraints` an, die ein Autor hält. Das Kind bekommt den Platz des Elternelements, höchstens die Maxima, und die Box ist mindestens so groß wie die Minima. Er baut eine `Box` mit diesen Grenzen, die CSS folgen, wo ein genanntes Maximum das Strecken des Elternelements schlägt: In einem Slot, der breiter streckt als das Maximum, ist die Box so breit wie das Maximum (das `enforce` von Flutter würde die Breite des Slots behalten).
+
+```csharp
+ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
+```
+
+Verwenden Sie `LayoutBuilder`, wenn sich das Kind mit dem Platz ÄNDERN muss, den es bekommt. Verwenden Sie `ConstrainedBox`, wenn der Platz bekannt ist und nur begrenzt werden muss. Verwenden Sie `AdaptiveNode`, wenn die Wahl auf der Seite stehen muss, die der Server sendet.
+
 ## Wie dieselbe Klasse beide Ziele erreicht
 
 **Native**: `PhotonHost` entfaltet `Build()` während des Layouts inline, und der Realisierer gibt Zeichenbefehle aus.
@@ -128,6 +154,12 @@ schachteln, und jenseits von 64 behandelt sie den Gang als einen, der nie endet:
 derselbe Eintrag in `Contained` der Grenze, derselbe Report. Ein endlicher Baum, der tiefer
 geschachtelt ist, sieht von innen identisch aus, also nennt das Panel, was es beobachtet hat (eine
 Komponente, die nach 64 Entfaltungen noch Komponenten baut), statt es einen Zyklus zu nennen.
+
+Das gilt auch dort, wo ein Host den Baum baut, bevor er ihn zeichnet, wie der Server für jede Seite und
+der Browser für jedes Rendern: Eine Komponente, die sich selbst baut oder eine Box um sich selbst,
+kostet auch dort nur ihren eigenen Teilbaum und wird einmal gemeldet. Eine Seite, die der Server über
+seinen Host zeichnete, riss den Prozess des Servers mit, und der Tab des Browsers fror ein, bis das
+Zeichnen lernte, den Positionen zu folgen, die der Baum gebaut hat, wie es ein Fenster schon tat.
 
 Der eigene KONTRAKT einer Komponente ist kein Fehler zur Renderzeit und gehört nicht hierher:
 Formulieren Sie ihn dort, wo der Fehler geschrieben wird (`init => field = value.Count > 3 ? throw …

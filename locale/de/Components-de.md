@@ -250,7 +250,7 @@ dahinter etwas fokussiert wird. Auf beiden Zielen antwortet zuerst das Bedienele
 Tab, also rückt ein Code-Editor in einem Dialog ein, und der Dialog lässt nur ein Tab kreisen, das der
 Editor durchlässt.
 
-Gibt es das Element, das die Ebene geöffnet hat, beim Schließen nicht mehr (der Bestätigungsdialog hat die Zeile gelöscht, deren Schaltfläche ihn geöffnet hat), geht der Fokus an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht: dasselbe Steuerelement der nächsten Zeile, oder das letzte, wenn es die letzte Zeile war, wie das Dialogmuster von WAI-ARIA ein logisches Element verlangt. Eine Zeile, die erst nach dem Schließen des Dialogs geht, wenn eine Server Action antwortet, gibt den Fokus dann an ihre Stelle weiter, außer der Nutzer hat ihn inzwischen bewegt, und von zwei Dialogen, die sich zusammen schließen, erhält der Öffner des unteren den Fokus. Photon macht all das wie das Web: Eine modale Ebene, die sich öffnet, nimmt den Fokus, auf dem mit `InitialFocus` markierten Steuerelement oder dem ersten, und gibt ihn beim Schließen zurück, der Ring nur sichtbar, wenn die Tastatur sie geöffnet hat (*Seit 0.2.0-preview.72*).
+Gibt es das Element, das die Ebene geöffnet hat, beim Schließen nicht mehr (der Bestätigungsdialog hat die Zeile gelöscht, deren Schaltfläche ihn geöffnet hat), geht der Fokus an das Steuerelement, das jetzt an seiner Stelle unter denen steht, die Tab unterhalb der Ebene erreicht: dasselbe Steuerelement der nächsten Zeile, oder das letzte, wenn es die letzte Zeile war, wie das Dialogmuster von WAI-ARIA ein logisches Element verlangt. Eine Zeile, die erst nach dem Schließen des Dialogs geht, wenn eine Server Action antwortet, gibt den Fokus dann an ihre Stelle weiter, außer der Nutzer hat ihn inzwischen bewegt, und von zwei Dialogen, die sich zusammen schließen, erhält der Öffner des unteren den Fokus. Photon macht all das wie das Web: Eine modale Ebene, die sich öffnet, nimmt den Fokus, auf dem mit `InitialFocus` markierten Steuerelement oder dem ersten, und gibt ihn beim Schließen zurück, der Ring nur sichtbar, wenn die Tastatur sie geöffnet hat (*Seit 0.2.0-preview.72*). Ein Dialog, den ein Menüeintrag öffnet, gibt den Fokus an den Auslöser des Menüs zurück: Ein Eintrag lässt die Tastatur beim Drücken auf dem Auslöser, wie die Pfeiltasten sie dort lassen, während sie die Einträge durchlaufen, sodass der Dialog den Auslöser notiert, auch wenn der Eintrag mit seinem Menü verschwindet.
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
@@ -609,6 +609,42 @@ Wo ein `Stepper` eine kleine Anzahl mit zwei Knöpfen weiterzählt, nimmt dieses
 Zahl: 250 g sind hier ein Wort und dort fünfzig Tipper. Es liest kein Tausendertrennzeichen, weil .NET
 eines liest, wo es auch steht, und Englisch `2,5` wäre sonst fünfundzwanzig.
 
+## Ein eigener Stil, und Builder für das, was sich wiederholt
+
+*Die Eingaben und Auswahlen des Katalogs nehmen den Theme-Record ihrer Familie als `style`, wie die Listen.*
+
+Jede Komponente unten nimmt den Konstruktorparameter `style:`, den die `UI`-Factory spiegelt. Er ist der
+Slot-Record der Familie, mit dem `Merge` des Records über den Slot des Themes gelegt: Ein Member, das die Instanz
+setzt, gewinnt, und eines, das sie null lässt, bleibt das des Themes.
+
+| Record der Familie | Komponenten |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Name", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **Ein Kalender neben dem Feld.** `DatePicker` und `DateTimePicker` nehmen außerdem `calendarStyle:`, ein
+  `CalendarTheme` für das Kalenderpanel, das sie öffnen. Ihr `style` ist der des Feldes.
+- **Weitergereicht.** `FormInput` reicht seinen `style` an das `TextInput` weiter, das es zeichnet.
+  `DateTimePicker` reicht `style` an seine Datums- und Zeitfelder weiter und `calendarStyle` an den Kalender des
+  Datumsfelds. `CultureSwitcher` setzt ein `SegmentedControl` oder ein Menü zusammen und reicht seinen `style` an
+  seine Segmente weiter.
+- **Eigene Optionen und Segmente.** `Select` nimmt `optionBuilder` und `SegmentedControl` nimmt `segmentBuilder`,
+  jeweils ein `Func<int, VisualNode>`. Bei einem `Select` ist der Index der flache Index über die Gruppen. Was der
+  Builder zurückgibt, wird im Chrome des Teils selbst gezeichnet, und der Text der Option oder des Segments bleibt
+  sein zugänglicher Name.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView: die recycelnde Liste
 
 Eine Liste, die nur die Reihen BAUT, die Sie sehen können: Geben Sie ihr eine Anzahl, eine feste
@@ -718,6 +754,53 @@ Listener(
 Umfang: Photon meldet einen Zeiger, wie seine Shells einen liefern, und einen Sekundärklick als sein Drücken und
 Loslassen auf einmal. Ein Verhalten entscheidet, welche Listener hören, nie wer einen Druck bekommt: ein opaker
 Listener verdeckt die Listener dahinter, keinen Button.
+
+## RawGestureDetector: eine eigene Geste der App
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+Eine Geste, die der Katalog nicht mitbringt, ist eine Klasse, die die App in C# schreibt, abgeleitet von
+`GestureRecognizer`, mit dem Protokoll und den Namen von Flutter. `IsPointerAllowed` sagt, welche Zeiger sie will.
+`AddAllowedPointer` beginnt, einem zu folgen, und kann `StartDeadline` aufrufen. `HandleEvent` hört jede Bewegung,
+jedes Loslassen und jeden Abbruch, in der Box des Detektors. `Resolve(GestureDisposition.Accepted)` fordert den
+Zeiger an und `Rejected` gibt ihn frei, und `DidExceedDeadline`, `AcceptGesture` und `RejectGesture` sagen, was
+geschehen ist. Jedes `PointerEvent` trägt seine `TimeMs`, sodass ein Erkenner eine Geschwindigkeit messen kann.
+
+Ein `RawGestureDetector` umschließt einen beliebigen Knoten und beherbergt Erkenner über ihre Fabriken:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+Der Erkenner überdauert einen Neuaufbau: `create` läuft einmal für den Platz des Detektors, und `initialize` gibt
+ihm die Callbacks jedes Builds. Eine Fabrik eines anderen Typs am selben Platz erzeugt einen neuen, wie es Flutters
+`canUpdate` tut.
+
+Jeder Erkenner unter einem Zeiger konkurriert um ihn in einer einzigen Arena mit den eigenen Gesten des SDK: dem
+Drücken eines Buttons, einem Ziehen, dem Aufnehmen einer sortierbaren Liste, einem langen Druck für ein Menü, dem
+Bildlauf eines Bildlaufbereichs oder einer Tabelle. Jede behält ihre eigene Regel, wann sie handelt (ein Drücken
+gewinnt erst beim Loslassen, ein Ziehen, sobald es seinen Spielraum überschreitet), und wer zuerst anfordert,
+gewinnt. Beim Loslassen ohne Entscheidung gewinnt der innerste, sodass ein Tippen auf einen Button in einem Detektor
+ihn weiterhin drückt. Ein Bildschirm ohne Detektor verhält sich wie immer.
+
+Auf Photon ist die Arena die von Flutter, vollständig: der Bildlauf eines Bildlaufbereichs wartet, sodass ein langer
+Druck, der angenommen hat, die Liste stillhält. Im Browser gehört der Bildlauf dem Browser: er scrollt nach seinem
+eigenen Spielraum und bricht den Zeiger ab, den dann alle Mitglieder verlieren. Ein Erkenner nimmt ihm den Zeiger nur
+ab, indem er annimmt, bevor er scrollt, wie es ein langer Druck immer kann, da der Finger stillsteht. Sobald ein
+Erkenner gewonnen hat, scrollt die Seite nicht, wählt keinen Text aus und öffnet kein Menü unter dem Ziehen, und ein
+Drücken, das verloren hat, drückt nichts.
+
+Umfang: ein Zeiger zur Zeit. Eine Arena bleibt nach dem Loslassen nicht offen, einen Doppeltipp gibt es also noch
+nicht. Ein Textfeld, ein Code-Editor und ein Tabellenblatt übernehmen das Drücken sofort und sind keine Mitglieder.
+
+Der Bildschirm `/gestures` des Dashboards zeigt es: Karten in einer scrollenden Liste, die ein langer Druck anhebt
+und ein Ziehen zur Seite trägt.
 
 ## TreeView: ein Baum, den die Tastatur durchläuft
 

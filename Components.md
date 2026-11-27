@@ -236,7 +236,7 @@ a toast is not, and a dialog with no control keeps the keyboard with nothing beh
 both targets the control that has the focus answers Tab first, so a code editor in a dialog indents,
 and the dialog cycles only a Tab the editor leaves.
 
-When the element that opened the layer is gone by the time it closes (the confirm dialog deleted the row whose button opened it), the focus goes to the control that now stands at its place among those Tab reaches beneath the layer: the same control of the next row, or the last one when it was the last row, as WAI-ARIA's dialog pattern asks for a logical element. A row that leaves only after the dialog closed, when a server action answers, hands the focus to its place then, unless the user moved it meanwhile, and of two dialogs closing together, the outermost's opener takes the focus. Photon does all of it as the web does: a modal layer that opens takes the focus, on the control marked `InitialFocus` or on its first, and gives it back when it closes, the ring shown only when the keyboard opened it (*Since 0.2.0-preview.72*).
+When the element that opened the layer is gone by the time it closes (the confirm dialog deleted the row whose button opened it), the focus goes to the control that now stands at its place among those Tab reaches beneath the layer: the same control of the next row, or the last one when it was the last row, as WAI-ARIA's dialog pattern asks for a logical element. A row that leaves only after the dialog closed, when a server action answers, hands the focus to its place then, unless the user moved it meanwhile, and of two dialogs closing together, the outermost's opener takes the focus. Photon does all of it as the web does: a modal layer that opens takes the focus, on the control marked `InitialFocus` or on its first, and gives it back when it closes, the ring shown only when the keyboard opened it (*Since 0.2.0-preview.72*). A dialog opened from a menu's item gives the focus back to the menu's trigger: an item leaves the keyboard on the trigger when it is pressed, as the arrows leave it there while they walk the items, so the dialog records the trigger even though the item leaves with its menu.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
@@ -576,6 +576,41 @@ Where a `Stepper` steps a small count with two buttons, this takes a number type
 one word here and fifty presses there. It reads no group separator, since .NET reads one wherever
 it stands, and English's `2,5` would otherwise be twenty-five.
 
+## A style of your own, and builders for what repeats
+
+*The inputs and pickers of the catalog take their family's theme record as a `style`, as the lists do.*
+
+Each component below takes a `style:` constructor parameter, mirrored by the `UI` factory. It is the family's
+slot record, laid over the theme's slot with the record's `Merge`: a member the instance sets wins, and a member
+it leaves null stays the theme's.
+
+| Family's record | Components |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Name", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **A calendar beside its field.** `DatePicker` and `DateTimePicker` also take `calendarStyle:`, a
+  `CalendarTheme` for the calendar panel they open. Their `style` is the field's.
+- **Handed on.** `FormInput` hands its `style` to the `TextInput` it draws. `DateTimePicker` hands `style` to its
+  date and time fields and `calendarStyle` to the date field's calendar. `CultureSwitcher` composes a
+  `SegmentedControl` or a menu and hands its `style` to its segments.
+- **Options and segments of your own.** `Select` takes `optionBuilder` and `SegmentedControl` takes
+  `segmentBuilder`, each a `Func<int, VisualNode>`. For a `Select` the index is the flat index across its groups.
+  What the builder answers is drawn inside the part's own chrome, and the option's or the segment's text stays
+  its accessible name.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView: the recycling list
 
 A list that only BUILDS the rows you can see: give it a count, a fixed per-item extent and a
@@ -677,6 +712,49 @@ Listener(
 Scope: Photon reports one pointer, as its shells deliver one, and a secondary click as its down and its up at
 once. A behaviour decides which listeners hear, never who takes a press: an opaque listener hides the listeners
 behind it and not a button.
+
+## RawGestureDetector: a gesture of the app's own
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+A gesture the catalog does not ship is a class the app writes in C#, deriving from `GestureRecognizer`, with
+Flutter's protocol and names. `IsPointerAllowed` says which pointers it wants. `AddAllowedPointer` starts following
+one, and may `StartDeadline`. `HandleEvent` hears each move, up and cancel, in the detector's box.
+`Resolve(GestureDisposition.Accepted)` asks for the pointer and `Rejected` lets it go, and `DidExceedDeadline`,
+`AcceptGesture` and `RejectGesture` say what happened. Each `PointerEvent` carries its `TimeMs`, so a recognizer can
+measure a velocity.
+
+A `RawGestureDetector` wraps any node and hosts recognizers through their factories:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+The recognizer outlives a rebuild: `create` runs once for the detector's place, and `initialize` hands it each
+build's callbacks. A factory of another type at the same place makes a new one, as Flutter's `canUpdate` does.
+
+Every recognizer under a pointer competes for it in one arena with the SDK's own gestures: a button's press, a drag,
+a sortable list's pick-up, a context hold, a scroll view's or a table's pan. Each keeps its own rule for when it
+moves (a press wins only at the up, a drag once it travels past its slop), and the first to ask wins. At the up with
+nothing decided the innermost wins, so a tap on a button inside a detector still presses it. A screen with no
+detector behaves as it always did.
+
+On Photon the arena is Flutter's whole: a scroll view's pan waits, so a hold that accepted keeps the list from
+moving. In the browser the scroll is the browser's: it pans by its own slop and cancels the pointer, which every
+member then loses. A recognizer takes the pointer from it only by accepting before it pans, as a hold always can,
+since the finger is still. Once a recognizer has won, the page does not scroll, select text or open its menu under
+the drag, and a press that lost presses nothing.
+
+Scope: one pointer at a time. An arena is not held open past the up, so there is no double tap yet. A text field,
+a code editor and a sheet take the press at once and are not members.
+
+The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
 
 ## TreeView: a tree the keyboard walks
 

@@ -97,7 +97,7 @@ Um `Spacer` não tem filho que guarde um tamanho, então o seu peso é 1 ou mais
 
 ### Construir um filho contra a própria caixa: `LayoutBuilder`, `BoxConstraints` e `ConstrainedBox`
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
 
 `AdaptiveNode` responde pela classe de tamanho da JANELA. Um cartão com três colunas de largura numa janela larga é tão estreito quanto um celular, e a janela não consegue dizer isso. `LayoutBuilder(builder)` é o nó cujo filho é o que `builder` responde para os `BoxConstraints` da própria caixa:
 

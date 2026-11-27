@@ -83,7 +83,7 @@ Flutter : `Spacer(0)` est refusé de la même façon, là où il était élevé 
 
 ### Construire un enfant contre sa propre boîte : `LayoutBuilder`, `BoxConstraints` et `ConstrainedBox`
 
-*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
 
 `AdaptiveNode` répond par la classe de taille de la FENÊTRE. Une carte large de trois colonnes dans une fenêtre large est aussi étroite qu'un téléphone, et la fenêtre ne peut pas le dire. `LayoutBuilder(builder)` est le nœud dont l'enfant est ce que `builder` répond pour les `BoxConstraints` de sa propre boîte :
 

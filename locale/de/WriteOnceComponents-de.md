@@ -84,7 +84,7 @@ Abstand ist `Gap(dp)`.
 
 ### Ein Kind gegen die eigene Box bauen: `LayoutBuilder`, `BoxConstraints` und `ConstrainedBox`
 
-*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
 
 `AdaptiveNode` antwortet mit der Größenklasse des FENSTERS. Eine Karte, die in einem breiten Fenster drei Spalten breit ist, ist so schmal wie ein Telefon, und das Fenster kann das nicht sagen. `LayoutBuilder(builder)` ist der Knoten, dessen Kind das ist, was `builder` für die `BoxConstraints` der eigenen Box antwortet:
 

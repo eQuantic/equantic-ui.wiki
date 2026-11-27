@@ -571,6 +571,41 @@ Onde um `Stepper` avança uma contagem pequena com dois botões, este recebe o n
 250 g é uma palavra aqui e cinquenta toques lá. Não lê separador de milhar, porque o .NET o lê onde
 quer que esteja, e o `2,5` do inglês seria vinte e cinco.
 
+## Um estilo próprio, e builders para o que se repete
+
+*Os campos e seletores do catálogo recebem o registro de tema da sua família como `style`, como as listas.*
+
+Cada componente abaixo recebe o parâmetro de construtor `style:`, espelhado pela fábrica `UI`. É o registro de
+slot da família, posto sobre o slot do tema com o `Merge` do registro: um membro que a instância define vence, e
+um membro que ela deixa nulo continua o do tema.
+
+| Registro da família | Componentes |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Nome", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **Um calendário ao lado do campo.** `DatePicker` e `DateTimePicker` também recebem `calendarStyle:`, um
+  `CalendarTheme` para o painel do calendário que abrem. O `style` deles é o do campo.
+- **Repassado.** `FormInput` repassa o seu `style` ao `TextInput` que desenha. `DateTimePicker` repassa `style` aos
+  campos de data e de hora e `calendarStyle` ao calendário do campo de data. `CultureSwitcher` compõe um
+  `SegmentedControl` ou um menu e repassa o seu `style` aos segmentos.
+- **Opções e segmentos próprios.** `Select` recebe `optionBuilder` e `SegmentedControl` recebe `segmentBuilder`,
+  cada um um `Func<int, VisualNode>`. Num `Select` o índice é o índice plano através dos grupos. O que o builder
+  devolve é desenhado dentro do chrome da própria parte, e o texto da opção ou do segmento continua sendo o seu
+  nome acessível.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
 ## ListView: a lista com reciclagem
 
 Uma lista que só CONSTRÓI as linhas que você consegue ver: dê a ela uma contagem, uma extensão fixa por

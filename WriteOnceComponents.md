@@ -80,7 +80,7 @@ A `Spacer` has no child to keep a size for, so its weight is 1 or more, as Flutt
 
 ### Building a child against its own box: `LayoutBuilder`, `BoxConstraints` and `ConstrainedBox`
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
 
 `AdaptiveNode` answers by the WINDOW's size class. A card three columns wide in a wide window is as narrow as a phone, and the window cannot say so. `LayoutBuilder(builder)` is the node whose child is what `builder` answers for the `BoxConstraints` its own box has:
 

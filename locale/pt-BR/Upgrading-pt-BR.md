@@ -13,6 +13,32 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.74
+
+**O que ficou mais simples.**
+- **Textura:** uma caixa pinta uma lista de padrões atrás do conteúdo, uma grade, um ladrilho vetorial ou um ladrilho raster, cada um repetido por eixo, posicionado e recortado como o design pede, e preso à caixa ou à janela. A mesa da marca é `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, sem CSS ([Arte em ladrilhos atrás de uma superfície](Styling-pt-BR#arte-em-ladrilhos-atrás-de-uma-superfície)).
+
+### `BoxStyle.Pattern` é `BoxStyle.Patterns`, uma lista
+
+```csharp
+new BoxStyle { Patterns = [new GridPattern(24, theme.Border)] }   // era Pattern = new GridPattern(24, theme.Border)
+```
+
+`BoxStyle.Pattern`, um único `GridPattern?`, saiu. `Patterns` é um `IReadOnlyList<Pattern>?` pintado em ordem, o
+último por cima, acima da cor de fundo e abaixo do brilho e do gradiente. Um `GridPattern` agora é um tipo de
+`Pattern` ao lado de `DrawingPattern` e `ImagePattern`, e carrega os membros que eles partilham (`Area`, `ClipTo`,
+`Attachment`). Quem lia `style.Pattern` passa a testar os itens da lista:
+
+```csharp
+if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* grid.Cell, grid.Color */ }
+// ou, para um item:  pattern is GridPattern grid
+```
+
+### O que responde diferente
+
+- **Uma grade no Photon é posicionada na área de padding e recortada nos cantos arredondados da caixa**, como a web
+  já fazia. Ela ignorava a borda e os cantos.
+
 ## Para 0.2.0-preview.73
 
 **O que ficou mais simples.**

@@ -508,6 +508,13 @@ sinon que de la peinture, est énoncée comme `aria-activedescendant` sur le dé
 lecteur d'écran qui suit le clavier entend chaque étape. Le focus lui-même ne quitte jamais le
 déclencheur, ce qui est l'arrangement propre au motif combobox.
 
+Un `Select` est nommé par son `label`, comme un `TextInput` : dessiné au-dessus du champ et remis au combobox comme
+son nom, si bien qu'un lecteur entend le libellé, le rôle et le choix que le champ affiche, sur le web comme sur
+Photon. Le libellé dessiné reste hors de la lecture, pour que les mots ne soient entendus qu'une fois, et
+`LabelHidden` le laisse hors du dessin pour un formulaire qui dispose ses propres libellés, tandis que le champ garde
+le nom. Un combobox n'est jamais nommé par son contenu : un `Select` sans libellé n'a donc pas de nom, donnez-en un à
+chacun.
+
 Un `Select` regroupe ses options : `groups` reçoit des valeurs `OptionGroup(label, options)`, dessinées après
 les `options` sans groupe et chacune sous son titre, qu'un lecteur annonce comme un `role="group"` nommé par
 l'étiquette. `selectedIndex`, `onChanged` et les flèches comptent dans l'ordre de lecture à travers les

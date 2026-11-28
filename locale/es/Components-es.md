@@ -501,6 +501,12 @@ solo pintura, se declara como `aria-activedescendant` en el disparador, así que
 que sigue al teclado oye cada paso. El foco mismo nunca sale del disparador, que es la disposición
 propia del patrón combobox.
 
+Un `Select` se nombra por su `label`, como un `TextInput`: dibujado encima del campo y entregado al combobox como su
+nombre, así que un lector oye la etiqueta, el rol y la opción que el campo muestra, en la web y en Photon por igual.
+La etiqueta dibujada queda fuera de la lectura, para que las palabras se oigan una vez, y `LabelHidden` la deja fuera
+del dibujo para un formulario que dispone sus propias etiquetas, mientras el campo conserva el nombre. Un combobox
+nunca se nombra por su contenido, así que un `Select` sin etiqueta no tiene nombre: dale una etiqueta a cada uno.
+
 Un `Select` agrupa sus opciones: `groups` recibe valores `OptionGroup(label, options)`, dibujados después de las
 `options` sin grupo y cada uno bajo su encabezado, que un lector anuncia como un `role="group"` nombrado por la
 etiqueta. `selectedIndex`, `onChanged` y las flechas cuentan en el orden de lectura a través de los grupos,

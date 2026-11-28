@@ -13,6 +13,70 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.74
+
+**O que ficou mais simples.**
+- **Textura:** uma caixa pinta uma lista de padrões atrás do conteúdo, uma grade, um ladrilho vetorial ou um ladrilho raster, cada um repetido por eixo, posicionado e recortado como o design pede, e preso à caixa ou à janela. A mesa da marca é `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, sem CSS ([Arte em ladrilhos atrás de uma superfície](Styling-pt-BR#arte-em-ladrilhos-atrás-de-uma-superfície)).
+- **Direção do texto:** na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
+  - `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
+  - um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
+  - as setas Esquerda e Direita de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` e `TreeView` significam anterior e próximo na ordem de leitura.
+
+### `BoxStyle.Pattern` é `BoxStyle.Patterns`, uma lista
+
+```csharp
+new BoxStyle { Patterns = [new GridPattern(24, theme.Border)] }   // era Pattern = new GridPattern(24, theme.Border)
+```
+
+`BoxStyle.Pattern`, um único `GridPattern?`, saiu. `Patterns` é um `IReadOnlyList<Pattern>?` pintado em ordem, o
+último por cima, acima da cor de fundo e abaixo do brilho e do gradiente. Um `GridPattern` agora é um tipo de
+`Pattern` ao lado de `DrawingPattern` e `ImagePattern`, e carrega os membros que eles partilham (`Area`, `ClipTo`,
+`Attachment`). Quem lia `style.Pattern` passa a testar os itens da lista:
+
+```csharp
+if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* grid.Cell, grid.Color */ }
+// ou, para um item:  pattern is GridPattern grid
+```
+
+### `TokenCss.GridPattern` e `GridPatternSize` saíram
+
+A web escrevia uma grade por esses dois auxiliares. Agora todo tipo de padrão é escrito pela lista de camadas do próprio realizador, e nenhum dos dois tem mais quem o chame. Quem montava o CSS de uma grade com eles passa a usar `BoxStyle.Patterns`.
+
+### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de ladrilhos
+
+`Realize` ganha o parâmetro `patternCache`, o cache que um host mantém entre quadros para que cada ladrilho seja composto uma vez só. Um host que o chama diretamente passa um `PatternTileCache` por toda a vida da janela.
+
+### `IconGlyph` ganha `MatchTextDirection`
+
+O construtor posicional de `IconGlyph` e o seu `Deconstruct` ganham um `MatchTextDirection` no fim. Ele vem depois de `EvenOdd`, que a 0.2.0-preview.73 trouxe. Uma chamada com seis argumentos ainda compila. Uma desconstrução em seis variáveis não compila, e pede uma sétima:
+
+```csharp
+var (name, path, style, box, width, evenOdd, _) = glyph;
+```
+
+### `NavigableKeys.Move` recebe a direção
+
+`NavigableKeys.Move(key, shift)` saiu. Só um app que mapeia teclas por conta própria o chama. Passe a direção em que o elemento lê:
+
+```csharp
+var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
+```
+
+### `AdjustableKeys.Step` recebe a direção
+
+`AdjustableKeys.Step(key, role)`, que a 0.2.0-preview.73 trouxe, saiu. Só um app que mapeia teclas por conta própria o chama. Passe a direção em que o elemento lê:
+
+```csharp
+var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
+```
+
+### O que responde diferente
+
+- **Uma grade no Photon é posicionada na área de padding e recortada nos cantos arredondados da caixa**, como a web
+  já fazia. Ela ignorava a borda e os cantos.
+- **Um link de voltar que escolhia `Icons.ChevronRight` a partir de `context.TextDirection` vira duas vezes.** A página Localization ensinava essa escolha. Desenhe `Icons.ChevronLeft` e deixe que ele se vire.
+- **`Offset`, `ScrollRequest` e `OnScrolled` de um `ScrollView` horizontal contam a partir do início** da direita para a esquerda na web, onde contavam a partir da esquerda. Nada muda da esquerda para a direita.
+
 ## Para 0.2.0-preview.73
 
 **O que ficou mais simples.**

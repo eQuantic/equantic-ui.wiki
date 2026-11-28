@@ -480,6 +480,12 @@ move, which would otherwise be only paint, is stated as `aria-activedescendant` 
 reader following the keyboard hears every step. Focus itself never leaves the trigger, which is
 the combobox pattern's own arrangement.
 
+A `Select` is named by its `label`, as a `TextInput` is: drawn above the field and handed to the combobox as its
+name, so a reader hears the label, the role and the choice the field shows, on the web and on Photon alike. The
+drawn label is left out of the reading, so the words are heard once, and `LabelHidden` leaves it out of the drawing
+for a form that lays its labels out itself, while the field keeps the name. A combobox is never named from its
+content, so a `Select` with no label has no name: give each one a label.
+
 A `Select` groups its options: `groups` takes `OptionGroup(label, options)` values, drawn after the ungrouped
 `options` and each under its heading, which a reader announces as a `role="group"` named by the label.
 `selectedIndex`, `onChanged` and the arrows count in reading order across the groups, as one list, and

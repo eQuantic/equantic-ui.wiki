@@ -489,6 +489,12 @@ de teclado que as setas movem, que de outro modo seria só pintura, é declarado
 `aria-activedescendant` no gatilho, então um leitor de tela seguindo o teclado ouve cada passo. O
 foco em si nunca sai do gatilho, que é o arranjo do próprio padrão combobox.
 
+Um `Select` é nomeado pelo seu `label`, como um `TextInput`: desenhado acima do campo e entregue ao combobox como
+seu nome, de modo que um leitor ouve o rótulo, o papel e a escolha que o campo mostra, na web e no Photon. O rótulo
+desenhado fica fora da leitura, para as palavras serem ouvidas uma vez, e `LabelHidden` o deixa fora do desenho
+para um formulário que dispõe os próprios rótulos, enquanto o campo mantém o nome. Um combobox nunca é nomeado pelo
+seu conteúdo, então um `Select` sem rótulo não tem nome: dê um rótulo a cada um.
+
 Um `Select` agrupa suas opções: `groups` recebe valores `OptionGroup(label, options)`, desenhados depois das
 `options` sem grupo e cada um sob o seu título, que um leitor anuncia como um `role="group"` nomeado pelo rótulo.
 `selectedIndex`, `onChanged` e as setas contam na ordem de leitura através dos grupos, como uma só lista, e

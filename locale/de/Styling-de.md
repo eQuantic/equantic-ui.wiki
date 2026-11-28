@@ -497,6 +497,106 @@ Richtung fließt, ist auf der falschen Seite davon.
 > sind teilweise Ränder da) sind die beiden identisch. Nutzen Sie `BorderSides.All` für eine
 > gerundete Umrandung.
 
+## Gekachelte Grafik hinter einer Fläche
+
+*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+Eine Box malt hinter ihrem Inhalt Schichten aus sich wiederholender Grafik: `BoxStyle.Patterns`, eine Liste von
+`Pattern`. Es gibt drei Arten, und die Menge ist geschlossen: `GridPattern` (das Haarlinien-Raster),
+`DrawingPattern` (eine Vektorkachel) und `ImagePattern` (eine Rasterkachel). Alles ist C#: Die Grafik ist ein
+`Vectors.<Name>`, das das SDK aus Ihren `Assets/*.svg` geschrieben hat (siehe [Icons](Icons-de)), oder ein
+Bildpfad, den Sie schon mit `Image` verwenden, und es kommt kein CSS vor.
+
+Der Schreibtisch eines Back Office trägt das Muster der Marke, eine Vektorkachel von 675 x 518, 330 dp breit
+wiederholt, dezent hinter den Blättern:
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // ein ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Nur die Breite ist angegeben, die Höhe folgt also dem Seitenverhältnis der Grafik (hier etwa 253 dp). Ohne `tint`
+nehmen die Formen, die die Grafik als `currentColor` lässt, das `TextPrimary` des Themes. Das einzelne Mitglied
+`Pattern` von `BoxStyle` ist entfallen: siehe [Upgrading](Upgrading).
+
+### Die Mitglieder
+
+Jede Art hat diese:
+
+| Mitglied | Typ | Was es tut |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Wo das Muster platziert wird: wovon sich Ursprung, Bruchteile und Einpassung bemessen. `Border` (die ganze Box), `Padding` (innerhalb des Rahmens, der Standard) oder `Content` (auch innerhalb des Paddings). |
+| `ClipTo` | `BoxArea` | Wo es beschnitten wird, abgerundete Ecken eingeschlossen. Standard ist `Border`, das Muster läuft also unter dem Rahmen. |
+| `Attachment` | `TileAttachment` | `Box` (der Standard: es bewegt sich mit der Box) oder `Window` (es bleibt still, während der Inhalt darüber läuft). |
+
+`DrawingPattern` und `ImagePattern` teilen außerdem:
+
+| Mitglied | Typ | Was es tut |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | Die Größe der Kachel: eine Zahl in dp, `TileLength.Fraction(0.5f)` für einen Teil der Platzierungsfläche (über 0, höchstens 1) oder weggelassen. Die weggelassene Seite folgt der anderen und dem Seitenverhältnis der Grafik. Eine Kachel wird nie nach ihren eigenen Pixeln bemessen, deshalb wird eine ohne Länge und ohne `Fit` abgelehnt. |
+| `Fit` | `ImageFit?` | Die Grafik, in die Platzierungsfläche eingepasst (`Contain`, `Cover`, `Stretch`), statt über Breite und Höhe. Neben einer Breite oder Höhe abgelehnt. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | Eine je Achse. `Repeat` (der Standard) füllt die Beschnittfläche, `Once` setzt eine Kachel an den Ursprung, `Spaced` setzt ganze Kacheln und verteilt den Restplatz zwischen ihnen, `Fitted` skaliert die Kachel, sodass eine ganze Zahl davon die Fläche füllt. |
+| `Anchor` | `Point` | Wo die erste Kachel steht, als Bruchteile der Platzierungsfläche von 0 bis 1 je Achse, nach der Regel von `Image.FocalPoint`. Standard ist die obere linke Ecke. |
+| `Offset` | `Point` | Eine Verschiebung in dp, addiert, nachdem der Anker die Kachel gesetzt hat. |
+
+`DrawingPattern` ergänzt `tint` (ein `ColorToken`) und `Opacity` (0 bis 1, als EIN Bild gemalt, überlappende Formen
+in der Kachel mischen sich also nicht doppelt). `ImagePattern` ergänzt `DarkSource`. `GridPattern(cell, color,
+lineWidth)` nimmt die drei Mitglieder der ersten Tabelle, und seine Linien beginnen am Ursprung der
+Platzierungsfläche und laufen über die ganze Beschnittfläche weiter. Auf Photon wird ein Raster jetzt in der
+Padding-Fläche platziert und an den abgerundeten Ecken beschnitten, wie es das Web schon tat.
+
+### Mehrere Schichten in einer Box
+
+Die Liste malt der Reihe nach, die letzte oben, wie ein `Stack` seine Kinder ordnet. Von unten malt eine Box ihre
+Hintergrundfarbe, dann ihre Muster, dann ihr Leuchten (`Glow`), dann ihren Verlauf.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // darunter
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // über dem Leinen
+    ],
+}
+```
+
+### Eine Bildkachel
+
+Ein `ImagePattern` nimmt die Quelle, die ein `Image` nimmt, und dasselbe dunkle Paar (`DarkSource`), die App nennt
+ihre Grafik also nur einmal. Seine Größe ist in dp wie bei jeder Kachel, die Dichte bleibt Ihnen überlassen:
+liefern Sie ein Bild von mindestens den dp der Kachel mal dem höchsten Maßstab, den die App bedient (eine Kachel
+von 128 dp auf einem 3x-Bildschirm braucht 384 Pixel), sonst wird sie weich gezeichnet.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+Ein `ImagePattern` hat keine Deckkraft. Kein Ziel kann eine Rasterschicht ausblenden, und das Bild trägt seine
+eigene Transparenz: Für eine dezentere Kachel exportieren Sie das Bild mit dem Alpha, das es haben soll.
+
+### An das Fenster geheftet
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+Ein `Window`-Muster wird gegen das Fenster platziert und bleibt auf seine Box beschnitten, die Kachel bleibt also
+still, während der Inhalt darüber scrollt. Photon heftet es auf jeder Shell ans Fenster. Im Web behält Safari auf
+iOS und iPadOS das eigene Verhalten von WebKit: gemessen auf iOS 27.0 ist die Kachel am Dokument verankert, ihre
+Phase beginnt am Ursprung des Dokuments, und sie bewegt sich mit der Seite. Unter einer Transformation platziert
+eine Box, die eine hat oder unter einer liegt, das Muster gegen ihre eigene Fläche, wie es ein `Box`-`Attachment`
+tut, auf beiden Zielen.
+
+> **Sperre.** `centerSlice` (Nine-Slice) wird nicht angeboten, wie auch `Image` es nicht hat. Ein ganzes Bild zu
+> wiederholen und es in neun Bereiche zu schneiden sind zwei verschiedene Modelle, und das zweite braucht auf jedem
+> Ziel eine eigene Zeichnung. Es kommt mit dem Nine-Slice von `Image`, in gleicher Form für beide.
+
 ## 2. Die HTML-Notluke
 
 Die Web-Schicht auf niedriger Ebene (`eQuantic.UI.Web`) spiegelt das DOM eins zu eins. Jedes

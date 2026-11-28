@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Textura:** uma caixa pinta uma lista de padrões atrás do conteúdo, uma grade, um ladrilho vetorial ou um ladrilho raster, cada um repetido por eixo, posicionado e recortado como o design pede, e preso à caixa ou à janela. A mesa da marca é `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, sem CSS ([Arte em ladrilhos atrás de uma superfície](Styling-pt-BR#arte-em-ladrilhos-atrás-de-uma-superfície)).
+- **Navegação:** `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` e `PageIndicator` recebem um `style:` próprio, e a barra de abas, a barra inferior, o trilho e o breadcrumb recebem um builder para o que repetem ([Components](Components-pt-BR)).
 - **Direção do texto:** na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
   - `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
   - um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
@@ -69,6 +70,14 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 ```csharp
 var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
 ```
+
+### `Breadcrumb`, `Pagination` e `PageIndicator` têm factories
+
+```csharp
+var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // era Pagination.Pages(pageCount, current)
+```
+
+Os três agora têm uma factory em `UI`, como todo outro componente, então onde a superfície declarativa é importada o nome da factory responde pelo do tipo. Um estático do tipo passa a ser alcançado pelo namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` e `PageIndicator.MaxDots`. O compilador avisa (CS0119) onde um deles é lido pelo nome simples. `new Pagination(…)` e a factory continuam compilando, e os construtores alargados só acrescentam os parâmetros novos no fim, então nenhuma chamada que passava argumentos por posição muda.
 
 ### O que responde diferente
 

@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **Texture:** a box paints a list of patterns behind its content, a grid, a vector tile or a raster tile, each repeated per axis, placed and clipped as the design says, and attached to the box or to the window. The brand's desk is `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, with no CSS ([Tile artwork behind a surface](Styling#tile-artwork-behind-a-surface)).
+- **Navigation:** `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` and `PageIndicator` take a `style:` of their own, and the tab bar, the bottom bar, the rail and the breadcrumb take a builder for what they repeat ([Components](Components)).
 - **Text direction:** on the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
   - `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
   - a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
@@ -69,6 +70,14 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 ```csharp
 var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
 ```
+
+### `Breadcrumb`, `Pagination` and `PageIndicator` have factories
+
+```csharp
+var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // was Pagination.Pages(pageCount, current)
+```
+
+The three now have a factory in `UI`, as every other component does, so where the declarative surface is imported the factory's name stands for the type's. A static of the type is then reached through its namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` and `PageIndicator.MaxDots`. The compiler says so (CS0119) wherever one is read by its simple name. `new Pagination(…)` and the factory both still compile, and the widened constructors only append their new parameters, so no call that passed arguments by position moves.
 
 ### What answers differently
 

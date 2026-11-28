@@ -34,6 +34,14 @@ if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* gri
 // ou, para um item:  pattern is GridPattern grid
 ```
 
+### `TokenCss.GridPattern` e `GridPatternSize` saíram
+
+A web escrevia uma grade por esses dois auxiliares. Agora todo tipo de padrão é escrito pela lista de camadas do próprio realizador, e nenhum dos dois tem mais quem o chame. Quem montava o CSS de uma grade com eles passa a usar `BoxStyle.Patterns`.
+
+### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de ladrilhos
+
+`Realize` ganha o parâmetro `patternCache`, o cache que um host mantém entre quadros para que cada ladrilho seja composto uma vez só. Um host que o chama diretamente passa um `PatternTileCache` por toda a vida da janela.
+
 ### O que responde diferente
 
 - **Uma grade no Photon é posicionada na área de padding e recortada nos cantos arredondados da caixa**, como a web

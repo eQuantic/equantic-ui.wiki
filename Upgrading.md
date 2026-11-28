@@ -34,6 +34,14 @@ if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* gri
 // or, for one item:  pattern is GridPattern grid
 ```
 
+### `TokenCss.GridPattern` and `GridPatternSize` are gone
+
+The web wrote a grid through these two helpers. Every pattern kind is now written by the realizer's own layer list, so neither has a caller. Code that built a grid's CSS with them sets `BoxStyle.Patterns` instead.
+
+### On the native track, experimental: `PhotonRealizer.Realize` takes a tile cache
+
+`Realize` gains a `patternCache` parameter, the cache a host keeps across frames so each tile is composited once. A host that calls it directly passes one `PatternTileCache` for its window's life.
+
 ### What answers differently
 
 - **A grid on Photon is placed in the padding area and clipped to the box's rounded corners**, as the web already

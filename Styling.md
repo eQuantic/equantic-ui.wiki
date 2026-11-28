@@ -463,6 +463,104 @@ on the wrong side of it.
 > rule, an accent bar, a table cell, which is what partial borders are for) the two are identical. Use
 > `BorderSides.All` for a rounded outline.
 
+## Tile artwork behind a surface
+
+*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+A box paints layers of repeating artwork behind its content: `BoxStyle.Patterns`, a list of `Pattern`. There are
+three kinds, and the set is closed: `GridPattern` (the hairline grid), `DrawingPattern` (a vector tile) and
+`ImagePattern` (a raster tile). Everything is C#: the artwork is a `Vectors.<Name>` the SDK wrote from your
+`Assets/*.svg` (see [Icons](Icons)) or an image path you already use with `Image`, and no CSS is involved.
+
+A back office desk wears the brand's pattern, a 675 x 518 vector tile repeated at 330 dp wide, quiet behind the
+sheets:
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // a ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Only the width is given, so the height follows the artwork's shape (about 253 dp here). With no `tint`, the
+shapes the artwork leaves as `currentColor` take the theme's `TextPrimary`. The single `Pattern` member of
+`BoxStyle` is gone: see [Upgrading](Upgrading).
+
+### The members
+
+Every kind has these:
+
+| Member | Type | What it does |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Where the pattern is placed: where its origin, its fractions and its fit are measured from. `Border` (the whole box), `Padding` (inside the border, the default) or `Content` (inside the padding too). |
+| `ClipTo` | `BoxArea` | Where it is clipped, the rounded corners included. `Border` by default, so the pattern runs under the border. |
+| `Attachment` | `TileAttachment` | `Box` (the default: it moves with the box) or `Window` (it stays still while the content passes over it). |
+
+`DrawingPattern` and `ImagePattern` also share:
+
+| Member | Type | What it does |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | The tile's size: a number of dp, `TileLength.Fraction(0.5f)` for a part of the placing area (above 0, at most 1), or left out. The side left out follows the other one and the artwork's aspect. A tile is never sized by its own pixels, so one with neither a length nor a `Fit` is refused. |
+| `Fit` | `ImageFit?` | The artwork fitted to the placing area (`Contain`, `Cover`, `Stretch`) instead of a width and a height. Refused beside a width or a height. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | One for each axis. `Repeat` (the default) fills the clip area, `Once` puts one tile at the origin, `Spaced` fits whole tiles with the room left over shared between them, `Fitted` scales the tile so a whole number of them fills the area. |
+| `Anchor` | `Point` | Where the first tile stands, as fractions of the placing area from 0 to 1 on each axis, the rule `Image.FocalPoint` follows. The top-left corner by default. |
+| `Offset` | `Point` | A shift in dp, added after the anchor placed the tile. |
+
+`DrawingPattern` adds `tint` (a `ColorToken`) and `Opacity` (0 to 1, painted as ONE picture, so shapes that
+overlap inside the tile do not blend twice). `ImagePattern` adds `DarkSource`. `GridPattern(cell, color,
+lineWidth)` takes the three members of the first table, and its rules start at the placing area's origin and
+continue across the clip area. On Photon a grid is now placed in the padding area and clipped to the rounded
+corners, as the web already did.
+
+### Several layers in one box
+
+The list paints in order, the last on top, as a `Stack` orders its children. From the bottom, a box paints its
+background colour, then its patterns, then its glow, then its gradient.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // underneath
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // on top of the linen
+    ],
+}
+```
+
+### An image tile
+
+An `ImagePattern` takes the source an `Image` takes, and the same dark pair (`DarkSource`), so an app names its
+artwork once. Its size is in dp like any tile's, which leaves its density to you: supply an image of at least the
+tile's dp times the highest scale the app ships to (a 128 dp tile on a 3x screen wants 384 pixels), or it is drawn
+soft.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+An `ImagePattern` has no opacity. No target can fade one raster layer, and the image carries its own
+transparency: for a quieter tile, export the image with the alpha it should have.
+
+### Attached to the window
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+A `Window` pattern is placed against the window and still clipped to its box, so the tile stays put while the
+content scrolls over it. Photon pins it to the window on every shell. On the web, iOS and iPadOS Safari keep
+WebKit's own behaviour: measured on iOS 27.0, the tile is anchored to the document, its phase starting at the
+document's origin, and it moves with the page. Under a transform, a box that has one or sits under one places the
+pattern against its own area, as a `Box` attachment does, on both targets.
+
+> **Fence.** `centerSlice` (nine-slice) is not offered, as it is not on `Image`. Repeating a whole image and
+> cutting one into nine regions are two different models, and the second needs its own draw on each target. It
+> arrives with `Image`'s nine-slice, in the same shape for both.
+
 ## 2. The HTML Escape Hatch
 
 The low-level web layer (`eQuantic.UI.Web`) mirrors the DOM 1:1. Every `HtmlElement` exposes the

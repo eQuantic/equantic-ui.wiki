@@ -488,6 +488,104 @@ lado está en el lado equivocado de él.
 > radio 0 (una línea, una barra de acento, una celda de tabla, que es para lo que están los bordes
 > parciales) los dos son idénticos. Usa `BorderSides.All` para un contorno redondeado.
 
+## Arte en mosaico detrás de una superficie
+
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+Una caja pinta capas de arte repetido detrás de su contenido: `BoxStyle.Patterns`, una lista de `Pattern`. Son tres
+tipos, y el conjunto es cerrado: `GridPattern` (la rejilla de líneas finas), `DrawingPattern` (una baldosa vectorial)
+e `ImagePattern` (una baldosa raster). Todo es C#: el arte es un `Vectors.<Nombre>` que el SDK escribió a partir de
+tus `Assets/*.svg` (mira [Icons](Icons-es)) o una ruta de imagen que ya usas con `Image`, y no interviene ningún CSS.
+
+El escritorio de un back office viste el patrón de la marca, una baldosa vectorial de 675 x 518 repetida a 330 dp
+de ancho, discreta detrás de las hojas:
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // un ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Solo se da el ancho, así que el alto sigue la proporción del arte (unos 253 dp aquí). Sin `tint`, las formas que el
+arte deja como `currentColor` toman el `TextPrimary` del tema. El miembro único `Pattern` de `BoxStyle` desapareció:
+mira [Upgrading](Upgrading).
+
+### Los miembros
+
+Todo tipo tiene estos:
+
+| Miembro | Tipo | Qué hace |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Dónde se coloca el patrón: desde dónde se miden su origen, sus fracciones y su ajuste. `Border` (toda la caja), `Padding` (dentro del borde, el valor por defecto) o `Content` (dentro del padding también). |
+| `ClipTo` | `BoxArea` | Dónde se recorta, esquinas redondeadas incluidas. `Border` por defecto, así que el patrón corre bajo el borde. |
+| `Attachment` | `TileAttachment` | `Box` (por defecto: acompaña a la caja) o `Window` (se queda quieto mientras el contenido pasa por encima). |
+
+`DrawingPattern` e `ImagePattern` comparten además:
+
+| Miembro | Tipo | Qué hace |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | El tamaño de la baldosa: un número de dp, `TileLength.Fraction(0.5f)` para una parte del área de colocación (por encima de 0, como máximo 1), u omitido. El lado omitido sigue al otro y a la proporción del arte. Una baldosa nunca se dimensiona por sus propios píxeles, así que una sin longitud y sin `Fit` se rechaza. |
+| `Fit` | `ImageFit?` | El arte ajustado al área de colocación (`Contain`, `Cover`, `Stretch`) en lugar de un ancho y un alto. Se rechaza junto a un ancho o un alto. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | Uno por eje. `Repeat` (por defecto) llena el área de recorte, `Once` pone una baldosa en el origen, `Spaced` encaja baldosas enteras repartiendo entre ellas el espacio sobrante, `Fitted` escala la baldosa para que un número entero de ellas llene el área. |
+| `Anchor` | `Point` | Dónde está la primera baldosa, en fracciones del área de colocación de 0 a 1 en cada eje, la regla que sigue `Image.FocalPoint`. La esquina superior izquierda por defecto. |
+| `Offset` | `Point` | Un desplazamiento en dp, sumado después de que el ancla colocó la baldosa. |
+
+`DrawingPattern` añade `tint` (un `ColorToken`) y `Opacity` (0 a 1, pintada como UNA sola imagen, así que las formas
+que se solapan dentro de la baldosa no se mezclan dos veces). `ImagePattern` añade `DarkSource`.
+`GridPattern(cell, color, lineWidth)` usa los tres miembros de la primera tabla, y sus líneas empiezan en el origen
+del área de colocación y siguen por toda el área de recorte. En Photon la rejilla ahora se coloca en el área de
+padding y se recorta en las esquinas redondeadas, como la web ya hacía.
+
+### Varias capas en una caja
+
+La lista pinta en orden, la última encima, como un `Stack` ordena a sus hijos. De abajo arriba, la caja pinta el
+color de fondo, luego los patrones, luego el resplandor (`Glow`), luego el degradado.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // debajo
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // encima del lino
+    ],
+}
+```
+
+### Una baldosa de imagen
+
+Un `ImagePattern` toma la fuente que toma un `Image`, y el mismo par oscuro (`DarkSource`), así que la app nombra
+su arte una sola vez. Su tamaño es en dp como el de cualquier baldosa, lo que deja la densidad de tu lado: entrega
+una imagen de al menos los dp de la baldosa por la mayor escala a la que la app sirve (una baldosa de 128 dp en una
+pantalla 3x pide 384 píxeles), o se dibuja borrosa.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+Un `ImagePattern` no tiene opacidad. Ningún destino puede atenuar una capa raster, y la imagen lleva su propia
+transparencia: para una baldosa más discreta, exporta la imagen con el alfa que debe tener.
+
+### Fijada a la ventana
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+Un patrón `Window` se coloca contra la ventana y sigue recortado por su caja, así que la baldosa se queda quieta
+mientras el contenido se desplaza por encima. Photon lo fija a la ventana en todo shell. En la web, Safari de iOS
+y de iPadOS conserva el comportamiento propio de WebKit: medido en iOS 27.0, la baldosa se ancla al documento, con
+la fase empezando en el origen del documento, y se mueve con la página. Bajo una transformación, una caja que la
+tiene o que está bajo una coloca el patrón contra su propia área, como hace un `Attachment` `Box`, en ambos destinos.
+
+> **Valla.** `centerSlice` (nine-slice) no se ofrece, como tampoco está en `Image`. Repetir una imagen entera y
+> cortarla en nueve regiones son dos modelos distintos, y el segundo pide su propio dibujo en cada destino. Llega
+> con el nine-slice de `Image`, con la misma forma en ambos.
+
 ## 2. La vía de escape a HTML
 
 La capa web de bajo nivel (`eQuantic.UI.Web`) refleja el DOM 1:1. Cada `HtmlElement` expone los

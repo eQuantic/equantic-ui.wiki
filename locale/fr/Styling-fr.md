@@ -495,6 +495,105 @@ est du mauvais côté de lui.
 > rayon de 0 (un filet, une barre d'accent, une cellule de tableau, ce pour quoi les bordures
 > partielles existent) les deux sont identiques. Utilisez `BorderSides.All` pour un contour arrondi.
 
+## Un motif en tuiles derrière une surface
+
+*Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+Une boîte peint des couches de motifs répétés derrière son contenu : `BoxStyle.Patterns`, une liste de `Pattern`.
+Il y a trois sortes, et l'ensemble est fermé : `GridPattern` (la grille de traits fins), `DrawingPattern` (une tuile
+vectorielle) et `ImagePattern` (une tuile raster). Tout est en C# : le motif est un `Vectors.<Nom>` que le SDK a
+écrit à partir de vos `Assets/*.svg` (voir [Icons](Icons-fr)) ou un chemin d'image que vous utilisez déjà avec
+`Image`, et aucun CSS n'intervient.
+
+Le bureau d'un back office porte le motif de la marque, une tuile vectorielle de 675 x 518 répétée sur 330 dp de
+large, discrète derrière les feuilles :
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // un ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Seule la largeur est donnée, donc la hauteur suit les proportions du motif (environ 253 dp ici). Sans `tint`, les
+formes que le motif laisse en `currentColor` prennent le `TextPrimary` du thème. Le membre unique `Pattern` de
+`BoxStyle` a disparu : voir [Upgrading](Upgrading).
+
+### Les membres
+
+Toute sorte a ceux-ci :
+
+| Membre | Type | Ce qu'il fait |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Où le motif est placé : d'où se mesurent son origine, ses fractions et son ajustement. `Border` (toute la boîte), `Padding` (à l'intérieur de la bordure, par défaut) ou `Content` (à l'intérieur du padding aussi). |
+| `ClipTo` | `BoxArea` | Où il est découpé, coins arrondis compris. `Border` par défaut, donc le motif passe sous la bordure. |
+| `Attachment` | `TileAttachment` | `Box` (par défaut : il suit la boîte) ou `Window` (il reste immobile pendant que le contenu passe dessus). |
+
+`DrawingPattern` et `ImagePattern` partagent aussi :
+
+| Membre | Type | Ce qu'il fait |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | La taille de la tuile : un nombre de dp, `TileLength.Fraction(0.5f)` pour une part de la zone de placement (au-dessus de 0, au plus 1), ou omise. Le côté omis suit l'autre et les proportions du motif. Une tuile n'est jamais dimensionnée par ses propres pixels, donc une tuile sans longueur ni `Fit` est refusée. |
+| `Fit` | `ImageFit?` | Le motif ajusté à la zone de placement (`Contain`, `Cover`, `Stretch`) au lieu d'une largeur et d'une hauteur. Refusé à côté d'une largeur ou d'une hauteur. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | Un par axe. `Repeat` (par défaut) remplit la zone de découpe, `Once` pose une tuile à l'origine, `Spaced` place des tuiles entières en partageant entre elles la place restante, `Fitted` met la tuile à l'échelle pour qu'un nombre entier d'entre elles remplisse la zone. |
+| `Anchor` | `Point` | Où se tient la première tuile, en fractions de la zone de placement de 0 à 1 sur chaque axe, la règle que suit `Image.FocalPoint`. Le coin supérieur gauche par défaut. |
+| `Offset` | `Point` | Un décalage en dp, ajouté après que l'ancre a placé la tuile. |
+
+`DrawingPattern` ajoute `tint` (un `ColorToken`) et `Opacity` (0 à 1, peinte comme UNE seule image, donc des formes
+qui se chevauchent dans la tuile ne se mélangent pas deux fois). `ImagePattern` ajoute `DarkSource`.
+`GridPattern(cell, color, lineWidth)` prend les trois membres du premier tableau, et ses traits partent de
+l'origine de la zone de placement et continuent sur toute la zone de découpe. Sur Photon, la grille est désormais
+placée dans la zone de padding et découpée aux coins arrondis, comme le web le faisait déjà.
+
+### Plusieurs couches dans une boîte
+
+La liste peint dans l'ordre, la dernière au-dessus, comme un `Stack` ordonne ses enfants. De bas en haut, une boîte
+peint sa couleur de fond, puis ses motifs, puis sa lueur (`Glow`), puis son dégradé.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // dessous
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // par-dessus le lin
+    ],
+}
+```
+
+### Une tuile d'image
+
+Un `ImagePattern` prend la source qu'un `Image` prend, et la même paire sombre (`DarkSource`), donc une app nomme
+son motif une seule fois. Sa taille est en dp comme celle de toute tuile, ce qui laisse la densité à votre charge :
+fournissez une image d'au moins les dp de la tuile fois la plus grande échelle que l'app sert (une tuile de 128 dp
+sur un écran 3x demande 384 pixels), sinon elle est dessinée floue.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+Un `ImagePattern` n'a pas d'opacité. Aucune cible ne sait estomper une couche raster, et l'image porte sa propre
+transparence : pour une tuile plus discrète, exportez l'image avec l'alpha voulu.
+
+### Attachée à la fenêtre
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+Un motif `Window` est placé contre la fenêtre et reste découpé par sa boîte, donc la tuile reste en place pendant
+que le contenu défile dessus. Photon l'épingle à la fenêtre sur chaque shell. Sur le web, Safari d'iOS et d'iPadOS
+garde le comportement propre de WebKit : mesuré sur iOS 27.0, la tuile est ancrée au document, sa phase
+commençant à l'origine du document, et elle bouge avec la page. Sous une transformation, une boîte qui en a une ou
+qui se trouve sous une place le motif contre sa propre zone, comme le fait un `Attachment` `Box`, sur les deux cibles.
+
+> **Barrière.** `centerSlice` (nine-slice) n'est pas offert, comme il ne l'est pas sur `Image`. Répéter une image
+> entière et la découper en neuf régions sont deux modèles différents, et le second demande son propre dessin sur
+> chaque cible. Il arrive avec le nine-slice d'`Image`, dans la même forme pour les deux.
+
 ## 2. L'échappatoire HTML
 
 La couche web bas niveau (`eQuantic.UI.Web`) reflète le DOM à l'identique. Chaque `HtmlElement` expose

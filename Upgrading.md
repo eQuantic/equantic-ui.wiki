@@ -15,10 +15,36 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.74
 
-**What got simpler.** On the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
-- `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
-- a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
-- the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
+**What got simpler.**
+- **Texture:** a box paints a list of patterns behind its content, a grid, a vector tile or a raster tile, each repeated per axis, placed and clipped as the design says, and attached to the box or to the window. The brand's desk is `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, with no CSS ([Tile artwork behind a surface](Styling#tile-artwork-behind-a-surface)).
+- **Text direction:** on the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
+  - `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
+  - a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
+  - the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
+
+### `BoxStyle.Pattern` is `BoxStyle.Patterns`, a list
+
+```csharp
+new BoxStyle { Patterns = [new GridPattern(24, theme.Border)] }   // was Pattern = new GridPattern(24, theme.Border)
+```
+
+`BoxStyle.Pattern`, one `GridPattern?`, is gone. `Patterns` is an `IReadOnlyList<Pattern>?` painted in order, the
+last on top, above the background colour and below the glow and the gradient. A `GridPattern` is now one kind of
+`Pattern` beside `DrawingPattern` and `ImagePattern`, and carries the members they share (`Area`, `ClipTo`,
+`Attachment`). Code that read `style.Pattern` tests the list's items instead:
+
+```csharp
+if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* grid.Cell, grid.Color */ }
+// or, for one item:  pattern is GridPattern grid
+```
+
+### `TokenCss.GridPattern` and `GridPatternSize` are gone
+
+The web wrote a grid through these two helpers. Every pattern kind is now written by the realizer's own layer list, so neither has a caller. Code that built a grid's CSS with them sets `BoxStyle.Patterns` instead.
+
+### On the native track, experimental: `PhotonRealizer.Realize` takes a tile cache
+
+`Realize` gains a `patternCache` parameter, the cache a host keeps across frames so each tile is composited once. A host that calls it directly passes one `PatternTileCache` for its window's life.
 
 ### `IconGlyph` gains `MatchTextDirection`
 
@@ -46,10 +72,10 @@ var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
 
 ### What answers differently
 
+- **A grid on Photon is placed in the padding area and clipped to the box's rounded corners**, as the web already
+  did. It ignored the border and the corners.
 - **A back link that picked `Icons.ChevronRight` from `context.TextDirection` is flipped twice.** The Localization page used to teach that choice. Draw `Icons.ChevronLeft` and let it turn.
 - **A horizontal `ScrollView`'s `Offset`, `ScrollRequest` and `OnScrolled` count from the start** under right to left on the web, where they counted from the left. Nothing changes for left to right.
-
----
 
 ## To 0.2.0-preview.73
 

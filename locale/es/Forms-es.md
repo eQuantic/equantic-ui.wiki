@@ -211,8 +211,7 @@ public FormScreen()
 }
 ```
 
-Los campos se llaman como la PROPIEDAD (`"Email"`), que es también lo que reporta el model state de
-un servidor, así que `ApplyServerErrors` aterriza en el campo correcto sin nada en medio.
+Los campos se nombran por la PROPIEDAD (`"Email"`), que es también como una negativa del servidor la nombra (`Address.PostalCode` para una anidada), así que el veredicto aterriza en el campo correcto sin nada en medio.
 
 **Llevadas**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (los dos límites),
 `Range`, `RegularExpression` y `Compare`. `ErrorMessage` le gana al mensaje propio de la regla,
@@ -232,22 +231,38 @@ rechaza mientras el primero está en vuelo (el doble clic que cobra una tarjeta 
 se vuelve `SubmitError` en lugar de una excepción no manejada, porque que la red falle es algo que
 los formularios hacen, no un crash.
 
-Las reglas del lado del cliente son una cortesía. La validación que cuenta corre donde viven los
-datos, y `ApplyServerErrors` es cómo su respuesta vuelve al campo al que pertenece:
+Las reglas del lado del cliente son una cortesía. La validación que cuenta corre donde viven los datos: una
+[Server Action](ServerIntegration-es#useserveractions) comprueba las DataAnnotations de sus argumentos
+antes de ejecutarse. Así la acción recibe el modelo, y la negativa vuelve a los campos del formulario sola:
 
 ```csharp
+public sealed class Registration
+{
+    [Required, EmailAddress, NotRegistered] public string Email { get; set; } = "";   // NotRegistered es un ValidationAttribute que solo el servidor puede responder
+}
+
 [ServerAction]
-public async Task<List<FieldError>> Register(string email) =>
-    await _users.Exists(email)
-        ? [new FieldError("email", "That address is already registered.")]
-        : [];
+public async Task Register(Registration registration) => await _users.Add(registration.Email);
 
 private async Task Submit()
 {
-    var verdict = await Register(_form.Field("email")!.Value);
-    if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
+    await Register(new Registration { Email = _form.Field("Email")!.Value });
     _form.Accept();   // los valores actuales pasan a ser la nueva línea base: nada sucio, nada gritando
 }
+```
+
+`Submit` es el handler que la página entrega a `SubmitAsync`. Cuando el servidor se niega, la llamada lanza `ServerValidationException`. `SubmitAsync` la captura y
+llama a `ApplyServerErrors` con sus `Errors`: cada mensaje aterriza en el campo que nombra su ruta, y
+`SubmitAsync` responde `false`. Un error que no nombra ningún campo del formulario (un veredicto sobre el
+objeto entero, o sobre una ruta para la que el formulario no dibuja campo) va a `SubmitError`, después del
+`formError` cuando se pasa uno, unidos por un espacio.
+
+`ApplyServerErrors` sigue para un veredicto que la propia página calcula, como los `FieldError` que
+devuelve una acción:
+
+```csharp
+var verdict = await CheckCoupon(code);   // una acción que responde una List<FieldError>
+if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
 ```
 
 ---

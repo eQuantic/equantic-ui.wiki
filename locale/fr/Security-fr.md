@@ -106,6 +106,7 @@ Pour prévenir les attaques par injection et la consommation excessive de ressou
 ```
 
 - **Liste blanche de types** : la désérialisation des arguments est restreinte à des types connus et sûrs, ce qui prévient les attaques par désérialisation non sûre. Des arguments mal formés sont la faute de l'appelant : ils répondent `400` et laissent un avertissement dans le journal, pas une erreur.
+- **DataAnnotations** : les attributs des arguments sont validés avant l'exécution de l'action, et une violation répond `400` avec les chemins et les messages des champs, sans exécuter. La forme est dans [Server Integration](ServerIntegration-fr). Il n'y a pas moyen de le désactiver : une action qui doit accepter un modèle invalide prend un type sans les attributs.
 - **Fichiers** : un `UploadedFile` est lié à l'enregistrement du téléversement sur le serveur seulement lorsqu'il est un paramètre propre de l'action. Un fichier dans une autre valeur (un DTO, une liste) est refusé, car il serait ce que l'appelant a écrit : recevez le fichier comme un paramètre à part.
 - **Le résultat** est écrit comme le type que l'action déclare : une entité renvoyée là où un résumé est déclaré envoie les champs du résumé.
 

@@ -21,6 +21,7 @@ se valeu a pena atualizar.
   - `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
   - um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
   - as setas Esquerda e Direita de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` e `TreeView` significam anterior e próximo na ordem de leitura.
+- **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
 
 ### `BoxStyle.Pattern` é `BoxStyle.Patterns`, uma lista
 
@@ -69,6 +70,23 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 ```csharp
 var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
 ```
+
+### Um Server Action recusa um argumento inválido antes de rodar
+
+Uma action cujos argumentos carregam DataAnnotations agora recusa uma chamada inválida com `400` antes de rodar, e o corpo dela nunca vê o valor. Apague a validação escrita à mão das mesmas regras. Onde uma action precisa aceitar um modelo inválido, um rascunho salvo pela metade, receba um tipo sem os atributos.
+
+### Uma validação que falha lança `ServerValidationException`
+
+Uma página que capturava o erro simples de uma chamada de action que falhou agora encontra `ServerValidationException` (`eQuantic.UI.Primitives`) quando é uma recusa de validação: `Message` é o título do problema e `Errors` as mensagens, cada uma com o caminho do seu campo. Qualquer outra falha lança como antes.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` guarda um erro que não nomeia campo
+
+O `FormController.ApplyServerErrors` descartava um erro que não nomeia nenhum campo do formulário. Agora o põe no `SubmitError`, depois do `formError` quando um é passado, unidos por um espaço.
 
 ### O que responde diferente
 

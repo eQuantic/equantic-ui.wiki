@@ -21,6 +21,7 @@ whether the upgrade was worth taking.
   - `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
   - a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
   - the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
+- **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
 
 ### `BoxStyle.Pattern` is `BoxStyle.Patterns`, a list
 
@@ -69,6 +70,23 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 ```csharp
 var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
 ```
+
+### A Server Action refuses an invalid argument before it runs
+
+An action whose arguments carry DataAnnotations now refuses an invalid call with `400` before it runs, and its body never sees the value. Drop the hand-written validation of the same rules. Where an action must accept an invalid model, a draft saved half filled, take a type without the attributes.
+
+### A failed validation throws `ServerValidationException`
+
+A page that caught the plain error of a failed action call now meets `ServerValidationException` (`eQuantic.UI.Primitives`) for a validation refusal: `Message` is the problem's title and `Errors` the messages, each with the path of its field. Any other failure throws as it did.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` keeps an error that names no field
+
+`FormController.ApplyServerErrors` used to drop an error naming no field of the form. It now puts it into `SubmitError`, after the `formError` when one is passed, joined by a space.
 
 ### What answers differently
 

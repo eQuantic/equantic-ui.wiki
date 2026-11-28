@@ -17,6 +17,10 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **Texture:** a box paints a list of patterns behind its content, a grid, a vector tile or a raster tile, each repeated per axis, placed and clipped as the design says, and attached to the box or to the window. The brand's desk is `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, with no CSS ([Tile artwork behind a surface](Styling#tile-artwork-behind-a-surface)).
+- **Text direction:** on the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
+  - `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
+  - a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
+  - the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
 
 ### `BoxStyle.Pattern` is `BoxStyle.Patterns`, a list
 
@@ -42,10 +46,36 @@ The web wrote a grid through these two helpers. Every pattern kind is now writte
 
 `Realize` gains a `patternCache` parameter, the cache a host keeps across frames so each tile is composited once. A host that calls it directly passes one `PatternTileCache` for its window's life.
 
+### `IconGlyph` gains `MatchTextDirection`
+
+`IconGlyph`'s positional constructor and its `Deconstruct` gain a trailing `MatchTextDirection`. It follows `EvenOdd`, which 0.2.0-preview.73 added. A call with six arguments still compiles. A deconstruction into six variables does not, and takes a seventh:
+
+```csharp
+var (name, path, style, box, width, evenOdd, _) = glyph;
+```
+
+### `NavigableKeys.Move` takes the direction
+
+`NavigableKeys.Move(key, shift)` is gone. Only an app that maps keys itself calls it. Pass the direction the element reads:
+
+```csharp
+var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
+```
+
+### `AdjustableKeys.Step` takes the direction
+
+`AdjustableKeys.Step(key, role)`, which 0.2.0-preview.73 added, is gone. Only an app that maps keys itself calls it. Pass the direction the element reads:
+
+```csharp
+var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
+```
+
 ### What answers differently
 
 - **A grid on Photon is placed in the padding area and clipped to the box's rounded corners**, as the web already
   did. It ignored the border and the corners.
+- **A back link that picked `Icons.ChevronRight` from `context.TextDirection` is flipped twice.** The Localization page used to teach that choice. Draw `Icons.ChevronLeft` and let it turn.
+- **A horizontal `ScrollView`'s `Offset`, `ScrollRequest` and `OnScrolled` count from the start** under right to left on the web, where they counted from the left. Nothing changes for left to right.
 
 ## To 0.2.0-preview.73
 

@@ -481,6 +481,104 @@ lado está do lado errado dele.
 > (um filete, uma barra de acento, uma célula de tabela, que é para o que bordas parciais servem) os
 > dois são idênticos. Use `BorderSides.All` para um contorno arredondado.
 
+## Arte em ladrilhos atrás de uma superfície
+
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+Uma caixa pinta camadas de arte repetida atrás do conteúdo: `BoxStyle.Patterns`, uma lista de `Pattern`. São três
+tipos, e o conjunto é fechado: `GridPattern` (a grade de linhas finas), `DrawingPattern` (um ladrilho vetorial) e
+`ImagePattern` (um ladrilho raster). Tudo é C#: a arte é um `Vectors.<Nome>` que o SDK escreveu a partir dos seus
+`Assets/*.svg` (veja [Icons](Icons-pt-BR)) ou um caminho de imagem que você já usa com `Image`, e nenhum CSS entra.
+
+A mesa de um back office veste o padrão da marca, um ladrilho vetorial de 675 x 518 repetido a 330 dp de largura,
+discreto atrás das folhas:
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // um ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Só a largura é dada, então a altura segue a proporção da arte (cerca de 253 dp aqui). Sem `tint`, as formas que a
+arte deixa como `currentColor` tomam o `TextPrimary` do tema. O membro único `Pattern` de `BoxStyle` saiu: veja
+[Upgrading](Upgrading-pt-BR).
+
+### Os membros
+
+Todo tipo tem estes:
+
+| Membro | Tipo | O que faz |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Onde o padrão é posicionado: de onde se medem sua origem, suas frações e seu ajuste. `Border` (a caixa inteira), `Padding` (dentro da borda, o padrão) ou `Content` (dentro do padding também). |
+| `ClipTo` | `BoxArea` | Onde é recortado, cantos arredondados incluídos. `Border` por padrão, então o padrão corre por baixo da borda. |
+| `Attachment` | `TileAttachment` | `Box` (o padrão: acompanha a caixa) ou `Window` (fica parado enquanto o conteúdo passa por cima). |
+
+`DrawingPattern` e `ImagePattern` ainda compartilham:
+
+| Membro | Tipo | O que faz |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | O tamanho do ladrilho: um número de dp, `TileLength.Fraction(0.5f)` para uma parte da área de posicionamento (acima de 0, no máximo 1), ou omitido. O lado omitido segue o outro e a proporção da arte. Um ladrilho nunca é dimensionado pelos próprios pixels, então um sem comprimento e sem `Fit` é recusado. |
+| `Fit` | `ImageFit?` | A arte ajustada à área de posicionamento (`Contain`, `Cover`, `Stretch`) em vez de largura e altura. Recusado junto de uma largura ou de uma altura. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | Um por eixo. `Repeat` (o padrão) preenche a área de recorte, `Once` põe um ladrilho na origem, `Spaced` encaixa ladrilhos inteiros dividindo entre eles o espaço que sobra, `Fitted` escala o ladrilho para que um número inteiro deles preencha a área. |
+| `Anchor` | `Point` | Onde fica o primeiro ladrilho, em frações da área de posicionamento de 0 a 1 em cada eixo, a regra que `Image.FocalPoint` segue. O canto superior esquerdo por padrão. |
+| `Offset` | `Point` | Um deslocamento em dp, somado depois que a âncora posicionou o ladrilho. |
+
+`DrawingPattern` acrescenta `tint` (um `ColorToken`) e `Opacity` (0 a 1, pintada como UMA imagem, então formas que
+se sobrepõem dentro do ladrilho não se misturam duas vezes). `ImagePattern` acrescenta `DarkSource`.
+`GridPattern(cell, color, lineWidth)` usa os três membros da primeira tabela, e suas linhas começam na origem da
+área de posicionamento e continuam por toda a área de recorte. No Photon a grade agora é posicionada na área de
+padding e recortada nos cantos arredondados, como a web já fazia.
+
+### Várias camadas numa caixa
+
+A lista pinta em ordem, a última por cima, como um `Stack` ordena seus filhos. De baixo para cima, a caixa pinta a
+cor de fundo, depois os padrões, depois o brilho (`Glow`), depois o gradiente.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // por baixo
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // por cima do linho
+    ],
+}
+```
+
+### Um ladrilho de imagem
+
+Um `ImagePattern` aceita a fonte que um `Image` aceita, e o mesmo par escuro (`DarkSource`), então a app nomeia a
+arte uma só vez. O tamanho é em dp como o de qualquer ladrilho, o que deixa a densidade por sua conta: forneça uma
+imagem com pelo menos os dp do ladrilho vezes a maior escala que a app atende (um ladrilho de 128 dp numa tela 3x
+pede 384 pixels), ou ele é desenhado borrado.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+Um `ImagePattern` não tem opacidade. Nenhum alvo consegue esmaecer uma camada raster, e a imagem carrega a própria
+transparência: para um ladrilho mais discreto, exporte a imagem com o alfa que ela deve ter.
+
+### Presa à janela
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+Um padrão `Window` é posicionado contra a janela e continua recortado pela caixa, então o ladrilho fica parado
+enquanto o conteúdo rola por cima. O Photon o prende à janela em todo shell. Na web, o Safari do iOS e do iPadOS
+mantém o comportamento próprio do WebKit: medido no iOS 27.0, o ladrilho é ancorado ao documento, com a fase
+começando na origem do documento, e se move com a página. Sob uma transformação, uma caixa que a tem ou que está
+sob uma posiciona o padrão contra a própria área, como faz um `Attachment` `Box`, nos dois alvos.
+
+> **Cerca.** `centerSlice` (nine-slice) não é oferecido, como também não está em `Image`. Repetir uma imagem
+> inteira e cortá-la em nove regiões são dois modelos diferentes, e o segundo pede um desenho próprio em cada
+> alvo. Ele chega com o nine-slice de `Image`, na mesma forma nos dois.
+
 ## 2. A saída de emergência do HTML
 
 A camada web de baixo nível (`eQuantic.UI.Web`) espelha o DOM 1:1. Todo `HtmlElement` expõe os

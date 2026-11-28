@@ -15,7 +15,33 @@ whether the upgrade was worth taking.
 
 ## To 0.2.0-preview.74
 
-**What got simpler.** One button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+**What got simpler.**
+- **Texture:** a box paints a list of patterns behind its content, a grid, a vector tile or a raster tile, each repeated per axis, placed and clipped as the design says, and attached to the box or to the window. The brand's desk is `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, with no CSS ([Tile artwork behind a surface](Styling#tile-artwork-behind-a-surface)).
+- **Buttons, selection controls and progress:** one button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+
+### `BoxStyle.Pattern` is `BoxStyle.Patterns`, a list
+
+```csharp
+new BoxStyle { Patterns = [new GridPattern(24, theme.Border)] }   // was Pattern = new GridPattern(24, theme.Border)
+```
+
+`BoxStyle.Pattern`, one `GridPattern?`, is gone. `Patterns` is an `IReadOnlyList<Pattern>?` painted in order, the
+last on top, above the background colour and below the glow and the gradient. A `GridPattern` is now one kind of
+`Pattern` beside `DrawingPattern` and `ImagePattern`, and carries the members they share (`Area`, `ClipTo`,
+`Attachment`). Code that read `style.Pattern` tests the list's items instead:
+
+```csharp
+if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* grid.Cell, grid.Color */ }
+// or, for one item:  pattern is GridPattern grid
+```
+
+### `TokenCss.GridPattern` and `GridPatternSize` are gone
+
+The web wrote a grid through these two helpers. Every pattern kind is now written by the realizer's own layer list, so neither has a caller. Code that built a grid's CSS with them sets `BoxStyle.Patterns` instead.
+
+### On the native track, experimental: `PhotonRealizer.Realize` takes a tile cache
+
+`Realize` gains a `patternCache` parameter, the cache a host keeps across frames so each tile is composited once. A host that calls it directly passes one `PatternTileCache` for its window's life.
 
 ### Buttons, selection controls and progress take a style of their own
 
@@ -34,6 +60,11 @@ takes it in the constructor's place, which is ahead of the tail four factories h
 those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
 first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
 ([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
+
+### What answers differently
+
+- **A grid on Photon is placed in the padding area and clipped to the box's rounded corners**, as the web already
+  did. It ignored the border and the corners.
 
 ## To 0.2.0-preview.73
 

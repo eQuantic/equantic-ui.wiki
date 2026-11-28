@@ -86,7 +86,7 @@ catch (ServerValidationException refusal) { /* refusal.Errors */ }
 
 ### `ApplyServerErrors` keeps an error that names no field
 
-`FormController.ApplyServerErrors` used to drop an error naming no field of the form. It now puts it into `SubmitError`, after the `formError` when one is passed, joined by a space.
+A server error whose path names no field now reaches `SubmitError`; it was dropped, and the form refused to submit without saying why. `FormController.ApplyServerErrors` puts it there, after the `formError` when one is passed, joined by a space, and so does `SubmitAsync` with a Server Action's refusal. A page that called `ApplyServerErrors` with errors for fields it does not draw now shows them as the form's error: drop those errors, or draw their fields.
 
 ### What answers differently
 

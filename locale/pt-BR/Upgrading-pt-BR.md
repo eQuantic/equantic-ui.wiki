@@ -86,7 +86,7 @@ catch (ServerValidationException refusal) { /* refusal.Errors */ }
 
 ### `ApplyServerErrors` guarda um erro que não nomeia campo
 
-O `FormController.ApplyServerErrors` descartava um erro que não nomeia nenhum campo do formulário. Agora o põe no `SubmitError`, depois do `formError` quando um é passado, unidos por um espaço.
+Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `SubmitError`; ele era descartado, e o formulário recusava o envio sem dizer por quê. O `FormController.ApplyServerErrors` o põe ali, depois do `formError` quando um é passado, unidos por um espaço, e o `SubmitAsync` faz o mesmo com a recusa de uma Server Action. Uma página que chamava `ApplyServerErrors` com erros de campos que ela não desenha agora os mostra como o erro do formulário: tire esses erros, ou desenhe os campos.
 
 ### O que responde diferente
 

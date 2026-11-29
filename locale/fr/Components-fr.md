@@ -213,6 +213,22 @@ la forme a depuis été adoptée dans les composites : les éléments de `Tabs` 
 énoncent `aria-selected` (un onglet est choisi, pas coché) sous l'arrêt unique de la bande, et les
 rangées de Menu/Select sont `menuitem`/`option` (voir plus bas).
 
+### Les options d'un groupe radio prennent un builder
+
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` dessine ce qu'une option montre, par son index, à côté de l'anneau que le groupe garde :
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+Le nom de l'option dans `options` reste son nom accessible, donc un lecteur annonce le forfait pendant que
+l'écran le montre avec son prix, et le groupe garde son seul arrêt de tabulation, ses flèches et ses lignes.
+Un texte auquel le builder ne donne pas de couleur prend celle de l'option, atténuée tant que le groupe est
+désactivé.
+
 ### Les surfaces modales possèdent le clavier, et le rendent
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -304,6 +320,11 @@ avec un lecteur la rencontre une fois. Ce qu'un lecteur d'écran entend est exac
 lit la personne qui voit. `SearchField` et la barre de recherche de l'éditeur de code promeuvent
 leur placeholder en nom réel : un placeholder disparaît sous le texte, il ne se substitue donc
 jamais à un nom.
+
+Sur Photon, l'erreur est aussi l'état du champ (#1967) : AppKit la lit comme `AXInvalid`, ce que
+WebKit rapporte pour `aria-invalid`, et Android comme l'indicateur de contenu invalide du nœud.
+UIKit n'a pas cet état dans son API publique, donc sur iOS VoiceOver entend le message qu'annonce la
+région vivante du texte, et non un état.
 
 ### Un formulaire qui dessine ses propres libellés
 
@@ -660,6 +681,38 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
     optionBuilder: i => Text(Names[i]))
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
+## Un style à soi, et des builders pour la navigation
+
+*La famille de navigation reçoit son enregistrement de thème comme `style`, et des builders pour ce qu'elle répète.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` et `PageIndicator` reçoivent
+chacun le paramètre de constructeur `style:`, reflété par la fabrique `UI`. C'est un `NavigationTheme`, posé sur
+celui du thème avec le `Merge` de l'enregistrement : un membre que l'instance définit l'emporte, et un membre
+qu'elle laisse nul reste celui du thème. Un seul enregistrement style toute la famille. `Pagination` transmet le
+slot fusionné aux cellules de page et aux points de suspension qu'elle dessine ; ses pas Précédent et Suivant
+sont des `Button`s et gardent l'enregistrement du bouton lui-même.
+
+- **Builders.** Ce que la famille répète est dessiné par un `Func<int, VisualNode>` sur l'indice de la partie :
+  `Tabs` reçoit `tabBuilder` (l'indice dans `labels`), `BottomNavigation` et `NavigationRail` reçoivent
+  `destinationBuilder` (l'indice dans `items`, dessiné sous la pilule qui garde le glyphe, le badge et la
+  sélection) et `Breadcrumb` reçoit `crumbBuilder` (l'indice dans `crumbs`). Le composant garde son chrome
+  (l'indicateur de l'onglet, la pilule de la destination, les séparateurs et les liens) et remet au contenu sa
+  couleur et son type, si bien qu'un builder qui répond `Text(labels[i])` dessine comme l'onglet le faisait. Le
+  texte de la partie reste son nom accessible : un élément réduit à une icône se nomme avec le `label` de
+  l'icône. `AppBar`, `Pagination` et `PageIndicator` ne répètent rien de vous et ne reçoivent pas de builder.
+- **Trois fabriques nouvelles.** `Breadcrumb`, `Pagination` et `PageIndicator` ne s'atteignaient qu'avec `new` ;
+  chacun a maintenant la fabrique `UI` qui reflète son constructeur. Dans un fichier qui importe la surface
+  déclarative, elles masquent le nom de leurs types : écrivez donc leurs statiques par l'espace de noms
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte") : Text(path[i].Label))
 ```
 
 ## ListView : la liste à recyclage

@@ -108,6 +108,11 @@ par niveau. Sur le web, les variables de couleur du thème sont déclarées à n
 `@media (prefers-contrast: more)`, si bien que chaque classe atomique suit sans classe à elle.
 Photon résout chaque token avec le niveau au moment de peindre.
 
+Un jeton propre à l'app monte de la même façon, que son thème déclare une paire More ou non (#1951).
+Le web écrit un jeton doté d'une paire More avec ses deux paires, chacune derrière un interrupteur
+que la même requête bascule, donc un texte, une bordure ou une tuile teintés par lui peignent leurs
+couleurs More sur le web comme sur Photon.
+
 ### Slots du thème
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -142,6 +147,24 @@ a fixées, échelles imbriquées comprises. Il transmet tous les autres membres 
 main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateur avec le reste du
 thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
 design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
+
+#### Le style propre d'un composant
+
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Un composant prend aussi l'enregistrement du slot de sa famille comme `style:`, posé sur le slot du thème
+membre par membre : ce qu'il nomme l'emporte, et ce qu'il laisse nul est celui du slot, puis de l'échelle et
+du défaut. C'est la première étape de l'ordre, pour une instance, là où `With` vaut pour un thème entier :
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+```
+
+Les boutons (`Button` et `FormSubmit` avec `ButtonTheme`, `IconButton` avec `IconButtonTheme`), les chips
+(`ChipTheme`), les contrôles de sélection (`Checkbox`, `RadioGroup`, `Switch` et `Slider` avec
+`SelectionControlsTheme`) et la progression (`ProgressBar`, `PullToRefresh` et `Skeleton` avec
+`ProgressTheme`) le prennent, sur le web comme sur Photon.
 
 #### Les slots des contrôles de formulaire
 

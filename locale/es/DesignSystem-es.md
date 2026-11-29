@@ -108,6 +108,11 @@ por nivel. En la web las variables de color del tema se declaran de nuevo bajo
 `@media (prefers-contrast: more)`, así que toda clase atómica las sigue sin clase propia. Photon
 resuelve cada token con el nivel al pintar.
 
+Un token propio de la app sube igual, declare su tema un par More o no (#1951). La web escribe un
+token con par More con los dos pares, cada uno detrás de un interruptor que la misma consulta
+cambia, así que un texto, un borde o un mosaico teñido por él pinta sus colores More en la web como
+en Photon.
+
 ### Slots del tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -142,6 +147,24 @@ sistema de diseño, las escaleras anidadas incluidas. Reenvía todos los demás 
 envuelto a mano reenvía solo los miembros que declara. Los slots llegan al navegador con el resto del
 tema, así que una página los conserva tras hidratarse. PhotonTheme los llena con los tamaños del
 propio sistema de diseño, y el Button de MaterialTheme es el botón común de Material 3.
+
+#### El estilo propio de un componente
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Un componente también recibe el registro del slot de su familia como `style:`, superpuesto al slot del tema
+miembro a miembro: lo que nombra gana, y lo que deja nulo es del slot, luego de la escala y del valor por
+defecto. Es el primer paso del orden, para una instancia, donde `With` es para un tema entero:
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+```
+
+Los botones (`Button` y `FormSubmit` con `ButtonTheme`, `IconButton` con `IconButtonTheme`), los chips
+(`ChipTheme`), los controles de selección (`Checkbox`, `RadioGroup`, `Switch` y `Slider` con
+`SelectionControlsTheme`) y el progreso (`ProgressBar`, `PullToRefresh` y `Skeleton` con `ProgressTheme`)
+lo reciben, en la web y en Photon por igual.
 
 #### Los slots de los controles de formulario
 

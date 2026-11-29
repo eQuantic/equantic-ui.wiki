@@ -201,6 +201,21 @@ across the composites: `Tabs` items are `role="tab"` stating `aria-selected` (a 
 not checked) under the strip's single stop, and Menu/Select rows are `menuitem`/`option`
 (see below).
 
+### A radio group's options take a builder
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` draws what an option shows, by its index, beside the ring the group keeps:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+The option's name in `options` stays its accessible name, so a reader announces the plan while the screen
+shows it with its price, and the group keeps its single Tab stop, its arrows and its rows. A text the builder
+gives no colour takes the option's, muted while the group is disabled.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -286,6 +301,11 @@ message that appears in it is announced once, and a reader walking the page meet
 screen reader hears is exactly the string the sighted user reads. `SearchField` and the code
 editor's find bar promote their placeholder to a real name: a placeholder vanishes under text, so it
 never substitutes for one.
+
+On Photon the error-ness is the field's state too (#1967): AppKit reads it as `AXInvalid`, which is
+what WebKit reports for `aria-invalid`, and Android as the node's content-invalid flag. UIKit has no
+such state in its public API, so on iOS VoiceOver hears the message the caption's live region
+announces, and not a state.
 
 ### A form that draws its own labels
 
@@ -628,6 +648,37 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
     optionBuilder: i => Text(Names[i]))
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
+## A style of your own, and builders for the navigation
+
+*The navigation family takes its theme record as a `style`, and builders for what it repeats.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` and `PageIndicator` each take a
+`style:` constructor parameter, mirrored by the `UI` factory. It is a `NavigationTheme`, laid over the theme's
+with the record's `Merge`: a member the instance sets wins, and a member it leaves null stays the theme's. One
+record styles the whole family. `Pagination` hands the merged slot to the page cells and the ellipsis it draws;
+its Previous and Next steps are `Button`s and keep the button's own record.
+
+- **Builders.** What the family repeats is drawn by a `Func<int, VisualNode>` over the part's index: `Tabs` takes
+  `tabBuilder` (the index into `labels`), `BottomNavigation` and `NavigationRail` take `destinationBuilder` (the
+  index into `items`, drawn under the pill that keeps the glyph, the badge and the selection) and `Breadcrumb`
+  takes `crumbBuilder` (the index into `crumbs`). The component keeps its chrome (the tab's indicator, the
+  destination's pill, the separators and links) and hands the content its colour and its type, so a builder that
+  answers `Text(labels[i])` draws as the tab did. The part's text stays its accessible name, so an icon-only
+  crumb names itself with the icon's `label`. `AppBar`, `Pagination` and `PageIndicator` repeat nothing of
+  yours and take no builder.
+- **Three new factories.** `Breadcrumb`, `Pagination` and `PageIndicator` were reached only with `new`; each now
+  has the `UI` factory that mirrors its constructor. In a file that imports the declarative surface they shadow
+  their types' names, so write their statics through the namespace
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Account") : Text(path[i].Label))
 ```
 
 ## ListView: the recycling list

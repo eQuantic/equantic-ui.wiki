@@ -287,6 +287,11 @@ screen reader hears is exactly the string the sighted user reads. `SearchField` 
 editor's find bar promote their placeholder to a real name: a placeholder vanishes under text, so it
 never substitutes for one.
 
+On Photon the error-ness is the field's state too (#1967): AppKit reads it as `AXInvalid`, which is
+what WebKit reports for `aria-invalid`, and Android as the node's content-invalid flag. UIKit has no
+such state in its public API, so on iOS VoiceOver hears the message the caption's live region
+announces, and not a state.
+
 ### A form that draws its own labels
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->

@@ -293,6 +293,11 @@ leitor a encontra uma vez. O que um leitor de tela ouve é exatamente a string q
 enxerga lê. O `SearchField` e a barra de busca do editor de código promovem o placeholder deles a um
 nome de verdade: um placeholder some sob o texto, então ele nunca substitui um nome.
 
+No Photon a condição de erro também é o estado do campo (#1967): o AppKit a lê como `AXInvalid`, que
+é o que o WebKit informa para `aria-invalid`, e o Android como a marca de conteúdo inválido do nó. O
+UIKit não tem esse estado na API pública, então no iOS o VoiceOver ouve a mensagem que a região viva
+da legenda anuncia, e não um estado.
+
 ### Um formulário que desenha os próprios rótulos
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->

@@ -79,6 +79,15 @@ var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // er
 
 Os três agora têm uma factory em `UI`, como todo outro componente, então onde a superfície declarativa é importada o nome da factory responde pelo do tipo. Um estático do tipo passa a ser alcançado pelo namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` e `PageIndicator.MaxDots`. O compilador avisa (CS0119) onde um deles é lido pelo nome simples. `new Pagination(…)` e a factory continuam compilando, e os construtores alargados só acrescentam os parâmetros novos no fim, então nenhuma chamada que passava argumentos por posição muda.
 
+### `Select` recebe seu `label`, e `SemanticNode` carrega `Invalid`
+
+O construtor do `Select` e a sua factory ganham um `label` no fim, o nome que o leitor de tela dá ao campo (#1936). O `SemanticNode` ganha um `Invalid` no fim, que um campo cujo valor falha a validação liga (#2004). Uma chamada que passa os argumentos por posição não muda. Uma desconstrução de um `SemanticNode` em variáveis recebe mais uma, `invalid`, depois de `treePlace`.
+
+### Na trilha nativa, experimental: uma entrada única da janela, e um gradiente diz como mistura
+
+- `RhiRenderer.Encode(displayList, commands)` saiu. Um backend próprio chama `RhiRenderer.Render(displayList, frame)` com um `IRhiFrameTarget`, pelo qual passam agora as duas janelas e o caminho offscreen, camadas incluídas (#1965). `RhiRenderer.Blur` deixou de ser público.
+- `Paint.Linear` e `Paint.Radial` recebem um `GradientInterpolation`: `Premultiplied`, como o navegador mistura as paradas de um gradiente, ou `Straight` (#1996).
+
 ### O que responde diferente
 
 - **Uma grade no Photon é posicionada na área de padding e recortada nos cantos arredondados da caixa**, como a web

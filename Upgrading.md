@@ -79,6 +79,15 @@ var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // wa
 
 The three now have a factory in `UI`, as every other component does, so where the declarative surface is imported the factory's name stands for the type's. A static of the type is then reached through its namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` and `PageIndicator.MaxDots`. The compiler says so (CS0119) wherever one is read by its simple name. `new Pagination(…)` and the factory both still compile, and the widened constructors only append their new parameters, so no call that passed arguments by position moves.
 
+### `Select` takes its `label`, and `SemanticNode` carries `Invalid`
+
+`Select`'s constructor and its factory gain a trailing `label`, the name a screen reader gives the field (#1936). `SemanticNode` gains a trailing `Invalid`, which a field whose value fails its validation sets (#2004). A call that passes its arguments by position does not move. A deconstruction of a `SemanticNode` into variables takes one more, `invalid`, after `treePlace`.
+
+### On the native track, experimental: one window entry point, and a gradient states how it mixes
+
+- `RhiRenderer.Encode(displayList, commands)` is gone. A custom backend calls `RhiRenderer.Render(displayList, frame)` with an `IRhiFrameTarget`, which both windows and the offscreen path now go through, layers included (#1965). `RhiRenderer.Blur` is no longer public.
+- `Paint.Linear` and `Paint.Radial` take a `GradientInterpolation`: `Premultiplied`, as the browser mixes a gradient's stops, or `Straight` (#1996).
+
 ### What answers differently
 
 - **A grid on Photon is placed in the padding area and clipped to the box's rounded corners**, as the web already

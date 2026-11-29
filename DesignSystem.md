@@ -106,6 +106,10 @@ never below the WCAG 2 targets, and its tests run once per level. On the web the
 variables are declared again under `@media (prefers-contrast: more)`, so every atomic class follows
 with no class of its own. Photon resolves every token with the level at paint.
 
+An app's own token steps up the same way, whether or not its theme states a More pair (#1951). The
+web writes a token with a More pair with both pairs, each behind a toggle the same query flips, so a
+text, a border or a tile tinted by it paints its More colours on the web as on Photon.
+
 ### Theme slots
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -139,6 +143,24 @@ included. It forwards every other member of the theme, its defaults included, wh
 members it declares. The slots reach the browser with the rest of the theme, so a page keeps them
 after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
 Button is Material 3's common button.
+
+#### A component's own style
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+A component also takes its family's slot record as `style:`, laid over the theme's slot member by member:
+what it names wins, and what it leaves null is the slot's, then the ladder's and the default's. It is the
+first step of the order, for one instance, where `With` is for a whole theme:
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+```
+
+The buttons (`Button` and `FormSubmit` with `ButtonTheme`, `IconButton` with `IconButtonTheme`), the chips
+(`ChipTheme`), the selection controls (`Checkbox`, `RadioGroup`, `Switch` and `Slider` with
+`SelectionControlsTheme`) and progress (`ProgressBar`, `PullToRefresh` and `Skeleton` with `ProgressTheme`)
+take it, on the web and on Photon alike.
 
 #### The form controls' slots
 

@@ -109,6 +109,11 @@ Stufe. Im Web werden die Farbvariablen des Themes unter `@media (prefers-contras
 deklariert, sodass jede atomare Klasse ohne eigene Klasse folgt. Photon löst jedes Token beim Malen
 mit der Stufe auf.
 
+Ein eigenes Token der App steigt genauso, ob sein Theme ein More-Paar angibt oder nicht (#1951). Das
+Web schreibt ein Token mit More-Paar mit beiden Paaren, jedes hinter einem Schalter, den dieselbe
+Abfrage umlegt, sodass ein Text, ein Rahmen oder eine Kachel in seiner Farbe ihre More-Farben im Web
+wie auf Photon malt.
+
 ### Theme-Slots
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -144,6 +149,24 @@ umhülltes Theme nur die Mitglieder weiterreicht, die es deklariert. Die Slots e
 mit dem Rest des Themes, sodass eine Seite sie nach der Hydratation behält. PhotonTheme füllt sie mit
 den Größen des Designsystems selbst, und der Button von MaterialTheme ist der Standardbutton von
 Material 3.
+
+#### Der eigene Stil einer Komponente
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Eine Komponente nimmt auch den Slot-Record ihrer Familie als `style:`, Member für Member über den Slot des
+Themes gelegt: Was sie benennt, gewinnt, und was sie null lässt, kommt aus dem Slot, dann aus der Leiter und
+dem Standard. Es ist der erste Schritt der Reihenfolge, für eine Instanz, wo `With` für ein ganzes Theme gilt:
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+```
+
+Die Buttons (`Button` und `FormSubmit` mit `ButtonTheme`, `IconButton` mit `IconButtonTheme`), die Chips
+(`ChipTheme`), die Auswahl-Controls (`Checkbox`, `RadioGroup`, `Switch` und `Slider` mit
+`SelectionControlsTheme`) und der Fortschritt (`ProgressBar`, `PullToRefresh` und `Skeleton` mit
+`ProgressTheme`) nehmen ihn, im Web und auf Photon gleichermaßen.
 
 #### Die Slots der Formularelemente
 

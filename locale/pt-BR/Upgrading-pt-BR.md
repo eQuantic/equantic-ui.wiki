@@ -16,19 +16,39 @@ se valeu a pena atualizar.
 ## Para 0.2.0-preview.75
 
 **O que ficou mais simples.**
+- **Botões, controles de seleção e progresso:** um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
 - **Esmaecer:** qualquer subárvore esmaece ao longo de um gradiente de opacidades, linear ou radial, com qualquer número de paradas resolvidas como o CSS as resolve, na web e no Photon igualmente: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, sem CSS ([Esmaecendo uma subárvore](Styling-pt-BR#esmaecendo-uma-subárvore)).
 - **Uma decoração além da sua superfície:** um `Positioned` com deslocamentos negativos, como primeiro filho de um `Stack`, pinta atrás do conteúdo e além das bordas da pilha, e `Clip` na superfície o corta nos cantos arredondados ([Uma decoração além da sua superfície](Styling-pt-BR#uma-decoração-além-da-sua-superfície)).
 
-Todo o resto desta release só acrescenta: `OpacityMask`, os dois gradientes, `OpacityStop`, `RadialExtent`, e o tipo que cada máscara e cada padrão nomeia (`GradientKind`, `PatternKind`), que é como um deles guardado no estado de uma página volta como o tipo que era.
+### Botões, controles de seleção e progresso recebem um estilo próprio
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Onze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` e `Skeleton`. Cada construtor o ganha como parâmetro opcional no fim, e cada factory o recebe
+no lugar do construtor, que fica antes da cauda que quatro factories tinham para o inicializador (o `label` do
+`Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
+esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
+no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
+([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
 
 ### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de paradas
 
 `Realize` ganha um parâmetro `opacityStopCache`, depois de `patternCache`: o cache que um host mantém entre quadros para que as paradas de cada máscara sejam enviadas uma vez. Um host que o chama diretamente passa um `OpacityStopCache` pela vida da sua janela. Uma chamada que passava por posição os argumentos depois de `patternCache` passa a nomeá-los.
 
+Todo o resto que o esmaecer trouxe (#1938) só acrescenta: `OpacityMask`, os dois gradientes, `OpacityStop`, `RadialExtent`, e o tipo que cada máscara e cada padrão nomeia (`GradientKind`, `PatternKind`), que é como um deles guardado no estado de uma página volta como o tipo que era.
+
 ## Para 0.2.0-preview.74
 
 **O que ficou mais simples.**
 - **Textura:** uma caixa pinta uma lista de padrões atrás do conteúdo, uma grade, um ladrilho vetorial ou um ladrilho raster, cada um repetido por eixo, posicionado e recortado como o design pede, e preso à caixa ou à janela. A mesa da marca é `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, sem CSS ([Arte em ladrilhos atrás de uma superfície](Styling-pt-BR#arte-em-ladrilhos-atrás-de-uma-superfície)).
+- **Navegação:** `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` e `PageIndicator` recebem um `style:` próprio, e a barra de abas, a barra inferior, o trilho e o breadcrumb recebem um builder para o que repetem ([Components](Components-pt-BR)).
 - **Direção do texto:** na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
   - `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
   - um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
@@ -81,6 +101,23 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 ```csharp
 var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
 ```
+
+### `Breadcrumb`, `Pagination` e `PageIndicator` têm factories
+
+```csharp
+var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // era Pagination.Pages(pageCount, current)
+```
+
+Os três agora têm uma factory em `UI`, como todo outro componente, então onde a superfície declarativa é importada o nome da factory responde pelo do tipo. Um estático do tipo passa a ser alcançado pelo namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` e `PageIndicator.MaxDots`. O compilador avisa (CS0119) onde um deles é lido pelo nome simples. `new Pagination(…)` e a factory continuam compilando, e os construtores alargados só acrescentam os parâmetros novos no fim, então nenhuma chamada que passava argumentos por posição muda.
+
+### `Select` recebe seu `label`, e `SemanticNode` carrega `Invalid`
+
+O construtor do `Select` e a sua factory ganham um `label` no fim, o nome que o leitor de tela dá ao campo (#1936). O `SemanticNode` ganha um `Invalid` no fim, que um campo cujo valor falha a validação liga (#2004). Uma chamada que passa os argumentos por posição não muda. Uma desconstrução de um `SemanticNode` em variáveis recebe mais uma, `invalid`, depois de `treePlace`.
+
+### Na trilha nativa, experimental: uma entrada única da janela, e um gradiente diz como mistura
+
+- `RhiRenderer.Encode(displayList, commands)` saiu. Um backend próprio chama `RhiRenderer.Render(displayList, frame)` com um `IRhiFrameTarget`, pelo qual passam agora as duas janelas e o caminho offscreen, camadas incluídas (#1965). `RhiRenderer.Blur` deixou de ser público.
+- `Paint.Linear` e `Paint.Radial` recebem um `GradientInterpolation`: `Premultiplied`, como o navegador mistura as paradas de um gradiente, ou `Straight` (#1996).
 
 ### O que responde diferente
 

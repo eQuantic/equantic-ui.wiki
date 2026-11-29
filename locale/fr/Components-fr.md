@@ -634,6 +634,38 @@ Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => cho
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
 ```
 
+## Un style à soi, et des builders pour la navigation
+
+*La famille de navigation reçoit son enregistrement de thème comme `style`, et des builders pour ce qu'elle répète.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` et `PageIndicator` reçoivent
+chacun le paramètre de constructeur `style:`, reflété par la fabrique `UI`. C'est un `NavigationTheme`, posé sur
+celui du thème avec le `Merge` de l'enregistrement : un membre que l'instance définit l'emporte, et un membre
+qu'elle laisse nul reste celui du thème. Un seul enregistrement style toute la famille. `Pagination` transmet le
+slot fusionné aux cellules de page et aux points de suspension qu'elle dessine ; ses pas Précédent et Suivant
+sont des `Button`s et gardent l'enregistrement du bouton lui-même.
+
+- **Builders.** Ce que la famille répète est dessiné par un `Func<int, VisualNode>` sur l'indice de la partie :
+  `Tabs` reçoit `tabBuilder` (l'indice dans `labels`), `BottomNavigation` et `NavigationRail` reçoivent
+  `destinationBuilder` (l'indice dans `items`, dessiné sous la pilule qui garde le glyphe, le badge et la
+  sélection) et `Breadcrumb` reçoit `crumbBuilder` (l'indice dans `crumbs`). Le composant garde son chrome
+  (l'indicateur de l'onglet, la pilule de la destination, les séparateurs et les liens) et remet au contenu sa
+  couleur et son type, si bien qu'un builder qui répond `Text(labels[i])` dessine comme l'onglet le faisait. Le
+  texte de la partie reste son nom accessible : un élément réduit à une icône se nomme avec le `label` de
+  l'icône. `AppBar`, `Pagination` et `PageIndicator` ne répètent rien de vous et ne reçoivent pas de builder.
+- **Trois fabriques nouvelles.** `Breadcrumb`, `Pagination` et `PageIndicator` ne s'atteignaient qu'avec `new` ;
+  chacun a maintenant la fabrique `UI` qui reflète son constructeur. Dans un fichier qui importe la surface
+  déclarative, elles masquent le nom de leurs types : écrivez donc leurs statiques par l'espace de noms
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte") : Text(path[i].Label))
+```
+
 ## ListView : la liste à recyclage
 
 Une liste qui ne CONSTRUIT que les rangées que vous pouvez voir : donnez-lui un compte, une étendue

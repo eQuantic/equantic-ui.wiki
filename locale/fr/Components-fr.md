@@ -305,6 +305,11 @@ lit la personne qui voit. `SearchField` et la barre de recherche de l'éditeur d
 leur placeholder en nom réel : un placeholder disparaît sous le texte, il ne se substitue donc
 jamais à un nom.
 
+Sur Photon, l'erreur est aussi l'état du champ (#1967) : AppKit la lit comme `AXInvalid`, ce que
+WebKit rapporte pour `aria-invalid`, et Android comme l'indicateur de contenu invalide du nœud.
+UIKit n'a pas cet état dans son API publique, donc sur iOS VoiceOver entend le message qu'annonce la
+région vivante du texte, et non un état.
+
 ### Un formulaire qui dessine ses propres libellés
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->

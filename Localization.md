@@ -122,7 +122,12 @@ The pieces, mirroring the theme bridge shape for shape:
   in, measured from .NET's own, so th-TH writes and reads the Thai Buddhist years, fa-IR the Persian
   calendar's and ar-SA Um Al Qura's as .NET does (*Since 0.2.0-preview.69*). A month grid counts in that
   calendar too: `Calendar` and `DatePicker` show, title and page the culture calendar's month, and
-  `CultureCalendar` answers a day's year, month and day in it (*Since 0.2.0-preview.73*).
+  `CultureCalendar` answers a day's year, month and day in it (*Since 0.2.0-preview.73*). A day's column is
+  headed with the culture's SHORT day names, .NET's `ShortestDayNames` ("dom." in pt-PT, "Su" in en-US, "So." in
+  de-DE), which the format data carries too: the abbreviated ones are whole words in pt-PT and did not fit
+  (*Since 0.2.0-preview.75*). `Intl` has no short width, so a culture switched in the browser while its data
+  could not be fetched (no network, a server down) heads the columns with `Intl`'s abbreviated names until the
+  next request carries the data.
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
 

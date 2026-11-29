@@ -134,7 +134,7 @@ Die Teile, die Form der Theme-Brücke Zug für Zug spiegelnd:
   Kalenders und ar-SA die des Umm-al-Qura-Kalenders schreibt und liest, wie .NET es tut
   (*Seit 0.2.0-preview.69*). Auch das Monatsraster zählt in diesem
   Kalender: `Calendar` und `DatePicker` zeigen, betiteln und blättern den Monat des Kalenders der Kultur,
-  und `CultureCalendar` liefert Jahr, Monat und Tag eines Datums darin (*Seit 0.2.0-preview.73*).
+  und `CultureCalendar` liefert Jahr, Monat und Tag eines Datums darin (*Seit 0.2.0-preview.73*). Die Spalte eines Tages trägt als Kopf die KURZEN Tagesnamen der Kultur, .NETs `ShortestDayNames` („dom." in pt-PT, „Su" in en-US, „So." in de-DE), die auch die Formatdaten mitführen: Die abgekürzten sind in pt-PT ganze Wörter und passten nicht (*Seit 0.2.0-preview.75*). `Intl` kennt keine kurze Breite, daher überschreibt eine im Browser gewechselte Kultur, deren Daten nicht geholt werden konnten (kein Netz, ein Server ausgefallen), die Spalten mit den abgekürzten Namen von `Intl`, bis die nächste Anfrage die Daten mitbringt.
 - **`string.Format` über einem Accessor wird beim Build validiert.** EQ2100 weist Argumente ab, die
   keine Strings sind, dazu Formatspezifizierer und Abweichungen in der Stelligkeit gegen das neutrale
   resx, die M0-Teilmenge von D7 des Plans.

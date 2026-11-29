@@ -343,6 +343,31 @@ through onChanged and was drawn again with no date…`, une fois pour chaque err
 ne dit rien, et ne paie rien pour cela. *Comment Flutter le résout-il ?* Un controller que la page
 possède ; React dit la même chose d'un input qui passe de contrôlé à non contrôlé.
 
+### Un calendrier commence la semaine là où l'application le dit
+
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+Un calendrier commence ses semaines le jour que nomme la culture, qui est celui du CLDR : le dimanche en pt-PT et aux
+États-Unis, le lundi dans la plupart de l'Europe. Une application dont les lecteurs comptent leur semaine autrement nomme
+le jour avec `firstDayOfWeek:` sur `Calendar`, `DatePicker` ou `DateTimePicker`, sans changer sa culture. Il commence les
+semaines de la grille, coiffe sa première colonne et borne les touches Home et End. S'il est omis, c'est le jour de la
+culture, comme avant.
+
+### Sur un téléphone, le calendrier d'un sélecteur de date monte dans une sheet
+
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+Dans une fenêtre plus étroite que 600 dp, celle d'un téléphone, un `DatePicker` ouvre son calendrier dans un `BottomSheet`
+qui monte du bord inférieur, là où le pouce l'atteint. À partir d'une fenêtre moyenne, il s'ouvre dans le panneau ancré
+sous le champ, comme avant. Le SDK décide par la classe de taille de la fenêtre, sur le web et sur Photon, et l'application
+n'écrit rien : le champ reste saisissable à toute largeur, le scrim, Échap et un jour choisi ferment la sheet, et le focus
+revient au bouton du calendrier. Un lecteur d'écran entend la sheet comme « Choose date » : un `BottomSheet` prend
+`label:`, son nom accessible, que toute sheet propre à une application peut aussi passer.
+
 ### L'état d'une case est un attribut, jamais son nom
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->

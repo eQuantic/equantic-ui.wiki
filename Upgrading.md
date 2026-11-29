@@ -13,6 +13,33 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.75
+
+**What got simpler.**
+- **Pickers on a phone:** a `DatePicker` opens its calendar in a sheet from the bottom edge in a compact window, and in
+  its anchored panel from a medium window up, with nothing to write ([Components](Components)).
+- **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
+  start its weeks on Monday without changing its culture.
+
+### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
+
+```csharp
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+```
+
+Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
+(`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
+take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
+
+### What answers differently
+
+- **A calendar's header reads the culture's short day names**, .NET's `ShortestDayNames`, where it read the
+  abbreviated ones: "Su Mo Tu" in en-US, "di lu ma" in fr-FR, "So. Mo. Di." in de-DE and "dom. seg. ter." in pt-PT,
+  whose abbreviated names were whole words cut to "domi…". A test that pinned a header's names pins the short ones.
+- **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
+  abbreviated names until the next request carries the data, since `Intl` has no short width
+  ([Localization](Localization)).
+
 ## To 0.2.0-preview.74
 
 **What got simpler.**

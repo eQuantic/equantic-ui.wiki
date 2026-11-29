@@ -117,7 +117,7 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
   budistas tailandeses, fa-IR os do calendário persa e ar-SA os do Umm al-Qura como o .NET faz
   (*Desde 0.2.0-preview.69*). A grade do mês conta nesse calendário
   também: `Calendar` e `DatePicker` mostram, intitulam e paginam o mês do calendário da cultura, e
-  `CultureCalendar` responde o ano, o mês e o dia de uma data nele (*Desde 0.2.0-preview.73*).
+  `CultureCalendar` responde o ano, o mês e o dia de uma data nele (*Desde 0.2.0-preview.73*). A coluna de um dia é encabeçada com os nomes CURTOS de dia da cultura, os `ShortestDayNames` do .NET ("dom." em pt-PT, "Su" em en-US, "So." em de-DE), que os dados de formato também carregam: os abreviados são palavras inteiras em pt-PT e não cabiam (*Desde 0.2.0-preview.75*). O `Intl` não tem largura curta, então uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados (sem rede, servidor fora) encabeça as colunas com os nomes abreviados do `Intl` até a próxima requisição trazer os dados.
 
 ## Uma página em árabe ou hebraico lê da direita para a esquerda
 

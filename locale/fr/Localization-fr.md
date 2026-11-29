@@ -134,7 +134,7 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
   calendrier persan et ar-SA celles de l'Umm al-Qura comme .NET (*Depuis 0.2.0-preview.69*). La grille du mois compte aussi
   dans ce calendrier : `Calendar` et `DatePicker` affichent, titrent et paginent le mois du calendrier de
   la culture, et `CultureCalendar` donne l'année, le mois et le jour d'une date dans celui-ci
-  (*Depuis 0.2.0-preview.73*).
+  (*Depuis 0.2.0-preview.73*). La colonne d'un jour est coiffée des noms COURTS de jour de la culture, les `ShortestDayNames` de .NET (« dom. » en pt-PT, « Su » en en-US, « So. » en de-DE), que les données de format portent aussi : les abrégés sont des mots entiers en pt-PT et ne tenaient pas (*Depuis 0.2.0-preview.75*). `Intl` n'a pas de largeur courte, donc une culture changée dans le navigateur alors que ses données n'ont pu être récupérées (pas de réseau, un serveur en panne) coiffe les colonnes des noms abrégés d'`Intl` jusqu'à ce que la requête suivante apporte les données.
 - **`string.Format` sur un accesseur est validé au build.** EQ2100 rejette les arguments qui ne sont
   pas des chaînes, les spécificateurs de format et les écarts d'arité face au resx neutre, le
   sous-ensemble M0 du D7 du plan.

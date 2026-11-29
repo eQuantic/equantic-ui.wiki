@@ -324,6 +324,30 @@ once for each mistake, and a `DateTimePicker` says it for the moment, never agai
 production page says nothing, and pays nothing for it. *How does Flutter solve it?* A controller the
 page owns; React says the same of an input that turns from controlled to uncontrolled.
 
+### A calendar starts its week where the app says
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+A calendar starts its weeks on the day the culture names, which is CLDR's: Sunday in pt-PT and in the United States,
+Monday in most of Europe. An app whose readers count their week another way names the day with `firstDayOfWeek:` on
+`Calendar`, `DatePicker` or `DateTimePicker`, without changing its culture. It starts the grid's weeks, heads its first
+column and bounds the Home and End keys. Left out, it is the culture's day, as before.
+
+### On a phone, a date picker's calendar rises in a sheet
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+In a window narrower than 600 dp, a phone's, a `DatePicker` opens its calendar in a `BottomSheet` that rises from
+the bottom edge, where a thumb reaches it. From a medium window up it opens in the panel anchored under the field,
+as before. The SDK decides by the window's size class, on the web and on Photon, and the app writes nothing: the
+field stays typeable at every width, the scrim, Esc and a picked day close the sheet, and the focus goes back to the
+calendar button. A screen reader hears the sheet as "Choose date": a `BottomSheet` takes `label:`, its accessible
+name, which any sheet of an app's own can pass too.
+
 ### A check's state is an attribute, never its name
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->

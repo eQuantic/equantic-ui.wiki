@@ -161,12 +161,18 @@ dem Standard. Es ist der erste Schritt der Reihenfolge, für eine Instanz, wo `W
 ```csharp
 Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
 
 Die Buttons (`Button` und `FormSubmit` mit `ButtonTheme`, `IconButton` mit `IconButtonTheme`), die Chips
 (`ChipTheme`), die Auswahl-Controls (`Checkbox`, `RadioGroup`, `Switch` und `Slider` mit
 `SelectionControlsTheme`) und der Fortschritt (`ProgressBar`, `PullToRefresh` und `Skeleton` mit
 `ProgressTheme`) nehmen ihn, im Web und auf Photon gleichermaßen.
+
+Ebenso die Badges (`Avatar`, `Badge` und `EmptyState` mit `BadgeTheme`), die Hinweise (`Banner`, `Toast` und
+`CookieConsent` mit `NoticeTheme`), die Flächen (`Dialog`, `BottomSheet` und `Drawer` mit `ModalTheme`) und die
+Menüs (`Menu`, `ContextMenu`, `Popover` und `Tooltip` mit `MenuTheme`). Ein Avatar, den sein eigener Stil
+bemisst, verschiebt die Trennlinie der Listenzeile, die er anführt.
 
 #### Die Slots der Formularelemente
 

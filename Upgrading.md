@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **Buttons, selection controls and progress:** one button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
 
 ### Buttons, selection controls and progress take a style of their own
 
@@ -35,6 +36,20 @@ takes it in the constructor's place, which is ahead of the tail four factories h
 those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
 first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
 ([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
+
+### Dialogs, menus and notices take a style of their own
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
+```
+
+Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
+factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
+`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `UI.Menu` is new.
 
 ## To 0.2.0-preview.74
 

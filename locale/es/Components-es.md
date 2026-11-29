@@ -227,6 +227,22 @@ mientras la pantalla lo muestra con su precio, y el grupo conserva su única par
 y sus filas. Un texto al que el builder no da color toma el de la opción, atenuado mientras el grupo está
 deshabilitado.
 
+### Los elementos de un menú reciben un builder
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+
+`itemBuilder` dibuja lo que muestra un elemento de un `Menu` o de un `ContextMenu`, por su índice, en la fila
+que el menú conserva:
+
+```csharp
+Menu(trigger, items, onSelect,
+    itemBuilder: i => Row(gap: Space.S2, children: [Text(items[i].Label), Text(shortcuts[i], TypeRole.Caption)]))
+```
+
+El `Label` del elemento sigue siendo su nombre accesible, así que un lector anuncia el comando mientras la
+pantalla lo muestra con su atajo, y el menú conserva sus filas, el resaltado del teclado y sus pulsaciones. Un
+texto al que el builder no da color toma el del elemento, el destructivo para un elemento destructivo.
+
 ### Las superficies modales son dueñas del teclado, y lo devuelven
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

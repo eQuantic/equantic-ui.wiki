@@ -228,6 +228,23 @@ während der Bildschirm ihn mit seinem Preis zeigt, und die Gruppe behält ihren
 Pfeile und ihre Zeilen. Ein Text, dem der Builder keine Farbe gibt, nimmt die der Option, gedämpft, solange
 die Gruppe deaktiviert ist.
 
+### Die Einträge eines Menüs nehmen einen Builder
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+
+`itemBuilder` zeichnet, was ein Eintrag eines `Menu` oder eines `ContextMenu` zeigt, nach seinem Index, in der
+Zeile, die das Menü behält:
+
+```csharp
+Menu(trigger, items, onSelect,
+    itemBuilder: i => Row(gap: Space.S2, children: [Text(items[i].Label), Text(shortcuts[i], TypeRole.Caption)]))
+```
+
+Das `Label` des Eintrags bleibt sein zugänglicher Name, sodass ein Screenreader den Befehl ansagt, während der
+Bildschirm ihn mit seinem Tastenkürzel zeigt, und das Menü behält seine Zeilen, die Tastaturmarkierung und
+seine Klicks. Ein Text, dem der Builder keine Farbe gibt, nimmt die des Eintrags, die destruktive für einen
+destruktiven Eintrag.
+
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

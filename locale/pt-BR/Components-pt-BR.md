@@ -221,6 +221,22 @@ O nome da opção em `options` continua sendo o seu nome acessível, então um l
 tela o mostra com o seu preço, e o grupo mantém a sua única parada de Tab, as suas setas e as suas linhas. Um
 texto a que o builder não dá cor recebe a da opção, esmaecida enquanto o grupo está desabilitado.
 
+### Os itens de um menu recebem um builder
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+
+`itemBuilder` desenha o que um item de um `Menu` ou de um `ContextMenu` mostra, pelo seu índice, na linha que o
+menu mantém:
+
+```csharp
+Menu(trigger, items, onSelect,
+    itemBuilder: i => Row(gap: Space.S2, children: [Text(items[i].Label), Text(shortcuts[i], TypeRole.Caption)]))
+```
+
+O `Label` do item continua sendo o seu nome acessível, então um leitor anuncia o comando enquanto a tela o
+mostra com o seu atalho, e o menu mantém as suas linhas, o destaque do teclado e os seus toques. Um texto a que
+o builder não dá cor recebe a do item, a destrutiva para um item destrutivo.
+
 ### Superfícies modais tomam o teclado, e devolvem
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

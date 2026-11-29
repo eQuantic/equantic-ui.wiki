@@ -241,12 +241,18 @@ primeiro passo da ordem, para uma instância, onde `With` é para um tema inteir
 ```csharp
 Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
 
 Os botões (`Button` e `FormSubmit` com `ButtonTheme`, `IconButton` com `IconButtonTheme`), os chips
 (`ChipTheme`), os controles de seleção (`Checkbox`, `RadioGroup`, `Switch` e `Slider` com
 `SelectionControlsTheme`) e o progresso (`ProgressBar`, `PullToRefresh` e `Skeleton` com `ProgressTheme`)
 o recebem, na web e no Photon igualmente.
+
+O mesmo vale para os selos (`Avatar`, `Badge` e `EmptyState` com `BadgeTheme`), os avisos (`Banner`, `Toast`
+e `CookieConsent` com `NoticeTheme`), as superfícies (`Dialog`, `BottomSheet` e `Drawer` com `ModalTheme`) e os
+menus (`Menu`, `ContextMenu`, `Popover` e `Tooltip` com `MenuTheme`). Um avatar dimensionado pelo seu próprio
+estilo move o divisor da linha de lista que ele abre.
 
 #### Os slots dos controles de formulário
 

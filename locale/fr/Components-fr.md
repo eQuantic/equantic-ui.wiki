@@ -229,6 +229,22 @@ l'écran le montre avec son prix, et le groupe garde son seul arrêt de tabulati
 Un texte auquel le builder ne donne pas de couleur prend celle de l'option, atténuée tant que le groupe est
 désactivé.
 
+### Les éléments d'un menu prennent un builder
+
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+
+`itemBuilder` dessine ce qu'un élément d'un `Menu` ou d'un `ContextMenu` montre, par son index, dans la ligne
+que le menu garde :
+
+```csharp
+Menu(trigger, items, onSelect,
+    itemBuilder: i => Row(gap: Space.S2, children: [Text(items[i].Label), Text(shortcuts[i], TypeRole.Caption)]))
+```
+
+Le `Label` de l'élément reste son nom accessible, donc un lecteur annonce la commande pendant que l'écran la
+montre avec son raccourci, et le menu garde ses lignes, la surbrillance du clavier et ses appuis. Un texte
+auquel le builder ne donne pas de couleur prend celle de l'élément, la destructive pour un élément destructif.
+
 ### Les surfaces modales possèdent le clavier, et le rendent
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

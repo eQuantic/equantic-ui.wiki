@@ -216,6 +216,22 @@ The option's name in `options` stays its accessible name, so a reader announces 
 shows it with its price, and the group keeps its single Tab stop, its arrows and its rows. A text the builder
 gives no colour takes the option's, muted while the group is disabled.
 
+### A menu's items take a builder
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+
+`itemBuilder` draws what an item of a `Menu` or a `ContextMenu` shows, by its index, in the row the menu
+keeps:
+
+```csharp
+Menu(trigger, items, onSelect,
+    itemBuilder: i => Row(gap: Space.S2, children: [Text(items[i].Label), Text(shortcuts[i], TypeRole.Caption)]))
+```
+
+The item's `Label` stays its accessible name, so a reader announces the command while the screen shows it
+with its shortcut, and the menu keeps its rows, the keyboard's highlight and its presses. A text the builder
+gives no colour takes the item's, the destructive one for a destructive item.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

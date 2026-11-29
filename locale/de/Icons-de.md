@@ -122,7 +122,7 @@ anderen vorzuziehen: nimm die Icons, die richtig aussehen.
 Ein Icon ist ein Pfad in einer Tönung. Ein LOGO sind mehrere Formen, jede in der Farbe, die ihr
 Gestalter gewählt hat, das ist `Drawing`, und es ist der Knoten, den du auf eine Datei richtest.
 
-Lege die Datei in den `Assets`-Ordner der App und sie wird ein typisiertes Mitglied:
+Lege die Datei in den `Assets`-Ordner der App und sie wird ein typisiertes Mitglied, im Web wie auf einem Gerät:
 
 ```csharp
 // Assets/mark.svg  →  Vectors.Mark

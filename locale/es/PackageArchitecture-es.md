@@ -213,8 +213,8 @@ contra ellas y el paquete no gana ninguna dependencia.
 **Propósito**: el mismo SDK para dispositivos (macOS, iOS, Android). Vea [Photon](Photon-es)
 
 Responde a las dos preguntas de arriba igual: los paquetes hermanos se resuelven a la versión del
-propio SDK, y la herramienta que ejecuta (`eqicon`, para el icono de la aplicación, el bundle y el
-manifest de capacidades) es o lo que el árbol de código acaba de construir o lo que el paquete
+propio SDK, y la herramienta que ejecuta (`eqicon`, para el icono de la aplicación, el bundle, el
+manifest de capacidades y los catálogos de vectores y de fuentes) es o lo que el árbol de código acaba de construir o lo que el paquete
 entregó bajo `tools/net10.0/`.
 
 ### eQuantic.UI.Lucide / Heroicons / ...

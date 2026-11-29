@@ -434,7 +434,7 @@ nombre y cambia cuando cambia el texto.
 
 ### Una parte nombra o describe lo que tiene al lado
 
-*Desde la **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Desde la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 Un diálogo cuyo título es una fila con un icono, o un campo cuya etiqueta es un componente de la propia app, no tiene
 una cadena que dar como nombre. `LabelPart` marca la parte que NOMBRA su nombrable más cercano, y `DescriptionPart` la

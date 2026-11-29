@@ -440,7 +440,7 @@ calcule le nom, et il change quand le texte change.
 
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
-*Depuis la **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Depuis la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 Un dialogue dont le titre est une ligne avec une icône, ou un champ dont le libellé est un composant de l'app, n'a pas
 de chaîne à donner comme nom. `LabelPart` marque la partie qui NOMME son nommable le plus proche, et `DescriptionPart`

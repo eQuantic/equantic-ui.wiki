@@ -415,7 +415,7 @@ the parts it hides with `aria-labelledby`, so the browser computes the name and 
 
 ### A part names or describes what it stands beside
 
-*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 A dialog whose title is a row with an icon, or a field whose label is a component of the app's own, has no string to
 give its name. `LabelPart` marks the part that NAMES its nearest nameable, and `DescriptionPart` the part that

@@ -441,7 +441,7 @@ Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPa
 
 Une colonne avec un libellé et deux champs est refusée quand elle est dessinée, sur toutes les cibles, plutôt que de
 nommer le premier champ : donnez à chaque champ sa propre `Column` ou son propre `Group`. Un champ qui porte son propre
-`Label` se nomme lui-même, donc un titre à côté de lui nomme le dialogue qui les entoure tous deux. Sur le web le
+`Label` se nomme lui-même, donc un titre à côté de lui nomme le dialogue qui les entoure tous deux, et jamais un contrôle plus loin. Sur le web le
 nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, donc le navigateur calcule les mots et
 ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties.
 

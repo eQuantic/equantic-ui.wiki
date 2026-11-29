@@ -445,7 +445,7 @@ Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPa
 
 Eine Spalte mit einer Beschriftung und zwei Feldern wird beim Zeichnen abgelehnt, auf jedem Ziel, statt das erste Feld
 zu benennen: Geben Sie jedem Feld seine eigene `Column` oder `Group`. Ein Feld, das sein eigenes `Label` trägt, benennt
-sich selbst, also benennt ein Titel daneben den Dialog um beide. Im Web verweist das Benennbare mit `aria-labelledby`
+sich selbst, also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement weiter hinten. Im Web verweist das Benennbare mit `aria-labelledby`
 und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
 Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
 

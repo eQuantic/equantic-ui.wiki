@@ -425,7 +425,7 @@ Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPa
 
 Uma coluna com um rótulo e dois campos é recusada quando é desenhada, em todos os alvos, em vez de nomear o primeiro
 campo: dê a cada campo a sua `Column` ou o seu `Group`. Um campo que traz o seu próprio `Label` nomeia-se a si mesmo,
-então um título ao lado dele nomeia o diálogo que envolve os dois. Na web o nomeável aponta para as partes com
+então um título ao lado dele nomeia o diálogo que envolve os dois, e nunca um controle mais adiante. Na web o nomeável aponta para as partes com
 `aria-labelledby` e `aria-describedby`, então o navegador calcula as palavras e elas mudam quando o texto muda; no
 Photon a sua parada é nomeada e descrita pelo texto sob as partes.
 

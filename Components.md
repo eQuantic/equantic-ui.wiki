@@ -417,7 +417,7 @@ Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPa
 
 A column with one label and two fields is refused when it is drawn, on every target, rather than naming the first
 field: give each field its own `Column` or `Group`. A field that carries its own `Label` names itself, so a title
-beside it names the dialog around both. On the web the nameable points at the parts with `aria-labelledby` and
+beside it names the dialog around both, and never a control further on. On the web the nameable points at the parts with `aria-labelledby` and
 `aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
 and described by the text under the parts.
 

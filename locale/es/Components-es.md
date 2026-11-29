@@ -435,7 +435,7 @@ Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPa
 
 Una columna con una etiqueta y dos campos se rechaza al dibujarse, en todos los destinos, en lugar de nombrar el primer
 campo: dé a cada campo su propia `Column` o su propio `Group`. Un campo que trae su propio `Label` se nombra a sí mismo,
-así que un título a su lado nombra el diálogo que rodea a ambos. En la web el nombrable apunta a las partes con
+así que un título a su lado nombra el diálogo que rodea a ambos, y nunca un control más adelante. En la web el nombrable apunta a las partes con
 `aria-labelledby` y `aria-describedby`, así que el navegador calcula las palabras y cambian cuando cambia el texto; en
 Photon su parada se nombra y se describe con el texto bajo las partes.
 

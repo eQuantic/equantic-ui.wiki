@@ -150,6 +150,24 @@ mit dem Rest des Themes, sodass eine Seite sie nach der Hydratation behält. Pho
 den Größen des Designsystems selbst, und der Button von MaterialTheme ist der Standardbutton von
 Material 3.
 
+#### Der eigene Stil einer Komponente
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Eine Komponente nimmt auch den Slot-Record ihrer Familie als `style:`, Member für Member über den Slot des
+Themes gelegt: Was sie benennt, gewinnt, und was sie null lässt, kommt aus dem Slot, dann aus der Leiter und
+dem Standard. Es ist der erste Schritt der Reihenfolge, für eine Instanz, wo `With` für ein ganzes Theme gilt:
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+```
+
+Die Buttons (`Button` und `FormSubmit` mit `ButtonTheme`, `IconButton` mit `IconButtonTheme`), die Chips
+(`ChipTheme`), die Auswahl-Controls (`Checkbox`, `RadioGroup`, `Switch` und `Slider` mit
+`SelectionControlsTheme`) und der Fortschritt (`ProgressBar`, `PullToRefresh` und `Skeleton` mit
+`ProgressTheme`) nehmen ihn, im Web und auf Photon gleichermaßen.
+
 #### Die Slots der Formularelemente
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->

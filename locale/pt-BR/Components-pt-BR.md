@@ -206,6 +206,21 @@ vocabulário carrega isso como `PressableRole.Radio`, e a forma foi adotada pelo
 então: os itens do `Tabs` são `role="tab"` declarando `aria-selected` (uma aba é escolhida, não
 marcada) sob a parada única da tira, e as linhas de Menu/Select são `menuitem`/`option` (abaixo).
 
+### As opções de um grupo de rádio recebem um builder
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` desenha o que uma opção mostra, pelo seu índice, ao lado do anel que o grupo mantém:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+O nome da opção em `options` continua sendo o seu nome acessível, então um leitor anuncia o plano enquanto a
+tela o mostra com o seu preço, e o grupo mantém a sua única parada de Tab, as suas setas e as suas linhas. Um
+texto a que o builder não dá cor recebe a da opção, esmaecida enquanto o grupo está desabilitado.
+
 ### Superfícies modais tomam o teclado, e devolvem
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

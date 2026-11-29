@@ -108,6 +108,11 @@ por nivel. En la web las variables de color del tema se declaran de nuevo bajo
 `@media (prefers-contrast: more)`, así que toda clase atómica las sigue sin clase propia. Photon
 resuelve cada token con el nivel al pintar.
 
+Un token propio de la app sube igual, declare su tema un par More o no (#1951). La web escribe un
+token con par More con los dos pares, cada uno detrás de un interruptor que la misma consulta
+cambia, así que un texto, un borde o un mosaico teñido por él pinta sus colores More en la web como
+en Photon.
+
 ### Slots del tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->

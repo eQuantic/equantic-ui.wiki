@@ -140,9 +140,16 @@ web writes every start and end as logical CSS, so padding, positions and alignme
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
 Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
-// A component that draws something with a direction of its own asks which way it reads:
-var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
 ```
+
+A glyph that sets `MatchTextDirection` (Flutter's `IconData.matchTextDirection`) is drawn mirrored where its element reads right to left on the web. `Icons.ChevronLeft` and `Icons.ChevronRight` set it, so a back link draws `ChevronLeft` and it turns, with no test of the direction in the component. Inside a left-to-right surface (code, a sheet, a table) it stays as drawn, and Photon draws it unmirrored. A glyph from an icon pack does not set it yet (#1875): an app marks its own with `MatchTextDirection: true`.
+
+Gestures and keys follow the direction the same way, with nothing to write on the web. A horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count "toward the end". The Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order. A horizontal `ScrollView`'s offset counts from the start. A component never picks a glyph or a sign from `context.TextDirection`: the web binds the direction where the element sits.
 
 `Directionality` sets the direction of a subtree, and `context.TextDirection` reads it: the nearest
 `Directionality`, or the culture's when there is none. The code editor, the code block, diagrams and spreadsheets

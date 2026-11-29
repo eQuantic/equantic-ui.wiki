@@ -322,6 +322,11 @@ Screenreader hört, ist genau die Zeichenkette, die die sehende Person liest. `S
 Suchleiste des Code-Editors erheben ihren Platzhalter zu einem echten Namen: Ein Platzhalter
 verschwindet unter dem Text, er tritt also nie an die Stelle eines Namens.
 
+Auf Photon ist die Fehlerhaftigkeit auch der Zustand des Felds (#1967): AppKit liest sie als
+`AXInvalid`, was WebKit für `aria-invalid` meldet, und Android als das Inhalt-ungültig-Kennzeichen
+des Knotens. UIKit hat diesen Zustand in seiner öffentlichen API nicht, also hört VoiceOver auf iOS
+die Meldung, die die Live-Region der Textzeile ankündigt, und keinen Zustand.
+
 ### Ein Formular, das seine eigenen Beschriftungen zeichnet
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
@@ -497,6 +502,13 @@ die Tastaturhervorhebung, die die Pfeile bewegen und die sonst nur Farbe wäre, 
 Schritt hört. Der Fokus selbst verlässt den Auslöser nie, und das ist die eigene Anordnung des
 Combobox-Musters.
 
+Ein `Select` wird durch sein `label` benannt, wie ein `TextInput`: über dem Feld gezeichnet und der Combobox als ihr
+Name übergeben, sodass ein Screenreader die Beschriftung, die Rolle und die Auswahl hört, die das Feld zeigt, im Web
+wie auf Photon. Die gezeichnete Beschriftung bleibt außerhalb des Vorlesens, damit die Worte einmal zu hören sind,
+und `LabelHidden` lässt sie für ein Formular, das seine Beschriftungen selbst anordnet, aus der Zeichnung weg,
+während das Feld den Namen behält. Eine Combobox wird nie aus ihrem Inhalt benannt, also hat ein `Select` ohne
+Beschriftung keinen Namen: Geben Sie jedem eine.
+
 Ein `Select` gruppiert seine Optionen: `groups` nimmt `OptionGroup(label, options)`-Werte, gezeichnet nach den
 ungruppierten `options` und jeweils unter ihrer Überschrift, die ein Screenreader als `role="group"` mit dem
 Label als Namen ansagt. `selectedIndex`, `onChanged` und die Pfeile zählen in Lesereihenfolge über die Gruppen
@@ -643,6 +655,38 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
     optionBuilder: i => Text(Names[i]))
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
+## Ein eigener Stil, und Builder für die Navigation
+
+*Die Navigationsfamilie nimmt ihren Theme-Record als `style` und Builder für das, was sie wiederholt.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` und `PageIndicator` nehmen
+jeweils den Konstruktorparameter `style:`, den die `UI`-Factory spiegelt. Er ist ein `NavigationTheme`, mit dem
+`Merge` des Records über das des Themes gelegt: Ein Member, das die Instanz setzt, gewinnt, und eines, das sie
+null lässt, bleibt das des Themes. Ein einziger Record gestaltet die ganze Familie. `Pagination` reicht den
+zusammengeführten Slot an die Seitenzellen und die Auslassungspunkte weiter, die es zeichnet; seine Schritte
+Zurück und Weiter sind `Button`s und behalten den Record des Buttons selbst.
+
+- **Builder.** Was die Familie wiederholt, zeichnet ein `Func<int, VisualNode>` über den Index des Teils: `Tabs`
+  nimmt `tabBuilder` (der Index in `labels`), `BottomNavigation` und `NavigationRail` nehmen
+  `destinationBuilder` (der Index in `items`, gezeichnet unter der Pille, die Glyphe, Badge und Auswahl hält)
+  und `Breadcrumb` nimmt `crumbBuilder` (der Index in `crumbs`). Die Komponente behält ihr Chrome (den Indikator
+  des Tabs, die Pille des Ziels, die Trenner und Links) und reicht dem Inhalt ihre Farbe und ihre Schrift, sodass
+  ein Builder, der `Text(labels[i])` zurückgibt, wie der Tab zeichnet. Der Text des Teils bleibt sein
+  zugänglicher Name, ein reines Icon-Element benennt sich also mit dem `label` des Icons. `AppBar`,
+  `Pagination` und `PageIndicator` wiederholen nichts von Ihnen und nehmen keinen Builder.
+- **Drei neue Factories.** `Breadcrumb`, `Pagination` und `PageIndicator` waren nur mit `new` erreichbar; jedes
+  hat nun die `UI`-Factory, die seinen Konstruktor spiegelt. In einer Datei, die die deklarative Oberfläche
+  importiert, verdecken sie den Namen ihrer Typen: Schreiben Sie ihre Statics über den Namensraum
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Konto") : Text(path[i].Label))
 ```
 
 ## ListView: die recycelnde Liste

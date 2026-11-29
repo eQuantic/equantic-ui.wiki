@@ -191,6 +191,11 @@ BorderStrong 15 → 30), nunca abaixo das metas WCAG 2, e os testes dele rodam u
 web as variáveis de cor do tema são declaradas de novo sob `@media (prefers-contrast: more)`, então
 toda classe atômica acompanha sem classe própria. O Photon resolve cada token com o nível na pintura.
 
+Um token do próprio app sobe do mesmo jeito, declare o tema um par More ou não (#1951). A web
+escreve um token com par More com os dois pares, cada um atrás de um interruptor que a mesma
+consulta vira, então um texto, uma borda ou um ladrilho tingido por ele pinta as cores More na web
+como no Photon.
+
 ### Slots do tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->

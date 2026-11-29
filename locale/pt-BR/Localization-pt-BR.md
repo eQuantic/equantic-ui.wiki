@@ -134,9 +134,16 @@ alinhamento espelham com esse único atributo.
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
 Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
-// A component that draws something with a direction of its own asks which way it reads:
-var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
 ```
+
+Um glifo que define `MatchTextDirection` (o `IconData.matchTextDirection` do Flutter) é desenhado espelhado onde o seu elemento lê da direita para a esquerda, na web. `Icons.ChevronLeft` e `Icons.ChevronRight` o definem, então um link de voltar desenha `ChevronLeft` e ele se vira, sem testar a direção no componente. Dentro de uma superfície da esquerda para a direita (código, uma planilha, uma tabela) ele fica como foi desenhado, e o Photon o desenha sem espelhar. Um glifo de um pacote de ícones ainda não o define (#1875): o app marca o seu com `MatchTextDirection: true`.
+
+Gestos e teclas seguem a direção do mesmo modo, sem nada a escrever na web. Um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam "em direção ao fim". As setas Esquerda e Direita de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` e `TreeView` significam anterior e próximo na ordem de leitura. O deslocamento de um `ScrollView` horizontal conta a partir do início. Um componente nunca escolhe um glifo ou um sinal a partir de `context.TextDirection`: a web liga a direção onde o elemento está.
 
 `Directionality` define a direção de uma subárvore, e `context.TextDirection` a lê: o `Directionality` mais
 próximo, ou o da cultura quando não há nenhum. O editor de código, o bloco de código, os diagramas e as planilhas

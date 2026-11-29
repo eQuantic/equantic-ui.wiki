@@ -586,6 +586,103 @@ tiene o que está bajo una coloca el patrón contra su propia área, como hace u
 > cortarla en nueve regiones son dos modelos distintos, y el segundo pide su propio dibujo en cada destino. Llega
 > con el nine-slice de `Image`, con la misma forma en ambos.
 
+## Desvanecer un subárbol
+
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` desvanece lo que envuelve a lo largo de un degradado de opacidades. El hijo puede ser
+cualquier cosa: una caja, una línea de texto, una imagen, el contenido de un desplazable. Se dibuja como UN grupo y se
+multiplica, en cada punto, por la opacidad que el degradado conserva allí, así que los hijos que se superponen nunca se
+mezclan dos veces. Es el `ShaderMask` de Flutter con `BlendMode.dstIn`, como un nodo alrededor de cualquier hijo. Un feed
+se desvanece hacia su borde inferior:
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+Una máscara radial desvanece un campo de baldosas desde un punto. El centro es una fracción de la caja en cada eje, la
+regla que siguen `Pattern.Anchor` e `Image.FocalPoint`:
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` toma el ángulo en grados en sentido horario desde "hacia arriba": 0 va de abajo a
+arriba, 90 de izquierda a derecha, 180 de arriba a abajo. Su línea pasa por el centro de la caja y mide lo que hace que
+sus extremos toquen las esquinas, como lo definen CSS y toda herramienta de diseño. `RadialOpacityGradient(center,
+extent, stops)` corre hacia fuera a lo largo de una elipse, y el offset de una parada es la fracción de su radio: 0 es el
+centro, 1 el borde.
+
+### Las paradas
+
+`OpacityStop(offset, opacity)` es una opacidad de 0 (no se ve nada) a 1 (se ve todo) en una fracción del rayo del
+degradado. Una máscara toma una o más y las resuelve como CSS resuelve las paradas de color:
+
+- una parada es una opacidad sólida;
+- una parada cuyo offset es menor que el de una anterior sube hasta él, así que los offsets nunca disminuyen;
+- dos paradas en el mismo offset forman un escalón duro, y la opacidad de la segunda vale desde ahí;
+- un offset fuera de 0 a 1 se queda donde se escribió, y antes de la primera parada y después de la última vale la
+  opacidad de la parada vecina.
+
+Se rechaza al construirla una máscara sin ninguna parada, con una opacidad fuera de 0 a 1 o con un offset que no es un
+número finito.
+
+### Las extensiones
+
+La elipse de una máscara radial se dimensiona con un `RadialExtent`:
+
+| Extensión | Los radios de la elipse |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Fracciones del ancho y del alto de la caja. Cada una es mayor que 0. |
+| `RadialExtent.Dp(x, y)` | dp en cada eje. Cada uno es mayor que 0. |
+| `RadialExtent.ClosestSide` | Llega al lado más cercano al centro en cada eje. |
+| `RadialExtent.FarthestSide` | Llega al lado más lejano del centro en cada eje. |
+| `RadialExtent.ClosestCorner` | Llega a la esquina más cercana, en las proporciones de `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Llega a la esquina más lejana, en las proporciones de `FarthestSide`. Es el valor por defecto, como en CSS. |
+
+Cuando el centro está sobre un lado que alcanza `ClosestSide`, un radio es 0 y rige la elipse degenerada de CSS: fuera de
+la línea del centro, la opacidad es la de la última parada.
+
+### Lo que no cambia
+
+Una máscara es transparente al layout: su padre la dimensiona, la acota y la encoge como lo haría con su hijo. No cambia
+ninguna prueba de impacto, así que un punto que la máscara oculta sigue recibiendo la pulsación que recibía. Lo que el
+hijo dibuja fuera de los límites de la propia máscara se recorta.
+
+### Cómo la dibuja cada destino
+
+En la web el nodo es un elemento envoltorio con un `mask-image`, con las paradas escritas como CSS escribe un degradado,
+tanto desde el servidor como desde el navegador. En Photon el hijo se dibuja en una capa que se compone una vez, y las
+paradas se leen con exactitud, texel a texel, así que un escalón duro es tan duro como lo dibuja el navegador.
+
+> **Valla.** La máscara desvanece por opacidad, nunca por color: los demás modos de mezcla de Flutter y un shader que
+> no sea un degradado no se ofrecen. El renderizador de correo dibuja el hijo sin máscara, ya que un cliente de correo no
+> tiene máscara.
+
+## Una decoración más allá de su superficie
+
+Un `Positioned` con desplazamientos negativos, o colocado con fracciones que lo llevan más allá del stack, no participa
+en el layout del `Stack` y pinta más allá de sus bordes. Puesto como el PRIMER hijo del stack, pinta detrás de todos los
+hijos siguientes y encima del fondo de la caja en la que está el stack, en la web y en Photon. Una superficie con `Clip =
+true` lo recorta a su rectángulo redondeado.
+
+Así un campo de baldosas pasa de la esquina de una tarjeta y se desvanece dentro de ella: el campo es el primer hijo del
+stack, el texto el segundo, y la tarjeta recorta lo que pasa del borde.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // detrás del texto, pasada la esquina
+        text,
+    ]))
+```
+
+> **Diferencia conocida (#1954).** Sin `Clip`, la web pinta un saliente encima de los vecinos del stack y deja que reciba su
+> puntero, mientras que Photon pinta en el orden del árbol, así que los vecinos quedan encima. Recorta la superficie, o
+> dale al saliente un espacio propio, hasta que la web siga a Photon.
+
 ## 2. La vía de escape a HTML
 
 La capa web de bajo nivel (`eQuantic.UI.Web`) refleja el DOM 1:1. Cada `HtmlElement` expone los

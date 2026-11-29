@@ -136,7 +136,7 @@ Box(new BoxStyle { Width = 240, Height = 240 }, CustomMultiChildLayout(new Radia
 
 - `GetSize(constraints)` ist die Größe des Knotens, bevor ein Kind angeordnet wird, standardmäßig die größte, die der Platz erlaubt. `PerformLayout(size)` ordnet die Kinder darin an.
 - `LayoutChild(id, constraints)` misst ein Kind als Inhalt einer Box mit diesen Grenzen und antwortet seine Größe: Ein Kind, das sich seinem Inhalt anpasst, hat seine eigene Größe darin, und eine enge Einschränkung ist seine genaue Größe. `PositionChild(id, offset)` platziert es, von der linken oberen Ecke des Knotens aus.
-- Jedes Kind wird genau einmal angeordnet. Ein zweimal angeordnetes Kind, eine id, die kein Kind trägt, zwei Kinder mit derselben id und ein ausgelassenes Kind werden zurückgewiesen, jeweils mit einer Meldung, die Ihren Delegate nennt. Mit `HasChild(id)` behandelt ein Delegate ein Kind, das nicht immer da ist.
+- Jedes Kind wird genau einmal angeordnet. Ein zweimal angeordnetes Kind, eine id, die kein Kind trägt, zwei Kinder mit derselben id und ein ausgelassenes Kind werden zurückgewiesen, jeweils mit einer Meldung, die die id des Kindes nennt, im Web und auf Photon gleich, und ein Kind, das kein `LayoutId` ist, wird beim Hinzufügen zurückgewiesen. Mit `HasChild(id)` behandelt ein Delegate ein Kind, das nicht immer da ist.
 - `Layout(constraints)` führt die beiden Schritte aus und antwortet die Größe. Überschreiben Sie stattdessen diese Methode, wenn die Größe den Kindern folgt, was der Delegate von Flutter nicht kann: Ein Masonry-Raster ordnet seine Kacheln an und antwortet dann die Höhe seiner höchsten Spalte.
 
 ```csharp

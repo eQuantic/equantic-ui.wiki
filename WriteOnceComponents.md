@@ -132,7 +132,7 @@ Box(new BoxStyle { Width = 240, Height = 240 }, CustomMultiChildLayout(new Radia
 
 - `GetSize(constraints)` is the node's size before any child is laid out, the room's biggest by default. `PerformLayout(size)` lays the children out in it.
 - `LayoutChild(id, constraints)` measures a child as the content of a box with those bounds, and answers its size: a hugging child is its own size inside them, and a tight constraint is its exact size. `PositionChild(id, offset)` places it, from the node's top left corner.
-- Each child is laid out exactly once. A child laid out twice, an id no child carries, two children with one id and a child left out are refused, each with a message naming your delegate. `HasChild(id)` lets a delegate handle a child that is not always there.
+- Each child is laid out exactly once. A child laid out twice, an id no child carries, two children with one id and a child left out are refused, each with a message naming the child's id, the same on the web and on Photon, and a child that is no `LayoutId` is refused when it is added. `HasChild(id)` lets a delegate handle a child that is not always there.
 - `Layout(constraints)` runs the two steps and answers the size. Override it instead when the size follows the children, which Flutter's delegate cannot do: a masonry grid lays its tiles out, then answers the height of its tallest column.
 
 ```csharp

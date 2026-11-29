@@ -133,7 +133,7 @@ Box(new BoxStyle { Width = 240, Height = 240 }, CustomMultiChildLayout(new Radia
 
 - `GetSize(constraints)` es el tamaño del nodo antes de disponer ningún hijo, el mayor que permite el espacio por defecto. `PerformLayout(size)` dispone los hijos en él.
 - `LayoutChild(id, constraints)` mide un hijo como el contenido de una caja con esos límites y responde su tamaño: un hijo que se ajusta a su contenido tiene su propio tamaño dentro de ellos, y una restricción ajustada es su tamaño exacto. `PositionChild(id, offset)` lo coloca, desde la esquina superior izquierda del nodo.
-- Cada hijo se dispone exactamente una vez. Un hijo dispuesto dos veces, un id que ningún hijo lleva, dos hijos con un mismo id y un hijo que se queda fuera se rechazan, cada uno con un mensaje que nombra su delegate. `HasChild(id)` permite tratar un hijo que no siempre está.
+- Cada hijo se dispone exactamente una vez. Un hijo dispuesto dos veces, un id que ningún hijo lleva, dos hijos con un mismo id y un hijo que se queda fuera se rechazan, cada uno con un mensaje que nombra el id del hijo, el mismo en la web y en Photon, y un hijo que no es un `LayoutId` se rechaza al añadirlo. `HasChild(id)` permite tratar un hijo que no siempre está.
 - `Layout(constraints)` ejecuta los dos pasos y responde el tamaño. Sobrescríbalo en su lugar cuando el tamaño sigue a los hijos, lo que el delegate de Flutter no puede hacer: una cuadrícula masonry dispone sus bloques y luego responde la altura de su columna más alta.
 
 ```csharp

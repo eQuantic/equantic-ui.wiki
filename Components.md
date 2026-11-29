@@ -201,6 +201,21 @@ across the composites: `Tabs` items are `role="tab"` stating `aria-selected` (a 
 not checked) under the strip's single stop, and Menu/Select rows are `menuitem`/`option`
 (see below).
 
+### A radio group's options take a builder
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` draws what an option shows, by its index, beside the ring the group keeps:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+The option's name in `options` stays its accessible name, so a reader announces the plan while the screen
+shows it with its price, and the group keeps its single Tab stop, its arrows and its rows. A text the builder
+gives no colour takes the option's, muted while the group is disabled.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

@@ -109,6 +109,11 @@ Stufe. Im Web werden die Farbvariablen des Themes unter `@media (prefers-contras
 deklariert, sodass jede atomare Klasse ohne eigene Klasse folgt. Photon löst jedes Token beim Malen
 mit der Stufe auf.
 
+Ein eigenes Token der App steigt genauso, ob sein Theme ein More-Paar angibt oder nicht (#1951). Das
+Web schreibt ein Token mit More-Paar mit beiden Paaren, jedes hinter einem Schalter, den dieselbe
+Abfrage umlegt, sodass ein Text, ein Rahmen oder eine Kachel in seiner Farbe ihre More-Farben im Web
+wie auf Photon malt.
+
 ### Theme-Slots
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->

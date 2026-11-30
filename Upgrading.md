@@ -24,6 +24,7 @@ whether the upgrade was worth taking.
   its anchored panel from a medium window up, with nothing to write ([Components](Components)).
 - **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
   start its weeks on Monday without changing its culture.
+- **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
 
 
 ### Buttons, selection controls and progress take a style of their own
@@ -59,6 +60,23 @@ DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monda
 Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
 (`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
 take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
+
+### A Server Action refuses an invalid argument before it runs
+
+An action whose arguments carry DataAnnotations now refuses an invalid call with `400` before it runs, and its body never sees the value. Drop the hand-written validation of the same rules. Where an action must accept an invalid model, a draft saved half filled, take a type without the attributes.
+
+### A failed validation throws `ServerValidationException`
+
+A page that caught the plain error of a failed action call now meets `ServerValidationException` (`eQuantic.UI.Primitives`) for a validation refusal: `Message` is the problem's title and `Errors` the messages, each with the path of its field. Any other failure throws as it did.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` keeps an error that names no field
+
+A server error whose path names no field now reaches `SubmitError`; it was dropped, and the form refused to submit without saying why. `FormController.ApplyServerErrors` puts it there, after the `formError` when one is passed, joined by a space, and so does `SubmitAsync` with a Server Action's refusal. A page that called `ApplyServerErrors` with errors for fields it does not draw now shows them as the form's error: drop those errors, or draw their fields.
 
 ### What answers differently
 

@@ -212,6 +212,22 @@ außerhalb der Tab-Reihenfolge, per Zeiger weiterhin drückbar. Das Vokabular tr
 `Tabs` sind `role="tab"` und nennen `aria-selected` (ein Tab wird gewählt, nicht angehakt) unter dem
 einzelnen Stopp der Leiste, und die Reihen von Menu/Select sind `menuitem`/`option` (siehe unten).
 
+### Die Optionen einer Radiogruppe nehmen einen Builder
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` zeichnet, was eine Option zeigt, nach ihrem Index, neben dem Ring, den die Gruppe behält:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+Der Name der Option in `options` bleibt ihr zugänglicher Name, sodass ein Screenreader den Tarif ansagt,
+während der Bildschirm ihn mit seinem Preis zeigt, und die Gruppe behält ihren einzigen Tab-Stopp, ihre
+Pfeile und ihre Zeilen. Ein Text, dem der Builder keine Farbe gibt, nimmt die der Option, gedämpft, solange
+die Gruppe deaktiviert ist.
+
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -344,6 +360,31 @@ und ein `DateTimePicker` sagt es für den Zeitpunkt, nie wieder für seine Hälf
 Produktionsseite sagt nichts und zahlt nichts dafür. *Wie löst Flutter das?* Ein Controller, den die
 Seite besitzt; React sagt dasselbe von einem Input, das von kontrolliert zu unkontrolliert wechselt.
 
+### Ein Kalender beginnt die Woche dort, wo die Anwendung es sagt
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+Ein Kalender beginnt seine Wochen an dem Tag, den die Kultur nennt, und das ist der des CLDR: Sonntag in pt-PT und in den
+Vereinigten Staaten, Montag in den meisten Ländern Europas. Eine Anwendung, deren Leser die Woche anders zählen, nennt den
+Tag mit `firstDayOfWeek:` an `Calendar`, `DatePicker` oder `DateTimePicker`, ohne ihre Kultur zu ändern. Er beginnt die
+Wochen des Gitters, überschreibt seine erste Spalte und begrenzt die Tasten Pos1 und Ende. Wird er weggelassen, gilt der Tag
+der Kultur, wie zuvor.
+
+### Auf einem Telefon steigt der Kalender einer Datumsauswahl in einem Sheet auf
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+In einem Fenster, das schmaler als 600 dp ist, dem eines Telefons, öffnet ein `DatePicker` seinen Kalender in einem
+`BottomSheet`, das vom unteren Rand aufsteigt, wo der Daumen es erreicht. Ab einem mittleren Fenster öffnet er sich im
+Panel unter dem Feld, wie zuvor. Das SDK entscheidet nach der Größenklasse des Fensters, im Web und auf Photon, und die
+Anwendung schreibt nichts: Das Feld bleibt bei jeder Breite tippbar, der Scrim, Esc und ein gewählter Tag schließen das
+Sheet, und der Fokus kehrt zur Kalender-Schaltfläche zurück. Ein Screenreader liest das Sheet als „Choose date“: Ein
+`BottomSheet` nimmt `label:` entgegen, seinen zugänglichen Namen, den auch jedes Sheet einer eigenen Anwendung übergeben kann.
+
 ### Der Zustand einer Checkbox ist ein Attribut, nie ihr Name
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
@@ -423,6 +464,36 @@ Hülle kein Bedienelement in `ExcludeSemantics`: wie das von Flutter verbirgt es
 nimmt ein Bedienelement darin weiter Druck und Tab an, während kein Leser sagen kann, dass es da ist. Im Web
 benennt sich der zusammengeführte Stopp mit `aria-labelledby` nach den Teilen, die er verbirgt, also berechnet
 der Browser den Namen, und er ändert sich, wenn sich der Text ändert.
+
+### Ein Teil benennt oder beschreibt, was neben ihm steht
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+Ein Dialog, dessen Titel eine Zeile mit einem Symbol ist, oder ein Feld, dessen Beschriftung eine Komponente der App
+ist, hat keinen String, den es als Namen geben könnte. `LabelPart` markiert den Teil, der sein nächstes Benennbares
+BENENNT, und `DescriptionPart` den Teil, der es BESCHREIBT, was ein Leser nach dem Namen und dem Zustand hört. Keiner
+von beiden zeichnet etwas, fügt Geometrie hinzu oder ist ein eigener Halt, also wird das, was sie enthalten, weiterhin
+dort gelesen, wo es steht.
+
+Die Benennbaren sind eine modale Ebene, ein Dialogpanel, eine `Group`, eine `LiveRegion`, ein `TextEntry` und ein
+Kontrollkästchen, ein Optionsfeld oder ein Schalter. Ein Teil erreicht das nächste um sich herum, oder das einzige Feld
+neben sich in derselben Spalte, also benennt die Beschriftung eines Felds das Feld und der Titel eines Dialogs den
+Dialog. Ein Teil hat Vorrang vor dem String, den das Benennbare trägt, und der String bleibt sein Name, wenn der Teil
+nichts sagt.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+Eine Spalte mit einer Beschriftung und zwei Feldern wird beim Zeichnen abgelehnt, auf jedem Ziel, statt das erste Feld
+zu benennen: Geben Sie jedem Feld seine eigene `Column` oder `Group`. Ein Feld, das sein eigenes `Label` trägt, benennt
+sich selbst, also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement weiter hinten. Im Web verweist das Benennbare mit `aria-labelledby`
+und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
+Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
 
 ### Eine Navigation sagt, WO SIE SIND
 

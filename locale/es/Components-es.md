@@ -211,6 +211,22 @@ la forma se ha adoptado desde entonces en los compuestos: los elementos de `Tabs
 que declaran `aria-selected` (una pestaña se escoge, no se marca) bajo la única parada de la tira, y
 las filas de Menu/Select son `menuitem`/`option` (ver más abajo).
 
+### Las opciones de un grupo de radio reciben un builder
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` dibuja lo que muestra una opción, por su índice, junto al anillo que el grupo conserva:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+El nombre de la opción en `options` sigue siendo su nombre accesible, así que un lector anuncia el plan
+mientras la pantalla lo muestra con su precio, y el grupo conserva su única parada de tabulación, sus flechas
+y sus filas. Un texto al que el builder no da color toma el de la opción, atenuado mientras el grupo está
+deshabilitado.
+
 ### Las superficies modales son dueñas del teclado, y lo devuelven
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -340,6 +356,30 @@ del navegador, y el logger de una app Photon en Development, reciben `A DatePick
 nada, y no paga nada por ello. *¿Cómo lo resuelve Flutter?* Un controller que la página posee; React
 dice lo mismo de un input que pasa de controlado a no controlado.
 
+### Un calendario empieza la semana donde la aplicación lo dice
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+Un calendario empieza sus semanas en el día que nombra la cultura, que es el del CLDR: domingo en pt-PT y en Estados Unidos,
+lunes en la mayor parte de Europa. Una aplicación cuyos lectores cuentan la semana de otra manera nombra el día con
+`firstDayOfWeek:` en `Calendar`, `DatePicker` o `DateTimePicker`, sin cambiar su cultura. Empieza las semanas de la
+cuadrícula, encabeza su primera columna y acota las teclas Home y End. Si se omite, es el día de la cultura, como antes.
+
+### En un teléfono, el calendario de un selector de fecha sube en una sheet
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+En una ventana más estrecha que 600 dp, la de un teléfono, un `DatePicker` abre su calendario en un `BottomSheet` que sube
+desde el borde inferior, donde llega el pulgar. Desde una ventana mediana hacia arriba se abre en el panel anclado bajo el
+campo, como antes. El SDK decide por la clase de tamaño de la ventana, en la web y en Photon, y la aplicación no escribe
+nada: el campo sigue siendo escribible a cualquier ancho, el scrim, Esc y un día elegido cierran la sheet, y el foco vuelve
+al botón del calendario. Un lector de pantalla oye la sheet como "Choose date": un `BottomSheet` recibe `label:`, su nombre
+accesible, que cualquier sheet de una aplicación propia también puede pasar.
+
 ### El estado de una casilla es un atributo, nunca su nombre
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->
@@ -415,6 +455,34 @@ No envuelvas un control en `ExcludeSemantics`: como el de Flutter, oculta todo l
 control dentro sigue recibiendo la pulsación y el Tab sin que ningún lector pueda decir que está ahí. En la web,
 la parada fusionada se nombra por las partes que oculta con `aria-labelledby`, así que el navegador calcula el
 nombre y cambia cuando cambia el texto.
+
+### Una parte nombra o describe lo que tiene al lado
+
+*Desde la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+Un diálogo cuyo título es una fila con un icono, o un campo cuya etiqueta es un componente de la propia app, no tiene
+una cadena que dar como nombre. `LabelPart` marca la parte que NOMBRA su nombrable más cercano, y `DescriptionPart` la
+parte que lo DESCRIBE, lo que un lector oye después del nombre y el estado. Ninguna dibuja nada, añade geometría ni es
+una parada propia, así que lo que contienen se sigue leyendo donde está.
+
+Los nombrables son una capa modal, un panel de diálogo, un `Group`, una `LiveRegion`, un `TextEntry`, y una casilla,
+un botón de opción o un interruptor. Una parte alcanza el más cercano a su alrededor, o el único campo a su lado en la
+misma columna, así que la etiqueta de un campo nombra el campo y el título de un diálogo nombra el diálogo. Una parte
+gana a la cadena que trae el nombrable, y la cadena sigue siendo el nombre cuando la parte no dice nada.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+Una columna con una etiqueta y dos campos se rechaza al dibujarse, en todos los destinos, en lugar de nombrar el primer
+campo: dé a cada campo su propia `Column` o su propio `Group`. Un campo que trae su propio `Label` se nombra a sí mismo,
+así que un título a su lado nombra el diálogo que rodea a ambos, y nunca un control más adelante. En la web el nombrable apunta a las partes con
+`aria-labelledby` y `aria-describedby`, así que el navegador calcula las palabras y cambian cuando cambia el texto; en
+Photon su parada se nombra y se describe con el texto bajo las partes.
 
 ### Una navegación dice DÓNDE ESTÁS
 

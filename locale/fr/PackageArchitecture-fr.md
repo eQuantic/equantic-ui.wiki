@@ -212,8 +212,8 @@ contre eux et le paquet ne gagne aucune dépendance.
 **Objet** : le même SDK pour les appareils (macOS, iOS, Android). Voir [Photon](Photon-fr)
 
 Il répond aux deux questions ci-dessus de la même façon : les paquets frères se résolvent à la
-version du SDK lui-même, et l'outil qu'il lance (`eqicon`, pour l'icône de l'application, le bundle
-et le manifeste de capacités) est soit ce que l'arbre de sources vient de construire, soit ce que le
+version du SDK lui-même, et l'outil qu'il lance (`eqicon`, pour l'icône de l'application, le bundle,
+le manifeste de capacités et les catalogues de vecteurs et de polices) est soit ce que l'arbre de sources vient de construire, soit ce que le
 paquet a livré sous `tools/net10.0/`.
 
 ### eQuantic.UI.Lucide / Heroicons / ...

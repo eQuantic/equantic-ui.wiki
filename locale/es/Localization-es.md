@@ -134,7 +134,7 @@ Las piezas, reflejando la forma del puente de tema punto por punto:
   persa y ar-SA los del Um al-Qura como lo hace .NET (*Desde 0.2.0-preview.69*). La cuadrícula del mes también
   cuenta en ese calendario: `Calendar` y `DatePicker` muestran, titulan y paginan el mes del calendario de
   la cultura, y `CultureCalendar` responde el año, el mes y el día de una fecha en él
-  (*Desde 0.2.0-preview.73*).
+  (*Desde 0.2.0-preview.73*). La columna de un día se encabeza con los nombres CORTOS de día de la cultura, los `ShortestDayNames` del .NET del servidor ("dom." en pt-PT, "Su" en en-US, "So." en de-DE en macOS y Linux, letras sueltas en Windows, cuyo .NET responde el ancho estrecho de CLDR), que los datos de formato también llevan: los abreviados son palabras enteras en pt-PT y no cabían (*Desde 0.2.0-preview.75*). `Intl` no tiene ancho corto, así que una cultura cambiada en el navegador mientras sus datos no pudieron obtenerse (sin red, un servidor caído) encabeza las columnas con los nombres abreviados de `Intl` hasta que la siguiente petición traiga los datos.
 - **`string.Format` sobre un accesor se valida en el build.** EQ2100 rechaza argumentos que no son
   cadenas, especificadores de formato y desvíos de aridad contra el resx neutro, el subconjunto M0
   del D7 del plan.

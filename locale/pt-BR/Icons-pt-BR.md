@@ -122,7 +122,7 @@ vez de outro — escolha os ícones que ficam bem.
 Um ícone é uma path num tint só. Um LOGO são várias formas, cada uma na cor que o designer
 escolheu: isso é o `Drawing`, e é o nó que você aponta para um arquivo.
 
-Ponha o arquivo na pasta `Assets` do app e ele vira um membro tipado:
+Ponha o arquivo na pasta `Assets` do app e ele vira um membro tipado, tanto na web quanto num dispositivo:
 
 ```csharp
 // Assets/mark.svg  →  Vectors.Mark

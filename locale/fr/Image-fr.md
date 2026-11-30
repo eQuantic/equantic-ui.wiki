@@ -89,16 +89,14 @@ de peindre**.
 
 Sur le web les deux sources partent et le CSS en montre une, en suivant la préférence du système
 d'exploitation *et* le mode forcé par l'application elle-même, que le contrôleur de thème estampille
-en `data-theme`.
+en `data-theme`. Photon dessine l'illustration du mode de la fenêtre, et un mode changé fenêtre ouverte dessine l'autre ; chaque illustration est décodée une seule fois (*Depuis 0.2.0-preview.75*).
 
 ## Ce que chaque cible dessine
 
 **Web** : un `<img>` avec la largeur et la hauteur de l'emplacement, l'`object-fit` venu de `Fit`, le
 `border-radius` venu de `CornerRadius`, le `src` de `Source` et l'`alt` de `Label`.
 
-**Photon** : le moteur dessine une boîte de placeholder `SurfaceSubtle` sous le même rayon jusqu'à ce
-que le chargement de la texture arrive : le motif de dégradation documenté, énoncé ici pour que la
-forme de la page soit la même sur les deux cibles même pendant que les pixels ne le sont pas.
+**Photon** : le décodeur de la plateforme elle-même lit la source (ImageIO et CoreGraphics sur Apple, WIC sur Windows), et le moteur la dessine avec le même fit, le même rayon, le même point focal et le même zoom. Une source qu'il ne peut pas lire dessine une boîte de placeholder `SurfaceSubtle` sous le même rayon, pour que la forme de la page soit la même sur les deux cibles même pendant que les pixels ne le sont pas. Une image dont les pixels ne tiennent pas dans un tableau, plus de 2 Gio de RGBA (environ 23 170 par 23 170 pixels), est refusée avant toute allocation, avec une `NotSupportedException` qui nomme sa taille, plutôt que décodée à moitié (*Depuis 0.2.0-preview.75*).
 
 Limites de la v1, partagées par les deux : le nine-slice, les états de chargement et d'erreur, et le
 fondu de décodage arrivent avec les systèmes d'assets et d'animation plutôt que sur ce nœud.

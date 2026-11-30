@@ -88,16 +88,14 @@ Verzweigung im Anwendungscode, und keine Modusfrage zur Malzeit**.
 
 Im Web gehen beide Quellen mit, und CSS zeigt eine, der Vorliebe des Betriebssystems *und* dem
 erzwungenen Modus der Anwendung selbst folgend, den der Theme-Controller als `data-theme`
-einstempelt.
+einstempelt. Photon zeichnet die Grafik des Modus des Fensters, und ein bei offenem Fenster umgeschalteter Modus zeichnet die andere; jede Grafik wird nur einmal dekodiert (*Seit 0.2.0-preview.75*).
 
 ## Was jedes Ziel zeichnet
 
 **Web**: ein `<img>` mit der Breite und Höhe des Platzes, dem `object-fit` aus `Fit`, dem
 `border-radius` aus `CornerRadius`, dem `src` aus `Source` und dem `alt` aus `Label`.
 
-**Photon**: Die Engine zeichnet unter demselben Radius eine `SurfaceSubtle`-Platzhalterbox, bis das
-Hochladen der Textur landet: das dokumentierte Degradationsmuster, hier gesagt, damit die Form der
-Seite auf beiden Zielen dieselbe ist, auch während die Pixel es nicht sind.
+**Photon**: Der Decoder der Plattform selbst liest die Quelle (ImageIO und CoreGraphics auf Apple, WIC unter Windows), und die Engine zeichnet sie mit demselben Fit, demselben Radius, demselben Fokuspunkt und demselben Zoom. Eine Quelle, die er nicht lesen kann, zeichnet unter demselben Radius eine `SurfaceSubtle`-Platzhalterbox, damit die Form der Seite auf beiden Zielen dieselbe ist, auch während die Pixel es nicht sind. Ein Bild, dessen Pixel in ein Array nicht passen, mehr als 2 GiB RGBA (etwa 23.170 mal 23.170 Pixel), wird vor jeder Zuweisung abgelehnt, mit einer `NotSupportedException`, die seine Größe nennt, statt halb dekodiert zu werden (*Seit 0.2.0-preview.75*).
 
 Zäune der v1, von beiden geteilt: Nine-Slice, die Lade- und Fehlerzustände und das Überblenden beim
 Dekodieren kommen mit den Asset- und Animationssystemen, statt an diesem Knoten anzukommen.

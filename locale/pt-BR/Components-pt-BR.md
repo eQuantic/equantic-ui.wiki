@@ -362,6 +362,30 @@ nunca de novo pelas metades dele. Uma página em produção não diz nada, e nã
 *Como o Flutter resolve isso?* Um controller que a página possui; o React diz o mesmo de um input
 que passa de controlado a não controlado.
 
+### Um calendário começa a semana onde o app diz
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+Um calendário começa as semanas no dia que a cultura indica, que é o do CLDR: domingo em pt-PT e nos Estados Unidos,
+segunda-feira na maior parte da Europa. Um app cujos leitores contam a semana de outro jeito nomeia o dia com `firstDayOfWeek:`
+em `Calendar`, `DatePicker` ou `DateTimePicker`, sem mudar a cultura. Ele começa as semanas da grade, encabeça a primeira
+coluna e limita as teclas Home e End. Se for omitido, vale o dia da cultura, como antes.
+
+### Num telefone, o calendário de um seletor de data sobe numa sheet
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+Numa janela mais estreita que 600 dp, a de um telefone, um `DatePicker` abre o calendário num `BottomSheet` que sobe da
+borda inferior, onde o polegar alcança. De uma janela média para cima ele abre no painel ancorado sob o campo, como antes.
+O SDK decide pela classe de tamanho da janela, na web e no Photon, e o app não escreve nada: o campo continua digitável
+em qualquer largura, o scrim, o Esc e um dia escolhido fecham a sheet, e o foco volta ao botão do calendário. Um leitor
+de tela ouve a sheet como "Choose date": um `BottomSheet` recebe `label:`, o seu nome acessível, que qualquer sheet do
+próprio app também pode passar.
+
 ### O estado de um check é um atributo, nunca o nome
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="SemanticCheck" src="src/eQuantic.UI.Native.Components" -->

@@ -213,8 +213,8 @@ gegen sie, und das Paket gewinnt keine Abhängigkeit.
 **Zweck**: dasselbe SDK für Geräte (macOS, iOS, Android). Siehe [Photon](Photon-de)
 
 Es beantwortet die zwei Fragen von oben genauso: Die Geschwisterpakete lösen sich auf die Version des
-SDK selbst auf, und das Werkzeug, das es ausführt (`eqicon`, für das Anwendungs-Icon, das Bundle und
-das Fähigkeiten-Manifest), ist entweder das, was der Quellbaum gerade gebaut hat, oder das, was das
+SDK selbst auf, und das Werkzeug, das es ausführt (`eqicon`, für das Anwendungs-Icon, das Bundle,
+das Fähigkeiten-Manifest und die Vektor- und Schriftkataloge), ist entweder das, was der Quellbaum gerade gebaut hat, oder das, was das
 Paket unter `tools/net10.0/` ausgeliefert hat.
 
 ### eQuantic.UI.Lucide / Heroicons / ...

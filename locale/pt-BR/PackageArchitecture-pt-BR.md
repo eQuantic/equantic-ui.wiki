@@ -211,8 +211,8 @@ target de pack `CollectBuildOutput` recolhe. Nada linka contra elas e o pacote n
 **Propósito**: o mesmo SDK para dispositivos (macOS, iOS, Android). Veja [Photon](Photon-pt-BR)
 
 Ele responde às duas perguntas acima do mesmo jeito: os pacotes irmãos resolvem na versão do próprio
-SDK, e a ferramenta que ele executa (`eqicon`, para o ícone do app, o bundle e o manifesto de
-capacidades) é ou o que a árvore de código acabou de construir, ou o que o pacote enviou em
+SDK, e a ferramenta que ele executa (`eqicon`, para o ícone do app, o bundle, o manifesto de
+capacidades e os catálogos de vetores e de fontes) é ou o que a árvore de código acabou de construir, ou o que o pacote enviou em
 `tools/net10.0/`.
 
 ### eQuantic.UI.Lucide / Heroicons / ...

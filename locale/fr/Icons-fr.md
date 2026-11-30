@@ -120,7 +120,7 @@ plutôt qu'un autre : prenez les icônes qui vont bien.
 Une icône est un tracé dans une teinte. Un LOGO, c'est plusieurs formes, chacune dans la couleur que
 son créateur a choisie, c'est `Drawing`, et c'est le nœud que vous pointez vers un fichier.
 
-Mettez le fichier dans le dossier `Assets` de l'app et il devient un membre typé :
+Mettez le fichier dans le dossier `Assets` de l'app et il devient un membre typé, sur le web comme sur un appareil :
 
 ```csharp
 // Assets/mark.svg  →  Vectors.Mark

@@ -86,16 +86,14 @@ ilustraciones no pueden, así que el par vive en el nodo y el realizador lo resu
 **sin desvío en el código de la aplicación, y sin ninguna pregunta de modo en el momento de pintar**.
 
 En la web viajan las dos fuentes y el CSS muestra una, siguiendo la preferencia del sistema operativo
-*y* el modo forzado por la propia aplicación, que el controlador de tema estampa como `data-theme`.
+*y* el modo forzado por la propia aplicación, que el controlador de tema estampa como `data-theme`. Photon dibuja el arte del modo de la ventana, y un modo cambiado con la ventana abierta dibuja el otro; cada arte se decodifica una sola vez (*Desde 0.2.0-preview.75*).
 
 ## Lo que dibuja cada destino
 
 **Web**: un `<img>` con el ancho y el alto del slot, el `object-fit` que viene de `Fit`, el
 `border-radius` que viene de `CornerRadius`, el `src` de `Source` y el `alt` de `Label`.
 
-**Photon**: el motor dibuja una caja de placeholder `SurfaceSubtle` bajo el mismo radio hasta que la
-subida de la textura aterriza: el patrón de degradación documentado, declarado aquí para que la forma
-de la página sea la misma en los dos destinos incluso mientras los píxeles no lo son.
+**Photon**: el decodificador de la propia plataforma lee la fuente (ImageIO y CoreGraphics en Apple, WIC en Windows), y el motor la dibuja con el mismo fit, el mismo radio, el mismo punto focal y el mismo zoom. Una fuente que no puede leer dibuja una caja de placeholder `SurfaceSubtle` bajo el mismo radio, para que la forma de la página sea la misma en los dos destinos incluso mientras los píxeles no lo son. Una imagen cuyos píxeles no caben en un array, más de 2 GiB de RGBA (unos 23.170 por 23.170 píxeles), se rechaza antes de asignar nada, con una `NotSupportedException` que nombra su tamaño, en lugar de decodificarse a medias (*Desde 0.2.0-preview.75*).
 
 Vallas de la v1, compartidas por los dos: el nine-slice, los estados de carga y de error, y el
 crossfade de decodificación se suman junto con los sistemas de assets y de animación, en lugar de

@@ -437,6 +437,34 @@ Wrap no control in `ExcludeSemantics`: like Flutter's, it hides everything it ho
 takes a press and a Tab while no reader can tell anyone it is there. On the web the merged stop names itself by
 the parts it hides with `aria-labelledby`, so the browser computes the name and it changes when the text does.
 
+### A part names or describes what it stands beside
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+A dialog whose title is a row with an icon, or a field whose label is a component of the app's own, has no string to
+give its name. `LabelPart` marks the part that NAMES its nearest nameable, and `DescriptionPart` the part that
+DESCRIBES it, what a reader hears after the name and the state. Both draw nothing, add no geometry and are no stop of
+their own, so what they hold is still read where it stands.
+
+The nameables are a modal layer, a dialog panel, a `Group`, a `LiveRegion`, a `TextEntry`, and a checkbox, a radio or
+a switch. A part reaches the nearest one around it, or the one field beside it in the same column, so a field's label
+names the field and a dialog's title names the dialog. A part wins over the string a nameable carries, and the string
+stays its name when the part says nothing.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+A column with one label and two fields is refused when it is drawn, on every target, rather than naming the first
+field: give each field its own `Column` or `Group`. A field that carries its own `Label` names itself, so a title
+beside it names the dialog around both, and never a control further on. On the web the nameable points at the parts with `aria-labelledby` and
+`aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
+and described by the text under the parts.
+
 ### A navigation says WHERE YOU ARE
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

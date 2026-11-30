@@ -154,6 +154,8 @@ actions.Add(new FormSubmit(_form, "Create account", Submit));
 actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset() });
 ```
 
+The field's name is the third argument, `title:`, a `VisualNode` that a string fills, and `helper:` takes a node too. `semanticLabel:` names the field with a string that is never drawn, for a form that lays its labels in a cell of its own ([Components](Components)).
+
 The submit button stays **pressable while the form is invalid**, and that is a choice worth
 defending: a disabled submit is the most common way to make a form feel broken, because the field
 that is wrong is usually one the user never visited. Pressing it is what reveals the answer,

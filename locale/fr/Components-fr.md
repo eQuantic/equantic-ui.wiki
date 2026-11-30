@@ -312,7 +312,7 @@ dans l'éditeur aussi, et le retour d'Android ferme le dialogue quoi que l'édit
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
-`TextInput` passe son libellé à la saisie comme nom accessible, son texte d'aide ou d'erreur comme
+`TextInput` donne à la saisie son `title` comme nom accessible, son texte d'aide ou d'erreur comme
 *description* accessible (associée via `aria-describedby`), et le caractère erroné comme
 `aria-invalid`. La ligne du texte sous le champ est une région vivante sur chaque cible, présente
 dès la première image, donc un message qui y apparaît est annoncé une fois, et qui parcourt la page
@@ -326,27 +326,70 @@ WebKit rapporte pour `aria-invalid`, et Android comme l'indicateur de contenu in
 UIKit n'a pas cet état dans son API publique, donc sur iOS VoiceOver entend le message qu'annonce la
 région vivante du texte, et non un état.
 
+### Le titre, l'aide et l'erreur d'un champ sont du contenu
+
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TextInput(_email, v => SetState(() => _email = v),
+    title: Row(gap: Space.S1, children: [Icon(Icons.Mail), Text("Email")]),
+    helper: Row(children: [Icon(Icons.Info), Text("We never share it.")]),
+    error: _error)
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` et `DatePicker` reçoivent `title:`, `helper:` et `error:` comme
+un `VisualNode`, et une chaîne reste valable. Le titre est dessiné au-dessus du champ dans le rôle Label et la couleur
+secondaire, sauf si le nœud dit son propre aspect. L'aide et l'erreur sont dessinées dans la ligne du texte. Le titre
+nomme le champ et l'aide ou l'erreur le décrit, et un titre qui est un composant à vous (un `Row` avec un `Icon` et un
+`Text`, par exemple) nomme le champ par les mots qu'il dessine. Un `Select` reçoit `hint:`, un nœud, pour ce que son
+champ fermé montre avant un choix, et dessine le mot localisé du SDK quand il n'en a pas. C'était `placeholder:`.
+Un `FileUpload` reçoit `title:` et `hint:` comme nœuds. `Select` garde `label:` et `labelHidden:`.
+
 ### Un formulaire qui dessine ses propres libellés
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
 
 ```csharp
 Text("Delivery day", TypeRole.Label),
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+DatePicker(day, d => SetState(() => day = d), semanticLabel: "Delivery day", titleHidden: true),
 ```
 
 Un formulaire qui dispose lui-même ses libellés, dans une colonne à part ou à côté de chaque champ,
-montrerait le libellé d'un champ une seconde fois. `labelHidden:` sur `TextInput`, `DatePicker` et
-`DateTimePicker` (le libellé de la date), ou `LabelHidden` sur le composant, laisse le libellé hors
-du dessin, et le champ reste nommé par lui pour les technologies d'assistance : un lecteur d'écran
-l'entend une fois, comme un lecteur voyant le voit une fois.
+montrerait le titre d'un champ une seconde fois. `titleHidden:` sur `TextInput`, `DatePicker` et `DateTimePicker`
+(les deux titres), ou `TitleHidden` sur le composant, ne dessine rien à la place du titre. `semanticLabel:` est le
+nom qui n'est jamais dessiné, une chaîne, et il nomme le champ à la place du titre : un lecteur d'écran l'entend une
+fois, comme un lecteur voyant voit le libellé une fois. `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`,
+`DatePicker` et `TimePicker` reçoivent `semanticLabel:`, et `DateTimePicker` reçoit `dateSemanticLabel:` et
+`timeSemanticLabel:`. C'est le moyen de nommer un champ quand le formulaire dessine ses libellés dans une cellule à
+part, comme une grille de libellés à côté d'une grille de champs, où un `LabelPart` à côté du champ atteindrait tous
+les champs.
+
+Un titre masqué ne dessine rien, donc le champ doit avoir un `semanticLabel` : le build refuse un titre masqué sans
+lui, avec une `InvalidOperationException` qui nomme `semanticLabel`.
+
+### Le titre d'un sélecteur ne le nomme pas encore
+
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TimePicker(_at, t => SetState(() => _at = t), title: "Pickup time", semanticLabel: "Pickup time")
+DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+```
+
+`TimePicker` reçoit `title:`, dessiné au-dessus du sélecteur comme le titre d'un champ, et `semanticLabel:`, qui était
+son `label:` et n'a jamais été dessiné. `DateTimePicker` reçoit `dateTitle:` et `timeTitle:`, dessinés au-dessus de
+chaque moitié, et `dateSemanticLabel:` et `timeSemanticLabel:`. Un sélecteur est une combobox, que les parties de
+nommage n'atteignent pas encore ([#2061](https://github.com/eQuantic/equantic-ui/issues/2061)), donc son titre
+dessiné ne le nomme pas. Donnez à `semanticLabel` les mêmes mots que le titre. Un sélecteur sans `semanticLabel` est
+nommé par le « Choose a time » du SDK.
 
 ### Un sélecteur montre la valeur qu'on lui remet
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+DatePicker(_day, day => SetState(() => _day = day), title: "Day")   // handed back what it reported
 ```
 
 Un `DatePicker`, un `TimePicker` ou un `DateTimePicker` montre la valeur qu'on lui remet et signale
@@ -487,7 +530,7 @@ Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPa
 
 Une colonne avec un libellé et deux champs est refusée quand elle est dessinée, sur toutes les cibles, plutôt que de
 nommer le premier champ : donnez à chaque champ sa propre `Column` ou son propre `Group`. Un champ qui porte son propre
-`Label` se nomme lui-même, donc un titre à côté de lui nomme le dialogue qui les entoure tous deux, et jamais un contrôle plus loin. Sur le web le
+`Label` n'est réclamé que contre les parties de libellé, donc un titre à côté de lui nomme le dialogue qui les entoure tous deux, et jamais un contrôle plus loin. Une `DescriptionPart` le décrit encore quand il est le seul contrôle de son nœud et qu'aucune partie plus proche ne l'a atteint, donc la description d'un dialogue qui se tient dans le même nœud qu'un champ qui se nomme lui-même décrit le champ, pas le dialogue. Sur le web le
 nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, donc le navigateur calcule les mots et
 ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties.
 
@@ -625,8 +668,9 @@ n'implique pas, un nom ou un code postal, est le [#1762](https://github.com/eQua
 
 `TextInput` et `FormInput` reçoivent un `prefix` et un `suffix`, dessinés dans la boîte du champ avant
 et après le texte, dans la couleur atténuée, comme le `InputDecoration.prefixText` et le
-`suffixText` de Flutter. Ils font partie de la valeur, donc le nom accessible du champ les porte : un
-champ intitulé `Poids` avec le suffixe `g` est annoncé `Poids (g)`.
+`suffixText` de Flutter. À côté d'un titre, ils sont lus là où ils se trouvent, après le titre et avant la saisie. Après un `semanticLabel`,
+ils le suivent entre parenthèses : un champ nommé `Poids` par son `semanticLabel`, avec le suffixe `g`, est annoncé
+`Poids (g)`.
 
 ### L'argent : `MoneyInput` et `Currency`
 

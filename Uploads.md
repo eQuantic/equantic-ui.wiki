@@ -71,7 +71,7 @@ public sealed class ModelsScreen : StatefulComponent
 `FileUpload` draws an area files are dropped on, a button that asks the person for them (the way in
 for a keyboard and a screen reader), and a row for each file with its progress, its state, **Pause**,
 **Resume**, **Cancel** and, when it failed, why. What arrives or fails is announced. Its words are the
-SDK's, in every culture the SDK ships; `label:` and `hint:` replace the invitation and the line that
+SDK's, in every culture the SDK ships; `title:` and `hint:` (nodes, a string still works) replace the invitation and the line that
 says what the area accepts. `multiple: false` takes one file at a time.
 
 `onCompleted` receives each file once its last byte arrived. The page hands it to its own Server

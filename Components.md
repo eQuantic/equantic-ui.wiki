@@ -294,7 +294,7 @@ whatever the editor holds.
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
-`TextInput` passes its label to the entry as the accessible name, its helper/error caption as the
+`TextInput` gives the entry its `title` as the accessible name, its helper/error caption as the
 accessible *description* (associated via `aria-describedby`), and error-ness as `aria-invalid`. The
 caption line under the field is a live region on every target, there from the first frame, so a
 message that appears in it is announced once, and a reader walking the page meets it once. What a
@@ -307,27 +307,68 @@ what WebKit reports for `aria-invalid`, and Android as the node's content-invali
 such state in its public API, so on iOS VoiceOver hears the message the caption's live region
 announces, and not a state.
 
+### A field's title, helper and error are content
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TextInput(_email, v => SetState(() => _email = v),
+    title: Row(gap: Space.S1, children: [Icon(Icons.Mail), Text("Email")]),
+    helper: Row(children: [Icon(Icons.Info), Text("We never share it.")]),
+    error: _error)
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker` take `title:`, `helper:` and `error:` as a
+`VisualNode`, and a string is still one. The title is drawn above the field in the Label role and the
+secondary colour, unless the node names its own look. The helper and the error are drawn in the caption line.
+The title names the field and the helper or the error describes it, and a title that is a component of your own
+(a `Row` with an `Icon` and a `Text`, say) names the field by the words it draws. A `Select` takes `hint:`, a node,
+for what its closed field shows before a choice, and draws the SDK's localized word when it has none. It was
+`placeholder:`. A `FileUpload` takes `title:` and `hint:` as nodes. `Select` keeps `label:` and `labelHidden:`.
+
 ### A form that draws its own labels
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
 
 ```csharp
 Text("Delivery day", TypeRole.Label),
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+DatePicker(day, d => SetState(() => day = d), semanticLabel: "Delivery day", titleHidden: true),
 ```
 
 A form that lays its labels out itself, in a column of their own or beside each field, would show a
-field's label a second time. `labelHidden:` on `TextInput`, `DatePicker` and `DateTimePicker` (the
-date's label), or `LabelHidden` on the component, leaves the label out of the drawing, and the field is
-still named by it for assistive technology: a screen reader hears it once, as a sighted reader sees it
-once.
+field's title a second time. `titleHidden:` on `TextInput`, `DatePicker` and `DateTimePicker` (both titles), or
+`TitleHidden` on the component, draws nothing in the title's place. `semanticLabel:` is the name that is never
+drawn, a string, and it names the field over its title: a screen reader hears it once, as a sighted reader sees the
+label once. `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker` and `TimePicker` take `semanticLabel:`,
+and `DateTimePicker` takes `dateSemanticLabel:` and `timeSemanticLabel:`. It is the way to name a field when a form
+draws its labels in a cell of its own, such as a grid of labels beside a grid of fields, where a `LabelPart` beside
+the field would reach every field.
+
+A hidden title draws nothing, so the field must have a `semanticLabel`: the build refuses a hidden title with none,
+with an `InvalidOperationException` that names `semanticLabel`.
+
+### A picker's title does not name it yet
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TimePicker(_at, t => SetState(() => _at = t), title: "Pickup time", semanticLabel: "Pickup time")
+DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+```
+
+`TimePicker` takes `title:`, drawn above the picker as a field's title is, and `semanticLabel:`, which was its
+`label:` and was never drawn. `DateTimePicker` takes `dateTitle:` and `timeTitle:`, drawn above each half, and
+`dateSemanticLabel:` and `timeSemanticLabel:`. A picker is a combobox, which the naming parts do not reach yet
+([#2061](https://github.com/eQuantic/equantic-ui/issues/2061)), so its drawn title does not name it. Give
+`semanticLabel` the same words as the title. A picker with no `semanticLabel` is named by the SDK's "Choose a time".
 
 ### A picker shows the value it is handed
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+DatePicker(_day, day => SetState(() => _day = day), title: "Day")   // handed back what it reported
 ```
 
 A `DatePicker`, a `TimePicker` or a `DateTimePicker` shows the value it is handed and reports a choice
@@ -460,8 +501,10 @@ Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPa
 ```
 
 A column with one label and two fields is refused when it is drawn, on every target, rather than naming the first
-field: give each field its own `Column` or `Group`. A field that carries its own `Label` names itself, so a title
-beside it names the dialog around both, and never a control further on. On the web the nameable points at the parts with `aria-labelledby` and
+field: give each field its own `Column` or `Group`. A field that carries its own `Label` is claimed against label parts only, so a title
+beside it names the dialog around both, and never a control further on. A `DescriptionPart` still describes it when it
+is the only control in its node and no nearer part reached it, so a dialog's description that stands in the same node
+as a field that names itself describes the field, not the dialog. On the web the nameable points at the parts with `aria-labelledby` and
 `aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
 and described by the text under the parts.
 
@@ -591,8 +634,9 @@ code, is [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
 
 `TextInput` and `FormInput` take a `prefix` and a `suffix`, drawn inside the field's box before and
 after the text, in the muted colour, as Flutter's `InputDecoration.prefixText` and `suffixText`.
-They are part of the value, so the field's accessible name carries them: a field labelled `Weight`
-with the suffix `g` is announced as `Weight (g)`.
+Beside a title they are read where they stand, after the title and before the entry. After a `semanticLabel`
+they follow it in parentheses: a field named `Weight` by its `semanticLabel`, with the suffix `g`, is announced as
+`Weight (g)`.
 
 ### Money: `MoneyInput` and `Currency`
 

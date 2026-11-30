@@ -13,6 +13,91 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.76
+
+**O que ficou mais simples.**
+- **O título, a ajuda e o erro de um campo são conteúdo:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem um `title:` que é um nó, então um `Row` com um `Icon` e um `Text` é o título, e o campo é nomeado pelas palavras que desenha. `helper:` e `error:` também recebem um nó, e uma string continua valendo nos três ([Components](Components-pt-BR#o-título-a-ajuda-e-o-erro-de-um-campo-são-conteúdo)).
+- **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
+- **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
+- **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
+
+O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
+
+### O `label:` de um campo é `title:`
+
+```csharp
+TextInput(email, SetEmail, title: "Email")                         // was label: "Email"
+NumberInput(count, SetCount, title: "Seats", unit: "pcs")          // was label: "Seats"
+MoneyInput(amount, SetAmount, title: "Price", currency: usd)       // was label: "Price"
+DatePicker(day, ChooseDay, title: "Delivery day")                  // was label: "Delivery day"
+TextInput(email, SetEmail, title: Row(children: [Icon(Icons.Mail), Text("Email")]))
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker`. Uma chamada que nomeava `label:` encontra um erro
+de compilação que aponta para `title:`, e a palavra saiu desses campos de propósito: `Label` é o nome acessível neste
+vocabulário, e as palavras que o campo desenha são conteúdo. Uma chamada que passava o rótulo por posição compila sem
+mudança. O título é desenhado acima do campo no papel Label e na cor secundária, a menos que o nó diga o próprio visual.
+
+### `labelHidden:` é `titleHidden:`
+
+```csharp
+DatePicker(day, ChooseDay, semanticLabel: "Delivery day", titleHidden: true)   // was label: "Delivery day", labelHidden: true
+```
+
+No `TextInput`, no `DatePicker` e no `DateTimePicker`, e `LabelHidden` é `TitleHidden` no componente. Um título oculto
+não desenha nada, então o campo precisa de um `semanticLabel`: um título oculto sem ele é recusado no build com uma
+`InvalidOperationException` que cita `semanticLabel`. Um prefixo ou um sufixo segue o `semanticLabel` entre parênteses
+(`Price (€)`), e ao lado de um título é lido onde está.
+
+### O `label:` de um `TimePicker` é `semanticLabel:`
+
+```csharp
+TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")   // was label: "Pickup time"
+```
+
+O `label:` de um `TimePicker` nunca foi desenhado, então agora é `semanticLabel:`, e o seletor ganha `title:`,
+desenhado acima dele como o título de um campo. O título desenhado de um seletor ainda não o nomeia: um seletor é um
+combobox, que as partes de nomeação só alcançam com a [#2061](https://github.com/eQuantic/equantic-ui/issues/2061).
+Dê ao `semanticLabel` as mesmas palavras do título. Sem um `semanticLabel`, um seletor é nomeado pelo "Choose a time"
+do SDK.
+
+### O `dateLabel:` de um `DateTimePicker` é `dateTitle:`, e o `timeLabel:` é `timeSemanticLabel:`
+
+```csharp
+DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+// was dateLabel: "Day", timeLabel: "Time"
+```
+
+O `dateLabel:` era desenhado e vira `dateTitle:`. O `timeLabel:` nunca foi desenhado e vira `timeSemanticLabel:`, e
+`timeTitle:` é novo e desenhado acima da hora. Vale a mesma nota do `TimePicker`: os títulos ainda não nomeiam os dois
+seletores, então dê a `dateSemanticLabel` e a `timeSemanticLabel` as palavras dos títulos.
+
+### O `placeholder:` de um `Select` é `hint:`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
+```
+
+`hint:` é um nó, o que o campo fechado mostra antes de uma escolha. O padrão é a palavra localizada do SDK. O `Select`
+mantém `label:` e `labelHidden:`.
+
+### O `label:` de um `FileUpload` é `title:`
+
+```csharp
+FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, up to 50 MB"))   // was label: "Drop the model here"
+```
+
+`title:` e `hint:` são nós, e uma string continua valendo.
+
+### O que responde diferente
+
+- **Um controle com rótulo próprio é reivindicado só contra as partes de rótulo.** Uma `DescriptionPart` ainda o
+  descreve quando ele é o único controle do seu nó e nenhuma parte mais próxima o alcançou. Então a `DescriptionPart`
+  de um diálogo que está no mesmo nó de um `TextEntry` que se nomeia agora descreve o campo, e não mais o diálogo. Uma
+  descrição ao lado do nó do próprio campo continua sendo a do diálogo, e também a ao lado de dois campos que se nomeiam.
+- **O nome de um campo vem do `semanticLabel` quando ele tem um,** e senão das palavras que o título desenha.
+
 ## Para 0.2.0-preview.75
 
 **O que ficou mais simples.**
@@ -52,10 +137,10 @@ Todo o resto que o esmaecer trouxe (#1938) só acrescenta: `OpacityMask`, os doi
 ### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
 
 ```csharp
-DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, semanticLabel: "Day", titleHidden: true)
 ```
 
-Cada construtor ganha o seu parâmetro no fim, `firstDayOfWeek` (`DayOfWeek?`) e, no `BottomSheet`, `label` (`string?`), então nenhuma chamada que passava argumentos por posição se move. As factories de `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek` antes de `labelHidden`: uma chamada que passava `labelHidden` por posição passa a nomeá-lo.
+Cada construtor ganha o seu parâmetro no fim, `firstDayOfWeek` (`DayOfWeek?`) e, no `BottomSheet`, `label` (`string?`), então nenhuma chamada que passava argumentos por posição se move. As factories de `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek` antes de `titleHidden`: uma chamada que passava `titleHidden` por posição passa a nomeá-lo.
 
 ### Um Server Action recusa um argumento inválido antes de rodar
 

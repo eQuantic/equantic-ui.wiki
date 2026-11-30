@@ -850,6 +850,88 @@ a code editor and a sheet take the press at once and are not members.
 
 The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
 
+## Focus: a component holds the keyboard
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+The keyboard focus is an object a component holds, with Flutter's names. A `FocusNode` lives in a field, as a
+controller does, and outlives every rebuild. Handed to a `Focus` around any child, it stands for that child's focus
+on the web and on Photon:
+
+- `RequestFocus()` gives the keyboard to the child's first stop, and `Unfocus()` takes it away.
+- `NextFocus()` and `PreviousFocus()` move it to the stop Tab and Shift+Tab would reach from where it is.
+- `HasFocus` is true while any stop under the `Focus` holds the keyboard, and `HasPrimaryFocus` while a stop the node
+  owns does (the stops no inner `Focus` owns).
+- `Changed` is raised whenever either answer changes, and the `Focus`'s `onFocusChange` is called with `HasFocus`,
+  outermost first, whatever moved the keyboard: Tab, a press, a request, the browser, or the control leaving the tree.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+
+- **A request waits for the write.** `RequestFocus()` takes effect after the next write of the tree, so a control the
+  same state change removes is gone before the keyboard moves: a rename field closed by Enter, then the list takes the
+  keyboard back. Of two requests before one write the later wins, and a request made before any `Focus` has shown the
+  node is honoured when one first does.
+- **The knobs.** `Focus(canRequestFocus: false)` keeps its child out of Tab and out of every request.
+  `Focus(skipTraversal: true)` keeps it out of Tab only: `RequestFocus()` still reaches it. `autofocus: true` asks for
+  the keyboard once, when the position is first built, and not when its scope already holds the keyboard. A knob given
+  a value is written onto the node at every build; left null, the node's own value stands.
+- **A `Focus` around no control** makes its child a stop of its own, which Tab reaches and a `FocusScoped` shortcut
+  inside it answers for: a panel that takes Delete. A `Focus` around several controls is a group, and its request
+  lands on its first control.
+
+### One walk, and its edges
+
+Tab, Shift+Tab, `NextFocus()` and `PreviousFocus()` move the keyboard by one rule, written once and run by both
+targets: the stops of the innermost `FocusScope` around the focused one, in the target's order (Photon's paint order,
+the web's document order). Past a scope's last stop, or before its first, its `TraversalEdgeBehavior` decides:
+
+- `ClosedLoop`, a `FocusScope`'s default, wraps inside the scope.
+- `ParentScope` goes on in the enclosing scope, from the scope's place: Tab from the last result reaches what follows
+  the results.
+- `Stop` leaves the keyboard where it is.
+
+A `FocusScopeNode` holds the scope's `TraversalEdgeBehavior` and its `FocusedChild`; `RequestFocus()` on it focuses that
+child, or the scope's first stop. A scope given no node gets one kept at its place. An open, modal layer (`Dialog`,
+`Drawer`, `BottomSheet`) is a closed-loop scope of the same walk, which is how the keyboard stays inside it.
+
+The root's edge is each target's:
+
+- **On Photon** the walk wraps: Tab from the window's last control reaches its first.
+- **On the web** it leaves the page: past the last control the browser's own Tab takes the keyboard out of the page, as
+  it does on any page. A Tab a focused control consumes, a code editor's indent, moves nothing.
+- **Content the SDK does not own** stays reachable on the web, in the order the browser's own Tab takes: an
+  `HtmlElement`'s raw `input` or link, an `iframe`, whose own document the browser's Tab walks before coming back, and a
+  native `select`.
+
+Scope: the walk is reading order only. Moving by direction (`FocusInDirection`, #1898), a layer's initial focus and the
+return of the keyboard when it closes as a scope's (#1899), and the text and editing surfaces' own focus (#1900) are
+the next slices.
+
 ## TreeView: a tree the keyboard walks
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
@@ -964,7 +1046,8 @@ The vocabulary under it is there for a composite of your own: a `Navigable` with
 `Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
 `TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
 `Navigable.OnTextSearch` for type-ahead. A key typed into a field inside a `Navigable` is the field's, and
-`Navigable.FocusVersion` gives the keyboard back to the composite after such a field closes.
+a `FocusNode` the component holds, handed to a `Focus` around the composite, gives it the keyboard back with
+`RequestFocus()` after such a field closes (see "Focus: a component holds the keyboard" above).
 `TextEntry.SelectOnFocus` selects an entry's text as it takes the keyboard. A `Sortable` around a
 `Navigable` takes its keyboard sort from the composite's active item, and in a list that nests the arrows step
 through the places inside its items (`SortPlacement.KeyStep`).

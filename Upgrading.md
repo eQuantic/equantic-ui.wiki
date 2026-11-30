@@ -25,6 +25,7 @@ whether the upgrade was worth taking.
 - **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
   start its weeks on Monday without changing its culture.
 - **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
+- **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Components#focus-a-component-holds-the-keyboard)).
 
 
 ### Buttons, selection controls and progress take a style of their own
@@ -77,6 +78,19 @@ catch (ServerValidationException refusal) { /* refusal.Errors */ }
 ### `ApplyServerErrors` keeps an error that names no field
 
 A server error whose path names no field now reaches `SubmitError`; it was dropped, and the form refused to submit without saying why. `FormController.ApplyServerErrors` puts it there, after the `formError` when one is passed, joined by a space, and so does `SubmitAsync` with a Server Action's refusal. A page that called `ApplyServerErrors` with errors for fields it does not draw now shows them as the form's error: drop those errors, or draw their fields.
+
+### `Navigable.FocusVersion` is gone
+
+```csharp
+private readonly FocusNode _focus = new();
+// in Build:   Focus(focusNode: _focus, child: navigable)   // was new Navigable(...) { FocusVersion = _version }
+// in a handler: _focus.RequestFocus();                     // was _version++
+```
+
+A composite took the keyboard back by a version it bumped. It now does it through a `FocusNode` the component holds:
+wrap the `Navigable` in `Focus` with that node, and call `RequestFocus()` where the version was bumped. The request is
+applied after the write that follows it, as the version was, so a field the same change removes is gone first.
+`TreeView` does this itself, so an app that only uses it writes nothing.
 
 ### What answers differently
 

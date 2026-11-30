@@ -901,6 +901,94 @@ nicht. Ein Textfeld, ein Code-Editor und ein Tabellenblatt übernehmen das Drüc
 Der Bildschirm `/gestures` des Dashboards zeigt es: Karten in einer scrollenden Liste, die ein langer Druck anhebt
 und ein Ziehen zur Seite trägt.
 
+## Fokus: eine Komponente hält die Tastatur
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+Der Tastaturfokus ist ein Objekt, das die Komponente hält, mit den Namen von Flutter. Ein `FocusNode` lebt in einem
+Feld, wie ein Controller, und überdauert jeden Neuaufbau. Einem `Focus` um ein beliebiges Kind übergeben, steht er für
+den Fokus dieses Kinds im Web und auf Photon:
+
+- `RequestFocus()` gibt die Tastatur an den ersten Halt des Kinds, und `Unfocus()` nimmt sie weg.
+- `NextFocus()` und `PreviousFocus()` bewegen sie zu dem Halt, den Tab und Umschalt+Tab von dort aus erreichen würden,
+  wo sie ist.
+- `HasFocus` ist wahr, solange irgendein Halt unter dem `Focus` die Tastatur hat, und `HasPrimaryFocus`, solange ein
+  Halt des Knotens selbst sie hat (die Halte, die kein innerer `Focus` besitzt).
+- `Changed` wird ausgelöst, sobald sich eine der beiden Antworten ändert, und das `onFocusChange` des `Focus` wird mit
+  `HasFocus` aufgerufen, von außen nach innen, was auch immer die Tastatur bewegt hat: Tab, ein Drücken, eine
+  Anforderung, der Browser oder das Steuerelement, das den Baum verlässt.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+- **Eine Anforderung wartet auf das Schreiben.** `RequestFocus()` wirkt nach dem nächsten Schreiben des Baums, also ist
+  ein Steuerelement, das dieselbe Zustandsänderung entfernt, weg, bevor sich die Tastatur bewegt: ein Umbenennungsfeld,
+  das Enter schließt, und die Liste nimmt die Tastatur zurück. Von zwei Anforderungen vor einem Schreiben gewinnt die
+  spätere, und eine Anforderung, die gestellt wird, bevor ein `Focus` den Knoten gezeigt hat, wird erfüllt, sobald einer
+  ihn zum ersten Mal zeigt.
+- **Die Einstellungen.** `Focus(canRequestFocus: false)` hält sein Kind aus Tab und aus jeder Anforderung heraus.
+  `Focus(skipTraversal: true)` hält es nur aus Tab heraus: `RequestFocus()` erreicht es weiterhin. `autofocus: true`
+  fordert die Tastatur einmal an, wenn die Position zum ersten Mal aufgebaut wird, und nicht, wenn ihr Bereich die
+  Tastatur schon hat. Eine Einstellung mit Wert wird bei jedem Aufbau auf den Knoten geschrieben; bleibt sie null, gilt
+  der Wert des Knotens selbst.
+- **Ein `Focus` um kein Steuerelement** macht sein Kind zu einem eigenen Halt, den Tab erreicht und für den ein
+  `FocusScoped`-Shortcut darin antwortet: ein Panel, das Entf annimmt. Ein `Focus` um mehrere Steuerelemente ist eine
+  Gruppe, und ihre Anforderung landet auf ihrem ersten Steuerelement.
+
+### Ein Durchlauf und seine Ränder
+
+Tab, Umschalt+Tab, `NextFocus()` und `PreviousFocus()` bewegen die Tastatur nach einer Regel, einmal geschrieben und
+von beiden Zielen ausgeführt: die Halte des innersten `FocusScope` um den fokussierten, in der Reihenfolge des Ziels
+(die Zeichenreihenfolge von Photon, die Dokumentreihenfolge im Web). Nach dem letzten Halt eines Bereichs, oder vor dem
+ersten, entscheidet sein `TraversalEdgeBehavior`:
+
+- `ClosedLoop`, der Standard eines `FocusScope`, läuft innerhalb des Bereichs im Kreis.
+- `ParentScope` geht im umgebenden Bereich weiter, ab der Stelle des Bereichs: Tab auf dem letzten Ergebnis erreicht,
+  was nach den Ergebnissen kommt.
+- `Stop` lässt die Tastatur, wo sie ist.
+
+Ein `FocusScopeNode` hält das `TraversalEdgeBehavior` des Bereichs und sein `FocusedChild`; `RequestFocus()` darauf
+fokussiert dieses Kind, oder den ersten Halt des Bereichs. Ein Bereich ohne Knoten bekommt einen, an seiner Stelle
+aufbewahrt. Eine offene, modale Ebene (`Dialog`, `Drawer`, `BottomSheet`) ist ein geschlossener Bereich desselben
+Durchlaufs, und so bleibt die Tastatur in ihr.
+
+Der Rand der Wurzel gehört jedem Ziel selbst:
+
+- **Auf Photon** läuft der Durchlauf im Kreis: Tab auf dem letzten Steuerelement des Fensters erreicht das erste.
+- **Im Web** verlässt er die Seite: nach dem letzten Steuerelement bringt das Tab des Browsers selbst die Tastatur aus
+  der Seite hinaus, wie auf jeder Seite. Ein Tab, das das fokussierte Steuerelement verbraucht, das Einrücken eines
+  Code-Editors, bewegt nichts.
+- **Inhalt, der nicht dem SDK gehört**, bleibt im Web erreichbar, in der Reihenfolge des Browser-eigenen Tab: das rohe
+  `input` oder der rohe Link eines `HtmlElement`, ein `iframe`, dessen Dokument das Tab des Browsers durchläuft, bevor
+  es zurückkommt, und ein natives `select`.
+
+Umfang: der Durchlauf folgt nur der Lesereihenfolge. Die Bewegung nach Richtung (`FocusInDirection`, #1898), der
+Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie der eigene
+Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.
+
 ## TreeView: ein Baum, den die Tastatur durchläuft
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
@@ -1022,8 +1110,9 @@ Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` m
 `Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
 `TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
 und `Navigable.OnTextSearch` für die Tippsuche. Eine Taste, die in ein Feld innerhalb eines `Navigable` getippt
-wird, gehört dem Feld, und `Navigable.FocusVersion` gibt die Tastatur an das Komposit zurück, wenn ein solches Feld
-schließt. `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt. Ein `Sortable` um ein
+wird, gehört dem Feld, und ein `FocusNode`, den die Komponente hält und einem `Focus` um das Komposit übergibt, gibt
+ihm die Tastatur mit `RequestFocus()` zurück, wenn ein solches Feld schließt (siehe „Fokus: eine Komponente hält die
+Tastatur“ oben). `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt. Ein `Sortable` um ein
 `Navigable` beginnt das Sortieren per Tastatur beim aktiven Element des Komposits, und in einer verschachtelnden
 Liste durchlaufen die Pfeile auch die Plätze innerhalb seiner Elemente (`SortPlacement.KeyStep`).
 

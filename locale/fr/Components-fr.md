@@ -897,6 +897,93 @@ sont pas membres.
 L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
 glisser emporte sur le côté.
 
+## Focus : un composant tient le clavier
+
+*Depuis la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+Le focus du clavier est un objet que le composant tient, avec les noms de Flutter. Un `FocusNode` vit dans un champ,
+comme un controller, et survit à chaque reconstruction. Remis à un `Focus` autour de n'importe quel enfant, il
+représente le focus de cet enfant sur le web et sur Photon :
+
+- `RequestFocus()` donne le clavier au premier arrêt de l'enfant, et `Unfocus()` le lui retire.
+- `NextFocus()` et `PreviousFocus()` le déplacent vers l'arrêt que Tab et Maj+Tab atteindraient depuis l'endroit où il
+  est.
+- `HasFocus` est vrai tant qu'un arrêt sous le `Focus` a le clavier, et `HasPrimaryFocus` tant qu'un arrêt du nœud
+  lui-même l'a (les arrêts qu'aucun `Focus` intérieur ne possède).
+- `Changed` est déclenché chaque fois que l'une des deux réponses change, et le `onFocusChange` du `Focus` est appelé
+  avec `HasFocus`, du plus extérieur vers l'intérieur, quoi qu'il ait déplacé le clavier : Tab, un appui, une demande,
+  le navigateur, ou le contrôle qui quitte l'arbre.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+- **Une demande attend l'écriture.** `RequestFocus()` prend effet après la prochaine écriture de l'arbre, donc un
+  contrôle que le même changement d'état retire est parti avant que le clavier ne bouge : un champ de renommage fermé
+  par Entrée, puis la liste reprend le clavier. De deux demandes avant une écriture, la dernière l'emporte, et une
+  demande faite avant qu'un `Focus` ait montré le nœud est honorée quand l'un le montre pour la première fois.
+- **Les réglages.** `Focus(canRequestFocus: false)` tient son enfant hors de Tab et de toute demande.
+  `Focus(skipTraversal: true)` le tient hors de Tab seulement : `RequestFocus()` l'atteint encore. `autofocus: true`
+  demande le clavier une fois, quand la position est construite pour la première fois, et pas quand sa portée a déjà le
+  clavier. Un réglage doté d'une valeur est écrit sur le nœud à chaque construction ; laissé nul, la valeur du nœud
+  lui-même tient.
+- **Un `Focus` autour d'aucun contrôle** fait de son enfant un arrêt à part entière, que Tab atteint et auquel répond
+  un raccourci `FocusScoped` placé dedans : un panneau qui prend Suppr. Un `Focus` autour de plusieurs contrôles est un
+  groupe, et sa demande tombe sur son premier contrôle.
+
+### Un parcours, et ses bords
+
+Tab, Maj+Tab, `NextFocus()` et `PreviousFocus()` déplacent le clavier selon une règle, écrite une fois et exécutée par
+les deux cibles : les arrêts du `FocusScope` le plus intérieur autour de celui qui a le focus, dans l'ordre de la cible
+(l'ordre de peinture de Photon, l'ordre du document sur le web). Après le dernier arrêt d'une portée, ou avant le
+premier, son `TraversalEdgeBehavior` décide :
+
+- `ClosedLoop`, la valeur par défaut d'un `FocusScope`, boucle à l'intérieur de la portée.
+- `ParentScope` continue dans la portée qui l'entoure, depuis la place de la portée : Tab sur le dernier résultat
+  atteint ce qui suit les résultats.
+- `Stop` laisse le clavier où il est.
+
+Un `FocusScopeNode` porte le `TraversalEdgeBehavior` de la portée et son `FocusedChild` ; `RequestFocus()` sur lui
+donne le focus à cet enfant, ou au premier arrêt de la portée. Une portée sans nœud en reçoit un, gardé à sa place. Une
+couche modale ouverte (`Dialog`, `Drawer`, `BottomSheet`) est une portée en boucle fermée du même parcours, et c'est
+ainsi que le clavier reste dedans.
+
+Le bord de la racine appartient à chaque cible :
+
+- **Sur Photon** le parcours boucle : Tab sur le dernier contrôle de la fenêtre atteint le premier.
+- **Sur le web** il quitte la page : après le dernier contrôle, le Tab du navigateur lui-même emmène le clavier hors de
+  la page, comme sur n'importe quelle page. Un Tab que le contrôle focalisé consomme, l'indentation d'un éditeur de
+  code, ne déplace rien.
+- **Le contenu que le SDK ne possède pas** reste atteignable sur le web, dans l'ordre du Tab du navigateur lui-même :
+  l'`input` ou le lien brut d'un `HtmlElement`, un `iframe`, dont le Tab du navigateur parcourt le document avant de
+  revenir, et un `select` natif.
+
+Portée : le parcours suit l'ordre de lecture seulement. Le déplacement par direction (`FocusInDirection`, #1898), le
+focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le focus propre
+des surfaces de texte et d'édition (#1900) sont les prochaines tranches.
+
 ## TreeView : un arbre que parcourt le clavier
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class TreeView" src="src/eQuantic.UI.Components" -->
@@ -1014,8 +1101,9 @@ Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` ave
 `Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
 `Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
 de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe. Une touche tapée
-dans un champ à l'intérieur d'un `Navigable` est celle du champ, et `Navigable.FocusVersion` rend le clavier au
-composite après la fermeture d'un tel champ. `TextEntry.SelectOnFocus` sélectionne le texte d'un champ quand il
+dans un champ à l'intérieur d'un `Navigable` est celle du champ, et un `FocusNode` que le composant tient, remis à un
+`Focus` autour du composite, lui rend le clavier avec `RequestFocus()` après la fermeture d'un tel champ (voir
+« Focus : un composant tient le clavier » plus haut). `TextEntry.SelectOnFocus` sélectionne le texte d'un champ quand il
 reçoit le clavier. Un `Sortable` autour d'un `Navigable` commence le tri au clavier par l'élément actif du composite, et dans une
 liste qui imbrique, les flèches passent par les places à l'intérieur de ses éléments (`SortPlacement.KeyStep`).
 

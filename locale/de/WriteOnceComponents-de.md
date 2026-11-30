@@ -20,7 +20,7 @@ Das zentrale Versprechen der Multi-Target-Geschichte von eQuantic.UI: **Komponen
 
 ## Das abstrakte Vokabular
 
-Struktur: `Box` (+`BoxStyle`: Farbe, Deckkraft, Transform, Aspect-Ratio, Hover-/Focus-Diffs), `Row`/`Column` (Flex, dem der Gap gehört, + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, der CSS-Grid-Zwilling), `Stack`/`Positioned` (z-Reihenfolge + `Layer`), `AdaptiveNode` (Fenstergrößenklassen, null Listener), `LayoutBuilder` (ein Kind, gegen die eigene Box gebaut), `ScrollView` (+`Pinned`), `Overlay` (Viewport-Ebene, `Modal`-Flag), `Anchored` (schwebende Panels: Platzierungen, Scrim beim Tippen außerhalb, `MatchAnchorWidth`, `OpenOnHover`).
+Struktur: `Box` (+`BoxStyle`: Farbe, Deckkraft, Transform, Aspect-Ratio, Hover-/Focus-Diffs), `Row`/`Column` (Flex, dem der Gap gehört, + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, der CSS-Grid-Zwilling), `Stack`/`Positioned` (z-Reihenfolge + `Layer`), `AdaptiveNode` (Fenstergrößenklassen, null Listener), `LayoutBuilder` (ein Kind, gegen die eigene Box gebaut), `CustomMultiChildLayout`/`CustomSingleChildLayout` (Ihr eigenes Layout, in C# geschrieben), `ScrollView` (+`Pinned`), `Overlay` (Viewport-Ebene, `Modal`-Flag), `Anchored` (schwebende Panels: Platzierungen, Scrim beim Tippen außerhalb, `MatchAnchorWidth`, `OpenOnHover`).
 Inhalt: `Text` (Typo-Rollen), `TextEntry`, `Icon` (kuratierte + jede Glyphe aus einem Pack), `Image`, `Spinner`, [`Markdown`](Markdown-de) (ein Dokument, gerendert als das Design System), [`Mermaid`](Mermaid-de) (Diagramme, die es selbst zeichnet).
 Interaktion und Bewegung: `Pressable` (Trefferkontrakt ≥48dp unter einem Finger, 24dp unter einem Zeiger), `Link` (echte Anker im Web, die Navigationsnaht des Hosts auf Native), `DragDismiss` (die Sheet-Gestik), `LoopMotion`, `Presence` (Ein-/Ausgangsbewegung).
 Dazu die Wertetypen (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` als Hell-/Dunkel-Paare, `StyleDiff`, `Transform2D`) und das Komponentenmodell (`StatelessComponent`, `StatefulComponent` + `SetState`, moduslose `ComponentContext`).
@@ -107,6 +107,59 @@ ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
 ```
 
 Verwenden Sie `LayoutBuilder`, wenn sich das Kind mit dem Platz ÄNDERN muss, den es bekommt. Verwenden Sie `ConstrainedBox`, wenn der Platz bekannt ist und nur begrenzt werden muss. Verwenden Sie `AdaptiveNode`, wenn die Wahl auf der Seite stehen muss, die der Server sendet.
+
+### Kinder mit dem eigenen Layout anordnen: `CustomMultiChildLayout` und `CustomSingleChildLayout`
+
+Ein Layout, das die anderen Knoten nicht haben, ein Masonry-Raster, ein Radialmenü, eine Zeitleiste, deren Karten einander ausweichen, ist ein `CustomMultiChildLayout`. Jedes Kind ist ein `LayoutId(id, child)`, und das Layout ist ein `MultiChildLayoutDelegate`, den Sie in C# schreiben, mit den Schritten und Namen von Flutter:
+
+```csharp
+sealed class Radial(float radius) : MultiChildLayoutDelegate
+{
+    public override void PerformLayout(Size size)
+    {
+        var count = 0;
+        while (HasChild(count)) count++;
+        var centre = new Point(size.Width / 2, size.Height / 2);
+        for (var i = 0; i < count; i++)
+        {
+            var child = LayoutChild(i, BoxConstraints.Loose(size));
+            var angle = 2 * MathF.PI * i / count - MathF.PI / 2;
+            PositionChild(i, new Point(centre.X + radius * MathF.Cos(angle) - child.Width / 2,
+                centre.Y + radius * MathF.Sin(angle) - child.Height / 2));
+        }
+    }
+}
+
+Box(new BoxStyle { Width = 240, Height = 240 }, CustomMultiChildLayout(new Radial(88),
+    children: [.. actions.Select((action, i) => LayoutId(i, ActionButton(action)))]))
+```
+
+- `GetSize(constraints)` ist die Größe des Knotens, bevor ein Kind angeordnet wird, standardmäßig die größte, die der Platz erlaubt. `PerformLayout(size)` ordnet die Kinder darin an.
+- `LayoutChild(id, constraints)` misst ein Kind als Inhalt einer Box mit diesen Grenzen und antwortet seine Größe: Ein Kind, das sich seinem Inhalt anpasst, hat seine eigene Größe darin, und eine enge Einschränkung ist seine genaue Größe. `PositionChild(id, offset)` platziert es, von der linken oberen Ecke des Knotens aus.
+- Jedes Kind wird genau einmal angeordnet. Ein zweimal angeordnetes Kind, eine id, die kein Kind trägt, zwei Kinder mit derselben id und ein ausgelassenes Kind werden zurückgewiesen, jeweils mit einer Meldung, die die id des Kindes nennt, im Web und auf Photon gleich, und ein Kind, das kein `LayoutId` ist, wird beim Hinzufügen zurückgewiesen. Mit `HasChild(id)` behandelt ein Delegate ein Kind, das nicht immer da ist.
+- `Layout(constraints)` führt die beiden Schritte aus und antwortet die Größe. Überschreiben Sie stattdessen diese Methode, wenn die Größe den Kindern folgt, was der Delegate von Flutter nicht kann: Ein Masonry-Raster ordnet seine Kacheln an und antwortet dann die Höhe seiner höchsten Spalte.
+
+```csharp
+public override Size Layout(BoxConstraints constraints)
+{
+    var width = (constraints.MaxWidth - gap * (columns - 1)) / columns;
+    var heights = new float[columns];
+    for (var i = 0; HasChild(i); i++)
+    {
+        var into = Shortest(heights);
+        var child = LayoutChild(i, new BoxConstraints(width, width, 0, float.PositiveInfinity));
+        PositionChild(i, new Point(into * (width + gap), heights[into]));
+        heights[into] += child.Height + gap;
+    }
+    return new Size(constraints.MaxWidth, MathF.Max(0, heights.Max() - gap));
+}
+```
+
+Der Knoten nimmt seinen Platz wie ein `LayoutBuilder`. Der Delegate erfährt die Größe, die der Elternknoten auf jeder Achse entscheidet, die er entscheidet, und ein unbegrenztes Maximum, wo die Größe dem überlassen ist, was der Knoten enthält. Der Knoten hat die Größe des Platzes auf einer Achse, die der Elternknoten entscheidet, und die Größe, die Ihr Delegate geantwortet hat, auf einer Achse, die sich nach dem Inhalt richtet, wo sie dann endlich sein muss. Setzen Sie ein Radialmenü in eine Box seiner Größe. Ein Masonry-Raster in einer Spalte nimmt die Breite der Spalte und seine eigene Höhe.
+
+`CustomSingleChildLayout(delegate, child)` ist die Form mit einem Kind, mit einem `SingleChildLayoutDelegate`: `GetSize`, `GetConstraintsForChild` und `GetPositionForChild(size, childSize)`, mit den Standardwerten von Flutter (die größte, die der Platz erlaubt, der Platz selbst, der Ursprung).
+
+Auf Photon läuft der Delegate im Layout-Durchgang, wie der von Flutter. Im Browser läuft Ihr Delegate als transpiliertes C#, direkt nach dem Layout des Browsers selbst. Der Server schreibt die Kinder, sodass ihr Inhalt und ihre Serverdaten in der Seite stehen, und die Box bleibt verborgen, bis der Browser sie platziert. Der Browser ordnet sie neu an, sooft sich der Platz oder die Größe eines Kindes ändert. Ein Screenreader erreicht die Kinder in ihrer Reihenfolge in `children`, wo immer der Delegate sie platziert. E-Mail weist beide Knoten zurück.
 
 ## Wie dieselbe Klasse beide Ziele erreicht
 

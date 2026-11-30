@@ -84,16 +84,21 @@ and the realizer resolves it the same way: **no branch in app code, and no mode 
 paint time**.
 
 On the web both sources ship and CSS shows one, following the OS preference *and* the app's own
-forced mode, which the theme controller stamps as `data-theme`.
+forced mode, which the theme controller stamps as `data-theme`. Photon draws the artwork of the
+window's mode, and a mode switched with the window open draws the other; each artwork is decoded once
+(*Since 0.2.0-preview.75*).
 
 ## What each target draws
 
 **Web**: an `<img>` with the slot's width and height, `object-fit` from `Fit`, `border-radius` from
 `CornerRadius`, `src` from `Source` and `alt` from `Label`.
 
-**Photon**: the engine draws a `SurfaceSubtle` placeholder box under the same radius until texture
-upload lands: the documented degradation pattern, stated here so the shape of the page is the same
-on both targets even while the pixels are not.
+**Photon**: the platform's own decoder reads the source (ImageIO and CoreGraphics on Apple, WIC on
+Windows), and the engine draws it with the same fit, radius, focal point and zoom. A source it cannot
+read draws a `SurfaceSubtle` placeholder box under the same radius, so the shape of the page is the
+same on both targets even while the pixels are not. An image whose pixels an array cannot hold, more
+than 2 GiB of RGBA (about 23,170 by 23,170 pixels), is refused before anything is allocated, with a
+`NotSupportedException` that names its size, rather than decoded short (*Since 0.2.0-preview.75*).
 
 v1 fences, shared by both: nine-slice, the loading and error states, and the decode crossfade join
 with the asset and animation systems rather than arriving on this node.

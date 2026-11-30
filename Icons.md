@@ -118,7 +118,7 @@ that look right.
 An icon is one path in one tint. A LOGO is several shapes, each in the colour its designer chose,
 that is `Drawing`, and it is the node you point at a file.
 
-Put the file in the app's `Assets` folder and it becomes a typed member:
+Put the file in the app's `Assets` folder and it becomes a typed member, on the web and on a device alike:
 
 ```csharp
 // Assets/mark.svg  →  Vectors.Mark

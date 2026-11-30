@@ -328,6 +328,21 @@ The mechanism — `IsEQuanticDevMode`, the tool edges, `_EqSourceTree` — is de
 [Package Architecture](PackageArchitecture#development-scenario-source-tree). The section below is
 for the OTHER question: does the change survive the real consumer path?
 
+### The language the framework is written in
+
+The framework's own projects (the ones directly in `src/` and `tests/`) are written in C# 15 on .NET 10.
+Restore brings the compiler, `Microsoft.Net.Compilers.Toolset` 5.9.0, so a contributor installs nothing
+and `global.json` stays where it is. Its `LangVersion` is `preview`, because 5.9.0 does not know `15` yet,
+and the .NET 11 compiler (5.12.0) does not load on the .NET 10 SDK's MSBuild. A project that declares a
+`union` or a `closed` type sets `<EqCSharp15Types>true</EqCSharp15Types>`, which compiles the three
+types the language asks of the runtime into it, internal.
+
+None of it reaches an app. The samples and the templates build with the .NET SDK's own compiler and
+C# 14, the packages depend on no compiler, and no type an app can see is a union or a closed type: a test
+reads the shipped assemblies and fails on one ([#2018](https://github.com/eQuantic/equantic-ui/issues/2018)).
+An IDE whose own Roslyn is older may underline the new syntax in the framework's source while the build
+passes.
+
 ## The same loop from ANOTHER repository
 
 An app developed alongside the SDK — a consumer repo, not a sample — wants the same thing the samples

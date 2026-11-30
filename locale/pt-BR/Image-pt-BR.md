@@ -85,16 +85,14 @@ não, então o par mora no nó e o realizador resolve do mesmo jeito: **sem desv
 sem ninguém perguntar o modo na hora de pintar**.
 
 Na web as duas fontes são entregues e o CSS mostra uma, seguindo a preferência do sistema **e** o
-modo forçado pelo próprio app, que o controlador de tema carimba como `data-theme`.
+modo forçado pelo próprio app, que o controlador de tema carimba como `data-theme`. O Photon desenha a arte do modo da janela, e um modo trocado com a janela aberta desenha a outra; cada arte é decodificada uma só vez (*Desde 0.2.0-preview.75*).
 
 ## O que cada alvo desenha
 
 **Web**: um `<img>` com a largura e a altura do slot, `object-fit` vindo do `Fit`, `border-radius`
 vindo do `CornerRadius`, `src` do `Source` e `alt` do `Label`.
 
-**Photon**: o engine desenha uma caixa de placeholder `SurfaceSubtle` sob o mesmo raio até a carga
-de textura chegar: o padrão de degradação documentado, dito aqui para a forma da página ser a mesma
-nos dois alvos mesmo enquanto os pixels não são.
+**Photon**: o decodificador da própria plataforma lê a fonte (ImageIO e CoreGraphics na Apple, WIC no Windows), e o engine a desenha com o mesmo fit, o mesmo raio, o mesmo ponto focal e o mesmo zoom. Uma fonte que ele não consegue ler desenha uma caixa de placeholder `SurfaceSubtle` sob o mesmo raio, para a forma da página ser a mesma nos dois alvos mesmo enquanto os pixels não são. Uma imagem cujos pixels um array não comporta, mais de 2 GiB de RGBA (cerca de 23.170 por 23.170 pixels), é recusada antes de qualquer alocação, com uma `NotSupportedException` que nomeia o seu tamanho, em vez de ser decodificada pela metade (*Desde 0.2.0-preview.75*).
 
 Cercas do v1, iguais nos dois: nine-slice, os estados de carregamento e de erro, e o crossfade de
 decodificação entram junto com os sistemas de asset e de animação, em vez de chegarem neste nó.

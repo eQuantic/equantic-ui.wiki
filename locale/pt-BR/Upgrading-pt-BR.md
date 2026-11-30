@@ -43,11 +43,21 @@ esses argumentos, como a maioria, compila sem mudança. Uma que os passa por pos
 no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
 ([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
 
-### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de paradas
+### `SemanticNode` carrega `Description`
+
+`SemanticNode` ganha um `Description` no fim, as palavras da parte que descreve um diálogo, um grupo ou um campo, que também carrega a descrição própria de uma entrada de texto (#1916). Uma chamada que passa os argumentos por posição não se move. Uma desconstrução de um `SemanticNode` em variáveis recebe mais uma, `description`, depois de `invalid`.
+
+### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de paradas e o quadro a reciclar
 
 `Realize` ganha um parâmetro `opacityStopCache`, depois de `patternCache`: o cache que um host mantém entre quadros para que as paradas de cada máscara sejam enviadas uma vez. Um host que o chama diretamente passa um `OpacityStopCache` pela vida da sua janela. Uma chamada que passava por posição os argumentos depois de `patternCache` passa a nomeá-los.
 
+Ele também ganha `discarded`, depois de `sizedLike`: o penúltimo quadro, que um host que recicla os seus quadros devolve para que o quadro seguinte preencha as listas de regiões daquele quadro em vez de alocar novas (#2008). Um host que guarda os seus quadros não passa nada. Uma chamada que passava por posição os argumentos depois de `sizedLike` passa a nomeá-los.
+
 Todo o resto que o esmaecer trouxe (#1938) só acrescenta: `OpacityMask`, os dois gradientes, `OpacityStop`, `RadialExtent`, e o tipo que cada máscara e cada padrão nomeia (`GradientKind`, `PatternKind`), que é como um deles guardado no estado de uma página volta como o tipo que era.
+
+### Para quem hospeda o compilador
+
+`HydrationSpec.Of` e `HydrationSpec.Members` recebem um callback `wrote` opcional no fim, avisado de cada tipo cujo gêmeo a spec nomeia (#830). O compilador é uma ferramenta, e a sua superfície nunca é prometida.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
 
@@ -79,6 +89,8 @@ Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `Submit
 - **O cabeçalho de um calendário lê os nomes curtos de dia da cultura**, os `ShortestDayNames` do .NET, onde lia os abreviados: "Su Mo Tu" em en-US, "di lu ma" em fr-FR, "So. Mo. Di." em de-DE e "dom. seg. ter." em pt-PT, cujos nomes abreviados eram palavras inteiras cortadas em "domi…". Um teste que fixava os nomes de um cabeçalho passa a fixar os curtos.
 - **Num servidor que roda no Windows, o cabeçalho lê letras simples**: "S M T W T F S" em en-US, "D S T Q Q S S" em pt-PT. A tabela é o que o .NET do host responde para `ShortestDayNames`, a largura estreita do CLDR no Windows e a curta no macOS e no Linux, e não uma escolha do SDK. O navegador lê a tabela do servidor, então uma página mostra o que o host do seu servidor responde. Carregar a tabela curta do CLDR no SDK, igual em todo host, é a #2032.
 - **Uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados** encabeça um calendário com os nomes abreviados do `Intl` até a próxima requisição trazer os dados, já que o `Intl` não tem largura curta ([Localization](Localization-pt-BR)).
+- **Um `ColorToken` próprio do app com um par More sobe de nível na web** sob o contraste alto do sistema, como já subia no Photon, declare o tema uma paleta More própria ou não (#1951).
+- **Uma imagem numa janela escura do Photon desenha o seu `DarkSource`**, como a web a mostra, onde desenhava `Source` (#1945).
 
 ## Para 0.2.0-preview.74
 

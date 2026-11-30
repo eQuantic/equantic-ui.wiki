@@ -221,6 +221,26 @@ O nome da opção em `options` continua sendo o seu nome acessível, então um l
 tela o mostra com o seu preço, e o grupo mantém a sua única parada de Tab, as suas setas e as suas linhas. Um
 texto a que o builder não dá cor recebe a da opção, esmaecida enquanto o grupo está desabilitado.
 
+### Um botão, um chip ou uma marcação mostra o conteúdo do próprio app
+
+*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+
+`Button`, `FormSubmit` e `Chip` recebem um `child`, e `Checkbox` e `RadioGroup` um `title`, cada um um nó: uma string
+como antes, ou uma linha com um ícone, um selo ou um componente do próprio app. Um texto que não diz o seu próprio
+visual é desenhado como o rótulo do controle sempre foi, e um `Icon` no tamanho dos ícones do próprio controle.
+
+```csharp
+Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
+Chip("Ana", onPressed: Toggle, avatar: Icon(Icons.Person))
+RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(Icons.Info), Text("Plan")]))
+```
+
+Um controle é nomeado pelas palavras do seu conteúdo, na web e no Photon, então um filho que é um componente do
+próprio app continua nomeando o botão. Um grupo de rádio é nomeado pelo seu título, que é a parte ao seu lado (veja
+"Uma parte nomeia ou descreve o que está ao seu lado" abaixo). O `avatar` de um chip é desenhado antes do seu filho,
+e um chip de filtro selecionado desenha a sua marca no lugar do avatar, então o chip mantém a sua largura quando
+alterna.
+
 ### Superfícies modais tomam o teclado, e devolvem
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

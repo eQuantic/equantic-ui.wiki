@@ -17,6 +17,8 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Botões, controles de seleção e progresso:** um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
+- **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
+  próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
 
 - **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
 - **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
@@ -39,6 +41,21 @@ no lugar do construtor, que fica antes da cauda que quatro factories tinham para
 esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
 no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
 ([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+
+### Botões, chips, caixas de seleção e grupos de rádio recebem o conteúdo do desenvolvedor
+
+```csharp
+Button(child: "Pay")                                  // era Button(label: "Pay")
+Chip(child: "Income")                                 // era Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // era Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // era RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` e `Chip` recebem `child:` e `Checkbox` e `RadioGroup` recebem `title:`, cada um um nó, onde
+recebiam `label:`, e os membros são `Child` e `Title`. Uma chamada que passa as palavras por posição compila sem
+mudança, pois uma string se converte em nó. Uma que nomeia `label:` encontra o CS1739 e passa a nomear `child:` ou
+`title:`, e o código que lia `.Label` de um deles lê `.Child` ou `.Title`. Um grupo de rádio é nomeado pelo seu título
+através da parte ao seu lado, então o seu elemento traz `aria-labelledby` onde trazia `aria-label`.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
 

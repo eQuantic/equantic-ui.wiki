@@ -17,6 +17,8 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **Buttons, selection controls and progress:** one button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+- **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
+  own, drawn in the control's look and naming it on both targets ([Components](Components)).
 
 - **Pickers on a phone:** a `DatePicker` opens its calendar in a sheet from the bottom edge in a compact window, and in
   its anchored panel from a medium window up, with nothing to write ([Components](Components)).
@@ -41,6 +43,21 @@ takes it in the constructor's place, which is ahead of the tail four factories h
 those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
 first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
 ([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
+
+### Buttons, chips, checkboxes and radio groups take the developer's own content
+
+```csharp
+Button(child: "Pay")                                  // was Button(label: "Pay")
+Chip(child: "Income")                                 // was Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // was Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // was RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` and `Chip` take `child:` and `Checkbox` and `RadioGroup` take `title:`, each a node, where they
+took `label:`, and the members are `Child` and `Title`. A call that passes the words by position compiles unchanged,
+since a string converts to a node. One that names `label:` meets CS1739 and names `child:` or `title:` instead, and
+code that read `.Label` from one of them reads `.Child` or `.Title`. A radio group is named by its title through the
+part beside it, so its element carries `aria-labelledby` where it carried `aria-label`.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
 

@@ -229,6 +229,27 @@ l'écran le montre avec son prix, et le groupe garde son seul arrêt de tabulati
 Un texte auquel le builder ne donne pas de couleur prend celle de l'option, atténuée tant que le groupe est
 désactivé.
 
+### Un bouton, un chip ou une case montre le contenu de l'app elle-même
+
+*Depuis la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+
+`Button`, `FormSubmit` et `Chip` prennent un `child`, et `Checkbox` et `RadioGroup` un `title`, chacun un nœud : une
+chaîne comme avant, ou une ligne avec une icône, un badge ou un composant de l'app elle-même. Un texte qui n'indique
+pas son propre aspect est dessiné comme l'étiquette du contrôle l'a toujours été, et une `Icon` à la taille des icônes
+du contrôle lui-même.
+
+```csharp
+Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
+Chip("Ana", onPressed: Toggle, avatar: Icon(Icons.Person))
+RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(Icons.Info), Text("Plan")]))
+```
+
+Un contrôle est nommé par les mots de son contenu, sur le web et sur Photon, donc un enfant qui est un composant de
+l'app elle-même nomme toujours le bouton. Un groupe radio est nommé par son titre, qui est la partie à côté de lui
+(voir « Une partie nomme ou décrit ce qui est à côté d'elle » plus bas). L'`avatar` d'un chip est dessiné avant son
+enfant, et un chip de filtre sélectionné dessine sa coche à la place de l'avatar, donc le chip garde sa largeur quand
+il bascule.
+
 ### Les surfaces modales possèdent le clavier, et le rendent
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

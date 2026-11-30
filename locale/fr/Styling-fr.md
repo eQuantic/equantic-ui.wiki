@@ -594,6 +594,105 @@ qui se trouve sous une place le motif contre sa propre zone, comme le fait un `A
 > entière et la découper en neuf régions sont deux modèles différents, et le second demande son propre dessin sur
 > chaque cible. Il arrive avec le nine-slice d'`Image`, dans la même forme pour les deux.
 
+## Estomper un sous-arbre
+
+*Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` estompe ce qu'il enveloppe le long d'un dégradé d'opacités. L'enfant peut être n'importe
+quoi : une boîte, une ligne de texte, une image, le contenu d'un défileur. Il est dessiné comme UN groupe et multiplié,
+en chaque point, par l'opacité que le dégradé garde à cet endroit, si bien que des enfants qui se recouvrent ne se
+mélangent jamais deux fois. C'est le `ShaderMask` de Flutter avec `BlendMode.dstIn`, comme un nœud autour de n'importe
+quel enfant. Un flux s'estompe vers son bord inférieur :
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+Un masque radial estompe un champ de carreaux à partir d'un point. Le centre est une fraction de la boîte sur chaque axe,
+la règle que suivent `Pattern.Anchor` et `Image.FocalPoint` :
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` prend l'angle en degrés dans le sens horaire depuis « vers le haut » : 0 va du bas
+vers le haut, 90 de gauche à droite, 180 de haut en bas. Sa ligne passe par le centre de la boîte et a la longueur qui
+fait toucher les coins par ses extrémités, comme CSS et tout outil de design la définissent. `RadialOpacityGradient(center,
+extent, stops)` court vers l'extérieur le long d'une ellipse, et le décalage d'un arrêt est la fraction de son rayon : 0
+est le centre, 1 le bord.
+
+### Les arrêts
+
+`OpacityStop(offset, opacity)` est une opacité de 0 (rien ne se voit) à 1 (tout se voit) à une fraction du rayon du
+dégradé. Un masque en prend un ou plusieurs et les résout comme CSS résout les arrêts de couleur :
+
+- un arrêt est une opacité pleine ;
+- un arrêt dont le décalage est inférieur à celui d'un arrêt précédent remonte jusqu'à lui, donc les décalages ne
+  diminuent jamais ;
+- deux arrêts au même décalage forment une marche franche, et l'opacité du second vaut à partir de là ;
+- un décalage hors de 0 à 1 reste où il a été écrit, et avant le premier arrêt comme après le dernier vaut l'opacité de
+  l'arrêt voisin.
+
+Un masque sans arrêt, avec une opacité hors de 0 à 1 ou avec un décalage qui n'est pas un nombre fini est refusé à la
+construction.
+
+### Les étendues
+
+L'ellipse d'un masque radial est dimensionnée par un `RadialExtent` :
+
+| Étendue | Les rayons de l'ellipse |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Des fractions de la largeur et de la hauteur de la boîte. Chacune est supérieure à 0. |
+| `RadialExtent.Dp(x, y)` | Des dp sur chaque axe. Chacun est supérieur à 0. |
+| `RadialExtent.ClosestSide` | Atteint le côté le plus proche du centre sur chaque axe. |
+| `RadialExtent.FarthestSide` | Atteint le côté le plus éloigné du centre sur chaque axe. |
+| `RadialExtent.ClosestCorner` | Atteint le coin le plus proche, dans les proportions de `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Atteint le coin le plus éloigné, dans les proportions de `FarthestSide`. C'est la valeur par défaut, comme en CSS. |
+
+Quand le centre est sur un côté qu'atteint `ClosestSide`, un rayon vaut 0 et l'ellipse dégénérée de CSS s'applique : hors
+de la ligne du centre, l'opacité est celle du dernier arrêt.
+
+### Ce qui ne change pas
+
+Un masque est transparent à la mise en page : son parent le dimensionne, le borne et le réduit comme il le ferait de son
+enfant. Il ne change aucun test de contact, donc un point que le masque cache reçoit toujours l'appui qu'il recevait.
+Ce que l'enfant dessine hors des limites du masque lui-même est coupé.
+
+### Comment chaque cible le dessine
+
+Sur le web, le nœud est un élément enveloppe avec un `mask-image`, ses arrêts écrits comme CSS écrit un dégradé, depuis
+le serveur comme depuis le navigateur. Sur Photon, l'enfant est dessiné dans une couche composée une seule fois, et les
+arrêts sont lus exactement, texel par texel, si bien qu'une marche franche est aussi franche que le navigateur la
+dessine.
+
+> **Barrière.** Le masque estompe par l'opacité, jamais par la couleur : les autres modes de fusion de Flutter et un
+> shader qui n'est pas un dégradé ne sont pas offerts. Le moteur d'e-mail dessine l'enfant sans masque, puisqu'un client
+> de messagerie n'a pas de masque.
+
+## Une décoration au-delà de sa surface
+
+Un `Positioned` à décalages négatifs, ou placé avec des fractions qui l'emmènent au-delà du stack, ne participe pas à la
+mise en page du `Stack` et peint au-delà de ses bords. Placé comme PREMIER enfant du stack, il peint derrière tous les
+enfants suivants et au-dessus du fond de la boîte où se trouve le stack, sur le web comme sur Photon. Une surface avec
+`Clip = true` le découpe à son rectangle arrondi.
+
+C'est ainsi qu'un champ de carreaux dépasse le coin d'une carte et s'estompe à l'intérieur : le champ est le premier
+enfant du stack, le texte le second, et la carte découpe ce qui dépasse du bord.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // derrière le texte, au-delà du coin
+        text,
+    ]))
+```
+
+> **Différence connue (#1954).** Sans `Clip`, le web peint un débordement par-dessus les voisins du stack et lui laisse prendre
+> leur pointeur, là où Photon peint dans l'ordre de l'arbre, de sorte que les voisins restent au-dessus. Découpez la
+> surface, ou donnez au débordement sa propre place, jusqu'à ce que le web suive Photon.
+
 ## 2. L'échappatoire HTML
 
 La couche web bas niveau (`eQuantic.UI.Web`) reflète le DOM à l'identique. Chaque `HtmlElement` expose

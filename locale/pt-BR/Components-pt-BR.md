@@ -445,6 +445,34 @@ controle lá dentro continua recebendo o toque e o Tab sem que nenhum leitor pos
 a parada mesclada se nomeia pelas partes que esconde com `aria-labelledby`, então o próprio navegador calcula o
 nome, e ele muda quando o texto muda.
 
+### Uma parte nomeia ou descreve o que está ao seu lado
+
+*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+Um diálogo cujo título é uma linha com um ícone, ou um campo cujo rótulo é um componente da própria app, não tem uma
+string para dar como nome. `LabelPart` marca a parte que NOMEIA o nomeável mais próximo, e `DescriptionPart` a parte
+que o DESCREVE, o que um leitor ouve depois do nome e do estado. Nenhuma das duas desenha nada, acrescenta geometria ou
+é uma parada própria, então o que elas contêm continua a ser lido onde está.
+
+Os nomeáveis são uma camada modal, um painel de diálogo, um `Group`, uma `LiveRegion`, um `TextEntry`, e uma caixa de
+seleção, um botão de opção ou um interruptor. Uma parte alcança o mais próximo à sua volta, ou o único campo ao seu lado
+na mesma coluna, então o rótulo de um campo nomeia o campo e o título de um diálogo nomeia o diálogo. Uma parte vence a
+string que o nomeável traz, e a string continua a ser o nome quando a parte não diz nada.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+Uma coluna com um rótulo e dois campos é recusada quando é desenhada, em todos os alvos, em vez de nomear o primeiro
+campo: dê a cada campo a sua `Column` ou o seu `Group`. Um campo que traz o seu próprio `Label` nomeia-se a si mesmo,
+então um título ao lado dele nomeia o diálogo que envolve os dois, e nunca um controle mais adiante. Na web o nomeável aponta para as partes com
+`aria-labelledby` e `aria-describedby`, então o navegador calcula as palavras e elas mudam quando o texto muda; no
+Photon a sua parada é nomeada e descrita pelo texto sob as partes.
+
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

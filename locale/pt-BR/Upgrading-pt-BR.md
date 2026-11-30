@@ -17,6 +17,8 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Botões, controles de seleção e progresso:** um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
+- **Esmaecer:** qualquer subárvore esmaece ao longo de um gradiente de opacidades, linear ou radial, com qualquer número de paradas resolvidas como o CSS as resolve, na web e no Photon igualmente: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, sem CSS ([Esmaecendo uma subárvore](Styling-pt-BR#esmaecendo-uma-subárvore)).
+- **Uma decoração além da sua superfície:** um `Positioned` com deslocamentos negativos, como primeiro filho de um `Stack`, pinta atrás do conteúdo e além das bordas da pilha, e `Clip` na superfície o corta nos cantos arredondados ([Uma decoração além da sua superfície](Styling-pt-BR#uma-decoração-além-da-sua-superfície)).
 
 - **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
 - **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
@@ -40,6 +42,12 @@ no lugar do construtor, que fica antes da cauda que quatro factories tinham para
 esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
 no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
 ([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+
+### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de paradas
+
+`Realize` ganha um parâmetro `opacityStopCache`, depois de `patternCache`: o cache que um host mantém entre quadros para que as paradas de cada máscara sejam enviadas uma vez. Um host que o chama diretamente passa um `OpacityStopCache` pela vida da sua janela. Uma chamada que passava por posição os argumentos depois de `patternCache` passa a nomeá-los.
+
+Todo o resto que o esmaecer trouxe (#1938) só acrescenta: `OpacityMask`, os dois gradientes, `OpacityStop`, `RadialExtent`, e o tipo que cada máscara e cada padrão nomeia (`GradientKind`, `PatternKind`), que é como um deles guardado no estado de uma página volta como o tipo que era.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
 

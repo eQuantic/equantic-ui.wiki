@@ -597,6 +597,103 @@ tut, auf beiden Zielen.
 > wiederholen und es in neun Bereiche zu schneiden sind zwei verschiedene Modelle, und das zweite braucht auf jedem
 > Ziel eine eigene Zeichnung. Es kommt mit dem Nine-Slice von `Image`, in gleicher Form für beide.
 
+## Einen Teilbaum ausblenden
+
+*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` blendet aus, was es umschließt, entlang eines Verlaufs von Deckkraftwerten. Das Kind kann
+alles sein: eine Box, eine Textzeile, ein Bild, der Inhalt eines Scrollbereichs. Es wird als EINE Gruppe gezeichnet und an
+jedem Punkt mit der Deckkraft multipliziert, die der Verlauf dort behält, sodass sich überlappende Kinder nie doppelt
+mischen. Es ist Flutters `ShaderMask` mit `BlendMode.dstIn`, als Knoten um ein beliebiges Kind. Ein Feed blendet zu
+seinem unteren Rand hin aus:
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+Eine radiale Maske blendet ein Kachelfeld von einem Punkt aus. Der Mittelpunkt ist ein Bruchteil der Box auf jeder
+Achse, die Regel, der `Pattern.Anchor` und `Image.FocalPoint` folgen:
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` nimmt den Winkel in Grad im Uhrzeigersinn ab „nach oben“: 0 läuft von unten nach
+oben, 90 von links nach rechts, 180 von oben nach unten. Seine Linie geht durch die Mitte der Box und ist so lang, dass
+ihre Enden die Ecken berühren, wie CSS und jedes Designwerkzeug es definieren. `RadialOpacityGradient(center, extent,
+stops)` läuft entlang einer Ellipse nach außen, und der Offset eines Stopps ist der Bruchteil ihres Radius: 0 ist der
+Mittelpunkt, 1 der Rand.
+
+### Die Stopps
+
+`OpacityStop(offset, opacity)` ist eine Deckkraft von 0 (nichts ist zu sehen) bis 1 (alles ist zu sehen) bei einem
+Bruchteil des Strahls des Verlaufs. Eine Maske nimmt einen oder mehrere und löst sie so auf, wie CSS Farbstopps auflöst:
+
+- ein Stopp ist eine feste Deckkraft;
+- ein Stopp, dessen Offset unter dem eines früheren liegt, rückt zu diesem hinauf, sodass Offsets nie sinken;
+- zwei Stopps beim selben Offset ergeben eine harte Stufe, und die Deckkraft des zweiten gilt von dort an;
+- ein Offset außerhalb von 0 bis 1 bleibt, wo er geschrieben wurde, und vor dem ersten und nach dem letzten Stopp gilt die
+  Deckkraft des benachbarten Stopps.
+
+Eine Maske ohne Stopp, mit einer Deckkraft außerhalb von 0 bis 1 oder mit einem Offset, der keine endliche Zahl ist, wird
+beim Erzeugen abgelehnt.
+
+### Die Ausdehnungen
+
+Die Ellipse einer radialen Maske wird durch ein `RadialExtent` bemessen:
+
+| Ausdehnung | Die Radien der Ellipse |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Bruchteile von Breite und Höhe der Box. Jeder ist größer als 0. |
+| `RadialExtent.Dp(x, y)` | dp auf jeder Achse. Jeder ist größer als 0. |
+| `RadialExtent.ClosestSide` | Reicht auf jeder Achse bis zur dem Mittelpunkt nächsten Seite. |
+| `RadialExtent.FarthestSide` | Reicht auf jeder Achse bis zur vom Mittelpunkt entferntesten Seite. |
+| `RadialExtent.ClosestCorner` | Reicht bis zur nächsten Ecke, im Verhältnis von `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Reicht bis zur entferntesten Ecke, im Verhältnis von `FarthestSide`. Das ist der Standard, wie in CSS. |
+
+Liegt der Mittelpunkt auf einer Seite, die `ClosestSide` erreicht, ist ein Radius 0, und es gilt CSS' entartete Ellipse:
+abseits der Mittellinie ist die Deckkraft die des letzten Stopps.
+
+### Was sich nicht ändert
+
+Eine Maske ist layout-transparent: ihr Elternknoten bemisst, begrenzt und verkleinert sie, wie er es mit ihrem Kind täte.
+Sie ändert keinen Treffertest, ein Punkt, den die Maske verbirgt, nimmt also weiterhin den Druck an, den er vorher
+annahm. Was das Kind außerhalb der Grenzen der Maske selbst zeichnet, wird abgeschnitten.
+
+### Wie jedes Ziel sie zeichnet
+
+Im Web ist der Knoten ein Hüllelement mit einem `mask-image`, seine Stopps so geschrieben, wie CSS einen Verlauf
+schreibt, vom Server wie vom Browser. Auf Photon wird das Kind in eine Ebene gezeichnet, die einmal zusammengesetzt wird,
+und die Stopps werden exakt gelesen, Texel für Texel, sodass eine harte Stufe so hart ist, wie der Browser sie zeichnet.
+
+> **Sperre.** Die Maske blendet über die Deckkraft aus, nie über die Farbe: Flutters andere Mischmodi und ein Shader,
+> der kein Verlauf ist, werden nicht angeboten. Der E-Mail-Renderer zeichnet das Kind ohne Maske, da ein Mailprogramm
+> keine Maske kennt.
+
+## Eine Dekoration über ihre Fläche hinaus
+
+Ein `Positioned` mit negativen Versätzen oder mit Bruchteilen platziert, die es über den Stack hinaus tragen, nimmt nicht
+am Layout des `Stack` teil und zeichnet über dessen Ränder hinaus. Als ERSTES Kind des Stacks gesetzt, zeichnet es hinter
+allen späteren Kindern und über dem Hintergrund der Box, in der der Stack sitzt, im Web wie auf Photon. Eine Fläche mit
+`Clip = true` beschneidet es auf ihr abgerundetes Rechteck.
+
+So ragt ein Kachelfeld über die Ecke einer Karte hinaus und blendet innen aus: Das Feld ist das erste Kind des Stacks,
+der Text das zweite, und die Karte beschneidet, was über den Rand läuft.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // hinter dem Text, über die Ecke hinaus
+        text,
+    ]))
+```
+
+> **Bekannter Unterschied (#1954).** Ohne `Clip` zeichnet das Web einen Überhang über die Nachbarn des Stacks und lässt ihn deren
+> Zeiger annehmen, während Photon in der Reihenfolge des Baums zeichnet, die Nachbarn also oben bleiben. Beschneiden Sie
+> die Fläche, oder geben Sie dem Überhang eigenen Platz, bis das Web Photon folgt.
+
 ## 2. Die HTML-Notluke
 
 Die Web-Schicht auf niedriger Ebene (`eQuantic.UI.Web`) spiegelt das DOM eins zu eins. Jedes

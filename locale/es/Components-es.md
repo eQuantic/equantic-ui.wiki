@@ -711,7 +711,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Cuenta")
 
 ## La navegación recibe tu propio contenido
 
-*Desde la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class AppBar" src="src/eQuantic.UI.Components" -->
+*Desde la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
 
 El título, el slot `leading` y las acciones de un `AppBar` son nodos, como los recibe el
 `AppBar(leading:, title:, actions:)` de Flutter: un texto, una fila con un glifo y una palabra, un logo, un avatar o un

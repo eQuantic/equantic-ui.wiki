@@ -695,7 +695,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Conta") 
 
 ## A navegação recebe o seu próprio conteúdo
 
-*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class AppBar" src="src/eQuantic.UI.Components" -->
+*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
 
 O título, o slot `leading` e as ações de um `AppBar` são nós, como o `AppBar(leading:, title:, actions:)` do Flutter
 os recebe: um texto, uma linha com um glifo e uma palavra, um logo, um avatar ou um botão. Uma string é um nó, então

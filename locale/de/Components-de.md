@@ -723,7 +723,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Konto") 
 
 ## Die Navigation nimmt deinen eigenen Inhalt
 
-*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class AppBar" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
 
 Titel, `leading`-Slot und Aktionen eines `AppBar` sind Knoten, wie Flutters `AppBar(leading:, title:, actions:)` sie
 nimmt: ein Text, eine Zeile aus Glyphe und Wort, ein Logo, ein Avatar oder eine Schaltfläche. Ein String ist ein Knoten,

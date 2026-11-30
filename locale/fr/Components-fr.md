@@ -721,7 +721,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte")
 
 ## La navigation reçoit votre propre contenu
 
-*Depuis la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class AppBar" src="src/eQuantic.UI.Components" -->
+*Depuis la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
 
 Le titre, le slot `leading` et les actions d'un `AppBar` sont des nœuds, comme le `AppBar(leading:, title:, actions:)`
 de Flutter les reçoit : un texte, une ligne d'un glyphe et d'un mot, un logo, un avatar ou un bouton. Une chaîne est un

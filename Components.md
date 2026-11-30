@@ -685,7 +685,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Account"
 
 ## Navigation takes your own content
 
-*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class AppBar" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
 
 An `AppBar`'s title, leading slot and actions are nodes, as Flutter's `AppBar(leading:, title:, actions:)` takes
 them: a text, a row of a glyph and a word, a logo, an avatar or a button. A string is a node, so `AppBar("Inbox")`

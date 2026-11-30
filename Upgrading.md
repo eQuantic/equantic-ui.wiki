@@ -17,11 +17,14 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **Buttons, selection controls and progress:** one button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+- **Fade:** any subtree fades along a gradient of opacities, linear or radial, with any number of stops resolved as CSS resolves them, on the web and on Photon alike: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, with no CSS ([Fading a subtree](Styling#fading-a-subtree)).
+- **A decoration past its surface:** a `Positioned` at negative offsets, as a `Stack`'s first child, paints behind the content and past the stack's edges, and `Clip` on the surface cuts it at its rounded corners ([A decoration past its surface](Styling#a-decoration-past-its-surface)).
 
 - **Pickers on a phone:** a `DatePicker` opens its calendar in a sheet from the bottom edge in a compact window, and in
   its anchored panel from a medium window up, with nothing to write ([Components](Components)).
 - **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
   start its weeks on Monday without changing its culture.
+- **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
 
 
 ### Buttons, selection controls and progress take a style of their own
@@ -42,6 +45,12 @@ those arguments, as most do, compiles unchanged. One that passes them by positio
 first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
 ([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
 
+### On the native track, experimental: `PhotonRealizer.Realize` takes a stop cache
+
+`Realize` gains an `opacityStopCache` parameter, after `patternCache`: the cache a host keeps across frames so each mask's stops are uploaded once. A host that calls it directly passes one `OpacityStopCache` for its window's life. A call that passed the arguments after `patternCache` by position names them instead.
+
+Everything else the fade brought (#1938) only adds: `OpacityMask`, the two gradients, `OpacityStop`, `RadialExtent`, and the kind each mask and each pattern names (`GradientKind`, `PatternKind`), which is how one held in a page's state comes back as the kind it was.
+
 ### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
 
 ```csharp
@@ -51,6 +60,23 @@ DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monda
 Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
 (`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
 take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
+
+### A Server Action refuses an invalid argument before it runs
+
+An action whose arguments carry DataAnnotations now refuses an invalid call with `400` before it runs, and its body never sees the value. Drop the hand-written validation of the same rules. Where an action must accept an invalid model, a draft saved half filled, take a type without the attributes.
+
+### A failed validation throws `ServerValidationException`
+
+A page that caught the plain error of a failed action call now meets `ServerValidationException` (`eQuantic.UI.Primitives`) for a validation refusal: `Message` is the problem's title and `Errors` the messages, each with the path of its field. Any other failure throws as it did.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` keeps an error that names no field
+
+A server error whose path names no field now reaches `SubmitError`; it was dropped, and the form refused to submit without saying why. `FormController.ApplyServerErrors` puts it there, after the `formError` when one is passed, joined by a space, and so does `SubmitAsync` with a Server Action's refusal. A page that called `ApplyServerErrors` with errors for fields it does not draw now shows them as the form's error: drop those errors, or draw their fields.
 
 ### What answers differently
 

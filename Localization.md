@@ -122,7 +122,13 @@ The pieces, mirroring the theme bridge shape for shape:
   in, measured from .NET's own, so th-TH writes and reads the Thai Buddhist years, fa-IR the Persian
   calendar's and ar-SA Um Al Qura's as .NET does (*Since 0.2.0-preview.69*). A month grid counts in that
   calendar too: `Calendar` and `DatePicker` show, title and page the culture calendar's month, and
-  `CultureCalendar` answers a day's year, month and day in it (*Since 0.2.0-preview.73*).
+  `CultureCalendar` answers a day's year, month and day in it (*Since 0.2.0-preview.73*). A day's column is
+  headed with the culture's SHORT day names, the server .NET's `ShortestDayNames` ("dom." in pt-PT, "Su" in en-US, "So."
+  in de-DE on macOS and Linux, single letters on Windows, whose .NET answers CLDR's narrow width), which the format
+  data carries too: the abbreviated ones are whole words in pt-PT and did not fit
+  (*Since 0.2.0-preview.75*). `Intl` has no short width, so a culture switched in the browser while its data
+  could not be fetched (no network, a server down) heads the columns with `Intl`'s abbreviated names until the
+  next request carries the data.
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
 
@@ -140,9 +146,16 @@ web writes every start and end as logical CSS, so padding, positions and alignme
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
 Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
-// A component that draws something with a direction of its own asks which way it reads:
-var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
 ```
+
+A glyph that sets `MatchTextDirection` (Flutter's `IconData.matchTextDirection`) is drawn mirrored where its element reads right to left on the web. `Icons.ChevronLeft` and `Icons.ChevronRight` set it, so a back link draws `ChevronLeft` and it turns, with no test of the direction in the component. Inside a left-to-right surface (code, a sheet, a table) it stays as drawn, and Photon draws it unmirrored. A glyph from an icon pack does not set it yet (#1875): an app marks its own with `MatchTextDirection: true`.
+
+Gestures and keys follow the direction the same way, with nothing to write on the web. A horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count "toward the end". The Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order. A horizontal `ScrollView`'s offset counts from the start. A component never picks a glyph or a sign from `context.TextDirection`: the web binds the direction where the element sits.
 
 `Directionality` sets the direction of a subtree, and `context.TextDirection` reads it: the nearest
 `Directionality`, or the culture's when there is none. The code editor, the code block, diagrams and spreadsheets

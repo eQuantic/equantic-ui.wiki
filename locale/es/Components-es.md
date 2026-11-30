@@ -211,6 +211,22 @@ la forma se ha adoptado desde entonces en los compuestos: los elementos de `Tabs
 que declaran `aria-selected` (una pestaña se escoge, no se marca) bajo la única parada de la tira, y
 las filas de Menu/Select son `menuitem`/`option` (ver más abajo).
 
+### Las opciones de un grupo de radio reciben un builder
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` dibuja lo que muestra una opción, por su índice, junto al anillo que el grupo conserva:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+El nombre de la opción en `options` sigue siendo su nombre accesible, así que un lector anuncia el plan
+mientras la pantalla lo muestra con su precio, y el grupo conserva su única parada de tabulación, sus flechas
+y sus filas. Un texto al que el builder no da color toma el de la opción, atenuado mientras el grupo está
+deshabilitado.
+
 ### Las superficies modales son dueñas del teclado, y lo devuelven
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -302,6 +318,11 @@ exactamente la cadena que lee quien ve. `SearchField` y la barra de buscar del e
 promueven su placeholder a nombre real: un placeholder desaparece bajo el texto, así que nunca
 sustituye a uno.
 
+En Photon el error también es el estado del campo (#1967): AppKit lo lee como `AXInvalid`, que es lo
+que WebKit informa para `aria-invalid`, y Android como la marca de contenido inválido del nodo.
+UIKit no tiene ese estado en su API pública, así que en iOS VoiceOver oye el mensaje que anuncia la
+región viva del texto, y no un estado.
+
 ### Un formulario que dibuja sus propias etiquetas
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
@@ -334,6 +355,30 @@ del navegador, y el logger de una app Photon en Development, reciben `A DatePick
 `DateTimePicker` lo dice por el momento, nunca más por sus mitades. Una página en producción no dice
 nada, y no paga nada por ello. *¿Cómo lo resuelve Flutter?* Un controller que la página posee; React
 dice lo mismo de un input que pasa de controlado a no controlado.
+
+### Un calendario empieza la semana donde la aplicación lo dice
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+Un calendario empieza sus semanas en el día que nombra la cultura, que es el del CLDR: domingo en pt-PT y en Estados Unidos,
+lunes en la mayor parte de Europa. Una aplicación cuyos lectores cuentan la semana de otra manera nombra el día con
+`firstDayOfWeek:` en `Calendar`, `DatePicker` o `DateTimePicker`, sin cambiar su cultura. Empieza las semanas de la
+cuadrícula, encabeza su primera columna y acota las teclas Home y End. Si se omite, es el día de la cultura, como antes.
+
+### En un teléfono, el calendario de un selector de fecha sube en una sheet
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+En una ventana más estrecha que 600 dp, la de un teléfono, un `DatePicker` abre su calendario en un `BottomSheet` que sube
+desde el borde inferior, donde llega el pulgar. Desde una ventana mediana hacia arriba se abre en el panel anclado bajo el
+campo, como antes. El SDK decide por la clase de tamaño de la ventana, en la web y en Photon, y la aplicación no escribe
+nada: el campo sigue siendo escribible a cualquier ancho, el scrim, Esc y un día elegido cierran la sheet, y el foco vuelve
+al botón del calendario. Un lector de pantalla oye la sheet como "Choose date": un `BottomSheet` recibe `label:`, su nombre
+accesible, que cualquier sheet de una aplicación propia también puede pasar.
 
 ### El estado de una casilla es un atributo, nunca su nombre
 
@@ -472,6 +517,12 @@ anunciados atenuados en vez de escondidos), con su disparador llevando
 solo pintura, se declara como `aria-activedescendant` en el disparador, así que un lector de pantalla
 que sigue al teclado oye cada paso. El foco mismo nunca sale del disparador, que es la disposición
 propia del patrón combobox.
+
+Un `Select` se nombra por su `label`, como un `TextInput`: dibujado encima del campo y entregado al combobox como su
+nombre, así que un lector oye la etiqueta, el rol y la opción que el campo muestra, en la web y en Photon por igual.
+La etiqueta dibujada queda fuera de la lectura, para que las palabras se oigan una vez, y `LabelHidden` la deja fuera
+del dibujo para un formulario que dispone sus propias etiquetas, mientras el campo conserva el nombre. Un combobox
+nunca se nombra por su contenido, así que un `Select` sin etiqueta no tiene nombre: dale una etiqueta a cada uno.
 
 Un `Select` agrupa sus opciones: `groups` recibe valores `OptionGroup(label, options)`, dibujados después de las
 `options` sin grupo y cada uno bajo su encabezado, que un lector anuncia como un `role="group"` nombrado por la
@@ -617,6 +668,38 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
     optionBuilder: i => Text(Names[i]))
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
+## Un estilo propio, y builders para la navegación
+
+*La familia de navegación recibe su registro de tema como `style`, y builders para lo que repite.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` y `PageIndicator` reciben cada
+uno el parámetro de constructor `style:`, reflejado por la fábrica `UI`. Es un `NavigationTheme`, puesto sobre el
+del tema con el `Merge` del registro: un miembro que la instancia define gana, y uno que deja nulo sigue siendo el
+del tema. Un solo registro da estilo a toda la familia. `Pagination` entrega el slot combinado a las celdas de
+página y a los puntos suspensivos que dibuja; sus pasos Anterior y Siguiente son `Button`s y conservan el
+registro del propio botón.
+
+- **Builders.** Lo que la familia repite lo dibuja un `Func<int, VisualNode>` sobre el índice de la parte: `Tabs`
+  recibe `tabBuilder` (el índice en `labels`), `BottomNavigation` y `NavigationRail` reciben
+  `destinationBuilder` (el índice en `items`, dibujado bajo la píldora que guarda el glifo, la insignia y la
+  selección) y `Breadcrumb` recibe `crumbBuilder` (el índice en `crumbs`). El componente conserva su chrome (el
+  indicador de la pestaña, la píldora del destino, los separadores y los enlaces) y entrega al contenido su
+  color y su tipo, de modo que un builder que responde `Text(labels[i])` dibuja como la pestaña. El texto de la
+  parte sigue siendo su nombre accesible, así que un elemento solo de icono se nombra con el `label` del icono.
+  `AppBar`, `Pagination` y `PageIndicator` no repiten nada tuyo y no reciben builder.
+- **Tres fábricas nuevas.** `Breadcrumb`, `Pagination` y `PageIndicator` solo se alcanzaban con `new`; cada uno
+  tiene ahora la fábrica `UI` que refleja su constructor. En un archivo que importa la superficie declarativa
+  ocultan el nombre de sus tipos, así que escribe sus estáticos por el espacio de nombres
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Cuenta") : Text(path[i].Label))
 ```
 
 ## ListView: la lista con reciclado

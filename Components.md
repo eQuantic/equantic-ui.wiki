@@ -201,6 +201,21 @@ across the composites: `Tabs` items are `role="tab"` stating `aria-selected` (a 
 not checked) under the strip's single stop, and Menu/Select rows are `menuitem`/`option`
 (see below).
 
+### A radio group's options take a builder
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` draws what an option shows, by its index, beside the ring the group keeps:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+The option's name in `options` stays its accessible name, so a reader announces the plan while the screen
+shows it with its price, and the group keeps its single Tab stop, its arrows and its rows. A text the builder
+gives no colour takes the option's, muted while the group is disabled.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -287,6 +302,11 @@ screen reader hears is exactly the string the sighted user reads. `SearchField` 
 editor's find bar promote their placeholder to a real name: a placeholder vanishes under text, so it
 never substitutes for one.
 
+On Photon the error-ness is the field's state too (#1967): AppKit reads it as `AXInvalid`, which is
+what WebKit reports for `aria-invalid`, and Android as the node's content-invalid flag. UIKit has no
+such state in its public API, so on iOS VoiceOver hears the message the caption's live region
+announces, and not a state.
+
 ### A form that draws its own labels
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
@@ -318,6 +338,30 @@ Development, get `A DatePicker reported 7/17/2026 through onChanged and was draw
 once for each mistake, and a `DateTimePicker` says it for the moment, never again for its halves. A
 production page says nothing, and pays nothing for it. *How does Flutter solve it?* A controller the
 page owns; React says the same of an input that turns from controlled to uncontrolled.
+
+### A calendar starts its week where the app says
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+A calendar starts its weeks on the day the culture names, which is CLDR's: Sunday in pt-PT and in the United States,
+Monday in most of Europe. An app whose readers count their week another way names the day with `firstDayOfWeek:` on
+`Calendar`, `DatePicker` or `DateTimePicker`, without changing its culture. It starts the grid's weeks, heads its first
+column and bounds the Home and End keys. Left out, it is the culture's day, as before.
+
+### On a phone, a date picker's calendar rises in a sheet
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+In a window narrower than 600 dp, a phone's, a `DatePicker` opens its calendar in a `BottomSheet` that rises from
+the bottom edge, where a thumb reaches it. From a medium window up it opens in the panel anchored under the field,
+as before. The SDK decides by the window's size class, on the web and on Photon, and the app writes nothing: the
+field stays typeable at every width, the scrim, Esc and a picked day close the sheet, and the focus goes back to the
+calendar button. A screen reader hears the sheet as "Choose date": a `BottomSheet` takes `label:`, its accessible
+name, which any sheet of an app's own can pass too.
 
 ### A check's state is an attribute, never its name
 
@@ -451,6 +495,12 @@ numbered `option` rows stating `aria-selected`. And in both, the keyboard highli
 move, which would otherwise be only paint, is stated as `aria-activedescendant` on the trigger, so a screen
 reader following the keyboard hears every step. Focus itself never leaves the trigger, which is
 the combobox pattern's own arrangement.
+
+A `Select` is named by its `label`, as a `TextInput` is: drawn above the field and handed to the combobox as its
+name, so a reader hears the label, the role and the choice the field shows, on the web and on Photon alike. The
+drawn label is left out of the reading, so the words are heard once, and `LabelHidden` leaves it out of the drawing
+for a form that lays its labels out itself, while the field keeps the name. A combobox is never named from its
+content, so a `Select` with no label has no name: give each one a label.
 
 A `Select` groups its options: `groups` takes `OptionGroup(label, options)` values, drawn after the ungrouped
 `options` and each under its heading, which a reader announces as a `role="group"` named by the label.
@@ -594,6 +644,37 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
     optionBuilder: i => Text(Names[i]))
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
+## A style of your own, and builders for the navigation
+
+*The navigation family takes its theme record as a `style`, and builders for what it repeats.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` and `PageIndicator` each take a
+`style:` constructor parameter, mirrored by the `UI` factory. It is a `NavigationTheme`, laid over the theme's
+with the record's `Merge`: a member the instance sets wins, and a member it leaves null stays the theme's. One
+record styles the whole family. `Pagination` hands the merged slot to the page cells and the ellipsis it draws;
+its Previous and Next steps are `Button`s and keep the button's own record.
+
+- **Builders.** What the family repeats is drawn by a `Func<int, VisualNode>` over the part's index: `Tabs` takes
+  `tabBuilder` (the index into `labels`), `BottomNavigation` and `NavigationRail` take `destinationBuilder` (the
+  index into `items`, drawn under the pill that keeps the glyph, the badge and the selection) and `Breadcrumb`
+  takes `crumbBuilder` (the index into `crumbs`). The component keeps its chrome (the tab's indicator, the
+  destination's pill, the separators and links) and hands the content its colour and its type, so a builder that
+  answers `Text(labels[i])` draws as the tab did. The part's text stays its accessible name, so an icon-only
+  crumb names itself with the icon's `label`. `AppBar`, `Pagination` and `PageIndicator` repeat nothing of
+  yours and take no builder.
+- **Three new factories.** `Breadcrumb`, `Pagination` and `PageIndicator` were reached only with `new`; each now
+  has the `UI` factory that mirrors its constructor. In a file that imports the declarative surface they shadow
+  their types' names, so write their statics through the namespace
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Account") : Text(path[i].Label))
 ```
 
 ## ListView: the recycling list

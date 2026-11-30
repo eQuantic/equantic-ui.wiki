@@ -134,7 +134,7 @@ Las piezas, reflejando la forma del puente de tema punto por punto:
   persa y ar-SA los del Um al-Qura como lo hace .NET (*Desde 0.2.0-preview.69*). La cuadrícula del mes también
   cuenta en ese calendario: `Calendar` y `DatePicker` muestran, titulan y paginan el mes del calendario de
   la cultura, y `CultureCalendar` responde el año, el mes y el día de una fecha en él
-  (*Desde 0.2.0-preview.73*).
+  (*Desde 0.2.0-preview.73*). La columna de un día se encabeza con los nombres CORTOS de día de la cultura, los `ShortestDayNames` del .NET del servidor ("dom." en pt-PT, "Su" en en-US, "So." en de-DE en macOS y Linux, letras sueltas en Windows, cuyo .NET responde el ancho estrecho de CLDR), que los datos de formato también llevan: los abreviados son palabras enteras en pt-PT y no cabían (*Desde 0.2.0-preview.75*). `Intl` no tiene ancho corto, así que una cultura cambiada en el navegador mientras sus datos no pudieron obtenerse (sin red, un servidor caído) encabeza las columnas con los nombres abreviados de `Intl` hasta que la siguiente petición traiga los datos.
 - **`string.Format` sobre un accesor se valida en el build.** EQ2100 rechaza argumentos que no son
   cadenas, especificadores de formato y desvíos de aridad contra el resx neutro, el subconjunto M0
   del D7 del plan.
@@ -154,9 +154,16 @@ alineación se reflejan con ese único atributo.
 // The page reads the way its culture does: nothing to write. A subtree that must read the other way:
 Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
 
-// A component that draws something with a direction of its own asks which way it reads:
-var back = context.TextDirection == TextDirection.RightToLeft ? Icons.ChevronRight : Icons.ChevronLeft;
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
 ```
+
+Un glifo que fija `MatchTextDirection` (el `IconData.matchTextDirection` de Flutter) se dibuja reflejado donde su elemento se lee de derecha a izquierda, en la web. `Icons.ChevronLeft` e `Icons.ChevronRight` lo fijan, así que un enlace de volver dibuja `ChevronLeft` y se da la vuelta, sin comprobar la dirección en el componente. Dentro de una superficie de izquierda a derecha (código, una hoja, una tabla) queda como se dibujó, y Photon lo dibuja sin reflejar. Un glifo de un paquete de iconos aún no lo fija (#1875): la app marca el suyo con `MatchTextDirection: true`.
+
+Los gestos y las teclas siguen la dirección del mismo modo, sin nada que escribir en la web. Un arrastre horizontal (un `Switch`, un `SwipeableRow`, un `Slider`, el borde de redimensionado de una columna) y una lista ordenable horizontal cuentan "hacia el final". Las flechas Izquierda y Derecha de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` y `TreeView` significan anterior y siguiente en el orden de lectura. El desplazamiento de un `ScrollView` horizontal cuenta desde el inicio. Un componente nunca elige un glifo ni un signo a partir de `context.TextDirection`: la web enlaza la dirección donde está el elemento.
 
 `Directionality` fija la dirección de un subárbol, y `context.TextDirection` la lee: el `Directionality` más
 cercano, o el de la cultura cuando no hay ninguno. El editor de código, el bloque de código, los diagramas y las

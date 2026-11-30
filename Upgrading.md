@@ -13,6 +13,140 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.75
+
+**What got simpler.**
+- **Buttons, selection controls and progress:** one button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+
+- **Pickers on a phone:** a `DatePicker` opens its calendar in a sheet from the bottom edge in a compact window, and in
+  its anchored panel from a medium window up, with nothing to write ([Components](Components)).
+- **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
+  start its weeks on Monday without changing its culture.
+
+
+### Buttons, selection controls and progress take a style of their own
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Eleven components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` and `Skeleton`. Each constructor gains it as an optional trailing parameter, and each factory
+takes it in the constructor's place, which is ahead of the tail four factories had for their initializer
+(`Switch`'s `label`, `Slider`'s `min`, `ProgressBar`'s `label`, `Checkbox`'s `disabled`). A call that names
+those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
+first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
+([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
+
+### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
+
+```csharp
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+```
+
+Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
+(`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
+take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
+
+### What answers differently
+
+- **A calendar's header reads the culture's short day names**, .NET's `ShortestDayNames`, where it read the
+  abbreviated ones: "Su Mo Tu" in en-US, "di lu ma" in fr-FR, "So. Mo. Di." in de-DE and "dom. seg. ter." in pt-PT,
+  whose abbreviated names were whole words cut to "domi…". A test that pinned a header's names pins the short ones.
+- **On a server that runs on Windows, the header reads single letters**: "S M T W T F S" in en-US, "D S T Q Q S S" in
+  pt-PT. The table is what the host's .NET answers for `ShortestDayNames`, CLDR's narrow width on Windows and its short
+  width on macOS and Linux, and no choice of the SDK; the browser reads the server's table, so a page shows what its
+  server's host answers. Carrying CLDR's short table in the SDK, the same on every host, is #2032.
+- **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
+  abbreviated names until the next request carries the data, since `Intl` has no short width
+  ([Localization](Localization)).
+
+## To 0.2.0-preview.74
+
+**What got simpler.**
+- **Texture:** a box paints a list of patterns behind its content, a grid, a vector tile or a raster tile, each repeated per axis, placed and clipped as the design says, and attached to the box or to the window. The brand's desk is `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, with no CSS ([Tile artwork behind a surface](Styling#tile-artwork-behind-a-surface)).
+- **Navigation:** `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` and `PageIndicator` take a `style:` of their own, and the tab bar, the bottom bar, the rail and the breadcrumb take a builder for what they repeat ([Components](Components)).
+- **Text direction:** on the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
+  - `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
+  - a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
+  - the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
+
+### `BoxStyle.Pattern` is `BoxStyle.Patterns`, a list
+
+```csharp
+new BoxStyle { Patterns = [new GridPattern(24, theme.Border)] }   // was Pattern = new GridPattern(24, theme.Border)
+```
+
+`BoxStyle.Pattern`, one `GridPattern?`, is gone. `Patterns` is an `IReadOnlyList<Pattern>?` painted in order, the
+last on top, above the background colour and below the glow and the gradient. A `GridPattern` is now one kind of
+`Pattern` beside `DrawingPattern` and `ImagePattern`, and carries the members they share (`Area`, `ClipTo`,
+`Attachment`). Code that read `style.Pattern` tests the list's items instead:
+
+```csharp
+if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* grid.Cell, grid.Color */ }
+// or, for one item:  pattern is GridPattern grid
+```
+
+### `TokenCss.GridPattern` and `GridPatternSize` are gone
+
+The web wrote a grid through these two helpers. Every pattern kind is now written by the realizer's own layer list, so neither has a caller. Code that built a grid's CSS with them sets `BoxStyle.Patterns` instead.
+
+### On the native track, experimental: `PhotonRealizer.Realize` takes a tile cache
+
+`Realize` gains a `patternCache` parameter, the cache a host keeps across frames so each tile is composited once. A host that calls it directly passes one `PatternTileCache` for its window's life.
+
+### `IconGlyph` gains `MatchTextDirection`
+
+`IconGlyph`'s positional constructor and its `Deconstruct` gain a trailing `MatchTextDirection`. It follows `EvenOdd`, which 0.2.0-preview.73 added. A call with six arguments still compiles. A deconstruction into six variables does not, and takes a seventh:
+
+```csharp
+var (name, path, style, box, width, evenOdd, _) = glyph;
+```
+
+### `NavigableKeys.Move` takes the direction
+
+`NavigableKeys.Move(key, shift)` is gone. Only an app that maps keys itself calls it. Pass the direction the element reads:
+
+```csharp
+var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
+```
+
+### `AdjustableKeys.Step` takes the direction
+
+`AdjustableKeys.Step(key, role)`, which 0.2.0-preview.73 added, is gone. Only an app that maps keys itself calls it. Pass the direction the element reads:
+
+```csharp
+var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
+```
+
+### `Breadcrumb`, `Pagination` and `PageIndicator` have factories
+
+```csharp
+var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // was Pagination.Pages(pageCount, current)
+```
+
+The three now have a factory in `UI`, as every other component does, so where the declarative surface is imported the factory's name stands for the type's. A static of the type is then reached through its namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` and `PageIndicator.MaxDots`. The compiler says so (CS0119) wherever one is read by its simple name. `new Pagination(…)` and the factory both still compile, and the widened constructors only append their new parameters, so no call that passed arguments by position moves.
+
+### `Select` takes its `label`, and `SemanticNode` carries `Invalid`
+
+`Select`'s constructor and its factory gain a trailing `label`, the name a screen reader gives the field (#1936). `SemanticNode` gains a trailing `Invalid`, which a field whose value fails its validation sets (#2004). A call that passes its arguments by position does not move. A deconstruction of a `SemanticNode` into variables takes one more, `invalid`, after `treePlace`.
+
+### On the native track, experimental: one window entry point, and a gradient states how it mixes
+
+- `RhiRenderer.Encode(displayList, commands)` is gone. A custom backend calls `RhiRenderer.Render(displayList, frame)` with an `IRhiFrameTarget`, which both windows and the offscreen path now go through, layers included (#1965). `RhiRenderer.Blur` is no longer public.
+- `Paint.Linear` and `Paint.Radial` take a `GradientInterpolation`: `Premultiplied`, as the browser mixes a gradient's stops, or `Straight` (#1996).
+
+### What answers differently
+
+- **A grid on Photon is placed in the padding area and clipped to the box's rounded corners**, as the web already
+  did. It ignored the border and the corners.
+- **A back link that picked `Icons.ChevronRight` from `context.TextDirection` is flipped twice.** The Localization page used to teach that choice. Draw `Icons.ChevronLeft` and let it turn.
+- **A horizontal `ScrollView`'s `Offset`, `ScrollRequest` and `OnScrolled` count from the start** under right to left on the web, where they counted from the left. Nothing changes for left to right.
+
 ## To 0.2.0-preview.73
 
 **What got simpler.**

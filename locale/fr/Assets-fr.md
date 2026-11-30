@@ -216,8 +216,9 @@ L'icône est un composant comme un autre, dans le même vocabulaire, donc elle n
 marque que l'application dessine déjà. Elle vit dans `Assets/AppIcon.cs` et s'écrit comme n'importe
 quel autre fichier de l'application : les usings avec lesquels l'application compile lui parviennent,
 et dans une application web le catalogue des SVG de l'application aussi, donc une marque qui existe
-comme artwork est dessinée à partir de lui plutôt que redessinée en formes (le SDK des appareils n'écrit
-pas encore de catalogue de vecteurs, donc l'icône d'une application native dessine des formes) :
+comme artwork est dessinée à partir de lui plutôt que redessinée en formes (le SDK des appareils écrit
+le catalogue pour les écrans de l'application et ne le passe pas encore à l'icône, donc l'icône d'une
+application native dessine des formes) :
 
 ```csharp
 using eQuantic.UI.Primitives;

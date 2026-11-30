@@ -216,7 +216,8 @@ The icon is a component like anything else, in the same vocabulary, so it cannot
 the app already draws with. It lives in `Assets/AppIcon.cs`, and it is written like any other file of
 the app: the usings the app compiles with reach it, and in a web app so does the catalog of the app's
 own SVGs, so a brand that exists as artwork is drawn from it rather than redrawn as shapes (the device
-SDK writes no vector catalog yet, so a native app's icon draws shapes):
+SDK writes the catalog for the app's screens and does not hand it to the icon yet, so a native app's
+icon draws shapes):
 
 ```csharp
 using eQuantic.UI.Primitives;

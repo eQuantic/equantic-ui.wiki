@@ -216,8 +216,9 @@ El icono es un componente como cualquier otro, en el mismo vocabulario, así que
 marca que la aplicación ya dibuja. Vive en `Assets/AppIcon.cs` y se escribe como cualquier otro
 archivo de la aplicación: los usings con los que compila la aplicación le llegan, y en una aplicación
 web el catálogo de los SVG de la propia aplicación también, así que una marca que existe como arte se
-dibuja a partir de ella en lugar de redibujarse con formas (el SDK de dispositivos aún no escribe un
-catálogo de vectores, así que el icono de una aplicación nativa dibuja formas):
+dibuja a partir de ella en lugar de redibujarse con formas (el SDK de dispositivos escribe el catálogo
+para las pantallas de la aplicación y aún no se lo entrega al icono, así que el icono de una aplicación
+nativa dibuja formas):
 
 ```csharp
 using eQuantic.UI.Primitives;

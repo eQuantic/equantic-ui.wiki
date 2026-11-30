@@ -22,6 +22,7 @@ se valeu a pena atualizar.
 
 - **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
 - **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
+- **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
 
 
 ### Botões, controles de seleção e progresso recebem um estilo próprio
@@ -65,6 +66,23 @@ DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monda
 ```
 
 Cada construtor ganha o seu parâmetro no fim, `firstDayOfWeek` (`DayOfWeek?`) e, no `BottomSheet`, `label` (`string?`), então nenhuma chamada que passava argumentos por posição se move. As factories de `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek` antes de `labelHidden`: uma chamada que passava `labelHidden` por posição passa a nomeá-lo.
+
+### Um Server Action recusa um argumento inválido antes de rodar
+
+Uma action cujos argumentos carregam DataAnnotations agora recusa uma chamada inválida com `400` antes de rodar, e o corpo dela nunca vê o valor. Apague a validação escrita à mão das mesmas regras. Onde uma action precisa aceitar um modelo inválido, um rascunho salvo pela metade, receba um tipo sem os atributos.
+
+### Uma validação que falha lança `ServerValidationException`
+
+Uma página que capturava o erro simples de uma chamada de action que falhou agora encontra `ServerValidationException` (`eQuantic.UI.Primitives`) quando é uma recusa de validação: `Message` é o título do problema e `Errors` as mensagens, cada uma com o caminho do seu campo. Qualquer outra falha lança como antes.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` guarda um erro que não nomeia campo
+
+Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `SubmitError`; ele era descartado, e o formulário recusava o envio sem dizer por quê. O `FormController.ApplyServerErrors` o põe ali, depois do `formError` quando um é passado, unidos por um espaço, e o `SubmitAsync` faz o mesmo com a recusa de uma Server Action. Uma página que chamava `ApplyServerErrors` com erros de campos que ela não desenha agora os mostra como o erro do formulário: tire esses erros, ou desenhe os campos.
 
 ### O que responde diferente
 

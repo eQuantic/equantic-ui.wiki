@@ -393,6 +393,55 @@ public async Task<List<Todo>> LoadTodos()
 }
 ```
 
+#### Validação antes de a action rodar
+
+Antes de a action rodar, o endpoint valida cada argumento que desserializou com as DataAnnotations do .NET: os atributos do próprio parâmetro, cada atributo e `IValidatableObject` de um modelo e, recursivamente, cada propriedade que guarda um modelo e cada elemento de uma coleção. Um modelo é um tipo dos assemblies de onde uma action pode receber um (os assemblies escaneados e `UIOptions.AllowedDeserializationAssemblies`), e um ciclo no grafo encerra a caminhada.
+
+```csharp
+public sealed class Patient
+{
+    [Required] public string Name { get; set; } = "";
+    public Address Address { get; set; } = new();
+}
+
+public sealed class Address
+{
+    [Required, RegularExpression(@"^\d{5}$")] public string PostalCode { get; set; } = "";
+}
+
+[ServerAction]
+public Task Save(Patient patient, [Range(1, 100)] int page) => _patients.Save(patient);
+```
+
+Um erro leva como chave o seu caminho a partir do argumento, como o `Microsoft.Extensions.Validation` as escreve: `Name`, `Address.PostalCode`, `Items[0].Name`. Um argumento escalar, ou de coleção, leva o nome do parâmetro (`page`, `items[0].Name`), e um resultado de `IValidatableObject` que não nomeia membro leva o caminho do objeto, vazio na raiz.
+
+Uma recusa é `400` com `application/problem+json`, o `HttpValidationProblemDetails` do próprio .NET, e a action não roda. Uma chamada válida é respondida como antes:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Name": ["The Name field is required."],
+    "Address.PostalCode": ["The field PostalCode must match the regular expression '^\\d{5}$'."],
+    "page": ["The field page must be between 1 and 100."]
+  }
+}
+```
+
+- **Cultura.** Uma mensagem é escrita na cultura da requisição, que é a da página: o runtime a nomeia a cada chamada. O .NET traz as próprias mensagens das DataAnnotations só em inglês. O `ErrorMessageResourceType` e o `ErrorMessageResourceName` de um atributo, o resx do app, resolvem na cultura da página.
+- **No navegador** a chamada lança `ServerValidationException` (namespace `eQuantic.UI.Primitives`): `Message` é o título do problema e `Errors` um `IReadOnlyList<FieldError>`, uma entrada por mensagem. Um `catch` em C# em volta da chamada a recebe, e qualquer outra falha lança como antes. Um formulário mostra a recusa nos seus campos sozinho: veja [Forms](Forms-pt-BR).
+- **Não há como desligar.** Uma action que precisa aceitar um modelo inválido, um rascunho salvo pela metade, recebe um tipo sem os atributos.
+
+```csharp
+try { await Save(patient, page); }
+catch (ServerValidationException refusal)
+{
+    foreach (var error in refusal.Errors) Console.WriteLine($"{error.Field}: {error.Message}");
+}
+```
+
 ### MapUI
 
 Mapeia o roteamento SPA: toda rota `[Page]` ganha um endpoint, e um fallback serve o shell HTML para

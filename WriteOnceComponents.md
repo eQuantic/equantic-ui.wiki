@@ -20,7 +20,7 @@ The core promise of eQuantic.UI's multi-target story: **components are authored 
 
 ## The abstract vocabulary
 
-Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `Layer`), `AdaptiveNode` (window size classes, zero listeners), `LayoutBuilder` (a child built against its own box), `ScrollView` (+`Pinned`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
+Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `Layer`), `AdaptiveNode` (window size classes, zero listeners), `LayoutBuilder` (a child built against its own box), `CustomMultiChildLayout`/`CustomSingleChildLayout` (your own layout, written in C#), `ScrollView` (+`Pinned`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
 Content: `Text` (type roles), `TextEntry`, `Icon` (curated + any pack glyph), `Image`, `Spinner`, [`Markdown`](Markdown) (a document rendered as the design system), [`Mermaid`](Mermaid) (diagrams drawn by it).
 Interaction & motion: `Pressable` (≥48dp hit contract under a finger, 24dp under a pointer), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion).
 Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` light/dark pairs, `StyleDiff`, `Transform2D`) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).
@@ -103,6 +103,59 @@ ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
 ```
 
 Use `LayoutBuilder` when the child must CHANGE with the room it is given. Use `ConstrainedBox` when the room is already known and only has to be bounded. Use `AdaptiveNode` when the choice must be on the page the server sends.
+
+### Laying out children with your own layout: `CustomMultiChildLayout` and `CustomSingleChildLayout`
+
+A layout the other nodes do not have, a masonry grid, a radial menu, a timeline whose cards avoid each other, is a `CustomMultiChildLayout`. Each child is a `LayoutId(id, child)`, and the layout is a `MultiChildLayoutDelegate` you write in C#, with Flutter's steps and names:
+
+```csharp
+sealed class Radial(float radius) : MultiChildLayoutDelegate
+{
+    public override void PerformLayout(Size size)
+    {
+        var count = 0;
+        while (HasChild(count)) count++;
+        var centre = new Point(size.Width / 2, size.Height / 2);
+        for (var i = 0; i < count; i++)
+        {
+            var child = LayoutChild(i, BoxConstraints.Loose(size));
+            var angle = 2 * MathF.PI * i / count - MathF.PI / 2;
+            PositionChild(i, new Point(centre.X + radius * MathF.Cos(angle) - child.Width / 2,
+                centre.Y + radius * MathF.Sin(angle) - child.Height / 2));
+        }
+    }
+}
+
+Box(new BoxStyle { Width = 240, Height = 240 }, CustomMultiChildLayout(new Radial(88),
+    children: [.. actions.Select((action, i) => LayoutId(i, ActionButton(action)))]))
+```
+
+- `GetSize(constraints)` is the node's size before any child is laid out, the room's biggest by default. `PerformLayout(size)` lays the children out in it.
+- `LayoutChild(id, constraints)` measures a child as the content of a box with those bounds, and answers its size: a hugging child is its own size inside them, and a tight constraint is its exact size. `PositionChild(id, offset)` places it, from the node's top left corner.
+- Each child is laid out exactly once. A child laid out twice, an id no child carries, two children with one id and a child left out are refused, each with a message naming the child's id, the same on the web and on Photon, and a child that is no `LayoutId` is refused when it is added. `HasChild(id)` lets a delegate handle a child that is not always there.
+- `Layout(constraints)` runs the two steps and answers the size. Override it instead when the size follows the children, which Flutter's delegate cannot do: a masonry grid lays its tiles out, then answers the height of its tallest column.
+
+```csharp
+public override Size Layout(BoxConstraints constraints)
+{
+    var width = (constraints.MaxWidth - gap * (columns - 1)) / columns;
+    var heights = new float[columns];
+    for (var i = 0; HasChild(i); i++)
+    {
+        var into = Shortest(heights);
+        var child = LayoutChild(i, new BoxConstraints(width, width, 0, float.PositiveInfinity));
+        PositionChild(i, new Point(into * (width + gap), heights[into]));
+        heights[into] += child.Height + gap;
+    }
+    return new Size(constraints.MaxWidth, MathF.Max(0, heights.Max() - gap));
+}
+```
+
+The node takes its room as a `LayoutBuilder` does. The delegate is told the size the parent decides on each axis it decides, and an unbounded maximum where the size is left to what the node holds. The node is the room's size on an axis the parent decides, and the size your delegate answered on an axis sized by content, which must then be finite. Put a radial menu in a box of its size. A masonry grid in a column takes the column's width and its own height.
+
+`CustomSingleChildLayout(delegate, child)` is the one-child shape, with a `SingleChildLayoutDelegate`: `GetSize`, `GetConstraintsForChild` and `GetPositionForChild(size, childSize)`, with Flutter's defaults (the room's biggest, the room, the origin).
+
+On Photon the delegate runs in the layout pass, as Flutter's does. In the browser your delegate runs as transpiled C#, right after the browser's own layout. The server writes the children, so their content and their server data are in the page, with the box hidden until the browser places them. The browser lays them out again whenever the room or a child's size changes. A screen reader reaches the children in their order in `children`, wherever the delegate places them. Email refuses both nodes.
 
 ## How the same class reaches both targets
 

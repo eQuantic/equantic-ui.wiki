@@ -44,11 +44,21 @@ those arguments, as most do, compiles unchanged. One that passes them by positio
 first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
 ([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
 
-### On the native track, experimental: `PhotonRealizer.Realize` takes a stop cache
+### `SemanticNode` carries `Description`
+
+`SemanticNode` gains a trailing `Description`, the words of the part that describes a dialog, a group or a field, which also carries a text entry's own description (#1916). A call that passes its arguments by position does not move. A deconstruction of a `SemanticNode` into variables takes one more, `description`, after `invalid`.
+
+### On the native track, experimental: `PhotonRealizer.Realize` takes a stop cache and the frame to recycle
 
 `Realize` gains an `opacityStopCache` parameter, after `patternCache`: the cache a host keeps across frames so each mask's stops are uploaded once. A host that calls it directly passes one `OpacityStopCache` for its window's life. A call that passed the arguments after `patternCache` by position names them instead.
 
+It also gains `discarded`, after `sizedLike`: the frame before last, which a host that recycles its frames hands back so the next frame fills that frame's region lists instead of allocating new ones (#2008). A host that keeps its frames passes nothing. A call that passed the arguments after `sizedLike` by position names them instead.
+
 Everything else the fade brought (#1938) only adds: `OpacityMask`, the two gradients, `OpacityStop`, `RadialExtent`, and the kind each mask and each pattern names (`GradientKind`, `PatternKind`), which is how one held in a page's state comes back as the kind it was.
+
+### For whoever hosts the compiler
+
+`HydrationSpec.Of` and `HydrationSpec.Members` take an optional last `wrote` callback, told each type whose twin the spec names (#830). The compiler is a tool, and its surface is never promised.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
 
@@ -72,6 +82,9 @@ take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by 
 - **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
   abbreviated names until the next request carries the data, since `Intl` has no short width
   ([Localization](Localization)).
+- **An app's own `ColorToken` with a More pair steps up on the web** under the system's higher contrast, as it did
+  on Photon, whether or not the theme states a More palette of its own (#1951).
+- **An image in a dark Photon window draws its `DarkSource`**, as the web shows it, where it drew `Source` (#1945).
 
 ## To 0.2.0-preview.74
 

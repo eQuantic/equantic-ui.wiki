@@ -53,7 +53,7 @@ Thirteen components take their family's slot record as `style:` ([A component's 
 factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
 `enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
 and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
-and `UI.Menu` is new.
+and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
 

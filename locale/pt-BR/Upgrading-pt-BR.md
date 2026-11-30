@@ -51,7 +51,7 @@ Treze componentes recebem o registro do slot da sua família como `style:` ([O e
 recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
 final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
 `Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
-e `UI.Menu` é novo.
+e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
 

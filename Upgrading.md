@@ -52,6 +52,25 @@ Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, 
 (`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
 take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
 
+### `AppBar` and `NavItem` take nodes
+
+`AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](Components#navigation-takes-your-own-content)).
+
+```csharp
+AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // was new AppBar("Inbox") { Actions = [search, filter, sort] }
+new NavItem(Icon(Icons.Mail), "Inbox")                          // was new NavItem(Icons.Mail, "Inbox")
+MergeSemantics(row, headingLevel: 1)                            // one heading, level 1 to 6
+NavigationRail(items, page, Go, leading: logo)                  // was new NavigationRail(items, page, Go) { Leading = logo }
+```
+
+- **`AppBar` takes nodes.** Its constructor is `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, and `Leading` and `Actions` are no longer `init` properties, so `new AppBar("T") { Leading = l, Actions = [a] }` becomes `AppBar(Text("T"), leading: l, actions: [a])`. A string still converts, so `AppBar("Inbox")` compiles unchanged and `AppBar(Text("Inbox"))` is the same call written out.
+- **Actions are any nodes, with no cap.** `AppBar.Actions` is `IReadOnlyList<VisualNode>?`: code that read an action as an `IconButton` casts it, and code that relied on the `ArgumentException` for a fourth action checks its own count.
+- **`AppBar.Title` is a `VisualNode`.** Code that read `bar.Title` as a `string` keeps the string it passed.
+- **The title's heading is its box.** A text title is still an `h1`, now around the title's `span`; a title that holds a `Row` or another box is a `div` with `role="heading"` and `aria-level="1"`.
+- **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
+- **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
+- **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
+
 ### What answers differently
 
 - **A calendar's header reads the culture's short day names**, .NET's `ShortestDayNames`, where it read the

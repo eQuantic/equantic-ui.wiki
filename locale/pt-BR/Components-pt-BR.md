@@ -81,7 +81,7 @@ concreto. No componente em si o `[ServerAction]` vale igual, stateful ou statele
 janela: entregue uma lista de `NavItem` às duas dentro de um `AdaptiveNode` e o shell acompanha a
 janela, barra embaixo no telefone e rail na borda inicial no tablet, sem nenhum listener e sem um
 segundo estado. A barra aceita de 3 a 5 destinos, a rail de 3 a 7 (ela é mais alta do que a barra é
-larga); passando disso a resposta é um `Drawer` nas duas.
+larga); passando disso a resposta é um `Drawer` nas duas. O título, o slot `leading` e as ações da barra, e o ícone de um destino, são nós, não strings nem glifos do catálogo ([A navegação recebe o seu próprio conteúdo](#a-navegação-recebe-o-seu-próprio-conteúdo)).
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
@@ -445,6 +445,12 @@ controle lá dentro continua recebendo o toque e o Tab sem que nenhum leitor pos
 a parada mesclada se nomeia pelas partes que esconde com `aria-labelledby`, então o próprio navegador calcula o
 nome, e ele muda quando o texto muda.
 
+Um merge também pode ser um título. `MergeSemantics(child, headingLevel: 2)` faz da única parada um título desse nível
+(de 1 a 6; qualquer outro valor lança), nomeado pelo que o filho contém, então um título que é uma linha com um glifo
+e uma palavra, ou um logo com rótulo, é UM só título. A web escreve um `h2` quando o filho vira apenas conteúdo de
+fraseado (texto, seus trechos, um glifo ou imagem em linha) e uma `div` com `role="heading"` e `aria-level` quando ele
+contém uma caixa; o Photon escreve um texto estático com esse nível de título.
+
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
@@ -685,6 +691,35 @@ Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(se
 NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
     destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Conta") : Text(path[i].Label))
+```
+
+## A navegação recebe o seu próprio conteúdo
+
+*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class AppBar" src="src/eQuantic.UI.Components" -->
+
+O título, o slot `leading` e as ações de um `AppBar` são nós, como o `AppBar(leading:, title:, actions:)` do Flutter
+os recebe: um texto, uma linha com um glifo e uma palavra, um logo, um avatar ou um botão. Uma string é um nó, então
+`AppBar("Inbox")` continua compilando, e `AppBar(Text("Inbox"))` diz o mesmo. A barra mantém o seu chrome e entrega ao
+título a cor, o tipo e a linha única, e a tudo o que desenha a sua tinta e o tamanho do ícone, então um nó que você
+passa se desenha como a string se desenhava. As ações são quaisquer nós e a barra não limita nada: a orientação do
+Material de três, depois um menu de transbordo, fica no comentário de documentação como orientação, e o construtor
+não lança mais na quarta.
+
+O título continua sendo o título de nível 1 da tela, seja o que for que contenha: a barra o envolve em
+`MergeSemantics(title, headingLevel: 1)`, então quem lê ouve um título nomeado pelo que o título diz, e nenhum texto
+dele é um título por conta própria. Um `NavItem` é `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`:
+seus ícones são nós, então o glifo de um pacote, um avatar ou uma imagem cabe num destino. `BottomNavigation` e
+`NavigationRail` desenham o nó dentro da pílula e entregam a ele a cor e o tamanho de ícone que davam ao glifo. Nada
+converte um valor de `Icons` em nó: escreva `Icon(Icons.Mail)`. `NavigationRail` recebe `leading` no construtor,
+depois de `destinationBuilder`.
+
+```csharp
+AppBar(Text("Inbox"), actions: [
+    IconButton(Icon(Icons.Search), "Search", onPressed: Search),
+    Avatar("JD", name: "Jane Doe")])
+AppBar(Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]))   // one level-1 heading, named "Inbox"
+new NavItem(Icon(Icons.Heart), "Saved", SelectedIcon: Icon(Icons.HeartFilled))
+NavigationRail(items, page, Go, leading: Avatar("JD"))
 ```
 
 ## ListView: a lista com reciclagem

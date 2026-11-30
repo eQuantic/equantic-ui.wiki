@@ -20,6 +20,12 @@ whether the upgrade was worth taking.
 - **Fade:** any subtree fades along a gradient of opacities, linear or radial, with any number of stops resolved as CSS resolves them, on the web and on Photon alike: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, with no CSS ([Fading a subtree](Styling#fading-a-subtree)).
 - **A decoration past its surface:** a `Positioned` at negative offsets, as a `Stack`'s first child, paints behind the content and past the stack's edges, and `Clip` on the surface cuts it at its rounded corners ([A decoration past its surface](Styling#a-decoration-past-its-surface)).
 
+- **Pickers on a phone:** a `DatePicker` opens its calendar in a sheet from the bottom edge in a compact window, and in
+  its anchored panel from a medium window up, with nothing to write ([Components](Components)).
+- **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
+  start its weeks on Monday without changing its culture.
+
+
 ### Buttons, selection controls and progress take a style of their own
 
 ```csharp
@@ -43,6 +49,29 @@ first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
 `Realize` gains an `opacityStopCache` parameter, after `patternCache`: the cache a host keeps across frames so each mask's stops are uploaded once. A host that calls it directly passes one `OpacityStopCache` for its window's life. A call that passed the arguments after `patternCache` by position names them instead.
 
 Everything else the fade brought (#1938) only adds: `OpacityMask`, the two gradients, `OpacityStop`, `RadialExtent`, and the kind each mask and each pattern names (`GradientKind`, `PatternKind`), which is how one held in a page's state comes back as the kind it was.
+
+### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
+
+```csharp
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+```
+
+Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
+(`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
+take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
+
+### What answers differently
+
+- **A calendar's header reads the culture's short day names**, .NET's `ShortestDayNames`, where it read the
+  abbreviated ones: "Su Mo Tu" in en-US, "di lu ma" in fr-FR, "So. Mo. Di." in de-DE and "dom. seg. ter." in pt-PT,
+  whose abbreviated names were whole words cut to "domi…". A test that pinned a header's names pins the short ones.
+- **On a server that runs on Windows, the header reads single letters**: "S M T W T F S" in en-US, "D S T Q Q S S" in
+  pt-PT. The table is what the host's .NET answers for `ShortestDayNames`, CLDR's narrow width on Windows and its short
+  width on macOS and Linux, and no choice of the SDK; the browser reads the server's table, so a page shows what its
+  server's host answers. Carrying CLDR's short table in the SDK, the same on every host, is #2032.
+- **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
+  abbreviated names until the next request carries the data, since `Intl` has no short width
+  ([Localization](Localization)).
 
 ## To 0.2.0-preview.74
 

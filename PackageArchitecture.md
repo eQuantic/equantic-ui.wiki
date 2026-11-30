@@ -209,8 +209,9 @@ target `CollectBuildOutput` collects. Nothing links against them and the package
 **Purpose**: The same SDK for devices (macOS, iOS, Android). See [Photon](Photon)
 
 It answers the two questions above the same way: the sibling packages resolve at the SDK's own
-version, and the tool it runs (`eqicon`, for the app icon, the bundle and the capability manifest)
-is either what the source tree just built or what the package shipped under `tools/net10.0/`.
+version, and the tool it runs (`eqicon`, for the app icon, the bundle, the capability manifest and
+the vector and font catalogs) is either what the source tree just built or what the package shipped
+under `tools/net10.0/`.
 
 ### eQuantic.UI.Lucide / Heroicons / ...
 

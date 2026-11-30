@@ -121,7 +121,7 @@ elegir un conjunto sobre otro: elige los iconos que se vean bien.
 Un icono es un trazado en un tinte. Un LOGO son varias formas, cada una en el color que eligió su
 diseñador, eso es `Drawing`, y es el nodo que apuntas a un archivo.
 
-Pon el archivo en la carpeta `Assets` de la app y se convierte en un miembro tipado:
+Pon el archivo en la carpeta `Assets` de la app y se convierte en un miembro tipado, tanto en la web como en un dispositivo:
 
 ```csharp
 // Assets/mark.svg  →  Vectors.Mark

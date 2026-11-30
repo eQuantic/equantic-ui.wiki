@@ -216,7 +216,8 @@ O ícone é um componente como qualquer outro, no mesmo vocabulário, então nã
 app já desenha. Ele vive em `Assets/AppIcon.cs` e é escrito como qualquer outro arquivo do app: os
 usings com que o app compila chegam a ele, e num app web o catálogo dos SVGs do próprio app também,
 então uma marca que existe como arte é desenhada a partir dela em vez de redesenhada com formas (o SDK
-de dispositivos ainda não escreve um catálogo de vetores, então o ícone de um app nativo desenha formas):
+de dispositivos escreve o catálogo para as telas do app e ainda não o entrega ao ícone, então o ícone de
+um app nativo desenha formas):
 
 ```csharp
 using eQuantic.UI.Primitives;

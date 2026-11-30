@@ -579,6 +579,103 @@ sob uma posiciona o padrão contra a própria área, como faz um `Attachment` `B
 > inteira e cortá-la em nove regiões são dois modelos diferentes, e o segundo pede um desenho próprio em cada
 > alvo. Ele chega com o nine-slice de `Image`, na mesma forma nos dois.
 
+## Esmaecendo uma subárvore
+
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` esmaece o que envolve ao longo de um gradiente de opacidades. O filho pode ser qualquer
+coisa: uma caixa, uma linha de texto, uma imagem, o conteúdo de um rolador. Ele é desenhado como UM grupo e multiplicado,
+em cada ponto, pela opacidade que o gradiente mantém ali, então filhos que se sobrepõem nunca se misturam duas vezes. É o
+`ShaderMask` do Flutter com `BlendMode.dstIn`, como um nó em volta de qualquer filho. Um feed some em direção à sua borda
+inferior:
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+Uma máscara radial esmaece um campo de ladrilhos a partir de um ponto. O centro é uma fração da caixa em cada eixo, a
+regra que `Pattern.Anchor` e `Image.FocalPoint` seguem:
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` recebe o ângulo em graus no sentido horário a partir de "para o topo": 0 vai de
+baixo para cima, 90 da esquerda para a direita, 180 de cima para baixo. Sua linha passa pelo centro da caixa e tem o
+comprimento que faz suas pontas tocarem os cantos, como o CSS e toda ferramenta de design a definem.
+`RadialOpacityGradient(center, extent, stops)` corre para fora ao longo de uma elipse, e o offset de uma parada é a fração
+do seu raio: 0 é o centro, 1 a borda.
+
+### As paradas
+
+`OpacityStop(offset, opacity)` é uma opacidade de 0 (nada aparece) a 1 (tudo aparece) em uma fração do raio do
+gradiente. Uma máscara recebe uma ou mais e as resolve como o CSS resolve paradas de cor:
+
+- uma parada é uma opacidade sólida;
+- uma parada cujo offset é menor que o de uma anterior sobe até ele, então os offsets nunca diminuem;
+- duas paradas no mesmo offset formam um degrau seco, e a opacidade da segunda vale dali em diante;
+- um offset fora de 0 a 1 fica onde foi escrito, e antes da primeira parada e depois da última vale a opacidade da parada
+  vizinha.
+
+Uma máscara sem nenhuma parada, com opacidade fora de 0 a 1 ou com um offset que não é um número finito é recusada ao ser
+construída.
+
+### As extensões
+
+A elipse de uma máscara radial tem o tamanho dado por um `RadialExtent`:
+
+| Extensão | Os raios da elipse |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Frações da largura e da altura da caixa. Cada uma é maior que 0. |
+| `RadialExtent.Dp(x, y)` | dp em cada eixo. Cada um é maior que 0. |
+| `RadialExtent.ClosestSide` | Alcança o lado mais próximo do centro em cada eixo. |
+| `RadialExtent.FarthestSide` | Alcança o lado mais distante do centro em cada eixo. |
+| `RadialExtent.ClosestCorner` | Alcança o canto mais próximo, nas proporções de `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Alcança o canto mais distante, nas proporções de `FarthestSide`. É o padrão, como no CSS. |
+
+Quando o centro está sobre um lado que `ClosestSide` alcança, um raio é 0 e vale a elipse degenerada do CSS: fora da linha
+do centro, a opacidade é a da última parada.
+
+### O que não muda
+
+Uma máscara é transparente ao layout: o pai a dimensiona, a limita e a encolhe como faria com o filho. Ela não muda
+nenhum teste de acerto, então um ponto que a máscara esconde ainda recebe o toque que recebia. O que o filho desenha fora
+dos limites da própria máscara é cortado.
+
+### Como cada alvo a desenha
+
+Na web o nó é um elemento envoltório com um `mask-image`, com as paradas escritas como o CSS escreve um gradiente, tanto
+a partir do servidor quanto do navegador. No Photon o filho é desenhado em uma camada composta uma vez, e as paradas são
+lidas com exatidão, texel a texel, então um degrau seco é tão seco quanto o navegador o desenha.
+
+> **Cerca.** A máscara esmaece por opacidade, nunca por cor: os outros modos de mistura do Flutter e um shader que não
+> seja um gradiente não são oferecidos. O renderizador de e-mail desenha o filho sem máscara, já que um cliente de e-mail
+> não tem máscara.
+
+## Uma decoração além da sua superfície
+
+Um `Positioned` com deslocamentos negativos, ou posicionado com frações que o levam além do stack, não participa do layout
+do `Stack` e pinta além das bordas dele. Colocado como o PRIMEIRO filho do stack, pinta atrás de todos os filhos seguintes
+e acima do fundo da caixa em que o stack está, na web e no Photon. Uma superfície com `Clip = true` o recorta no seu
+retângulo arredondado.
+
+É assim que um campo de ladrilhos passa do canto de um cartão e esmaece dentro dele: o campo é o primeiro filho do stack,
+o texto o segundo, e o cartão recorta o que passa da borda.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // atrás do texto, além do canto
+        text,
+    ]))
+```
+
+> **Diferença conhecida (#1954).** Sem `Clip`, a web pinta um excedente por cima dos vizinhos do stack e deixa que ele receba o
+> ponteiro deles, enquanto o Photon pinta na ordem da árvore, então os vizinhos ficam por cima. Recorte a superfície, ou
+> dê ao excedente um espaço próprio, até que a web siga o Photon.
+
 ## 2. A saída de emergência do HTML
 
 A camada web de baixo nível (`eQuantic.UI.Web`) espelha o DOM 1:1. Todo `HtmlElement` expõe os

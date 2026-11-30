@@ -212,6 +212,22 @@ außerhalb der Tab-Reihenfolge, per Zeiger weiterhin drückbar. Das Vokabular tr
 `Tabs` sind `role="tab"` und nennen `aria-selected` (ein Tab wird gewählt, nicht angehakt) unter dem
 einzelnen Stopp der Leiste, und die Reihen von Menu/Select sind `menuitem`/`option` (siehe unten).
 
+### Die Optionen einer Radiogruppe nehmen einen Builder
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` zeichnet, was eine Option zeigt, nach ihrem Index, neben dem Ring, den die Gruppe behält:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+Der Name der Option in `options` bleibt ihr zugänglicher Name, sodass ein Screenreader den Tarif ansagt,
+während der Bildschirm ihn mit seinem Preis zeigt, und die Gruppe behält ihren einzigen Tab-Stopp, ihre
+Pfeile und ihre Zeilen. Ein Text, dem der Builder keine Farbe gibt, nimmt die der Option, gedämpft, solange
+die Gruppe deaktiviert ist.
+
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -306,6 +322,11 @@ Screenreader hört, ist genau die Zeichenkette, die die sehende Person liest. `S
 Suchleiste des Code-Editors erheben ihren Platzhalter zu einem echten Namen: Ein Platzhalter
 verschwindet unter dem Text, er tritt also nie an die Stelle eines Namens.
 
+Auf Photon ist die Fehlerhaftigkeit auch der Zustand des Felds (#1967): AppKit liest sie als
+`AXInvalid`, was WebKit für `aria-invalid` meldet, und Android als das Inhalt-ungültig-Kennzeichen
+des Knotens. UIKit hat diesen Zustand in seiner öffentlichen API nicht, also hört VoiceOver auf iOS
+die Meldung, die die Live-Region der Textzeile ankündigt, und keinen Zustand.
+
 ### Ein Formular, das seine eigenen Beschriftungen zeichnet
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
@@ -338,6 +359,31 @@ reported 7/17/2026 through onChanged and was drawn again with no date…`, einma
 und ein `DateTimePicker` sagt es für den Zeitpunkt, nie wieder für seine Hälften. Eine
 Produktionsseite sagt nichts und zahlt nichts dafür. *Wie löst Flutter das?* Ein Controller, den die
 Seite besitzt; React sagt dasselbe von einem Input, das von kontrolliert zu unkontrolliert wechselt.
+
+### Ein Kalender beginnt die Woche dort, wo die Anwendung es sagt
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+Ein Kalender beginnt seine Wochen an dem Tag, den die Kultur nennt, und das ist der des CLDR: Sonntag in pt-PT und in den
+Vereinigten Staaten, Montag in den meisten Ländern Europas. Eine Anwendung, deren Leser die Woche anders zählen, nennt den
+Tag mit `firstDayOfWeek:` an `Calendar`, `DatePicker` oder `DateTimePicker`, ohne ihre Kultur zu ändern. Er beginnt die
+Wochen des Gitters, überschreibt seine erste Spalte und begrenzt die Tasten Pos1 und Ende. Wird er weggelassen, gilt der Tag
+der Kultur, wie zuvor.
+
+### Auf einem Telefon steigt der Kalender einer Datumsauswahl in einem Sheet auf
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+In einem Fenster, das schmaler als 600 dp ist, dem eines Telefons, öffnet ein `DatePicker` seinen Kalender in einem
+`BottomSheet`, das vom unteren Rand aufsteigt, wo der Daumen es erreicht. Ab einem mittleren Fenster öffnet er sich im
+Panel unter dem Feld, wie zuvor. Das SDK entscheidet nach der Größenklasse des Fensters, im Web und auf Photon, und die
+Anwendung schreibt nichts: Das Feld bleibt bei jeder Breite tippbar, der Scrim, Esc und ein gewählter Tag schließen das
+Sheet, und der Fokus kehrt zur Kalender-Schaltfläche zurück. Ein Screenreader liest das Sheet als „Choose date“: Ein
+`BottomSheet` nimmt `label:` entgegen, seinen zugänglichen Namen, den auch jedes Sheet einer eigenen Anwendung übergeben kann.
 
 ### Der Zustand einer Checkbox ist ein Attribut, nie ihr Name
 
@@ -634,6 +680,38 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
     optionBuilder: i => Text(Names[i]))
 SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
+## Ein eigener Stil, und Builder für die Navigation
+
+*Die Navigationsfamilie nimmt ihren Theme-Record als `style` und Builder für das, was sie wiederholt.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` und `PageIndicator` nehmen
+jeweils den Konstruktorparameter `style:`, den die `UI`-Factory spiegelt. Er ist ein `NavigationTheme`, mit dem
+`Merge` des Records über das des Themes gelegt: Ein Member, das die Instanz setzt, gewinnt, und eines, das sie
+null lässt, bleibt das des Themes. Ein einziger Record gestaltet die ganze Familie. `Pagination` reicht den
+zusammengeführten Slot an die Seitenzellen und die Auslassungspunkte weiter, die es zeichnet; seine Schritte
+Zurück und Weiter sind `Button`s und behalten den Record des Buttons selbst.
+
+- **Builder.** Was die Familie wiederholt, zeichnet ein `Func<int, VisualNode>` über den Index des Teils: `Tabs`
+  nimmt `tabBuilder` (der Index in `labels`), `BottomNavigation` und `NavigationRail` nehmen
+  `destinationBuilder` (der Index in `items`, gezeichnet unter der Pille, die Glyphe, Badge und Auswahl hält)
+  und `Breadcrumb` nimmt `crumbBuilder` (der Index in `crumbs`). Die Komponente behält ihr Chrome (den Indikator
+  des Tabs, die Pille des Ziels, die Trenner und Links) und reicht dem Inhalt ihre Farbe und ihre Schrift, sodass
+  ein Builder, der `Text(labels[i])` zurückgibt, wie der Tab zeichnet. Der Text des Teils bleibt sein
+  zugänglicher Name, ein reines Icon-Element benennt sich also mit dem `label` des Icons. `AppBar`,
+  `Pagination` und `PageIndicator` wiederholen nichts von Ihnen und nehmen keinen Builder.
+- **Drei neue Factories.** `Breadcrumb`, `Pagination` und `PageIndicator` waren nur mit `new` erreichbar; jedes
+  hat nun die `UI`-Factory, die seinen Konstruktor spiegelt. In einer Datei, die die deklarative Oberfläche
+  importiert, verdecken sie den Namen ihrer Typen: Schreiben Sie ihre Statics über den Namensraum
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Konto") : Text(path[i].Label))
 ```
 
 ## ListView: die recycelnde Liste

@@ -13,15 +13,74 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.75
+
+**O que ficou mais simples.**
+- **Botões, controles de seleção e progresso:** um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
+
+- **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
+- **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
+- **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
+
+
+### Botões, controles de seleção e progresso recebem um estilo próprio
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Onze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` e `Skeleton`. Cada construtor o ganha como parâmetro opcional no fim, e cada factory o recebe
+no lugar do construtor, que fica antes da cauda que quatro factories tinham para o inicializador (o `label` do
+`Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
+esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
+no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
+([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+
+### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
+
+```csharp
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+```
+
+Cada construtor ganha o seu parâmetro no fim, `firstDayOfWeek` (`DayOfWeek?`) e, no `BottomSheet`, `label` (`string?`), então nenhuma chamada que passava argumentos por posição se move. As factories de `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek` antes de `labelHidden`: uma chamada que passava `labelHidden` por posição passa a nomeá-lo.
+
+### Um Server Action recusa um argumento inválido antes de rodar
+
+Uma action cujos argumentos carregam DataAnnotations agora recusa uma chamada inválida com `400` antes de rodar, e o corpo dela nunca vê o valor. Apague a validação escrita à mão das mesmas regras. Onde uma action precisa aceitar um modelo inválido, um rascunho salvo pela metade, receba um tipo sem os atributos.
+
+### Uma validação que falha lança `ServerValidationException`
+
+Uma página que capturava o erro simples de uma chamada de action que falhou agora encontra `ServerValidationException` (`eQuantic.UI.Primitives`) quando é uma recusa de validação: `Message` é o título do problema e `Errors` as mensagens, cada uma com o caminho do seu campo. Qualquer outra falha lança como antes.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` guarda um erro que não nomeia campo
+
+Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `SubmitError`; ele era descartado, e o formulário recusava o envio sem dizer por quê. O `FormController.ApplyServerErrors` o põe ali, depois do `formError` quando um é passado, unidos por um espaço, e o `SubmitAsync` faz o mesmo com a recusa de uma Server Action. Uma página que chamava `ApplyServerErrors` com erros de campos que ela não desenha agora os mostra como o erro do formulário: tire esses erros, ou desenhe os campos.
+
+### O que responde diferente
+
+- **O cabeçalho de um calendário lê os nomes curtos de dia da cultura**, os `ShortestDayNames` do .NET, onde lia os abreviados: "Su Mo Tu" em en-US, "di lu ma" em fr-FR, "So. Mo. Di." em de-DE e "dom. seg. ter." em pt-PT, cujos nomes abreviados eram palavras inteiras cortadas em "domi…". Um teste que fixava os nomes de um cabeçalho passa a fixar os curtos.
+- **Num servidor que roda no Windows, o cabeçalho lê letras simples**: "S M T W T F S" em en-US, "D S T Q Q S S" em pt-PT. A tabela é o que o .NET do host responde para `ShortestDayNames`, a largura estreita do CLDR no Windows e a curta no macOS e no Linux, e não uma escolha do SDK. O navegador lê a tabela do servidor, então uma página mostra o que o host do seu servidor responde. Carregar a tabela curta do CLDR no SDK, igual em todo host, é a #2032.
+- **Uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados** encabeça um calendário com os nomes abreviados do `Intl` até a próxima requisição trazer os dados, já que o `Intl` não tem largura curta ([Localization](Localization-pt-BR)).
+
 ## Para 0.2.0-preview.74
 
 **O que ficou mais simples.**
 - **Textura:** uma caixa pinta uma lista de padrões atrás do conteúdo, uma grade, um ladrilho vetorial ou um ladrilho raster, cada um repetido por eixo, posicionado e recortado como o design pede, e preso à caixa ou à janela. A mesa da marca é `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, sem CSS ([Arte em ladrilhos atrás de uma superfície](Styling-pt-BR#arte-em-ladrilhos-atrás-de-uma-superfície)).
+- **Navegação:** `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` e `PageIndicator` recebem um `style:` próprio, e a barra de abas, a barra inferior, o trilho e o breadcrumb recebem um builder para o que repetem ([Components](Components-pt-BR)).
 - **Direção do texto:** na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
   - `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
   - um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
   - as setas Esquerda e Direita de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` e `TreeView` significam anterior e próximo na ordem de leitura.
-- **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
 
 ### `BoxStyle.Pattern` é `BoxStyle.Patterns`, uma lista
 
@@ -71,22 +130,22 @@ var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
 var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
 ```
 
-### Um Server Action recusa um argumento inválido antes de rodar
-
-Uma action cujos argumentos carregam DataAnnotations agora recusa uma chamada inválida com `400` antes de rodar, e o corpo dela nunca vê o valor. Apague a validação escrita à mão das mesmas regras. Onde uma action precisa aceitar um modelo inválido, um rascunho salvo pela metade, receba um tipo sem os atributos.
-
-### Uma validação que falha lança `ServerValidationException`
-
-Uma página que capturava o erro simples de uma chamada de action que falhou agora encontra `ServerValidationException` (`eQuantic.UI.Primitives`) quando é uma recusa de validação: `Message` é o título do problema e `Errors` as mensagens, cada uma com o caminho do seu campo. Qualquer outra falha lança como antes.
+### `Breadcrumb`, `Pagination` e `PageIndicator` têm factories
 
 ```csharp
-try { await Save(patient); }
-catch (ServerValidationException refusal) { /* refusal.Errors */ }
+var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // era Pagination.Pages(pageCount, current)
 ```
 
-### `ApplyServerErrors` guarda um erro que não nomeia campo
+Os três agora têm uma factory em `UI`, como todo outro componente, então onde a superfície declarativa é importada o nome da factory responde pelo do tipo. Um estático do tipo passa a ser alcançado pelo namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` e `PageIndicator.MaxDots`. O compilador avisa (CS0119) onde um deles é lido pelo nome simples. `new Pagination(…)` e a factory continuam compilando, e os construtores alargados só acrescentam os parâmetros novos no fim, então nenhuma chamada que passava argumentos por posição muda.
 
-Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `SubmitError`; ele era descartado, e o formulário recusava o envio sem dizer por quê. O `FormController.ApplyServerErrors` o põe ali, depois do `formError` quando um é passado, unidos por um espaço, e o `SubmitAsync` faz o mesmo com a recusa de uma Server Action. Uma página que chamava `ApplyServerErrors` com erros de campos que ela não desenha agora os mostra como o erro do formulário: tire esses erros, ou desenhe os campos.
+### `Select` recebe seu `label`, e `SemanticNode` carrega `Invalid`
+
+O construtor do `Select` e a sua factory ganham um `label` no fim, o nome que o leitor de tela dá ao campo (#1936). O `SemanticNode` ganha um `Invalid` no fim, que um campo cujo valor falha a validação liga (#2004). Uma chamada que passa os argumentos por posição não muda. Uma desconstrução de um `SemanticNode` em variáveis recebe mais uma, `invalid`, depois de `treePlace`.
+
+### Na trilha nativa, experimental: uma entrada única da janela, e um gradiente diz como mistura
+
+- `RhiRenderer.Encode(displayList, commands)` saiu. Um backend próprio chama `RhiRenderer.Render(displayList, frame)` com um `IRhiFrameTarget`, pelo qual passam agora as duas janelas e o caminho offscreen, camadas incluídas (#1965). `RhiRenderer.Blur` deixou de ser público.
+- `Paint.Linear` e `Paint.Radial` recebem um `GradientInterpolation`: `Premultiplied`, como o navegador mistura as paradas de um gradiente, ou `Straight` (#1996).
 
 ### O que responde diferente
 

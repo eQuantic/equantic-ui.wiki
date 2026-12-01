@@ -393,7 +393,7 @@ que passa de controlado a não controlado.
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
 
 ```csharp
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
 ```
 
 Um calendário começa as semanas no dia que a cultura indica, que é o do CLDR: domingo em pt-PT e nos Estados Unidos,

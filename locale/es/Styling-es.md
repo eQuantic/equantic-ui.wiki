@@ -588,7 +588,7 @@ tiene o que está bajo una coloca el patrón contra su propia área, como hace u
 
 ## Desvanecer un subárbol
 
-*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
 
 `OpacityMask(gradient, child)` desvanece lo que envuelve a lo largo de un degradado de opacidades. El hijo puede ser
 cualquier cosa: una caja, una línea de texto, una imagen, el contenido de un desplazable. Se dibuja como UN grupo y se

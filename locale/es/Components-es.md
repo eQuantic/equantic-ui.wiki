@@ -229,7 +229,7 @@ deshabilitado.
 
 ### Un botón, un chip o una casilla muestra el contenido de la propia app
 
-*Desde la **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` y `Chip` reciben un `child`, y `Checkbox` y `RadioGroup` un `title`, cada uno un nodo: una
 cadena como antes, o una fila con un icono, una insignia o un componente de la propia app. Un texto que no indica su

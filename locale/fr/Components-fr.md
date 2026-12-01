@@ -231,7 +231,7 @@ désactivé.
 
 ### Un bouton, un chip ou une case montre le contenu de l'app elle-même
 
-*Depuis la **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` et `Chip` prennent un `child`, et `Checkbox` et `RadioGroup` un `title`, chacun un nœud : une
 chaîne comme avant, ou une ligne avec une icône, un badge ou un composant de l'app elle-même. Un texte qui n'indique

@@ -13,6 +13,90 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.76
+
+**What got simpler.**
+- **A field's title, helper and error are content:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker` take a `title:` that is a node, so a `Row` with an `Icon` and a `Text` is the title, and the field is named by the words it draws. `helper:` and `error:` take a node too, and a string still works in all three ([Components](Components#a-fields-title-helper-and-error-are-content)).
+- **A name that is not drawn:** `semanticLabel:` names a field with a string the screen never shows, for a form that lays its labels in a cell of its own.
+- **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
+- **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
+
+A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
+
+### A field's `label:` is `title:`
+
+```csharp
+TextInput(email, SetEmail, title: "Email")                         // was label: "Email"
+NumberInput(count, SetCount, title: "Seats", unit: "pcs")          // was label: "Seats"
+MoneyInput(amount, SetAmount, title: "Price", currency: usd)       // was label: "Price"
+DatePicker(day, ChooseDay, title: "Delivery day")                  // was label: "Delivery day"
+TextInput(email, SetEmail, title: Row(children: [Icon(Icons.Mail), Text("Email")]))
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker`. A call that named `label:` meets a compile
+error that points at `title:`, and the word is gone from these fields on purpose: `Label` is the accessible name in
+this vocabulary, and the field's drawn words are content. A call that passed the label by position compiles
+unchanged. The title is drawn above the field in the Label role and the secondary colour, unless the node names its own look.
+
+### `labelHidden:` is `titleHidden:`
+
+```csharp
+DatePicker(day, ChooseDay, semanticLabel: "Delivery day", titleHidden: true)   // was label: "Delivery day", labelHidden: true
+```
+
+On `TextInput`, `DatePicker` and `DateTimePicker`, and `LabelHidden` is `TitleHidden` on the component. A hidden title
+draws nothing, so the field must have a `semanticLabel`: a hidden title with none is refused at build with an
+`InvalidOperationException` that names `semanticLabel`. A prefix or a suffix follows the `semanticLabel` in
+parentheses (`Price (€)`), and beside a title it is read where it stands.
+
+### A `TimePicker`'s `label:` is `semanticLabel:`
+
+```csharp
+TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")   // was label: "Pickup time"
+```
+
+The `label:` of a `TimePicker` was never drawn, so it is now `semanticLabel:`, and the picker gains `title:`, drawn
+above it as a field's title is. A picker's drawn title does not name it yet: a picker is a combobox, which the
+naming parts do not reach until [#2061](https://github.com/eQuantic/equantic-ui/issues/2061). Give `semanticLabel` the
+same words as the title. Without a `semanticLabel`, a picker is named by the SDK's "Choose a time".
+
+### A `DateTimePicker`'s `dateLabel:` is `dateTitle:`, and its `timeLabel:` is `timeSemanticLabel:`
+
+```csharp
+DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+// was dateLabel: "Day", timeLabel: "Time"
+```
+
+`dateLabel:` was drawn and becomes `dateTitle:`. `timeLabel:` was never drawn and becomes `timeSemanticLabel:`, and
+`timeTitle:` is new and drawn above the time. The same note as the `TimePicker` holds: the titles do not name the two
+pickers yet, so give `dateSemanticLabel` and `timeSemanticLabel` the words of the titles.
+
+### A `Select`'s `placeholder:` is `hint:`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
+```
+
+`hint:` is a node, what the closed field shows before a choice. Its default is the SDK's localized word. `Select`
+keeps `label:` and `labelHidden:`.
+
+### A `FileUpload`'s `label:` is `title:`
+
+```csharp
+FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, up to 50 MB"))   // was label: "Drop the model here"
+```
+
+`title:` and `hint:` are nodes, and a string still works.
+
+### What answers differently
+
+- **A control with its own label is claimed against label parts only.** A `DescriptionPart` still describes it when
+  it is the only control in its node and no nearer part reached it. So a dialog's `DescriptionPart` that stands in
+  the same node as a `TextEntry` that names itself now describes the field and no longer the dialog. A description
+  beside the field's own node stays the dialog's, and so does one beside two fields that name themselves.
+- **A field's name comes from its `semanticLabel` when it has one,** and otherwise from the words its title draws.
+
 ## To 0.2.0-preview.75
 
 **What got simpler.**
@@ -64,12 +148,12 @@ Everything else the fade brought (#1938) only adds: `OpacityMask`, the two gradi
 ### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
 
 ```csharp
-DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, semanticLabel: "Day", titleHidden: true)
 ```
 
 Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
 (`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
-take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
+take `firstDayOfWeek` before `titleHidden`: a call that passed `titleHidden` by position names it.
 
 ### A Server Action refuses an invalid argument before it runs
 

@@ -156,6 +156,8 @@ actions.Add(new FormSubmit(_form, "Create account", Submit));
 actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset() });
 ```
 
+El nombre del campo es el tercer argumento, `title:`, un `VisualNode` que una cadena rellena, y `helper:` también recibe un nodo. `semanticLabel:` nombra el campo con una cadena que nunca se dibuja, para un formulario que coloca las etiquetas en una celda propia ([Components](Components-es)).
+
 El botón de envío se queda **pulsable mientras el formulario es inválido**, y es una elección que
 vale defender: un envío deshabilitado es la manera más común de hacer que un formulario se sienta
 roto, porque el campo que está mal suele ser uno que quien lo usa nunca visitó. Pulsarlo es lo que

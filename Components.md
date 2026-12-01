@@ -385,7 +385,7 @@ page owns; React says the same of an input that turns from controlled to uncontr
 *Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
 
 ```csharp
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
 ```
 
 A calendar starts its weeks on the day the culture names, which is CLDR's: Sunday in pt-PT and in the United States,

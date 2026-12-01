@@ -408,7 +408,7 @@ Seite besitzt; React sagt dasselbe von einem Input, das von kontrolliert zu unko
 *Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
 
 ```csharp
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
 ```
 
 Ein Kalender beginnt seine Wochen an dem Tag, den die Kultur nennt, und das ist der des CLDR: Sonntag in pt-PT und in den

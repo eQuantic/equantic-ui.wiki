@@ -157,6 +157,8 @@ actions.Add(new FormSubmit(_form, "Create account", Submit));
 actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset() });
 ```
 
+Le nom du champ est le troisième argument, `title:`, un `VisualNode` qu'une chaîne remplit, et `helper:` reçoit aussi un nœud. `semanticLabel:` nomme le champ avec une chaîne qui n'est jamais dessinée, pour un formulaire qui dispose ses libellés dans une cellule à part ([Components](Components-fr)).
+
 Le bouton de soumission reste **pressable pendant que le formulaire est invalide**, et c'est un choix
 qui mérite d'être défendu : une soumission désactivée est la façon la plus courante de faire qu'un
 formulaire semble cassé, parce que le champ qui est faux est d'ordinaire un champ que l'utilisatrice

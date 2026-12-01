@@ -563,7 +563,7 @@ pattern against its own area, as a `Box` attachment does, on both targets.
 
 ## Fading a subtree
 
-*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
 
 `OpacityMask(gradient, child)` fades whatever it wraps along a gradient of opacities. The child can be anything: a
 box, a row of text, an image, a scroller's content. It is drawn as ONE group and multiplied, at every point, by the

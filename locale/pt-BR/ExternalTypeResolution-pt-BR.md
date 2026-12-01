@@ -114,16 +114,16 @@ compiler.ClearProjectCompilation();
 
 ### Classes-chave
 
-1. **`SemanticModelProvider`** ([SemanticModelProvider.cs](../src/eQuantic.UI.Compiler/Services/SemanticModelProvider.cs))
+1. **`SemanticModelProvider`** ([SemanticModelProvider.cs](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Compiler/Services/SemanticModelProvider.cs))
    - `SetProjectCompilation(Compilation)` - define a compilação completa do projeto
    - `GetSemanticModel(SyntaxTree)` - devolve o semantic model com informação de tipo completa
 
-2. **`ProjectCompilationHelper`** ([ProjectCompilationHelper.cs](../src/eQuantic.UI.Compiler/Services/ProjectCompilationHelper.cs))
+2. **`ProjectCompilationHelper`** ([ProjectCompilationHelper.cs](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Compiler/Services/ProjectCompilationHelper.cs))
    - `GetProjectCompilationAsync(string)` - carrega a partir do .csproj
    - `CreateCompilationFromSources(...)` - constrói a partir dos arquivos de código
    - `GetProjectSourceFiles(string)` - encontra todos os arquivos .cs
 
-3. **`ComponentCompiler`** ([ComponentCompiler.cs](../src/eQuantic.UI.Compiler/ComponentCompiler.cs))
+3. **`ComponentCompiler`** ([ComponentCompiler.cs](https://github.com/eQuantic/equantic-ui/blob/main/src/eQuantic.UI.Compiler/ComponentCompiler.cs))
    - `SetProjectCompilation(Compilation)` - liga a resolução de tipos externos
    - `ClearProjectCompilation()` - volta ao modo isolado
 
@@ -240,7 +240,7 @@ public void SemanticModel_WithProjectCompilation_CanResolveExternalTypes()
 }
 ```
 
-Veja o [ExternalTypeResolutionTests.cs](../tests/eQuantic.UI.Compiler.Tests/Services/ExternalTypeResolutionTests.cs) para a suíte de testes completa.
+Veja o [ExternalTypeResolutionTests.cs](https://github.com/eQuantic/equantic-ui/blob/main/tests/eQuantic.UI.Compiler.Tests/Services/ExternalTypeResolutionTests.cs) para a suíte de testes completa.
 
 ## Modos
 

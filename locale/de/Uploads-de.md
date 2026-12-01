@@ -74,7 +74,7 @@ public sealed class ModelsScreen : StatefulComponent
 ihnen fragt (der Weg für Tastatur und Screenreader), und eine Zeile pro Datei mit ihrem Fortschritt,
 ihrem Zustand, **Pausieren**, **Fortsetzen**, **Abbrechen** und, wenn sie fehlschlug, dem Grund. Was
 ankommt oder fehlschlägt, wird angesagt. Die Worte sind die des SDK, in jeder Kultur, die das SDK
-mitbringt; `label:` und `hint:` ersetzen die Einladung und die Zeile, die sagt, was die Fläche annimmt.
+mitbringt; `title:` und `hint:` (Knoten, ein String gilt weiterhin) ersetzen die Einladung und die Zeile, die sagt, was die Fläche annimmt.
 `multiple: false` nimmt eine Datei nach der anderen.
 
 `onCompleted` erhält jede Datei, sobald ihr letztes Byte angekommen ist. Die Seite reicht sie an ihre

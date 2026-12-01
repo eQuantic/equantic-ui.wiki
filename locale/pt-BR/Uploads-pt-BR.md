@@ -73,7 +73,7 @@ public sealed class ModelsScreen : StatefulComponent
 `FileUpload` desenha uma área onde se soltam arquivos, um botão que os pede à pessoa (o caminho do
 teclado e do leitor de tela) e uma linha para cada arquivo com o seu progresso, o seu estado,
 **Pausar**, **Continuar**, **Cancelar** e, quando falhou, o porquê. O que chega ou falha é anunciado.
-As palavras são as do SDK, em todas as culturas que o SDK traz; `label:` e `hint:` substituem o convite
+As palavras são as do SDK, em todas as culturas que o SDK traz; `title:` e `hint:` (nós, uma string continua valendo) substituem o convite
 e a linha que diz o que a área aceita. `multiple: false` recebe um arquivo de cada vez.
 
 `onCompleted` recebe cada arquivo assim que o último byte chegou. A página o entrega à sua própria

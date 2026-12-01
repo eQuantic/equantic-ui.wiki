@@ -107,6 +107,7 @@ Um Injektionsangriffe und übermäßigen Ressourcenverbrauch zu verhindern:
 ```
 
 - **Typ-Whitelist**: Die Deserialisierung der Argumente ist auf bekannte und sichere Typen beschränkt, was Angriffe durch unsichere Deserialisierung verhindert. Fehlerhafte Argumente sind der Fehler des Aufrufers: sie antworten mit `400` und hinterlassen eine Warnung im Log, keinen Fehler.
+- **DataAnnotations**: Die Attribute der Argumente werden validiert, bevor die Action läuft, und eine Verletzung antwortet `400` mit den Pfaden und Meldungen der Felder, ohne zu laufen. Die Form steht in [Server Integration](ServerIntegration-de). Es gibt kein Abschalten: Eine Action, die ein ungültiges Modell annehmen muss, nimmt einen Typ ohne die Attribute.
 - **Dateien**: ein `UploadedFile` wird nur als eigener Parameter einer Aktion an den Eintrag des Uploads auf dem Server gebunden. Eines innerhalb eines anderen Werts (eines DTO, einer Liste) wird abgelehnt, denn es wäre das, was der Aufrufer geschrieben hat: nehmen Sie die Datei als eigenen Parameter.
 - **Das Ergebnis** wird als der Typ geschrieben, den die Aktion deklariert: eine Entität, die zurückgegeben wird, wo eine Zusammenfassung deklariert ist, sendet die Felder der Zusammenfassung.
 

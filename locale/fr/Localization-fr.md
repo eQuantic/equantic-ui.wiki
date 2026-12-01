@@ -141,7 +141,7 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
 
 ### Une page en arabe ou en hébreu se lit de droite à gauche
 
-*Depuis la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
 
 Le vocabulaire de mise en page parle déjà de début et de fin, jamais de gauche et de droite : `EdgeInsets(Start,
 Top, End, Bottom)`, `Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. Le même écran se lit donc

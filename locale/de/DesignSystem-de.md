@@ -152,7 +152,7 @@ Material 3.
 
 #### Der eigene Stil einer Komponente
 
-*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
 
 Eine Komponente nimmt auch den Slot-Record ihrer Familie als `style:`, Member für Member über den Slot des
 Themes gelegt: Was sie benennt, gewinnt, und was sie null lässt, kommt aus dem Slot, dann aus der Leiter und

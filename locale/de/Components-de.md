@@ -951,7 +951,7 @@ und ein Ziehen zur Seite trägt.
 
 ## Fokus: eine Komponente hält die Tastatur
 
-*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
 
 Der Tastaturfokus ist ein Objekt, das die Komponente hält, mit den Namen von Flutter. Ein `FocusNode` lebt in einem
 Feld, wie ein Controller, und überdauert jeden Neuaufbau. Einem `Focus` um ein beliebiges Kind übergeben, steht er für

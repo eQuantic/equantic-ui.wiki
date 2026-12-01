@@ -384,6 +384,32 @@ Cuatro cosas que vale saber:
 Una RAÍZ de página no tiene padre que la monte: en Photon es una posición como las demás y se monta
 cuando termina el primer fotograma, y en la web la base la monta en mount/hydrate.
 
+## Shells adaptativos
+
+Los shells de las plantillas ([Primeros pasos](GettingStarted-es#empezar-desde-una-forma-en-vez-de-una-página-en-blanco)) cambian su disposición con la ventana, y eso es la tesis write-once aplicada al primer archivo que tiene una aplicación.
+
+Una plantilla por factor de forma negaría la tesis write-once en el primer archivo que abre quien
+programa, así que esto es una ELECCIÓN de `dotnet new` sobre las dos plantillas. La forma vive en UN
+archivo, `AppShell`, y nada más la nombra: en nativo, `Program.cs` dice `UseRoot<AppShell>()`
+cualquiera que hayas elegido; en la web un shell es un componente corriente que cada página compone,
+así que tiene una factory generada como cualquier otro y una página escribe `AppShell("/", …)`.
+Cambiar la forma más adelante es un archivo, nunca el punto de entrada.
+
+Las mitades adaptativas no llevan ningún listener: `AdaptiveNode` guarda los dos árboles, el servidor
+escribe los dos detrás de media queries (la correcta está en pantalla en el primer pintado, antes de
+que corra cualquier JavaScript) y, una vez hidratada la página, el navegador conserva la que cabe en la
+ventana, como Photon maqueta solo esa: un control está una sola vez en el documento, y la mitad que la
+ventana oculta no corre (*Desde 0.2.0-preview.71*). Una ventana que cruza el umbral dibuja la otra
+mitad. Como una página servida todavía MONTA las dos mitades mientras se hidrata, todo lo que se ponga
+en ambas corre dos veces, una instancia de componente en dos lugares, así que cada mitad construye sus
+propios nodos, y un shell mantiene la página y la cabecera fuera de las mitades y adapta solo la
+navegación a su alrededor. La página queda entonces una sola vez en el árbol, en el mismo lugar a
+cualquier ancho. Una pantalla que tiene que estar dentro de las dos mitades conserva su estado entre
+ellas con una `GlobalKey`, como hacen los shells nativos `tabs` y `drawer` (mira
+[Componentes write-once](WriteOnceComponents-es#una-posición-que-se-mueve-globalkey)). Un `AppShell`
+generado con `--shell dashboard` hasta la 0.2.0-preview.57 ponía la página y la cabecera en las dos
+mitades, y vale la pena moverlo a esa forma.
+
 ## Una posición que se mueve: `GlobalKey`
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->

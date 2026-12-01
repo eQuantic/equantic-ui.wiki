@@ -390,6 +390,33 @@ Eine Seiten-WURZEL hat kein Elternteil, das sie mountet: auf Photon ist sie eine
 anderen und wird gemountet, wenn das erste Bild endet, und im Web mountet die Basis sie bei
 Mount/Hydrate.
 
+## Adaptive Shells
+
+Die Shells der Vorlagen ([Erste Schritte](GettingStarted-de#mit-einer-form-anfangen-statt-mit-einer-leeren-seite)) ändern ihr Layout mit dem Fenster, und das ist die Write-once-These, angewandt auf die erste Datei, die eine Anwendung hat.
+
+Eine Vorlage pro Formfaktor würde die Write-once-These in der ersten Datei verleugnen, die eine
+Entwicklerin öffnet, also ist dies stattdessen eine `dotnet new`-WAHL auf den beiden Vorlagen. Die
+Form lebt in EINER Datei, `AppShell`, und nichts sonst benennt sie: Nativ sagt `Program.cs`
+`UseRoot<AppShell>()`, was Sie auch gewählt haben; im Web ist eine Shell eine gewöhnliche
+Komponente, die jede Seite komponiert, hat also wie jede andere eine generierte Factory, und eine
+Seite schreibt `AppShell("/", …)`. Die Form später zu tauschen ist eine Datei, nie der
+Einstiegspunkt.
+
+Die adaptiven Hälften tragen keinen Listener: `AdaptiveNode` hält beide Bäume, der Server schreibt
+beide hinter Media Queries (die richtige steht beim ersten Paint auf dem Bildschirm, bevor irgendein
+JavaScript läuft), und sobald die Seite hydratisiert ist, behält der Browser die, die ins Fenster
+passt, so wie Photon nur diese layoutet: Ein Control steht einmal im Dokument, und die Hälfte, die
+das Fenster verbirgt, läuft nicht (*Seit 0.2.0-preview.71*). Ein Fenster, das die Schwelle
+überschreitet, zeichnet die andere Hälfte. Weil eine ausgelieferte Seite beim Hydratisieren noch
+beide Hälften MOUNTET, läuft alles, was in beiden steht, zweimal, eine Komponenteninstanz an zwei
+Stellen. Deshalb baut jede Hälfte ihre eigenen Knoten, und eine Shell hält die Seite und den Header
+aus den Hälften heraus und adaptiert nur die Navigation darum herum. Die Seite steht dann einmal im
+Baum, an derselben Stelle bei jeder Breite. Ein Screen, der in beiden Hälften stehen muss, behält
+seinen Zustand über sie hinweg mit einem `GlobalKey`, wie es die nativen Shells `tabs` und `drawer`
+tun (siehe [Write-once-Komponenten](WriteOnceComponents-de#eine-position-die-wandert-globalkey)).
+Eine mit `--shell dashboard` erzeugte `AppShell` setzte bis 0.2.0-preview.57 Seite und Header in
+beide Hälften, und es lohnt sich, sie auf diese Form umzustellen.
+
 ## Eine Position, die wandert: `GlobalKey`
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->

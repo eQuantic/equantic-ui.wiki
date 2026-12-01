@@ -376,6 +376,31 @@ Four things worth knowing:
 A page ROOT has no parent to mount it: on Photon it is a position like the others and mounts when
 the first frame ends, and on the web the base mounts it on mount/hydrate.
 
+## Adaptive shells
+
+The templates' shells ([Getting Started](GettingStarted#starting-from-a-shape-instead-of-a-blank-page)) change their layout with the window, and that is the write-once thesis applied to the first file an app has.
+
+A template per form factor would deny the write-once thesis on the first file a developer opens, so
+this is a `dotnet new` CHOICE on the two templates instead. The shape lives in ONE file, `AppShell`,
+and nothing else names it: on native, `Program.cs` says `UseRoot<AppShell>()` whichever you
+picked; on the web a shell is an ordinary component every page composes, so it has a generated
+factory like any other and a page writes `AppShell("/", …)`. Swapping the shape later is one file,
+never the entry point.
+
+The adaptive halves carry no listener: `AdaptiveNode` holds both trees, the server writes both behind
+media queries (the right one is on screen at first paint, before any JavaScript runs), and once the
+page has hydrated the browser keeps the one that fits the window, as Photon lays out only that one: a
+control is in the document once, and the half the window hides does not run (*Since
+0.2.0-preview.71*). A window crossing the threshold draws the other half. Because a served page still
+MOUNTS both halves while it hydrates, anything placed in both runs twice, one component instance at
+two places, so each half builds its own nodes, and a shell keeps the page and the header out of the
+halves and adapts only the navigation around them. The page is then in the tree once, at the same
+place at every width. A screen that has to sit inside both halves keeps its state across them with a
+`GlobalKey`, as the native `tabs` and `drawer` shells do (see
+[Write-once components](WriteOnceComponents#a-position-that-moves-globalkey)). An `AppShell`
+scaffolded with `--shell dashboard` up to 0.2.0-preview.57 put the page and the header in both halves,
+and is worth moving to that shape.
+
 ## A position that moves: `GlobalKey`
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->

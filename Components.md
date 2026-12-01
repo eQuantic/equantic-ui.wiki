@@ -795,6 +795,57 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
 
+## CustomScrollView and SliverList: a scroll view of lists
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+
+A scroll view composed of slivers along one axis. It lays them out in order, each after the extents of those before it. Each sliver builds only what it shows, plus `cacheExtent` points beyond each edge (250 by default). The content keeps every sliver's whole extent, so the scrollbar is right.
+
+`SliverList(count, itemBuilder, itemExtent: …)` or `SliverList(count, itemBuilder, itemExtentBuilder: i => …)`: exactly one of the two extents, or it throws. It builds only the items in view and the cache around them, and finds them by arithmetic over the extents the app states. It never measures an item.
+
+Slivers have no factory. They are written with `new`, as the parts of a protocol, like the layout delegates.
+
+```csharp
+// Two lists in one scroll view: a fixed extent, then an extent that depends on the item.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: 5_000, itemBuilder: i => RowFor(i), itemExtent: 44),
+        new SliverList(count: 800, itemBuilder: i => SectionFor(i),
+            itemExtentBuilder: i => i % 10 == 0 ? 64 : 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill,
+    cacheExtent: 250)
+```
+
+An app's own sliver derives from `Sliver` and implements the protocol:
+
+```csharp
+// An app's own sliver: it states its geometry, then builds what that geometry says is shown.
+public sealed class Banner : Sliver
+{
+    public override SliverGeometry Layout(SliverConstraints constraints) =>
+        new SliverGeometry(scrollExtent: 120,
+            paintExtent: Math.Clamp(120 - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent));
+
+    public override VisualNode Build(SliverConstraints constraints) =>
+        Text("Welcome");
+}
+```
+
+- `SliverGeometry Layout(SliverConstraints)` states the sliver's extent and what it builds.
+- `VisualNode Build(SliverConstraints)` builds it.
+- `SliverConstraints(ScrollOffset, RemainingPaintExtent, ViewportExtent, CacheExtent)` is what the view hands in.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` is what the sliver answers.
+
+The view builds again only when a sliver's built range moves.
+
+`ListView` is a `CustomScrollView` of one `SliverList`. It is used exactly as before.
+
+The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Grids and boxes come next.
+
+
 ## ContextTarget and ContextMenu: a menu asked for anywhere
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->

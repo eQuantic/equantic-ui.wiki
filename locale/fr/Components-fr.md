@@ -944,7 +944,7 @@ glisser emporte sur le côté.
 
 ## Focus : un composant tient le clavier
 
-*Depuis la **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
 
 Le focus du clavier est un objet que le composant tient, avec les noms de Flutter. Un `FocusNode` vit dans un champ,
 comme un controller, et survit à chaque reconstruction. Remis à un `Focus` autour de n'importe quel enfant, il

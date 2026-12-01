@@ -475,7 +475,7 @@ colgado de él se repetiría un número de veces que nadie eligió.
 
 ### Un subárbol se oye como uno solo, o no se oye
 
-*Desde la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
 
 Una fila que dibuja un interruptor junto a su etiqueta son dos paradas para un lector de pantalla: una línea de
 texto y un interruptor sin nombre. Y las iniciales que dibuja un avatar se leen antes del nombre que la fila ya
@@ -499,7 +499,7 @@ nombre y cambia cuando cambia el texto.
 
 ### Una parte nombra o describe lo que tiene al lado
 
-*Desde la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 Un diálogo cuyo título es una fila con un icono, o un campo cuya etiqueta es un componente de la propia app, no tiene
 una cadena que dar como nombre. `LabelPart` marca la parte que NOMBRA su nombrable más cercano, y `DescriptionPart` la
@@ -940,7 +940,7 @@ opaco oculta los listeners de detrás, no un botón.
 
 ## RawGestureDetector: un gesto propio de la app
 
-*Desde la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
 
 Un gesto que el catálogo no trae es una clase que la app escribe en C#, derivada de `GestureRecognizer`, con el
 protocolo y los nombres de Flutter. `IsPointerAllowed` dice qué punteros quiere. `AddAllowedPointer` empieza a

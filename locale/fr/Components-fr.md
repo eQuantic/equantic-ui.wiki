@@ -482,7 +482,7 @@ même frame, et une annonce accrochée à lui se répéterait un nombre de fois 
 
 ### Un sous-arbre s'entend comme un seul, ou pas du tout
 
-*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
 
 Une ligne qui dessine un interrupteur à côté de son libellé fait deux arrêts pour un lecteur d'écran : une ligne
 de texte et un interrupteur sans nom. Et les initiales qu'un avatar dessine sont lues avant le nom que la ligne
@@ -507,7 +507,7 @@ calcule le nom, et il change quand le texte change.
 
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
-*Depuis la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 Un dialogue dont le titre est une ligne avec une icône, ou un champ dont le libellé est un composant de l'app, n'a pas
 de chaîne à donner comme nom. `LabelPart` marque la partie qui NOMME son nommable le plus proche, et `DescriptionPart`
@@ -887,7 +887,7 @@ La différence avec Flutter : le protocole s'exécute dans la passe de build de 
 
 ## ContextTarget et ContextMenu : un menu demandé partout
 
-*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
 
 Un `ContextTarget` enveloppe n'importe quel nœud, une ligne, une carte, un paragraphe ou un graphique, et entend
 la personne demander son menu : un clic droit (un Contrôle-clic sur Mac), un doigt immobile une demi-seconde, ou
@@ -918,7 +918,7 @@ pas au bord de la fenêtre.
 
 ## Listener : le pointeur brut sur n'importe quel sous-arbre
 
-*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
 
 Un `Listener` enveloppe n'importe quel nœud et entend le pointeur au-dessus de lui, dans ses propres coordonnées :
 `onPointerDown`, `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (une souris ou un stylet sans
@@ -950,7 +950,7 @@ opaque cache les listeners derrière lui, pas un bouton.
 
 ## RawGestureDetector : un geste propre à l'application
 
-*Depuis la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
 
 Un geste que le catalogue ne fournit pas est une classe que l'application écrit en C#, dérivée de
 `GestureRecognizer`, avec le protocole et les noms de Flutter. `IsPointerAllowed` dit quels pointeurs elle veut.

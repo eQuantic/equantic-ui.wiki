@@ -2396,7 +2396,7 @@ What was removed, all of it from `eQuantic.UI.Core`:
 
 | Gone | If you used it |
 |---|---|
-| `StatelessComponent` / `StatefulComponent` built on `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Move to the write-once model: state and lifecycle live on the COMPONENT, so a separate state class becomes fields plus `OnMount` — see [Architecture](Architecture#server-actions) for the shape |
+| `StatelessComponent` / `StatefulComponent` built on `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Move to the write-once model: state and lifecycle live on the COMPONENT, so a separate state class becomes fields plus `OnMount` — see [Architecture](Architecture#4-server-actions) for the shape |
 | `IIconProvider` | There is no provider any more. A `.svg` in `Assets/` becomes a `Vectors.Mark`, and a hand-written glyph is an `IconGlyph` property — see [Icons](Icons#your-own-icons) |
 | `SvgElement` | `HtmlElement("svg", …)` on the web, or a `Vectors.Mark` for something that has to work on all three targets |
 | `ComponentAttribute` | It marked nothing the compiler read. Delete it |

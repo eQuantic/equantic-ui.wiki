@@ -112,6 +112,10 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 - **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
   leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
   combobox nomeado por elas.
+- **`ListView` é um componente sem estado** que compõe um `CustomScrollView` de uma `SliverList`. Sua sobrescrita de
+  `AdoptConfig` saiu, e uma árvore lida por tipo encontra o `CustomScrollView` entre o `ListView` e seu `ScrollView`.
+  Sua janela é a da região de cache, como a do Flutter: a borda distante constrói uma linha a menos, uma linha que nunca
+  estava à vista.
 
 ## Para 0.2.0-preview.75
 

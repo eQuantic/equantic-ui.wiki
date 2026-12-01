@@ -112,6 +112,9 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 - **A `Select`'s title is read where it stands,** as a field's title is. Before, the drawn label was left out of the
   reading and the combobox carried the words alone. Now a screen reader meets the title's words, then the combobox named
   by them.
+- **`ListView` is a stateless component** that composes a `CustomScrollView` of one `SliverList`. Its `AdoptConfig`
+  override is gone, and a tree read by type finds the `CustomScrollView` between the `ListView` and its `ScrollView`.
+  Its window is the cache region's, as Flutter's is: the far edge builds one row fewer, a row that was always out of view.
 
 ## To 0.2.0-preview.75
 

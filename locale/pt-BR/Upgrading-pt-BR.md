@@ -56,10 +56,9 @@ TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")  
 ```
 
 O `label:` de um `TimePicker` nunca foi desenhado, então agora é `semanticLabel:`, e o seletor ganha `title:`,
-desenhado acima dele como o título de um campo. O título desenhado de um seletor ainda não o nomeia: um seletor é um
-combobox, que as partes de nomeação só alcançam com a [#2061](https://github.com/eQuantic/equantic-ui/issues/2061).
-Dê ao `semanticLabel` as mesmas palavras do título. Sem um `semanticLabel`, um seletor é nomeado pelo "Choose a time"
-do SDK.
+desenhado acima dele como o título de um campo. O título desenhado de um seletor o nomeia, um componente seu inclusive,
+então o app não repete as palavras do título no `semanticLabel`. O `semanticLabel` nomeia o seletor no lugar do título,
+e um seletor sem nenhum dos dois é nomeado pelo "Choose a time" do SDK.
 
 ### O `dateLabel:` de um `DateTimePicker` é `dateTitle:`, e o `timeLabel:` é `timeSemanticLabel:`
 
@@ -70,8 +69,8 @@ DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
 ```
 
 O `dateLabel:` era desenhado e vira `dateTitle:`. O `timeLabel:` nunca foi desenhado e vira `timeSemanticLabel:`, e
-`timeTitle:` é novo e desenhado acima da hora. Vale a mesma nota do `TimePicker`: os títulos ainda não nomeiam os dois
-seletores, então dê a `dateSemanticLabel` e a `timeSemanticLabel` as palavras dos títulos.
+`timeTitle:` é novo e desenhado acima da hora. Vale o mesmo que para o `TimePicker`: os títulos nomeiam os dois
+seletores, e `dateSemanticLabel` e `timeSemanticLabel` os nomeiam no lugar dos títulos.
 
 ### O `placeholder:` de um `Select` é `hint:`
 
@@ -79,8 +78,20 @@ seletores, então dê a `dateSemanticLabel` e a `timeSemanticLabel` as palavras 
 Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
 ```
 
-`hint:` é um nó, o que o campo fechado mostra antes de uma escolha. O padrão é a palavra localizada do SDK. O `Select`
-mantém `label:` e `labelHidden:`.
+`hint:` é um nó, o que o campo fechado mostra antes de uma escolha. O padrão é a palavra localizada do SDK.
+
+### O `label:` de um `Select` é `title:`, e `LabelHidden` é `TitleHidden`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, title: Row(children: [Icon(Icons.Map), "City"]))   // was label: "City"
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, semanticLabel: "City", titleHidden: true)   // was label: "City", LabelHidden = true
+```
+
+`title:` é um nó, desenhado acima do campo no papel Label e na cor secundária, e nomeia o combobox pelas palavras que
+desenha. `semanticLabel:` é uma string que nunca é desenhada, e nomeia o combobox no lugar do título. Uma chamada que
+nomeava `label:` encontra um erro de compilação que aponta para `title:`, e uma que passava o rótulo por posição
+compila sem mudança. `LabelHidden` é `TitleHidden` (`titleHidden:` na factory), e um título oculto sem `semanticLabel`
+é recusado no build. Um título ou um `semanticLabel` só de espaços é nenhum.
 
 ### O `label:` de um `FileUpload` é `title:`
 
@@ -97,6 +108,9 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
   de um diálogo que está no mesmo nó de um `TextEntry` que se nomeia agora descreve o campo, e não mais o diálogo. Uma
   descrição ao lado do nó do próprio campo continua sendo a do diálogo, e também a ao lado de dois campos que se nomeiam.
 - **O nome de um campo vem do `semanticLabel` quando ele tem um,** e senão das palavras que o título desenha.
+- **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
+  leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
+  combobox nomeado por elas.
 
 ## Para 0.2.0-preview.75
 

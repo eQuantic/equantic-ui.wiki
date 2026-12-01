@@ -230,7 +230,7 @@ die Gruppe deaktiviert ist.
 
 ### Ein Button, ein Chip oder ein Häkchen zeigt den eigenen Inhalt der App
 
-*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` und `Chip` nehmen ein `child`, und `Checkbox` und `RadioGroup` einen `title`, jeweils einen
 Knoten: einen String wie bisher, oder eine Zeile mit einem Icon, einem Badge oder einer eigenen Komponente der App.

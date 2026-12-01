@@ -218,7 +218,7 @@ gives no colour takes the option's, muted while the group is disabled.
 
 ### A button, a chip or a check shows the app's own content
 
-*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` and `Chip` take a `child`, and `Checkbox` and `RadioGroup` a `title`, each a node: a string as
 before, or a row with an icon, a badge or a component of the app's own. A text that names no look of its own is drawn

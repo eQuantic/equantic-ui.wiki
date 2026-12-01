@@ -223,7 +223,7 @@ texto a que o builder não dá cor recebe a da opção, esmaecida enquanto o gru
 
 ### Um botão, um chip ou uma marcação mostra o conteúdo do próprio app
 
-*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+*Desde a **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` e `Chip` recebem um `child`, e `Checkbox` e `RadioGroup` um `title`, cada um um nó: uma string
 como antes, ou uma linha com um ícone, um selo ou um componente do próprio app. Um texto que não diz o seu próprio

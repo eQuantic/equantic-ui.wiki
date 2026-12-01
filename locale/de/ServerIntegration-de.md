@@ -407,6 +407,55 @@ public async Task<List<Todo>> LoadTodos()
 }
 ```
 
+#### Validierung, bevor eine Action läuft
+
+Bevor die Action läuft, validiert der Endpunkt jedes Argument, das er deserialisiert hat, mit den DataAnnotations von .NET: die Attribute des Parameters selbst, jedes Attribut und `IValidatableObject` eines Modells und, rekursiv, jede Eigenschaft, die ein Modell hält, und jedes Element einer Sammlung. Ein Modell ist ein Typ der Assemblies, aus denen eine Action eines erhalten darf (die gescannten Assemblies und `UIOptions.AllowedDeserializationAssemblies`), und ein Zyklus im Graphen beendet den Durchlauf.
+
+```csharp
+public sealed class Patient
+{
+    [Required] public string Name { get; set; } = "";
+    public Address Address { get; set; } = new();
+}
+
+public sealed class Address
+{
+    [Required, RegularExpression(@"^\d{5}$")] public string PostalCode { get; set; } = "";
+}
+
+[ServerAction]
+public Task Save(Patient patient, [Range(1, 100)] int page) => _patients.Save(patient);
+```
+
+Ein Fehler wird durch seinen Pfad ab dem Argument geschlüsselt, wie `Microsoft.Extensions.Validation` sie schlüsselt: `Name`, `Address.PostalCode`, `Items[0].Name`. Ein skalares oder ein Sammlungsargument wird durch den Namen des Parameters geschlüsselt (`page`, `items[0].Name`), und ein `IValidatableObject`-Ergebnis, das kein Mitglied nennt, durch den Pfad des Objekts, an der Wurzel leer.
+
+Eine Ablehnung ist `400` mit `application/problem+json`, dem `HttpValidationProblemDetails` von .NET selbst, und die Action läuft nicht. Ein gültiger Aufruf wird wie bisher beantwortet:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Name": ["The Name field is required."],
+    "Address.PostalCode": ["The field PostalCode must match the regular expression '^\\d{5}$'."],
+    "page": ["The field page must be between 1 and 100."]
+  }
+}
+```
+
+- **Kultur.** Eine Meldung wird in der Kultur der Anfrage geschrieben, die die der Seite ist: die Runtime nennt sie bei jedem Aufruf. .NET liefert seine eigenen DataAnnotations-Meldungen nur auf Englisch. `ErrorMessageResourceType` und `ErrorMessageResourceName` eines Attributs, die resx der App, lösen in der Kultur der Seite auf.
+- **Im Browser** wirft der Aufruf `ServerValidationException` (Namespace `eQuantic.UI.Primitives`): `Message` ist der Titel des Problems und `Errors` eine `IReadOnlyList<FieldError>`, ein Eintrag je Meldung. Ein C#-`catch` um den Aufruf fängt sie, und jeder andere Fehler wirft wie bisher. Ein Formular zeigt die Ablehnung von selbst auf seinen Feldern: siehe [Forms](Forms-de).
+- **Es gibt kein Abschalten.** Eine Action, die ein ungültiges Modell annehmen muss, einen halb ausgefüllten Entwurf, nimmt einen Typ ohne die Attribute.
+
+```csharp
+try { await Save(patient, page); }
+catch (ServerValidationException refusal)
+{
+    foreach (var error in refusal.Errors) Console.WriteLine($"{error.Field}: {error.Message}");
+}
+```
+
 ### MapUI
 
 Bildet das SPA-Routing ab: jede `[Page]`-Route bekommt einen Endpunkt, und ein Rückfall liefert die

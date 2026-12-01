@@ -20,7 +20,7 @@ La promesa central de la historia multi-destino de eQuantic.UI: **los componente
 
 ## El vocabulario abstracto
 
-Estructura: `Box` (+`BoxStyle`: pintura, opacidad, transform, aspect-ratio, diffs de hover/focus), `Row`/`Column` (flex con el gap como dueño + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, el gemelo de CSS Grid), `Stack`/`Positioned` (orden z + `Layer`), `AdaptiveNode` (clases de tamaño de ventana, cero listeners), `LayoutBuilder` (un hijo construido contra su propia caja), `ScrollView` (+`Pinned`), `Overlay` (capa del viewport, flag `Modal`), `Anchored` (paneles flotantes: emplazamientos, scrim al tocar fuera, `MatchAnchorWidth`, `OpenOnHover`).
+Estructura: `Box` (+`BoxStyle`: pintura, opacidad, transform, aspect-ratio, diffs de hover/focus), `Row`/`Column` (flex con el gap como dueño + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, el gemelo de CSS Grid), `Stack`/`Positioned` (orden z + `Layer`), `AdaptiveNode` (clases de tamaño de ventana, cero listeners), `LayoutBuilder` (un hijo construido contra su propia caja), `CustomMultiChildLayout`/`CustomSingleChildLayout` (su propio layout, escrito en C#), `ScrollView` (+`Pinned`), `Overlay` (capa del viewport, flag `Modal`), `Anchored` (paneles flotantes: emplazamientos, scrim al tocar fuera, `MatchAnchorWidth`, `OpenOnHover`).
 Contenido: `Text` (roles tipográficos), `TextEntry`, `Icon` (curados + cualquier glifo de un pack), `Image`, `Spinner`, [`Markdown`](Markdown-es) (un documento renderizado como el design system), [`Mermaid`](Mermaid-es) (diagramas dibujados por él).
 Interacción y movimiento: `Pressable` (contrato de área táctil ≥48dp bajo un dedo, 24dp bajo un puntero), `Link` (anclas reales en la web, la costura de navegación del host en nativo), `DragDismiss` (el gesto de la hoja), `LoopMotion`, `Presence` (movimiento de entrada/salida).
 Más los tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` con pares claro/oscuro, `StyleDiff`, `Transform2D`) y el modelo de componentes (`StatelessComponent`, `StatefulComponent` + `SetState`, `ComponentContext` sin modos).
@@ -104,6 +104,59 @@ ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
 ```
 
 Use `LayoutBuilder` cuando el hijo deba CAMBIAR con el espacio que recibe. Use `ConstrainedBox` cuando el espacio ya se conoce y solo hay que acotarlo. Use `AdaptiveNode` cuando la elección deba estar en la página que envía el servidor.
+
+### Disponer hijos con su propio layout: `CustomMultiChildLayout` y `CustomSingleChildLayout`
+
+Un layout que los demás nodos no tienen, una cuadrícula masonry, un menú radial, una línea de tiempo cuyas tarjetas se evitan, es un `CustomMultiChildLayout`. Cada hijo es un `LayoutId(id, child)`, y el layout es un `MultiChildLayoutDelegate` que usted escribe en C#, con los pasos y los nombres de Flutter:
+
+```csharp
+sealed class Radial(float radius) : MultiChildLayoutDelegate
+{
+    public override void PerformLayout(Size size)
+    {
+        var count = 0;
+        while (HasChild(count)) count++;
+        var centre = new Point(size.Width / 2, size.Height / 2);
+        for (var i = 0; i < count; i++)
+        {
+            var child = LayoutChild(i, BoxConstraints.Loose(size));
+            var angle = 2 * MathF.PI * i / count - MathF.PI / 2;
+            PositionChild(i, new Point(centre.X + radius * MathF.Cos(angle) - child.Width / 2,
+                centre.Y + radius * MathF.Sin(angle) - child.Height / 2));
+        }
+    }
+}
+
+Box(new BoxStyle { Width = 240, Height = 240 }, CustomMultiChildLayout(new Radial(88),
+    children: [.. actions.Select((action, i) => LayoutId(i, ActionButton(action)))]))
+```
+
+- `GetSize(constraints)` es el tamaño del nodo antes de disponer ningún hijo, el mayor que permite el espacio por defecto. `PerformLayout(size)` dispone los hijos en él.
+- `LayoutChild(id, constraints)` mide un hijo como el contenido de una caja con esos límites y responde su tamaño: un hijo que se ajusta a su contenido tiene su propio tamaño dentro de ellos, y una restricción ajustada es su tamaño exacto. `PositionChild(id, offset)` lo coloca, desde la esquina superior izquierda del nodo.
+- Cada hijo se dispone exactamente una vez. Un hijo dispuesto dos veces, un id que ningún hijo lleva, dos hijos con un mismo id y un hijo que se queda fuera se rechazan, cada uno con un mensaje que nombra el id del hijo, el mismo en la web y en Photon, y un hijo que no es un `LayoutId` se rechaza al añadirlo. `HasChild(id)` permite tratar un hijo que no siempre está.
+- `Layout(constraints)` ejecuta los dos pasos y responde el tamaño. Sobrescríbalo en su lugar cuando el tamaño sigue a los hijos, lo que el delegate de Flutter no puede hacer: una cuadrícula masonry dispone sus bloques y luego responde la altura de su columna más alta.
+
+```csharp
+public override Size Layout(BoxConstraints constraints)
+{
+    var width = (constraints.MaxWidth - gap * (columns - 1)) / columns;
+    var heights = new float[columns];
+    for (var i = 0; HasChild(i); i++)
+    {
+        var into = Shortest(heights);
+        var child = LayoutChild(i, new BoxConstraints(width, width, 0, float.PositiveInfinity));
+        PositionChild(i, new Point(into * (width + gap), heights[into]));
+        heights[into] += child.Height + gap;
+    }
+    return new Size(constraints.MaxWidth, MathF.Max(0, heights.Max() - gap));
+}
+```
+
+El nodo toma su espacio como lo toma un `LayoutBuilder`. El delegate recibe el tamaño que el padre decide en cada eje que decide, y un máximo ilimitado donde el tamaño queda a cargo de lo que el nodo contiene. El nodo tiene el tamaño del espacio en un eje que decide el padre, y el tamaño que respondió su delegate en un eje dimensionado por el contenido, que entonces debe ser finito. Ponga un menú radial en una caja de su tamaño. Una cuadrícula masonry en una columna toma el ancho de la columna y su propia altura.
+
+`CustomSingleChildLayout(delegate, child)` es la forma de un solo hijo, con un `SingleChildLayoutDelegate`: `GetSize`, `GetConstraintsForChild` y `GetPositionForChild(size, childSize)`, con los valores por defecto de Flutter (el mayor que permite el espacio, el propio espacio, el origen).
+
+En Photon el delegate se ejecuta en la pasada de layout, como el de Flutter. En el navegador su delegate se ejecuta como C# transpilado, justo después del layout del propio navegador. El servidor escribe los hijos, así que su contenido y sus datos de servidor están en la página, con la caja oculta hasta que el navegador los coloca. El navegador los dispone de nuevo cada vez que cambia el espacio o el tamaño de un hijo. Un lector de pantalla llega a los hijos en su orden en `children`, dondequiera que el delegate los coloque. El correo rechaza ambos nodos.
 
 ## Cómo llega la misma clase a los dos destinos
 

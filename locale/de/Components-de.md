@@ -230,7 +230,7 @@ die Gruppe deaktiviert ist.
 
 ### Die Einträge eines Menüs nehmen einen Builder
 
-*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
 
 `itemBuilder` zeichnet, was ein Eintrag eines `Menu` oder eines `ContextMenu` zeigt, nach seinem Index, in der
 Zeile, die das Menü behält:
@@ -330,7 +330,7 @@ Editor auch offen hat.
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
-`TextInput` gibt sein Label an die Eingabe als zugänglichen Namen weiter, seinen Hilfe- oder
+`TextInput` gibt der Eingabe seinen `title` als zugänglichen Namen, seinen Hilfe- oder
 Fehlertext als zugängliche *Beschreibung* (über `aria-describedby` verknüpft), und die
 Fehlerhaftigkeit als `aria-invalid`. Die Textzeile unter dem Feld ist auf jedem Ziel eine
 Live-Region, vom ersten Frame an da, also wird eine Meldung, die darin erscheint, einmal
@@ -344,27 +344,70 @@ Auf Photon ist die Fehlerhaftigkeit auch der Zustand des Felds (#1967): AppKit l
 des Knotens. UIKit hat diesen Zustand in seiner öffentlichen API nicht, also hört VoiceOver auf iOS
 die Meldung, die die Live-Region der Textzeile ankündigt, und keinen Zustand.
 
+### Titel, Hilfetext und Fehler eines Feldes sind Inhalt
+
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TextInput(_email, v => SetState(() => _email = v),
+    title: Row(gap: Space.S1, children: [Icon(Icons.Mail), Text("Email")]),
+    helper: Row(children: [Icon(Icons.Info), Text("We never share it.")]),
+    error: _error)
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` und `DatePicker` nehmen `title:`, `helper:` und `error:` als
+`VisualNode`, und ein String gilt weiterhin. Der Titel wird über dem Feld in der Rolle Label und in der
+Sekundärfarbe gezeichnet, es sei denn, der Knoten nennt sein eigenes Aussehen. Hilfetext und Fehler werden in der
+Textzeile gezeichnet. Der Titel benennt das Feld, und Hilfetext oder Fehler beschreibt es, und ein Titel, der eine
+eigene Komponente ist (etwa eine `Row` mit einem `Icon` und einem `Text`), benennt das Feld mit den Wörtern, die er
+zeichnet. Ein `Select` nimmt `hint:`, einen Knoten, für das, was sein geschlossenes Feld vor einer Wahl zeigt, und
+zeichnet das lokalisierte Wort des SDK, wenn es keinen hat. Es hieß `placeholder:`. Ein `FileUpload` nimmt `title:`
+und `hint:` als Knoten. Ein `Select` nimmt `title:`, `semanticLabel:` und `titleHidden:` wie die Felder.
+
 ### Ein Formular, das seine eigenen Beschriftungen zeichnet
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
 
 ```csharp
 Text("Delivery day", TypeRole.Label),
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+DatePicker(day, d => SetState(() => day = d), semanticLabel: "Delivery day", titleHidden: true),
 ```
 
 Ein Formular, das seine Beschriftungen selbst anordnet, in einer eigenen Spalte oder neben jedem
-Feld, würde die Beschriftung eines Feldes ein zweites Mal zeigen. `labelHidden:` bei `TextInput`,
-`DatePicker` und `DateTimePicker` (die Beschriftung des Datums) oder `LabelHidden` an der Komponente
-lässt die Beschriftung aus der Zeichnung weg, und das Feld wird für assistive Technik weiterhin von
-ihr benannt: Ein Screenreader hört sie einmal, so wie ein sehender Leser sie einmal sieht.
+Feld, würde den Titel eines Feldes ein zweites Mal zeigen. `titleHidden:` bei `TextInput`, `DatePicker` und
+`DateTimePicker` (beide Titel) oder `TitleHidden` an der Komponente zeichnet nichts an der Stelle des Titels.
+`semanticLabel:` ist der Name, der nie gezeichnet wird, ein String, und er benennt das Feld anstelle des Titels: Ein
+Screenreader hört ihn einmal, so wie ein sehender Leser die Beschriftung einmal sieht. `TextInput`, `FormInput`,
+`NumberInput`, `MoneyInput`, `DatePicker` und `TimePicker` nehmen `semanticLabel:`, und `DateTimePicker` nimmt
+`dateSemanticLabel:` und `timeSemanticLabel:`. Es ist der Weg, ein Feld zu benennen, wenn ein Formular seine
+Beschriftungen in einer eigenen Zelle zeichnet, etwa ein Raster aus Beschriftungen neben einem Raster aus Feldern, wo
+ein `LabelPart` neben dem Feld jedes Feld erreichen würde.
+
+Ein verborgener Titel zeichnet nichts, also braucht das Feld ein `semanticLabel`: Der Build lehnt einen verborgenen
+Titel ohne eines ab, mit einer `InvalidOperationException`, die `semanticLabel` nennt.
+
+### Ein Picker wird von seinem gezeichneten Titel benannt
+
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TimePicker(_at, t => SetState(() => _at = t), title: "Pickup time", semanticLabel: "Pickup time")
+DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+```
+
+`TimePicker` nimmt `title:`, über dem Picker gezeichnet wie der Titel eines Feldes, und `semanticLabel:`, das sein
+`label:` war und nie gezeichnet wurde. `DateTimePicker` nimmt `dateTitle:` und `timeTitle:`, über jeder Hälfte
+gezeichnet, sowie `dateSemanticLabel:` und `timeSemanticLabel:`. Ein Picker wird von den Wörtern benannt, die sein Titel zeichnet, eine eigene Komponente eingeschlossen, im Web wie
+auf Photon. `semanticLabel:` benennt ihn über dem Titel. Ein Picker mit keinem von beiden wird vom "Choose a time" des
+SDK benannt, also wiederholt die App die Wörter des Titels nicht in `semanticLabel`.
 
 ### Ein Picker zeigt den Wert, der ihm übergeben wird
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+DatePicker(_day, day => SetState(() => _day = day), title: "Day")   // handed back what it reported
 ```
 
 Ein `DatePicker`, ein `TimePicker` oder ein `DateTimePicker` zeigt den Wert, der ihm übergeben wird,
@@ -382,7 +425,7 @@ Seite besitzt; React sagt dasselbe von einem Input, das von kontrolliert zu unko
 *Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
 
 ```csharp
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
 ```
 
 Ein Kalender beginnt seine Wochen an dem Tag, den die Kultur nennt, und das ist der des CLDR: Sonntag in pt-PT und in den
@@ -482,6 +525,36 @@ nimmt ein Bedienelement darin weiter Druck und Tab an, während kein Leser sagen
 benennt sich der zusammengeführte Stopp mit `aria-labelledby` nach den Teilen, die er verbirgt, also berechnet
 der Browser den Namen, und er ändert sich, wenn sich der Text ändert.
 
+### Ein Teil benennt oder beschreibt, was neben ihm steht
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+Ein Dialog, dessen Titel eine Zeile mit einem Symbol ist, oder ein Feld, dessen Beschriftung eine Komponente der App
+ist, hat keinen String, den es als Namen geben könnte. `LabelPart` markiert den Teil, der sein nächstes Benennbares
+BENENNT, und `DescriptionPart` den Teil, der es BESCHREIBT, was ein Leser nach dem Namen und dem Zustand hört. Keiner
+von beiden zeichnet etwas, fügt Geometrie hinzu oder ist ein eigener Halt, also wird das, was sie enthalten, weiterhin
+dort gelesen, wo es steht.
+
+Die Benennbaren sind eine modale Ebene, ein Dialogpanel, eine `Group`, eine `LiveRegion`, ein `TextEntry` und ein
+Kontrollkästchen, ein Optionsfeld oder ein Schalter. Ein Teil erreicht das nächste um sich herum, oder das einzige Feld
+neben sich in derselben Spalte, also benennt die Beschriftung eines Felds das Feld und der Titel eines Dialogs den
+Dialog. Ein Teil hat Vorrang vor dem String, den das Benennbare trägt, und der String bleibt sein Name, wenn der Teil
+nichts sagt.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+Eine Spalte mit einer Beschriftung und zwei Feldern wird beim Zeichnen abgelehnt, auf jedem Ziel, statt das erste Feld
+zu benennen: Geben Sie jedem Feld seine eigene `Column` oder `Group`. Ein Feld, das sein eigenes `Label` trägt, wird nur gegen Label-Teile beansprucht,
+also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement weiter hinten. Ein `DescriptionPart` beschreibt es weiterhin, wenn es das einzige Steuerelement seines Knotens ist und kein näherer Teil es erreicht hat, also beschreibt die Beschreibung eines Dialogs, die im selben Knoten steht wie ein Feld, das sich selbst benennt, das Feld und nicht den Dialog. Im Web verweist das Benennbare mit `aria-labelledby`
+und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
+Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
+
 ### Eine Navigation sagt, WO SIE SIND
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
@@ -544,12 +617,15 @@ die Tastaturhervorhebung, die die Pfeile bewegen und die sonst nur Farbe wäre, 
 Schritt hört. Der Fokus selbst verlässt den Auslöser nie, und das ist die eigene Anordnung des
 Combobox-Musters.
 
-Ein `Select` wird durch sein `label` benannt, wie ein `TextInput`: über dem Feld gezeichnet und der Combobox als ihr
-Name übergeben, sodass ein Screenreader die Beschriftung, die Rolle und die Auswahl hört, die das Feld zeigt, im Web
-wie auf Photon. Die gezeichnete Beschriftung bleibt außerhalb des Vorlesens, damit die Worte einmal zu hören sind,
-und `LabelHidden` lässt sie für ein Formular, das seine Beschriftungen selbst anordnet, aus der Zeichnung weg,
-während das Feld den Namen behält. Eine Combobox wird nie aus ihrem Inhalt benannt, also hat ein `Select` ohne
-Beschriftung keinen Namen: Geben Sie jedem eine.
+Ein `Select` wird durch sein `title` benannt, wie ein `TextInput`: über dem Feld in der Label-Rolle und der
+Sekundärfarbe gezeichnet, auf Wunsch ein eigener Knoten, und der Combobox als ihr Name übergeben, sodass ein
+Screenreader den Titel, die Rolle und die Auswahl hört, die das Feld zeigt, im Web wie auf Photon. Ein Screenreader
+trifft die Wörter des Titels dort an, wo sie stehen, und dann die Combobox, die von ihnen benannt wird.
+`semanticLabel:` ist ein String, der nie gezeichnet wird, und er benennt die Combobox über dem Titel. `TitleHidden`
+(`titleHidden:` an der Factory) lässt den Titel für ein Formular, das seine Beschriftungen selbst anordnet, aus der
+Zeichnung weg, und der Build verweigert einen versteckten Titel ohne `semanticLabel`. Ein Titel oder ein
+`semanticLabel` nur aus Leerzeichen ist keiner. Eine Combobox wird nie aus ihrem Inhalt benannt, also hat ein
+`Select` mit keinem von beiden keinen Namen: Geben Sie jedem einen Titel.
 
 Ein `Select` gruppiert seine Optionen: `groups` nimmt `OptionGroup(label, options)`-Werte, gezeichnet nach den
 ungruppierten `options` und jeweils unter ihrer Überschrift, die ein Screenreader als `role="group"` mit dem
@@ -615,8 +691,9 @@ eine Postleitzahl, ist [#1762](https://github.com/eQuantic/equantic-ui/issues/17
 
 `TextInput` und `FormInput` nehmen ein `prefix` und ein `suffix`, im Kasten des Feldes vor und nach
 dem Text gezeichnet, in der gedämpften Farbe, wie Flutters `InputDecoration.prefixText` und
-`suffixText`. Sie gehören zum Wert, also trägt der barrierefreie Name des Feldes sie mit: Ein Feld mit
-der Beschriftung `Gewicht` und dem Suffix `g` wird als `Gewicht (g)` angesagt.
+`suffixText`. Neben einem Titel werden sie dort gelesen, wo sie stehen, nach dem Titel und vor der Eingabe. Nach einem `semanticLabel`
+folgen sie ihm in Klammern: Ein Feld, das sein `semanticLabel` `Gewicht` nennt, mit dem Suffix `g`, wird als
+`Gewicht (g)` angesagt.
 
 ### Geld: `MoneyInput` und `Currency`
 
@@ -673,7 +750,7 @@ setzt, gewinnt, und eines, das sie null lässt, bleibt das des Themes.
 
 | Record der Familie | Komponenten |
 |---|---|
-| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `InputTheme` | `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
 | `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
 | `CalendarTheme` | `Calendar` |
 
@@ -684,7 +761,8 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 
 - **Ein Kalender neben dem Feld.** `DatePicker` und `DateTimePicker` nehmen außerdem `calendarStyle:`, ein
   `CalendarTheme` für das Kalenderpanel, das sie öffnen. Ihr `style` ist der des Feldes.
-- **Weitergereicht.** `FormInput` reicht seinen `style` an das `TextInput` weiter, das es zeichnet.
+- **Weitergereicht.** `FormInput`, `NumberInput` und `MoneyInput` reichen ihren `style` an das `TextInput` weiter,
+  das sie zeichnen.
   `DateTimePicker` reicht `style` an seine Datums- und Zeitfelder weiter und `calendarStyle` an den Kalender des
   Datumsfelds. `CultureSwitcher` setzt ein `SegmentedControl` oder ein Menü zusammen und reicht seinen `style` an
   seine Segmente weiter.

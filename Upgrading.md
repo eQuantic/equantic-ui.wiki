@@ -13,15 +13,132 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.76
+
+**What got simpler.**
+- **A field's title, helper and error are content:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker` take a `title:` that is a node, so a `Row` with an `Icon` and a `Text` is the title, and the field is named by the words it draws. `helper:` and `error:` take a node too, and a string still works in all three ([Components](Components#a-fields-title-helper-and-error-are-content)).
+- **A name that is not drawn:** `semanticLabel:` names a field with a string the screen never shows, for a form that lays its labels in a cell of its own.
+- **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
+- **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
+- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+
+A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
+
+### A field's `label:` is `title:`
+
+```csharp
+TextInput(email, SetEmail, title: "Email")                         // was label: "Email"
+NumberInput(count, SetCount, title: "Seats", unit: "pcs")          // was label: "Seats"
+MoneyInput(amount, SetAmount, title: "Price", currency: usd)       // was label: "Price"
+DatePicker(day, ChooseDay, title: "Delivery day")                  // was label: "Delivery day"
+TextInput(email, SetEmail, title: Row(children: [Icon(Icons.Mail), Text("Email")]))
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker`. A call that named `label:` meets a compile
+error that points at `title:`, and the word is gone from these fields on purpose: `Label` is the accessible name in
+this vocabulary, and the field's drawn words are content. A call that passed the label by position compiles
+unchanged. The title is drawn above the field in the Label role and the secondary colour, unless the node names its own look.
+
+### `labelHidden:` is `titleHidden:`
+
+```csharp
+DatePicker(day, ChooseDay, semanticLabel: "Delivery day", titleHidden: true)   // was label: "Delivery day", labelHidden: true
+```
+
+On `TextInput`, `DatePicker` and `DateTimePicker`, and `LabelHidden` is `TitleHidden` on the component. A hidden title
+draws nothing, so the field must have a `semanticLabel`: a hidden title with none is refused at build with an
+`InvalidOperationException` that names `semanticLabel`. A prefix or a suffix follows the `semanticLabel` in
+parentheses (`Price (€)`), and beside a title it is read where it stands.
+
+### A `TimePicker`'s `label:` is `semanticLabel:`
+
+```csharp
+TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")   // was label: "Pickup time"
+```
+
+The `label:` of a `TimePicker` was never drawn, so it is now `semanticLabel:`, and the picker gains `title:`, drawn
+above it as a field's title is. A picker's drawn title names it, a component of your own included, so the app does not
+repeat the title's words in `semanticLabel`. `semanticLabel` names the picker over the title, and a picker with neither
+is named by the SDK's "Choose a time".
+
+### A `DateTimePicker`'s `dateLabel:` is `dateTitle:`, and its `timeLabel:` is `timeSemanticLabel:`
+
+```csharp
+DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+// was dateLabel: "Day", timeLabel: "Time"
+```
+
+`dateLabel:` was drawn and becomes `dateTitle:`. `timeLabel:` was never drawn and becomes `timeSemanticLabel:`, and
+`timeTitle:` is new and drawn above the time. The same holds as for the `TimePicker`: the titles name the two
+pickers, and `dateSemanticLabel` and `timeSemanticLabel` name them over the titles.
+
+### A `Select`'s `placeholder:` is `hint:`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
+```
+
+`hint:` is a node, what the closed field shows before a choice. Its default is the SDK's localized word.
+
+### A `Select`'s `label:` is `title:`, and `LabelHidden` is `TitleHidden`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, title: Row(children: [Icon(Icons.Map), "City"]))   // was label: "City"
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, semanticLabel: "City", titleHidden: true)   // was label: "City", LabelHidden = true
+```
+
+`title:` is a node, drawn above the field in the Label role and the secondary colour, and it names the combobox by the
+words it draws. `semanticLabel:` is a string that is never drawn, and it names the combobox over the title. A call
+that named `label:` meets a compile error that points at `title:`, and a call that passed the label by position
+compiles unchanged. `LabelHidden` is `TitleHidden` (`titleHidden:` on the factory), and a hidden title with no
+`semanticLabel` is refused at build. A title or a `semanticLabel` of nothing but spaces is none.
+
+### A `FileUpload`'s `label:` is `title:`
+
+```csharp
+FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, up to 50 MB"))   // was label: "Drop the model here"
+```
+
+`title:` and `hint:` are nodes, and a string still works.
+
+### Dialogs, menus and notices take a style of their own
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
+```
+
+Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
+factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
+`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
+### What answers differently
+
+- **A control with its own label is claimed against label parts only.** A `DescriptionPart` still describes it when
+  it is the only control in its node and no nearer part reached it. So a dialog's `DescriptionPart` that stands in
+  the same node as a `TextEntry` that names itself now describes the field and no longer the dialog. A description
+  beside the field's own node stays the dialog's, and so does one beside two fields that name themselves.
+- **A field's name comes from its `semanticLabel` when it has one,** and otherwise from the words its title draws.
+- **A `Select`'s title is read where it stands,** as a field's title is. Before, the drawn label was left out of the
+  reading and the combobox carried the words alone. Now a screen reader meets the title's words, then the combobox named
+  by them.
+
 ## To 0.2.0-preview.75
 
 **What got simpler.**
 - **Buttons, selection controls and progress:** one button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
-- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+- **Fade:** any subtree fades along a gradient of opacities, linear or radial, with any number of stops resolved as CSS resolves them, on the web and on Photon alike: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, with no CSS ([Fading a subtree](Styling#fading-a-subtree)).
+- **A decoration past its surface:** a `Positioned` at negative offsets, as a `Stack`'s first child, paints behind the content and past the stack's edges, and `Clip` on the surface cuts it at its rounded corners ([A decoration past its surface](Styling#a-decoration-past-its-surface)).
+
 - **Pickers on a phone:** a `DatePicker` opens its calendar in a sheet from the bottom edge in a compact window, and in
   its anchored panel from a medium window up, with nothing to write ([Components](Components)).
 - **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
   start its weeks on Monday without changing its culture.
+- **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
 
 ### Buttons, selection controls and progress take a style of their own
 
@@ -41,29 +158,48 @@ those arguments, as most do, compiles unchanged. One that passes them by positio
 first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
 ([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
 
-### Dialogs, menus and notices take a style of their own
+### `SemanticNode` carries `Description`
 
-```csharp
-ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
-```
+`SemanticNode` gains a trailing `Description`, the words of the part that describes a dialog, a group or a field, which also carries a text entry's own description (#1916). A call that passes its arguments by position does not move. A deconstruction of a `SemanticNode` into variables takes one more, `description`, after `invalid`.
 
-Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
-`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
-`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
-factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
-`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
-and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
-and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+### On the native track, experimental: `PhotonRealizer.Realize` takes a stop cache and the frame to recycle
+
+`Realize` gains an `opacityStopCache` parameter, after `patternCache`: the cache a host keeps across frames so each mask's stops are uploaded once. A host that calls it directly passes one `OpacityStopCache` for its window's life. A call that passed the arguments after `patternCache` by position names them instead.
+
+It also gains `discarded`, after `sizedLike`: the frame before last, which a host that recycles its frames hands back so the next frame fills that frame's region lists instead of allocating new ones (#2008). A host that keeps its frames passes nothing. A call that passed the arguments after `sizedLike` by position names them instead.
+
+Everything else the fade brought (#1938) only adds: `OpacityMask`, the two gradients, `OpacityStop`, `RadialExtent`, and the kind each mask and each pattern names (`GradientKind`, `PatternKind`), which is how one held in a page's state comes back as the kind it was.
+
+### For whoever hosts the compiler
+
+`HydrationSpec.Of` and `HydrationSpec.Members` take an optional last `wrote` callback, told each type whose twin the spec names (#830). The compiler is a tool, and its surface is never promised.
 
 ### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
 
 ```csharp
-DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, semanticLabel: "Day", titleHidden: true)
 ```
 
 Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
 (`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
-take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by position names it.
+take `firstDayOfWeek` before `titleHidden`: a call that passed `titleHidden` by position names it.
+
+### A Server Action refuses an invalid argument before it runs
+
+An action whose arguments carry DataAnnotations now refuses an invalid call with `400` before it runs, and its body never sees the value. Drop the hand-written validation of the same rules. Where an action must accept an invalid model, a draft saved half filled, take a type without the attributes.
+
+### A failed validation throws `ServerValidationException`
+
+A page that caught the plain error of a failed action call now meets `ServerValidationException` (`eQuantic.UI.Primitives`) for a validation refusal: `Message` is the problem's title and `Errors` the messages, each with the path of its field. Any other failure throws as it did.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` keeps an error that names no field
+
+A server error whose path names no field now reaches `SubmitError`; it was dropped, and the form refused to submit without saying why. `FormController.ApplyServerErrors` puts it there, after the `formError` when one is passed, joined by a space, and so does `SubmitAsync` with a Server Action's refusal. A page that called `ApplyServerErrors` with errors for fields it does not draw now shows them as the form's error: drop those errors, or draw their fields.
 
 ### What answers differently
 
@@ -77,6 +213,9 @@ take `firstDayOfWeek` before `labelHidden`: a call that passed `labelHidden` by 
 - **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
   abbreviated names until the next request carries the data, since `Intl` has no short width
   ([Localization](Localization)).
+- **An app's own `ColorToken` with a More pair steps up on the web** under the system's higher contrast, as it did
+  on Photon, whether or not the theme states a More palette of its own (#1951).
+- **An image in a dark Photon window draws its `DarkSource`**, as the web shows it, where it drew `Source` (#1945).
 
 ## To 0.2.0-preview.74
 
@@ -2267,7 +2406,7 @@ What was removed, all of it from `eQuantic.UI.Core`:
 
 | Gone | If you used it |
 |---|---|
-| `StatelessComponent` / `StatefulComponent` built on `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Move to the write-once model: state and lifecycle live on the COMPONENT, so a separate state class becomes fields plus `OnMount` — see [Architecture](Architecture#server-actions) for the shape |
+| `StatelessComponent` / `StatefulComponent` built on `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Move to the write-once model: state and lifecycle live on the COMPONENT, so a separate state class becomes fields plus `OnMount` — see [Architecture](Architecture#4-server-actions) for the shape |
 | `IIconProvider` | There is no provider any more. A `.svg` in `Assets/` becomes a `Vectors.Mark`, and a hand-written glyph is an `IconGlyph` property — see [Icons](Icons#your-own-icons) |
 | `SvgElement` | `HtmlElement("svg", …)` on the web, or a `Vectors.Mark` for something that has to work on all three targets |
 | `ComponentAttribute` | It marked nothing the compiler read. Delete it |

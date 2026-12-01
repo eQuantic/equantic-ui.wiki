@@ -837,12 +837,15 @@ O sliver próprio de um app deriva de `Sliver` e implementa o protocolo:
 // An app's own sliver: it states its geometry, then builds what that geometry says is shown.
 public sealed class Banner : Sliver
 {
+    private const float Extent = 120;
+
     public override SliverGeometry Layout(SliverConstraints constraints) =>
-        new SliverGeometry(scrollExtent: 120,
-            paintExtent: Math.Clamp(120 - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent));
+        new(ScrollExtent: Extent,
+            PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
+            FirstBuilt: 0, LastBuilt: 0);
 
     public override VisualNode Build(SliverConstraints constraints) =>
-        Text("Welcome");
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
 }
 ```
 

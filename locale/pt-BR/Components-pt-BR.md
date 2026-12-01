@@ -851,7 +851,7 @@ public sealed class Banner : Sliver
 
 - `SliverGeometry Layout(SliverConstraints)` declara a extensão do sliver e o que ele constrói.
 - `VisualNode Build(SliverConstraints)` o constrói.
-- `SliverConstraints(ScrollOffset, RemainingPaintExtent, ViewportExtent, CacheExtent)` é o que a área entrega.
+- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` é o que a área entrega.
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` é o que o sliver responde.
 
 A área só constrói de novo quando a faixa construída de um sliver se move.

@@ -875,7 +875,7 @@ public sealed class Banner : Sliver
 
 - `SliverGeometry Layout(SliverConstraints)` déclare l'étendue du sliver et ce qu'il construit.
 - `VisualNode Build(SliverConstraints)` le construit.
-- `SliverConstraints(ScrollOffset, RemainingPaintExtent, ViewportExtent, CacheExtent)` est ce que la vue remet.
+- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` est ce que la vue remet.
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` est ce que le sliver répond.
 
 La vue ne reconstruit que lorsque la plage construite d'un sliver bouge.

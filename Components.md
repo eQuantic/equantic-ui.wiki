@@ -324,7 +324,7 @@ secondary colour, unless the node names its own look. The helper and the error a
 The title names the field and the helper or the error describes it, and a title that is a component of your own
 (a `Row` with an `Icon` and a `Text`, say) names the field by the words it draws. A `Select` takes `hint:`, a node,
 for what its closed field shows before a choice, and draws the SDK's localized word when it has none. It was
-`placeholder:`. A `FileUpload` takes `title:` and `hint:` as nodes. `Select` keeps `label:` and `labelHidden:`.
+`placeholder:`. A `FileUpload` takes `title:` and `hint:` as nodes. A `Select` takes `title:`, `semanticLabel:` and `titleHidden:` as the fields do.
 
 ### A form that draws its own labels
 
@@ -347,7 +347,7 @@ the field would reach every field.
 A hidden title draws nothing, so the field must have a `semanticLabel`: the build refuses a hidden title with none,
 with an `InvalidOperationException` that names `semanticLabel`.
 
-### A picker's title does not name it yet
+### A picker is named by its drawn title
 
 *Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
 
@@ -359,9 +359,9 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
 
 `TimePicker` takes `title:`, drawn above the picker as a field's title is, and `semanticLabel:`, which was its
 `label:` and was never drawn. `DateTimePicker` takes `dateTitle:` and `timeTitle:`, drawn above each half, and
-`dateSemanticLabel:` and `timeSemanticLabel:`. A picker is a combobox, which the naming parts do not reach yet
-([#2061](https://github.com/eQuantic/equantic-ui/issues/2061)), so its drawn title does not name it. Give
-`semanticLabel` the same words as the title. A picker with no `semanticLabel` is named by the SDK's "Choose a time".
+`dateSemanticLabel:` and `timeSemanticLabel:`. A picker is named by the words its title draws, a component of your own included, on the web and on Photon alike.
+`semanticLabel:` names it over the title. A picker with neither is named by the SDK's "Choose a time", so the app
+does not repeat the title's words in `semanticLabel`.
 
 ### A picker shows the value it is handed
 
@@ -567,11 +567,14 @@ move, which would otherwise be only paint, is stated as `aria-activedescendant` 
 reader following the keyboard hears every step. Focus itself never leaves the trigger, which is
 the combobox pattern's own arrangement.
 
-A `Select` is named by its `label`, as a `TextInput` is: drawn above the field and handed to the combobox as its
-name, so a reader hears the label, the role and the choice the field shows, on the web and on Photon alike. The
-drawn label is left out of the reading, so the words are heard once, and `LabelHidden` leaves it out of the drawing
-for a form that lays its labels out itself, while the field keeps the name. A combobox is never named from its
-content, so a `Select` with no label has no name: give each one a label.
+A `Select` is named by its `title`, as a `TextInput` is: drawn above the field in the Label role and the secondary
+colour, a node of your own if you like, and handed to the combobox as its name, so a reader hears the title, the role
+and the choice the field shows, on the web and on Photon alike. A screen reader meets the title's words where they
+stand, then the combobox named by them. `semanticLabel:` is a string that is never drawn, and it names the combobox over
+the title. `TitleHidden` (`titleHidden:` on the factory) leaves the title out of the drawing for a form that lays its
+labels out itself, and the build refuses a hidden title with no `semanticLabel`. A title or a `semanticLabel` of
+nothing but spaces is none. A combobox is never named from its content, so a `Select` with neither has no name: give
+each one a title.
 
 A `Select` groups its options: `groups` takes `OptionGroup(label, options)` values, drawn after the ungrouped
 `options` and each under its heading, which a reader announces as a `role="group"` named by the label.

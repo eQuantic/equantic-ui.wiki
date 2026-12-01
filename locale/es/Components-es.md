@@ -340,7 +340,7 @@ secundario, salvo que el nodo diga su propio aspecto. La ayuda y el error se dib
 nombra el campo y la ayuda o el error lo describe, y un título que es un componente propio (un `Row` con un `Icon` y
 un `Text`, por ejemplo) nombra el campo con las palabras que dibuja. Un `Select` recibe `hint:`, un nodo, para lo que
 su campo cerrado muestra antes de una elección, y dibuja la palabra localizada del SDK cuando no tiene ninguno. Era
-`placeholder:`. Un `FileUpload` recibe `title:` y `hint:` como nodos. `Select` conserva `label:` y `labelHidden:`.
+`placeholder:`. Un `FileUpload` recibe `title:` y `hint:` como nodos. Un `Select` recibe `title:`, `semanticLabel:` y `titleHidden:` como los campos.
 
 ### Un formulario que dibuja sus propias etiquetas
 
@@ -363,7 +363,7 @@ etiquetas junto a una cuadrícula de campos, donde un `LabelPart` junto al campo
 Un título oculto no dibuja nada, así que el campo necesita un `semanticLabel`: el build rechaza un título oculto sin
 él, con una `InvalidOperationException` que nombra `semanticLabel`.
 
-### El título de un selector aún no lo nombra
+### Un selector se nombra por su título dibujado
 
 *Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
 
@@ -375,9 +375,9 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
 
 `TimePicker` recibe `title:`, dibujado encima del selector como el título de un campo, y `semanticLabel:`, que era su
 `label:` y nunca se dibujó. `DateTimePicker` recibe `dateTitle:` y `timeTitle:`, dibujados encima de cada mitad, y
-`dateSemanticLabel:` y `timeSemanticLabel:`. Un selector es un combobox, que las partes de nombrado aún no alcanzan
-([#2061](https://github.com/eQuantic/equantic-ui/issues/2061)), así que su título dibujado no lo nombra. Dé a
-`semanticLabel` las mismas palabras que al título. Un selector sin `semanticLabel` se nombra con el "Choose a time" del SDK.
+`dateSemanticLabel:` y `timeSemanticLabel:`. Un selector se nombra por las palabras que dibuja su título, un componente propio incluido, en la web y en Photon
+por igual. `semanticLabel:` lo nombra por encima del título. Un selector sin ninguno de los dos se nombra con el
+"Choose a time" del SDK, así que la app no repite las palabras del título en `semanticLabel`.
 
 ### Un selector muestra el valor que se le entrega
 
@@ -589,11 +589,14 @@ solo pintura, se declara como `aria-activedescendant` en el disparador, así que
 que sigue al teclado oye cada paso. El foco mismo nunca sale del disparador, que es la disposición
 propia del patrón combobox.
 
-Un `Select` se nombra por su `label`, como un `TextInput`: dibujado encima del campo y entregado al combobox como su
-nombre, así que un lector oye la etiqueta, el rol y la opción que el campo muestra, en la web y en Photon por igual.
-La etiqueta dibujada queda fuera de la lectura, para que las palabras se oigan una vez, y `LabelHidden` la deja fuera
-del dibujo para un formulario que dispone sus propias etiquetas, mientras el campo conserva el nombre. Un combobox
-nunca se nombra por su contenido, así que un `Select` sin etiqueta no tiene nombre: dale una etiqueta a cada uno.
+Un `Select` se nombra por su `title`, como un `TextInput`: dibujado encima del campo en el rol Label y el color
+secundario, un nodo propio si se quiere, y entregado al combobox como su nombre, así que un lector oye el título, el
+rol y la opción que el campo muestra, en la web y en Photon por igual. Un lector de pantalla encuentra las palabras del
+título donde están, y después el combobox nombrado por ellas. `semanticLabel:` es una cadena que nunca se dibuja, y
+nombra el combobox por encima del título. `TitleHidden` (`titleHidden:` en la factory) deja el título fuera del dibujo
+para un formulario que dispone sus propias etiquetas, y el build rechaza un título oculto sin `semanticLabel`. Un
+título o un `semanticLabel` de solo espacios es ninguno. Un combobox nunca se nombra por su contenido, así que un
+`Select` sin ninguno de los dos no tiene nombre: dale un título a cada uno.
 
 Un `Select` agrupa sus opciones: `groups` recibe valores `OptionGroup(label, options)`, dibujados después de las
 `options` sin grupo y cada uno bajo su encabezado, que un lector anuncia como un `role="group"` nombrado por la

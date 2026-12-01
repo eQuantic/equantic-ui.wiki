@@ -56,9 +56,9 @@ TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")  
 ```
 
 The `label:` of a `TimePicker` was never drawn, so it is now `semanticLabel:`, and the picker gains `title:`, drawn
-above it as a field's title is. A picker's drawn title does not name it yet: a picker is a combobox, which the
-naming parts do not reach until [#2061](https://github.com/eQuantic/equantic-ui/issues/2061). Give `semanticLabel` the
-same words as the title. Without a `semanticLabel`, a picker is named by the SDK's "Choose a time".
+above it as a field's title is. A picker's drawn title names it, a component of your own included, so the app does not
+repeat the title's words in `semanticLabel`. `semanticLabel` names the picker over the title, and a picker with neither
+is named by the SDK's "Choose a time".
 
 ### A `DateTimePicker`'s `dateLabel:` is `dateTitle:`, and its `timeLabel:` is `timeSemanticLabel:`
 
@@ -69,8 +69,8 @@ DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
 ```
 
 `dateLabel:` was drawn and becomes `dateTitle:`. `timeLabel:` was never drawn and becomes `timeSemanticLabel:`, and
-`timeTitle:` is new and drawn above the time. The same note as the `TimePicker` holds: the titles do not name the two
-pickers yet, so give `dateSemanticLabel` and `timeSemanticLabel` the words of the titles.
+`timeTitle:` is new and drawn above the time. The same holds as for the `TimePicker`: the titles name the two
+pickers, and `dateSemanticLabel` and `timeSemanticLabel` name them over the titles.
 
 ### A `Select`'s `placeholder:` is `hint:`
 
@@ -78,8 +78,20 @@ pickers yet, so give `dateSemanticLabel` and `timeSemanticLabel` the words of th
 Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
 ```
 
-`hint:` is a node, what the closed field shows before a choice. Its default is the SDK's localized word. `Select`
-keeps `label:` and `labelHidden:`.
+`hint:` is a node, what the closed field shows before a choice. Its default is the SDK's localized word.
+
+### A `Select`'s `label:` is `title:`, and `LabelHidden` is `TitleHidden`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, title: Row(children: [Icon(Icons.Map), "City"]))   // was label: "City"
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, semanticLabel: "City", titleHidden: true)   // was label: "City", LabelHidden = true
+```
+
+`title:` is a node, drawn above the field in the Label role and the secondary colour, and it names the combobox by the
+words it draws. `semanticLabel:` is a string that is never drawn, and it names the combobox over the title. A call
+that named `label:` meets a compile error that points at `title:`, and a call that passed the label by position
+compiles unchanged. `LabelHidden` is `TitleHidden` (`titleHidden:` on the factory), and a hidden title with no
+`semanticLabel` is refused at build. A title or a `semanticLabel` of nothing but spaces is none.
 
 ### A `FileUpload`'s `label:` is `title:`
 
@@ -96,6 +108,9 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
   the same node as a `TextEntry` that names itself now describes the field and no longer the dialog. A description
   beside the field's own node stays the dialog's, and so does one beside two fields that name themselves.
 - **A field's name comes from its `semanticLabel` when it has one,** and otherwise from the words its title draws.
+- **A `Select`'s title is read where it stands,** as a field's title is. Before, the drawn label was left out of the
+  reading and the combobox carried the words alone. Now a screen reader meets the title's words, then the combobox named
+  by them.
 
 ## To 0.2.0-preview.75
 

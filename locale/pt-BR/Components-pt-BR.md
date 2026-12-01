@@ -330,7 +330,7 @@ secundária, a menos que o nó diga o próprio visual. A ajuda e o erro são des
 nomeia o campo e a ajuda ou o erro o descreve, e um título que é um componente seu (um `Row` com um `Icon` e um
 `Text`, por exemplo) nomeia o campo pelas palavras que desenha. Um `Select` recebe `hint:`, um nó, para o que o campo
 fechado mostra antes de uma escolha, e desenha a palavra localizada do SDK quando não tem nenhum. Era
-`placeholder:`. Um `FileUpload` recebe `title:` e `hint:` como nós. O `Select` mantém `label:` e `labelHidden:`.
+`placeholder:`. Um `FileUpload` recebe `title:` e `hint:` como nós. Um `Select` recebe `title:`, `semanticLabel:` e `titleHidden:` como os campos.
 
 ### Um formulário que desenha os próprios rótulos
 
@@ -354,7 +354,7 @@ campos.
 Um título oculto não desenha nada, então o campo precisa de um `semanticLabel`: o build recusa um título oculto sem
 ele, com uma `InvalidOperationException` que cita `semanticLabel`.
 
-### O título de um seletor ainda não o nomeia
+### Um seletor é nomeado pelo seu título desenhado
 
 *Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
 
@@ -366,9 +366,9 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
 
 O `TimePicker` recebe `title:`, desenhado acima do seletor como o título de um campo, e `semanticLabel:`, que era o
 `label:` dele e nunca foi desenhado. O `DateTimePicker` recebe `dateTitle:` e `timeTitle:`, desenhados acima de cada
-metade, e `dateSemanticLabel:` e `timeSemanticLabel:`. Um seletor é um combobox, que as partes de nomeação ainda não
-alcançam ([#2061](https://github.com/eQuantic/equantic-ui/issues/2061)), então o título desenhado não o nomeia. Dê ao
-`semanticLabel` as mesmas palavras do título. Um seletor sem `semanticLabel` é nomeado pelo "Choose a time" do SDK.
+metade, e `dateSemanticLabel:` e `timeSemanticLabel:`. Um seletor é nomeado pelas palavras que o seu título desenha, um componente seu inclusive, na web e no Photon
+igualmente. O `semanticLabel:` o nomeia no lugar do título. Um seletor sem nenhum dos dois é nomeado pelo "Choose a
+time" do SDK, então o app não repete as palavras do título no `semanticLabel`.
 
 ### Um seletor mostra o valor que recebe
 
@@ -577,11 +577,14 @@ de teclado que as setas movem, que de outro modo seria só pintura, é declarado
 `aria-activedescendant` no gatilho, então um leitor de tela seguindo o teclado ouve cada passo. O
 foco em si nunca sai do gatilho, que é o arranjo do próprio padrão combobox.
 
-Um `Select` é nomeado pelo seu `label`, como um `TextInput`: desenhado acima do campo e entregue ao combobox como
-seu nome, de modo que um leitor ouve o rótulo, o papel e a escolha que o campo mostra, na web e no Photon. O rótulo
-desenhado fica fora da leitura, para as palavras serem ouvidas uma vez, e `LabelHidden` o deixa fora do desenho
-para um formulário que dispõe os próprios rótulos, enquanto o campo mantém o nome. Um combobox nunca é nomeado pelo
-seu conteúdo, então um `Select` sem rótulo não tem nome: dê um rótulo a cada um.
+Um `Select` é nomeado pelo seu `title`, como um `TextInput`: desenhado acima do campo no papel Label e na cor
+secundária, um nó seu se quiser, e entregue ao combobox como seu nome, de modo que um leitor ouve o título, o papel e a
+escolha que o campo mostra, na web e no Photon. Um leitor de tela encontra as palavras do título onde elas estão, e
+depois o combobox nomeado por elas. O `semanticLabel:` é uma string que nunca é desenhada, e nomeia o combobox no
+lugar do título. `TitleHidden` (`titleHidden:` na factory) deixa o título fora do desenho para um formulário que
+dispõe os próprios rótulos, e o build recusa um título oculto sem `semanticLabel`. Um título ou um `semanticLabel`
+só de espaços é nenhum. Um combobox nunca é nomeado pelo seu conteúdo, então um `Select` sem nenhum dos dois não tem
+nome: dê um título a cada um.
 
 Um `Select` agrupa suas opções: `groups` recebe valores `OptionGroup(label, options)`, desenhados depois das
 `options` sem grupo e cada um sob o seu título, que um leitor anuncia como um `role="group"` nomeado pelo rótulo.

@@ -345,7 +345,7 @@ Textzeile gezeichnet. Der Titel benennt das Feld, und Hilfetext oder Fehler besc
 eigene Komponente ist (etwa eine `Row` mit einem `Icon` und einem `Text`), benennt das Feld mit den Wörtern, die er
 zeichnet. Ein `Select` nimmt `hint:`, einen Knoten, für das, was sein geschlossenes Feld vor einer Wahl zeigt, und
 zeichnet das lokalisierte Wort des SDK, wenn es keinen hat. Es hieß `placeholder:`. Ein `FileUpload` nimmt `title:`
-und `hint:` als Knoten. `Select` behält `label:` und `labelHidden:`.
+und `hint:` als Knoten. Ein `Select` nimmt `title:`, `semanticLabel:` und `titleHidden:` wie die Felder.
 
 ### Ein Formular, das seine eigenen Beschriftungen zeichnet
 
@@ -369,7 +369,7 @@ ein `LabelPart` neben dem Feld jedes Feld erreichen würde.
 Ein verborgener Titel zeichnet nichts, also braucht das Feld ein `semanticLabel`: Der Build lehnt einen verborgenen
 Titel ohne eines ab, mit einer `InvalidOperationException`, die `semanticLabel` nennt.
 
-### Der Titel eines Pickers benennt ihn noch nicht
+### Ein Picker wird von seinem gezeichneten Titel benannt
 
 *Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
 
@@ -381,10 +381,9 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
 
 `TimePicker` nimmt `title:`, über dem Picker gezeichnet wie der Titel eines Feldes, und `semanticLabel:`, das sein
 `label:` war und nie gezeichnet wurde. `DateTimePicker` nimmt `dateTitle:` und `timeTitle:`, über jeder Hälfte
-gezeichnet, sowie `dateSemanticLabel:` und `timeSemanticLabel:`. Ein Picker ist eine Combobox, die die Benennungsteile
-noch nicht erreichen ([#2061](https://github.com/eQuantic/equantic-ui/issues/2061)), also benennt ihn sein gezeichneter
-Titel nicht. Geben Sie `semanticLabel` dieselben Wörter wie dem Titel. Ein Picker ohne `semanticLabel` wird vom
-"Choose a time" des SDK benannt.
+gezeichnet, sowie `dateSemanticLabel:` und `timeSemanticLabel:`. Ein Picker wird von den Wörtern benannt, die sein Titel zeichnet, eine eigene Komponente eingeschlossen, im Web wie
+auf Photon. `semanticLabel:` benennt ihn über dem Titel. Ein Picker mit keinem von beiden wird vom "Choose a time" des
+SDK benannt, also wiederholt die App die Wörter des Titels nicht in `semanticLabel`.
 
 ### Ein Picker zeigt den Wert, der ihm übergeben wird
 
@@ -601,12 +600,15 @@ die Tastaturhervorhebung, die die Pfeile bewegen und die sonst nur Farbe wäre, 
 Schritt hört. Der Fokus selbst verlässt den Auslöser nie, und das ist die eigene Anordnung des
 Combobox-Musters.
 
-Ein `Select` wird durch sein `label` benannt, wie ein `TextInput`: über dem Feld gezeichnet und der Combobox als ihr
-Name übergeben, sodass ein Screenreader die Beschriftung, die Rolle und die Auswahl hört, die das Feld zeigt, im Web
-wie auf Photon. Die gezeichnete Beschriftung bleibt außerhalb des Vorlesens, damit die Worte einmal zu hören sind,
-und `LabelHidden` lässt sie für ein Formular, das seine Beschriftungen selbst anordnet, aus der Zeichnung weg,
-während das Feld den Namen behält. Eine Combobox wird nie aus ihrem Inhalt benannt, also hat ein `Select` ohne
-Beschriftung keinen Namen: Geben Sie jedem eine.
+Ein `Select` wird durch sein `title` benannt, wie ein `TextInput`: über dem Feld in der Label-Rolle und der
+Sekundärfarbe gezeichnet, auf Wunsch ein eigener Knoten, und der Combobox als ihr Name übergeben, sodass ein
+Screenreader den Titel, die Rolle und die Auswahl hört, die das Feld zeigt, im Web wie auf Photon. Ein Screenreader
+trifft die Wörter des Titels dort an, wo sie stehen, und dann die Combobox, die von ihnen benannt wird.
+`semanticLabel:` ist ein String, der nie gezeichnet wird, und er benennt die Combobox über dem Titel. `TitleHidden`
+(`titleHidden:` an der Factory) lässt den Titel für ein Formular, das seine Beschriftungen selbst anordnet, aus der
+Zeichnung weg, und der Build verweigert einen versteckten Titel ohne `semanticLabel`. Ein Titel oder ein
+`semanticLabel` nur aus Leerzeichen ist keiner. Eine Combobox wird nie aus ihrem Inhalt benannt, also hat ein
+`Select` mit keinem von beiden keinen Namen: Geben Sie jedem einen Titel.
 
 Ein `Select` gruppiert seine Optionen: `groups` nimmt `OptionGroup(label, options)`-Werte, gezeichnet nach den
 ungruppierten `options` und jeweils unter ihrer Überschrift, die ein Screenreader als `role="group"` mit dem

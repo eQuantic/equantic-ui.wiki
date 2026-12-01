@@ -599,7 +599,7 @@ tut, auf beiden Zielen.
 
 ## Einen Teilbaum ausblenden
 
-*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
 
 `OpacityMask(gradient, child)` blendet aus, was es umschließt, entlang eines Verlaufs von Deckkraftwerten. Das Kind kann
 alles sein: eine Box, eine Textzeile, ein Bild, der Inhalt eines Scrollbereichs. Es wird als EINE Gruppe gezeichnet und an

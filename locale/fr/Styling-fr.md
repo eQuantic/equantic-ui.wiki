@@ -596,7 +596,7 @@ qui se trouve sous une place le motif contre sa propre zone, comme le fait un `A
 
 ## Estomper un sous-arbre
 
-*Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
 
 `OpacityMask(gradient, child)` estompe ce qu'il enveloppe le long d'un dégradé d'opacités. L'enfant peut être n'importe
 quoi : une boîte, une ligne de texte, une image, le contenu d'un défileur. Il est dessiné comme UN groupe et multiplié,

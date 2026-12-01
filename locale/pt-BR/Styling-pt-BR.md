@@ -581,7 +581,7 @@ sob uma posiciona o padrão contra a própria área, como faz um `Attachment` `B
 
 ## Esmaecendo uma subárvore
 
-*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
 
 `OpacityMask(gradient, child)` esmaece o que envolve ao longo de um gradiente de opacidades. O filho pode ser qualquer
 coisa: uma caixa, uma linha de texto, uma imagem, o conteúdo de um rolador. Ele é desenhado como UM grupo e multiplicado,

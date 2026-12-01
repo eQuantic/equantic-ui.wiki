@@ -13,7 +13,7 @@ baja a los componentes de los que la aplicación ya está hecha. No hay un segun
 ```csharp
 Markdown(source)
 
-Markdown(source)
+new Markdown(source)
 {
     Style = new MarkdownTheme          // opcional; un miembro nulo queda con el del tema
     {

@@ -114,7 +114,7 @@ O `Bookmark` nomeia um lugar da tela que um link consegue alcançar: o `Link("#f
 ao nó que diz `Bookmark = "features"`.
 
 ```csharp
-Box(EstiloDaSeccao, children: [ … ]) with { Bookmark = "features" }
+new Box(SectionStyle, Column(children: [ … ])) { Bookmark = "features" }
 ```
 
 Deliberadamente **não** é o `Key`, e a confusão custou a um site a navegação inteira da landing mais o
@@ -271,26 +271,24 @@ próprio:
 |---|---|
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
-| `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
-(a linha do `Glyph`; as outras duas desde 0.2.0-preview.2)
+*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Icon(IconGlyph glyph" -->
+(um glifo de pacote desenhado pela superfície, abaixo; as duas linhas desde 0.2.0-preview.2)
 
 Um teste de conformidade percorre cada fábrica, procura statics no tipo que ela sombreia, e falha
-nomeando-os até que cada um tenha uma fábrica com nome próprio, para que uma quarta não possa
+nomeando-os até que cada um tenha uma fábrica com nome próprio, para que uma terceira não possa
 aparecer despercebida.
 
-O `Glyph` está lá por uma razão um pouco diferente das outras duas, e vale saber qual: o `Icon` tem
-**dois** construtores, um recebendo o enum `Icons` curado do framework, outro recebendo o `IconGlyph`
-que um pacote de ícones entrega. O `Icon(...)` espelhado só pode ser um deles, e não há sobrecargas
-aqui, então um glifo de pacote não tinha caminho nenhum para dentro de um arquivo que importa essa
-superfície: só podia ser desenhado com `new`, no único lugar onde o framework promete que você nunca
-precisa dele.
+Um glifo de pacote não precisa de fábrica própria: o `Icon` tem **um** construtor, que recebe o
+`IconGlyph` que um pacote de ícones entrega, e o enum `Icons` curado do framework se converte em um
+`IconGlyph`, então o `Icon(...)` espelhado desenha os dois. Até a 0.2.0-preview.56 o `Icon` tinha um
+construtor para cada, a fábrica espelhada só podia ser um deles, e um glifo de pacote usava uma
+fábrica com nome próprio, `Glyph`: veja [Ícones](Icons-pt-BR#glifos-de-pacote-write-once).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)      // o catálogo de qualquer pacote de ícones
+Icon(MaterialSymbolsIcons.PlayArrowRounded)       // o catálogo de qualquer pacote de ícones
 Icon(Icons.Check)                                  // o conjunto curado
 ```
 

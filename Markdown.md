@@ -13,7 +13,7 @@ changed.
 ```csharp
 Markdown(source)
 
-Markdown(source)
+new Markdown(source)
 {
     Style = new MarkdownTheme          // optional; a member left null is the theme's
     {

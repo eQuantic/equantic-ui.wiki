@@ -13,9 +13,9 @@ Das zentrale Versprechen der Multi-Target-Geschichte von eQuantic.UI: **Komponen
 | Paket | Rolle | Hängt ab von |
 |---|---|---|
 | `eQuantic.UI.Primitives` | Die gemeinsame Grundlage: Farben, Design-Tokens, typisierte Styles, **abstrakte Knoten**, Komponentenmodell | nichts (null) |
-| `eQuantic.UI.Components` | Die Write-once-Komponentenbibliothek | nur Primitives |
-| `eQuantic.UI.Web` | Web-Realisierer: abstrakter Baum → `HtmlElement`/DOM + CSS (SSR) + generiertes Stylesheet | Core, Primitives |
-| `eQuantic.UI.Native.Components` | Native-Realisierer: abstrakter Baum → Photon-Display-List | Primitives, Engine |
+| `eQuantic.UI.Components` | Die Write-once-Komponentenbibliothek | Primitives, Code (die Engine des Code-Editors) |
+| `eQuantic.UI.Web` | Web-Realisierer: abstrakter Baum → `HtmlElement`/DOM + CSS (SSR) + generiertes Stylesheet | nur Primitives |
+| `eQuantic.UI.Native.Components` | Native-Realisierer: abstrakter Baum → Photon-Display-List | Primitives, Engine, Framework |
 | TS-Runtime (`@equantic/runtime`) | Lowering im Client (Hydration) + eingebettete Bibliotheksmodule | nichts |
 
 ## Das abstrakte Vokabular
@@ -38,11 +38,10 @@ die Größe, gegen die ein umbrechendes Elternteil Zeilen bricht, und sie ist es
 Layout überhaupt ausdrückbar macht:
 
 ```csharp
-// `Wrap` ist eine init-Eigenschaft, daher hier die Form Konstruktor + Initialisierer:
-// die Factories deckeln Konstruktoren ab, nie eine zweite API.
-var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
-panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
-panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
+var panes = Row(gap: Space.S4, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(EditorPane(), flex: 1, basis: 440),
+    Flexible(PreviewPane(), flex: 1, basis: 380),
+]);
 ```
 
 Breit genug für beide Basen teilen sich die Bereiche eine Zeile und den Rest nach Gewicht. Zu
@@ -68,9 +67,10 @@ seine Basis, oder seine eigene Größe, wenn es keine hat. Es ist Flutters `flex
 neben einem Text, der den Rest nimmt:
 
 ```csharp
-var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
-story.Add(Flexible(Picture(), flex: 0, basis: 540));
-story.Add(Flexible(Story(), flex: 1, basis: 380));
+var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(Picture(), flex: 0, basis: 540),
+    Flexible(Story(), flex: 1, basis: 380),
+]);
 ```
 
 Bis 0.2.0-preview.60 hob der Konstruktor eine Null ohne ein Wort auf 1, also wuchs das Bild und
@@ -165,7 +165,7 @@ Auf Photon läuft der Delegate im Layout-Durchgang, wie der von Flutter. Im Brow
 
 **Native**: `PhotonHost` entfaltet `Build()` während des Layouts inline, und der Realisierer gibt Zeichenbefehle aus.
 
-**Web, Server (SSR)**: Der `WebRealizer` senkt den Baum zu `HtmlElement`s ab. Farben werden zu `light-dark(#l, #d)`, damit das DOM moduslos bleibt (Theme-Wechsel = `color-scheme`). Core-Seiten können Write-once-Teilbäume über die `VisualNodeComponent`-Brücke einbetten, und eine `StatefulComponent` aus Primitives mit `[Page]` ist eine **vollständige Seite** (der Server überbrückt das automatisch).
+**Web, Server (SSR)**: Der `WebRealizer` senkt den Baum zu `HtmlElement`s ab. Farben werden zu `light-dark(#l, #d)`, damit das DOM moduslos bleibt (Theme-Wechsel = `color-scheme`). Eine Seite, die mit der DOM-Notluke (`HtmlElement`, in `eQuantic.UI.Web`) gezeichnet ist, kann Write-once-Teilbäume über die `VisualNodeComponent`-Brücke einbetten, und eine `StatefulComponent` aus Primitives mit `[Page]` ist eine **vollständige Seite** (der Server überbrückt das automatisch).
 
 **Web, Client**: eqc (der C#-nach-JS-Compiler) transpiliert dieselben Quellen; das Lowering der Runtime (`lowerVisualNode`) spiegelt den WebRealizer **Regel für Regel**, und die Hydration-Parität wird durch byte-exakte Style-Strings erzwungen, die kreuzweise gepinnt und sowohl in der C#- als auch in der TS-Suite behauptet werden.
 

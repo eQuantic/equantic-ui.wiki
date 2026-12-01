@@ -15,6 +15,7 @@ Une Server Action est une méthode C# définie dans un composant, qui peut être
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Logique exécutée seulement sur le serveur
+    return await _users.Delete(userId);
 }
 ```
 
@@ -28,6 +29,7 @@ bornée indique sa propre attente, en secondes (*depuis 0.2.0-preview.73*) :
 [ServerAction(TimeoutSeconds = 120)]
 public async Task<Report> BuildReport(int year) {
     // Un rapport qui prend une ou deux minutes
+    return await _reports.Build(year);
 }
 ```
 

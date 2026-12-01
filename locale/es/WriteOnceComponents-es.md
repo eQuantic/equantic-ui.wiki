@@ -13,9 +13,9 @@ La promesa central de la historia multi-destino de eQuantic.UI: **los componente
 | Paquete | Papel | Depende de |
 |---|---|---|
 | `eQuantic.UI.Primitives` | La base compartida: colores, tokens de diseño, estilos tipados, **nodos abstractos**, modelo de componentes | nada (cero) |
-| `eQuantic.UI.Components` | La biblioteca de componentes write-once | solo Primitives |
-| `eQuantic.UI.Web` | Realizador web: árbol abstracto → `HtmlElement`/DOM + CSS (SSR) + hoja de estilos generada | Core, Primitives |
-| `eQuantic.UI.Native.Components` | Realizador nativo: árbol abstracto → display list de Photon | Primitives, Engine |
+| `eQuantic.UI.Components` | La biblioteca de componentes write-once | Primitives, Code (el motor del editor de código) |
+| `eQuantic.UI.Web` | Realizador web: árbol abstracto → `HtmlElement`/DOM + CSS (SSR) + hoja de estilos generada | solo Primitives |
+| `eQuantic.UI.Native.Components` | Realizador nativo: árbol abstracto → display list de Photon | Primitives, Engine, Framework |
 | Runtime TS (`@equantic/runtime`) | Lowering en el cliente (hidratación) + módulos de biblioteca embebidos | nada |
 
 ## El vocabulario abstracto
@@ -38,11 +38,10 @@ tamaño contra el que un padre que envuelve rompe las líneas, y es lo que hace 
 responsivo sea expresable en absoluto:
 
 ```csharp
-// `Wrap` es una propiedad init, así que esta es la forma constructor + inicializador:
-// las factories cubren constructores, nunca una segunda API.
-var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
-panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
-panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
+var panes = Row(gap: Space.S4, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(EditorPane(), flex: 1, basis: 440),
+    Flexible(PreviewPane(), flex: 1, basis: 380),
+]);
 ```
 
 Si hay ancho suficiente para las dos bases, los paneles comparten línea y se reparten el sobrante
@@ -67,9 +66,10 @@ en la web y en Photon por igual. Una imagen que empieza en 540 y nunca crece que
 que se lleva el resto:
 
 ```csharp
-var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
-story.Add(Flexible(Picture(), flex: 0, basis: 540));
-story.Add(Flexible(Story(), flex: 1, basis: 380));
+var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(Picture(), flex: 0, basis: 540),
+    Flexible(Story(), flex: 1, basis: 380),
+]);
 ```
 
 Hasta la 0.2.0-preview.60 el constructor elevaba un cero a 1 sin avisar, así que la imagen crecía y
@@ -162,7 +162,7 @@ En Photon el delegate se ejecuta en la pasada de layout, como el de Flutter. En 
 
 **Nativo**: `PhotonHost` expande `Build()` en línea durante el layout y el realizador emite comandos de dibujo.
 
-**Web, servidor (SSR)**: el `WebRealizer` baja el árbol a `HtmlElement`s. Los colores se vuelven `light-dark(#l, #d)` para que el DOM quede sin modo (cambiar de tema = `color-scheme`). Las páginas del Core pueden embeber subárboles write-once mediante el puente `VisualNodeComponent`, y un `StatefulComponent` de Primitives con `[Page]` es una **página completa** (el servidor lo puentea automáticamente).
+**Web, servidor (SSR)**: el `WebRealizer` baja el árbol a `HtmlElement`s. Los colores se vuelven `light-dark(#l, #d)` para que el DOM quede sin modo (cambiar de tema = `color-scheme`). Una página dibujada con la vía de escape al DOM (`HtmlElement`, en `eQuantic.UI.Web`) puede embeber subárboles write-once mediante el puente `VisualNodeComponent`, y un `StatefulComponent` de Primitives con `[Page]` es una **página completa** (el servidor lo puentea automáticamente).
 
 **Web, cliente**: eqc (el compilador de C# a JS) transpila las mismas fuentes; el lowering del runtime (`lowerVisualNode`) refleja el WebRealizer **regla por regla**, y la paridad de hidratación se asegura con cadenas de estilo idénticas byte a byte, fijadas de forma cruzada y afirmadas tanto en la suite de C# como en la de TS.
 

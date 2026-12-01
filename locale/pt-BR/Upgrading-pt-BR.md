@@ -20,6 +20,7 @@ se valeu a pena atualizar.
 - **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
+- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Components-pt-BR#foco-um-componente-segura-o-teclado)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -101,6 +102,19 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 
 `title:` e `hint:` são nós, e uma string continua valendo.
 
+### `Navigable.FocusVersion` saiu
+
+```csharp
+private readonly FocusNode _focus = new();
+// no Build:   Focus(focusNode: _focus, child: navigable)   // era new Navigable(...) { FocusVersion = _version }
+// num handler: _focus.RequestFocus();                      // era _version++
+```
+
+Um composto retomava o teclado por uma versão que incrementava. Agora faz isso por um `FocusNode` que o componente
+segura: envolva o `Navigable` em `Focus` com esse nó, e chame `RequestFocus()` onde a versão era incrementada. O pedido
+vale depois da escrita que o segue, como a versão valia, então um campo que a mesma mudança remove já saiu antes.
+O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
+
 ### O que responde diferente
 
 - **Um controle com rótulo próprio é reivindicado só contra as partes de rótulo.** Uma `DescriptionPart` ainda o
@@ -122,7 +136,6 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 - **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
 - **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
 - **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
-- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Components-pt-BR#foco-um-componente-segura-o-teclado)).
 
 
 ### Botões, controles de seleção e progresso recebem um estilo próprio
@@ -183,19 +196,6 @@ catch (ServerValidationException refusal) { /* refusal.Errors */ }
 ### `ApplyServerErrors` guarda um erro que não nomeia campo
 
 Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `SubmitError`; ele era descartado, e o formulário recusava o envio sem dizer por quê. O `FormController.ApplyServerErrors` o põe ali, depois do `formError` quando um é passado, unidos por um espaço, e o `SubmitAsync` faz o mesmo com a recusa de uma Server Action. Uma página que chamava `ApplyServerErrors` com erros de campos que ela não desenha agora os mostra como o erro do formulário: tire esses erros, ou desenhe os campos.
-
-### `Navigable.FocusVersion` saiu
-
-```csharp
-private readonly FocusNode _focus = new();
-// no Build:   Focus(focusNode: _focus, child: navigable)   // era new Navigable(...) { FocusVersion = _version }
-// num handler: _focus.RequestFocus();                      // era _version++
-```
-
-Um composto retomava o teclado por uma versão que incrementava. Agora faz isso por um `FocusNode` que o componente
-segura: envolva o `Navigable` em `Focus` com esse nó, e chame `RequestFocus()` onde a versão era incrementada. O pedido
-vale depois da escrita que o segue, como a versão valia, então um campo que a mesma mudança remove já saiu antes.
-O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
 
 ### O que responde diferente
 

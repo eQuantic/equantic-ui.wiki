@@ -502,7 +502,7 @@ reason is worth knowing rather than guessing at:
 - **Styling** is one engine now: typed C# lowered to deduplicated atomic classes, described in
   [Styling](Styling). Nothing is registered and no utility stylesheet is fetched. Whatever external
   CSS you bring is your own build's concern.
-- **Icons** are catalogs, not providers: you name the glyph (`Glyph(LucideIcons.Search)`) and the
+- **Icons** are catalogs, not providers: you name the glyph (`Icon(LucideIcons.Search)`) and the
   compiler inlines that one. There is no registry to add to and no name to resolve at run time.
   See [Icons](Icons).
 

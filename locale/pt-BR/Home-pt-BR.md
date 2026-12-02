@@ -2,29 +2,85 @@
 
 > 🌐 Esta página em: [English](Home) · **Português** · [Español](Home-es) · [Français](Home-fr) · [Deutsch](Home-de)
 
-Bem-vindo à wiki oficial do **eQuantic.UI**, um framework C# para desenvolvimento ultrarrápido de
-interfaces: os componentes são escritos uma única vez em C# e realizados como **DOM + CSS no web**
-(via compilação para TypeScript e Reconciliação Inteligente) e como **pixels de GPU no nativo**
-(via o engine proprietário Photon: Metal/Vulkan, sem WebView, sem Skia).
+O **eQuantic.UI** constrói apps web só com C#. Você escreve um componente uma vez, como uma classe
+C#: o servidor o renderiza em HTML, o build compila a mesma classe em JavaScript para o browser, e um
+motor experimental, o [Photon](Photon-pt-BR), consegue desenhá-lo como app nativo no desktop e no
+celular. Não há JavaScript, CSS nem linguagem de marcação para escrever, e nada para instalar além
+do .NET SDK.
+
+Uma página é uma classe C#:
+
+```csharp
+[Page("/")]
+public sealed class HomePage : StatefulComponent
+{
+    private int _count;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S4, children: [
+            Text($"Pressed {_count} times", TypeRole.Title),
+            Button("Press me", onPressed: () => SetState(() => _count++)),
+        ]);
+}
+```
+
+`_count` é o estado da página, `Build` descreve o que a página mostra, e `SetState` muda o estado e
+mostra a página de novo. O resto desta documentação parte daí.
 
 ## Experimente primeiro
 
 **[ui.equantic.tech/playground](https://ui.equantic.tech/playground)**: escreva um componente em
-C#, aperte Run e veja renderizar. Não é uma simulação: o mesmo `eqc` que o seu build usa compila o
-trecho no servidor e o resultado monta na página, então o que você vê é o que o framework realmente
-faz. Nada para instalar.
+C#, aperte Run e veja renderizar. Quem o compila é o mesmo compilador que o seu build usa, então o
+que você vê é o que o framework faz. Nada para instalar.
 
-O resto do site está em **[ui.equantic.tech](https://ui.equantic.tech)**, e ele próprio é um app
-eQuantic.UI consumindo os pacotes publicados: uma prova permanente de que o build de um consumidor
-funciona a partir de nada além do nuget.org.
+O próprio site, **[ui.equantic.tech](https://ui.equantic.tech)**, é um app eQuantic.UI construído a
+partir dos pacotes do nuget.org.
 
-## Lendo as marcas de versão
+## Por onde começar
 
-Uma feature carrega o release em que saiu: *Desde **0.2.0-preview.7*** sob um título, ou uma
-coluna **Since** quando as linhas de uma tabela têm idades diferentes. Se uma seção não tem marca,
-ela é anterior às marcas, não anterior à feature.
+Na primeira vez, leia estas páginas em ordem. Cada uma parte da anterior:
 
-As marcas são derivadas do git, nunca escritas de memória:
+1. [Primeiros passos](GettingStarted-pt-BR): crie um app, rode-o e leia o código que o template te dá.
+2. [Superfície declarativa](DeclarativeSurface-pt-BR): como uma tela é escrita, com `Column`, `Row`,
+   `Text`, `Button` e os seus próprios componentes.
+3. [Componentes](Components-pt-BR): a biblioteca de componentes.
+4. [Design System](DesignSystem-pt-BR) e [Estilo](Styling-pt-BR): aplique um tema ao app e estilize
+   uma caixa.
+5. [Formulários](Forms-pt-BR): campos, validação e envio.
+6. [Integração com o servidor](ServerIntegration-pt-BR): rotas, dados do servidor com Server Actions,
+   e configuração.
+7. [Segurança](Security-pt-BR): quem pode abrir uma página e chamar uma action.
+8. [Testes](Testing-pt-BR): teste um componente sem browser.
+
+A barra lateral mantém essa ordem e depois traz as seções para abrir quando você precisar delas:
+**Como funciona** (a arquitetura, e o que significa escrever uma vez), **Referência** (o C# que o
+browser roda, cada diagnóstico de build e os componentes especializados), **Outros destinos** (apps
+nativos com o Photon, e email), **Detalhes internos** (como o compilador e o runtime são
+construídos) e **Versões** (o que cada release trouxe, o que ele pede do seu código e o que vem a
+seguir).
+
+## Onde o seu código roda
+
+Vale saber desde a primeira página: os campos de uma página, o `Build` dela e os handlers rodam no
+**browser**, compilados a partir do seu C#. Código que precisa ficar no servidor (um banco de dados,
+um arquivo, um segredo) vai num método marcado com `[ServerAction]`, que a página chama com `await`
+como se fosse local. [Primeiros passos](GettingStarted-pt-BR#onde-o-seu-código-roda) mostra um, e
+[Recursos C# suportados](SupportedFeatures-pt-BR) e [Diagnósticos](Diagnostics-pt-BR) dizem o que o
+browser consegue rodar e o que faz o build falhar.
+
+## Marcas de versão
+
+Uma feature que chegou num release recente diz isso sob o título, como *Desde **0.2.0-preview.7***.
+Uma seção sem marca é anterior às marcas, não à feature.
+
+No site da documentação, o menu de versão no topo fixa todas as páginas no release que você
+escolher. Nada some: cada seção que veio depois daquele release diz qual release a traz, então uma
+leitura mostra o que a sua versão tem e o que atualizar acrescentaria. O [Changelog](Changelog)
+lista todos os releases, e [Atualizar de versão](Upgrading-pt-BR), o que cada um pede para você mudar.
+
+## Para quem contribui
+
+As marcas de versão são derivadas do git, nunca escritas de memória:
 
 ```bash
 c=$(git log --diff-filter=A --format=%h -- path/to/File.cs | tail -1)   # o commit que adicionou
@@ -47,74 +103,14 @@ Onde a marca fica é o que ela cobre:
 
 - **Sob um título**, cobre aquela seção, até o próximo título do mesmo nível ou superior.
 - **Antes de qualquer título**, cobre a página inteira: é assim que uma página que não existia
-  num release antigo diz isso. `Storage` é a que faz isso hoje.
+  num release antigo diz isso. `Storage`, `Analytics`, `Markdown` e `Mermaid` fazem isso hoje.
+- **`<!-- eq:releases -->` antes de qualquer título** faz de cada título `## <versão>` a marca da
+  própria seção, sem linha em itálico, já que o título já nomeia o release. Só o
+  [Changelog](Changelog) usa isso, e um teste falha o build quando o Changelog não tem entrada para o
+  release a partir do qual o site é construído.
 
 O site lê essas marcas; um teste falha o build quando o comentário e a linha em itálico discordam.
+Marcas escritas dentro de uma frase ou numa célula de tabela são só prosa, e nada filtra por elas
+ainda.
 
-## 📌 Navegação
-
-### 🏁 Comece aqui
-
-- [Primeiros Passos](GettingStarted-pt-BR) - Três comandos e sem Node: instale o template, crie um
-  app, rode. O que o template te dá, e para onde apontar um feed de preview.
-
-### 🏗️ Arquitetura & Conceitos
-
-- [Visão geral da arquitetura](Architecture-pt-BR) - O mapa: um vocabulário, dois tipos de alvo, as camadas e os dois
-  pipelines, Server Actions, rotas, e por onde continuar.
-- [Write-Once Components](WriteOnceComponents-pt-BR) - A arquitetura: um vocabulário, dois realizers, a
-  mesma classe no web e no nativo.
-- [Declarative Surface](DeclarativeSurface-pt-BR) - Autoria sem `new`: a superfície de factories, seus
-  componentes entrando nela automaticamente, `[UiFactory]`.
-- [Componentes](Components-pt-BR) - O catálogo: ações, superfícies, navegação, overlays, o ListView com
-  reciclagem, a planilha.
-- [Estilo](Styling-pt-BR) - Estilo em C# tipado: um engine, CSS atômico no web, paint GPU no nativo.
-- [Localização](Localization-pt-BR) - Multi-idioma do jeito .NET: resx, o acessor tipado, cultures,
-  e como a mesma classe responde no servidor, no browser e numa janela nativa.
-- [Analytics e GTM](Analytics-pt-BR) - Analytics como capacidade que o app recebe por construtor, com o
-  Google Tag Manager como um instalador, não como a interface.
-- [Arquitetura, medida](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) - O índice `docs/` do repositório: a
-  auditoria de arquitetura, a auditoria de paridade com o Flutter, os planos em curso.
-
-### 📱 Funcionalidades write-once
-
-- [Photon Engine](Photon-pt-BR) - O engine GPU nativo: núcleo SDF normativo, texto e ícones reais em
-  cada plataforma (CoreText, DirectWrite, o layout de texto do Android), backends Metal + Vulkan, shells
-  macOS/iOS/Android/Windows.
-- [Design System](DesignSystem-pt-BR) - Tokens tipados, o engine de estilo ATÔMICO (estilo sem CSS),
-  temas IAppTheme/Material 3, densidade.
-- [Formulários](Forms-pt-BR) - Formulários tipados sem biblioteca de formulário: o modelo declara as
-  próprias regras, a validação roda nos dois alvos, e o servidor reconfere o que o browser já fez.
-- [Markdown](Markdown-pt-BR) - Markdown renderizado como o design system: um parser em todos os lados
-  (SSR, Photon, twin do browser).
-- [Mermaid](Mermaid-pt-BR) - Fluxogramas e diagramas de sequência desenhados pelo próprio design system,
-  sem mermaid.js.
-
-### ⚙️ Engine de Compilação
-
-- [Compiler (CSharpToJs)](Compiler-pt-BR) · [Features C# Suportadas](SupportedFeatures-pt-BR) ·
-  [Build Flow](BuildFlow-pt-BR)
-
-### ⚡ Runtime & Performance
-
-- [Runtime (TypeScript)](Runtime-pt-BR) · [Performance](Performance-pt-BR)
-
-### 🔌 Servidor & Integração
-
-- [Integração com o Servidor](ServerIntegration-pt-BR) · [Assets](Assets-pt-BR) · [BunPackage](BunPackage-pt-BR) ·
-  [Segurança & Server Actions](Security-pt-BR)
-
-### 🎨 Ecossistema
-
-- [Imagens](Image-pt-BR) · [Gráficos](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)
-
-### 🚀 Guia de desenvolvimento
-
-- [Depuração e ferramentas](Debug-pt-BR) - depuração de verdade, com logger e overlay de erro.
-- [Roadmap do projeto](Roadmap-pt-BR) - o que vem pela frente.
-
----
-
-> [!TIP]
-> Esta documentação evolui com o projeto e a wiki inteira está traduzida: cada página tem a gêmea em
-> inglês a um clique, no topo dela e na barra lateral. Encontrou uma inconsistência, avise.
+O índice [`docs/`](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) do repositório guarda as auditorias de arquitetura e os planos em curso.

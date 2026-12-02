@@ -48,7 +48,7 @@ auditorias medidas ao lado do código:
 | Camada | Pacote | O que contém | Pode referenciar |
 |---|---|---|---|
 | O vocabulário | `eQuantic.UI.Primitives` | os nós visuais abstratos (`Box`, `Row`, `Text`, `Pressable`, …), estilos tipados e tokens de design, o modelo de componente, os atributos de contrato | nada |
-| A biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | os componentes write-once (`Button`, `Card`, `DataTable`, `BarChart`, …), compostos só a partir do vocabulário | Primitives |
+| A biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | os componentes write-once (`Button`, `Card`, `DataTable`, `BarChart`, …), compostos só a partir do vocabulário | Primitives; `Components` também `Code` (o motor do editor de código), `Charts` também `Components` |
 | O realizador web | `eQuantic.UI.Web` | baixa uma árvore de nós para `HtmlElement`/DOM e CSS atómico no servidor; também a saída de escape do DOM (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
 | O host web | `eQuantic.UI.Server` | integração ASP.NET Core: SSR, Server Actions, rotas, metadados, assets, hot reload | Web |
 | O runtime do browser | `@equantic/runtime`, empacotado pelo `eQuantic.UI.Server` a partir do TypeScript do `eQuantic.UI.Runtime` | o gémeo TypeScript do realizador web, o reconciliador, estado, o router, e os módulos transpilados da própria biblioteca | nada |
@@ -405,8 +405,10 @@ app.Run();
 ```
 
 No browser, o router do runtime trata a navegação sem recarregar: um `Link` é uma âncora real, e
-`Navigator.Go(destination)` é o gémeo programático para as rotas que um componente decide tomar
-sozinho. No Photon, o mesmo `Link` e o mesmo `Navigator` chegam à costura de navegação do host.
+`Navigator.Of(context).Go(destination)` é o gémeo programático para as rotas que um componente decide
+tomar sozinho. `Navigator.Of(context)` responde o navigator do host em cuja árvore o componente está,
+então cada host navega por conta própria. No Photon, o mesmo `Link` e o mesmo `Navigator` chegam à
+costura de navegação do host.
 
 ---
 

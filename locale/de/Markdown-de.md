@@ -14,7 +14,7 @@ etwas ändert.
 ```csharp
 Markdown(source)
 
-Markdown(source)
+new Markdown(source)
 {
     Style = new MarkdownTheme          // optional; ein leeres Mitglied nimmt das des Themes
     {

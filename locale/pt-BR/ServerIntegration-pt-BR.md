@@ -502,7 +502,7 @@ em vez de adivinhar:
 - **O estilo** é um motor só agora: C# tipado rebaixado para classes atômicas deduplicadas, descrito em
   [Estilo](Styling-pt-BR). Nada é registrado e nenhuma folha de estilo utilitária é buscada. Qualquer
   CSS externo que você traga é assunto do build do seu app.
-- **Os ícones** são catálogos, não provedores: você nomeia o glifo (`Glyph(LucideIcons.Search)`) e o
+- **Os ícones** são catálogos, não provedores: você nomeia o glifo (`Icon(LucideIcons.Search)`) e o
   compilador embute aquele. Não há registro para acrescentar e nenhum nome para resolver em tempo de
   execução. Veja [Ícones](Icons-pt-BR).
 

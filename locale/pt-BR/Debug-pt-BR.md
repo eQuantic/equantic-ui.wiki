@@ -16,12 +16,12 @@ Todas as ferramentas de desenvolvimento são carregadas condicionalmente com bas
 
 ## 📝 Sistema de logging
 
-O logger fornece logs consistentes e com prefixo, que só saem em modo de desenvolvimento.
+O logger fornece logs consistentes e com prefixo, que só saem em modo de desenvolvimento. Ele é do próprio runtime (`src/utils/logger.ts`): o runtime não o exporta, então ele serve ao código de dentro do runtime, não a um app.
 
 ### Uso
 
 ```typescript
-import { logger } from "@equantic/ui-runtime";
+import { logger } from "./utils/logger";   // dentro do código do próprio runtime
 
 // Só em desenvolvimento (silenciado em produção)
 logger.debug("Component state:", state);
@@ -215,19 +215,19 @@ Isso permite:
 
 ### Inspeção de componentes
 
-Para inspecionar o estado e as props de um componente:
+Em Development, o app shell põe três helpers em `window.__EQ_DEBUG`; uma página servida em qualquer
+outro ambiente não tem nenhum:
 
 ```typescript
 // No console do browser
-window.__EQ_DEBUG = true; // Liga o modo de depuração
-
-// Os componentes expõem o estado deles
-const component = document.querySelector(
-  '[data-component-id="abc"]',
-).__component;
-console.log(component.state);
-console.log(component.props);
+window.__EQ_DEBUG.getState();  // window.__INITIAL_STATE__: os campos que o servidor preencheu, um mapa por componente
+window.__EQ_DEBUG.getConfig(); // window.__EQ_CONFIG: a configuração que o servidor entregou à página
+window.__EQ_DEBUG.reload();    // recarrega a página
 ```
+
+`getState()` responde `undefined` numa página para a qual o servidor não preencheu nada. Nenhum elemento
+leva de volta ao seu componente, então o estado e as props vivos de um componente são lidos onde o
+depurador para: ponha um breakpoint no C# dele, como descreve [DevTools do browser](#devtools-do-browser) acima.
 
 ## 🧪 Testes e depuração
 
@@ -294,22 +294,9 @@ Se os assets estiverem faltando no HTML inicial:
 
 ### Performance em tempo de execução
 
-O reconciliador rastreia métricas de performance em modo de desenvolvimento:
-
-```typescript
-// Liga o rastreamento de performance
-window.__EQ_PERF = true;
-
-// Veja as métricas
-console.table(window.__EQ_PERF_DATA);
-```
-
-As métricas incluem:
-
-- **Tempo de render**: quanto cada componente levou para renderizar
-- **Tempo de diff**: tempo gasto no reconciliador
-- **Operações de DOM**: número de mudanças reais no DOM
-- **Listeners de evento**: contagem de listeners ativos
+O runtime não registra métricas de performance próprias, nem em Development nem em qualquer outro
+ambiente: não há chave para ligar nem tabela para ler. Faça o profiling de uma página com as ferramentas
+do próprio browser, como o painel **Performance** do Chrome DevTools.
 
 ### Performance de build
 

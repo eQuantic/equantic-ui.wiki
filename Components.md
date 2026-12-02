@@ -103,19 +103,20 @@ list beside a detail on a wide window, one pane at a time on a phone.
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
-The app owns the DATA: a list node, and a detail node once something is chosen. The component owns
-the RULE, which is the part every app was about to write again, and would have written twice,
-because the two widths look like two different screens and are not:
+The app owns the DATA: a builder for the list, and one for the detail once something is chosen. The
+component owns the RULE, which is the part every app was about to write again, and would have
+written twice, because the two widths look like two different screens and are not:
 
 ```csharp
 new ListDetail(
-    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
-    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
     ListTitle = "Inbox",
     Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icons.Mail, "Pick a message"),
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
 }
 ```
 
@@ -1468,7 +1469,7 @@ this shipped (fixed in **0.2.0-preview.21**):
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
 ```
 
 A navigation starts the new page at its top, which is right for a link that takes you somewhere

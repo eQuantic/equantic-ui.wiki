@@ -115,7 +115,7 @@ por eso `label` es el primero de ellos.
 llega al nodo que dice `Bookmark = "features"`.
 
 ```csharp
-Box(SectionStyle, children: [ … ]) with { Bookmark = "features" }
+new Box(SectionStyle, Column(children: [ … ])) { Bookmark = "features" }
 ```
 
 Deliberadamente **no** es `Key`, y la confusión le costó a un sitio toda la navegación de su landing
@@ -280,26 +280,24 @@ con un nombre propio:
 |---|---|
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
-| `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
-(la fila de `Glyph`; las otras dos desde la 0.2.0-preview.2)
+*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
+(un glifo de pack dibujado desde la superficie, abajo; las dos filas desde la 0.2.0-preview.2)
 
 Un test de conformidad recorre cada factory, busca estáticos en el tipo que ensombrece, y falla
-nombrándolos hasta que cada uno tiene una factory con nombre, así que un cuarto no puede aparecer
+nombrándolos hasta que cada uno tiene una factory con nombre, así que un tercero no puede aparecer
 sin que se note.
 
-`Glyph` está ahí por una razón algo distinta de las otras dos, y vale saber cuál: `Icon` tiene
-**dos** constructores, uno que toma el enum `Icons` curado del framework, otro que toma el
-`IconGlyph` que entrega un paquete de iconos. El `Icon(...)` reflejado solo puede ser uno de ellos, y
-aquí no hay sobrecargas, así que un glifo de pack no tenía ninguna entrada a un archivo que importara
-esta superficie: solo se podía dibujar con `new`, en el único sitio donde el framework te promete que
-nunca lo necesitas.
+Un glifo de pack no necesita factory propia: `Icon` tiene **un** constructor, que toma el `IconGlyph`
+que entrega un paquete de iconos, y el enum `Icons` curado del framework se convierte en un
+`IconGlyph`, así que el `Icon(...)` reflejado dibuja los dos. Hasta la 0.2.0-preview.56 `Icon` tenía
+un constructor para cada uno, la factory reflejada solo podía ser uno de ellos, y un glifo de pack
+usaba una factory con nombre, `Glyph`: ver [Iconos](Icons-es#glifos-de-paquete-escritura-única).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)      // el catálogo de cualquier paquete de iconos
+Icon(MaterialSymbolsIcons.PlayArrowRounded)       // el catálogo de cualquier paquete de iconos
 Icon(Icons.Check)                                  // el conjunto curado
 ```
 

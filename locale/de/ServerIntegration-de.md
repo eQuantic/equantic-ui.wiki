@@ -520,7 +520,7 @@ den Grund lohnt es zu kennen statt zu erraten:
 - **Styling** ist jetzt eine Engine: typisiertes C#, auf dedupliziert atomare Klassen gesenkt,
   beschrieben in [Styling](Styling-de). Nichts wird registriert und kein Utility-Stylesheet wird
   geholt. Welches externe CSS du mitbringst, ist die Sache deines eigenen Builds.
-- **Icons** sind Kataloge, keine Anbieter: du benennst die Glyphe (`Glyph(LucideIcons.Search)`) und der
+- **Icons** sind Kataloge, keine Anbieter: du benennst die Glyphe (`Icon(LucideIcons.Search)`) und der
   Compiler bindet genau diese ein. Es gibt kein Register, dem etwas hinzuzufügen wäre, und keinen
   Namen, der zur Laufzeit aufzulösen wäre. Siehe [Icons](Icons-de).
 

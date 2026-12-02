@@ -115,7 +115,7 @@ d'assistance, et c'est pourquoi `label` est le premier d'entre eux.
 nœud qui dit `Bookmark = "features"`.
 
 ```csharp
-Box(SectionStyle, children: [ … ]) with { Bookmark = "features" }
+new Box(SectionStyle, Column(children: [ … ])) { Bookmark = "features" }
 ```
 
 Ce n'est délibérément **pas** `Key`, et la confusion a coûté à un site toute la navigation de sa
@@ -281,26 +281,24 @@ sous un nom à eux :
 |---|---|
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
-| `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Depuis **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
-(la ligne de `Glyph` ; les deux autres depuis la 0.2.0-preview.2)
+*Depuis **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
+(un glyphe de pack dessiné depuis la surface, ci-dessous ; les deux lignes depuis la 0.2.0-preview.2)
 
 Un test de conformité parcourt chaque factory, cherche des statiques sur le type qu'elle masque, et
-échoue en les nommant jusqu'à ce que chacun ait une factory nommée, si bien qu'un quatrième ne peut
+échoue en les nommant jusqu'à ce que chacun ait une factory nommée, si bien qu'un troisième ne peut
 pas apparaître sans qu'on le remarque.
 
-`Glyph` est là pour une raison un peu différente des deux autres, et il vaut la peine de savoir
-laquelle : `Icon` a **deux** constructeurs, l'un prenant l'enum `Icons` curé du framework, l'autre
-prenant l'`IconGlyph` que distribue un paquet d'icônes. L'`Icon(...)` reflété ne peut être que l'un
-des deux, et il n'y a pas de surcharges ici, donc un glyphe de pack n'avait aucune entrée dans un
-fichier important cette surface : il ne pouvait être dessiné qu'avec `new`, au seul endroit où le
-framework vous promet que vous n'en avez jamais besoin.
+Un glyphe de pack n'a pas besoin d'une factory à lui : `Icon` a **un** constructeur, qui prend
+l'`IconGlyph` que distribue un paquet d'icônes, et l'enum `Icons` curé du framework se convertit en
+`IconGlyph`, donc l'`Icon(...)` reflété dessine les deux. Jusqu'à la 0.2.0-preview.56, `Icon` avait un
+constructeur pour chacun, la factory reflétée ne pouvait être que l'un des deux, et un glyphe de pack
+passait par une factory nommée, `Glyph` : voir [Icônes](Icons-fr#des-glyphes-de-pack-à-écriture-unique).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)      // le catalogue de n'importe quel paquet d'icônes
+Icon(MaterialSymbolsIcons.PlayArrowRounded)       // le catalogue de n'importe quel paquet d'icônes
 Icon(Icons.Check)                                  // l'ensemble curé
 ```
 

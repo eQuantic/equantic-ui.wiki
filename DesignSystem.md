@@ -298,7 +298,7 @@ is monospaced and the text face otherwise. A field's text takes it the same way.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // takes MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### A face that is not there is REPORTED

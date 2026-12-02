@@ -48,7 +48,7 @@ las auditorías medidas junto al código:
 | Capa | Paquete | Lo que contiene | Puede referenciar |
 |---|---|---|---|
 | El vocabulario | `eQuantic.UI.Primitives` | los nodos visuales abstractos (`Box`, `Row`, `Text`, `Pressable`, …), los estilos tipados y los tokens de diseño, el modelo de componentes, los atributos de contrato | nada |
-| La biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | los componentes write-once (`Button`, `Card`, `DataTable`, `BarChart`, …), compuestos solo a partir del vocabulario | Primitives |
+| La biblioteca | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | los componentes write-once (`Button`, `Card`, `DataTable`, `BarChart`, …), compuestos solo a partir del vocabulario | Primitives; `Components` también `Code` (el motor del editor de código), `Charts` también `Components` |
 | El realizador web | `eQuantic.UI.Web` | baja un árbol de nodos a `HtmlElement`/DOM y CSS atómico en el servidor; también la vía de escape al DOM (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
 | El host web | `eQuantic.UI.Server` | integración con ASP.NET Core: SSR, Server Actions, routing, metadatos, assets, hot reload | Web |
 | El runtime del navegador | `@equantic/runtime`, empaquetado por `eQuantic.UI.Server` desde el TypeScript de `eQuantic.UI.Runtime` | el gemelo en TypeScript del realizador web, el reconciliador, el estado, el router, y los módulos transpilados de la propia biblioteca | nada |
@@ -405,9 +405,10 @@ app.Run();
 ```
 
 En el navegador el router del runtime se encarga de la navegación sin recargar: un `Link` es un
-ancla real, y `Navigator.Go(destination)` es el gemelo programático para las rutas que un componente
-decide tomar por sí mismo. En Photon el mismo `Link` y el mismo `Navigator` alcanzan la costura de
-navegación del host.
+ancla real, y `Navigator.Of(context).Go(destination)` es el gemelo programático para las rutas que un
+componente decide tomar por sí mismo. `Navigator.Of(context)` responde el navigator del host en cuyo
+árbol está el componente, así que cada host navega por su cuenta. En Photon el mismo `Link` y el mismo
+`Navigator` alcanzan la costura de navegación del host.
 
 ---
 

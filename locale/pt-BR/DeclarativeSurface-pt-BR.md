@@ -272,7 +272,7 @@ próprio:
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Icon(IconGlyph glyph" -->
+*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 (um glifo de pacote desenhado pela superfície, abaixo; as duas linhas desde 0.2.0-preview.2)
 
 Um teste de conformidade percorre cada fábrica, procura statics no tipo que ela sombreia, e falha

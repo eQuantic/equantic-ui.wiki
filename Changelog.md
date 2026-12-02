@@ -494,7 +494,7 @@ Fixed:
 New:
 
 - Two cultures in one window — Track L's M3.
-- A form is a model, not a widget — Phase 4's first slice.
+- A form is a model, not a component — Phase 4's first slice.
 - The form surface, and a form that changes shape as it is filled.
 - A .svg file becomes data, once, away from any screen.
 - Point at a .svg, and both targets draw it.

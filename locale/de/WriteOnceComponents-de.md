@@ -13,9 +13,9 @@ Das zentrale Versprechen der Multi-Target-Geschichte von eQuantic.UI: **Komponen
 | Paket | Rolle | Hängt ab von |
 |---|---|---|
 | `eQuantic.UI.Primitives` | Die gemeinsame Grundlage: Farben, Design-Tokens, typisierte Styles, **abstrakte Knoten**, Komponentenmodell | nichts (null) |
-| `eQuantic.UI.Components` | Die Write-once-Komponentenbibliothek | nur Primitives |
-| `eQuantic.UI.Web` | Web-Realisierer: abstrakter Baum → `HtmlElement`/DOM + CSS (SSR) + generiertes Stylesheet | Core, Primitives |
-| `eQuantic.UI.Native.Components` | Native-Realisierer: abstrakter Baum → Photon-Display-List | Primitives, Engine |
+| `eQuantic.UI.Components` | Die Write-once-Komponentenbibliothek | Primitives, Code (die Engine des Code-Editors) |
+| `eQuantic.UI.Web` | Web-Realisierer: abstrakter Baum → `HtmlElement`/DOM + CSS (SSR) + generiertes Stylesheet | nur Primitives |
+| `eQuantic.UI.Native.Components` | Native-Realisierer: abstrakter Baum → Photon-Display-List | Primitives, Engine, Framework |
 | TS-Runtime (`@equantic/runtime`) | Lowering im Client (Hydration) + eingebettete Bibliotheksmodule | nichts |
 
 ## Das abstrakte Vokabular
@@ -38,11 +38,10 @@ die Größe, gegen die ein umbrechendes Elternteil Zeilen bricht, und sie ist es
 Layout überhaupt ausdrückbar macht:
 
 ```csharp
-// `Wrap` ist eine init-Eigenschaft, daher hier die Form Konstruktor + Initialisierer:
-// die Factories deckeln Konstruktoren ab, nie eine zweite API.
-var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
-panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
-panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
+var panes = Row(gap: Space.S4, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(EditorPane(), flex: 1, basis: 440),
+    Flexible(PreviewPane(), flex: 1, basis: 380),
+]);
 ```
 
 Breit genug für beide Basen teilen sich die Bereiche eine Zeile und den Rest nach Gewicht. Zu
@@ -68,9 +67,10 @@ seine Basis, oder seine eigene Größe, wenn es keine hat. Es ist Flutters `flex
 neben einem Text, der den Rest nimmt:
 
 ```csharp
-var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
-story.Add(Flexible(Picture(), flex: 0, basis: 540));
-story.Add(Flexible(Story(), flex: 1, basis: 380));
+var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(Picture(), flex: 0, basis: 540),
+    Flexible(Story(), flex: 1, basis: 380),
+]);
 ```
 
 Bis 0.2.0-preview.60 hob der Konstruktor eine Null ohne ein Wort auf 1, also wuchs das Bild und
@@ -165,7 +165,7 @@ Auf Photon läuft der Delegate im Layout-Durchgang, wie der von Flutter. Im Brow
 
 **Native**: `PhotonHost` entfaltet `Build()` während des Layouts inline, und der Realisierer gibt Zeichenbefehle aus.
 
-**Web, Server (SSR)**: Der `WebRealizer` senkt den Baum zu `HtmlElement`s ab. Farben werden zu `light-dark(#l, #d)`, damit das DOM moduslos bleibt (Theme-Wechsel = `color-scheme`). Core-Seiten können Write-once-Teilbäume über die `VisualNodeComponent`-Brücke einbetten, und eine `StatefulComponent` aus Primitives mit `[Page]` ist eine **vollständige Seite** (der Server überbrückt das automatisch).
+**Web, Server (SSR)**: Der `WebRealizer` senkt den Baum zu `HtmlElement`s ab. Farben werden zu `light-dark(#l, #d)`, damit das DOM moduslos bleibt (Theme-Wechsel = `color-scheme`). Eine Seite, die mit der DOM-Notluke (`HtmlElement`, in `eQuantic.UI.Web`) gezeichnet ist, kann Write-once-Teilbäume über die `VisualNodeComponent`-Brücke einbetten, und eine `StatefulComponent` aus Primitives mit `[Page]` ist eine **vollständige Seite** (der Server überbrückt das automatisch).
 
 **Web, Client**: eqc (der C#-nach-JS-Compiler) transpiliert dieselben Quellen; das Lowering der Runtime (`lowerVisualNode`) spiegelt den WebRealizer **Regel für Regel**, und die Hydration-Parität wird durch byte-exakte Style-Strings erzwungen, die kreuzweise gepinnt und sowohl in der C#- als auch in der TS-Suite behauptet werden.
 
@@ -389,6 +389,33 @@ Vier Dinge, die man wissen sollte:
 Eine Seiten-WURZEL hat kein Elternteil, das sie mountet: auf Photon ist sie eine Position wie die
 anderen und wird gemountet, wenn das erste Bild endet, und im Web mountet die Basis sie bei
 Mount/Hydrate.
+
+## Adaptive Shells
+
+Die Shells der Vorlagen ([Erste Schritte](GettingStarted-de#mit-einer-form-anfangen-statt-mit-einer-leeren-seite)) ändern ihr Layout mit dem Fenster, und das ist die Write-once-These, angewandt auf die erste Datei, die eine Anwendung hat.
+
+Eine Vorlage pro Formfaktor würde die Write-once-These in der ersten Datei verleugnen, die eine
+Entwicklerin öffnet, also ist dies stattdessen eine `dotnet new`-WAHL auf den beiden Vorlagen. Die
+Form lebt in EINER Datei, `AppShell`, und nichts sonst benennt sie: Nativ sagt `Program.cs`
+`UseRoot<AppShell>()`, was Sie auch gewählt haben; im Web ist eine Shell eine gewöhnliche
+Komponente, die jede Seite komponiert, hat also wie jede andere eine generierte Factory, und eine
+Seite schreibt `AppShell("/", …)`. Die Form später zu tauschen ist eine Datei, nie der
+Einstiegspunkt.
+
+Die adaptiven Hälften tragen keinen Listener: `AdaptiveNode` hält beide Bäume, der Server schreibt
+beide hinter Media Queries (die richtige steht beim ersten Paint auf dem Bildschirm, bevor irgendein
+JavaScript läuft), und sobald die Seite hydratisiert ist, behält der Browser die, die ins Fenster
+passt, so wie Photon nur diese layoutet: Ein Control steht einmal im Dokument, und die Hälfte, die
+das Fenster verbirgt, läuft nicht (*Seit 0.2.0-preview.71*). Ein Fenster, das die Schwelle
+überschreitet, zeichnet die andere Hälfte. Weil eine ausgelieferte Seite beim Hydratisieren noch
+beide Hälften MOUNTET, läuft alles, was in beiden steht, zweimal, eine Komponenteninstanz an zwei
+Stellen. Deshalb baut jede Hälfte ihre eigenen Knoten, und eine Shell hält die Seite und den Header
+aus den Hälften heraus und adaptiert nur die Navigation darum herum. Die Seite steht dann einmal im
+Baum, an derselben Stelle bei jeder Breite. Ein Screen, der in beiden Hälften stehen muss, behält
+seinen Zustand über sie hinweg mit einem `GlobalKey`, wie es die nativen Shells `tabs` und `drawer`
+tun (siehe [Write-once-Komponenten](WriteOnceComponents-de#eine-position-die-wandert-globalkey)).
+Eine mit `--shell dashboard` erzeugte `AppShell` setzte bis 0.2.0-preview.57 Seite und Header in
+beide Hälften, und es lohnt sich, sie auf diese Form umzustellen.
 
 ## Eine Position, die wandert: `GlobalKey`
 

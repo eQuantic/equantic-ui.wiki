@@ -85,7 +85,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Custom drawing | ✅ `Canvas`: the app paints the engine's own shapes in its box, and the pointer arrives in its coordinates |
 | Gestures | ✅ Hover pipeline, press with slop-cancel, drag-to-dismiss (follow + glide) |
 | Anchored overlays | ✅ Synthetic overlay layers positioned from absolute anchor bounds |
-| Images | ✅ REAL. Decoded by the platform (`CoreGraphicsImageLoader` on the Apple shells) into straight-sRGB RGBA8 textures, drawn through the same Texture primitive as text and icons |
+| Images | ✅ REAL on Apple and Windows. Decoded by the platform (`CoreGraphicsImageLoader` on the Apple shells, `WicImageLoader` on Windows) into straight-sRGB RGBA8 textures, drawn through the same Texture primitive as text and icons. The Android shell has no decoder yet, so there an `Image` draws its `SurfaceSubtle` placeholder |
 
 ### A sentence draws run by run
 
@@ -876,8 +876,8 @@ yet: Android reads a change only from a live region's node, and the field's node
 
 ## Status
 
-The native suite pins the engine's behavior with **91 committed golden images** (component pairs
+The native suite pins the engine's behavior with **120 committed golden images** (component pairs
 light+dark, mid-drag sheet states, texture coverage) alongside the unit and host suites. The
 window runs the write-once showroom with real text, icons, menus and gestures on macOS, iOS and
-Android shells. Current scope fence: image decode/upload is not included, so `Image` renders its
-placeholder surface.
+Android shells. Current scope fence: the Android shell does not decode images yet, so there `Image`
+renders its placeholder surface.

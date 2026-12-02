@@ -307,7 +307,7 @@ mismo modo.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // toma MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Una tipografía que no está se REPORTA

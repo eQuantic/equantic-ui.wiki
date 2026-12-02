@@ -48,7 +48,7 @@ gemessenen Audits neben dem Code:
 | Schicht | Paket | Was sie hält | Darf referenzieren |
 |---|---|---|---|
 | Das Vokabular | `eQuantic.UI.Primitives` | die abstrakten visuellen Knoten (`Box`, `Row`, `Text`, `Pressable`, …), typisierte Styles und Design-Tokens, das Komponentenmodell, die Kontraktattribute | nichts |
-| Die Bibliothek | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | die Write-once-Komponenten (`Button`, `Card`, `DataTable`, `BarChart`, …), nur aus dem Vokabular zusammengesetzt | Primitives |
+| Die Bibliothek | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | die Write-once-Komponenten (`Button`, `Card`, `DataTable`, `BarChart`, …), nur aus dem Vokabular zusammengesetzt | Primitives; `Components` zusätzlich `Code` (die Engine des Code-Editors), `Charts` zusätzlich `Components` |
 | Der Web-Realisierer | `eQuantic.UI.Web` | senkt einen Knotenbaum auf dem Server zu `HtmlElement`/DOM und atomarem CSS ab; dazu die DOM-Notluke (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
 | Der Web-Host | `eQuantic.UI.Server` | die ASP.NET-Core-Integration: SSR, Server Actions, Routing, Metadaten, Assets, Hot Reload | Web |
 | Die Browser-Runtime | `@equantic/runtime`, von `eQuantic.UI.Server` aus dem TypeScript in `eQuantic.UI.Runtime` gebündelt | der TypeScript-Zwilling des Web-Realisierers, der Reconciler, der Zustand, der Router und die transpilierten Module der Bibliothek selbst | nichts |
@@ -409,9 +409,10 @@ app.Run();
 ```
 
 Im Browser übernimmt der Router der Runtime die Navigation ohne Reload: Ein `Link` ist ein echter
-Anker, und `Navigator.Go(destination)` ist der programmatische Zwilling für die Routen, die eine
-Komponente selbst zu nehmen beschließt. Auf Photon erreichen derselbe `Link` und derselbe `Navigator`
-die Navigationsnaht des Hosts.
+Anker, und `Navigator.Of(context).Go(destination)` ist der programmatische Zwilling für die Routen, die
+eine Komponente selbst zu nehmen beschließt. `Navigator.Of(context)` liefert den Navigator des Hosts,
+in dessen Baum die Komponente steht, sodass jeder Host für sich navigiert. Auf Photon erreichen
+derselbe `Link` und derselbe `Navigator` die Navigationsnaht des Hosts.
 
 ---
 

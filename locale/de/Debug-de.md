@@ -16,12 +16,12 @@ Alle Entwicklungswerkzeuge werden abhängig von diesem Flag geladen.
 
 ## 📝 Logger-System
 
-Der Logger bietet eine einheitliche, mit Präfix versehene Protokollierung, die nur im Entwicklungsmodus ausgegeben wird.
+Der Logger bietet eine einheitliche, mit Präfix versehene Protokollierung, die nur im Entwicklungsmodus ausgegeben wird. Er gehört der Runtime selbst (`src/utils/logger.ts`): Die Runtime exportiert ihn nicht, er dient also dem Code innerhalb der Runtime, nicht einer App.
 
 ### Verwendung
 
 ```typescript
-import { logger } from "@equantic/ui-runtime";
+import { logger } from "./utils/logger";   // im Quellcode der Runtime selbst
 
 // Nur Entwicklung (in der Produktion stumm)
 logger.debug("Component state:", state);
@@ -222,19 +222,19 @@ Das erlaubt dir:
 
 ### Komponenteninspektion
 
-Um Zustand und Props einer Komponente zu untersuchen:
+In Development legt die App-Shell drei Helfer auf `window.__EQ_DEBUG`; eine Seite, die in einer
+anderen Umgebung ausgeliefert wird, hat keinen:
 
 ```typescript
 // In der Konsole des Browsers
-window.__EQ_DEBUG = true; // Aktiviert den Debug-Modus
-
-// Komponenten machen ihren Zustand bekannt
-const component = document.querySelector(
-  '[data-component-id="abc"]',
-).__component;
-console.log(component.state);
-console.log(component.props);
+window.__EQ_DEBUG.getState();  // window.__INITIAL_STATE__: die Felder, die der Server gefüllt hat, eine Map pro Komponente
+window.__EQ_DEBUG.getConfig(); // window.__EQ_CONFIG: die Konfiguration, die der Server der Seite übergeben hat
+window.__EQ_DEBUG.reload();    // lädt die Seite neu
 ```
+
+`getState()` antwortet `undefined` auf einer Seite, für die der Server nichts gefüllt hat. Kein Element
+führt zu seiner Komponente zurück, also werden der aktuelle Zustand und die Props einer Komponente dort
+gelesen, wo der Debugger anhält: Setze einen Haltepunkt in ihrem C#, wie [DevTools des Browsers](#devtools-des-browsers) oben beschreibt.
 
 ## 🧪 Testen und Debuggen
 
@@ -301,22 +301,9 @@ Wenn im anfänglichen HTML Assets fehlen:
 
 ### Performance zur Laufzeit
 
-Der Reconciler verfolgt im Entwicklungsmodus Performance-Metriken:
-
-```typescript
-// Aktiviert die Performance-Verfolgung
-window.__EQ_PERF = true;
-
-// Die Metriken ansehen
-console.table(window.__EQ_PERF_DATA);
-```
-
-Die Metriken umfassen:
-
-- **Renderzeit**: wie lange jede Komponente zum Rendern brauchte
-- **Diff-Zeit**: im Reconciler verbrachte Zeit
-- **DOM-Operationen**: Zahl der tatsächlichen DOM-Änderungen
-- **Ereignis-Listener**: Zahl der aktiven Listener
+Die Runtime zeichnet keine eigenen Performance-Metriken auf, weder in Development noch in einer
+anderen Umgebung: Es gibt keinen Schalter zum Einschalten und keine Tabelle zum Lesen. Profiliere eine
+Seite mit den Werkzeugen des Browsers selbst, etwa dem **Performance**-Panel der Chrome DevTools.
 
 ### Performance des Builds
 

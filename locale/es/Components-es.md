@@ -244,7 +244,9 @@ RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(
 
 Un control se nombra por las palabras de su contenido, en la web y en Photon, así que un hijo que es un componente de
 la propia app sigue nombrando el botón. Un grupo de radio se nombra por su título, que es la parte que tiene al lado
-(vea "Una parte nombra o describe lo que tiene al lado" más abajo). El `avatar` de un chip se dibuja antes de su hijo,
+(vea "Una parte nombra o describe lo que tiene al lado" más abajo). Una casilla se nombra por su título, que es la
+parte dentro de ella, así que un encabezado junto a una lista de casillas nombra el grupo que las rodea. Un grupo de
+radio deshabilitado, o sin opciones, no es un grupo, y su título se lee como el texto que es. El `avatar` de un chip se dibuja antes de su hijo,
 y un chip de filtro seleccionado dibuja su marca en el lugar del avatar, así que el chip conserva su ancho cuando
 alterna.
 

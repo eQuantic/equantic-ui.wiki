@@ -116,7 +116,8 @@ RadioGroup(plans, selected, onPicked, title: "Plan")  // was RadioGroup(plans, s
 took `label:`, and the members are `Child` and `Title`. A call that passes the words by position compiles unchanged,
 since a string converts to a node. One that names `label:` meets CS1739 and names `child:` or `title:` instead, and
 code that read `.Label` from one of them reads `.Child` or `.Title`. A radio group is named by its title through the
-part beside it, so its element carries `aria-labelledby` where it carried `aria-label`.
+part beside it, so its element carries `aria-labelledby` where it carried `aria-label`, and so does a titled
+checkbox, named by its title, which is the part inside it.
 
 ### What answers differently
 

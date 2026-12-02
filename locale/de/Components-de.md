@@ -245,7 +245,10 @@ RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(
 
 Ein Steuerelement wird durch die Wörter seines Inhalts benannt, im Web und auf Photon, sodass ein Kind, das eine
 eigene Komponente der App ist, den Button weiterhin benennt. Eine Radiogruppe wird durch ihren Titel benannt, der
-der Teil neben ihr ist (siehe „Ein Teil benennt oder beschreibt, was neben ihm steht“ weiter unten). Der `avatar`
+der Teil neben ihr ist (siehe „Ein Teil benennt oder beschreibt, was neben ihm steht“ weiter unten). Eine Checkbox
+wird durch ihren Titel benannt, der der Teil in ihr ist, sodass eine Überschrift neben einer Liste von Checkboxen die
+Gruppe um sie herum benennt. Eine deaktivierte Radiogruppe, oder eine ohne Optionen, ist keine Gruppe, und ihr Titel
+wird als der Text gelesen, der er ist. Der `avatar`
 eines Chips wird vor seinem Kind gezeichnet, und ein ausgewählter Filter-Chip zeichnet sein Häkchen an der Stelle
 des Avatars, sodass der Chip seine Breite behält, wenn er umschaltet.
 

@@ -232,7 +232,9 @@ RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(
 
 A control is named by the words of its content, on the web and on Photon, so a child that is a component of the
 app's own still names the button. A radio group is named by its title, which is the part beside it (see "A part names
-or describes what it stands beside" below). A chip's `avatar` is drawn before its child, and a selected filter chip
+or describes what it stands beside" below). A checkbox is named by its title, which is the part inside it, so a
+heading beside a list of checkboxes names the group around them. A disabled radio group, or one with no options, is
+no group, and its title is read as the text it is. A chip's `avatar` is drawn before its child, and a selected filter chip
 draws its check in the avatar's place, so the chip keeps its width when it toggles.
 
 ### Modal surfaces own the keyboard, and give it back

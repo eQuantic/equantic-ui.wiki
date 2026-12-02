@@ -246,7 +246,9 @@ RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(
 
 Un contrôle est nommé par les mots de son contenu, sur le web et sur Photon, donc un enfant qui est un composant de
 l'app elle-même nomme toujours le bouton. Un groupe radio est nommé par son titre, qui est la partie à côté de lui
-(voir « Une partie nomme ou décrit ce qui est à côté d'elle » plus bas). L'`avatar` d'un chip est dessiné avant son
+(voir « Une partie nomme ou décrit ce qui est à côté d'elle » plus bas). Une case à cocher est nommée par son titre,
+qui est la partie à l'intérieur d'elle, donc un en-tête à côté d'une liste de cases nomme le groupe autour d'elles. Un
+groupe radio désactivé, ou sans options, n'est pas un groupe, et son titre est lu comme le texte qu'il est. L'`avatar` d'un chip est dessiné avant son
 enfant, et un chip de filtre sélectionné dessine sa coche à la place de l'avatar, donc le chip garde sa largeur quand
 il bascule.
 

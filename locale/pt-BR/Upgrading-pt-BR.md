@@ -116,7 +116,8 @@ RadioGroup(plans, selected, onPicked, title: "Plan")  // era RadioGroup(plans, s
 recebiam `label:`, e os membros são `Child` e `Title`. Uma chamada que passa as palavras por posição compila sem
 mudança, pois uma string se converte em nó. Uma que nomeia `label:` encontra o CS1739 e passa a nomear `child:` ou
 `title:`, e o código que lia `.Label` de um deles lê `.Child` ou `.Title`. Um grupo de rádio é nomeado pelo seu título
-através da parte ao seu lado, então o seu elemento traz `aria-labelledby` onde trazia `aria-label`.
+através da parte ao seu lado, então o seu elemento traz `aria-labelledby` onde trazia `aria-label`, e assim também
+uma caixa de seleção com título, nomeada pelo seu título, que é a parte dentro dela.
 
 ### O que responde diferente
 

@@ -19,9 +19,123 @@ dotnet new equantic-app -n MiApp
 cd MiApp && dotnet run
 ```
 
-Abre la URL que aparece: una página con tema y renderizada en el servidor cuyo contador es un
-componente C#: un campo de estado, un manejador y un método `Build`. La compilación ya lo convirtió
-a JavaScript por ti (la cadena de herramientas integrada hace el bundling; no hay nada que instalar).
+Abre la URL que aparece: una página con tema, renderizada en el servidor, con un contador. Pulsa
+**Count** y el número sube sin ninguna petición al servidor: el build compiló la página a JavaScript
+por ti, con una cadena de herramientas que viene dentro del SDK.
+
+## El código que acabas de ejecutar
+
+La página es `Pages/HomePage.cs`. Este es su núcleo; el archivo completo dibuja además un título, una
+caja de fondo, el selector de idioma y una línea que cuenta las pulsaciones:
+
+```csharp
+[Page("/", Title = "MiApp")]
+public sealed class HomePage : StatefulComponent
+{
+    private int _count;
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var theme = context.Theme;
+
+        return Column(gap: Space.S4, children: [
+            Text(Strings.Tagline, TypeRole.BodyM, theme.TextSecondary),
+            Row(gap: Space.S3, children: [
+                StatTile("Count", $"{_count}"),
+                StatTile("Doubled", $"{_count * 2}"),
+            ]),
+            Row(gap: Space.S3, children: [
+                Button("Count", onPressed: () => SetState(() => _count++)),
+                Button("Reset", Variant.Outline, onPressed: () => SetState(() => _count = 0)),
+            ]),
+        ]);
+    }
+}
+```
+
+Cada parte es algo que volverás a escribir:
+
+- **`[Page("/")]`** convierte la clase en una página en esa ruta. Otra clase con `[Page("/about")]` es
+  otra página, y el router pasa de una a otra sin recargar.
+- **`StatefulComponent`**, porque la página guarda estado: el campo `_count`. Un componente sin estado
+  propio deriva en cambio de `StatelessComponent`.
+- **`Build`** devuelve lo que la página muestra, como un árbol de nodos. `Column`, `Row`, `Text` y
+  `Button` son factories que están en ámbito en cada archivo, sin `new` y sin `using`
+  ([Superficie declarativa](DeclarativeSurface-es)).
+- **`SetState(() => _count++)`** cambia el estado y vuelve a construir la página. En el navegador solo
+  se actualiza lo que cambió.
+- **`context.Theme`** es de donde salen los colores y la tipografía. El tema se elige una vez, en
+  `Program.cs`.
+
+`StatTile` no es del framework. Es un componente propio de la plantilla, en `Components/StatTile.cs`:
+
+```csharp
+public sealed class StatTile : StatelessComponent
+{
+    public StatTile(string label, string value)
+    {
+        Label = label;
+        Value = value;
+    }
+
+    public string Label { get; init; }
+    public string Value { get; init; }
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var theme = context.Theme;
+
+        return Box(new BoxStyle
+        {
+            Padding = EdgeInsets.All(Space.S4),
+            Background = theme.Surface,
+            CornerRadius = new CornerRadii(theme.Shape(ShapeScale.Medium)),
+        },
+        Column(gap: Space.S1, children: [
+            Text(Label, TypeRole.Caption, theme.TextMuted, maxLines: 1),
+            Text(Value, TypeRole.Title, theme.TextPrimary, maxLines: 1),
+        ]));
+    }
+}
+```
+
+Como es un componente, el build genera una factory `StatTile(...)` a partir de su constructor, y la
+página lo compone exactamente igual que compone `Button`. Escribe un componente y se suma al
+vocabulario.
+
+## Dónde corre tu código
+
+La página corre en dos lugares. El servidor la renderiza a HTML en la primera petición, así que la
+página está en pantalla antes de que cargue cualquier script. Después el navegador toma el relevo:
+`_count`, `Build` y los manejadores corren allí, compilados a partir de tu C#, y por eso pulsar
+**Count** nunca llama al servidor.
+
+El código que tiene que correr en el servidor (una base de datos, un archivo, un secreto) va en un
+método marcado con `[ServerAction]`. La página lo llama con `await`, como a cualquier método, y el
+build convierte la llamada en una petición:
+
+```csharp
+private DateTime? _serverTime;
+
+[ServerAction]
+public Task<DateTime> ServerTime() => Task.FromResult(DateTime.UtcNow);
+
+private async Task ShowServerTime()
+{
+    var time = await ServerTime();
+    SetState(() => _serverTime = time);
+}
+
+// En Build: Button("¿Qué hora es en el servidor?", onPressed: () => _ = ShowServerTime())
+```
+
+El cuerpo de una Server Action nunca llega al navegador, así que puede usar todo lo que ofrece .NET.
+El resto de la página se limita a lo que el navegador puede ejecutar: leer un archivo (`System.IO`),
+llamar a `HttpClient` directamente o bloquear con `.Wait()` ahí rompe el **build**, con un diagnóstico
+que señala la línea, y nunca la página de un visitante.
+[Integración con el servidor](ServerIntegration-es) trata las acciones a fondo, [Seguridad](Security-es)
+quién puede llamarlas, y [Funciones de C# compatibles](SupportedFeatures-es) y
+[Diagnósticos](Diagnostics-es) qué ejecuta el navegador y qué significa cada error de build.
 
 ## Lo que te da la plantilla
 
@@ -39,33 +153,25 @@ MiApp/
    └─ Strings.pt-BR.resx   # sus accesores (Strings.Tagline) los escribe el build
 ```
 
-- **Las páginas** son clases con `[Page("/ruta")]`. SSR, hidratación, navegación en el cliente y un
-  404 de verdad para rutas desconocidas (declara `[Page("/404")]` para personalizarlo), todo
-  conectado.
-- **Dos idiomas de nacimiento.** La página de inicio lee `Strings.Tagline` del resx y renderiza un
-  `CultureSwitcher`: pulsa Português y la página se vuelve a renderizar en su sitio, con
-  `Contado {0} vezes.` reformateándose junto con el contador. Añade un tercer idioma creando
-  `Strings.fr.resx` y listando `fr` en `UseRequestLocalization`. Mira [Localización](Localization-es)
-  para ver cómo la misma clase responde en el servidor, en el navegador y en una ventana nativa.
-- **Escribir un árbol** no necesita `new` ni imports: `Column(gap: Space.S4, children: [ Text("Hi"),
-  Button("Go") ])`. Tus propios componentes se suman a esa superficie automáticamente, y el
-  `StatTile(…)` de la plantilla es tuyo. Mira [Superficie declarativa](DeclarativeSurface-es).
+- **Páginas**: SSR, hidratación, navegación en el cliente y un 404 de verdad para rutas desconocidas,
+  todo conectado. Declara `[Page("/404")]` para personalizar el 404.
+- **Dos idiomas de nacimiento.** La página lee `Strings.Tagline` del resx y renderiza un
+  `CultureSwitcher`: pulsa Português y la página se vuelve a renderizar en su sitio. Añade un tercer
+  idioma creando `Strings.fr.resx` y listando `fr` en `UseRequestLocalization`. Mira
+  [Localización](Localization-es).
 - **El tema** es una línea: cambia `PhotonTheme.Instance` por `MaterialTheme.FromSeed(color)` en
   `Program.cs` y cada componente cambia de marca, en servidor y en cliente.
-- **Los datos del servidor** pasan por métodos `[ServerAction]`, llamados desde el navegador como
-  `await`s de C# corrientes.
-- **Hot reload**: ejecuta con `dotnet watch` y guarda un archivo, y el navegador se actualiza con tu
+- **Hot reload**: ejecuta con `dotnet watch`, guarda un archivo y el navegador se actualiza con tu
   página, conservando su estado.
-- El mismo código de componente se realiza de forma NATIVA sobre el motor Photon (shells de
-  macOS/iOS/Android). Mira [Photon](Photon-es).
+- El mismo código de componente también puede correr como aplicación nativa sobre el motor
+  experimental Photon. Mira [Photon](Photon-es).
 
 ## Empezar desde una forma en vez de una página en blanco
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="AppShell" src="src/eQuantic.UI.Templates" -->
 
 La estructura de arriba es `--shell blank`, la opción por defecto. Las dos plantillas aceptan el
-parámetro, y cada forma que ofrecen es ADAPTATIVA, que es justo el punto: aquí un factor de forma no
-es un segundo proyecto, así que más vale que la primera pantalla que ve alguien nuevo lo diga.
+parámetro, y cada forma se adapta a la ventana sin código tuyo:
 
 ```bash
 dotnet new equantic-app -n MiApp --shell dashboard
@@ -88,25 +194,9 @@ dotnet new equantic-native -n MiApp --shell tabs
 | `drawer` | Un panel deslizante en el móvil, acoplado junto al contenido a partir de 840dp. |
 | `list-detail` | Un panel a la vez en el móvil, dos en paralelo en una tableta. |
 
-Una plantilla por factor de forma negaría la tesis write-once en el primer archivo que abre quien
-programa, así que esto es una ELECCIÓN de `dotnet new` sobre las dos plantillas. La forma vive en UN
-archivo, `AppShell`, y nada más la nombra: en nativo, `Program.cs` dice `UseRoot<AppShell>()`
-cualquiera que hayas elegido; en la web un shell es un componente corriente que cada página compone,
-así que tiene una factory generada como cualquier otro y una página escribe `AppShell("/", …)`.
-Cambiar la forma más adelante es un archivo, nunca el punto de entrada.
-
-Las mitades adaptativas no llevan ningún listener: `AdaptiveNode` guarda los dos árboles, el servidor escribe los
-dos detrás de media queries (la correcta está en pantalla en el primer pintado, antes de que corra cualquier
-JavaScript) y, una vez hidratada la página, el navegador conserva la que cabe en la ventana, como Photon maqueta
-solo esa: un control está una sola vez en el documento, y la mitad que la ventana oculta no corre (*Desde
-0.2.0-preview.71*). Una ventana que cruza el umbral dibuja la otra mitad. Como una página servida todavía MONTA
-las dos mitades mientras se hidrata, todo lo que se ponga en ambas corre dos veces, una instancia de componente
-en dos lugares, así que cada mitad construye sus propios nodos, y un shell mantiene la página y la cabecera
-fuera de las mitades y adapta solo la navegación a su alrededor. La página queda entonces una sola vez en el
-árbol, en el mismo lugar a cualquier ancho. Una pantalla que tiene que estar dentro de las dos mitades
-conserva su estado entre ellas con una `GlobalKey`, como hacen los shells nativos `tabs` y `drawer` (mira
-[Componentes write-once](WriteOnceComponents-es#una-posición-que-se-mueve-globalkey)). Un `AppShell` generado con `--shell dashboard` hasta la 0.2.0-preview.57
-ponía la página y la cabecera en las dos mitades, y vale la pena moverlo a esa forma.
+La forma vive en un solo archivo, `AppShell`, así que cambiarla más adelante es un archivo y nunca el
+punto de entrada. Cómo se adapta un shell, y cómo una pantalla conserva su estado cuando se mueve,
+está en [Componentes write-once](WriteOnceComponents-es#shells-adaptativos).
 
 ## Feeds locales o de preview
 
@@ -119,3 +209,16 @@ Hasta que los paquetes estén en nuget.org, apunta un `nuget.config` al feed que
   </packageSources>
 </configuration>
 ```
+
+## Próximos pasos
+
+Sigue leyendo en este orden. Cada página parte de la anterior:
+
+1. [Superficie declarativa](DeclarativeSurface-es): cómo se escribe una pantalla, y cómo se suman tus
+   componentes.
+2. [Componentes](Components-es): la biblioteca de componentes, de los botones a las listas y los
+   diálogos.
+3. [Design System](DesignSystem-es) y [Estilos](Styling-es): aplica un tema a la aplicación y da estilo
+   a una caja.
+4. [Formularios](Forms-es): campos, validación y envío.
+5. [Integración con el servidor](ServerIntegration-es): rutas, datos del servidor, configuración.

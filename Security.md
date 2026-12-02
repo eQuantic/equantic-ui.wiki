@@ -15,6 +15,7 @@ A Server Action is a C# method defined in a component that can be invoked direct
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Logic executed only on the server
+    return await _users.Delete(userId);
 }
 ```
 
@@ -28,6 +29,7 @@ states its own wait, in seconds (*since 0.2.0-preview.73*):
 [ServerAction(TimeoutSeconds = 120)]
 public async Task<Report> BuildReport(int year) {
     // A report that takes a minute or two
+    return await _reports.Build(year);
 }
 ```
 
@@ -103,6 +105,7 @@ To prevent injection attacks and excess resource consumption:
 ```
 
 - **Type Whitelist**: Argument deserialization is restricted to known and secure types, preventing insecure deserialization attacks. Malformed arguments are the caller's fault: they answer `400` and leave a warning, not an error, in the log.
+- **DataAnnotations**: the arguments' attributes are validated before the action runs, and a violation answers `400` with the fields' paths and messages and no run. [Server Integration](ServerIntegration) has the shape. There is no opt-out: an action that must accept an invalid model takes a type without the attributes.
 - **Files**: an `UploadedFile` is bound from the server's record of the upload only as an action's own parameter. One inside another value (a DTO, a list) is refused, as it would be whatever the caller wrote: take the file as a parameter of its own.
 - **The result** is written as the type the action declares: an entity returned where a summary is declared sends the summary's fields.
 

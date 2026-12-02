@@ -18,6 +18,7 @@ servidor resolve a execução.
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Lógica executada apenas no servidor
+    return await _users.Delete(userId);
 }
 ```
 
@@ -31,6 +32,7 @@ com limite diz a sua própria espera, em segundos (*desde 0.2.0-preview.73*):
 [ServerAction(TimeoutSeconds = 120)]
 public async Task<Report> BuildReport(int year) {
     // Um relatório que leva um ou dois minutos
+    return await _reports.Build(year);
 }
 ```
 
@@ -107,6 +109,7 @@ Para prevenir ataques de injeção e consumo excessivo de recursos:
 ```
 
 - **Whitelist de tipos**: a desserialização de argumentos é restrita a tipos conhecidos e seguros, prevenindo ataques de desserialização insegura. Argumentos malformados são culpa de quem chama: respondem `400` e deixam um aviso no log, não um erro.
+- **DataAnnotations**: os atributos dos argumentos são validados antes de a action rodar, e uma violação responde `400` com os caminhos e as mensagens dos campos, sem rodar. A forma está em [Server Integration](ServerIntegration-pt-BR). Não há como desligar: uma action que precisa aceitar um modelo inválido recebe um tipo sem os atributos.
 - **Arquivos**: um `UploadedFile` é vinculado ao registro do upload no servidor só quando é um parâmetro da própria ação. Um dentro de outro valor (um DTO, uma lista) é recusado, porque seria o que quem chama escreveu: receba o arquivo como um parâmetro próprio.
 - **O resultado** é escrito como o tipo que a ação declara: uma entidade devolvida onde se declarou um resumo manda os campos do resumo.
 

@@ -13,40 +13,94 @@ se valeu a pena atualizar.
 
 ---
 
-## Para 0.2.0-preview.75
+## Para 0.2.0-preview.76
 
 **O que ficou mais simples.**
-- **Botões, controles de seleção e progresso:** um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
+- **O título, a ajuda e o erro de um campo são conteúdo:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem um `title:` que é um nó, então um `Row` com um `Icon` e um `Text` é o título, e o campo é nomeado pelas palavras que desenha. `helper:` e `error:` também recebem um nó, e uma string continua valendo nos três ([Components](Components-pt-BR#o-título-a-ajuda-e-o-erro-de-um-campo-são-conteúdo)).
+- **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
+- **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
+- **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
+- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 
-- **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
-- **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
+O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
-
-### Botões, controles de seleção e progresso recebem um estilo próprio
-
-```csharp
-Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
-Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
-ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
-Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
-```
-
-Onze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
-`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
-`PullToRefresh` e `Skeleton`. Cada construtor o ganha como parâmetro opcional no fim, e cada factory o recebe
-no lugar do construtor, que fica antes da cauda que quatro factories tinham para o inicializador (o `label` do
-`Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
-esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
-no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
-([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
-
-### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
+### O `label:` de um campo é `title:`
 
 ```csharp
-DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, labelHidden: true)
+TextInput(email, SetEmail, title: "Email")                         // was label: "Email"
+NumberInput(count, SetCount, title: "Seats", unit: "pcs")          // was label: "Seats"
+MoneyInput(amount, SetAmount, title: "Price", currency: usd)       // was label: "Price"
+DatePicker(day, ChooseDay, title: "Delivery day")                  // was label: "Delivery day"
+TextInput(email, SetEmail, title: Row(children: [Icon(Icons.Mail), Text("Email")]))
 ```
 
-Cada construtor ganha o seu parâmetro no fim, `firstDayOfWeek` (`DayOfWeek?`) e, no `BottomSheet`, `label` (`string?`), então nenhuma chamada que passava argumentos por posição se move. As factories de `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek` antes de `labelHidden`: uma chamada que passava `labelHidden` por posição passa a nomeá-lo.
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker`. Uma chamada que nomeava `label:` encontra um erro
+de compilação que aponta para `title:`, e a palavra saiu desses campos de propósito: `Label` é o nome acessível neste
+vocabulário, e as palavras que o campo desenha são conteúdo. Uma chamada que passava o rótulo por posição compila sem
+mudança. O título é desenhado acima do campo no papel Label e na cor secundária, a menos que o nó diga o próprio visual.
+
+### `labelHidden:` é `titleHidden:`
+
+```csharp
+DatePicker(day, ChooseDay, semanticLabel: "Delivery day", titleHidden: true)   // was label: "Delivery day", labelHidden: true
+```
+
+No `TextInput`, no `DatePicker` e no `DateTimePicker`, e `LabelHidden` é `TitleHidden` no componente. Um título oculto
+não desenha nada, então o campo precisa de um `semanticLabel`: um título oculto sem ele é recusado no build com uma
+`InvalidOperationException` que cita `semanticLabel`. Um prefixo ou um sufixo segue o `semanticLabel` entre parênteses
+(`Price (€)`), e ao lado de um título é lido onde está.
+
+### O `label:` de um `TimePicker` é `semanticLabel:`
+
+```csharp
+TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")   // was label: "Pickup time"
+```
+
+O `label:` de um `TimePicker` nunca foi desenhado, então agora é `semanticLabel:`, e o seletor ganha `title:`,
+desenhado acima dele como o título de um campo. O título desenhado de um seletor o nomeia, um componente seu inclusive,
+então o app não repete as palavras do título no `semanticLabel`. O `semanticLabel` nomeia o seletor no lugar do título,
+e um seletor sem nenhum dos dois é nomeado pelo "Choose a time" do SDK.
+
+### O `dateLabel:` de um `DateTimePicker` é `dateTitle:`, e o `timeLabel:` é `timeSemanticLabel:`
+
+```csharp
+DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+// was dateLabel: "Day", timeLabel: "Time"
+```
+
+O `dateLabel:` era desenhado e vira `dateTitle:`. O `timeLabel:` nunca foi desenhado e vira `timeSemanticLabel:`, e
+`timeTitle:` é novo e desenhado acima da hora. Vale o mesmo que para o `TimePicker`: os títulos nomeiam os dois
+seletores, e `dateSemanticLabel` e `timeSemanticLabel` os nomeiam no lugar dos títulos.
+
+### O `placeholder:` de um `Select` é `hint:`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
+```
+
+`hint:` é um nó, o que o campo fechado mostra antes de uma escolha. O padrão é a palavra localizada do SDK.
+
+### O `label:` de um `Select` é `title:`, e `LabelHidden` é `TitleHidden`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, title: Row(children: [Icon(Icons.Map), "City"]))   // was label: "City"
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, semanticLabel: "City", titleHidden: true)   // was label: "City", LabelHidden = true
+```
+
+`title:` é um nó, desenhado acima do campo no papel Label e na cor secundária, e nomeia o combobox pelas palavras que
+desenha. `semanticLabel:` é uma string que nunca é desenhada, e nomeia o combobox no lugar do título. Uma chamada que
+nomeava `label:` encontra um erro de compilação que aponta para `title:`, e uma que passava o rótulo por posição
+compila sem mudança. `LabelHidden` é `TitleHidden` (`titleHidden:` na factory), e um título oculto sem `semanticLabel`
+é recusado no build. Um título ou um `semanticLabel` só de espaços é nenhum.
+
+### O `label:` de um `FileUpload` é `title:`
+
+```csharp
+FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, up to 50 MB"))   // was label: "Drop the model here"
+```
+
+`title:` e `hint:` são nós, e uma string continua valendo.
 
 ### `AppBar` e `NavItem` recebem nós
 
@@ -69,9 +123,93 @@ NavigationRail(items, page, Go, leading: logo)                  // was new Navig
 
 ### O que responde diferente
 
+- **Um controle com rótulo próprio é reivindicado só contra as partes de rótulo.** Uma `DescriptionPart` ainda o
+  descreve quando ele é o único controle do seu nó e nenhuma parte mais próxima o alcançou. Então a `DescriptionPart`
+  de um diálogo que está no mesmo nó de um `TextEntry` que se nomeia agora descreve o campo, e não mais o diálogo. Uma
+  descrição ao lado do nó do próprio campo continua sendo a do diálogo, e também a ao lado de dois campos que se nomeiam.
+- **O nome de um campo vem do `semanticLabel` quando ele tem um,** e senão das palavras que o título desenha.
+- **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
+  leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
+  combobox nomeado por elas.
+
+## Para 0.2.0-preview.75
+
+**O que ficou mais simples.**
+- **Botões, controles de seleção e progresso:** um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
+- **Esmaecer:** qualquer subárvore esmaece ao longo de um gradiente de opacidades, linear ou radial, com qualquer número de paradas resolvidas como o CSS as resolve, na web e no Photon igualmente: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, sem CSS ([Esmaecendo uma subárvore](Styling-pt-BR#esmaecendo-uma-subárvore)).
+- **Uma decoração além da sua superfície:** um `Positioned` com deslocamentos negativos, como primeiro filho de um `Stack`, pinta atrás do conteúdo e além das bordas da pilha, e `Clip` na superfície o corta nos cantos arredondados ([Uma decoração além da sua superfície](Styling-pt-BR#uma-decoração-além-da-sua-superfície)).
+
+- **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
+- **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
+- **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
+
+
+### Botões, controles de seleção e progresso recebem um estilo próprio
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Onze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` e `Skeleton`. Cada construtor o ganha como parâmetro opcional no fim, e cada factory o recebe
+no lugar do construtor, que fica antes da cauda que quatro factories tinham para o inicializador (o `label` do
+`Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
+esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
+no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
+([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+
+### `SemanticNode` carrega `Description`
+
+`SemanticNode` ganha um `Description` no fim, as palavras da parte que descreve um diálogo, um grupo ou um campo, que também carrega a descrição própria de uma entrada de texto (#1916). Uma chamada que passa os argumentos por posição não se move. Uma desconstrução de um `SemanticNode` em variáveis recebe mais uma, `description`, depois de `invalid`.
+
+### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de paradas e o quadro a reciclar
+
+`Realize` ganha um parâmetro `opacityStopCache`, depois de `patternCache`: o cache que um host mantém entre quadros para que as paradas de cada máscara sejam enviadas uma vez. Um host que o chama diretamente passa um `OpacityStopCache` pela vida da sua janela. Uma chamada que passava por posição os argumentos depois de `patternCache` passa a nomeá-los.
+
+Ele também ganha `discarded`, depois de `sizedLike`: o penúltimo quadro, que um host que recicla os seus quadros devolve para que o quadro seguinte preencha as listas de regiões daquele quadro em vez de alocar novas (#2008). Um host que guarda os seus quadros não passa nada. Uma chamada que passava por posição os argumentos depois de `sizedLike` passa a nomeá-los.
+
+Todo o resto que o esmaecer trouxe (#1938) só acrescenta: `OpacityMask`, os dois gradientes, `OpacityStop`, `RadialExtent`, e o tipo que cada máscara e cada padrão nomeia (`GradientKind`, `PatternKind`), que é como um deles guardado no estado de uma página volta como o tipo que era.
+
+### Para quem hospeda o compilador
+
+`HydrationSpec.Of` e `HydrationSpec.Members` recebem um callback `wrote` opcional no fim, avisado de cada tipo cujo gêmeo a spec nomeia (#830). O compilador é uma ferramenta, e a sua superfície nunca é prometida.
+
+### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
+
+```csharp
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, semanticLabel: "Day", titleHidden: true)
+```
+
+Cada construtor ganha o seu parâmetro no fim, `firstDayOfWeek` (`DayOfWeek?`) e, no `BottomSheet`, `label` (`string?`), então nenhuma chamada que passava argumentos por posição se move. As factories de `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek` antes de `titleHidden`: uma chamada que passava `titleHidden` por posição passa a nomeá-lo.
+
+### Um Server Action recusa um argumento inválido antes de rodar
+
+Uma action cujos argumentos carregam DataAnnotations agora recusa uma chamada inválida com `400` antes de rodar, e o corpo dela nunca vê o valor. Apague a validação escrita à mão das mesmas regras. Onde uma action precisa aceitar um modelo inválido, um rascunho salvo pela metade, receba um tipo sem os atributos.
+
+### Uma validação que falha lança `ServerValidationException`
+
+Uma página que capturava o erro simples de uma chamada de action que falhou agora encontra `ServerValidationException` (`eQuantic.UI.Primitives`) quando é uma recusa de validação: `Message` é o título do problema e `Errors` as mensagens, cada uma com o caminho do seu campo. Qualquer outra falha lança como antes.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` guarda um erro que não nomeia campo
+
+Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `SubmitError`; ele era descartado, e o formulário recusava o envio sem dizer por quê. O `FormController.ApplyServerErrors` o põe ali, depois do `formError` quando um é passado, unidos por um espaço, e o `SubmitAsync` faz o mesmo com a recusa de uma Server Action. Uma página que chamava `ApplyServerErrors` com erros de campos que ela não desenha agora os mostra como o erro do formulário: tire esses erros, ou desenhe os campos.
+
+### O que responde diferente
+
 - **O cabeçalho de um calendário lê os nomes curtos de dia da cultura**, os `ShortestDayNames` do .NET, onde lia os abreviados: "Su Mo Tu" em en-US, "di lu ma" em fr-FR, "So. Mo. Di." em de-DE e "dom. seg. ter." em pt-PT, cujos nomes abreviados eram palavras inteiras cortadas em "domi…". Um teste que fixava os nomes de um cabeçalho passa a fixar os curtos.
 - **Num servidor que roda no Windows, o cabeçalho lê letras simples**: "S M T W T F S" em en-US, "D S T Q Q S S" em pt-PT. A tabela é o que o .NET do host responde para `ShortestDayNames`, a largura estreita do CLDR no Windows e a curta no macOS e no Linux, e não uma escolha do SDK. O navegador lê a tabela do servidor, então uma página mostra o que o host do seu servidor responde. Carregar a tabela curta do CLDR no SDK, igual em todo host, é a #2032.
 - **Uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados** encabeça um calendário com os nomes abreviados do `Intl` até a próxima requisição trazer os dados, já que o `Intl` não tem largura curta ([Localization](Localization-pt-BR)).
+- **Um `ColorToken` próprio do app com um par More sobe de nível na web** sob o contraste alto do sistema, como já subia no Photon, declare o tema uma paleta More própria ou não (#1951).
+- **Uma imagem numa janela escura do Photon desenha o seu `DarkSource`**, como a web a mostra, onde desenhava `Source` (#1945).
 
 ## Para 0.2.0-preview.74
 
@@ -2327,7 +2465,7 @@ O que foi removido, tudo do `eQuantic.UI.Core`:
 
 | Desapareceu | Se você usava |
 |---|---|
-| `StatelessComponent` / `StatefulComponent` sobre `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Passe ao modelo write-once: o estado e o ciclo de vida vivem no COMPONENTE, portanto uma classe de estado separada vira campos mais `OnMount` — veja a forma em [Architecture](Architecture-pt-BR#server-actions) |
+| `StatelessComponent` / `StatefulComponent` sobre `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Passe ao modelo write-once: o estado e o ciclo de vida vivem no COMPONENTE, portanto uma classe de estado separada vira campos mais `OnMount` — veja a forma em [Architecture](Architecture-pt-BR#4-server-actions) |
 | `IIconProvider` | Já não há provedor. Um `.svg` em `Assets/` vira um `Vectors.Mark`, e um glifo escrito à mão é uma propriedade `IconGlyph` — veja [Ícones](Icons-pt-BR#os-seus-próprios-ícones) |
 | `SvgElement` | `HtmlElement("svg", …)` na web, ou um `Vectors.Mark` para algo que tenha de funcionar nos três alvos |
 | `ComponentAttribute` | Não marcava nada que o compilador lesse. Apague |

@@ -111,7 +111,7 @@ why `label` is the first of them.
 node that says `Bookmark = "features"`.
 
 ```csharp
-Box(SectionStyle, children: [ … ]) with { Bookmark = "features" }
+new Box(SectionStyle, Column(children: [ … ])) { Bookmark = "features" }
 ```
 
 It is deliberately **not** `Key`, and the confusion cost a site its whole landing nav plus the "On
@@ -269,24 +269,23 @@ The framework's own statics that sit behind a factory name get a factory under a
 |---|---|
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
-| `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
-(the `Glyph` row; the other two since 0.2.0-preview.2)
+*Since **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
+(a pack glyph drawn from the surface, below; the two rows since 0.2.0-preview.2)
 
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming
-them until each has a named factory, so a fourth one cannot appear unnoticed.
+them until each has a named factory, so a third one cannot appear unnoticed.
 
-`Glyph` is there for a slightly different reason than the other two, and it is worth knowing which:
-`Icon` has **two** constructors, one taking the framework's curated `Icons` enum, one taking the
-`IconGlyph` an icon package hands out. The mirrored `Icon(...)` can only be one of them, and there
-are no overloads here, so a pack glyph had no way into a file importing this surface at all: it
-could only be drawn with `new`, in the one place the framework promises you never need it.
+A pack glyph needs no factory of its own: `Icon` has **one** constructor, taking the `IconGlyph` an
+icon package hands out, and the framework's curated `Icons` enum converts to an `IconGlyph`, so the
+mirrored `Icon(...)` draws both. Up to 0.2.0-preview.56 `Icon` had a constructor for each, the
+mirrored factory could only be one of them, and a pack glyph took a named factory, `Glyph`: see
+[Icons](Icons#pack-glyphs-write-once).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)      // any icon package's catalog
+Icon(MaterialSymbolsIcons.PlayArrowRounded)       // any icon package's catalog
 Icon(Icons.Check)                                  // the curated set
 ```
 

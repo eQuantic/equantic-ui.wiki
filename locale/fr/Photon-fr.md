@@ -87,7 +87,7 @@ Le réalisateur natif dessine du vrai habillage de composant (remplissages réso
 | Dessin personnalisé | ✅ `Canvas` : l'app peint les formes propres du moteur dans sa boîte, et le pointeur arrive dans ses coordonnées |
 | Gestes | ✅ Chaîne de survol, pression avec annulation par jeu, glisser pour écarter (suivre + glisser) |
 | Surcouches ancrées | ✅ Couches de surcouche synthétiques positionnées depuis des limites d'ancre absolues |
-| Images | ✅ RÉEL. Décodées par la plateforme (`CoreGraphicsImageLoader` sur les shells Apple) en textures RGBA8 en sRGB direct, dessinées par la même primitive Texture que le texte et les icônes |
+| Images | ✅ RÉEL sur Apple et Windows. Décodées par la plateforme (`CoreGraphicsImageLoader` sur les shells Apple, `WicImageLoader` sur Windows) en textures RGBA8 en sRGB direct, dessinées par la même primitive Texture que le texte et les icônes. Le shell Android n'a pas encore de décodeur, donc là une `Image` dessine sa surface de remplacement `SurfaceSubtle` |
 
 ### Une phrase se dessine suite par suite
 
@@ -933,9 +933,9 @@ que depuis le nœud d'une région vivante, et le nœud du champ porte son propre
 
 ## État
 
-La suite native épingle le comportement du moteur avec **91 images golden commitées** (paires de
+La suite native épingle le comportement du moteur avec **120 images golden commitées** (paires de
 composant clair+sombre, états de feuille à mi-glisser, couverture de texture) à côté des suites
 d'unité et d'hôte. La fenêtre fait tourner le showroom à écriture unique avec du vrai texte, de vraies
 icônes, de vrais menus et de vrais gestes sur les shells macOS, iOS et Android. Barrière de portée
-actuelle : le décodage et le téléversement d'images ne sont pas inclus, donc `Image` rend sa surface de
+actuelle : le shell Android ne décode pas encore les images, donc là `Image` rend sa surface de
 remplacement.

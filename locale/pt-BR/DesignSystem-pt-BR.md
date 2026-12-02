@@ -232,7 +232,7 @@ MaterialTheme é o botão comum do Material 3.
 
 #### O estilo próprio de um componente
 
-*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
 
 Um componente também recebe o registro do slot da sua família como `style:`, sobreposto ao slot do tema
 membro a membro: o que ele nomeia vence, e o que deixa nulo é do slot, depois da escada e do padrão. É o
@@ -385,7 +385,7 @@ quando é monoespaçado, a de texto nos outros casos. O texto de um campo a rece
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // recebe MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Uma face que não existe é REPORTADA

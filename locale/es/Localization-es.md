@@ -141,7 +141,7 @@ Las piezas, reflejando la forma del puente de tema punto por punto:
 
 ### Una página en árabe o hebreo se lee de derecha a izquierda
 
-*Desde la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
 
 El vocabulario de layout ya habla de inicio y fin, nunca de izquierda y derecha: `EdgeInsets(Start, Top, End,
 Bottom)`, `Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. Así la misma pantalla se lee bien en un idioma

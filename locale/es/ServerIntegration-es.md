@@ -407,6 +407,55 @@ public async Task<List<Todo>> LoadTodos()
 }
 ```
 
+#### Validación antes de que la acción se ejecute
+
+Antes de que la acción se ejecute, el endpoint valida cada argumento que deserializó con las DataAnnotations de .NET: los atributos del propio parámetro, cada atributo e `IValidatableObject` de un modelo y, de forma recursiva, cada propiedad que guarda un modelo y cada elemento de una colección. Un modelo es un tipo de los assemblies de los que una acción puede recibir uno (los assemblies escaneados y `UIOptions.AllowedDeserializationAssemblies`), y un ciclo en el grafo termina el recorrido.
+
+```csharp
+public sealed class Patient
+{
+    [Required] public string Name { get; set; } = "";
+    public Address Address { get; set; } = new();
+}
+
+public sealed class Address
+{
+    [Required, RegularExpression(@"^\d{5}$")] public string PostalCode { get; set; } = "";
+}
+
+[ServerAction]
+public Task Save(Patient patient, [Range(1, 100)] int page) => _patients.Save(patient);
+```
+
+Un error lleva por clave su ruta desde el argumento, como las escribe `Microsoft.Extensions.Validation`: `Name`, `Address.PostalCode`, `Items[0].Name`. Un argumento escalar, o de colección, lleva el nombre del parámetro (`page`, `items[0].Name`), y un resultado de `IValidatableObject` que no nombra ningún miembro lleva la ruta del objeto, vacía en la raíz.
+
+Una negativa es `400` con `application/problem+json`, el `HttpValidationProblemDetails` del propio .NET, y la acción no se ejecuta. Una llamada válida se responde como antes:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Name": ["The Name field is required."],
+    "Address.PostalCode": ["The field PostalCode must match the regular expression '^\\d{5}$'."],
+    "page": ["The field page must be between 1 and 100."]
+  }
+}
+```
+
+- **Cultura.** Un mensaje se escribe en la cultura de la petición, que es la de la página: el runtime la nombra en cada llamada. .NET trae sus propios mensajes de DataAnnotations solo en inglés. El `ErrorMessageResourceType` y el `ErrorMessageResourceName` de un atributo, el resx de la app, se resuelven en la cultura de la página.
+- **En el navegador** la llamada lanza `ServerValidationException` (namespace `eQuantic.UI.Primitives`): `Message` es el título del problema y `Errors` un `IReadOnlyList<FieldError>`, una entrada por mensaje. Un `catch` de C# alrededor de la llamada la recibe, y cualquier otro fallo lanza como antes. Un formulario muestra la negativa en sus campos por sí solo: véase [Forms](Forms-es).
+- **No hay forma de desactivarlo.** Una acción que debe aceptar un modelo inválido, un borrador guardado a medias, recibe un tipo sin los atributos.
+
+```csharp
+try { await Save(patient, page); }
+catch (ServerValidationException refusal)
+{
+    foreach (var error in refusal.Errors) Console.WriteLine($"{error.Field}: {error.Message}");
+}
+```
+
 ### MapUI
 
 Mapea el enrutamiento SPA: toda ruta `[Page]` obtiene un endpoint, y un camino de reserva sirve el
@@ -471,7 +520,7 @@ vale conocerla en vez de adivinarla:
 - **Los estilos** son un solo motor ahora: C# tipado bajado a clases atómicas deduplicadas, descrito
   en [Estilos](Styling-es). No se registra nada y no se trae ninguna hoja de estilos de utilidades.
   Cualquier CSS externo que traigas es asunto de tu propia compilación.
-- **Los iconos** son catálogos, no proveedores: nombras el glifo (`Glyph(LucideIcons.Search)`) y el
+- **Los iconos** son catálogos, no proveedores: nombras el glifo (`Icon(LucideIcons.Search)`) y el
   compilador incorpora ese. No hay registro al que agregar ni nombre que resolver en tiempo de
   ejecución. Ver [Iconos](Icons-es).
 

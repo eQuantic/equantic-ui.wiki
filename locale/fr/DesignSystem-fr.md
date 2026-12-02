@@ -150,7 +150,7 @@ design system lui-même, et le Button de MaterialTheme est le bouton commun de M
 
 #### Le style propre d'un composant
 
-*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
 
 Un composant prend aussi l'enregistrement du slot de sa famille comme `style:`, posé sur le slot du thème
 membre par membre : ce qu'il nomme l'emporte, et ce qu'il laisse nul est celui du slot, puis de l'échelle et
@@ -308,7 +308,7 @@ de code quand il est en monospace, celle de texte sinon. Le texte d'un champ la 
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // prend MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Une police qui n'est pas là est SIGNALÉE

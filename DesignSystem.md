@@ -146,7 +146,7 @@ Button is Material 3's common button.
 
 #### A component's own style
 
-*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
 
 A component also takes its family's slot record as `style:`, laid over the theme's slot member by member:
 what it names wins, and what it leaves null is the slot's, then the ladder's and the default's. It is the
@@ -298,7 +298,7 @@ is monospaced and the text face otherwise. A field's text takes it the same way.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // takes MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### A face that is not there is REPORTED

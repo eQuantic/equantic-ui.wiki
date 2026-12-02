@@ -16,12 +16,12 @@ All development tools are conditionally loaded based on this flag.
 
 ## 📝 Logger System
 
-The logger provides consistent, prefixed logging that only outputs in development mode.
+The logger provides consistent, prefixed logging that only outputs in development mode. It is the runtime's own (`src/utils/logger.ts`): the runtime does not export it, so it serves code inside the runtime, not an app.
 
 ### Usage
 
 ```typescript
-import { logger } from "@equantic/ui-runtime";
+import { logger } from "./utils/logger";   // inside the runtime's own source
 
 // Development only (silenced in production)
 logger.debug("Component state:", state);
@@ -210,19 +210,19 @@ This allows you to:
 
 ### Component Inspection
 
-To inspect component state and props:
+In Development, the app shell puts three helpers on `window.__EQ_DEBUG`; a page served in any other
+environment has none:
 
 ```typescript
 // In browser console
-window.__EQ_DEBUG = true; // Enable debug mode
-
-// Components expose their state
-const component = document.querySelector(
-  '[data-component-id="abc"]',
-).__component;
-console.log(component.state);
-console.log(component.props);
+window.__EQ_DEBUG.getState();  // window.__INITIAL_STATE__: the fields the server filled, one map per component
+window.__EQ_DEBUG.getConfig(); // window.__EQ_CONFIG: the configuration the server handed the page
+window.__EQ_DEBUG.reload();    // reloads the page
 ```
+
+`getState()` answers `undefined` on a page the server filled nothing for. No element leads back to its
+component, so a component's live state and props are read where the debugger stops: set a breakpoint
+in its C#, as [Browser DevTools](#browser-devtools) above describes.
 
 ## 🧪 Testing & Debugging
 
@@ -289,22 +289,9 @@ If assets are missing in the initial HTML:
 
 ### Runtime Performance
 
-The reconciler tracks performance metrics in development mode:
-
-```typescript
-// Enable performance tracking
-window.__EQ_PERF = true;
-
-// View metrics
-console.table(window.__EQ_PERF_DATA);
-```
-
-Metrics include:
-
-- **Render Time**: How long each component took to render
-- **Diff Time**: Time spent in reconciler
-- **DOM Operations**: Number of actual DOM changes
-- **Event Listeners**: Active listener count
+The runtime records no performance metrics of its own, in Development or in any other environment:
+there is no switch to turn on and no table to read. Profile a page with the browser's own tools, such
+as the **Performance** panel of Chrome DevTools.
 
 ### Build Performance
 

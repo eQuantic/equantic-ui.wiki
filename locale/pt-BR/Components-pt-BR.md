@@ -106,19 +106,20 @@ uma lista ao lado de um detalhe numa janela larga, um painel de cada vez num tel
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
-O app é dono dos DADOS: um nó de lista, e um nó de detalhe quando algo é escolhido. O componente é
-dono da REGRA, que é a parte que todo app ia escrever de novo, e ia escrever duas vezes, porque as
-duas larguras parecem duas telas diferentes e não são:
+O app é dono dos DADOS: um builder para a lista, e outro para o detalhe quando algo é escolhido. O
+componente é dono da REGRA, que é a parte que todo app ia escrever de novo, e ia escrever duas vezes,
+porque as duas larguras parecem duas telas diferentes e não são:
 
 ```csharp
 new ListDetail(
-    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
-    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
     ListTitle = "Inbox",
     Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icons.Mail, "Escolha uma mensagem"),
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
 }
 ```
 
@@ -300,7 +301,7 @@ Android fecha o diálogo seja o que for que o editor tenha aberto.
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
-O `TextInput` passa o rótulo dele à entrada como nome acessível, a legenda de ajuda/erro como
+O `TextInput` dá à entrada o `title` dele como nome acessível, a legenda de ajuda/erro como
 *descrição* acessível (associada por `aria-describedby`), e a condição de erro como `aria-invalid`.
 A linha da legenda sob o campo é uma região viva em todos os alvos, presente desde o primeiro
 quadro, então uma mensagem que aparece nela é anunciada uma vez, e quem percorre a página com um
@@ -313,27 +314,69 @@ No Photon a condição de erro também é o estado do campo (#1967): o AppKit a 
 UIKit não tem esse estado na API pública, então no iOS o VoiceOver ouve a mensagem que a região viva
 da legenda anuncia, e não um estado.
 
+### O título, a ajuda e o erro de um campo são conteúdo
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TextInput(_email, v => SetState(() => _email = v),
+    title: Row(gap: Space.S1, children: [Icon(Icons.Mail), Text("Email")]),
+    helper: Row(children: [Icon(Icons.Info), Text("We never share it.")]),
+    error: _error)
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem `title:`, `helper:` e `error:` como
+um `VisualNode`, e uma string continua valendo. O título é desenhado acima do campo no papel Label e na cor
+secundária, a menos que o nó diga o próprio visual. A ajuda e o erro são desenhados na linha da legenda. O título
+nomeia o campo e a ajuda ou o erro o descreve, e um título que é um componente seu (um `Row` com um `Icon` e um
+`Text`, por exemplo) nomeia o campo pelas palavras que desenha. Um `Select` recebe `hint:`, um nó, para o que o campo
+fechado mostra antes de uma escolha, e desenha a palavra localizada do SDK quando não tem nenhum. Era
+`placeholder:`. Um `FileUpload` recebe `title:` e `hint:` como nós. Um `Select` recebe `title:`, `semanticLabel:` e `titleHidden:` como os campos.
+
 ### Um formulário que desenha os próprios rótulos
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
 
 ```csharp
 Text("Delivery day", TypeRole.Label),
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", labelHidden: true),
+DatePicker(day, d => SetState(() => day = d), semanticLabel: "Delivery day", titleHidden: true),
 ```
 
 Um formulário que posiciona ele mesmo seus rótulos, em uma coluna própria ou ao lado de cada campo,
-mostraria o rótulo de um campo uma segunda vez. `labelHidden:` no `TextInput`, no `DatePicker` e no
-`DateTimePicker` (o rótulo da data), ou `LabelHidden` no componente, deixa o rótulo fora do desenho,
-e o campo continua nomeado por ele para a tecnologia assistiva: um leitor de tela o ouve uma vez,
-como quem enxerga o vê uma vez.
+mostraria o título de um campo uma segunda vez. `titleHidden:` no `TextInput`, no `DatePicker` e no
+`DateTimePicker` (os dois títulos), ou `TitleHidden` no componente, não desenha nada no lugar do título.
+`semanticLabel:` é o nome que nunca é desenhado, uma string, e nomeia o campo no lugar do título: um leitor de tela
+o ouve uma vez, como quem enxerga vê o rótulo uma vez. `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`,
+`DatePicker` e `TimePicker` recebem `semanticLabel:`, e o `DateTimePicker` recebe `dateSemanticLabel:` e
+`timeSemanticLabel:`. É o caminho para nomear um campo quando o formulário desenha os rótulos em uma célula própria,
+como uma grade de rótulos ao lado de uma grade de campos, onde um `LabelPart` ao lado do campo alcançaria todos os
+campos.
+
+Um título oculto não desenha nada, então o campo precisa de um `semanticLabel`: o build recusa um título oculto sem
+ele, com uma `InvalidOperationException` que cita `semanticLabel`.
+
+### Um seletor é nomeado pelo seu título desenhado
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TimePicker(_at, t => SetState(() => _at = t), title: "Pickup time", semanticLabel: "Pickup time")
+DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+```
+
+O `TimePicker` recebe `title:`, desenhado acima do seletor como o título de um campo, e `semanticLabel:`, que era o
+`label:` dele e nunca foi desenhado. O `DateTimePicker` recebe `dateTitle:` e `timeTitle:`, desenhados acima de cada
+metade, e `dateSemanticLabel:` e `timeSemanticLabel:`. Um seletor é nomeado pelas palavras que o seu título desenha, um componente seu inclusive, na web e no Photon
+igualmente. O `semanticLabel:` o nomeia no lugar do título. Um seletor sem nenhum dos dois é nomeado pelo "Choose a
+time" do SDK, então o app não repete as palavras do título no `semanticLabel`.
 
 ### Um seletor mostra o valor que recebe
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-DatePicker(_day, day => SetState(() => _day = day), label: "Day")   // handed back what it reported
+DatePicker(_day, day => SetState(() => _day = day), title: "Day")   // handed back what it reported
 ```
 
 Um `DatePicker`, um `TimePicker` ou um `DateTimePicker` mostra o valor que recebe e informa uma
@@ -351,7 +394,7 @@ que passa de controlado a não controlado.
 *Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
 
 ```csharp
-DatePicker(day, d => SetState(() => day = d), label: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
 ```
 
 Um calendário começa as semanas no dia que a cultura indica, que é o do CLDR: domingo em pt-PT e nos Estados Unidos,
@@ -423,7 +466,7 @@ nela se repetiria um número de vezes que ninguém escolheu.
 
 ### Uma subárvore é ouvida como uma só, ou não é ouvida
 
-*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
 
 Uma linha que desenha um switch ao lado do rótulo vira duas paradas para o leitor de tela: uma linha de texto e
 um switch sem nome. E as iniciais que um avatar desenha são lidas antes do nome que a linha já diz. Dois
@@ -450,6 +493,36 @@ Um merge também pode ser um título. `MergeSemantics(child, headingLevel: 2)` f
 e uma palavra, ou um logo com rótulo, é UM só título. A web escreve um `h2` quando o filho vira apenas conteúdo de
 fraseado (texto, seus trechos, um glifo ou imagem em linha) e uma `div` com `role="heading"` e `aria-level` quando ele
 contém uma caixa; o Photon escreve um texto estático com esse nível de título.
+
+### Uma parte nomeia ou descreve o que está ao seu lado
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+Um diálogo cujo título é uma linha com um ícone, ou um campo cujo rótulo é um componente da própria app, não tem uma
+string para dar como nome. `LabelPart` marca a parte que NOMEIA o nomeável mais próximo, e `DescriptionPart` a parte
+que o DESCREVE, o que um leitor ouve depois do nome e do estado. Nenhuma das duas desenha nada, acrescenta geometria ou
+é uma parada própria, então o que elas contêm continua a ser lido onde está.
+
+Os nomeáveis são uma camada modal, um painel de diálogo, um `Group`, uma `LiveRegion`, um `TextEntry`, e uma caixa de
+seleção, um botão de opção ou um interruptor. Uma parte alcança o mais próximo à sua volta, ou o único campo ao seu lado
+na mesma coluna, então o rótulo de um campo nomeia o campo e o título de um diálogo nomeia o diálogo. Uma parte vence a
+string que o nomeável traz, e a string continua a ser o nome quando a parte não diz nada.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+Uma coluna com um rótulo e dois campos é recusada quando é desenhada, em todos os alvos, em vez de nomear o primeiro
+campo: dê a cada campo a sua `Column` ou o seu `Group`. Um campo que traz o seu próprio `Label` é reivindicado só contra as partes de rótulo,
+então um título ao lado dele nomeia o diálogo que envolve os dois, e nunca um controle mais adiante. Uma
+`DescriptionPart` ainda o descreve quando ele é o único controle do seu nó e nenhuma parte mais próxima o alcançou,
+então a descrição de um diálogo que está no mesmo nó de um campo que se nomeia descreve o campo, e não o diálogo. Na web o nomeável aponta para as partes com
+`aria-labelledby` e `aria-describedby`, então o navegador calcula as palavras e elas mudam quando o texto muda; no
+Photon a sua parada é nomeada e descrita pelo texto sob as partes.
 
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
@@ -511,11 +584,14 @@ de teclado que as setas movem, que de outro modo seria só pintura, é declarado
 `aria-activedescendant` no gatilho, então um leitor de tela seguindo o teclado ouve cada passo. O
 foco em si nunca sai do gatilho, que é o arranjo do próprio padrão combobox.
 
-Um `Select` é nomeado pelo seu `label`, como um `TextInput`: desenhado acima do campo e entregue ao combobox como
-seu nome, de modo que um leitor ouve o rótulo, o papel e a escolha que o campo mostra, na web e no Photon. O rótulo
-desenhado fica fora da leitura, para as palavras serem ouvidas uma vez, e `LabelHidden` o deixa fora do desenho
-para um formulário que dispõe os próprios rótulos, enquanto o campo mantém o nome. Um combobox nunca é nomeado pelo
-seu conteúdo, então um `Select` sem rótulo não tem nome: dê um rótulo a cada um.
+Um `Select` é nomeado pelo seu `title`, como um `TextInput`: desenhado acima do campo no papel Label e na cor
+secundária, um nó seu se quiser, e entregue ao combobox como seu nome, de modo que um leitor ouve o título, o papel e a
+escolha que o campo mostra, na web e no Photon. Um leitor de tela encontra as palavras do título onde elas estão, e
+depois o combobox nomeado por elas. O `semanticLabel:` é uma string que nunca é desenhada, e nomeia o combobox no
+lugar do título. `TitleHidden` (`titleHidden:` na factory) deixa o título fora do desenho para um formulário que
+dispõe os próprios rótulos, e o build recusa um título oculto sem `semanticLabel`. Um título ou um `semanticLabel`
+só de espaços é nenhum. Um combobox nunca é nomeado pelo seu conteúdo, então um `Select` sem nenhum dos dois não tem
+nome: dê um título a cada um.
 
 Um `Select` agrupa suas opções: `groups` recebe valores `OptionGroup(label, options)`, desenhados depois das
 `options` sem grupo e cada um sob o seu título, que um leitor anuncia como um `role="group"` nomeado pelo rótulo.
@@ -579,8 +655,9 @@ que um tipo não implica, um nome ou um CEP, é o [#1762](https://github.com/eQu
 
 `TextInput` e `FormInput` recebem um `prefix` e um `suffix`, desenhados dentro da caixa do campo antes
 e depois do texto, na cor atenuada, como o `InputDecoration.prefixText` e o `suffixText` do Flutter.
-Fazem parte do valor, por isso o nome acessível do campo os carrega: um campo rotulado `Peso` com o
-sufixo `g` é anunciado como `Peso (g)`.
+Ao lado de um título, são lidos onde estão, depois do título e antes da entrada. Depois de um `semanticLabel`,
+seguem-no entre parênteses: um campo nomeado `Peso` pelo seu `semanticLabel`, com o sufixo `g`, é anunciado como
+`Peso (g)`.
 
 ### Dinheiro: `MoneyInput` e `Currency`
 
@@ -637,7 +714,7 @@ um membro que ela deixa nulo continua o do tema.
 
 | Registro da família | Componentes |
 |---|---|
-| `InputTheme` | `TextInput`, `FormInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `InputTheme` | `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
 | `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
 | `CalendarTheme` | `Calendar` |
 
@@ -648,8 +725,8 @@ Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize 
 
 - **Um calendário ao lado do campo.** `DatePicker` e `DateTimePicker` também recebem `calendarStyle:`, um
   `CalendarTheme` para o painel do calendário que abrem. O `style` deles é o do campo.
-- **Repassado.** `FormInput` repassa o seu `style` ao `TextInput` que desenha. `DateTimePicker` repassa `style` aos
-  campos de data e de hora e `calendarStyle` ao calendário do campo de data. `CultureSwitcher` compõe um
+- **Repassado.** `FormInput`, `NumberInput` e `MoneyInput` repassam o seu `style` ao `TextInput` que desenham.
+  `DateTimePicker` repassa `style` aos campos de data e de hora e `calendarStyle` ao calendário do campo de data. `CultureSwitcher` compõe um
   `SegmentedControl` ou um menu e repassa o seu `style` aos segmentos.
 - **Opções e segmentos próprios.** `Select` recebe `optionBuilder` e `SegmentedControl` recebe `segmentBuilder`,
   cada um um `Func<int, VisualNode>`. Num `Select` o índice é o índice plano através dos grupos. O que o builder
@@ -695,7 +772,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Conta") 
 
 ## A navegação recebe o seu próprio conteúdo
 
-*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
 
 O título, o slot `leading` e as ações de um `AppBar` são nós, como o `AppBar(leading:, title:, actions:)` do Flutter
 os recebe: um texto, uma linha com um glifo e uma palavra, um logo, um avatar ou um botão. Uma string é um nó, então
@@ -768,7 +845,7 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
 
 ## ContextTarget e ContextMenu: um menu pedido em qualquer lugar
 
-*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
 
 Um `ContextTarget` envolve qualquer nó, uma linha, um cartão, um parágrafo ou um gráfico, e ouve a pessoa pedir o
 menu dele: um clique direito (um Control-clique no Mac), um dedo parado por meio segundo, ou a tecla de menu ou
@@ -797,7 +874,7 @@ Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, e 
 
 ## Listener: o ponteiro bruto sobre qualquer subárvore
 
-*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
 
 Um `Listener` envolve qualquer nó e ouve o ponteiro sobre ele, nas coordenadas dele: `onPointerDown`,
 `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (um mouse ou uma caneta sem nada pressionado,
@@ -827,7 +904,7 @@ esconde os listeners atrás dele, não um botão.
 
 ## RawGestureDetector: um gesto do próprio app
 
-*Desde a **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
 
 Um gesto que o catálogo não traz é uma classe que o app escreve em C#, derivada de `GestureRecognizer`, com o
 protocolo e os nomes do Flutter. `IsPointerAllowed` diz quais ponteiros ela quer. `AddAllowedPointer` começa a
@@ -1429,7 +1506,7 @@ quando isto foi publicado (corrigido na **0.2.0-preview.21**):
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
 ```
 
 Uma navegação começa a nova página no topo dela, o que está certo para um link que te leva a outro lugar

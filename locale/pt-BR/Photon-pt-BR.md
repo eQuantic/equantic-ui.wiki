@@ -85,7 +85,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | Desenho próprio | ✅ `Canvas`: a app pinta as formas do próprio engine na sua caixa, e o ponteiro chega nas coordenadas dela |
 | Gestos | ✅ Pipeline de hover, toque com cancelamento por folga, arrastar-para-dispensar (seguir + deslizar) |
 | Overlays ancorados | ✅ Camadas de overlay sintéticas posicionadas a partir dos limites absolutos da âncora |
-| Imagens | ✅ REAL. Decodificadas pela plataforma (`CoreGraphicsImageLoader` nos shells Apple) em texturas RGBA8 sRGB straight-alpha, desenhadas pela mesma primitiva Texture de texto e ícones |
+| Imagens | ✅ REAL na Apple e no Windows. Decodificadas pela plataforma (`CoreGraphicsImageLoader` nos shells Apple, `WicImageLoader` no Windows) em texturas RGBA8 sRGB straight-alpha, desenhadas pela mesma primitiva Texture de texto e ícones. O shell Android ainda não tem decodificador, então lá um `Image` desenha o placeholder `SurfaceSubtle` dele |
 
 ### Uma frase desenha run a run
 
@@ -893,8 +893,8 @@ carrega o próprio texto.
 
 ## Status
 
-A suíte nativa pina o comportamento do motor com **91 imagens golden comitadas** (pares de componentes
+A suíte nativa pina o comportamento do motor com **120 imagens golden comitadas** (pares de componentes
 claro+escuro, estados de folha no meio do arrasto, cobertura de textura) ao lado das suítes de unidade e
 de host. A janela roda o showroom write-once com texto, ícones, menus e gestos de verdade nos shells de
-macOS, iOS e Android. Cerca de escopo atual: decodificação/upload de imagem não está incluída, então o
+macOS, iOS e Android. Cerca de escopo atual: o shell Android ainda não decodifica imagens, então lá o
 `Image` renderiza a superfície de placeholder dele.

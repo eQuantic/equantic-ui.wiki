@@ -11,17 +11,19 @@ La primera versión estable es el SDK web, con la vía nativa experimental
 ([#898](https://github.com/eQuantic/equantic-ui/issues/898)). Lo que promete es un contrato: una
 aplicación escrita contra la 1.0 sigue compilando y respondiendo igual durante toda la línea 1.x, y lo
 que cambie lo hará a través de una ventana de deprecación. Photon entra en ella como experimental
-(vea [Photon](Photon-es#la-pista-nativa-es-experimental-en-10)). Lo que separa el hoy de esa versión:
+(vea [Photon](Photon-es#la-pista-nativa-es-experimental-en-10)).
 
-- **Tres decisiones, tomadas el 2026-10-14 y ahora trabajo de la 1.0**: el árbol de Elements (una
-  instancia por posición en todos los destinos, componentes heredados, un tema encontrado por la
-  posición), el motor de la hoja de cálculo en un assembly propio, como el del editor de código, y
-  slots de tema por componente en `IAppTheme`. El diseño está en `docs/ELEMENT-TREE-PLAN.md` en el
-  repositorio principal.
-- **El listón de listo para producción**: una lista de comprobación de accesibilidad y una matriz de
-  variantes para cada componente entregado, a través de un harness de pruebas que una aplicación
-  también pueda usar; una revisión de seguridad y una CSP que escribe el SDK; una edición que llega a
-  la pantalla en menos de un segundo, medida.
+Parte del camino ya salió. Las tres decisiones tomadas el 2026-10-14 están en el SDK (el diseño está
+en `docs/ELEMENT-TREE-PLAN.md` en el repositorio principal): el árbol de Elements, una instancia por
+posición en Photon en la 0.2.0-preview.64 y en el navegador y en el servidor en la 0.2.0-preview.69,
+que trajo también los componentes heredados y un tema encontrado por la posición; el motor de la hoja
+de cálculo en un assembly propio, como el del editor de código, en la 0.2.0-preview.64; y los slots de
+tema por componente en `IAppTheme` en la 0.2.0-preview.69. También el listón de listo para
+producción: un harness de pruebas que una aplicación también puede usar, una revisión de seguridad y
+una CSP que escribe el SDK, en la 0.2.0-preview.68; cada componente entregado fijado en cada variante
+y anunciando lo mismo en todos los destinos, y una edición que llega a la pantalla en menos de un
+segundo, medida, en la 0.2.0-preview.69. Lo que separa el hoy de esa versión:
+
 - **Ninguna respuesta errónea silenciosa del transpilador**: ningún bug abierto en el que el código
   compila y responde distinto, y los nuevos por semana bajando.
 - **El .NET al que apunta**, decidido antes de la release candidate, y una release candidate que las
@@ -32,7 +34,7 @@ que cambie lo hará a través de una ventana de deprecación. Photon entra en el
 - **Estado global** (señales, contexto).
 - **Benchmarks en el momento de la hidratación y verificación del tree-shaking**, el resto del pilar de rendimiento: el runtime servido y el frame de Photon ya tienen presupuestos que fallan en CI.
 - **Eventos de servidor, las siguientes porciones**: una Server Action que hace streaming (`IAsyncEnumerable<T>`), la presencia, el replay desde el id del último evento, un transporte por WebSocket, un paquete de backplane con Redis y la realización en Photon. Los topics tipados sobre un solo stream por página están en [Eventos del servidor](ServerEvents-es).
-- **API `Navigator` programática y tipada** para la navegación en el cliente (el router mismo está completo, y es conducido por enlaces).
+- **API `Navigator` programática y tipada**: rutas como tipos para la navegación en el cliente (el router mismo está completo, y `Navigator.Of(context).Go` navega hoy por una cadena de ruta).
 
 ## Vía nativa (Photon)
 
@@ -41,8 +43,9 @@ que cambie lo hará a través de una ventana de deprecación. Photon entra en el
 ## Vía de componentes
 
 - **Extensiones de elemento variables en el ListView** (medición incremental); la v1 es vertical con extensión fija.
-- **Spreadsheet**: scroll en 2D (hojas anchas), motor de fórmulas, formato por celda, combinaciones, paneles congelados, todo fuera del alcance de la v1.
-- **Renderizado de texto marcado en línea en las superficies de código** durante la composición con IME.
+- **Spreadsheet**: motor de fórmulas, formato por celda, combinaciones, paneles congelados, todo fuera del alcance de la v1. El scroll en 2D para hojas anchas salió en la 0.2.0-preview.66.
+
+El renderizado de texto marcado en línea en las superficies de código durante la composición con IME salió en la 0.2.0-preview.58.
 
 ## Track D: las capacidades de un teléfono en C#
 
@@ -55,11 +58,13 @@ capacidades en iOS 26 y 27, y 323 en Android 16 y 17 con Jetpack y los servicios
 ellas de IA), la mitad de iOS y el 60% de Android ya están enlazados por los workloads de .NET y solo
 necesitan un contrato.
 
-- **Los contratos que no necesitan puente**: la cámara en Android, los deep links en los teléfonos,
-  abrir un enlace, compartir, las notificaciones, un selector de documentos, la información de
+- **Los contratos que no necesitan puente**: un enlace https de la propia aplicación que la abre en
+  los teléfonos, compartir, las notificaciones, un selector de documentos, la información de
   dispositivo y de energía, la cámara completa, los códigos de barras, las caras y el texto, guardar
   en la galería, los contactos, el sonido, los otros sensores y la háptica. Cuatro declaraciones que
-  escriben un permiso que todavía ninguna API usa vuelven con la API que las usa.
+  escriben un permiso que todavía ninguna API usa vuelven con la API que las usa. Ya salieron de este
+  grupo: la cámara en Android (0.2.0-preview.62), un enlace al esquema propio de la aplicación que la
+  abre en los teléfonos (0.2.0-preview.63), y un teléfono que abre un enlace (0.2.0-preview.64).
 - **El puente**: conectores en Swift que el SDK compila en un framework, y conectores en Kotlin en un
   `.aar`, los dos entregados dentro de los propios paquetes del SDK. Tu máquina no necesita nada
   nuevo, y nada viene de MAUI.
@@ -99,11 +104,14 @@ lista de `NavItem`, una barra bajo un teléfono y un raíl por el borde inicial 
 ## Track W: Photon en el escritorio
 
 Las vallas entre el Photon de hoy y una plataforma de **aplicaciones de escritorio** entregable, cada
-una verificada en el código: ningún path arbitrario en el motor (nueve comandos SDF/textura, y el
-noveno, `FillAnnularSector`, salió en la 0.2.0-preview.45), un `IClock` deliberadamente periódico
-cuya propia valla nombra el reloj de frames como lo que todavía no está construido, hit-testing solo
-rectangular, una superficie de shell de escritorio apenas empezada (diálogos de archivo, deep links y
-el workspace en macOS; menús, bandeja y notificaciones por delante), y una ventana por proceso.
+una verificada en el código: ningún path arbitrario en el motor (solo comandos SDF y de textura,
+`FillAnnularSector` entre ellos desde la 0.2.0-preview.45), una superficie de shell de escritorio
+apenas empezada (diálogos de archivo, deep links y el workspace en macOS; menús, bandeja y
+notificaciones por delante), y una ventana por proceso. Dos vallas del primer barrido ya cayeron: el
+`IClock` periódico tiene un reloj de frames al lado (`IFrameTicker`, 0.2.0-preview.46), y el
+hit-testing ya no es solo rectangular (un nodo de dibujo recibe el puntero en sus propias coordenadas
+desde la 0.2.0-preview.46, y las formas de un dibujo se pulsan donde se pintan desde la
+0.2.0-preview.66).
 
 Lo que encoge el trabajo, encontrado en el mismo barrido: un canal de tiempo determinista ya corre a
 través del layout nativo (`TransitionClock`), el driver de 120 Hz y los degradados radiales de dos
@@ -112,9 +120,9 @@ anular, está HECHA: un SDF exacto con paridad Reference↔Metal↔Vulkan, proba
 sunburst real de 5,38 millones de archivos.
 
 Siete workstreams: las formas del motor (el sector salió; la decisión entre polígono y textura espera
-el benchmark de blobs del consumidor), el reloj de frames + la animación + un dispatcher de UI, un
-nodo de dibujo personalizado con eventos de puntero en coordenadas locales, la superficie de shell de
-macOS, el empaquetado real (entregado: una identidad de firma, entitlements, notarización, bundles a
+el benchmark de blobs del consumidor), el reloj de frames + la animación + un dispatcher de UI (salió
+en la 0.2.0-preview.46), un nodo de dibujo personalizado con eventos de puntero en coordenadas locales
+(salió en la 0.2.0-preview.46), la superficie de shell de macOS, el empaquetado real (entregado: una identidad de firma, entitlements, notarización, bundles a
 partir del publish y un DMG; pendiente: un bundle notarizado producido de verdad, que necesita un
 Developer ID, y el updater mínimo; vea [Photon](Photon-es)), el ciclo de desarrollo (ejecuciones en
 simulador y emulador con un comando, perfiles de IDE, redespliegue al guardar), y los shells más allá
@@ -143,25 +151,23 @@ Apple Mail) y los pins de HTML una vez que la salida se asiente. El diseño y la
 ## Track I: inteligencia del editor (`CodeEditor`)
 
 El framework entrega un editor de código de verdad (modelo de documento, selección, historial,
-resaltado, emparejado de llaves, buscar, subrayados ondulados) y hoy no puede ayudarte a escribir. La
-mitad que falta es la inteligencia, y la pieza que la hace posible está probada: Roslyn responde
-completados **semánticos** sobre la misma compilación que construye la página (probado en el
+resaltado, emparejado de llaves, buscar, subrayados ondulados), y la mitad de inteligencia que le
+faltaba ya salió, sobre la pieza que la hizo posible: Roslyn responde completados **semánticos**
+sobre la misma compilación que construye la página (probado en el
 [playground](https://ui.equantic.tech/playground), que compila el C# de quien lo visita con el eqc de
 verdad) (`context.` ofrece `Theme`; `Col` ofrece `Column`, porque la superficie de `using static` es
 parte de esa compilación).
 
-- **I1, el modelo de completado** en `Primitives`, al lado de `CodeEditorController`: los items, la
-  selección, el span que reemplaza un commit, abrir/filtrar/mover/aceptar/descartar. Write-once,
-  testeable sin interfaz.
-- **I2, las teclas y la lista** en `Components`: la lista se coloca en el caret a partir de las
-  métricas que el editor ya computa (`ContentTop`, `LineHeight`, `ContentLeft`, `ColumnWidth`), igual
-  que la barra de buscar ya flota sobre el código.
-- **I3, ayuda de firma**: el panel de parámetros en `(`, sobre la plomería de I1 y la colocación de
-  I2.
+- **I1, el modelo de completado, e I2, las teclas y la lista**: salieron en la 0.2.0-preview.61. El
+  editor completa mientras se escribe una palabra, y las flechas, Tab, Enter y Escape recorren,
+  aceptan y cierran la lista.
+- **I3, ayuda de firma**: salió en la 0.2.0-preview.66, el editor ayudando con la llamada que se está
+  escribiendo.
 
-El problema real es la latencia, no los completados: descargar en un disparador (`.` o Ctrl+Espacio),
-filtrar localmente mientras se sigue escribiendo, cancelar las peticiones viejas. Los diagnósticos en
-vivo, los subrayados mientras escribes, son la misma forma.
+El problema real era la latencia, no los completados, y el editor la resuelve: pregunta a sus
+proveedores una vez cuando empieza una palabra, filtra lo que respondieron en cada pulsación y
+descarta una respuesta tardía. Los diagnósticos en vivo, los subrayados mientras escribes, salieron
+en la 0.2.0-preview.65.
 
 ## Track E: la extensión "eQuantic UI" de VS Code
 

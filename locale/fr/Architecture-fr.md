@@ -48,7 +48,7 @@ audits mesurés à côté du code :
 | Couche | Paquet | Ce qu'elle contient | Peut référencer |
 |---|---|---|---|
 | Le vocabulaire | `eQuantic.UI.Primitives` | les nœuds visuels abstraits (`Box`, `Row`, `Text`, `Pressable`, …), les styles typés et les tokens de design, le modèle de composants, les attributs de contrat | rien |
-| La bibliothèque | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | les composants write-once (`Button`, `Card`, `DataTable`, `BarChart`, …), composés uniquement à partir du vocabulaire | Primitives |
+| La bibliothèque | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | les composants write-once (`Button`, `Card`, `DataTable`, `BarChart`, …), composés uniquement à partir du vocabulaire | Primitives ; `Components` aussi `Code` (le moteur de l'éditeur de code), `Charts` aussi `Components` |
 | Le réalisateur web | `eQuantic.UI.Web` | abaisse un arbre de nœuds en `HtmlElement`/DOM et CSS atomique sur le serveur ; aussi l'échappatoire DOM (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
 | L'hôte web | `eQuantic.UI.Server` | l'intégration ASP.NET Core : SSR, Server Actions, routage, métadonnées, assets, hot reload | Web |
 | Le runtime du navigateur | `@equantic/runtime`, empaqueté par `eQuantic.UI.Server` depuis le TypeScript d'`eQuantic.UI.Runtime` | le jumeau TypeScript du réalisateur web, le réconciliateur, l'état, le routeur, et les modules transpilés de la bibliothèque elle-même | rien |
@@ -410,9 +410,10 @@ app.Run();
 ```
 
 Dans le navigateur, le routeur du runtime prend la navigation en charge sans rechargement : un `Link`
-est une vraie ancre, et `Navigator.Go(destination)` est le jumeau programmatique pour les routes
-qu'un composant décide de prendre lui-même. Sur Photon, le même `Link` et le même `Navigator`
-atteignent la couture de navigation de l'hôte.
+est une vraie ancre, et `Navigator.Of(context).Go(destination)` est le jumeau programmatique pour les
+routes qu'un composant décide de prendre lui-même. `Navigator.Of(context)` renvoie le navigator de
+l'hôte dont l'arbre contient le composant, si bien que chaque hôte navigue de son côté. Sur Photon, le
+même `Link` et le même `Navigator` atteignent la couture de navigation de l'hôte.
 
 ---
 

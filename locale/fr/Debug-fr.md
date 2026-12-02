@@ -16,12 +16,12 @@ Tous les outils de développement sont chargés conditionnellement selon ce drap
 
 ## 📝 Système de logger
 
-Le logger fournit une journalisation cohérente et préfixée qui ne sort qu'en mode développement.
+Le logger fournit une journalisation cohérente et préfixée qui ne sort qu'en mode développement. Il appartient au runtime lui-même (`src/utils/logger.ts`) : le runtime ne l'exporte pas, il sert donc au code interne du runtime, pas à une application.
 
 ### Utilisation
 
 ```typescript
-import { logger } from "@equantic/ui-runtime";
+import { logger } from "./utils/logger";   // dans le code source du runtime lui-même
 
 // Développement seulement (silencieux en production)
 logger.debug("Component state:", state);
@@ -218,19 +218,19 @@ Cela vous permet de :
 
 ### Inspection de composants
 
-Pour inspecter l'état et les props d'un composant :
+En Development, l'app shell met trois helpers sur `window.__EQ_DEBUG` ; une page servie dans tout
+autre environnement n'en a aucun :
 
 ```typescript
 // Dans la console du navigateur
-window.__EQ_DEBUG = true; // Active le mode débogage
-
-// Les composants exposent leur état
-const component = document.querySelector(
-  '[data-component-id="abc"]',
-).__component;
-console.log(component.state);
-console.log(component.props);
+window.__EQ_DEBUG.getState();  // window.__INITIAL_STATE__ : les champs que le serveur a remplis, une map par composant
+window.__EQ_DEBUG.getConfig(); // window.__EQ_CONFIG : la configuration que le serveur a remise à la page
+window.__EQ_DEBUG.reload();    // recharge la page
 ```
+
+`getState()` répond `undefined` sur une page pour laquelle le serveur n'a rien rempli. Aucun élément ne
+ramène à son composant, donc l'état et les props vivants d'un composant se lisent là où le débogueur
+s'arrête : posez un point d'arrêt dans son C#, comme le décrit [DevTools du navigateur](#devtools-du-navigateur) plus haut.
 
 ## 🧪 Tests et débogage
 
@@ -297,22 +297,9 @@ Si des actifs manquent dans le HTML initial :
 
 ### Performances à l'exécution
 
-Le réconciliateur suit des métriques de performance en mode développement :
-
-```typescript
-// Active le suivi des performances
-window.__EQ_PERF = true;
-
-// Voir les métriques
-console.table(window.__EQ_PERF_DATA);
-```
-
-Les métriques comprennent :
-
-- **Temps de rendu** : combien de temps chaque composant a mis à se rendre
-- **Temps de diff** : temps passé dans le réconciliateur
-- **Opérations DOM** : nombre de changements DOM réels
-- **Écouteurs d'événements** : compte des écouteurs actifs
+Le runtime n'enregistre aucune métrique de performance à lui, ni en Development ni dans aucun autre
+environnement : il n'y a ni interrupteur à activer ni table à lire. Profilez une page avec les outils du
+navigateur lui-même, comme le panneau **Performance** des Chrome DevTools.
 
 ### Performances de la compilation
 

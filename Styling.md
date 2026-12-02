@@ -561,6 +561,99 @@ pattern against its own area, as a `Box` attachment does, on both targets.
 > cutting one into nine regions are two different models, and the second needs its own draw on each target. It
 > arrives with `Image`'s nine-slice, in the same shape for both.
 
+## Fading a subtree
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` fades whatever it wraps along a gradient of opacities. The child can be anything: a
+box, a row of text, an image, a scroller's content. It is drawn as ONE group and multiplied, at every point, by the
+opacity the gradient keeps there, so children that overlap never blend twice. This is Flutter's `ShaderMask` with
+`BlendMode.dstIn`, as a node around any child. A feed fades out toward its bottom edge:
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+A radial mask fades a tiled field out from a point. The centre is a fraction of the box on each axis, the rule
+`Pattern.Anchor` and `Image.FocalPoint` follow:
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` takes the angle in degrees clockwise from "toward the top": 0 runs bottom to
+top, 90 left to right, 180 top to bottom. Its line passes through the box's centre and is as long as its ends
+touching the corners makes it, as CSS and every design tool define it. `RadialOpacityGradient(center, extent,
+stops)` runs outward along an ellipse, and a stop's offset is the fraction of its radius: 0 is the centre, 1 the edge.
+
+### The stops
+
+`OpacityStop(offset, opacity)` is an opacity from 0 (nothing shows) to 1 (all of it shows) at a fraction of the
+gradient's ray. A mask takes one or more, and resolves them as CSS resolves colour stops:
+
+- one stop is a solid opacity;
+- a stop whose offset is below an earlier one's moves up to it, so offsets never decrease;
+- two stops at one offset make a hard step, and the later one's opacity holds from there on;
+- an offset outside 0 to 1 stays where it was written, and before the first stop and after the last the
+  neighbouring stop's opacity holds.
+
+A mask with no stop, an opacity outside 0 to 1 or an offset that is not a finite number is refused when it is built.
+
+### The extents
+
+A radial mask's ellipse is sized by a `RadialExtent`:
+
+| Extent | The ellipse's radii |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Fractions of the box's width and height. Each is above 0. |
+| `RadialExtent.Dp(x, y)` | dp on each axis. Each is above 0. |
+| `RadialExtent.ClosestSide` | Reaches the side closest to the centre on each axis. |
+| `RadialExtent.FarthestSide` | Reaches the side farthest from the centre on each axis. |
+| `RadialExtent.ClosestCorner` | Reaches the closest corner, in the proportions of `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Reaches the farthest corner, in the proportions of `FarthestSide`. It is the default, as in CSS. |
+
+When the centre sits on a side that `ClosestSide` reaches, a radius is 0, and CSS's degenerate ellipse applies: off the
+centre line, the opacity is the last stop's.
+
+### What does not change
+
+A mask is layout-transparent: its parent sizes, floors and shrinks it as it would its child. It changes no hit test,
+so a point the mask hides still takes the press it took before. What the child draws outside the mask's own bounds is
+cut.
+
+### How each target draws it
+
+On the web the node is one wrapper element with a `mask-image`, its stops written as CSS writes a gradient, from the
+server and from the browser alike. On Photon the child is drawn into a layer that is composited once, and the stops
+are read exactly, texel by texel, so a hard step is as hard as the browser draws it.
+
+> **Fence.** The mask fades by opacity, never by colour: Flutter's other blend modes, and a shader that is not a
+> gradient, are not offered. The email realizer draws the child unmasked, since a mail client has no mask.
+
+## A decoration past its surface
+
+A `Positioned` at negative offsets, or one placed with fractions that carry it past the stack, takes no part in the
+`Stack`'s layout and paints past the stack's edges. Placed as the stack's FIRST child, it paints behind every later
+child and above the background of the box the stack sits in, on the web and on Photon. A surface with `Clip = true`
+clips it to its rounded rectangle.
+
+This is how a tile field reaches past a card's corner and fades out inside it: the field is the stack's first child,
+the text the second, and the card clips what runs over its edge.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // behind the text, past the corner
+        text,
+    ]))
+```
+
+> **Known difference (#1954).** Without a `Clip`, the web paints an overhang over the stack's neighbours and lets it
+> take their pointer, where Photon paints in tree order, so the neighbours stay on top. Clip the surface, or give the
+> overhang room of its own, until the web follows Photon.
+
 ## 2. The HTML Escape Hatch
 
 The low-level web layer (`eQuantic.UI.Web`) mirrors the DOM 1:1. Every `HtmlElement` exposes the

@@ -270,7 +270,7 @@ The framework's own statics that sit behind a factory name get a factory under a
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Icon(IconGlyph glyph" -->
+*Since **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 (a pack glyph drawn from the surface, below; the two rows since 0.2.0-preview.2)
 
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming

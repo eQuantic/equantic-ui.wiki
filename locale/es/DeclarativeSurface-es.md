@@ -281,7 +281,7 @@ con un nombre propio:
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Icon(IconGlyph glyph" -->
+*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 (un glifo de pack dibujado desde la superficie, abajo; las dos filas desde la 0.2.0-preview.2)
 
 Un test de conformidad recorre cada factory, busca estáticos en el tipo que ensombrece, y falla

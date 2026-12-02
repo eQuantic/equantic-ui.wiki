@@ -282,7 +282,7 @@ sous un nom à eux :
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
 
-*Depuis **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Icon(IconGlyph glyph" -->
+*Depuis **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
 (un glyphe de pack dessiné depuis la surface, ci-dessous ; les deux lignes depuis la 0.2.0-preview.2)
 
 Un test de conformité parcourt chaque factory, cherche des statiques sur le type qu'elle masque, et

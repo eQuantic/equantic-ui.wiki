@@ -664,7 +664,7 @@ Eine Seite nimmt auf jedem Ziel, was sie braucht, über ihren Konstruktor:
 public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 {
     public override VisualNode Build(ComponentContext context) =>
-        photos.IsAvailable ? Button(label: "Choose a picture", onPressed: Pick) : Text("No library here");
+        photos.IsAvailable ? Button(child: "Choose a picture", onPressed: Pick) : Text("No library here");
 }
 ```
 

@@ -21,6 +21,8 @@ se valeu a pena atualizar.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
 - **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+- **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
+  próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -107,10 +109,10 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 `AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 
 ```csharp
-AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // was new AppBar("Inbox") { Actions = [search, filter, sort] }
-new NavItem(Icon(Icons.Mail), "Inbox")                          // was new NavItem(Icons.Mail, "Inbox")
-MergeSemantics(row, headingLevel: 1)                            // one heading, level 1 to 6
-NavigationRail(items, page, Go, leading: logo)                  // was new NavigationRail(items, page, Go) { Leading = logo }
+AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // era new AppBar("Inbox") { Actions = [search, filter, sort] }
+new NavItem(Icon(Icons.Mail), "Inbox")                          // era new NavItem(Icons.Mail, "Inbox")
+MergeSemantics(row, headingLevel: 1)                            // um título, nível 1 a 6
+NavigationRail(items, page, Go, leading: logo)                  // era new NavigationRail(items, page, Go) { Leading = logo }
 ```
 
 - **`AppBar` recebe nós.** O construtor é `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, e `Leading` e `Actions` deixam de ser propriedades `init`, então `new AppBar("T") { Leading = l, Actions = [a] }` vira `AppBar(Text("T"), leading: l, actions: [a])`. Uma string ainda converte, então `AppBar("Inbox")` compila sem mudança e `AppBar(Text("Inbox"))` é a mesma chamada escrita por extenso.
@@ -120,6 +122,22 @@ NavigationRail(items, page, Go, leading: logo)                  // was new Navig
 - **Os ícones de `NavItem` são nós.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` vira `new NavItem(Icon(Icons.Mail), "Inbox")`, e `Deconstruct` entrega nós. Nada converte um valor de `Icons` em nó. O código que desenhava `Icon(item.Icon, …)` desenha `item.Icon`, ao qual a barra e o rail entregam a cor e o tamanho de ícone.
 - **`MergeSemantics` recebe `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` é um título desse nível, de 1 a 6 (qualquer outro valor lança); a factory o espelha.
 - **O `leading` do `NavigationRail` é parâmetro do construtor**, depois de `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` vira `NavigationRail(items, s, leading: l)`.
+
+### Botões, chips, caixas de seleção e grupos de rádio recebem o conteúdo do desenvolvedor
+
+```csharp
+Button(child: "Pay")                                  // era Button(label: "Pay")
+Chip(child: "Income")                                 // era Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // era Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // era RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` e `Chip` recebem `child:` e `Checkbox` e `RadioGroup` recebem `title:`, cada um um nó, onde
+recebiam `label:`, e os membros são `Child` e `Title`. Uma chamada que passa as palavras por posição compila sem
+mudança, pois uma string se converte em nó. Uma que nomeia `label:` encontra o CS1739 e passa a nomear `child:` ou
+`title:`, e o código que lia `.Label` de um deles lê `.Child` ou `.Title`. Um grupo de rádio é nomeado pelo seu título
+através da parte ao seu lado, então o seu elemento traz `aria-labelledby` onde trazia `aria-label`, e assim também
+uma caixa de seleção com título, nomeada pelo seu título, que é a parte dentro dela.
 
 ### O que responde diferente
 

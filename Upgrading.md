@@ -21,6 +21,8 @@ whether the upgrade was worth taking.
 - **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
 - **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
 - **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
+- **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
+  own, drawn in the control's look and naming it on both targets ([Components](Components)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -120,6 +122,22 @@ NavigationRail(items, page, Go, leading: logo)                  // was new Navig
 - **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
 - **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
 - **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
+
+### Buttons, chips, checkboxes and radio groups take the developer's own content
+
+```csharp
+Button(child: "Pay")                                  // was Button(label: "Pay")
+Chip(child: "Income")                                 // was Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // was Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // was RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` and `Chip` take `child:` and `Checkbox` and `RadioGroup` take `title:`, each a node, where they
+took `label:`, and the members are `Child` and `Title`. A call that passes the words by position compiles unchanged,
+since a string converts to a node. One that names `label:` meets CS1739 and names `child:` or `title:` instead, and
+code that read `.Label` from one of them reads `.Child` or `.Title`. A radio group is named by its title through the
+part beside it, so its element carries `aria-labelledby` where it carried `aria-label`, and so does a titled
+checkbox, named by its title, which is the part inside it.
 
 ### What answers differently
 

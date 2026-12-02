@@ -627,7 +627,7 @@ Uma página toma o que precisa pelo construtor em todos os alvos:
 public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 {
     public override VisualNode Build(ComponentContext context) =>
-        photos.IsAvailable ? Button(label: "Escolher uma foto", onPressed: Pick) : Text("Sem biblioteca aqui");
+        photos.IsAvailable ? Button(child: "Escolher uma foto", onPressed: Pick) : Text("Sem biblioteca aqui");
 }
 ```
 

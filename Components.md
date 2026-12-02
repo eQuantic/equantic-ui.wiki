@@ -774,6 +774,42 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Account") : Text(path[i].Label))
 ```
 
+## A style of your own for lists, cards and tables
+
+*The lists, the card and the tables take their family's theme record as a `style`, and a table builders for its
+headings and its cells.*
+
+| Family's record | Components |
+|---|---|
+| `ListTheme` | `ListItem`, `List`, `ListDetail`, `Divider`, `Accordion`, `SwipeableRow` |
+| `CardTheme` | `Card` |
+| `TableTheme` | `Table`, `DataTable` |
+
+Each takes a `style:` constructor parameter, laid over the theme's slot with the record's `Merge`: a member the
+instance sets wins, and a member it leaves null stays the theme's. The `UI` factories of `Card`, `Divider`,
+`ListItem` and `ListDetail` mirror it, and the others are written with `new`.
+
+- **A list's style reaches its rows.** A `List` holds rows you built, and a `ListDetail` panes you built, so each
+  lays its style over the theme's list slot for everything inside it, through a `Theme` for the subtree: a row
+  that names no style takes the list's, and a row's own `style` still wins. An `Accordion` hands its style to the
+  dividers between its sections.
+- **Headings and cells of your own.** `Table` takes `headerBuilder`, a `Func<int, VisualNode>` over a column's
+  index, and `cellBuilder`, a `Func<int, int, VisualNode>` over a row's and a column's, and `DataTable` takes
+  `headerBuilder`. The table keeps the grid, the padding and the hover, and on a data table the sort press with its
+  chevron, the column's move and its resize handle. A column's name stays the name its sort press is read by
+  ("Sort by Amount"), and a content that names no colour takes the heading's, the sorted one for the sorted
+  column. The upper case a data table writes its headings in is the column name's: a builder's content is drawn as
+  you wrote it.
+- **`TableView`** builds only the cells in view, each one your cell builder's, and has no look of its own to style.
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new List(rows, style: new ListTheme { DividerColor = brand })
+Card(body, CardKind.Outlined, style: new CardTheme { BorderWidth = 2 })
+new Table(columns, cells, cellBuilder: (r, c) => c == 1 ? Icon(Icons.Check) : Text(cells[r][c]))
+new DataTable(columns, rows, headerBuilder: i => Row(gap: 4, children: [Icon(Icons.Info), Text(columns[i].Header)]))
+```
+
 ## ListView: the recycling list
 
 A list that only BUILDS the rows you can see: give it a count, a fixed per-item extent and a

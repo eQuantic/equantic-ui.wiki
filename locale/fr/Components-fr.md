@@ -809,6 +809,45 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte") : Text(path[i].Label))
 ```
 
+## Un style à soi pour les listes, les cartes et les tableaux
+
+*Les listes, la carte et les tableaux reçoivent l'enregistrement de thème de leur famille comme `style`, et un
+tableau des builders pour ses en-têtes et ses cellules.*
+
+| Enregistrement de la famille | Composants |
+|---|---|
+| `ListTheme` | `ListItem`, `List`, `ListDetail`, `Divider`, `Accordion`, `SwipeableRow` |
+| `CardTheme` | `Card` |
+| `TableTheme` | `Table`, `DataTable` |
+
+Chacun reçoit un paramètre de constructeur `style:`, posé sur le slot du thème avec le `Merge` de l'enregistrement :
+un membre que l'instance définit l'emporte, et un qu'elle laisse nul reste celui du thème. Les factories `UI` de
+`Card`, `Divider`, `ListItem` et `ListDetail` le reflètent, et les autres s'écrivent avec `new`.
+
+- **Le style d'une liste atteint ses lignes.** Une `List` contient des lignes que vous avez construites, et un
+  `ListDetail` des panneaux que vous avez construits, donc chacun pose son style sur le slot de liste du thème pour
+  tout ce qu'il contient, par un `Theme` pour le sous-arbre : une ligne qui ne nomme pas de style reçoit celui de la
+  liste, et le `style` propre d'une ligne l'emporte toujours. Un `Accordion` passe son style aux séparateurs entre
+  ses sections.
+- **Des en-têtes et des cellules à vous.** `Table` reçoit `headerBuilder`, un `Func<int, VisualNode>` sur l'index
+  d'une colonne, et `cellBuilder`, un `Func<int, int, VisualNode>` sur celui d'une ligne et celui d'une colonne, et
+  `DataTable` reçoit `headerBuilder`. Le tableau garde la grille, le remplissage et le survol, et dans un tableau de
+  données l'appui qui trie avec son chevron, le déplacement de la colonne et sa poignée de redimensionnement. Le nom
+  d'une colonne reste le nom par lequel son appui de tri est lu (« Sort by Amount »), et un contenu qui ne nomme pas
+  de couleur reçoit celle de l'en-tête, celle de la colonne triée pour la colonne triée. Les majuscules dans
+  lesquelles un tableau de données écrit ses en-têtes sont celles du nom de la colonne : le contenu d'un builder est
+  dessiné comme vous l'avez écrit.
+- **`TableView`** ne construit que les cellules visibles, chacune venant de votre builder de cellules, et n'a pas
+  d'apparence propre à styliser.
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new List(rows, style: new ListTheme { DividerColor = brand })
+Card(body, CardKind.Outlined, style: new CardTheme { BorderWidth = 2 })
+new Table(columns, cells, cellBuilder: (r, c) => c == 1 ? Icon(Icons.Check) : Text(cells[r][c]))
+new DataTable(columns, rows, headerBuilder: i => Row(gap: 4, children: [Icon(Icons.Info), Text(columns[i].Header)]))
+```
+
 ## ListView : la liste à recyclage
 
 Une liste qui ne CONSTRUIT que les rangées que vous pouvez voir : donnez-lui un compte, une étendue

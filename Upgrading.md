@@ -22,6 +22,9 @@ whether the upgrade was worth taking.
 - **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
 - **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
   own, drawn in the control's look and naming it on both targets ([Components](Components)).
+- **Lists, cards and tables take a style of their own:** one row taller, one card with a thicker border, one
+  table with roomier rows, and a list's style reaches the rows inside it. A table draws its headings and its cells
+  with builders of yours ([Components](Components#a-style-of-your-own-for-lists-cards-and-tables)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -118,6 +121,17 @@ since a string converts to a node. One that names `label:` meets CS1739 and name
 code that read `.Label` from one of them reads `.Child` or `.Title`. A radio group is named by its title through the
 part beside it, so its element carries `aria-labelledby` where it carried `aria-label`, and so does a titled
 checkbox, named by its title, which is the part inside it.
+
+### Lists and tables take a style of their own
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
+```
+
+`Accordion`, `Divider`, `List`, `ListDetail`, `ListItem`, `SwipeableRow`, `Card`, `Table` and `DataTable` gain
+`style:`, and the tables their builders, each an optional parameter after the ones they had, as are the factories'
+of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
 
 ### What answers differently
 

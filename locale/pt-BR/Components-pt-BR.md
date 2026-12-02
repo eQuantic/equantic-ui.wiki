@@ -786,6 +786,43 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Conta") : Text(path[i].Label))
 ```
 
+## Um estilo próprio para listas, cards e tabelas
+
+*As listas, o card e as tabelas recebem o registro de tema da sua família como `style`, e uma tabela recebe
+builders para os seus cabeçalhos e as suas células.*
+
+| Registro da família | Componentes |
+|---|---|
+| `ListTheme` | `ListItem`, `List`, `ListDetail`, `Divider`, `Accordion`, `SwipeableRow` |
+| `CardTheme` | `Card` |
+| `TableTheme` | `Table`, `DataTable` |
+
+Cada um recebe um parâmetro de construtor `style:`, posto sobre o slot do tema com o `Merge` do registro: um membro
+que a instância define vence, e um que ela deixa nulo continua o do tema. As factories `UI` de `Card`, `Divider`,
+`ListItem` e `ListDetail` o espelham, e os outros são escritos com `new`.
+
+- **O estilo de uma lista chega às suas linhas.** Uma `List` guarda linhas que você construiu, e um `ListDetail`
+  painéis que você construiu, então cada um põe o seu estilo sobre o slot de lista do tema para tudo o que está
+  dentro dele, por um `Theme` para a subárvore: uma linha que não nomeia estilo recebe o da lista, e o `style`
+  próprio de uma linha continua vencendo. Um `Accordion` passa o seu estilo aos divisores entre as suas seções.
+- **Cabeçalhos e células seus.** `Table` recebe `headerBuilder`, um `Func<int, VisualNode>` sobre o índice de uma
+  coluna, e `cellBuilder`, um `Func<int, int, VisualNode>` sobre o de uma linha e o de uma coluna, e `DataTable`
+  recebe `headerBuilder`. A tabela mantém a grade, o espaçamento e o hover, e numa tabela de dados o toque que ordena
+  com o seu chevron, o mover da coluna e a sua alça de redimensionar. O nome de uma coluna continua o nome pelo qual
+  o seu toque de ordenar é lido ("Sort by Amount"), e um conteúdo que não nomeia cor recebe a do cabeçalho, a de
+  ordenado para a coluna ordenada. As maiúsculas em que uma tabela de dados escreve os seus cabeçalhos são as do
+  nome da coluna: o conteúdo de um builder é desenhado como você o escreveu.
+- **`TableView`** constrói só as células à vista, cada uma do seu builder de células, e não tem visual próprio para
+  estilizar.
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new List(rows, style: new ListTheme { DividerColor = brand })
+Card(body, CardKind.Outlined, style: new CardTheme { BorderWidth = 2 })
+new Table(columns, cells, cellBuilder: (r, c) => c == 1 ? Icon(Icons.Check) : Text(cells[r][c]))
+new DataTable(columns, rows, headerBuilder: i => Row(gap: 4, children: [Icon(Icons.Info), Text(columns[i].Header)]))
+```
+
 ## ListView: a lista com reciclagem
 
 Uma lista que só CONSTRÓI as linhas que você consegue ver: dê a ela uma contagem, uma extensão fixa por

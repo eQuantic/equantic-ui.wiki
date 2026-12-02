@@ -47,7 +47,7 @@ what each package carries. The repository keeps the measured audits beside the c
 | Layer | Package | What it holds | May reference |
 |---|---|---|---|
 | The vocabulary | `eQuantic.UI.Primitives` | the abstract visual nodes (`Box`, `Row`, `Text`, `Pressable`, …), typed styles and design tokens, the component model, the contract attributes | nothing |
-| The library | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | the write-once components (`Button`, `Card`, `DataTable`, `BarChart`, …), composed only from the vocabulary | Primitives |
+| The library | `eQuantic.UI.Components`, `eQuantic.UI.Charts` | the write-once components (`Button`, `Card`, `DataTable`, `BarChart`, …), composed only from the vocabulary | Primitives; `Components` also `Code` (the code editor's engine), `Charts` also `Components` |
 | The web realizer | `eQuantic.UI.Web` | lowers a node tree to `HtmlElement`/DOM and atomic CSS on the server; also the DOM escape hatch (`HtmlElement`, `DynamicElement`, `ClassBuilder`) | Primitives |
 | The web host | `eQuantic.UI.Server` | ASP.NET Core integration: SSR, Server Actions, routing, metadata, assets, hot reload | Web |
 | The browser runtime | `@equantic/runtime`, bundled by `eQuantic.UI.Server` from the TypeScript in `eQuantic.UI.Runtime` | the TypeScript twin of the web realizer, the reconciler, state, the router, and the library's own transpiled modules | nothing |
@@ -402,8 +402,10 @@ app.Run();
 ```
 
 In the browser the runtime's router handles navigation without a reload: a `Link` is a real anchor,
-and `Navigator.Go(destination)` is the programmatic twin for the routes a component decides to take
-itself. On Photon the same `Link` and `Navigator` reach the host's navigation seam.
+and `Navigator.Of(context).Go(destination)` is the programmatic twin for the routes a component
+decides to take itself. `Navigator.Of(context)` answers the navigator of the host the component's
+tree is in, so each host navigates on its own. On Photon the same `Link` and `Navigator` reach the
+host's navigation seam.
 
 ---
 

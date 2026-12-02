@@ -13,7 +13,7 @@ documento renderizado sem mais nada mudar.
 ```csharp
 Markdown(source)
 
-Markdown(source)
+new Markdown(source)
 {
     Style = new MarkdownTheme          // opcional; um membro nulo fica com o do tema
     {

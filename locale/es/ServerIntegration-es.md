@@ -520,7 +520,7 @@ vale conocerla en vez de adivinarla:
 - **Los estilos** son un solo motor ahora: C# tipado bajado a clases atómicas deduplicadas, descrito
   en [Estilos](Styling-es). No se registra nada y no se trae ninguna hoja de estilos de utilidades.
   Cualquier CSS externo que traigas es asunto de tu propia compilación.
-- **Los iconos** son catálogos, no proveedores: nombras el glifo (`Glyph(LucideIcons.Search)`) y el
+- **Los iconos** son catálogos, no proveedores: nombras el glifo (`Icon(LucideIcons.Search)`) y el
   compilador incorpora ese. No hay registro al que agregar ni nombre que resolver en tiempo de
   ejecución. Ver [Iconos](Icons-es).
 

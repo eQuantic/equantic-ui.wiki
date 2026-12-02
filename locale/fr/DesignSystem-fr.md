@@ -314,7 +314,7 @@ de code quand il est en monospace, celle de texte sinon. Le texte d'un champ la 
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // prend MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Une police qui n'est pas là est SIGNALÉE

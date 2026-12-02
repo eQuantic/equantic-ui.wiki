@@ -21,15 +21,15 @@ willst, und der Compiler bindet genau diese ein:
 ```csharp
 using eQuantic.UI.Lucide;
 
-Glyph(LucideIcons.Search)
-Glyph(LucideIcons.Check, size: 20)
+Icon(LucideIcons.Search)
+Icon(LucideIcons.Check, size: 20)
 ```
 
 Die Größen sind die §07-Whitelist (16 / 20 / 24 / 32). Für eine Größe außerhalb dieser Liste zeichnet
 `Vector(glyph, size)` dieselben Pfade ohne die Icon-Zusage, und `Vector(glyph, size, height: h)` gibt
-einer nicht quadratischen Figur ihr eigenes Seitenverhältnis (seit 0.2.0-preview.28; der Verbinder eines Diagramms war der Fall). `Icon(...)` ist die Fabrik für das
-kuratierte `Icons`-Enum des Frameworks selbst. Siehe [DeclarativeSurface](DeclarativeSurface) dazu,
-warum die beiden verschiedene Namen tragen.
+einer nicht quadratischen Figur ihr eigenes Seitenverhältnis (seit 0.2.0-preview.28; der Verbinder eines Diagramms war der Fall). Dasselbe `Icon(...)` nimmt auch das
+kuratierte `Icons`-Enum des Frameworks selbst: ein kuratiertes Mitglied wird zu einem `IconGlyph`,
+also erreichen `Icon(Icons.Check)` und `Icon(LucideIcons.Check)` eine einzige Fabrik.
 
 Weil du die Glyphe benennst, löst sich nichts zur Laufzeit auf und zwei Packs können sich über einen
 Namen nie uneinig sein: es gibt keine Suche, die verloren gehen könnte.
@@ -53,17 +53,19 @@ Namen nie uneinig sein: es gibt keine Suche, die verloren gehen könnte.
 
 Ein Icon-Paket ist ein **Katalog von `IconGlyph`**: zielneutrale Pfaddaten, also dient derselbe
 Eintrag dem Web-Realisierer als inline SVG und dem nativen Atlas als Glyphengeometrie. Zeichne eine
-mit `Glyph`:
+mit `Icon`:
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)
-Glyph(MaterialSymbolsIcons.ExpandMore, size: 20)
+Icon(MaterialSymbolsIcons.PlayArrowRounded)
+Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 ```
 
-`Glyph`, nicht `Icon`: `Icon` ist die Fabrik für das kuratierte `Icons`-Enum des Frameworks selbst,
-und die deklarative Fläche hat keine Überladungen. Siehe [DeclarativeSurface](DeclarativeSurface).
+Eine Fabrik für jede Glyphe: `Icon` nimmt ein `IconGlyph`, und ein kuratiertes `Icons`-Mitglied
+wird zu einem, also behält die deklarative Fläche ihre Regel ohne Überladungen mit einem einzigen
+Namen. Bis 0.2.0-preview.56 brauchte eine Pack-Glyphe eine zweite Fabrik, `Glyph`, weil `Icon` nur
+das kuratierte Enum nahm; siehe [Upgrading](Upgrading#to-020-preview57).
 Die Größen sind die §07-Whitelist (16 / 20 / 24 / 32); für alles außerhalb zeichnet
 `Vector(glyph, size)` dieselben Pfade ohne die Icon-Zusage, und ein `height:`-Argument befreit die
 Box vom Quadrat.
@@ -236,7 +238,7 @@ Semantik dieselbe Region benennen. Das Dashboard-Sample zeigt eine unter `/map`.
 
 ## Wie ein Icon auf den Bildschirm kommt
 
-Ein Icon ist ein WERT, kein Dienst. `Icons.Heart` ist ein `IconGlyph`, ein Name, ein Pfad und ob er
+Ein Icon ist ein WERT, kein Dienst. Hinter `Icons.Heart` steht ein `IconGlyph`, ein Name, ein Pfad und ob er
 gestrichen oder gefüllt ist, und der `Icon`-Knoten zeichnet ihn. Der Web-Realisierer schreibt ein
 inline `<svg>`; der Photon-Realisierer rasterisiert den Pfad einmal und legt ihn in den Cache. Es
 gibt kein Register zu befragen und nichts zu registrieren.

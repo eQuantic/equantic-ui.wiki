@@ -2,26 +2,82 @@
 
 > 🌐 This page in: **English** · [Português](Home-pt-BR) · [Español](Home-es) · [Français](Home-fr) · [Deutsch](Home-de)
 
-Welcome to the official wiki for **eQuantic.UI**, a C# framework for ultra-fast interface development: components are written once in C# and realized as **DOM + CSS on the web** (via TypeScript compilation and Intelligent Reconciliation) and as **GPU pixels on native** (via the proprietary Photon engine: Metal/Vulkan, no WebView, no Skia).
+**eQuantic.UI** builds web apps in C# alone. You write a component once, as a C# class: the server
+renders it to HTML, the build compiles the same class to JavaScript for the browser, and an
+experimental engine, [Photon](Photon), can draw it as a native app on desktop and mobile. There is no
+JavaScript, CSS or markup language to write, and nothing to install beyond the .NET SDK.
+
+A page is a C# class:
+
+```csharp
+[Page("/")]
+public sealed class HomePage : StatefulComponent
+{
+    private int _count;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S4, children: [
+            Text($"Pressed {_count} times", TypeRole.Title),
+            Button("Press me", onPressed: () => SetState(() => _count++)),
+        ]);
+}
+```
+
+`_count` is the page's state, `Build` describes what the page shows, and `SetState` changes the state
+and shows the page again. The rest of this documentation builds on that.
 
 ## Try it first
 
 **[ui.equantic.tech/playground](https://ui.equantic.tech/playground)**: write a component in C#,
-press Run, and watch it render. It is not a simulation: the same `eqc` your build uses compiles the
-snippet server-side and the result mounts in the page, so what you see is what the framework
-actually does. Nothing to install.
+press Run, and watch it render. The same compiler your build uses compiles it, so what you see is what
+the framework does. Nothing to install.
 
-The rest of the site is at **[ui.equantic.tech](https://ui.equantic.tech)**, and it is itself an
-eQuantic.UI app consuming the published packages, a standing proof that a consumer's build works
-from nothing but nuget.org.
+The site itself, **[ui.equantic.tech](https://ui.equantic.tech)**, is an eQuantic.UI app built from
+the packages on nuget.org.
 
-## Reading the version marks
+## Where to start
 
-A feature carries the release it shipped in: *Since **0.2.0-preview.7*** under a heading, or a
-**Since** column when a table's rows have different ages. If a section has no mark, it predates the
-marks rather than predating the feature.
+Read these in order the first time. Each page builds on the one before:
 
-These are derived from git, never written from memory:
+1. [Getting Started](GettingStarted): create an app, run it, and read the code the template gives you.
+2. [Declarative Surface](DeclarativeSurface): how a screen is written, with `Column`, `Row`, `Text`,
+   `Button` and your own components.
+3. [Components](Components): the component library.
+4. [Design System](DesignSystem) and [Styling](Styling): theme the app and style a box.
+5. [Forms](Forms): fields, validation and submitting.
+6. [Server Integration](ServerIntegration): routes, data from the server with Server Actions, and
+   configuration.
+7. [Security](Security): who may open a page and call an action.
+8. [Testing](Testing): test a component without a browser.
+
+The sidebar keeps that order, then the sections to open when you need them: **How it works** (the
+architecture, and what writing once means), **Reference** (the C# the browser runs, every build
+diagnostic, and the specialised components), **Other targets** (native apps with Photon, and email),
+**Internals** (how the compiler and the runtime are built) and **Releases** (what each release
+brought, what it asks of your code, and what comes next).
+
+## Where your code runs
+
+Worth knowing from the first page: a page's fields, its `Build` and its handlers run in the
+**browser**, compiled from your C#. Code that must stay on the server (a database, a file, a secret)
+goes in a method marked `[ServerAction]`, which the page calls with `await` as if it were local.
+[Getting Started](GettingStarted#where-your-code-runs) shows one, and
+[Supported C# Features](SupportedFeatures) and [Diagnostics](Diagnostics) say what the browser can run
+and what fails the build.
+
+## Version marks
+
+A feature that arrived in a recent release says so under its heading, as *Since
+**0.2.0-preview.7***. A section with no mark predates the marks rather than the feature.
+
+On the documentation site, the version menu at the top pins every page to the release you choose.
+Nothing disappears: each section that came after that release says which release brings it, so one
+read shows what your version has and what upgrading would add. The [Changelog](Changelog) lists every
+release, and [Upgrading](Upgrading) what each one asks you to change.
+
+## For contributors
+
+Version marks are derived from git, never written from memory:
 
 ```bash
 c=$(git log --diff-filter=A --format=%h -- path/to/File.cs | tail -1)   # the commit that added it
@@ -45,71 +101,12 @@ Where the mark sits is what it covers:
 - **Under a heading**, it covers that section, down to the next heading of the same or higher level.
 - **Before any heading**, it covers the whole page, which is how a page that did not exist in an
   older release says so. `Storage`, `Analytics`, `Markdown` and `Mermaid` do that today.
+- **`<!-- eq:releases -->` before any heading** makes each `## <version>` heading the mark of its own
+  section, with no italic line, since the heading already names the release. Only the
+  [Changelog](Changelog) uses it, and a test fails the build when the Changelog has no entry for the
+  release the site is built from.
 
 The site reads these; a test fails the build when the comment and the italic line disagree. Marks
 written inside a sentence or in a table cell are prose only, and nothing filters on them yet.
 
-## 📌 Navigation
-
-### 🏁 Start Here
-
-- [Getting Started](GettingStarted) - Three commands and no Node: install the template, create an app, run it. What the template gives you, and where to point a preview feed.
-
-### 🏗️ Architecture & Concepts
-
-- [Architecture Overview](Architecture) - The map: one vocabulary, two kinds of target, the layers and the two pipelines, Server Actions, routing, and where to read next.
-- [Write-Once Components](WriteOnceComponents) - THE architecture: one vocabulary, two realizers, the same class on web and native.
-- [Declarative Surface](DeclarativeSurface) - Authoring without `new`: the factory surface, your own components joining it automatically, `[UiFactory]`, and the one sharp edge.
-- [Package Architecture](PackageArchitecture) - Self-contained package design and artifact management.
-- [Components](Components) - The component catalog: actions, surfaces, navigation, overlays, the recycling ListView, the Spreadsheet grid.
-- [Styling](Styling) - Typed C# styling: one engine, atomic CSS on the web, GPU paint on native, plus the low-level HTML escape hatch.
-- [Localization](Localization) - Multi-language the .NET way: the shipped seams (SdkStrings, the Photon culture hand) and the Track L design.
-- [Analytics & GTM](Analytics) - Analytics as a capability the app takes by constructor, with Google Tag Manager as one installer rather than the interface.
-- [Architecture, measured](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) - The repository's `docs/` index: the architecture audit, the Flutter parity audit, the plans in flight.
-
-### 📱 Write-once features
-
-- [Photon Engine](Photon) - The native GPU engine: normative SDF core, real text and icons on each platform (CoreText, DirectWrite, the Android text layout), Metal + Vulkan backends, the macOS/iOS/Android/Windows shells.
-- [Design System](DesignSystem) - Typed tokens, the ATOMIC style engine (styling without CSS), IAppTheme/Material 3 theming, density and the dense type rungs.
-- [Capabilities](Capabilities) - Camera, location, photos, biometrics, network: services taken by constructor, realized per host, and null where the host has none.
-- [Storage](Storage) - One signature over each platform's own store (localStorage, NSUserDefaults, SharedPreferences) and why secrets are a separate type the browser cannot provide.
-- [Forms](Forms) - A form is a MODEL, not a control: values, flags, rules, errors and the one in-flight submit live in Primitives, so the same C# runs on the server, in the browser twin and in a native window.
-- [Code Editor](CodeEditor) - The editor MODEL an IDE is built on: line documents, incremental highlighting for five languages and any an app registers, undo that merges a run of typing, and the controller behind every editing command.
-- [Markdown](Markdown) - Markdown rendered as the design system: one parser on every side (SSR, Photon, browser twin), themed by the app's own IAppTheme.
-- [Mermaid](Mermaid) - Flowcharts and sequence diagrams drawn by the design system itself, with no mermaid.js; ```mermaid fences in Markdown render natively.
-
-### ⚙️ Compilation Engine
-
-- [Compiler (CSharpToJs)](Compiler) - How we convert C# into performant TypeScript.
-- [Supported C# Features](SupportedFeatures) - Detailed matrix of supported language features and APIs.
-- [External Type Resolution](ExternalTypeResolution) - How the compiler resolves classes defined in external files.
-- [Build Flow](BuildFlow) - How the compilation pipeline works with zero external dependencies.
-
-### ⚡ Runtime & Performance
-
-- [Runtime (TypeScript)](Runtime) - Details on the reconciler, state management, and component lifecycle.
-- [Performance & Optimization](Performance) - Keyed Diffing, WeakMap Listener tracking, and other optimizations.
-
-### 🔌 Server & Integration
-
-- [Server Integration](ServerIntegration) - `AddUI()`, `UIOptions`, middleware, SSR, and SEO configuration.
-- [Asset Management](Assets) - `IRequireAssets`, `IComponentAssetProvider<T>`, and automatic asset injection.
-- [BunPackage](BunPackage) - Declare npm packages directly in `.csproj` (zero `package.json`).
-- [Security & Server Actions](Security) - Authorization, payload validation, and server action protection.
-
-### 🎨 Ecosystem
-
-- [Image Optimization](Image) - Next.js-style server-side image optimization (resize, WebP, caching).
-- [Charts](Charts) - `BarChart` and the chart layer, written once and drawn on every target.
-- [Icons](Icons) - Lucide, Tabler, Heroicons, and more.
-- [Lottie](Lottie) - `.lottie` and `.json` animations through the dotLottie player component.
-
-### 🚀 Development Guide
-
-- [Debugging & Development Tools](Debug) - Professional debugging with logger and error overlay.
-- [Project Roadmap](Roadmap) - What's ahead.
-
----
-
-> [!TIP]
-> This documentation is updated as the project evolves. If you find any inconsistencies, feel free to report them.
+The repository's [`docs/`](https://github.com/eQuantic/equantic-ui/blob/main/docs/README.md) index keeps the architecture audits and the plans in flight.

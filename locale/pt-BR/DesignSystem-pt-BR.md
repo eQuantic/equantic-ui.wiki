@@ -391,7 +391,7 @@ quando é monoespaçado, a de texto nos outros casos. O texto de um campo a rece
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // recebe MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Uma face que não existe é REPORTADA

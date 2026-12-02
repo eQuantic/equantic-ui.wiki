@@ -85,7 +85,7 @@ El realizador nativo dibuja cromo de componente de verdad (rellenos resueltos po
 | Dibujo propio | ✅ `Canvas`: la app pinta las formas propias del motor en su caja, y el puntero llega en sus coordenadas |
 | Gestos | ✅ Cadena de hover, presión con cancelación por holgura, arrastrar para descartar (seguir + deslizar) |
 | Superposiciones ancladas | ✅ Capas de superposición sintéticas posicionadas desde límites de ancla absolutos |
-| Imágenes | ✅ REAL. Decodificadas por la plataforma (`CoreGraphicsImageLoader` en los shells de Apple) a texturas RGBA8 en sRGB directo, dibujadas por la misma primitiva Texture que el texto y los iconos |
+| Imágenes | ✅ REAL en Apple y Windows. Decodificadas por la plataforma (`CoreGraphicsImageLoader` en los shells de Apple, `WicImageLoader` en Windows) a texturas RGBA8 en sRGB directo, dibujadas por la misma primitiva Texture que el texto y los iconos. El shell de Android aún no tiene decodificador, así que allí un `Image` dibuja su relleno `SurfaceSubtle` |
 
 ### Una frase se dibuja serie por serie
 
@@ -923,8 +923,8 @@ el nodo de una región viva, y el nodo del campo lleva su propio texto.
 
 ## Estado
 
-La suite nativa fija el comportamiento del motor con **91 imágenes golden comiteadas** (pares de
+La suite nativa fija el comportamiento del motor con **120 imágenes golden comiteadas** (pares de
 componente claro+oscuro, estados de hoja a media arrastre, cobertura de textura) junto a las suites de
 unidad y de host. La ventana corre el showroom de escritura única con texto, iconos, menús y gestos de
-verdad en los shells de macOS, iOS y Android. Cerca de alcance actual: la decodificación y subida de
-imágenes no está incluida, así que `Image` renderiza su superficie de relleno.
+verdad en los shells de macOS, iOS y Android. Cerca de alcance actual: el shell de Android aún no
+decodifica imágenes, así que allí `Image` renderiza su superficie de relleno.

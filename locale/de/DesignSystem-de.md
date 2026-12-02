@@ -315,7 +315,7 @@ nimmt sie auf dieselbe Weise.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // nimmt MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Eine Schrift, die nicht da ist, wird GEMELDET

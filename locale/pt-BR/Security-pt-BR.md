@@ -18,6 +18,7 @@ servidor resolve a execução.
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Lógica executada apenas no servidor
+    return await _users.Delete(userId);
 }
 ```
 
@@ -31,6 +32,7 @@ com limite diz a sua própria espera, em segundos (*desde 0.2.0-preview.73*):
 [ServerAction(TimeoutSeconds = 120)]
 public async Task<Report> BuildReport(int year) {
     // Um relatório que leva um ou dois minutos
+    return await _reports.Build(year);
 }
 ```
 

@@ -516,7 +516,7 @@ et la raison vaut d'être connue plutôt que devinée :
   décrit dans [Styles](Styling-fr). Rien n'est enregistré et aucune feuille de styles d'utilitaires
   n'est récupérée. Tout CSS externe que vous apportez est l'affaire de votre propre compilation.
 - **Les icônes** sont des catalogues, pas des fournisseurs : vous nommez le glyphe
-  (`Glyph(LucideIcons.Search)`) et le compilateur intègre celui-là. Il n'y a aucun registre où ajouter
+  (`Icon(LucideIcons.Search)`) et le compilateur intègre celui-là. Il n'y a aucun registre où ajouter
   et aucun nom à résoudre à l'exécution. Voir [Icônes](Icons-fr).
 
 ### UseServerEvents

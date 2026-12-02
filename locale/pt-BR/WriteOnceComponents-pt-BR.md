@@ -15,9 +15,9 @@ contra um vocabulário abstrato, e realizados por alvo**: DOM + CSS no web, pixe
 | Pacote | Papel | Depende de |
 |---|---|---|
 | `eQuantic.UI.Primitives` | A fundação compartilhada: cores, tokens de design, estilos tipados, **nós abstratos**, modelo de componente | nada (zero) |
-| `eQuantic.UI.Components` | A biblioteca de componentes write-once | só Primitives |
-| `eQuantic.UI.Web` | Realizer web: árvore abstrata → `HtmlElement`/DOM + CSS (SSR) + stylesheet gerado | Core, Primitives |
-| `eQuantic.UI.Native.Components` | Realizer nativo: árvore abstrata → display list do Photon | Primitives, Engine |
+| `eQuantic.UI.Components` | A biblioteca de componentes write-once | Primitives, Code (o motor do editor de código) |
+| `eQuantic.UI.Web` | Realizer web: árvore abstrata → `HtmlElement`/DOM + CSS (SSR) + stylesheet gerado | só Primitives |
+| `eQuantic.UI.Native.Components` | Realizer nativo: árvore abstrata → display list do Photon | Primitives, Engine, Framework |
 | Runtime TS (`@equantic/runtime`) | Lowering client-side (hidratação) + módulos da biblioteca embarcados | nada |
 
 ## O vocabulário abstrato
@@ -54,11 +54,10 @@ tamanho contra o qual um pai com wrap quebra linhas, e é o que torna um layout 
 expressável:
 
 ```csharp
-// `Wrap` é uma propriedade init, então esta é a forma construtor + inicializador:
-// as factories cobrem construtores, nunca uma segunda API.
-var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
-panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
-panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
+var panes = Row(gap: Space.S4, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(EditorPane(), flex: 1, basis: 440),
+    Flexible(PreviewPane(), flex: 1, basis: 380),
+]);
 ```
 
 Largo o bastante para as duas bases, os painéis dividem a linha e repartem a sobra por peso.
@@ -83,9 +82,10 @@ CSS, na web e no Photon. Uma imagem que começa em 540 e nunca cresce fica ao la
 fica com o resto:
 
 ```csharp
-var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
-story.Add(Flexible(Picture(), flex: 0, basis: 540));
-story.Add(Flexible(Story(), flex: 1, basis: 380));
+var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(Picture(), flex: 0, basis: 540),
+    Flexible(Story(), flex: 1, basis: 380),
+]);
 ```
 
 Até a 0.2.0-preview.60 o construtor elevava um zero para 1 sem avisar, então a imagem crescia e
@@ -180,9 +180,10 @@ No Photon o delegate roda na passada de layout, como o do Flutter. No navegador 
 desenho.
 
 **Web, servidor (SSR)**: o `WebRealizer` desce a árvore para `HtmlElement`s. Cores viram
-`light-dark(#l, #d)` para o DOM ficar livre de modo (troca de tema = `color-scheme`). Páginas do Core
-podem embutir subárvores write-once pela ponte `VisualNodeComponent`, e um `StatefulComponent` de
-Primitives com `[Page]` é uma **página inteira** (o servidor faz a ponte automaticamente).
+`light-dark(#l, #d)` para o DOM ficar livre de modo (troca de tema = `color-scheme`). Uma página
+desenhada com a válvula de escape do DOM (`HtmlElement`, em `eQuantic.UI.Web`) pode embutir
+subárvores write-once pela ponte `VisualNodeComponent`, e um `StatefulComponent` de Primitives com
+`[Page]` é uma **página inteira** (o servidor faz a ponte automaticamente).
 
 **Web, cliente**: o eqc (o compilador C#→JS) transpila as mesmas fontes; o lowering do runtime
 (`lowerVisualNode`) espelha o WebRealizer **regra por regra**, e a paridade de hidratação é garantida
@@ -411,6 +412,31 @@ Quatro coisas que vale saber:
 
 A RAIZ de uma página não tem pai para montá-la: no Photon ela é uma posição como as outras e monta
 quando o primeiro frame termina, e na web a base a monta no mount/hydrate.
+
+## Shells adaptativos
+
+Os shells dos templates ([Primeiros Passos](GettingStarted-pt-BR#começar-de-uma-forma-em-vez-de-uma-página-em-branco)) mudam de layout com a janela, e essa é a tese write-once aplicada ao primeiro arquivo que um app tem.
+
+Um template por fator de forma negaria a tese write-once no primeiro arquivo que a pessoa abre, então
+isto é, em vez disso, um CHOICE do `dotnet new` sobre os dois templates. A forma vive em UM arquivo,
+o `AppShell`, e nada mais o nomeia: no nativo o `Program.cs` diz `UseRoot<AppShell>()` seja qual for
+a escolha; na web um shell é um componente comum que toda página compõe, então ele ganha uma factory
+gerada como qualquer outro e uma página escreve `AppShell("/", …)`. Trocar de forma depois é um
+arquivo, nunca o ponto de entrada.
+
+As metades adaptativas não carregam listener: o `AdaptiveNode` guarda as duas árvores, o servidor
+escreve as duas atrás de media queries (a certa já está na tela no primeiro paint, antes de qualquer
+JavaScript rodar) e, depois que a página hidrata, o browser mantém a que cabe na janela, como o Photon
+dispõe só essa: um controle está no documento uma vez, e a metade que a janela esconde não roda
+(*Desde 0.2.0-preview.71*). Uma janela que cruza o limiar desenha a outra metade. Como uma página
+servida ainda MONTA as duas metades enquanto hidrata, o que estiver nas duas roda duas vezes, uma
+instância de componente em dois lugares, então cada metade constrói os próprios nós, e um shell
+mantém a página e o cabeçalho fora das metades e adapta só a navegação em volta deles. A página fica
+então na árvore uma vez, no mesmo lugar em qualquer largura. Uma tela que precisa ficar dentro das
+duas metades mantém o estado entre elas com uma `GlobalKey`, como fazem os shells nativos `tabs` e
+`drawer` (veja [Componentes write-once](WriteOnceComponents-pt-BR#uma-posição-que-se-move-globalkey)).
+Um `AppShell` criado com `--shell dashboard` até a 0.2.0-preview.57 punha a página e o cabeçalho nas
+duas metades, e vale a pena passá-lo para essa forma.
 
 ## Uma posição que se move: `GlobalKey`
 

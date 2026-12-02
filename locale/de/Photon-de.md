@@ -88,7 +88,7 @@ Der native Realisierer zeichnet echtes Komponenten-Chrom (über Tokens aufgelös
 | Eigenes Zeichnen | ✅ `Canvas`: die App malt die eigenen Formen der Engine in ihren Kasten, und der Zeiger kommt in ihren Koordinaten an |
 | Gesten | ✅ Hover-Kette, Druck mit Abbruch durch Spiel, Ziehen zum Verwerfen (folgen + gleiten) |
 | Verankerte Überlagerungen | ✅ Synthetische Überlagerungsschichten, positioniert aus absoluten Ankergrenzen |
-| Bilder | ✅ ECHT. Von der Plattform dekodiert (`CoreGraphicsImageLoader` auf den Apple-Shells) in RGBA8-Texturen in direktem sRGB, über dieselbe Texture-Primitive gezeichnet wie Text und Icons |
+| Bilder | ✅ ECHT auf Apple und Windows. Von der Plattform dekodiert (`CoreGraphicsImageLoader` auf den Apple-Shells, `WicImageLoader` unter Windows) in RGBA8-Texturen in direktem sRGB, über dieselbe Texture-Primitive gezeichnet wie Text und Icons. Die Android-Shell hat noch keinen Decoder, dort zeichnet ein `Image` also seinen `SurfaceSubtle`-Platzhalter |
 
 ### Ein Satz zeichnet sich Lauf für Lauf
 
@@ -942,8 +942,8 @@ Knoten einer Live-Region, und der Knoten des Feldes trägt seinen eigenen Text.
 
 ## Stand
 
-Die native Suite nagelt das Verhalten der Engine mit **91 committeten Golden-Bildern** fest
+Die native Suite nagelt das Verhalten der Engine mit **120 committeten Golden-Bildern** fest
 (Komponentenpaare hell+dunkel, Blattzustände mitten im Ziehen, Texturdeckung) neben den Unit- und
 Host-Suiten. Das Fenster betreibt den Write-once-Showroom mit echtem Text, echten Icons, echten Menüs
-und echten Gesten auf den macOS-, iOS- und Android-Shells. Aktuelle Umfangsgrenze: das Dekodieren und
-Hochladen von Bildern ist nicht enthalten, also rendert `Image` seine Platzhalteroberfläche.
+und echten Gesten auf den macOS-, iOS- und Android-Shells. Aktuelle Umfangsgrenze: die Android-Shell
+dekodiert noch keine Bilder, dort rendert `Image` also seine Platzhalteroberfläche.

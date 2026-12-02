@@ -101,14 +101,14 @@ Actuellement, le compilateur prend en charge un large éventail de constructions
 - **Méthodes de List** : `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` et `InsertRange` acceptent une plage de toute taille, un élément à la fois, là où un spread dans un seul appel dépassait la limite qu'un moteur fixe aux arguments d'un appel (environ 124 000 dans V8), et refusent une collection nulle et un index hors de la liste comme .NET (*Depuis 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` et `GetRange` prennent chaque argument à la place de son paramètre, un argument nommé compris, et refusent une position hors de la liste avec l'exception de .NET, dans ses mots, là où ils la ramenaient au tableau (*Depuis 0.2.0-preview.66*)
 - **Faces de List** : un élément lu ou écrit par `IList<T>`, `IReadOnlyList<T>` ou `IList` → `$eq.collections.item(list, i)` et `$eq.collections.setItem(list, i, value)`, son `Count` → `$eq.collections.count(list)`, et l'`Add` et le `Clear` propres d'`ICollection<T>` → `$eq.collections.add(collection, item)` et `$eq.collections.clear(collection)`. Chacun répond pour la collection que la face tient quand il tourne : un tableau par son indice, l'ensemble, la liste chaînée ou le dictionnaire du runtime par ses propres membres, et un type à vous par son indexeur, son `Count`, son `Add` et son `Clear` (*Depuis 0.2.0-preview.61*)
 - **Méthodes statiques d'Array** : prise en charge complète des méthodes statiques d'Array
-  - `Array.Sort(array)` → `array.sort()` - Trie le tableau sur place
-  - `Array.Sort(array, comparison)` → `array.sort(comparison)` - Trie avec un comparateur à soi
-  - `Array.Reverse(array)` → `array.reverse()` - Inverse le tableau sur place
-  - `Array.Find(array, predicate)` → `array.find(predicate)` - Trouve le premier élément qui correspond
-  - `Array.FindIndex(array, predicate)` → `array.findIndex(predicate)` - Trouve l'index de la première correspondance
+  - `Array.Sort(array)` → `$eq.collections.arraySort(array, order)` - Trie le tableau sur place par le tri introspectif de .NET, instable comme celui de .NET, `order` étant le comparateur par défaut du type de l'élément ou le comparateur passé (*Depuis 0.2.0-preview.61*, là où c'était `array.sort()`, qui trie les nombres comme du texte)
+  - `Array.Sort(array, comparison)` → `$eq.collections.arraySortBy(array, comparison, name)` - Trie avec un comparateur à soi, par le même tri (*Depuis 0.2.0-preview.61*)
+  - `Array.Reverse(array)` → `$eq.collections.arrayReverse(array)` - Inverse le tableau sur place, refuse un tableau nul, et `Reverse(array, index, length)` n'inverse que cette plage (*Depuis 0.2.0-preview.66*, là où il inversait le tableau entier)
+  - `Array.Find(array, predicate)` → `$eq.collections.arrayFind(array, predicate, fallback)` - Trouve le premier élément qui correspond, ou la valeur par défaut du type de l'élément là où aucun ne correspond (*Depuis 0.2.0-preview.61*)
+  - `Array.FindIndex(array, predicate)` → `$eq.collections.arrayFindIndex(array, predicate)` - Trouve l'index de la première correspondance, une plage vérifiée comme .NET la vérifie (*Depuis 0.2.0-preview.61*)
   - `Array.FindAll(array, predicate)` → `array.filter(predicate)` - Trouve tous les éléments qui correspondent
-  - `Array.IndexOf(array, value)` → `array.indexOf(value)` - Trouve l'index d'une valeur
-  - `Array.LastIndexOf(array, value)` → `array.lastIndexOf(value)` - Trouve le dernier index d'une valeur
+  - `Array.IndexOf(array, value)` → `$eq.collections.arrayIndexOf(array, value)` - Trouve l'index d'une valeur, comparée comme `EqualityComparer<T>.Default` la compare (un NaN, un record et un tuple par valeur) (*Depuis 0.2.0-preview.61*)
+  - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - Trouve le dernier index d'une valeur, comparée de même (*Depuis 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - Vérifie si un élément correspond
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Vérifie si tous les éléments correspondent
   - `Array.Clear(array)` → `array.splice(0)` - Retire tous les éléments
@@ -145,7 +145,7 @@ Actuellement, le compilateur prend en charge un large éventail de constructions
   - `TryGetValue(key, out var value)` → `(dict.has(key) ? ((value = dict.get(key)), true) : ((value = 0), false))` - un échec écrit `default(TValue)` (`0` ici, pour un `int`)
   - `GetValueOrDefault(key[, defaultValue])` → `(dict.has(key) ? dict.get(key) : 0)` - un défaut explicite est évalué une fois, qu'il soit nécessaire ou non
   - Un receveur ou une clé lus par un membre ou un appel sont liés une fois : `this.cache.TryGetValue(Next(), out var v)` → `(($0, $1) => …)(this.cache, next())`
-  - `Add(key, value)` → `dict.set(key, value)` - ne lève PAS pour une clé déjà présente, là où celui de .NET lève ([#440](https://github.com/eQuantic/equantic-ui/issues/440))
+  - `Add(key, value)` → `dict.add(key, value)` - lève l'`ArgumentException` de .NET pour une clé déjà présente, comme celui de .NET, là où l'écriture par l'indexeur remplace ([#440](https://github.com/eQuantic/equantic-ui/issues/440))
   - `Remove(key)` → `dict.delete(key)`, et `Remove(key, out var value)` déplace la valeur dans l'out
   - `TryAdd(key, value)` → `dict.tryAdd(key, value)`, `ContainsValue(value)` → `dict.containsValue(value)`
   - `Clear()` → `dict.clear()`
@@ -156,7 +156,7 @@ Actuellement, le compilateur prend en charge un large éventail de constructions
   - **Filtrage** : `Where` → `filter`, `Distinct` → `[...new Set()]`
   - **Ordonnancement** : `OrderBy/OrderByDescending` → `sort`, `Reverse` → `[...arr].reverse()`
   - **Partitionnement** : `Skip` → `slice(n)`, `Take` → `slice(0, n)`
-  - **Élément** : `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]` ; avec une valeur par défaut, `FirstOrDefault`, `LastOrDefault` et `SingleOrDefault` → `$eq.linq.firstOrDefault`, `$eq.linq.lastOrDefault` et `$eq.linq.singleOrDefault`, qui la répondent là où rien ne correspond (*Depuis 0.2.0-preview.62*)
+  - **Élément** : sur un tableau ou une liste, `First/FirstOrDefault` → `find/[0]` et `Last/LastOrDefault` → `arr[arr.length-1]`, si bien qu'un `First` ou un `Last` qui ne trouve rien y répond `undefined`, là où .NET lève ; sur une requête (le résultat d'un autre opérateur, ou une valeur tenue comme `IEnumerable<T>`), `First`, `FirstOrDefault`, `Last` et `LastOrDefault` → `$eq.query.first`, `$eq.query.firstOrDefault` et `$eq.query.last`, qui s'arrêtent à l'élément qui répond et, sans valeur par défaut, lèvent l'`InvalidOperationException` de .NET là où aucun ne répond (*Depuis 0.2.0-preview.69*) ; `Single/SingleOrDefault` → `find/[0]` ; avec une valeur par défaut, `FirstOrDefault`, `LastOrDefault` et `SingleOrDefault` → `$eq.linq.firstOrDefault`, `$eq.linq.lastOrDefault` et `$eq.linq.singleOrDefault`, qui la répondent là où rien ne correspond (*Depuis 0.2.0-preview.62*)
   - **Quantificateurs** : `Any` → `some/length > 0`, `All` → `every`, `Contains` → `includes`
   - **Agrégation** : `Count` → `length/filter().length`, `Sum` → `reduce(($a, $b) => $a + $b, 0)`, `Average` → `$eq.linq.average`, qui calcule la moyenne dans le type de l'élément, un long, un float, un decimal ou un nullable (*Depuis 0.2.0-preview.62*), `Min` et `Max` → `$eq.linq.min` et `$eq.linq.max`, ordonnés comme l'est le type qu'ils renvoient
   - **Opérations d'ensemble** :
@@ -672,8 +672,8 @@ declare _settings: any;
 
 manageSettings() {
     let max: any;
-    this._settings.set('timeout', 5000);
-    this._settings.set('retries', 3);
+    this._settings.add('timeout', 5000);
+    this._settings.add('retries', 3);
     if (this._settings.has('timeout')) {
         let timeout = $eq.mapGet(this._settings, 'timeout');
         console.log(`Timeout: ${timeout}`);
@@ -799,25 +799,25 @@ processArrayOperations() {
     const items = ["apple", "banana", "cherry"];
 
     // Sort
-    numbers.sort();
+    $eq.collections.arraySort(numbers, $eq.collections.order('value', 'comparable'));
 
     // Sort with comparison
-    items.sort((a, b) => b.length - a.length);
+    $eq.collections.arraySortBy(items, (a, b) => b.length - a.length | 0, 'System.Comparison`1[System.String]');
 
     // Reverse
-    numbers.reverse();
+    $eq.collections.arrayReverse(numbers);
 
     // Find operations
-    const firstEven = numbers.find(n => n % 2 == 0);
-    const firstEvenIndex = numbers.findIndex(n => n % 2 == 0);
-    const allEvens = numbers.filter(n => n % 2 == 0);
+    const firstEven = $eq.collections.arrayFind(numbers, n => n % 2 === 0, 0);
+    const firstEvenIndex = $eq.collections.arrayFindIndex(numbers, n => n % 2 === 0);
+    const allEvens = numbers.filter(n => n % 2 === 0);
 
     // Search operations
-    const index = numbers.indexOf(5);
-    const lastIndex = numbers.lastIndexOf(5);
+    const index = $eq.collections.arrayIndexOf(numbers, 5);
+    const lastIndex = $eq.collections.arrayLastIndexOf(numbers, 5);
 
     // Check operations
-    const hasEven = numbers.some(n => n % 2 == 0);
+    const hasEven = numbers.some(n => n % 2 === 0);
     const allPositive = numbers.every(n => n > 0);
 
     // Clear and resize
@@ -901,10 +901,7 @@ private void DemonstrateModernOperators()
     cachedData ??= "Default";               // Won't execute, already assigned
 
     // Property null-coalescing assignment
-    if (user.Settings ??= new Settings())
-    {
-        Console.WriteLine("Created new settings");
-    }
+    user.Settings ??= new Settings();       // Only creates settings if missing
 
     // nameof operator (useful for property binding, validation)
     var propertyName = nameof(user.Email);
@@ -939,9 +936,7 @@ demonstrateModernOperators() {
     cachedData ?? (cachedData = 'Default');
 
     // Property assignment
-    if (this.user.settings ?? (this.user.settings = new Settings())) {
-        console.log('Created new settings');
-    }
+    this.user.settings ?? (this.user.settings = new Settings());
 
     // nameof operator
     const propertyName = 'Email';

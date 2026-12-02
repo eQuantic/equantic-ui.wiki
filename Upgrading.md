@@ -20,6 +20,8 @@ whether the upgrade was worth taking.
 - **A name that is not drawn:** `semanticLabel:` names a field with a string the screen never shows, for a form that lays its labels in a cell of its own.
 - **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
 - **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
+- **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
+  own, drawn in the control's look and naming it on both targets ([Components](Components)).
 - **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
@@ -101,6 +103,22 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 ```
 
 `title:` and `hint:` are nodes, and a string still works.
+
+### Buttons, chips, checkboxes and radio groups take the developer's own content
+
+```csharp
+Button(child: "Pay")                                  // was Button(label: "Pay")
+Chip(child: "Income")                                 // was Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // was Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // was RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` and `Chip` take `child:` and `Checkbox` and `RadioGroup` take `title:`, each a node, where they
+took `label:`, and the members are `Child` and `Title`. A call that passes the words by position compiles unchanged,
+since a string converts to a node. One that names `label:` meets CS1739 and names `child:` or `title:` instead, and
+code that read `.Label` from one of them reads `.Child` or `.Title`. A radio group is named by its title through the
+part beside it, so its element carries `aria-labelledby` where it carried `aria-label`, and so does a titled
+checkbox, named by its title, which is the part inside it.
 
 ### What answers differently
 

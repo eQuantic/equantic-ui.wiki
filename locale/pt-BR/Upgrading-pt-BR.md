@@ -20,6 +20,8 @@ se valeu a pena atualizar.
 - **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
+- **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
+  próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
 - **Uma área de rolagem compõe listas que constroem só o que está visível:** `CustomScrollView` posiciona slivers ao longo de um eixo e `SliverList` constrói só os itens à vista e o cache em volta, encontrando-os por aritmética sobre as extensões que o app declara. `ListView` agora é um `SliverList` em um `CustomScrollView` e se usa como antes ([Components](Components-pt-BR)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
@@ -101,6 +103,22 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 ```
 
 `title:` e `hint:` são nós, e uma string continua valendo.
+
+### Botões, chips, caixas de seleção e grupos de rádio recebem o conteúdo do desenvolvedor
+
+```csharp
+Button(child: "Pay")                                  // era Button(label: "Pay")
+Chip(child: "Income")                                 // era Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // era Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // era RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` e `Chip` recebem `child:` e `Checkbox` e `RadioGroup` recebem `title:`, cada um um nó, onde
+recebiam `label:`, e os membros são `Child` e `Title`. Uma chamada que passa as palavras por posição compila sem
+mudança, pois uma string se converte em nó. Uma que nomeia `label:` encontra o CS1739 e passa a nomear `child:` ou
+`title:`, e o código que lia `.Label` de um deles lê `.Child` ou `.Title`. Um grupo de rádio é nomeado pelo seu título
+através da parte ao seu lado, então o seu elemento traz `aria-labelledby` onde trazia `aria-label`, e assim também
+uma caixa de seleção com título, nomeada pelo seu título, que é a parte dentro dela.
 
 ### O que responde diferente
 

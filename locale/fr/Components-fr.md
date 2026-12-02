@@ -107,20 +107,21 @@ une liste à côté d'un détail sur une fenêtre large, un volet à la fois sur
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
-L'application possède les DONNÉES : un nœud de liste, et un nœud de détail une fois quelque chose
-choisi. Le composant possède la RÈGLE, qui est la part que chaque application était sur le point
-d'écrire à nouveau, et aurait écrite deux fois, parce que les deux largeurs ressemblent à deux écrans
-différents et n'en sont pas :
+L'application possède les DONNÉES : un builder pour la liste, et un autre pour le détail une fois
+quelque chose choisi. Le composant possède la RÈGLE, qui est la part que chaque application était sur
+le point d'écrire à nouveau, et aurait écrite deux fois, parce que les deux largeurs ressemblent à deux
+écrans différents et n'en sont pas :
 
 ```csharp
 new ListDetail(
-    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
-    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
     ListTitle = "Inbox",
     Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icons.Mail, "Pick a message"),
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
 }
 ```
 
@@ -482,7 +483,7 @@ même frame, et une annonce accrochée à lui se répéterait un nombre de fois 
 
 ### Un sous-arbre s'entend comme un seul, ou pas du tout
 
-*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
 
 Une ligne qui dessine un interrupteur à côté de son libellé fait deux arrêts pour un lecteur d'écran : une ligne
 de texte et un interrupteur sans nom. Et les initiales qu'un avatar dessine sont lues avant le nom que la ligne
@@ -507,7 +508,7 @@ calcule le nom, et il change quand le texte change.
 
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
-*Depuis la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 Un dialogue dont le titre est une ligne avec une icône, ou un champ dont le libellé est un composant de l'app, n'a pas
 de chaîne à donner comme nom. `LabelPart` marque la partie qui NOMME son nommable le plus proche, et `DescriptionPart`
@@ -833,7 +834,7 @@ d'application) :
 
 ## ContextTarget et ContextMenu : un menu demandé partout
 
-*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
 
 Un `ContextTarget` enveloppe n'importe quel nœud, une ligne, une carte, un paragraphe ou un graphique, et entend
 la personne demander son menu : un clic droit (un Contrôle-clic sur Mac), un doigt immobile une demi-seconde, ou
@@ -864,7 +865,7 @@ pas au bord de la fenêtre.
 
 ## Listener : le pointeur brut sur n'importe quel sous-arbre
 
-*Depuis la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
 
 Un `Listener` enveloppe n'importe quel nœud et entend le pointeur au-dessus de lui, dans ses propres coordonnées :
 `onPointerDown`, `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (une souris ou un stylet sans
@@ -896,7 +897,7 @@ opaque cache les listeners derrière lui, pas un bouton.
 
 ## RawGestureDetector : un geste propre à l'application
 
-*Depuis la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
 
 Un geste que le catalogue ne fournit pas est une classe que l'application écrit en C#, dérivée de
 `GestureRecognizer`, avec le protocole et les noms de Flutter. `IsPointerAllowed` dit quels pointeurs elle veut.
@@ -1529,7 +1530,7 @@ deux étaient fausses à la livraison (corrigé en **0.2.0-preview.21**) :
 *Depuis **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
 ```
 
 Une navigation commence la nouvelle page en haut, ce qui est juste pour un lien qui vous emmène

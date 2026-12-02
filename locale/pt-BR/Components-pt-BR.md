@@ -106,19 +106,20 @@ uma lista ao lado de um detalhe numa janela larga, um painel de cada vez num tel
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
-O app é dono dos DADOS: um nó de lista, e um nó de detalhe quando algo é escolhido. O componente é
-dono da REGRA, que é a parte que todo app ia escrever de novo, e ia escrever duas vezes, porque as
-duas larguras parecem duas telas diferentes e não são:
+O app é dono dos DADOS: um builder para a lista, e outro para o detalhe quando algo é escolhido. O
+componente é dono da REGRA, que é a parte que todo app ia escrever de novo, e ia escrever duas vezes,
+porque as duas larguras parecem duas telas diferentes e não são:
 
 ```csharp
 new ListDetail(
-    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
-    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
     ListTitle = "Inbox",
     Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icons.Mail, "Escolha uma mensagem"),
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
 }
 ```
 
@@ -465,7 +466,7 @@ nela se repetiria um número de vezes que ninguém escolheu.
 
 ### Uma subárvore é ouvida como uma só, ou não é ouvida
 
-*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
 
 Uma linha que desenha um switch ao lado do rótulo vira duas paradas para o leitor de tela: uma linha de texto e
 um switch sem nome. E as iniciais que um avatar desenha são lidas antes do nome que a linha já diz. Dois
@@ -489,7 +490,7 @@ nome, e ele muda quando o texto muda.
 
 ### Uma parte nomeia ou descreve o que está ao seu lado
 
-*Desde a **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 Um diálogo cujo título é uma linha com um ícone, ou um campo cujo rótulo é um componente da própria app, não tem uma
 string para dar como nome. `LabelPart` marca a parte que NOMEIA o nomeável mais próximo, e `DescriptionPart` a parte
@@ -809,7 +810,7 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
 
 ## ContextTarget e ContextMenu: um menu pedido em qualquer lugar
 
-*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->
 
 Um `ContextTarget` envolve qualquer nó, uma linha, um cartão, um parágrafo ou um gráfico, e ouve a pessoa pedir o
 menu dele: um clique direito (um Control-clique no Mac), um dedo parado por meio segundo, ou a tecla de menu ou
@@ -838,7 +839,7 @@ Escopo: a ação "mostrar menu" de um leitor de tela ainda não é oferecida, e 
 
 ## Listener: o ponteiro bruto sobre qualquer subárvore
 
-*Desde a **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class Listener" src="src/eQuantic.UI.Primitives" -->
 
 Um `Listener` envolve qualquer nó e ouve o ponteiro sobre ele, nas coordenadas dele: `onPointerDown`,
 `onPointerMove`, `onPointerUp`, `onPointerCancel`, `onPointerHover` (um mouse ou uma caneta sem nada pressionado,
@@ -868,7 +869,7 @@ esconde os listeners atrás dele, não um botão.
 
 ## RawGestureDetector: um gesto do próprio app
 
-*Desde a **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
 
 Um gesto que o catálogo não traz é uma classe que o app escreve em C#, derivada de `GestureRecognizer`, com o
 protocolo e os nomes do Flutter. `IsPointerAllowed` diz quais ponteiros ela quer. `AddAllowedPointer` começa a
@@ -1470,7 +1471,7 @@ quando isto foi publicado (corrigido na **0.2.0-preview.21**):
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
 ```
 
 Uma navegação começa a nova página no topo dela, o que está certo para um link que te leva a outro lugar

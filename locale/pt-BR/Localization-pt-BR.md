@@ -121,7 +121,7 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
 
 ## Uma página em árabe ou hebraico lê da direita para a esquerda
 
-*Desde a **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
 
 O vocabulário de layout já fala em início e fim, nunca em esquerda e direita: `EdgeInsets(Start, Top, End,
 Bottom)`, `Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. Então a mesma tela lê certo num idioma que

@@ -107,20 +107,21 @@ una lista al lado de un detalle en una ventana ancha, un panel a la vez en un te
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
-La aplicación es dueña de los DATOS: un nodo de lista, y un nodo de detalle una vez que se elige
-algo. El componente es dueño de la REGLA, que es la parte que cada aplicación estaba a punto de
+La aplicación es dueña de los DATOS: un builder para la lista, y otro para el detalle una vez que se
+elige algo. El componente es dueño de la REGLA, que es la parte que cada aplicación estaba a punto de
 escribir otra vez, y habría escrito dos veces, porque los dos anchos parecen dos pantallas distintas
 y no lo son:
 
 ```csharp
 new ListDetail(
-    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
-    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
     ListTitle = "Inbox",
     Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icons.Mail, "Pick a message"),
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
 }
 ```
 
@@ -475,7 +476,7 @@ colgado de él se repetiría un número de veces que nadie eligió.
 
 ### Un subárbol se oye como uno solo, o no se oye
 
-*Desde la **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class MergeSemantics" src="src/eQuantic.UI.Primitives" -->
 
 Una fila que dibuja un interruptor junto a su etiqueta son dos paradas para un lector de pantalla: una línea de
 texto y un interruptor sin nombre. Y las iniciales que dibuja un avatar se leen antes del nombre que la fila ya
@@ -499,7 +500,7 @@ nombre y cambia cuando cambia el texto.
 
 ### Una parte nombra o describe lo que tiene al lado
 
-*Desde la **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
 
 Un diálogo cuyo título es una fila con un icono, o un campo cuya etiqueta es un componente de la propia app, no tiene
 una cadena que dar como nombre. `LabelPart` marca la parte que NOMBRA su nombrable más cercano, y `DescriptionPart` la
@@ -886,7 +887,7 @@ opaco oculta los listeners de detrás, no un botón.
 
 ## RawGestureDetector: un gesto propio de la app
 
-*Desde la **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
 
 Un gesto que el catálogo no trae es una clase que la app escribe en C#, derivada de `GestureRecognizer`, con el
 protocolo y los nombres de Flutter. `IsPointerAllowed` dice qué punteros quiere. `AddAllowedPointer` empieza a
@@ -1509,7 +1510,7 @@ falsas cuando se entregó (corregido en la **0.2.0-preview.21**):
 *Desde **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
 ```
 
 Una navegación empieza la página nueva en su parte de arriba, lo que está bien para un enlace que te

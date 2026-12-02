@@ -21,15 +21,15 @@ compiler inlines that one:
 ```csharp
 using eQuantic.UI.Lucide;
 
-Glyph(LucideIcons.Search)
-Glyph(LucideIcons.Check, size: 20)
+Icon(LucideIcons.Search)
+Icon(LucideIcons.Check, size: 20)
 ```
 
 Sizes are the §07 whitelist (16 / 20 / 24 / 32). For a size off that list, `Vector(glyph, size)`
 draws the same paths without the icon contract, and `Vector(glyph, size, height: h)` gives a
-non-square figure its own aspect (since 0.2.0-preview.28; a diagram's connector was the case). `Icon(...)` is the factory for the framework's own
-curated `Icons` enum. See [DeclarativeSurface](DeclarativeSurface) for why the two have different
-names.
+non-square figure its own aspect (since 0.2.0-preview.28; a diagram's connector was the case). The same `Icon(...)` takes the framework's own
+curated `Icons` enum: a curated member converts to an `IconGlyph`, so `Icon(Icons.Check)` and
+`Icon(LucideIcons.Check)` reach one factory.
 
 Because you name the glyph, nothing resolves at run time and two packs can never disagree about a
 name: there is no lookup to lose.
@@ -52,17 +52,19 @@ name: there is no lookup to lose.
 ## Pack glyphs, write-once
 
 An icon package is a **catalog of `IconGlyph`**: target-neutral path data, so the same entry serves
-the web realizer as inline SVG and the native atlas as glyph geometry. Draw one with `Glyph`:
+the web realizer as inline SVG and the native atlas as glyph geometry. Draw one with `Icon`:
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)
-Glyph(MaterialSymbolsIcons.ExpandMore, size: 20)
+Icon(MaterialSymbolsIcons.PlayArrowRounded)
+Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 ```
 
-`Glyph`, not `Icon`: `Icon` is the factory for the framework's own curated `Icons` enum, and the
-declarative surface has no overloads. See [DeclarativeSurface](DeclarativeSurface). Sizes are the
+One factory for every glyph: `Icon` takes an `IconGlyph`, and a curated `Icons` member converts to
+one, so the declarative surface keeps its no-overloads rule with a single name. Up to
+0.2.0-preview.56 a pack glyph took a second factory, `Glyph`, because `Icon` took only the curated
+enum; see [Upgrading](Upgrading#to-020-preview57). Sizes are the
 §07 whitelist (16 / 20 / 24 / 32); for anything off it, `Vector(glyph, size)` draws the same paths
 without the icon contract, and a `height:` argument frees the box from the square.
 
@@ -223,7 +225,7 @@ The dashboard sample shows one at `/map`.
 
 ## How an icon reaches the screen
 
-An icon is a VALUE, not a service. `Icons.Heart` is an `IconGlyph` — a name, a path, and whether it
+An icon is a VALUE, not a service. `Icons.Heart` converts to an `IconGlyph` — a name, a path, and whether it
 is stroked or filled — and the `Icon` node draws it. The web realizer writes an inline `<svg>`; the
 Photon realizer rasterizes the path once and caches it. There is no registry to consult and nothing
 to register.

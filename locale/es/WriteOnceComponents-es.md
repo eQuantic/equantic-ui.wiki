@@ -13,9 +13,9 @@ La promesa central de la historia multi-destino de eQuantic.UI: **los componente
 | Paquete | Papel | Depende de |
 |---|---|---|
 | `eQuantic.UI.Primitives` | La base compartida: colores, tokens de diseño, estilos tipados, **nodos abstractos**, modelo de componentes | nada (cero) |
-| `eQuantic.UI.Components` | La biblioteca de componentes write-once | solo Primitives |
-| `eQuantic.UI.Web` | Realizador web: árbol abstracto → `HtmlElement`/DOM + CSS (SSR) + hoja de estilos generada | Core, Primitives |
-| `eQuantic.UI.Native.Components` | Realizador nativo: árbol abstracto → display list de Photon | Primitives, Engine |
+| `eQuantic.UI.Components` | La biblioteca de componentes write-once | Primitives, Code (el motor del editor de código) |
+| `eQuantic.UI.Web` | Realizador web: árbol abstracto → `HtmlElement`/DOM + CSS (SSR) + hoja de estilos generada | solo Primitives |
+| `eQuantic.UI.Native.Components` | Realizador nativo: árbol abstracto → display list de Photon | Primitives, Engine, Framework |
 | Runtime TS (`@equantic/runtime`) | Lowering en el cliente (hidratación) + módulos de biblioteca embebidos | nada |
 
 ## El vocabulario abstracto
@@ -38,11 +38,10 @@ tamaño contra el que un padre que envuelve rompe las líneas, y es lo que hace 
 responsivo sea expresable en absoluto:
 
 ```csharp
-// `Wrap` es una propiedad init, así que esta es la forma constructor + inicializador:
-// las factories cubren constructores, nunca una segunda API.
-var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
-panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
-panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
+var panes = Row(gap: Space.S4, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(EditorPane(), flex: 1, basis: 440),
+    Flexible(PreviewPane(), flex: 1, basis: 380),
+]);
 ```
 
 Si hay ancho suficiente para las dos bases, los paneles comparten línea y se reparten el sobrante
@@ -67,9 +66,10 @@ en la web y en Photon por igual. Una imagen que empieza en 540 y nunca crece que
 que se lleva el resto:
 
 ```csharp
-var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
-story.Add(Flexible(Picture(), flex: 0, basis: 540));
-story.Add(Flexible(Story(), flex: 1, basis: 380));
+var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(Picture(), flex: 0, basis: 540),
+    Flexible(Story(), flex: 1, basis: 380),
+]);
 ```
 
 Hasta la 0.2.0-preview.60 el constructor elevaba un cero a 1 sin avisar, así que la imagen crecía y
@@ -162,7 +162,7 @@ En Photon el delegate se ejecuta en la pasada de layout, como el de Flutter. En 
 
 **Nativo**: `PhotonHost` expande `Build()` en línea durante el layout y el realizador emite comandos de dibujo.
 
-**Web, servidor (SSR)**: el `WebRealizer` baja el árbol a `HtmlElement`s. Los colores se vuelven `light-dark(#l, #d)` para que el DOM quede sin modo (cambiar de tema = `color-scheme`). Las páginas del Core pueden embeber subárboles write-once mediante el puente `VisualNodeComponent`, y un `StatefulComponent` de Primitives con `[Page]` es una **página completa** (el servidor lo puentea automáticamente).
+**Web, servidor (SSR)**: el `WebRealizer` baja el árbol a `HtmlElement`s. Los colores se vuelven `light-dark(#l, #d)` para que el DOM quede sin modo (cambiar de tema = `color-scheme`). Una página dibujada con la vía de escape al DOM (`HtmlElement`, en `eQuantic.UI.Web`) puede embeber subárboles write-once mediante el puente `VisualNodeComponent`, y un `StatefulComponent` de Primitives con `[Page]` es una **página completa** (el servidor lo puentea automáticamente).
 
 **Web, cliente**: eqc (el compilador de C# a JS) transpila las mismas fuentes; el lowering del runtime (`lowerVisualNode`) refleja el WebRealizer **regla por regla**, y la paridad de hidratación se asegura con cadenas de estilo idénticas byte a byte, fijadas de forma cruzada y afirmadas tanto en la suite de C# como en la de TS.
 
@@ -383,6 +383,32 @@ Cuatro cosas que vale saber:
 
 Una RAÍZ de página no tiene padre que la monte: en Photon es una posición como las demás y se monta
 cuando termina el primer fotograma, y en la web la base la monta en mount/hydrate.
+
+## Shells adaptativos
+
+Los shells de las plantillas ([Primeros pasos](GettingStarted-es#empezar-desde-una-forma-en-vez-de-una-página-en-blanco)) cambian su disposición con la ventana, y eso es la tesis write-once aplicada al primer archivo que tiene una aplicación.
+
+Una plantilla por factor de forma negaría la tesis write-once en el primer archivo que abre quien
+programa, así que esto es una ELECCIÓN de `dotnet new` sobre las dos plantillas. La forma vive en UN
+archivo, `AppShell`, y nada más la nombra: en nativo, `Program.cs` dice `UseRoot<AppShell>()`
+cualquiera que hayas elegido; en la web un shell es un componente corriente que cada página compone,
+así que tiene una factory generada como cualquier otro y una página escribe `AppShell("/", …)`.
+Cambiar la forma más adelante es un archivo, nunca el punto de entrada.
+
+Las mitades adaptativas no llevan ningún listener: `AdaptiveNode` guarda los dos árboles, el servidor
+escribe los dos detrás de media queries (la correcta está en pantalla en el primer pintado, antes de
+que corra cualquier JavaScript) y, una vez hidratada la página, el navegador conserva la que cabe en la
+ventana, como Photon maqueta solo esa: un control está una sola vez en el documento, y la mitad que la
+ventana oculta no corre (*Desde 0.2.0-preview.71*). Una ventana que cruza el umbral dibuja la otra
+mitad. Como una página servida todavía MONTA las dos mitades mientras se hidrata, todo lo que se ponga
+en ambas corre dos veces, una instancia de componente en dos lugares, así que cada mitad construye sus
+propios nodos, y un shell mantiene la página y la cabecera fuera de las mitades y adapta solo la
+navegación a su alrededor. La página queda entonces una sola vez en el árbol, en el mismo lugar a
+cualquier ancho. Una pantalla que tiene que estar dentro de las dos mitades conserva su estado entre
+ellas con una `GlobalKey`, como hacen los shells nativos `tabs` y `drawer` (mira
+[Componentes write-once](WriteOnceComponents-es#una-posición-que-se-mueve-globalkey)). Un `AppShell`
+generado con `--shell dashboard` hasta la 0.2.0-preview.57 ponía la página y la cabecera en las dos
+mitades, y vale la pena moverlo a esa forma.
 
 ## Una posición que se mueve: `GlobalKey`
 

@@ -70,6 +70,9 @@ que la página llama con `await` como si fuera local.
 [Funciones de C# compatibles](SupportedFeatures-es) y [Diagnósticos](Diagnostics-es) dicen qué puede
 ejecutar el navegador y qué rompe el build.
 
+[Dónde corre tu código](WhereCodeRuns-es) lo cuenta entero, con un glosario de las palabras que la
+documentación usa para ello.
+
 ## Marcas de versión
 
 Una funcionalidad que llegó en una versión reciente lo dice bajo su encabezado, como *Desde

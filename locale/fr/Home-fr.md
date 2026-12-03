@@ -69,6 +69,9 @@ montre une, et [Fonctionnalités C# prises en charge](SupportedFeatures-fr) et
 [Diagnostics](Diagnostics-fr) disent ce que le navigateur peut exécuter et ce qui fait échouer le
 build.
 
+[Où tourne votre code](WhereCodeRuns-fr) raconte tout, avec un glossaire des mots que la documentation
+emploie pour cela.
+
 ## Marques de version
 
 Une fonctionnalité arrivée dans une version récente le dit sous son titre, sous la forme *Depuis **0.2.0-preview.7***.

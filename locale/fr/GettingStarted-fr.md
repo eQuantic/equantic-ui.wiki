@@ -138,6 +138,9 @@ avec un diagnostic qui nomme la ligne, et jamais la page d'un visiteur.
 qui peut les appeler, et [Fonctionnalités C# prises en charge](SupportedFeatures-fr) et
 [Diagnostics](Diagnostics-fr) ce que le navigateur exécute et ce que signifie chaque erreur de build.
 
+[Où tourne votre code](WhereCodeRuns-fr) raconte tout, avec un glossaire des mots que la documentation
+emploie pour cela.
+
 ## Ce que le modèle vous donne
 
 ```
@@ -224,4 +227,6 @@ Continuez dans cet ordre. Chaque page s'appuie sur la précédente :
 3. [Design System](DesignSystem-fr) et [Styles](Styling-fr) : thémer l'application et styler une
    boîte.
 4. [Formulaires](Forms-fr) : champs, validation et soumission.
-5. [Intégration serveur](ServerIntegration-fr) : routes, données du serveur, configuration.
+5. [Où tourne votre code](WhereCodeRuns-fr) : ce qui tourne dans le navigateur, ce qui tourne sur le
+   serveur, et les mots pour les deux.
+6. [Intégration serveur](ServerIntegration-fr) : routes, données du serveur, configuration.

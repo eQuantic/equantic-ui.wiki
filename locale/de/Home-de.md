@@ -69,6 +69,9 @@ Datei, ein Geheimnis), gehört in eine mit `[ServerAction]` markierte Methode, d
 eine, und [Unterstützte C#-Features](SupportedFeatures-de) und [Diagnose](Diagnostics-de) sagen, was
 der Browser ausführen kann und was den Build scheitern lässt.
 
+[Wo Ihr Code läuft](WhereCodeRuns-de) erzählt das Ganze, mit einem Glossar der Begriffe, die die
+Dokumentation dafür verwendet.
+
 ## Versionsmarken
 
 Ein Feature, das mit einer neueren Version kam, sagt das unter seiner Überschrift, etwa als *Seit

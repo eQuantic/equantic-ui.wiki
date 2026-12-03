@@ -65,6 +65,9 @@ goes in a method marked `[ServerAction]`, which the page calls with `await` as i
 [Supported C# Features](SupportedFeatures) and [Diagnostics](Diagnostics) say what the browser can run
 and what fails the build.
 
+[Where Your Code Runs](WhereCodeRuns) tells the whole of it, with a glossary of the words the
+documentation uses for it.
+
 ## Version marks
 
 A feature that arrived in a recent release says so under its heading, as *Since

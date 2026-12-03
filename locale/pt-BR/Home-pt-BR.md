@@ -68,6 +68,9 @@ como se fosse local. [Primeiros passos](GettingStarted-pt-BR#onde-o-seu-código-
 [Recursos C# suportados](SupportedFeatures-pt-BR) e [Diagnósticos](Diagnostics-pt-BR) dizem o que o
 browser consegue rodar e o que faz o build falhar.
 
+[Onde o seu código roda](WhereCodeRuns-pt-BR) conta a história inteira, com um glossário das palavras
+que a documentação usa para ela.
+
 ## Marcas de versão
 
 Uma feature que chegou num release recente diz isso sob o título, como *Desde **0.2.0-preview.7***.

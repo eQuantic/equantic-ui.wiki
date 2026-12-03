@@ -18,6 +18,7 @@
 **🔌 Páginas y servidor**
 
 - [Dónde corre tu código](WhereCodeRuns-es)
+- [Rutas y navegación](Routing-es)
 - [Integración con el servidor](ServerIntegration-es)
 - [Seguridad](Security-es)
 - [Localización](Localization-es)

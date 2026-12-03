@@ -18,6 +18,7 @@
 **🔌 Pages and the server**
 
 - [Where Your Code Runs](WhereCodeRuns)
+- [Routes and Navigation](Routing)
 - [Server Integration](ServerIntegration)
 - [Security](Security)
 - [Localization](Localization)

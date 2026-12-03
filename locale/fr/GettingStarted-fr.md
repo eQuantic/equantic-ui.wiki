@@ -230,3 +230,6 @@ Continuez dans cet ordre. Chaque page s'appuie sur la précédente :
 5. [Où tourne votre code](WhereCodeRuns-fr) : ce qui tourne dans le navigateur, ce qui tourne sur le
    serveur, et les mots pour les deux.
 6. [Intégration serveur](ServerIntegration-fr) : routes, données du serveur, configuration.
+
+Vous préférez construire d'abord une application entière ? Le [Tutoriel](Tutorial-fr) écrit une liste
+de tâches avec connexion, pas à pas.

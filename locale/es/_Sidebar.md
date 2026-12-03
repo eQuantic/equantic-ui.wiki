@@ -6,6 +6,7 @@
 
 - [Inicio](Home-es)
 - [Primeros pasos](GettingStarted-es)
+- [Tutorial](Tutorial-es)
 
 **🧱 Construir pantallas**
 

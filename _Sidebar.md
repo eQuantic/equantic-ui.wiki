@@ -6,6 +6,7 @@
 
 - [Home](Home)
 - [Getting Started](GettingStarted)
+- [Tutorial](Tutorial)
 
 **🧱 Building screens**
 

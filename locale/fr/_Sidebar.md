@@ -6,6 +6,7 @@
 
 - [Accueil](Home-fr)
 - [Premiers pas](GettingStarted-fr)
+- [Tutoriel](Tutorial-fr)
 
 **🧱 Construire des écrans**
 

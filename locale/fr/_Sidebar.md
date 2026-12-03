@@ -29,10 +29,11 @@
 - [Assets](Assets-fr)
 - [Analytics et GTM](Analytics-fr)
 
-**🧪 Tests et débogage**
+**🧪 Tests, débogage et déploiement**
 
 - [Tests de composants](Testing-fr)
 - [Débogage](Debug-fr)
+- [Déploiement](Deploy-fr)
 
 **🏗️ Fonctionnement**
 

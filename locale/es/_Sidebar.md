@@ -29,10 +29,11 @@
 - [Assets](Assets-es)
 - [Analytics y GTM](Analytics-es)
 
-**🧪 Pruebas y depuración**
+**🧪 Pruebas, depuración y despliegue**
 
 - [Pruebas de componentes](Testing-es)
 - [Depuración](Debug-es)
+- [Despliegue](Deploy-es)
 
 **🏗️ Cómo funciona**
 

@@ -47,10 +47,15 @@ Lisez ces pages dans l'ordre la première fois. Chacune s'appuie sur la précéd
 3. [Composants](Components-fr) : la bibliothèque de composants.
 4. [Design System](DesignSystem-fr) et [Styles](Styling-fr) : thémer l'application et styler une boîte.
 5. [Formulaires](Forms-fr) : champs, validation et soumission.
-6. [Intégration serveur](ServerIntegration-fr) : routes, données du serveur avec les Server Actions, et
+6. [Où tourne votre code](WhereCodeRuns-fr) : ce qui tourne dans le navigateur, et ce qui tourne sur
+   le serveur.
+7. [Routes et navigation](Routing-fr) : les pages, les liens, et passer de l'une à l'autre.
+8. [Intégration serveur](ServerIntegration-fr) : données du serveur avec les Server Actions, et
    configuration.
-7. [Sécurité](Security-fr) : qui peut ouvrir une page et appeler une action.
-8. [Tests de composants](Testing-fr) : tester un composant sans navigateur.
+9. [Sécurité](Security-fr) et [Connexion](SignIn-fr) : qui peut ouvrir une page et appeler une action,
+   et la page où l'on se connecte.
+10. [Tests de composants](Testing-fr) : tester un composant sans navigateur.
+11. [Déploiement](Deploy-fr) : publier l'application et la faire tourner sur un serveur.
 
 La barre latérale garde cet ordre, puis viennent les sections à ouvrir quand vous en avez besoin :
 **Fonctionnement** (l'architecture, et ce que veut dire écrire une seule fois), **Référence** (le C#

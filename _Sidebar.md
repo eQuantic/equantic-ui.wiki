@@ -29,10 +29,11 @@
 - [Assets](Assets)
 - [Analytics & GTM](Analytics)
 
-**🧪 Testing and debugging**
+**🧪 Testing, debugging and deploying**
 
 - [Testing](Testing)
 - [Debug](Debug)
+- [Deploying](Deploy)
 
 **🏗️ How it works**
 

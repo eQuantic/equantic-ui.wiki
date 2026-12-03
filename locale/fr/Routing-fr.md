@@ -191,7 +191,8 @@ public sealed class AdminPage : StatelessComponent
 }
 ```
 
-[Sécurité](Security-fr) explique ce qu'il garde, les Server Actions de la page comprises.
+[Sécurité](Security-fr) explique ce qu'il garde, les Server Actions de la page comprises, et
+[Connexion](SignIn-fr) construit la page où le visiteur se connecte.
 
 ## Pour aller plus loin
 

@@ -21,6 +21,7 @@
 - [Routes and Navigation](Routing)
 - [Server Integration](ServerIntegration)
 - [Security](Security)
+- [Signing In](SignIn)
 - [Localization](Localization)
 - [Server Events](ServerEvents)
 - [Uploads](Uploads)

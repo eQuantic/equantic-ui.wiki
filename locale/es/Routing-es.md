@@ -191,7 +191,8 @@ public sealed class AdminPage : StatelessComponent
 }
 ```
 
-[Seguridad](Security-es) explica qué protege, incluidas las Server Actions de la página.
+[Seguridad](Security-es) explica qué protege, incluidas las Server Actions de la página, e
+[Inicio de sesión](SignIn-es) construye la página donde el visitante inicia sesión.
 
 ## Más
 

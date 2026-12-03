@@ -21,6 +21,7 @@
 - [Routes et navigation](Routing-fr)
 - [Intégration serveur](ServerIntegration-fr)
 - [Sécurité](Security-fr)
+- [Connexion](SignIn-fr)
 - [Localisation](Localization-fr)
 - [Événements serveur](ServerEvents-fr)
 - [Uploads](Uploads-fr)

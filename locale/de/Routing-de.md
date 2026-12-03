@@ -193,7 +193,8 @@ public sealed class AdminPage : StatelessComponent
 }
 ```
 
-[Sicherheit](Security-de) erklärt, was es bewacht, die Server Actions der Seite eingeschlossen.
+[Sicherheit](Security-de) erklärt, was es bewacht, die Server Actions der Seite eingeschlossen, und
+[Anmeldung](SignIn-de) baut die Seite, auf der sich der Besucher anmeldet.
 
 ## Mehr
 

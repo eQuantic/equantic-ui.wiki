@@ -47,10 +47,14 @@ Na primeira vez, leia estas páginas em ordem. Cada uma parte da anterior:
 4. [Design System](DesignSystem-pt-BR) e [Estilo](Styling-pt-BR): aplique um tema ao app e estilize
    uma caixa.
 5. [Formulários](Forms-pt-BR): campos, validação e envio.
-6. [Integração com o servidor](ServerIntegration-pt-BR): rotas, dados do servidor com Server Actions,
-   e configuração.
-7. [Segurança](Security-pt-BR): quem pode abrir uma página e chamar uma action.
-8. [Testes](Testing-pt-BR): teste um componente sem browser.
+6. [Onde o seu código roda](WhereCodeRuns-pt-BR): o que roda no browser, e o que roda no servidor.
+7. [Rotas e navegação](Routing-pt-BR): páginas, links, e como ir de uma para outra.
+8. [Integração com o servidor](ServerIntegration-pt-BR): dados do servidor com Server Actions, e
+   configuração.
+9. [Segurança](Security-pt-BR) e [Login](SignIn-pt-BR): quem pode abrir uma página e chamar uma
+   action, e a página onde se faz login.
+10. [Testes](Testing-pt-BR): teste um componente sem browser.
+11. [Deploy](Deploy-pt-BR): publique o app e rode-o num servidor.
 
 A barra lateral mantém essa ordem e depois traz as seções para abrir quando você precisar delas:
 **Como funciona** (a arquitetura, e o que significa escrever uma vez), **Referência** (o C# que o
@@ -67,6 +71,9 @@ um arquivo, um segredo) vai num método marcado com `[ServerAction]`, que a pág
 como se fosse local. [Primeiros passos](GettingStarted-pt-BR#onde-o-seu-código-roda) mostra um, e
 [Recursos C# suportados](SupportedFeatures-pt-BR) e [Diagnósticos](Diagnostics-pt-BR) dizem o que o
 browser consegue rodar e o que faz o build falhar.
+
+[Onde o seu código roda](WhereCodeRuns-pt-BR) conta a história inteira, com um glossário das palavras
+que a documentação usa para ela.
 
 ## Marcas de versão
 

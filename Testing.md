@@ -64,7 +64,7 @@ public sealed class SignupForm : StatefulComponent
 
     public override VisualNode Build(ComponentContext context) => Column(gap: Space.S3, children:
     [
-        TextInput(_email, email => SetState(() => _email = email), title: "Email"),
+        TextInput(_email, email => SetState(() => _email = email), label: "Email"),
         Button("Sign up", onPressed: () => SetState(() => _welcome = $"Welcome, {_email}")),
         Text(_welcome ?? ""),
     ]);

@@ -17,8 +17,11 @@
 
 **🔌 Páginas y servidor**
 
+- [Dónde corre tu código](WhereCodeRuns-es)
+- [Rutas y navegación](Routing-es)
 - [Integración con el servidor](ServerIntegration-es)
 - [Seguridad](Security-es)
+- [Inicio de sesión](SignIn-es)
 - [Localización](Localization-es)
 - [Eventos del servidor](ServerEvents-es)
 - [Uploads](Uploads-es)
@@ -26,10 +29,11 @@
 - [Assets](Assets-es)
 - [Analytics y GTM](Analytics-es)
 
-**🧪 Pruebas y depuración**
+**🧪 Pruebas, depuración y despliegue**
 
 - [Pruebas de componentes](Testing-es)
 - [Depuración](Debug-es)
+- [Despliegue](Deploy-es)
 
 **🏗️ Cómo funciona**
 

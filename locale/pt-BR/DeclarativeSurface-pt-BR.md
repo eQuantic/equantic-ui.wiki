@@ -58,7 +58,7 @@ o link da página em que o leitor está, tudo alcançável sem sair da forma de 
 
 ```csharp
 Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
-Link("/scan", Icon(Icons.Home), label: "Home", current: true)
+Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
@@ -99,7 +99,7 @@ faixa de abas ficava imperativa por um knob.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
-Checkbox(includeSystem, onChanged: Flip, label: "Incluir ficheiros de sistema", disabled: scanning)
+Checkbox(includeSystem, onChanged: Flip, title: "Incluir ficheiros de sistema", disabled: scanning)
 SegmentedControl(["Apps", "Itens de arranque"], selected, onChanged: Pick, stretch: false)
 ```
 

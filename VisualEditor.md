@@ -192,8 +192,8 @@ expression:
 
 ```csharp
 Column(gap: Space.S4, children: [
-    Text("Total", TypeRole.LabelM, context.Theme.TextSecondary),
-    Text(total, TypeRole.TitleM, context.Theme.TextPrimary),
+    Text("Total", TypeRole.Label, context.Theme.TextSecondary),
+    Text(total, TypeRole.Title, context.Theme.TextPrimary),
 ])
 ```
 

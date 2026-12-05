@@ -217,6 +217,27 @@ The option's name in `options` stays its accessible name, so a reader announces 
 shows it with its price, and the group keeps its single Tab stop, its arrows and its rows. A text the builder
 gives no colour takes the option's, muted while the group is disabled.
 
+### A button, a chip or a check shows the app's own content
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+
+`Button`, `FormSubmit` and `Chip` take a `child`, and `Checkbox` and `RadioGroup` a `title`, each a node: a string as
+before, or a row with an icon, a badge or a component of the app's own. A text that names no look of its own is drawn
+as the control's label always was, and an `Icon` at the size the control's own icons take.
+
+```csharp
+Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
+Chip("Ana", onPressed: Toggle, avatar: Icon(Icons.Person))
+RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(Icons.Info), Text("Plan")]))
+```
+
+A control is named by the words of its content, on the web and on Photon, so a child that is a component of the
+app's own still names the button. A radio group is named by its title, which is the part beside it (see "A part names
+or describes what it stands beside" below). A checkbox is named by its title, which is the part inside it, so a
+heading beside a list of checkboxes names the group around them. A disabled radio group, or one with no options, is
+no group, and its title is read as the text it is. A chip's `avatar` is drawn before its child, and a selected filter chip
+draws its check in the avatar's place, so the chip keeps its width when it toggles.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -1545,7 +1566,7 @@ still takes the viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 A pressed button cannot be handed to a constructor: pressed is something the host observes, not

@@ -46,6 +46,7 @@ tard, à un pire moment.
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)` : demander à une PERSONNE des fichiers à lire ou à envoyer, rendus comme des `PickedFile`. Web. Voir [Choisir des fichiers](#choisir-des-fichiers) | **0.2.0-preview.66** |
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)` : offrir à une PERSONNE un fichier que la page a créé, pour qu'elle le garde. Web et bureau. Voir [Enregistrer un fichier que la page a créé](#enregistrer-un-fichier-que-la-page-a-créé) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)` : envoyer un `PickedFile` au serveur de l'app elle-même sous une `UploadPolicy`, rendu comme un `Upload` à suivre, mettre en pause ou annuler. Web. Voir [Uploads](Uploads-fr) | **0.2.0-preview.66** |
+| `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)` : la page qui encadre celle-ci, entendue et prévenue seulement depuis les origines que l'app autorise. Web. Voir [Composants](Components-fr) | **0.2.0-preview.76** |
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 

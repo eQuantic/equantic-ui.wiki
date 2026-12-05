@@ -1655,6 +1655,98 @@ iframe e o que a página entrega no `allow` dele, então uma carteira não apare
 página termina de carregar. O Photon ainda não tem uma superfície para documentos web, e quando
 tiver vai ler as mesmas flags.
 
+### Conversando com a página emoldurada
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="interface IFrameHost" src="src/eQuantic.UI.Primitives" -->
+
+Um frame e o documento dentro dele podem conversar, e os dois lados são C#: um editor que emoldura o
+site que edita ouve qual texto foi tocado lá, e pede ao frame que leia os textos de novo depois de
+salvar.
+
+A página que emoldura ouve com `onMessage` e envia com `post`:
+
+```csharp
+public sealed class SiteEditor : StatefulComponent
+{
+    private FramePost? _refresh;
+    private string _editing = "";
+
+    private void Selected(FrameMessage message)
+    {
+        if (message.Kind == "select") SetState(() => _editing = message.Data);   // "text:Home_Title"
+    }
+
+    private void Saved() => SetState(() =>
+        _refresh = new FramePost((_refresh?.Version ?? 0) + 1, "refresh", _editing));
+
+    public override VisualNode Build(ComponentContext context) =>
+        WebFrame(WebContent.Url("https://site.example.com/?preview=ticket"), "The site",
+            sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin,
+            onMessage: Selected, post: _refresh);
+}
+```
+
+A página emoldurada recebe `IFrameHost`, e pergunta se está num frame em `OnMount`:
+
+```csharp
+public sealed class EditableHome(IFrameHost host) : StatefulComponent
+{
+    private IDisposable? _messages;
+    private bool _editing;
+    private int _reads;
+
+    protected override void OnMount()
+    {
+        _messages = host.Subscribe(message =>
+        {
+            if (message.Kind == "refresh") SetState(() => _reads++);
+        });
+        SetState(() => _editing = host.IsFramed);
+    }
+
+    protected override void OnUnmount() => _messages?.Dispose();
+
+    private void Tapped(string key) => host.Post("select", $"text:{key}");
+}
+```
+
+O app diz quais páginas podem emoldurar as suas e conversar com elas, no `Program.cs` ou na
+configuração:
+
+```csharp
+ui.AllowFrameHostOrigins("https://backoffice.example.com")
+```
+
+```json
+{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+```
+
+Uma mensagem são duas strings, um `Kind` que o app nomeia e um `Data` que ele escreve e lê, e
+`FrameMessage.Origin` é a origem que o navegador carimbou nela, nunca uma que a mensagem alega. Quem
+é ouvido se decide antes de qualquer callback rodar:
+
+- O frame ouve só o documento que carregou, da origem do seu endereço. Uma mensagem da própria janela
+  da página, de outro frame, ou do frame depois de navegar para outro site é descartada. Um envio vai
+  endereçado a essa mesma origem, então o navegador não o entrega a nenhum outro documento.
+- A página emoldurada ouve só a página que a emoldura, e só quando a origem dela é uma que o app
+  permite. Ela envia para as origens permitidas pelo nome, então uma página de qualquer outra origem
+  que a emoldure não recebe nada. Cada origem permitida também entra no `frame-ancestors` da
+  Content-Security-Policy, enquanto `AllowFramingBy` deixa uma página emoldurar sem ser ouvida. Um
+  valor que não é uma origem impede o app de iniciar.
+
+Um envio é dado, como um pedido de rolagem: o frame manda cada `Version` uma vez, depois que a página
+desenhou, para o documento que está nele naquele momento. Um documento ainda carregando perde o
+envio, então uma página emoldurada que precisa ser avisada de algo pergunta primeiro. Um documento
+entregue inteiro, e um frame sem `SameOrigin`, tem uma origem opaca a que nenhuma mensagem pode ser
+atribuída, então nenhum dos dois conversa.
+
+Fora de um frame, `IFrameHost` é inerte: `IsFramed` é falso, um envio não vai a lugar nenhum e nada
+chega. No servidor é igual, então a página é renderizada lá como uma página que ninguém emoldura, e
+ler `IsFramed` em `OnMount` mantém o primeiro quadro do navegador igual ao do servidor. O Photon ainda
+não tem uma superfície para documentos web e não registra `IFrameHost`, então uma página compartilhada
+com o Photon recebe `IFrameHost?`. Uma web view nativa vai responder aos mesmos membros pelos seus
+handlers de mensagens de script.
+
 ## Veja também
 
 - [Componentes write-once](WriteOnceComponents-pt-BR): a arquitetura compartilhada sobre a qual estes componentes andam

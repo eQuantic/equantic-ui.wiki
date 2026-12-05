@@ -1629,6 +1629,94 @@ iframe's `sandbox` and what the page hands over into its `allow`, so a wallet do
 once the page has finished loading. Photon has no surface for a web document yet, and when it has
 one it reads the same flags.
 
+### Talking to the framed page
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="interface IFrameHost" src="src/eQuantic.UI.Primitives" -->
+
+A frame and the document in it can talk, and both sides are C#: an editor that frames the site it
+edits hears which text was tapped there, and tells the frame to read its texts again after a save.
+
+The page that frames hears with `onMessage` and posts with `post`:
+
+```csharp
+public sealed class SiteEditor : StatefulComponent
+{
+    private FramePost? _refresh;
+    private string _editing = "";
+
+    private void Selected(FrameMessage message)
+    {
+        if (message.Kind == "select") SetState(() => _editing = message.Data);   // "text:Home_Title"
+    }
+
+    private void Saved() => SetState(() =>
+        _refresh = new FramePost((_refresh?.Version ?? 0) + 1, "refresh", _editing));
+
+    public override VisualNode Build(ComponentContext context) =>
+        WebFrame(WebContent.Url("https://site.example.com/?preview=ticket"), "The site",
+            sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin,
+            onMessage: Selected, post: _refresh);
+}
+```
+
+The framed page takes `IFrameHost`, and asks whether it is framed in `OnMount`:
+
+```csharp
+public sealed class EditableHome(IFrameHost host) : StatefulComponent
+{
+    private IDisposable? _messages;
+    private bool _editing;
+    private int _reads;
+
+    protected override void OnMount()
+    {
+        _messages = host.Subscribe(message =>
+        {
+            if (message.Kind == "refresh") SetState(() => _reads++);
+        });
+        SetState(() => _editing = host.IsFramed);
+    }
+
+    protected override void OnUnmount() => _messages?.Dispose();
+
+    private void Tapped(string key) => host.Post("select", $"text:{key}");
+}
+```
+
+The app says which pages may frame its pages and talk to them, in `Program.cs` or in configuration:
+
+```csharp
+ui.AllowFrameHostOrigins("https://backoffice.example.com")
+```
+
+```json
+{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+```
+
+A message is two strings, a `Kind` the app names and `Data` it writes and reads, and
+`FrameMessage.Origin` is the origin the browser stamped on it, never one the message claims. Who is
+heard is decided before any callback runs:
+
+- The frame hears only the document it loaded, from the origin of its address. A message from the
+  page's own window, from another frame, or from the frame after it navigated to another site is
+  dropped. A post is addressed to that same origin, so the browser delivers it to no other document.
+- The framed page hears only the page that frames it, and only when that page's origin is one the
+  app allows. It posts to the allowed origins by name, so a page of any other origin that frames it
+  receives nothing. Each allowed origin also joins the Content-Security-Policy's `frame-ancestors`,
+  while `AllowFramingBy` lets a page frame without being heard. A value that is not an origin stops
+  the app at start.
+
+A post is data, as a scroll request is: the frame sends each `Version` once, after the page has
+drawn, to the document in it at that moment. A document still loading misses it, so a framed page
+that needs to be told something asks first. A document handed over whole, and a frame without
+`SameOrigin`, has an opaque origin no message can be traced to, so neither talks.
+
+Outside a frame `IFrameHost` is inert: `IsFramed` is false, a post goes nowhere and nothing arrives.
+On the server it is the same, so the page renders there as a page nobody frames, and reading
+`IsFramed` in `OnMount` keeps the browser's first frame the server's. Photon has no surface for a
+web document yet and registers no `IFrameHost`, so a page shared with Photon takes `IFrameHost?`.
+A native web view will answer the same members through its script message handlers.
+
 ## See Also
 
 - [Write-Once Components](WriteOnceComponents): the shared architecture these components ride on

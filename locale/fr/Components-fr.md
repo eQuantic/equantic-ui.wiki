@@ -1778,6 +1778,111 @@ Sur le web, le serveur et le navigateur écrivent le frame de la même façon, l
 seulement une fois la page chargée. Photon n'a pas encore de surface pour les documents web, et
 quand il en aura une il lira les mêmes flags.
 
+### Parler à la page encadrée
+
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="interface IFrameHost" src="src/eQuantic.UI.Primitives" -->
+
+Un frame et le document qu'il contient peuvent se parler, et les deux côtés sont en C# : un éditeur
+qui encadre le site qu'il édite entend quel texte y a été touché, et demande au frame de relire ses
+textes après un enregistrement.
+
+La page qui encadre écoute avec `onMessage` et envoie avec `post` :
+
+```csharp
+public sealed class SiteEditor : StatefulComponent
+{
+    private FramePost? _refresh;
+    private string _editing = "";
+
+    private void Selected(FrameMessage message)
+    {
+        if (message.Kind == "select") SetState(() => _editing = message.Data);   // "text:Home_Title"
+    }
+
+    private void Saved() => SetState(() =>
+        _refresh = new FramePost((_refresh?.Version ?? 0) + 1, "refresh", _editing));
+
+    public override VisualNode Build(ComponentContext context) =>
+        WebFrame(WebContent.Url("https://site.example.com/?preview=ticket"), "The site",
+            sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin,
+            onMessage: Selected, post: _refresh);
+}
+```
+
+La page encadrée reçoit `IFrameHost`, et demande si elle est dans un frame dans `OnMount` :
+
+```csharp
+public sealed class EditableHome(IFrameHost host) : StatefulComponent
+{
+    private IDisposable? _messages;
+    private bool _editing;
+    private int _reads;
+
+    protected override void OnMount()
+    {
+        _messages = host.Subscribe(message =>
+        {
+            if (message.Kind == "refresh") SetState(() => _reads++);
+        });
+        SetState(() => _editing = host.IsFramed);
+    }
+
+    protected override void OnUnmount() => _messages?.Dispose();
+
+    private void Tapped(string key) => host.Post("select", $"text:{key}");
+}
+```
+
+L'app dit quelles pages peuvent encadrer les siennes et leur parler, dans `Program.cs` ou dans la
+configuration :
+
+```csharp
+ui.AllowFrameHostOrigins("https://backoffice.example.com")
+```
+
+```json
+{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+```
+
+Un message, ce sont deux chaînes, un `Kind` que l'app nomme et un `Data` qu'elle écrit et lit, et
+`FrameMessage.Origin` est l'origine que le navigateur y a apposée, jamais une que le message
+prétend. Qui est entendu se décide avant qu'aucun callback ne s'exécute :
+
+- Le frame n'entend que le document qu'il a chargé, depuis l'origine de son adresse. Un message de la
+  fenêtre de la page elle-même, d'un autre frame, ou du frame après qu'il a navigué vers un autre site
+  est écarté. Un envoi est adressé à cette même origine, donc le navigateur ne le remet à aucun autre
+  document.
+- La page encadrée n'entend que la page qui l'encadre, et seulement quand son origine est l'une de
+  celles que l'app autorise. Elle envoie aux origines autorisées par leur nom, donc une page de toute
+  autre origine qui l'encadre ne reçoit rien. Une valeur qui n'est pas une origine arrête l'app au
+  démarrage.
+- Seules les origines autorisées peuvent encadrer les pages de l'app, outre l'origine de l'app
+  elle-même, que la Content-Security-Policy soit activée ou non. Quand elle est désactivée, chaque page
+  porte `Content-Security-Policy: frame-ancestors 'self'` et les origines autorisées, et rien d'autre.
+  Quand elle est activée, son propre `frame-ancestors` les porte, et `AllowFramingBy` laisse une page
+  encadrer sans être entendue. Une page qui montre des contrôles d'édition quand elle est encadrée ne
+  peut pas être encadrée par un autre site.
+- Une origine `http` est refusée au démarrage hors de Development, puisque n'importe qui sur le réseau
+  entre le navigateur et elle pourrait se faire passer pour elle, sauf si son hôte est le loopback
+  (`localhost`, `127.0.0.1`, `[::1]`).
+
+Un envoi est une donnée, comme une demande de défilement : le frame envoie chaque `Version` une fois,
+après que la page a dessiné, au document qu'il contient à ce moment-là. Un document encore en
+chargement le manque, donc une page encadrée qui a besoin d'être prévenue demande d'abord.
+
+Un frame qui parle a besoin de `SameOrigin` et d'un document chargé par adresse. Sans `SameOrigin` le
+navigateur donne au document une origine opaque, et un document remis en entier n'a pas d'origine
+propre, donc aucun message ne pourrait être rattaché à l'un ou à l'autre. La page refuse un tel frame,
+sur le serveur et dans le navigateur, avec un message qui dit comment le corriger. Elle n'ajoute
+jamais `SameOrigin` à votre place, puisque cela relâcherait l'isolation que vous avez choisie.
+
+Hors d'un frame, `IFrameHost` est inerte : `IsFramed` est faux, un envoi ne va nulle part et rien
+n'arrive. Sur le serveur c'est pareil, donc la page y est rendue comme une page que personne
+n'encadre, et lire `IsFramed` dans `OnMount` garde la première image du navigateur identique à celle
+du serveur. Photon n'a pas encore de surface pour les documents web et n'enregistre pas
+d'`IFrameHost`, donc une page partagée avec Photon reçoit `IFrameHost?`. Une web view native
+répondra aux mêmes membres par ses gestionnaires de messages de script.
+
 ## Voir aussi
 
 - [Composants write-once](WriteOnceComponents-fr) : l'architecture partagée sur laquelle roulent ces composants

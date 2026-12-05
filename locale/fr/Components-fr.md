@@ -269,6 +269,25 @@ groupe radio désactivé, ou sans options, n'est pas un groupe, et son titre est
 enfant, et un chip de filtre sélectionné dessine sa coche à la place de l'avatar, donc le chip garde sa largeur quand
 il bascule.
 
+### Une ligne, une section ou une action montre le contenu de l'app elle-même
+
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+Un `ListItem` reçoit son `title` et son `subtitle` comme nœuds, un `AccordionItem` son `Title`, et un `SwipeableRow`
+l'`actionTitle` que montre son action révélée. Une string fonctionne comme avant, et un texte qui ne nomme pas
+d'apparence propre est dessiné comme l'ont toujours été le titre de la ligne, sa légende, l'en-tête de la section ou
+les mots de l'action.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+Une ligne qu'on appuie, l'en-tête d'une section et une action révélée sont nommés par les mots de leur contenu, sur le
+web et sur Photon. Une ligne est lue par son titre et son sous-titre ensemble, comme le `ListTile` de Flutter les
+réunit.
+
 ### Les surfaces modales possèdent le clavier, et le rendent
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

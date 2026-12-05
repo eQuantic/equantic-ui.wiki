@@ -28,6 +28,13 @@ se valeu a pena atualizar.
   uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
   seus cabeçalhos e as suas células com builders seus
   ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
+- **Uma linha, uma seção ou uma ação:** o título e o subtítulo de uma linha, o cabeçalho de uma seção de accordion e a
+  ação revelada de uma linha deslizável são nós, desenhados no visual do seu componente e nomeando-o nos dois alvos
+  ([Components](Components-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
+- **Uma página emoldurada conversa com a página à sua volta:** `WebFrame` recebe `onMessage:` e `post:`, a página
+  emoldurada recebe `IFrameHost`, e `AllowFrameHostOrigins` (ou `EQuantic:FrameHost:AllowedOrigins`) nomeia as páginas
+  que podem emoldurar as do app e ser ouvidas
+  ([Conversando com a página emoldurada](Components-pt-BR#conversando-com-a-página-emoldurada)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -161,6 +168,24 @@ new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
 `style:`, e as tabelas os seus builders, cada um um parâmetro opcional depois dos que já tinham, assim como as
 factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila sem mudança.
 
+### Uma linha, uma seção e uma ação recebem o conteúdo do desenvolvedor
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // era actionLabel: "Archive"
+```
+
+O `title` e o `subtitle` de `ListItem`, o `Title` de `AccordionItem` e o `actionTitle` de `SwipeableRow` são nós. Uma
+chamada que passa as palavras por posição compila sem mudança, pois uma string se converte em nó. Uma que nomeia
+`actionLabel:` passa a nomear `actionTitle:`, e o código que lia `ListItem.Title`, `ListItem.Subtitle` ou
+`AccordionItem.Title` como string, ou `SwipeableRow.ActionLabel`, lê um nó (`ActionTitle`). Uma linha que se toca é
+nomeada pelo seu título e pelo seu subtítulo juntos, então o seu nome acessível ganha as palavras do subtítulo.
+
+### A fábrica `WebFrame` recebe `onMessage:` e `post:`
+
+`UI.WebFrame` ganha `onMessage:` e `post:` depois de `cornerRadius:`, os dois opcionais. Uma chamada compila sem
+mudança, e só um assembly compilado contra a 0.2.0-preview.75 que chama a fábrica encontra a assinatura nova, o que
+uma recompilação resolve.
+
 ### O que responde diferente
 
 - **Um controle com rótulo próprio é reivindicado só contra as partes de rótulo.** Uma `DescriptionPart` ainda o
@@ -171,6 +196,9 @@ factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila s
 - **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
   leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
   combobox nomeado por elas.
+- **Um `WebFrame` é pressionado.** Um frame numa linha ou numa coluna que não pinta nada herdava o
+  `pointer-events: none` dela, e um toque dentro da página emoldurada ia para a página por trás. Agora ele recebe o
+  ponteiro, como uma scroll view, na marcação do servidor e no navegador.
 
 ## Para 0.2.0-preview.75
 

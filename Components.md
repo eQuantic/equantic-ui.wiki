@@ -254,6 +254,23 @@ heading beside a list of checkboxes names the group around them. A disabled radi
 no group, and its title is read as the text it is. A chip's `avatar` is drawn before its child, and a selected filter chip
 draws its check in the avatar's place, so the chip keeps its width when it toggles.
 
+### A list row, a section or an action shows the app's own content
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+A `ListItem` takes its `title` and its `subtitle` as nodes, an `AccordionItem` its `Title`, and a `SwipeableRow` the
+`actionTitle` its revealed action shows. A string works as before, and a text that names no look of its own is drawn as
+the row's title, its caption, the section's header or the action's words always were.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+A pressable row, a section's header and a revealed action are named by the words of their content, on the web and on
+Photon. A row is read by its title and its subtitle together, as Flutter's `ListTile` merges them.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

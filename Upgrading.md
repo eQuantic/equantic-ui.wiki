@@ -27,6 +27,12 @@ whether the upgrade was worth taking.
 - **Lists, cards and tables take a style of their own:** one row taller, one card with a thicker border, one
   table with roomier rows, and a list's style reaches the rows inside it. A table draws its headings and its cells
   with builders of yours ([Components](Components#a-style-of-your-own-for-lists-cards-and-tables)).
+- **A list row, a section or an action:** a row's title and subtitle, an accordion section's header and a swipeable
+  row's revealed action are nodes, drawn in their component's look and naming it on both targets
+  ([Components](Components#a-list-row-a-section-or-an-action-shows-the-apps-own-content)).
+- **A framed page talks to the page around it:** `WebFrame` takes `onMessage:` and `post:`, the framed page takes
+  `IFrameHost`, and `AllowFrameHostOrigins` (or `EQuantic:FrameHost:AllowedOrigins`) names the pages that may frame
+  the app's pages and be heard ([Talking to the framed page](Components#talking-to-the-framed-page)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -160,6 +166,24 @@ new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
 `style:`, and the tables their builders, each an optional parameter after the ones they had, as are the factories'
 of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
 
+### A list row, a section and an action take the developer's own content
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // was actionLabel: "Archive"
+```
+
+`ListItem`'s `title` and `subtitle`, `AccordionItem`'s `Title` and `SwipeableRow`'s `actionTitle` are nodes. A call
+that passes the words by position compiles unchanged, since a string converts to a node. One that names `actionLabel:`
+names `actionTitle:`, and code that read `ListItem.Title`, `ListItem.Subtitle` or `AccordionItem.Title` as a string,
+or `SwipeableRow.ActionLabel`, reads a node (`ActionTitle`). A pressable row is named by its title and its subtitle
+together, so its accessible name gains the subtitle's words.
+
+### The `WebFrame` factory takes `onMessage:` and `post:`
+
+`UI.WebFrame` gains `onMessage:` and `post:` after `cornerRadius:`, both optional. A call compiles unchanged, and
+only an assembly compiled against 0.2.0-preview.75 that calls the factory meets the new signature, which a rebuild
+settles.
+
 ### What answers differently
 
 - **A control with its own label is claimed against label parts only.** A `DescriptionPart` still describes it when
@@ -170,6 +194,9 @@ of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
 - **A `Select`'s title is read where it stands,** as a field's title is. Before, the drawn label was left out of the
   reading and the combobox carried the words alone. Now a screen reader meets the title's words, then the combobox named
   by them.
+- **A `WebFrame` is pressed.** A frame in a row or a column that paints nothing inherited its `pointer-events: none`,
+  so a press inside the framed page went to the page behind it. It takes the pointer now, as a scroll view does, in
+  the server's markup and in the browser.
 
 ## To 0.2.0-preview.75
 

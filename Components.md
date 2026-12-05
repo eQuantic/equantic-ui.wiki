@@ -219,7 +219,7 @@ gives no colour takes the option's, muted while the group is disabled.
 
 ### A menu's items take a builder
 
-*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
 
 `itemBuilder` draws what an item of a `Menu` or a `ContextMenu` shows, by its index, in the row the menu
 keeps:

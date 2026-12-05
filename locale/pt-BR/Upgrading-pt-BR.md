@@ -13,6 +13,25 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.77
+
+**O que ficou mais simples.**
+- **Diálogos, menus e avisos:** um diálogo, um toast ou um menu recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um menu desenha os seus itens como o app quiser, enquanto um leitor continua ouvindo os seus rótulos.
+
+### Diálogos, menus e avisos recebem um estilo próprio
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // era ContextMenu(child, items, onSelect, false)
+```
+
+Treze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` e `Tooltip`. Cada construtor o ganha como um parâmetro final opcional, e cada factory o
+recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
+final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
+`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
+e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
+
 ## Para 0.2.0-preview.76
 
 **O que ficou mais simples.**
@@ -20,7 +39,6 @@ se valeu a pena atualizar.
 - **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
-- **Diálogos, menus e avisos:** um diálogo, um toast ou um menu recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um menu desenha os seus itens como o app quiser, enquanto um leitor continua ouvindo os seus rótulos.
 - **As edições de um campo podem passar por uma regra:** `TextInput` e `FormInput` recebem um `formatter:`, um `ITextInputFormatter`, e o `MaskFormatter` é o do SDK, uma máscara na própria linguagem do `MaskedTextProvider` do .NET que responde o que o .NET responde. A web e o Photon passam a consultá-lo nos próximos pull requests da #1966.
 - **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
   próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
@@ -115,20 +133,6 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 ```
 
 `title:` e `hint:` são nós, e uma string continua valendo.
-
-### Diálogos, menus e avisos recebem um estilo próprio
-
-```csharp
-ContextMenu(child, items, onSelect, enabled: false)   // era ContextMenu(child, items, onSelect, false)
-```
-
-Treze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
-`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
-`ContextMenu`, `Popover` e `Tooltip`. Cada construtor o ganha como um parâmetro final opcional, e cada factory o
-recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
-final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
-`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
-e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 
 ### `TextEditingValue` está em `eQuantic.UI.Primitives`
 

@@ -232,7 +232,7 @@ désactivé.
 
 ### Les éléments d'un menu prennent un builder
 
-*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
 
 `itemBuilder` dessine ce qu'un élément d'un `Menu` ou d'un `ContextMenu` montre, par son index, dans la ligne
 que le menu garde :

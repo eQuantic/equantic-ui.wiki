@@ -231,7 +231,7 @@ die Gruppe deaktiviert ist.
 
 ### Die Einträge eines Menüs nehmen einen Builder
 
-*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
 
 `itemBuilder` zeichnet, was ein Eintrag eines `Menu` oder eines `ContextMenu` zeigt, nach seinem Index, in der
 Zeile, die das Menü behält:

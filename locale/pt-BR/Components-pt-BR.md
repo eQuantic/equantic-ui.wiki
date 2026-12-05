@@ -224,7 +224,7 @@ texto a que o builder não dá cor recebe a da opção, esmaecida enquanto o gru
 
 ### Os itens de um menu recebem um builder
 
-*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
 
 `itemBuilder` desenha o que um item de um `Menu` ou de um `ContextMenu` mostra, pelo seu índice, na linha que o
 menu mantém:

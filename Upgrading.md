@@ -13,6 +13,25 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.77
+
+**What got simpler.**
+- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+
+### Dialogs, menus and notices take a style of their own
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
+```
+
+Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
+factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
+`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
 ## To 0.2.0-preview.76
 
 **What got simpler.**
@@ -20,7 +39,6 @@ whether the upgrade was worth taking.
 - **A name that is not drawn:** `semanticLabel:` names a field with a string the screen never shows, for a form that lays its labels in a cell of its own.
 - **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
 - **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
-- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
 - **A field's edits can pass through a rule:** `TextInput` and `FormInput` take a `formatter:`, an `ITextInputFormatter`, and `MaskFormatter` is the SDK's, a mask in .NET's own `MaskedTextProvider` language that answers what .NET answers. The web and Photon start asking it in the next pull requests of #1966.
 - **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
   own, drawn in the control's look and naming it on both targets ([Components](Components)).
@@ -113,20 +131,6 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 ```
 
 `title:` and `hint:` are nodes, and a string still works.
-
-### Dialogs, menus and notices take a style of their own
-
-```csharp
-ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
-```
-
-Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
-`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
-`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
-factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
-`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
-and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
-and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
 
 ### `TextEditingValue` is in `eQuantic.UI.Primitives`
 
@@ -639,7 +643,6 @@ the index counts across the groups in reading order.
 `Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
 component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
-
 
 ### `ContextTarget` and `ContextMenu` are in scope in every file
 

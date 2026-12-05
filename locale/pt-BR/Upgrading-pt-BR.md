@@ -23,6 +23,10 @@ se valeu a pena atualizar.
 - **As edições de um campo podem passar por uma regra:** `TextInput` e `FormInput` recebem um `formatter:`, um `ITextInputFormatter`, e o `MaskFormatter` é o do SDK, uma máscara na própria linguagem do `MaskedTextProvider` do .NET que responde o que o .NET responde. A web e o Photon passam a consultá-lo nos próximos pull requests da #1966.
 - **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
   próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
+- **Listas, cards e tabelas recebem um estilo próprio:** uma linha mais alta, um card com uma borda mais grossa,
+  uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
+  seus cabeçalhos e as suas células com builders seus
+  ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -130,6 +134,17 @@ mudança, pois uma string se converte em nó. Uma que nomeia `label:` encontra o
 `title:`, e o código que lia `.Label` de um deles lê `.Child` ou `.Title`. Um grupo de rádio é nomeado pelo seu título
 através da parte ao seu lado, então o seu elemento traz `aria-labelledby` onde trazia `aria-label`, e assim também
 uma caixa de seleção com título, nomeada pelo seu título, que é a parte dentro dela.
+
+### Listas e tabelas recebem um estilo próprio
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
+```
+
+`Accordion`, `Divider`, `List`, `ListDetail`, `ListItem`, `SwipeableRow`, `Card`, `Table` e `DataTable` ganham
+`style:`, e as tabelas os seus builders, cada um um parâmetro opcional depois dos que já tinham, assim como as
+factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila sem mudança.
 
 ### O que responde diferente
 

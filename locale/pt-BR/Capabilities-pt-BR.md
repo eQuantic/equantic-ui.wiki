@@ -627,7 +627,7 @@ Uma página toma o que precisa pelo construtor em todos os alvos:
 public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 {
     public override VisualNode Build(ComponentContext context) =>
-        photos.IsAvailable ? Button(label: "Escolher uma foto", onPressed: Pick) : Text("Sem biblioteca aqui");
+        photos.IsAvailable ? Button(child: "Escolher uma foto", onPressed: Pick) : Text("Sem biblioteca aqui");
 }
 ```
 
@@ -657,7 +657,7 @@ public sealed class CopyButton : StatelessComponent
 {
     public override VisualNode Build(ComponentContext context) =>
         context.GetService<ITextClipboard>() is { } clipboard
-            ? IconButton(Icons.Copy, onPressed: () => clipboard.Write(_code))
+            ? IconButton(Icons.Copy, "Copy", onPressed: () => clipboard.Write(_code))
             : new Box();   // sem área de transferência aqui: desenhe nada, não um botão morto
 }
 ```

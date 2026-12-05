@@ -45,10 +45,14 @@ Read these in order the first time. Each page builds on the one before:
 3. [Components](Components): the component library.
 4. [Design System](DesignSystem) and [Styling](Styling): theme the app and style a box.
 5. [Forms](Forms): fields, validation and submitting.
-6. [Server Integration](ServerIntegration): routes, data from the server with Server Actions, and
+6. [Where Your Code Runs](WhereCodeRuns): what runs in the browser, and what on the server.
+7. [Routes and Navigation](Routing): pages, links, and moving between them.
+8. [Server Integration](ServerIntegration): data from the server with Server Actions, and
    configuration.
-7. [Security](Security): who may open a page and call an action.
-8. [Testing](Testing): test a component without a browser.
+9. [Security](Security) and [Signing In](SignIn): who may open a page and call an action, and the
+   page where they sign in.
+10. [Testing](Testing): test a component without a browser.
+11. [Deploying](Deploy): publish the app and run it on a server.
 
 The sidebar keeps that order, then the sections to open when you need them: **How it works** (the
 architecture, and what writing once means), **Reference** (the C# the browser runs, every build
@@ -64,6 +68,9 @@ goes in a method marked `[ServerAction]`, which the page calls with `await` as i
 [Getting Started](GettingStarted#where-your-code-runs) shows one, and
 [Supported C# Features](SupportedFeatures) and [Diagnostics](Diagnostics) say what the browser can run
 and what fails the build.
+
+[Where Your Code Runs](WhereCodeRuns) tells the whole of it, with a glossary of the words the
+documentation uses for it.
 
 ## Version marks
 

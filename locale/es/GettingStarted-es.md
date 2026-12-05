@@ -137,6 +137,9 @@ que señala la línea, y nunca la página de un visitante.
 quién puede llamarlas, y [Funciones de C# compatibles](SupportedFeatures-es) y
 [Diagnósticos](Diagnostics-es) qué ejecuta el navegador y qué significa cada error de build.
 
+[Dónde corre tu código](WhereCodeRuns-es) lo cuenta entero, con un glosario de las palabras que la
+documentación usa para ello.
+
 ## Lo que te da la plantilla
 
 ```
@@ -221,4 +224,6 @@ Sigue leyendo en este orden. Cada página parte de la anterior:
 3. [Design System](DesignSystem-es) y [Estilos](Styling-es): aplica un tema a la aplicación y da estilo
    a una caja.
 4. [Formularios](Forms-es): campos, validación y envío.
-5. [Integración con el servidor](ServerIntegration-es): rutas, datos del servidor, configuración.
+5. [Dónde corre tu código](WhereCodeRuns-es): qué corre en el navegador, qué en el servidor, y las
+   palabras para ambos.
+6. [Integración con el servidor](ServerIntegration-es): rutas, datos del servidor, configuración.

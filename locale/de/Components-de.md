@@ -229,6 +229,30 @@ während der Bildschirm ihn mit seinem Preis zeigt, und die Gruppe behält ihren
 Pfeile und ihre Zeilen. Ein Text, dem der Builder keine Farbe gibt, nimmt die der Option, gedämpft, solange
 die Gruppe deaktiviert ist.
 
+### Ein Button, ein Chip oder ein Häkchen zeigt den eigenen Inhalt der App
+
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+
+`Button`, `FormSubmit` und `Chip` nehmen ein `child`, und `Checkbox` und `RadioGroup` einen `title`, jeweils einen
+Knoten: einen String wie bisher, oder eine Zeile mit einem Icon, einem Badge oder einer eigenen Komponente der App.
+Ein Text, der kein eigenes Aussehen angibt, wird gezeichnet, wie das Label des Steuerelements immer gezeichnet wurde,
+und ein `Icon` in der Größe der eigenen Icons des Steuerelements.
+
+```csharp
+Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
+Chip("Ana", onPressed: Toggle, avatar: Icon(Icons.Person))
+RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(Icons.Info), Text("Plan")]))
+```
+
+Ein Steuerelement wird durch die Wörter seines Inhalts benannt, im Web und auf Photon, sodass ein Kind, das eine
+eigene Komponente der App ist, den Button weiterhin benennt. Eine Radiogruppe wird durch ihren Titel benannt, der
+der Teil neben ihr ist (siehe „Ein Teil benennt oder beschreibt, was neben ihm steht“ weiter unten). Eine Checkbox
+wird durch ihren Titel benannt, der der Teil in ihr ist, sodass eine Überschrift neben einer Liste von Checkboxen die
+Gruppe um sie herum benennt. Eine deaktivierte Radiogruppe, oder eine ohne Optionen, ist keine Gruppe, und ihr Titel
+wird als der Text gelesen, der er ist. Der `avatar`
+eines Chips wird vor seinem Kind gezeichnet, und ein ausgewählter Filter-Chip zeichnet sein Häkchen an der Stelle
+des Avatars, sodass der Chip seine Breite behält, wenn er umschaltet.
+
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -1732,7 +1756,7 @@ Vorschau nimmt weiterhin den Viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 Ein gedrückter Button kann einem Konstruktor nicht übergeben werden: gedrückt ist etwas, das der Host

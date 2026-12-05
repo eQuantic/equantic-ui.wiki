@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **Diálogos, menus e avisos:** um diálogo, um toast ou um menu recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um menu desenha os seus itens como o app quiser, enquanto um leitor continua ouvindo os seus rótulos.
+- **Uma página que emoldura outra é testada:** `HydrationAssert` hidrata uma página que desenha um `WebFrame`, e o frame fica vazio: nada é buscado no seu endereço ([Testing](Testing-pt-BR)).
 
 ### Diálogos, menus e avisos recebem um estilo próprio
 
@@ -31,6 +32,14 @@ recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os
 final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
 `Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
 e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
+
+### O que responde diferente
+
+- **Um `WebFrame` é servido no seu tamanho.** Um frame de largura ou altura fixa, ou tão alto ou tão largo quanto a
+  janela menos uma margem (`SizeValue.WindowMinus`), é escrito pelo servidor com esse tamanho, e um fixo com
+  `flex-shrink: 0`, como o navegador o escreve. Antes, o servidor os deixava de fora e o frame só tomava o seu
+  tamanho quando a página hidratava, então um teste da página apontava a `class` do frame como desenhada de outro
+  jeito. (#2097)
 
 ## Para 0.2.0-preview.76
 

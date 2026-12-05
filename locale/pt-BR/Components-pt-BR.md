@@ -284,7 +284,7 @@ e no Photon. Uma linha é lida pelo seu título e pelo seu subtítulo juntos, co
 O que esses componentes mostram é um nó, uma linha com um ícone, um valor em negrito ou um componente do próprio app, e
 uma string funciona como antes. Um `Dialog` recebe `title`, `content` e `actions`, uma `DialogAction` o seu `Child`, um
 `Toast` o seu `content` e a sua `action`, um `Banner` o seu `title` e o seu `content`, um `Tooltip` a sua `message`, um
-`EmptyState` o seu `icon`, `title` e `body`, e um `Avatar` o seu `child`. Cada texto que não nomeia visual próprio é
+`EmptyState` o seu `icon`, `title` e `content`, e um `Avatar` o seu `child`. Cada texto que não nomeia visual próprio é
 desenhado no visual que o componente sempre lhe deu, e um nó que nomeia o seu próprio visual o mantém.
 
 ```csharp

@@ -295,7 +295,7 @@ réunit.
 Ce que ces composants montrent est un nœud, une ligne avec une icône, un montant en gras ou un composant de l'app
 elle-même, et une string fonctionne comme avant. Un `Dialog` reçoit `title`, `content` et `actions`, une
 `DialogAction` son `Child`, un `Toast` son `content` et son `action`, un `Banner` son `title` et son `content`, une
-`Tooltip` son `message`, un `EmptyState` son `icon`, `title` et `body`, et un `Avatar` son `child`. Chaque texte qui ne
+`Tooltip` son `message`, un `EmptyState` son `icon`, `title` et `content`, et un `Avatar` son `child`. Chaque texte qui ne
 nomme pas d'apparence propre est dessiné dans l'apparence que le composant lui a toujours donnée, et un nœud qui nomme
 sa propre apparence la garde.
 

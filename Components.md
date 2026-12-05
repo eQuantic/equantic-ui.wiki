@@ -278,7 +278,7 @@ Photon. A row is read by its title and its subtitle together, as Flutter's `List
 What these components show is a node, a row with an icon, a bold amount or a component of the app's own, and a string
 works as before. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
 `content` and its `action`, a `Banner` its `title` and `content`, a `Tooltip` its `message`, an `EmptyState` its
-`icon`, `title` and `body`, and an `Avatar` its `child`. Each text that names no look of its own is drawn in the look
+`icon`, `title` and `content`, and an `Avatar` its `child`. Each text that names no look of its own is drawn in the look
 the component always gave it, and a node that names its own look keeps it.
 
 ```csharp

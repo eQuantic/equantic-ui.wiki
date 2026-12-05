@@ -42,9 +42,9 @@ Dialog(title, content: "It goes for good.", actions)          // was Dialog(titl
 new DialogAction(Child: "Delete", Delete)                      // was new DialogAction(Label: "Delete", Delete)
 Toast(content: "Sent", action: "Undo", onAction: Undo)         // was Toast(message: "Sent", actionLabel: "Undo", onAction: Undo)
 Banner(Variant.Info, "Offline", content: "Syncing later")      // was Banner(Variant.Info, "Offline", body: "Syncing later")
+EmptyState(icon, "Inbox zero", content: "Nothing waits")      // was EmptyState(icon, "Inbox zero", body: "Nothing waits")
 Tooltip(anchor, message: "Search")                             // was Tooltip(anchor, text: "Search")
 Avatar(child: "JD", name: "Jane Doe")                          // was Avatar(initials: "JD", name: "Jane Doe")
-Avatar()                                                       // was Avatar("")
 CookieConsent("/privacy", title: "Cookies", content: "We count visits.", accept: "Allow", reject: "Refuse", policy: "Policy")
 // was new CookieConsent("/privacy") { Title = "Cookies", Body = "We count visits.", AcceptLabel = "Allow",
 //                                     RejectLabel = "Refuse", PolicyLabel = "Policy" }
@@ -53,20 +53,21 @@ action.Child      // was action.Label
 toast.Content     // was toast.Message
 toast.Action      // was toast.ActionLabel
 banner.Content    // was banner.Body
+emptyState.Content    // was emptyState.Body
 tooltip.Message   // was tooltip.Text
 avatar.Child      // was avatar.Initials
 ```
 
 Each text is a node where it was a string, and a call that passes the words by position compiles unchanged, since a
 string converts to a node. One that names a renamed parameter meets CS1739 and names the new one, and code that read a
-renamed member reads its new name: a dialog's and a banner's `body` is `content` (Flutter's `AlertDialog.content` and
+renamed member reads its new name: a dialog's, a banner's and an empty state's `body` is `content` (Flutter's `AlertDialog.content` and
 `MaterialBanner.content`), a dialog action's `Label` is `Child`, a toast's `message` is `content` and its `actionLabel`
 is `action` (`SnackBar.content`), a tooltip's `text` is `message` (`Tooltip.message`), and an avatar's `initials` is
 `child` (`CircleAvatar.child`). The consent card's five texts move from `init` members into the constructor, and left
 null each is still the SDK's localized default.
 
-An avatar draws its `child` whole, never the first two characters, so pass the initials to draw, and `Avatar("")`
-is `Avatar()`. It keeps its tint when it has a `name` or a string `child`; one whose `child` is any other node takes the
+An avatar draws its `child` whole, never the first two characters, so pass the initials to draw. `Avatar("")`, a
+person with no initials, still draws the person glyph, as `Avatar()` does. It keeps its tint when it has a `name` or a string `child`; one whose `child` is any other node takes the
 palette's first tint, so an app that wants distinct tints passes `name:` (`name` is the tint's seed, and the photo's
 accessible name). An `Icon` handed to an empty state, whose `icon` is now any node, keeps its own size and colour
 when it names them, and is drawn at the well's when it names none.

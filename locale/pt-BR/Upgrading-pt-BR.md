@@ -42,9 +42,9 @@ Dialog(title, content: "It goes for good.", actions)          // era Dialog(titl
 new DialogAction(Child: "Delete", Delete)                      // era new DialogAction(Label: "Delete", Delete)
 Toast(content: "Sent", action: "Undo", onAction: Undo)         // era Toast(message: "Sent", actionLabel: "Undo", onAction: Undo)
 Banner(Variant.Info, "Offline", content: "Syncing later")      // era Banner(Variant.Info, "Offline", body: "Syncing later")
+EmptyState(icon, "Inbox zero", content: "Nothing waits")      // era EmptyState(icon, "Inbox zero", body: "Nothing waits")
 Tooltip(anchor, message: "Search")                             // era Tooltip(anchor, text: "Search")
 Avatar(child: "JD", name: "Jane Doe")                          // era Avatar(initials: "JD", name: "Jane Doe")
-Avatar()                                                       // era Avatar("")
 CookieConsent("/privacy", title: "Cookies", content: "We count visits.", accept: "Allow", reject: "Refuse", policy: "Policy")
 // era new CookieConsent("/privacy") { Title = "Cookies", Body = "We count visits.", AcceptLabel = "Allow",
 //                                     RejectLabel = "Refuse", PolicyLabel = "Policy" }
@@ -53,20 +53,21 @@ action.Child      // era action.Label
 toast.Content     // era toast.Message
 toast.Action      // era toast.ActionLabel
 banner.Content    // era banner.Body
+emptyState.Content    // era emptyState.Body
 tooltip.Message   // era tooltip.Text
 avatar.Child      // era avatar.Initials
 ```
 
 Cada texto é um nó onde era uma string, e uma chamada que passa as palavras por posição compila sem mudança, já que uma
 string converte em nó. Uma que nomeia um parâmetro renomeado encontra CS1739 e nomeia o novo, e o código que lia um
-membro renomeado lê o novo nome: o `body` de um diálogo e de um banner é `content` (o `AlertDialog.content` e o
+membro renomeado lê o novo nome: o `body` de um diálogo, de um banner e de um estado vazio é `content` (o `AlertDialog.content` e o
 `MaterialBanner.content` do Flutter), o `Label` de uma ação de diálogo é `Child`, o `message` de um toast é `content` e o
 seu `actionLabel` é `action` (`SnackBar.content`), o `text` de um tooltip é `message` (`Tooltip.message`), e o `initials`
 de um avatar é `child` (`CircleAvatar.child`). Os cinco textos do cartão de consentimento saem dos membros `init` para o
 construtor, e, deixado nulo, cada um continua sendo o padrão localizado do SDK.
 
-Um avatar desenha o seu `child` inteiro, nunca os dois primeiros caracteres, então passe as iniciais a desenhar, e
-`Avatar("")` é `Avatar()`. Ele mantém o seu tom quando tem um `name` ou um `child` string; um cujo `child` é outro nó toma
+Um avatar desenha o seu `child` inteiro, nunca os dois primeiros caracteres, então passe as iniciais a desenhar.
+`Avatar("")`, uma pessoa sem iniciais, continua desenhando o glifo de pessoa, como `Avatar()`. Ele mantém o seu tom quando tem um `name` ou um `child` string; um cujo `child` é outro nó toma
 o primeiro tom da paleta, então um app que quer tons distintos passa `name:` (`name` é a semente do tom e o nome
 acessível da foto). Um `Icon` entregue a um estado vazio, cujo `icon` agora é qualquer nó, mantém o seu tamanho e a sua
 cor quando os nomeia, e é desenhado com os do círculo quando não nomeia nenhum.

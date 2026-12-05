@@ -296,7 +296,7 @@ Flutters `ListTile` sie zusammenführt.
 Was diese Komponenten zeigen, ist ein Knoten, eine Zeile mit einem Icon, ein fetter Betrag oder eine Komponente der App
 selbst, und ein String funktioniert wie zuvor. Ein `Dialog` nimmt `title`, `content` und `actions`, eine `DialogAction`
 ihr `Child`, ein `Toast` seinen `content` und seine `action`, ein `Banner` seinen `title` und `content`, ein `Tooltip`
-seine `message`, ein `EmptyState` sein `icon`, `title` und `body`, und ein `Avatar` sein `child`. Jeder Text, der kein
+seine `message`, ein `EmptyState` sein `icon`, `title` und `content`, und ein `Avatar` sein `child`. Jeder Text, der kein
 eigenes Aussehen nennt, wird in dem Aussehen gezeichnet, das die Komponente ihm immer gab, und ein Knoten, der sein
 eigenes Aussehen nennt, behält es.
 

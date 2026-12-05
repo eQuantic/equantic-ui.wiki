@@ -292,7 +292,7 @@ en la web y en Photon. Una fila se lee por su título y su subtítulo juntos, co
 Lo que estos componentes muestran es un nodo, una fila con un icono, una cifra en negrita o un componente de la propia
 app, y una string funciona como antes. Un `Dialog` recibe `title`, `content` y `actions`, una `DialogAction` su `Child`,
 un `Toast` su `content` y su `action`, un `Banner` su `title` y su `content`, un `Tooltip` su `message`, un
-`EmptyState` su `icon`, `title` y `body`, y un `Avatar` su `child`. Cada texto que no nombra aspecto propio se dibuja
+`EmptyState` su `icon`, `title` y `content`, y un `Avatar` su `child`. Cada texto que no nombra aspecto propio se dibuja
 con el aspecto que el componente siempre le dio, y un nodo que nombra su propio aspecto lo conserva.
 
 ```csharp

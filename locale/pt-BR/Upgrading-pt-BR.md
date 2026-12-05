@@ -27,6 +27,10 @@ se valeu a pena atualizar.
   uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
   seus cabeçalhos e as suas células com builders seus
   ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
+- **Uma página emoldurada conversa com a página à sua volta:** `WebFrame` recebe `onMessage:` e `post:`, a página
+  emoldurada recebe `IFrameHost`, e `AllowFrameHostOrigins` (ou `EQuantic:FrameHost:AllowedOrigins`) nomeia as páginas
+  que podem emoldurar as do app e ser ouvidas
+  ([Conversando com a página emoldurada](Components-pt-BR#conversando-com-a-página-emoldurada)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -146,6 +150,12 @@ new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
 `style:`, e as tabelas os seus builders, cada um um parâmetro opcional depois dos que já tinham, assim como as
 factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila sem mudança.
 
+### A fábrica `WebFrame` recebe `onMessage:` e `post:`
+
+`UI.WebFrame` ganha `onMessage:` e `post:` depois de `cornerRadius:`, os dois opcionais. Uma chamada compila sem
+mudança, e só um assembly compilado contra a 0.2.0-preview.75 que chama a fábrica encontra a assinatura nova, o que
+uma recompilação resolve.
+
 ### O que responde diferente
 
 - **Um controle com rótulo próprio é reivindicado só contra as partes de rótulo.** Uma `DescriptionPart` ainda o
@@ -156,6 +166,9 @@ factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila s
 - **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
   leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
   combobox nomeado por elas.
+- **Um `WebFrame` é pressionado.** Um frame numa linha ou numa coluna que não pinta nada herdava o
+  `pointer-events: none` dela, e um toque dentro da página emoldurada ia para a página por trás. Agora ele recebe o
+  ponteiro, como uma scroll view, na marcação do servidor e no navegador.
 
 ## Para 0.2.0-preview.75
 

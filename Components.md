@@ -666,7 +666,7 @@ target gives the person the keyboard, the autofill and the reading that kind nee
 *Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind`, and the `kind:` of `TextInput` and `FormInput`, is a `TextEntryKind`: `Text` (the
-default), `Email`, `Phone`, `Url`, `Number` or `Decimal`.
+default), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` or `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "E-mail", kind: TextEntryKind.Email)
@@ -680,6 +680,8 @@ new FormInput(form, "phone", "Phone", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | `Url` keyboard and content type | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` with `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` with `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` with `NumberFlagSigned` and `NumberFlagDecimal` |
 
 A value is not prose: every kind but `Text` turns spelling, autocorrection and capitalization off.
 The web never takes `type="email"` or `type="number"`: both refuse the selection API the runtime
@@ -687,6 +689,26 @@ places an autofocused field's caret with, and a number input writes only the inv
 obscured field keeps its kind's keyboard (a PIN is a `Number` that hides what is typed), and a field
 of several lines is prose whatever its kind. The autofill a kind does not imply, a name or a postal
 code, is [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### A number that may be below zero
+
+*Since **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+A phone's digits and decimal pads have no minus, so an iPhone cannot type a `Number` or a `Decimal`
+below zero. A field whose number may be negative, an adjustment, a balance, a temperature, a rate
+that went below zero, takes a sign: `SignedNumber` for a whole number and `SignedDecimal` for one
+with a fraction, Flutter's `TextInputType.numberWithOptions(signed: true)`.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS opens its numbers and punctuation keyboard, which has the digits, the minus and both decimal
+separators, as Flutter's embedder does, and Android adds the sign to its digits. On the web no
+`inputmode` opens a pad with a minus on an iPhone, so the field asks for the text keyboard, whose
+numbers page has the minus and the separators on iOS and Android alike. `MoneyInput` and
+`NumberInput` take the signed kind by themselves when their `min` is below zero; a `min` of zero, or
+none, keeps the pad.
 
 ### A prefix and a suffix beside the text
 
@@ -713,7 +735,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Price", Currency.Eu
   (`1 234,50`), and puts the symbol on the side the culture puts its own: `12,50 €` in pt-PT,
   `€ 12.50` in English. What is typed stays as typed until the field is left, and taking the focus
   rewrites nothing, so the caret stays where the person pressed.
-- It opens the decimal keypad, and reads what is typed in the culture, then with the other of `.`
+- It opens the decimal keypad, or a keyboard with the minus when its `min` is below zero (an
+  adjustment, a balance), and reads what is typed in the culture, then with the other of `.`
   and `,` as the decimal point, since a phone's keypad shows the device's separator, which need not
   be the page's, then with the culture's group separators. A reading with more fraction digits than
   the currency has is not one: `1,234` in English is one thousand two hundred and thirty-four euros,
@@ -740,6 +763,9 @@ NumberInput(days, v => SetState(() => days = v), "Lead time", unit: "days", min:
 Where a `Stepper` steps a small count with two buttons, this takes a number typed whole: 250 g is
 one word here and fifty presses there. It reads no group separator, since .NET reads one wherever
 it stands, and English's `2,5` would otherwise be twenty-five.
+
+A `min` below zero, a temperature or an offset, opens a keyboard with the minus instead of the
+digits keypad (`SignedNumber`).
 
 ## A style of your own, and builders for what repeats
 

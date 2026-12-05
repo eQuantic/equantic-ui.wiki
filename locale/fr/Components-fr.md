@@ -701,7 +701,7 @@ cette sorte demande.
 *Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind`, et le `kind:` de `TextInput` et de `FormInput`, est un `TextEntryKind` : `Text` (par
-défaut), `Email`, `Phone`, `Url`, `Number` ou `Decimal`.
+défaut), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` ou `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "E-mail", kind: TextEntryKind.Email)
@@ -715,6 +715,8 @@ new FormInput(form, "phone", "Téléphone", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | clavier et type de contenu `Url` | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` avec `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` avec `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` avec `NumberFlagSigned` et `NumberFlagDecimal` |
 
 Une valeur n'est pas de la prose : toute sorte sauf `Text` coupe l'orthographe, la correction
 automatique et les majuscules automatiques. Le web n'utilise jamais `type="email"` ni
@@ -723,6 +725,27 @@ d'un champ à focus automatique, et un champ numérique n'écrit que le point in
 garde le clavier de sa sorte (un code PIN est un `Number` qui masque ce qui est saisi), et un champ
 de plusieurs lignes est de la prose quelle que soit sa sorte. Le remplissage automatique qu'une sorte
 n'implique pas, un nom ou un code postal, est le [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Un nombre qui peut être négatif
+
+*Depuis **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+Les pavés numérique et décimal d'un téléphone n'ont pas de signe moins : un iPhone ne peut donc pas
+saisir un `Number` ou un `Decimal` sous zéro. Un champ dont le nombre peut être négatif, un
+ajustement, un solde, une température, un taux passé sous zéro, prend un signe : `SignedNumber` pour
+un nombre entier et `SignedDecimal` pour un nombre à virgule, le
+`TextInputType.numberWithOptions(signed: true)` de Flutter.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS ouvre son clavier de chiffres et de ponctuation, qui a les chiffres, le moins et les deux
+séparateurs décimaux, comme le fait l'embedder de Flutter, et Android ajoute le signe à ses chiffres.
+Sur le web, aucun `inputmode` n'ouvre un pavé avec le moins sur un iPhone : le champ demande donc le
+clavier de texte, dont la page de chiffres a le moins et les séparateurs, sur iOS comme sur Android.
+`MoneyInput` et `NumberInput` prennent d'eux-mêmes la sorte signée quand leur `min` est inférieur à
+zéro ; un `min` de zéro, ou aucun, garde le pavé.
 
 ### Un préfixe et un suffixe à côté du texte
 
@@ -749,7 +772,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Prix", Currency.Eur
   (`1 234,50`), et place le symbole du côté où la culture place le sien : `12,50 €` en pt-PT,
   `€ 12.50` en anglais. Ce qui est saisi reste tel quel jusqu'à ce qu'on quitte le champ, et prendre
   le focus ne réécrit rien, donc le curseur reste là où la personne a appuyé.
-- Il ouvre le pavé décimal et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
+- Il ouvre le pavé décimal, ou un clavier avec le moins quand son `min` est inférieur à zéro (un
+  ajustement, un solde), et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
   comme séparateur décimal, car le pavé d'un téléphone affiche le séparateur de l'appareil, qui n'est
   pas forcément celui de la page, puis avec les séparateurs de milliers de la culture. Une lecture
   avec plus de décimales que la devise n'en a ne compte pas : `1,234` en anglais fait mille deux cent
@@ -776,6 +800,9 @@ NumberInput(days, v => SetState(() => days = v), "Délai", unit: "jours", min: 1
 Là où un `Stepper` fait avancer un petit compte avec deux boutons, celui-ci reçoit le nombre saisi en
 entier : 250 g est un mot ici et cinquante appuis là-bas. Il ne lit aucun séparateur de milliers, car
 .NET en lit un où qu'il soit, et le `2,5` de l'anglais ferait vingt-cinq.
+
+Un `min` inférieur à zéro, une température ou un écart, ouvre un clavier avec le moins au lieu du
+pavé numérique (`SignedNumber`).
 
 ## Un style à soi, et des builders pour ce qui se répète
 

@@ -708,7 +708,7 @@ braucht.
 *Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind` und das `kind:` von `TextInput` und `FormInput` ist ein `TextEntryKind`: `Text` (der
-Standard), `Email`, `Phone`, `Url`, `Number` oder `Decimal`.
+Standard), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` oder `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "E-Mail", kind: TextEntryKind.Email)
@@ -722,6 +722,8 @@ new FormInput(form, "phone", "Telefon", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | Tastatur und Inhaltstyp `Url` | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` mit `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` mit `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` mit `NumberFlagSigned` und `NumberFlagDecimal` |
 
 Ein Wert ist keine Prosa: Jede Art außer `Text` schaltet Rechtschreibprüfung, Autokorrektur und
 automatische Großschreibung ab. Das Web nimmt nie `type="email"` oder `type="number"`: Beide
@@ -730,6 +732,27 @@ setzt, und ein Zahlenfeld schreibt nur den invarianten Punkt. Ein verdecktes Fel
 seiner Art (eine PIN ist eine `Number`, die verbirgt, was getippt wird), und ein mehrzeiliges Feld ist
 Prosa, welche Art es auch hat. Das automatische Ausfüllen, das eine Art nicht mitbringt, ein Name oder
 eine Postleitzahl, ist [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Eine Zahl, die unter null liegen kann
+
+*Seit **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+Die Ziffern- und die Dezimaltastatur eines Telefons haben kein Minus, also kann ein iPhone eine
+`Number` oder ein `Decimal` nicht unter null eingeben. Ein Feld, dessen Zahl negativ sein kann, eine
+Korrektur, ein Saldo, eine Temperatur, ein Zinssatz, der unter null gefallen ist, nimmt ein
+Vorzeichen: `SignedNumber` für eine ganze Zahl und `SignedDecimal` für eine mit Nachkommastellen,
+Flutters `TextInputType.numberWithOptions(signed: true)`.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS öffnet seine Tastatur für Ziffern und Satzzeichen, die die Ziffern, das Minus und beide
+Dezimaltrennzeichen hat, wie es Flutters Embedder tut, und Android fügt seinen Ziffern das Vorzeichen
+hinzu. Im Web öffnet kein `inputmode` auf einem iPhone eine Zifferntastatur mit Minus, also verlangt
+das Feld die Texttastatur, deren Ziffernseite das Minus und die Trennzeichen hat, auf iOS wie auf
+Android. `MoneyInput` und `NumberInput` nehmen die Art mit Vorzeichen von selbst, wenn ihr `min` unter
+null liegt; ein `min` von null, oder keines, behält die Zifferntastatur.
 
 ### Ein Präfix und ein Suffix neben dem Text
 
@@ -756,7 +779,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Preis", Currency.Eu
   (`1.234,50`), und setzt das Symbol auf die Seite, auf die die Kultur ihr eigenes setzt: `12,50 €` in
   pt-PT, `€ 12.50` auf Englisch. Das Getippte bleibt, wie es getippt wurde, bis das Feld verlassen
   wird, und der Fokus schreibt nichts um, also bleibt der Cursor, wo die Person getippt hat.
-- Es öffnet die Dezimaltastatur und liest das Getippte in der Kultur, dann mit dem jeweils anderen
+- Es öffnet die Dezimaltastatur, oder eine Tastatur mit Minus, wenn sein `min` unter null liegt
+  (eine Korrektur, ein Saldo), und liest das Getippte in der Kultur, dann mit dem jeweils anderen
   von `.` und `,` als Dezimaltrennzeichen, weil die Tastatur eines Telefons das Trennzeichen des
   Geräts zeigt, das nicht das der Seite sein muss, dann mit den Tausendertrennzeichen der Kultur.
   Eine Lesung mit mehr Nachkommastellen, als die Währung hat, zählt nicht: `1,234` sind auf Englisch
@@ -783,6 +807,9 @@ NumberInput(days, v => SetState(() => days = v), "Lieferzeit", unit: "Tage", min
 Wo ein `Stepper` eine kleine Anzahl mit zwei Knöpfen weiterzählt, nimmt dieses die ganz getippte
 Zahl: 250 g sind hier ein Wort und dort fünfzig Tipper. Es liest kein Tausendertrennzeichen, weil .NET
 eines liest, wo es auch steht, und Englisch `2,5` wäre sonst fünfundzwanzig.
+
+Ein `min` unter null, eine Temperatur oder eine Abweichung, öffnet statt der Zifferntastatur eine
+Tastatur mit Minus (`SignedNumber`).
 
 ## Ein eigener Stil, und Builder für das, was sich wiederholt
 

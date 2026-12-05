@@ -678,7 +678,7 @@ alvo dá à pessoa o teclado, o preenchimento automático e a leitura que esse t
 *Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind`, e o `kind:` de `TextInput` e `FormInput`, é um `TextEntryKind`: `Text` (o padrão),
-`Email`, `Phone`, `Url`, `Number` ou `Decimal`.
+`Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` ou `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "E-mail", kind: TextEntryKind.Email)
@@ -692,6 +692,8 @@ new FormInput(form, "phone", "Telefone", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | teclado e tipo de conteúdo `Url` | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` com `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` com `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` com `NumberFlagSigned` e `NumberFlagDecimal` |
 
 Um valor não é prosa: todo tipo exceto `Text` desliga a ortografia, a autocorreção e as maiúsculas
 automáticas. A web nunca usa `type="email"` nem `type="number"`: os dois recusam a API de seleção com
@@ -699,6 +701,27 @@ que o runtime posiciona o cursor de um campo com foco automático, e um campo nu
 ponto invariante. Um campo oculto mantém o teclado do seu tipo (um PIN é um `Number` que esconde o
 que se digita), e um campo de várias linhas é prosa seja qual for o tipo. O preenchimento automático
 que um tipo não implica, um nome ou um CEP, é o [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Um número que pode ser negativo
+
+*Desde **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+Os teclados numérico e decimal de um celular não têm o sinal de menos, então um iPhone não digita um
+`Number` ou um `Decimal` abaixo de zero. Um campo cujo número pode ser negativo, um ajuste, um saldo,
+uma temperatura, uma taxa que ficou abaixo de zero, recebe um sinal: `SignedNumber` para um número
+inteiro e `SignedDecimal` para um com casas decimais, o `TextInputType.numberWithOptions(signed: true)`
+do Flutter.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+O iOS abre o seu teclado de números e pontuação, que tem os dígitos, o menos e os dois separadores
+decimais, como faz o embedder do Flutter, e o Android acrescenta o sinal aos seus dígitos. Na web
+nenhum `inputmode` abre um teclado numérico com o menos no iPhone, então o campo pede o teclado de
+texto, cuja página de números tem o menos e os separadores, no iOS e no Android. `MoneyInput` e
+`NumberInput` usam o tipo com sinal sozinhos quando o seu `min` é menor que zero; um `min` zero, ou
+nenhum, mantém o teclado numérico.
 
 ### Um prefixo e um sufixo ao lado do texto
 
@@ -725,7 +748,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Preço", Currency.B
   e põe o símbolo do lado em que a cultura põe o seu: `12,50 €` em pt-PT, `€ 12.50` em inglês. O que
   se digita fica como foi digitado até sair do campo, e ganhar o foco não reescreve nada, então o
   cursor fica onde a pessoa tocou.
-- Abre o teclado decimal e lê o que se digita na cultura, depois com o outro entre `.` e `,` como
+- Abre o teclado decimal, ou um teclado com o menos quando o seu `min` é menor que zero (um ajuste,
+  um saldo), e lê o que se digita na cultura, depois com o outro entre `.` e `,` como
   separador decimal, porque o teclado de um celular mostra o separador do aparelho, que não precisa
   ser o da página, e depois com os separadores de milhar da cultura. Uma leitura com mais casas
   decimais do que a moeda tem não conta: `1,234` em inglês são mil duzentos e trinta e quatro euros,
@@ -752,6 +776,9 @@ NumberInput(days, v => SetState(() => days = v), "Prazo", unit: "dias", min: 1, 
 Onde um `Stepper` avança uma contagem pequena com dois botões, este recebe o número digitado inteiro:
 250 g é uma palavra aqui e cinquenta toques lá. Não lê separador de milhar, porque o .NET o lê onde
 quer que esteja, e o `2,5` do inglês seria vinte e cinco.
+
+Um `min` menor que zero, uma temperatura ou uma diferença, abre um teclado com o menos no lugar do
+teclado numérico (`SignedNumber`).
 
 ## Um estilo próprio, e builders para o que se repete
 

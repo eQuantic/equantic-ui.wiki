@@ -1773,15 +1773,26 @@ A quién se oye se decide antes de que corra ningún callback:
   envío va dirigido a ese mismo origen, así que el navegador no lo entrega a ningún otro documento.
 - La página enmarcada oye solo a la página que la enmarca, y solo cuando su origen es uno que la app
   permite. Envía a los orígenes permitidos por su nombre, así que una página de cualquier otro origen
-  que la enmarque no recibe nada. Cada origen permitido entra también en el `frame-ancestors` de la
-  Content-Security-Policy, mientras que `AllowFramingBy` deja que una página enmarque sin ser oída. Un
-  valor que no es un origen detiene la app al arrancar.
+  que la enmarque no recibe nada. Un valor que no es un origen detiene la app al arrancar.
+- Solo los orígenes permitidos pueden enmarcar las páginas de la app, además del origen de la propia
+  app, con la Content-Security-Policy activada o desactivada. Con ella desactivada, cada página lleva
+  `Content-Security-Policy: frame-ancestors 'self'` y los orígenes permitidos, y nada más. Con ella
+  activada, su propio `frame-ancestors` los lleva, y `AllowFramingBy` deja que una página enmarque sin
+  ser oída. Una página que muestra controles de edición cuando está enmarcada no puede ser enmarcada
+  por otro sitio.
+- Un origen `http` se rechaza al arrancar fuera de Development, ya que cualquiera en la red entre el
+  navegador y él podría hacerse pasar por él, salvo que su host sea el loopback (`localhost`,
+  `127.0.0.1`, `[::1]`).
 
 Un envío es un dato, como una petición de desplazamiento: el frame manda cada `Version` una vez,
 después de que la página dibujó, al documento que contiene en ese momento. Un documento que aún carga
-se lo pierde, así que una página enmarcada que necesita que le avisen de algo pregunta primero. Un
-documento entregado entero, y un frame sin `SameOrigin`, tiene un origen opaco al que no se puede
-atribuir ningún mensaje, así que ninguno de los dos habla.
+se lo pierde, así que una página enmarcada que necesita que le avisen de algo pregunta primero.
+
+Un frame que habla necesita `SameOrigin` y un documento cargado por dirección. Sin `SameOrigin` el
+navegador da al documento un origen opaco, y un documento entregado entero no tiene origen propio,
+así que no se podría atribuir ningún mensaje a ninguno de los dos. La página rechaza un frame así, en
+el servidor y en el navegador, con un mensaje que dice cómo corregirlo. Nunca añade `SameOrigin` por
+usted, ya que eso aflojaría el aislamiento que usted eligió.
 
 Fuera de un frame, `IFrameHost` es inerte: `IsFramed` es falso, un envío no va a ninguna parte y no
 llega nada. En el servidor es igual, así que la página se renderiza allí como una página que nadie

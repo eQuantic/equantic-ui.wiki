@@ -1730,15 +1730,26 @@ Uma mensagem são duas strings, um `Kind` que o app nomeia e um `Data` que ele e
   endereçado a essa mesma origem, então o navegador não o entrega a nenhum outro documento.
 - A página emoldurada ouve só a página que a emoldura, e só quando a origem dela é uma que o app
   permite. Ela envia para as origens permitidas pelo nome, então uma página de qualquer outra origem
-  que a emoldure não recebe nada. Cada origem permitida também entra no `frame-ancestors` da
-  Content-Security-Policy, enquanto `AllowFramingBy` deixa uma página emoldurar sem ser ouvida. Um
-  valor que não é uma origem impede o app de iniciar.
+  que a emoldure não recebe nada. Um valor que não é uma origem impede o app de iniciar.
+- Só as origens permitidas podem emoldurar as páginas do app, além da origem do próprio app, com a
+  Content-Security-Policy ligada ou desligada. Com ela desligada, cada página leva
+  `Content-Security-Policy: frame-ancestors 'self'` e as origens permitidas, e nada mais. Com ela
+  ligada, o seu próprio `frame-ancestors` as leva, e `AllowFramingBy` deixa uma página emoldurar sem
+  ser ouvida. Uma página que mostra controles de edição quando emoldurada não pode ser emoldurada por
+  outro site.
+- Uma origem `http` é recusada ao iniciar fora de Development, já que qualquer um na rede entre o
+  navegador e ela poderia se passar por ela, a menos que o seu host seja o loopback (`localhost`,
+  `127.0.0.1`, `[::1]`).
 
 Um envio é dado, como um pedido de rolagem: o frame manda cada `Version` uma vez, depois que a página
 desenhou, para o documento que está nele naquele momento. Um documento ainda carregando perde o
-envio, então uma página emoldurada que precisa ser avisada de algo pergunta primeiro. Um documento
-entregue inteiro, e um frame sem `SameOrigin`, tem uma origem opaca a que nenhuma mensagem pode ser
-atribuída, então nenhum dos dois conversa.
+envio, então uma página emoldurada que precisa ser avisada de algo pergunta primeiro.
+
+Um frame que conversa precisa de `SameOrigin` e de um documento carregado por endereço. Sem
+`SameOrigin` o navegador dá ao documento uma origem opaca, e um documento entregue inteiro não tem
+origem própria, então nenhuma mensagem poderia ser atribuída a nenhum dos dois. A página recusa um
+frame assim, no servidor e no navegador, com uma mensagem que diz como corrigir. Ela nunca acrescenta
+`SameOrigin` por você, já que isso afrouxaria o isolamento que você escolheu.
 
 Fora de um frame, `IFrameHost` é inerte: `IsFramed` é falso, um envio não vai a lugar nenhum e nada
 chega. No servidor é igual, então a página é renderizada lá como uma página que ninguém emoldura, e

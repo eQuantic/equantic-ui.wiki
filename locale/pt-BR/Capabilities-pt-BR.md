@@ -45,7 +45,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: pedir a uma PESSOA arquivos para ler ou enviar, respondidos como `PickedFile`. Web. Veja [Escolher arquivos](#escolher-arquivos) | **0.2.0-preview.66** |
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: oferecer a uma PESSOA um arquivo que a página fez, para guardar. Web e desktop. Veja [Salvar um arquivo que a página fez](#salvar-um-arquivo-que-a-página-fez) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar um `PickedFile` ao servidor do próprio app sob uma `UploadPolicy`, respondido como um `Upload` para acompanhar, pausar ou cancelar. Web. Veja [Uploads](Uploads-pt-BR) | **0.2.0-preview.66** |
-| `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: a página que emoldura esta, ouvida e avisada só a partir das origens que o app permite. Web. Veja [Componentes](Components-pt-BR) | **0.2.0-preview.76** |
+| `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: a página que emoldura esta, ouvida e avisada só a partir das origens que o app permite, as únicas que podem emoldurar as páginas do app, com a Content-Security-Policy ligada ou não (`http` só no loopback fora de Development). Web. Veja [Componentes](Components-pt-BR) | **0.2.0-preview.76** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 

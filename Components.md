@@ -1702,14 +1702,24 @@ heard is decided before any callback runs:
   dropped. A post is addressed to that same origin, so the browser delivers it to no other document.
 - The framed page hears only the page that frames it, and only when that page's origin is one the
   app allows. It posts to the allowed origins by name, so a page of any other origin that frames it
-  receives nothing. Each allowed origin also joins the Content-Security-Policy's `frame-ancestors`,
-  while `AllowFramingBy` lets a page frame without being heard. A value that is not an origin stops
-  the app at start.
+  receives nothing. A value that is not an origin stops the app at start.
+- The allowed origins alone may frame the app's pages, besides the app's own, with the
+  Content-Security-Policy on or off. With it off, each page carries
+  `Content-Security-Policy: frame-ancestors 'self'` and the allowed origins, and nothing else. With
+  it on, its own `frame-ancestors` carries them, and `AllowFramingBy` lets a page frame without being
+  heard. A page that shows editing controls when framed cannot be framed by another site.
+- An `http` origin is refused at start outside Development, since anyone on the network between the
+  browser and it could pose as it, unless its host is the loopback (`localhost`, `127.0.0.1`, `[::1]`).
 
 A post is data, as a scroll request is: the frame sends each `Version` once, after the page has
 drawn, to the document in it at that moment. A document still loading misses it, so a framed page
-that needs to be told something asks first. A document handed over whole, and a frame without
-`SameOrigin`, has an opaque origin no message can be traced to, so neither talks.
+that needs to be told something asks first.
+
+A frame that talks needs `SameOrigin` and a document loaded by address. Without `SameOrigin` the
+browser gives the document an opaque origin, and a document handed over whole has none of its own,
+so no message could be traced to either. The page refuses such a frame, on the server and in the
+browser, with a message naming the fix. It never adds `SameOrigin` for you, since that would loosen
+the isolation you chose.
 
 Outside a frame `IFrameHost` is inert: `IsFramed` is false, a post goes nowhere and nothing arrives.
 On the server it is the same, so the page renders there as a page nobody frames, and reading

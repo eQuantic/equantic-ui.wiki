@@ -1813,15 +1813,27 @@ den die Nachricht behauptet. Wer gehört wird, entscheidet sich, bevor ein Callb
   sodass der Browser es keinem anderen Dokument zustellt.
 - Die eingebettete Seite hört nur die Seite, die sie einbettet, und nur, wenn deren Ursprung einer
   ist, den die App erlaubt. Sie sendet an die erlaubten Ursprünge mit Namen, sodass eine Seite eines
-  anderen Ursprungs, die sie einbettet, nichts erhält. Jeder erlaubte Ursprung kommt außerdem in die
-  `frame-ancestors` der Content-Security-Policy, während `AllowFramingBy` eine Seite einbetten lässt,
-  ohne gehört zu werden. Ein Wert, der kein Ursprung ist, hält die App beim Start an.
+  anderen Ursprungs, die sie einbettet, nichts erhält. Ein Wert, der kein Ursprung ist, hält die App
+  beim Start an.
+- Nur die erlaubten Ursprünge dürfen die Seiten der App einbetten, neben dem eigenen Ursprung der
+  App, ob die Content-Security-Policy an ist oder nicht. Ist sie aus, trägt jede Seite
+  `Content-Security-Policy: frame-ancestors 'self'` mit den erlaubten Ursprüngen, und nichts weiter.
+  Ist sie an, trägt ihre eigene `frame-ancestors` sie, und `AllowFramingBy` lässt eine Seite
+  einbetten, ohne gehört zu werden. Eine Seite, die eingebettet Bearbeitungselemente zeigt, kann von
+  keiner anderen Website eingebettet werden.
+- Ein `http`-Ursprung wird außerhalb von Development beim Start abgelehnt, da sich jeder im Netz
+  zwischen dem Browser und ihm als er ausgeben könnte, es sei denn, sein Host ist das Loopback
+  (`localhost`, `127.0.0.1`, `[::1]`).
 
 Ein Senden sind Daten, wie eine Scroll-Anfrage: Der Frame sendet jede `Version` einmal, nachdem die
 Seite gezeichnet hat, an das Dokument, das er in diesem Moment enthält. Ein Dokument, das noch lädt,
-verpasst es, also fragt eine eingebettete Seite, die etwas erfahren muss, zuerst. Ein als Ganzes
-übergebenes Dokument und ein Frame ohne `SameOrigin` haben einen opaken Ursprung, dem keine
-Nachricht zugeordnet werden kann, also spricht keines von beiden.
+verpasst es, also fragt eine eingebettete Seite, die etwas erfahren muss, zuerst.
+
+Ein Frame, der spricht, braucht `SameOrigin` und ein per Adresse geladenes Dokument. Ohne
+`SameOrigin` gibt der Browser dem Dokument einen opaken Ursprung, und ein als Ganzes übergebenes
+Dokument hat keinen eigenen, also könnte keinem von beiden eine Nachricht zugeordnet werden. Die
+Seite lehnt einen solchen Frame ab, auf dem Server und im Browser, mit einer Meldung, die die
+Korrektur nennt. Sie fügt `SameOrigin` nie selbst hinzu, da das die gewählte Isolation lockern würde.
 
 Außerhalb eines Frames ist `IFrameHost` untätig: `IsFramed` ist falsch, ein Senden geht nirgendwohin
 und nichts kommt an. Auf dem Server ist es genauso, also wird die Seite dort als eine Seite

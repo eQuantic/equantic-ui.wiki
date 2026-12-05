@@ -253,6 +253,25 @@ wird als der Text gelesen, der er ist. Der `avatar`
 eines Chips wird vor seinem Kind gezeichnet, und ein ausgewählter Filter-Chip zeichnet sein Häkchen an der Stelle
 des Avatars, sodass der Chip seine Breite behält, wenn er umschaltet.
 
+### Eine Zeile, ein Abschnitt oder eine Aktion zeigt den eigenen Inhalt der App
+
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+Ein `ListItem` nimmt seinen `title` und seinen `subtitle` als Knoten, ein `AccordionItem` seinen `Title`, und eine
+`SwipeableRow` den `actionTitle`, den ihre aufgedeckte Aktion zeigt. Ein String funktioniert wie zuvor, und ein Text,
+der kein eigenes Aussehen nennt, wird gezeichnet, wie der Titel der Zeile, ihre Bildunterschrift, die Überschrift des
+Abschnitts oder die Wörter der Aktion immer gezeichnet wurden.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+Eine Zeile, die man drückt, die Überschrift eines Abschnitts und eine aufgedeckte Aktion werden durch die Wörter ihres
+Inhalts benannt, im Web und auf Photon. Eine Zeile wird durch ihren Titel und ihren Untertitel zusammen gelesen, wie
+Flutters `ListTile` sie zusammenführt.
+
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

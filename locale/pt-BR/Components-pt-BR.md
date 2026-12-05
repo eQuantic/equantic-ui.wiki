@@ -244,6 +244,23 @@ grupo de rádio desabilitado, ou sem opções, não é grupo, e o seu título é
 e um chip de filtro selecionado desenha a sua marca no lugar do avatar, então o chip mantém a sua largura quando
 alterna.
 
+### Uma linha, uma seção ou uma ação mostra o conteúdo do próprio app
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+Um `ListItem` recebe o seu `title` e o seu `subtitle` como nós, um `AccordionItem` o seu `Title`, e um `SwipeableRow` o
+`actionTitle` que a sua ação revelada mostra. Uma string funciona como antes, e um texto que não nomeia visual próprio
+é desenhado como o título da linha, a sua legenda, o cabeçalho da seção ou as palavras da ação sempre foram.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+Uma linha que se toca, o cabeçalho de uma seção e uma ação revelada são nomeados pelas palavras do seu conteúdo, na web
+e no Photon. Uma linha é lida pelo seu título e pelo seu subtítulo juntos, como o `ListTile` do Flutter os junta.
+
 ### Superfícies modais tomam o teclado, e devolvem
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

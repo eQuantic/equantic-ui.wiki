@@ -27,6 +27,9 @@ se valeu a pena atualizar.
   uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
   seus cabeçalhos e as suas células com builders seus
   ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
+- **Uma linha, uma seção ou uma ação:** o título e o subtítulo de uma linha, o cabeçalho de uma seção de accordion e a
+  ação revelada de uma linha deslizável são nós, desenhados no visual do seu componente e nomeando-o nos dois alvos
+  ([Components](Components-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -145,6 +148,18 @@ new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
 `Accordion`, `Divider`, `List`, `ListDetail`, `ListItem`, `SwipeableRow`, `Card`, `Table` e `DataTable` ganham
 `style:`, e as tabelas os seus builders, cada um um parâmetro opcional depois dos que já tinham, assim como as
 factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila sem mudança.
+
+### Uma linha, uma seção e uma ação recebem o conteúdo do desenvolvedor
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // era actionLabel: "Archive"
+```
+
+O `title` e o `subtitle` de `ListItem`, o `Title` de `AccordionItem` e o `actionTitle` de `SwipeableRow` são nós. Uma
+chamada que passa as palavras por posição compila sem mudança, pois uma string se converte em nó. Uma que nomeia
+`actionLabel:` passa a nomear `actionTitle:`, e o código que lia `ListItem.Title`, `ListItem.Subtitle` ou
+`AccordionItem.Title` como string, ou `SwipeableRow.ActionLabel`, lê um nó (`ActionTitle`). Uma linha que se toca é
+nomeada pelo seu título e pelo seu subtítulo juntos, então o seu nome acessível ganha as palavras do subtítulo.
 
 ### O que responde diferente
 

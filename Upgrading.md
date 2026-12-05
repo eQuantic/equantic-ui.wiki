@@ -26,6 +26,9 @@ whether the upgrade was worth taking.
 - **Lists, cards and tables take a style of their own:** one row taller, one card with a thicker border, one
   table with roomier rows, and a list's style reaches the rows inside it. A table draws its headings and its cells
   with builders of yours ([Components](Components#a-style-of-your-own-for-lists-cards-and-tables)).
+- **A list row, a section or an action:** a row's title and subtitle, an accordion section's header and a swipeable
+  row's revealed action are nodes, drawn in their component's look and naming it on both targets
+  ([Components](Components#a-list-row-a-section-or-an-action-shows-the-apps-own-content)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -144,6 +147,18 @@ new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
 `Accordion`, `Divider`, `List`, `ListDetail`, `ListItem`, `SwipeableRow`, `Card`, `Table` and `DataTable` gain
 `style:`, and the tables their builders, each an optional parameter after the ones they had, as are the factories'
 of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
+
+### A list row, a section and an action take the developer's own content
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // was actionLabel: "Archive"
+```
+
+`ListItem`'s `title` and `subtitle`, `AccordionItem`'s `Title` and `SwipeableRow`'s `actionTitle` are nodes. A call
+that passes the words by position compiles unchanged, since a string converts to a node. One that names `actionLabel:`
+names `actionTitle:`, and code that read `ListItem.Title`, `ListItem.Subtitle` or `AccordionItem.Title` as a string,
+or `SwipeableRow.ActionLabel`, reads a node (`ActionTitle`). A pressable row is named by its title and its subtitle
+together, so its accessible name gains the subtitle's words.
 
 ### What answers differently
 

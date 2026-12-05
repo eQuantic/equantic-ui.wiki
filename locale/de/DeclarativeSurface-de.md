@@ -63,7 +63,7 @@ Factory-Form zu verlassen:
 
 ```csharp
 Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
-Link("/scan", Icon(Icons.Home), label: "Home", current: true)
+Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
@@ -103,7 +103,7 @@ Knopfes imperativ.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
-Checkbox(includeSystem, onChanged: Flip, label: "Include system files", disabled: scanning)
+Checkbox(includeSystem, onChanged: Flip, title: "Include system files", disabled: scanning)
 SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: false)
 ```
 

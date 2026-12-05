@@ -21,6 +21,8 @@ whether the upgrade was worth taking.
 - **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
 - **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
 - **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+- **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
+  own, drawn in the control's look and naming it on both targets ([Components](Components)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -115,6 +117,22 @@ factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBu
 `enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
 and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
 and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
+### Buttons, chips, checkboxes and radio groups take the developer's own content
+
+```csharp
+Button(child: "Pay")                                  // was Button(label: "Pay")
+Chip(child: "Income")                                 // was Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // was Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // was RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` and `Chip` take `child:` and `Checkbox` and `RadioGroup` take `title:`, each a node, where they
+took `label:`, and the members are `Child` and `Title`. A call that passes the words by position compiles unchanged,
+since a string converts to a node. One that names `label:` meets CS1739 and names `child:` or `title:` instead, and
+code that read `.Label` from one of them reads `.Child` or `.Title`. A radio group is named by its title through the
+part beside it, so its element carries `aria-labelledby` where it carried `aria-label`, and so does a titled
+checkbox, named by its title, which is the part inside it.
 
 ### What answers differently
 

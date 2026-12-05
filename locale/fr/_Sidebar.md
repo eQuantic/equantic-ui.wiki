@@ -17,8 +17,11 @@
 
 **🔌 Pages et serveur**
 
+- [Où tourne votre code](WhereCodeRuns-fr)
+- [Routes et navigation](Routing-fr)
 - [Intégration serveur](ServerIntegration-fr)
 - [Sécurité](Security-fr)
+- [Connexion](SignIn-fr)
 - [Localisation](Localization-fr)
 - [Événements serveur](ServerEvents-fr)
 - [Uploads](Uploads-fr)
@@ -26,10 +29,11 @@
 - [Assets](Assets-fr)
 - [Analytics et GTM](Analytics-fr)
 
-**🧪 Tests et débogage**
+**🧪 Tests, débogage et déploiement**
 
 - [Tests de composants](Testing-fr)
 - [Débogage](Debug-fr)
+- [Déploiement](Deploy-fr)
 
 **🏗️ Fonctionnement**
 

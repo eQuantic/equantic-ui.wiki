@@ -244,6 +244,29 @@ El `Label` del elemento sigue siendo su nombre accesible, así que un lector anu
 pantalla lo muestra con su atajo, y el menú conserva sus filas, el resaltado del teclado y sus pulsaciones. Un
 texto al que el builder no da color toma el del elemento, el destructivo para un elemento destructivo.
 
+### Un botón, un chip o una casilla muestra el contenido de la propia app
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+
+`Button`, `FormSubmit` y `Chip` reciben un `child`, y `Checkbox` y `RadioGroup` un `title`, cada uno un nodo: una
+cadena como antes, o una fila con un icono, una insignia o un componente de la propia app. Un texto que no indica su
+propio aspecto se dibuja como siempre se dibujó la etiqueta del control, y un `Icon` al tamaño de los iconos del
+propio control.
+
+```csharp
+Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
+Chip("Ana", onPressed: Toggle, avatar: Icon(Icons.Person))
+RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(Icons.Info), Text("Plan")]))
+```
+
+Un control se nombra por las palabras de su contenido, en la web y en Photon, así que un hijo que es un componente de
+la propia app sigue nombrando el botón. Un grupo de radio se nombra por su título, que es la parte que tiene al lado
+(vea "Una parte nombra o describe lo que tiene al lado" más abajo). Una casilla se nombra por su título, que es la
+parte dentro de ella, así que un encabezado junto a una lista de casillas nombra el grupo que las rodea. Un grupo de
+radio deshabilitado, o sin opciones, no es un grupo, y su título se lee como el texto que es. El `avatar` de un chip se dibuja antes de su hijo,
+y un chip de filtro seleccionado dibuja su marca en el lugar del avatar, así que el chip conserva su ancho cuando
+alterna.
+
 ### Las superficies modales son dueñas del teclado, y lo devuelven
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -1625,7 +1648,7 @@ previsualizado sigue quedándose con el viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 Un botón pulsado no se le puede entregar a un constructor: pulsado es algo que el host observa, no

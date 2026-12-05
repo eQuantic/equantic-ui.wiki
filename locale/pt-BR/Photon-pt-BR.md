@@ -296,7 +296,7 @@ e um canal que o autor deixou de fora de `Channels` salta, pela mesma chamada.
 ```csharp
 new Box(new BoxStyle
 {
-    Background = hovered ? theme.SurfaceHover : theme.Surface,
+    Background = hovered ? theme.SurfaceSubtle : theme.Surface,
     Elevation = hovered ? 3 : 1,
     Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
 })

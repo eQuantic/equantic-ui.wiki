@@ -238,6 +238,28 @@ O `Label` do item continua sendo o seu nome acessível, então um leitor anuncia
 mostra com o seu atalho, e o menu mantém as suas linhas, o destaque do teclado e os seus toques. Um texto a que
 o builder não dá cor recebe a do item, a destrutiva para um item destrutivo.
 
+### Um botão, um chip ou uma marcação mostra o conteúdo do próprio app
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+
+`Button`, `FormSubmit` e `Chip` recebem um `child`, e `Checkbox` e `RadioGroup` um `title`, cada um um nó: uma string
+como antes, ou uma linha com um ícone, um selo ou um componente do próprio app. Um texto que não diz o seu próprio
+visual é desenhado como o rótulo do controle sempre foi, e um `Icon` no tamanho dos ícones do próprio controle.
+
+```csharp
+Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
+Chip("Ana", onPressed: Toggle, avatar: Icon(Icons.Person))
+RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(Icons.Info), Text("Plan")]))
+```
+
+Um controle é nomeado pelas palavras do seu conteúdo, na web e no Photon, então um filho que é um componente do
+próprio app continua nomeando o botão. Um grupo de rádio é nomeado pelo seu título, que é a parte ao seu lado (veja
+"Uma parte nomeia ou descreve o que está ao seu lado" abaixo). Uma caixa de seleção é nomeada pelo seu título, que
+é a parte dentro dela, então um cabeçalho ao lado de uma lista de caixas de seleção nomeia o grupo em volta delas. Um
+grupo de rádio desabilitado, ou sem opções, não é grupo, e o seu título é lido como o texto que é. O `avatar` de um chip é desenhado antes do seu filho,
+e um chip de filtro selecionado desenha a sua marca no lugar do avatar, então o chip mantém a sua largura quando
+alterna.
+
 ### Superfícies modais tomam o teclado, e devolvem
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -1584,7 +1606,7 @@ viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 Um botão pressionado não pode ser entregue a um construtor: pressionado é algo que o host observa, não

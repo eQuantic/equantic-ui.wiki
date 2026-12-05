@@ -48,10 +48,14 @@ Lesen Sie diese Seiten beim ersten Mal der Reihe nach. Jede baut auf der vorheri
 4. [Design System](DesignSystem-de) und [Styling](Styling-de): der Anwendung ein Theme geben und eine
    Box stylen.
 5. [Formulare](Forms-de): Felder, Validierung und Absenden.
-6. [Server-Integration](ServerIntegration-de): Routen, Daten vom Server mit Server Actions, und
+6. [Wo Ihr Code läuft](WhereCodeRuns-de): was im Browser läuft, und was auf dem Server.
+7. [Routen und Navigation](Routing-de): Seiten, Links, und der Weg von einer zur anderen.
+8. [Server-Integration](ServerIntegration-de): Daten vom Server mit Server Actions, und
    Konfiguration.
-7. [Sicherheit](Security-de): wer eine Seite öffnen und eine Action aufrufen darf.
-8. [Komponententests](Testing-de): eine Komponente ohne Browser testen.
+9. [Sicherheit](Security-de) und [Anmeldung](SignIn-de): wer eine Seite öffnen und eine Action
+   aufrufen darf, und die Seite, auf der man sich anmeldet.
+10. [Komponententests](Testing-de): eine Komponente ohne Browser testen.
+11. [Deployment](Deploy-de): die Anwendung veröffentlichen und auf einem Server betreiben.
 
 Die Seitenleiste hält diese Reihenfolge ein, danach kommen die Abschnitte, die Sie öffnen, wenn Sie
 sie brauchen: **So funktioniert es** (die Architektur, und was einmal schreiben bedeutet),
@@ -68,6 +72,9 @@ Datei, ein Geheimnis), gehört in eine mit `[ServerAction]` markierte Methode, d
 `await` aufruft, als wäre sie lokal. [Erste Schritte](GettingStarted-de#wo-ihr-code-läuft) zeigt
 eine, und [Unterstützte C#-Features](SupportedFeatures-de) und [Diagnose](Diagnostics-de) sagen, was
 der Browser ausführen kann und was den Build scheitern lässt.
+
+[Wo Ihr Code läuft](WhereCodeRuns-de) erzählt das Ganze, mit einem Glossar der Begriffe, die die
+Dokumentation dafür verwendet.
 
 ## Versionsmarken
 

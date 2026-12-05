@@ -274,6 +274,14 @@ Uma página que hidrata como o servidor a desenhou devolve o seu `HydrationRepor
 - **Um frame fica vazio.** Um `WebFrame` que a página desenha tem uma janela no seu endereço, como tem num
   navegador, com um documento vazio: nada é buscado do endereço, e o que a página envia a ele chega a um documento
   que não ouve nada. O próprio frame é comparado como qualquer outro elemento, com o seu endereço e o seu tamanho.
+- **O navegador pode guardar cookies.** `HydrationOptions.Cookies` nomeia os cookies que o navegador guarda para a
+  origem da página antes de pedi-la: eles vão no seu pedido e em todo pedido que a página faz depois de desenhada,
+  as suas server actions incluídas. Um redirecionamento no caminho é seguido como um navegador o segue, e um cookie
+  que ele define chega à página a que leva, com o seu `HttpOnly`, então nenhum script da página o lê: uma página
+  desenhada para um editor atrás de um link de prévia é testada por esse link. Um cookie Secure chega à página no
+  endereço da própria máquina, onde o teste a serve e um navegador também o envia. Um nome que não é nome de cookie, ou
+  um valor com espaço, vírgula, ponto e vírgula, barra invertida ou caractere de controle, puro ou entre aspas, é
+  recusado antes de qualquer coisa ser servida.
 
 Os casos estão em `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sobre as páginas de `tests/HydrationSite`.
 

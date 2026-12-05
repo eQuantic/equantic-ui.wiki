@@ -284,6 +284,14 @@ build finds the bun from the app the test project references.
 - **A frame stays empty.** A `WebFrame` the page draws has a window at its address, as it has in a browser, with
   an empty document: nothing is fetched from the address, and what the page posts to it reaches a document that
   hears nothing. The frame itself is compared as any other element is, its address and its size included.
+- **The browser can hold cookies.** `HydrationOptions.Cookies` names the cookies the browser holds for the page's
+  origin before it asks for the page: they go with its request and with every request the page makes once it is
+  drawn, its server actions included. A redirect on the way is followed as a browser follows it, and a cookie it
+  sets reaches the page it leads to, `HttpOnly` kept, so no script of the page reads it: a page drawn for an
+  editor behind a preview link is tested through that link. A Secure cookie reaches the page on the machine's own
+  address, where the test serves it and a browser sends one too. A name that is not a cookie name, or a value with a
+  space, a comma, a semicolon, a backslash or a control character, bare or between quotes, is refused before anything
+  is served.
 
 The cases are `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, over the pages of `tests/HydrationSite`.
 

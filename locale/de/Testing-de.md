@@ -280,6 +280,15 @@ Eine Seite, die so hydriert, wie der Server sie gezeichnet hat, gibt ihren `Hydr
   einem Browser, mit einem leeren Dokument: Von der Adresse wird nichts abgerufen, und was die Seite ihm schickt,
   erreicht ein Dokument, das nichts hört. Der Frame selbst wird wie jedes andere Element verglichen, seine Adresse
   und seine Größe eingeschlossen.
+- **Der Browser kann Cookies halten.** `HydrationOptions.Cookies` nennt die Cookies, die der Browser für den Ursprung
+  der Seite hält, bevor er sie anfordert: Sie gehen mit ihrer Anfrage und mit jeder Anfrage, die die Seite stellt,
+  sobald sie gezeichnet ist, ihre Server Actions eingeschlossen. Eine Weiterleitung unterwegs wird verfolgt, wie ein
+  Browser sie verfolgt, und ein Cookie, den sie setzt, erreicht die Seite, zu der sie führt, mit seinem `HttpOnly`,
+  sodass kein Skript der Seite ihn liest: Eine Seite, die für einen Editor hinter einem Vorschaulink gezeichnet wird,
+  wird über diesen Link getestet. Ein Secure-Cookie erreicht die Seite unter der Adresse der Maschine selbst, wo der
+  Test sie ausliefert und ein Browser ihn ebenfalls sendet. Ein Name, der kein Cookie-Name ist, oder ein Wert mit einem
+  Leerzeichen, einem Komma, einem Semikolon, einem Backslash oder einem Steuerzeichen, ob für sich oder in
+  Anführungszeichen, wird abgelehnt, bevor etwas ausgeliefert wird.
 
 Die Fälle stehen in `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, über den Seiten von `tests/HydrationSite`.
 

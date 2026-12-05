@@ -1691,7 +1691,7 @@ dialogue en aperçu prend toujours le viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 Un bouton pressé ne peut pas être remis à un constructeur : pressé est quelque chose que l'hôte

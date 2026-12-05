@@ -1670,7 +1670,7 @@ previsualizado sigue quedándose con el viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 Un botón pulsado no se le puede entregar a un constructor: pulsado es algo que el host observa, no

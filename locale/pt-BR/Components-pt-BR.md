@@ -244,6 +244,23 @@ grupo de rádio desabilitado, ou sem opções, não é grupo, e o seu título é
 e um chip de filtro selecionado desenha a sua marca no lugar do avatar, então o chip mantém a sua largura quando
 alterna.
 
+### Uma linha, uma seção ou uma ação mostra o conteúdo do próprio app
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+Um `ListItem` recebe o seu `title` e o seu `subtitle` como nós, um `AccordionItem` o seu `Title`, e um `SwipeableRow` o
+`actionTitle` que a sua ação revelada mostra. Uma string funciona como antes, e um texto que não nomeia visual próprio
+é desenhado como o título da linha, a sua legenda, o cabeçalho da seção ou as palavras da ação sempre foram.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+Uma linha que se toca, o cabeçalho de uma seção e uma ação revelada são nomeados pelas palavras do seu conteúdo, na web
+e no Photon. Uma linha é lida pelo seu título e pelo seu subtítulo juntos, como o `ListTile` do Flutter os junta.
+
 ### Superfícies modais tomam o teclado, e devolvem
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -784,6 +801,43 @@ Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(se
 NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
     destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Conta") : Text(path[i].Label))
+```
+
+## Um estilo próprio para listas, cards e tabelas
+
+*As listas, o card e as tabelas recebem o registro de tema da sua família como `style`, e uma tabela recebe
+builders para os seus cabeçalhos e as suas células.*
+
+| Registro da família | Componentes |
+|---|---|
+| `ListTheme` | `ListItem`, `List`, `ListDetail`, `Divider`, `Accordion`, `SwipeableRow` |
+| `CardTheme` | `Card` |
+| `TableTheme` | `Table`, `DataTable` |
+
+Cada um recebe um parâmetro de construtor `style:`, posto sobre o slot do tema com o `Merge` do registro: um membro
+que a instância define vence, e um que ela deixa nulo continua o do tema. As factories `UI` de `Card`, `Divider`,
+`ListItem` e `ListDetail` o espelham, e os outros são escritos com `new`.
+
+- **O estilo de uma lista chega às suas linhas.** Uma `List` guarda linhas que você construiu, e um `ListDetail`
+  painéis que você construiu, então cada um põe o seu estilo sobre o slot de lista do tema para tudo o que está
+  dentro dele, por um `Theme` para a subárvore: uma linha que não nomeia estilo recebe o da lista, e o `style`
+  próprio de uma linha continua vencendo. Um `Accordion` passa o seu estilo aos divisores entre as suas seções.
+- **Cabeçalhos e células seus.** `Table` recebe `headerBuilder`, um `Func<int, VisualNode>` sobre o índice de uma
+  coluna, e `cellBuilder`, um `Func<int, int, VisualNode>` sobre o de uma linha e o de uma coluna, e `DataTable`
+  recebe `headerBuilder`. A tabela mantém a grade, o espaçamento e o hover, e numa tabela de dados o toque que ordena
+  com o seu chevron, o mover da coluna e a sua alça de redimensionar. O nome de uma coluna continua o nome pelo qual
+  o seu toque de ordenar é lido ("Sort by Amount"), e um conteúdo que não nomeia cor recebe a do cabeçalho, a de
+  ordenado para a coluna ordenada. As maiúsculas em que uma tabela de dados escreve os seus cabeçalhos são as do
+  nome da coluna: o conteúdo de um builder é desenhado como você o escreveu.
+- **`TableView`** constrói só as células à vista, cada uma do seu builder de células, e não tem visual próprio para
+  estilizar.
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new List(rows, style: new ListTheme { DividerColor = brand })
+Card(body, CardKind.Outlined, style: new CardTheme { BorderWidth = 2 })
+new Table(columns, cells, cellBuilder: (r, c) => c == 1 ? Icon(Icons.Check) : Text(cells[r][c]))
+new DataTable(columns, rows, headerBuilder: i => Row(gap: 4, children: [Icon(Icons.Info), Text(columns[i].Header)]))
 ```
 
 ## ListView: a lista com reciclagem
@@ -1740,6 +1794,109 @@ Na web, o servidor e o navegador escrevem o frame do mesmo jeito, o isolamento n
 iframe e o que a página entrega no `allow` dele, então uma carteira não aparece só depois que a
 página termina de carregar. O Photon ainda não tem uma superfície para documentos web, e quando
 tiver vai ler as mesmas flags.
+
+### Conversando com a página emoldurada
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="interface IFrameHost" src="src/eQuantic.UI.Primitives" -->
+
+Um frame e o documento dentro dele podem conversar, e os dois lados são C#: um editor que emoldura o
+site que edita ouve qual texto foi tocado lá, e pede ao frame que leia os textos de novo depois de
+salvar.
+
+A página que emoldura ouve com `onMessage` e envia com `post`:
+
+```csharp
+public sealed class SiteEditor : StatefulComponent
+{
+    private FramePost? _refresh;
+    private string _editing = "";
+
+    private void Selected(FrameMessage message)
+    {
+        if (message.Kind == "select") SetState(() => _editing = message.Data);   // "text:Home_Title"
+    }
+
+    private void Saved() => SetState(() =>
+        _refresh = new FramePost((_refresh?.Version ?? 0) + 1, "refresh", _editing));
+
+    public override VisualNode Build(ComponentContext context) =>
+        WebFrame(WebContent.Url("https://site.example.com/?preview=ticket"), "The site",
+            sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin,
+            onMessage: Selected, post: _refresh);
+}
+```
+
+A página emoldurada recebe `IFrameHost`, e pergunta se está num frame em `OnMount`:
+
+```csharp
+public sealed class EditableHome(IFrameHost host) : StatefulComponent
+{
+    private IDisposable? _messages;
+    private bool _editing;
+    private int _reads;
+
+    protected override void OnMount()
+    {
+        _messages = host.Subscribe(message =>
+        {
+            if (message.Kind == "refresh") SetState(() => _reads++);
+        });
+        SetState(() => _editing = host.IsFramed);
+    }
+
+    protected override void OnUnmount() => _messages?.Dispose();
+
+    private void Tapped(string key) => host.Post("select", $"text:{key}");
+}
+```
+
+O app diz quais páginas podem emoldurar as suas e conversar com elas, no `Program.cs` ou na
+configuração:
+
+```csharp
+ui.AllowFrameHostOrigins("https://backoffice.example.com")
+```
+
+```json
+{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+```
+
+Uma mensagem são duas strings, um `Kind` que o app nomeia e um `Data` que ele escreve e lê, e
+`FrameMessage.Origin` é a origem que o navegador carimbou nela, nunca uma que a mensagem alega. Quem
+é ouvido se decide antes de qualquer callback rodar:
+
+- O frame ouve só o documento que carregou, da origem do seu endereço. Uma mensagem da própria janela
+  da página, de outro frame, ou do frame depois de navegar para outro site é descartada. Um envio vai
+  endereçado a essa mesma origem, então o navegador não o entrega a nenhum outro documento.
+- A página emoldurada ouve só a página que a emoldura, e só quando a origem dela é uma que o app
+  permite. Ela envia para as origens permitidas pelo nome, então uma página de qualquer outra origem
+  que a emoldure não recebe nada. Um valor que não é uma origem impede o app de iniciar.
+- Só as origens permitidas podem emoldurar as páginas do app, além da origem do próprio app, com a
+  Content-Security-Policy ligada ou desligada. Com ela desligada, cada página leva
+  `Content-Security-Policy: frame-ancestors 'self'` e as origens permitidas, e nada mais. Com ela
+  ligada, o seu próprio `frame-ancestors` as leva, e `AllowFramingBy` deixa uma página emoldurar sem
+  ser ouvida. Uma página que mostra controles de edição quando emoldurada não pode ser emoldurada por
+  outro site.
+- Uma origem `http` é recusada ao iniciar fora de Development, já que qualquer um na rede entre o
+  navegador e ela poderia se passar por ela, a menos que o seu host seja o loopback (`localhost`,
+  `127.0.0.1`, `[::1]`).
+
+Um envio é dado, como um pedido de rolagem: o frame manda cada `Version` uma vez, depois que a página
+desenhou, para o documento que está nele naquele momento. Um documento ainda carregando perde o
+envio, então uma página emoldurada que precisa ser avisada de algo pergunta primeiro.
+
+Um frame que conversa precisa de `SameOrigin` e de um documento carregado por endereço. Sem
+`SameOrigin` o navegador dá ao documento uma origem opaca, e um documento entregue inteiro não tem
+origem própria, então nenhuma mensagem poderia ser atribuída a nenhum dos dois. A página recusa um
+frame assim, no servidor e no navegador, com uma mensagem que diz como corrigir. Ela nunca acrescenta
+`SameOrigin` por você, já que isso afrouxaria o isolamento que você escolheu.
+
+Fora de um frame, `IFrameHost` é inerte: `IsFramed` é falso, um envio não vai a lugar nenhum e nada
+chega. No servidor é igual, então a página é renderizada lá como uma página que ninguém emoldura, e
+ler `IsFramed` em `OnMount` mantém o primeiro quadro do navegador igual ao do servidor. O Photon ainda
+não tem uma superfície para documentos web e não registra `IFrameHost`, então uma página compartilhada
+com o Photon recebe `IFrameHost?`. Uma web view nativa vai responder aos mesmos membros pelos seus
+handlers de mensagens de script.
 
 ## Veja também
 

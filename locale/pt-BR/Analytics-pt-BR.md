@@ -107,7 +107,7 @@ JavaScript:
   banner nenhum, e o SSR sabe a resposta que o navegador guarda.
 - **`CookieConsent(policyHref)`**: o cartão que pergunta. Desenhado só enquanto a resposta é
   desconhecida, some no momento em que ela é dada; dois botões (aceitar / recusar) e o link da
-  política de privacidade, tudo localizado (EN, pt-BR, es) e cada peça substituível. É um cartão,
+  política de privacidade, tudo localizado (EN, pt-BR, es) e cada peça substituível por um nó do próprio app. É um cartão,
   não uma camada: coloque onde o shell quiser (um `Pinned` no fim da página é o lugar usual).
 - **`UseGtm(id)`**: o instalador condiciona o contêiner à resposta. O
   head declara os padrões do Google Consent Mode como `denied`, e o script do contêiner só é
@@ -133,6 +133,19 @@ escrever; uma página servida em HTTP, como no desenvolvimento, a guarda em `eq-
 depois de um aceite devolve todos os sinais do Consent Mode a `denied` na página. Um aceite liga só o
 `analytics_storage`; um app cujo card pede publicidade também nomeia esses sinais:
 `gtm.WithConsentGrants(GtmConsentSignals.All)`.
+
+### Os textos do cartão são nós
+
+*Desde **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+
+Os cinco textos do cartão (`title`, `content`, `accept`, `reject` e `policy`) são parâmetros do construtor, cada um um
+nó. Deixado nulo, cada um continua sendo o padrão localizado do SDK, então o cartão sem argumentos diz o que sempre
+disse. Um nó do próprio app pode levar um link no texto do cartão.
+
+```csharp
+Pinned(CookieConsent("/privacy", content: Row(children: ["We use cookies. ", Link("/terms", "Terms")])))
+Pinned(CookieConsent("/privacy", accept: "Allow all", reject: "Only essential"))
+```
 
 ## O que está ausente de propósito
 

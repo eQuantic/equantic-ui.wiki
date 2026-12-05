@@ -106,7 +106,7 @@ of JavaScript:
   no banner in it, and the SSR pass knows the answer the browser holds.
 - **`CookieConsent(policyHref)`**: the card that asks. Drawn only while the answer is unknown,
   gone the moment it is given; two buttons (accept / decline) and the privacy-policy link, all
-  localized (EN, pt-BR, es) and each overridable. It is a card, not a layer: put it where the shell
+  localized (EN, pt-BR, es) and each overridable with a node of your own. It is a card, not a layer: put it where the shell
   wants it (a `Pinned` at the bottom of the page is the usual home).
 - **`UseGtm(id)`**: the installer gates the container on the answer.
   The head declares Google Consent Mode defaults of `denied`, and the container script is fetched
@@ -132,6 +132,19 @@ a page served over HTTP, as in development, keeps it in `eq-consent`. A decline 
 every Consent Mode signal back to `denied` on the page. An accept turns on `analytics_storage` alone; an
 app whose card asks for advertising too names those signals:
 `gtm.WithConsentGrants(GtmConsentSignals.All)`.
+
+### The card's texts are nodes
+
+*Since **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+
+The card's five texts (`title`, `content`, `accept`, `reject` and `policy`) are constructor parameters, each a node.
+Left null, each is still the SDK's localized default, so the card with no arguments says what it always said. A node of
+the app's own can carry a link in the card's text.
+
+```csharp
+Pinned(CookieConsent("/privacy", content: Row(children: ["We use cookies. ", Link("/terms", "Terms")])))
+Pinned(CookieConsent("/privacy", accept: "Allow all", reject: "Only essential"))
+```
 
 ## What is deliberately absent
 

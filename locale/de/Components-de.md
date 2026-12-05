@@ -289,6 +289,45 @@ Eine Zeile, die man drückt, die Überschrift eines Abschnitts und eine aufgedec
 Inhalts benannt, im Web und auf Photon. Eine Zeile wird durch ihren Titel und ihren Untertitel zusammen gelesen, wie
 Flutters `ListTile` sie zusammenführt.
 
+### Ein Dialog, eine Meldung, ein Tooltip oder ein Avatar zeigt den eigenen Inhalt der App
+
+*Seit **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+
+Was diese Komponenten zeigen, ist ein Knoten, eine Zeile mit einem Icon, ein fetter Betrag oder eine Komponente der App
+selbst, und ein String funktioniert wie zuvor. Ein `Dialog` nimmt `title`, `content` und `actions`, eine `DialogAction`
+ihr `Child`, ein `Toast` seinen `content` und seine `action`, ein `Banner` seinen `title` und `content`, ein `Tooltip`
+seine `message`, ein `EmptyState` sein `icon`, `title` und `body`, und ein `Avatar` sein `child`. Jeder Text, der kein
+eigenes Aussehen nennt, wird in dem Aussehen gezeichnet, das die Komponente ihm immer gab, und ein Knoten, der sein
+eigenes Aussehen nennt, behält es.
+
+```csharp
+Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
+    Row(children: ["Its ", Text("automatic payments", TypeRole.Label), " will stop."]),
+    [new DialogAction("Keep", Close, Variant.Ghost), new DialogAction("Delete", Delete, Variant.Destructive)])
+Toast(Row(children: ["Sent ", Text("€120.00", TypeRole.Label)]), action: "Undo", onAction: Undo)
+Banner(Variant.Warning, "Offline", content: Row(children: ["Changes sync when ", Link("/status", "you reconnect")]))
+EmptyState(Image("/empty-inbox.svg", 48, 48), "Inbox zero", "Nothing waits for you.")
+Tooltip(IconButton(Icon(Icons.Search), "Search"), Row(gap: Space.S1, children: ["Search", Text("⌘K", TypeRole.Label)]))
+Avatar("JD", name: "Jane Doe")
+```
+
+Ein Dialog wird durch seinen Titel benannt, was der Titel auch ist: Der Titel ist eine `LabelPart`, die nur den Dialog
+benennt (`NamesContainer`, Flutters `Semantics(namesRoute: true)`), also benennt ein Titel, der eine Komponente der App
+selbst ist, ihn trotzdem, und ein Feld im Inhalt, mit Beschriftung oder ohne, nimmt nie den Titel. Ein mit `InFlow`
+gezeichneter Dialog hat keine Ebene zu benennen, und sein Titel ist Text, wo er steht. Die Aktion eines Dialogs, die
+`action` eines Toasts und die `message` eines Tooltips können eine Komponente der App selbst sein: Eine Aktion wird auf
+beiden Zielen durch die Wörter in ihr benannt, und ein Tooltip wird nach dem eigenen Namen seines Ankers gelesen. Das
+Web beschreibt den Anker durch die Wörter des gezeichneten Panels, also beschreiben zwei Tooltips, deren Nachrichten
+Komponenten sind, jeweils ihren eigenen Anker.
+
+Das `icon` eines leeren Zustands ist ein beliebiger Knoten, ein `Icon` eines Pakets oder ein `Image` der App selbst. Es
+wird im Kreis zentriert, und ein `Icon`, das weder Größe noch Farbe nennt, wird mit denen des Kreises gezeichnet,
+während eines, das eigene nennt, sie behält. Das `child` eines Avatars wird ganz in einer Zeile in der Farbe des Tons
+gezeichnet, und keines zeichnet das Personenglyph, also übergeben Sie die Initialen, die gezeichnet werden sollen. Der
+Ton stammt aus `name:`, dann aus den Wörtern eines String-`child`: Ein `child`, das ein anderer Knoten ist, nimmt den
+ersten Ton der Palette, außer der Avatar bekommt einen `name`, den eine App übergibt, um verschiedene Töne zu behalten.
+`name` ist auch der zugängliche Name eines Fotos, das mit `ImageSource` gesetzt wird.
+
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

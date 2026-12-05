@@ -281,6 +281,9 @@ build finds the bun from the app the test project references.
 - **The window is 1280 pixels wide** unless `HydrationOptions.Width` says otherwise, which decides the arm of
   every adaptive node, and the page has thirty seconds to load (`HydrationOptions.Timeout`).
 - **Classes in another order, and the runtime's own `data-eq-*` markers, are no difference.**
+- **A frame stays empty.** A `WebFrame` the page draws has a window at its address, as it has in a browser, with
+  an empty document: nothing is fetched from the address, and what the page posts to it reaches a document that
+  hears nothing. The frame itself is compared as any other element is, its address and its size included.
 
 The cases are `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, over the pages of `tests/HydrationSite`.
 

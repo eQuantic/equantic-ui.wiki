@@ -272,6 +272,9 @@ Una página que se hidrata como la dibujó el servidor devuelve su `HydrationRep
 - **La factory la sirve Kestrel**, porque los scripts de una página se piden por un socket. Entréguela a `HydrationAssert` antes de que algo la inicie en memoria (un cliente que ella creó), o llame antes a `UseKestrel()` sobre ella, como puede hacerlo la factory de arriba en su constructor.
 - **La ventana mide 1280 píxeles de ancho** salvo que `HydrationOptions.Width` diga otra cosa, lo que decide el brazo de cada nodo adaptativo, y la página tiene treinta segundos para cargar (`HydrationOptions.Timeout`).
 - **Las clases en otro orden, y los marcadores `data-eq-*` del propio runtime, no son diferencia.**
+- **Un frame queda vacío.** Un `WebFrame` que la página dibuja tiene una ventana en su dirección, como la tiene en
+  un navegador, con un documento vacío: no se pide nada a la dirección, y lo que la página le envía llega a un
+  documento que no oye nada. El propio frame se compara como cualquier otro elemento, con su dirección y su tamaño.
 
 Los casos están en `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sobre las páginas de `tests/HydrationSite`.
 

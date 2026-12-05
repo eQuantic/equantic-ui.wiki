@@ -1625,7 +1625,7 @@ viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 Um botão pressionado não pode ser entregue a um construtor: pressionado é algo que o host observa, não

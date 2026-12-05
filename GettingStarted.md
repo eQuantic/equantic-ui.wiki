@@ -133,6 +133,9 @@ visitor's page. [Server Integration](ServerIntegration) covers actions in depth,
 [Security](Security) who may call them, and [Supported C# Features](SupportedFeatures) and
 [Diagnostics](Diagnostics) what the browser runs and what each build error means.
 
+[Where Your Code Runs](WhereCodeRuns) tells the whole of it, with a glossary of the words the
+documentation uses for it.
+
 ## What the template gives you
 
 ```
@@ -213,4 +216,6 @@ Read on in this order. Each page builds on the one before:
 2. [Components](Components): the component library, from buttons to lists and dialogs.
 3. [Design System](DesignSystem) and [Styling](Styling): theme the app and style a box.
 4. [Forms](Forms): fields, validation and submitting.
-5. [Server Integration](ServerIntegration): routes, data from the server, configuration.
+5. [Where Your Code Runs](WhereCodeRuns): what runs in the browser, what on the server, and the
+   words for both.
+6. [Server Integration](ServerIntegration): routes, data from the server, configuration.

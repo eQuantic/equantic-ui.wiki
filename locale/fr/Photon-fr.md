@@ -308,7 +308,7 @@ hors de `Channels` saute, par le même appel.
 ```csharp
 new Box(new BoxStyle
 {
-    Background = hovered ? theme.SurfaceHover : theme.Surface,
+    Background = hovered ? theme.SurfaceSubtle : theme.Surface,
     Elevation = hovered ? 3 : 1,
     Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
 })

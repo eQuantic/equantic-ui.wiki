@@ -17,8 +17,11 @@
 
 **🔌 Seiten und Server**
 
+- [Wo Ihr Code läuft](WhereCodeRuns-de)
+- [Routen und Navigation](Routing-de)
 - [Server-Integration](ServerIntegration-de)
 - [Sicherheit](Security-de)
+- [Anmeldung](SignIn-de)
 - [Lokalisierung](Localization-de)
 - [Server-Events](ServerEvents-de)
 - [Uploads](Uploads-de)
@@ -26,10 +29,11 @@
 - [Assets](Assets-de)
 - [Analytics und GTM](Analytics-de)
 
-**🧪 Testen und Debuggen**
+**🧪 Testen, Debuggen und Deployment**
 
 - [Komponententests](Testing-de)
 - [Debugging](Debug-de)
+- [Deployment](Deploy-de)
 
 **🏗️ So funktioniert es**
 

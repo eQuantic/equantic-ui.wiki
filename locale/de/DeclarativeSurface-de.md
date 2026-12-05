@@ -63,7 +63,7 @@ Factory-Form zu verlassen:
 
 ```csharp
 Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
-Link("/scan", Icon(Icons.Home), label: "Home", current: true)
+Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 

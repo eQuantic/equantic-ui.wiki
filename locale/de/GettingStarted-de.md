@@ -139,6 +139,9 @@ Der Rest der Seite ist auf das beschränkt, was der Browser ausführen kann: Ein
 wer sie aufrufen darf, und [Unterstützte C#-Features](SupportedFeatures-de) und
 [Diagnose](Diagnostics-de), was der Browser ausführt und was jeder Build-Fehler bedeutet.
 
+[Wo Ihr Code läuft](WhereCodeRuns-de) erzählt das Ganze, mit einem Glossar der Begriffe, die die
+Dokumentation dafür verwendet.
+
 ## Was die Vorlage Ihnen mitgibt
 
 ```
@@ -224,4 +227,6 @@ Lesen Sie in dieser Reihenfolge weiter. Jede Seite baut auf der vorherigen auf:
 3. [Design System](DesignSystem-de) und [Styling](Styling-de): der Anwendung ein Theme geben und eine
    Box stylen.
 4. [Formulare](Forms-de): Felder, Validierung und Absenden.
-5. [Server-Integration](ServerIntegration-de): Routen, Daten vom Server, Konfiguration.
+5. [Wo Ihr Code läuft](WhereCodeRuns-de): was im Browser läuft, was auf dem Server, und die Begriffe
+   für beides.
+6. [Server-Integration](ServerIntegration-de): Routen, Daten vom Server, Konfiguration.

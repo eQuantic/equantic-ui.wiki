@@ -413,7 +413,7 @@ public sealed class AppShell : StatefulComponent
     public override VisualNode Build(ComponentContext context)
     {
         var phone = Column(children: [new ActivityScreen { GlobalKey = _screen }]);
-        var wide = Row(children: [NavigationRail(…), new ActivityScreen { GlobalKey = _screen }]);
+        var wide = Row(children: [NavigationRail(Destinations, 0), new ActivityScreen { GlobalKey = _screen }]);
         return AdaptiveNode(phone, expanded: wide);
     }
 }

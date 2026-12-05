@@ -17,6 +17,7 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+- **A page that frames another is tested:** `HydrationAssert` hydrates a page that draws a `WebFrame`, and the frame stays empty: nothing is fetched from its address ([Testing](Testing)).
 
 ### Dialogs, menus and notices take a style of their own
 
@@ -31,6 +32,13 @@ factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBu
 `enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
 and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
 and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
+### What answers differently
+
+- **A `WebFrame` is served at its size.** A frame of a fixed width or height, or as tall or as wide as the window
+  less an inset (`SizeValue.WindowMinus`), is written by the server with that size, and a fixed one with
+  `flex-shrink: 0`, as the browser writes it. Before, the server left them out and the frame took its size only
+  once the page hydrated, so a test of the page named the frame's `class` as drawn otherwise. (#2097)
 
 ## To 0.2.0-preview.76
 

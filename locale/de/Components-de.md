@@ -817,6 +817,45 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Konto") : Text(path[i].Label))
 ```
 
+## Ein eigener Stil für Listen, Karten und Tabellen
+
+*Die Listen, die Karte und die Tabellen nehmen den Theme-Datensatz ihrer Familie als `style`, und eine Tabelle
+Builder für ihre Überschriften und ihre Zellen.*
+
+| Datensatz der Familie | Komponenten |
+|---|---|
+| `ListTheme` | `ListItem`, `List`, `ListDetail`, `Divider`, `Accordion`, `SwipeableRow` |
+| `CardTheme` | `Card` |
+| `TableTheme` | `Table`, `DataTable` |
+
+Jede nimmt einen Konstruktorparameter `style:`, mit dem `Merge` des Datensatzes über den Slot des Themes gelegt: ein
+Mitglied, das die Instanz setzt, gewinnt, und eines, das sie null lässt, bleibt das des Themes. Die `UI`-Factories
+von `Card`, `Divider`, `ListItem` und `ListDetail` spiegeln ihn, und die anderen werden mit `new` geschrieben.
+
+- **Der Stil einer Liste erreicht ihre Zeilen.** Eine `List` hält Zeilen, die Sie gebaut haben, und ein
+  `ListDetail` Bereiche, die Sie gebaut haben, also legt jede ihren Stil über den Listen-Slot des Themes für alles,
+  was sie enthält, durch ein `Theme` für den Teilbaum: eine Zeile, die keinen Stil nennt, nimmt den der Liste, und
+  der eigene `style` einer Zeile gewinnt weiterhin. Ein `Accordion` gibt seinen Stil an die Trennlinien zwischen
+  seinen Abschnitten weiter.
+- **Eigene Überschriften und Zellen.** `Table` nimmt `headerBuilder`, ein `Func<int, VisualNode>` über den Index
+  einer Spalte, und `cellBuilder`, ein `Func<int, int, VisualNode>` über den einer Zeile und den einer Spalte, und
+  `DataTable` nimmt `headerBuilder`. Die Tabelle behält das Raster, den Innenabstand und das Hover, und in einer
+  Datentabelle den Druck, der sortiert, mit seinem Chevron, das Verschieben der Spalte und ihren Griff zum Ändern der
+  Breite. Der Name einer Spalte bleibt der Name, unter dem ihr Sortierdruck gelesen wird („Sort by Amount“), und ein
+  Inhalt, der keine Farbe nennt, nimmt die der Überschrift, die der sortierten Spalte für die sortierte Spalte. Die
+  Großschreibung, in der eine Datentabelle ihre Überschriften schreibt, gehört dem Spaltennamen: der Inhalt eines
+  Builders wird gezeichnet, wie Sie ihn geschrieben haben.
+- **`TableView`** baut nur die sichtbaren Zellen, jede aus Ihrem Zellen-Builder, und hat kein eigenes Aussehen zum
+  Gestalten.
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new List(rows, style: new ListTheme { DividerColor = brand })
+Card(body, CardKind.Outlined, style: new CardTheme { BorderWidth = 2 })
+new Table(columns, cells, cellBuilder: (r, c) => c == 1 ? Icon(Icons.Check) : Text(cells[r][c]))
+new DataTable(columns, rows, headerBuilder: i => Row(gap: 4, children: [Icon(Icons.Info), Text(columns[i].Header)]))
+```
+
 ## ListView: die recycelnde Liste
 
 Eine Liste, die nur die Reihen BAUT, die Sie sehen können: Geben Sie ihr eine Anzahl, eine feste
@@ -1790,6 +1829,111 @@ Im Web schreiben Server und Browser den Frame auf dieselbe Weise, die Isolation 
 des iframes und das, was die Seite weitergibt, in sein `allow`, sodass eine Wallet nicht erst
 erscheint, wenn die Seite fertig geladen ist. Photon hat noch keine Fläche für Webdokumente, und
 sobald es eine hat, liest es dieselben Flags.
+
+### Mit der eingebetteten Seite sprechen
+
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="interface IFrameHost" src="src/eQuantic.UI.Primitives" -->
+
+Ein Frame und das Dokument darin können miteinander sprechen, und beide Seiten sind C#: Ein Editor,
+der die Website einbettet, die er bearbeitet, hört, welcher Text dort angetippt wurde, und bittet den
+Frame nach dem Speichern, seine Texte neu zu lesen.
+
+Die einbettende Seite hört mit `onMessage` und sendet mit `post`:
+
+```csharp
+public sealed class SiteEditor : StatefulComponent
+{
+    private FramePost? _refresh;
+    private string _editing = "";
+
+    private void Selected(FrameMessage message)
+    {
+        if (message.Kind == "select") SetState(() => _editing = message.Data);   // "text:Home_Title"
+    }
+
+    private void Saved() => SetState(() =>
+        _refresh = new FramePost((_refresh?.Version ?? 0) + 1, "refresh", _editing));
+
+    public override VisualNode Build(ComponentContext context) =>
+        WebFrame(WebContent.Url("https://site.example.com/?preview=ticket"), "The site",
+            sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin,
+            onMessage: Selected, post: _refresh);
+}
+```
+
+Die eingebettete Seite nimmt `IFrameHost` entgegen und fragt in `OnMount`, ob sie eingebettet ist:
+
+```csharp
+public sealed class EditableHome(IFrameHost host) : StatefulComponent
+{
+    private IDisposable? _messages;
+    private bool _editing;
+    private int _reads;
+
+    protected override void OnMount()
+    {
+        _messages = host.Subscribe(message =>
+        {
+            if (message.Kind == "refresh") SetState(() => _reads++);
+        });
+        SetState(() => _editing = host.IsFramed);
+    }
+
+    protected override void OnUnmount() => _messages?.Dispose();
+
+    private void Tapped(string key) => host.Post("select", $"text:{key}");
+}
+```
+
+Die App sagt, welche Seiten ihre Seiten einbetten und mit ihnen sprechen dürfen, in `Program.cs`
+oder in der Konfiguration:
+
+```csharp
+ui.AllowFrameHostOrigins("https://backoffice.example.com")
+```
+
+```json
+{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+```
+
+Eine Nachricht sind zwei Strings, ein `Kind`, das die App benennt, und `Data`, das sie schreibt und
+liest, und `FrameMessage.Origin` ist der Ursprung, den der Browser ihr aufgestempelt hat, nie einer,
+den die Nachricht behauptet. Wer gehört wird, entscheidet sich, bevor ein Callback läuft:
+
+- Der Frame hört nur das Dokument, das er geladen hat, vom Ursprung seiner Adresse. Eine Nachricht
+  aus dem eigenen Fenster der Seite, aus einem anderen Frame oder aus dem Frame, nachdem er zu einer
+  anderen Website navigiert ist, wird verworfen. Ein Senden ist an genau diesen Ursprung adressiert,
+  sodass der Browser es keinem anderen Dokument zustellt.
+- Die eingebettete Seite hört nur die Seite, die sie einbettet, und nur, wenn deren Ursprung einer
+  ist, den die App erlaubt. Sie sendet an die erlaubten Ursprünge mit Namen, sodass eine Seite eines
+  anderen Ursprungs, die sie einbettet, nichts erhält. Ein Wert, der kein Ursprung ist, hält die App
+  beim Start an.
+- Nur die erlaubten Ursprünge dürfen die Seiten der App einbetten, neben dem eigenen Ursprung der
+  App, ob die Content-Security-Policy an ist oder nicht. Ist sie aus, trägt jede Seite
+  `Content-Security-Policy: frame-ancestors 'self'` mit den erlaubten Ursprüngen, und nichts weiter.
+  Ist sie an, trägt ihre eigene `frame-ancestors` sie, und `AllowFramingBy` lässt eine Seite
+  einbetten, ohne gehört zu werden. Eine Seite, die eingebettet Bearbeitungselemente zeigt, kann von
+  keiner anderen Website eingebettet werden.
+- Ein `http`-Ursprung wird außerhalb von Development beim Start abgelehnt, da sich jeder im Netz
+  zwischen dem Browser und ihm als er ausgeben könnte, es sei denn, sein Host ist das Loopback
+  (`localhost`, `127.0.0.1`, `[::1]`).
+
+Ein Senden sind Daten, wie eine Scroll-Anfrage: Der Frame sendet jede `Version` einmal, nachdem die
+Seite gezeichnet hat, an das Dokument, das er in diesem Moment enthält. Ein Dokument, das noch lädt,
+verpasst es, also fragt eine eingebettete Seite, die etwas erfahren muss, zuerst.
+
+Ein Frame, der spricht, braucht `SameOrigin` und ein per Adresse geladenes Dokument. Ohne
+`SameOrigin` gibt der Browser dem Dokument einen opaken Ursprung, und ein als Ganzes übergebenes
+Dokument hat keinen eigenen, also könnte keinem von beiden eine Nachricht zugeordnet werden. Die
+Seite lehnt einen solchen Frame ab, auf dem Server und im Browser, mit einer Meldung, die die
+Korrektur nennt. Sie fügt `SameOrigin` nie selbst hinzu, da das die gewählte Isolation lockern würde.
+
+Außerhalb eines Frames ist `IFrameHost` untätig: `IsFramed` ist falsch, ein Senden geht nirgendwohin
+und nichts kommt an. Auf dem Server ist es genauso, also wird die Seite dort als eine Seite
+gerendert, die niemand einbettet, und `IsFramed` in `OnMount` zu lesen hält das erste Bild des
+Browsers gleich dem des Servers. Photon hat noch keine Fläche für Webdokumente und registriert kein
+`IFrameHost`, also nimmt eine mit Photon geteilte Seite `IFrameHost?`. Eine native Web View wird
+dieselben Member über ihre Skript-Nachrichten-Handler beantworten.
 
 ## Siehe auch
 

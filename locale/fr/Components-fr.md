@@ -809,6 +809,45 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte") : Text(path[i].Label))
 ```
 
+## Un style à soi pour les listes, les cartes et les tableaux
+
+*Les listes, la carte et les tableaux reçoivent l'enregistrement de thème de leur famille comme `style`, et un
+tableau des builders pour ses en-têtes et ses cellules.*
+
+| Enregistrement de la famille | Composants |
+|---|---|
+| `ListTheme` | `ListItem`, `List`, `ListDetail`, `Divider`, `Accordion`, `SwipeableRow` |
+| `CardTheme` | `Card` |
+| `TableTheme` | `Table`, `DataTable` |
+
+Chacun reçoit un paramètre de constructeur `style:`, posé sur le slot du thème avec le `Merge` de l'enregistrement :
+un membre que l'instance définit l'emporte, et un qu'elle laisse nul reste celui du thème. Les factories `UI` de
+`Card`, `Divider`, `ListItem` et `ListDetail` le reflètent, et les autres s'écrivent avec `new`.
+
+- **Le style d'une liste atteint ses lignes.** Une `List` contient des lignes que vous avez construites, et un
+  `ListDetail` des panneaux que vous avez construits, donc chacun pose son style sur le slot de liste du thème pour
+  tout ce qu'il contient, par un `Theme` pour le sous-arbre : une ligne qui ne nomme pas de style reçoit celui de la
+  liste, et le `style` propre d'une ligne l'emporte toujours. Un `Accordion` passe son style aux séparateurs entre
+  ses sections.
+- **Des en-têtes et des cellules à vous.** `Table` reçoit `headerBuilder`, un `Func<int, VisualNode>` sur l'index
+  d'une colonne, et `cellBuilder`, un `Func<int, int, VisualNode>` sur celui d'une ligne et celui d'une colonne, et
+  `DataTable` reçoit `headerBuilder`. Le tableau garde la grille, le remplissage et le survol, et dans un tableau de
+  données l'appui qui trie avec son chevron, le déplacement de la colonne et sa poignée de redimensionnement. Le nom
+  d'une colonne reste le nom par lequel son appui de tri est lu (« Sort by Amount »), et un contenu qui ne nomme pas
+  de couleur reçoit celle de l'en-tête, celle de la colonne triée pour la colonne triée. Les majuscules dans
+  lesquelles un tableau de données écrit ses en-têtes sont celles du nom de la colonne : le contenu d'un builder est
+  dessiné comme vous l'avez écrit.
+- **`TableView`** ne construit que les cellules visibles, chacune venant de votre builder de cellules, et n'a pas
+  d'apparence propre à styliser.
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new List(rows, style: new ListTheme { DividerColor = brand })
+Card(body, CardKind.Outlined, style: new CardTheme { BorderWidth = 2 })
+new Table(columns, cells, cellBuilder: (r, c) => c == 1 ? Icon(Icons.Check) : Text(cells[r][c]))
+new DataTable(columns, rows, headerBuilder: i => Row(gap: 4, children: [Icon(Icons.Info), Text(columns[i].Header)]))
+```
+
 ## ListView : la liste à recyclage
 
 Une liste qui ne CONSTRUIT que les rangées que vous pouvez voir : donnez-lui un compte, une étendue
@@ -1773,6 +1812,111 @@ Sur le web, le serveur et le navigateur écrivent le frame de la même façon, l
 `sandbox` de l'iframe et ce que la page confie dans son `allow`, donc un portefeuille n'apparaît pas
 seulement une fois la page chargée. Photon n'a pas encore de surface pour les documents web, et
 quand il en aura une il lira les mêmes flags.
+
+### Parler à la page encadrée
+
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="interface IFrameHost" src="src/eQuantic.UI.Primitives" -->
+
+Un frame et le document qu'il contient peuvent se parler, et les deux côtés sont en C# : un éditeur
+qui encadre le site qu'il édite entend quel texte y a été touché, et demande au frame de relire ses
+textes après un enregistrement.
+
+La page qui encadre écoute avec `onMessage` et envoie avec `post` :
+
+```csharp
+public sealed class SiteEditor : StatefulComponent
+{
+    private FramePost? _refresh;
+    private string _editing = "";
+
+    private void Selected(FrameMessage message)
+    {
+        if (message.Kind == "select") SetState(() => _editing = message.Data);   // "text:Home_Title"
+    }
+
+    private void Saved() => SetState(() =>
+        _refresh = new FramePost((_refresh?.Version ?? 0) + 1, "refresh", _editing));
+
+    public override VisualNode Build(ComponentContext context) =>
+        WebFrame(WebContent.Url("https://site.example.com/?preview=ticket"), "The site",
+            sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin,
+            onMessage: Selected, post: _refresh);
+}
+```
+
+La page encadrée reçoit `IFrameHost`, et demande si elle est dans un frame dans `OnMount` :
+
+```csharp
+public sealed class EditableHome(IFrameHost host) : StatefulComponent
+{
+    private IDisposable? _messages;
+    private bool _editing;
+    private int _reads;
+
+    protected override void OnMount()
+    {
+        _messages = host.Subscribe(message =>
+        {
+            if (message.Kind == "refresh") SetState(() => _reads++);
+        });
+        SetState(() => _editing = host.IsFramed);
+    }
+
+    protected override void OnUnmount() => _messages?.Dispose();
+
+    private void Tapped(string key) => host.Post("select", $"text:{key}");
+}
+```
+
+L'app dit quelles pages peuvent encadrer les siennes et leur parler, dans `Program.cs` ou dans la
+configuration :
+
+```csharp
+ui.AllowFrameHostOrigins("https://backoffice.example.com")
+```
+
+```json
+{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+```
+
+Un message, ce sont deux chaînes, un `Kind` que l'app nomme et un `Data` qu'elle écrit et lit, et
+`FrameMessage.Origin` est l'origine que le navigateur y a apposée, jamais une que le message
+prétend. Qui est entendu se décide avant qu'aucun callback ne s'exécute :
+
+- Le frame n'entend que le document qu'il a chargé, depuis l'origine de son adresse. Un message de la
+  fenêtre de la page elle-même, d'un autre frame, ou du frame après qu'il a navigué vers un autre site
+  est écarté. Un envoi est adressé à cette même origine, donc le navigateur ne le remet à aucun autre
+  document.
+- La page encadrée n'entend que la page qui l'encadre, et seulement quand son origine est l'une de
+  celles que l'app autorise. Elle envoie aux origines autorisées par leur nom, donc une page de toute
+  autre origine qui l'encadre ne reçoit rien. Une valeur qui n'est pas une origine arrête l'app au
+  démarrage.
+- Seules les origines autorisées peuvent encadrer les pages de l'app, outre l'origine de l'app
+  elle-même, que la Content-Security-Policy soit activée ou non. Quand elle est désactivée, chaque page
+  porte `Content-Security-Policy: frame-ancestors 'self'` et les origines autorisées, et rien d'autre.
+  Quand elle est activée, son propre `frame-ancestors` les porte, et `AllowFramingBy` laisse une page
+  encadrer sans être entendue. Une page qui montre des contrôles d'édition quand elle est encadrée ne
+  peut pas être encadrée par un autre site.
+- Une origine `http` est refusée au démarrage hors de Development, puisque n'importe qui sur le réseau
+  entre le navigateur et elle pourrait se faire passer pour elle, sauf si son hôte est le loopback
+  (`localhost`, `127.0.0.1`, `[::1]`).
+
+Un envoi est une donnée, comme une demande de défilement : le frame envoie chaque `Version` une fois,
+après que la page a dessiné, au document qu'il contient à ce moment-là. Un document encore en
+chargement le manque, donc une page encadrée qui a besoin d'être prévenue demande d'abord.
+
+Un frame qui parle a besoin de `SameOrigin` et d'un document chargé par adresse. Sans `SameOrigin` le
+navigateur donne au document une origine opaque, et un document remis en entier n'a pas d'origine
+propre, donc aucun message ne pourrait être rattaché à l'un ou à l'autre. La page refuse un tel frame,
+sur le serveur et dans le navigateur, avec un message qui dit comment le corriger. Elle n'ajoute
+jamais `SameOrigin` à votre place, puisque cela relâcherait l'isolation que vous avez choisie.
+
+Hors d'un frame, `IFrameHost` est inerte : `IsFramed` est faux, un envoi ne va nulle part et rien
+n'arrive. Sur le serveur c'est pareil, donc la page y est rendue comme une page que personne
+n'encadre, et lire `IsFramed` dans `OnMount` garde la première image du navigateur identique à celle
+du serveur. Photon n'a pas encore de surface pour les documents web et n'enregistre pas
+d'`IFrameHost`, donc une page partagée avec Photon reçoit `IFrameHost?`. Une web view native
+répondra aux mêmes membres par ses gestionnaires de messages de script.
 
 ## Voir aussi
 

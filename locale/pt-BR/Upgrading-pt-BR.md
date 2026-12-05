@@ -20,6 +20,7 @@ se valeu a pena atualizar.
 - **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
+- **As edições de um campo podem passar por uma regra:** `TextInput` e `FormInput` recebem um `formatter:`, um `ITextInputFormatter`, e o `MaskFormatter` é o do SDK, uma máscara na própria linguagem do `MaskedTextProvider` do .NET que responde o que o .NET responde. A web e o Photon passam a consultá-lo nos próximos pull requests da #1966.
 - **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
   próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
 
@@ -102,6 +103,17 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 ```
 
 `title:` e `hint:` são nós, e uma string continua valendo.
+
+### `TextEditingValue` está em `eQuantic.UI.Primitives`
+
+```csharp
+using eQuantic.UI.Primitives;                     // was using eQuantic.UI.Native.Components;
+host.UpdateEditingValue(TextEditingValue.Collapsed("hello", 5));
+```
+
+`eQuantic.UI.Native.Components.TextEditingValue` foi para `eQuantic.UI.Primitives` com os mesmos membros, já que o
+formatter de uma entrada de texto responde um em todos os alvos agora. Só um shell ou um teste o nomeia: nomeie-o a
+partir de `eQuantic.UI.Primitives`.
 
 ### Botões, chips, caixas de seleção e grupos de rádio recebem o conteúdo do desenvolvedor
 

@@ -251,6 +251,24 @@ radio deshabilitado, o sin opciones, no es un grupo, y su título se lee como el
 y un chip de filtro seleccionado dibuja su marca en el lugar del avatar, así que el chip conserva su ancho cuando
 alterna.
 
+### Una fila, una sección o una acción muestra el contenido de la propia app
+
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+Un `ListItem` recibe su `title` y su `subtitle` como nodos, un `AccordionItem` su `Title`, y un `SwipeableRow` el
+`actionTitle` que muestra su acción revelada. Una string funciona como antes, y un texto que no nombra aspecto propio se
+dibuja como siempre se dibujaron el título de la fila, su leyenda, el encabezado de la sección o las palabras de la
+acción.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+Una fila que se pulsa, el encabezado de una sección y una acción revelada se nombran por las palabras de su contenido,
+en la web y en Photon. Una fila se lee por su título y su subtítulo juntos, como el `ListTile` de Flutter los une.
+
 ### Las superficies modales son dueñas del teclado, y lo devuelven
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

@@ -137,6 +137,9 @@ cobre as actions a fundo, [Segurança](Security-pt-BR), quem pode chamá-las, e
 [Recursos C# suportados](SupportedFeatures-pt-BR) e [Diagnósticos](Diagnostics-pt-BR), o que o
 browser roda e o que cada erro de build significa.
 
+[Onde o seu código roda](WhereCodeRuns-pt-BR) conta a história inteira, com um glossário das palavras
+que a documentação usa para ela.
+
 ## O que o template te dá
 
 ```
@@ -220,4 +223,6 @@ Continue nesta ordem. Cada página parte da anterior:
 3. [Design System](DesignSystem-pt-BR) e [Estilo](Styling-pt-BR): aplique um tema ao app e estilize
    uma caixa.
 4. [Formulários](Forms-pt-BR): campos, validação e envio.
-5. [Integração com o servidor](ServerIntegration-pt-BR): rotas, dados do servidor, configuração.
+5. [Onde o seu código roda](WhereCodeRuns-pt-BR): o que roda no browser, o que roda no servidor, e as
+   palavras para os dois.
+6. [Integração com o servidor](ServerIntegration-pt-BR): rotas, dados do servidor, configuração.

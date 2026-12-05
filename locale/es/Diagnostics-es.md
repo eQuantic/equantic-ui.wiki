@@ -20,6 +20,156 @@ enlazan ambos:
 Pages/Counter.cs(14,9): error EQ2002: C# 'goto' cannot be transpiled to JavaScript …
 ```
 
+## Los que encuentras primero
+
+La mayoría de los builds que se detienen lo hacen en uno de unos pocos códigos, y cada uno tiene el
+mismo tipo de arreglo. Aquí están tal como los imprime el build, cada uno con el código que lo
+provocó y el código que lo arregla.
+
+### Un archivo, una base de datos u otro servicio: `EQ2112`, `EQ2102`, `EQ2103`
+
+```csharp
+private void Open() => SetState(() => _text = File.ReadAllText("draft.txt"));
+```
+
+```text
+Pages/DraftPage.cs(9,51): error EQ2112: 'System.IO.File' (file-system access) is not available in a client component. Move this to a [ServerAction].
+```
+
+El manejador corre en el navegador, que no tiene sistema de archivos. Lee el archivo en una
+Server Action, y entrega su texto a la página:
+
+```csharp
+[ServerAction]
+public Task<string> ReadDraft() => File.ReadAllTextAsync("draft.txt");
+
+private async Task Open()
+{
+    var text = await ReadDraft();
+    SetState(() => _text = text);
+}
+```
+
+Una base de datos (`EQ2102`) y `HttpClient` (`EQ2103`) pasan a una Server Action del mismo modo.
+[Dónde corre tu código](WhereCodeRuns-es#servicios-en-una-acción) muestra cómo una acción llega a
+un servicio.
+
+### Esperar una tarea sin `await`: `EQ2004`
+
+```csharp
+private void Load() => SetState(() => _orders = LoadOrders().Result);
+```
+
+```text
+Pages/OrdersPage.cs(19,53): error EQ2004: 'System.Threading.Tasks.Task<System.Collections.Generic.List<Todos.Pages.Order>>.Result' has no JavaScript translation …
+```
+
+El navegador ejecuta la página en un solo hilo, así que no puede detenerse y esperar. Haz `await`
+de la tarea en su lugar:
+
+```csharp
+private async Task Load()
+{
+    var orders = await LoadOrders();
+    SetState(() => _orders = orders);
+}
+
+// En Build:
+Button("Load", onPressed: () => _ = Load())
+```
+
+`.Wait()` detiene el build del mismo modo.
+
+### Reflexión: `EQ2004`
+
+```csharp
+Text($"{typeof(Order).Name} list", TypeRole.Title)
+```
+
+```text
+Pages/OrdersPage.cs(29,21): error EQ2004: 'System.Reflection.MemberInfo.Name' has no JavaScript translation …
+```
+
+El navegador no guarda ninguna descripción de tus tipos. Un nombre que conoces al escribir el
+código sale de `nameof`, que el build responde:
+
+```csharp
+Text($"{nameof(Order)} list", TypeRole.Title)
+```
+
+### Comparar texto según la cultura actual: `EQ1004`
+
+```csharp
+.. _orders.Where(o => o.Reference.StartsWith(_query)).Select(o => Text(o.Reference)),
+```
+
+```text
+Pages/OrdersPage.cs(30,35): error EQ1004: 'o.Reference.StartsWith(_query)' matched the string.StartsWith with no StringComparison (.NET searches by the current culture here, which has no search in the browser: pass StringComparison.Ordinal or OrdinalIgnoreCase) …
+```
+
+Sin un `StringComparison`, .NET compara según la cultura actual, lo que el navegador no puede
+hacer del mismo modo. Di cómo comparar:
+
+```csharp
+.. _orders.Where(o => o.Reference.StartsWith(_query, StringComparison.OrdinalIgnoreCase)).Select(o => Text(o.Reference)),
+```
+
+### Un método que solo tiene el servidor: `EQ2010`
+
+```csharp
+[ServerOnly]
+public Task<decimal> SumOrders() => GetService<OrderStore>()!.SumAsync();
+
+private async Task ShowSum()
+{
+    var sum = await SumOrders();
+    SetState(() => _sum = sum);
+}
+```
+
+```text
+Pages/OrdersPage.cs(23,25): error EQ2010: 'Todos.Pages.OrdersPage.SumOrders' is HOST ONLY ([ServerOnly]) and the runtime ships no twin for it, so a client component naming it would fail at hydration rather than here. …
+```
+
+`[ServerOnly]` deja el método fuera del navegador, así que el propio código de la página no puede
+llamarlo. Un método que la página llama es una Server Action:
+
+```csharp
+[ServerAction]
+public Task<decimal> SumOrders() => GetService<OrderStore>()!.SumAsync();
+```
+
+### Un servicio que la página recibió en el servidor: `EQ2114`
+
+```csharp
+public sealed class NotesPage(NoteStore store) : StatefulComponent
+{
+    private async Task Reload()
+    {
+        var notes = await store.ListAsync();
+        SetState(() => _notes = notes);
+    }
+}
+```
+
+```text
+Pages/NotesPage.cs(37,27): error EQ2114: 'NotesPage' uses 'store', which only the server has, at 'store.ListAsync()': a method is called on it. …
+```
+
+El servidor construye la página con `store`, y el navegador la construye sin él. Llama al servicio
+desde una Server Action, y haz que el manejador llame a la acción:
+
+```csharp
+[ServerAction]
+public Task<List<Note>> LoadNotes() => store.ListAsync();
+
+private async Task Reload()
+{
+    var notes = await LoadNotes();
+    SetState(() => _notes = notes);
+}
+```
+
 ## EQ0xxx: el host de compilación
 
 El proceso `eqc` en sí, antes o alrededor de una compilación.

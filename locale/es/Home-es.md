@@ -48,10 +48,14 @@ La primera vez, léelas en este orden. Cada página parte de la anterior:
 4. [Design System](DesignSystem-es) y [Estilos](Styling-es): aplica un tema a la aplicación y da estilo
    a una caja.
 5. [Formularios](Forms-es): campos, validación y envío.
-6. [Integración con el servidor](ServerIntegration-es): rutas, datos del servidor con Server Actions, y
+6. [Dónde corre tu código](WhereCodeRuns-es): qué corre en el navegador, y qué en el servidor.
+7. [Rutas y navegación](Routing-es): páginas, enlaces, y cómo pasar de una a otra.
+8. [Integración con el servidor](ServerIntegration-es): datos del servidor con Server Actions, y
    configuración.
-7. [Seguridad](Security-es): quién puede abrir una página y llamar a una acción.
-8. [Pruebas](Testing-es): prueba un componente sin navegador.
+9. [Seguridad](Security-es) e [Inicio de sesión](SignIn-es): quién puede abrir una página y llamar a
+   una acción, y la página donde se inicia sesión.
+10. [Pruebas](Testing-es): prueba un componente sin navegador.
+11. [Despliegue](Deploy-es): publica la aplicación y ejecútala en un servidor.
 
 La barra lateral mantiene ese orden y después las secciones que se abren cuando hacen falta: **Cómo
 funciona** (la arquitectura, y qué significa escribir una sola vez), **Referencia** (el C# que corre
@@ -69,6 +73,9 @@ que la página llama con `await` como si fuera local.
 [Primeros pasos](GettingStarted-es#dónde-corre-tu-código) muestra uno, y
 [Funciones de C# compatibles](SupportedFeatures-es) y [Diagnósticos](Diagnostics-es) dicen qué puede
 ejecutar el navegador y qué rompe el build.
+
+[Dónde corre tu código](WhereCodeRuns-es) lo cuenta entero, con un glosario de las palabras que la
+documentación usa para ello.
 
 ## Marcas de versión
 

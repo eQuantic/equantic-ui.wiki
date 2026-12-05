@@ -17,8 +17,11 @@
 
 **🔌 Pages and the server**
 
+- [Where Your Code Runs](WhereCodeRuns)
+- [Routes and Navigation](Routing)
 - [Server Integration](ServerIntegration)
 - [Security](Security)
+- [Signing In](SignIn)
 - [Localization](Localization)
 - [Server Events](ServerEvents)
 - [Uploads](Uploads)
@@ -26,10 +29,11 @@
 - [Assets](Assets)
 - [Analytics & GTM](Analytics)
 
-**🧪 Testing and debugging**
+**🧪 Testing, debugging and deploying**
 
 - [Testing](Testing)
 - [Debug](Debug)
+- [Deploying](Deploy)
 
 **🏗️ How it works**
 

@@ -707,8 +707,9 @@ iOS opens its numbers and punctuation keyboard, which has the digits, the minus 
 separators, as Flutter's embedder does, and Android adds the sign to its digits. On the web no
 `inputmode` opens a pad with a minus on an iPhone, so the field asks for the text keyboard, whose
 numbers page has the minus and the separators on iOS and Android alike. `MoneyInput` and
-`NumberInput` take the signed kind by themselves when their `min` is below zero; a `min` of zero, or
-none, keeps the pad.
+`NumberInput` take the signed kind by themselves unless their `min` is zero or more, since with no `min`
+they take a negative value, so a field that is never negative says `min: 0` (in 0.2.0-preview.78 a field
+with no `min` kept the pad).
 
 ### A prefix and a suffix beside the text
 
@@ -735,8 +736,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Price", Currency.Eu
   (`1 234,50`), and puts the symbol on the side the culture puts its own: `12,50 €` in pt-PT,
   `€ 12.50` in English. What is typed stays as typed until the field is left, and taking the focus
   rewrites nothing, so the caret stays where the person pressed.
-- It opens the decimal keypad, or a keyboard with the minus when its `min` is below zero (an
-  adjustment, a balance), and reads what is typed in the culture, then with the other of `.`
+- It opens the decimal keypad when its `min` is zero or more (a price), and a keyboard with the
+  minus otherwise (an adjustment, a balance), and reads what is typed in the culture, then with the other of `.`
   and `,` as the decimal point, since a phone's keypad shows the device's separator, which need not
   be the page's, then with the culture's group separators. A reading with more fraction digits than
   the currency has is not one: `1,234` in English is one thousand two hundred and thirty-four euros,
@@ -764,8 +765,8 @@ Where a `Stepper` steps a small count with two buttons, this takes a number type
 one word here and fifty presses there. It reads no group separator, since .NET reads one wherever
 it stands, and English's `2,5` would otherwise be twenty-five.
 
-A `min` below zero, a temperature or an offset, opens a keyboard with the minus instead of the
-digits keypad (`SignedNumber`).
+Unless its `min` is zero or more, it takes a negative number, a temperature or an offset, and opens
+a keyboard with the minus instead of the digits keypad (`SignedNumber`).
 
 ## A style of your own, and builders for what repeats
 

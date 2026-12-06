@@ -720,8 +720,9 @@ O iOS abre o seu teclado de números e pontuação, que tem os dígitos, o menos
 decimais, como faz o embedder do Flutter, e o Android acrescenta o sinal aos seus dígitos. Na web
 nenhum `inputmode` abre um teclado numérico com o menos no iPhone, então o campo pede o teclado de
 texto, cuja página de números tem o menos e os separadores, no iOS e no Android. `MoneyInput` e
-`NumberInput` usam o tipo com sinal sozinhos quando o seu `min` é menor que zero; um `min` zero, ou
-nenhum, mantém o teclado numérico.
+`NumberInput` usam o tipo com sinal sozinhos, a menos que o seu `min` seja zero ou mais: sem `min`
+aceitam um valor negativo, então um campo que nunca é negativo diz `min: 0` (na 0.2.0-preview.78 um campo
+sem `min` mantinha o teclado numérico).
 
 ### Um prefixo e um sufixo ao lado do texto
 
@@ -748,8 +749,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Preço", Currency.B
   e põe o símbolo do lado em que a cultura põe o seu: `12,50 €` em pt-PT, `€ 12.50` em inglês. O que
   se digita fica como foi digitado até sair do campo, e ganhar o foco não reescreve nada, então o
   cursor fica onde a pessoa tocou.
-- Abre o teclado decimal, ou um teclado com o menos quando o seu `min` é menor que zero (um ajuste,
-  um saldo), e lê o que se digita na cultura, depois com o outro entre `.` e `,` como
+- Abre o teclado decimal quando o seu `min` é zero ou mais (um preço), e um teclado com o menos
+  nos outros casos (um ajuste, um saldo), e lê o que se digita na cultura, depois com o outro entre `.` e `,` como
   separador decimal, porque o teclado de um celular mostra o separador do aparelho, que não precisa
   ser o da página, e depois com os separadores de milhar da cultura. Uma leitura com mais casas
   decimais do que a moeda tem não conta: `1,234` em inglês são mil duzentos e trinta e quatro euros,
@@ -777,8 +778,8 @@ Onde um `Stepper` avança uma contagem pequena com dois botões, este recebe o n
 250 g é uma palavra aqui e cinquenta toques lá. Não lê separador de milhar, porque o .NET o lê onde
 quer que esteja, e o `2,5` do inglês seria vinte e cinco.
 
-Um `min` menor que zero, uma temperatura ou uma diferença, abre um teclado com o menos no lugar do
-teclado numérico (`SignedNumber`).
+A menos que o seu `min` seja zero ou mais, ele aceita um número negativo, uma temperatura ou uma
+diferença, e abre um teclado com o menos no lugar do teclado numérico (`SignedNumber`).
 
 ## Um estilo próprio, e builders para o que se repete
 

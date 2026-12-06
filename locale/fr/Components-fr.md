@@ -744,8 +744,9 @@ iOS ouvre son clavier de chiffres et de ponctuation, qui a les chiffres, le moin
 séparateurs décimaux, comme le fait l'embedder de Flutter, et Android ajoute le signe à ses chiffres.
 Sur le web, aucun `inputmode` n'ouvre un pavé avec le moins sur un iPhone : le champ demande donc le
 clavier de texte, dont la page de chiffres a le moins et les séparateurs, sur iOS comme sur Android.
-`MoneyInput` et `NumberInput` prennent d'eux-mêmes la sorte signée quand leur `min` est inférieur à
-zéro ; un `min` de zéro, ou aucun, garde le pavé.
+`MoneyInput` et `NumberInput` prennent d'eux-mêmes la sorte signée, sauf si leur `min` est zéro ou
+plus : sans `min`, ils acceptent une valeur négative, donc un champ qui n'est jamais négatif dit `min: 0`
+(dans 0.2.0-preview.78, un champ sans `min` gardait le pavé).
 
 ### Un préfixe et un suffixe à côté du texte
 
@@ -772,8 +773,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Prix", Currency.Eur
   (`1 234,50`), et place le symbole du côté où la culture place le sien : `12,50 €` en pt-PT,
   `€ 12.50` en anglais. Ce qui est saisi reste tel quel jusqu'à ce qu'on quitte le champ, et prendre
   le focus ne réécrit rien, donc le curseur reste là où la personne a appuyé.
-- Il ouvre le pavé décimal, ou un clavier avec le moins quand son `min` est inférieur à zéro (un
-  ajustement, un solde), et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
+- Il ouvre le pavé décimal quand son `min` est zéro ou plus (un prix), et un clavier avec le moins
+  dans les autres cas (un ajustement, un solde), et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
   comme séparateur décimal, car le pavé d'un téléphone affiche le séparateur de l'appareil, qui n'est
   pas forcément celui de la page, puis avec les séparateurs de milliers de la culture. Une lecture
   avec plus de décimales que la devise n'en a ne compte pas : `1,234` en anglais fait mille deux cent
@@ -801,8 +802,8 @@ Là où un `Stepper` fait avancer un petit compte avec deux boutons, celui-ci re
 entier : 250 g est un mot ici et cinquante appuis là-bas. Il ne lit aucun séparateur de milliers, car
 .NET en lit un où qu'il soit, et le `2,5` de l'anglais ferait vingt-cinq.
 
-Un `min` inférieur à zéro, une température ou un écart, ouvre un clavier avec le moins au lieu du
-pavé numérique (`SignedNumber`).
+Sauf si son `min` est zéro ou plus, il accepte un nombre négatif, une température ou un écart, et
+ouvre un clavier avec le moins au lieu du pavé numérique (`SignedNumber`).
 
 ## Un style à soi, et des builders pour ce qui se répète
 

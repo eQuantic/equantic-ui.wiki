@@ -751,8 +751,9 @@ iOS öffnet seine Tastatur für Ziffern und Satzzeichen, die die Ziffern, das Mi
 Dezimaltrennzeichen hat, wie es Flutters Embedder tut, und Android fügt seinen Ziffern das Vorzeichen
 hinzu. Im Web öffnet kein `inputmode` auf einem iPhone eine Zifferntastatur mit Minus, also verlangt
 das Feld die Texttastatur, deren Ziffernseite das Minus und die Trennzeichen hat, auf iOS wie auf
-Android. `MoneyInput` und `NumberInput` nehmen die Art mit Vorzeichen von selbst, wenn ihr `min` unter
-null liegt; ein `min` von null, oder keines, behält die Zifferntastatur.
+Android. `MoneyInput` und `NumberInput` nehmen die Art mit Vorzeichen von selbst, außer ihr `min` ist
+null oder mehr: ohne `min` nehmen sie einen negativen Wert, also sagt ein Feld, das nie negativ ist,
+`min: 0` (in 0.2.0-preview.78 behielt ein Feld ohne `min` die Zifferntastatur).
 
 ### Ein Präfix und ein Suffix neben dem Text
 
@@ -779,8 +780,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Preis", Currency.Eu
   (`1.234,50`), und setzt das Symbol auf die Seite, auf die die Kultur ihr eigenes setzt: `12,50 €` in
   pt-PT, `€ 12.50` auf Englisch. Das Getippte bleibt, wie es getippt wurde, bis das Feld verlassen
   wird, und der Fokus schreibt nichts um, also bleibt der Cursor, wo die Person getippt hat.
-- Es öffnet die Dezimaltastatur, oder eine Tastatur mit Minus, wenn sein `min` unter null liegt
-  (eine Korrektur, ein Saldo), und liest das Getippte in der Kultur, dann mit dem jeweils anderen
+- Es öffnet die Dezimaltastatur, wenn sein `min` null oder mehr ist (ein Preis), und sonst eine
+  Tastatur mit Minus (eine Korrektur, ein Saldo), und liest das Getippte in der Kultur, dann mit dem jeweils anderen
   von `.` und `,` als Dezimaltrennzeichen, weil die Tastatur eines Telefons das Trennzeichen des
   Geräts zeigt, das nicht das der Seite sein muss, dann mit den Tausendertrennzeichen der Kultur.
   Eine Lesung mit mehr Nachkommastellen, als die Währung hat, zählt nicht: `1,234` sind auf Englisch
@@ -808,8 +809,8 @@ Wo ein `Stepper` eine kleine Anzahl mit zwei Knöpfen weiterzählt, nimmt dieses
 Zahl: 250 g sind hier ein Wort und dort fünfzig Tipper. Es liest kein Tausendertrennzeichen, weil .NET
 eines liest, wo es auch steht, und Englisch `2,5` wäre sonst fünfundzwanzig.
 
-Ein `min` unter null, eine Temperatur oder eine Abweichung, öffnet statt der Zifferntastatur eine
-Tastatur mit Minus (`SignedNumber`).
+Außer sein `min` ist null oder mehr, nimmt es eine negative Zahl, eine Temperatur oder eine
+Abweichung, und öffnet statt der Zifferntastatur eine Tastatur mit Minus (`SignedNumber`).
 
 ## Ein eigener Stil, und Builder für das, was sich wiederholt
 

@@ -13,6 +13,37 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.78
+
+**What got simpler.**
+- **A page drawn for a cookie is tested as it is drawn:** `HydrationOptions.Cookies` names the cookies the browser holds, and `HydrationAssert` keeps the ones each redirect sets, so the page and its server actions see them ([Testing](Testing)).
+- **A value below zero on a phone:** a `NumberInput` or a `MoneyInput` whose `min` is below zero opens a keyboard with a minus on every phone, and `TextEntryKind.SignedNumber` and `SignedDecimal` ask for it on any text entry.
+- **An upload's refusal in the page's language:** a refused file's row and the server's answer say why in the page's culture, with the formats and the size named as the area's hint names them ([Uploads](Uploads)).
+
+### `UploadPolicy.RefusalOf` answers the rule, not a sentence
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // was a string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` answers the rule the file breaks, `UploadRefusal.Format` or `UploadRefusal.Size`, and
+`SdkStrings.UploadRefused(policy, refusal)` says it in the current culture. A failed `Upload` names the rule in
+`Refusal`, and its `Error` is null when its policy refused the file, so a row that showed `Error` shows the
+refusal's words when `Refusal` is set ([Uploads](Uploads)). (#2026)
+
+### What reads differently
+
+- **A refused upload reads in the page's culture,** on the page and from the server: "Only STL, OBJ, 3MF files are
+  accepted here." and "The file is larger than the 250 MB accepted here." on an English page, where it named the
+  extensions with their dots and the size in bytes, in English on every page. The protocol no longer refuses a file
+  past the largest policy's size before the policy is asked. (#2026)
+- **A number or money input whose `min` is below zero opens another keyboard:** `NumbersAndPunctuation` on iOS, a
+  signed number pad on Android, and `inputmode="text"` on the web, where it was `numeric` or `decimal`. One that
+  takes no sign keeps its pad. (#2077)
+- **`HydrationAssert` follows a page's redirects itself,** and the page, its window and its server actions carry the
+  cookies each answer set. (#2102)
+
 ## To 0.2.0-preview.77
 
 **What got simpler.**

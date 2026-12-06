@@ -13,6 +13,37 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.78
+
+**O que ficou mais simples.**
+- **Uma página desenhada para um cookie é testada como é desenhada:** `HydrationOptions.Cookies` nomeia os cookies que o navegador guarda, e `HydrationAssert` mantém os que cada redirecionamento define, então a página e as suas server actions os veem ([Testing](Testing-pt-BR)).
+- **Um valor abaixo de zero num celular:** um `NumberInput` ou um `MoneyInput` cujo `min` fica abaixo de zero abre um teclado com o sinal de menos em todo celular, e `TextEntryKind.SignedNumber` e `SignedDecimal` pedem esse teclado em qualquer entrada de texto.
+- **A recusa de um upload no idioma da página:** a linha de um arquivo recusado e a resposta do servidor dizem o porquê na cultura da página, com os formatos e o tamanho nomeados como a dica da área os nomeia ([Uploads](Uploads-pt-BR)).
+
+### `UploadPolicy.RefusalOf` responde a regra, não uma frase
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // era um string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` responde a regra que o arquivo quebra, `UploadRefusal.Format` ou `UploadRefusal.Size`, e
+`SdkStrings.UploadRefused(policy, refusal)` a diz na cultura atual. Um `Upload` que falhou nomeia a regra em
+`Refusal`, e o seu `Error` é nulo quando a política recusou o arquivo, então uma linha que mostrava `Error` mostra as
+palavras da recusa quando `Refusal` está definido ([Uploads](Uploads-pt-BR)). (#2026)
+
+### O que responde diferente
+
+- **Um upload recusado é lido na cultura da página,** na página e a partir do servidor: "Only STL, OBJ, 3MF files are
+  accepted here." e "The file is larger than the 250 MB accepted here." numa página em inglês, onde nomeava as
+  extensões com os seus pontos e o tamanho em bytes, em inglês em toda página. O protocolo não recusa mais um arquivo
+  maior que o tamanho da maior política antes de a política ser consultada. (#2026)
+- **Um campo de número ou de dinheiro cujo `min` fica abaixo de zero abre outro teclado:** `NumbersAndPunctuation`
+  no iOS, um teclado numérico com sinal no Android, e `inputmode="text"` na web, onde era `numeric` ou `decimal`. Um
+  que não aceita sinal mantém o seu teclado. (#2077)
+- **`HydrationAssert` segue os redirecionamentos de uma página por conta própria,** e a página, a sua janela e as suas
+  server actions levam os cookies que cada resposta definiu. (#2102)
+
 ## Para 0.2.0-preview.77
 
 **O que ficou mais simples.**

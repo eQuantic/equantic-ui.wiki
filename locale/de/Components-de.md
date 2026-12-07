@@ -969,7 +969,7 @@ Anwendung):
 
 ## CustomScrollView und SliverList: eine Scrollansicht aus Listen
 
-*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
 
 Eine Scrollansicht, die aus Slivers entlang einer Achse besteht. Sie ordnet sie der Reihe nach an, jeden nach den Ausdehnungen der vorherigen. Jeder Sliver baut nur, was er zeigt, plus `cacheExtent` Punkte jenseits jedes Rands (standardmäßig 250). Der Inhalt behält die ganze Ausdehnung jedes Slivers, die Bildlaufleiste stimmt also.
 

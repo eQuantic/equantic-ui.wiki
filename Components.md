@@ -915,7 +915,7 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
 
 ## CustomScrollView and SliverList: a scroll view of lists
 
-*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
 
 A scroll view composed of slivers along one axis. It lays them out in order, each after the extents of those before it. Each sliver builds only what it shows, plus `cacheExtent` points beyond each edge (250 by default). The content keeps every sliver's whole extent, so the scrollbar is right.
 

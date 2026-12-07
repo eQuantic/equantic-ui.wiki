@@ -13,6 +13,17 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.79
+
+**What got simpler.**
+- **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
+
+### What answers differently
+
+- **`ListView` is a stateless component** that composes a `CustomScrollView` of one `SliverList`. Its `AdoptConfig`
+  override is gone, and a tree read by type finds the `CustomScrollView` between the `ListView` and its `ScrollView`.
+  Its window is the cache region's, as Flutter's is: the far edge builds one row fewer, a row that was always out of view.
+
 ## To 0.2.0-preview.78
 
 **What got simpler.**

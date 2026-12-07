@@ -1132,6 +1132,10 @@ El borde de la raíz es de cada destino:
 - **En la web** sale de la página: tras el último control, el Tab del propio navegador lleva el teclado fuera de la
   página, como en cualquier página. Un Tab que consume el control enfocado, la sangría de un editor de código, no mueve
   nada.
+- **En la web el primer Tab es el del navegador.** Sin nada enfocado y sin un diálogo abierto, el Tab parte de donde
+  está la persona (un clic en el texto de la página, un enlace a una sección, la vuelta desde la barra del navegador),
+  en el orden de la página, saltando los controles que el recorrido salta. A partir de ahí el recorrido conduce, como
+  en todas partes.
 - **El contenido que el SDK no posee** sigue alcanzable en la web, en el orden del Tab del propio navegador: el `input`
   o el enlace en crudo de un `HtmlElement`, un `iframe`, cuyo documento recorre el Tab del navegador antes de volver, y
   un `select` nativo.

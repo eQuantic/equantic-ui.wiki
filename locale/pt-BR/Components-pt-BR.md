@@ -1109,6 +1109,9 @@ A borda da raiz é de cada alvo:
 - **Na web** ele sai da página: depois do último controle, o Tab do próprio navegador leva o teclado para fora da
   página, como em qualquer página. Um Tab que o controle focado consome, a indentação de um editor de código, não move
   nada.
+- **Na web o primeiro Tab é o do navegador.** Sem nada focado e sem diálogo aberto, o Tab parte de onde a pessoa
+  está (um clique no texto da página, um link para uma seção, a volta da barra do navegador), na ordem da página,
+  pulando os controles que o percurso pula. Dali em diante o percurso conduz, como em todo lugar.
 - **Conteúdo que o SDK não possui** continua alcançável na web, na ordem do Tab do próprio navegador: o `input` ou o
   link cru de um `HtmlElement`, um `iframe`, cujo documento o Tab do navegador percorre antes de voltar, e um `select`
   nativo.

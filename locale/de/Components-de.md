@@ -1157,6 +1157,10 @@ Der Rand der Wurzel gehört jedem Ziel selbst:
 - **Im Web** verlässt er die Seite: nach dem letzten Steuerelement bringt das Tab des Browsers selbst die Tastatur aus
   der Seite hinaus, wie auf jeder Seite. Ein Tab, das das fokussierte Steuerelement verbraucht, das Einrücken eines
   Code-Editors, bewegt nichts.
+- **Im Web ist das erste Tab das des Browsers.** Ist nichts fokussiert und kein Dialog offen, geht Tab von dort aus,
+  wo die Person ist (ein Klick in den Text der Seite, ein Link zu einem Abschnitt, die Rückkehr aus der Adressleiste),
+  in der Reihenfolge der Seite, und überspringt die Steuerelemente, die der Durchlauf überspringt. Von dort an führt
+  der Durchlauf, wie überall sonst.
 - **Inhalt, der nicht dem SDK gehört**, bleibt im Web erreichbar, in der Reihenfolge des Browser-eigenen Tab: das rohe
   `input` oder der rohe Link eines `HtmlElement`, ein `iframe`, dessen Dokument das Tab des Browsers durchläuft, bevor
   es zurückkommt, und ein natives `select`.

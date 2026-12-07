@@ -1147,6 +1147,10 @@ Le bord de la racine appartient à chaque cible :
 - **Sur le web** il quitte la page : après le dernier contrôle, le Tab du navigateur lui-même emmène le clavier hors de
   la page, comme sur n'importe quelle page. Un Tab que le contrôle focalisé consomme, l'indentation d'un éditeur de
   code, ne déplace rien.
+- **Sur le web le premier Tab est celui du navigateur.** Sans rien de focalisé et sans dialogue ouvert, le Tab part
+  de là où se trouve la personne (un clic dans le texte de la page, un lien vers une section, un retour depuis la barre
+  du navigateur), dans l'ordre de la page, en sautant les contrôles que le parcours saute. À partir de là, le parcours
+  mène, comme partout ailleurs.
 - **Le contenu que le SDK ne possède pas** reste atteignable sur le web, dans l'ordre du Tab du navigateur lui-même :
   l'`input` ou le lien brut d'un `HtmlElement`, un `iframe`, dont le Tab du navigateur parcourt le document avant de
   revenir, et un `select` natif.

@@ -1089,6 +1089,9 @@ The root's edge is each target's:
 - **On Photon** the walk wraps: Tab from the window's last control reaches its first.
 - **On the web** it leaves the page: past the last control the browser's own Tab takes the keyboard out of the page, as
   it does on any page. A Tab a focused control consumes, a code editor's indent, moves nothing.
+- **On the web the first Tab is the browser's.** With nothing focused and no dialog open, Tab goes from where the
+  person is (a click in the page's text, a link to a section, a return from the browser's bar), in the page's order,
+  skipping the controls the walk skips. From there the walk drives, as everywhere else.
 - **Content the SDK does not own** stays reachable on the web, in the order the browser's own Tab takes: an
   `HtmlElement`'s raw `input` or link, an `iframe`, whose own document the browser's Tab walks before coming back, and a
   native `select`.

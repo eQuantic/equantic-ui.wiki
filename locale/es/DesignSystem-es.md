@@ -159,12 +159,18 @@ defecto. Es el primer paso del orden, para una instancia, donde `With` es para u
 ```csharp
 Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
 
 Los botones (`Button` y `FormSubmit` con `ButtonTheme`, `IconButton` con `IconButtonTheme`), los chips
 (`ChipTheme`), los controles de selección (`Checkbox`, `RadioGroup`, `Switch` y `Slider` con
 `SelectionControlsTheme`) y el progreso (`ProgressBar`, `PullToRefresh` y `Skeleton` con `ProgressTheme`)
 lo reciben, en la web y en Photon por igual.
+
+Lo mismo vale para las insignias (`Avatar`, `Badge` y `EmptyState` con `BadgeTheme`), los avisos (`Banner`,
+`Toast` y `CookieConsent` con `NoticeTheme`), las superficies (`Dialog`, `BottomSheet` y `Drawer` con
+`ModalTheme`) y los menús (`Menu`, `ContextMenu`, `Popover` y `Tooltip` con `MenuTheme`). Un avatar dimensionado
+por su propio estilo mueve el divisor de la fila de lista que encabeza.
 
 #### Los slots de los controles de formulario
 

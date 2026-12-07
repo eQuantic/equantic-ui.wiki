@@ -155,12 +155,18 @@ first step of the order, for one instance, where `With` is for a whole theme:
 ```csharp
 Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
 
 The buttons (`Button` and `FormSubmit` with `ButtonTheme`, `IconButton` with `IconButtonTheme`), the chips
 (`ChipTheme`), the selection controls (`Checkbox`, `RadioGroup`, `Switch` and `Slider` with
 `SelectionControlsTheme`) and progress (`ProgressBar`, `PullToRefresh` and `Skeleton` with `ProgressTheme`)
 take it, on the web and on Photon alike.
+
+So do the badges (`Avatar`, `Badge` and `EmptyState` with `BadgeTheme`), the notices (`Banner`, `Toast`
+and `CookieConsent` with `NoticeTheme`), the surfaces (`Dialog`, `BottomSheet` and `Drawer` with `ModalTheme`)
+and the menus (`Menu`, `ContextMenu`, `Popover` and `Tooltip` with `MenuTheme`). An avatar sized by its own
+style moves the divider of the list row it leads.
 
 #### The form controls' slots
 

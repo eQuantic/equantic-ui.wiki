@@ -159,12 +159,18 @@ du défaut. C'est la première étape de l'ordre, pour une instance, là où `Wi
 ```csharp
 Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
 Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
 ```
 
 Les boutons (`Button` et `FormSubmit` avec `ButtonTheme`, `IconButton` avec `IconButtonTheme`), les chips
 (`ChipTheme`), les contrôles de sélection (`Checkbox`, `RadioGroup`, `Switch` et `Slider` avec
 `SelectionControlsTheme`) et la progression (`ProgressBar`, `PullToRefresh` et `Skeleton` avec
 `ProgressTheme`) le prennent, sur le web comme sur Photon.
+
+De même pour les badges (`Avatar`, `Badge` et `EmptyState` avec `BadgeTheme`), les notifications (`Banner`,
+`Toast` et `CookieConsent` avec `NoticeTheme`), les surfaces (`Dialog`, `BottomSheet` et `Drawer` avec
+`ModalTheme`) et les menus (`Menu`, `ContextMenu`, `Popover` et `Tooltip` avec `MenuTheme`). Un avatar
+dimensionné par son propre style déplace le séparateur de la ligne de liste qu'il ouvre.
 
 #### Les slots des contrôles de formulaire
 

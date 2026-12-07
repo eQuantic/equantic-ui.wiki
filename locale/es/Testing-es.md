@@ -272,6 +272,17 @@ Una página que se hidrata como la dibujó el servidor devuelve su `HydrationRep
 - **La factory la sirve Kestrel**, porque los scripts de una página se piden por un socket. Entréguela a `HydrationAssert` antes de que algo la inicie en memoria (un cliente que ella creó), o llame antes a `UseKestrel()` sobre ella, como puede hacerlo la factory de arriba en su constructor.
 - **La ventana mide 1280 píxeles de ancho** salvo que `HydrationOptions.Width` diga otra cosa, lo que decide el brazo de cada nodo adaptativo, y la página tiene treinta segundos para cargar (`HydrationOptions.Timeout`).
 - **Las clases en otro orden, y los marcadores `data-eq-*` del propio runtime, no son diferencia.**
+- **Un frame queda vacío.** Un `WebFrame` que la página dibuja tiene una ventana en su dirección, como la tiene en
+  un navegador, con un documento vacío: no se pide nada a la dirección, y lo que la página le envía llega a un
+  documento que no oye nada. El propio frame se compara como cualquier otro elemento, con su dirección y su tamaño.
+- **El navegador puede guardar cookies.** `HydrationOptions.Cookies` nombra las cookies que el navegador guarda para
+  el origen de la página antes de pedirla: van con su petición y con cada petición que la página hace una vez
+  dibujada, sus server actions incluidas. Una redirección en el camino se sigue como la sigue un navegador, y una
+  cookie que define llega a la página a la que lleva, con su `HttpOnly`, así que ningún script de la página la lee:
+  una página dibujada para un editor detrás de un enlace de vista previa se prueba por ese enlace. Una cookie Secure
+  llega a la página en la dirección de la propia máquina, donde la prueba la sirve y un navegador también la envía. Un
+  nombre que no es nombre de cookie, o un valor con un espacio, una coma, un punto y coma, una barra invertida o un
+  carácter de control, solo o entre comillas, se rechaza antes de servir nada.
 
 Los casos están en `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sobre las páginas de `tests/HydrationSite`.
 

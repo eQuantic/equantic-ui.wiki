@@ -601,7 +601,7 @@ Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
 
 ### Ein Teil bekommt einen eigenen Namen
 
-*Seit **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
 
 Ein Glyph und eine Verzierung, die ein Builder für den aktuellen Krümel zeichnet, eine Bewertung als Sterne, ein
 Status als farbige Form: Jedes davon ist ein Teil ohne eigene Wörter, und keiner der Wrapper oben kann es benennen. Ein

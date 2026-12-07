@@ -594,7 +594,7 @@ ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit
 
 ### Une partie reçoit un nom à elle
 
-*Depuis **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
 
 Un glyphe et une décoration qu'un builder dessine pour la miette courante, une note dessinée en étoiles, un état
 dessiné comme une forme colorée : chacun est une partie sans mots à elle, et aucun des wrappers ci-dessus ne peut la

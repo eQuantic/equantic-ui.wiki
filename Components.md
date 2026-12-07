@@ -565,7 +565,7 @@ and described by the text under the parts.
 
 ### A part takes a name of its own
 
-*Since **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
 
 A glyph and a decoration a builder draws for the current crumb, a rating drawn as stars, a status drawn as a coloured
 shape: each is a part with no words of its own, and none of the wrappers above can name it. A control is named by its

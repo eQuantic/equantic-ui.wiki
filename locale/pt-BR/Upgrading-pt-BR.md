@@ -13,6 +13,21 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.79
+
+**O que ficou mais simples.**
+- **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
+
+### O `FocusScoped` e o `Enabled` de um atalho são argumentos
+
+```csharp
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave);
+// era: new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut.FocusScoped` e `Shortcut.Enabled` são somente leitura: o construtor os recebe como `focusScoped:` e
+`enabled:`, e a fábrica `Shortcut` também. Um inicializador que definia um deles não compila mais (CS0200). (#2074)
+
 ## Para 0.2.0-preview.78
 
 **O que ficou mais simples.**

@@ -332,7 +332,7 @@ Der Akkord antwortet nur, solange der Fokus innerhalb des Teilbaums ist, und ein
 Bereich hält, wird in Ruhe gelassen, im Web dem Browser.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 Das ⌘F des Code-Editors und das F7 des Diffs werden so deklariert. Mit zwei Editoren auf einer Seite
@@ -349,7 +349,7 @@ nehmen würde, so wie eine `Action`, die nicht aktiviert ist, sie in Flutter dur
 seinen Teilbaum herum montiert und abmontiert, würde er diesen Teilbaum im Baum verschieben.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 Die Suchleiste des Code-Editors schließt so: Escape schließt die Leiste des Editors, in dem die
@@ -357,6 +357,11 @@ Tastatur ist, die Leiste oder den Code, und während die Leiste geschlossen ist,
 den Editor sein eigenes Escape. `Select`, `Menu`, `TimePicker` und `DatePicker` halten die Tasten
 ihres Panels genauso, also verschiebt das Öffnen eines Panels nichts im Baum, und der Tastaturfokus
 bleibt, wo er war.
+
+*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
+Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
 
 Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
 und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem

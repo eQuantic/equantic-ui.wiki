@@ -329,7 +329,7 @@ que pendant que le focus est dans le sous-arbre, et une touche qu'aucune portée
 laissée tranquille, au navigateur sur le web.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 Le ⌘F de l'éditeur de code et le F7 du diff sont déclarés ainsi. Avec deux éditeurs sur une page, ⌘F
@@ -346,7 +346,7 @@ prendrait autrement, comme une `Action` non activée la laisse passer dans Flutt
 autour de son sous-arbre à la place, il déplacerait ce sous-arbre dans l'arbre.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 La barre de recherche de l'éditeur de code se ferme ainsi : Escape ferme la barre de l'éditeur dans
@@ -354,6 +354,11 @@ lequel se trouve le clavier, la barre ou le code, et pendant que la barre est fe
 autour de l'éditeur garde son propre Escape. `Select`, `Menu`, `TimePicker` et `DatePicker` tiennent
 les touches de leur panneau de la même façon, donc ouvrir un panneau ne déplace rien dans l'arbre et
 le focus clavier reste où il était.
+
+*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
+passe en arguments et ne les fixe jamais dans un initialiseur.
 
 De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
 répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord

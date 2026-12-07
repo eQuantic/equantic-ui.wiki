@@ -13,6 +13,21 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.79
+
+**What got simpler.**
+- **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
+
+### A shortcut's `FocusScoped` and `Enabled` are arguments
+
+```csharp
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave);
+// was: new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut.FocusScoped` and `Shortcut.Enabled` are read-only: the constructor takes them as `focusScoped:` and
+`enabled:`, and so does the `Shortcut` factory. An initializer that set either no longer compiles (CS0200). (#2074)
+
 ## To 0.2.0-preview.78
 
 **What got simpler.**

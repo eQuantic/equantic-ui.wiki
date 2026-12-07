@@ -310,7 +310,7 @@ kind, and `FocusScoped` is for them: the chord answers only while the focus is i
 and a key no scope holds is left alone, to the browser on the web.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 The code editor's ⌘F and the diff's F7 are declared this way. With two editors on a page, ⌘F opened
@@ -326,13 +326,18 @@ with `Enabled`: not, and it binds nothing, so the key goes on to whatever else w
 it would move that subtree in the tree.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 The code editor's find bar closes this way: Escape closes the bar of the editor the keyboard is in,
 the bar or the code, and while the bar is closed a dialog around the editor keeps its own Escape.
 `Select`, `Menu`, `TimePicker` and `DatePicker` hold their panel's keys the same way, so opening a
 panel moves nothing in the tree and the keyboard focus stays where it was.
+
+*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
+them as arguments and never sets them in an initializer.
 
 Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
 Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's

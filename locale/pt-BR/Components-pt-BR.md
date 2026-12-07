@@ -317,7 +317,7 @@ responde enquanto o foco está dentro da subárvore, e uma tecla que nenhum esco
 para o browser no web.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 O ⌘F do editor de código e o F7 do diff são declarados assim. Com dois editores numa página, o ⌘F
@@ -333,13 +333,18 @@ desabilitada a deixa passar no Flutter. Montada e desmontada em volta da sua sub
 essa subárvore na árvore.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 A barra de busca do editor de código fecha assim: o Escape fecha a barra do editor onde está o
 teclado, na barra ou no código, e com a barra fechada um diálogo em volta do editor fica com o seu
 próprio Escape. `Select`, `Menu`, `TimePicker` e `DatePicker` guardam as teclas do seu painel do
 mesmo jeito, então abrir um painel não move nada na árvore e o foco do teclado fica onde estava.
+
+*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+A fábrica `Shortcut` recebe os dois, `focusScoped:` e `enabled:`, como o seu construtor, então uma tela os
+passa como argumentos e nunca os define num inicializador.
 
 De dois atalhos da mesma combinação em que um envolve o outro, responde o de dentro, na web e no
 Photon, como no Flutter respondem primeiro os atalhos mais perto do foco: num diálogo, o Escape da

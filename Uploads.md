@@ -31,11 +31,15 @@ page sends to:
 builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads.Accept(Uploads.Models)));
 ```
 
-**The policy is the rule on both sides.** The page asks `policy.RefusalOf(name, size)` before it sends
-a byte, and the server asks the same rule again, in the same words, whatever the page let through:
-"Only .stl, .obj, .3mf files are accepted here.", "The file is larger than the 262144000 bytes accepted
-here." A refusal from the server (a policy it does not accept, a visitor under a policy that requires a
-signed-in person, too many unfinished uploads) reaches the page as its short English reason.
+**The policy is the rule on both sides.** The page asks `policy.RefusalOf(name, size)` before it sends a
+byte, and the server asks the same rule again, whatever the page let through. The answer is the rule the
+file breaks, an `UploadRefusal` (`Format`, then `Size`), and both sides say it with the SDK's words,
+`SdkStrings.UploadRefused(policy, refusal)`, in the page's culture: the page names its culture to the
+server as a Server Action's call does, so the row and the server's answer read alike. "Only STL, OBJ,
+3MF files are accepted here." and "The file is larger than the 250 MB accepted here." on an English
+page, "Aqui só se aceitam ficheiros STL, OBJ, 3MF." on a European Portuguese one. Any other refusal from
+the server (a policy it does not accept, a visitor under a policy that requires a signed-in person, too
+many unfinished uploads) reaches the page as its short English reason.
 
 ## A page that takes files
 
@@ -195,7 +199,9 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
     public override VisualNode Build(ComponentContext context) => _upload switch
     {
         null => Button("Send a model", onPressed: () => _ = Choose()),
-        { State: UploadState.Failed } failed => Text(failed.Error ?? "", TypeRole.BodyM),
+        { State: UploadState.Failed } failed => Text(failed.Refusal is { } refusal
+            ? SdkStrings.UploadRefused(failed.Policy, refusal)
+            : failed.Error ?? "", TypeRole.BodyM),
         { State: UploadState.Completed } => Text("Sent", TypeRole.BodyM),
         var sending => ProgressBar((float)sending.Sent / sending.Size, label: "Sending the model"),
     };
@@ -212,11 +218,11 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 }
 ```
 
-`Start` answers at once with the `Upload`, which goes on by itself. Its `State` is `Waiting`,
-`Sending`, `Paused`, `Completed`, `Failed` or `Cancelled`; `Sent` and `Size` are its progress in bytes,
-`Error` why it failed, and `Result` the `UploadedFile` once it completed. `Subscribe` hears every change
-and answers an `IDisposable`, as [`INetworkStatus`](Capabilities) does, so a component ends it where it
-ends.
+`Start` answers at once with the `Upload`, which goes on by itself. Its `State` is `Waiting`, `Sending`,
+`Paused`, `Completed`, `Failed` or `Cancelled`; `Sent` and `Size` are its progress in bytes, `Refusal`
+the rule of its policy that refused the file before it was sent, `Error` why it failed otherwise, and
+`Result` the `UploadedFile` once it completed. `Subscribe` hears every change and answers an
+`IDisposable`, as [`INetworkStatus`](Capabilities) does, so a component ends it where it ends.
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
 

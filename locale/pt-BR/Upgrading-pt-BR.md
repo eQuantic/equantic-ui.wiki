@@ -13,6 +13,83 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.79
+
+**O que ficou mais simples.**
+- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Components-pt-BR#foco-um-componente-segura-o-teclado)).
+
+### `Navigable.FocusVersion` saiu
+
+```csharp
+private readonly FocusNode _focus = new();
+// no Build:   Focus(focusNode: _focus, child: navigable)   // era new Navigable(...) { FocusVersion = _version }
+// num handler: _focus.RequestFocus();                      // era _version++
+```
+
+Um composto retomava o teclado por uma versão que incrementava. Agora faz isso por um `FocusNode` que o componente
+segura: envolva o `Navigable` em `Focus` com esse nó, e chame `RequestFocus()` onde a versão era incrementada. O pedido
+vale depois da escrita que o segue, como a versão valia, então um campo que a mesma mudança remove já saiu antes.
+O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
+
+## Para 0.2.0-preview.78
+
+**O que ficou mais simples.**
+- **Uma página desenhada para um cookie é testada como é desenhada:** `HydrationOptions.Cookies` nomeia os cookies que o navegador guarda, e `HydrationAssert` mantém os que cada redirecionamento define, então a página e as suas server actions os veem ([Testing](Testing-pt-BR)).
+- **Um valor abaixo de zero num celular:** um `NumberInput` ou um `MoneyInput` cujo `min` fica abaixo de zero abre um teclado com o sinal de menos em todo celular, e `TextEntryKind.SignedNumber` e `SignedDecimal` pedem esse teclado em qualquer entrada de texto.
+- **A recusa de um upload no idioma da página:** a linha de um arquivo recusado e a resposta do servidor dizem o porquê na cultura da página, com os formatos e o tamanho nomeados como a dica da área os nomeia ([Uploads](Uploads-pt-BR)).
+
+### `UploadPolicy.RefusalOf` responde a regra, não uma frase
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // era um string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` responde a regra que o arquivo quebra, `UploadRefusal.Format` ou `UploadRefusal.Size`, e
+`SdkStrings.UploadRefused(policy, refusal)` a diz na cultura atual. Um `Upload` que falhou nomeia a regra em
+`Refusal`, e o seu `Error` é nulo quando a política recusou o arquivo, então uma linha que mostrava `Error` mostra as
+palavras da recusa quando `Refusal` está definido ([Uploads](Uploads-pt-BR)). (#2026)
+
+### O que responde diferente
+
+- **Um upload recusado é lido na cultura da página,** na página e a partir do servidor: "Only STL, OBJ, 3MF files are
+  accepted here." e "The file is larger than the 250 MB accepted here." numa página em inglês, onde nomeava as
+  extensões com os seus pontos e o tamanho em bytes, em inglês em toda página. O protocolo não recusa mais um arquivo
+  maior que o tamanho da maior política antes de a política ser consultada. (#2026)
+- **Um campo de número ou de dinheiro cujo `min` fica abaixo de zero abre outro teclado:** `NumbersAndPunctuation`
+  no iOS, um teclado numérico com sinal no Android, e `inputmode="text"` na web, onde era `numeric` ou `decimal`. Um
+  que não aceita sinal mantém o seu teclado. (#2077)
+- **`HydrationAssert` segue os redirecionamentos de uma página por conta própria,** e a página, a sua janela e as suas
+  server actions levam os cookies que cada resposta definiu. (#2102)
+
+## Para 0.2.0-preview.77
+
+**O que ficou mais simples.**
+- **Diálogos, menus e avisos:** um diálogo, um toast ou um menu recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um menu desenha os seus itens como o app quiser, enquanto um leitor continua ouvindo os seus rótulos.
+- **Uma página que emoldura outra é testada:** `HydrationAssert` hidrata uma página que desenha um `WebFrame`, e o frame fica vazio: nada é buscado no seu endereço ([Testing](Testing-pt-BR)).
+
+### Diálogos, menus e avisos recebem um estilo próprio
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // era ContextMenu(child, items, onSelect, false)
+```
+
+Treze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` e `Tooltip`. Cada construtor o ganha como um parâmetro final opcional, e cada factory o
+recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
+final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
+`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
+e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
+
+### O que responde diferente
+
+- **Um `WebFrame` é servido no seu tamanho.** Um frame de largura ou altura fixa, ou tão alto ou tão largo quanto a
+  janela menos uma margem (`SizeValue.WindowMinus`), é escrito pelo servidor com esse tamanho, e um fixo com
+  `flex-shrink: 0`, como o navegador o escreve. Antes, o servidor os deixava de fora e o frame só tomava o seu
+  tamanho quando a página hidratava, então um teste da página apontava a `class` do frame como desenhada de outro
+  jeito. (#2097)
+
 ## Para 0.2.0-preview.76
 
 **O que ficou mais simples.**
@@ -30,7 +107,10 @@ se valeu a pena atualizar.
 - **Uma linha, uma seção ou uma ação:** o título e o subtítulo de uma linha, o cabeçalho de uma seção de accordion e a
   ação revelada de uma linha deslizável são nós, desenhados no visual do seu componente e nomeando-o nos dois alvos
   ([Components](Components-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
-- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Components-pt-BR#foco-um-componente-segura-o-teclado)).
+- **Uma página emoldurada conversa com a página à sua volta:** `WebFrame` recebe `onMessage:` e `post:`, a página
+  emoldurada recebe `IFrameHost`, e `AllowFrameHostOrigins` (ou `EQuantic:FrameHost:AllowedOrigins`) nomeia as páginas
+  que podem emoldurar as do app e ser ouvidas
+  ([Conversando com a página emoldurada](Components-pt-BR#conversando-com-a-página-emoldurada)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -162,18 +242,11 @@ chamada que passa as palavras por posição compila sem mudança, pois uma strin
 `AccordionItem.Title` como string, ou `SwipeableRow.ActionLabel`, lê um nó (`ActionTitle`). Uma linha que se toca é
 nomeada pelo seu título e pelo seu subtítulo juntos, então o seu nome acessível ganha as palavras do subtítulo.
 
-### `Navigable.FocusVersion` saiu
+### A fábrica `WebFrame` recebe `onMessage:` e `post:`
 
-```csharp
-private readonly FocusNode _focus = new();
-// no Build:   Focus(focusNode: _focus, child: navigable)   // era new Navigable(...) { FocusVersion = _version }
-// num handler: _focus.RequestFocus();                      // era _version++
-```
-
-Um composto retomava o teclado por uma versão que incrementava. Agora faz isso por um `FocusNode` que o componente
-segura: envolva o `Navigable` em `Focus` com esse nó, e chame `RequestFocus()` onde a versão era incrementada. O pedido
-vale depois da escrita que o segue, como a versão valia, então um campo que a mesma mudança remove já saiu antes.
-O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
+`UI.WebFrame` ganha `onMessage:` e `post:` depois de `cornerRadius:`, os dois opcionais. Uma chamada compila sem
+mudança, e só um assembly compilado contra a 0.2.0-preview.75 que chama a fábrica encontra a assinatura nova, o que
+uma recompilação resolve.
 
 ### O que responde diferente
 
@@ -185,6 +258,9 @@ O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
 - **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
   leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
   combobox nomeado por elas.
+- **Um `WebFrame` é pressionado.** Um frame numa linha ou numa coluna que não pinta nada herdava o
+  `pointer-events: none` dela, e um toque dentro da página emoldurada ia para a página por trás. Agora ele recebe o
+  ponteiro, como uma scroll view, na marcação do servidor e no navegador.
 
 ## Para 0.2.0-preview.75
 
@@ -196,7 +272,6 @@ O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
 - **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
 - **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
 - **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
-
 
 ### Botões, controles de seleção e progresso recebem um estilo próprio
 

@@ -13,6 +13,82 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.79
+
+**What got simpler.**
+- **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Components#focus-a-component-holds-the-keyboard)).
+
+### `Navigable.FocusVersion` is gone
+
+```csharp
+private readonly FocusNode _focus = new();
+// in Build:   Focus(focusNode: _focus, child: navigable)   // was new Navigable(...) { FocusVersion = _version }
+// in a handler: _focus.RequestFocus();                     // was _version++
+```
+
+A composite took the keyboard back by a version it bumped. It now does it through a `FocusNode` the component holds:
+wrap the `Navigable` in `Focus` with that node, and call `RequestFocus()` where the version was bumped. The request is
+applied after the write that follows it, as the version was, so a field the same change removes is gone first.
+`TreeView` does this itself, so an app that only uses it writes nothing.
+
+## To 0.2.0-preview.78
+
+**What got simpler.**
+- **A page drawn for a cookie is tested as it is drawn:** `HydrationOptions.Cookies` names the cookies the browser holds, and `HydrationAssert` keeps the ones each redirect sets, so the page and its server actions see them ([Testing](Testing)).
+- **A value below zero on a phone:** a `NumberInput` or a `MoneyInput` whose `min` is below zero opens a keyboard with a minus on every phone, and `TextEntryKind.SignedNumber` and `SignedDecimal` ask for it on any text entry.
+- **An upload's refusal in the page's language:** a refused file's row and the server's answer say why in the page's culture, with the formats and the size named as the area's hint names them ([Uploads](Uploads)).
+
+### `UploadPolicy.RefusalOf` answers the rule, not a sentence
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // was a string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` answers the rule the file breaks, `UploadRefusal.Format` or `UploadRefusal.Size`, and
+`SdkStrings.UploadRefused(policy, refusal)` says it in the current culture. A failed `Upload` names the rule in
+`Refusal`, and its `Error` is null when its policy refused the file, so a row that showed `Error` shows the
+refusal's words when `Refusal` is set ([Uploads](Uploads)). (#2026)
+
+### What reads differently
+
+- **A refused upload reads in the page's culture,** on the page and from the server: "Only STL, OBJ, 3MF files are
+  accepted here." and "The file is larger than the 250 MB accepted here." on an English page, where it named the
+  extensions with their dots and the size in bytes, in English on every page. The protocol no longer refuses a file
+  past the largest policy's size before the policy is asked. (#2026)
+- **A number or money input whose `min` is below zero opens another keyboard:** `NumbersAndPunctuation` on iOS, a
+  signed number pad on Android, and `inputmode="text"` on the web, where it was `numeric` or `decimal`. One that
+  takes no sign keeps its pad. (#2077)
+- **`HydrationAssert` follows a page's redirects itself,** and the page, its window and its server actions carry the
+  cookies each answer set. (#2102)
+
+## To 0.2.0-preview.77
+
+**What got simpler.**
+- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+- **A page that frames another is tested:** `HydrationAssert` hydrates a page that draws a `WebFrame`, and the frame stays empty: nothing is fetched from its address ([Testing](Testing)).
+
+### Dialogs, menus and notices take a style of their own
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
+```
+
+Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
+factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
+`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
+### What answers differently
+
+- **A `WebFrame` is served at its size.** A frame of a fixed width or height, or as tall or as wide as the window
+  less an inset (`SizeValue.WindowMinus`), is written by the server with that size, and a fixed one with
+  `flex-shrink: 0`, as the browser writes it. Before, the server left them out and the frame took its size only
+  once the page hydrated, so a test of the page named the frame's `class` as drawn otherwise. (#2097)
+
 ## To 0.2.0-preview.76
 
 **What got simpler.**
@@ -29,7 +105,9 @@ whether the upgrade was worth taking.
 - **A list row, a section or an action:** a row's title and subtitle, an accordion section's header and a swipeable
   row's revealed action are nodes, drawn in their component's look and naming it on both targets
   ([Components](Components#a-list-row-a-section-or-an-action-shows-the-apps-own-content)).
-- **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Components#focus-a-component-holds-the-keyboard)).
+- **A framed page talks to the page around it:** `WebFrame` takes `onMessage:` and `post:`, the framed page takes
+  `IFrameHost`, and `AllowFrameHostOrigins` (or `EQuantic:FrameHost:AllowedOrigins`) names the pages that may frame
+  the app's pages and be heard ([Talking to the framed page](Components#talking-to-the-framed-page)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -161,18 +239,11 @@ names `actionTitle:`, and code that read `ListItem.Title`, `ListItem.Subtitle` o
 or `SwipeableRow.ActionLabel`, reads a node (`ActionTitle`). A pressable row is named by its title and its subtitle
 together, so its accessible name gains the subtitle's words.
 
-### `Navigable.FocusVersion` is gone
+### The `WebFrame` factory takes `onMessage:` and `post:`
 
-```csharp
-private readonly FocusNode _focus = new();
-// in Build:   Focus(focusNode: _focus, child: navigable)   // was new Navigable(...) { FocusVersion = _version }
-// in a handler: _focus.RequestFocus();                     // was _version++
-```
-
-A composite took the keyboard back by a version it bumped. It now does it through a `FocusNode` the component holds:
-wrap the `Navigable` in `Focus` with that node, and call `RequestFocus()` where the version was bumped. The request is
-applied after the write that follows it, as the version was, so a field the same change removes is gone first.
-`TreeView` does this itself, so an app that only uses it writes nothing.
+`UI.WebFrame` gains `onMessage:` and `post:` after `cornerRadius:`, both optional. A call compiles unchanged, and
+only an assembly compiled against 0.2.0-preview.75 that calls the factory meets the new signature, which a rebuild
+settles.
 
 ### What answers differently
 
@@ -184,6 +255,9 @@ applied after the write that follows it, as the version was, so a field the same
 - **A `Select`'s title is read where it stands,** as a field's title is. Before, the drawn label was left out of the
   reading and the combobox carried the words alone. Now a screen reader meets the title's words, then the combobox named
   by them.
+- **A `WebFrame` is pressed.** A frame in a row or a column that paints nothing inherited its `pointer-events: none`,
+  so a press inside the framed page went to the page behind it. It takes the pointer now, as a scroll view does, in
+  the server's markup and in the browser.
 
 ## To 0.2.0-preview.75
 
@@ -197,7 +271,6 @@ applied after the write that follows it, as the version was, so a field the same
 - **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
   start its weeks on Monday without changing its culture.
 - **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
-
 
 ### Buttons, selection controls and progress take a style of their own
 
@@ -627,7 +700,6 @@ the index counts across the groups in reading order.
 `Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
 component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
-
 
 ### `ContextTarget` and `ContextMenu` are in scope in every file
 

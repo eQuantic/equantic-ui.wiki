@@ -1480,6 +1480,60 @@ Sortable(
 Alcance: en Photon un elemento enfocado aún no describe las teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), y el teclado llega
 a un elemento por un control propio (una caja sin ninguno no es parada de Tab allí) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+## DropZone: un bloque cae donde se suelta
+
+*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+Una `DropZone` es un área sobre la que se lleva un `DragItem` y se suelta donde la persona lo deje: la semana de una
+agenda, donde un evento pasa a otra hora y a otro día. Las zonas que comparten un `group` toman los elementos unas de
+otras, una semana con una zona por día. Los dos nodos marcan a su hijo y no añaden caja, así que la cuadrícula se
+dispone como la escribiste, un `Stack` con sus bloques en `Positioned`s.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **La suelta es tuya.** `onDropped` entrega un `ZoneDrop`: el id del elemento, la zona que dejó (`From`), la zona
+  donde cae (`To`) y dónde en ella (`Position`): la esquina superior inicial del bloque, medida desde arriba de la
+  zona y desde el inicio de la lectura, así que un bloque tomado por el medio cae con su parte de arriba donde se
+  llevó. Nada se mueve a tus espaldas; el siguiente build muestra adónde fue. `Pointer` es dónde está el puntero en
+  las mismas coordenadas, para una zona de varias columnas que elige la columna por el dedo.
+- **Los pasos son tuyos.** `step` es el tamaño de un paso en horizontal y en vertical: un lugar se ajusta a él en cada
+  eje cuyo paso es mayor que 0, y se mantiene dentro de la zona, en el último paso en que el bloque aún cabe. Se avisa
+  cada vez que el lugar ajustado cambia, media hora y no un píxel.
+- **Dónde caería** se informa mientras se lleva un bloque (`onHovered`, `null` cuando sale), así que pintas el lugar
+  a partir del tema. `accepts` se pregunta antes, y un lugar que rechaza no se ofrece ni recibe la suelta: un día
+  cerrado.
+- **En la web y en Photon**, un ratón toma un bloque pasados 5 px, así que un clic que no se desplaza sigue abriendo
+  un bloque que es un enlace, y un dedo tras sostenerlo quieto 250 ms, así que un deslizamiento sigue desplazando. Una
+  copia sigue al puntero, el bloque se atenúa en su sitio, el desplazador bajo el puntero se desplaza cerca de su
+  borde, Escape lo devuelve, y el clic en que termina una llevada nunca llega al bloque. El aspecto es el
+  `SortableTheme` del tema, como el de un elemento de una lista ordenable.
+- **El teclado** lleva un bloque desde su foco (una caja sin foco propio se vuelve una parada de Tab): Espacio lo
+  toma, las flechas lo mueven un paso y, en un eje cuyo paso es 0 o más allá del borde de la zona, a la zona más
+  cercana de su grupo en esa dirección, pasando por los lugares que `accepts` rechaza; Intro o Espacio lo suelta, y
+  Escape, Tab o una pulsación lo devuelven.
+- **Las palabras son de la app.** Cada paso se dice por una región viva cortés en los `announcements` de la zona, los
+  del SDK en el idioma de quien lee salvo que pases los tuyos: `{0}` es el nombre del bloque, su `name` o lo que
+  contiene, y `{1}` el lugar, en tus palabras desde `describes`, o el `label` de la zona sin él ("Tomaste Dentista,
+  martes, 10:30.").
+
+Pon el desplazador alrededor de la zona, nunca dentro: un lugar se mide en la caja de la propia zona, que se mueve
+con el desplazamiento de alrededor.
+
+Alcance: en Photon un bloque enfocado aún no describe las teclas, y el teclado llega a un bloque por un control propio
+(una caja sin ninguno no es una parada de Tab allí), como el elemento de una lista ordenable
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
 ## DataTable: columnas que una persona ordena y dimensiona
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

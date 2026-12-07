@@ -1512,6 +1512,63 @@ Sortable(
 Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
 Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+## DropZone: Ein Block landet dort, wo er losgelassen wird
+
+*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+Eine `DropZone` ist eine Fläche, über die ein `DragItem` getragen und dort losgelassen wird, wo die Person es
+loslässt: die Woche eines Kalenders, in der ein Termin auf eine andere Uhrzeit und einen anderen Tag wandert. Zonen,
+die eine `group` teilen, nehmen die Elemente der anderen an, eine Woche mit einer Zone pro Tag. Beide Knoten markieren
+ihr Kind und fügen keine Box hinzu, das Raster wird also so angeordnet, wie Sie es geschrieben haben, ein `Stack`, der
+seine Blöcke in `Positioned`s hält.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **Das Ablegen gehört Ihnen.** `onDropped` übergibt ein `ZoneDrop`: die Id des Elements, die Zone, die es verlassen
+  hat (`From`), die, in der es landet (`To`), und wo darin (`Position`): die obere Anfangsecke des Blocks, gemessen
+  vom oberen Rand der Zone und vom Leseanfang, ein in der Mitte gefasster Block landet also mit seiner Oberkante dort,
+  wohin seine Oberkante getragen wurde. Nichts bewegt sich hinter Ihrem Rücken; der nächste Build zeigt, wohin er
+  ging. `Pointer` ist die Stelle des Zeigers in denselben Koordinaten, für eine Zone mit mehreren Spalten, die die
+  Spalte nach dem Finger wählt.
+- **Die Schritte gehören Ihnen.** `step` ist die Größe eines Schritts quer und nach unten: Ein Platz wird auf jeder
+  Achse, deren Schritt größer als 0 ist, darauf eingerastet und innerhalb der Zone gehalten, auf dem letzten Schritt,
+  bei dem der Block noch passt. Eine Meldung erfolgt jedes Mal, wenn sich der eingerastete Platz ändert, eine halbe
+  Stunde statt eines Pixels.
+- **Wo er landen würde**, wird gemeldet, während ein Block getragen wird (`onHovered`, `null`, sobald er sie
+  verlässt), Sie malen den Platz also aus dem Theme. `accepts` wird zuerst gefragt, und ein Platz, den es ablehnt,
+  wird weder angeboten noch nimmt er das Ablegen an: ein geschlossener Tag.
+- **Im Web und auf Photon** nimmt eine Maus einen Block nach 5 px auf, ein Klick ohne Bewegung öffnet also weiterhin
+  einen Block, der ein Link ist, und ein Finger, nachdem er ihn 250 ms still gehalten hat, ein Wischen scrollt also
+  weiterhin. Eine Kopie folgt dem Zeiger, der Block wird an seinem Platz abgeblendet, der Scroller unter dem Zeiger
+  scrollt nahe seinem Rand, Escape legt ihn zurück, und der Klick, mit dem ein Tragen endet, erreicht den Block nie.
+  Das Aussehen ist das `SortableTheme` des Themes, wie das eines Elements einer sortierbaren Liste.
+- **Die Tastatur** trägt einen Block von seinem Fokus aus (eine Box ohne eigenen Fokus wird zu einem Tab-Halt):
+  Leertaste nimmt ihn auf, die Pfeile bewegen ihn um einen Schritt und, auf einer Achse mit Schritt 0 oder über den
+  Rand der Zone hinaus, zur nächsten Zone seiner Gruppe in dieser Richtung, wobei die Plätze übersprungen werden, die
+  `accepts` ablehnt; Enter oder Leertaste legt ihn ab, und Escape, Tab oder ein Druck legen ihn zurück.
+- **Die Worte sind die der App.** Jeder Schritt wird über eine höfliche Live-Region in den `announcements` der Zone
+  gesagt, denen des SDK in der Sprache der lesenden Person, sofern Sie nicht Ihre eigenen übergeben: `{0}` ist der
+  Name des Blocks, sein `name` oder was er enthält, und `{1}` der Platz, in Ihren Worten aus `describes`, oder ohne
+  es das `label` der Zone.
+
+Setzen Sie den Scroller um die Zone, nie hinein: Ein Platz wird in der Box der Zone selbst gemessen, die sich mit dem
+Scrollen darum bewegt.
+
+Umfang: Auf Photon beschreibt ein fokussierter Block die Tasten noch nicht, und die Tastatur erreicht einen Block über
+ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Halt), wie ein Element einer sortierbaren Liste
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
 ## DataTable: Spalten, die eine Person ordnet und bemisst
 
 *Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

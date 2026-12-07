@@ -1499,6 +1499,60 @@ Sortable(
 Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
 clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
+## DropZone : un bloc tombe là où on le lâche
+
+*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+Une `DropZone` est une zone au-dessus de laquelle on porte un `DragItem` et où on le lâche là où la personne le
+laisse : la semaine d'un agenda, où un événement passe à une autre heure et à un autre jour. Les zones qui partagent
+un `group` prennent les éléments les unes des autres, une semaine d'une zone par jour. Les deux nœuds marquent leur
+enfant et n'ajoutent aucune boîte, donc la grille est disposée comme vous l'avez écrite, un `Stack` qui tient ses
+blocs dans des `Positioned`.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **Le dépôt est à vous.** `onDropped` remet un `ZoneDrop` : l'id de l'élément, la zone qu'il a quittée (`From`),
+  celle où il tombe (`To`) et où dans celle-ci (`Position`) : le coin haut du début du bloc, mesuré depuis le haut
+  de la zone et depuis le début de la lecture, donc un bloc saisi par le milieu tombe avec son haut là où son haut a
+  été porté. Rien ne bouge dans votre dos ; le build suivant montre où il est allé. `Pointer` est l'endroit du
+  pointeur dans les mêmes coordonnées, pour une zone de plusieurs colonnes qui choisit la colonne par le doigt.
+- **Les pas sont à vous.** `step` est la taille d'un pas en largeur et en hauteur : une place y est ajustée sur chaque
+  axe dont le pas dépasse 0, et gardée dans la zone, au dernier pas où le bloc tient encore. Un signalement a lieu
+  chaque fois que la place ajustée change, une demi-heure et non un pixel.
+- **Là où il tomberait** est signalé pendant qu'on porte un bloc (`onHovered`, `null` quand il sort), donc vous
+  peignez la place depuis le thème. `accepts` est consulté d'abord, et une place qu'il refuse n'est ni offerte ni
+  reçoit le dépôt : un jour fermé.
+- **Sur le web et sur Photon**, une souris prend un bloc au-delà de 5 px, donc un clic qui ne se déplace pas ouvre
+  toujours un bloc qui est un lien, et un doigt après l'avoir tenu immobile 250 ms, donc un balayage fait toujours
+  défiler. Une copie suit le pointeur, le bloc est estompé à sa place, le défileur sous le pointeur défile près de son
+  bord, Échap le remet, et le clic où finit un port n'atteint jamais le bloc. L'apparence est le `SortableTheme` du
+  thème, comme celle d'un élément d'une liste triable.
+- **Le clavier** porte un bloc depuis son focus (une boîte sans focus propre devient un arrêt de Tab) : Espace le
+  prend, les flèches le déplacent d'un pas et, sur un axe dont le pas est 0 ou au-delà du bord de la zone, vers la
+  zone la plus proche de son groupe dans ce sens, en passant les places que `accepts` refuse ; Entrée ou Espace le
+  lâche, et Échap, Tab ou un appui le remettent.
+- **Les mots sont ceux de l'app.** Chaque étape est dite par une région vivante polie dans les `announcements` de la
+  zone, ceux du SDK dans la langue de qui lit sauf si vous donnez les vôtres : `{0}` est le nom du bloc, son `name`
+  ou ce qu'il contient, et `{1}` la place, dans vos mots venus de `describes`, ou le `label` de la zone sans lui.
+
+Mettez le défileur autour de la zone, jamais dedans : une place se mesure dans la boîte de la zone elle-même, qui
+bouge avec le défilement autour.
+
+Portée : sur Photon un bloc qui a le focus ne décrit pas encore les touches, et le clavier atteint un bloc par un
+contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab), comme l'élément d'une liste triable
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
 ## DataTable : des colonnes qu'une personne ordonne et dimensionne
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="OnColumnsReordered" src="src/eQuantic.UI.Components" -->

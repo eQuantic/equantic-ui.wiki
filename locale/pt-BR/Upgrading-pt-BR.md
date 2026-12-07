@@ -13,6 +13,89 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.79
+
+**O que ficou mais simples.**
+- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+
+### `AppBar` e `NavItem` recebem nós
+
+`AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+
+```csharp
+AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // era new AppBar("Inbox") { Actions = [search, filter, sort] }
+new NavItem(Icon(Icons.Mail), "Inbox")                          // era new NavItem(Icons.Mail, "Inbox")
+MergeSemantics(row, headingLevel: 1)                            // um título, nível 1 a 6
+NavigationRail(items, page, Go, leading: logo)                  // era new NavigationRail(items, page, Go) { Leading = logo }
+```
+
+- **`AppBar` recebe nós.** O construtor é `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, e `Leading` e `Actions` deixam de ser propriedades `init`, então `new AppBar("T") { Leading = l, Actions = [a] }` vira `AppBar(Text("T"), leading: l, actions: [a])`. Uma string ainda converte, então `AppBar("Inbox")` compila sem mudança e `AppBar(Text("Inbox"))` é a mesma chamada escrita por extenso.
+- **As ações são quaisquer nós, sem limite.** `AppBar.Actions` é `IReadOnlyList<VisualNode>?`: o código que lia uma ação como `IconButton` faz o cast, e o que dependia da `ArgumentException` na quarta ação confere a própria contagem.
+- **`AppBar.Title` é um `VisualNode`.** O código que lia `bar.Title` como `string` fica com a string que passou.
+- **O título é um título pela sua caixa.** Um título de texto continua sendo um `h1`, agora em volta do `span` do título; um título que contém uma `Row` ou outra caixa é uma `div` com `role="heading"` e `aria-level="1"`.
+- **Os ícones de `NavItem` são nós.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` vira `new NavItem(Icon(Icons.Mail), "Inbox")`, e `Deconstruct` entrega nós. Nada converte um valor de `Icons` em nó. O código que desenhava `Icon(item.Icon, …)` desenha `item.Icon`, ao qual a barra e o rail entregam a cor e o tamanho de ícone.
+- **`MergeSemantics` recebe `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` é um título desse nível, de 1 a 6 (qualquer outro valor lança); a factory o espelha.
+- **O `leading` do `NavigationRail` é parâmetro do construtor**, depois de `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` vira `NavigationRail(items, s, leading: l)`.
+
+## Para 0.2.0-preview.78
+
+**O que ficou mais simples.**
+- **Uma página desenhada para um cookie é testada como é desenhada:** `HydrationOptions.Cookies` nomeia os cookies que o navegador guarda, e `HydrationAssert` mantém os que cada redirecionamento define, então a página e as suas server actions os veem ([Testing](Testing-pt-BR)).
+- **Um valor abaixo de zero num celular:** um `NumberInput` ou um `MoneyInput` cujo `min` fica abaixo de zero abre um teclado com o sinal de menos em todo celular, e `TextEntryKind.SignedNumber` e `SignedDecimal` pedem esse teclado em qualquer entrada de texto.
+- **A recusa de um upload no idioma da página:** a linha de um arquivo recusado e a resposta do servidor dizem o porquê na cultura da página, com os formatos e o tamanho nomeados como a dica da área os nomeia ([Uploads](Uploads-pt-BR)).
+
+### `UploadPolicy.RefusalOf` responde a regra, não uma frase
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // era um string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` responde a regra que o arquivo quebra, `UploadRefusal.Format` ou `UploadRefusal.Size`, e
+`SdkStrings.UploadRefused(policy, refusal)` a diz na cultura atual. Um `Upload` que falhou nomeia a regra em
+`Refusal`, e o seu `Error` é nulo quando a política recusou o arquivo, então uma linha que mostrava `Error` mostra as
+palavras da recusa quando `Refusal` está definido ([Uploads](Uploads-pt-BR)). (#2026)
+
+### O que responde diferente
+
+- **Um upload recusado é lido na cultura da página,** na página e a partir do servidor: "Only STL, OBJ, 3MF files are
+  accepted here." e "The file is larger than the 250 MB accepted here." numa página em inglês, onde nomeava as
+  extensões com os seus pontos e o tamanho em bytes, em inglês em toda página. O protocolo não recusa mais um arquivo
+  maior que o tamanho da maior política antes de a política ser consultada. (#2026)
+- **Um campo de número ou de dinheiro cujo `min` fica abaixo de zero abre outro teclado:** `NumbersAndPunctuation`
+  no iOS, um teclado numérico com sinal no Android, e `inputmode="text"` na web, onde era `numeric` ou `decimal`. Um
+  que não aceita sinal mantém o seu teclado. (#2077)
+- **`HydrationAssert` segue os redirecionamentos de uma página por conta própria,** e a página, a sua janela e as suas
+  server actions levam os cookies que cada resposta definiu. (#2102)
+
+## Para 0.2.0-preview.77
+
+**O que ficou mais simples.**
+- **Diálogos, menus e avisos:** um diálogo, um toast ou um menu recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um menu desenha os seus itens como o app quiser, enquanto um leitor continua ouvindo os seus rótulos.
+- **Uma página que emoldura outra é testada:** `HydrationAssert` hidrata uma página que desenha um `WebFrame`, e o frame fica vazio: nada é buscado no seu endereço ([Testing](Testing-pt-BR)).
+
+### Diálogos, menus e avisos recebem um estilo próprio
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // era ContextMenu(child, items, onSelect, false)
+```
+
+Treze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` e `Tooltip`. Cada construtor o ganha como um parâmetro final opcional, e cada factory o
+recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
+final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
+`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
+e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
+
+### O que responde diferente
+
+- **Um `WebFrame` é servido no seu tamanho.** Um frame de largura ou altura fixa, ou tão alto ou tão largo quanto a
+  janela menos uma margem (`SizeValue.WindowMinus`), é escrito pelo servidor com esse tamanho, e um fixo com
+  `flex-shrink: 0`, como o navegador o escreve. Antes, o servidor os deixava de fora e o frame só tomava o seu
+  tamanho quando a página hidratava, então um teste da página apontava a `class` do frame como desenhada de outro
+  jeito. (#2097)
+
 ## Para 0.2.0-preview.76
 
 **O que ficou mais simples.**
@@ -20,7 +103,6 @@ se valeu a pena atualizar.
 - **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
-- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 - **As edições de um campo podem passar por uma regra:** `TextInput` e `FormInput` recebem um `formatter:`, um `ITextInputFormatter`, e o `MaskFormatter` é o do SDK, uma máscara na própria linguagem do `MaskedTextProvider` do .NET que responde o que o .NET responde. A web e o Photon passam a consultá-lo nos próximos pull requests da #1966.
 - **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
   próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
@@ -28,6 +110,13 @@ se valeu a pena atualizar.
   uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
   seus cabeçalhos e as suas células com builders seus
   ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
+- **Uma linha, uma seção ou uma ação:** o título e o subtítulo de uma linha, o cabeçalho de uma seção de accordion e a
+  ação revelada de uma linha deslizável são nós, desenhados no visual do seu componente e nomeando-o nos dois alvos
+  ([Components](Components-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
+- **Uma página emoldurada conversa com a página à sua volta:** `WebFrame` recebe `onMessage:` e `post:`, a página
+  emoldurada recebe `IFrameHost`, e `AllowFrameHostOrigins` (ou `EQuantic:FrameHost:AllowedOrigins`) nomeia as páginas
+  que podem emoldurar as do app e ser ouvidas
+  ([Conversando com a página emoldurada](Components-pt-BR#conversando-com-a-página-emoldurada)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -109,25 +198,6 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 
 `title:` e `hint:` são nós, e uma string continua valendo.
 
-### `AppBar` e `NavItem` recebem nós
-
-`AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
-
-```csharp
-AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // era new AppBar("Inbox") { Actions = [search, filter, sort] }
-new NavItem(Icon(Icons.Mail), "Inbox")                          // era new NavItem(Icons.Mail, "Inbox")
-MergeSemantics(row, headingLevel: 1)                            // um título, nível 1 a 6
-NavigationRail(items, page, Go, leading: logo)                  // era new NavigationRail(items, page, Go) { Leading = logo }
-```
-
-- **`AppBar` recebe nós.** O construtor é `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, e `Leading` e `Actions` deixam de ser propriedades `init`, então `new AppBar("T") { Leading = l, Actions = [a] }` vira `AppBar(Text("T"), leading: l, actions: [a])`. Uma string ainda converte, então `AppBar("Inbox")` compila sem mudança e `AppBar(Text("Inbox"))` é a mesma chamada escrita por extenso.
-- **As ações são quaisquer nós, sem limite.** `AppBar.Actions` é `IReadOnlyList<VisualNode>?`: o código que lia uma ação como `IconButton` faz o cast, e o que dependia da `ArgumentException` na quarta ação confere a própria contagem.
-- **`AppBar.Title` é um `VisualNode`.** O código que lia `bar.Title` como `string` fica com a string que passou.
-- **O título é um título pela sua caixa.** Um título de texto continua sendo um `h1`, agora em volta do `span` do título; um título que contém uma `Row` ou outra caixa é uma `div` com `role="heading"` e `aria-level="1"`.
-- **Os ícones de `NavItem` são nós.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` vira `new NavItem(Icon(Icons.Mail), "Inbox")`, e `Deconstruct` entrega nós. Nada converte um valor de `Icons` em nó. O código que desenhava `Icon(item.Icon, …)` desenha `item.Icon`, ao qual a barra e o rail entregam a cor e o tamanho de ícone.
-- **`MergeSemantics` recebe `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` é um título desse nível, de 1 a 6 (qualquer outro valor lança); a factory o espelha.
-- **O `leading` do `NavigationRail` é parâmetro do construtor**, depois de `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` vira `NavigationRail(items, s, leading: l)`.
-
 ### `TextEditingValue` está em `eQuantic.UI.Primitives`
 
 ```csharp
@@ -166,6 +236,24 @@ new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
 `style:`, e as tabelas os seus builders, cada um um parâmetro opcional depois dos que já tinham, assim como as
 factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila sem mudança.
 
+### Uma linha, uma seção e uma ação recebem o conteúdo do desenvolvedor
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // era actionLabel: "Archive"
+```
+
+O `title` e o `subtitle` de `ListItem`, o `Title` de `AccordionItem` e o `actionTitle` de `SwipeableRow` são nós. Uma
+chamada que passa as palavras por posição compila sem mudança, pois uma string se converte em nó. Uma que nomeia
+`actionLabel:` passa a nomear `actionTitle:`, e o código que lia `ListItem.Title`, `ListItem.Subtitle` ou
+`AccordionItem.Title` como string, ou `SwipeableRow.ActionLabel`, lê um nó (`ActionTitle`). Uma linha que se toca é
+nomeada pelo seu título e pelo seu subtítulo juntos, então o seu nome acessível ganha as palavras do subtítulo.
+
+### A fábrica `WebFrame` recebe `onMessage:` e `post:`
+
+`UI.WebFrame` ganha `onMessage:` e `post:` depois de `cornerRadius:`, os dois opcionais. Uma chamada compila sem
+mudança, e só um assembly compilado contra a 0.2.0-preview.75 que chama a fábrica encontra a assinatura nova, o que
+uma recompilação resolve.
+
 ### O que responde diferente
 
 - **Um controle com rótulo próprio é reivindicado só contra as partes de rótulo.** Uma `DescriptionPart` ainda o
@@ -176,6 +264,9 @@ factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila s
 - **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
   leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
   combobox nomeado por elas.
+- **Um `WebFrame` é pressionado.** Um frame numa linha ou numa coluna que não pinta nada herdava o
+  `pointer-events: none` dela, e um toque dentro da página emoldurada ia para a página por trás. Agora ele recebe o
+  ponteiro, como uma scroll view, na marcação do servidor e no navegador.
 
 ## Para 0.2.0-preview.75
 
@@ -187,7 +278,6 @@ factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila s
 - **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
 - **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
 - **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
-
 
 ### Botões, controles de seleção e progresso recebem um estilo próprio
 

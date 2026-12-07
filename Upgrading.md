@@ -13,6 +13,88 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.79
+
+**What got simpler.**
+- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
+
+### `AppBar` and `NavItem` take nodes
+
+`AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](Components#navigation-takes-your-own-content)).
+
+```csharp
+AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // was new AppBar("Inbox") { Actions = [search, filter, sort] }
+new NavItem(Icon(Icons.Mail), "Inbox")                          // was new NavItem(Icons.Mail, "Inbox")
+MergeSemantics(row, headingLevel: 1)                            // one heading, level 1 to 6
+NavigationRail(items, page, Go, leading: logo)                  // was new NavigationRail(items, page, Go) { Leading = logo }
+```
+
+- **`AppBar` takes nodes.** Its constructor is `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, and `Leading` and `Actions` are no longer `init` properties, so `new AppBar("T") { Leading = l, Actions = [a] }` becomes `AppBar(Text("T"), leading: l, actions: [a])`. A string still converts, so `AppBar("Inbox")` compiles unchanged and `AppBar(Text("Inbox"))` is the same call written out.
+- **Actions are any nodes, with no cap.** `AppBar.Actions` is `IReadOnlyList<VisualNode>?`: code that read an action as an `IconButton` casts it, and code that relied on the `ArgumentException` for a fourth action checks its own count.
+- **`AppBar.Title` is a `VisualNode`.** Code that read `bar.Title` as a `string` keeps the string it passed.
+- **The title's heading is its box.** A text title is still an `h1`, now around the title's `span`; a title that holds a `Row` or another box is a `div` with `role="heading"` and `aria-level="1"`.
+- **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
+- **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
+- **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
+
+## To 0.2.0-preview.78
+
+**What got simpler.**
+- **A page drawn for a cookie is tested as it is drawn:** `HydrationOptions.Cookies` names the cookies the browser holds, and `HydrationAssert` keeps the ones each redirect sets, so the page and its server actions see them ([Testing](Testing)).
+- **A value below zero on a phone:** a `NumberInput` or a `MoneyInput` whose `min` is below zero opens a keyboard with a minus on every phone, and `TextEntryKind.SignedNumber` and `SignedDecimal` ask for it on any text entry.
+- **An upload's refusal in the page's language:** a refused file's row and the server's answer say why in the page's culture, with the formats and the size named as the area's hint names them ([Uploads](Uploads)).
+
+### `UploadPolicy.RefusalOf` answers the rule, not a sentence
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // was a string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` answers the rule the file breaks, `UploadRefusal.Format` or `UploadRefusal.Size`, and
+`SdkStrings.UploadRefused(policy, refusal)` says it in the current culture. A failed `Upload` names the rule in
+`Refusal`, and its `Error` is null when its policy refused the file, so a row that showed `Error` shows the
+refusal's words when `Refusal` is set ([Uploads](Uploads)). (#2026)
+
+### What reads differently
+
+- **A refused upload reads in the page's culture,** on the page and from the server: "Only STL, OBJ, 3MF files are
+  accepted here." and "The file is larger than the 250 MB accepted here." on an English page, where it named the
+  extensions with their dots and the size in bytes, in English on every page. The protocol no longer refuses a file
+  past the largest policy's size before the policy is asked. (#2026)
+- **A number or money input whose `min` is below zero opens another keyboard:** `NumbersAndPunctuation` on iOS, a
+  signed number pad on Android, and `inputmode="text"` on the web, where it was `numeric` or `decimal`. One that
+  takes no sign keeps its pad. (#2077)
+- **`HydrationAssert` follows a page's redirects itself,** and the page, its window and its server actions carry the
+  cookies each answer set. (#2102)
+
+## To 0.2.0-preview.77
+
+**What got simpler.**
+- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+- **A page that frames another is tested:** `HydrationAssert` hydrates a page that draws a `WebFrame`, and the frame stays empty: nothing is fetched from its address ([Testing](Testing)).
+
+### Dialogs, menus and notices take a style of their own
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
+```
+
+Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
+factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
+`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
+### What answers differently
+
+- **A `WebFrame` is served at its size.** A frame of a fixed width or height, or as tall or as wide as the window
+  less an inset (`SizeValue.WindowMinus`), is written by the server with that size, and a fixed one with
+  `flex-shrink: 0`, as the browser writes it. Before, the server left them out and the frame took its size only
+  once the page hydrated, so a test of the page named the frame's `class` as drawn otherwise. (#2097)
+
 ## To 0.2.0-preview.76
 
 **What got simpler.**
@@ -20,13 +102,18 @@ whether the upgrade was worth taking.
 - **A name that is not drawn:** `semanticLabel:` names a field with a string the screen never shows, for a form that lays its labels in a cell of its own.
 - **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
 - **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
-- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
 - **A field's edits can pass through a rule:** `TextInput` and `FormInput` take a `formatter:`, an `ITextInputFormatter`, and `MaskFormatter` is the SDK's, a mask in .NET's own `MaskedTextProvider` language that answers what .NET answers. The web and Photon start asking it in the next pull requests of #1966.
 - **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
   own, drawn in the control's look and naming it on both targets ([Components](Components)).
 - **Lists, cards and tables take a style of their own:** one row taller, one card with a thicker border, one
   table with roomier rows, and a list's style reaches the rows inside it. A table draws its headings and its cells
   with builders of yours ([Components](Components#a-style-of-your-own-for-lists-cards-and-tables)).
+- **A list row, a section or an action:** a row's title and subtitle, an accordion section's header and a swipeable
+  row's revealed action are nodes, drawn in their component's look and naming it on both targets
+  ([Components](Components#a-list-row-a-section-or-an-action-shows-the-apps-own-content)).
+- **A framed page talks to the page around it:** `WebFrame` takes `onMessage:` and `post:`, the framed page takes
+  `IFrameHost`, and `AllowFrameHostOrigins` (or `EQuantic:FrameHost:AllowedOrigins`) names the pages that may frame
+  the app's pages and be heard ([Talking to the framed page](Components#talking-to-the-framed-page)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -108,25 +195,6 @@ FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, 
 
 `title:` and `hint:` are nodes, and a string still works.
 
-### `AppBar` and `NavItem` take nodes
-
-`AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](Components#navigation-takes-your-own-content)).
-
-```csharp
-AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // was new AppBar("Inbox") { Actions = [search, filter, sort] }
-new NavItem(Icon(Icons.Mail), "Inbox")                          // was new NavItem(Icons.Mail, "Inbox")
-MergeSemantics(row, headingLevel: 1)                            // one heading, level 1 to 6
-NavigationRail(items, page, Go, leading: logo)                  // was new NavigationRail(items, page, Go) { Leading = logo }
-```
-
-- **`AppBar` takes nodes.** Its constructor is `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, and `Leading` and `Actions` are no longer `init` properties, so `new AppBar("T") { Leading = l, Actions = [a] }` becomes `AppBar(Text("T"), leading: l, actions: [a])`. A string still converts, so `AppBar("Inbox")` compiles unchanged and `AppBar(Text("Inbox"))` is the same call written out.
-- **Actions are any nodes, with no cap.** `AppBar.Actions` is `IReadOnlyList<VisualNode>?`: code that read an action as an `IconButton` casts it, and code that relied on the `ArgumentException` for a fourth action checks its own count.
-- **`AppBar.Title` is a `VisualNode`.** Code that read `bar.Title` as a `string` keeps the string it passed.
-- **The title's heading is its box.** A text title is still an `h1`, now around the title's `span`; a title that holds a `Row` or another box is a `div` with `role="heading"` and `aria-level="1"`.
-- **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
-- **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
-- **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
-
 ### `TextEditingValue` is in `eQuantic.UI.Primitives`
 
 ```csharp
@@ -165,6 +233,24 @@ new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
 `style:`, and the tables their builders, each an optional parameter after the ones they had, as are the factories'
 of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
 
+### A list row, a section and an action take the developer's own content
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // was actionLabel: "Archive"
+```
+
+`ListItem`'s `title` and `subtitle`, `AccordionItem`'s `Title` and `SwipeableRow`'s `actionTitle` are nodes. A call
+that passes the words by position compiles unchanged, since a string converts to a node. One that names `actionLabel:`
+names `actionTitle:`, and code that read `ListItem.Title`, `ListItem.Subtitle` or `AccordionItem.Title` as a string,
+or `SwipeableRow.ActionLabel`, reads a node (`ActionTitle`). A pressable row is named by its title and its subtitle
+together, so its accessible name gains the subtitle's words.
+
+### The `WebFrame` factory takes `onMessage:` and `post:`
+
+`UI.WebFrame` gains `onMessage:` and `post:` after `cornerRadius:`, both optional. A call compiles unchanged, and
+only an assembly compiled against 0.2.0-preview.75 that calls the factory meets the new signature, which a rebuild
+settles.
+
 ### What answers differently
 
 - **A control with its own label is claimed against label parts only.** A `DescriptionPart` still describes it when
@@ -175,6 +261,9 @@ of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
 - **A `Select`'s title is read where it stands,** as a field's title is. Before, the drawn label was left out of the
   reading and the combobox carried the words alone. Now a screen reader meets the title's words, then the combobox named
   by them.
+- **A `WebFrame` is pressed.** A frame in a row or a column that paints nothing inherited its `pointer-events: none`,
+  so a press inside the framed page went to the page behind it. It takes the pointer now, as a scroll view does, in
+  the server's markup and in the browser.
 
 ## To 0.2.0-preview.75
 
@@ -188,7 +277,6 @@ of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
 - **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
   start its weeks on Monday without changing its culture.
 - **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
-
 
 ### Buttons, selection controls and progress take a style of their own
 
@@ -618,7 +706,6 @@ the index counts across the groups in reading order.
 `Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
 component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
-
 
 ### `ContextTarget` and `ContextMenu` are in scope in every file
 

@@ -230,6 +230,22 @@ l'écran le montre avec son prix, et le groupe garde son seul arrêt de tabulati
 Un texte auquel le builder ne donne pas de couleur prend celle de l'option, atténuée tant que le groupe est
 désactivé.
 
+### Les éléments d'un menu prennent un builder
+
+*Depuis **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+
+`itemBuilder` dessine ce qu'un élément d'un `Menu` ou d'un `ContextMenu` montre, par son index, dans la ligne
+que le menu garde :
+
+```csharp
+Menu(trigger, items, onSelect,
+    itemBuilder: i => Row(gap: Space.S2, children: [Text(items[i].Label), Text(shortcuts[i], TypeRole.Caption)]))
+```
+
+Le `Label` de l'élément reste son nom accessible, donc un lecteur annonce la commande pendant que l'écran la
+montre avec son raccourci, et le menu garde ses lignes, la surbrillance du clavier et ses appuis. Un texte
+auquel le builder ne donne pas de couleur prend celle de l'élément, la destructive pour un élément destructif.
+
 ### Un bouton, un chip ou une case montre le contenu de l'app elle-même
 
 *Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
@@ -252,6 +268,25 @@ qui est la partie à l'intérieur d'elle, donc un en-tête à côté d'une liste
 groupe radio désactivé, ou sans options, n'est pas un groupe, et son titre est lu comme le texte qu'il est. L'`avatar` d'un chip est dessiné avant son
 enfant, et un chip de filtre sélectionné dessine sa coche à la place de l'avatar, donc le chip garde sa largeur quand
 il bascule.
+
+### Une ligne, une section ou une action montre le contenu de l'app elle-même
+
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+Un `ListItem` reçoit son `title` et son `subtitle` comme nœuds, un `AccordionItem` son `Title`, et un `SwipeableRow`
+l'`actionTitle` que montre son action révélée. Une string fonctionne comme avant, et un texte qui ne nomme pas
+d'apparence propre est dessiné comme l'ont toujours été le titre de la ligne, sa légende, l'en-tête de la section ou
+les mots de l'action.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+Une ligne qu'on appuie, l'en-tête d'une section et une action révélée sont nommés par les mots de leur contenu, sur le
+web et sur Photon. Une ligne est lue par son titre et son sous-titre ensemble, comme le `ListTile` de Flutter les
+réunit.
 
 ### Les surfaces modales possèdent le clavier, et le rendent
 
@@ -673,7 +708,7 @@ cette sorte demande.
 *Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind`, et le `kind:` de `TextInput` et de `FormInput`, est un `TextEntryKind` : `Text` (par
-défaut), `Email`, `Phone`, `Url`, `Number` ou `Decimal`.
+défaut), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` ou `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "E-mail", kind: TextEntryKind.Email)
@@ -687,6 +722,8 @@ new FormInput(form, "phone", "Téléphone", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | clavier et type de contenu `Url` | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` avec `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` avec `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` avec `NumberFlagSigned` et `NumberFlagDecimal` |
 
 Une valeur n'est pas de la prose : toute sorte sauf `Text` coupe l'orthographe, la correction
 automatique et les majuscules automatiques. Le web n'utilise jamais `type="email"` ni
@@ -695,6 +732,28 @@ d'un champ à focus automatique, et un champ numérique n'écrit que le point in
 garde le clavier de sa sorte (un code PIN est un `Number` qui masque ce qui est saisi), et un champ
 de plusieurs lignes est de la prose quelle que soit sa sorte. Le remplissage automatique qu'une sorte
 n'implique pas, un nom ou un code postal, est le [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Un nombre qui peut être négatif
+
+*Depuis **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+Les pavés numérique et décimal d'un téléphone n'ont pas de signe moins : un iPhone ne peut donc pas
+saisir un `Number` ou un `Decimal` sous zéro. Un champ dont le nombre peut être négatif, un
+ajustement, un solde, une température, un taux passé sous zéro, prend un signe : `SignedNumber` pour
+un nombre entier et `SignedDecimal` pour un nombre à virgule, le
+`TextInputType.numberWithOptions(signed: true)` de Flutter.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS ouvre son clavier de chiffres et de ponctuation, qui a les chiffres, le moins et les deux
+séparateurs décimaux, comme le fait l'embedder de Flutter, et Android ajoute le signe à ses chiffres.
+Sur le web, aucun `inputmode` n'ouvre un pavé avec le moins sur un iPhone : le champ demande donc le
+clavier de texte, dont la page de chiffres a le moins et les séparateurs, sur iOS comme sur Android.
+`MoneyInput` et `NumberInput` prennent d'eux-mêmes la sorte signée, sauf si leur `min` est zéro ou
+plus : sans `min`, ils acceptent une valeur négative, donc un champ qui n'est jamais négatif dit `min: 0`
+(dans 0.2.0-preview.78, un champ sans `min` gardait le pavé).
 
 ### Un préfixe et un suffixe à côté du texte
 
@@ -721,7 +780,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Prix", Currency.Eur
   (`1 234,50`), et place le symbole du côté où la culture place le sien : `12,50 €` en pt-PT,
   `€ 12.50` en anglais. Ce qui est saisi reste tel quel jusqu'à ce qu'on quitte le champ, et prendre
   le focus ne réécrit rien, donc le curseur reste là où la personne a appuyé.
-- Il ouvre le pavé décimal et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
+- Il ouvre le pavé décimal quand son `min` est zéro ou plus (un prix), et un clavier avec le moins
+  dans les autres cas (un ajustement, un solde), et lit ce qui est saisi dans la culture, puis avec l'autre de `.` et `,`
   comme séparateur décimal, car le pavé d'un téléphone affiche le séparateur de l'appareil, qui n'est
   pas forcément celui de la page, puis avec les séparateurs de milliers de la culture. Une lecture
   avec plus de décimales que la devise n'en a ne compte pas : `1,234` en anglais fait mille deux cent
@@ -748,6 +808,9 @@ NumberInput(days, v => SetState(() => days = v), "Délai", unit: "jours", min: 1
 Là où un `Stepper` fait avancer un petit compte avec deux boutons, celui-ci reçoit le nombre saisi en
 entier : 250 g est un mot ici et cinquante appuis là-bas. Il ne lit aucun séparateur de milliers, car
 .NET en lit un où qu'il soit, et le `2,5` de l'anglais ferait vingt-cinq.
+
+Sauf si son `min` est zéro ou plus, il accepte un nombre négatif, une température ou un écart, et
+ouvre un clavier avec le moins au lieu du pavé numérique (`SignedNumber`).
 
 ## Un style à soi, et des builders pour ce qui se répète
 
@@ -818,7 +881,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte")
 
 ## La navigation reçoit votre propre contenu
 
-*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
 
 Le titre, le slot `leading` et les actions d'un `AppBar` sont des nœuds, comme le `AppBar(leading:, title:, actions:)`
 de Flutter les reçoit : un texte, une ligne d'un glyphe et d'un mot, un logo, un avatar ou un bouton. Une chaîne est un
@@ -1471,6 +1534,60 @@ Sortable(
 
 Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
 clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DropZone : un bloc tombe là où on le lâche
+
+*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+Une `DropZone` est une zone au-dessus de laquelle on porte un `DragItem` et où on le lâche là où la personne le
+laisse : la semaine d'un agenda, où un événement passe à une autre heure et à un autre jour. Les zones qui partagent
+un `group` prennent les éléments les unes des autres, une semaine d'une zone par jour. Les deux nœuds marquent leur
+enfant et n'ajoutent aucune boîte, donc la grille est disposée comme vous l'avez écrite, un `Stack` qui tient ses
+blocs dans des `Positioned`.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **Le dépôt est à vous.** `onDropped` remet un `ZoneDrop` : l'id de l'élément, la zone qu'il a quittée (`From`),
+  celle où il tombe (`To`) et où dans celle-ci (`Position`) : le coin haut du début du bloc, mesuré depuis le haut
+  de la zone et depuis le début de la lecture, donc un bloc saisi par le milieu tombe avec son haut là où son haut a
+  été porté. Rien ne bouge dans votre dos ; le build suivant montre où il est allé. `Pointer` est l'endroit du
+  pointeur dans les mêmes coordonnées, pour une zone de plusieurs colonnes qui choisit la colonne par le doigt.
+- **Les pas sont à vous.** `step` est la taille d'un pas en largeur et en hauteur : une place y est ajustée sur chaque
+  axe dont le pas dépasse 0, et gardée dans la zone, au dernier pas où le bloc tient encore. Un signalement a lieu
+  chaque fois que la place ajustée change, une demi-heure et non un pixel.
+- **Là où il tomberait** est signalé pendant qu'on porte un bloc (`onHovered`, `null` quand il sort), donc vous
+  peignez la place depuis le thème. `accepts` est consulté d'abord, et une place qu'il refuse n'est ni offerte ni
+  reçoit le dépôt : un jour fermé.
+- **Sur le web et sur Photon**, une souris prend un bloc au-delà de 5 px, donc un clic qui ne se déplace pas ouvre
+  toujours un bloc qui est un lien, et un doigt après l'avoir tenu immobile 250 ms, donc un balayage fait toujours
+  défiler. Une copie suit le pointeur, le bloc est estompé à sa place, le défileur sous le pointeur défile près de son
+  bord, Échap le remet, et le clic où finit un port n'atteint jamais le bloc. L'apparence est le `SortableTheme` du
+  thème, comme celle d'un élément d'une liste triable.
+- **Le clavier** porte un bloc depuis son focus (une boîte sans focus propre devient un arrêt de Tab) : Espace le
+  prend, les flèches le déplacent d'un pas et, sur un axe dont le pas est 0 ou au-delà du bord de la zone, vers la
+  zone la plus proche de son groupe dans ce sens, en passant les places que `accepts` refuse ; Entrée ou Espace le
+  lâche, et Échap, Tab ou un appui le remettent.
+- **Les mots sont ceux de l'app.** Chaque étape est dite par une région vivante polie dans les `announcements` de la
+  zone, ceux du SDK dans la langue de qui lit sauf si vous donnez les vôtres : `{0}` est le nom du bloc, son `name`
+  ou ce qu'il contient, et `{1}` la place, dans vos mots venus de `describes`, ou le `label` de la zone sans lui.
+
+Mettez le défileur autour de la zone, jamais dedans : une place se mesure dans la boîte de la zone elle-même, qui
+bouge avec le défilement autour.
+
+Portée : sur Photon un bloc qui a le focus ne décrit pas encore les touches, et le clavier atteint un bloc par un
+contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab), comme l'élément d'une liste triable
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable : des colonnes qu'une personne ordonne et dimensionne
 

@@ -291,7 +291,7 @@ Flutters `ListTile` sie zusammenführt.
 
 ### Ein Dialog, eine Meldung, ein Tooltip oder ein Avatar zeigt den eigenen Inhalt der App
 
-*Seit **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 Was diese Komponenten zeigen, ist ein Knoten, eine Zeile mit einem Icon, ein fetter Betrag oder eine Komponente der App
 selbst, und ein String funktioniert wie zuvor. Ein `Dialog` nimmt `title`, `content` und `actions`, eine `DialogAction`
@@ -747,7 +747,7 @@ braucht.
 *Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind` und das `kind:` von `TextInput` und `FormInput` ist ein `TextEntryKind`: `Text` (der
-Standard), `Email`, `Phone`, `Url`, `Number` oder `Decimal`.
+Standard), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` oder `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "E-Mail", kind: TextEntryKind.Email)
@@ -761,6 +761,8 @@ new FormInput(form, "phone", "Telefon", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | Tastatur und Inhaltstyp `Url` | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` mit `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` mit `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` mit `NumberFlagSigned` und `NumberFlagDecimal` |
 
 Ein Wert ist keine Prosa: Jede Art außer `Text` schaltet Rechtschreibprüfung, Autokorrektur und
 automatische Großschreibung ab. Das Web nimmt nie `type="email"` oder `type="number"`: Beide
@@ -769,6 +771,28 @@ setzt, und ein Zahlenfeld schreibt nur den invarianten Punkt. Ein verdecktes Fel
 seiner Art (eine PIN ist eine `Number`, die verbirgt, was getippt wird), und ein mehrzeiliges Feld ist
 Prosa, welche Art es auch hat. Das automatische Ausfüllen, das eine Art nicht mitbringt, ein Name oder
 eine Postleitzahl, ist [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Eine Zahl, die unter null liegen kann
+
+*Seit **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+Die Ziffern- und die Dezimaltastatur eines Telefons haben kein Minus, also kann ein iPhone eine
+`Number` oder ein `Decimal` nicht unter null eingeben. Ein Feld, dessen Zahl negativ sein kann, eine
+Korrektur, ein Saldo, eine Temperatur, ein Zinssatz, der unter null gefallen ist, nimmt ein
+Vorzeichen: `SignedNumber` für eine ganze Zahl und `SignedDecimal` für eine mit Nachkommastellen,
+Flutters `TextInputType.numberWithOptions(signed: true)`.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS öffnet seine Tastatur für Ziffern und Satzzeichen, die die Ziffern, das Minus und beide
+Dezimaltrennzeichen hat, wie es Flutters Embedder tut, und Android fügt seinen Ziffern das Vorzeichen
+hinzu. Im Web öffnet kein `inputmode` auf einem iPhone eine Zifferntastatur mit Minus, also verlangt
+das Feld die Texttastatur, deren Ziffernseite das Minus und die Trennzeichen hat, auf iOS wie auf
+Android. `MoneyInput` und `NumberInput` nehmen die Art mit Vorzeichen von selbst, außer ihr `min` ist
+null oder mehr: ohne `min` nehmen sie einen negativen Wert, also sagt ein Feld, das nie negativ ist,
+`min: 0` (in 0.2.0-preview.78 behielt ein Feld ohne `min` die Zifferntastatur).
 
 ### Ein Präfix und ein Suffix neben dem Text
 
@@ -795,7 +819,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Preis", Currency.Eu
   (`1.234,50`), und setzt das Symbol auf die Seite, auf die die Kultur ihr eigenes setzt: `12,50 €` in
   pt-PT, `€ 12.50` auf Englisch. Das Getippte bleibt, wie es getippt wurde, bis das Feld verlassen
   wird, und der Fokus schreibt nichts um, also bleibt der Cursor, wo die Person getippt hat.
-- Es öffnet die Dezimaltastatur und liest das Getippte in der Kultur, dann mit dem jeweils anderen
+- Es öffnet die Dezimaltastatur, wenn sein `min` null oder mehr ist (ein Preis), und sonst eine
+  Tastatur mit Minus (eine Korrektur, ein Saldo), und liest das Getippte in der Kultur, dann mit dem jeweils anderen
   von `.` und `,` als Dezimaltrennzeichen, weil die Tastatur eines Telefons das Trennzeichen des
   Geräts zeigt, das nicht das der Seite sein muss, dann mit den Tausendertrennzeichen der Kultur.
   Eine Lesung mit mehr Nachkommastellen, als die Währung hat, zählt nicht: `1,234` sind auf Englisch
@@ -822,6 +847,9 @@ NumberInput(days, v => SetState(() => days = v), "Lieferzeit", unit: "Tage", min
 Wo ein `Stepper` eine kleine Anzahl mit zwei Knöpfen weiterzählt, nimmt dieses die ganz getippte
 Zahl: 250 g sind hier ein Wort und dort fünfzig Tipper. Es liest kein Tausendertrennzeichen, weil .NET
 eines liest, wo es auch steht, und Englisch `2,5` wäre sonst fünfundzwanzig.
+
+Außer sein `min` ist null oder mehr, nimmt es eine negative Zahl, eine Temperatur oder eine
+Abweichung, und öffnet statt der Zifferntastatur eine Tastatur mit Minus (`SignedNumber`).
 
 ## Ein eigener Stil, und Builder für das, was sich wiederholt
 
@@ -1522,6 +1550,63 @@ Sortable(
 
 Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
 Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DropZone: Ein Block landet dort, wo er losgelassen wird
+
+*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+Eine `DropZone` ist eine Fläche, über die ein `DragItem` getragen und dort losgelassen wird, wo die Person es
+loslässt: die Woche eines Kalenders, in der ein Termin auf eine andere Uhrzeit und einen anderen Tag wandert. Zonen,
+die eine `group` teilen, nehmen die Elemente der anderen an, eine Woche mit einer Zone pro Tag. Beide Knoten markieren
+ihr Kind und fügen keine Box hinzu, das Raster wird also so angeordnet, wie Sie es geschrieben haben, ein `Stack`, der
+seine Blöcke in `Positioned`s hält.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **Das Ablegen gehört Ihnen.** `onDropped` übergibt ein `ZoneDrop`: die Id des Elements, die Zone, die es verlassen
+  hat (`From`), die, in der es landet (`To`), und wo darin (`Position`): die obere Anfangsecke des Blocks, gemessen
+  vom oberen Rand der Zone und vom Leseanfang, ein in der Mitte gefasster Block landet also mit seiner Oberkante dort,
+  wohin seine Oberkante getragen wurde. Nichts bewegt sich hinter Ihrem Rücken; der nächste Build zeigt, wohin er
+  ging. `Pointer` ist die Stelle des Zeigers in denselben Koordinaten, für eine Zone mit mehreren Spalten, die die
+  Spalte nach dem Finger wählt.
+- **Die Schritte gehören Ihnen.** `step` ist die Größe eines Schritts quer und nach unten: Ein Platz wird auf jeder
+  Achse, deren Schritt größer als 0 ist, darauf eingerastet und innerhalb der Zone gehalten, auf dem letzten Schritt,
+  bei dem der Block noch passt. Eine Meldung erfolgt jedes Mal, wenn sich der eingerastete Platz ändert, eine halbe
+  Stunde statt eines Pixels.
+- **Wo er landen würde**, wird gemeldet, während ein Block getragen wird (`onHovered`, `null`, sobald er sie
+  verlässt), Sie malen den Platz also aus dem Theme. `accepts` wird zuerst gefragt, und ein Platz, den es ablehnt,
+  wird weder angeboten noch nimmt er das Ablegen an: ein geschlossener Tag.
+- **Im Web und auf Photon** nimmt eine Maus einen Block nach 5 px auf, ein Klick ohne Bewegung öffnet also weiterhin
+  einen Block, der ein Link ist, und ein Finger, nachdem er ihn 250 ms still gehalten hat, ein Wischen scrollt also
+  weiterhin. Eine Kopie folgt dem Zeiger, der Block wird an seinem Platz abgeblendet, der Scroller unter dem Zeiger
+  scrollt nahe seinem Rand, Escape legt ihn zurück, und der Klick, mit dem ein Tragen endet, erreicht den Block nie.
+  Das Aussehen ist das `SortableTheme` des Themes, wie das eines Elements einer sortierbaren Liste.
+- **Die Tastatur** trägt einen Block von seinem Fokus aus (eine Box ohne eigenen Fokus wird zu einem Tab-Halt):
+  Leertaste nimmt ihn auf, die Pfeile bewegen ihn um einen Schritt und, auf einer Achse mit Schritt 0 oder über den
+  Rand der Zone hinaus, zur nächsten Zone seiner Gruppe in dieser Richtung, wobei die Plätze übersprungen werden, die
+  `accepts` ablehnt; Enter oder Leertaste legt ihn ab, und Escape, Tab oder ein Druck legen ihn zurück.
+- **Die Worte sind die der App.** Jeder Schritt wird über eine höfliche Live-Region in den `announcements` der Zone
+  gesagt, denen des SDK in der Sprache der lesenden Person, sofern Sie nicht Ihre eigenen übergeben: `{0}` ist der
+  Name des Blocks, sein `name` oder was er enthält, und `{1}` der Platz, in Ihren Worten aus `describes`, oder ohne
+  es das `label` der Zone.
+
+Setzen Sie den Scroller um die Zone, nie hinein: Ein Platz wird in der Box der Zone selbst gemessen, die sich mit dem
+Scrollen darum bewegt.
+
+Umfang: Auf Photon beschreibt ein fokussierter Block die Tasten noch nicht, und die Tastatur erreicht einen Block über
+ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Halt), wie ein Element einer sortierbaren Liste
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: Spalten, die eine Person ordnet und bemisst
 

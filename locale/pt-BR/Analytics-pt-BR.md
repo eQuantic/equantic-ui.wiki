@@ -136,7 +136,7 @@ depois de um aceite devolve todos os sinais do Consent Mode a `denied` na págin
 
 ### Os textos do cartão são nós
 
-*Desde **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
 
 Os cinco textos do cartão (`title`, `content`, `accept`, `reject` e `policy`) são parâmetros do construtor, cada um um
 nó. Deixado nulo, cada um continua sendo o padrão localizado do SDK, então o cartão sem argumentos diz o que sempre

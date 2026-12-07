@@ -287,7 +287,7 @@ en la web y en Photon. Una fila se lee por su título y su subtítulo juntos, co
 
 ### Un diálogo, un aviso, un tooltip o un avatar muestra el contenido de la propia app
 
-*Desde **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 Lo que estos componentes muestran es un nodo, una fila con un icono, una cifra en negrita o un componente de la propia
 app, y una string funciona como antes. Un `Dialog` recibe `title`, `content` y `actions`, una `DialogAction` su `Child`,
@@ -728,7 +728,7 @@ cada destino le da a la persona el teclado, el autocompletado y la lectura que e
 *Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind`, y el `kind:` de `TextInput` y `FormInput`, es un `TextEntryKind`: `Text` (el valor
-por defecto), `Email`, `Phone`, `Url`, `Number` o `Decimal`.
+por defecto), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` o `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "Correo", kind: TextEntryKind.Email)
@@ -742,6 +742,8 @@ new FormInput(form, "phone", "Teléfono", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | teclado y tipo de contenido `Url` | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` con `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` con `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` con `NumberFlagSigned` y `NumberFlagDecimal` |
 
 Un valor no es prosa: todo tipo salvo `Text` desactiva la ortografía, la autocorrección y las
 mayúsculas automáticas. La web nunca usa `type="email"` ni `type="number"`: los dos rechazan la API
@@ -750,6 +752,28 @@ numérico solo escribe el punto invariante. Un campo oculto conserva el teclado 
 un `Number` que oculta lo que se escribe), y un campo de varias líneas es prosa sea cual sea su tipo.
 El autocompletado que un tipo no implica, un nombre o un código postal, es el
 [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### Un número que puede ser negativo
+
+*Desde **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+Los teclados numérico y decimal de un teléfono no tienen el signo menos, así que un iPhone no escribe
+un `Number` ni un `Decimal` por debajo de cero. Un campo cuyo número puede ser negativo, un ajuste, un
+saldo, una temperatura, un tipo de interés que bajó de cero, lleva signo: `SignedNumber` para un
+número entero y `SignedDecimal` para uno con decimales, el `TextInputType.numberWithOptions(signed: true)`
+de Flutter.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS abre su teclado de números y puntuación, que tiene los dígitos, el menos y los dos separadores
+decimales, como hace el embedder de Flutter, y Android añade el signo a sus dígitos. En la web ningún
+`inputmode` abre un teclado numérico con el menos en un iPhone, así que el campo pide el teclado de
+texto, cuya página de números tiene el menos y los separadores, en iOS y en Android. `MoneyInput` y
+`NumberInput` toman el tipo con signo por sí mismos salvo que su `min` sea cero o más: sin `min`
+aceptan un valor negativo, así que un campo que nunca es negativo dice `min: 0` (en 0.2.0-preview.78 un
+campo sin `min` mantenía el teclado numérico).
 
 ### Un prefijo y un sufijo junto al texto
 
@@ -776,7 +800,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Precio", Currency.E
   (`1.234,50`), y pone el símbolo del lado en que la cultura pone el suyo: `12,50 €` en pt-PT,
   `€ 12.50` en inglés. Lo escrito se queda como se escribió hasta salir del campo, y tomar el foco no
   reescribe nada, así que el cursor queda donde la persona pulsó.
-- Abre el teclado decimal y lee lo que se escribe en la cultura, luego con el otro entre `.` y `,`
+- Abre el teclado decimal cuando su `min` es cero o más (un precio), y un teclado con el menos en
+  los demás casos (un ajuste, un saldo), y lee lo que se escribe en la cultura, luego con el otro entre `.` y `,`
   como separador decimal, porque el teclado de un teléfono muestra el separador del dispositivo, que
   no tiene por qué ser el de la página, y luego con los separadores de miles de la cultura. Una
   lectura con más decimales de los que tiene la moneda no cuenta: `1,234` en inglés son mil
@@ -803,6 +828,9 @@ NumberInput(days, v => SetState(() => days = v), "Plazo", unit: "días", min: 1,
 Donde un `Stepper` avanza un recuento pequeño con dos botones, este recibe el número escrito entero:
 250 g es una palabra aquí y cincuenta pulsaciones allí. No lee separador de miles, porque .NET lo lee
 dondequiera que esté, y el `2,5` del inglés sería veinticinco.
+
+Salvo que su `min` sea cero o más, acepta un número negativo, una temperatura o una diferencia, y
+abre un teclado con el menos en lugar del teclado numérico (`SignedNumber`).
 
 ## Un estilo propio, y builders para lo que se repite
 
@@ -1487,6 +1515,60 @@ Sortable(
 
 Alcance: en Photon un elemento enfocado aún no describe las teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), y el teclado llega
 a un elemento por un control propio (una caja sin ninguno no es parada de Tab allí) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DropZone: un bloque cae donde se suelta
+
+*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+Una `DropZone` es un área sobre la que se lleva un `DragItem` y se suelta donde la persona lo deje: la semana de una
+agenda, donde un evento pasa a otra hora y a otro día. Las zonas que comparten un `group` toman los elementos unas de
+otras, una semana con una zona por día. Los dos nodos marcan a su hijo y no añaden caja, así que la cuadrícula se
+dispone como la escribiste, un `Stack` con sus bloques en `Positioned`s.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **La suelta es tuya.** `onDropped` entrega un `ZoneDrop`: el id del elemento, la zona que dejó (`From`), la zona
+  donde cae (`To`) y dónde en ella (`Position`): la esquina superior inicial del bloque, medida desde arriba de la
+  zona y desde el inicio de la lectura, así que un bloque tomado por el medio cae con su parte de arriba donde se
+  llevó. Nada se mueve a tus espaldas; el siguiente build muestra adónde fue. `Pointer` es dónde está el puntero en
+  las mismas coordenadas, para una zona de varias columnas que elige la columna por el dedo.
+- **Los pasos son tuyos.** `step` es el tamaño de un paso en horizontal y en vertical: un lugar se ajusta a él en cada
+  eje cuyo paso es mayor que 0, y se mantiene dentro de la zona, en el último paso en que el bloque aún cabe. Se avisa
+  cada vez que el lugar ajustado cambia, media hora y no un píxel.
+- **Dónde caería** se informa mientras se lleva un bloque (`onHovered`, `null` cuando sale), así que pintas el lugar
+  a partir del tema. `accepts` se pregunta antes, y un lugar que rechaza no se ofrece ni recibe la suelta: un día
+  cerrado.
+- **En la web y en Photon**, un ratón toma un bloque pasados 5 px, así que un clic que no se desplaza sigue abriendo
+  un bloque que es un enlace, y un dedo tras sostenerlo quieto 250 ms, así que un deslizamiento sigue desplazando. Una
+  copia sigue al puntero, el bloque se atenúa en su sitio, el desplazador bajo el puntero se desplaza cerca de su
+  borde, Escape lo devuelve, y el clic en que termina una llevada nunca llega al bloque. El aspecto es el
+  `SortableTheme` del tema, como el de un elemento de una lista ordenable.
+- **El teclado** lleva un bloque desde su foco (una caja sin foco propio se vuelve una parada de Tab): Espacio lo
+  toma, las flechas lo mueven un paso y, en un eje cuyo paso es 0 o más allá del borde de la zona, a la zona más
+  cercana de su grupo en esa dirección, pasando por los lugares que `accepts` rechaza; Intro o Espacio lo suelta, y
+  Escape, Tab o una pulsación lo devuelven.
+- **Las palabras son de la app.** Cada paso se dice por una región viva cortés en los `announcements` de la zona, los
+  del SDK en el idioma de quien lee salvo que pases los tuyos: `{0}` es el nombre del bloque, su `name` o lo que
+  contiene, y `{1}` el lugar, en tus palabras desde `describes`, o el `label` de la zona sin él ("Tomaste Dentista,
+  martes, 10:30.").
+
+Pon el desplazador alrededor de la zona, nunca dentro: un lugar se mide en la caja de la propia zona, que se mueve
+con el desplazamiento de alrededor.
+
+Alcance: en Photon un bloque enfocado aún no describe las teclas, y el teclado llega a un bloque por un control propio
+(una caja sin ninguno no es una parada de Tab allí), como el elemento de una lista ordenable
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: columnas que una persona ordena y dimensiona
 

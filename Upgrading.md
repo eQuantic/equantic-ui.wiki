@@ -13,27 +13,12 @@ whether the upgrade was worth taking.
 
 ---
 
-## To 0.2.0-preview.77
+## To 0.2.0-preview.79
 
 **What got simpler.**
-- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
 - **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
   title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
-
-### Dialogs, menus and notices take a style of their own
-
-```csharp
-ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
-```
-
-Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
-`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
-`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
-factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
-`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
-and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
-and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
 
 ### A dialog, a toast, a banner, an empty state, a tooltip, an avatar and the consent card take the developer's own content
 
@@ -76,6 +61,64 @@ A dialog is named by its title through a `LabelPart` that names only the dialog,
 `aria-labelledby` where it carried `aria-label`; a toast's action is named by its words and no longer carries an
 `aria-label` of its own; and a tooltip's description follows the words of its drawn panel, so a tooltip of plain text
 keeps the id it had.
+
+## To 0.2.0-preview.78
+
+**What got simpler.**
+- **A page drawn for a cookie is tested as it is drawn:** `HydrationOptions.Cookies` names the cookies the browser holds, and `HydrationAssert` keeps the ones each redirect sets, so the page and its server actions see them ([Testing](Testing)).
+- **A value below zero on a phone:** a `NumberInput` or a `MoneyInput` whose `min` is below zero opens a keyboard with a minus on every phone, and `TextEntryKind.SignedNumber` and `SignedDecimal` ask for it on any text entry.
+- **An upload's refusal in the page's language:** a refused file's row and the server's answer say why in the page's culture, with the formats and the size named as the area's hint names them ([Uploads](Uploads)).
+
+### `UploadPolicy.RefusalOf` answers the rule, not a sentence
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // was a string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` answers the rule the file breaks, `UploadRefusal.Format` or `UploadRefusal.Size`, and
+`SdkStrings.UploadRefused(policy, refusal)` says it in the current culture. A failed `Upload` names the rule in
+`Refusal`, and its `Error` is null when its policy refused the file, so a row that showed `Error` shows the
+refusal's words when `Refusal` is set ([Uploads](Uploads)). (#2026)
+
+### What reads differently
+
+- **A refused upload reads in the page's culture,** on the page and from the server: "Only STL, OBJ, 3MF files are
+  accepted here." and "The file is larger than the 250 MB accepted here." on an English page, where it named the
+  extensions with their dots and the size in bytes, in English on every page. The protocol no longer refuses a file
+  past the largest policy's size before the policy is asked. (#2026)
+- **A number or money input whose `min` is below zero opens another keyboard:** `NumbersAndPunctuation` on iOS, a
+  signed number pad on Android, and `inputmode="text"` on the web, where it was `numeric` or `decimal`. One that
+  takes no sign keeps its pad. (#2077)
+- **`HydrationAssert` follows a page's redirects itself,** and the page, its window and its server actions carry the
+  cookies each answer set. (#2102)
+
+## To 0.2.0-preview.77
+
+**What got simpler.**
+- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+- **A page that frames another is tested:** `HydrationAssert` hydrates a page that draws a `WebFrame`, and the frame stays empty: nothing is fetched from its address ([Testing](Testing)).
+
+### Dialogs, menus and notices take a style of their own
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
+```
+
+Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
+factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
+`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
+### What answers differently
+
+- **A `WebFrame` is served at its size.** A frame of a fixed width or height, or as tall or as wide as the window
+  less an inset (`SizeValue.WindowMinus`), is written by the server with that size, and a fixed one with
+  `flex-shrink: 0`, as the browser writes it. Before, the server left them out and the frame took its size only
+  once the page hydrated, so a test of the page named the frame's `class` as drawn otherwise. (#2097)
 
 ## To 0.2.0-preview.76
 

@@ -139,7 +139,7 @@ nach Werbung fragt, nennt diese Signale: `gtm.WithConsentGrants(GtmConsentSignal
 
 ### Die Texte der Karte sind Knoten
 
-*Seit **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
 
 Die fünf Texte der Karte (`title`, `content`, `accept`, `reject` und `policy`) sind Parameter des Konstruktors, jeder
 ein Knoten. Bleibt einer null, ist er weiter der lokalisierte Standard des SDK, die Karte ohne Argumente sagt also, was

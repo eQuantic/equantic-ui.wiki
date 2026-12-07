@@ -273,7 +273,7 @@ Photon. A row is read by its title and its subtitle together, as Flutter's `List
 
 ### A dialog, a notice, a tooltip or an avatar shows the app's own content
 
-*Since **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 What these components show is a node, a row with an icon, a bold amount or a component of the app's own, and a string
 works as before. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
@@ -702,7 +702,7 @@ target gives the person the keyboard, the autofill and the reading that kind nee
 *Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry.Kind`, and the `kind:` of `TextInput` and `FormInput`, is a `TextEntryKind`: `Text` (the
-default), `Email`, `Phone`, `Url`, `Number` or `Decimal`.
+default), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` or `SignedDecimal`.
 
 ```csharp
 TextInput(email, v => SetState(() => email = v), "E-mail", kind: TextEntryKind.Email)
@@ -716,6 +716,8 @@ new FormInput(form, "phone", "Phone", kind: TextEntryKind.Phone)
 | `Url` | `inputmode="url"`, `autocomplete="url"` | `Url` keyboard and content type | `TextVariationUri` |
 | `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
 | `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` with `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` with `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` with `NumberFlagSigned` and `NumberFlagDecimal` |
 
 A value is not prose: every kind but `Text` turns spelling, autocorrection and capitalization off.
 The web never takes `type="email"` or `type="number"`: both refuse the selection API the runtime
@@ -723,6 +725,27 @@ places an autofocused field's caret with, and a number input writes only the inv
 obscured field keeps its kind's keyboard (a PIN is a `Number` that hides what is typed), and a field
 of several lines is prose whatever its kind. The autofill a kind does not imply, a name or a postal
 code, is [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### A number that may be below zero
+
+*Since **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+A phone's digits and decimal pads have no minus, so an iPhone cannot type a `Number` or a `Decimal`
+below zero. A field whose number may be negative, an adjustment, a balance, a temperature, a rate
+that went below zero, takes a sign: `SignedNumber` for a whole number and `SignedDecimal` for one
+with a fraction, Flutter's `TextInputType.numberWithOptions(signed: true)`.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS opens its numbers and punctuation keyboard, which has the digits, the minus and both decimal
+separators, as Flutter's embedder does, and Android adds the sign to its digits. On the web no
+`inputmode` opens a pad with a minus on an iPhone, so the field asks for the text keyboard, whose
+numbers page has the minus and the separators on iOS and Android alike. `MoneyInput` and
+`NumberInput` take the signed kind by themselves unless their `min` is zero or more, since with no `min`
+they take a negative value, so a field that is never negative says `min: 0` (in 0.2.0-preview.78 a field
+with no `min` kept the pad).
 
 ### A prefix and a suffix beside the text
 
@@ -749,7 +772,8 @@ MoneyInput(priceCents, v => SetState(() => priceCents = v), "Price", Currency.Eu
   (`1 234,50`), and puts the symbol on the side the culture puts its own: `12,50 €` in pt-PT,
   `€ 12.50` in English. What is typed stays as typed until the field is left, and taking the focus
   rewrites nothing, so the caret stays where the person pressed.
-- It opens the decimal keypad, and reads what is typed in the culture, then with the other of `.`
+- It opens the decimal keypad when its `min` is zero or more (a price), and a keyboard with the
+  minus otherwise (an adjustment, a balance), and reads what is typed in the culture, then with the other of `.`
   and `,` as the decimal point, since a phone's keypad shows the device's separator, which need not
   be the page's, then with the culture's group separators. A reading with more fraction digits than
   the currency has is not one: `1,234` in English is one thousand two hundred and thirty-four euros,
@@ -776,6 +800,9 @@ NumberInput(days, v => SetState(() => days = v), "Lead time", unit: "days", min:
 Where a `Stepper` steps a small count with two buttons, this takes a number typed whole: 250 g is
 one word here and fifty presses there. It reads no group separator, since .NET reads one wherever
 it stands, and English's `2,5` would otherwise be twenty-five.
+
+Unless its `min` is zero or more, it takes a negative number, a temperature or an offset, and opens
+a keyboard with the minus instead of the digits keypad (`SignedNumber`).
 
 ## A style of your own, and builders for what repeats
 
@@ -1426,6 +1453,60 @@ Sortable(
 
 Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
 and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DropZone: a block lands where it is dropped
+
+*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+A `DropZone` is an area a `DragItem` is carried over and dropped wherever in it the person lets go: a scheduler's
+week, where an event moves to another time and another day. The zones that share a `group` take each other's
+items, a week of one zone a day. Both nodes mark their child and add no box, so the grid is laid out as you wrote
+it, a `Stack` holding its blocks in `Positioned`s.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **The drop is yours.** `onDropped` hands over a `ZoneDrop`: the item's id, the zone it left (`From`), the one it
+  lands in (`To`) and where in it (`Position`): the block's top-start corner, measured from the zone's top and its
+  reading start, so a block picked up by its middle lands with its top where its top was carried. Nothing moves
+  behind your back; the next build shows where it went. `Pointer` is where the pointer is in the same coordinates,
+  for a zone of several columns that picks a column by the finger.
+- **The steps are yours.** `step` is the size of one step across and down: a place is snapped to it on each axis
+  whose step is above 0, and kept inside the zone, on the last step at which the block still fits. A report is made
+  each time the snapped place changes, a half hour rather than a pixel.
+- **Where it would land** is reported while a block is carried (`onHovered`, `null` once it leaves), so you paint
+  the place from the theme. `accepts` is asked first, and a place it refuses is neither offered nor dropped on: a
+  closed day.
+- **On the web and on Photon**, a mouse picks a block up past 5 px, so a click that does not travel still opens a
+  block that is a link, and a finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows
+  the pointer, the block is dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it
+  back, and the click a carry ends in never reaches the block. The look is the theme's `SortableTheme`, as a sortable
+  item's.
+- **The keyboard** carries a block from its focus (a box with no focus of its own becomes a Tab stop): Space picks it
+  up, the arrows move it one step, and on an axis whose step is 0, or past the zone's edge, to the nearest zone of its
+  group that way, passing over the places `accepts` refuses; Enter or Space drops it, and Escape, Tab or a press puts
+  it back.
+- **The words are the app's.** Each step is said through a polite live region in the zone's `announcements`, the
+  SDK's in the reader's language unless you pass your own: `{0}` is the block's name, its `name` or what it holds,
+  and `{1}` the place, in your words from `describes`, or the zone's `label` without it ("Picked up Dentist,
+  Tuesday, 10:30.").
+
+Put the scroller around the zone, never inside it: a place is measured in the zone's own box, which moves with the
+scroll around it.
+
+Scope: on Photon a focused block does not describe the keys yet, and the keyboard reaches a block through a control of
+its own (a box with none is not a Tab stop there), as a sortable item's
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: columns a person orders and sizes
 

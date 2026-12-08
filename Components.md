@@ -561,7 +561,8 @@ beside it names the dialog around both, and never a control further on. A `Descr
 is the only control in its node and no nearer part reached it, so a dialog's description that stands in the same node
 as a field that names itself describes the field, not the dialog. On the web the nameable points at the parts with `aria-labelledby` and
 `aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
-and described by the text under the parts.
+and described by the text under the parts, and VoiceOver and TalkBack read the description after the name (TalkBack
+from Android 9 on a control that is not a field).
 
 ### A navigation says WHERE YOU ARE
 
@@ -1362,7 +1363,9 @@ Sortable(
   position, `{2}` the count and `{3}` the list's name, or `{1}` the item it lands inside, and a text may leave any
   of them out. A carry speaks in the words of the list the item was picked up from. An item is named in them by
   its `name` when it has one, and by what it holds otherwise: a heading that holds a "Sort by Amount" press is
-  `name: "Amount"`.
+  `name: "Amount"`. The `Instructions` describe every control of an item, after what describes it already, so a
+  reader hears the keys after the control's name, on the web and on Photon; a field in an item keeps its own keys and
+  is not described with them.
 
 ```csharp
 Sortable(
@@ -1415,8 +1418,8 @@ Sortable(
     indent: 24)
 ```
 
-Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
-and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Scope: on Photon the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there)
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DropZone: a block lands where it is dropped
 
@@ -1463,14 +1466,14 @@ DropZone(
 - **The words are the app's.** Each step is said through a polite live region in the zone's `announcements`, the
   SDK's in the reader's language unless you pass your own: `{0}` is the block's name, its `name` or what it holds,
   and `{1}` the place, in your words from `describes`, or the zone's `label` without it ("Picked up Dentist,
-  Tuesday, 10:30.").
+  Tuesday, 10:30."). The `Instructions` describe every control of a block, as a sortable item's, on the web and on
+  Photon.
 
 Put the scroller around the zone, never inside it: a place is measured in the zone's own box, which moves with the
 scroll around it.
 
-Scope: on Photon a focused block does not describe the keys yet, and the keyboard reaches a block through a control of
-its own (a box with none is not a Tab stop there), as a sortable item's
-([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Scope: on Photon the keyboard reaches a block through a control of its own (a box with none is not a Tab stop there),
+as a sortable item's ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: columns a person orders and sizes
 

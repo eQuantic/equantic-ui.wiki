@@ -583,7 +583,8 @@ así que un título a su lado nombra el diálogo que rodea a ambos, y nunca un c
 `DescriptionPart` aún lo describe cuando es el único control de su nodo y ninguna parte más cercana lo alcanzó, así que
 la descripción de un diálogo que está en el mismo nodo que un campo que se nombra a sí mismo describe el campo, no el diálogo. En la web el nombrable apunta a las partes con
 `aria-labelledby` y `aria-describedby`, así que el navegador calcula las palabras y cambian cuando cambia el texto; en
-Photon su parada se nombra y se describe con el texto bajo las partes.
+Photon su parada se nombra y se describe con el texto bajo las partes, y VoiceOver y TalkBack leen la descripción
+después del nombre (TalkBack desde Android 9 en un control que no es un campo).
 
 ### Una navegación dice DÓNDE ESTÁS
 
@@ -1422,7 +1423,9 @@ Sortable(
   del elemento, luego `{1}` su posición, `{2}` la cuenta y `{3}` el nombre de la lista, o `{1}` el elemento dentro
   del cual cae, y un texto puede dejar fuera cualquiera. Un traslado habla con las palabras de la lista de la que
   se tomó el elemento. Un elemento se nombra en ellas por su `name` cuando tiene uno, y por lo que contiene si no:
-  un encabezado que contiene un botón "Sort by Amount" es `name: "Amount"`.
+  un encabezado que contiene un botón "Sort by Amount" es `name: "Amount"`. Las `Instructions` describen cada
+  control de un elemento, después de lo que ya lo describe, así que quien lee oye las teclas después del nombre del
+  control, en la web y en Photon; un campo en un elemento conserva sus propias teclas y no se describe con ellas.
 
 ```csharp
 Sortable(
@@ -1477,8 +1480,8 @@ Sortable(
     indent: 24)
 ```
 
-Alcance: en Photon un elemento enfocado aún no describe las teclas ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), y el teclado llega
-a un elemento por un control propio (una caja sin ninguno no es parada de Tab allí) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Alcance: en Photon el teclado llega a un elemento por un control propio (una caja sin ninguno no es parada de Tab
+allí) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DropZone: un bloque cae donde se suelta
 
@@ -1525,14 +1528,14 @@ DropZone(
 - **Las palabras son de la app.** Cada paso se dice por una región viva cortés en los `announcements` de la zona, los
   del SDK en el idioma de quien lee salvo que pases los tuyos: `{0}` es el nombre del bloque, su `name` o lo que
   contiene, y `{1}` el lugar, en tus palabras desde `describes`, o el `label` de la zona sin él ("Tomaste Dentista,
-  martes, 10:30.").
+  martes, 10:30."). Las `Instructions` describen cada control de un bloque, como las de un elemento ordenable, en la
+  web y en Photon.
 
 Pon el desplazador alrededor de la zona, nunca dentro: un lugar se mide en la caja de la propia zona, que se mueve
 con el desplazamiento de alrededor.
 
-Alcance: en Photon un bloque enfocado aún no describe las teclas, y el teclado llega a un bloque por un control propio
-(una caja sin ninguno no es una parada de Tab allí), como el elemento de una lista ordenable
-([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Alcance: en Photon el teclado llega a un bloque por un control propio (una caja sin ninguno no es una parada de Tab
+allí), como el elemento de una lista ordenable ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: columnas que una persona ordena y dimensiona
 

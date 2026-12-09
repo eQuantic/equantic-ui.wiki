@@ -1019,6 +1019,60 @@ de la aplicación):
   no puede conocer identidades del lado del cliente, y las pasadas posteriores encuentran sus
   elementos por ellos.
 
+## CustomScrollView y SliverList: un scroll de listas
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+
+Una vista de desplazamiento compuesta de slivers a lo largo de un eje. Los coloca en orden, cada uno después de las extensiones de los anteriores. Cada sliver construye solo lo que muestra, más `cacheExtent` puntos más allá de cada borde (250 por defecto). El contenido conserva la extensión completa de cada sliver, así que la barra de desplazamiento es correcta.
+
+`SliverList(count, itemBuilder, itemExtent: …)` o `SliverList(count, itemBuilder, itemExtentBuilder: i => …)`: exactamente una de las dos extensiones, o lanza una excepción. Construye solo los elementos a la vista y la caché a su alrededor, y los encuentra por aritmética sobre las extensiones que la app declara. Nunca mide un elemento.
+
+Los slivers no tienen factory. Se escriben con `new`, como las partes de un protocolo, igual que los delegates de layout.
+
+```csharp
+// Two lists in one scroll view: a fixed extent, then an extent that depends on the item.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: 5_000, itemBuilder: i => RowFor(i), itemExtent: 44),
+        new SliverList(count: 800, itemBuilder: i => SectionFor(i),
+            itemExtentBuilder: i => i % 10 == 0 ? 64 : 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill,
+    cacheExtent: 250)
+```
+
+El sliver propio de una app deriva de `Sliver` e implementa el protocolo:
+
+```csharp
+// An app's own sliver: it states its geometry, then builds what that geometry says is shown.
+public sealed class Banner : Sliver
+{
+    private const float Extent = 120;
+
+    public override SliverGeometry Layout(SliverConstraints constraints) =>
+        new(ScrollExtent: Extent,
+            PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
+            FirstBuilt: 0, LastBuilt: 0);
+
+    public override VisualNode Build(SliverConstraints constraints) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+}
+```
+
+- `SliverGeometry Layout(SliverConstraints)` declara la extensión del sliver y lo que construye.
+- `VisualNode Build(SliverConstraints)` lo construye.
+- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` es lo que la vista entrega.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` es lo que el sliver responde.
+
+La vista solo construye de nuevo cuando el rango construido de un sliver se mueve.
+
+`ListView` es un `CustomScrollView` de un solo `SliverList`. Se usa exactamente como antes.
+
+La diferencia con Flutter: el protocolo corre en la pasada de build de la vista de desplazamiento, a partir del desplazamiento y del viewport que informa el frame realizado, no en el layout. Una lista cuyos elementos se miden solos no está soportada. Las cuadrículas y las cajas vienen después.
+
+
 ## ContextTarget y ContextMenu: un menú pedido en cualquier lugar
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ContextTarget" src="src/eQuantic.UI.Primitives" -->

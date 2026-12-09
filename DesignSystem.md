@@ -365,8 +365,8 @@ Naming the family is what ships it, on every target:
 - **Photon:** each shell registers the files with its own text engine the first time text asks for
   the family (CoreText on Apple, DirectWrite on Windows, the platform's typefaces on Android), read
   from the app's assembly. Nothing is added to the app's bundle. Text is set in the file of its weight
-  and slant, or the file a browser would choose when the family ships none at that weight. On Apple, a
-  variable file is set at the weight on its axis.
+  and slant, or the file a browser would choose when the family ships none at that weight. On Apple and
+  on Windows, a variable file is set at the weight on its axis.
 
 A library that ships a theme declares its faces itself, with the files embedded in its own assembly
 under the resource names it gives them:

@@ -271,6 +271,42 @@ new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
 A pressable row, a section's header and a revealed action are named by the words of their content, on the web and on
 Photon. A row is read by its title and its subtitle together, as Flutter's `ListTile` merges them.
 
+### A dialog, a notice, a tooltip or an avatar shows the app's own content
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+
+What these components show is a node, a row with an icon, a bold amount or a component of the app's own, and a string
+works as before. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
+`content` and its `action`, a `Banner` its `title` and `content`, a `Tooltip` its `message`, an `EmptyState` its
+`icon`, `title` and `content`, and an `Avatar` its `child`. Each text that names no look of its own is drawn in the look
+the component always gave it, and a node that names its own look keeps it.
+
+```csharp
+Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
+    Row(children: ["Its ", Text("automatic payments", TypeRole.Label), " will stop."]),
+    [new DialogAction("Keep", Close, Variant.Ghost), new DialogAction("Delete", Delete, Variant.Destructive)])
+Toast(Row(children: ["Sent ", Text("€120.00", TypeRole.Label)]), action: "Undo", onAction: Undo)
+Banner(Variant.Warning, "Offline", content: Row(children: ["Changes sync when ", Link("/status", "you reconnect")]))
+EmptyState(Image("/empty-inbox.svg", 48, 48), "Inbox zero", "Nothing waits for you.")
+Tooltip(IconButton(Icon(Icons.Search), "Search"), Row(gap: Space.S1, children: ["Search", Text("⌘K", TypeRole.Label)]))
+Avatar("JD", name: "Jane Doe")
+```
+
+A dialog is named by its title, whatever the title is: the title is a `LabelPart` that names only the dialog
+(`NamesContainer`, Flutter's `Semantics(namesRoute: true)`), so a title that is a component of the app's own still
+names it, and a field in the content, labelled or not, never takes the title. A dialog drawn with `InFlow` has no layer
+to name, and its title is text where it stands. A dialog's action, a toast's `action` and a tooltip's `message` can be
+a component of the app's own: an action is named by the words inside it on both targets, and a tooltip is read after
+its anchor's own name. The web describes the anchor by the words of the drawn panel, so two tooltips whose messages are
+components each describe their own anchor.
+
+An empty state's `icon` is any node, an `Icon` of a pack or an `Image` of the app's own. It is centred in the well, and
+an `Icon` that names no size or colour is drawn at the well's, while one that names its own keeps them. An avatar's
+`child` is drawn whole on one line in the tint's colour, and none draws the person glyph, so pass the initials to draw.
+The tint is seeded by `name:`, then by the words of a string `child`: a `child` that is any other node takes the
+palette's first tint unless the avatar is given a `name`, which is what an app passes to keep distinct tints. `name`
+is also the accessible name of a photo set with `ImageSource`.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

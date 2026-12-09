@@ -288,6 +288,45 @@ Une ligne qu'on appuie, l'en-tête d'une section et une action révélée sont n
 web et sur Photon. Une ligne est lue par son titre et son sous-titre ensemble, comme le `ListTile` de Flutter les
 réunit.
 
+### Un dialogue, un avis, une infobulle ou un avatar montre le contenu de l'app elle-même
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+
+Ce que ces composants montrent est un nœud, une ligne avec une icône, un montant en gras ou un composant de l'app
+elle-même, et une string fonctionne comme avant. Un `Dialog` reçoit `title`, `content` et `actions`, une
+`DialogAction` son `Child`, un `Toast` son `content` et son `action`, un `Banner` son `title` et son `content`, une
+`Tooltip` son `message`, un `EmptyState` son `icon`, `title` et `content`, et un `Avatar` son `child`. Chaque texte qui ne
+nomme pas d'apparence propre est dessiné dans l'apparence que le composant lui a toujours donnée, et un nœud qui nomme
+sa propre apparence la garde.
+
+```csharp
+Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
+    Row(children: ["Its ", Text("automatic payments", TypeRole.Label), " will stop."]),
+    [new DialogAction("Keep", Close, Variant.Ghost), new DialogAction("Delete", Delete, Variant.Destructive)])
+Toast(Row(children: ["Sent ", Text("€120.00", TypeRole.Label)]), action: "Undo", onAction: Undo)
+Banner(Variant.Warning, "Offline", content: Row(children: ["Changes sync when ", Link("/status", "you reconnect")]))
+EmptyState(Image("/empty-inbox.svg", 48, 48), "Inbox zero", "Nothing waits for you.")
+Tooltip(IconButton(Icon(Icons.Search), "Search"), Row(gap: Space.S1, children: ["Search", Text("⌘K", TypeRole.Label)]))
+Avatar("JD", name: "Jane Doe")
+```
+
+Un dialogue est nommé par son titre, quel qu'il soit : le titre est une `LabelPart` qui nomme seulement le dialogue
+(`NamesContainer`, le `Semantics(namesRoute: true)` de Flutter), donc un titre qui est un composant de l'app elle-même
+le nomme quand même, et un champ du contenu, étiqueté ou non, ne prend jamais le titre. Un dialogue dessiné avec
+`InFlow` n'a pas de couche à nommer, et son titre est du texte là où il se trouve. L'action d'un dialogue, l'`action`
+d'un toast et le `message` d'une infobulle peuvent être un composant de l'app elle-même : une action est nommée par les
+mots qu'elle contient sur les deux cibles, et une infobulle est lue après le nom de son propre ancrage. Le web décrit
+l'ancrage par les mots du panneau dessiné, donc deux infobulles dont les messages sont des composants décrivent chacune
+son ancrage.
+
+L'`icon` d'un état vide est n'importe quel nœud, une `Icon` d'un pack ou une `Image` de l'app elle-même. Il est centré
+dans le cercle, et une `Icon` qui ne nomme ni taille ni couleur est dessinée avec celles du cercle, tandis qu'une qui
+nomme les siennes les garde. Le `child` d'un avatar est dessiné entier sur une ligne, dans la couleur de la teinte, et
+aucun dessine le glyphe de personne, donc passez les initiales à dessiner. La teinte vient de `name:`, puis des mots
+d'un `child` string : un `child` qui est un autre nœud prend la première teinte de la palette, sauf si l'avatar reçoit
+un `name`, ce que passe une app pour garder des teintes distinctes. `name` est aussi le nom accessible d'une photo
+posée avec `ImageSource`.
+
 ### Les surfaces modales possèdent le clavier, et le rendent
 
 *Depuis **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

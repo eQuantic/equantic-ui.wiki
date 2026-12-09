@@ -140,7 +140,8 @@ governam a realização web:
    Transform2D estático, diffs de estado Hover/Focus, adaptatividade por classe de tamanho de
    janela (`AdaptiveNode`), Pinned, Layer, scroll nos dois eixos.
 3. **Sem reescrita por construção**: toda declaração regular desce para UMA classe atômica
-   deduplicada (`eq-` + hash FNV-1a de `prop:valor`); cores de tema referenciam
+   deduplicada (`eq-` + hash FNV-1a de `prop:valor`, depois de um sublinhado quando o hash começa
+   por `vc`, `vm` ou `vx`, que nomeiam os braços de um `AdaptiveNode`); cores de tema referenciam
    `var(--eq-color-*)`; o SSR junta as regras da página num único `<style id="eq-atomic">` que o
    cliente **adota por identidade** (hidratação = igualdade de classe, garantida de ponta a ponta
    pelo teste e2e de identidade). ~118 regras / 4,8 KB cobriram o showroom inteiro.

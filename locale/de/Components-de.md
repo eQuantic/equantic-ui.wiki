@@ -82,7 +82,7 @@ Form: Deklarieren Sie die Aktion auf der konkreten Komponente. Auf der Komponent
 Fensterbreiten: Geben Sie eine `NavItem`-Liste beiden innerhalb eines `AdaptiveNode`, und die Shell
 folgt dem Fenster, Leiste unter einem Telefon und Schiene am Anfangsrand eines Tablets, ohne Listener
 und ohne zweiten Zustand. Die Leiste nimmt 3 bis 5 Ziele, die Schiene 3 bis 7 (sie ist höher, als
-eine Leiste breit ist); darüber hinaus ist die Antwort bei beiden ein `Drawer`.
+eine Leiste breit ist); darüber hinaus ist die Antwort bei beiden ein `Drawer`. Titel, `leading`-Slot und Aktionen der Leiste sowie das Icon eines Ziels sind Knoten, keine Strings und keine Glyphen des Katalogs ([Die Navigation nimmt deinen eigenen Inhalt](#die-navigation-nimmt-deinen-eigenen-inhalt)).
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
@@ -608,6 +608,13 @@ nimmt ein Bedienelement darin weiter Druck und Tab an, während kein Leser sagen
 benennt sich der zusammengeführte Stopp mit `aria-labelledby` nach den Teilen, die er verbirgt, also berechnet
 der Browser den Namen, und er ändert sich, wenn sich der Text ändert.
 
+Ein Merge kann auch eine Überschrift sein. `MergeSemantics(child, headingLevel: 2)` macht den einen Halt zu einer
+Überschrift dieser Ebene (1 bis 6, alles andere wirft), benannt nach dem, was sein Kind enthält, sodass ein Titel aus
+einer Zeile mit Glyphe und Wort oder ein Logo mit Beschriftung EINE Überschrift ist. Das Web schreibt ein `h2`, wenn
+das Kind nur zu Fließtext-Inhalt wird (Text, seine Läufe, eine Inline-Glyphe oder ein Inline-Bild), und ein `div` mit
+`role="heading"` und `aria-level`, wenn es eine Box enthält; Photon schreibt einen statischen Text mit dieser
+Überschriftenebene.
+
 ### Ein Teil benennt oder beschreibt, was neben ihm steht
 
 *Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -944,6 +951,35 @@ Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(se
 NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
     destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Konto") : Text(path[i].Label))
+```
+
+## Die Navigation nimmt deinen eigenen Inhalt
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+Titel, `leading`-Slot und Aktionen eines `AppBar` sind Knoten, wie Flutters `AppBar(leading:, title:, actions:)` sie
+nimmt: ein Text, eine Zeile aus Glyphe und Wort, ein Logo, ein Avatar oder eine Schaltfläche. Ein String ist ein Knoten,
+also kompiliert `AppBar("Inbox")` weiterhin, und `AppBar(Text("Inbox"))` sagt dasselbe. Die Leiste behält ihr Chrome und
+gibt dem Titel ihre Farbe, ihren Typ und eine einzige Zeile, und allem, was sie zeichnet, ihre Tinte und die Icongröße,
+sodass ein übergebener Knoten so gezeichnet wird, wie es der String wurde. Aktionen sind beliebige Knoten, und die Leiste
+begrenzt nichts: Materials Empfehlung von drei, dann ein Überlaufmenü, bleibt als Empfehlung im Dokumentationskommentar,
+und der Konstruktor wirft bei einer vierten nicht mehr.
+
+Der Titel bleibt die Überschrift der Ebene 1 des Bildschirms, was auch immer er enthält: Die Leiste hüllt ihn in
+`MergeSemantics(title, headingLevel: 1)`, sodass ein Leser eine Überschrift hört, die nach dem benannt ist, was der
+Titel sagt, und kein Text darin eine eigene Überschrift ist. Ein `NavItem` ist `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`:
+Seine Icons sind Knoten, also passt die Glyphe eines Pakets, ein Avatar oder ein Bild in ein Ziel. `BottomNavigation`
+und `NavigationRail` zeichnen den Knoten in die Pille und geben ihm den Farbton und die Icongröße, die sie der Glyphe
+gaben. Nichts wandelt einen `Icons`-Wert in einen Knoten um: Schreibe `Icon(Icons.Mail)`. `NavigationRail` nimmt
+`leading` im Konstruktor, nach `destinationBuilder`.
+
+```csharp
+AppBar(Text("Inbox"), actions: [
+    IconButton(Icon(Icons.Search), "Search", onPressed: Search),
+    Avatar("JD", name: "Jane Doe")])
+AppBar(Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]))   // one level-1 heading, named "Inbox"
+new NavItem(Icon(Icons.Heart), "Saved", SelectedIcon: Icon(Icons.HeartFilled))
+NavigationRail(items, page, Go, leading: Avatar("JD"))
 ```
 
 ## Ein eigener Stil für Listen, Karten und Tabellen

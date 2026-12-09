@@ -20,6 +20,10 @@ whether the upgrade was worth taking.
 - **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
   title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
+- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
+- **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
+  .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
+  properties, and a mark that can mean nothing on an accessor is told at build time instead of being ignored.
 
 ### A dialog, a toast, a banner, an empty state, a tooltip, an avatar and the consent card take the developer's own content
 
@@ -62,6 +66,31 @@ A dialog is named by its title through a `LabelPart` that names only the dialog,
 `aria-labelledby` where it carried `aria-label`; a toast's action is named by its words and no longer carries an
 `aria-label` of its own; and a tooltip's description follows the words of its drawn panel, so a tooltip of plain text
 keeps the id it had.
+
+### `AppBar` and `NavItem` take nodes
+
+`AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](Components#navigation-takes-your-own-content)).
+
+```csharp
+AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // was new AppBar("Inbox") { Actions = [search, filter, sort] }
+new NavItem(Icon(Icons.Mail), "Inbox")                          // was new NavItem(Icons.Mail, "Inbox")
+MergeSemantics(row, headingLevel: 1)                            // one heading, level 1 to 6
+NavigationRail(items, page, Go, leading: logo)                  // was new NavigationRail(items, page, Go) { Leading = logo }
+```
+
+- **`AppBar` takes nodes.** Its constructor is `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, and `Leading` and `Actions` are no longer `init` properties, so `new AppBar("T") { Leading = l, Actions = [a] }` becomes `AppBar(Text("T"), leading: l, actions: [a])`. A string still converts, so `AppBar("Inbox")` compiles unchanged and `AppBar(Text("Inbox"))` is the same call written out.
+- **Actions are any nodes, with no cap.** `AppBar.Actions` is `IReadOnlyList<VisualNode>?`: code that read an action as an `IconButton` casts it, and code that relied on the `ArgumentException` for a fourth action checks its own count.
+- **`AppBar.Title` is a `VisualNode`.** Code that read `bar.Title` as a `string` keeps the string it passed.
+- **The title's heading is its box.** A text title is still an `h1`, now around the title's `span`; a title that holds a `Row` or another box is a `div` with `role="heading"` and `aria-level="1"`.
+- **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
+- **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
+- **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
+
+### A `[ServerAction]` or `[ServerOnly]` on an accessor is refused (EQ2019)
+
+Compile error `EQ2019`, at the accessor's keyword. A `[ServerAction]` on a getter, a setter, an indexer's accessor or an event's `add` or `remove` (an interface's default ones and `[method: ServerAction]` on a field-like event included) was accepted and meant nothing: no stub was written, the server registered the accessor as an action, and the browser got the accessor's body, or lost it, in silence. A `[ServerOnly]` on a property's or an indexer's accessor, an interface's default ones included, crossed with its server code. Move the code into a `[ServerAction]` method and call that, or into a `[ServerOnly]` method called from server code, or take the mark off. `[ServerOnly]` on an event's `add` or `remove` is still how that accessor stays on the server.
+
+Beside it, a default interface event now crosses (it was dropped in silence), a subscription through an interface or a virtual event whose accessor stays on the server is refused with EQ2010, and an indexer, an ordered static or a computed property of an abstract component base or a primitive component is written to its twin.
 
 ### What answers differently
 

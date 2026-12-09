@@ -639,6 +639,31 @@ Photon su parada se nombra y se describe con el texto bajo las partes.
 lado: así el título de un diálogo nombra el diálogo, sean cuales sean los campos de su columna, como el
 `Semantics(namesRoute: true)` de Flutter nombra la ruta. El constructor y la fábrica lo reciben como argumento.
 
+### Una parte recibe un nombre propio
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+
+Un glifo y una decoración que un builder dibuja para la miga actual, una valoración dibujada como estrellas, un estado
+dibujado como una forma de color: cada uno es una parte sin palabras propias, y ninguno de los wrappers de arriba puede
+nombrarla. Un control se nombra con su propio `Label`, un grupo con `Group`, y una parte con palabras se oye como una
+sola parada con `MergeSemantics`.
+
+`Semantics` la nombra. La parte es UNA parada, una imagen nombrada por la etiqueta, y nada de lo que dibuja se oye
+además. No dibuja nada ni añade geometría, y una etiqueta vacía no nombra nada, así que la parte se lee entonces como lo
+que contiene.
+
+```csharp
+Semantics(Row(children: [Icon(Icons.Heart), Icon(Icons.Heart), Icon(Icons.Heart)]), "Rated 3 of 5");   // one picture
+Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, online");                   // the initials are not read
+```
+
+En la web el host de la parte toma `role="img"` con la etiqueta, porque un nombre escrito en un elemento cuyo rol no
+admite ninguno no lo lee nadie. En Photon su parada es una imagen en los límites de la parte. Úsela fuera de cualquier
+control, y no envuelva ningún control con ella: un control dentro seguiría recibiendo una pulsación y un Tab sin que
+ningún lector pudiera decirle a nadie que está ahí. Dentro de un `MergeSemantics`, la parte es una de las palabras que
+el merge une. Por ahora, manténgala también fuera de un `LabelPart` y de un `DescriptionPart`: Photon todavía no lee
+una parte nombrada entre las palabras que nombran un diálogo, un grupo o un campo, y la web sí (#2096).
+
 ### Una navegación dice DÓNDE ESTÁS
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

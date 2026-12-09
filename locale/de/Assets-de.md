@@ -215,10 +215,8 @@ Wer entwickelt, nutzt einfach `new CodeBlock(code, "csharp")`, und die Skripte v
 Das Icon ist eine Komponente wie jede andere, im selben Vokabular, damit es sich nicht von der Marke
 entfernt, mit der die Anwendung bereits zeichnet. Es liegt in `Assets/AppIcon.cs` und wird geschrieben
 wie jede andere Datei der Anwendung: Die Usings, mit denen die Anwendung kompiliert, erreichen es, und
-in einer Web-Anwendung ebenso der Katalog der eigenen SVGs der Anwendung, sodass eine Marke, die als
-Grafik existiert, daraus gezeichnet wird, statt als Formen neu gezeichnet zu werden (das Geräte-SDK
-schreibt den Katalog für die Bildschirme der Anwendung und reicht ihn noch nicht an das Icon weiter,
-sodass das Icon einer nativen Anwendung Formen zeichnet):
+ebenso der Katalog der eigenen SVGs der Anwendung, im Web und auf jedem Gerät, sodass eine Marke, die
+als Grafik existiert, daraus gezeichnet wird, statt als Formen neu gezeichnet zu werden:
 
 ```csharp
 using eQuantic.UI.Primitives;

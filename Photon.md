@@ -59,7 +59,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // the window/host
 ## The normative core
 
 - **`Sdf.cs` is a spec, not a library**: per-corner rounded-rect signed distance, centered stroke (`|d| − w/2`), 1-pixel anti-aliasing coverage ramp. Every rasterizer, the CPU reference and the GPU fragment shaders alike, implements exactly these formulas.
-- **Color model**: sRGB authoring → **premultiplied blending of the sRGB-encoded values** → sRGB store, as the browsers, Flutter and Skia blend, so a translucent paint reads on Photon what it reads on the web: white at half alpha over black is 128. An image is still filtered in linear light, and a glyph's edge takes a coverage correction (Skia's mask gamma) so text keeps its weight (*Since 0.2.0-preview.79*).
+- **Color model**: sRGB authoring → **premultiplied blending of the sRGB-encoded values** → sRGB store, as the browsers, Flutter and Skia blend, so a translucent paint reads on Photon what it reads on the web: white at half alpha over black is 128. An image is still filtered in linear light, and a glyph's edge takes a coverage correction (Skia's mask gamma) so text keeps its weight (*Since 0.2.0-preview.80*).
 - **Display lists**: flat, heap-free `DrawCommand` records — nine kinds: Clear, FillRRect, StrokeRRect, ShadowRRect (the analytic §05 shadow), BeginLayer/EndLayer (group opacity), Texture (A8 coverage or RGBA8 images), BackdropBlur (frosted glass) and FillAnnularSector (the ring slice, since 0.2.0-preview.45); solid, two-stop linear and elliptical radial paints; baked 2D transforms and device-space clips.
 
 ## Golden-image harness

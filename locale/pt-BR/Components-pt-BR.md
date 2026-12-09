@@ -1034,7 +1034,7 @@ leva para o lado.
 
 ## Foco: um componente segura o teclado
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
 
 O foco do teclado é um objeto que o componente segura, com os nomes do Flutter. Um `FocusNode` vive num campo, como
 um controller, e sobrevive a toda reconstrução. Entregue a um `Focus` em volta de qualquer filho, ele representa o foco
@@ -1646,6 +1646,13 @@ pelo conteúdo: o fluxo dá o tamanho ao stack primeiro, e então `Positioned(ac
 em volta de uma caixa de altura `Fill` fica exatamente da altura da linha ao lado. É assim que a ação
 de um `SwipeableRow` fica da altura da sua linha em todos os alvos, como a caixa absoluta da web e o
 filho posicionado do Flutter.
+
+Uma caixa que não preenche, ancorada no início e no fim, ocupa a largura entre eles, como um bloco
+ocupa a largura do seu contêiner na web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` é uma linha de hora tão larga quanto o seu dia, em
+todos os alvos. O esticamento é o de um bloco, então um botão ou um link dentro dele mantém a própria
+largura, a altura não é esticada entre uma âncora no topo e outra embaixo, e um filho deslocado por
+`ShiftX` ou `ShiftY` mantém a própria largura, para que o deslocamento continue uma fração do filho.
 
 ### Posicionado por fração, deslocado pelo próprio tamanho
 

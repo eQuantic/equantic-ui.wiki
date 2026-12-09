@@ -16,7 +16,52 @@ se valeu a pena atualizar.
 ## Para 0.2.0-preview.80
 
 **O que ficou mais simples.**
+- **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
+  um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
+  diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
 - **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
+
+### Um diálogo, um toast, um banner, um estado vazio, um tooltip, um avatar e o cartão de consentimento recebem o conteúdo do próprio app
+
+```csharp
+Dialog(title, content: "It goes for good.", actions)          // era Dialog(title, body: "It goes for good.", actions)
+new DialogAction(Child: "Delete", Delete)                      // era new DialogAction(Label: "Delete", Delete)
+Toast(content: "Sent", action: "Undo", onAction: Undo)         // era Toast(message: "Sent", actionLabel: "Undo", onAction: Undo)
+Banner(Variant.Info, "Offline", content: "Syncing later")      // era Banner(Variant.Info, "Offline", body: "Syncing later")
+EmptyState(icon, "Inbox zero", content: "Nothing waits")      // era EmptyState(icon, "Inbox zero", body: "Nothing waits")
+Tooltip(anchor, message: "Search")                             // era Tooltip(anchor, text: "Search")
+Avatar(child: "JD", name: "Jane Doe")                          // era Avatar(initials: "JD", name: "Jane Doe")
+CookieConsent("/privacy", title: "Cookies", content: "We count visits.", accept: "Allow", reject: "Refuse", policy: "Policy")
+// era new CookieConsent("/privacy") { Title = "Cookies", Body = "We count visits.", AcceptLabel = "Allow",
+//                                     RejectLabel = "Refuse", PolicyLabel = "Policy" }
+dialog.Content    // era dialog.Body
+action.Child      // era action.Label
+toast.Content     // era toast.Message
+toast.Action      // era toast.ActionLabel
+banner.Content    // era banner.Body
+emptyState.Content    // era emptyState.Body
+tooltip.Message   // era tooltip.Text
+avatar.Child      // era avatar.Initials
+```
+
+Cada texto é um nó onde era uma string, e uma chamada que passa as palavras por posição compila sem mudança, já que uma
+string converte em nó. Uma que nomeia um parâmetro renomeado encontra CS1739 e nomeia o novo, e o código que lia um
+membro renomeado lê o novo nome: o `body` de um diálogo, de um banner e de um estado vazio é `content` (o `AlertDialog.content` e o
+`MaterialBanner.content` do Flutter), o `Label` de uma ação de diálogo é `Child`, o `message` de um toast é `content` e o
+seu `actionLabel` é `action` (`SnackBar.content`), o `text` de um tooltip é `message` (`Tooltip.message`), e o `initials`
+de um avatar é `child` (`CircleAvatar.child`). Os cinco textos do cartão de consentimento saem dos membros `init` para o
+construtor, e, deixado nulo, cada um continua sendo o padrão localizado do SDK.
+
+Um avatar desenha o seu `child` inteiro, nunca os dois primeiros caracteres, então passe as iniciais a desenhar.
+`Avatar("")`, uma pessoa sem iniciais, continua desenhando o glifo de pessoa, como `Avatar()`. Ele mantém o seu tom quando tem um `name` ou um `child` string; um cujo `child` é outro nó toma
+o primeiro tom da paleta, então um app que quer tons distintos passa `name:` (`name` é a semente do tom e o nome
+acessível da foto). Um `Icon` entregue a um estado vazio, cujo `icon` agora é qualquer nó, mantém o seu tamanho e a sua
+cor quando os nomeia, e é desenhado com os do círculo quando não nomeia nenhum.
+
+Um diálogo é nomeado pelo seu título por meio de uma `LabelPart` que nomeia só o diálogo, então o seu elemento traz
+`aria-labelledby` onde trazia `aria-label`; a ação de um toast é nomeada pelas suas palavras e não traz mais um
+`aria-label` próprio; e a descrição de um tooltip segue as palavras do seu painel desenhado, então um tooltip de texto
+simples mantém o id que tinha.
 
 ### O `FocusScoped` e o `Enabled` de um atalho são argumentos
 

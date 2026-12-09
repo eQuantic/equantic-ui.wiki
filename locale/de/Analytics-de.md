@@ -109,7 +109,7 @@ Zeile JavaScript schreibt:
 - **`CookieConsent(policyHref)`**: die Karte, die fragt. Nur gezeichnet, solange die Antwort
   unbekannt ist, und in dem Moment verschwunden, in dem sie gegeben wird; zwei Buttons (annehmen /
   ablehnen) und der Link zur Datenschutzerklärung, alles lokalisiert (EN, pt-BR, es) und jedes
-  überschreibbar. Es ist eine Karte, keine Ebene: Setzen Sie sie dorthin, wo die Shell sie will (ein
+  durch einen Knoten der App selbst überschreibbar. Es ist eine Karte, keine Ebene: Setzen Sie sie dorthin, wo die Shell sie will (ein
   `Pinned` am Fuß der Seite ist ihr üblicher Ort).
 - **`UseGtm(id)`**: Der Installer bindet den Container an die Antwort. Der
   Head deklariert die `denied`-Voreinstellungen von Googles Consent Mode, und das Skript des
@@ -136,6 +136,19 @@ Seite schreiben kann; eine über HTTP ausgelieferte Seite, wie in der Entwicklun
 `eq-consent`. Eine Ablehnung nach einer Zustimmung setzt alle Consent-Mode-Signale auf der Seite
 wieder auf `denied`. Eine Zustimmung schaltet nur `analytics_storage` ein; eine App, deren Karte auch
 nach Werbung fragt, nennt diese Signale: `gtm.WithConsentGrants(GtmConsentSignals.All)`.
+
+### Die Texte der Karte sind Knoten
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+
+Die fünf Texte der Karte (`title`, `content`, `accept`, `reject` und `policy`) sind Parameter des Konstruktors, jeder
+ein Knoten. Bleibt einer null, ist er weiter der lokalisierte Standard des SDK, die Karte ohne Argumente sagt also, was
+sie immer sagte. Ein Knoten der App selbst kann einen Link im Text der Karte tragen.
+
+```csharp
+Pinned(CookieConsent("/privacy", content: Row(children: ["We use cookies. ", Link("/terms", "Terms")])))
+Pinned(CookieConsent("/privacy", accept: "Allow all", reject: "Only essential"))
+```
 
 ## Was absichtlich fehlt
 

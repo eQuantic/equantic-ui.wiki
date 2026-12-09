@@ -872,7 +872,7 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Cuenta")
 
 ## La navegación recibe tu propio contenido
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="VisualNode title" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
 
 El título, el slot `leading` y las acciones de un `AppBar` son nodos, como los recibe el
 `AppBar(leading:, title:, actions:)` de Flutter: un texto, una fila con un glifo y una palabra, un logo, un avatar o un
@@ -1630,6 +1630,14 @@ contenido: el flujo da primero el tamaño al stack, y entonces `Positioned(actio
 alrededor de una caja de altura `Fill` es exactamente tan alto como la fila de al lado. Así la acción
 de un `SwipeableRow` es tan alta como su fila en todos los destinos, como la caja absoluta de la web y
 el hijo posicionado de Flutter.
+
+Una caja que no llena, anclada al inicio y al final, ocupa el ancho entre ellos, como un bloque ocupa
+el ancho de su contenedor en la web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` es una línea de hora tan ancha como su día, en todos
+los destinos. El estiramiento es el de un bloque, así que un botón o un enlace dentro conserva su
+propio ancho, la altura no se estira entre un ancla arriba y otra abajo, y un hijo desplazado por
+`ShiftX` o `ShiftY` conserva su propio ancho, para que el desplazamiento siga siendo una fracción del
+hijo.
 
 ### Colocado por fracción, desplazado por su propio tamaño
 

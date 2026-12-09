@@ -13,7 +13,7 @@ whether the upgrade was worth taking.
 
 ---
 
-## To 0.2.0-preview.79
+## To 0.2.0-preview.80
 
 **What got simpler.**
 - **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
@@ -36,6 +36,42 @@ NavigationRail(items, page, Go, leading: logo)                  // was new Navig
 - **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
 - **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
 - **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
+
+## To 0.2.0-preview.79
+
+**What got simpler.**
+- **A block moved over a grid:** `DropZone` and `DragItem` carry a block over an area by pointer, finger and keyboard and land it where it is dropped, snapped to the zone's steps, so a week's event moves to another time and another day, on the web and on Photon ([DropZone](Components#dropzone-a-block-lands-where-it-is-dropped)).
+- **A field that takes a negative value types one:** a `NumberInput` or a `MoneyInput` keeps its unsigned pad only when its `min` is zero or more, so every field that hands on a negative value opens a keyboard with the minus.
+- **A line across a stack on Photon:** a box anchored at both the start and the end of a stack takes the width between them, as it does in the browser ([Components](Components)).
+
+### A number field with no `min` opens the minus
+
+```csharp
+NumberInput(count, onChanged, title, min: 0)   // a count or a price that is never negative keeps its pad
+```
+
+A `NumberInput` or a `MoneyInput` with no `min`, or with only a negative `max`, hands on a negative value, and now
+opens a keyboard with the minus: `NumbersAndPunctuation` on iOS, a signed pad on Android, the text keyboard on the
+web. A field that is never negative says `min: 0` to keep its digits or decimal pad. (#2115)
+
+### `DropZone` and `DragItem` are in scope in every file
+
+`UI.DropZone(child, id, onDropped, …)` and `UI.DragItem(child, id)` join the factories every file has in scope, so an
+app that declares its own `DropZone` or `DragItem` component meets an ambiguity (CS0121) where it calls one after
+upgrading: rename the app's component, or call it as `MyApp.DropZone(...)`. `IVisualNodeVisitor` gains a member for
+each new node; an app that implements the visitor adds them. (#2117)
+
+### What reads differently
+
+- **A value field is never autocorrected on the web:** every single-line entry of a kind but `Text` writes
+  `autocorrect="off"` beside `spellcheck` and `autocapitalize`, so Safari stops autocorrecting a value and offering
+  words over its keyboard, as Photon already did. (#2115)
+- **A sortable list's keyboard carry leaves the next Space to its button:** after a carry dropped by Enter or put
+  back, the next Space anywhere on the page pressed nothing once; it presses its button now. A carried item, a
+  sortable list's too, stays dimmed while the app builds again at each place it is told of. (#2117)
+- **On Photon, a box anchored at both the start and the end of a stack spans them:** a box with no width of its own
+  takes the width between its anchors, where it kept its content's, which drew nothing for a line. A button or a link
+  inside still keeps its own width, as on the web. (#2125)
 
 ## To 0.2.0-preview.78
 

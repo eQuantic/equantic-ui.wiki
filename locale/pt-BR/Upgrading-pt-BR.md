@@ -13,7 +13,7 @@ se valeu a pena atualizar.
 
 ---
 
-## Para 0.2.0-preview.79
+## Para 0.2.0-preview.80
 
 **O que ficou mais simples.**
 - **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
@@ -36,6 +36,43 @@ NavigationRail(items, page, Go, leading: logo)                  // era new Navig
 - **Os ícones de `NavItem` são nós.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` vira `new NavItem(Icon(Icons.Mail), "Inbox")`, e `Deconstruct` entrega nós. Nada converte um valor de `Icons` em nó. O código que desenhava `Icon(item.Icon, …)` desenha `item.Icon`, ao qual a barra e o rail entregam a cor e o tamanho de ícone.
 - **`MergeSemantics` recebe `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` é um título desse nível, de 1 a 6 (qualquer outro valor lança); a factory o espelha.
 - **O `leading` do `NavigationRail` é parâmetro do construtor**, depois de `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` vira `NavigationRail(items, s, leading: l)`.
+
+## Para 0.2.0-preview.79
+
+**O que ficou mais simples.**
+- **Um bloco movido sobre uma grade:** `DropZone` e `DragItem` carregam um bloco sobre uma área com o ponteiro, o dedo e o teclado e o deixam onde é solto, encaixado nos passos da zona, então um evento da semana vai para outro horário e outro dia, na web e no Photon ([DropZone](Components-pt-BR#dropzone-um-bloco-cai-onde-é-solto)).
+- **Um campo que aceita um valor negativo deixa digitá-lo:** um `NumberInput` ou um `MoneyInput` só mantém o teclado sem sinal quando o seu `min` é zero ou mais, então todo campo que repassa um valor negativo abre um teclado com o sinal de menos.
+- **Uma linha de ponta a ponta de um stack no Photon:** uma caixa ancorada no início e no fim de um stack ocupa a largura entre eles, como no navegador ([Components](Components-pt-BR)).
+
+### Um campo de número sem `min` abre o sinal de menos
+
+```csharp
+NumberInput(count, onChanged, title, min: 0)   // uma contagem ou um preço que nunca é negativo mantém o seu teclado
+```
+
+Um `NumberInput` ou um `MoneyInput` sem `min`, ou só com um `max` negativo, repassa um valor negativo, e agora abre um
+teclado com o sinal de menos: `NumbersAndPunctuation` no iOS, um teclado com sinal no Android, o teclado de texto na
+web. Um campo que nunca é negativo diz `min: 0` para manter o seu teclado de dígitos ou decimal. (#2115)
+
+### `DropZone` e `DragItem` estão no escopo de todo arquivo
+
+`UI.DropZone(child, id, onDropped, …)` e `UI.DragItem(child, id)` entram nas factories que todo arquivo tem no escopo,
+então uma app que declara o seu próprio componente `DropZone` ou `DragItem` encontra uma ambiguidade (CS0121) onde
+chama um deles depois de atualizar: renomeie o componente da app, ou chame-o como `MyApp.DropZone(...)`.
+`IVisualNodeVisitor` ganha um membro para cada nó novo; uma app que implementa o visitor os acrescenta. (#2117)
+
+### O que responde diferente
+
+- **Um campo de valor nunca é autocorrigido na web:** toda entrada de uma linha de um tipo que não `Text` escreve
+  `autocorrect="off"` ao lado de `spellcheck` e `autocapitalize`, então o Safari para de autocorrigir um valor e de
+  oferecer palavras sobre o teclado, como o Photon já fazia. (#2115)
+- **A carga pelo teclado de uma lista ordenável deixa o próximo Espaço para o seu botão:** depois de uma carga solta
+  com Enter ou devolvida, o próximo Espaço em qualquer ponto da página não apertava nada uma vez; agora aperta o seu
+  botão. Um item carregado, também o de uma lista ordenável, continua esmaecido enquanto a app reconstrói a cada lugar
+  que lhe é informado. (#2117)
+- **No Photon, uma caixa ancorada no início e no fim de um stack ocupa o espaço entre eles:** uma caixa sem largura
+  própria ocupa a largura entre as suas âncoras, onde mantinha a do seu conteúdo, o que não desenhava nada para uma
+  linha. Um botão ou um link dentro dela ainda mantém a própria largura, como na web. (#2125)
 
 ## Para 0.2.0-preview.78
 

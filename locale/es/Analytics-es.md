@@ -138,7 +138,7 @@ señales: `gtm.WithConsentGrants(GtmConsentSignals.All)`.
 
 ### Los textos de la tarjeta son nodos
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
 
 Los cinco textos de la tarjeta (`title`, `content`, `accept`, `reject` y `policy`) son parámetros del constructor, cada
 uno un nodo. Dejado en nulo, cada uno sigue siendo el valor localizado por defecto del SDK, así que la tarjeta sin

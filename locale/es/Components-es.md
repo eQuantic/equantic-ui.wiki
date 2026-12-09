@@ -287,7 +287,7 @@ en la web y en Photon. Una fila se lee por su título y su subtítulo juntos, co
 
 ### Un diálogo, un aviso, un tooltip o un avatar muestra el contenido de la propia app
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 Lo que estos componentes muestran es un nodo, una fila con un icono, una cifra en negrita o un componente de la propia
 app, y una string funciona como antes. Un `Dialog` recibe `title`, `content` y `actions`, una `DialogAction` su `Child`,
@@ -1630,6 +1630,14 @@ contenido: el flujo da primero el tamaño al stack, y entonces `Positioned(actio
 alrededor de una caja de altura `Fill` es exactamente tan alto como la fila de al lado. Así la acción
 de un `SwipeableRow` es tan alta como su fila en todos los destinos, como la caja absoluta de la web y
 el hijo posicionado de Flutter.
+
+Una caja que no llena, anclada al inicio y al final, ocupa el ancho entre ellos, como un bloque ocupa
+el ancho de su contenedor en la web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` es una línea de hora tan ancha como su día, en todos
+los destinos. El estiramiento es el de un bloque, así que un botón o un enlace dentro conserva su
+propio ancho, la altura no se estira entre un ancla arriba y otra abajo, y un hijo desplazado por
+`ShiftX` o `ShiftY` conserva su propio ancho, para que el desplazamiento siga siendo una fracción del
+hijo.
 
 ### Colocado por fracción, desplazado por su propio tamaño
 

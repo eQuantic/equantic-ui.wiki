@@ -141,7 +141,7 @@ signaux : `gtm.WithConsentGrants(GtmConsentSignals.All)`.
 
 ### Les textes de la carte sont des nœuds
 
-*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
 
 Les cinq textes de la carte (`title`, `content`, `accept`, `reject` et `policy`) sont des paramètres du constructeur,
 chacun un nœud. Laissé nul, chacun reste la valeur localisée par défaut du SDK, donc la carte sans arguments dit ce

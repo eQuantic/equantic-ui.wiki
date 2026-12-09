@@ -290,7 +290,7 @@ réunit.
 
 ### Un dialogue, un avis, une infobulle ou un avatar montre le contenu de l'app elle-même
 
-*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 Ce que ces composants montrent est un nœud, une ligne avec une icône, un montant en gras ou un composant de l'app
 elle-même, et une string fonctionne comme avant. Un `Dialog` reçoit `title`, `content` et `actions`, une
@@ -1654,6 +1654,13 @@ contenu : le flux donne d'abord sa taille au stack, puis `Positioned(action, top
 autour d'une boîte de hauteur `Fill` est exactement aussi haut que la ligne à côté. C'est ainsi que
 l'action d'un `SwipeableRow` est aussi haute que sa ligne sur toutes les cibles, comme la boîte absolue
 du web et l'enfant positionné de Flutter.
+
+Une boîte qui ne remplit pas, ancrée au début et à la fin, prend la largeur entre les deux, comme un
+bloc prend la largeur de son conteneur sur le web :
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` est une ligne d'heure aussi large que son jour, sur
+toutes les cibles. L'étirement est celui d'un bloc : un bouton ou un lien à l'intérieur garde sa propre
+largeur, la hauteur n'est pas étirée entre une ancre en haut et une en bas, et un enfant décalé par
+`ShiftX` ou `ShiftY` garde sa propre largeur, pour que le décalage reste une fraction de l'enfant.
 
 ### Placé par fraction, décalé par sa propre taille
 

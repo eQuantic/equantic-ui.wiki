@@ -273,7 +273,7 @@ Photon. A row is read by its title and its subtitle together, as Flutter's `List
 
 ### A dialog, a notice, a tooltip or an avatar shows the app's own content
 
-*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 What these components show is a node, a row with an icon, a bold amount or a component of the app's own, and a string
 works as before. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
@@ -1567,6 +1567,13 @@ its content: the flow sizes the stack first, and then `Positioned(action, top: 0
 around a box whose height is `Fill` is exactly as tall as the row beside it. That is how a
 `SwipeableRow`'s action stands as tall as its row on every target, as the web's absolute box and
 Flutter's positioned child do.
+
+A box that does not fill, anchored at both the start and the end, takes the width between them, as
+a block takes the width of its container on the web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` is an hour line as wide as its day, on every target.
+The stretch is a block's, so a button or a link inside keeps its own width, the height is not
+stretched between a top and a bottom anchor, and a child moved by `ShiftX` or `ShiftY` keeps its own
+width, so the shift stays a fraction of the child.
 
 ### Placed by fraction, shifted by its own size
 

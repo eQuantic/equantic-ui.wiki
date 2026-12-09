@@ -135,7 +135,7 @@ app whose card asks for advertising too names those signals:
 
 ### The card's texts are nodes
 
-*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
 
 The card's five texts (`title`, `content`, `accept`, `reject` and `policy`) are constructor parameters, each a node.
 Left null, each is still the SDK's localized default, so the card with no arguments says what it always said. A node of

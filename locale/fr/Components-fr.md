@@ -644,6 +644,31 @@ nommer le premier champ : donnez à chaque champ sa propre `Column` ou son propr
 nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, donc le navigateur calcule les mots et
 ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties.
 
+### Une partie reçoit un nom à elle
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+
+Un glyphe et une décoration qu'un builder dessine pour la miette courante, une note dessinée en étoiles, un état
+dessiné comme une forme colorée : chacun est une partie sans mots à elle, et aucun des wrappers ci-dessus ne peut la
+nommer. Un contrôle est nommé par son propre `Label`, un groupe par `Group`, et une partie qui a des mots est entendue
+comme un seul arrêt par `MergeSemantics`.
+
+`Semantics` la nomme. La partie est UN arrêt, une image nommée par le libellé, et rien de ce qu'elle dessine n'est
+entendu en plus. Elle ne dessine rien et n'ajoute aucune géométrie, et un libellé vide ne nomme rien, donc la partie se
+lit alors comme ce qu'elle contient.
+
+```csharp
+Semantics(Row(children: [Icon(Icons.Heart), Icon(Icons.Heart), Icon(Icons.Heart)]), "Rated 3 of 5");   // one picture
+Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, online");                   // the initials are not read
+```
+
+Sur le web l'hôte de la partie prend `role="img"` avec le libellé, car un nom écrit sur un élément dont le rôle n'en
+prend aucun n'est lu par personne. Sur Photon son arrêt est une image aux limites de la partie. Utilisez-la hors de
+tout contrôle, et n'y enveloppez aucun contrôle : un contrôle à l'intérieur prendrait encore un appui et un Tab sans
+qu'aucun lecteur puisse dire à quiconque qu'il est là. Dans un `MergeSemantics`, la partie est l'un des mots que le
+merge réunit. Pour l'instant, gardez-la aussi hors d'un `LabelPart` et d'un `DescriptionPart` : Photon ne lit pas
+encore une partie nommée parmi les mots qui nomment un dialogue, un groupe ou un champ, alors que le web la lit (#2096).
+
 ### Une navigation dit OÙ VOUS ÊTES
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

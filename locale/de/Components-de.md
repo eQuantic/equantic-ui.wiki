@@ -651,6 +651,32 @@ also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement wei
 und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
 Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
 
+### Ein Teil bekommt einen eigenen Namen
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+
+Ein Glyph und eine Verzierung, die ein Builder für den aktuellen Krümel zeichnet, eine Bewertung als Sterne, ein
+Status als farbige Form: Jedes davon ist ein Teil ohne eigene Wörter, und keiner der Wrapper oben kann es benennen. Ein
+Steuerelement wird durch sein eigenes `Label` benannt, eine Gruppe durch `Group`, und ein Teil mit Wörtern wird durch
+`MergeSemantics` als ein Halt gehört.
+
+`Semantics` benennt es. Der Teil ist EIN Halt, ein Bild, das durch die Beschriftung benannt ist, und nichts, was er
+zeichnet, wird darüber hinaus gehört. Er zeichnet nichts und fügt keine Geometrie hinzu, und eine leere Beschriftung
+benennt nichts, also wird der Teil dann als das gelesen, was er enthält.
+
+```csharp
+Semantics(Row(children: [Icon(Icons.Heart), Icon(Icons.Heart), Icon(Icons.Heart)]), "Rated 3 of 5");   // one picture
+Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, online");                   // the initials are not read
+```
+
+Im Web bekommt der Host des Teils `role="img"` mit der Beschriftung, denn einen Namen auf einem Element, dessen Rolle
+keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Verwenden Sie ihn außerhalb
+jedes Steuerelements, und umschließen Sie kein Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
+Druck und einen Tab, ohne dass ein Leser jemandem sagen könnte, dass es da ist. In einem `MergeSemantics` ist der Teil
+eines der Wörter, die der Merge verbindet. Halten Sie ihn vorerst auch aus einem `LabelPart` und einem
+`DescriptionPart` heraus: Photon liest einen benannten Teil unter den Wörtern, die einen Dialog, eine Gruppe oder ein
+Feld benennen, noch nicht, das Web schon (#2096).
+
 ### Eine Navigation sagt, WO SIE SIND
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

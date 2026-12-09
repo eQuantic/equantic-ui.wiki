@@ -611,6 +611,29 @@ as a field that names itself describes the field, not the dialog. On the web the
 `aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
 and described by the text under the parts.
 
+### A part takes a name of its own
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+
+A glyph and a decoration a builder draws for the current crumb, a rating drawn as stars, a status drawn as a coloured
+shape: each is a part with no words of its own, and none of the wrappers above can name it. A control is named by its
+own `Label`, a group by `Group`, and a part with words is heard as one stop by `MergeSemantics`.
+
+`Semantics` names it. The part is ONE stop, a picture named by the label, and nothing it draws is heard besides. It
+draws nothing and adds no geometry, and an empty label names nothing, so the part then reads as what it holds.
+
+```csharp
+Semantics(Row(children: [Icon(Icons.Heart), Icon(Icons.Heart), Icon(Icons.Heart)]), "Rated 3 of 5");   // one picture
+Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, online");                   // the initials are not read
+```
+
+On the web the part's host takes `role="img"` with the label, because a name written on an element whose role takes
+none is read by no one. On Photon its stop is an image at the part's bounds. Use it outside any control, and wrap no
+control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
+Inside a `MergeSemantics`, the part is one of the words the merge joins. Keep it out of a `LabelPart` and a
+`DescriptionPart` for now: Photon does not yet read a named part among the words that name a dialog, a group or a
+field, while the web does (#2096).
+
 ### A navigation says WHERE YOU ARE
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

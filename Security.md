@@ -15,8 +15,29 @@ A Server Action is a C# method defined in a component that can be invoked direct
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Logic executed only on the server
+    return await _users.Delete(userId);
 }
 ```
+
+### How long the browser waits
+
+The browser waits 30 seconds for an action and then abandons the call: the page's `await` throws
+"Server action timed out", even though the server goes on and finishes the work. A slow but bounded action
+states its own wait, in seconds (*since 0.2.0-preview.73*):
+
+```csharp
+[ServerAction(TimeoutSeconds = 120)]
+public async Task<Report> BuildReport(int year) {
+    // A report that takes a minute or two
+    return await _reports.Build(year);
+}
+```
+
+The build reads the value as a constant (`2 * 60` and a `const` included) and the call hands it to the
+browser. 0, or no value, keeps the 30 seconds, and a value below 0 or above 600 fails the build with
+[`EQ2017`](Diagnostics). Nothing on the server limits an action, but a reverse proxy in front of the app
+may end the request sooner (many end one at 60 or 100 seconds). Work with no bound should return at once
+and send its result later over a [`ServerTopic<T>`](ServerEvents).
 
 ## 🔒 A page that requires authorization
 
@@ -84,6 +105,7 @@ To prevent injection attacks and excess resource consumption:
 ```
 
 - **Type Whitelist**: Argument deserialization is restricted to known and secure types, preventing insecure deserialization attacks. Malformed arguments are the caller's fault: they answer `400` and leave a warning, not an error, in the log.
+- **DataAnnotations**: the arguments' attributes are validated before the action runs, and a violation answers `400` with the fields' paths and messages and no run. [Server Integration](ServerIntegration) has the shape. There is no opt-out: an action that must accept an invalid model takes a type without the attributes.
 - **Files**: an `UploadedFile` is bound from the server's record of the upload only as an action's own parameter. One inside another value (a DTO, a list) is refused, as it would be whatever the caller wrote: take the file as a parameter of its own.
 - **The result** is written as the type the action declares: an entity returned where a summary is declared sends the summary's fields.
 

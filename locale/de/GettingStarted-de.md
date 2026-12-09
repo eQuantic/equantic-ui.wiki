@@ -19,10 +19,128 @@ dotnet new equantic-app -n MeineApp
 cd MeineApp && dotnet run
 ```
 
-Öffnen Sie die ausgegebene URL: eine getdesignte, serverseitig gerenderte Seite, deren Zähler eine
-C#-Komponente ist: ein Zustandsfeld, ein Handler und eine `Build`-Methode. Der Build hat sie für
-Sie nach JavaScript kompiliert (die eingebettete Toolchain übernimmt das Bundling; es gibt nichts zu
-installieren).
+Öffnen Sie die ausgegebene URL: eine mit Theme gestaltete, serverseitig gerenderte Seite mit einem
+Zähler. Drücken Sie **Count**, und die Zahl steigt ohne eine Anfrage an den Server: Der Build hat die
+Seite für Sie nach JavaScript kompiliert, mit einer Toolchain, die im SDK mitgeliefert wird.
+
+## Der Code, den Sie gerade ausgeführt haben
+
+Die Seite ist `Pages/HomePage.cs`. Hier ist ihr Kern; die vollständige Datei zeichnet außerdem einen
+Titel, eine Hintergrundbox, den Sprachumschalter und eine Zeile, die die Klicks zählt:
+
+```csharp
+[Page("/", Title = "MeineApp")]
+public sealed class HomePage : StatefulComponent
+{
+    private int _count;
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var theme = context.Theme;
+
+        return Column(gap: Space.S4, children: [
+            Text(Strings.Tagline, TypeRole.BodyM, theme.TextSecondary),
+            Row(gap: Space.S3, children: [
+                StatTile("Count", $"{_count}"),
+                StatTile("Doubled", $"{_count * 2}"),
+            ]),
+            Row(gap: Space.S3, children: [
+                Button("Count", onPressed: () => SetState(() => _count++)),
+                Button("Reset", Variant.Outline, onPressed: () => SetState(() => _count = 0)),
+            ]),
+        ]);
+    }
+}
+```
+
+Jeder Teil davon ist etwas, das Sie wieder schreiben werden:
+
+- **`[Page("/")]`** macht die Klasse zu einer Seite unter dieser Route. Eine andere Klasse mit
+  `[Page("/about")]` ist eine weitere Seite, und der Router wechselt zwischen ihnen, ohne neu zu
+  laden.
+- **`StatefulComponent`**, weil die Seite Zustand hält: das Feld `_count`. Eine Komponente ohne
+  eigenen Zustand leitet stattdessen von `StatelessComponent` ab.
+- **`Build`** gibt zurück, was die Seite zeigt, als Baum von Knoten. `Column`, `Row`, `Text` und
+  `Button` sind Factories, die in jeder Datei in Reichweite sind, ohne `new` und ohne `using`
+  ([Deklarative Oberfläche](DeclarativeSurface-de)).
+- **`SetState(() => _count++)`** ändert den Zustand und baut die Seite erneut. Nur was sich geändert
+  hat, wird im Browser aktualisiert.
+- **`context.Theme`** ist die Quelle der Farben und der Typografie. Das Theme wird einmal gewählt, in
+  `Program.cs`.
+
+`StatTile` gehört nicht zum Framework. Es ist die eigene Komponente der Vorlage, in
+`Components/StatTile.cs`:
+
+```csharp
+public sealed class StatTile : StatelessComponent
+{
+    public StatTile(string label, string value)
+    {
+        Label = label;
+        Value = value;
+    }
+
+    public string Label { get; init; }
+    public string Value { get; init; }
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var theme = context.Theme;
+
+        return Box(new BoxStyle
+        {
+            Padding = EdgeInsets.All(Space.S4),
+            Background = theme.Surface,
+            CornerRadius = new CornerRadii(theme.Shape(ShapeScale.Medium)),
+        },
+        Column(gap: Space.S1, children: [
+            Text(Label, TypeRole.Caption, theme.TextMuted, maxLines: 1),
+            Text(Value, TypeRole.Title, theme.TextPrimary, maxLines: 1),
+        ]));
+    }
+}
+```
+
+Weil es eine Komponente ist, generiert der Build aus ihrem Konstruktor eine `StatTile(...)`-Factory,
+und die Seite komponiert sie genau so, wie sie `Button` komponiert. Schreiben Sie eine Komponente,
+und sie tritt dem Vokabular bei.
+
+## Wo Ihr Code läuft
+
+Die Seite läuft an zwei Orten. Der Server rendert sie für die erste Anfrage zu HTML, sodass die Seite
+auf dem Bildschirm steht, bevor irgendein Skript lädt. Dann übernimmt der Browser: `_count`, `Build`
+und die Handler laufen dort, kompiliert aus Ihrem C#, und darum ruft ein Klick auf **Count** nie den
+Server auf.
+
+Code, der auf dem Server laufen muss (eine Datenbank, eine Datei, ein Geheimnis), gehört in eine mit
+`[ServerAction]` markierte Methode. Die Seite ruft sie mit `await` auf, wie jede andere Methode, und
+der Build macht aus dem Aufruf eine Anfrage:
+
+```csharp
+private DateTime? _serverTime;
+
+[ServerAction]
+public Task<DateTime> ServerTime() => Task.FromResult(DateTime.UtcNow);
+
+private async Task ShowServerTime()
+{
+    var time = await ServerTime();
+    SetState(() => _serverTime = time);
+}
+
+// In Build: Button("What time is it on the server?", onPressed: () => _ = ShowServerTime())
+```
+
+Der Rumpf einer Server Action erreicht nie den Browser, also darf er alles verwenden, was .NET bietet.
+Der Rest der Seite ist auf das beschränkt, was der Browser ausführen kann: Eine Datei zu lesen
+(`System.IO`), `HttpClient` direkt aufzurufen oder auf `.Wait()` zu blockieren, lässt dort den
+**Build** scheitern, mit einer Diagnose, die die Zeile nennt, nie die Seite eines Besuchers.
+[Server-Integration](ServerIntegration-de) behandelt Actions ausführlich, [Sicherheit](Security-de),
+wer sie aufrufen darf, und [Unterstützte C#-Features](SupportedFeatures-de) und
+[Diagnose](Diagnostics-de), was der Browser ausführt und was jeder Build-Fehler bedeutet.
+
+[Wo Ihr Code läuft](WhereCodeRuns-de) erzählt das Ganze, mit einem Glossar der Begriffe, die die
+Dokumentation dafür verwendet.
 
 ## Was die Vorlage Ihnen mitgibt
 
@@ -37,40 +155,29 @@ MeineApp/
 │  └─ HomePage.cs      # [Page("/")], eine Write-once-StatefulComponent
 └─ Resources/
    ├─ Strings.resx     # Ihre Strings: gewöhnliches .NET-resx, das einzige Lokalisierungsartefakt
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # seine Accessoren (Strings.Tagline) schreibt der Build
 ```
 
-- **Seiten** sind Klassen mit `[Page("/route")]`. SSR, Hydration, clientseitige Navigation und ein
-  echter 404 für unbekannte Routen (mit `[Page("/404")]` geben Sie ihm Ihre Marke) sind alle
-  verdrahtet.
-- **Zwei Sprachen von Geburt an.** Die Startseite liest `Strings.Tagline` aus dem resx und rendert
-  einen `CultureSwitcher`: Klicken Sie auf Português, und die Seite rendert an ihrem Platz neu,
-  wobei `Contado {0} vezes.` sich zusammen mit dem Zähler umformatiert. Eine dritte Sprache liefern
-  Sie aus, indem Sie `Strings.fr.resx` anlegen und `fr` in `UseRequestLocalization` aufführen. Siehe
-  [Lokalisierung](Localization-de) dazu, wie dieselbe Klasse auf dem Server, im Browser und in einem
-  nativen Fenster antwortet.
-- **Einen Baum zu schreiben** braucht kein `new` und keinen Import: `Column(gap: Space.S4,
-  children: [ Text("Hi"), Button("Go") ])`. Ihre eigenen Komponenten treten dieser Oberfläche
-  automatisch bei, und das `StatTile(…)` in der Vorlage ist Ihres. Siehe
-  [Deklarative Oberfläche](DeclarativeSurface-de).
+- **Seiten**: SSR, Hydration, clientseitige Navigation und ein echter 404 für unbekannte Routen sind
+  verdrahtet. Deklarieren Sie `[Page("/404")]`, um dem 404 Ihre Marke zu geben.
+- **Zwei Sprachen von Geburt an.** Die Seite liest `Strings.Tagline` aus dem resx und rendert einen
+  `CultureSwitcher`: Klicken Sie auf Português, und die Seite rendert an ihrem Platz neu. Eine dritte
+  Sprache liefern Sie aus, indem Sie `Strings.fr.resx` anlegen und `fr` in `UseRequestLocalization`
+  aufführen. Siehe [Lokalisierung](Localization-de).
 - **Theming** ist eine Zeile: Tauschen Sie `PhotonTheme.Instance` gegen
   `MaterialTheme.FromSeed(color)` in `Program.cs`, und jede Komponente trägt die neue Marke, auf
   Server und Client.
-- **Serverdaten** laufen über `[ServerAction]`-Methoden, aus dem Browser als gewöhnliche
-  C#-`await`s aufgerufen.
-- **Hot Reload**: Starten Sie mit `dotnet watch` und speichern Sie eine Datei, und der Browser
+- **Hot Reload**: Starten Sie mit `dotnet watch`, speichern Sie eine Datei, und der Browser
   aktualisiert sich mit Ihrer Seite, ihr Zustand bleibt erhalten.
-- Derselbe Komponenten-Quellcode wird NATIV auf der Photon-Engine realisiert (macOS-/iOS-/
-  Android-Shells). Siehe [Photon](Photon-de).
+- Derselbe Komponenten-Quellcode kann auch als native Anwendung auf der experimentellen
+  Photon-Engine laufen. Siehe [Photon](Photon-de).
 
 ## Mit einer Form anfangen statt mit einer leeren Seite
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="AppShell" src="src/eQuantic.UI.Templates" -->
 
 Das Layout oben ist `--shell blank`, die Voreinstellung. Beide Vorlagen nehmen den Parameter, und
-jede Form, die sie anbietet, ist ADAPTIV, und genau darum geht es: Ein Formfaktor ist hier kein
-zweites Projekt, also sollte der erste Bildschirm, den ein Neuankömmling sieht, das auch sagen.
+jede Form passt sich ohne Code von Ihnen an das Fenster an:
 
 ```bash
 dotnet new equantic-app -n MeineApp --shell dashboard
@@ -93,23 +200,9 @@ dotnet new equantic-native -n MeineApp --shell tabs
 | `drawer` | Ein ausfahrendes Panel auf dem Telefon, ab 840dp neben dem Inhalt angedockt. |
 | `list-detail` | Auf dem Telefon ein Bereich auf einmal, auf dem Tablet zwei nebeneinander. |
 
-Eine Vorlage pro Formfaktor würde die Write-once-These in der ersten Datei verleugnen, die eine
-Entwicklerin öffnet, also ist dies eine `dotnet new`-WAHL auf den beiden Vorlagen. Die Form lebt in
-EINER Datei, `AppShell`, und nichts sonst benennt sie: Nativ sagt `Program.cs`
-`UseRoot<AppShell>()`, was Sie auch gewählt haben; im Web ist eine Shell eine gewöhnliche
-Komponente, die jede Seite komponiert, hat also wie jede andere eine generierte Factory, und eine
-Seite schreibt `AppShell("/", …)`. Die Form später zu tauschen ist eine Datei, nie der
-Einstiegspunkt.
-
-Die adaptiven Hälften tragen keinen Listener: `AdaptiveNode` hält beide Bäume, das Web gibt beide
-hinter Media Queries aus, die zur Build-Zeit entschieden werden (die richtige steht beim ersten
-Paint auf dem Bildschirm, bevor irgendein JavaScript läuft), und Photon layoutet die, die ins
-Fenster passt. Weil das Web beide Hälften MOUNTET, läuft alles, was in beiden steht, zweimal, eine
-Komponenteninstanz an zwei Stellen. Eine Shell hält die Seite und den Header deshalb aus den Hälften
-heraus und adaptiert nur die Navigation darum herum. Die Seite steht dann einmal im Baum, an
-derselben Stelle bei jeder Breite. Eine mit `--shell dashboard` erzeugte `AppShell` setzte bis
-0.2.0-preview.57 Seite und Header in beide Hälften und sollte auf diese Form umgestellt werden.
-Siehe [Write-once-Komponenten](WriteOnceComponents-de).
+Die Form lebt in einer Datei, `AppShell`, also ändern Sie sie später in dieser einen Datei und nie
+im Einstiegspunkt. Wie eine Shell sich anpasst und wie ein Screen seinen Zustand behält, wenn er
+wandert, steht in [Write-once-Komponenten](WriteOnceComponents-de#adaptive-shells).
 
 ## Lokale und Preview-Feeds
 
@@ -123,3 +216,17 @@ trägt:
   </packageSources>
 </configuration>
 ```
+
+## Nächste Schritte
+
+Lesen Sie in dieser Reihenfolge weiter. Jede Seite baut auf der vorherigen auf:
+
+1. [Deklarative Oberfläche](DeclarativeSurface-de): wie ein Bildschirm geschrieben wird und wie Ihre
+   Komponenten dazukommen.
+2. [Komponenten](Components-de): die Komponentenbibliothek, von Buttons bis zu Listen und Dialogen.
+3. [Design System](DesignSystem-de) und [Styling](Styling-de): der Anwendung ein Theme geben und eine
+   Box stylen.
+4. [Formulare](Forms-de): Felder, Validierung und Absenden.
+5. [Wo Ihr Code läuft](WhereCodeRuns-de): was im Browser läuft, was auf dem Server, und die Begriffe
+   für beides.
+6. [Server-Integration](ServerIntegration-de): Routen, Daten vom Server, Konfiguration.

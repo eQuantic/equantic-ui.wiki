@@ -43,9 +43,10 @@ einem schlechteren Moment.
 | `IUrlLauncher` | `OpenUrlAsync(url)`, `CanOpen(url)`: einen LINK dem System übergeben, nach den Schemata, die die Anwendung öffnet. Photon, die Telefone eingeschlossen | **0.2.0-preview.64** |
 | `IServerEvents` | `Subscribe(topic, onEvent, onRefused)`, `Connection`, `OnConnectionChanged(…)`: was der Server auf einem typisierten Topic veröffentlicht, über eine Verbindung je Seite. Web. Siehe [Server-Events](ServerEvents-de) | **0.2.0-preview.61** |
 | `IPasskeys` | `IsAvailable`, `CreateAsync(options)`, `AuthenticateAsync(options)`: ein Passkey, erstellt und benutzt mit dem Web-Authentication-JSON der Relying Party. Web. Siehe [Passkeys](#passkeys) | **0.2.0-preview.65** |
-| `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: eine PERSON um Dateien zum Lesen oder Senden bitten, beantwortet als `PickedFile`. Web. Siehe [Dateien auswählen](#dateien-auswählen) | **0.2.0-preview.66** |
+| `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: eine PERSON um Dateien zum Lesen oder Senden bitten, beantwortet als `PickedFile`. Web und Windows. Siehe [Dateien auswählen](#dateien-auswählen) | **0.2.0-preview.66** |
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: einer PERSON eine Datei anbieten, die die Seite erstellt hat, zum Behalten. Web und Desktop. Siehe [Eine Datei speichern, die die Seite erstellt hat](#eine-datei-speichern-die-die-seite-erstellt-hat) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: ein `PickedFile` unter einer `UploadPolicy` an den eigenen Server der App senden, beantwortet als `Upload` zum Verfolgen, Pausieren oder Abbrechen. Web. Siehe [Uploads](Uploads-de) | **0.2.0-preview.66** |
+| `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: die Seite, die diese einbettet, gehört und benachrichtigt nur von den Ursprüngen, die die App erlaubt und die allein die Seiten der App einbetten dürfen, mit oder ohne Content-Security-Policy (`http` außerhalb von Development nur auf dem Loopback). Web. Siehe [Komponenten](Components-de) | **0.2.0-preview.76** |
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -221,9 +222,9 @@ der Fläche: Ihn erreichen eine Tastatur und ein Screenreader.
 Um das Gewählte in fortsetzbaren Teilen an den eigenen Server der App zu senden, siehe
 [Uploads](Uploads-de): Die Komponente `FileUpload` ist Fläche, Button und Fortschritt in einem.
 
-Web. Die Desktop-Shells folgen in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) und
-die Telefone in [#782](https://github.com/eQuantic/equantic-ui/issues/782): Bis dahin löst sich die
-Auswahl dort zu `null` auf, und eine Ablagefläche zeichnet ihr Kind und nimmt nichts auf.
+Web und Windows (*Seit 0.2.0-preview.80*). macOS folgt in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) und die Telefone in
+[#782](https://github.com/eQuantic/equantic-ui/issues/782): Bis dahin löst sich die Auswahl dort zu `null` auf, und eine Ablagefläche zeichnet
+ihr Kind und nimmt nichts auf.
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IFilePicker" src="src/eQuantic.UI.Primitives" -->
 
@@ -590,6 +591,7 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IFileSaver` | ✓ | `null` | `null` | ✓ |
+| `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 
@@ -605,9 +607,7 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 `IPasskeys` hat keine Zeile: Noch keine native Shell realisiert es, deshalb löst es auf jeder zu
 `null` auf, bis [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) und
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). `IFilePicker` auch nicht: Die
-Desktop-Shells realisieren es in [#1216](https://github.com/eQuantic/equantic-ui/issues/1216) und die Telefone in
-[#782](https://github.com/eQuantic/equantic-ui/issues/782). Und `IFileSaver` ist auf den Telefonen `null`, bis [#782](https://github.com/eQuantic/equantic-ui/issues/782) ihre Export-Auswahl realisiert.
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Und `IFileSaver` ist auf den Telefonen `null`, bis [#782](https://github.com/eQuantic/equantic-ui/issues/782) ihre Export-Auswahl realisiert.
 
 Der Browser ist [der nächste Abschnitt](#das-web).
 
@@ -664,7 +664,7 @@ Eine Seite nimmt auf jedem Ziel, was sie braucht, über ihren Konstruktor:
 public sealed class ProfilePage(IPhotoLibrary photos) : StatefulComponent
 {
     public override VisualNode Build(ComponentContext context) =>
-        photos.IsAvailable ? Button(label: "Choose a picture", onPressed: Pick) : Text("No library here");
+        photos.IsAvailable ? Button(child: "Choose a picture", onPressed: Pick) : Text("No library here");
 }
 ```
 
@@ -696,7 +696,7 @@ public sealed class CopyButton : StatelessComponent
 {
     public override VisualNode Build(ComponentContext context) =>
         context.GetService<ITextClipboard>() is { } clipboard
-            ? IconButton(Icons.Copy, onPressed: () => clipboard.Write(_code))
+            ? IconButton(Icons.Copy, "Copy", onPressed: () => clipboard.Write(_code))
             : new Box();   // keine Zwischenablage hier, also nichts zeichnen statt eines toten Buttons
 }
 ```

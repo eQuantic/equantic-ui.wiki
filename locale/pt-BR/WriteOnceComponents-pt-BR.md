@@ -15,9 +15,9 @@ contra um vocabulário abstrato, e realizados por alvo**: DOM + CSS no web, pixe
 | Pacote | Papel | Depende de |
 |---|---|---|
 | `eQuantic.UI.Primitives` | A fundação compartilhada: cores, tokens de design, estilos tipados, **nós abstratos**, modelo de componente | nada (zero) |
-| `eQuantic.UI.Components` | A biblioteca de componentes write-once | só Primitives |
-| `eQuantic.UI.Web` | Realizer web: árvore abstrata → `HtmlElement`/DOM + CSS (SSR) + stylesheet gerado | Core, Primitives |
-| `eQuantic.UI.Native.Components` | Realizer nativo: árvore abstrata → display list do Photon | Primitives, Engine |
+| `eQuantic.UI.Components` | A biblioteca de componentes write-once | Primitives, Code (o motor do editor de código) |
+| `eQuantic.UI.Web` | Realizer web: árvore abstrata → `HtmlElement`/DOM + CSS (SSR) + stylesheet gerado | só Primitives |
+| `eQuantic.UI.Native.Components` | Realizer nativo: árvore abstrata → display list do Photon | Primitives, Engine, Framework |
 | Runtime TS (`@equantic/runtime`) | Lowering client-side (hidratação) + módulos da biblioteca embarcados | nada |
 
 ## O vocabulário abstrato
@@ -25,7 +25,7 @@ contra um vocabulário abstrato, e realizados por alvo**: DOM + CSS no web, pixe
 Estrutura: `Box` (+`BoxStyle`: pintura, opacidade, transform, aspect-ratio, diffs de hover/focus),
 `Row`/`Column` (flex com gap + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, o gêmeo do CSS Grid),
 `Stack`/`Positioned` (ordem z + `Layer`), `AdaptiveNode` (classes de tamanho de janela, zero
-listeners), `ScrollView` (+`Pinned`), `Overlay` (camada de viewport, flag `Modal`), `Anchored`
+listeners), `LayoutBuilder` (um filho construído contra a própria caixa), `CustomMultiChildLayout`/`CustomSingleChildLayout` (o seu próprio layout, escrito em C#), `ScrollView` (+`Pinned`), `Overlay` (camada de viewport, flag `Modal`), `Anchored`
 (painéis flutuantes: posicionamentos, scrim de toque-fora, `MatchAnchorWidth`, `OpenOnHover`).
 Conteúdo: `Text` (papéis de tipo), `TextEntry`, `Icon` (curado + glifo de qualquer pack), `Image`,
 `Spinner`, [`Markdown`](Markdown-pt-BR) (um documento renderizado como o design system),
@@ -54,11 +54,10 @@ tamanho contra o qual um pai com wrap quebra linhas, e é o que torna um layout 
 expressável:
 
 ```csharp
-// `Wrap` é uma propriedade init, então esta é a forma construtor + inicializador:
-// as factories cobrem construtores, nunca uma segunda API.
-var panes = new Row(gap: Space.S4) { Wrap = true, Width = SizeValue.Fill };
-panes.Add(Flexible(EditorPane(), flex: 1, basis: 440));
-panes.Add(Flexible(PreviewPane(), flex: 1, basis: 380));
+var panes = Row(gap: Space.S4, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(EditorPane(), flex: 1, basis: 440),
+    Flexible(PreviewPane(), flex: 1, basis: 380),
+]);
 ```
 
 Largo o bastante para as duas bases, os painéis dividem a linha e repartem a sobra por peso.
@@ -83,9 +82,10 @@ CSS, na web e no Photon. Uma imagem que começa em 540 e nunca cresce fica ao la
 fica com o resto:
 
 ```csharp
-var story = new Row(gap: Space.S6) { Wrap = true, Width = SizeValue.Fill };
-story.Add(Flexible(Picture(), flex: 0, basis: 540));
-story.Add(Flexible(Story(), flex: 1, basis: 380));
+var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
+    Flexible(Picture(), flex: 0, basis: 540),
+    Flexible(Story(), flex: 1, basis: 380),
+]);
 ```
 
 Até a 0.2.0-preview.60 o construtor elevava um zero para 1 sem avisar, então a imagem crescia e
@@ -95,15 +95,95 @@ escritos, com uma `ArgumentOutOfRangeException`, em vez de virarem um número qu
 Um `Spacer` não tem filho que guarde um tamanho, então o seu peso é 1 ou mais, como o do Flutter:
 `Spacer(0)` é recusado do mesmo jeito, onde antes virava 1, e um espaço rígido é `Gap(dp)`.
 
+### Construir um filho contra a própria caixa: `LayoutBuilder`, `BoxConstraints` e `ConstrainedBox`
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class LayoutBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`AdaptiveNode` responde pela classe de tamanho da JANELA. Um cartão com três colunas de largura numa janela larga é tão estreito quanto um celular, e a janela não consegue dizer isso. `LayoutBuilder(builder)` é o nó cujo filho é o que `builder` responde para os `BoxConstraints` da própria caixa:
+
+```csharp
+LayoutBuilder(constraints => constraints.MaxWidth >= 480
+    ? Row(gap: Space.S4, children: [Flexible(Amount()), Flexible(Category())])
+    : Column(gap: Space.S3, children: [Amount(), Category()]))
+```
+
+`BoxConstraints` é o espaço que uma caixa pode ocupar, o valor do Flutter no nome e na forma: `MinWidth`, `MaxWidth`, `MinHeight` e `MaxHeight`, e um máximo ilimitado é `float.PositiveInfinity`. `new BoxConstraints()` é `BoxConstraints.Unbounded` (é uma classe porque o padrão de um struct seria justo em 0×0). Oferece `Tight(size)`, `Loose(size)`, `IsTight`, `HasBoundedWidth`, `HasBoundedHeight`, `Biggest`, `Smallest`, `Constrain(size)`, `Enforce(parent)`, `Loosen()` e `Deflate(insets)`, e recusa um mínimo negativo, infinito ou NaN, ou um mínimo acima do máximo, com uma `ArgumentOutOfRangeException`.
+
+A caixa preenche os dois eixos, como um `Box` com `Width` e `Height` em `Fill`. O builder recebe como máximo o tamanho que o pai decide em cada eixo, e um máximo ilimitado onde o tamanho da caixa fica para o que ela contém (uma coluna que calcula a altura pelos filhos, o eixo de um scroller). Os mínimos são zero, então o builder sempre pode receber um espaço mais estreito que o do filho que construiu por último.
+
+No Photon o builder roda na passada de layout, como o do Flutter, e de novo só quando o espaço ou o nó muda; roda também sempre que o componente que o contém constrói de novo. Na web o servidor escreve a caixa VAZIA, porque não tem caixa para medir. Depois da hidratação o navegador mede o espaço que a caixa recebe, como se ela estivesse vazia, constrói o filho e constrói de novo quando o espaço muda. Os componentes sob um builder, portanto, não recebem dados do servidor, e o servidor não desenha nada sob um. Uma decisão que precise sair renderizada no servidor pertence à classe de tamanho da janela, que o `AdaptiveNode` serve. O e-mail recusa um `LayoutBuilder`.
+
+`ConstrainedBox(constraints, child)` é o sentido oposto: APLICA um `BoxConstraints` que o autor tem em mãos. O filho recebe o espaço do pai, no máximo os máximos, e a caixa tem no mínimo os mínimos. Ela constrói um `Box` com esses limites, que seguem o CSS, onde um máximo declarado vence o esticamento do pai: num encaixe que estica além do máximo, a caixa tem a largura do máximo (o `enforce` do Flutter manteria a largura do encaixe).
+
+```csharp
+ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
+```
+
+Use `LayoutBuilder` quando o filho precisa MUDAR com o espaço que recebe. Use `ConstrainedBox` quando o espaço já é conhecido e só precisa de limite. Use `AdaptiveNode` quando a escolha precisa estar na página que o servidor envia.
+
+### Dispor filhos com o seu próprio layout: `CustomMultiChildLayout` e `CustomSingleChildLayout`
+
+Um layout que os outros nós não têm, uma grade masonry, um menu radial, uma linha do tempo cujos cartões se evitam, é um `CustomMultiChildLayout`. Cada filho é um `LayoutId(id, child)`, e o layout é um `MultiChildLayoutDelegate` que você escreve em C#, com os passos e os nomes do Flutter:
+
+```csharp
+sealed class Radial(float radius) : MultiChildLayoutDelegate
+{
+    public override void PerformLayout(Size size)
+    {
+        var count = 0;
+        while (HasChild(count)) count++;
+        var centre = new Point(size.Width / 2, size.Height / 2);
+        for (var i = 0; i < count; i++)
+        {
+            var child = LayoutChild(i, BoxConstraints.Loose(size));
+            var angle = 2 * MathF.PI * i / count - MathF.PI / 2;
+            PositionChild(i, new Point(centre.X + radius * MathF.Cos(angle) - child.Width / 2,
+                centre.Y + radius * MathF.Sin(angle) - child.Height / 2));
+        }
+    }
+}
+
+Box(new BoxStyle { Width = 240, Height = 240 }, CustomMultiChildLayout(new Radial(88),
+    children: [.. actions.Select((action, i) => LayoutId(i, ActionButton(action)))]))
+```
+
+- `GetSize(constraints)` é o tamanho do nó antes de qualquer filho ser disposto, o maior que o espaço permite por padrão. `PerformLayout(size)` dispõe os filhos nele.
+- `LayoutChild(id, constraints)` mede um filho como o conteúdo de uma caixa com esses limites e responde o tamanho dele: um filho que abraça o conteúdo tem o próprio tamanho dentro deles, e uma restrição justa é o tamanho exato. `PositionChild(id, offset)` o coloca, a partir do canto superior esquerdo do nó.
+- Cada filho é disposto exatamente uma vez. Um filho disposto duas vezes, um id que nenhum filho tem, dois filhos com o mesmo id e um filho deixado de fora são recusados, cada um com uma mensagem que nomeia o id do filho, a mesma na web e no Photon, e um filho que não é um `LayoutId` é recusado ao ser adicionado. `HasChild(id)` permite tratar um filho que nem sempre está lá.
+- `Layout(constraints)` roda os dois passos e responde o tamanho. Sobrescreva-o no lugar deles quando o tamanho segue os filhos, o que o delegate do Flutter não consegue: uma grade masonry dispõe os blocos e depois responde a altura da coluna mais alta.
+
+```csharp
+public override Size Layout(BoxConstraints constraints)
+{
+    var width = (constraints.MaxWidth - gap * (columns - 1)) / columns;
+    var heights = new float[columns];
+    for (var i = 0; HasChild(i); i++)
+    {
+        var into = Shortest(heights);
+        var child = LayoutChild(i, new BoxConstraints(width, width, 0, float.PositiveInfinity));
+        PositionChild(i, new Point(into * (width + gap), heights[into]));
+        heights[into] += child.Height + gap;
+    }
+    return new Size(constraints.MaxWidth, MathF.Max(0, heights.Max() - gap));
+}
+```
+
+O nó toma o seu espaço como um `LayoutBuilder` toma. O delegate recebe o tamanho que o pai decide em cada eixo que ele decide, e um máximo ilimitado onde o tamanho fica por conta do que o nó contém. O nó tem o tamanho do espaço num eixo que o pai decide, e o tamanho que o seu delegate respondeu num eixo dimensionado pelo conteúdo, que então precisa ser finito. Coloque um menu radial numa caixa do tamanho dele. Uma grade masonry numa coluna toma a largura da coluna e a altura dela própria.
+
+`CustomSingleChildLayout(delegate, child)` é a forma de um filho só, com um `SingleChildLayoutDelegate`: `GetSize`, `GetConstraintsForChild` e `GetPositionForChild(size, childSize)`, com os padrões do Flutter (o maior que o espaço permite, o próprio espaço, a origem).
+
+No Photon o delegate roda na passada de layout, como o do Flutter. No navegador o seu delegate roda como C# transpilado, logo depois do layout do próprio navegador. O servidor escreve os filhos, então o conteúdo e os dados de servidor deles estão na página, com a caixa escondida até o navegador colocá-los. O navegador os dispõe de novo sempre que o espaço ou o tamanho de um filho muda. Um leitor de tela alcança os filhos na ordem deles em `children`, onde quer que o delegate os coloque. O e-mail recusa os dois nós.
+
 ## Como a mesma classe alcança os dois alvos
 
 **Nativo**: o `PhotonHost` expande `Build()` inline durante o layout e o realizer emite comandos de
 desenho.
 
 **Web, servidor (SSR)**: o `WebRealizer` desce a árvore para `HtmlElement`s. Cores viram
-`light-dark(#l, #d)` para o DOM ficar livre de modo (troca de tema = `color-scheme`). Páginas do Core
-podem embutir subárvores write-once pela ponte `VisualNodeComponent`, e um `StatefulComponent` de
-Primitives com `[Page]` é uma **página inteira** (o servidor faz a ponte automaticamente).
+`light-dark(#l, #d)` para o DOM ficar livre de modo (troca de tema = `color-scheme`). Uma página
+desenhada com a válvula de escape do DOM (`HtmlElement`, em `eQuantic.UI.Web`) pode embutir
+subárvores write-once pela ponte `VisualNodeComponent`, e um `StatefulComponent` de Primitives com
+`[Page]` é uma **página inteira** (o servidor faz a ponte automaticamente).
 
 **Web, cliente**: o eqc (o compilador C#→JS) transpila as mesmas fontes; o lowering do runtime
 (`lowerVisualNode`) espelha o WebRealizer **regra por regra**, e a paridade de hidratação é garantida
@@ -145,6 +225,12 @@ depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma
 `Contained` da fronteira, o mesmo relatório. Uma árvore finita aninhada mais fundo que isso parece
 idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda construindo
 componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
+
+Vale também onde um host constrói a árvore antes de desenhá-la, como o servidor faz em toda página e o
+navegador em todo render: um componente que constrói a si mesmo, ou uma caixa em volta de si, custa ali
+também só a própria subárvore e é relatado uma vez. Uma página que o servidor desenhava pelo host levava
+o processo do servidor junto, e a aba do navegador congelava, até o desenho aprender a seguir as
+posições que a árvore construiu, como uma janela já fazia.
 
 O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
 é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
@@ -326,6 +412,66 @@ Quatro coisas que vale saber:
 
 A RAIZ de uma página não tem pai para montá-la: no Photon ela é uma posição como as outras e monta
 quando o primeiro frame termina, e na web a base a monta no mount/hydrate.
+
+## Shells adaptativos
+
+Os shells dos templates ([Primeiros Passos](GettingStarted-pt-BR#começar-de-uma-forma-em-vez-de-uma-página-em-branco)) mudam de layout com a janela, e essa é a tese write-once aplicada ao primeiro arquivo que um app tem.
+
+Um template por fator de forma negaria a tese write-once no primeiro arquivo que a pessoa abre, então
+isto é, em vez disso, um CHOICE do `dotnet new` sobre os dois templates. A forma vive em UM arquivo,
+o `AppShell`, e nada mais o nomeia: no nativo o `Program.cs` diz `UseRoot<AppShell>()` seja qual for
+a escolha; na web um shell é um componente comum que toda página compõe, então ele ganha uma factory
+gerada como qualquer outro e uma página escreve `AppShell("/", …)`. Trocar de forma depois é um
+arquivo, nunca o ponto de entrada.
+
+As metades adaptativas não carregam listener: o `AdaptiveNode` guarda as duas árvores, o servidor
+escreve as duas atrás de media queries (a certa já está na tela no primeiro paint, antes de qualquer
+JavaScript rodar) e, depois que a página hidrata, o browser mantém a que cabe na janela, como o Photon
+dispõe só essa: um controle está no documento uma vez, e a metade que a janela esconde não roda
+(*Desde 0.2.0-preview.71*). Uma janela que cruza o limiar desenha a outra metade. Como uma página
+servida ainda MONTA as duas metades enquanto hidrata, o que estiver nas duas roda duas vezes, uma
+instância de componente em dois lugares, então cada metade constrói os próprios nós, e um shell
+mantém a página e o cabeçalho fora das metades e adapta só a navegação em volta deles. A página fica
+então na árvore uma vez, no mesmo lugar em qualquer largura. Uma tela que precisa ficar dentro das
+duas metades mantém o estado entre elas com uma `GlobalKey`, como fazem os shells nativos `tabs` e
+`drawer` (veja [Componentes write-once](WriteOnceComponents-pt-BR#uma-posição-que-se-move-globalkey)).
+Um `AppShell` criado com `--shell dashboard` até a 0.2.0-preview.57 punha a página e o cabeçalho nas
+duas metades, e vale a pena passá-lo para essa forma.
+
+## Uma posição que se move: `GlobalKey`
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class GlobalKey" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+public sealed class AppShell : StatefulComponent
+{
+    private readonly GlobalKey _screen = new("screen");
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var phone = Column(children: [new ActivityScreen { GlobalKey = _screen }]);
+        var wide = Row(children: [NavigationRail(Destinations, 0), new ActivityScreen { GlobalKey = _screen }]);
+        return AdaptiveNode(phone, expanded: wide);
+    }
+}
+```
+
+Um componente mantém o estado enquanto o mesmo tipo está na mesma posição. Uma tela construída nas duas metades
+de um `AdaptiveNode` está em duas posições, então uma janela que cruza o limiar (um telefone indo para a
+paisagem) a recomeçava. Uma `GlobalKey` faz dela uma posição só: colocada sob outro pai no mesmo frame, a
+posição vai junto, com todo componente com estado abaixo dela, e nada desmonta nem monta por causa da mudança.
+É a `GlobalKey` do Flutter, e funciona do mesmo jeito no Photon e no browser.
+
+- **A identidade é a instância.** Crie a chave uma vez, em um campo do componente que constrói a árvore, e
+  entregue a mesma instância ao nó em cada build. Uma chave criada dentro de `Build` é uma chave nova a cada
+  frame.
+- **Uma posição por vez.** Uma chave colocada em duas posições no mesmo frame preenche as duas, recomeça uma
+  delas e avisa em desenvolvimento. Uma página servida que guarda todas as metades de um nó adaptativo
+  enquanto hidrata é a exceção: a posição de cada metade é só dela até o browser manter uma.
+- **O que se move lê onde pousa.** Um componente abaixo da chave lê o valor do `InheritedComponent` acima do
+  novo lugar dele e recebe `OnDependenciesChanged`.
+- **Nenhuma chave é necessária entre duas metades do mesmo tipo.** Quando as duas metades são o mesmo
+  componente, o que está na tela mantém a posição ao cruzar o limiar por conta própria.
 
 ## Um valor para uma subárvore
 

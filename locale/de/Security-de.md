@@ -15,8 +15,30 @@ Eine Server Action ist eine C#-Methode, die in einer Komponente definiert ist un
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Logik, die nur auf dem Server läuft
+    return await _users.Delete(userId);
 }
 ```
+
+### Wie lange der Browser wartet
+
+Der Browser wartet 30 Sekunden auf eine Action und gibt den Aufruf dann auf: das `await` der Seite wirft
+„Server action timed out“, obwohl der Server weiterläuft und die Arbeit beendet. Eine langsame, aber
+begrenzte Action gibt ihre eigene Wartezeit in Sekunden an (*seit 0.2.0-preview.73*):
+
+```csharp
+[ServerAction(TimeoutSeconds = 120)]
+public async Task<Report> BuildReport(int year) {
+    // Ein Bericht, der ein oder zwei Minuten braucht
+    return await _reports.Build(year);
+}
+```
+
+Der Build liest den Wert als Konstante (`2 * 60` und eine `const` eingeschlossen), und der Aufruf gibt ihn
+an den Browser weiter. 0 oder kein Wert behält die 30 Sekunden, und ein Wert unter 0 oder über 600 lässt
+den Build mit [`EQ2017`](Diagnostics-de) scheitern. Nichts auf dem Server begrenzt eine Action, aber ein
+Reverse Proxy vor der App kann die Anfrage früher beenden (viele beenden sie nach 60 oder 100 Sekunden).
+Arbeit ohne Grenze sollte sofort zurückkehren und ihr Ergebnis später über ein
+[`ServerTopic<T>`](ServerEvents-de) senden.
 
 ## 🔒 Eine Seite, die Autorisierung verlangt
 
@@ -87,6 +109,7 @@ Um Injektionsangriffe und übermäßigen Ressourcenverbrauch zu verhindern:
 ```
 
 - **Typ-Whitelist**: Die Deserialisierung der Argumente ist auf bekannte und sichere Typen beschränkt, was Angriffe durch unsichere Deserialisierung verhindert. Fehlerhafte Argumente sind der Fehler des Aufrufers: sie antworten mit `400` und hinterlassen eine Warnung im Log, keinen Fehler.
+- **DataAnnotations**: Die Attribute der Argumente werden validiert, bevor die Action läuft, und eine Verletzung antwortet `400` mit den Pfaden und Meldungen der Felder, ohne zu laufen. Die Form steht in [Server Integration](ServerIntegration-de). Es gibt kein Abschalten: Eine Action, die ein ungültiges Modell annehmen muss, nimmt einen Typ ohne die Attribute.
 - **Dateien**: ein `UploadedFile` wird nur als eigener Parameter einer Aktion an den Eintrag des Uploads auf dem Server gebunden. Eines innerhalb eines anderen Werts (eines DTO, einer Liste) wird abgelehnt, denn es wäre das, was der Aufrufer geschrieben hat: nehmen Sie die Datei als eigenen Parameter.
 - **Das Ergebnis** wird als der Typ geschrieben, den die Aktion deklariert: eine Entität, die zurückgegeben wird, wo eine Zusammenfassung deklariert ist, sendet die Felder der Zusammenfassung.
 

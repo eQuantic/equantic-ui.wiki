@@ -13,18 +13,724 @@ whether the upgrade was worth taking.
 
 ---
 
-## To 0.2.0-preview.70
+## To 0.2.0-preview.80
 
-**What got simpler.** An interface's default event works in the browser as it does in .NET, and an abstract
-component base or a primitive component keeps its indexer, its statics and its computed properties in the
-browser. A mark that could never mean anything on an accessor is now told at build time instead of being
-ignored.
+**What got simpler.**
+- **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
+- **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
+  and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
+  title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
+- **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
+  .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
+  properties, and a mark that can mean nothing on an accessor is told at build time instead of being ignored.
 
-### A `[ServerAction]` or `[ServerOnly]` on an accessor is refused (EQ2016)
+### A dialog, a toast, a banner, an empty state, a tooltip, an avatar and the consent card take the developer's own content
 
-Compile error `EQ2016`, at the accessor's keyword. A `[ServerAction]` on a getter, a setter, an indexer's accessor or an event's `add` or `remove` (an interface's default ones and `[method: ServerAction]` on a field-like event included) was accepted and meant nothing: no stub was written, the server registered the accessor as an action, and the browser got the accessor's body, or lost it, in silence. A `[ServerOnly]` on a property's or an indexer's accessor, an interface's default ones included, crossed with its server code. Move the code into a `[ServerAction]` method and call that, or into a `[ServerOnly]` method called from server code, or take the mark off. `[ServerOnly]` on an event's `add` or `remove` is still how that accessor stays on the server.
+```csharp
+Dialog(title, content: "It goes for good.", actions)          // was Dialog(title, body: "It goes for good.", actions)
+new DialogAction(Child: "Delete", Delete)                      // was new DialogAction(Label: "Delete", Delete)
+Toast(content: "Sent", action: "Undo", onAction: Undo)         // was Toast(message: "Sent", actionLabel: "Undo", onAction: Undo)
+Banner(Variant.Info, "Offline", content: "Syncing later")      // was Banner(Variant.Info, "Offline", body: "Syncing later")
+EmptyState(icon, "Inbox zero", content: "Nothing waits")      // was EmptyState(icon, "Inbox zero", body: "Nothing waits")
+Tooltip(anchor, message: "Search")                             // was Tooltip(anchor, text: "Search")
+Avatar(child: "JD", name: "Jane Doe")                          // was Avatar(initials: "JD", name: "Jane Doe")
+CookieConsent("/privacy", title: "Cookies", content: "We count visits.", accept: "Allow", reject: "Refuse", policy: "Policy")
+// was new CookieConsent("/privacy") { Title = "Cookies", Body = "We count visits.", AcceptLabel = "Allow",
+//                                     RejectLabel = "Refuse", PolicyLabel = "Policy" }
+dialog.Content    // was dialog.Body
+action.Child      // was action.Label
+toast.Content     // was toast.Message
+toast.Action      // was toast.ActionLabel
+banner.Content    // was banner.Body
+emptyState.Content    // was emptyState.Body
+tooltip.Message   // was tooltip.Text
+avatar.Child      // was avatar.Initials
+```
+
+Each text is a node where it was a string, and a call that passes the words by position compiles unchanged, since a
+string converts to a node. One that names a renamed parameter meets CS1739 and names the new one, and code that read a
+renamed member reads its new name: a dialog's, a banner's and an empty state's `body` is `content` (Flutter's `AlertDialog.content` and
+`MaterialBanner.content`), a dialog action's `Label` is `Child`, a toast's `message` is `content` and its `actionLabel`
+is `action` (`SnackBar.content`), a tooltip's `text` is `message` (`Tooltip.message`), and an avatar's `initials` is
+`child` (`CircleAvatar.child`). The consent card's five texts move from `init` members into the constructor, and left
+null each is still the SDK's localized default.
+
+An avatar draws its `child` whole, never the first two characters, so pass the initials to draw. `Avatar("")`, a
+person with no initials, still draws the person glyph, as `Avatar()` does. It keeps its tint when it has a `name` or a string `child`; one whose `child` is any other node takes the
+palette's first tint, so an app that wants distinct tints passes `name:` (`name` is the tint's seed, and the photo's
+accessible name). An `Icon` handed to an empty state, whose `icon` is now any node, keeps its own size and colour
+when it names them, and is drawn at the well's when it names none.
+
+A dialog is named by its title through a `LabelPart` that names only the dialog, so its element carries
+`aria-labelledby` where it carried `aria-label`; a toast's action is named by its words and no longer carries an
+`aria-label` of its own; and a tooltip's description follows the words of its drawn panel, so a tooltip of plain text
+keeps the id it had.
+
+### A `[ServerAction]` or `[ServerOnly]` on an accessor is refused (EQ2019)
+
+Compile error `EQ2019`, at the accessor's keyword. A `[ServerAction]` on a getter, a setter, an indexer's accessor or an event's `add` or `remove` (an interface's default ones and `[method: ServerAction]` on a field-like event included) was accepted and meant nothing: no stub was written, the server registered the accessor as an action, and the browser got the accessor's body, or lost it, in silence. A `[ServerOnly]` on a property's or an indexer's accessor, an interface's default ones included, crossed with its server code. Move the code into a `[ServerAction]` method and call that, or into a `[ServerOnly]` method called from server code, or take the mark off. `[ServerOnly]` on an event's `add` or `remove` is still how that accessor stays on the server.
 
 Beside it, a default interface event now crosses (it was dropped in silence), a subscription through an interface or a virtual event whose accessor stays on the server is refused with EQ2010, and an indexer, an ordered static or a computed property of an abstract component base or a primitive component is written to its twin.
+
+### What answers differently
+
+- **`ListView` is a stateless component** that composes a `CustomScrollView` of one `SliverList`. Its `AdoptConfig`
+  override is gone, and a tree read by type finds the `CustomScrollView` between the `ListView` and its `ScrollView`.
+  Its window is the cache region's, as Flutter's is: the far edge builds one row fewer, a row that was always out of view.
+- **A calendar on a server that runs on Windows heads its columns with the short day names**, CLDR's short width, as
+  on macOS and Linux: "Su Mo Tu" in en-US and "dom. seg. ter." in pt-PT, where it read single letters, "S M T" and
+  "D S T". The SDK carries the table, so the host no longer decides it, and `CalendarNames.DayNamesShortFor(culture)`
+  answers it for any culture. A test that pinned a Windows header's letters pins the short names.
+
+## To 0.2.0-preview.79
+
+**What got simpler.**
+- **A block moved over a grid:** `DropZone` and `DragItem` carry a block over an area by pointer, finger and keyboard and land it where it is dropped, snapped to the zone's steps, so a week's event moves to another time and another day, on the web and on Photon ([DropZone](Components#dropzone-a-block-lands-where-it-is-dropped)).
+- **A field that takes a negative value types one:** a `NumberInput` or a `MoneyInput` keeps its unsigned pad only when its `min` is zero or more, so every field that hands on a negative value opens a keyboard with the minus.
+- **A line across a stack on Photon:** a box anchored at both the start and the end of a stack takes the width between them, as it does in the browser ([Components](Components)).
+
+### A number field with no `min` opens the minus
+
+```csharp
+NumberInput(count, onChanged, title, min: 0)   // a count or a price that is never negative keeps its pad
+```
+
+A `NumberInput` or a `MoneyInput` with no `min`, or with only a negative `max`, hands on a negative value, and now
+opens a keyboard with the minus: `NumbersAndPunctuation` on iOS, a signed pad on Android, the text keyboard on the
+web. A field that is never negative says `min: 0` to keep its digits or decimal pad. (#2115)
+
+### `DropZone` and `DragItem` are in scope in every file
+
+`UI.DropZone(child, id, onDropped, …)` and `UI.DragItem(child, id)` join the factories every file has in scope, so an
+app that declares its own `DropZone` or `DragItem` component meets an ambiguity (CS0121) where it calls one after
+upgrading: rename the app's component, or call it as `MyApp.DropZone(...)`. `IVisualNodeVisitor` gains a member for
+each new node; an app that implements the visitor adds them. (#2117)
+
+### What reads differently
+
+- **A value field is never autocorrected on the web:** every single-line entry of a kind but `Text` writes
+  `autocorrect="off"` beside `spellcheck` and `autocapitalize`, so Safari stops autocorrecting a value and offering
+  words over its keyboard, as Photon already did. (#2115)
+- **A sortable list's keyboard carry leaves the next Space to its button:** after a carry dropped by Enter or put
+  back, the next Space anywhere on the page pressed nothing once; it presses its button now. A carried item, a
+  sortable list's too, stays dimmed while the app builds again at each place it is told of. (#2117)
+- **On Photon, a box anchored at both the start and the end of a stack spans them:** a box with no width of its own
+  takes the width between its anchors, where it kept its content's, which drew nothing for a line. A button or a link
+  inside still keeps its own width, as on the web. (#2125)
+
+## To 0.2.0-preview.78
+
+**What got simpler.**
+- **A page drawn for a cookie is tested as it is drawn:** `HydrationOptions.Cookies` names the cookies the browser holds, and `HydrationAssert` keeps the ones each redirect sets, so the page and its server actions see them ([Testing](Testing)).
+- **A value below zero on a phone:** a `NumberInput` or a `MoneyInput` whose `min` is below zero opens a keyboard with a minus on every phone, and `TextEntryKind.SignedNumber` and `SignedDecimal` ask for it on any text entry.
+- **An upload's refusal in the page's language:** a refused file's row and the server's answer say why in the page's culture, with the formats and the size named as the area's hint names them ([Uploads](Uploads)).
+
+### `UploadPolicy.RefusalOf` answers the rule, not a sentence
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // was a string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` answers the rule the file breaks, `UploadRefusal.Format` or `UploadRefusal.Size`, and
+`SdkStrings.UploadRefused(policy, refusal)` says it in the current culture. A failed `Upload` names the rule in
+`Refusal`, and its `Error` is null when its policy refused the file, so a row that showed `Error` shows the
+refusal's words when `Refusal` is set ([Uploads](Uploads)). (#2026)
+
+### What reads differently
+
+- **A refused upload reads in the page's culture,** on the page and from the server: "Only STL, OBJ, 3MF files are
+  accepted here." and "The file is larger than the 250 MB accepted here." on an English page, where it named the
+  extensions with their dots and the size in bytes, in English on every page. The protocol no longer refuses a file
+  past the largest policy's size before the policy is asked. (#2026)
+- **A number or money input whose `min` is below zero opens another keyboard:** `NumbersAndPunctuation` on iOS, a
+  signed number pad on Android, and `inputmode="text"` on the web, where it was `numeric` or `decimal`. One that
+  takes no sign keeps its pad. (#2077)
+- **`HydrationAssert` follows a page's redirects itself,** and the page, its window and its server actions carry the
+  cookies each answer set. (#2102)
+
+## To 0.2.0-preview.77
+
+**What got simpler.**
+- **Dialogs, menus and notices:** one dialog, one toast or one menu takes a style of its own, laid over the theme's for that instance alone, and a menu draws its items as the app likes while a reader still hears their labels.
+- **A page that frames another is tested:** `HydrationAssert` hydrates a page that draws a `WebFrame`, and the frame stays empty: nothing is fetched from its address ([Testing](Testing)).
+
+### Dialogs, menus and notices take a style of their own
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // was ContextMenu(child, items, onSelect, false)
+```
+
+Thirteen components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
+factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
+`enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
+
+### What answers differently
+
+- **A `WebFrame` is served at its size.** A frame of a fixed width or height, or as tall or as wide as the window
+  less an inset (`SizeValue.WindowMinus`), is written by the server with that size, and a fixed one with
+  `flex-shrink: 0`, as the browser writes it. Before, the server left them out and the frame took its size only
+  once the page hydrated, so a test of the page named the frame's `class` as drawn otherwise. (#2097)
+
+## To 0.2.0-preview.76
+
+**What got simpler.**
+- **A field's title, helper and error are content:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker` take a `title:` that is a node, so a `Row` with an `Icon` and a `Text` is the title, and the field is named by the words it draws. `helper:` and `error:` take a node too, and a string still works in all three ([Components](Components#a-fields-title-helper-and-error-are-content)).
+- **A name that is not drawn:** `semanticLabel:` names a field with a string the screen never shows, for a form that lays its labels in a cell of its own.
+- **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
+- **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
+- **A field's edits can pass through a rule:** `TextInput` and `FormInput` take a `formatter:`, an `ITextInputFormatter`, and `MaskFormatter` is the SDK's, a mask in .NET's own `MaskedTextProvider` language that answers what .NET answers. The web and Photon start asking it in the next pull requests of #1966.
+- **A button, a chip or a check:** what it shows is a node, a row with an icon or a component of the app's
+  own, drawn in the control's look and naming it on both targets ([Components](Components)).
+- **Lists, cards and tables take a style of their own:** one row taller, one card with a thicker border, one
+  table with roomier rows, and a list's style reaches the rows inside it. A table draws its headings and its cells
+  with builders of yours ([Components](Components#a-style-of-your-own-for-lists-cards-and-tables)).
+- **A list row, a section or an action:** a row's title and subtitle, an accordion section's header and a swipeable
+  row's revealed action are nodes, drawn in their component's look and naming it on both targets
+  ([Components](Components#a-list-row-a-section-or-an-action-shows-the-apps-own-content)).
+- **A framed page talks to the page around it:** `WebFrame` takes `onMessage:` and `post:`, the framed page takes
+  `IFrameHost`, and `AllowFrameHostOrigins` (or `EQuantic:FrameHost:AllowedOrigins`) names the pages that may frame
+  the app's pages and be heard ([Talking to the framed page](Components#talking-to-the-framed-page)).
+
+A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
+
+### A field's `label:` is `title:`
+
+```csharp
+TextInput(email, SetEmail, title: "Email")                         // was label: "Email"
+NumberInput(count, SetCount, title: "Seats", unit: "pcs")          // was label: "Seats"
+MoneyInput(amount, SetAmount, title: "Price", currency: usd)       // was label: "Price"
+DatePicker(day, ChooseDay, title: "Delivery day")                  // was label: "Delivery day"
+TextInput(email, SetEmail, title: Row(children: [Icon(Icons.Mail), Text("Email")]))
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker`. A call that named `label:` meets a compile
+error that points at `title:`, and the word is gone from these fields on purpose: `Label` is the accessible name in
+this vocabulary, and the field's drawn words are content. A call that passed the label by position compiles
+unchanged. The title is drawn above the field in the Label role and the secondary colour, unless the node names its own look.
+
+### `labelHidden:` is `titleHidden:`
+
+```csharp
+DatePicker(day, ChooseDay, semanticLabel: "Delivery day", titleHidden: true)   // was label: "Delivery day", labelHidden: true
+```
+
+On `TextInput`, `DatePicker` and `DateTimePicker`, and `LabelHidden` is `TitleHidden` on the component. A hidden title
+draws nothing, so the field must have a `semanticLabel`: a hidden title with none is refused at build with an
+`InvalidOperationException` that names `semanticLabel`. A prefix or a suffix follows the `semanticLabel` in
+parentheses (`Price (€)`), and beside a title it is read where it stands.
+
+### A `TimePicker`'s `label:` is `semanticLabel:`
+
+```csharp
+TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")   // was label: "Pickup time"
+```
+
+The `label:` of a `TimePicker` was never drawn, so it is now `semanticLabel:`, and the picker gains `title:`, drawn
+above it as a field's title is. A picker's drawn title names it, a component of your own included, so the app does not
+repeat the title's words in `semanticLabel`. `semanticLabel` names the picker over the title, and a picker with neither
+is named by the SDK's "Choose a time".
+
+### A `DateTimePicker`'s `dateLabel:` is `dateTitle:`, and its `timeLabel:` is `timeSemanticLabel:`
+
+```csharp
+DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+// was dateLabel: "Day", timeLabel: "Time"
+```
+
+`dateLabel:` was drawn and becomes `dateTitle:`. `timeLabel:` was never drawn and becomes `timeSemanticLabel:`, and
+`timeTitle:` is new and drawn above the time. The same holds as for the `TimePicker`: the titles name the two
+pickers, and `dateSemanticLabel` and `timeSemanticLabel` name them over the titles.
+
+### A `Select`'s `placeholder:` is `hint:`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
+```
+
+`hint:` is a node, what the closed field shows before a choice. Its default is the SDK's localized word.
+
+### A `Select`'s `label:` is `title:`, and `LabelHidden` is `TitleHidden`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, title: Row(children: [Icon(Icons.Map), "City"]))   // was label: "City"
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, semanticLabel: "City", titleHidden: true)   // was label: "City", LabelHidden = true
+```
+
+`title:` is a node, drawn above the field in the Label role and the secondary colour, and it names the combobox by the
+words it draws. `semanticLabel:` is a string that is never drawn, and it names the combobox over the title. A call
+that named `label:` meets a compile error that points at `title:`, and a call that passed the label by position
+compiles unchanged. `LabelHidden` is `TitleHidden` (`titleHidden:` on the factory), and a hidden title with no
+`semanticLabel` is refused at build. A title or a `semanticLabel` of nothing but spaces is none.
+
+### A `FileUpload`'s `label:` is `title:`
+
+```csharp
+FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, up to 50 MB"))   // was label: "Drop the model here"
+```
+
+`title:` and `hint:` are nodes, and a string still works.
+
+### `TextEditingValue` is in `eQuantic.UI.Primitives`
+
+```csharp
+using eQuantic.UI.Primitives;                     // was using eQuantic.UI.Native.Components;
+host.UpdateEditingValue(TextEditingValue.Collapsed("hello", 5));
+```
+
+`eQuantic.UI.Native.Components.TextEditingValue` moved to `eQuantic.UI.Primitives` with the same members, since a text
+entry's formatter answers one on every target now. Only a shell or a test names it: name it from
+`eQuantic.UI.Primitives`.
+
+### Buttons, chips, checkboxes and radio groups take the developer's own content
+
+```csharp
+Button(child: "Pay")                                  // was Button(label: "Pay")
+Chip(child: "Income")                                 // was Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // was Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // was RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` and `Chip` take `child:` and `Checkbox` and `RadioGroup` take `title:`, each a node, where they
+took `label:`, and the members are `Child` and `Title`. A call that passes the words by position compiles unchanged,
+since a string converts to a node. One that names `label:` meets CS1739 and names `child:` or `title:` instead, and
+code that read `.Label` from one of them reads `.Child` or `.Title`. A radio group is named by its title through the
+part beside it, so its element carries `aria-labelledby` where it carried `aria-label`, and so does a titled
+checkbox, named by its title, which is the part inside it.
+
+### Lists and tables take a style of their own
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
+```
+
+`Accordion`, `Divider`, `List`, `ListDetail`, `ListItem`, `SwipeableRow`, `Card`, `Table` and `DataTable` gain
+`style:`, and the tables their builders, each an optional parameter after the ones they had, as are the factories'
+of `Card`, `Divider`, `ListItem` and `ListDetail`. A call compiles unchanged.
+
+### A list row, a section and an action take the developer's own content
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // was actionLabel: "Archive"
+```
+
+`ListItem`'s `title` and `subtitle`, `AccordionItem`'s `Title` and `SwipeableRow`'s `actionTitle` are nodes. A call
+that passes the words by position compiles unchanged, since a string converts to a node. One that names `actionLabel:`
+names `actionTitle:`, and code that read `ListItem.Title`, `ListItem.Subtitle` or `AccordionItem.Title` as a string,
+or `SwipeableRow.ActionLabel`, reads a node (`ActionTitle`). A pressable row is named by its title and its subtitle
+together, so its accessible name gains the subtitle's words.
+
+### The `WebFrame` factory takes `onMessage:` and `post:`
+
+`UI.WebFrame` gains `onMessage:` and `post:` after `cornerRadius:`, both optional. A call compiles unchanged, and
+only an assembly compiled against 0.2.0-preview.75 that calls the factory meets the new signature, which a rebuild
+settles.
+
+### What answers differently
+
+- **A control with its own label is claimed against label parts only.** A `DescriptionPart` still describes it when
+  it is the only control in its node and no nearer part reached it. So a dialog's `DescriptionPart` that stands in
+  the same node as a `TextEntry` that names itself now describes the field and no longer the dialog. A description
+  beside the field's own node stays the dialog's, and so does one beside two fields that name themselves.
+- **A field's name comes from its `semanticLabel` when it has one,** and otherwise from the words its title draws.
+- **A `Select`'s title is read where it stands,** as a field's title is. Before, the drawn label was left out of the
+  reading and the combobox carried the words alone. Now a screen reader meets the title's words, then the combobox named
+  by them.
+- **A `WebFrame` is pressed.** A frame in a row or a column that paints nothing inherited its `pointer-events: none`,
+  so a press inside the framed page went to the page behind it. It takes the pointer now, as a scroll view does, in
+  the server's markup and in the browser.
+
+## To 0.2.0-preview.75
+
+**What got simpler.**
+- **Buttons, selection controls and progress:** one button, one checkbox or one bar takes a style of its own, laid over the theme's for that instance alone, and a radio group draws its options as the app likes while a reader still hears their names.
+- **Fade:** any subtree fades along a gradient of opacities, linear or radial, with any number of stops resolved as CSS resolves them, on the web and on Photon alike: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, with no CSS ([Fading a subtree](Styling#fading-a-subtree)).
+- **A decoration past its surface:** a `Positioned` at negative offsets, as a `Stack`'s first child, paints behind the content and past the stack's edges, and `Clip` on the surface cuts it at its rounded corners ([A decoration past its surface](Styling#a-decoration-past-its-surface)).
+
+- **Pickers on a phone:** a `DatePicker` opens its calendar in a sheet from the bottom edge in a compact window, and in
+  its anchored panel from a medium window up, with nothing to write ([Components](Components)).
+- **The week's first day:** `Calendar`, `DatePicker` and `DateTimePicker` take `firstDayOfWeek:`, so a pt-PT app can
+  start its weeks on Monday without changing its culture.
+- **Server Action validation:** a Server Action checks its arguments' DataAnnotations before it runs and refuses an invalid call with `400`, and a form shows the refusal on its fields with no line of the page's ([Validation before an action runs](ServerIntegration#validation-before-an-action-runs)).
+
+### Buttons, selection controls and progress take a style of their own
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Eleven components take their family's slot record as `style:` ([A component's own style](DesignSystem#a-components-own-style)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` and `Skeleton`. Each constructor gains it as an optional trailing parameter, and each factory
+takes it in the constructor's place, which is ahead of the tail four factories had for their initializer
+(`Switch`'s `label`, `Slider`'s `min`, `ProgressBar`'s `label`, `Checkbox`'s `disabled`). A call that names
+those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
+first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
+([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
+
+### `SemanticNode` carries `Description`
+
+`SemanticNode` gains a trailing `Description`, the words of the part that describes a dialog, a group or a field, which also carries a text entry's own description (#1916). A call that passes its arguments by position does not move. A deconstruction of a `SemanticNode` into variables takes one more, `description`, after `invalid`.
+
+### On the native track, experimental: `PhotonRealizer.Realize` takes a stop cache and the frame to recycle
+
+`Realize` gains an `opacityStopCache` parameter, after `patternCache`: the cache a host keeps across frames so each mask's stops are uploaded once. A host that calls it directly passes one `OpacityStopCache` for its window's life. A call that passed the arguments after `patternCache` by position names them instead.
+
+It also gains `discarded`, after `sizedLike`: the frame before last, which a host that recycles its frames hands back so the next frame fills that frame's region lists instead of allocating new ones (#2008). A host that keeps its frames passes nothing. A call that passed the arguments after `sizedLike` by position names them instead.
+
+Everything else the fade brought (#1938) only adds: `OpacityMask`, the two gradients, `OpacityStop`, `RadialExtent`, and the kind each mask and each pattern names (`GradientKind`, `PatternKind`), which is how one held in a page's state comes back as the kind it was.
+
+### For whoever hosts the compiler
+
+`HydrationSpec.Of` and `HydrationSpec.Members` take an optional last `wrote` callback, told each type whose twin the spec names (#830). The compiler is a tool, and its surface is never promised.
+
+### `Calendar`, `DatePicker`, `DateTimePicker` and `BottomSheet` take one more parameter
+
+```csharp
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, semanticLabel: "Day", titleHidden: true)
+```
+
+Each constructor gains its parameter last, `firstDayOfWeek` (`DayOfWeek?`) and, on `BottomSheet`, `label`
+(`string?`), so no call that passed arguments by position moves. The `DatePicker` and `DateTimePicker` factories
+take `firstDayOfWeek` before `titleHidden`: a call that passed `titleHidden` by position names it.
+
+### A Server Action refuses an invalid argument before it runs
+
+An action whose arguments carry DataAnnotations now refuses an invalid call with `400` before it runs, and its body never sees the value. Drop the hand-written validation of the same rules. Where an action must accept an invalid model, a draft saved half filled, take a type without the attributes.
+
+### A failed validation throws `ServerValidationException`
+
+A page that caught the plain error of a failed action call now meets `ServerValidationException` (`eQuantic.UI.Primitives`) for a validation refusal: `Message` is the problem's title and `Errors` the messages, each with the path of its field. Any other failure throws as it did.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` keeps an error that names no field
+
+A server error whose path names no field now reaches `SubmitError`; it was dropped, and the form refused to submit without saying why. `FormController.ApplyServerErrors` puts it there, after the `formError` when one is passed, joined by a space, and so does `SubmitAsync` with a Server Action's refusal. A page that called `ApplyServerErrors` with errors for fields it does not draw now shows them as the form's error: drop those errors, or draw their fields.
+
+### What answers differently
+
+- **A calendar's header reads the culture's short day names**, .NET's `ShortestDayNames`, where it read the
+  abbreviated ones: "Su Mo Tu" in en-US, "di lu ma" in fr-FR, "So. Mo. Di." in de-DE and "dom. seg. ter." in pt-PT,
+  whose abbreviated names were whole words cut to "domi…". A test that pinned a header's names pins the short ones.
+- **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
+  abbreviated names until the next request carries the data, since `Intl` has no short width
+  ([Localization](Localization)).
+- **An app's own `ColorToken` with a More pair steps up on the web** under the system's higher contrast, as it did
+  on Photon, whether or not the theme states a More palette of its own (#1951).
+- **An image in a dark Photon window draws its `DarkSource`**, as the web shows it, where it drew `Source` (#1945).
+
+## To 0.2.0-preview.74
+
+**What got simpler.**
+- **Texture:** a box paints a list of patterns behind its content, a grid, a vector tile or a raster tile, each repeated per axis, placed and clipped as the design says, and attached to the box or to the window. The brand's desk is `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, with no CSS ([Tile artwork behind a surface](Styling#tile-artwork-behind-a-surface)).
+- **Navigation:** `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` and `PageIndicator` take a `style:` of their own, and the tab bar, the bottom bar, the rail and the breadcrumb take a builder for what they repeat ([Components](Components)).
+- **Text direction:** on the web, an icon, a drag and a key follow the direction the page reads, with nothing to write:
+  - `Icons.ChevronLeft` and `Icons.ChevronRight` turn where the page reads right to left;
+  - a horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count toward the end;
+  - the Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order.
+
+### `BoxStyle.Pattern` is `BoxStyle.Patterns`, a list
+
+```csharp
+new BoxStyle { Patterns = [new GridPattern(24, theme.Border)] }   // was Pattern = new GridPattern(24, theme.Border)
+```
+
+`BoxStyle.Pattern`, one `GridPattern?`, is gone. `Patterns` is an `IReadOnlyList<Pattern>?` painted in order, the
+last on top, above the background colour and below the glow and the gradient. A `GridPattern` is now one kind of
+`Pattern` beside `DrawingPattern` and `ImagePattern`, and carries the members they share (`Area`, `ClipTo`,
+`Attachment`). Code that read `style.Pattern` tests the list's items instead:
+
+```csharp
+if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* grid.Cell, grid.Color */ }
+// or, for one item:  pattern is GridPattern grid
+```
+
+### `TokenCss.GridPattern` and `GridPatternSize` are gone
+
+The web wrote a grid through these two helpers. Every pattern kind is now written by the realizer's own layer list, so neither has a caller. Code that built a grid's CSS with them sets `BoxStyle.Patterns` instead.
+
+### On the native track, experimental: `PhotonRealizer.Realize` takes a tile cache
+
+`Realize` gains a `patternCache` parameter, the cache a host keeps across frames so each tile is composited once. A host that calls it directly passes one `PatternTileCache` for its window's life.
+
+### `IconGlyph` gains `MatchTextDirection`
+
+`IconGlyph`'s positional constructor and its `Deconstruct` gain a trailing `MatchTextDirection`. It follows `EvenOdd`, which 0.2.0-preview.73 added. A call with six arguments still compiles. A deconstruction into six variables does not, and takes a seventh:
+
+```csharp
+var (name, path, style, box, width, evenOdd, _) = glyph;
+```
+
+### `NavigableKeys.Move` takes the direction
+
+`NavigableKeys.Move(key, shift)` is gone. Only an app that maps keys itself calls it. Pass the direction the element reads:
+
+```csharp
+var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
+```
+
+### `AdjustableKeys.Step` takes the direction
+
+`AdjustableKeys.Step(key, role)`, which 0.2.0-preview.73 added, is gone. Only an app that maps keys itself calls it. Pass the direction the element reads:
+
+```csharp
+var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
+```
+
+### `Breadcrumb`, `Pagination` and `PageIndicator` have factories
+
+```csharp
+var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // was Pagination.Pages(pageCount, current)
+```
+
+The three now have a factory in `UI`, as every other component does, so where the declarative surface is imported the factory's name stands for the type's. A static of the type is then reached through its namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` and `PageIndicator.MaxDots`. The compiler says so (CS0119) wherever one is read by its simple name. `new Pagination(…)` and the factory both still compile, and the widened constructors only append their new parameters, so no call that passed arguments by position moves.
+
+### `Select` takes its `label`, and `SemanticNode` carries `Invalid`
+
+`Select`'s constructor and its factory gain a trailing `label`, the name a screen reader gives the field (#1936). `SemanticNode` gains a trailing `Invalid`, which a field whose value fails its validation sets (#2004). A call that passes its arguments by position does not move. A deconstruction of a `SemanticNode` into variables takes one more, `invalid`, after `treePlace`.
+
+### On the native track, experimental: one window entry point, and a gradient states how it mixes
+
+- `RhiRenderer.Encode(displayList, commands)` is gone. A custom backend calls `RhiRenderer.Render(displayList, frame)` with an `IRhiFrameTarget`, which both windows and the offscreen path now go through, layers included (#1965). `RhiRenderer.Blur` is no longer public.
+- `Paint.Linear` and `Paint.Radial` take a `GradientInterpolation`: `Premultiplied`, as the browser mixes a gradient's stops, or `Straight` (#1996).
+
+### What answers differently
+
+- **A grid on Photon is placed in the padding area and clipped to the box's rounded corners**, as the web already
+  did. It ignored the border and the corners.
+- **A back link that picked `Icons.ChevronRight` from `context.TextDirection` is flipped twice.** The Localization page used to teach that choice. Draw `Icons.ChevronLeft` and let it turn.
+- **A horizontal `ScrollView`'s `Offset`, `ScrollRequest` and `OnScrolled` count from the start** under right to left on the web, where they counted from the left. Nothing changes for left to right.
+
+## To 0.2.0-preview.73
+
+**What got simpler.**
+- **Content and layout:** a text and an icon inside a box take the look the box states, so a component can take its content as a node and a `string` you pass still draws as its own text did. A `LayoutBuilder` builds its child against the room its parent gives it, and `ConstrainedBox` holds constraints of your own.
+- **Text direction:** an app in a right-to-left culture reads right to left on the web, and the page writes its `dir` beside its `lang`.
+- **Gestures:** a gesture of your own is a `GestureRecognizer` hosted by a `RawGestureDetector`, and it competes for the pointer with the SDK's in one arena.
+- **Inputs and pickers:** twelve of them take a `style:` of their own, and `Select` and `SegmentedControl` take a builder for what they repeat.
+- **Uploads and Server Actions:** a `FileUpload` sends many files at once, and an app on several instances keeps its uploads where `UseStorage<T>()` says. A Server Action states how long the browser waits for it (`[ServerAction(TimeoutSeconds = 120)]`).
+
+### `Text` and `Icon` name their look optionally, and a `string` is a node
+
+```csharp
+text.Under(content)        // the look in effect, a server-only member; was text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // was icon.Size
+EffectiveTypeStyle.Resolve(...)   // takes the look in effect
+```
+
+`Text.Role` is now `TypeRole?`, `Text.MaxLines` is `int?`, `Text.Align` is `TextAlignment?` and `Icon.Size` is
+`float?`: null means the node names none and takes the nearest box's `BoxStyle.Content`, else `BodyL`, no limit,
+start and 24. The `Text` constructor's old signature is replaced. A reader of the tree (a realizer, a test) that read
+the property now reads `text.Under(content)` or `icon.SizeUnder(content)`, and `EffectiveTypeStyle.Resolve` takes
+the look in effect. The Email target refuses a line limit a box states, as it refuses one a text states. Nothing
+to change in source for a tree that only builds nodes: it draws as before ([A look the content
+inherits](Styling#the-look-the-content-inherits)).
+
+### The inputs' and pickers' factories take `style` before `labelHidden`
+
+```csharp
+UI.TextInput(value, onChanged, "Name", labelHidden: true)   // a positional labelHidden is now named
+UI.SegmentedControl(segments, index, onChanged, stretch: false)
+```
+
+Every input and picker widened with `style:` (an `InputTheme`, a `SegmentedTheme` or a `CalendarTheme`), and
+`DatePicker` and `DateTimePicker` with `calendarStyle:`. In the factories of `TextInput`, `DatePicker` and
+`DateTimePicker` the new parameters stand before `labelHidden`, and in `SegmentedControl`'s `style` and
+`segmentBuilder` stand before `stretch`, so a call that passed one of those by position no longer compiles
+(CS1503): name it. A call that names its arguments, or stops before them, changes nothing.
+
+### `IconGlyph` carries its fill rule
+
+```csharp
+var (name, path, style, viewBox, strokeWidth, _) = glyph;   // was five outputs
+```
+
+`IconGlyph` gains a sixth member, `EvenOdd`, which Photon now fills by as the web does. Its constructor takes it
+as an optional last argument, so a glyph you build changes nothing. A deconstruction into five variables takes a
+sixth.
+
+### `PointerEvent` carries its time
+
+```csharp
+new PointerEvent(phase, position, kind, buttons, modifiers, pointer, scrollDelta, timeMs)
+```
+
+Each pointer event now says when it happened, `TimeMs`, which a gesture recognizer counts its deadlines from.
+Only code that builds a `PointerEvent` itself, a test usually, passes the time.
+
+### A type test against a type parameter is a build error (EQ2016)
+
+`x is T`, `x as T`, a type pattern `T t` and a `catch (T e)` were answered as `x != null` in the browser, true for
+any value. The build now refuses them, as it refuses a static generic class reached through a type argument known
+only at run time (EQ2018). Pass the test in (a `Func<object, bool>`, or the `Type` to compare), or test for a
+class the value is ([Diagnostics](Diagnostics)).
+
+### What answers differently
+
+- **A right-to-left culture mirrors on the web.** In Arabic, Hebrew or Persian the page is `dir="rtl"`, and
+  padding, positions, alignment and a shift toward the end mirror. A screen that set a culture like those and was
+  laid out left to right now reads right to left. Photon reads the direction and still lays out left to right.
+- **`Math.Clamp` refuses a minimum above its maximum** for every number, with .NET's `ArgumentException`, where
+  the browser answered the maximum.
+- **A decimal cast to an integer keeps its digits**, and is checked against the type's range in .NET's words.
+  `Math.Abs`, `Max`, `Min`, `Sign` and `Clamp` over a decimal answer, where they were NaN.
+- **A date is read as .NET reads it.** An ISO date that does not exist, as in `2024-02-30T10:00`, is refused
+  with a `FormatException`, and an ISO form after a designator, a clock or a zone is read.
+- **A static generic class keeps its statics per closed type**, as C# does, where every closed type shared one set.
+- **A `FileUpload` sends three files at a time** and waits out the server's `429` with `Retry-After`, where it
+  started every file at once and lost those past the server's limit.
+- **`TokenCss.Padding` answers `string?`.** It is null for no padding, and for a padding whose start and end
+  differ, which `PaddingInline` and `PaddingBlock` write instead, so it mirrors under `rtl`.
+
+## To 0.2.0-preview.72
+
+**What got simpler.** Arithmetic answers in the browser what it answers on the server:
+- an `int` and a `long` wrap where .NET wraps them, with no `unchecked` written;
+- `Enumerable.Sum`, `Abs` and `CopySign` throw where .NET throws.
+
+So a rule ported from the server, such as a hash, a total or a checksum, gives the same number on both sides.
+
+A dialog gives the focus back to the control that opened it, on the web and on Photon. When that control is gone, the focus goes to the control in its place, so a keyboard user who deleted a row lands on the next one. Photon's dialogs take the focus when they open and keep Tab inside.
+
+Every project an app references now gets its components' factories, and `Uri`'s escaping is .NET's.
+
+### `ICodeSurfaceModel` and `ISheetSurfaceModel` gain `ClaimsEscape`
+
+Only an app that writes a code or sheet engine of its own implements these interfaces. It adds one member, which answers whether Escape is the surface's own right now: something of its own is open, such as a completion list or a cell being edited. A dialog around the surface then leaves Escape to it.
+
+```csharp
+public bool ClaimsEscape(KeyboardConvention convention) => _completionOpen;
+```
+
+It answers without doing anything. The surface's keymap handles the Escape itself.
+
+### What answers differently
+
+- **An `int` or a `long` that overflows wraps** in the browser as it does on .NET, `unchecked` written or not. Code that leaned on the old browser-only behavior, where `int.MaxValue + 1` kept counting to 2147483648, now meets .NET's `int.MinValue`. Use `long`, or `checked` to have the overflow throw.
+- **`Enumerable.Sum` over `int` or `long` throws `OverflowException`** past the type's range, as on .NET, inside `unchecked` too. Sum as `long` (`xs.Sum(x => (long)x)`) where totals can be large.
+- **`Math.Abs` and `CopySign` of a signed integer's `MinValue` throw**, as on .NET.
+- **`Uri.EscapeDataString`, `EscapeUriString` and `UnescapeDataString` are .NET's.** A link built with them reads the same after the page hydrates, and a malformed escape no longer throws in the browser.
+
+## To 0.2.0-preview.71
+
+**What got simpler.** The SDK writes what an app kept by hand. A neutral `.resx` with no `Designer.cs` beside
+it gets its accessor class from the build, so a catalog is the `.resx` alone; the SDK's version is written once,
+in `global.json`; and the components of a project the app references get factories like the app's own, so
+`Wordmark()` composes a library's component as it composes a page's. A page carries only the strings it reads and,
+once hydrated, only the arm of an adaptive node the window resolves, and a `GlobalKey` keeps a stateful
+component's state when a resize moves it to another parent. `HydrationAssert.PageAsync(factory, "/catalogue")`
+fails a test where a page would break only once it hydrates. A middleware or a configuration reader no component
+names needs no `[ServerOnly]` any more. A field can leave its label out of the drawing (`labelHidden`), an
+`Image` frames a photograph (`FocalPoint`, `Zoom`), a `Link` opens beside the page (`opensBeside`),
+`Navigator.OpenAsync` and `DownloadAsync` open what an action answered, and a date is written and read in the
+calendar of its culture.
+
+### `EQuanticUIVersion` is the SDK's own (EQ4010)
+
+```xml
+<!-- Directory.Build.props: delete the line -->
+<EQuanticUIVersion>0.2.0-preview.70</EQuanticUIVersion>
+```
+
+```json
+// global.json: the one place the version is written
+{ "msbuild-sdks": { "eQuantic.UI.Sdk": "0.2.0-preview.71" } }
+```
+
+The SDK pins its packages to its own version, the one `global.json` names. A project that sets
+`EQuanticUIVersion` to another version now fails with EQ4010 before the restore, naming both, where it used to
+restore packages of one version under an SDK of the other and fail later in ways that named neither. Remove the
+property and change the version in `global.json` alone. A project that sets it to the SDK's own version still
+builds.
+
+### The build refuses three things that broke only in the browser
+
+- **EQ3106**, an error: a constant outside the values its parameter allows. `Icon(Icons.Star, 22)` is one: an
+  icon takes `IconSize.Sm` (16), `Dense` (20), `Md` (24) or `Lg` (32), and threw when it ran with any
+  other.
+- **EQ1005**, an error: a type of the app's named like one of the SDK's, in a module that uses both. A module
+  imports a name once, so the code that used one of them got the other in the browser. Rename the app's type.
+- **EQ2011**, an error: a component member named `GlobalKey`, refused as `Key` already was, because it would
+  shadow the runtime's field. Rename the member.
+
+And one warning, **EQ3107**: a localized string read once into a `static`, which keeps the culture of the first
+read. Read it where the component draws it.
+
+### A referenced project's component named like one of the app's (EQ3102)
+
+The components of a referenced project now get factories. When one of them is named like a component of the
+app's own, the app's keeps the name and the factory, and the referenced one is reported as a warning (EQ3102)
+and gets none: compose it with `new`, or rename one of the two.
+
+### Four factories widen
+
+`UI.TextInput`, `UI.DatePicker` and `UI.DateTimePicker` gain `labelHidden`, and `UI.Link` gains
+`opensBeside`, each at the end and optional. Nothing to change in source: a call compiles as it did, and an app
+recompiles against the new packages.
+
+### Photon's `LinkRegion` carries `OpensBeside`
+
+The native track's `LinkRegion` record gains a fourth member, so a positional deconstruction of three names
+takes a fourth: `var (bounds, destination, id, opensBeside) = region;`. Only code that reads the link regions
+itself meets it, and the native track is experimental (EQX0001).
+
+---
+
+## To 0.2.0-preview.70
+
+**What got simpler.** A field says what it takes, and every target opens the keyboard and the autofill made
+for it: `TextInput(email, setEmail, "Email", kind: TextEntryKind.Email)` is the whole of it, on the web, iOS
+and Android. `MoneyInput(cents, setCents, "Price", Currency.BrazilianReal)` takes an amount in the currency's
+minor units and writes and reads it in the culture, and `NumberInput(count, setCount, "Guests", unit:
+"people")` takes a whole number with its unit. A carried item looks as the theme says (`SortableTheme`, or a
+list's own `style`), a `TreeView` drops a node at the depth the pointer picks, and a box inside a `Pinned`
+header says how it looks while the header is scrolled (`BoxStyle.Scrolled`).
+
+### `UI.Sortable` takes `style` before `group`
+
+```csharp
+Sortable(child, "todo", onDropped, announcements, group: "board")   // by name: compiles as before
+Sortable(child, "todo", onDropped, announcements, "board")           // by position: "board" is now style
+```
+
+The factory gains `style`, the list's own look laid over the theme's `SortableTheme`, right after
+`announcements`, and `indent` at the end. A call that names `group` and what follows it compiles as before.
+One that passes `group` by position meets a conversion error (CS1503) on the string: name it.
+
+### The copy's shadow is the theme's
+
+`SortPlacement.CopyShadowAlpha`, `CopyShadowBlur` and `CopyShadowOffsetY` are gone, and
+`SortPlacement.Tilt(across, milliseconds)` takes the most the copy leans as a third argument. The copy a
+sortable list lifts casts the theme's elevation level `SortPlacement.CopyElevation` (4) in the theme's own
+colour, where it cast a fixed shadow, and leans at most `SortableTheme.MaxLean`. Only code that drew its own
+copy read these: read the look with `SortPlacement.Look(theme.Sortable, own)` instead.
+
+### `MoneyInput` and `NumberInput` are in scope in every file
+
+`UI.MoneyInput(amount, onChanged, label, currency)` and `UI.NumberInput(value, onChanged, label)` join the
+factories every file has in scope, so an app that declares its own `MoneyInput` or `NumberInput` component
+meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's component, or call it as
+`MyApp.MoneyInput(...)`.
+
+### Six signatures widen
+
+`TextInput`, `FormInput` and `UI.TextInput` gain `kind`, `prefix` and `suffix`, the `Sortable` constructor
+gains `style`, `UI.SortableItem` gains `depth`, and a theme's `With` gains `sortable`, each at the end and
+optional. Nothing to change in source: a call compiles as it did, and an app recompiles against the new
+packages. A call through a method group or a reflection lookup of the old signature is the one that notices.
 
 ---
 
@@ -77,7 +783,6 @@ the index counts across the groups in reading order.
 `Group` component meets an ambiguity (CS0121) where it calls `Group(...)` after upgrading: rename the app's
 component, or call it as `MyApp.Group(...)`. `Text` gains `ExcludeFromSemantics`, a property a reader's
 walk honours by passing over the paragraph (a paragraph holding a link is read anyway); nothing in an existing call changes.
-
 
 ### `ContextTarget` and `ContextMenu` are in scope in every file
 
@@ -1915,7 +2620,7 @@ What was removed, all of it from `eQuantic.UI.Core`:
 
 | Gone | If you used it |
 |---|---|
-| `StatelessComponent` / `StatefulComponent` built on `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Move to the write-once model: state and lifecycle live on the COMPONENT, so a separate state class becomes fields plus `OnMount` — see [Architecture](Architecture#server-actions) for the shape |
+| `StatelessComponent` / `StatefulComponent` built on `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Move to the write-once model: state and lifecycle live on the COMPONENT, so a separate state class becomes fields plus `OnMount` — see [Architecture](Architecture#4-server-actions) for the shape |
 | `IIconProvider` | There is no provider any more. A `.svg` in `Assets/` becomes a `Vectors.Mark`, and a hand-written glyph is an `IconGlyph` property — see [Icons](Icons#your-own-icons) |
 | `SvgElement` | `HtmlElement("svg", …)` on the web, or a `Vectors.Mark` for something that has to work on all three targets |
 | `ComponentAttribute` | It marked nothing the compiler read. Delete it |

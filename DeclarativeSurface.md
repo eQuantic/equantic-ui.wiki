@@ -58,7 +58,7 @@ page the reader is on, all reachable without leaving the factory form:
 
 ```csharp
 Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
-Link("/scan", Icon(Icons.Home), label: "Home", current: true)
+Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
@@ -96,7 +96,7 @@ strip stayed imperative for one knob.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
-Checkbox(includeSystem, onChanged: Flip, label: "Include system files", disabled: scanning)
+Checkbox(includeSystem, onChanged: Flip, title: "Include system files", disabled: scanning)
 SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: false)
 ```
 
@@ -111,7 +111,7 @@ why `label` is the first of them.
 node that says `Bookmark = "features"`.
 
 ```csharp
-Box(SectionStyle, children: [ … ]) with { Bookmark = "features" }
+new Box(SectionStyle, Column(children: [ … ])) { Bookmark = "features" }
 ```
 
 It is deliberately **not** `Key`, and the confusion cost a site its whole landing nav plus the "On
@@ -191,6 +191,26 @@ it is generated from them.
 
 **Pages get no factory.** A `[Page]` is reached by its route, never composed by hand.
 
+### A referenced project's components join it too
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
+
+```csharp
+// SharedLibrary.Web/Pages/HomePage.cs: Wordmark is declared in the class library it references
+Column(gap: Space.S4, children: [
+    Wordmark(),
+    Text(Strings.Title, TypeRole.Heading),
+])
+```
+
+A component declared in a class library the app references with a `ProjectReference` gets its factory
+like one of the app's own, with no setting and no attribute. The build already knows which references
+came from projects (the ones it compiles from source for the browser), and hands that set to the
+generator, which reads their public components with the same rules. A component that came from a
+package gets none: the browser has no module of it to build. When the app and a library both declare a
+component of one name, the app's keeps the factory, and EQ3102 names the other. The surface stays in
+your app's namespace.
+
 ### Which constructor is mirrored
 
 The **widest**, the same rule the transpiler applies when it collapses constructor overloads, so
@@ -236,30 +256,36 @@ Panel.Empty("x")   // ✓ your own type, declared in your own namespace, wins
 C# resolves names declared in the **current namespace** ahead of `using static` imports, so your own
 components are never shadowed by their own factories, and you never need the workaround below.
 
+That holds in the component's own namespace. From another one, where a file brings the component in
+with a `using` at its top, the factory and the type arrive at one level and C# takes the method, so
+`ProductEditor.Toggled(true)` was CS0119 there. The generator writes a `global using` alias for each of
+your components that declares a static member, which outranks both, and the factory still answers a
+call of the name (#1781). It writes none for a component named like a type a file of yours imports from
+elsewhere (`Timer`, beside `System.Threading`), where the alias would change what that file means.
+
 The framework's own statics that sit behind a factory name get a factory under a name of their own:
 
 | Instead of | Write |
 |---|---|
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
-| `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
-(the `Glyph` row; the other two since 0.2.0-preview.2)
+*Since **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
+(a pack glyph drawn from the surface, below; the two rows since 0.2.0-preview.2)
 
 A conformance test walks every factory, looks for statics on the type it shadows, and fails naming
-them until each has a named factory, so a fourth one cannot appear unnoticed.
+them until each has a named factory, so a third one cannot appear unnoticed.
 
-`Glyph` is there for a slightly different reason than the other two, and it is worth knowing which:
-`Icon` has **two** constructors, one taking the framework's curated `Icons` enum, one taking the
-`IconGlyph` an icon package hands out. The mirrored `Icon(...)` can only be one of them, and there
-are no overloads here, so a pack glyph had no way into a file importing this surface at all: it
-could only be drawn with `new`, in the one place the framework promises you never need it.
+A pack glyph needs no factory of its own: `Icon` has **one** constructor, taking the `IconGlyph` an
+icon package hands out, and the framework's curated `Icons` enum converts to an `IconGlyph`, so the
+mirrored `Icon(...)` draws both. Up to 0.2.0-preview.56 `Icon` had a constructor for each, the
+mirrored factory could only be one of them, and a pack glyph took a named factory, `Glyph`: see
+[Icons](Icons#pack-glyphs-write-once).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)      // any icon package's catalog
+Icon(MaterialSymbolsIcons.PlayArrowRounded)       // any icon package's catalog
 Icon(Icons.Check)                                  // the curated set
 ```
 

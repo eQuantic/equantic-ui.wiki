@@ -153,12 +153,30 @@ actions.Add(new FormSubmit(_form, "Create account", Submit));
 actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset() });
 ```
 
+O nome do campo é o terceiro argumento, `title:`, um `VisualNode` que uma string preenche, e `helper:` também recebe um nó. `semanticLabel:` nomeia o campo com uma string que nunca é desenhada, para um formulário que posiciona os rótulos em uma célula própria ([Components](Components-pt-BR)).
+
 O botão de submit continua **clicável enquanto o formulário é inválido**, e essa escolha merece
 defesa: um submit desabilitado é a forma mais comum de fazer um formulário parecer quebrado, porque
 o campo que está errado costuma ser um que o usuário nunca visitou. Apertar é o que revela a
 resposta, e o `SubmitAsync` toca em todos os campos primeiro.
 
 ---
+
+### Um campo de um tipo
+
+*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="TextEntryKind kind = TextEntryKind.Text" src="src/eQuantic.UI.Components/FormInput.cs" -->
+
+`FormInput` recebe o `kind` do seu campo e um `prefix` e um `suffix`, como o `TextInput` (veja
+Componentes): um campo de e-mail abre o teclado de e-mail e oferece o preenchimento automático do
+navegador para ele.
+
+```csharp
+card.Add(new FormInput(_form, "email", "E-mail", kind: TextEntryKind.Email));
+card.Add(new FormInput(_form, "phone", "Telefone", kind: TextEntryKind.Phone));
+```
+
+Um valor em dinheiro ou uma contagem não é um campo de texto do formulário: `MoneyInput` e
+`NumberInput` guardam um valor tipado da própria página.
 
 ## O modelo já disse
 
@@ -193,8 +211,7 @@ public FormScreen()
 }
 ```
 
-Os campos têm o nome da PROPRIEDADE (`"Email"`), que é também o que o model state do servidor
-reporta, então o `ApplyServerErrors` cai no campo certo sem nada no meio.
+Os campos levam o nome da PROPRIEDADE (`"Email"`), que é também como uma recusa do servidor a nomeia (`Address.PostalCode` para uma aninhada), então o veredito cai no campo certo sem nada no meio.
 
 **Levados**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (os dois limites),
 `Range`, `RegularExpression` e `Compare`. O `ErrorMessage` ganha da mensagem da própria regra,
@@ -214,22 +231,38 @@ enquanto o primeiro está em voo (o clique duplo que cobra o cartão duas vezes)
 `SubmitError` em vez de exceção não tratada, porque a rede falhar é coisa que acontece com formulário, não
 um crash.
 
-As regras do cliente são uma cortesia. A validação que conta roda onde os dados moram, e
-`ApplyServerErrors` é como a resposta dela volta para o campo a que pertence:
+As regras do cliente são uma cortesia. A validação que conta roda onde os dados moram: um
+[Server Action](ServerIntegration-pt-BR#useserveractions) confere as DataAnnotations dos seus argumentos
+antes de rodar. Então a action recebe o modelo, e a recusa volta para os campos do formulário sozinha:
 
 ```csharp
+public sealed class Registration
+{
+    [Required, EmailAddress, NotRegistered] public string Email { get; set; } = "";   // NotRegistered é um ValidationAttribute que só o servidor responde
+}
+
 [ServerAction]
-public async Task<List<FieldError>> Register(string email) =>
-    await _users.Exists(email)
-        ? [new FieldError("email", "That address is already registered.")]
-        : [];
+public async Task Register(Registration registration) => await _users.Add(registration.Email);
 
 private async Task Submit()
 {
-    var verdict = await Register(_form.Field("email")!.Value);
-    if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
+    await Register(new Registration { Email = _form.Field("Email")!.Value });
     _form.Accept();   // os valores atuais viram a nova base: nada sujo, nada gritando
 }
+```
+
+`Submit` é o handler que a página entrega ao `SubmitAsync`. Quando o servidor recusa, a chamada lança `ServerValidationException`. O `SubmitAsync` a captura e
+chama `ApplyServerErrors` com os seus `Errors`: cada mensagem cai no campo que o seu caminho nomeia, e
+o `SubmitAsync` responde `false`. Um erro que não nomeia nenhum campo do formulário (um veredito sobre o
+objeto inteiro, ou sobre um caminho para o qual o formulário não desenha campo) vai para o `SubmitError`,
+depois do `formError` quando um é passado, unidos por um espaço.
+
+`ApplyServerErrors` continua para um veredito que a própria página calcula, como os `FieldError`s que
+uma action devolve:
+
+```csharp
+var verdict = await CheckCoupon(code);   // uma action que responde uma List<FieldError>
+if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
 ```
 
 ---

@@ -154,12 +154,29 @@ actions.Add(new FormSubmit(_form, "Create account", Submit));
 actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset() });
 ```
 
+The field's name is the third argument, `title:`, a `VisualNode` that a string fills, and `helper:` takes a node too. `semanticLabel:` names the field with a string that is never drawn, for a form that lays its labels in a cell of its own ([Components](Components)).
+
 The submit button stays **pressable while the form is invalid**, and that is a choice worth
 defending: a disabled submit is the most common way to make a form feel broken, because the field
 that is wrong is usually one the user never visited. Pressing it is what reveals the answer,
 `SubmitAsync` touches every field first.
 
 ---
+
+### A field of a kind
+
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="TextEntryKind kind = TextEntryKind.Text" src="src/eQuantic.UI.Components/FormInput.cs" -->
+
+`FormInput` takes the `kind` of its field and a `prefix` and a `suffix`, as `TextInput` does (see
+Components): an e-mail field opens the e-mail keyboard and offers the browser's autofill for it.
+
+```csharp
+card.Add(new FormInput(_form, "email", "Email", kind: TextEntryKind.Email));
+card.Add(new FormInput(_form, "phone", "Phone", kind: TextEntryKind.Phone));
+```
+
+An amount of money or a count is not a text field of the form: `MoneyInput` and `NumberInput` keep a
+typed value of the page's own.
 
 ## The model already said it
 
@@ -194,8 +211,7 @@ public FormScreen()
 }
 ```
 
-Fields are named after the PROPERTY (`"Email"`), which is also what a server's model state reports
-so `ApplyServerErrors` lands on the right field with nothing in between.
+Fields are named after the PROPERTY (`"Email"`), which is also how a refusal of the server names it (`Address.PostalCode` for a nested one), so the verdict lands on the right field with nothing in between.
 
 **Carried**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (both bounds),
 `Range`, `RegularExpression` and `Compare`. `ErrorMessage` wins over the rule's own message,
@@ -215,22 +231,39 @@ refused while the first is in flight (the double click that charges a card twice
 becomes `SubmitError` rather than an unhandled exception, because the network failing is a thing forms do,
 not a crash.
 
-Client-side rules are a courtesy. The validation that counts runs where the data lives, and
-`ApplyServerErrors` is how its answer gets back onto the field it belongs to:
+Client-side rules are a courtesy. The validation that counts runs where the data lives: a
+[Server Action](ServerIntegration#useserveractions) checks the DataAnnotations of its arguments
+before it runs. So the action takes the model, and the refusal comes back onto the form's fields by
+itself:
 
 ```csharp
+public sealed class Registration
+{
+    [Required, EmailAddress, NotRegistered] public string Email { get; set; } = "";   // NotRegistered is a ValidationAttribute only the server can answer
+}
+
 [ServerAction]
-public async Task<List<FieldError>> Register(string email) =>
-    await _users.Exists(email)
-        ? [new FieldError("email", "That address is already registered.")]
-        : [];
+public async Task Register(Registration registration) => await _users.Add(registration.Email);
 
 private async Task Submit()
 {
-    var verdict = await Register(_form.Field("email")!.Value);
-    if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
+    await Register(new Registration { Email = _form.Field("Email")!.Value });
     _form.Accept();   // the current values become the new baseline: nothing dirty, nothing shouting
 }
+```
+
+`Submit` is the handler the page gives `SubmitAsync`. When the server refuses, the call throws `ServerValidationException`. `SubmitAsync` catches it and
+calls `ApplyServerErrors` with its `Errors`: each message lands on the field its path names, and
+`SubmitAsync` answers `false`. An error that names no field of the form (a verdict about the whole
+object, or about a path the form draws no field for) goes into `SubmitError`, after the `formError`
+when one is passed, joined by a space.
+
+`ApplyServerErrors` stays for a verdict the page computes itself, such as the `FieldError`s an action
+returns:
+
+```csharp
+var verdict = await CheckCoupon(code);   // an action that answers a List<FieldError>
+if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
 ```
 
 ---

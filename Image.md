@@ -48,6 +48,34 @@ new Image("/brand/wordmark.svg", 180, 40)
 | `Contain` | Letterboxed inside the slot, whole source visible. |
 | `Stretch` | Distorting fill. Reserved for art that tolerates it. |
 
+## Framing: a focal point and a zoom
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
+{
+    CornerRadius = new CornerRadii(110),
+    FocalPoint = new Point(0.3f, 0.7f),
+    Zoom = 1.5f,
+}
+```
+
+A photograph cropped into a circle keeps its subject only if something says where the subject is.
+`FocalPoint` is that point, as fractions of the picture from its top-left corner (0 to 1 on each axis):
+the picture's point at that fraction stands at the same fraction of the slot, so `(0.3, 0.7)` keeps a
+face that sits low and to the left in the frame, whatever the fit crops. The centre, the default, is
+the crop the fit makes on its own. `Zoom` draws the picture closer than its fit, around the same point:
+1, the default, is the fit, and 1.5 draws it half as large again. The focal point keeps its place, so a
+zoomed picture still fills its slot and never shows past its own edge. A focal point outside 0 to 1,
+or a zoom below 1, throws where it is set.
+
+On the web the focal point is `object-position`, and a zoom is a `scale` around a `transform-origin` at
+the same point, inside a frame of the slot's size that clips the picture and carries the radius. The
+server writes all of it, so hydration changes nothing, and an image that sets neither is the markup it
+always was. Photon places and zooms the picture by the same two rules. *How does Flutter solve it?*
+`Image.alignment` with a `FractionalOffset`, and a `Transform.scale` around it.
+
 ## Dark artwork is a PAIR, not a branch
 
 A wordmark drawn in ink for light surfaces and in white for dark ones cannot be one file. Colors
@@ -56,16 +84,21 @@ and the realizer resolves it the same way: **no branch in app code, and no mode 
 paint time**.
 
 On the web both sources ship and CSS shows one, following the OS preference *and* the app's own
-forced mode, which the theme controller stamps as `data-theme`.
+forced mode, which the theme controller stamps as `data-theme`. Photon draws the artwork of the
+window's mode, and a mode switched with the window open draws the other; each artwork is decoded once
+(*Since 0.2.0-preview.75*).
 
 ## What each target draws
 
 **Web**: an `<img>` with the slot's width and height, `object-fit` from `Fit`, `border-radius` from
 `CornerRadius`, `src` from `Source` and `alt` from `Label`.
 
-**Photon**: the engine draws a `SurfaceSubtle` placeholder box under the same radius until texture
-upload lands: the documented degradation pattern, stated here so the shape of the page is the same
-on both targets even while the pixels are not.
+**Photon**: the platform's own decoder reads the source (ImageIO and CoreGraphics on Apple, WIC on
+Windows), and the engine draws it with the same fit, radius, focal point and zoom. A source it cannot
+read draws a `SurfaceSubtle` placeholder box under the same radius, so the shape of the page is the
+same on both targets even while the pixels are not. An image whose pixels an array cannot hold, more
+than 2 GiB of RGBA (about 23,170 by 23,170 pixels), is refused before anything is allocated, with a
+`NotSupportedException` that names its size, rather than decoded short (*Since 0.2.0-preview.75*).
 
 v1 fences, shared by both: nine-slice, the loading and error states, and the decode crossfade join
 with the asset and animation systems rather than arriving on this node.

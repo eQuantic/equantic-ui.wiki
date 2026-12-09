@@ -16,7 +16,7 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (§07-Whitelist 16/20/24/32; beliebige Größen werfen), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
+- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (§07-Whitelist 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
 
 ## Dichte: derselbe Button, 32dp unter einem Daumen und 26dp unter einer Maus
 
@@ -73,7 +73,7 @@ Geschrieben wird zu 100 % in typisiertem C# (`BoxStyle`, `StyleDiff`, Tokens), u
 
 1. **Eine Semantik**: dasselbe Stilvokabular treibt dp-Werte auf Photon und CSS im Web.
 2. **Keine Ausdrucksdecke**: Wrap, Grid, AspectRatio, AlignSelf, Gruppen-Opacity, statisches Transform2D, Hover/Focus-Zustandsdiffs, Anpassung nach Fenstergrößenklasse (`AdaptiveNode`), Pinned, Layer, Scrollen auf beiden Achsen.
-3. **Kein Umschreiben durch Konstruktion**: jede reguläre Deklaration senkt sich auf EINE dedupliziert atomare Klasse (`eq-` + FNV-1a-Hash von `prop:value`); Theme-Farben verweisen auf `var(--eq-color-*)`; SSR sammelt die Regeln der Seite in ein einziges `<style id="eq-atomic">`, das der Client **nach Identität übernimmt** (Hydration = Klassengleichheit, durchgehend vom e2e-Identitätstest erzwungen). ~118 Regeln / 4,8 KB deckten den gesamten Showroom ab.
+3. **Kein Umschreiben durch Konstruktion**: jede reguläre Deklaration senkt sich auf EINE dedupliziert atomare Klasse (`eq-` + FNV-1a-Hash von `prop:value`, nach einem Unterstrich, wenn der Hash mit `vc`, `vm` oder `vx` beginnt, die die Zweige eines `AdaptiveNode` benennen); Theme-Farben verweisen auf `var(--eq-color-*)`; SSR sammelt die Regeln der Seite in ein einziges `<style id="eq-atomic">`, das der Client **nach Identität übernimmt** (Hydration = Klassengleichheit, durchgehend vom e2e-Identitätstest erzwungen). ~118 Regeln / 4,8 KB deckten den gesamten Showroom ab.
 
 Pseudozustände senken sich auf atomare Pseudovarianten-Regeln (`:hover`/`:focus-visible`, null JS); Größenklassen auf feste Medien-Gate-Klassen. Der C#-`StyleAtomizer` und der TS-`style-atomizer.ts` sind byteidentische Zwillinge (gegenseitig festgenagelte Fixture).
 
@@ -108,6 +108,11 @@ Subtles 60 → 75, BorderStrong 15 → 30), nie unter den WCAG-2-Zielen, und sei
 Stufe. Im Web werden die Farbvariablen des Themes unter `@media (prefers-contrast: more)` neu
 deklariert, sodass jede atomare Klasse ohne eigene Klasse folgt. Photon löst jedes Token beim Malen
 mit der Stufe auf.
+
+Ein eigenes Token der App steigt genauso, ob sein Theme ein More-Paar angibt oder nicht (#1951). Das
+Web schreibt ein Token mit More-Paar mit beiden Paaren, jedes hinter einem Schalter, den dieselbe
+Abfrage umlegt, sodass ein Text, ein Rahmen oder eine Kachel in seiner Farbe ihre More-Farben im Web
+wie auf Photon malt.
 
 ### Theme-Slots
 
@@ -144,6 +149,30 @@ umhülltes Theme nur die Mitglieder weiterreicht, die es deklariert. Die Slots e
 mit dem Rest des Themes, sodass eine Seite sie nach der Hydratation behält. PhotonTheme füllt sie mit
 den Größen des Designsystems selbst, und der Button von MaterialTheme ist der Standardbutton von
 Material 3.
+
+#### Der eigene Stil einer Komponente
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Eine Komponente nimmt auch den Slot-Record ihrer Familie als `style:`, Member für Member über den Slot des
+Themes gelegt: Was sie benennt, gewinnt, und was sie null lässt, kommt aus dem Slot, dann aus der Leiter und
+dem Standard. Es ist der erste Schritt der Reihenfolge, für eine Instanz, wo `With` für ein ganzes Theme gilt:
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
+```
+
+Die Buttons (`Button` und `FormSubmit` mit `ButtonTheme`, `IconButton` mit `IconButtonTheme`), die Chips
+(`ChipTheme`), die Auswahl-Controls (`Checkbox`, `RadioGroup`, `Switch` und `Slider` mit
+`SelectionControlsTheme`) und der Fortschritt (`ProgressBar`, `PullToRefresh` und `Skeleton` mit
+`ProgressTheme`) nehmen ihn, im Web und auf Photon gleichermaßen.
+
+Ebenso die Badges (`Avatar`, `Badge` und `EmptyState` mit `BadgeTheme`), die Hinweise (`Banner`, `Toast` und
+`CookieConsent` mit `NoticeTheme`), die Flächen (`Dialog`, `BottomSheet` und `Drawer` mit `ModalTheme`) und die
+Menüs (`Menu`, `ContextMenu`, `Popover` und `Tooltip` mit `MenuTheme`). Ein Avatar, den sein eigener Stil
+bemisst, verschiebt die Trennlinie der Listenzeile, die er anführt.
 
 #### Die Slots der Formularelemente
 
@@ -207,7 +236,8 @@ und die Farben, die jedes selbst wählt. Eine Farbe, die eine Variante gibt, ble
 PhotonTheme lässt eine Farbe, die eine seiner Rollen ist, leer, auch die Kontur und die ruhige Füllung
 des Button: die Komponente liest die Rolle selbst, sodass ein Theme, das die Rolle umfärbt, auch sie
 umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (siehe
-[Markdown](Markdown-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
+[Markdown](Markdown-de)), ebenso das Aussehen eines Elements, das eine sortierbare Liste trägt, `Sortable` (siehe
+[Components](Components-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
 Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
 64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
 
@@ -285,7 +315,7 @@ nimmt sie auf dieselbe Weise.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // nimmt MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Eine Schrift, die nicht da ist, wird GEMELDET
@@ -352,7 +382,7 @@ Die Familie zu benennen ist das, was sie mitliefert, auf jedem Ziel:
   zum ersten Mal anfordert (CoreText auf Apple, DirectWrite unter Windows, die Typefaces der Plattform
   unter Android), gelesen aus der Assembly der App. Dem Bundle der App wird nichts hinzugefügt. Text wird in
   der Datei seines Gewichts und seiner Lage gesetzt, oder in der, die ein Browser wählen würde, wenn die
-  Familie dieses Gewicht nicht mitbringt. Auf Apple wird eine variable Datei im angeforderten Gewicht auf
+  Familie dieses Gewicht nicht mitbringt. Auf Apple und unter Windows wird eine variable Datei im angeforderten Gewicht auf
   ihrer Achse gesetzt.
 
 Eine Bibliothek, die ein Theme mitliefert, deklariert ihre Schriften selbst, mit den Dateien in ihrer

@@ -335,6 +335,21 @@ El mecanismo, `IsEQuanticDevMode`, los bordes de herramientas, `_EqSourceTree`, 
 [Arquitectura de paquetes](PackageArchitecture-es#escenario-de-desarrollo-árbol-de-código). La sección de
 abajo es para la OTRA pregunta: ¿sobrevive el cambio al camino real del consumidor?
 
+### El lenguaje en que se escribe el framework
+
+Los proyectos del propio framework (los que están directamente en `src/` y `tests/`) se escriben en C# 15
+sobre .NET 10. El restore trae el compilador, `Microsoft.Net.Compilers.Toolset` 5.9.0, así que quien
+contribuye no instala nada y `global.json` se queda donde está. Su `LangVersion` es `preview`, porque
+5.9.0 todavía no conoce `15`, y el compilador de .NET 11 (5.12.0) no carga en el MSBuild del SDK de
+.NET 10. Un proyecto que declara un `union` o un tipo `closed` fija `<EqCSharp15Types>true</EqCSharp15Types>`,
+que compila en él, internos, los tres tipos que el lenguaje pide al runtime.
+
+Nada de esto llega a una app. Los samples y las plantillas compilan con el compilador del propio SDK de
+.NET y C# 14, los paquetes no dependen de ningún compilador, y ningún tipo que una app ve es un union ni un
+tipo closed: una prueba lee los ensamblados publicados y falla ante uno
+([#2018](https://github.com/eQuantic/equantic-ui/issues/2018)). Un IDE cuyo Roslyn es más antiguo puede
+subrayar la sintaxis nueva en el código del framework mientras el build pasa.
+
 ## El mismo bucle desde OTRO repositorio
 
 Una app desarrollada junto al SDK, un repo consumidor, no un sample, quiere lo mismo que consiguen los

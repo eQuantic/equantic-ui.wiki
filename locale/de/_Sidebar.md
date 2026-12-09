@@ -7,58 +7,68 @@
 - [Start](Home-de)
 - [Erste Schritte](GettingStarted-de)
 
-**🏗️ Architektur**
+**🧱 Oberflächen bauen**
+
+- [Deklarative Oberfläche](DeclarativeSurface-de)
+- [Komponenten](Components-de)
+- [Design System](DesignSystem-de)
+- [Styling](Styling-de)
+- [Formulare](Forms-de)
+
+**🔌 Seiten und Server**
+
+- [Wo Ihr Code läuft](WhereCodeRuns-de)
+- [Routen und Navigation](Routing-de)
+- [Server-Integration](ServerIntegration-de)
+- [Sicherheit](Security-de)
+- [Anmeldung](SignIn-de)
+- [Lokalisierung](Localization-de)
+- [Server-Events](ServerEvents-de)
+- [Uploads](Uploads-de)
+- [Speicher](Storage-de)
+- [Assets](Assets-de)
+- [Analytics und GTM](Analytics-de)
+
+**🧪 Testen, Debuggen und Deployment**
+
+- [Komponententests](Testing-de)
+- [Debugging](Debug-de)
+- [Deployment](Deploy-de)
+
+**🏗️ So funktioniert es**
 
 - [Architekturüberblick](Architecture-de)
 - [Write-once-Komponenten](WriteOnceComponents-de)
-- [Deklarative Oberfläche](DeclarativeSurface-de)
-- [Paketarchitektur](PackageArchitecture-de)
-- [Komponenten](Components-de)
-- [Styling](Styling-de)
-- [Lokalisierung](Localization-de)
-- [Analytics und GTM](Analytics-de)
 
-**📱 Write-once**
+**📚 Referenz**
 
-- [Photon-Engine](Photon-de)
-- [Design System](DesignSystem-de)
-- [Fähigkeiten](Capabilities-de)
-- [Speicher](Storage-de)
-- [Formulare](Forms-de)
+- [Unterstützte C#-Features](SupportedFeatures-de)
+- [Diagnose](Diagnostics-de)
 - [Code-Editor](CodeEditor-de)
 - [Tabellenansicht](TableView-de)
 - [Markdown](Markdown-de)
 - [Mermaid](Mermaid-de)
-- [E-Mail-Rendering](EmailRealizer-de)
-
-**⚙️ Kompilierung**
-
-- [Compiler](Compiler-de)
-- [Unterstützte C#-Features](SupportedFeatures-de)
-- [Externe Typauflösung](ExternalTypeResolution-de)
-- [Build-Ablauf](BuildFlow-de)
-- [Diagnose](Diagnostics-de)
-
-**⚡ Runtime**
-
-- [Runtime (TypeScript)](Runtime-de)
-- [Performance](Performance-de)
-
-**🔌 Server**
-
-- [Server-Integration](ServerIntegration-de)
-- [Server-Events](ServerEvents-de)
-- [Uploads](Uploads-de)
-- [Assets](Assets-de)
-- [BunPackage](BunPackage-de)
-- [Sicherheit](Security-de)
-
-**🎨 Ökosystem**
-
 - [Image](Image-de) · [Diagramme](Charts-de) · [Icons](Icons-de) · [Lottie](Lottie-de)
 
-**🚀 Entwicklung**
+**📱 Weitere Ziele**
 
-- [Visueller Editor](VisualEditor-de) · [Debugging](Debug-de) · [Roadmap](Roadmap-de)
-- [Komponententests](Testing-de)
+- [Photon-Engine](Photon-de)
+- [Fähigkeiten](Capabilities-de)
+- [E-Mail-Rendering](EmailRealizer-de)
+
+**⚙️ Interna**
+
+- [Compiler](Compiler-de)
+- [Build-Ablauf](BuildFlow-de)
+- [Paketarchitektur](PackageArchitecture-de)
+- [Externe Typauflösung](ExternalTypeResolution-de)
+- [Runtime (TypeScript)](Runtime-de)
+- [Performance](Performance-de)
+- [BunPackage](BunPackage-de)
+- [Visueller Editor](VisualEditor-de)
+
+**📰 Releases**
+
+- [Changelog](Changelog)
 - [Upgrade](Upgrading-de)
+- [Roadmap](Roadmap-de)

@@ -13,18 +13,725 @@ se valeu a pena atualizar.
 
 ---
 
-## Para 0.2.0-preview.70
+## Para 0.2.0-preview.80
 
-**O que ficou mais simples.** O evento padrão de uma interface funciona no navegador como no .NET, e uma base
-abstrata de componente ou um componente primitivo mantém no navegador o seu indexador, os seus estáticos e as
-suas propriedades calculadas. Uma marca que nunca podia significar nada num acessor agora é apontada na build,
-em vez de ser ignorada.
+**O que ficou mais simples.**
+- **Uma área de rolagem compõe listas que constroem só o que está visível:** `CustomScrollView` posiciona slivers ao longo de um eixo e `SliverList` constrói só os itens à vista e o cache em volta, encontrando-os por aritmética sobre as extensões que o app declara. `ListView` agora é um `SliverList` em um `CustomScrollView` e se usa como antes ([Components](Components-pt-BR)).
+- **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
+  um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
+  diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
+- **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
+  .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
+  suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez
+  de ser ignorada.
 
-### Um `[ServerAction]` ou `[ServerOnly]` em um acessor é recusado (EQ2016)
+### Um diálogo, um toast, um banner, um estado vazio, um tooltip, um avatar e o cartão de consentimento recebem o conteúdo do próprio app
 
-Erro de compilação `EQ2016`, na palavra-chave do acessor. Um `[ServerAction]` em um getter, um setter, um acessor de indexador ou o `add`/`remove` de um evento (os padrões de uma interface e `[method: ServerAction]` num evento field-like incluídos) era aceito e não significava nada: nenhum stub era escrito, o servidor registrava o acessor como ação, e o navegador recebia o corpo do acessor, ou o perdia, em silêncio. Um `[ServerOnly]` em um acessor de propriedade ou de indexador, os padrões de uma interface incluídos, atravessava com o seu código de servidor. Mova o código para um método `[ServerAction]` e chame-o, ou para um método `[ServerOnly]` chamado do código do servidor, ou tire a marca. `[ServerOnly]` no `add` ou `remove` de um evento continua sendo como esse acessor fica no servidor.
+```csharp
+Dialog(title, content: "It goes for good.", actions)          // era Dialog(title, body: "It goes for good.", actions)
+new DialogAction(Child: "Delete", Delete)                      // era new DialogAction(Label: "Delete", Delete)
+Toast(content: "Sent", action: "Undo", onAction: Undo)         // era Toast(message: "Sent", actionLabel: "Undo", onAction: Undo)
+Banner(Variant.Info, "Offline", content: "Syncing later")      // era Banner(Variant.Info, "Offline", body: "Syncing later")
+EmptyState(icon, "Inbox zero", content: "Nothing waits")      // era EmptyState(icon, "Inbox zero", body: "Nothing waits")
+Tooltip(anchor, message: "Search")                             // era Tooltip(anchor, text: "Search")
+Avatar(child: "JD", name: "Jane Doe")                          // era Avatar(initials: "JD", name: "Jane Doe")
+CookieConsent("/privacy", title: "Cookies", content: "We count visits.", accept: "Allow", reject: "Refuse", policy: "Policy")
+// era new CookieConsent("/privacy") { Title = "Cookies", Body = "We count visits.", AcceptLabel = "Allow",
+//                                     RejectLabel = "Refuse", PolicyLabel = "Policy" }
+dialog.Content    // era dialog.Body
+action.Child      // era action.Label
+toast.Content     // era toast.Message
+toast.Action      // era toast.ActionLabel
+banner.Content    // era banner.Body
+emptyState.Content    // era emptyState.Body
+tooltip.Message   // era tooltip.Text
+avatar.Child      // era avatar.Initials
+```
+
+Cada texto é um nó onde era uma string, e uma chamada que passa as palavras por posição compila sem mudança, já que uma
+string converte em nó. Uma que nomeia um parâmetro renomeado encontra CS1739 e nomeia o novo, e o código que lia um
+membro renomeado lê o novo nome: o `body` de um diálogo, de um banner e de um estado vazio é `content` (o `AlertDialog.content` e o
+`MaterialBanner.content` do Flutter), o `Label` de uma ação de diálogo é `Child`, o `message` de um toast é `content` e o
+seu `actionLabel` é `action` (`SnackBar.content`), o `text` de um tooltip é `message` (`Tooltip.message`), e o `initials`
+de um avatar é `child` (`CircleAvatar.child`). Os cinco textos do cartão de consentimento saem dos membros `init` para o
+construtor, e, deixado nulo, cada um continua sendo o padrão localizado do SDK.
+
+Um avatar desenha o seu `child` inteiro, nunca os dois primeiros caracteres, então passe as iniciais a desenhar.
+`Avatar("")`, uma pessoa sem iniciais, continua desenhando o glifo de pessoa, como `Avatar()`. Ele mantém o seu tom quando tem um `name` ou um `child` string; um cujo `child` é outro nó toma
+o primeiro tom da paleta, então um app que quer tons distintos passa `name:` (`name` é a semente do tom e o nome
+acessível da foto). Um `Icon` entregue a um estado vazio, cujo `icon` agora é qualquer nó, mantém o seu tamanho e a sua
+cor quando os nomeia, e é desenhado com os do círculo quando não nomeia nenhum.
+
+Um diálogo é nomeado pelo seu título por meio de uma `LabelPart` que nomeia só o diálogo, então o seu elemento traz
+`aria-labelledby` onde trazia `aria-label`; a ação de um toast é nomeada pelas suas palavras e não traz mais um
+`aria-label` próprio; e a descrição de um tooltip segue as palavras do seu painel desenhado, então um tooltip de texto
+simples mantém o id que tinha.
+
+### Um `[ServerAction]` ou `[ServerOnly]` em um acessor é recusado (EQ2019)
+
+Erro de compilação `EQ2019`, na palavra-chave do acessor. Um `[ServerAction]` em um getter, um setter, um acessor de indexador ou o `add`/`remove` de um evento (os padrões de uma interface e `[method: ServerAction]` num evento field-like incluídos) era aceito e não significava nada: nenhum stub era escrito, o servidor registrava o acessor como ação, e o navegador recebia o corpo do acessor, ou o perdia, em silêncio. Um `[ServerOnly]` em um acessor de propriedade ou de indexador, os padrões de uma interface incluídos, atravessava com o seu código de servidor. Mova o código para um método `[ServerAction]` e chame-o, ou para um método `[ServerOnly]` chamado do código do servidor, ou tire a marca. `[ServerOnly]` no `add` ou `remove` de um evento continua sendo como esse acessor fica no servidor.
 
 Ao lado disso, um evento padrão de interface agora atravessa (era descartado em silêncio), uma inscrição por uma interface ou por um evento virtual cujo acessor fica no servidor é recusada com EQ2010, e um indexador, um estático ordenado ou uma propriedade calculada de uma base abstrata de componente ou de um componente primitivo passa a ser escrito no seu gêmeo.
+
+### O que responde diferente
+
+- **`ListView` é um componente sem estado** que compõe um `CustomScrollView` de uma `SliverList`. Sua sobrescrita de
+  `AdoptConfig` saiu, e uma árvore lida por tipo encontra o `CustomScrollView` entre o `ListView` e seu `ScrollView`.
+  Sua janela é a da região de cache, como a do Flutter: a borda distante constrói uma linha a menos, uma linha que nunca
+  estava à vista.
+- **Um calendário num servidor que roda no Windows encabeça as colunas com os nomes curtos de dia**, a largura curta
+  do CLDR, como no macOS e no Linux: "Su Mo Tu" em en-US e "dom. seg. ter." em pt-PT, onde lia letras simples, "S M T"
+  e "D S T". O SDK carrega a tabela, então o host não decide mais, e `CalendarNames.DayNamesShortFor(culture)` a
+  responde para qualquer cultura. Um teste que fixava as letras de um cabeçalho no Windows passa a fixar os nomes curtos.
+
+## Para 0.2.0-preview.79
+
+**O que ficou mais simples.**
+- **Um bloco movido sobre uma grade:** `DropZone` e `DragItem` carregam um bloco sobre uma área com o ponteiro, o dedo e o teclado e o deixam onde é solto, encaixado nos passos da zona, então um evento da semana vai para outro horário e outro dia, na web e no Photon ([DropZone](Components-pt-BR#dropzone-um-bloco-cai-onde-é-solto)).
+- **Um campo que aceita um valor negativo deixa digitá-lo:** um `NumberInput` ou um `MoneyInput` só mantém o teclado sem sinal quando o seu `min` é zero ou mais, então todo campo que repassa um valor negativo abre um teclado com o sinal de menos.
+- **Uma linha de ponta a ponta de um stack no Photon:** uma caixa ancorada no início e no fim de um stack ocupa a largura entre eles, como no navegador ([Components](Components-pt-BR)).
+
+### Um campo de número sem `min` abre o sinal de menos
+
+```csharp
+NumberInput(count, onChanged, title, min: 0)   // uma contagem ou um preço que nunca é negativo mantém o seu teclado
+```
+
+Um `NumberInput` ou um `MoneyInput` sem `min`, ou só com um `max` negativo, repassa um valor negativo, e agora abre um
+teclado com o sinal de menos: `NumbersAndPunctuation` no iOS, um teclado com sinal no Android, o teclado de texto na
+web. Um campo que nunca é negativo diz `min: 0` para manter o seu teclado de dígitos ou decimal. (#2115)
+
+### `DropZone` e `DragItem` estão no escopo de todo arquivo
+
+`UI.DropZone(child, id, onDropped, …)` e `UI.DragItem(child, id)` entram nas factories que todo arquivo tem no escopo,
+então uma app que declara o seu próprio componente `DropZone` ou `DragItem` encontra uma ambiguidade (CS0121) onde
+chama um deles depois de atualizar: renomeie o componente da app, ou chame-o como `MyApp.DropZone(...)`.
+`IVisualNodeVisitor` ganha um membro para cada nó novo; uma app que implementa o visitor os acrescenta. (#2117)
+
+### O que responde diferente
+
+- **Um campo de valor nunca é autocorrigido na web:** toda entrada de uma linha de um tipo que não `Text` escreve
+  `autocorrect="off"` ao lado de `spellcheck` e `autocapitalize`, então o Safari para de autocorrigir um valor e de
+  oferecer palavras sobre o teclado, como o Photon já fazia. (#2115)
+- **A carga pelo teclado de uma lista ordenável deixa o próximo Espaço para o seu botão:** depois de uma carga solta
+  com Enter ou devolvida, o próximo Espaço em qualquer ponto da página não apertava nada uma vez; agora aperta o seu
+  botão. Um item carregado, também o de uma lista ordenável, continua esmaecido enquanto a app reconstrói a cada lugar
+  que lhe é informado. (#2117)
+- **No Photon, uma caixa ancorada no início e no fim de um stack ocupa o espaço entre eles:** uma caixa sem largura
+  própria ocupa a largura entre as suas âncoras, onde mantinha a do seu conteúdo, o que não desenhava nada para uma
+  linha. Um botão ou um link dentro dela ainda mantém a própria largura, como na web. (#2125)
+
+## Para 0.2.0-preview.78
+
+**O que ficou mais simples.**
+- **Uma página desenhada para um cookie é testada como é desenhada:** `HydrationOptions.Cookies` nomeia os cookies que o navegador guarda, e `HydrationAssert` mantém os que cada redirecionamento define, então a página e as suas server actions os veem ([Testing](Testing-pt-BR)).
+- **Um valor abaixo de zero num celular:** um `NumberInput` ou um `MoneyInput` cujo `min` fica abaixo de zero abre um teclado com o sinal de menos em todo celular, e `TextEntryKind.SignedNumber` e `SignedDecimal` pedem esse teclado em qualquer entrada de texto.
+- **A recusa de um upload no idioma da página:** a linha de um arquivo recusado e a resposta do servidor dizem o porquê na cultura da página, com os formatos e o tamanho nomeados como a dica da área os nomeia ([Uploads](Uploads-pt-BR)).
+
+### `UploadPolicy.RefusalOf` responde a regra, não uma frase
+
+```csharp
+UploadRefusal? refusal = policy.RefusalOf(name, size);   // era um string?
+string? words = refusal is { } rule ? SdkStrings.UploadRefused(policy, rule) : null;
+```
+
+`RefusalOf` responde a regra que o arquivo quebra, `UploadRefusal.Format` ou `UploadRefusal.Size`, e
+`SdkStrings.UploadRefused(policy, refusal)` a diz na cultura atual. Um `Upload` que falhou nomeia a regra em
+`Refusal`, e o seu `Error` é nulo quando a política recusou o arquivo, então uma linha que mostrava `Error` mostra as
+palavras da recusa quando `Refusal` está definido ([Uploads](Uploads-pt-BR)). (#2026)
+
+### O que responde diferente
+
+- **Um upload recusado é lido na cultura da página,** na página e a partir do servidor: "Only STL, OBJ, 3MF files are
+  accepted here." e "The file is larger than the 250 MB accepted here." numa página em inglês, onde nomeava as
+  extensões com os seus pontos e o tamanho em bytes, em inglês em toda página. O protocolo não recusa mais um arquivo
+  maior que o tamanho da maior política antes de a política ser consultada. (#2026)
+- **Um campo de número ou de dinheiro cujo `min` fica abaixo de zero abre outro teclado:** `NumbersAndPunctuation`
+  no iOS, um teclado numérico com sinal no Android, e `inputmode="text"` na web, onde era `numeric` ou `decimal`. Um
+  que não aceita sinal mantém o seu teclado. (#2077)
+- **`HydrationAssert` segue os redirecionamentos de uma página por conta própria,** e a página, a sua janela e as suas
+  server actions levam os cookies que cada resposta definiu. (#2102)
+
+## Para 0.2.0-preview.77
+
+**O que ficou mais simples.**
+- **Diálogos, menus e avisos:** um diálogo, um toast ou um menu recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um menu desenha os seus itens como o app quiser, enquanto um leitor continua ouvindo os seus rótulos.
+- **Uma página que emoldura outra é testada:** `HydrationAssert` hidrata uma página que desenha um `WebFrame`, e o frame fica vazio: nada é buscado no seu endereço ([Testing](Testing-pt-BR)).
+
+### Diálogos, menus e avisos recebem um estilo próprio
+
+```csharp
+ContextMenu(child, items, onSelect, enabled: false)   // era ContextMenu(child, items, onSelect, false)
+```
+
+Treze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Avatar`, `Badge`, `EmptyState`, `Banner`, `Toast`, `CookieConsent`, `Dialog`, `BottomSheet`, `Drawer`, `Menu`,
+`ContextMenu`, `Popover` e `Tooltip`. Cada construtor o ganha como um parâmetro final opcional, e cada factory o
+recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
+final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
+`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
+e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
+
+### O que responde diferente
+
+- **Um `WebFrame` é servido no seu tamanho.** Um frame de largura ou altura fixa, ou tão alto ou tão largo quanto a
+  janela menos uma margem (`SizeValue.WindowMinus`), é escrito pelo servidor com esse tamanho, e um fixo com
+  `flex-shrink: 0`, como o navegador o escreve. Antes, o servidor os deixava de fora e o frame só tomava o seu
+  tamanho quando a página hidratava, então um teste da página apontava a `class` do frame como desenhada de outro
+  jeito. (#2097)
+
+## Para 0.2.0-preview.76
+
+**O que ficou mais simples.**
+- **O título, a ajuda e o erro de um campo são conteúdo:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem um `title:` que é um nó, então um `Row` com um `Icon` e um `Text` é o título, e o campo é nomeado pelas palavras que desenha. `helper:` e `error:` também recebem um nó, e uma string continua valendo nos três ([Components](Components-pt-BR#o-título-a-ajuda-e-o-erro-de-um-campo-são-conteúdo)).
+- **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
+- **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
+- **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
+- **As edições de um campo podem passar por uma regra:** `TextInput` e `FormInput` recebem um `formatter:`, um `ITextInputFormatter`, e o `MaskFormatter` é o do SDK, uma máscara na própria linguagem do `MaskedTextProvider` do .NET que responde o que o .NET responde. A web e o Photon passam a consultá-lo nos próximos pull requests da #1966.
+- **Um botão, um chip ou uma marcação:** o que mostra é um nó, uma linha com um ícone ou um componente do
+  próprio app, desenhado no visual do controle e nomeando-o nos dois alvos ([Components](Components-pt-BR)).
+- **Listas, cards e tabelas recebem um estilo próprio:** uma linha mais alta, um card com uma borda mais grossa,
+  uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
+  seus cabeçalhos e as suas células com builders seus
+  ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
+- **Uma linha, uma seção ou uma ação:** o título e o subtítulo de uma linha, o cabeçalho de uma seção de accordion e a
+  ação revelada de uma linha deslizável são nós, desenhados no visual do seu componente e nomeando-o nos dois alvos
+  ([Components](Components-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
+- **Uma página emoldurada conversa com a página à sua volta:** `WebFrame` recebe `onMessage:` e `post:`, a página
+  emoldurada recebe `IFrameHost`, e `AllowFrameHostOrigins` (ou `EQuantic:FrameHost:AllowedOrigins`) nomeia as páginas
+  que podem emoldurar as do app e ser ouvidas
+  ([Conversando com a página emoldurada](Components-pt-BR#conversando-com-a-página-emoldurada)).
+
+O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
+
+### O `label:` de um campo é `title:`
+
+```csharp
+TextInput(email, SetEmail, title: "Email")                         // was label: "Email"
+NumberInput(count, SetCount, title: "Seats", unit: "pcs")          // was label: "Seats"
+MoneyInput(amount, SetAmount, title: "Price", currency: usd)       // was label: "Price"
+DatePicker(day, ChooseDay, title: "Delivery day")                  // was label: "Delivery day"
+TextInput(email, SetEmail, title: Row(children: [Icon(Icons.Mail), Text("Email")]))
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker`. Uma chamada que nomeava `label:` encontra um erro
+de compilação que aponta para `title:`, e a palavra saiu desses campos de propósito: `Label` é o nome acessível neste
+vocabulário, e as palavras que o campo desenha são conteúdo. Uma chamada que passava o rótulo por posição compila sem
+mudança. O título é desenhado acima do campo no papel Label e na cor secundária, a menos que o nó diga o próprio visual.
+
+### `labelHidden:` é `titleHidden:`
+
+```csharp
+DatePicker(day, ChooseDay, semanticLabel: "Delivery day", titleHidden: true)   // was label: "Delivery day", labelHidden: true
+```
+
+No `TextInput`, no `DatePicker` e no `DateTimePicker`, e `LabelHidden` é `TitleHidden` no componente. Um título oculto
+não desenha nada, então o campo precisa de um `semanticLabel`: um título oculto sem ele é recusado no build com uma
+`InvalidOperationException` que cita `semanticLabel`. Um prefixo ou um sufixo segue o `semanticLabel` entre parênteses
+(`Price (€)`), e ao lado de um título é lido onde está.
+
+### O `label:` de um `TimePicker` é `semanticLabel:`
+
+```csharp
+TimePicker(at, ChooseTime, title: "Pickup time", semanticLabel: "Pickup time")   // was label: "Pickup time"
+```
+
+O `label:` de um `TimePicker` nunca foi desenhado, então agora é `semanticLabel:`, e o seletor ganha `title:`,
+desenhado acima dele como o título de um campo. O título desenhado de um seletor o nomeia, um componente seu inclusive,
+então o app não repete as palavras do título no `semanticLabel`. O `semanticLabel` nomeia o seletor no lugar do título,
+e um seletor sem nenhum dos dois é nomeado pelo "Choose a time" do SDK.
+
+### O `dateLabel:` de um `DateTimePicker` é `dateTitle:`, e o `timeLabel:` é `timeSemanticLabel:`
+
+```csharp
+DateTimePicker(when, ChooseMoment, dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+// was dateLabel: "Day", timeLabel: "Time"
+```
+
+O `dateLabel:` era desenhado e vira `dateTitle:`. O `timeLabel:` nunca foi desenhado e vira `timeSemanticLabel:`, e
+`timeTitle:` é novo e desenhado acima da hora. Vale o mesmo que para o `TimePicker`: os títulos nomeiam os dois
+seletores, e `dateSemanticLabel` e `timeSemanticLabel` os nomeiam no lugar dos títulos.
+
+### O `placeholder:` de um `Select` é `hint:`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, hint: Text("Pick a plan"))   // was placeholder: "Pick a plan"
+```
+
+`hint:` é um nó, o que o campo fechado mostra antes de uma escolha. O padrão é a palavra localizada do SDK.
+
+### O `label:` de um `Select` é `title:`, e `LabelHidden` é `TitleHidden`
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, title: Row(children: [Icon(Icons.Map), "City"]))   // was label: "City"
+Select(options: Names, selectedIndex: chosen, onChanged: Choose, semanticLabel: "City", titleHidden: true)   // was label: "City", LabelHidden = true
+```
+
+`title:` é um nó, desenhado acima do campo no papel Label e na cor secundária, e nomeia o combobox pelas palavras que
+desenha. `semanticLabel:` é uma string que nunca é desenhada, e nomeia o combobox no lugar do título. Uma chamada que
+nomeava `label:` encontra um erro de compilação que aponta para `title:`, e uma que passava o rótulo por posição
+compila sem mudança. `LabelHidden` é `TitleHidden` (`titleHidden:` na factory), e um título oculto sem `semanticLabel`
+é recusado no build. Um título ou um `semanticLabel` só de espaços é nenhum.
+
+### O `label:` de um `FileUpload` é `title:`
+
+```csharp
+FileUpload(policy, Save, title: "Drop the model here", hint: Text("STEP or STL, up to 50 MB"))   // was label: "Drop the model here"
+```
+
+`title:` e `hint:` são nós, e uma string continua valendo.
+
+### `TextEditingValue` está em `eQuantic.UI.Primitives`
+
+```csharp
+using eQuantic.UI.Primitives;                     // was using eQuantic.UI.Native.Components;
+host.UpdateEditingValue(TextEditingValue.Collapsed("hello", 5));
+```
+
+`eQuantic.UI.Native.Components.TextEditingValue` foi para `eQuantic.UI.Primitives` com os mesmos membros, já que o
+formatter de uma entrada de texto responde um em todos os alvos agora. Só um shell ou um teste o nomeia: nomeie-o a
+partir de `eQuantic.UI.Primitives`.
+
+### Botões, chips, caixas de seleção e grupos de rádio recebem o conteúdo do desenvolvedor
+
+```csharp
+Button(child: "Pay")                                  // era Button(label: "Pay")
+Chip(child: "Income")                                 // era Chip(label: "Income")
+Checkbox(on, onChanged, title: "Remember me")         // era Checkbox(on, onChanged, label: "Remember me")
+RadioGroup(plans, selected, onPicked, title: "Plan")  // era RadioGroup(plans, selected, onPicked, label: "Plan")
+```
+
+`Button`, `FormSubmit` e `Chip` recebem `child:` e `Checkbox` e `RadioGroup` recebem `title:`, cada um um nó, onde
+recebiam `label:`, e os membros são `Child` e `Title`. Uma chamada que passa as palavras por posição compila sem
+mudança, pois uma string se converte em nó. Uma que nomeia `label:` encontra o CS1739 e passa a nomear `child:` ou
+`title:`, e o código que lia `.Label` de um deles lê `.Child` ou `.Title`. Um grupo de rádio é nomeado pelo seu título
+através da parte ao seu lado, então o seu elemento traz `aria-labelledby` onde trazia `aria-label`, e assim também
+uma caixa de seleção com título, nomeada pelo seu título, que é a parte dentro dela.
+
+### Listas e tabelas recebem um estilo próprio
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new DataTable(columns, rows, headerBuilder: i => Text(columns[i].Header))
+```
+
+`Accordion`, `Divider`, `List`, `ListDetail`, `ListItem`, `SwipeableRow`, `Card`, `Table` e `DataTable` ganham
+`style:`, e as tabelas os seus builders, cada um um parâmetro opcional depois dos que já tinham, assim como as
+factories de `Card`, `Divider`, `ListItem` e `ListDetail`. Uma chamada compila sem mudança.
+
+### Uma linha, uma seção e uma ação recebem o conteúdo do desenvolvedor
+
+```csharp
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)   // era actionLabel: "Archive"
+```
+
+O `title` e o `subtitle` de `ListItem`, o `Title` de `AccordionItem` e o `actionTitle` de `SwipeableRow` são nós. Uma
+chamada que passa as palavras por posição compila sem mudança, pois uma string se converte em nó. Uma que nomeia
+`actionLabel:` passa a nomear `actionTitle:`, e o código que lia `ListItem.Title`, `ListItem.Subtitle` ou
+`AccordionItem.Title` como string, ou `SwipeableRow.ActionLabel`, lê um nó (`ActionTitle`). Uma linha que se toca é
+nomeada pelo seu título e pelo seu subtítulo juntos, então o seu nome acessível ganha as palavras do subtítulo.
+
+### A fábrica `WebFrame` recebe `onMessage:` e `post:`
+
+`UI.WebFrame` ganha `onMessage:` e `post:` depois de `cornerRadius:`, os dois opcionais. Uma chamada compila sem
+mudança, e só um assembly compilado contra a 0.2.0-preview.75 que chama a fábrica encontra a assinatura nova, o que
+uma recompilação resolve.
+
+### O que responde diferente
+
+- **Um controle com rótulo próprio é reivindicado só contra as partes de rótulo.** Uma `DescriptionPart` ainda o
+  descreve quando ele é o único controle do seu nó e nenhuma parte mais próxima o alcançou. Então a `DescriptionPart`
+  de um diálogo que está no mesmo nó de um `TextEntry` que se nomeia agora descreve o campo, e não mais o diálogo. Uma
+  descrição ao lado do nó do próprio campo continua sendo a do diálogo, e também a ao lado de dois campos que se nomeiam.
+- **O nome de um campo vem do `semanticLabel` quando ele tem um,** e senão das palavras que o título desenha.
+- **O título de um `Select` é lido onde está,** como o título de um campo. Antes, o rótulo desenhado ficava fora da
+  leitura e o combobox carregava as palavras sozinho. Agora um leitor de tela encontra as palavras do título, e depois o
+  combobox nomeado por elas.
+- **Um `WebFrame` é pressionado.** Um frame numa linha ou numa coluna que não pinta nada herdava o
+  `pointer-events: none` dela, e um toque dentro da página emoldurada ia para a página por trás. Agora ele recebe o
+  ponteiro, como uma scroll view, na marcação do servidor e no navegador.
+
+## Para 0.2.0-preview.75
+
+**O que ficou mais simples.**
+- **Botões, controles de seleção e progresso:** um botão, uma caixa de seleção ou uma barra recebe um estilo próprio, sobreposto ao do tema só para aquela instância, e um grupo de rádio desenha as suas opções como o app quiser, enquanto um leitor continua ouvindo os seus nomes.
+- **Esmaecer:** qualquer subárvore esmaece ao longo de um gradiente de opacidades, linear ou radial, com qualquer número de paradas resolvidas como o CSS as resolve, na web e no Photon igualmente: `OpacityMask(new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]), child)`, sem CSS ([Esmaecendo uma subárvore](Styling-pt-BR#esmaecendo-uma-subárvore)).
+- **Uma decoração além da sua superfície:** um `Positioned` com deslocamentos negativos, como primeiro filho de um `Stack`, pinta atrás do conteúdo e além das bordas da pilha, e `Clip` na superfície o corta nos cantos arredondados ([Uma decoração além da sua superfície](Styling-pt-BR#uma-decoração-além-da-sua-superfície)).
+
+- **Seletores num telefone:** um `DatePicker` abre o calendário numa sheet a partir da borda inferior numa janela compacta, e no painel ancorado de uma janela média para cima, sem nada a escrever ([Components](Components-pt-BR)).
+- **O primeiro dia da semana:** `Calendar`, `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek:`, então um app pt-PT pode começar as semanas na segunda-feira sem mudar a cultura.
+- **Validação de Server Action:** um Server Action confere as DataAnnotations dos seus argumentos antes de rodar e recusa uma chamada inválida com `400`, e um formulário mostra a recusa nos seus campos sem uma linha da página ([Validação antes de a action rodar](ServerIntegration-pt-BR)).
+
+### Botões, controles de seleção e progresso recebem um estilo próprio
+
+```csharp
+Switch(on, onChanged, label: "Dark mode")               // was Switch(on, onChanged, "Dark mode")
+Slider(value, onChanged, min: 0, max: 10)                // was Slider(value, onChanged, 0, 10)
+ProgressBar(value, Variant.Primary, label: "Uploading")  // was ProgressBar(value, Variant.Primary, "Uploading")
+Checkbox(on, onChanged, "Remember me", disabled: true)   // was Checkbox(on, onChanged, "Remember me", true)
+```
+
+Onze componentes recebem o registro do slot da sua família como `style:` ([O estilo próprio de um componente](DesignSystem-pt-BR#o-estilo-próprio-de-um-componente)):
+`Button`, `FormSubmit`, `IconButton`, `Chip`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ProgressBar`,
+`PullToRefresh` e `Skeleton`. Cada construtor o ganha como parâmetro opcional no fim, e cada factory o recebe
+no lugar do construtor, que fica antes da cauda que quatro factories tinham para o inicializador (o `label` do
+`Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
+esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
+no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
+([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+
+### `SemanticNode` carrega `Description`
+
+`SemanticNode` ganha um `Description` no fim, as palavras da parte que descreve um diálogo, um grupo ou um campo, que também carrega a descrição própria de uma entrada de texto (#1916). Uma chamada que passa os argumentos por posição não se move. Uma desconstrução de um `SemanticNode` em variáveis recebe mais uma, `description`, depois de `invalid`.
+
+### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de paradas e o quadro a reciclar
+
+`Realize` ganha um parâmetro `opacityStopCache`, depois de `patternCache`: o cache que um host mantém entre quadros para que as paradas de cada máscara sejam enviadas uma vez. Um host que o chama diretamente passa um `OpacityStopCache` pela vida da sua janela. Uma chamada que passava por posição os argumentos depois de `patternCache` passa a nomeá-los.
+
+Ele também ganha `discarded`, depois de `sizedLike`: o penúltimo quadro, que um host que recicla os seus quadros devolve para que o quadro seguinte preencha as listas de regiões daquele quadro em vez de alocar novas (#2008). Um host que guarda os seus quadros não passa nada. Uma chamada que passava por posição os argumentos depois de `sizedLike` passa a nomeá-los.
+
+Todo o resto que o esmaecer trouxe (#1938) só acrescenta: `OpacityMask`, os dois gradientes, `OpacityStop`, `RadialExtent`, e o tipo que cada máscara e cada padrão nomeia (`GradientKind`, `PatternKind`), que é como um deles guardado no estado de uma página volta como o tipo que era.
+
+### Para quem hospeda o compilador
+
+`HydrationSpec.Of` e `HydrationSpec.Members` recebem um callback `wrote` opcional no fim, avisado de cada tipo cujo gêmeo a spec nomeia (#830). O compilador é uma ferramenta, e a sua superfície nunca é prometida.
+
+### `Calendar`, `DatePicker`, `DateTimePicker` e `BottomSheet` recebem mais um parâmetro
+
+```csharp
+DatePicker(day, ChooseDay, calendarStyle: style, firstDayOfWeek: DayOfWeek.Monday, semanticLabel: "Day", titleHidden: true)
+```
+
+Cada construtor ganha o seu parâmetro no fim, `firstDayOfWeek` (`DayOfWeek?`) e, no `BottomSheet`, `label` (`string?`), então nenhuma chamada que passava argumentos por posição se move. As factories de `DatePicker` e `DateTimePicker` recebem `firstDayOfWeek` antes de `titleHidden`: uma chamada que passava `titleHidden` por posição passa a nomeá-lo.
+
+### Um Server Action recusa um argumento inválido antes de rodar
+
+Uma action cujos argumentos carregam DataAnnotations agora recusa uma chamada inválida com `400` antes de rodar, e o corpo dela nunca vê o valor. Apague a validação escrita à mão das mesmas regras. Onde uma action precisa aceitar um modelo inválido, um rascunho salvo pela metade, receba um tipo sem os atributos.
+
+### Uma validação que falha lança `ServerValidationException`
+
+Uma página que capturava o erro simples de uma chamada de action que falhou agora encontra `ServerValidationException` (`eQuantic.UI.Primitives`) quando é uma recusa de validação: `Message` é o título do problema e `Errors` as mensagens, cada uma com o caminho do seu campo. Qualquer outra falha lança como antes.
+
+```csharp
+try { await Save(patient); }
+catch (ServerValidationException refusal) { /* refusal.Errors */ }
+```
+
+### `ApplyServerErrors` guarda um erro que não nomeia campo
+
+Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `SubmitError`; ele era descartado, e o formulário recusava o envio sem dizer por quê. O `FormController.ApplyServerErrors` o põe ali, depois do `formError` quando um é passado, unidos por um espaço, e o `SubmitAsync` faz o mesmo com a recusa de uma Server Action. Uma página que chamava `ApplyServerErrors` com erros de campos que ela não desenha agora os mostra como o erro do formulário: tire esses erros, ou desenhe os campos.
+
+### O que responde diferente
+
+- **O cabeçalho de um calendário lê os nomes curtos de dia da cultura**, os `ShortestDayNames` do .NET, onde lia os abreviados: "Su Mo Tu" em en-US, "di lu ma" em fr-FR, "So. Mo. Di." em de-DE e "dom. seg. ter." em pt-PT, cujos nomes abreviados eram palavras inteiras cortadas em "domi…". Um teste que fixava os nomes de um cabeçalho passa a fixar os curtos.
+- **Uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados** encabeça um calendário com os nomes abreviados do `Intl` até a próxima requisição trazer os dados, já que o `Intl` não tem largura curta ([Localization](Localization-pt-BR)).
+- **Um `ColorToken` próprio do app com um par More sobe de nível na web** sob o contraste alto do sistema, como já subia no Photon, declare o tema uma paleta More própria ou não (#1951).
+- **Uma imagem numa janela escura do Photon desenha o seu `DarkSource`**, como a web a mostra, onde desenhava `Source` (#1945).
+
+## Para 0.2.0-preview.74
+
+**O que ficou mais simples.**
+- **Textura:** uma caixa pinta uma lista de padrões atrás do conteúdo, uma grade, um ladrilho vetorial ou um ladrilho raster, cada um repetido por eixo, posicionado e recortado como o design pede, e preso à caixa ou à janela. A mesa da marca é `Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }]`, sem CSS ([Arte em ladrilhos atrás de uma superfície](Styling-pt-BR#arte-em-ladrilhos-atrás-de-uma-superfície)).
+- **Navegação:** `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` e `PageIndicator` recebem um `style:` próprio, e a barra de abas, a barra inferior, o trilho e o breadcrumb recebem um builder para o que repetem ([Components](Components-pt-BR)).
+- **Direção do texto:** na web, um ícone, um arrasto e uma tecla seguem a direção em que a página lê, sem nada a escrever:
+  - `Icons.ChevronLeft` e `Icons.ChevronRight` se viram onde a página lê da direita para a esquerda;
+  - um arrasto horizontal (um `Switch`, um `SwipeableRow`, um `Slider`, a borda de redimensionar de uma coluna) e uma lista ordenável horizontal contam em direção ao fim;
+  - as setas Esquerda e Direita de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` e `TreeView` significam anterior e próximo na ordem de leitura.
+
+### `BoxStyle.Pattern` é `BoxStyle.Patterns`, uma lista
+
+```csharp
+new BoxStyle { Patterns = [new GridPattern(24, theme.Border)] }   // era Pattern = new GridPattern(24, theme.Border)
+```
+
+`BoxStyle.Pattern`, um único `GridPattern?`, saiu. `Patterns` é um `IReadOnlyList<Pattern>?` pintado em ordem, o
+último por cima, acima da cor de fundo e abaixo do brilho e do gradiente. Um `GridPattern` agora é um tipo de
+`Pattern` ao lado de `DrawingPattern` e `ImagePattern`, e carrega os membros que eles partilham (`Area`, `ClipTo`,
+`Attachment`). Quem lia `style.Pattern` passa a testar os itens da lista:
+
+```csharp
+if (style.Patterns?.OfType<GridPattern>().FirstOrDefault() is { } grid) { /* grid.Cell, grid.Color */ }
+// ou, para um item:  pattern is GridPattern grid
+```
+
+### `TokenCss.GridPattern` e `GridPatternSize` saíram
+
+A web escrevia uma grade por esses dois auxiliares. Agora todo tipo de padrão é escrito pela lista de camadas do próprio realizador, e nenhum dos dois tem mais quem o chame. Quem montava o CSS de uma grade com eles passa a usar `BoxStyle.Patterns`.
+
+### Na trilha nativa, experimental: `PhotonRealizer.Realize` recebe um cache de ladrilhos
+
+`Realize` ganha o parâmetro `patternCache`, o cache que um host mantém entre quadros para que cada ladrilho seja composto uma vez só. Um host que o chama diretamente passa um `PatternTileCache` por toda a vida da janela.
+
+### `IconGlyph` ganha `MatchTextDirection`
+
+O construtor posicional de `IconGlyph` e o seu `Deconstruct` ganham um `MatchTextDirection` no fim. Ele vem depois de `EvenOdd`, que a 0.2.0-preview.73 trouxe. Uma chamada com seis argumentos ainda compila. Uma desconstrução em seis variáveis não compila, e pede uma sétima:
+
+```csharp
+var (name, path, style, box, width, evenOdd, _) = glyph;
+```
+
+### `NavigableKeys.Move` recebe a direção
+
+`NavigableKeys.Move(key, shift)` saiu. Só um app que mapeia teclas por conta própria o chama. Passe a direção em que o elemento lê:
+
+```csharp
+var move = NavigableKeys.Move(key, shift, TextDirection.LeftToRight);
+```
+
+### `AdjustableKeys.Step` recebe a direção
+
+`AdjustableKeys.Step(key, role)`, que a 0.2.0-preview.73 trouxe, saiu. Só um app que mapeia teclas por conta própria o chama. Passe a direção em que o elemento lê:
+
+```csharp
+var step = AdjustableKeys.Step(key, role, TextDirection.LeftToRight);
+```
+
+### `Breadcrumb`, `Pagination` e `PageIndicator` têm factories
+
+```csharp
+var pages = eQuantic.UI.Components.Pagination.Pages(pageCount, current);   // era Pagination.Pages(pageCount, current)
+```
+
+Os três agora têm uma factory em `UI`, como todo outro componente, então onde a superfície declarativa é importada o nome da factory responde pelo do tipo. Um estático do tipo passa a ser alcançado pelo namespace: `Pagination.Pages`, `Pagination.Window`, `Pagination.AlwaysShow` e `PageIndicator.MaxDots`. O compilador avisa (CS0119) onde um deles é lido pelo nome simples. `new Pagination(…)` e a factory continuam compilando, e os construtores alargados só acrescentam os parâmetros novos no fim, então nenhuma chamada que passava argumentos por posição muda.
+
+### `Select` recebe seu `label`, e `SemanticNode` carrega `Invalid`
+
+O construtor do `Select` e a sua factory ganham um `label` no fim, o nome que o leitor de tela dá ao campo (#1936). O `SemanticNode` ganha um `Invalid` no fim, que um campo cujo valor falha a validação liga (#2004). Uma chamada que passa os argumentos por posição não muda. Uma desconstrução de um `SemanticNode` em variáveis recebe mais uma, `invalid`, depois de `treePlace`.
+
+### Na trilha nativa, experimental: uma entrada única da janela, e um gradiente diz como mistura
+
+- `RhiRenderer.Encode(displayList, commands)` saiu. Um backend próprio chama `RhiRenderer.Render(displayList, frame)` com um `IRhiFrameTarget`, pelo qual passam agora as duas janelas e o caminho offscreen, camadas incluídas (#1965). `RhiRenderer.Blur` deixou de ser público.
+- `Paint.Linear` e `Paint.Radial` recebem um `GradientInterpolation`: `Premultiplied`, como o navegador mistura as paradas de um gradiente, ou `Straight` (#1996).
+
+### O que responde diferente
+
+- **Uma grade no Photon é posicionada na área de padding e recortada nos cantos arredondados da caixa**, como a web
+  já fazia. Ela ignorava a borda e os cantos.
+- **Um link de voltar que escolhia `Icons.ChevronRight` a partir de `context.TextDirection` vira duas vezes.** A página Localization ensinava essa escolha. Desenhe `Icons.ChevronLeft` e deixe que ele se vire.
+- **`Offset`, `ScrollRequest` e `OnScrolled` de um `ScrollView` horizontal contam a partir do início** da direita para a esquerda na web, onde contavam a partir da esquerda. Nada muda da esquerda para a direita.
+
+## Para 0.2.0-preview.73
+
+**O que ficou mais simples.**
+- **Conteúdo e layout:** um texto e um ícone dentro de uma caixa tomam o visual que a caixa declara, então um componente pode receber o conteúdo como nó e uma `string` passada ainda se desenha como o texto dele se desenhava. Um `LayoutBuilder` monta o filho conforme o espaço que o pai lhe dá, e `ConstrainedBox` aplica restrições suas.
+- **Direção do texto:** uma app numa cultura da direita para a esquerda lê da direita para a esquerda na web, e a página escreve o seu `dir` ao lado do `lang`.
+- **Gestos:** um gesto seu é um `GestureRecognizer` hospedado por um `RawGestureDetector`, e disputa o ponteiro com os do SDK numa só arena.
+- **Inputs e pickers:** doze deles recebem um `style:` próprio, e `Select` e `SegmentedControl` recebem um builder para o que repetem.
+- **Uploads e Server Actions:** um `FileUpload` envia muitos arquivos de uma vez, e uma app em várias instâncias guarda os uploads onde `UseStorage<T>()` disser. Uma Server Action declara quanto tempo o navegador espera por ela (`[ServerAction(TimeoutSeconds = 120)]`).
+
+### `Text` e `Icon` nomeiam o visual de forma opcional, e uma `string` é um nó
+
+```csharp
+text.Under(content)        // o visual em vigor, um membro só do servidor; era text.Role / text.MaxLines / text.Align
+icon.SizeUnder(content)    // era icon.Size
+EffectiveTypeStyle.Resolve(...)   // recebe o visual em vigor
+```
+
+`Text.Role` agora é `TypeRole?`, `Text.MaxLines` é `int?`, `Text.Align` é `TextAlignment?` e `Icon.Size` é `float?`:
+nulo significa que o nó não nomeia nada e toma o `BoxStyle.Content` da caixa mais próxima, senão `BodyL`, sem
+limite, início e 24. A assinatura antiga do construtor de `Text` foi substituída. Quem lê a árvore (um realizer, um
+teste) e lia a propriedade agora lê `text.Under(content)` ou `icon.SizeUnder(content)`, e `EffectiveTypeStyle.Resolve`
+recebe o visual em vigor. O alvo Email recusa um limite de linhas que uma caixa declara, como recusa o que um texto
+declara. Nada a mudar no código-fonte de uma árvore que só monta nós: ela se desenha como antes
+([O visual que o conteúdo herda](Styling-pt-BR#o-visual-que-o-conteúdo-herda)).
+
+### As factories dos inputs e pickers recebem `style` antes de `labelHidden`
+
+```csharp
+UI.TextInput(value, onChanged, "Nome", labelHidden: true)   // um labelHidden posicional agora é nomeado
+UI.SegmentedControl(segments, index, onChanged, stretch: false)
+```
+
+Todo input e picker ganhou `style:` (um `InputTheme`, um `SegmentedTheme` ou um `CalendarTheme`), e `DatePicker` e
+`DateTimePicker` ganharam `calendarStyle:`. Nas factories de `TextInput`, `DatePicker` e `DateTimePicker` os
+parâmetros novos ficam antes de `labelHidden`, e na de `SegmentedControl` `style` e `segmentBuilder` ficam antes de
+`stretch`, então uma chamada que passava um desses por posição não compila mais (CS1503): nomeie-o. Uma chamada que
+nomeia os argumentos, ou para antes deles, não muda nada.
+
+### `IconGlyph` carrega a regra de preenchimento
+
+```csharp
+var (name, path, style, viewBox, strokeWidth, _) = glyph;   // eram cinco saídas
+```
+
+`IconGlyph` ganha um sexto membro, `EvenOdd`, pelo qual o Photon agora preenche como a web. O construtor o recebe
+como último argumento opcional, então um glifo que você monta não muda nada. Uma desconstrução em cinco variáveis
+ganha uma sexta.
+
+### `PointerEvent` carrega o seu tempo
+
+```csharp
+new PointerEvent(phase, position, kind, buttons, modifiers, pointer, scrollDelta, timeMs)
+```
+
+Cada evento de ponteiro agora diz quando aconteceu, `TimeMs`, de onde um reconhecedor de gestos conta os seus
+prazos. Só o código que monta um `PointerEvent` ele mesmo, em geral um teste, passa o tempo.
+
+### Um teste de tipo contra um parâmetro de tipo é um erro de build (EQ2016)
+
+`x is T`, `x as T`, um padrão de tipo `T t` e um `catch (T e)` eram respondidos como `x != null` no navegador,
+verdadeiro para qualquer valor. O build agora os recusa, como recusa uma classe genérica estática alcançada por um
+argumento de tipo conhecido só em tempo de execução (EQ2018). Passe o teste para dentro (um `Func<object, bool>`, ou
+o `Type` a comparar), ou teste uma classe que o valor é ([Diagnósticos](Diagnostics-pt-BR)).
+
+### O que responde diferente
+
+- **Uma cultura da direita para a esquerda espelha na web.** Em árabe, hebraico ou persa a página é `dir="rtl"`, e
+  padding, posições, alinhamento e um deslocamento para o fim espelham. Uma tela que definia uma cultura dessas e era
+  disposta da esquerda para a direita agora lê da direita para a esquerda. O Photon lê a direção e ainda dispõe da
+  esquerda para a direita.
+- **`Math.Clamp` recusa um mínimo acima do máximo** para todo número, com a `ArgumentException` do .NET, onde o
+  navegador respondia o máximo.
+- **Um decimal convertido para inteiro mantém os seus dígitos**, e é conferido contra o intervalo do tipo nas
+  palavras do .NET. `Math.Abs`, `Max`, `Min`, `Sign` e `Clamp` sobre um decimal respondem, onde davam NaN.
+- **Uma data é lida como o .NET a lê.** Uma data ISO que não existe, como `2024-02-30T10:00`, é recusada com uma
+  `FormatException`, e uma forma ISO depois de um designador, de um relógio ou de um fuso é lida.
+- **Uma classe genérica estática mantém os seus estáticos por tipo fechado**, como no C#, onde todos os tipos
+  fechados partilhavam um só conjunto.
+- **Um `FileUpload` envia três arquivos de cada vez** e espera o `429` do servidor com `Retry-After`, onde começava
+  todos os arquivos de uma vez e perdia os que passavam do limite do servidor.
+- **`TokenCss.Padding` responde `string?`.** É nulo sem padding, e para um padding cujo início e fim diferem, que
+  `PaddingInline` e `PaddingBlock` escrevem no lugar, para que espelhe sob `rtl`.
+
+## Para 0.2.0-preview.72
+
+**O que ficou mais simples.** A aritmética no navegador responde o que responde no servidor:
+- um `int` e um `long` dão a volta onde o .NET dá, sem `unchecked` escrito;
+- `Enumerable.Sum`, `Abs` e `CopySign` lançam exceção onde o .NET lança.
+
+Assim, uma regra trazida do servidor, como um hash, um total ou um checksum, dá o mesmo número dos dois lados.
+
+Um diálogo devolve o foco ao controle que o abriu, na web e no Photon. Quando esse controle já não existe, o foco vai para o controle no lugar dele, e quem apagou uma linha pelo teclado cai na seguinte. Os diálogos do Photon tomam o foco ao abrir e mantêm o Tab dentro deles.
+
+Todo projeto que um app referencia agora recebe as factories dos seus componentes, e o escape de `Uri` é o do .NET.
+
+### `ICodeSurfaceModel` e `ISheetSurfaceModel` ganham `ClaimsEscape`
+
+Só um app que escreve um motor de código ou de planilha próprio implementa essas interfaces. Ele ganha um membro, que responde se o Escape é da superfície neste momento: alguma coisa dela está aberta, como uma lista de completação ou uma célula em edição. Um diálogo em volta da superfície então deixa o Escape para ela.
+
+```csharp
+public bool ClaimsEscape(KeyboardConvention convention) => _completionOpen;
+```
+
+Ele responde sem fazer nada. O próprio mapa de teclas da superfície trata o Escape.
+
+### O que responde diferente
+
+- **Um `int` ou um `long` que estoura dá a volta** no navegador como no .NET, com `unchecked` escrito ou não. Um código que contava com o comportamento antigo, que só existia no navegador, em que `int.MaxValue + 1` continuava contando até 2147483648, agora encontra o `int.MinValue` do .NET. Use `long`, ou `checked` para o estouro lançar exceção.
+- **`Enumerable.Sum` sobre `int` ou `long` lança `OverflowException`** além do limite do tipo, como no .NET, mesmo dentro de `unchecked`. Some como `long` (`xs.Sum(x => (long)x)`) onde os totais podem ser grandes.
+- **`Math.Abs` e `CopySign` do `MinValue` de um inteiro com sinal lançam exceção**, como no .NET.
+- **`Uri.EscapeDataString`, `EscapeUriString` e `UnescapeDataString` são os do .NET.** Um link montado com eles fica igual depois que a página hidrata, e um escape malformado não lança mais exceção no navegador.
+
+## Para 0.2.0-preview.71
+
+**O que ficou mais simples.** O SDK escreve o que uma app mantinha à mão. Um `.resx` neutro sem `Designer.cs` ao
+lado recebe a sua classe de acesso do build, então um catálogo é só o `.resx`; a versão do SDK é escrita uma vez,
+no `global.json`; e os componentes de um projeto que a app referencia ganham factories como os da própria app,
+então `Wordmark()` compõe o componente de uma biblioteca como compõe o de uma página. Uma página carrega só as
+strings que lê e, depois de hidratada, só o braço de um nó adaptativo que a janela resolve, e uma `GlobalKey`
+guarda o estado de um componente com estado quando um redimensionamento o move para outro pai.
+`HydrationAssert.PageAsync(factory, "/catalogo")` reprova um teste onde uma página só quebraria ao hidratar. Um
+middleware ou um leitor de configuração que nenhum componente nomeia não precisa mais de `[ServerOnly]`. Um campo
+pode deixar o rótulo fora do desenho (`labelHidden`), uma `Image` enquadra uma fotografia (`FocalPoint`, `Zoom`),
+um `Link` abre ao lado da página (`opensBeside`), `Navigator.OpenAsync` e `DownloadAsync` abrem o que uma ação
+respondeu, e uma data é escrita e lida no calendário da sua cultura.
+
+### `EQuanticUIVersion` é do próprio SDK (EQ4010)
+
+```xml
+<!-- Directory.Build.props: apague a linha -->
+<EQuanticUIVersion>0.2.0-preview.70</EQuanticUIVersion>
+```
+
+```json
+// global.json: o único lugar onde a versão é escrita
+{ "msbuild-sdks": { "eQuantic.UI.Sdk": "0.2.0-preview.71" } }
+```
+
+O SDK fixa os seus pacotes na própria versão, a que o `global.json` nomeia. Um projeto que define
+`EQuanticUIVersion` com outra versão agora falha com EQ4010 antes do restore, nomeando as duas, onde antes
+restaurava pacotes de uma versão sob um SDK da outra e falhava depois de formas que não nomeavam nenhuma. Remova a
+propriedade e mude a versão só no `global.json`. Um projeto que a define com a versão do próprio SDK continua a
+compilar.
+
+### O build recusa três coisas que só quebravam no navegador
+
+- **EQ3106**, um erro: uma constante fora dos valores que o seu parâmetro aceita. `Icon(Icons.Star, 22)` é uma:
+  um ícone aceita `IconSize.Sm` (16), `Dense` (20), `Md` (24) ou `Lg` (32), e lançava uma exceção ao rodar com
+  qualquer outro.
+- **EQ1005**, um erro: um tipo da app com o nome de um do SDK, num módulo que usa os dois. Um módulo importa um
+  nome uma vez, então o código que usava um deles recebia o outro no navegador. Renomeie o tipo da app.
+- **EQ2011**, um erro: um membro de componente chamado `GlobalKey`, recusado como `Key` já era, porque esconderia
+  o campo do runtime. Renomeie o membro.
+
+E um aviso, **EQ3107**: uma string localizada lida uma vez para um `static`, que guarda a cultura da primeira
+leitura. Leia-a onde o componente a desenha.
+
+### Um componente de projeto referenciado com o nome de um da app (EQ3102)
+
+Os componentes de um projeto referenciado agora ganham factories. Quando um deles tem o nome de um componente da
+própria app, o da app fica com o nome e a factory, e o referenciado é reportado com um aviso (EQ3102) e não ganha
+nenhuma: componha-o com `new`, ou renomeie um dos dois.
+
+### Quatro factories se alargam
+
+`UI.TextInput`, `UI.DatePicker` e `UI.DateTimePicker` ganham `labelHidden`, e `UI.Link` ganha `opensBeside`,
+cada um no fim e opcional. Nada a mudar no código: uma chamada compila como antes, e uma app recompila contra os
+pacotes novos.
+
+### O `LinkRegion` do Photon carrega `OpensBeside`
+
+O record `LinkRegion` da trilha nativa ganha um quarto membro, então uma desconstrução posicional de três nomes
+passa a levar um quarto: `var (bounds, destination, id, opensBeside) = region;`. Só o código que lê as regiões de
+link por conta própria o encontra, e a trilha nativa é experimental (EQX0001).
+
+---
+
+## Para 0.2.0-preview.70
+
+**O que ficou mais simples.** Um campo diz o que recebe, e todo alvo abre o teclado e o preenchimento
+automático feitos para isso: `TextInput(email, setEmail, "E-mail", kind: TextEntryKind.Email)` é tudo, na
+web, no iOS e no Android. `MoneyInput(centavos, setCentavos, "Preço", Currency.BrazilianReal)` recebe um
+valor nas unidades menores da moeda e o escreve e lê na cultura, e `NumberInput(quantos, setQuantos,
+"Convidados", unit: "pessoas")` recebe um número inteiro com a sua unidade. Um item carregado tem a aparência
+que o tema diz (`SortableTheme`, ou o `style` da própria lista), um `TreeView` solta um nó na profundidade
+que o ponteiro escolhe, e uma caixa dentro de um cabeçalho `Pinned` diz como fica enquanto o cabeçalho está
+rolado (`BoxStyle.Scrolled`).
+
+### `UI.Sortable` recebe `style` antes de `group`
+
+```csharp
+Sortable(child, "todo", onDropped, announcements, group: "board")   // por nome: compila como antes
+Sortable(child, "todo", onDropped, announcements, "board")           // por posição: "board" agora é o style
+```
+
+A factory ganha `style`, a aparência da própria lista posta sobre o `SortableTheme` do tema, logo depois de
+`announcements`, e `indent` no fim. Uma chamada que nomeia `group` e o que vem depois compila como antes.
+Uma que passa `group` por posição encontra um erro de conversão (CS1503) na string: nomeie-o.
+
+### A sombra da cópia é a do tema
+
+`SortPlacement.CopyShadowAlpha`, `CopyShadowBlur` e `CopyShadowOffsetY` saíram, e
+`SortPlacement.Tilt(across, milliseconds)` recebe como terceiro argumento o máximo que a cópia inclina. A
+cópia que uma lista ordenável levanta projeta o nível de elevação do tema `SortPlacement.CopyElevation` (4),
+na cor do próprio tema, onde projetava uma sombra fixa, e inclina no máximo `SortableTheme.MaxLean`. Só o
+código que desenhava a sua própria cópia lia esses valores: leia a aparência com
+`SortPlacement.Look(theme.Sortable, own)`.
+
+### `MoneyInput` e `NumberInput` estão no escopo de todo arquivo
+
+`UI.MoneyInput(amount, onChanged, label, currency)` e `UI.NumberInput(value, onChanged, label)` entram nas
+factories que todo arquivo tem no escopo, então um app que declara o seu próprio componente `MoneyInput` ou
+`NumberInput` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie o componente do
+app, ou chame-o como `MyApp.MoneyInput(...)`.
+
+### Seis assinaturas se alargam
+
+`TextInput`, `FormInput` e `UI.TextInput` ganham `kind`, `prefix` e `suffix`, o construtor de `Sortable`
+ganha `style`, `UI.SortableItem` ganha `depth`, e o `With` de um tema ganha `sortable`, cada um no fim e
+opcional. Nada a mudar no código: uma chamada compila como compilava, e o app recompila contra os pacotes
+novos. Uma chamada por um method group ou uma busca por reflexão da assinatura antiga é a que percebe.
 
 ---
 
@@ -1976,7 +2683,7 @@ O que foi removido, tudo do `eQuantic.UI.Core`:
 
 | Desapareceu | Se você usava |
 |---|---|
-| `StatelessComponent` / `StatefulComponent` sobre `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Passe ao modelo write-once: o estado e o ciclo de vida vivem no COMPONENTE, portanto uma classe de estado separada vira campos mais `OnMount` — veja a forma em [Architecture](Architecture-pt-BR#server-actions) |
+| `StatelessComponent` / `StatefulComponent` sobre `HtmlElement`, `ComponentState`, `ComponentState<T>`, `InputComponent<T>` | Passe ao modelo write-once: o estado e o ciclo de vida vivem no COMPONENTE, portanto uma classe de estado separada vira campos mais `OnMount` — veja a forma em [Architecture](Architecture-pt-BR#4-server-actions) |
 | `IIconProvider` | Já não há provedor. Um `.svg` em `Assets/` vira um `Vectors.Mark`, e um glifo escrito à mão é uma propriedade `IconGlyph` — veja [Ícones](Icons-pt-BR#os-seus-próprios-ícones) |
 | `SvgElement` | `HtmlElement("svg", …)` na web, ou um `Vectors.Mark` para algo que tenha de funcionar nos três alvos |
 | `ComponentAttribute` | Não marcava nada que o compilador lesse. Apague |

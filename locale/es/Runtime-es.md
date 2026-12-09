@@ -89,13 +89,17 @@ navegador que siempre tuvo: un clic en una etiqueta debe seguir alternando su ca
 
 Las capas de overlay modales llegan de los dos productores llevando `role="dialog"`, `aria-modal`,
 `tabindex="-1"` y un marcador `data-eq-trap`. El controlador del cliente reconcilia las trampas
-contra el DOM en el mismo momento en que el conjunto de Shortcuts se confirma después de cada pasada
-del reconciliador: una capa que apareció registra a quien la invocó y toma el foco después del
+contra el DOM una vez que el render manager escribió lo que produjo una pasada del reconciliador, en la microtarea siguiente a la escritura: una capa que apareció registra a quien la invocó y toma el foco después del
 siguiente frame (una capa que se desvanece desde `visibility:hidden` no es enfocable hasta que el
 estilo aterriza); Tab y Shift+Tab circulan dentro, y una guarda de `focusin` recupera lo que se
 escapa; una capa que dejó de estar marcada (retirada, cerrada manteniéndose montada, o reparentada
-para su animación de salida) devuelve el foco a quien la invocó. Descubrir por marcador en lugar de
+para su animación de salida) devuelve el foco a quien la invocó, o, cuando ese elemento ya no existe, al control que ahora ocupa su lugar entre los que Tab alcanza debajo de la capa (*Desde 0.2.0-preview.72*). Descubrir por marcador en lugar de
 por ruta es lo que mantiene a los dos productores idénticos byte a byte.
+
+Una capa dentro de un brazo adaptativo que la ventana oculta no retiene nada: el controlador pregunta a los gates
+alrededor de una capa cuando llega el Tab o el foco, con las mismas condiciones de media que aplica el CSS de los
+gates, y la capa más alta cuyos brazos están todos en pantalla se queda con el teclado. Un cajón dejado abierto en el
+brazo compacto deja el teclado a la página cuando la ventana se ensancha, y lo recupera cuando su brazo vuelve a verse.
 
 ## 💧 Hidratación (SSR)
 

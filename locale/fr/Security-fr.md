@@ -15,8 +15,30 @@ Une Server Action est une méthode C# définie dans un composant, qui peut être
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Logique exécutée seulement sur le serveur
+    return await _users.Delete(userId);
 }
 ```
+
+### Combien de temps le navigateur attend
+
+Le navigateur attend une action 30 secondes, puis abandonne l'appel : l'`await` de la page lève
+« Server action timed out », alors que le serveur continue et termine le travail. Une action lente mais
+bornée indique sa propre attente, en secondes (*depuis 0.2.0-preview.73*) :
+
+```csharp
+[ServerAction(TimeoutSeconds = 120)]
+public async Task<Report> BuildReport(int year) {
+    // Un rapport qui prend une ou deux minutes
+    return await _reports.Build(year);
+}
+```
+
+Le build lit la valeur comme une constante (`2 * 60` et une `const` comprises) et l'appel la transmet au
+navigateur. 0, ou aucune valeur, garde les 30 secondes, et une valeur inférieure à 0 ou supérieure à 600
+fait échouer le build avec [`EQ2017`](Diagnostics-fr). Rien sur le serveur ne limite une action, mais un
+proxy inverse devant l'application peut couper la requête plus tôt (beaucoup la coupent à 60 ou
+100 secondes). Un travail sans borne doit répondre tout de suite et envoyer son résultat plus tard, par un
+[`ServerTopic<T>`](ServerEvents-fr).
 
 ## 🔒 Une page qui exige une autorisation
 
@@ -86,6 +108,7 @@ Pour prévenir les attaques par injection et la consommation excessive de ressou
 ```
 
 - **Liste blanche de types** : la désérialisation des arguments est restreinte à des types connus et sûrs, ce qui prévient les attaques par désérialisation non sûre. Des arguments mal formés sont la faute de l'appelant : ils répondent `400` et laissent un avertissement dans le journal, pas une erreur.
+- **DataAnnotations** : les attributs des arguments sont validés avant l'exécution de l'action, et une violation répond `400` avec les chemins et les messages des champs, sans exécuter. La forme est dans [Server Integration](ServerIntegration-fr). Il n'y a pas moyen de le désactiver : une action qui doit accepter un modèle invalide prend un type sans les attributs.
 - **Fichiers** : un `UploadedFile` est lié à l'enregistrement du téléversement sur le serveur seulement lorsqu'il est un paramètre propre de l'action. Un fichier dans une autre valeur (un DTO, une liste) est refusé, car il serait ce que l'appelant a écrit : recevez le fichier comme un paramètre à part.
 - **Le résultat** est écrit comme le type que l'action déclare : une entité renvoyée là où un résumé est déclaré envoie les champs du résumé.
 

@@ -59,7 +59,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // a janela/host d
 ## O núcleo normativo
 
 - **`Sdf.cs` é uma especificação, não uma biblioteca**: distância com sinal de retângulo arredondado por canto, traço centrado (`|d| − w/2`), rampa de cobertura de antialiasing de 1 pixel. Todo rasterizador, tanto a referência em CPU quanto os fragment shaders da GPU, implementa exatamente essas fórmulas.
-- **Modelo de cor**: autoria em sRGB → **mistura linear pré-multiplicada** → armazenamento em sRGB, espelhando o comportamento do hardware GPU com render targets sRGB.
+- **Modelo de cor**: autoria em sRGB → **mistura pré-multiplicada dos valores codificados em sRGB** → armazenamento em sRGB, como misturam os navegadores, o Flutter e o Skia, então uma pintura translúcida lê no Photon o que lê na web: branco a meio alfa sobre preto dá 128. Uma imagem continua filtrada em luz linear, e a borda de um glifo recebe uma correção de cobertura (o mask gamma do Skia) para o texto manter o peso (*Desde 0.2.0-preview.80*).
 - **Display lists**: registros `DrawCommand` planos e sem heap — nove tipos: Clear, FillRRect, StrokeRRect, ShadowRRect (a sombra analítica do §05), BeginLayer/EndLayer (opacidade de grupo), Texture (cobertura A8 ou imagens RGBA8), BackdropBlur (vidro fosco) e FillAnnularSector (a fatia de anel, desde a 0.2.0-preview.45); tintas sólidas, gradiente linear de duas paradas e radial elíptico; transforms 2D já assadas e clips em espaço de dispositivo.
 
 ## Arnês de imagens golden
@@ -85,7 +85,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 | Desenho próprio | ✅ `Canvas`: a app pinta as formas do próprio engine na sua caixa, e o ponteiro chega nas coordenadas dela |
 | Gestos | ✅ Pipeline de hover, toque com cancelamento por folga, arrastar-para-dispensar (seguir + deslizar) |
 | Overlays ancorados | ✅ Camadas de overlay sintéticas posicionadas a partir dos limites absolutos da âncora |
-| Imagens | ✅ REAL. Decodificadas pela plataforma (`CoreGraphicsImageLoader` nos shells Apple) em texturas RGBA8 sRGB straight-alpha, desenhadas pela mesma primitiva Texture de texto e ícones |
+| Imagens | ✅ REAL na Apple e no Windows. Decodificadas pela plataforma (`CoreGraphicsImageLoader` nos shells Apple, `WicImageLoader` no Windows) em texturas RGBA8 sRGB straight-alpha, desenhadas pela mesma primitiva Texture de texto e ícones. O shell Android ainda não tem decodificador, então lá um `Image` desenha o placeholder `SurfaceSubtle` dele |
 
 ### Uma frase desenha run a run
 
@@ -180,7 +180,7 @@ para alcançar o fundo da própria barra.
 
 ## Os shells: o Photon numa janela de verdade
 
-**macOS** (`eQuantic.UI.Native.Shell.MacOS`): uma NSWindow hospedando uma CAMetalLayer, **zero pacotes de terceiros**, apenas bindings finos e tipados de `objc_msgSend` para o AppKit. O backend Metal codifica cada frame direto no drawable da camada (cache de pipeline por formato de pixel, BGRA8_sRGB para janelas); o `PhotonHost.RenderScale` rasteriza em `backingScaleFactor` enquanto layout/entrada ficam em dp (retina). Eventos de mouse/rolagem/teclado do SO entram no pipeline de entrada comum, então os visuais de toque, os diffs de hover e os menus ancorados se comportam exatamente como nos testes. Texto San Francisco de verdade e ícones de pacote de verdade renderizam na tela. Experimente: `dotnet run --project samples/PhotonDesktop`. Dois modos sem tela não precisam de janela nenhuma: `--Photon:MaxFrames 120` apresenta essa quantidade de frames e sai, e **`--Photon:ScreenshotPath out.png`** (com `--Photon:Mode Dark` para a outra paleta) renderiza UM frame assentado pelo backend de referência com as mesmas métricas do CoreText. Esse é o passo de screenshot do CI, e o jeito de conferir uma passada de fidelidade contra um handoff de design. Chamar `Run()` fora da thread principal diz isso em termos de .NET, em vez de morrer dentro do AppKit. Redimensione a janela à vontade: o host adota o viewport com todo o estado intacto.
+**macOS** (`eQuantic.UI.Native.Shell.MacOS`): uma NSWindow hospedando uma CAMetalLayer, **zero pacotes de terceiros**, apenas bindings finos e tipados de `objc_msgSend` para o AppKit. O backend Metal codifica cada frame direto no drawable da camada (cache de pipeline por formato de pixel, BGRA8Unorm para janelas); o `PhotonHost.RenderScale` rasteriza em `backingScaleFactor` enquanto layout/entrada ficam em dp (retina). Eventos de mouse/rolagem/teclado do SO entram no pipeline de entrada comum, então os visuais de toque, os diffs de hover e os menus ancorados se comportam exatamente como nos testes. Texto San Francisco de verdade e ícones de pacote de verdade renderizam na tela. Experimente: `dotnet run --project samples/PhotonDesktop`. Dois modos sem tela não precisam de janela nenhuma: `--Photon:MaxFrames 120` apresenta essa quantidade de frames e sai, e **`--Photon:ScreenshotPath out.png`** (com `--Photon:Mode Dark` para a outra paleta) renderiza UM frame assentado pelo backend de referência com as mesmas métricas do CoreText. Esse é o passo de screenshot do CI, e o jeito de conferir uma passada de fidelidade contra um handoff de design. Chamar `Run()` fora da thread principal diz isso em termos de .NET, em vez de morrer dentro do AppKit. Redimensione a janela à vontade: o host adota o viewport com todo o estado intacto.
 
 **Nenhum dos dois modos sem tela diz que a app funcionou, e vale entender isso antes de montar uma
 verificação em cima de um deles.** Um componente que rebenta é CONTIDO — a subárvore dele é
@@ -296,7 +296,7 @@ e um canal que o autor deixou de fora de `Channels` salta, pela mesma chamada.
 ```csharp
 new Box(new BoxStyle
 {
-    Background = hovered ? theme.SurfaceHover : theme.Surface,
+    Background = hovered ? theme.SurfaceSubtle : theme.Surface,
     Elevation = hovered ? 3 : 1,
     Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
 })
@@ -344,6 +344,15 @@ sunburst, por partícula para uma simulação. O engine entrega o ponto e não f
 desenhado ali. Uma pressão captura, então um arrasto que sai da caixa continua a pertencer à tela; e
 uma tela sem handlers não regista região nenhuma, então ornamento puro nunca engole a pressão do que
 está por baixo.
+
+**Um arrasto numa tela de toque é do canvas.** Um canvas cujos handlers acompanham um arrasto, um
+`onPointerDown` e um `onPointerMove`, reivindica o dedo na web (`touch-action: none`), então um
+telefone não rola a página sob o arrasto e cancela o fluxo de ponteiro que os handlers acompanham.
+Um que só passa o ponteiro por cima (o tooltip de um gráfico) ou só recebe uma pressão deixa o dedo
+para a página, então um gráfico tão largo quanto a tela nunca prende a rolagem dela. O Photon já
+roteia o toque para a região do canvas.
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
 **O vocabulário do painter é o do ENGINE** — retângulos arredondados, círculos, setores anulares,
 traços — e não há caminhos arbitrários, porque o Photon é um rasterizador SDF e um motor de caminhos
@@ -761,8 +770,13 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
 - **Ponte do macOS** (`PhotonAccessibility`): a view de conteúdo responde `accessibilityChildren` com
   `EQAXElement`s (um `NSAccessibilityElement` que pode ser pressionado): papel e subrole, rótulo, valor,
   habilitação, `accessibilityFrameInParentSpace` com y invertido, o id do nó como
-  `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `Activate`. Os elementos são
-  reconstruídos a cada consulta; o lote anterior é liberado.
+  `accessibilityIdentifier`, e o `accessibilityPerformPress` roteado por `Activate`. Cada nó tem UM
+  elemento enquanto vive, informado do que o nó diz agora a cada consulta, e liberado só quando o nó sai
+  da árvore: quando cada consulta construía elementos novos, o elemento em que o VoiceOver estava morria,
+  e a navegação dele parava na barra de título ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)).
+  A view de conteúdo é ela mesma o `AXGroup` que a janela lista, o pai dos elementos. O elemento focado
+  dela é o do nó que tem o teclado, e o VoiceOver é avisado quando o teclado muda
+  (`NSAccessibilityFocusedUIElementChangedNotification`), depois que um app assistivo leu a árvore.
 - **Ponte do iOS** (`PhotonAccessibility`): a `PhotonView` é um CONTÊINER de acessibilidade cujos
   elementos são construídos da árvore em ordem de leitura: papel mapeado em `UIAccessibilityTrait`s,
   frames convertidos para o espaço da tela, o id do nó como `accessibilityIdentifier`, e o toque duplo
@@ -781,6 +795,9 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   AÇÃO em vez de um sinalizador: oferecer expandir é como um nó diz que está fechado. A view precisa se
   declarar `IMPORTANT_FOR_ACCESSIBILITY_YES`, já que ela é a única view da janela, e sem isso a janela
   fica sem raiz acessível nenhuma.
+- **Ponte do Windows** (`UiaBridge`, UI Automation): a janela responde ao `WM_GETOBJECT` com uma raiz
+  de fragmentos, e cada nó é um elemento próprio abaixo dela, que o Narrator, o NVDA e o Inspect leem
+  (abaixo).
 - **Duas cercas, uma em cada telefone**: nenhuma das plataformas tem um terceiro estado de marcação,
   então um checkbox `mixed` é anunciado sem estado em vez de alegar que está desmarcado; e o Android não
   tem classe de link, então um link é anunciado como aquilo que ele faz.
@@ -791,8 +808,48 @@ O Photon desenha os próprios pixels, então o SO vê uma view opaca, e sem uma 
   vivos, o controlador do iOS envia os seletores Objective-C de verdade, e no Android o
   `uiautomator dump` lê o app de fora pelo mesmo caminho de serviço que o TalkBack usa. A mesma tela
   responde com os mesmos 26 elementos nos três.
+  No Windows, o `UiaClientTests` pergunta ao próprio UI Automation, de outro apartment, o que ele lê
+  numa janela de verdade.
 - A paridade no web é nativa do realizador web (`<button>`/`aria-label`/placeholder de verdade), então
   nada é devido lá. A árvore é neutra em relação ao alvo e agora todo shell tem a sua ponte.
+
+### Windows: UI Automation
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class UiaBridge" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Uma janela Photon no Windows é lida pelo UI Automation, a partir da mesma árvore de semântica que o
+VoiceOver e o TalkBack leem, e o app não escreve nada para isso
+([#310](https://github.com/eQuantic/equantic-ui/issues/310)).
+
+- **Um elemento por nó**, filho direto da raiz da janela em ordem de leitura, achado pelo id do nó (o
+  seu `AutomationId`) enquanto o nó viver. Uma posição que passa a guardar outro TIPO de nó, outro papel
+  ou um estado que lhe dá outro padrão, é outro elemento, como no Mac: um leitor guarda o tipo de
+  controle e os padrões que leu.
+- **O tipo de controle** é o papel nas palavras que o provedor Windows do Chromium dá ao mesmo papel
+  ARIA (`NativeRole.Uia`): um campo é um `Edit`, uma marcação um `CheckBox`, um switch um `Button`, uma
+  aba um `TabItem` dentro de um `Tab`, um diálogo uma `Window` cujo `IsDialog` é verdadeiro, uma grade
+  um `DataGrid` de `DataItem`s, um divisor um `Thumb`.
+- **Os padrões seguem o estado**, como o Chromium os decide, então um leitor nunca recebe dois jeitos de
+  pressionar a mesma coisa: uma marcação ou um switch é `Toggle` e nunca `Invoke` ao lado; um radio e
+  uma aba, opção, linha de árvore ou célula escolhida são `SelectionItem`; um nó que abre é
+  `ExpandCollapse`; um campo e um combobox são `Value`; um slider e uma barra de progresso são
+  `RangeValue`, somente leitura onde nada o ajusta; uma tabela ou uma grade é `Grid` e as células dela
+  `GridItem`; `Invoke` é o que sobra de um pressionável. Uma aba não tem `Invoke`.
+- **As propriedades**: o rótulo é o nome, a descrição o texto de ajuda, um título o seu nível, uma região
+  viva a sua configuração de live, uma linha de árvore o seu nível e lugar, um valor que falha na
+  validação `IsDataValidForForm` falso, e o destino atual `current=page` nas suas propriedades ARIA.
+- **Agir**: `Invoke`, `Toggle`, `Select`, `Expand` e `Collapse` executam o nó por `Activate`, como um
+  toque faz; `RangeValue.SetValue` dá um passo em direção ao valor por `Adjust`; e `SetFocus` pousa numa
+  parada sem pressioná-la, dentro de um campo, onde um leitor digita como uma pessoa digita. Definir o
+  texto de um campo pelo UI Automation ainda não é oferecido.
+- **O que muda é dito depois do frame que o mudou**: o teclado se movendo, o novo estado de cada padrão,
+  e as palavras de cada região viva como uma notificação, a assertiva como a mais importante. Nada é
+  disparado antes de um leitor ter pedido a janela, nem enquanto nenhum escuta, então uma janela que
+  ninguém lê não paga nada.
+- **Uma thread**: o UI Automation chama a ponte na própria thread da janela, entre duas mensagens dela,
+  então um leitor nunca lê um frame pela metade. Isso pede um single-threaded apartment, e o `Main` que
+  o SDK escreve declara um (`[STAThread]`), como toda thread de UI do Windows. Uma janela aberta numa
+  thread que não é um mantém o UI Automation desligado e imprime o porquê.
 
 ### Cada papel de pressionável, nas palavras de cada plataforma
 
@@ -802,15 +859,15 @@ Um radio, uma aba, um item de menu, uma opção e um destino de navegação cheg
 seu próprio papel, com o estado onde o web o coloca, e cada ponte o diz nas palavras da própria
 plataforma. Até esta versão, os cinco eram anunciados como botão.
 
-| `PressableRole` | macOS (AppKit) | Classe no Android | iOS (UIKit) | Estado |
-|---|---|---|---|---|
-| `Radio` | `AXRadioButton` | `RadioButton` | botão, selecionado quando escolhido | marcado, como `aria-checked` |
-| `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | botão | selecionado, como `aria-selected` |
-| `MenuItem` | `AXMenuItem` | `MenuItem` | botão | nenhum |
-| `Option` | `AXMenuItem` | `View` | botão | selecionado, como `aria-selected` |
-| `Destination` | `AXButton` | `Button` | botão | atual, como `aria-current` |
+| `PressableRole` | macOS (AppKit) | Classe no Android | iOS (UIKit) | Windows (UI Automation) | Estado |
+|---|---|---|---|---|---|
+| `Radio` | `AXRadioButton` | `RadioButton` | botão, selecionado quando escolhido | `RadioButton` | marcado, como `aria-checked` |
+| `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | botão | `TabItem` | selecionado, como `aria-selected` |
+| `MenuItem` | `AXMenuItem` | `MenuItem` | botão | `MenuItem` | nenhum |
+| `Option` | `AXMenuItem` | `View` | botão | `ListItem` | selecionado, como `aria-selected` |
+| `Destination` | `AXButton` | `Button` | botão | `Button` | atual, como `aria-current` |
 
-As palavras do AppKit e do Android seguem o Core-AAM do W3C para o mesmo papel ARIA, que é o que o
+As palavras do AppKit, do Android e do UI Automation seguem o Core-AAM do W3C para o mesmo papel ARIA, que é o que o
 Safari e o Chrome expõem para a metade web do mesmo componente, com dois desvios. Uma opção é
 `AXMenuItem`, a palavra de uma escolha nos popups do próprio macOS, onde o `AXStaticText` do Core-AAM a
 leria como um parágrafo. Um destino mantém as palavras de um botão nas três, como o
@@ -842,6 +899,7 @@ select era um botão que expande, e um diálogo era um grupo comum com nome
 | `TabBar` | `AXTabGroup` | `TabWidget` | um grupo | a faixa de um `Tabs` |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | um grupo | um `RadioGroup`, um `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | botão, expandido ou recolhido | o campo de um `Select`, o de um `TimePicker` |
+| `EditableComboBox` | `AXComboBox` | `EditText` | campo de texto, expandido ou recolhido | um campo de texto de onde pende um listbox: o campo de ir para do editor de código |
 | `Dialog` | `AXGroup`, subrole `AXApplicationDialog` | `Dialog` | um grupo | um `Overlay` modal aberto, o calendário de um `DatePicker` |
 | `AlertDialog` | `AXGroup`, subrole `AXApplicationAlertDialog` | `AlertDialog` | um grupo | um `Dialog` cuja ação é destrutiva |
 
@@ -852,10 +910,10 @@ select era um botão que expande, e um diálogo era um grupo comum com nome
   escolha. O grupo em si não aceita o gesto de ajuste em nenhuma plataforma, assim como os grupos de
   abas do macOS e os grupos de radios do Android não aceitam.
 - **O combobox é o campo de onde uma lista abre**: o pressionável de onde pende um painel de listbox,
-  como no web, dizendo se a lista está aberta. O gatilho de um menu continua sendo um botão. Todo
-  combobox que a biblioteca constrói é só de seleção, então ele usa as palavras do dropdown de cada
+  como no web, dizendo se a lista está aberta. O gatilho de um menu continua sendo um botão. O campo de
+  um select e o de um seletor de hora são só de seleção, então usam as palavras do dropdown de cada
   plataforma, o `AXPopUpButton` do NSPopUpButton e o `Spinner` do Android, que o TalkBack chama de
-  "lista suspensa", em vez das de um combobox editável que o Core-AAM dá.
+  "lista suspensa". Um campo de texto de onde pende um listbox usa as do combobox editável, abaixo.
 - **Um diálogo é uma camada modal aberta**, nomeada pelo seu rótulo; uma confirmação destrutiva é um
   diálogo de alerta. O próprio AppKit descreve o `AXGroup` do diálogo como "group", então é o subrole
   que o marca como diálogo. A camada que um menu, um select ou um tooltip abertos abrem no Photon não é
@@ -865,10 +923,21 @@ select era um botão que expande, e um diálogo era um grupo comum com nome
   modal com uma propriedade de um CONTÊINER que não é ele mesmo um elemento, que a ponte do iOS não
   constrói, então ele os ouve como um grupo que carrega o nome.
 
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
+
+Um campo de texto de onde pende um listbox é um **combobox editável**
+([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), e o campo de ir para do editor de código é um deles. Ele é
+nomeado pelo rótulo, tem o texto como valor e diz se a lista está aberta, nas palavras do Core-AAM para um
+combo box em que a pessoa digita: o `AXComboBox` do NSComboBox, que o VoiceOver chama de "combo box", e o
+`EditText` do Android. A opção em que o teclado está é anunciada a partir do campo conforme anda, como um
+leitor web segue o `aria-activedescendant` do campo, e de novo quando a lista abre. O VoiceOver a ouve, no macOS e
+no iOS. O TalkBack ainda não: o Android lê uma mudança só do nó de uma região viva, e o nó do campo
+carrega o próprio texto.
+
 ## Status
 
-A suíte nativa pina o comportamento do motor com **91 imagens golden comitadas** (pares de componentes
+A suíte nativa pina o comportamento do motor com **120 imagens golden comitadas** (pares de componentes
 claro+escuro, estados de folha no meio do arrasto, cobertura de textura) ao lado das suítes de unidade e
 de host. A janela roda o showroom write-once com texto, ícones, menus e gestos de verdade nos shells de
-macOS, iOS e Android. Cerca de escopo atual: decodificação/upload de imagem não está incluída, então o
+macOS, iOS e Android. Cerca de escopo atual: o shell Android ainda não decodifica imagens, então lá o
 `Image` renderiza a superfície de placeholder dele.

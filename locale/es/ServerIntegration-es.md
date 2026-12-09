@@ -407,6 +407,55 @@ public async Task<List<Todo>> LoadTodos()
 }
 ```
 
+#### Validación antes de que la acción se ejecute
+
+Antes de que la acción se ejecute, el endpoint valida cada argumento que deserializó con las DataAnnotations de .NET: los atributos del propio parámetro, cada atributo e `IValidatableObject` de un modelo y, de forma recursiva, cada propiedad que guarda un modelo y cada elemento de una colección. Un modelo es un tipo de los assemblies de los que una acción puede recibir uno (los assemblies escaneados y `UIOptions.AllowedDeserializationAssemblies`), y un ciclo en el grafo termina el recorrido.
+
+```csharp
+public sealed class Patient
+{
+    [Required] public string Name { get; set; } = "";
+    public Address Address { get; set; } = new();
+}
+
+public sealed class Address
+{
+    [Required, RegularExpression(@"^\d{5}$")] public string PostalCode { get; set; } = "";
+}
+
+[ServerAction]
+public Task Save(Patient patient, [Range(1, 100)] int page) => _patients.Save(patient);
+```
+
+Un error lleva por clave su ruta desde el argumento, como las escribe `Microsoft.Extensions.Validation`: `Name`, `Address.PostalCode`, `Items[0].Name`. Un argumento escalar, o de colección, lleva el nombre del parámetro (`page`, `items[0].Name`), y un resultado de `IValidatableObject` que no nombra ningún miembro lleva la ruta del objeto, vacía en la raíz.
+
+Una negativa es `400` con `application/problem+json`, el `HttpValidationProblemDetails` del propio .NET, y la acción no se ejecuta. Una llamada válida se responde como antes:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Name": ["The Name field is required."],
+    "Address.PostalCode": ["The field PostalCode must match the regular expression '^\\d{5}$'."],
+    "page": ["The field page must be between 1 and 100."]
+  }
+}
+```
+
+- **Cultura.** Un mensaje se escribe en la cultura de la petición, que es la de la página: el runtime la nombra en cada llamada. .NET trae sus propios mensajes de DataAnnotations solo en inglés. El `ErrorMessageResourceType` y el `ErrorMessageResourceName` de un atributo, el resx de la app, se resuelven en la cultura de la página.
+- **En el navegador** la llamada lanza `ServerValidationException` (namespace `eQuantic.UI.Primitives`): `Message` es el título del problema y `Errors` un `IReadOnlyList<FieldError>`, una entrada por mensaje. Un `catch` de C# alrededor de la llamada la recibe, y cualquier otro fallo lanza como antes. Un formulario muestra la negativa en sus campos por sí solo: véase [Forms](Forms-es).
+- **No hay forma de desactivarlo.** Una acción que debe aceptar un modelo inválido, un borrador guardado a medias, recibe un tipo sin los atributos.
+
+```csharp
+try { await Save(patient, page); }
+catch (ServerValidationException refusal)
+{
+    foreach (var error in refusal.Errors) Console.WriteLine($"{error.Field}: {error.Message}");
+}
+```
+
 ### MapUI
 
 Mapea el enrutamiento SPA: toda ruta `[Page]` obtiene un endpoint, y un camino de reserva sirve el
@@ -471,7 +520,7 @@ vale conocerla en vez de adivinarla:
 - **Los estilos** son un solo motor ahora: C# tipado bajado a clases atómicas deduplicadas, descrito
   en [Estilos](Styling-es). No se registra nada y no se trae ninguna hoja de estilos de utilidades.
   Cualquier CSS externo que traigas es asunto de tu propia compilación.
-- **Los iconos** son catálogos, no proveedores: nombras el glifo (`Glyph(LucideIcons.Search)`) y el
+- **Los iconos** son catálogos, no proveedores: nombras el glifo (`Icon(LucideIcons.Search)`) y el
   compilador incorpora ese. No hay registro al que agregar ni nombre que resolver en tiempo de
   ejecución. Ver [Iconos](Icons-es).
 
@@ -649,11 +698,23 @@ Tres cosas deciden si esto funciona:
   llamadas de solo servidor nunca se leen como código de cliente (0.2.0-preview.46). Un componente cruza
   como sea que esté marcado, y una clase que el código del cliente nombra no debe llevarlo: el build
   rechaza ese código (`EQ2010`), para la clase de la propia app como para la de un proyecto referenciado.
+  Una clase, un record o una clase estática que ningún componente nombra no necesita marca alguna: el
+  build escribe un módulo solo para lo que un componente alcanza por lo que importa, así que un
+  middleware, un endpoint o un lector de configuración es código de servidor por inferencia, y también un
+  `[GeneratedRegex]` que el generador de regex implementa a su lado (#1779). Un componente cruza como
+  sea que esté marcado, y lo que de él corre solo en el servidor es un miembro `[ServerOnly]` o una Server Action.
 - **Guarda un resultado donde la página lo lea.** Un campo, una propiedad automática y un parámetro de
   constructor primario que el prefetch reescribe cruzan todos, cada uno bajo el nombre por el que lo
   lee el código del navegador (abajo).
 - Corre **una vez por petición, antes del primer build**, que es lo que lo hace distinto de cargar en
   un manejador y llamar a `SetState`.
+- **Una sección stateful se dibuja con lo que su página cargó.** La página se construye antes de que
+  corra su prefetch y otra vez después, y una posición conserva un `StatefulComponent` de un build al
+  siguiente. Mientras el servidor carga los datos de una página, conserva solo el componente que carga
+  datos él mismo: cualquier otro componente stateful que la página construye, `new HeroSection(_stats)`
+  escrito como `StatefulComponent`, se construye de nuevo con lo que la página tiene una vez cargado,
+  como lo construye el navegador. Antes, una sección stateful conservaba lo que la página tenía antes de
+  su prefetch, y la página servida mostraba sus valores por defecto.
 
 Los hosts nativos renderizan localmente y no hacen prefetch de nada: un shell de Photon carga los
 mismos datos antes de construir el árbol, como una llamada explícita.
@@ -850,6 +911,22 @@ entonces renderiza exactamente lo que renderizaba antes de que esto existiera.
 navegación del cliente ya tiene el componente y construye el árbol ella misma, así que el HTML
 renderizado aquí sería HTML tirado. Asumible una vez por navegación, y nada por cada enlace señalado,
 que es de lo que trata la sección siguiente.
+
+### El enrutador y el servidor eligen la misma página
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+El servidor dibuja la página que su enrutamiento resuelve para una petición, después de todo lo que el middleware de la app hizo con ella; el enrutador del navegador resuelve una URL solo con la tabla de rutas. Cuando los dos eligen distinto, una navegación que atiende el enrutador muestra su página con los datos que el servidor carga para la otra: un sitio que reescribió `/` a su catálogo en el servidor vio que su página de inicio dibujaba textos vacíos tras un cambio de idioma, y nada decía por qué.
+
+Por eso el navegador los compara, al cargar (la página que el documento dice que dibujó el servidor) y después de cada navegación del cliente (el payload nombra la página del servidor, `"page": "CataloguePage"`). En desarrollo, una página distinta es un error en la consola:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+Producción no dice nada. `HydrationAssert` falla con ello en cualquiera de los dos entornos (véase [Testing](Testing-es)).
+
+Para servir una página en la ruta de otra, declárela allí en lugar de reescribir la petición: dele a la página la ruta (`[Page("/")]`, o `MapPage`), o deje que la página que la ruta declara dibuje lo que ese host debe mostrar. Una reescritura oculta la ruta de la tabla de rutas que lee el navegador.
 
 ### Un enlace señalado llega caliente
 

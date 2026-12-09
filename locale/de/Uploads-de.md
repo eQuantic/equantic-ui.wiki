@@ -33,11 +33,17 @@ builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads.Accept(Uploads.Mod
 ```
 
 **Die Richtlinie ist auf beiden Seiten die Regel.** Die Seite fragt `policy.RefusalOf(name, size)`,
-bevor sie ein Byte sendet, und der Server fragt dieselbe Regel noch einmal, mit denselben Worten, was
-auch immer die Seite durchgelassen hat: "Only .stl, .obj, .3mf files are accepted here.", "The file is
-larger than the 262144000 bytes accepted here." Eine Ablehnung des Servers (eine Richtlinie, die er
-nicht annimmt, ein Besucher unter einer Richtlinie, die eine Anmeldung verlangt, zu viele unfertige
-Uploads) erreicht die Seite als ihr kurzer Grund, auf Englisch.
+bevor sie ein Byte sendet, und der Server fragt dieselbe Regel noch einmal, was auch immer die Seite
+durchgelassen hat. Die Antwort ist die Regel, die die Datei verletzt, ein `UploadRefusal` (`Format`,
+dann `Size`), und beide Seiten sagen sie mit den Worten des SDK, `SdkStrings.UploadRefused(policy,
+refusal)`, in der Kultur der Seite: Die Seite nennt dem Server ihre Kultur, wie es der Aufruf einer
+Server Action tut, sodass die Zeile und die Antwort des Servers dasselbe sagen. "Only STL, OBJ, 3MF
+files are accepted here." und "The file is larger than the 250 MB accepted here." auf einer englischen
+Seite, "Aqui só se aceitam ficheiros STL, OBJ, 3MF." auf einer europäisch-portugiesischen: Das SDK
+spricht Englisch, Portugiesisch und Spanisch, und in jeder anderen Sprache Englisch. Jede andere
+Ablehnung des Servers (eine Richtlinie, die er nicht annimmt, ein Besucher unter einer Richtlinie, die
+eine Anmeldung verlangt, zu viele unfertige Uploads) erreicht die Seite als ihr kurzer Grund, auf
+Englisch.
 
 ## Eine Seite, die Dateien annimmt
 
@@ -74,7 +80,7 @@ public sealed class ModelsScreen : StatefulComponent
 ihnen fragt (der Weg für Tastatur und Screenreader), und eine Zeile pro Datei mit ihrem Fortschritt,
 ihrem Zustand, **Pausieren**, **Fortsetzen**, **Abbrechen** und, wenn sie fehlschlug, dem Grund. Was
 ankommt oder fehlschlägt, wird angesagt. Die Worte sind die des SDK, in jeder Kultur, die das SDK
-mitbringt; `label:` und `hint:` ersetzen die Einladung und die Zeile, die sagt, was die Fläche annimmt.
+mitbringt; `title:` und `hint:` (Knoten, ein String gilt weiterhin) ersetzen die Einladung und die Zeile, die sagt, was die Fläche annimmt.
 `multiple: false` nimmt eine Datei nach der anderen.
 
 `onCompleted` erhält jede Datei, sobald ihr letztes Byte angekommen ist. Die Seite reicht sie an ihre
@@ -92,6 +98,11 @@ gehören dem Server (`[ServerOnly]`): Client-Code, der eines davon aufruft, wird
 - **In Teilen von 8 MB**, jeder beantwortet, bevor der nächste gesendet wird, sodass der Fortschritt
   innerhalb eines Teils läuft und keine Anfrage in die Nähe der 30 MB kommt, die ein Server
   standardmäßig in einer annimmt.
+- **Drei auf einmal.** Eine Seite sendet drei Dateien gleichzeitig, die übrigen warten in `Waiting`, in
+  der Reihenfolge, in der sie gewählt wurden. Ihre erste Erstellung geht allein, denn erst die Antwort
+  des Servers darauf benennt den Browser eines Besuchers. Eine Erstellung, die abgelehnt wird, weil die
+  Person schon so viele unfertige Uploads hat, wie `MaxUnfinished` erlaubt, wartet so lange, wie der
+  Server sagt (`Retry-After`), und fragt erneut, höchstens zehn Minuten lang.
 - **Ein fehlgeschlagener Teil wird erneut gesendet**, nach einer wachsenden Pause (0, 1, 3, 5 und 10
   Sekunden), ab dem Offset, den der Server nach eigener Auskunft hält. Nach der letzten Pause schlägt
   der Upload mit "The connection to the server was lost." fehl.
@@ -149,6 +160,44 @@ statischen Dateien jeden Upload ausliefern würden. Das Cookie `eq-uploads` ist 
 einfachem HTTP an die Maschine selbst oder in Development, sodass eine App hinter einem Proxy, der TLS beendet, es ohne
 weitergeleitete Header richtig schreibt.
 
+### Mehrere Instanzen
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="interface IUploadStorage" src="src/eQuantic.UI.Server" -->
+
+Der Ordner gehört der Instanz, die ihn schreibt. Hinter einem Load Balancer kann jeder Teil eines Uploads
+und die Server Action, die ihn empfängt, eine andere Instanz erreichen. Eine App, die mehrere betreibt,
+gibt ihren Uploads deshalb einen Speicher, den alle erreichen: eine eigene Klasse über ihrem Object Store,
+Blob-Container, ihrer Datenbank oder einem geteilten Volume.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads
+    .Accept(Uploads.Models)
+    .UseStorage<BucketUploadStorage>()));
+```
+
+`BucketUploadStorage` implementiert `IUploadStorage` und wird als Singleton registriert. Sie bewahrt den
+Datensatz jedes Uploads auf, ein `StoredUpload` (seine ID, sein Besitzer, seine Richtlinie, der Dateiname,
+sein Typ, seine Größe, sein Beginn und sein Ablauf), und seine Bytes, über sieben Member: `CreateAsync`,
+`FindAsync`, `LengthAsync`, `AppendAsync`, `OpenReadAsync`, `DeleteAsync` und `ListAsync`. Der Server liest
+alles daraus, wem ein Upload gehört, wie weit er angekommen ist, die Grenzen und den Ablauf, sodass jede
+Instanz jede Anfrage eines Uploads gleich beantwortet.
+
+Was ein Speicher einhalten muss:
+
+- `AppendAsync(id, offset, content)` hängt den Inhalt nur an, wenn `offset` die Länge ist, die er
+  aufbewahrt, und bewahrt sonst nichts auf und antwortet 0: Zwei Instanzen können jeweils einen Teil für
+  denselben Offset annehmen. Ein Object Store schreibt jeden Teil als eigenes Objekt und liest sie der
+  Reihe nach, eine Datenbank hängt eine Zeile an.
+- Ein abgebrochener Teil darf alle, einige oder keine seiner Bytes hinterlassen, der Reihe nach, solange
+  `LengthAsync` beantwortet, was aufbewahrt ist: Die Seite fragt danach und sendet den Rest.
+- `ListAsync` wird bei jeder Erstellung gelesen, um die Grenzen zu zählen, und alle zehn Minuten, um
+  Abgelaufenes zu entfernen.
+
+Der Server gibt einem Speicher nur die IDs, die er selbst vergibt, 32 kleingeschriebene Hexadezimalziffern,
+und beantwortet jede andere wie einen Upload, den es nicht gibt. Zwischen Instanzen können Erstellungen,
+die im selben Moment auf verschiedenen ankommen, jeweils den letzten Platz einnehmen, den eine Grenze
+erlaubt.
+
 ## Eigenes zeichnen
 
 `FileUpload` ist über die [Capability](Capabilities-de) `IUploads` gezeichnet, die eine Seite nimmt, um
@@ -165,7 +214,9 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
     public override VisualNode Build(ComponentContext context) => _upload switch
     {
         null => Button("Send a model", onPressed: () => _ = Choose()),
-        { State: UploadState.Failed } failed => Text(failed.Error ?? "", TypeRole.BodyM),
+        { State: UploadState.Failed } failed => Text(failed.Refusal is { } refusal
+            ? SdkStrings.UploadRefused(failed.Policy, refusal)
+            : failed.Error ?? "", TypeRole.BodyM),
         { State: UploadState.Completed } => Text("Sent", TypeRole.BodyM),
         var sending => ProgressBar((float)sending.Sent / sending.Size, label: "Sending the model"),
     };
@@ -184,9 +235,10 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 
 `Start` antwortet sofort mit dem `Upload`, der von selbst weiterläuft. Sein `State` ist `Waiting`,
 `Sending`, `Paused`, `Completed`, `Failed` oder `Cancelled`; `Sent` und `Size` sind sein Fortschritt in
-Bytes, `Error` der Grund des Fehlschlags und `Result` das `UploadedFile`, sobald er fertig ist.
-`Subscribe` hört jede Änderung und antwortet mit einem `IDisposable`, wie
-[`INetworkStatus`](Capabilities-de), damit eine Komponente es dort beendet, wo sie selbst endet.
+Bytes, `Refusal` die Regel seiner Richtlinie, die die Datei vor dem Senden abgelehnt hat, `Error` der
+Grund jedes anderen Fehlschlags und `Result` das `UploadedFile`, sobald er fertig ist. `Subscribe` hört
+jede Änderung und antwortet mit einem `IDisposable`, wie [`INetworkStatus`](Capabilities-de), damit eine
+Komponente es dort beendet, wo sie selbst endet.
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="interface IUploads" src="src/eQuantic.UI.Primitives" -->
 
@@ -197,8 +249,7 @@ das sagt. Der Browser aktiviert die Fläche, wenn die Seite in ihm läuft.
 
 ## Grenzen
 
-- Eine Server-Instanz: Die Aufzeichnungen der Uploads leben in ihrem Speicher und neben den Bytes,
-  also braucht ein Load Balancer, der die Teile eines Uploads an zwei Instanzen schickt, zuerst einen
-  gemeinsamen Speicher.
+- Hinter einem Load Balancer brauchen die Uploads einen Speicher, den jede Instanz erreicht (Mehrere
+  Instanzen, oben): Der Ordner dient einer Instanz.
 - Eine Seite einer anderen Domain braucht außerdem eine CORS-Richtlinie der App, die die tus-Header
   freigibt, was das SDK nicht konfiguriert.

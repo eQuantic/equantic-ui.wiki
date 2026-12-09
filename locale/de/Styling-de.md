@@ -228,6 +228,33 @@ schreibt ein Text ohne Farbe keine und erbt sie, wie es ein Icon schon tat.
 Streifen außerhalb des Buttons beginnen, den er beim Hover überquert. Es addiert sich zur Verschiebung in
 Einheiten.
 
+### Das Aussehen, das der Inhalt erbt
+
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` ist ein `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): was ein `Text` und ein `Icon`
+in einer Box annehmen, wenn sie nichts Eigenes nennen, neben `Foreground`, Flutters `DefaultTextStyle` und `IconTheme`.
+Zwei `ContentStyle`-Werte werden Member für Member zusammengeführt (`ContentStyle.Merge(under, over)`), eine Box, die
+nur `MaxLines` angibt, behält also das `Role` der Box darum herum.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+Es entscheidet die nächste Box, die einen Member angibt, und ohne eine ist ein Text `BodyL`, ohne Zeilenlimit, am
+Anfang ausgerichtet, und ein Icon ist 24 dp groß, ein bestehender Baum wird also wie bisher gezeichnet. Ein Text, der
+sein eigenes `Role` nennt, behält den Typ dieser Rolle ganz. Deshalb sind `Text.Role`, `Text.MaxLines`, `Text.Align`
+und `Icon.Size` optional.
+
+Ein `string` wird implizit zu einem Knoten, einem `Text`, der nichts nennt, daher funktioniert `Column(children: ["Title"])`
+und eine Komponente, die ihren Inhalt als Knoten nimmt, liest weiterhin `Button("Save")` mit dem Aussehen der Box, in der sie steht.
+
 ### Ein Header, unter dem der Inhalt scrollt
 
 *Seit **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->
@@ -261,6 +288,50 @@ also nie gescrollt.
 
 Davor schrieb das Web vier von sieben Mitgliedern und einen Rand allein, also taten eine `Elevation`,
 ein `Gradient`, ein `Transform` und die `Shadows` nichts, und Photon zeichnete davon nichts.
+
+### Was in einem Header liegt, der scrollt
+
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` ist das Aussehen einer Box in einem `Pinned`-Header, solange dieser Header gescrollt
+ist, ab dem Moment, in dem sein eigener `ScrolledStyle` gälte. So tauscht ein Header aus, was er zeigt,
+während die Seite scrollt, gleitend und ohne etwas neu zu bauen. Ein Website-Header mit einem großen
+Abzeichen oben auf der Seite, das einem kleinen Zeichen mit dem Markennamen Platz macht, sobald die
+Seite gescrollt ist:
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+Beide Ebenen werden gezeichnet, übereinander, und jede sagt, wie sie gescrollt aussieht; die eigene
+`Transition` der Box lässt den Tausch in beide Richtungen gleiten, im Web und auf Photon. Die Regeln:
+
+- Es entscheidet der NÄCHSTE Header um die Box. Eine Liste mit eigenem angehefteten Gruppen-Header in
+  einer angehefteten Leiste folgt der Liste und nicht der Seite. Im Web gilt das für einen Header, der
+  in einem anderen steckt; eine dritte Ebene, die noch einmal wechselt, geht über das hinaus, was eine
+  CSS-Regel sagen kann, und Photon folgt dem nächsten Header in jeder Tiefe.
+- Eine Box außerhalb jedes Headers zeigt ihr `Scrolled`-Diff nie. Ein Header, der nichts an sich selbst
+  gestaltet, wird trotzdem verfolgt.
+- Die Zustände eines Steuerelements liegen darüber: der Stil der Box selbst, dann `Scrolled`, dann
+  `Hover`, `Focus` und `Pressed`, Mitglied für Mitglied. Ein Link in einem Header, der beim Scrollen
+  dunkler wird, leuchtet unter dem Zeiger trotzdem auf.
+- Eine auf `Opacity = 0` ausgeblendete Ebene ist weiter da, um gedrückt zu werden, und wird weiter
+  vorgelesen: Legen Sie beide Ebenen in denselben Link, wie oben, damit jede an denselben Ort führt,
+  unter einem Namen.
 
 ### Was obenauf liegt
 
@@ -425,6 +496,203 @@ Richtung fließt, ist auf der falschen Seite davon.
 > stößt sie rechtwinklig. Bei Radius 0 (eine Linie, ein Akzentbalken, eine Tabellenzelle, und dafür
 > sind teilweise Ränder da) sind die beiden identisch. Nutzen Sie `BorderSides.All` für eine
 > gerundete Umrandung.
+
+## Gekachelte Grafik hinter einer Fläche
+
+*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+Eine Box malt hinter ihrem Inhalt Schichten aus sich wiederholender Grafik: `BoxStyle.Patterns`, eine Liste von
+`Pattern`. Es gibt drei Arten, und die Menge ist geschlossen: `GridPattern` (das Haarlinien-Raster),
+`DrawingPattern` (eine Vektorkachel) und `ImagePattern` (eine Rasterkachel). Alles ist C#: Die Grafik ist ein
+`Vectors.<Name>`, das das SDK aus Ihren `Assets/*.svg` geschrieben hat (siehe [Icons](Icons-de)), oder ein
+Bildpfad, den Sie schon mit `Image` verwenden, und es kommt kein CSS vor.
+
+Der Schreibtisch eines Back Office trägt das Muster der Marke, eine Vektorkachel von 675 x 518, 330 dp breit
+wiederholt, dezent hinter den Blättern:
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // ein ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Nur die Breite ist angegeben, die Höhe folgt also dem Seitenverhältnis der Grafik (hier etwa 253 dp). Ohne `tint`
+nehmen die Formen, die die Grafik als `currentColor` lässt, das `TextPrimary` des Themes. Das einzelne Mitglied
+`Pattern` von `BoxStyle` ist entfallen: siehe [Upgrading](Upgrading).
+
+### Die Mitglieder
+
+Jede Art hat diese:
+
+| Mitglied | Typ | Was es tut |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Wo das Muster platziert wird: wovon sich Ursprung, Bruchteile und Einpassung bemessen. `Border` (die ganze Box), `Padding` (innerhalb des Rahmens, der Standard) oder `Content` (auch innerhalb des Paddings). |
+| `ClipTo` | `BoxArea` | Wo es beschnitten wird, abgerundete Ecken eingeschlossen. Standard ist `Border`, das Muster läuft also unter dem Rahmen. |
+| `Attachment` | `TileAttachment` | `Box` (der Standard: es bewegt sich mit der Box) oder `Window` (es bleibt still, während der Inhalt darüber läuft). |
+
+`DrawingPattern` und `ImagePattern` teilen außerdem:
+
+| Mitglied | Typ | Was es tut |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | Die Größe der Kachel: eine Zahl in dp, `TileLength.Fraction(0.5f)` für einen Teil der Platzierungsfläche (über 0, höchstens 1) oder weggelassen. Die weggelassene Seite folgt der anderen und dem Seitenverhältnis der Grafik. Eine Kachel wird nie nach ihren eigenen Pixeln bemessen, deshalb wird eine ohne Länge und ohne `Fit` abgelehnt. |
+| `Fit` | `ImageFit?` | Die Grafik, in die Platzierungsfläche eingepasst (`Contain`, `Cover`, `Stretch`), statt über Breite und Höhe. Neben einer Breite oder Höhe abgelehnt. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | Eine je Achse. `Repeat` (der Standard) füllt die Beschnittfläche, `Once` setzt eine Kachel an den Ursprung, `Spaced` setzt ganze Kacheln und verteilt den Restplatz zwischen ihnen, `Fitted` skaliert die Kachel, sodass eine ganze Zahl davon die Fläche füllt. |
+| `Anchor` | `Point` | Wo die erste Kachel steht, als Bruchteile der Platzierungsfläche von 0 bis 1 je Achse, nach der Regel von `Image.FocalPoint`. Standard ist die obere linke Ecke. |
+| `Offset` | `Point` | Eine Verschiebung in dp, addiert, nachdem der Anker die Kachel gesetzt hat. |
+
+`DrawingPattern` ergänzt `tint` (ein `ColorToken`) und `Opacity` (0 bis 1, als EIN Bild gemalt, überlappende Formen
+in der Kachel mischen sich also nicht doppelt). `ImagePattern` ergänzt `DarkSource`. `GridPattern(cell, color,
+lineWidth)` nimmt die drei Mitglieder der ersten Tabelle, und seine Linien beginnen am Ursprung der
+Platzierungsfläche und laufen über die ganze Beschnittfläche weiter. Auf Photon wird ein Raster jetzt in der
+Padding-Fläche platziert und an den abgerundeten Ecken beschnitten, wie es das Web schon tat.
+
+### Mehrere Schichten in einer Box
+
+Die Liste malt der Reihe nach, die letzte oben, wie ein `Stack` seine Kinder ordnet. Von unten malt eine Box ihre
+Hintergrundfarbe, dann ihre Muster, dann ihr Leuchten (`Glow`), dann ihren Verlauf.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // darunter
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // über dem Leinen
+    ],
+}
+```
+
+### Eine Bildkachel
+
+Ein `ImagePattern` nimmt die Quelle, die ein `Image` nimmt, und dasselbe dunkle Paar (`DarkSource`), die App nennt
+ihre Grafik also nur einmal. Seine Größe ist in dp wie bei jeder Kachel, die Dichte bleibt Ihnen überlassen:
+liefern Sie ein Bild von mindestens den dp der Kachel mal dem höchsten Maßstab, den die App bedient (eine Kachel
+von 128 dp auf einem 3x-Bildschirm braucht 384 Pixel), sonst wird sie weich gezeichnet.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+Ein `ImagePattern` hat keine Deckkraft. Kein Ziel kann eine Rasterschicht ausblenden, und das Bild trägt seine
+eigene Transparenz: Für eine dezentere Kachel exportieren Sie das Bild mit dem Alpha, das es haben soll.
+
+### An das Fenster geheftet
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+Ein `Window`-Muster wird gegen das Fenster platziert und bleibt auf seine Box beschnitten, die Kachel bleibt also
+still, während der Inhalt darüber scrollt. Photon heftet es auf jeder Shell ans Fenster. Im Web behält Safari auf
+iOS und iPadOS das eigene Verhalten von WebKit: gemessen auf iOS 27.0 ist die Kachel am Dokument verankert, ihre
+Phase beginnt am Ursprung des Dokuments, und sie bewegt sich mit der Seite. Unter einer Transformation platziert
+eine Box, die eine hat oder unter einer liegt, das Muster gegen ihre eigene Fläche, wie es ein `Box`-`Attachment`
+tut, auf beiden Zielen.
+
+> **Sperre.** `centerSlice` (Nine-Slice) wird nicht angeboten, wie auch `Image` es nicht hat. Ein ganzes Bild zu
+> wiederholen und es in neun Bereiche zu schneiden sind zwei verschiedene Modelle, und das zweite braucht auf jedem
+> Ziel eine eigene Zeichnung. Es kommt mit dem Nine-Slice von `Image`, in gleicher Form für beide.
+
+## Einen Teilbaum ausblenden
+
+*Seit **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` blendet aus, was es umschließt, entlang eines Verlaufs von Deckkraftwerten. Das Kind kann
+alles sein: eine Box, eine Textzeile, ein Bild, der Inhalt eines Scrollbereichs. Es wird als EINE Gruppe gezeichnet und an
+jedem Punkt mit der Deckkraft multipliziert, die der Verlauf dort behält, sodass sich überlappende Kinder nie doppelt
+mischen. Es ist Flutters `ShaderMask` mit `BlendMode.dstIn`, als Knoten um ein beliebiges Kind. Ein Feed blendet zu
+seinem unteren Rand hin aus:
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+Eine radiale Maske blendet ein Kachelfeld von einem Punkt aus. Der Mittelpunkt ist ein Bruchteil der Box auf jeder
+Achse, die Regel, der `Pattern.Anchor` und `Image.FocalPoint` folgen:
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` nimmt den Winkel in Grad im Uhrzeigersinn ab „nach oben“: 0 läuft von unten nach
+oben, 90 von links nach rechts, 180 von oben nach unten. Seine Linie geht durch die Mitte der Box und ist so lang, dass
+ihre Enden die Ecken berühren, wie CSS und jedes Designwerkzeug es definieren. `RadialOpacityGradient(center, extent,
+stops)` läuft entlang einer Ellipse nach außen, und der Offset eines Stopps ist der Bruchteil ihres Radius: 0 ist der
+Mittelpunkt, 1 der Rand.
+
+### Die Stopps
+
+`OpacityStop(offset, opacity)` ist eine Deckkraft von 0 (nichts ist zu sehen) bis 1 (alles ist zu sehen) bei einem
+Bruchteil des Strahls des Verlaufs. Eine Maske nimmt einen oder mehrere und löst sie so auf, wie CSS Farbstopps auflöst:
+
+- ein Stopp ist eine feste Deckkraft;
+- ein Stopp, dessen Offset unter dem eines früheren liegt, rückt zu diesem hinauf, sodass Offsets nie sinken;
+- zwei Stopps beim selben Offset ergeben eine harte Stufe, und die Deckkraft des zweiten gilt von dort an;
+- ein Offset außerhalb von 0 bis 1 bleibt, wo er geschrieben wurde, und vor dem ersten und nach dem letzten Stopp gilt die
+  Deckkraft des benachbarten Stopps.
+
+Eine Maske ohne Stopp, mit einer Deckkraft außerhalb von 0 bis 1 oder mit einem Offset, der keine endliche Zahl ist, wird
+beim Erzeugen abgelehnt.
+
+### Die Ausdehnungen
+
+Die Ellipse einer radialen Maske wird durch ein `RadialExtent` bemessen:
+
+| Ausdehnung | Die Radien der Ellipse |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Bruchteile von Breite und Höhe der Box. Jeder ist größer als 0. |
+| `RadialExtent.Dp(x, y)` | dp auf jeder Achse. Jeder ist größer als 0. |
+| `RadialExtent.ClosestSide` | Reicht auf jeder Achse bis zur dem Mittelpunkt nächsten Seite. |
+| `RadialExtent.FarthestSide` | Reicht auf jeder Achse bis zur vom Mittelpunkt entferntesten Seite. |
+| `RadialExtent.ClosestCorner` | Reicht bis zur nächsten Ecke, im Verhältnis von `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Reicht bis zur entferntesten Ecke, im Verhältnis von `FarthestSide`. Das ist der Standard, wie in CSS. |
+
+Liegt der Mittelpunkt auf einer Seite, die `ClosestSide` erreicht, ist ein Radius 0, und es gilt CSS' entartete Ellipse:
+abseits der Mittellinie ist die Deckkraft die des letzten Stopps.
+
+### Was sich nicht ändert
+
+Eine Maske ist layout-transparent: ihr Elternknoten bemisst, begrenzt und verkleinert sie, wie er es mit ihrem Kind täte.
+Sie ändert keinen Treffertest, ein Punkt, den die Maske verbirgt, nimmt also weiterhin den Druck an, den er vorher
+annahm. Was das Kind außerhalb der Grenzen der Maske selbst zeichnet, wird abgeschnitten.
+
+### Wie jedes Ziel sie zeichnet
+
+Im Web ist der Knoten ein Hüllelement mit einem `mask-image`, seine Stopps so geschrieben, wie CSS einen Verlauf
+schreibt, vom Server wie vom Browser. Auf Photon wird das Kind in eine Ebene gezeichnet, die einmal zusammengesetzt wird,
+und die Stopps werden exakt gelesen, Texel für Texel, sodass eine harte Stufe so hart ist, wie der Browser sie zeichnet.
+
+> **Sperre.** Die Maske blendet über die Deckkraft aus, nie über die Farbe: Flutters andere Mischmodi und ein Shader,
+> der kein Verlauf ist, werden nicht angeboten. Der E-Mail-Renderer zeichnet das Kind ohne Maske, da ein Mailprogramm
+> keine Maske kennt.
+
+## Eine Dekoration über ihre Fläche hinaus
+
+Ein `Positioned` mit negativen Versätzen oder mit Bruchteilen platziert, die es über den Stack hinaus tragen, nimmt nicht
+am Layout des `Stack` teil und zeichnet über dessen Ränder hinaus. Als ERSTES Kind des Stacks gesetzt, zeichnet es hinter
+allen späteren Kindern und über dem Hintergrund der Box, in der der Stack sitzt, im Web wie auf Photon. Eine Fläche mit
+`Clip = true` beschneidet es auf ihr abgerundetes Rechteck.
+
+So ragt ein Kachelfeld über die Ecke einer Karte hinaus und blendet innen aus: Das Feld ist das erste Kind des Stacks,
+der Text das zweite, und die Karte beschneidet, was über den Rand läuft.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // hinter dem Text, über die Ecke hinaus
+        text,
+    ]))
+```
+
+> **Bekannter Unterschied (#1954).** Ohne `Clip` zeichnet das Web einen Überhang über die Nachbarn des Stacks und lässt ihn deren
+> Zeiger annehmen, während Photon in der Reihenfolge des Baums zeichnet, die Nachbarn also oben bleiben. Beschneiden Sie
+> die Fläche, oder geben Sie dem Überhang eigenen Platz, bis das Web Photon folgt.
 
 ## 2. Die HTML-Notluke
 

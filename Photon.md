@@ -59,7 +59,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // the window/host
 ## The normative core
 
 - **`Sdf.cs` is a spec, not a library**: per-corner rounded-rect signed distance, centered stroke (`|d| − w/2`), 1-pixel anti-aliasing coverage ramp. Every rasterizer, the CPU reference and the GPU fragment shaders alike, implements exactly these formulas.
-- **Color model**: sRGB authoring → **linear premultiplied blending** → sRGB store, mirroring GPU hardware behavior with sRGB render targets.
+- **Color model**: sRGB authoring → **premultiplied blending of the sRGB-encoded values** → sRGB store, as the browsers, Flutter and Skia blend, so a translucent paint reads on Photon what it reads on the web: white at half alpha over black is 128. An image is still filtered in linear light, and a glyph's edge takes a coverage correction (Skia's mask gamma) so text keeps its weight (*Since 0.2.0-preview.80*).
 - **Display lists**: flat, heap-free `DrawCommand` records — nine kinds: Clear, FillRRect, StrokeRRect, ShadowRRect (the analytic §05 shadow), BeginLayer/EndLayer (group opacity), Texture (A8 coverage or RGBA8 images), BackdropBlur (frosted glass) and FillAnnularSector (the ring slice, since 0.2.0-preview.45); solid, two-stop linear and elliptical radial paints; baked 2D transforms and device-space clips.
 
 ## Golden-image harness
@@ -85,7 +85,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 | Custom drawing | ✅ `Canvas`: the app paints the engine's own shapes in its box, and the pointer arrives in its coordinates |
 | Gestures | ✅ Hover pipeline, press with slop-cancel, drag-to-dismiss (follow + glide) |
 | Anchored overlays | ✅ Synthetic overlay layers positioned from absolute anchor bounds |
-| Images | ✅ REAL. Decoded by the platform (`CoreGraphicsImageLoader` on the Apple shells) into straight-sRGB RGBA8 textures, drawn through the same Texture primitive as text and icons |
+| Images | ✅ REAL on Apple and Windows. Decoded by the platform (`CoreGraphicsImageLoader` on the Apple shells, `WicImageLoader` on Windows) into straight-sRGB RGBA8 textures, drawn through the same Texture primitive as text and icons. The Android shell has no decoder yet, so there an `Image` draws its `SurfaceSubtle` placeholder |
 
 ### A sentence draws run by run
 
@@ -179,7 +179,7 @@ reach the bottom of its own bar.
 
 ## The shells: Photon in a real window
 
-**macOS** (`eQuantic.UI.Native.Shell.MacOS`): an NSWindow hosting a CAMetalLayer, **zero third-party packages**, just slim typed `objc_msgSend` AppKit bindings. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8_sRGB for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll/keyboard events route into the ordinary input pipeline, so press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Try it: `dotnet run --project samples/PhotonDesktop`. Two headless modes need no window at all: `--Photon:MaxFrames 120` presents that many frames and exits, and **`--Photon:ScreenshotPath out.png`** (with `--Photon:Mode Dark` for the other palette) renders ONE settled frame through the reference backend with the same CoreText metrics. That is the CI screenshot step, and the way a fidelity pass against a design handoff is checked. Calling `Run()` off the main thread says so in .NET terms instead of dying inside AppKit. Resize the window freely: the host adopts the viewport with all state intact.
+**macOS** (`eQuantic.UI.Native.Shell.MacOS`): an NSWindow hosting a CAMetalLayer, **zero third-party packages**, just slim typed `objc_msgSend` AppKit bindings. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8Unorm for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll/keyboard events route into the ordinary input pipeline, so press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Try it: `dotnet run --project samples/PhotonDesktop`. Two headless modes need no window at all: `--Photon:MaxFrames 120` presents that many frames and exits, and **`--Photon:ScreenshotPath out.png`** (with `--Photon:Mode Dark` for the other palette) renders ONE settled frame through the reference backend with the same CoreText metrics. That is the CI screenshot step, and the way a fidelity pass against a design handoff is checked. Calling `Run()` off the main thread says so in .NET terms instead of dying inside AppKit. Resize the window freely: the host adopts the viewport with all state intact.
 
 **Neither headless mode tells you the app worked, and that is worth understanding before you build a
 check on one.** A component that throws is CONTAINED — its subtree is replaced by a small red
@@ -294,7 +294,7 @@ and a channel the author left out of `Channels` snaps, through the same call.
 ```csharp
 new Box(new BoxStyle
 {
-    Background = hovered ? theme.SurfaceHover : theme.Surface,
+    Background = hovered ? theme.SurfaceSubtle : theme.Surface,
     Elevation = hovered ? 3 : 1,
     Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
 })
@@ -341,6 +341,14 @@ polar for a sunburst, per-particle for a simulation. The engine hands over the p
 pretend to know what was drawn there. A press captures, so a drag that leaves the box still belongs
 to the canvas; a canvas with no handlers registers no region at all, so pure ornament never swallows
 the press underneath it.
+
+**A drag on a touch screen is the canvas's.** A canvas whose handlers follow a drag, an
+`onPointerDown` and an `onPointerMove`, claims the finger on the web (`touch-action: none`), so a phone
+does not scroll the page under the drag and cancel the pointer stream the handlers follow. One that
+only hovers (a chart's tooltip) or only takes a press leaves the finger to the page, so a chart as wide
+as the screen never traps its scroll. Photon routes the touch to the canvas's region already.
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
 **The painter's vocabulary is the ENGINE's** — rounded rectangles, circles, annular sectors,
 strokes — and there are no arbitrary paths, because Photon is an SDF rasterizer and a path engine is
@@ -749,8 +757,13 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   `EQAXElement`s (an `NSAccessibilityElement` that can be pressed): role and subrole, label, value,
   enabled,
   y-flipped `accessibilityFrameInParentSpace`, the node's id as `accessibilityIdentifier`, and
-  `accessibilityPerformPress` routed through `Activate`. Elements rebuild per query; the
-  previous batch is released.
+  `accessibilityPerformPress` routed through `Activate`. Each node keeps ONE element for as long as
+  it lives, told what the node says now at every query, and released only when the node leaves the
+  tree: when each query built new ones, the element VoiceOver stood on died under it, and its walk
+  stopped at the title bar ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)). The content
+  view is itself the `AXGroup` the window lists, the elements' parent. Its focused element is the
+  element of the node with the keyboard, and VoiceOver is told when the keyboard moves
+  (`NSAccessibilityFocusedUIElementChangedNotification`), once an assistive app has read the tree.
 - **iOS bridge** (`PhotonAccessibility`): the `PhotonView` is an accessibility CONTAINER whose
   elements are built from the tree in reading order: role mapped onto `UIAccessibilityTrait`s,
   frames converted into screen space, the node's id as `accessibilityIdentifier`, and the double tap
@@ -769,6 +782,9 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   ACTION there rather than a flag: offering expand is how a node says it is closed. The view must
   declare itself `IMPORTANT_FOR_ACCESSIBILITY_YES`, since it is the only view in the window, and
   without that the window has no accessible root at all.
+- **Windows bridge** (`UiaBridge`, UI Automation): the window answers `WM_GETOBJECT` with a fragment
+  root, and every node is an element of its own beneath it, which Narrator, NVDA and Inspect read
+  (below).
 - **Two fences, one on each phone**: neither platform has a third check state, so a `mixed` checkbox
   is announced without one rather than claiming to be off; and Android has no link class, so a link
   is announced as what it does.
@@ -778,9 +794,48 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   the tree: the macOS window prints its live `accessibilityChildren`, the iOS controller sends the
   real Objective-C selectors, and on Android `uiautomator dump` reads the app from outside through
   the same service pipeline TalkBack uses. The same screen answers with the same 26 elements on all
-  three.
+  three. On Windows, `UiaClientTests` asks UI Automation itself, from another apartment, what it reads
+  in a real window.
 - Web parity is native to the web realizer (real `<button>`/`aria-label`/placeholder), so nothing
   is owed there. The tree is target-neutral and every shell now has its bridge.
+
+### Windows: UI Automation
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class UiaBridge" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+A Photon window on Windows is read through UI Automation, from the same semantics tree VoiceOver
+and TalkBack read, and the app writes nothing for it
+([#310](https://github.com/eQuantic/equantic-ui/issues/310)).
+
+- **One element per node**, a direct child of the window's root in reading order, found by the
+  node's id (its `AutomationId`) for as long as the node lives. A position that comes to hold
+  another KIND of node, another role or a state that gives it another pattern, is another element,
+  as on the Mac: a reader keeps the control type and the patterns it read.
+- **The control type** is the role in the words Chromium's Windows provider gives the same ARIA
+  role (`NativeRole.Uia`): a field is an `Edit`, a check a `CheckBox`, a switch a `Button`, a tab a
+  `TabItem` inside a `Tab`, a dialog a `Window` whose `IsDialog` is true, a grid a `DataGrid` of
+  `DataItem`s, a splitter a `Thumb`.
+- **The patterns follow the state**, as Chromium decides them, so a reader is never handed two ways
+  to press one thing: a check or a switch is `Toggle` and never `Invoke` beside it; a radio and a
+  picked tab, option, tree row or cell are `SelectionItem`; a node that opens is `ExpandCollapse`;
+  a field and a combobox are `Value`; a slider and a progress bar are `RangeValue`, read-only where
+  nothing adjusts it; a table or a grid is `Grid` and its cells `GridItem`; `Invoke` is what is left
+  of a pressable. A tab carries no `Invoke`.
+- **The properties**: the label is the name, the description the help text, a heading its level, a
+  live region its live setting, a tree row its level and place, a value that fails its validation
+  `IsDataValidForForm` false, and the current destination `current=page` in its ARIA properties.
+- **Acting**: `Invoke`, `Toggle`, `Select`, `Expand` and `Collapse` run the node through `Activate`,
+  as a press does; `RangeValue.SetValue` takes one step toward the value through `Adjust`; and
+  `SetFocus` lands on a stop without pressing it, into a field, where a reader types as a person
+  does. Setting a field's text through UI Automation is not offered yet.
+- **What changes is said after the frame that changed it**: the keyboard moving, each pattern's new
+  state, and each live region's words as a notification, an assertive one as the most important.
+  Nothing is raised before a reader has asked for the window, or while none listens, so a window
+  nobody reads pays nothing.
+- **One thread**: UI Automation calls the bridge on the window's own thread, between two of its
+  messages, so a reader never reads a frame half built. That needs a single-threaded apartment,
+  and the `Main` the SDK writes declares one (`[STAThread]`), as every Windows UI thread does. A
+  window opened on a thread that is not one keeps UI Automation off and prints why.
 
 ### Each pressable role, in each platform's words
 
@@ -790,16 +845,16 @@ A radio, a tab, a menu item, an option and a navigation destination each reach t
 own role, with their state where the web puts it, and each bridge says it in the platform's own
 words. Until this release all five were announced as a button.
 
-| `PressableRole` | macOS (AppKit) | Android class | iOS (UIKit) | State |
-|---|---|---|---|---|
-| `Radio` | `AXRadioButton` | `RadioButton` | button, selected when chosen | checked, as `aria-checked` |
-| `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | button | selected, as `aria-selected` |
-| `MenuItem` | `AXMenuItem` | `MenuItem` | button | none |
-| `Option` | `AXMenuItem` | `View` | button | selected, as `aria-selected` |
-| `Destination` | `AXButton` | `Button` | button | current, as `aria-current` |
+| `PressableRole` | macOS (AppKit) | Android class | iOS (UIKit) | Windows (UI Automation) | State |
+|---|---|---|---|---|---|
+| `Radio` | `AXRadioButton` | `RadioButton` | button, selected when chosen | `RadioButton` | checked, as `aria-checked` |
+| `Tab` | `AXRadioButton`, subrole `AXTabButton` | `View` | button | `TabItem` | selected, as `aria-selected` |
+| `MenuItem` | `AXMenuItem` | `MenuItem` | button | `MenuItem` | none |
+| `Option` | `AXMenuItem` | `View` | button | `ListItem` | selected, as `aria-selected` |
+| `Destination` | `AXButton` | `Button` | button | `Button` | current, as `aria-current` |
 
-AppKit's and Android's words follow the W3C Core-AAM for the same ARIA role, which is what Safari
-and Chrome expose for the web half of the same component, with two departures. An option is
+AppKit's, Android's and UI Automation's words follow the W3C Core-AAM for the same ARIA role, which
+is what Safari and Chrome expose for the web half of the same component, with two departures. An option is
 `AXMenuItem`, the word for a choice in macOS's own popups, where Core-AAM's `AXStaticText` would read
 it as a paragraph. A destination keeps a button's words on all three, as the web's
 `<button aria-current="page">` does, because a `ListItem` is a destination only while it is the
@@ -829,6 +884,7 @@ that expands, and a dialog a plain group with a name
 | `TabBar` | `AXTabGroup` | `TabWidget` | a group | a `Tabs` strip |
 | `RadioGroup` | `AXRadioGroup` | `RadioGroup` | a group | a `RadioGroup`, a `SegmentedControl` |
 | `ComboBox` | `AXPopUpButton` | `Spinner` | button, expanded or collapsed | a `Select`'s field, a `TimePicker`'s |
+| `EditableComboBox` | `AXComboBox` | `EditText` | a text field, expanded or collapsed | a text field a listbox hangs from: the code editor's go-to field |
 | `Dialog` | `AXGroup`, subrole `AXApplicationDialog` | `Dialog` | a group | an open modal `Overlay`, a `DatePicker`'s calendar |
 | `AlertDialog` | `AXGroup`, subrole `AXApplicationAlertDialog` | `AlertDialog` | a group | a `Dialog` whose action is destructive |
 
@@ -838,10 +894,10 @@ that expands, and a dialog a plain group with a name
   change: the bar is still one Tab stop, and its arrows still move the pick. The group itself takes
   no adjust gesture on any platform, as macOS's tab groups and Android's radio groups take none.
 - **The combobox is the field a list opens from**: the pressable a listbox panel hangs from, as on
-  the web, saying whether its list is open. A menu's trigger stays a button. Every combobox the library
-  builds is select-only, so it takes each platform's own drop-down words, NSPopUpButton's
-  `AXPopUpButton` and Android's `Spinner`, which TalkBack calls a "drop-down list", rather than the
-  editable combo box's that Core-AAM gives.
+  the web, saying whether its list is open. A menu's trigger stays a button. A select's field and a
+  time picker's are select-only, so they take each platform's own drop-down words, NSPopUpButton's
+  `AXPopUpButton` and Android's `Spinner`, which TalkBack calls a "drop-down list". A text field a
+  listbox hangs from takes the editable combo box's, below.
 - **A dialog is an open modal layer**, named by its label; a destructive confirm is an alert dialog.
   AppKit itself describes the dialog's `AXGroup` as "group", so the subrole is what marks it a dialog.
   The layer an open menu, select or tooltip opens on Photon is no dialog and no stop: the web has no
@@ -850,10 +906,20 @@ that expands, and a dialog a plain group with a name
   property of a CONTAINER that is not itself an element, which the iOS bridge does not build, so it
   hears them as a group carrying the name.
 
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
+
+A text field a listbox hangs from is an **editable combobox**
+([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), the code editor's go-to field being one. It is named by its
+label, holds its text as its value and says whether its list is open, in Core-AAM's words for a combo box a
+person types into: NSComboBox's `AXComboBox`, which VoiceOver calls a "combo box", and Android's `EditText`.
+The option the keyboard is on is announced from the field as it moves, as a web reader follows the field's
+`aria-activedescendant`, and again when the list opens. VoiceOver hears it, on macOS and on iOS. TalkBack does not
+yet: Android reads a change only from a live region's node, and the field's node carries its own text.
+
 ## Status
 
-The native suite pins the engine's behavior with **91 committed golden images** (component pairs
+The native suite pins the engine's behavior with **120 committed golden images** (component pairs
 light+dark, mid-drag sheet states, texture coverage) alongside the unit and host suites. The
 window runs the write-once showroom with real text, icons, menus and gestures on macOS, iOS and
-Android shells. Current scope fence: image decode/upload is not included, so `Image` renders its
-placeholder surface.
+Android shells. Current scope fence: the Android shell does not decode images yet, so there `Image`
+renders its placeholder surface.

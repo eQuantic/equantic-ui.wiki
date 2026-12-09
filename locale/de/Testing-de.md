@@ -248,6 +248,50 @@ einzeln aus. In xUnit ist das eine Zeile im Testprojekt:
 Ein Tester, der von einem zweiten Thread gepumpt wird, während ein anderer eingehängt ist, schlägt fehl
 und sagt, warum.
 
+## Eine Seite, die hydriert
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class HydrationAssert" src="src/eQuantic.UI.Testing" -->
+
+```csharp
+public sealed class SiteFactory : WebApplicationFactory<Program>;
+
+public class CataloguePageTests(SiteFactory site) : IClassFixture<SiteFactory>
+{
+    [Fact]
+    public Task TheCatalogueHydratesAsTheServerDrewIt() => HydrationAssert.PageAsync(site, "/catalogue");
+}
+```
+
+Der Tester oben zeichnet eine Komponente so, wie der Server sie zeichnet. Eine Seite muss auch überstehen, dass der Browser sie übernimmt, und dort sind die Seiten einer echten Site kaputtgegangen, während jeder Test des Server-HTML bestand: eine Beschriftung, die der Browser leer zeichnete, eine Symbolgröße, die der Browser ablehnte, ein Text, den ein statisches Feld in der Sprache der ersten Anfrage behielt, ein Pfad, den der Server auf eine andere Seite umschrieb als die, die der Router des Browsers wählte.
+`HydrationAssert.PageAsync` stellt die App auf einem Port der Maschine bereit, lädt die Seite wie ein Browser, führt ihre eigenen Skripte gegen das Markup des Servers aus und wirft eine `HydrationException`, die nennt, das Aufschlussreichste zuerst:
+
+- einen Fehler, den die Seite gemeldet hat (eine Komponente, die im Browser geworfen hat, eine Symbolgröße, die er ablehnte);
+- den Router des Browsers, der für den Pfad eine andere Seite wählt als die, die der Server gezeichnet hat;
+- eine Seite, die der Browser überzeichnet statt übernommen hat, und warum;
+- einen Text, den die Seite gelesen hat und den kein Katalog enthält;
+- jeden Text, jedes Attribut und jedes Element, das der Browser anders gezeichnet hat als der Server, mit der Stelle und beiden Werten: `the text of div#app > section > p was 'Our cakes' on the server and '' in the browser`.
+
+Eine Seite, die so hydriert, wie der Server sie gezeichnet hat, gibt ihren `HydrationReport` zurück. Die Seite läuft in happy-dom, dem DOM, in dem die Tests der Runtime selbst laufen, unter dem eingebetteten bun, mit dem die App gebaut wurde: Das Testprojekt referenziert das Projekt der App und `eQuantic.UI.Testing` und installiert nichts sonst, kein Node, kein npm, keinen Browser. Der Build des Pakets findet den bun anhand der App, die das Testprojekt referenziert.
+
+- **Die Factory wird von Kestrel bedient**, da die Skripte einer Seite über einen Socket geholt werden. Übergeben Sie sie an `HydrationAssert`, bevor etwas sie im Speicher startet (ein Client, den sie erzeugt hat), oder rufen Sie vorher `UseKestrel()` darauf auf, wie es die Factory oben in ihrem Konstruktor tun kann.
+- **Das Fenster ist 1280 Pixel breit**, sofern `HydrationOptions.Width` nichts anderes sagt, was den Zweig jedes adaptiven Knotens bestimmt, und die Seite hat dreißig Sekunden zum Laden (`HydrationOptions.Timeout`).
+- **Klassen in anderer Reihenfolge und die `data-eq-*`-Marker der Runtime selbst sind kein Unterschied.**
+- **Ein Frame bleibt leer.** Ein `WebFrame`, den die Seite zeichnet, hat ein Fenster an seiner Adresse, wie in
+  einem Browser, mit einem leeren Dokument: Von der Adresse wird nichts abgerufen, und was die Seite ihm schickt,
+  erreicht ein Dokument, das nichts hört. Der Frame selbst wird wie jedes andere Element verglichen, seine Adresse
+  und seine Größe eingeschlossen.
+- **Der Browser kann Cookies halten.** `HydrationOptions.Cookies` nennt die Cookies, die der Browser für den Ursprung
+  der Seite hält, bevor er sie anfordert: Sie gehen mit ihrer Anfrage und mit jeder Anfrage, die die Seite stellt,
+  sobald sie gezeichnet ist, ihre Server Actions eingeschlossen. Eine Weiterleitung unterwegs wird verfolgt, wie ein
+  Browser sie verfolgt, und ein Cookie, den sie setzt, erreicht die Seite, zu der sie führt, mit seinem `HttpOnly`,
+  sodass kein Skript der Seite ihn liest: Eine Seite, die für einen Editor hinter einem Vorschaulink gezeichnet wird,
+  wird über diesen Link getestet. Ein Secure-Cookie erreicht die Seite unter der Adresse der Maschine selbst, wo der
+  Test sie ausliefert und ein Browser ihn ebenfalls sendet. Ein Name, der kein Cookie-Name ist, oder ein Wert mit einem
+  Leerzeichen, einem Komma, einem Semikolon, einem Backslash oder einem Steuerzeichen, ob für sich oder in
+  Anführungszeichen, wird abgelehnt, bevor etwas ausgeliefert wird.
+
+Die Fälle stehen in `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, über den Seiten von `tests/HydrationSite`.
+
 ## Noch nicht
 
 - Arbeit, die eine Komponente in `OnMount` beginnt und nach einem `await` beendet, setzt ihren Zustand

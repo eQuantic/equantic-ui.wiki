@@ -211,6 +211,32 @@ writes none and inherits it, as an icon already did.
 `FractionalTranslation`: `-1.3` is 130% of its width to the left, whatever that width is, so a band can
 start outside the button it crosses on hover. It adds to the translation in units.
 
+### The look the content inherits
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` is a `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): what a `Text` and an `Icon`
+inside a box take when they name none of their own, beside `Foreground`, Flutter's `DefaultTextStyle` and `IconTheme`.
+Two `ContentStyle` values merge member by member (`ContentStyle.Merge(under, over)`), so a box that states only
+`MaxLines` keeps the `Role` of the box around it.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+The nearest box that states a member decides it, and with none a text is `BodyL`, has no line limit, aligns to the
+start, and an icon is 24 dp, so an existing tree draws as before. A text that names its own `Role` keeps that
+role's type whole. `Text.Role`, `Text.MaxLines`, `Text.Align` and `Icon.Size` are optional for this reason.
+
+A `string` converts implicitly to a node, a `Text` naming nothing, so `Column(children: ["Title"])` works and a
+component that takes its content as a node still reads `Button("Save")`, taking the look of the box it sits in.
+
 ### A header the content scrolls under
 
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->
@@ -242,6 +268,48 @@ Photon the page itself never scrolls, so a header outside every `ScrollView` is 
 
 Before this the web wrote four members of seven and a border alone, so an `Elevation`, a `Gradient`,
 a `Transform` and the `Shadows` did nothing, and Photon drew none of it.
+
+### What is inside a header that scrolls
+
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` is what a box inside a `Pinned` header looks like while that header is scrolled,
+from the moment its own `ScrolledStyle` would apply. A header swaps what it shows as the page scrolls
+that way, gliding, with nothing rebuilt. A site header with a large badge at the top of the page,
+which gives way to a small mark with the brand's name once the page has scrolled:
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+Both layers are drawn, one over the other, and each says what it looks like scrolled; the box's own
+`Transition` glides the swap both ways, on the web and on Photon. The rules:
+
+- The NEAREST header around the box decides. A list with its own pinned group header, inside a pinned
+  rail, follows the list and not the page. On the web that holds for one header nested in another;
+  a third level that alternates again is beyond what a CSS rule can say, and Photon follows the
+  nearest header at any depth.
+- A box in no header never shows its `Scrolled` diff. A header that styles nothing of its own is
+  tracked all the same.
+- A control's states are laid over it: the box's own style, then `Scrolled`, then `Hover`, `Focus`
+  and `Pressed`, member by member. A link in a header that darkens once scrolled still lights under
+  the pointer.
+- A layer faded to `Opacity = 0` is still there to press, and still read: put both layers inside the
+  one link, as above, so either one leads to the same place under one name.
 
 ### What is on top
 
@@ -394,6 +462,197 @@ on the wrong side of it.
 > where a present edge meets an absent one: the web mitres it, Photon squares it. At radius 0 (a
 > rule, an accent bar, a table cell, which is what partial borders are for) the two are identical. Use
 > `BorderSides.All` for a rounded outline.
+
+## Tile artwork behind a surface
+
+*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+A box paints layers of repeating artwork behind its content: `BoxStyle.Patterns`, a list of `Pattern`. There are
+three kinds, and the set is closed: `GridPattern` (the hairline grid), `DrawingPattern` (a vector tile) and
+`ImagePattern` (a raster tile). Everything is C#: the artwork is a `Vectors.<Name>` the SDK wrote from your
+`Assets/*.svg` (see [Icons](Icons)) or an image path you already use with `Image`, and no CSS is involved.
+
+A back office desk wears the brand's pattern, a 675 x 518 vector tile repeated at 330 dp wide, quiet behind the
+sheets:
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // a ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Only the width is given, so the height follows the artwork's shape (about 253 dp here). With no `tint`, the
+shapes the artwork leaves as `currentColor` take the theme's `TextPrimary`. The single `Pattern` member of
+`BoxStyle` is gone: see [Upgrading](Upgrading).
+
+### The members
+
+Every kind has these:
+
+| Member | Type | What it does |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Where the pattern is placed: where its origin, its fractions and its fit are measured from. `Border` (the whole box), `Padding` (inside the border, the default) or `Content` (inside the padding too). |
+| `ClipTo` | `BoxArea` | Where it is clipped, the rounded corners included. `Border` by default, so the pattern runs under the border. |
+| `Attachment` | `TileAttachment` | `Box` (the default: it moves with the box) or `Window` (it stays still while the content passes over it). |
+
+`DrawingPattern` and `ImagePattern` also share:
+
+| Member | Type | What it does |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | The tile's size: a number of dp, `TileLength.Fraction(0.5f)` for a part of the placing area (above 0, at most 1), or left out. The side left out follows the other one and the artwork's aspect. A tile is never sized by its own pixels, so one with neither a length nor a `Fit` is refused. |
+| `Fit` | `ImageFit?` | The artwork fitted to the placing area (`Contain`, `Cover`, `Stretch`) instead of a width and a height. Refused beside a width or a height. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | One for each axis. `Repeat` (the default) fills the clip area, `Once` puts one tile at the origin, `Spaced` fits whole tiles with the room left over shared between them, `Fitted` scales the tile so a whole number of them fills the area. |
+| `Anchor` | `Point` | Where the first tile stands, as fractions of the placing area from 0 to 1 on each axis, the rule `Image.FocalPoint` follows. The top-left corner by default. |
+| `Offset` | `Point` | A shift in dp, added after the anchor placed the tile. |
+
+`DrawingPattern` adds `tint` (a `ColorToken`) and `Opacity` (0 to 1, painted as ONE picture, so shapes that
+overlap inside the tile do not blend twice). `ImagePattern` adds `DarkSource`. `GridPattern(cell, color,
+lineWidth)` takes the three members of the first table, and its rules start at the placing area's origin and
+continue across the clip area. On Photon a grid is now placed in the padding area and clipped to the rounded
+corners, as the web already did.
+
+### Several layers in one box
+
+The list paints in order, the last on top, as a `Stack` orders its children. From the bottom, a box paints its
+background colour, then its patterns, then its glow, then its gradient.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // underneath
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // on top of the linen
+    ],
+}
+```
+
+### An image tile
+
+An `ImagePattern` takes the source an `Image` takes, and the same dark pair (`DarkSource`), so an app names its
+artwork once. Its size is in dp like any tile's, which leaves its density to you: supply an image of at least the
+tile's dp times the highest scale the app ships to (a 128 dp tile on a 3x screen wants 384 pixels), or it is drawn
+soft.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+An `ImagePattern` has no opacity. No target can fade one raster layer, and the image carries its own
+transparency: for a quieter tile, export the image with the alpha it should have.
+
+### Attached to the window
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+A `Window` pattern is placed against the window and still clipped to its box, so the tile stays put while the
+content scrolls over it. Photon pins it to the window on every shell. On the web, iOS and iPadOS Safari keep
+WebKit's own behaviour: measured on iOS 27.0, the tile is anchored to the document, its phase starting at the
+document's origin, and it moves with the page. Under a transform, a box that has one or sits under one places the
+pattern against its own area, as a `Box` attachment does, on both targets.
+
+> **Fence.** `centerSlice` (nine-slice) is not offered, as it is not on `Image`. Repeating a whole image and
+> cutting one into nine regions are two different models, and the second needs its own draw on each target. It
+> arrives with `Image`'s nine-slice, in the same shape for both.
+
+## Fading a subtree
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` fades whatever it wraps along a gradient of opacities. The child can be anything: a
+box, a row of text, an image, a scroller's content. It is drawn as ONE group and multiplied, at every point, by the
+opacity the gradient keeps there, so children that overlap never blend twice. This is Flutter's `ShaderMask` with
+`BlendMode.dstIn`, as a node around any child. A feed fades out toward its bottom edge:
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+A radial mask fades a tiled field out from a point. The centre is a fraction of the box on each axis, the rule
+`Pattern.Anchor` and `Image.FocalPoint` follow:
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` takes the angle in degrees clockwise from "toward the top": 0 runs bottom to
+top, 90 left to right, 180 top to bottom. Its line passes through the box's centre and is as long as its ends
+touching the corners makes it, as CSS and every design tool define it. `RadialOpacityGradient(center, extent,
+stops)` runs outward along an ellipse, and a stop's offset is the fraction of its radius: 0 is the centre, 1 the edge.
+
+### The stops
+
+`OpacityStop(offset, opacity)` is an opacity from 0 (nothing shows) to 1 (all of it shows) at a fraction of the
+gradient's ray. A mask takes one or more, and resolves them as CSS resolves colour stops:
+
+- one stop is a solid opacity;
+- a stop whose offset is below an earlier one's moves up to it, so offsets never decrease;
+- two stops at one offset make a hard step, and the later one's opacity holds from there on;
+- an offset outside 0 to 1 stays where it was written, and before the first stop and after the last the
+  neighbouring stop's opacity holds.
+
+A mask with no stop, an opacity outside 0 to 1 or an offset that is not a finite number is refused when it is built.
+
+### The extents
+
+A radial mask's ellipse is sized by a `RadialExtent`:
+
+| Extent | The ellipse's radii |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Fractions of the box's width and height. Each is above 0. |
+| `RadialExtent.Dp(x, y)` | dp on each axis. Each is above 0. |
+| `RadialExtent.ClosestSide` | Reaches the side closest to the centre on each axis. |
+| `RadialExtent.FarthestSide` | Reaches the side farthest from the centre on each axis. |
+| `RadialExtent.ClosestCorner` | Reaches the closest corner, in the proportions of `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Reaches the farthest corner, in the proportions of `FarthestSide`. It is the default, as in CSS. |
+
+When the centre sits on a side that `ClosestSide` reaches, a radius is 0, and CSS's degenerate ellipse applies: off the
+centre line, the opacity is the last stop's.
+
+### What does not change
+
+A mask is layout-transparent: its parent sizes, floors and shrinks it as it would its child. It changes no hit test,
+so a point the mask hides still takes the press it took before. What the child draws outside the mask's own bounds is
+cut.
+
+### How each target draws it
+
+On the web the node is one wrapper element with a `mask-image`, its stops written as CSS writes a gradient, from the
+server and from the browser alike. On Photon the child is drawn into a layer that is composited once, and the stops
+are read exactly, texel by texel, so a hard step is as hard as the browser draws it.
+
+> **Fence.** The mask fades by opacity, never by colour: Flutter's other blend modes, and a shader that is not a
+> gradient, are not offered. The email realizer draws the child unmasked, since a mail client has no mask.
+
+## A decoration past its surface
+
+A `Positioned` at negative offsets, or one placed with fractions that carry it past the stack, takes no part in the
+`Stack`'s layout and paints past the stack's edges. Placed as the stack's FIRST child, it paints behind every later
+child and above the background of the box the stack sits in, on the web and on Photon. A surface with `Clip = true`
+clips it to its rounded rectangle.
+
+This is how a tile field reaches past a card's corner and fades out inside it: the field is the stack's first child,
+the text the second, and the card clips what runs over its edge.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // behind the text, past the corner
+        text,
+    ]))
+```
+
+> **Known difference (#1954).** Without a `Clip`, the web paints an overhang over the stack's neighbours and lets it
+> take their pointer, where Photon paints in tree order, so the neighbours stay on top. Clip the surface, or give the
+> overhang room of its own, until the web follows Photon.
 
 ## 2. The HTML Escape Hatch
 

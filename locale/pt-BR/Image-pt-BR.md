@@ -48,6 +48,35 @@ new Image("/brand/wordmark.svg", 180, 40)
 | `Contain` | Cabe inteira dentro do slot, com barras. A fonte toda fica visível. |
 | `Stretch` | Preenche distorcendo. Reservado para arte que aguenta. |
 
+## Enquadramento: um ponto focal e um zoom
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
+{
+    CornerRadius = new CornerRadii(110),
+    FocalPoint = new Point(0.3f, 0.7f),
+    Zoom = 1.5f,
+}
+```
+
+Uma fotografia recortada em um círculo só mantém o assunto se algo disser onde ele está.
+`FocalPoint` é esse ponto, em frações da imagem a partir do canto superior esquerdo (0 a 1 em cada
+eixo): o ponto da imagem nessa fração fica na mesma fração do slot, então `(0.3, 0.7)` mantém um
+rosto que está embaixo e à esquerda no quadro, não importa o que o fit corte. O centro, o padrão, é
+o recorte que o fit faz por conta própria. `Zoom` desenha a imagem mais perto do que o fit, em volta
+do mesmo ponto: 1, o padrão, é o fit, e 1.5 a desenha uma vez e meia maior. O ponto focal mantém o
+lugar dele, então uma imagem com zoom ainda preenche o slot e nunca mostra além da própria borda. Um
+ponto focal fora de 0 a 1, ou um zoom abaixo de 1, lança uma exceção onde é definido.
+
+Na web o ponto focal é `object-position`, e um zoom é um `scale` em volta de um `transform-origin`
+no mesmo ponto, dentro de um quadro do tamanho do slot que recorta a imagem e carrega o raio. O
+servidor escreve tudo isso, então a hidratação não muda nada, e uma imagem que não define nenhum dos
+dois é a marcação que sempre foi. O Photon posiciona e dá zoom na imagem pelas mesmas duas regras.
+*Como o Flutter resolve isso?* `Image.alignment` com um `FractionalOffset`, e um `Transform.scale`
+em volta dele.
+
 ## Arte escura é um PAR, não um desvio
 
 Um wordmark desenhado em tinta para superfícies claras e em branco para escuras não cabe num
@@ -56,16 +85,14 @@ não, então o par mora no nó e o realizador resolve do mesmo jeito: **sem desv
 sem ninguém perguntar o modo na hora de pintar**.
 
 Na web as duas fontes são entregues e o CSS mostra uma, seguindo a preferência do sistema **e** o
-modo forçado pelo próprio app, que o controlador de tema carimba como `data-theme`.
+modo forçado pelo próprio app, que o controlador de tema carimba como `data-theme`. O Photon desenha a arte do modo da janela, e um modo trocado com a janela aberta desenha a outra; cada arte é decodificada uma só vez (*Desde 0.2.0-preview.75*).
 
 ## O que cada alvo desenha
 
 **Web**: um `<img>` com a largura e a altura do slot, `object-fit` vindo do `Fit`, `border-radius`
 vindo do `CornerRadius`, `src` do `Source` e `alt` do `Label`.
 
-**Photon**: o engine desenha uma caixa de placeholder `SurfaceSubtle` sob o mesmo raio até a carga
-de textura chegar: o padrão de degradação documentado, dito aqui para a forma da página ser a mesma
-nos dois alvos mesmo enquanto os pixels não são.
+**Photon**: o decodificador da própria plataforma lê a fonte (ImageIO e CoreGraphics na Apple, WIC no Windows), e o engine a desenha com o mesmo fit, o mesmo raio, o mesmo ponto focal e o mesmo zoom. Uma fonte que ele não consegue ler desenha uma caixa de placeholder `SurfaceSubtle` sob o mesmo raio, para a forma da página ser a mesma nos dois alvos mesmo enquanto os pixels não são. Uma imagem cujos pixels um array não comporta, mais de 2 GiB de RGBA (cerca de 23.170 por 23.170 pixels), é recusada antes de qualquer alocação, com uma `NotSupportedException` que nomeia o seu tamanho, em vez de ser decodificada pela metade (*Desde 0.2.0-preview.75*).
 
 Cercas do v1, iguais nos dois: nine-slice, os estados de carregamento e de erro, e o crossfade de
 decodificação entram junto com os sistemas de asset e de animação, em vez de chegarem neste nó.

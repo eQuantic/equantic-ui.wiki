@@ -57,12 +57,38 @@ repainting on a later `Apply` exactly as the theme controller repaints on a mode
 Photon runs real .NET with no transpilation, `ResourceManager` and satellite assemblies already
 work there: a native app localizes today with ordinary resx.
 
+### The build writes the accessors
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+A `Strings.resx` is all an app writes: the build writes `Strings.Hero_Title` and its siblings, the class
+Visual Studio's designer would write, so no `Strings.Designer.cs` is kept, committed or compared in CI.
+It is MSBuild's own generator, in the root namespace followed by the file's folder
+(`MyApp.Resources.Strings`), with one property per key: a key that is no identifier has what it cannot
+hold turned into `_` (`Hero.Title` becomes `Hero_Title`). A culture's file (`Strings.pt-BR.resx`)
+carries no keys of its own and gets nothing. The browser reads the same catalogs whether the class was
+written by the build or kept by hand, so deleting a Designer changes no page. A `.resx` with a
+`Strings.Designer.cs` beside it keeps it, and so does a project on either SDK, web or native.
+
+### A page carries only the strings it reads
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+A page's document inlines the strings its own modules read, and its layout's, not the whole catalog:
+the shop's pages no longer carry the back office's words, and a test can say a word is absent from a
+page. eqc writes, beside the catalogs, which strings each page reads through the modules it reaches
+(`page-strings.json`), and a client navigation's payload brings the next page's. A catalog holds only
+what code the browser runs reads, so a string only server code reads (an email's subject) never ships.
+The SDK's own catalog rides every page whole, since the components the runtime carries read it. Nothing
+changes in what an app writes: a page the build did not index gets the whole catalog, and a key the
+browser was not handed is fetched with the rest of its catalog before it is reported missing.
+
 ### A page speaks resx on the web, end to end
 
 *Since **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 Track L's M0: an app writes localization exactly as any .NET app does: a `Resources/Strings.resx`
-plus `Strings.pt-BR.resx`, the ordinary Designer accessors, `string.Format(Strings.Greeting, name)`,
+plus `Strings.pt-BR.resx`, the ordinary accessors (which the build writes), `string.Format(Strings.Greeting, name)`,
 and the page answers in the request's culture on BOTH halves of the web target.
 
 ```mermaid
@@ -92,9 +118,49 @@ The pieces, mirroring the theme bridge shape for shape:
   resolves exactly the strings the server rendered. `format` is the format culture's own
   `NumberFormatInfo` and `DateTimeFormatInfo`, written from .NET on every page, whether or not the app
   has a string to translate: the browser writes every number and date, and names every month of a
-  calendar, from it (*Since 0.2.0-preview.61*).
+  calendar, from it (*Since 0.2.0-preview.61*). It carries the calendar a date's numbers are counted
+  in, measured from .NET's own, so th-TH writes and reads the Thai Buddhist years, fa-IR the Persian
+  calendar's and ar-SA Um Al Qura's as .NET does (*Since 0.2.0-preview.69*). A month grid counts in that
+  calendar too: `Calendar` and `DatePicker` show, title and page the culture calendar's month, and
+  `CultureCalendar` answers a day's year, month and day in it (*Since 0.2.0-preview.73*). A day's column is
+  headed with the culture's SHORT day names, CLDR's short width from the table the SDK carries ("dom." in pt-PT, "Su"
+  in en-US, "So." in de-DE), the same on every host, Windows included (*Since 0.2.0-preview.80*), which the format
+  data carries too: the abbreviated ones are whole words in pt-PT and did not fit
+  (*Since 0.2.0-preview.75*). `Intl` has no short width, so a culture switched in the browser while its data
+  could not be fetched (no network, a server down) heads the columns with `Intl`'s abbreviated names until the
+  next request carries the data.
 - **`string.Format` over an accessor is validated at build.** EQ2100 rejects non-string arguments,
   format specifiers and arity drift against the neutral resx, the M0 subset of the plan's D7.
+
+### A page in Arabic or Hebrew reads right to left
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+
+The layout vocabulary already says start and end, never left and right: `EdgeInsets(Start, Top, End, Bottom)`,
+`Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. So the same screen reads correctly in a language that
+runs right to left, with nothing to write. The server writes `dir` beside `lang` from the request's UI culture,
+which .NET says runs right to left or not, and a culture switch in the browser sets it again without a reload. The
+web writes every start and end as logical CSS, so padding, positions and alignment mirror with that one attribute.
+
+```csharp
+// The page reads the way its culture does: nothing to write. A subtree that must read the other way:
+Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
+
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
+```
+
+A glyph that sets `MatchTextDirection` (Flutter's `IconData.matchTextDirection`) is drawn mirrored where its element reads right to left on the web. `Icons.ChevronLeft` and `Icons.ChevronRight` set it, so a back link draws `ChevronLeft` and it turns, with no test of the direction in the component. Inside a left-to-right surface (code, a sheet, a table) it stays as drawn, and Photon draws it unmirrored. A glyph from an icon pack does not set it yet (#1875): an app marks its own with `MatchTextDirection: true`.
+
+Gestures and keys follow the direction the same way, with nothing to write on the web. A horizontal drag (a `Switch`, a `SwipeableRow`, a `Slider`, a column's resize edge) and a horizontal sortable list count "toward the end". The Left and Right arrow keys of `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` and `TreeView` mean previous and next in reading order. A horizontal `ScrollView`'s offset counts from the start. A component never picks a glyph or a sign from `context.TextDirection`: the web binds the direction where the element sits.
+
+`Directionality` sets the direction of a subtree, and `context.TextDirection` reads it: the nearest
+`Directionality`, or the culture's when there is none. The code editor, the code block, diagrams and spreadsheets
+read left to right in every language, and a table keeps its columns left to right for now. Photon reads the
+direction and lays out left to right: right-to-left text on the native track comes after 1.0.
 
 ### Switching language re-renders, it never reloads
 

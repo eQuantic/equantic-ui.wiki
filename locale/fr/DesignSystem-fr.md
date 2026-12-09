@@ -16,7 +16,7 @@ Le système de design derrière les [composants à écriture unique](WriteOnceCo
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espacement** (`Space.S1`–`S16`, base de 4dp, détenu par le gap, la marge n'existe pas), **rayon** (`Radius.Xs`–`Full`, borné par le moteur), **tailles d'icône** (liste blanche §07 de 16/20/24/32 ; les tailles arbitraires lèvent une exception), **toucher** (contrat de zone ≥48dp sous un doigt, plancher de 24dp sous un pointeur), **élévation** (une ombre analytique par nœud), **mouvement** (durées, courbes et ressort).
+- **Espacement** (`Space.S1`–`S16`, base de 4dp, détenu par le gap, la marge n'existe pas), **rayon** (`Radius.Xs`–`Full`, borné par le moteur), **tailles d'icône** (liste blanche §07 de 16/20/24/32 ; une constante hors de la liste fait échouer le build, `EQ3106`, et toute autre taille lève une exception), **toucher** (contrat de zone ≥48dp sous un doigt, plancher de 24dp sous un pointeur), **élévation** (une ombre analytique par nœud), **mouvement** (durées, courbes et ressort).
 
 ## Densité : le même bouton, 32dp sous un pouce et 26dp sous une souris
 
@@ -72,7 +72,7 @@ L'écriture est à 100 % du C# typé (`BoxStyle`, `StyleDiff`, tokens), et il n'
 
 1. **Une sémantique** : le même vocabulaire de style pilote des valeurs en dp sur Photon et du CSS sur le web.
 2. **Aucun plafond d'expressivité** : Wrap, Grid, AspectRatio, AlignSelf, Opacity de groupe, Transform2D statique, diffs d'état Hover/Focus, adaptativité par classe de taille de fenêtre (`AdaptiveNode`), Pinned, Layer, défilement sur les deux axes.
-3. **Aucune réécriture par construction** : toute déclaration régulière s'abaisse en UNE classe atomique dédupliquée (`eq-` + hachage FNV-1a de `prop:value`) ; les couleurs de thème référencent `var(--eq-color-*)` ; le SSR rassemble les règles de la page dans un unique `<style id="eq-atomic">` que le client **adopte par identité** (hydratation = égalité de classes, imposée de bout en bout par le test e2e d'identité). ~118 règles / 4,8 Ko couvraient tout le showroom.
+3. **Aucune réécriture par construction** : toute déclaration régulière s'abaisse en UNE classe atomique dédupliquée (`eq-` + hachage FNV-1a de `prop:value`, après un tiret bas quand le hachage commence par `vc`, `vm` ou `vx`, qui nomment les bras d'un `AdaptiveNode`) ; les couleurs de thème référencent `var(--eq-color-*)` ; le SSR rassemble les règles de la page dans un unique `<style id="eq-atomic">` que le client **adopte par identité** (hydratation = égalité de classes, imposée de bout en bout par le test e2e d'identité). ~118 règles / 4,8 Ko couvraient tout le showroom.
 
 Les pseudo-états s'abaissent en règles atomiques de pseudo-variante (`:hover`/`:focus-visible`, zéro JS) ; les classes de taille en classes fixes de barrière média. Le `StyleAtomizer` C# et le `style-atomizer.ts` TS sont des jumeaux identiques octet par octet (fixture épinglée de part et d'autre).
 
@@ -108,6 +108,11 @@ par niveau. Sur le web, les variables de couleur du thème sont déclarées à n
 `@media (prefers-contrast: more)`, si bien que chaque classe atomique suit sans classe à elle.
 Photon résout chaque token avec le niveau au moment de peindre.
 
+Un jeton propre à l'app monte de la même façon, que son thème déclare une paire More ou non (#1951).
+Le web écrit un jeton doté d'une paire More avec ses deux paires, chacune derrière un interrupteur
+que la même requête bascule, donc un texte, une bordure ou une tuile teintés par lui peignent leurs
+couleurs More sur le web comme sur Photon.
+
 ### Slots du thème
 
 *Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -142,6 +147,30 @@ a fixées, échelles imbriquées comprises. Il transmet tous les autres membres 
 main ne transmet que les membres qu'il déclare. Les slots arrivent au navigateur avec le reste du
 thème, si bien qu'une page les garde après l'hydratation. PhotonTheme les remplit avec les tailles du
 design system lui-même, et le Button de MaterialTheme est le bouton commun de Material 3.
+
+#### Le style propre d'un composant
+
+*Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Un composant prend aussi l'enregistrement du slot de sa famille comme `style:`, posé sur le slot du thème
+membre par membre : ce qu'il nomme l'emporte, et ce qu'il laisse nul est celui du slot, puis de l'échelle et
+du défaut. C'est la première étape de l'ordre, pour une instance, là où `With` vaut pour un thème entier :
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
+```
+
+Les boutons (`Button` et `FormSubmit` avec `ButtonTheme`, `IconButton` avec `IconButtonTheme`), les chips
+(`ChipTheme`), les contrôles de sélection (`Checkbox`, `RadioGroup`, `Switch` et `Slider` avec
+`SelectionControlsTheme`) et la progression (`ProgressBar`, `PullToRefresh` et `Skeleton` avec
+`ProgressTheme`) le prennent, sur le web comme sur Photon.
+
+De même pour les badges (`Avatar`, `Badge` et `EmptyState` avec `BadgeTheme`), les notifications (`Banner`,
+`Toast` et `CookieConsent` avec `NoticeTheme`), les surfaces (`Dialog`, `BottomSheet` et `Drawer` avec
+`ModalTheme`) et les menus (`Menu`, `ContextMenu`, `Popover` et `Tooltip` avec `MenuTheme`). Un avatar
+dimensionné par son propre style déplace le séparateur de la ligne de liste qu'il ouvre.
 
 #### Les slots des contrôles de formulaire
 
@@ -206,7 +235,8 @@ marges, espacements, bordures et le type du libellé, et les couleurs que chacun
 qu'une variante donne reste celle de la variante. PhotonTheme laisse nulle une couleur qui est l'un de
 ses rôles, y compris le contour et le remplissage discret du Button : le composant lit le rôle
 lui-même, donc un thème qui recolore le rôle recolore le composant. Le style du document rendu est un
-slot lui aussi, `Markdown` (voir [Markdown](Markdown-fr)). MaterialTheme remplit Navigation, List,
+slot lui aussi, `Markdown` (voir [Markdown](Markdown-fr)), tout comme l'aspect d'un élément qu'une liste triable
+porte, `Sortable` (voir [Components](Components-fr)). MaterialTheme remplit Navigation, List,
 Badge et Calendar avec les spécifications de Material 3 : une barre de navigation de 80dp aux
 indicateurs de 64 sur 32, une barre d'application de 64dp, des éléments de liste de 56dp, un petit
 badge de 6dp et des jours de 40dp.
@@ -284,7 +314,7 @@ de code quand il est en monospace, celle de texte sinon. Le texte d'un champ la 
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // prend MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Une police qui n'est pas là est SIGNALÉE
@@ -350,7 +380,7 @@ Nommer la famille, c'est ce qui la livre, sur chaque cible :
   fois qu'un texte demande la famille (CoreText sur Apple, DirectWrite sur Windows, les typefaces de la
   plateforme sur Android), lus depuis l'assembly de l'app. Rien n'est ajouté au bundle de l'app. Le texte
   est composé dans le fichier de sa graisse et de son style, ou dans celui qu'un navigateur choisirait quand
-  la famille n'a pas cette graisse. Sur Apple, un fichier variable est composé à la graisse demandée, sur son
+  la famille n'a pas cette graisse. Sur Apple et sous Windows, un fichier variable est composé à la graisse demandée, sur son
   axe.
 
 Une bibliothèque qui livre un thème déclare elle-même ses polices, avec les fichiers embarqués dans sa

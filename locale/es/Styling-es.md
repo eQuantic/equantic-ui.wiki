@@ -226,6 +226,33 @@ escribe ninguno y lo hereda, como ya hacía un icono.
 ancho, así que una banda puede empezar fuera del botón que cruza en el hover. Se suma a la traslación en
 unidades.
 
+### El aspecto que hereda el contenido
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="public ContentStyle? Content" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Content` es un `ContentStyle` (`Role`, `Type`, `MaxLines`, `Align`, `IconSize`): lo que un `Text` y un `Icon`
+dentro de una caja toman cuando no nombran nada propio, junto a `Foreground`, el `DefaultTextStyle` y el `IconTheme`
+de Flutter. Dos `ContentStyle` se combinan miembro a miembro (`ContentStyle.Merge(under, over)`), así que una caja que
+declara solo `MaxLines` conserva el `Role` de la caja que la rodea.
+
+```csharp
+Box(new BoxStyle
+{
+    Content = new ContentStyle { Role = TypeRole.Label, MaxLines = 1, IconSize = 16 },
+}, Row(gap: Space.S2, children: [
+    "Read the docs",                       // a string is a node: a Text naming nothing
+    Icon(Icons.ChevronRight),
+]))
+```
+
+Decide la caja más cercana que declara un miembro, y sin ninguna el texto es `BodyL`, sin límite de líneas,
+alineado al inicio, y el icono mide 24 dp, así que un árbol existente se dibuja como antes. Un texto que nombra su
+propio `Role` conserva entero el tipo de ese papel. Por eso `Text.Role`, `Text.MaxLines`, `Text.Align` e `Icon.Size`
+son opcionales.
+
+Un `string` se convierte implícitamente en un nodo, un `Text` sin nombrar nada, así que `Column(children: ["Title"])`
+funciona y un componente que recibe su contenido como nodo sigue leyendo `Button("Save")`, con el aspecto de la caja en que está.
+
 ### Una cabecera por debajo de la que el contenido se desplaza
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="ScrolledThreshold" src="src/eQuantic.UI.Primitives" -->
@@ -259,6 +286,49 @@ fuera de todo `ScrollView` nunca está desplazada ahí.
 
 Antes de esto la web escribía cuatro miembros de siete y un borde a solas, así que una `Elevation`, un
 `Gradient`, un `Transform` y los `Shadows` no hacían nada, y Photon no dibujaba nada de ello.
+
+### Lo que hay dentro de una cabecera que se desplaza
+
+*Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="StyleDiff? Scrolled { get; init; }" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Scrolled` es el aspecto de una caja dentro de una cabecera `Pinned` mientras esa cabecera está
+desplazada, desde el momento en que se aplicaría su propio `ScrolledStyle`. Así una cabecera cambia lo
+que muestra a medida que la página se desplaza, con una transición y sin reconstruir nada. Una cabecera
+de sitio con un sello grande arriba de la página, que deja paso a una marca pequeña con el nombre de la
+marca cuando la página se ha desplazado:
+
+```csharp
+var glide = new TransitionSpec(StyleChannels.Opacity | StyleChannels.Transform, Motion.BaseMs);
+
+Pinned(Link("/", Stack(Alignment.CenterStart, children: [
+    Box(new BoxStyle
+    {
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 0, Transform = Transform2D.Scale(0.6f) },
+    }, badge),
+    Box(new BoxStyle
+    {
+        Opacity = 0,
+        Transition = glide,
+        Scrolled = new StyleDiff { Opacity = 1 },
+    }, markAndName),
+]), label: "Home"))
+```
+
+Las dos capas se dibujan, una sobre otra, y cada una dice qué aspecto tiene desplazada; la `Transition`
+de la propia caja desliza el cambio en los dos sentidos, en la web y en Photon. Las reglas:
+
+- Decide la cabecera MÁS CERCANA alrededor de la caja. Una lista con su propia cabecera de grupo fijada,
+  dentro de un riel fijado, sigue a la lista y no a la página. En la web eso vale para una cabecera
+  anidada en otra; un tercer nivel que vuelve a alternar va más allá de lo que una regla CSS puede
+  decir, y Photon sigue a la cabecera más cercana a cualquier profundidad.
+- Una caja fuera de toda cabecera nunca muestra su diff `Scrolled`. Una cabecera que no estiliza nada
+  propio se sigue igualmente.
+- Los estados de un control se aplican encima: el estilo de la propia caja, luego `Scrolled`, luego
+  `Hover`, `Focus` y `Pressed`, miembro a miembro. Un enlace en una cabecera que se oscurece al
+  desplazarse sigue iluminándose bajo el puntero.
+- Una capa desvanecida con `Opacity = 0` sigue ahí para pulsarla, y se sigue leyendo: pon las dos capas
+  dentro del mismo enlace, como arriba, para que cualquiera lleve al mismo sitio con un solo nombre.
 
 ### Qué está encima
 
@@ -417,6 +487,201 @@ lado está en el lado equivocado de él.
 > esquina donde un lado presente se encuentra con uno ausente: la web lo mitra, Photon lo escuadra. A
 > radio 0 (una línea, una barra de acento, una celda de tabla, que es para lo que están los bordes
 > parciales) los dos son idénticos. Usa `BorderSides.All` para un contorno redondeado.
+
+## Arte en mosaico detrás de una superficie
+
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+
+Una caja pinta capas de arte repetido detrás de su contenido: `BoxStyle.Patterns`, una lista de `Pattern`. Son tres
+tipos, y el conjunto es cerrado: `GridPattern` (la rejilla de líneas finas), `DrawingPattern` (una baldosa vectorial)
+e `ImagePattern` (una baldosa raster). Todo es C#: el arte es un `Vectors.<Nombre>` que el SDK escribió a partir de
+tus `Assets/*.svg` (mira [Icons](Icons-es)) o una ruta de imagen que ya usas con `Image`, y no interviene ningún CSS.
+
+El escritorio de un back office viste el patrón de la marca, una baldosa vectorial de 675 x 518 repetida a 330 dp
+de ancho, discreta detrás de las hojas:
+
+```csharp
+// Assets/pattern-tile.svg  ->  Vectors.PatternTile  (675 x 518)
+new BoxStyle
+{
+    Background = cream,                                   // un ColorToken
+    Patterns = [new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f }],
+}
+```
+
+Solo se da el ancho, así que el alto sigue la proporción del arte (unos 253 dp aquí). Sin `tint`, las formas que el
+arte deja como `currentColor` toman el `TextPrimary` del tema. El miembro único `Pattern` de `BoxStyle` desapareció:
+mira [Upgrading](Upgrading).
+
+### Los miembros
+
+Todo tipo tiene estos:
+
+| Miembro | Tipo | Qué hace |
+| --- | --- | --- |
+| `Area` | `BoxArea` | Dónde se coloca el patrón: desde dónde se miden su origen, sus fracciones y su ajuste. `Border` (toda la caja), `Padding` (dentro del borde, el valor por defecto) o `Content` (dentro del padding también). |
+| `ClipTo` | `BoxArea` | Dónde se recorta, esquinas redondeadas incluidas. `Border` por defecto, así que el patrón corre bajo el borde. |
+| `Attachment` | `TileAttachment` | `Box` (por defecto: acompaña a la caja) o `Window` (se queda quieto mientras el contenido pasa por encima). |
+
+`DrawingPattern` e `ImagePattern` comparten además:
+
+| Miembro | Tipo | Qué hace |
+| --- | --- | --- |
+| `Width`, `Height` | `TileLength` | El tamaño de la baldosa: un número de dp, `TileLength.Fraction(0.5f)` para una parte del área de colocación (por encima de 0, como máximo 1), u omitido. El lado omitido sigue al otro y a la proporción del arte. Una baldosa nunca se dimensiona por sus propios píxeles, así que una sin longitud y sin `Fit` se rechaza. |
+| `Fit` | `ImageFit?` | El arte ajustado al área de colocación (`Contain`, `Cover`, `Stretch`) en lugar de un ancho y un alto. Se rechaza junto a un ancho o un alto. |
+| `HorizontalRepeat`, `VerticalRepeat` | `TileRepeat` | Uno por eje. `Repeat` (por defecto) llena el área de recorte, `Once` pone una baldosa en el origen, `Spaced` encaja baldosas enteras repartiendo entre ellas el espacio sobrante, `Fitted` escala la baldosa para que un número entero de ellas llene el área. |
+| `Anchor` | `Point` | Dónde está la primera baldosa, en fracciones del área de colocación de 0 a 1 en cada eje, la regla que sigue `Image.FocalPoint`. La esquina superior izquierda por defecto. |
+| `Offset` | `Point` | Un desplazamiento en dp, sumado después de que el ancla colocó la baldosa. |
+
+`DrawingPattern` añade `tint` (un `ColorToken`) y `Opacity` (0 a 1, pintada como UNA sola imagen, así que las formas
+que se solapan dentro de la baldosa no se mezclan dos veces). `ImagePattern` añade `DarkSource`.
+`GridPattern(cell, color, lineWidth)` usa los tres miembros de la primera tabla, y sus líneas empiezan en el origen
+del área de colocación y siguen por toda el área de recorte. En Photon la rejilla ahora se coloca en el área de
+padding y se recorta en las esquinas redondeadas, como la web ya hacía.
+
+### Varias capas en una caja
+
+La lista pinta en orden, la última encima, como un `Stack` ordena a sus hijos. De abajo arriba, la caja pinta el
+color de fondo, luego los patrones, luego el resplandor (`Glow`), luego el degradado.
+
+```csharp
+new BoxStyle
+{
+    Background = cream,
+    Patterns =
+    [
+        new ImagePattern("/textures/linen.png", 128),                       // debajo
+        new DrawingPattern(Vectors.PatternTile, 330) { Opacity = 0.09f },   // encima del lino
+    ],
+}
+```
+
+### Una baldosa de imagen
+
+Un `ImagePattern` toma la fuente que toma un `Image`, y el mismo par oscuro (`DarkSource`), así que la app nombra
+su arte una sola vez. Su tamaño es en dp como el de cualquier baldosa, lo que deja la densidad de tu lado: entrega
+una imagen de al menos los dp de la baldosa por la mayor escala a la que la app sirve (una baldosa de 128 dp en una
+pantalla 3x pide 384 píxeles), o se dibuja borrosa.
+
+```csharp
+new ImagePattern("/textures/linen.png", 128) { DarkSource = "/textures/linen-dark.png" }
+```
+
+Un `ImagePattern` no tiene opacidad. Ningún destino puede atenuar una capa raster, y la imagen lleva su propia
+transparencia: para una baldosa más discreta, exporta la imagen con el alfa que debe tener.
+
+### Fijada a la ventana
+
+```csharp
+new DrawingPattern(Vectors.PatternTile, 330) { Attachment = TileAttachment.Window }
+```
+
+Un patrón `Window` se coloca contra la ventana y sigue recortado por su caja, así que la baldosa se queda quieta
+mientras el contenido se desplaza por encima. Photon lo fija a la ventana en todo shell. En la web, Safari de iOS
+y de iPadOS conserva el comportamiento propio de WebKit: medido en iOS 27.0, la baldosa se ancla al documento, con
+la fase empezando en el origen del documento, y se mueve con la página. Bajo una transformación, una caja que la
+tiene o que está bajo una coloca el patrón contra su propia área, como hace un `Attachment` `Box`, en ambos destinos.
+
+> **Valla.** `centerSlice` (nine-slice) no se ofrece, como tampoco está en `Image`. Repetir una imagen entera y
+> cortarla en nueve regiones son dos modelos distintos, y el segundo pide su propio dibujo en cada destino. Llega
+> con el nine-slice de `Image`, con la misma forma en ambos.
+
+## Desvanecer un subárbol
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class OpacityMask" src="src/eQuantic.UI.Primitives" -->
+
+`OpacityMask(gradient, child)` desvanece lo que envuelve a lo largo de un degradado de opacidades. El hijo puede ser
+cualquier cosa: una caja, una línea de texto, una imagen, el contenido de un desplazable. Se dibuja como UN grupo y se
+multiplica, en cada punto, por la opacidad que el degradado conserva allí, así que los hijos que se superponen nunca se
+mezclan dos veces. Es el `ShaderMask` de Flutter con `BlendMode.dstIn`, como un nodo alrededor de cualquier hijo. Un feed
+se desvanece hacia su borde inferior:
+
+```csharp
+OpacityMask(new LinearOpacityGradient(180, [new(0.6f, 1), new(1, 0)]), feed)
+```
+
+Una máscara radial desvanece un campo de baldosas desde un punto. El centro es una fracción de la caja en cada eje, la
+regla que siguen `Pattern.Anchor` e `Image.FocalPoint`:
+
+```csharp
+OpacityMask(
+    new RadialOpacityGradient(new(0.7f, 0.35f), RadialExtent.Fraction(0.7f, 0.7f), [new(0.35f, 1), new(0.76f, 0)]),
+    Box(new BoxStyle { Background = field, Patterns = [azulejo] }))
+```
+
+`LinearOpacityGradient(angle, stops)` toma el ángulo en grados en sentido horario desde "hacia arriba": 0 va de abajo a
+arriba, 90 de izquierda a derecha, 180 de arriba a abajo. Su línea pasa por el centro de la caja y mide lo que hace que
+sus extremos toquen las esquinas, como lo definen CSS y toda herramienta de diseño. `RadialOpacityGradient(center,
+extent, stops)` corre hacia fuera a lo largo de una elipse, y el offset de una parada es la fracción de su radio: 0 es el
+centro, 1 el borde.
+
+### Las paradas
+
+`OpacityStop(offset, opacity)` es una opacidad de 0 (no se ve nada) a 1 (se ve todo) en una fracción del rayo del
+degradado. Una máscara toma una o más y las resuelve como CSS resuelve las paradas de color:
+
+- una parada es una opacidad sólida;
+- una parada cuyo offset es menor que el de una anterior sube hasta él, así que los offsets nunca disminuyen;
+- dos paradas en el mismo offset forman un escalón duro, y la opacidad de la segunda vale desde ahí;
+- un offset fuera de 0 a 1 se queda donde se escribió, y antes de la primera parada y después de la última vale la
+  opacidad de la parada vecina.
+
+Se rechaza al construirla una máscara sin ninguna parada, con una opacidad fuera de 0 a 1 o con un offset que no es un
+número finito.
+
+### Las extensiones
+
+La elipse de una máscara radial se dimensiona con un `RadialExtent`:
+
+| Extensión | Los radios de la elipse |
+| --- | --- |
+| `RadialExtent.Fraction(x, y)` | Fracciones del ancho y del alto de la caja. Cada una es mayor que 0. |
+| `RadialExtent.Dp(x, y)` | dp en cada eje. Cada uno es mayor que 0. |
+| `RadialExtent.ClosestSide` | Llega al lado más cercano al centro en cada eje. |
+| `RadialExtent.FarthestSide` | Llega al lado más lejano del centro en cada eje. |
+| `RadialExtent.ClosestCorner` | Llega a la esquina más cercana, en las proporciones de `ClosestSide`. |
+| `RadialExtent.FarthestCorner` | Llega a la esquina más lejana, en las proporciones de `FarthestSide`. Es el valor por defecto, como en CSS. |
+
+Cuando el centro está sobre un lado que alcanza `ClosestSide`, un radio es 0 y rige la elipse degenerada de CSS: fuera de
+la línea del centro, la opacidad es la de la última parada.
+
+### Lo que no cambia
+
+Una máscara es transparente al layout: su padre la dimensiona, la acota y la encoge como lo haría con su hijo. No cambia
+ninguna prueba de impacto, así que un punto que la máscara oculta sigue recibiendo la pulsación que recibía. Lo que el
+hijo dibuja fuera de los límites de la propia máscara se recorta.
+
+### Cómo la dibuja cada destino
+
+En la web el nodo es un elemento envoltorio con un `mask-image`, con las paradas escritas como CSS escribe un degradado,
+tanto desde el servidor como desde el navegador. En Photon el hijo se dibuja en una capa que se compone una vez, y las
+paradas se leen con exactitud, texel a texel, así que un escalón duro es tan duro como lo dibuja el navegador.
+
+> **Valla.** La máscara desvanece por opacidad, nunca por color: los demás modos de mezcla de Flutter y un shader que
+> no sea un degradado no se ofrecen. El renderizador de correo dibuja el hijo sin máscara, ya que un cliente de correo no
+> tiene máscara.
+
+## Una decoración más allá de su superficie
+
+Un `Positioned` con desplazamientos negativos, o colocado con fracciones que lo llevan más allá del stack, no participa
+en el layout del `Stack` y pinta más allá de sus bordes. Puesto como el PRIMER hijo del stack, pinta detrás de todos los
+hijos siguientes y encima del fondo de la caja en la que está el stack, en la web y en Photon. Una superficie con `Clip =
+true` lo recorta a su rectángulo redondeado.
+
+Así un campo de baldosas pasa de la esquina de una tarjeta y se desvanece dentro de ella: el campo es el primer hijo del
+stack, el texto el segundo, y la tarjeta recorta lo que pasa del borde.
+
+```csharp
+Box(new BoxStyle { Background = surface, CornerRadius = new(20), Clip = true },
+    Stack(children: [
+        Positioned(OpacityMask(fade, field), top: -60, end: -60),   // detrás del texto, pasada la esquina
+        text,
+    ]))
+```
+
+> **Diferencia conocida (#1954).** Sin `Clip`, la web pinta un saliente encima de los vecinos del stack y deja que reciba su
+> puntero, mientras que Photon pinta en el orden del árbol, así que los vecinos quedan encima. Recorta la superficie, o
+> dale al saliente un espacio propio, hasta que la web siga a Photon.
 
 ## 2. La vía de escape a HTML
 

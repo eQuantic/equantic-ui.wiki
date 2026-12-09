@@ -21,15 +21,15 @@ voulez et le compilateur intègre celui-là seulement :
 ```csharp
 using eQuantic.UI.Lucide;
 
-Glyph(LucideIcons.Search)
-Glyph(LucideIcons.Check, size: 20)
+Icon(LucideIcons.Search)
+Icon(LucideIcons.Check, size: 20)
 ```
 
 Les tailles sont la liste blanche §07 (16 / 20 / 24 / 32). Pour une taille hors de cette liste,
 `Vector(glyph, size)` dessine les mêmes tracés sans le contrat d'icône, et
-`Vector(glyph, size, height: h)` donne à une figure non carrée sa propre proportion (depuis 0.2.0-preview.28 ; le connecteur d'un diagramme en fut le cas). `Icon(...)` est la fabrique de l'enum
-`Icons` curaté du framework lui-même. Voir [DeclarativeSurface](DeclarativeSurface) pour savoir
-pourquoi les deux portent des noms différents.
+`Vector(glyph, size, height: h)` donne à une figure non carrée sa propre proportion (depuis 0.2.0-preview.28 ; le connecteur d'un diagramme en fut le cas). Le même `Icon(...)` prend l'enum
+`Icons` curaté du framework lui-même : un membre curaté se convertit en `IconGlyph`, donc
+`Icon(Icons.Check)` et `Icon(LucideIcons.Check)` arrivent à une seule fabrique.
 
 Comme vous nommez le glyphe, rien ne se résout à l'exécution et deux packs ne peuvent jamais être en
 désaccord sur un nom : il n'y a aucune recherche à perdre.
@@ -53,17 +53,19 @@ désaccord sur un nom : il n'y a aucune recherche à perdre.
 
 Un paquet d'icônes est un **catalogue d'`IconGlyph`** : des données de tracé neutres vis-à-vis de la
 cible, donc la même entrée sert au réalisateur web comme SVG en ligne et à l'atlas natif comme
-géométrie de glyphe. Dessinez-en un avec `Glyph` :
+géométrie de glyphe. Dessinez-en un avec `Icon` :
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)
-Glyph(MaterialSymbolsIcons.ExpandMore, size: 20)
+Icon(MaterialSymbolsIcons.PlayArrowRounded)
+Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 ```
 
-`Glyph`, pas `Icon` : `Icon` est la fabrique de l'enum `Icons` curaté du framework lui-même, et la
-surface déclarative n'a pas de surcharges. Voir [DeclarativeSurface](DeclarativeSurface). Les tailles
+Une seule fabrique pour tout glyphe : `Icon` prend un `IconGlyph`, et un membre curaté d'`Icons` se
+convertit en un, donc la surface déclarative garde sa règle sans surcharges avec un seul nom.
+Jusqu'à 0.2.0-preview.56, un glyphe de pack demandait une seconde fabrique, `Glyph`, parce qu'`Icon`
+ne prenait que l'enum curaté ; voir [Upgrading](Upgrading#to-020-preview57). Les tailles
 sont la liste blanche §07 (16 / 20 / 24 / 32) ; pour tout ce qui en sort, `Vector(glyph, size)`
 dessine les mêmes tracés sans le contrat d'icône, et un argument `height:` libère la boîte du carré.
 
@@ -120,7 +122,7 @@ plutôt qu'un autre : prenez les icônes qui vont bien.
 Une icône est un tracé dans une teinte. Un LOGO, c'est plusieurs formes, chacune dans la couleur que
 son créateur a choisie, c'est `Drawing`, et c'est le nœud que vous pointez vers un fichier.
 
-Mettez le fichier dans le dossier `Assets` de l'app et il devient un membre typé :
+Mettez le fichier dans le dossier `Assets` de l'app et il devient un membre typé, sur le web comme sur un appareil :
 
 ```csharp
 // Assets/mark.svg  →  Vectors.Mark
@@ -234,7 +236,7 @@ et la sémantique nomment la même région. Le sample du dashboard en montre une
 
 ## Comment une icône atteint l'écran
 
-Une icône est une VALEUR, pas un service. `Icons.Heart` est un `IconGlyph`, un nom, un tracé, et le
+Une icône est une VALEUR, pas un service. `Icons.Heart` se convertit en un `IconGlyph`, un nom, un tracé, et le
 fait qu'elle soit au trait ou pleine, et le nœud `Icon` la dessine. Le réalisateur web écrit un
 `<svg>` en ligne ; le réalisateur Photon rastérise le tracé une fois et le met en cache. Il n'y a
 aucun registre à consulter et rien à enregistrer.

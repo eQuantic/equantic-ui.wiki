@@ -21,16 +21,16 @@ compilador embute só aquele:
 ```csharp
 using eQuantic.UI.Lucide;
 
-Glyph(LucideIcons.Search)
-Glyph(LucideIcons.Check, size: 20)
+Icon(LucideIcons.Search)
+Icon(LucideIcons.Check, size: 20)
 ```
 
 Os tamanhos são a lista branca do §07 (16 / 20 / 24 / 32). Para um tamanho fora dessa lista, o
 `Vector(glyph, size)` desenha os mesmos caminhos sem o contrato de ícone, e o
 `Vector(glyph, size, height: h)` dá a uma figura não quadrada o aspecto próprio dela (desde a
-0.2.0-preview.28; o conector de um diagrama foi o caso). O `Icon(...)` é a fábrica
-do enum `Icons` curado do próprio framework. Veja [DeclarativeSurface](DeclarativeSurface-pt-BR) para
-entender por que os dois têm nomes diferentes.
+0.2.0-preview.28; o conector de um diagrama foi o caso). O mesmo `Icon(...)` recebe o enum
+`Icons` curado do próprio framework: um membro curado se converte em `IconGlyph`, então
+`Icon(Icons.Check)` e `Icon(LucideIcons.Check)` chegam à mesma fábrica.
 
 Como você nomeia o glifo, nada resolve em tempo de execução e dois pacotes nunca podem discordar
 sobre um nome: não há busca a se perder.
@@ -54,17 +54,19 @@ sobre um nome: não há busca a se perder.
 
 Um pacote de ícones é um **catálogo de `IconGlyph`**: dados de caminho neutros em relação ao alvo,
 então a mesma entrada serve o realizador web como SVG inline e o atlas nativo como geometria de
-glifo. Desenhe um com `Glyph`:
+glifo. Desenhe um com `Icon`:
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)
-Glyph(MaterialSymbolsIcons.ExpandMore, size: 20)
+Icon(MaterialSymbolsIcons.PlayArrowRounded)
+Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 ```
 
-`Glyph`, não `Icon`: o `Icon` é a fábrica do enum `Icons` curado do próprio framework, e a superfície
-declarativa não tem sobrecargas. Veja [DeclarativeSurface](DeclarativeSurface-pt-BR). Os tamanhos são
+Uma fábrica para todo glifo: o `Icon` recebe um `IconGlyph`, e um membro curado de `Icons` se
+converte em um, então a superfície declarativa mantém a regra de não ter sobrecargas com um nome só.
+Até a 0.2.0-preview.56, um glifo de pacote pedia uma segunda fábrica, `Glyph`, porque o `Icon` só
+recebia o enum curado; veja [Upgrading](Upgrading-pt-BR#para-020-preview57). Os tamanhos são
 a lista branca do §07 (16 / 20 / 24 / 32); para qualquer coisa fora dela, o `Vector(glyph, size)`
 desenha os mesmos caminhos sem o contrato de ícone, e um argumento `height:` liberta a caixa do
 quadrado.
@@ -122,7 +124,7 @@ vez de outro — escolha os ícones que ficam bem.
 Um ícone é uma path num tint só. Um LOGO são várias formas, cada uma na cor que o designer
 escolheu: isso é o `Drawing`, e é o nó que você aponta para um arquivo.
 
-Ponha o arquivo na pasta `Assets` do app e ele vira um membro tipado:
+Ponha o arquivo na pasta `Assets` do app e ele vira um membro tipado, tanto na web quanto num dispositivo:
 
 ```csharp
 // Assets/mark.svg  →  Vectors.Mark
@@ -229,7 +231,7 @@ região. O sample do dashboard mostra uma em `/map`.
 
 ## Como um ícone chega ao ecrã
 
-Um ícone é um VALOR, não um serviço. O `Icons.Heart` é um `IconGlyph` — um nome, um path, e se é
+Um ícone é um VALOR, não um serviço. O `Icons.Heart` se converte em um `IconGlyph` — um nome, um path, e se é
 traçado ou preenchido — e o nó `Icon` desenha-o. O realizador web escreve um `<svg>` inline; o
 realizador Photon rasteriza o path uma vez e mete-o em cache. Não há registo nenhum a consultar nem
 nada para registar.

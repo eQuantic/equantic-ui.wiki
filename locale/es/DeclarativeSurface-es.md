@@ -62,7 +62,7 @@ de factory:
 
 ```csharp
 Pressable(Icon(Icons.Search), onPressed: Search, label: "Search", selected: true)
-Link("/scan", Icon(Icons.Home), label: "Home", current: true)
+Link("/inbox", Icon(Icons.Mail), label: "Inbox", current: true)
 TextEntry(_password, OnPassword, label: "Password", obscure: true)
 ```
 
@@ -100,7 +100,7 @@ ninguna, así que una tira de pestañas se quedaba imperativa por un solo botón
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
-Checkbox(includeSystem, onChanged: Flip, label: "Include system files", disabled: scanning)
+Checkbox(includeSystem, onChanged: Flip, title: "Include system files", disabled: scanning)
 SegmentedControl(["Apps", "Login items"], selected, onChanged: Pick, stretch: false)
 ```
 
@@ -115,7 +115,7 @@ por eso `label` es el primero de ellos.
 llega al nodo que dice `Bookmark = "features"`.
 
 ```csharp
-Box(SectionStyle, children: [ … ]) with { Bookmark = "features" }
+new Box(SectionStyle, Column(children: [ … ])) { Bookmark = "features" }
 ```
 
 Deliberadamente **no** es `Key`, y la confusión le costó a un sitio toda la navegación de su landing
@@ -198,6 +198,26 @@ porque se genera a partir de ellos.
 
 **Las páginas no reciben factory.** Una `[Page]` se alcanza por su ruta, nunca se compone a mano.
 
+### Los componentes de un proyecto referenciado también entran
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="_EQuanticFactoryReferences" src="src/eQuantic.UI.Sdk" -->
+
+```csharp
+// SharedLibrary.Web/Pages/HomePage.cs: Wordmark se declara en la biblioteca de clases que referencia
+Column(gap: Space.S4, children: [
+    Wordmark(),
+    Text(Strings.Title, TypeRole.Heading),
+])
+```
+
+Un componente declarado en una biblioteca de clases que la app referencia con un `ProjectReference`
+recibe su factory como los de la propia app, sin ajuste y sin atributo. El build ya sabe qué
+referencias vinieron de proyectos (las que compila desde el código fuente para el navegador) y entrega
+ese conjunto al generador, que lee sus componentes públicos con las mismas reglas. Un componente que
+vino de un paquete no recibe ninguna: el navegador no tiene un módulo de él que construir. Cuando la
+app y una biblioteca declaran un componente con el mismo nombre, el de la app conserva la factory, y
+EQ3102 nombra al otro. La superficie se queda en el namespace de tu app.
+
 ### Qué constructor se refleja
 
 El **más ancho**, la misma regla que aplica el transpilador cuando colapsa las sobrecargas de
@@ -245,6 +265,14 @@ C# resuelve los nombres declarados en el **namespace actual** antes que los impo
 así que tus propios componentes nunca quedan ensombrecidos por sus propias factories, y nunca
 necesitas el apaño de abajo.
 
+Eso vale en el namespace del propio componente. Desde otro, donde un archivo trae el componente con un
+`using` arriba, la fábrica y el tipo llegan al mismo nivel y C# se queda con el método, así que
+`ProductEditor.Toggled(true)` era CS0119 allí. El generador escribe un alias `global using` para cada
+componente tuyo que declara un miembro estático, que gana a ambos, y la fábrica sigue respondiendo a una
+llamada del nombre (#1781). No escribe ninguno para un componente con el nombre de un tipo que un archivo
+tuyo importa de otro lugar (`Timer`, junto a `System.Threading`), donde el alias cambiaría lo que ese
+archivo quiere decir.
+
 Los estáticos propios del framework que quedan detrás de un nombre de factory reciben una factory
 con un nombre propio:
 
@@ -252,26 +280,24 @@ con un nombre propio:
 |---|---|
 | `Spacer.Fixed(34)` | `Gap(34)` |
 | `Badge.AsDot(variant)` | `DotBadge(variant)` |
-| `new Icon(packGlyph)` | `Glyph(packGlyph)` |
 
-*Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="static Icon Glyph" -->
-(la fila de `Glyph`; las otras dos desde la 0.2.0-preview.2)
+*Desde **0.2.0-preview.57***  <!-- eq:since 0.2.0-preview.57 symbol="static Icon Icon(IconGlyph glyph" -->
+(un glifo de pack dibujado desde la superficie, abajo; las dos filas desde la 0.2.0-preview.2)
 
 Un test de conformidad recorre cada factory, busca estáticos en el tipo que ensombrece, y falla
-nombrándolos hasta que cada uno tiene una factory con nombre, así que un cuarto no puede aparecer
+nombrándolos hasta que cada uno tiene una factory con nombre, así que un tercero no puede aparecer
 sin que se note.
 
-`Glyph` está ahí por una razón algo distinta de las otras dos, y vale saber cuál: `Icon` tiene
-**dos** constructores, uno que toma el enum `Icons` curado del framework, otro que toma el
-`IconGlyph` que entrega un paquete de iconos. El `Icon(...)` reflejado solo puede ser uno de ellos, y
-aquí no hay sobrecargas, así que un glifo de pack no tenía ninguna entrada a un archivo que importara
-esta superficie: solo se podía dibujar con `new`, en el único sitio donde el framework te promete que
-nunca lo necesitas.
+Un glifo de pack no necesita factory propia: `Icon` tiene **un** constructor, que toma el `IconGlyph`
+que entrega un paquete de iconos, y el enum `Icons` curado del framework se convierte en un
+`IconGlyph`, así que el `Icon(...)` reflejado dibuja los dos. Hasta la 0.2.0-preview.56 `Icon` tenía
+un constructor para cada uno, la factory reflejada solo podía ser uno de ellos, y un glifo de pack
+usaba una factory con nombre, `Glyph`: ver [Iconos](Icons-es#glifos-de-paquete-escritura-única).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
 
-Glyph(MaterialSymbolsIcons.PlayArrowRounded)      // el catálogo de cualquier paquete de iconos
+Icon(MaterialSymbolsIcons.PlayArrowRounded)       // el catálogo de cualquier paquete de iconos
 Icon(Icons.Check)                                  // el conjunto curado
 ```
 

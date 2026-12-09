@@ -212,8 +212,8 @@ contre eux et le paquet ne gagne aucune dépendance.
 **Objet** : le même SDK pour les appareils (macOS, iOS, Android). Voir [Photon](Photon-fr)
 
 Il répond aux deux questions ci-dessus de la même façon : les paquets frères se résolvent à la
-version du SDK lui-même, et l'outil qu'il lance (`eqicon`, pour l'icône de l'application, le bundle
-et le manifeste de capacités) est soit ce que l'arbre de sources vient de construire, soit ce que le
+version du SDK lui-même, et l'outil qu'il lance (`eqicon`, pour l'icône de l'application, le bundle,
+le manifeste de capacités et les catalogues de vecteurs et de polices) est soit ce que l'arbre de sources vient de construire, soit ce que le
 paquet a livré sous `tools/net10.0/`.
 
 ### eQuantic.UI.Lucide / Heroicons / ...
@@ -284,13 +284,17 @@ est trompé. Lisez le fichier.
 ### Le SDK fige ses frères à sa propre version
 
 `Sdk.props` lit la version dans le nuspec du paquet SDK installé lui-même et demande chaque frère à
-cette version. Le repli est un joker, donc un build n'échoue jamais faute de numéro :
+cette version. Le repli est un joker, donc un build à côté de l'arbre de sources, qui n'a pas de nuspec,
+n'échoue jamais faute de numéro :
 
 ```xml
 <!-- Sdk/Sdk.props -->
-<PropertyGroup Condition="'$(EQuanticUIVersion)' == '' AND Exists('$(_EQuanticSdkNuspecPath)')">
-  <EQuanticUIVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EQuanticSdkNuspecPath)')),
-      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</EQuanticUIVersion>
+<PropertyGroup Condition="Exists('$(_EQuanticSdkNuspecPath)')">
+  <_EQuanticSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EQuanticSdkNuspecPath)')),
+      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</_EQuanticSdkVersion>
+</PropertyGroup>
+<PropertyGroup Condition="'$(EQuanticUIVersion)' == '' AND '$(_EQuanticSdkVersion)' != ''">
+  <EQuanticUIVersion>$(_EQuanticSdkVersion)</EQuanticUIVersion>
 </PropertyGroup>
 <PropertyGroup Condition="'$(EQuanticUIVersion)' == ''">
   <EQuanticUIVersion>*</EQuanticUIVersion>
@@ -314,16 +318,16 @@ Ainsi le consommateur énonce la version UNE fois, dans l'entrée `msbuild-sdks`
 le modèle estampille, et les frères suivent. Le SDK natif fait de même avec un repli `*-*`, pour
 qu'un SDK preview puisse restaurer ses propres frères preview.
 
-**On peut la surcharger :**
+**Une seconde version fait échouer le build.**
 
-```xml
-<PropertyGroup>
-  <EQuanticUIVersion>la-version-voulue</EQuanticUIVersion>
-</PropertyGroup>
-```
+*Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 
-La propriété déplace tous les frères ensemble ; les conditions ci-dessus ne l'assignent que
-lorsqu'elle est vide.
+`EQuanticUIVersion` est toujours lue, et un projet qui la définit à une version autre que celle du SDK
+lui-même échoue avec [EQ4010](Diagnostics-fr), qui nomme les deux, avant qu'un restore collecte les
+paquets. Des paquets d'une version sous un SDK d'une autre se construisaient puis échouaient de
+façons qui ne nommaient ni l'une ni l'autre, donc un projet qui épinglait les deux, dans
+`Directory.Build.props` et dans `global.json`, retire la propriété et change la version dans
+`global.json` seul.
 
 ## Scénario de développement contre scénario de consommation
 

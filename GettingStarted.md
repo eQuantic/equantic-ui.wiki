@@ -19,9 +19,122 @@ dotnet new equantic-app -n MyApp
 cd MyApp && dotnet run
 ```
 
-Open the printed URL: a themed, server-rendered page whose counter is a C# component: a state
-field, a handler, and a `Build` method. The build compiled it to JavaScript for you (the embedded
-toolchain does the bundling; there is nothing to install).
+Open the printed URL: a themed, server-rendered page with a counter. Press **Count** and the number
+goes up without a request to the server: the build compiled the page to JavaScript for you, with a
+toolchain that ships inside the SDK.
+
+## The code you just ran
+
+The page is `Pages/HomePage.cs`. Here is its heart; the full file also draws a title, a background
+box, the language switcher and a line counting the presses:
+
+```csharp
+[Page("/", Title = "MyApp")]
+public sealed class HomePage : StatefulComponent
+{
+    private int _count;
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var theme = context.Theme;
+
+        return Column(gap: Space.S4, children: [
+            Text(Strings.Tagline, TypeRole.BodyM, theme.TextSecondary),
+            Row(gap: Space.S3, children: [
+                StatTile("Count", $"{_count}"),
+                StatTile("Doubled", $"{_count * 2}"),
+            ]),
+            Row(gap: Space.S3, children: [
+                Button("Count", onPressed: () => SetState(() => _count++)),
+                Button("Reset", Variant.Outline, onPressed: () => SetState(() => _count = 0)),
+            ]),
+        ]);
+    }
+}
+```
+
+Every part of it is something you will write again:
+
+- **`[Page("/")]`** makes the class a page at that route. Another class with `[Page("/about")]` is
+  another page, and the router moves between them without reloading.
+- **`StatefulComponent`**, because the page holds state: the field `_count`. A component with no state
+  of its own derives from `StatelessComponent` instead.
+- **`Build`** returns what the page shows, as a tree of nodes. `Column`, `Row`, `Text` and `Button`
+  are factories in scope in every file, with no `new` and no `using`
+  ([Declarative Surface](DeclarativeSurface)).
+- **`SetState(() => _count++)`** changes the state and builds the page again. Only what changed is
+  updated in the browser.
+- **`context.Theme`** is where colours and type come from. The theme is chosen once, in `Program.cs`.
+
+`StatTile` is not the framework's. It is the template's own component, in `Components/StatTile.cs`:
+
+```csharp
+public sealed class StatTile : StatelessComponent
+{
+    public StatTile(string label, string value)
+    {
+        Label = label;
+        Value = value;
+    }
+
+    public string Label { get; init; }
+    public string Value { get; init; }
+
+    public override VisualNode Build(ComponentContext context)
+    {
+        var theme = context.Theme;
+
+        return Box(new BoxStyle
+        {
+            Padding = EdgeInsets.All(Space.S4),
+            Background = theme.Surface,
+            CornerRadius = new CornerRadii(theme.Shape(ShapeScale.Medium)),
+        },
+        Column(gap: Space.S1, children: [
+            Text(Label, TypeRole.Caption, theme.TextMuted, maxLines: 1),
+            Text(Value, TypeRole.Title, theme.TextPrimary, maxLines: 1),
+        ]));
+    }
+}
+```
+
+Because it is a component, the build generates a `StatTile(...)` factory from its constructor, and the
+page composes it exactly as it composes `Button`. Write a component and it joins the vocabulary.
+
+## Where your code runs
+
+The page runs in two places. The server renders it to HTML for the first request, so the page is
+on screen before any script loads. Then the browser takes over: `_count`, `Build` and the handlers
+run there, compiled from your C#, which is why pressing **Count** never calls the server.
+
+Code that must run on the server (a database, a file, a secret) goes in a method marked
+`[ServerAction]`. The page calls it with `await`, like any method, and the build turns the call into
+a request:
+
+```csharp
+private DateTime? _serverTime;
+
+[ServerAction]
+public Task<DateTime> ServerTime() => Task.FromResult(DateTime.UtcNow);
+
+private async Task ShowServerTime()
+{
+    var time = await ServerTime();
+    SetState(() => _serverTime = time);
+}
+
+// In Build: Button("What time is it on the server?", onPressed: () => _ = ShowServerTime())
+```
+
+A Server Action's body never reaches the browser, so it may use anything .NET offers. The rest of the
+page is held to what the browser can run: reading a file (`System.IO`), calling `HttpClient` directly
+or blocking on `.Wait()` there fails the **build**, with a diagnostic that names the line, never a
+visitor's page. [Server Integration](ServerIntegration) covers actions in depth,
+[Security](Security) who may call them, and [Supported C# Features](SupportedFeatures) and
+[Diagnostics](Diagnostics) what the browser runs and what each build error means.
+
+[Where Your Code Runs](WhereCodeRuns) tells the whole of it, with a glossary of the words the
+documentation uses for it.
 
 ## What the template gives you
 
@@ -36,36 +149,27 @@ MyApp/
 │  └─ HomePage.cs      # [Page("/")], a write-once StatefulComponent
 └─ Resources/
    ├─ Strings.resx     # your strings: ordinary .NET resx, the only localization artifact
-   ├─ Strings.pt-BR.resx
-   └─ Strings.Designer.cs
+   └─ Strings.pt-BR.resx   # its accessors (Strings.Tagline) are written by the build
 ```
 
-- **Pages** are classes with `[Page("/route")]`. SSR, hydration, client-side navigation, a true
-  404 for unknown routes (declare `[Page("/404")]` to brand it), all wired.
-- **Two languages from birth.** The home page reads `Strings.Tagline` from the resx and renders a
-  `CultureSwitcher`: click Português and the page re-renders in place, `Contado {0} vezes.`
-  reformatting with the counter. Ship a third language by adding `Strings.fr.resx` and listing
-  `fr` in `UseRequestLocalization`. See [Localization](Localization) for how the same class
-  answers on the server, in the browser and in a native window.
-- **Writing a tree** needs no `new` and no import: `Column(gap: Space.S4, children: [ Text("Hi"),
-  Button("Go") ])`. Your own components join that surface automatically, and `StatTile(…)` in the
-  template is yours. See [Declarative Surface](DeclarativeSurface).
+- **Pages**: SSR, hydration, client-side navigation and a true 404 for unknown routes are wired.
+  Declare `[Page("/404")]` to brand the 404.
+- **Two languages from birth.** The page reads `Strings.Tagline` from the resx and renders a
+  `CultureSwitcher`: click Português and the page re-renders in place. Ship a third language by adding
+  `Strings.fr.resx` and listing `fr` in `UseRequestLocalization`. See [Localization](Localization).
 - **Theming** is one line: swap `PhotonTheme.Instance` for `MaterialTheme.FromSeed(color)` in
   `Program.cs` and every component rebrands, server and client.
-- **Server data** goes through `[ServerAction]` methods, called from the browser as ordinary
-  C# `await`s.
-- **Hot reload**: run with `dotnet watch` and save a file, and the browser updates with your page,
-  its state kept.
-- The same component source realizes NATIVELY on the Photon engine (macOS/iOS/Android shells).
-  See [Photon](Photon).
+- **Hot reload**: run with `dotnet watch`, save a file, and the browser updates with your page, its
+  state kept.
+- The same component source can also run as a native app on the experimental Photon engine. See
+  [Photon](Photon).
 
 ## Starting from a shape instead of a blank page
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="AppShell" src="src/eQuantic.UI.Templates" -->
 
-The layout above is `--shell blank`, the default. Both templates take the parameter, and every
-shape it offers is ADAPTIVE, which is the point: a form factor is not a second project here, so
-the first screen a newcomer sees had better say so.
+The layout above is `--shell blank`, the default. Both templates take the parameter, and every shape
+adapts to the window with no code of yours:
 
 ```bash
 dotnet new equantic-app -n MyApp --shell dashboard
@@ -88,21 +192,9 @@ dotnet new equantic-native -n MyApp --shell tabs
 | `drawer` | A sliding panel on a phone, docked beside the content past 840dp. |
 | `list-detail` | One pane at a time on a phone, two side by side on a tablet. |
 
-A template per form factor would deny the write-once thesis on the first file a developer opens, so
-this is a `dotnet new` CHOICE on the two templates instead. The shape lives in ONE file, `AppShell`,
-and nothing else names it: on native, `Program.cs` says `UseRoot<AppShell>()` whichever you
-picked; on the web a shell is an ordinary component every page composes, so it has a generated
-factory like any other and a page writes `AppShell("/", …)`. Swapping the shape later is one file,
-never the entry point.
-
-The adaptive halves carry no listener: `AdaptiveNode` holds both trees, the web emits both behind
-build-time media queries (the right one is on screen at first paint, before any JavaScript runs) and
-Photon lays out the one that fits the window. Because the web MOUNTS both halves, anything placed in
-both runs twice, one component instance at two places, so a shell keeps the page and the header out
-of the halves and adapts only the navigation around them. The page is then in the tree once, at the
-same place at every width. An `AppShell` scaffolded with `--shell dashboard` up to 0.2.0-preview.57
-put the page and the header in both halves, and is worth moving to that shape. See
-[Write-once components](WriteOnceComponents).
+The shape lives in one file, `AppShell`, so changing it later is one file and never the entry point.
+How a shell adapts, and how a screen keeps its state when it moves, is in
+[Write-Once Components](WriteOnceComponents#adaptive-shells).
 
 ## Local/preview feeds
 
@@ -115,3 +207,15 @@ Until packages are on nuget.org, point a `nuget.config` at the feed that carries
   </packageSources>
 </configuration>
 ```
+
+## Next steps
+
+Read on in this order. Each page builds on the one before:
+
+1. [Declarative Surface](DeclarativeSurface): how a screen is written, and how your components join in.
+2. [Components](Components): the component library, from buttons to lists and dialogs.
+3. [Design System](DesignSystem) and [Styling](Styling): theme the app and style a box.
+4. [Forms](Forms): fields, validation and submitting.
+5. [Where Your Code Runs](WhereCodeRuns): what runs in the browser, what on the server, and the
+   words for both.
+6. [Server Integration](ServerIntegration): routes, data from the server, configuration.

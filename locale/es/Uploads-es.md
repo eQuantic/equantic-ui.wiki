@@ -32,12 +32,16 @@ que envía la página:
 builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads.Accept(Uploads.Models)));
 ```
 
-**La política es la regla en los dos lados.** La página pregunta `policy.RefusalOf(name, size)` antes
-de enviar un byte, y el servidor vuelve a preguntar la misma regla, con las mismas palabras, sea lo que
-sea que la página dejó pasar: "Only .stl, .obj, .3mf files are accepted here.", "The file is larger than
-the 262144000 bytes accepted here." Un rechazo del servidor (una política que no acepta, un visitante
-bajo una política que exige sesión, demasiados uploads sin terminar) llega a la página como su motivo
-corto, en inglés.
+**La política es la regla en los dos lados.** La página pregunta `policy.RefusalOf(name, size)` antes de
+enviar un byte, y el servidor vuelve a preguntar la misma regla, sea lo que sea que la página dejó
+pasar. La respuesta es la regla que el archivo incumple, un `UploadRefusal` (`Format`, luego `Size`), y
+los dos lados la dicen con las palabras del SDK, `SdkStrings.UploadRefused(policy, refusal)`, en la
+cultura de la página: la página le dice su cultura al servidor como lo hace la llamada de una Server
+Action, así que la fila y la respuesta del servidor dicen lo mismo. "Aquí solo se aceptan archivos STL,
+OBJ, 3MF." y "El archivo supera los 250 MB que se aceptan aquí." en una página en español, "Only STL,
+OBJ, 3MF files are accepted here." en una en inglés. Cualquier otro rechazo del servidor (una política
+que no acepta, un visitante bajo una política que exige sesión, demasiados uploads sin terminar) llega a
+la página como su motivo corto, en inglés.
 
 ## Una página que recibe archivos
 
@@ -73,7 +77,7 @@ public sealed class ModelsScreen : StatefulComponent
 `FileUpload` dibuja un área donde se sueltan archivos, un botón que se los pide a la persona (el camino
 del teclado y del lector de pantalla) y una fila por archivo con su progreso, su estado, **Pausar**,
 **Reanudar**, **Cancelar** y, cuando falló, por qué. Lo que llega o falla se anuncia. Las palabras son
-las del SDK, en todas las culturas que trae el SDK; `label:` y `hint:` sustituyen la invitación y la
+las del SDK, en todas las culturas que trae el SDK; `title:` y `hint:` (nodos, una cadena sigue valiendo) sustituyen la invitación y la
 línea que dice lo que el área acepta. `multiple: false` recibe un archivo a la vez.
 
 `onCompleted` recibe cada archivo en cuanto llegó su último byte. La página lo entrega a su propia
@@ -90,6 +94,11 @@ servidor (`[ServerOnly]`): el código de cliente que llame a cualquiera de ellos
 - **En partes de 8 MB**, cada una respondida antes de enviar la siguiente, así que el progreso avanza
   dentro de una parte y ninguna petición se acerca a los 30 MB que un servidor acepta en una sola, por
   defecto.
+- **Tres a la vez.** Una página envía tres archivos a la vez, y los demás esperan su turno, en
+  `Waiting`, en el orden en que se eligieron. Su primera creación va sola, porque la respuesta del
+  servidor a ella es lo que da nombre al navegador de un visitante. Una creación rechazada porque la
+  persona ya tiene tantos uploads sin terminar como permite `MaxUnfinished` espera lo que diga el
+  servidor (`Retry-After`) y vuelve a pedir, durante hasta diez minutos.
 - **Una parte que falla se envía de nuevo**, tras una pausa que crece (0, 1, 3, 5 y 10 segundos), desde
   el offset que el servidor dice tener. Pasada la última pausa, el upload falla con "The connection to
   the server was lost."
@@ -146,6 +155,43 @@ los archivos estáticos servirían cada subida. La cookie `eq-uploads` es `Secur
 la propia máquina o en Development, así que una app detrás de un proxy que termina el TLS la escribe bien sin forwarded
 headers.
 
+### Varias instancias
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="interface IUploadStorage" src="src/eQuantic.UI.Server" -->
+
+La carpeta pertenece a la instancia que la escribe. Detrás de un balanceador, cada parte de un upload y la
+Server Action que lo recibe pueden llegar a otra instancia, así que una app que ejecuta varias da a sus
+uploads un almacenamiento que todas alcanzan: una clase propia sobre su object store, contenedor de blobs,
+base de datos o volumen compartido.
+
+```csharp
+builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads
+    .Accept(Uploads.Models)
+    .UseStorage<BucketUploadStorage>()));
+```
+
+`BucketUploadStorage` implementa `IUploadStorage` y se registra como singleton. Guarda el registro de cada
+upload, un `StoredUpload` (su id, su dueño, su política, el nombre del archivo, su tipo, su tamaño, su
+inicio y su expiración), y sus bytes, mediante siete miembros: `CreateAsync`, `FindAsync`, `LengthAsync`,
+`AppendAsync`, `OpenReadAsync`, `DeleteAsync` y `ListAsync`. El servidor lo lee todo de él, de quién es un
+upload, hasta dónde llegó, los límites y la expiración, así que toda instancia responde igual a cada
+petición de un upload.
+
+Lo que un almacenamiento debe garantizar:
+
+- `AppendAsync(id, offset, content)` añade el contenido solo cuando `offset` es la longitud que guarda, y
+  si no, no guarda nada y responde 0: dos instancias pueden aceptar cada una una parte para el mismo
+  offset. Un object store escribe cada parte como un objeto propio y las lee en orden; una base de datos
+  añade una fila.
+- Una parte cortada puede dejar todos, algunos o ninguno de sus bytes, en orden, siempre que `LengthAsync`
+  responda lo que quedó guardado: la página lo pregunta y envía el resto.
+- `ListAsync` se lee en cada creación, para contar los límites, y cada diez minutos, para eliminar lo que
+  expiró.
+
+El servidor solo entrega a un almacenamiento los ids que él mismo da, 32 dígitos hexadecimales en
+minúscula, y responde cualquier otro como un upload que no existe. Entre instancias, creaciones que llegan
+en el mismo instante a instancias distintas pueden ocupar cada una el último lugar que permite un límite.
+
 ## Dibujar el tuyo
 
 `FileUpload` se dibuja sobre la [capability](Capabilities-es) `IUploads`, que una página recibe para
@@ -162,7 +208,9 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
     public override VisualNode Build(ComponentContext context) => _upload switch
     {
         null => Button("Send a model", onPressed: () => _ = Choose()),
-        { State: UploadState.Failed } failed => Text(failed.Error ?? "", TypeRole.BodyM),
+        { State: UploadState.Failed } failed => Text(failed.Refusal is { } refusal
+            ? SdkStrings.UploadRefused(failed.Policy, refusal)
+            : failed.Error ?? "", TypeRole.BodyM),
         { State: UploadState.Completed } => Text("Sent", TypeRole.BodyM),
         var sending => ProgressBar((float)sending.Sent / sending.Size, label: "Sending the model"),
     };
@@ -180,8 +228,9 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 ```
 
 `Start` responde al instante con el `Upload`, que sigue solo. Su `State` es `Waiting`, `Sending`,
-`Paused`, `Completed`, `Failed` o `Cancelled`; `Sent` y `Size` son su progreso en bytes, `Error` por qué
-falló y `Result` el `UploadedFile` cuando terminó. `Subscribe` escucha cada cambio y responde un
+`Paused`, `Completed`, `Failed` o `Cancelled`; `Sent` y `Size` son su progreso en bytes, `Refusal` la
+regla de su política que rechazó el archivo antes de enviarlo, `Error` por qué falló en cualquier otro
+caso y `Result` el `UploadedFile` cuando terminó. `Subscribe` escucha cada cambio y responde un
 `IDisposable`, como [`INetworkStatus`](Capabilities-es), para que el componente lo termine donde él
 mismo termina.
 
@@ -194,8 +243,7 @@ cuando la página corre en él.
 
 ## Límites
 
-- Una instancia del servidor: los registros de los uploads viven en su memoria y junto a los bytes, así
-  que un balanceador que envía las partes de un upload a dos instancias necesita antes un almacenamiento
-  compartido.
+- Detrás de un balanceador, los uploads necesitan un almacenamiento que alcancen todas las instancias
+  (Varias instancias, arriba): la carpeta sirve a una instancia.
 - Una página de otro dominio necesita además que la política CORS de la app exponga las cabeceras de
   tus, que el SDK no configura.

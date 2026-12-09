@@ -393,6 +393,55 @@ public async Task<List<Todo>> LoadTodos()
 }
 ```
 
+#### Validation before an action runs
+
+Before the action runs, the endpoint validates every argument it deserialized with .NET's DataAnnotations: a parameter's own attributes, every attribute and `IValidatableObject` of a model, and, recursively, each property that holds a model and each element of a collection. A model is a type of the assemblies an action may receive one from (the scanned assemblies and `UIOptions.AllowedDeserializationAssemblies`), and a cycle in the graph ends the walk.
+
+```csharp
+public sealed class Patient
+{
+    [Required] public string Name { get; set; } = "";
+    public Address Address { get; set; } = new();
+}
+
+public sealed class Address
+{
+    [Required, RegularExpression(@"^\d{5}$")] public string PostalCode { get; set; } = "";
+}
+
+[ServerAction]
+public Task Save(Patient patient, [Range(1, 100)] int page) => _patients.Save(patient);
+```
+
+An error is keyed by its path from the argument, as `Microsoft.Extensions.Validation` keys them: `Name`, `Address.PostalCode`, `Items[0].Name`. A scalar argument, or a collection one, is keyed by its parameter's name (`page`, `items[0].Name`), and an `IValidatableObject` result that names no member is keyed by the object's path, empty at the root.
+
+A refusal is `400` with `application/problem+json`, .NET's own `HttpValidationProblemDetails`, and the action never runs. A valid call is answered as before:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Name": ["The Name field is required."],
+    "Address.PostalCode": ["The field PostalCode must match the regular expression '^\\d{5}$'."],
+    "page": ["The field page must be between 1 and 100."]
+  }
+}
+```
+
+- **Culture.** A message is written in the request's culture, which is the page's: the runtime names it on every call. .NET ships its own DataAnnotations messages in English only. An attribute's `ErrorMessageResourceType` and `ErrorMessageResourceName`, an app's resx, resolve in the page's culture.
+- **In the browser** the call throws `ServerValidationException` (namespace `eQuantic.UI.Primitives`): `Message` is the problem's title and `Errors` an `IReadOnlyList<FieldError>`, one entry per message. A C# `catch` around the call takes it, and any other failure throws as it did. A form shows the refusal on its fields by itself: see [Forms](Forms).
+- **There is no opt-out.** An action that must accept an invalid model, a draft saved half filled, takes a type without the attributes.
+
+```csharp
+try { await Save(patient, page); }
+catch (ServerValidationException refusal)
+{
+    foreach (var error in refusal.Errors) Console.WriteLine($"{error.Field}: {error.Message}");
+}
+```
+
 ### MapUI
 
 Maps SPA routing: every `[Page]` route gets an endpoint, and a fallback serves the HTML shell
@@ -453,7 +502,7 @@ reason is worth knowing rather than guessing at:
 - **Styling** is one engine now: typed C# lowered to deduplicated atomic classes, described in
   [Styling](Styling). Nothing is registered and no utility stylesheet is fetched. Whatever external
   CSS you bring is your own build's concern.
-- **Icons** are catalogs, not providers: you name the glyph (`Glyph(LucideIcons.Search)`) and the
+- **Icons** are catalogs, not providers: you name the glyph (`Icon(LucideIcons.Search)`) and the
   compiler inlines that one. There is no registry to add to and no name to resolve at run time.
   See [Icons](Icons).
 
@@ -620,11 +669,22 @@ Three things decide whether this works:
   never read as client code (0.2.0-preview.46). A component crosses whatever it is marked, and a class
   the client's code names must not carry it: the build refuses that code (`EQ2010`), for the app's own
   class as for a referenced project's.
+  A class, a record or a static class no component names needs no mark at all: the build writes a
+  module only for what a component reaches through what it imports, so a middleware, an endpoint or a
+  configuration reader is server code by inference, and so is a `[GeneratedRegex]` the regex generator
+  implements beside it (#1779). A component crosses whatever it is marked, and what of it runs on the
+  server alone is a `[ServerOnly]` member or a Server Action.
 - **Keep a result where the page reads it.** A field, an auto-property and a primary-constructor
   parameter the prefetch rewrites all cross, each under the name the browser's code reads it by
   (below).
 - It runs **once per request, before the first build**, which is what makes it different from
   loading in a handler and calling `SetState`.
+- **A stateful section is drawn with what its page loaded.** The page is built before its prefetch
+  runs and again after it, and a position keeps a `StatefulComponent` from one build to the next. While
+  the server loads a page's data it keeps only a component that loads data itself: any other stateful
+  component the page builds, `new HeroSection(_stats)` written as a `StatefulComponent`, is built again
+  with what the page holds once it has loaded, as the browser builds it. A stateful section used to keep
+  what the page held before its prefetch ran, and the served page showed its defaults.
 
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
@@ -812,6 +872,29 @@ this existed.
 client navigation has the component already and builds the tree itself, so HTML rendered here would
 be HTML thrown away. Affordable once per navigation, and not at all once per hovered link, which is
 what the next section is about.
+
+### The router and the server choose the same page
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+The server draws the page its routing resolves for a request, after whatever the app's middleware did to it;
+the browser's router resolves a URL from the route table alone. When the two choose differently, a navigation
+the router answers shows its page with the data the server loads for the other: a site that rewrote `/` to its
+catalogue on the server saw its home page draw empty texts after a language change, and nothing said why.
+
+So the browser compares them, at load (the page the document says the server drew) and after each client
+navigation (the payload names the server's page, `"page": "CataloguePage"`). In development a different page
+is an error in the console:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+Production says nothing. `HydrationAssert` fails on it in either environment (see [Testing](Testing)).
+
+To serve one page at another page's path, declare it there instead of rewriting the request: give the page the
+route (`[Page("/")]`, or `MapPage`), or let the page the route declares draw what that host should show. A
+rewrite hides the path from the route table the browser reads.
 
 ### A hovered link arrives warm
 

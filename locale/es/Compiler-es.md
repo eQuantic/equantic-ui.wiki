@@ -101,14 +101,14 @@ Actualmente el compilador soporta un amplio rango de construcciones de C#:
 - **Métodos de List**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` e `InsertRange` aceptan un rango de cualquier tamaño, un elemento cada vez, donde un spread en una sola llamada superaba el límite que el motor pone a los argumentos de una llamada (unos 124.000 en V8), y rechazan una colección nula y un índice fuera de la lista como lo hace .NET (*Desde 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` y `GetRange` toman cada argumento en el lugar de su parámetro, uno con nombre incluido, y rechazan una posición fuera de la lista con la excepción de .NET y sus palabras, donde la ajustaban al array (*Desde 0.2.0-preview.66*)
 - **Caras de List**: un elemento leído o escrito por `IList<T>`, `IReadOnlyList<T>` o `IList` → `$eq.collections.item(list, i)` y `$eq.collections.setItem(list, i, value)`, su `Count` → `$eq.collections.count(list)`, y el `Add` y el `Clear` propios de `ICollection<T>` → `$eq.collections.add(collection, item)` y `$eq.collections.clear(collection)`. Cada uno responde por la colección que la cara contenga cuando corre: un arreglo por su subíndice, el conjunto, la lista enlazada o el diccionario del runtime por sus propios miembros, y un tipo propio tuyo por su indexador, su `Count`, su `Add` y su `Clear` (*Desde 0.2.0-preview.61*)
 - **Métodos estáticos de Array**: soporte completo de los métodos estáticos de Array
-  - `Array.Sort(array)` → `array.sort()` - Ordena el arreglo en el sitio
-  - `Array.Sort(array, comparison)` → `array.sort(comparison)` - Ordena con un comparador propio
-  - `Array.Reverse(array)` → `array.reverse()` - Invierte el arreglo en el sitio
-  - `Array.Find(array, predicate)` → `array.find(predicate)` - Encuentra el primer elemento que coincide
-  - `Array.FindIndex(array, predicate)` → `array.findIndex(predicate)` - Encuentra el índice de la primera coincidencia
+  - `Array.Sort(array)` → `$eq.collections.arraySort(array, order)` - Ordena el arreglo en el sitio con el ordenamiento introspectivo de .NET, inestable como el de .NET, siendo `order` el comparador por defecto del tipo del elemento o el comparador entregado (*Desde 0.2.0-preview.61*, donde era `array.sort()`, que ordena los números como texto)
+  - `Array.Sort(array, comparison)` → `$eq.collections.arraySortBy(array, comparison, name)` - Ordena con un comparador propio, con el mismo ordenamiento (*Desde 0.2.0-preview.61*)
+  - `Array.Reverse(array)` → `$eq.collections.arrayReverse(array)` - Invierte el arreglo en el sitio, rechaza un arreglo nulo, y `Reverse(array, index, length)` invierte solo ese tramo (*Desde 0.2.0-preview.66*, donde invertía el arreglo entero)
+  - `Array.Find(array, predicate)` → `$eq.collections.arrayFind(array, predicate, fallback)` - Encuentra el primer elemento que coincide, o el valor por defecto del tipo del elemento donde ninguno coincide (*Desde 0.2.0-preview.61*)
+  - `Array.FindIndex(array, predicate)` → `$eq.collections.arrayFindIndex(array, predicate)` - Encuentra el índice de la primera coincidencia, con un rango comprobado como lo comprueba .NET (*Desde 0.2.0-preview.61*)
   - `Array.FindAll(array, predicate)` → `array.filter(predicate)` - Encuentra todos los elementos que coinciden
-  - `Array.IndexOf(array, value)` → `array.indexOf(value)` - Encuentra el índice de un valor
-  - `Array.LastIndexOf(array, value)` → `array.lastIndexOf(value)` - Encuentra el último índice de un valor
+  - `Array.IndexOf(array, value)` → `$eq.collections.arrayIndexOf(array, value)` - Encuentra el índice de un valor, comparado como lo compara `EqualityComparer<T>.Default` (un NaN, un record y una tupla por valor) (*Desde 0.2.0-preview.61*)
+  - `Array.LastIndexOf(array, value)` → `$eq.collections.arrayLastIndexOf(array, value)` - Encuentra el último índice de un valor, comparado igual (*Desde 0.2.0-preview.61*)
   - `Array.Exists(array, predicate)` → `array.some(predicate)` - Comprueba si algún elemento coincide
   - `Array.TrueForAll(array, predicate)` → `array.every(predicate)` - Comprueba si todos los elementos coinciden
   - `Array.Clear(array)` → `array.splice(0)` - Quita todos los elementos
@@ -144,7 +144,7 @@ Actualmente el compilador soporta un amplio rango de construcciones de C#:
   - `TryGetValue(key, out var value)` → `(dict.has(key) ? ((value = dict.get(key)), true) : ((value = 0), false))` - un fallo escribe `default(TValue)` (`0` aquí, para un `int`)
   - `GetValueOrDefault(key[, defaultValue])` → `(dict.has(key) ? dict.get(key) : 0)` - un valor por defecto explícito se evalúa una vez, se necesite o no
   - Un receptor o una clave leídos por un miembro o una llamada se enlazan una vez: `this.cache.TryGetValue(Next(), out var v)` → `(($0, $1) => …)(this.cache, next())`
-  - `Add(key, value)` → `dict.set(key, value)` - NO lanza para una clave ya presente, donde el de .NET sí ([#440](https://github.com/eQuantic/equantic-ui/issues/440))
+  - `Add(key, value)` → `dict.add(key, value)` - lanza el `ArgumentException` de .NET para una clave ya presente, como el de .NET, donde la escritura por el indexador reemplaza ([#440](https://github.com/eQuantic/equantic-ui/issues/440))
   - `Remove(key)` → `dict.delete(key)`, y `Remove(key, out var value)` mueve el valor al out
   - `TryAdd(key, value)` → `dict.tryAdd(key, value)`, `ContainsValue(value)` → `dict.containsValue(value)`
   - `Clear()` → `dict.clear()`
@@ -155,7 +155,7 @@ Actualmente el compilador soporta un amplio rango de construcciones de C#:
   - **Filtrado**: `Where` → `filter`, `Distinct` → `[...new Set()]`
   - **Ordenación**: `OrderBy/OrderByDescending` → `sort`, `Reverse` → `[...arr].reverse()`
   - **Partición**: `Skip` → `slice(n)`, `Take` → `slice(0, n)`
-  - **Elemento**: `First/FirstOrDefault` → `find/[0]`, `Last/LastOrDefault` → `arr[arr.length-1]`, `Single/SingleOrDefault` → `find/[0]`; con un valor por defecto, `FirstOrDefault`, `LastOrDefault` y `SingleOrDefault` → `$eq.linq.firstOrDefault`, `$eq.linq.lastOrDefault` y `$eq.linq.singleOrDefault`, que lo responden donde nada coincide (*Desde 0.2.0-preview.62*)
+  - **Elemento**: sobre un arreglo o una lista, `First/FirstOrDefault` → `find/[0]` y `Last/LastOrDefault` → `arr[arr.length-1]`, así que un `First` o un `Last` que no encuentra nada responde `undefined` ahí, donde .NET lanza; sobre una consulta (el resultado de otro operador, o un valor guardado como `IEnumerable<T>`), `First`, `FirstOrDefault`, `Last` y `LastOrDefault` → `$eq.query.first`, `$eq.query.firstOrDefault` y `$eq.query.last`, que se detienen en el elemento que responde y, sin un valor por defecto, lanzan el `InvalidOperationException` de .NET donde ninguno responde (*Desde 0.2.0-preview.69*); `Single/SingleOrDefault` → `find/[0]`; con un valor por defecto, `FirstOrDefault`, `LastOrDefault` y `SingleOrDefault` → `$eq.linq.firstOrDefault`, `$eq.linq.lastOrDefault` y `$eq.linq.singleOrDefault`, que lo responden donde nada coincide (*Desde 0.2.0-preview.62*)
   - **Cuantificadores**: `Any` → `some/length > 0`, `All` → `every`, `Contains` → `includes`
   - **Agregación**: `Count` → `length/filter().length`, `Sum` → `reduce(($a, $b) => $a + $b, 0)`, `Average` → `$eq.linq.average`, que computa la media en el tipo del elemento, un long, un float, un decimal o un nullable (*Desde 0.2.0-preview.62*), `Min` y `Max` → `$eq.linq.min` y `$eq.linq.max`, ordenados como se ordena el tipo que responden
   - **Operaciones de conjunto**:
@@ -396,11 +396,12 @@ Un `byte` de C# pasado de 255 da la vuelta; un número de JavaScript sigue conta
 el tipo del RESULTADO de todo `+ - * <<` (y de `++`, `--` y las formas compuestas) y asienta el valor
 donde C# lo haría: `byte`, `sbyte`, `short`, `ushort` y `uint` SIEMPRE dan la vuelta (`& 0xFF`,
 `<< 16 >> 16`, `>>> 0`: los valores empaquetados y los hashes dependen de ello, así que `h *= 16777619`
-en un `uint` es el paso FNV que es en .NET, por `Math.imul`). `int` y `long` dan la vuelta solo donde
-escribiste `unchecked` (`unchecked(a * a)` es 0 para 65536; un `long` da la vuelta por
-`BigInt.asIntN`), porque de otro modo todo `i + 1` simple en una UI llevaría un `| 0` por un
-desbordamiento que es un defecto en cualquier otro lugar, así que un `int.MaxValue + 1` simple conserva
-la cuenta del double, un límite documentado. Un contexto `checked` (el bloque, la expresión, o el ajuste
+en un `uint` es el paso FNV que es en .NET, por `Math.imul`). `int` y `long` dan la vuelta igual, en el contexto por defecto como
+en `unchecked` (`a * a` es 0 para 65536, por `Math.imul`, y un `long` da la vuelta por
+`BigInt.asIntN`), así que una regla traída del servidor que cuenta con ello, un hash escrito sin
+`unchecked` incluido, responde en el navegador lo que responde allí (*Desde 0.2.0-preview.72*). Una
+constante que el compilador de C# plegó queda como se escribió, porque cabe en el tipo o la compilación
+falló (CS0220). Un contexto `checked` (el bloque, la expresión, o el ajuste
 de todo el proyecto, leído del `IsChecked` del árbol enlazado y no de la sintaxis) lanza un
 desbordamiento exactamente donde C# lo lanza. Un `float` es un simple donde sea que se PRODUZCA, todo
 `+ - * /`, todo incremento y asignación compuesta sobre un destino `float` (uno `float?` todavía no se
@@ -409,6 +410,13 @@ del servidor, porque RyuJIT redondea cada operación de float, y así `a*x - b*x
 del servidor también en el navegador. Se imprime como el decimal más corto que se vuelve a leer como el
 mismo simple, así que `0.1f + 0.2f` es "0.3" en los dos lados. `char++` avanza el carácter; un enum en
 aritmética (`day + 1`, `a.CompareTo(b)`) computa sobre el valor detrás del nombre del miembro.
+
+Algunos miembros de .NET comprueban el desbordamiento sea cual sea el contexto en que se llaman, y en el
+navegador también (*Desde 0.2.0-preview.72*). `Enumerable.Sum` sobre un `int` o un `long` lanza
+`OverflowException` en la suma que sale del rango del tipo, también dentro de `unchecked`, aunque los elementos
+siguientes devolvieran el total al rango, y la suma de un nullable pasa por alto un null. `Math.Abs` y
+`CopySign` del `MinValue` de un entero con signo lanzan, porque su magnitud no es un valor del tipo. Una suma
+de reales suma como siempre, sin nada que comprobar.
 
 ### Las conversiones implícitas las asienta el árbol enlazado
 
@@ -504,6 +512,15 @@ el cuerpo del constructor estático corre en una función propia después de los
 un `return` en él lo termina solo; y un fallo se conserva, y todo uso del tipo entonces lanza una
 TypeInitializationException cuya excepción interna es la original, como lo hace .NET. *Desde
 0.2.0-preview.61*.
+
+Una clase estática genérica guarda un conjunto de estáticos por tipo cerrado, como C#: `Cache<int>` y
+`Cache<string>` tienen sus propios campos, y cada uno corre sus inicializadores y su constructor estático
+en su propio primer uso. El gemelo es una sola clase para todo argumento de tipo, así que cada tipo cerrado
+es un objeto creado a partir de la clase la primera vez que se usa (`$eq.statics(Cache, 'int')`), y los
+miembros estáticos de la clase, alcanzados en él, leen sus estáticos por `this`. El gemelo no declara
+parámetros de tipo, que TypeScript prohíbe leer a un miembro estático, y los nombra `any`. Un argumento de
+tipo que solo se conoce en tiempo de ejecución (`Cache<U>` en código genérico) no nombra ningún tipo
+cerrado, y se rechaza (EQ2018). *Desde 0.2.0-preview.73*.
 
 ### Qué puede nombrar una ANOTACIÓN de tipo
 
@@ -648,8 +665,8 @@ declare _settings: any;
 
 manageSettings() {
     let max: any;
-    this._settings.set('timeout', 5000);
-    this._settings.set('retries', 3);
+    this._settings.add('timeout', 5000);
+    this._settings.add('retries', 3);
     if (this._settings.has('timeout')) {
         let timeout = $eq.mapGet(this._settings, 'timeout');
         console.log(`Timeout: ${timeout}`);
@@ -775,25 +792,25 @@ processArrayOperations() {
     const items = ["apple", "banana", "cherry"];
 
     // Sort
-    numbers.sort();
+    $eq.collections.arraySort(numbers, $eq.collections.order('value', 'comparable'));
 
     // Sort with comparison
-    items.sort((a, b) => b.length - a.length);
+    $eq.collections.arraySortBy(items, (a, b) => b.length - a.length | 0, 'System.Comparison`1[System.String]');
 
     // Reverse
-    numbers.reverse();
+    $eq.collections.arrayReverse(numbers);
 
     // Find operations
-    const firstEven = numbers.find(n => n % 2 == 0);
-    const firstEvenIndex = numbers.findIndex(n => n % 2 == 0);
-    const allEvens = numbers.filter(n => n % 2 == 0);
+    const firstEven = $eq.collections.arrayFind(numbers, n => n % 2 === 0, 0);
+    const firstEvenIndex = $eq.collections.arrayFindIndex(numbers, n => n % 2 === 0);
+    const allEvens = numbers.filter(n => n % 2 === 0);
 
     // Search operations
-    const index = numbers.indexOf(5);
-    const lastIndex = numbers.lastIndexOf(5);
+    const index = $eq.collections.arrayIndexOf(numbers, 5);
+    const lastIndex = $eq.collections.arrayLastIndexOf(numbers, 5);
 
     // Check operations
-    const hasEven = numbers.some(n => n % 2 == 0);
+    const hasEven = numbers.some(n => n % 2 === 0);
     const allPositive = numbers.every(n => n > 0);
 
     // Clear and resize
@@ -877,10 +894,7 @@ private void DemonstrateModernOperators()
     cachedData ??= "Default";               // Won't execute, already assigned
 
     // Property null-coalescing assignment
-    if (user.Settings ??= new Settings())
-    {
-        Console.WriteLine("Created new settings");
-    }
+    user.Settings ??= new Settings();       // Only creates settings if missing
 
     // nameof operator (useful for property binding, validation)
     var propertyName = nameof(user.Email);
@@ -915,9 +929,7 @@ demonstrateModernOperators() {
     cachedData ?? (cachedData = 'Default');
 
     // Property assignment
-    if (this.user.settings ?? (this.user.settings = new Settings())) {
-        console.log('Created new settings');
-    }
+    this.user.settings ?? (this.user.settings = new Settings());
 
     // nameof operator
     const propertyName = 'Email';

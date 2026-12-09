@@ -7,58 +7,68 @@
 - [Home](Home)
 - [Getting Started](GettingStarted)
 
-**🏗️ Architecture**
+**🧱 Building screens**
+
+- [Declarative Surface](DeclarativeSurface)
+- [Components](Components)
+- [Design System](DesignSystem)
+- [Styling](Styling)
+- [Forms](Forms)
+
+**🔌 Pages and the server**
+
+- [Where Your Code Runs](WhereCodeRuns)
+- [Routes and Navigation](Routing)
+- [Server Integration](ServerIntegration)
+- [Security](Security)
+- [Signing In](SignIn)
+- [Localization](Localization)
+- [Server Events](ServerEvents)
+- [Uploads](Uploads)
+- [Storage](Storage)
+- [Assets](Assets)
+- [Analytics & GTM](Analytics)
+
+**🧪 Testing, debugging and deploying**
+
+- [Testing](Testing)
+- [Debug](Debug)
+- [Deploying](Deploy)
+
+**🏗️ How it works**
 
 - [Architecture Overview](Architecture)
 - [Write-Once Components](WriteOnceComponents)
-- [Declarative Surface](DeclarativeSurface)
-- [Package Architecture](PackageArchitecture)
-- [Components](Components)
-- [Styling](Styling)
-- [Localization](Localization)
-- [Analytics & GTM](Analytics)
 
-**📱 Write-once**
+**📚 Reference**
 
-- [Photon Engine](Photon)
-- [Design System](DesignSystem)
-- [Capabilities](Capabilities)
-- [Storage](Storage)
-- [Forms](Forms)
+- [Supported C# Features](SupportedFeatures)
+- [Diagnostics](Diagnostics)
 - [Code Editor](CodeEditor)
 - [Table View](TableView)
 - [Markdown](Markdown)
 - [Mermaid](Mermaid)
-- [Email Rendering](EmailRealizer)
-
-**⚙️ Compilation**
-
-- [Compiler](Compiler)
-- [Supported C# Features](SupportedFeatures)
-- [External Type Resolution](ExternalTypeResolution)
-- [Build Flow](BuildFlow)
-- [Diagnostics](Diagnostics)
-
-**⚡ Runtime**
-
-- [Runtime (TypeScript)](Runtime)
-- [Performance](Performance)
-
-**🔌 Server**
-
-- [Server Integration](ServerIntegration)
-- [Server Events](ServerEvents)
-- [Uploads](Uploads)
-- [Assets](Assets)
-- [BunPackage](BunPackage)
-- [Security](Security)
-
-**🎨 Ecosystem**
-
 - [Image](Image) · [Charts](Charts) · [Icons](Icons) · [Lottie](Lottie)
 
-**🚀 Development**
+**📱 Other targets**
 
-- [Visual Editor](VisualEditor) · [Debug](Debug) · [Roadmap](Roadmap)
-- [Testing](Testing)
+- [Photon Engine](Photon)
+- [Capabilities](Capabilities)
+- [Email Rendering](EmailRealizer)
+
+**⚙️ Internals**
+
+- [Compiler](Compiler)
+- [Build Flow](BuildFlow)
+- [Package Architecture](PackageArchitecture)
+- [External Type Resolution](ExternalTypeResolution)
+- [Runtime (TypeScript)](Runtime)
+- [Performance](Performance)
+- [BunPackage](BunPackage)
+- [Visual Editor](VisualEditor)
+
+**📰 Releases**
+
+- [Changelog](Changelog)
 - [Upgrading](Upgrading)
+- [Roadmap](Roadmap)

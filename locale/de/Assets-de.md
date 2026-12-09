@@ -217,7 +217,8 @@ entfernt, mit der die Anwendung bereits zeichnet. Es liegt in `Assets/AppIcon.cs
 wie jede andere Datei der Anwendung: Die Usings, mit denen die Anwendung kompiliert, erreichen es, und
 in einer Web-Anwendung ebenso der Katalog der eigenen SVGs der Anwendung, sodass eine Marke, die als
 Grafik existiert, daraus gezeichnet wird, statt als Formen neu gezeichnet zu werden (das Geräte-SDK
-schreibt noch keinen Vektorkatalog, sodass das Icon einer nativen Anwendung Formen zeichnet):
+schreibt den Katalog für die Bildschirme der Anwendung und reicht ihn noch nicht an das Icon weiter,
+sodass das Icon einer nativen Anwendung Formen zeichnet):
 
 ```csharp
 using eQuantic.UI.Primitives;

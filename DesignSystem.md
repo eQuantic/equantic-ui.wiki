@@ -16,7 +16,7 @@ The design system behind the [write-once components](WriteOnceComponents): a com
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Spacing** (`Space.S1`–`S16`, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (§07 whitelist 16/20/24/32; arbitrary sizes throw), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
+- **Spacing** (`Space.S1`–`S16`, 4dp base, gap-owned, no margin exists), **radius** (`Radius.Xs`–`Full`, engine-clamped), **icon sizes** (§07 whitelist 16/20/24/32; a constant off it fails the build, `EQ3106`, and any other size throws), **touch** (≥48dp hit contract under a finger, a 24dp floor under a pointer), **elevation** (one analytic shadow per node), **motion** (durations + curves + spring).
 
 ## Density: the same button, 32dp under a thumb and 26dp under a mouse
 
@@ -71,7 +71,7 @@ Authoring is 100% typed C# (`BoxStyle`, `StyleDiff`, tokens), and there is no CS
 
 1. **One semantics**: the same style vocabulary drives dp values on Photon and CSS on web.
 2. **No expressiveness ceiling**: Wrap, Grid, AspectRatio, AlignSelf, group Opacity, static Transform2D, Hover/Focus state diffs, window-size-class adaptivity (`AdaptiveNode`), Pinned, Layer, both-axis scroll.
-3. **No rewrite by construction**: every regular declaration lowers to ONE deduplicated atomic class (`eq-` + FNV-1a hash of `prop:value`); theme colors reference `var(--eq-color-*)`; SSR collects the page's rules into a single `<style id="eq-atomic">` the client **adopts by identity** (hydration = class equality, enforced end-to-end by the e2e identity test). ~118 rules / 4.8 KB covered the entire showroom.
+3. **No rewrite by construction**: every regular declaration lowers to ONE deduplicated atomic class (`eq-` + FNV-1a hash of `prop:value`, after an underscore when the hash starts `vc`, `vm` or `vx`, which name an `AdaptiveNode`'s arms); theme colors reference `var(--eq-color-*)`; SSR collects the page's rules into a single `<style id="eq-atomic">` the client **adopts by identity** (hydration = class equality, enforced end-to-end by the e2e identity test). ~118 rules / 4.8 KB covered the entire showroom.
 
 Pseudo-states lower to pseudo-variant atomic rules (`:hover`/`:focus-visible`, zero JS); size classes to fixed media-gate classes. The C# `StyleAtomizer` and the TS `style-atomizer.ts` are byte-identical twins (cross-pinned fixture).
 
@@ -106,6 +106,10 @@ never below the WCAG 2 targets, and its tests run once per level. On the web the
 variables are declared again under `@media (prefers-contrast: more)`, so every atomic class follows
 with no class of its own. Photon resolves every token with the level at paint.
 
+An app's own token steps up the same way, whether or not its theme states a More pair (#1951). The
+web writes a token with a More pair with both pairs, each behind a toggle the same query flips, so a
+text, a border or a tile tinted by it paints its More colours on the web as on Photon.
+
 ### Theme slots
 
 *Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -139,6 +143,30 @@ included. It forwards every other member of the theme, its defaults included, wh
 members it declares. The slots reach the browser with the rest of the theme, so a page keeps them
 after it hydrates. PhotonTheme fills them with the design system's own sizes, and MaterialTheme's
 Button is Material 3's common button.
+
+#### A component's own style
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+A component also takes its family's slot record as `style:`, laid over the theme's slot member by member:
+what it names wins, and what it leaves null is the slot's, then the ladder's and the default's. It is the
+first step of the order, for one instance, where `With` is for a whole theme:
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
+```
+
+The buttons (`Button` and `FormSubmit` with `ButtonTheme`, `IconButton` with `IconButtonTheme`), the chips
+(`ChipTheme`), the selection controls (`Checkbox`, `RadioGroup`, `Switch` and `Slider` with
+`SelectionControlsTheme`) and progress (`ProgressBar`, `PullToRefresh` and `Skeleton` with `ProgressTheme`)
+take it, on the web and on Photon alike.
+
+So do the badges (`Avatar`, `Badge` and `EmptyState` with `BadgeTheme`), the notices (`Banner`, `Toast`
+and `CookieConsent` with `NoticeTheme`), the surfaces (`Dialog`, `BottomSheet` and `Drawer` with `ModalTheme`)
+and the menus (`Menu`, `ContextMenu`, `Popover` and `Tooltip` with `MenuTheme`). An avatar sized by its own
+style moves the divider of the list row it leads.
 
 #### The form controls' slots
 
@@ -200,7 +228,8 @@ picker's: their sizes, paddings, gaps, borders and label type, and the colours e
 colour a variant gives stays the variant's. PhotonTheme leaves a colour that is one of its roles null,
 the Button's outline and quiet fill included: the component reads the role itself, so a theme that
 recolours the role recolours it. The rendered document's style is a slot too, `Markdown` (see
-[Markdown](Markdown)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
+[Markdown](Markdown)), and so is the look of an item a sortable list carries, `Sortable` (see
+[Components](Components)). MaterialTheme fills Navigation, List, Badge and Calendar from Material 3's
 specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp list items, a
 6dp small badge and 40dp days.
 
@@ -275,7 +304,7 @@ is monospaced and the text face otherwise. A field's text takes it the same way.
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // takes MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### A face that is not there is REPORTED
@@ -336,8 +365,8 @@ Naming the family is what ships it, on every target:
 - **Photon:** each shell registers the files with its own text engine the first time text asks for
   the family (CoreText on Apple, DirectWrite on Windows, the platform's typefaces on Android), read
   from the app's assembly. Nothing is added to the app's bundle. Text is set in the file of its weight
-  and slant, or the file a browser would choose when the family ships none at that weight. On Apple, a
-  variable file is set at the weight on its axis.
+  and slant, or the file a browser would choose when the family ships none at that weight. On Apple and
+  on Windows, a variable file is set at the weight on its axis.
 
 A library that ships a theme declares its faces itself, with the files embedded in its own assembly
 under the resource names it gives them:

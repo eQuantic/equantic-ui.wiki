@@ -48,6 +48,36 @@ new Image("/brand/wordmark.svg", 180, 40)
 | `Contain` | Con bandas dentro del slot, la fuente entera visible. |
 | `Stretch` | Llenado con distorsión. Reservado para arte que lo tolera. |
 
+## Encuadre: un punto focal y un zoom
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
+{
+    CornerRadius = new CornerRadii(110),
+    FocalPoint = new Point(0.3f, 0.7f),
+    Zoom = 1.5f,
+}
+```
+
+Una fotografía recortada en un círculo solo conserva a su sujeto si algo dice dónde está.
+`FocalPoint` es ese punto, como fracciones de la imagen desde su esquina superior izquierda (0 a 1
+en cada eje): el punto de la imagen en esa fracción queda en la misma fracción del slot, así que
+`(0.3, 0.7)` conserva un rostro que está abajo y a la izquierda en el encuadre, sea lo que sea lo
+que recorte el fit. El centro, el valor por defecto, es el recorte que el fit hace por sí solo.
+`Zoom` dibuja la imagen más cerca de lo que la deja el fit, alrededor del mismo punto: 1, el valor
+por defecto, es el fit, y 1.5 la dibuja una vez y media más grande. El punto focal conserva su
+lugar, así que una imagen con zoom sigue llenando su slot y nunca se ve más allá de su propio borde.
+Un punto focal fuera de 0 a 1, o un zoom por debajo de 1, lanza una excepción donde se asigna.
+
+En la web el punto focal es `object-position`, y un zoom es un `scale` alrededor de un
+`transform-origin` en el mismo punto, dentro de un marco del tamaño del slot que recorta la imagen y
+lleva el radio. El servidor escribe todo eso, así que la hidratación no cambia nada, y una imagen
+que no fija ninguno de los dos es el marcado que siempre fue. Photon coloca y amplía la imagen con
+las mismas dos reglas. *¿Cómo lo resuelve Flutter?* `Image.alignment` con un `FractionalOffset`, y
+un `Transform.scale` alrededor de él.
+
 ## La ilustración oscura es un PAR, no un desvío
 
 Un wordmark dibujado en tinta para superficies claras y en blanco para las oscuras no puede ser un
@@ -56,16 +86,14 @@ ilustraciones no pueden, así que el par vive en el nodo y el realizador lo resu
 **sin desvío en el código de la aplicación, y sin ninguna pregunta de modo en el momento de pintar**.
 
 En la web viajan las dos fuentes y el CSS muestra una, siguiendo la preferencia del sistema operativo
-*y* el modo forzado por la propia aplicación, que el controlador de tema estampa como `data-theme`.
+*y* el modo forzado por la propia aplicación, que el controlador de tema estampa como `data-theme`. Photon dibuja el arte del modo de la ventana, y un modo cambiado con la ventana abierta dibuja el otro; cada arte se decodifica una sola vez (*Desde 0.2.0-preview.75*).
 
 ## Lo que dibuja cada destino
 
 **Web**: un `<img>` con el ancho y el alto del slot, el `object-fit` que viene de `Fit`, el
 `border-radius` que viene de `CornerRadius`, el `src` de `Source` y el `alt` de `Label`.
 
-**Photon**: el motor dibuja una caja de placeholder `SurfaceSubtle` bajo el mismo radio hasta que la
-subida de la textura aterriza: el patrón de degradación documentado, declarado aquí para que la forma
-de la página sea la misma en los dos destinos incluso mientras los píxeles no lo son.
+**Photon**: el decodificador de la propia plataforma lee la fuente (ImageIO y CoreGraphics en Apple, WIC en Windows), y el motor la dibuja con el mismo fit, el mismo radio, el mismo punto focal y el mismo zoom. Una fuente que no puede leer dibuja una caja de placeholder `SurfaceSubtle` bajo el mismo radio, para que la forma de la página sea la misma en los dos destinos incluso mientras los píxeles no lo son. Una imagen cuyos píxeles no caben en un array, más de 2 GiB de RGBA (unos 23.170 por 23.170 píxeles), se rechaza antes de asignar nada, con una `NotSupportedException` que nombra su tamaño, en lugar de decodificarse a medias (*Desde 0.2.0-preview.75*).
 
 Vallas de la v1, compartidas por los dos: el nine-slice, los estados de carga y de error, y el
 crossfade de decodificación se suman junto con los sistemas de assets y de animación, en lugar de

@@ -49,6 +49,36 @@ new Image("/brand/wordmark.svg", 180, 40)
 | `Contain` | Mit Balken im Platz, die ganze Quelle sichtbar. |
 | `Stretch` | Verzerrendes Füllen. Für Grafik reserviert, die das verträgt. |
 
+## Ausschnitt: ein Fokuspunkt und ein Zoom
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
+{
+    CornerRadius = new CornerRadii(110),
+    FocalPoint = new Point(0.3f, 0.7f),
+    Zoom = 1.5f,
+}
+```
+
+Eine Fotografie, die in einen Kreis zugeschnitten wird, behält ihr Motiv nur, wenn etwas sagt, wo es
+ist. `FocalPoint` ist dieser Punkt, als Bruchteile des Bildes von seiner linken oberen Ecke aus (0
+bis 1 auf jeder Achse): Der Punkt des Bildes an diesem Bruchteil steht am selben Bruchteil des
+Platzes, also behält `(0.3, 0.7)` ein Gesicht, das im Bild unten und links sitzt, was auch immer das
+Fit abschneidet. Die Mitte, der Standard, ist der Zuschnitt, den das Fit von selbst macht. `Zoom`
+zeichnet das Bild näher als sein Fit, um denselben Punkt: 1, der Standard, ist das Fit, und 1.5
+zeichnet es eineinhalbmal so groß. Der Fokuspunkt behält seinen Ort, also füllt ein gezoomtes Bild
+seinen Platz weiterhin und zeigt nie etwas über seinen eigenen Rand hinaus. Ein Fokuspunkt außerhalb
+von 0 bis 1 oder ein Zoom unter 1 wirft eine Ausnahme, wo er gesetzt wird.
+
+Im Web ist der Fokuspunkt `object-position`, und ein Zoom ist ein `scale` um einen
+`transform-origin` am selben Punkt, in einem Rahmen von der Größe des Platzes, der das Bild
+beschneidet und den Radius trägt. Der Server schreibt all das, also ändert die Hydration nichts, und
+ein Bild, das keines von beiden setzt, ist das Markup, das es immer war. Photon platziert und zoomt
+das Bild nach denselben zwei Regeln. *Wie löst Flutter das?* `Image.alignment` mit einem
+`FractionalOffset` und ein `Transform.scale` darum.
+
 ## Die dunkle Grafik ist ein PAAR, keine Verzweigung
 
 Eine Wortmarke, in Tinte für helle Flächen und in Weiß für dunkle gezeichnet, kann nicht eine Datei
@@ -58,16 +88,14 @@ Verzweigung im Anwendungscode, und keine Modusfrage zur Malzeit**.
 
 Im Web gehen beide Quellen mit, und CSS zeigt eine, der Vorliebe des Betriebssystems *und* dem
 erzwungenen Modus der Anwendung selbst folgend, den der Theme-Controller als `data-theme`
-einstempelt.
+einstempelt. Photon zeichnet die Grafik des Modus des Fensters, und ein bei offenem Fenster umgeschalteter Modus zeichnet die andere; jede Grafik wird nur einmal dekodiert (*Seit 0.2.0-preview.75*).
 
 ## Was jedes Ziel zeichnet
 
 **Web**: ein `<img>` mit der Breite und Höhe des Platzes, dem `object-fit` aus `Fit`, dem
 `border-radius` aus `CornerRadius`, dem `src` aus `Source` und dem `alt` aus `Label`.
 
-**Photon**: Die Engine zeichnet unter demselben Radius eine `SurfaceSubtle`-Platzhalterbox, bis das
-Hochladen der Textur landet: das dokumentierte Degradationsmuster, hier gesagt, damit die Form der
-Seite auf beiden Zielen dieselbe ist, auch während die Pixel es nicht sind.
+**Photon**: Der Decoder der Plattform selbst liest die Quelle (ImageIO und CoreGraphics auf Apple, WIC unter Windows), und die Engine zeichnet sie mit demselben Fit, demselben Radius, demselben Fokuspunkt und demselben Zoom. Eine Quelle, die er nicht lesen kann, zeichnet unter demselben Radius eine `SurfaceSubtle`-Platzhalterbox, damit die Form der Seite auf beiden Zielen dieselbe ist, auch während die Pixel es nicht sind. Ein Bild, dessen Pixel in ein Array nicht passen, mehr als 2 GiB RGBA (etwa 23.170 mal 23.170 Pixel), wird vor jeder Zuweisung abgelehnt, mit einer `NotSupportedException`, die seine Größe nennt, statt halb dekodiert zu werden (*Seit 0.2.0-preview.75*).
 
 Zäune der v1, von beiden geteilt: Nine-Slice, die Lade- und Fehlerzustände und das Überblenden beim
 Dekodieren kommen mit den Asset- und Animationssystemen, statt an diesem Knoten anzukommen.

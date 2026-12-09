@@ -69,7 +69,7 @@ component. On the component itself a `[ServerAction]` is fine whether it is stat
 ## Catalog
 
 **Actions & inputs**: `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,
-`RadioGroup`, `Select`, `Slider`, `Stepper`, `SegmentedControl`.
+`RadioGroup`, `Select`, `Slider`, `Stepper`, `NumberInput`, `MoneyInput`, `SegmentedControl`.
 
 **Surfaces & display**: `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`, `ProgressBar`,
 `EmptyState`, `Skeleton`.
@@ -103,19 +103,20 @@ list beside a detail on a wide window, one pane at a time on a phone.
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListDetail" src="src/eQuantic.UI.Components" -->
 
-The app owns the DATA: a list node, and a detail node once something is chosen. The component owns
-the RULE, which is the part every app was about to write again, and would have written twice,
-because the two widths look like two different screens and are not:
+The app owns the DATA: a builder for the list, and one for the detail once something is chosen. The
+component owns the RULE, which is the part every app was about to write again, and would have
+written twice, because the two widths look like two different screens and are not:
 
 ```csharp
 new ListDetail(
-    list: Inbox.List(_selected, i => SetState(() => _selected = i)),
-    detail: _selected is { } chosen ? Inbox.Detail(chosen) : null,
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
     ListTitle = "Inbox",
     Title = _selected is { } open ? Inbox.Items[open].Title : null,
-    Placeholder = EmptyState(Icons.Mail, "Pick a message"),
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
 }
 ```
 
@@ -201,6 +202,111 @@ across the composites: `Tabs` items are `role="tab"` stating `aria-selected` (a 
 not checked) under the strip's single stop, and Menu/Select rows are `menuitem`/`option`
 (see below).
 
+### A radio group's options take a builder
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="Func<int, VisualNode>? optionBuilder" src="src/eQuantic.UI.Components" -->
+
+`optionBuilder` draws what an option shows, by its index, beside the ring the group keeps:
+
+```csharp
+RadioGroup(plans, selected, onChanged,
+    optionBuilder: i => Row(gap: Space.S2, children: [Text(plans[i]), Text(prices[i], TypeRole.Caption)]))
+```
+
+The option's name in `options` stays its accessible name, so a reader announces the plan while the screen
+shows it with its price, and the group keeps its single Tab stop, its arrows and its rows. A text the builder
+gives no colour takes the option's, muted while the group is disabled.
+
+### A menu's items take a builder
+
+*Since **0.2.0-preview.77***  <!-- eq:since 0.2.0-preview.77 symbol="Func<int, VisualNode>? itemBuilder" src="src/eQuantic.UI.Components" -->
+
+`itemBuilder` draws what an item of a `Menu` or a `ContextMenu` shows, by its index, in the row the menu
+keeps:
+
+```csharp
+Menu(trigger, items, onSelect,
+    itemBuilder: i => Row(gap: Space.S2, children: [Text(items[i].Label), Text(shortcuts[i], TypeRole.Caption)]))
+```
+
+The item's `Label` stays its accessible name, so a reader announces the command while the screen shows it
+with its shortcut, and the menu keeps its rows, the keyboard's highlight and its presses. A text the builder
+gives no colour takes the item's, the destructive one for a destructive item.
+
+### A button, a chip or a check shows the app's own content
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
+
+`Button`, `FormSubmit` and `Chip` take a `child`, and `Checkbox` and `RadioGroup` a `title`, each a node: a string as
+before, or a row with an icon, a badge or a component of the app's own. A text that names no look of its own is drawn
+as the control's label always was, and an `Icon` at the size the control's own icons take.
+
+```csharp
+Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
+Chip("Ana", onPressed: Toggle, avatar: Icon(Icons.Person))
+RadioGroup(plans, selected, onPicked, title: Row(gap: Space.S1, children: [Icon(Icons.Info), Text("Plan")]))
+```
+
+A control is named by the words of its content, on the web and on Photon, so a child that is a component of the
+app's own still names the button. A radio group is named by its title, which is the part beside it (see "A part names
+or describes what it stands beside" below). A checkbox is named by its title, which is the part inside it, so a
+heading beside a list of checkboxes names the group around them. A disabled radio group, or one with no options, is
+no group, and its title is read as the text it is. A chip's `avatar` is drawn before its child, and a selected filter chip
+draws its check in the avatar's place, so the chip keeps its width when it toggles.
+
+### A list row, a section or an action shows the app's own content
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
+
+A `ListItem` takes its `title` and its `subtitle` as nodes, an `AccordionItem` its `Title`, and a `SwipeableRow` the
+`actionTitle` its revealed action shows. A string works as before, and a text that names no look of its own is drawn as
+the row's title, its caption, the section's header or the action's words always were.
+
+```csharp
+ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
+new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
+new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+```
+
+A pressable row, a section's header and a revealed action are named by the words of their content, on the web and on
+Photon. A row is read by its title and its subtitle together, as Flutter's `ListTile` merges them.
+
+### A dialog, a notice, a tooltip or an avatar shows the app's own content
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+
+What these components show is a node, a row with an icon, a bold amount or a component of the app's own, and a string
+works as before. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
+`content` and its `action`, a `Banner` its `title` and `content`, a `Tooltip` its `message`, an `EmptyState` its
+`icon`, `title` and `content`, and an `Avatar` its `child`. Each text that names no look of its own is drawn in the look
+the component always gave it, and a node that names its own look keeps it.
+
+```csharp
+Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
+    Row(children: ["Its ", Text("automatic payments", TypeRole.Label), " will stop."]),
+    [new DialogAction("Keep", Close, Variant.Ghost), new DialogAction("Delete", Delete, Variant.Destructive)])
+Toast(Row(children: ["Sent ", Text("€120.00", TypeRole.Label)]), action: "Undo", onAction: Undo)
+Banner(Variant.Warning, "Offline", content: Row(children: ["Changes sync when ", Link("/status", "you reconnect")]))
+EmptyState(Image("/empty-inbox.svg", 48, 48), "Inbox zero", "Nothing waits for you.")
+Tooltip(IconButton(Icon(Icons.Search), "Search"), Row(gap: Space.S1, children: ["Search", Text("⌘K", TypeRole.Label)]))
+Avatar("JD", name: "Jane Doe")
+```
+
+A dialog is named by its title, whatever the title is: the title is a `LabelPart` that names only the dialog
+(`NamesContainer`, Flutter's `Semantics(namesRoute: true)`), so a title that is a component of the app's own still
+names it, and a field in the content, labelled or not, never takes the title. A dialog drawn with `InFlow` has no layer
+to name, and its title is text where it stands. A dialog's action, a toast's `action` and a tooltip's `message` can be
+a component of the app's own: an action is named by the words inside it on both targets, and a tooltip is read after
+its anchor's own name. The web describes the anchor by the words of the drawn panel, so two tooltips whose messages are
+components each describe their own anchor.
+
+An empty state's `icon` is any node, an `Icon` of a pack or an `Image` of the app's own. It is centred in the well, and
+an `Icon` that names no size or colour is drawn at the well's, while one that names its own keeps them. An avatar's
+`child` is drawn whole on one line in the tint's colour, and none draws the person glyph, so pass the initials to draw.
+The tint is seeded by `name:`, then by the words of a string `child`: a `child` that is any other node takes the
+palette's first tint unless the avatar is given a `name`, which is what an app passes to keep distinct tints. `name`
+is also the accessible name of a photo set with `ImageSource`.
+
 ### Modal surfaces own the keyboard, and give it back
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->
@@ -214,6 +320,14 @@ closed keep-mounted through `Overlay.Motion`, or mid exit animation) **focus ret
 element that opened it, on every close path**. Dialogs stack last-in-first-out. `Toast` never
 traps (it is the non-modal layer), and `Popover` is deliberately not trapped: a popover is a
 non-modal surface, so Tab walks out of it.
+
+Photon holds the same walk. While a modal, open `Overlay` is shown, Tab and Shift+Tab visit the
+controls of the topmost one only and wrap inside it: a menu opened in the dialog is part of the walk,
+a toast is not, and a dialog with no control keeps the keyboard with nothing behind it focused. On
+both targets the control that has the focus answers Tab first, so a code editor in a dialog indents,
+and the dialog cycles only a Tab the editor leaves.
+
+When the element that opened the layer is gone by the time it closes (the confirm dialog deleted the row whose button opened it), the focus goes to the control that now stands at its place among those Tab reaches beneath the layer: the same control of the next row, or the last one when it was the last row, as WAI-ARIA's dialog pattern asks for a logical element. A row that leaves only after the dialog closed, when a server action answers, hands the focus to its place then, unless the user moved it meanwhile, and of two dialogs closing together, the outermost's opener takes the focus. Photon does all of it as the web does: a modal layer that opens takes the focus, on the control marked `InitialFocus` or on its first, and gives it back when it closes, the ring shown only when the keyboard opened it (*Since 0.2.0-preview.72*). A dialog opened from a menu's item gives the focus back to the menu's trigger: an item leaves the keyboard on the trigger when it is pressed, as the arrows leave it there while they walk the items, so the dialog records the trigger even though the item leaves with its menu.
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="data-eq-initial-focus" src="src/eQuantic.UI.Web" -->
 
@@ -260,17 +374,126 @@ Of two shortcuts of one chord where one wraps the other, the inner one answers, 
 Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
 Escape closes the bar, and the next Escape closes the dialog.
 
+A binding of Escape waits for the code editor or the spreadsheet the keyboard is in, on the web and
+on Photon, while it has something of its own to close: a completion list, a card, a snippet being
+walked, a second caret, a cell being edited. In a dialog, Escape closes the list or cancels the edit
+and the dialog stays open; the next Escape closes the dialog. Every other chord still answers before
+the editor, so a palette's ⌘K is the app's inside it too, and Android's back closes the dialog
+whatever the editor holds.
+
 ### Fields tell assistive tech their name, and their error
 
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol=".eq-desc" src="src/eQuantic.UI.Web" -->
 
-`TextInput` passes its label to the entry as the accessible name, its helper/error caption as the
+`TextInput` gives the entry its `title` as the accessible name, its helper/error caption as the
 accessible *description* (associated via `aria-describedby`), and error-ness as `aria-invalid`. The
 caption line under the field is a live region on every target, there from the first frame, so a
 message that appears in it is announced once, and a reader walking the page meets it once. What a
 screen reader hears is exactly the string the sighted user reads. `SearchField` and the code
 editor's find bar promote their placeholder to a real name: a placeholder vanishes under text, so it
 never substitutes for one.
+
+On Photon the error-ness is the field's state too (#1967): AppKit reads it as `AXInvalid`, which is
+what WebKit reports for `aria-invalid`, and Android as the node's content-invalid flag. UIKit has no
+such state in its public API, so on iOS VoiceOver hears the message the caption's live region
+announces, and not a state.
+
+### A field's title, helper and error are content
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TextInput(_email, v => SetState(() => _email = v),
+    title: Row(gap: Space.S1, children: [Icon(Icons.Mail), Text("Email")]),
+    helper: Row(children: [Icon(Icons.Info), Text("We never share it.")]),
+    error: _error)
+```
+
+`TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker` take `title:`, `helper:` and `error:` as a
+`VisualNode`, and a string is still one. The title is drawn above the field in the Label role and the
+secondary colour, unless the node names its own look. The helper and the error are drawn in the caption line.
+The title names the field and the helper or the error describes it, and a title that is a component of your own
+(a `Row` with an `Icon` and a `Text`, say) names the field by the words it draws. A `Select` takes `hint:`, a node,
+for what its closed field shows before a choice, and draws the SDK's localized word when it has none. It was
+`placeholder:`. A `FileUpload` takes `title:` and `hint:` as nodes. A `Select` takes `title:`, `semanticLabel:` and `titleHidden:` as the fields do.
+
+### A form that draws its own labels
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool LabelHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+Text("Delivery day", TypeRole.Label),
+DatePicker(day, d => SetState(() => day = d), semanticLabel: "Delivery day", titleHidden: true),
+```
+
+A form that lays its labels out itself, in a column of their own or beside each field, would show a
+field's title a second time. `titleHidden:` on `TextInput`, `DatePicker` and `DateTimePicker` (both titles), or
+`TitleHidden` on the component, draws nothing in the title's place. `semanticLabel:` is the name that is never
+drawn, a string, and it names the field over its title: a screen reader hears it once, as a sighted reader sees the
+label once. `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `DatePicker` and `TimePicker` take `semanticLabel:`,
+and `DateTimePicker` takes `dateSemanticLabel:` and `timeSemanticLabel:`. It is the way to name a field when a form
+draws its labels in a cell of its own, such as a grid of labels beside a grid of fields, where a `LabelPart` beside
+the field would reach every field.
+
+A hidden title draws nothing, so the field must have a `semanticLabel`: the build refuses a hidden title with none,
+with an `InvalidOperationException` that names `semanticLabel`.
+
+### A picker is named by its drawn title
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="bool TitleHidden" src="src/eQuantic.UI.Components" -->
+
+```csharp
+TimePicker(_at, t => SetState(() => _at = t), title: "Pickup time", semanticLabel: "Pickup time")
+DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitle: "Time",
+    dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
+```
+
+`TimePicker` takes `title:`, drawn above the picker as a field's title is, and `semanticLabel:`, which was its
+`label:` and was never drawn. `DateTimePicker` takes `dateTitle:` and `timeTitle:`, drawn above each half, and
+`dateSemanticLabel:` and `timeSemanticLabel:`. A picker is named by the words its title draws, a component of your own included, on the web and on Photon alike.
+`semanticLabel:` names it over the title. A picker with neither is named by the SDK's "Choose a time", so the app
+does not repeat the title's words in `semanticLabel`.
+
+### A picker shows the value it is handed
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="class DevelopmentNotices" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+DatePicker(_day, day => SetState(() => _day = day), title: "Day")   // handed back what it reported
+```
+
+A `DatePicker`, a `TimePicker` or a `DateTimePicker` shows the value it is handed and reports a choice
+through `onChanged`, for the page to keep and hand back. A page that keeps the day and hands the picker
+`null` (`DatePicker(null, ChooseDay)`) sees the field empty on every redraw while the day stays chosen
+underneath. In development the picker says so: the browser's console, and a Photon app's logger in
+Development, get `A DatePicker reported 7/17/2026 through onChanged and was drawn again with no date…`,
+once for each mistake, and a `DateTimePicker` says it for the moment, never again for its halves. A
+production page says nothing, and pays nothing for it. *How does Flutter solve it?* A controller the
+page owns; React says the same of an input that turns from controlled to uncontrolled.
+
+### A calendar starts its week where the app says
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="DayOfWeek? firstDayOfWeek" src="src/eQuantic.UI.Components" -->
+
+```csharp
+DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfWeek: DayOfWeek.Monday)
+```
+
+A calendar starts its weeks on the day the culture names, which is CLDR's: Sunday in pt-PT and in the United States,
+Monday in most of Europe. An app whose readers count their week another way names the day with `firstDayOfWeek:` on
+`Calendar`, `DatePicker` or `DateTimePicker`, without changing its culture. It starts the grid's weeks, heads its first
+column and bounds the Home and End keys. Left out, it is the culture's day, as before.
+
+### On a phone, a date picker's calendar rises in a sheet
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
+
+In a window narrower than 600 dp, a phone's, a `DatePicker` opens its calendar in a `BottomSheet` that rises from
+the bottom edge, where a thumb reaches it. From a medium window up it opens in the panel anchored under the field,
+as before. The SDK decides by the window's size class, on the web and on Photon, and the app writes nothing: the
+field stays typeable at every width, the scrim, Esc and a picked day close the sheet, and the focus goes back to the
+calendar button. A screen reader hears the sheet as "Choose date": a `BottomSheet` takes `label:`, its accessible
+name, which any sheet of an app's own can pass too.
 
 ### A check's state is an attribute, never its name
 
@@ -346,6 +569,36 @@ Wrap no control in `ExcludeSemantics`: like Flutter's, it hides everything it ho
 takes a press and a Tab while no reader can tell anyone it is there. On the web the merged stop names itself by
 the parts it hides with `aria-labelledby`, so the browser computes the name and it changes when the text does.
 
+### A part names or describes what it stands beside
+
+*Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
+
+A dialog whose title is a row with an icon, or a field whose label is a component of the app's own, has no string to
+give its name. `LabelPart` marks the part that NAMES its nearest nameable, and `DescriptionPart` the part that
+DESCRIBES it, what a reader hears after the name and the state. Both draw nothing, add no geometry and are no stop of
+their own, so what they hold is still read where it stands.
+
+The nameables are a modal layer, a dialog panel, a `Group`, a `LiveRegion`, a `TextEntry`, and a checkbox, a radio or
+a switch. A part reaches the nearest one around it, or the one field beside it in the same column, so a field's label
+names the field and a dialog's title names the dialog. A part wins over the string a nameable carries, and the string
+stays its name when the part says nothing.
+
+```csharp
+Overlay(Column(children: [
+    LabelPart(Row(children: [Icon(Icons.Warning), "Delete file?"])),   // names the dialog
+    DescriptionPart("It cannot be undone."),                            // describes it
+]));
+Column(children: [LabelPart("Email"), TextEntry(_email, SetEmail), DescriptionPart("We never share it.")]);
+```
+
+A column with one label and two fields is refused when it is drawn, on every target, rather than naming the first
+field: give each field its own `Column` or `Group`. A field that carries its own `Label` is claimed against label parts only, so a title
+beside it names the dialog around both, and never a control further on. A `DescriptionPart` still describes it when it
+is the only control in its node and no nearer part reached it, so a dialog's description that stands in the same node
+as a field that names itself describes the field, not the dialog. On the web the nameable points at the parts with `aria-labelledby` and
+`aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
+and described by the text under the parts.
+
 ### A navigation says WHERE YOU ARE
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
@@ -405,6 +658,15 @@ move, which would otherwise be only paint, is stated as `aria-activedescendant` 
 reader following the keyboard hears every step. Focus itself never leaves the trigger, which is
 the combobox pattern's own arrangement.
 
+A `Select` is named by its `title`, as a `TextInput` is: drawn above the field in the Label role and the secondary
+colour, a node of your own if you like, and handed to the combobox as its name, so a reader hears the title, the role
+and the choice the field shows, on the web and on Photon alike. A screen reader meets the title's words where they
+stand, then the combobox named by them. `semanticLabel:` is a string that is never drawn, and it names the combobox over
+the title. `TitleHidden` (`titleHidden:` on the factory) leaves the title out of the drawing for a form that lays its
+labels out itself, and the build refuses a hidden title with no `semanticLabel`. A title or a `semanticLabel` of
+nothing but spaces is none. A combobox is never named from its content, so a `Select` with neither has no name: give
+each one a title.
+
 A `Select` groups its options: `groups` takes `OptionGroup(label, options)` values, drawn after the ungrouped
 `options` and each under its heading, which a reader announces as a `role="group"` named by the label.
 `selectedIndex`, `onChanged` and the arrows count in reading order across the groups, as one list, and
@@ -429,6 +691,220 @@ find bar's labels all read `SdkStrings`, the resx-backed seam the
 [localization track](Localization) fills per culture. The set SHRANK in preview.29: the old
 toggle announcements ("Checked", "On") left when a check's state moved into `aria-checked`, because
 the platform announces state in the user's language, which no resx of ours could match.
+
+## Typed values: a field for each kind of value
+
+A value that has a type is never typed into a free text box. The field says what it takes, and each
+target gives the person the keyboard, the autofill and the reading that kind needs.
+
+### A text entry says what kind of value it takes
+
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry.Kind`, and the `kind:` of `TextInput` and `FormInput`, is a `TextEntryKind`: `Text` (the
+default), `Email`, `Phone`, `Url`, `Number`, `Decimal`, `SignedNumber` or `SignedDecimal`.
+
+```csharp
+TextInput(email, v => SetState(() => email = v), "E-mail", kind: TextEntryKind.Email)
+new FormInput(form, "phone", "Phone", kind: TextEntryKind.Phone)
+```
+
+| Kind | Web | iOS | Android |
+|---|---|---|---|
+| `Email` | `inputmode="email"`, `autocomplete="email"` | `EmailAddress` keyboard and content type | `TextVariationEmailAddress` |
+| `Phone` | `type="tel"`, `autocomplete="tel"` | `PhonePad`, `TelephoneNumber` | `ClassPhone` |
+| `Url` | `inputmode="url"`, `autocomplete="url"` | `Url` keyboard and content type | `TextVariationUri` |
+| `Number` | `inputmode="numeric"` | `NumberPad` | `ClassNumber` |
+| `Decimal` | `inputmode="decimal"` | `DecimalPad` | `ClassNumber` with `NumberFlagDecimal` |
+| `SignedNumber` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` with `NumberFlagSigned` |
+| `SignedDecimal` | `inputmode="text"` | `NumbersAndPunctuation` | `ClassNumber` with `NumberFlagSigned` and `NumberFlagDecimal` |
+
+A value is not prose: every kind but `Text` turns spelling, autocorrection and capitalization off.
+The web never takes `type="email"` or `type="number"`: both refuse the selection API the runtime
+places an autofocused field's caret with, and a number input writes only the invariant point. An
+obscured field keeps its kind's keyboard (a PIN is a `Number` that hides what is typed), and a field
+of several lines is prose whatever its kind. The autofill a kind does not imply, a name or a postal
+code, is [#1762](https://github.com/eQuantic/equantic-ui/issues/1762).
+
+### A number that may be below zero
+
+*Since **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="SignedDecimal = 7" src="src/eQuantic.UI.Primitives" -->
+
+A phone's digits and decimal pads have no minus, so an iPhone cannot type a `Number` or a `Decimal`
+below zero. A field whose number may be negative, an adjustment, a balance, a temperature, a rate
+that went below zero, takes a sign: `SignedNumber` for a whole number and `SignedDecimal` for one
+with a fraction, Flutter's `TextInputType.numberWithOptions(signed: true)`.
+
+```csharp
+TextInput(rate, v => SetState(() => rate = v), "Euribor (%)", kind: TextEntryKind.SignedDecimal)
+```
+
+iOS opens its numbers and punctuation keyboard, which has the digits, the minus and both decimal
+separators, as Flutter's embedder does, and Android adds the sign to its digits. On the web no
+`inputmode` opens a pad with a minus on an iPhone, so the field asks for the text keyboard, whose
+numbers page has the minus and the separators on iOS and Android alike. `MoneyInput` and
+`NumberInput` take the signed kind by themselves unless their `min` is zero or more, since with no `min`
+they take a negative value, so a field that is never negative says `min: 0` (in 0.2.0-preview.78 a field
+with no `min` kept the pad).
+
+### A prefix and a suffix beside the text
+
+`TextInput` and `FormInput` take a `prefix` and a `suffix`, drawn inside the field's box before and
+after the text, in the muted colour, as Flutter's `InputDecoration.prefixText` and `suffixText`.
+Beside a title they are read where they stand, after the title and before the entry. After a `semanticLabel`
+they follow it in parentheses: a field named `Weight` by its `semanticLabel`, with the suffix `g`, is announced as
+`Weight (g)`.
+
+### Money: `MoneyInput` and `Currency`
+
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class MoneyInput" src="src/eQuantic.UI.Components" -->
+
+An amount of money is a whole number of the currency's minor units, a `long`: cents for the euro.
+`MoneyInput` takes one and a `Currency`, its ISO code, its symbol and its minor digits.
+`Currency.Euro`, `UsDollar`, `PoundSterling`, `BrazilianReal`, `SwissFranc` and `Yen` are ready, and
+`new Currency("SEK", "kr", 2)` makes another.
+
+```csharp
+MoneyInput(priceCents, v => SetState(() => priceCents = v), "Price", Currency.Euro, min: 0)
+```
+
+- It writes the amount as the page's culture writes a number with the currency's digits
+  (`1 234,50`), and puts the symbol on the side the culture puts its own: `12,50 €` in pt-PT,
+  `€ 12.50` in English. What is typed stays as typed until the field is left, and taking the focus
+  rewrites nothing, so the caret stays where the person pressed.
+- It opens the decimal keypad when its `min` is zero or more (a price), and a keyboard with the
+  minus otherwise (an adjustment, a balance), and reads what is typed in the culture, then with the other of `.`
+  and `,` as the decimal point, since a phone's keypad shows the device's separator, which need not
+  be the page's, then with the culture's group separators. A reading with more fraction digits than
+  the currency has is not one: `1,234` in English is one thousand two hundred and thirty-four euros,
+  and in pt-PT it is no amount at all.
+- It hands `OnChanged` the amount in minor units as soon as what is typed is one inside `min` and
+  `max`, and null when the field is emptied. Anything else is not handed on, and the field says
+  what it wants (`Enter an amount, such as 12.50`, `Enter at least €10.00`) in the SDK's strings.
+  An `error` of the app's is shown instead.
+
+`Currency.Format(amount)` writes money as .NET's `C` writes it with the currency's symbol and
+digits, for a price shown anywhere else on the page, and `ToMajor` and `ToMinor` convert between
+the two units.
+
+### A whole number with its unit: `NumberInput`
+
+*Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="class NumberInput" src="src/eQuantic.UI.Components" -->
+
+`NumberInput` takes an `int?` and the unit beside it, on the digits keypad, with `min` and `max`:
+
+```csharp
+NumberInput(days, v => SetState(() => days = v), "Lead time", unit: "days", min: 1, max: 30)
+```
+
+Where a `Stepper` steps a small count with two buttons, this takes a number typed whole: 250 g is
+one word here and fifty presses there. It reads no group separator, since .NET reads one wherever
+it stands, and English's `2,5` would otherwise be twenty-five.
+
+Unless its `min` is zero or more, it takes a negative number, a temperature or an offset, and opens
+a keyboard with the minus instead of the digits keypad (`SignedNumber`).
+
+## A style of your own, and builders for what repeats
+
+*The inputs and pickers of the catalog take their family's theme record as a `style`, as the lists do.*
+
+Each component below takes a `style:` constructor parameter, mirrored by the `UI` factory. It is the family's
+slot record, laid over the theme's slot with the record's `Merge`: a member the instance sets wins, and a member
+it leaves null stays the theme's.
+
+| Family's record | Components |
+|---|---|
+| `InputTheme` | `TextInput`, `FormInput`, `NumberInput`, `MoneyInput`, `SearchField`, `Select`, `FileUpload`, `TimePicker`, `DatePicker`, `DateTimePicker` |
+| `SegmentedTheme` | `SegmentedControl`, `Stepper`, `CultureSwitcher` |
+| `CalendarTheme` | `Calendar` |
+
+```csharp
+TextInput(name, v => SetState(() => name = v), "Name", style: new InputTheme { Radius = 2 })
+Calendar(day, v => SetState(() => day = v), style: new CalendarTheme { CellSize = 44 })
+```
+
+- **A calendar beside its field.** `DatePicker` and `DateTimePicker` also take `calendarStyle:`, a
+  `CalendarTheme` for the calendar panel they open. Their `style` is the field's.
+- **Handed on.** `FormInput`, `NumberInput` and `MoneyInput` hand their `style` to the `TextInput` they draw.
+  `DateTimePicker` hands `style` to its date and time fields and `calendarStyle` to the date field's calendar. `CultureSwitcher` composes a
+  `SegmentedControl` or a menu and hands its `style` to its segments.
+- **Options and segments of your own.** `Select` takes `optionBuilder` and `SegmentedControl` takes
+  `segmentBuilder`, each a `Func<int, VisualNode>`. For a `Select` the index is the flat index across its groups.
+  What the builder answers is drawn inside the part's own chrome, and the option's or the segment's text stays
+  its accessible name.
+
+```csharp
+Select(options: Names, selectedIndex: chosen, onChanged: i => SetState(() => chosen = i),
+    optionBuilder: i => Text(Names[i]))
+SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i => Text(Modes[i]))
+```
+
+## A style of your own, and builders for the navigation
+
+*The navigation family takes its theme record as a `style`, and builders for what it repeats.*
+
+`Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` and `PageIndicator` each take a
+`style:` constructor parameter, mirrored by the `UI` factory. It is a `NavigationTheme`, laid over the theme's
+with the record's `Merge`: a member the instance sets wins, and a member it leaves null stays the theme's. One
+record styles the whole family. `Pagination` hands the merged slot to the page cells and the ellipsis it draws;
+its Previous and Next steps are `Button`s and keep the button's own record.
+
+- **Builders.** What the family repeats is drawn by a `Func<int, VisualNode>` over the part's index: `Tabs` takes
+  `tabBuilder` (the index into `labels`), `BottomNavigation` and `NavigationRail` take `destinationBuilder` (the
+  index into `items`, drawn under the pill that keeps the glyph, the badge and the selection) and `Breadcrumb`
+  takes `crumbBuilder` (the index into `crumbs`). The component keeps its chrome (the tab's indicator, the
+  destination's pill, the separators and links) and hands the content its colour and its type, so a builder that
+  answers `Text(labels[i])` draws as the tab did. The part's text stays its accessible name, so an icon-only
+  crumb names itself with the icon's `label`. `AppBar`, `Pagination` and `PageIndicator` repeat nothing of
+  yours and take no builder.
+- **Three new factories.** `Breadcrumb`, `Pagination` and `PageIndicator` were reached only with `new`; each now
+  has the `UI` factory that mirrors its constructor. In a file that imports the declarative surface they shadow
+  their types' names, so write their statics through the namespace
+  (`eQuantic.UI.Components.Pagination.Window`).
+
+```csharp
+Tabs(sections, chosen, i => SetState(() => chosen = i), style: new NavigationTheme { TabHeight = 56 })
+Tabs(sections, chosen, i => SetState(() => chosen = i), tabBuilder: i => Text(sections[i]))
+NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWidth = 0 },
+    destinationBuilder: i => Text(destinations[i].Label, TypeRole.Label))
+Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Account") : Text(path[i].Label))
+```
+
+## A style of your own for lists, cards and tables
+
+*The lists, the card and the tables take their family's theme record as a `style`, and a table builders for its
+headings and its cells.*
+
+| Family's record | Components |
+|---|---|
+| `ListTheme` | `ListItem`, `List`, `ListDetail`, `Divider`, `Accordion`, `SwipeableRow` |
+| `CardTheme` | `Card` |
+| `TableTheme` | `Table`, `DataTable` |
+
+Each takes a `style:` constructor parameter, laid over the theme's slot with the record's `Merge`: a member the
+instance sets wins, and a member it leaves null stays the theme's. The `UI` factories of `Card`, `Divider`,
+`ListItem` and `ListDetail` mirror it, and the others are written with `new`.
+
+- **A list's style reaches its rows.** A `List` holds rows you built, and a `ListDetail` panes you built, so each
+  lays its style over the theme's list slot for everything inside it, through a `Theme` for the subtree: a row
+  that names no style takes the list's, and a row's own `style` still wins. An `Accordion` hands its style to the
+  dividers between its sections.
+- **Headings and cells of your own.** `Table` takes `headerBuilder`, a `Func<int, VisualNode>` over a column's
+  index, and `cellBuilder`, a `Func<int, int, VisualNode>` over a row's and a column's, and `DataTable` takes
+  `headerBuilder`. The table keeps the grid, the padding and the hover, and on a data table the sort press with its
+  chevron, the column's move and its resize handle. A column's name stays the name its sort press is read by
+  ("Sort by Amount"), and a content that names no colour takes the heading's, the sorted one for the sorted
+  column. The upper case a data table writes its headings in is the column name's: a builder's content is drawn as
+  you wrote it.
+- **`TableView`** builds only the cells in view, each one your cell builder's, and has no look of its own to style.
+
+```csharp
+ListItem("Inbox", "3 new", style: new ListTheme { ItemHeight = 60 })
+new List(rows, style: new ListTheme { DividerColor = brand })
+Card(body, CardKind.Outlined, style: new CardTheme { BorderWidth = 2 })
+new Table(columns, cells, cellBuilder: (r, c) => c == 1 ? Icon(Icons.Check) : Text(cells[r][c]))
+new DataTable(columns, rows, headerBuilder: i => Row(gap: 4, children: [Icon(Icons.Info), Text(columns[i].Header)]))
+```
 
 ## ListView: the recycling list
 
@@ -472,6 +948,60 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   scroll views. *Since 0.2.0-preview.66*.
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
+
+## CustomScrollView and SliverList: a scroll view of lists
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+
+A scroll view composed of slivers along one axis. It lays them out in order, each after the extents of those before it. Each sliver builds only what it shows, plus `cacheExtent` points beyond each edge (250 by default). The content keeps every sliver's whole extent, so the scrollbar is right.
+
+`SliverList(count, itemBuilder, itemExtent: …)` or `SliverList(count, itemBuilder, itemExtentBuilder: i => …)`: exactly one of the two extents, or it throws. It builds only the items in view and the cache around them, and finds them by arithmetic over the extents the app states. It never measures an item.
+
+Slivers have no factory. They are written with `new`, as the parts of a protocol, like the layout delegates.
+
+```csharp
+// Two lists in one scroll view: a fixed extent, then an extent that depends on the item.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: 5_000, itemBuilder: i => RowFor(i), itemExtent: 44),
+        new SliverList(count: 800, itemBuilder: i => SectionFor(i),
+            itemExtentBuilder: i => i % 10 == 0 ? 64 : 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill,
+    cacheExtent: 250)
+```
+
+An app's own sliver derives from `Sliver` and implements the protocol:
+
+```csharp
+// An app's own sliver: it states its geometry, then builds what that geometry says is shown.
+public sealed class Banner : Sliver
+{
+    private const float Extent = 120;
+
+    public override SliverGeometry Layout(SliverConstraints constraints) =>
+        new(ScrollExtent: Extent,
+            PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
+            FirstBuilt: 0, LastBuilt: 0);
+
+    public override VisualNode Build(SliverConstraints constraints) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+}
+```
+
+- `SliverGeometry Layout(SliverConstraints)` states the sliver's extent and what it builds.
+- `VisualNode Build(SliverConstraints)` builds it.
+- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` is what the view hands in.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` is what the sliver answers.
+
+The view builds again only when a sliver's built range moves.
+
+`ListView` is a `CustomScrollView` of one `SliverList`. It is used exactly as before.
+
+The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Grids and boxes come next.
+
 
 ## ContextTarget and ContextMenu: a menu asked for anywhere
 
@@ -531,6 +1061,49 @@ Listener(
 Scope: Photon reports one pointer, as its shells deliver one, and a secondary click as its down and its up at
 once. A behaviour decides which listeners hear, never who takes a press: an opaque listener hides the listeners
 behind it and not a button.
+
+## RawGestureDetector: a gesture of the app's own
+
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
+
+A gesture the catalog does not ship is a class the app writes in C#, deriving from `GestureRecognizer`, with
+Flutter's protocol and names. `IsPointerAllowed` says which pointers it wants. `AddAllowedPointer` starts following
+one, and may `StartDeadline`. `HandleEvent` hears each move, up and cancel, in the detector's box.
+`Resolve(GestureDisposition.Accepted)` asks for the pointer and `Rejected` lets it go, and `DidExceedDeadline`,
+`AcceptGesture` and `RejectGesture` say what happened. Each `PointerEvent` carries its `TimeMs`, so a recognizer can
+measure a velocity.
+
+A `RawGestureDetector` wraps any node and hosts recognizers through their factories:
+
+```csharp
+RawGestureDetector(card, [
+    new GestureRecognizerFactoryWithHandlers<HoldThenDrag>(() => new(), drag =>
+    {
+        drag.OnHeld = () => SetState(() => _lifted = true);
+        drag.OnMoved = offset => SetState(() => _carried = offset.X);
+    }),
+])
+```
+
+The recognizer outlives a rebuild: `create` runs once for the detector's place, and `initialize` hands it each
+build's callbacks. A factory of another type at the same place makes a new one, as Flutter's `canUpdate` does.
+
+Every recognizer under a pointer competes for it in one arena with the SDK's own gestures: a button's press, a drag,
+a sortable list's pick-up, a context hold, a scroll view's or a table's pan. Each keeps its own rule for when it
+moves (a press wins only at the up, a drag once it travels past its slop), and the first to ask wins. At the up with
+nothing decided the innermost wins, so a tap on a button inside a detector still presses it. A screen with no
+detector behaves as it always did.
+
+On Photon the arena is Flutter's whole: a scroll view's pan waits, so a hold that accepted keeps the list from
+moving. In the browser the scroll is the browser's: it pans by its own slop and cancels the pointer, which every
+member then loses. A recognizer takes the pointer from it only by accepting before it pans, as a hold always can,
+since the finger is still. Once a recognizer has won, the page does not scroll, select text or open its menu under
+the drag, and a press that lost presses nothing.
+
+Scope: one pointer at a time. An arena is not held open past the up, so there is no double tap yet. A text field,
+a code editor and a sheet take the press at once and are not members.
+
+The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
 
 ## TreeView: a tree the keyboard walks
 
@@ -631,6 +1204,10 @@ TreeView(
 - **By keyboard.** Space on the tree's node picks it up, the up and down arrows step it through every place
   (before, inside and after each row), Space or Enter drops it, and Escape puts it back. Each step is said to a
   reader.
+- **The level.** Between the end of an open folder and the row after it, the node can land at more than one level.
+  Dragged one indentation to the right it becomes the folder's last child, and dragged back it lands among the
+  shallower rows; the line moves to that level's indentation. With the keyboard, Right and Left choose the level
+  there, and a reader hears where the node is among its siblings: "README.md is at position 4 of 4 in src."
 - **Where it lands.** `onMoved` receives a `TreeMove`: the node, its new parent (null at the top level) and the
   sibling it lands after (null when it lands first). Moving it in your data is the app's. While the task runs the
   node is busy, and after it the tree reads both folders again.
@@ -894,8 +1471,96 @@ Sortable(
         PutBack: "{0} is back where it was."))
 ```
 
+- **The look is the theme's.** A carried item is dimmed in its place, and its copy follows the pointer under a
+  shadow, leaning with its speed. A theme sets that look for every list (`With(sortable: new SortableTheme { … })`),
+  and a list lays its own `style` over it, member by member: `LiftedOpacity` (0.4), `CopyOpacity` (0.92),
+  `CopyElevation`, a level of the theme's elevation scale (4), and `MaxLean`, the most the copy leans in degrees (12;
+  0 keeps it upright). A carried item keeps the look of the list it was picked up from, on the web and on Photon.
+
+```csharp
+ui.UseTheme(PhotonTheme.Instance.With(sortable: new SortableTheme { CopyElevation = 5, MaxLean = 6 }));
+
+Sortable(
+    Column(gap: Space.S2, children: [.. cards.Select(card => SortableItem(Card(card), card.Id))]),
+    id: "done",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Index)),
+    style: new SortableTheme { LiftedOpacity = 0.25f, MaxLean = 0 })
+```
+
+- **Depths.** A list whose items are the rows of a tree says how deep each one is: `indent` on the list, the
+  distance across its axis between two levels, and `depth` on each item, 0 at the top. An item then carries the
+  deeper items right after it, its subtree, and a place between two items says in `SortDrop.Depth` how deep it
+  lands, from the depth of the item after the place to one deeper than the item before it. The pointer chooses by
+  its travel across, one level per `indent` from the item's own, and the cross arrows by steps, moving to the
+  neighbouring list only once the place offers no other depth. A depth `accepts` refuses gives way to the nearest
+  one the place allows, and a reader hears the position among the items at that depth and the name of the item
+  that holds them. `TreeView` is built this way.
+
+```csharp
+Sortable(
+    Column(children: [.. rows.Select(row => SortableItem(Line(row), row.Id, depth: row.Depth))]),
+    id: "outline",
+    onDropped: drop => SetState(() => Move(drop.Item, drop.Index, drop.Depth)),
+    nests: true,
+    indent: 24)
+```
+
 Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
 and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+
+## DropZone: a block lands where it is dropped
+
+*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class DropZone" src="src/eQuantic.UI.Primitives" -->
+
+A `DropZone` is an area a `DragItem` is carried over and dropped wherever in it the person lets go: a scheduler's
+week, where an event moves to another time and another day. The zones that share a `group` take each other's
+items, a week of one zone a day. Both nodes mark their child and add no box, so the grid is laid out as you wrote
+it, a `Stack` holding its blocks in `Positioned`s.
+
+```csharp
+DropZone(
+    Stack(height: 480, children: [.. day.Events.Select(e => Positioned(DragItem(EventCard(e), e.Id, name: e.Title), top: e.Top, start: 0))]),
+    id: day.Id,
+    onDropped: drop => SetState(() => Move(drop.Item, drop.To, drop.Position.Y)),
+    group: "week",
+    step: new Size(0, 24),
+    onHovered: drop => SetState(() => _landing = drop),
+    accepts: drop => drop.To != "sunday",
+    describes: drop => $"{drop.To}, {TimeAt(drop.Position.Y)}",
+    label: day.Name)
+```
+
+- **The drop is yours.** `onDropped` hands over a `ZoneDrop`: the item's id, the zone it left (`From`), the one it
+  lands in (`To`) and where in it (`Position`): the block's top-start corner, measured from the zone's top and its
+  reading start, so a block picked up by its middle lands with its top where its top was carried. Nothing moves
+  behind your back; the next build shows where it went. `Pointer` is where the pointer is in the same coordinates,
+  for a zone of several columns that picks a column by the finger.
+- **The steps are yours.** `step` is the size of one step across and down: a place is snapped to it on each axis
+  whose step is above 0, and kept inside the zone, on the last step at which the block still fits. A report is made
+  each time the snapped place changes, a half hour rather than a pixel.
+- **Where it would land** is reported while a block is carried (`onHovered`, `null` once it leaves), so you paint
+  the place from the theme. `accepts` is asked first, and a place it refuses is neither offered nor dropped on: a
+  closed day.
+- **On the web and on Photon**, a mouse picks a block up past 5 px, so a click that does not travel still opens a
+  block that is a link, and a finger after holding it still for 250 ms, so a swipe still scrolls. A copy follows
+  the pointer, the block is dimmed in place, the scroller under the pointer scrolls near its edge, Escape puts it
+  back, and the click a carry ends in never reaches the block. The look is the theme's `SortableTheme`, as a sortable
+  item's.
+- **The keyboard** carries a block from its focus (a box with no focus of its own becomes a Tab stop): Space picks it
+  up, the arrows move it one step, and on an axis whose step is 0, or past the zone's edge, to the nearest zone of its
+  group that way, passing over the places `accepts` refuses; Enter or Space drops it, and Escape, Tab or a press puts
+  it back.
+- **The words are the app's.** Each step is said through a polite live region in the zone's `announcements`, the
+  SDK's in the reader's language unless you pass your own: `{0}` is the block's name, its `name` or what it holds,
+  and `{1}` the place, in your words from `describes`, or the zone's `label` without it ("Picked up Dentist,
+  Tuesday, 10:30.").
+
+Put the scroller around the zone, never inside it: a place is measured in the zone's own box, which moves with the
+scroll around it.
+
+Scope: on Photon a focused block does not describe the keys yet, and the keyboard reaches a block through a control of
+its own (a box with none is not a Tab stop there), as a sortable item's
+([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: columns a person orders and sizes
 
@@ -956,6 +1621,13 @@ its content: the flow sizes the stack first, and then `Positioned(action, top: 0
 around a box whose height is `Fill` is exactly as tall as the row beside it. That is how a
 `SwipeableRow`'s action stands as tall as its row on every target, as the web's absolute box and
 Flutter's positioned child do.
+
+A box that does not fill, anchored at both the start and the end, takes the width between them, as
+a block takes the width of its container on the web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` is an hour line as wide as its day, on every target.
+The stretch is a block's, so a button or a link inside keeps its own width, the height is not
+stretched between a top and a bottom anchor, and a child moved by `ShiftX` or `ShiftY` keeps its own
+width, so the shift stays a fraction of the child.
 
 ### Placed by fraction, shifted by its own size
 
@@ -1044,7 +1716,7 @@ this shipped (fixed in **0.2.0-preview.21**):
 *Since **0.2.0-preview.23***  <!-- eq:since 0.2.0-preview.23 symbol="bool KeepsPosition" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
+new Link("/docs/Storage", Text("Storage")) { KeepsPosition = true }
 ```
 
 A navigation starts the new page at its top, which is right for a link that takes you somewhere
@@ -1055,6 +1727,45 @@ like the page reloaded.
 
 Chrome that keeps its OWN scrolling never had the problem and does not need this. It is for the
 layouts where the list and the content share one scroll.
+
+## A link that opens beside the page
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="bool OpensBeside" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Link("/terms", Text("terms of use"), opensBeside: true)
+```
+
+A form that keeps its draft in the page's state loses it when a link beside its consent box takes the
+reader away. `opensBeside:` opens the destination in a new tab, cut from the page (`target="_blank"
+rel="noopener noreferrer"`, on the server and after hydration alike), and the router leaves the click to
+the browser. On Photon an absolute `http` or `https` destination goes to the system's browser and the
+app stays where it is; a route of the app's own navigates in place, since there is no second page to
+open it in.
+
+## Opening what an action answered with
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="ValueTask<bool> OpenAsync" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+Button("See the PDF", onPressed: async () =>
+{
+    var address = await PrepareCatalogue();           // a [ServerAction]
+    await Navigator.Of(context).OpenAsync(address);   // or DownloadAsync(address, "Catalogue.pdf")
+})
+```
+
+A handler that awaited a Server Action opens the address it answered with, without a second press on a
+link. `OpenAsync` opens it beside the app (a new tab cut from the page on the web, the system's browser
+on Photon), and `DownloadAsync` hands the file over under a name: the browser downloads a file of the
+page's own origin under it, and opens another origin's in a tab, since it would ignore the name and
+navigate the page away. Both answer whether it happened: false when the browser blocked the tab (a
+browser lets a page open one for a few seconds after a person's press, and an awaited action stays
+inside them), where the target opens nothing (a server's render), and for any scheme but `http` and
+`https`, which never opens. An address relative to the page resolves against it on the web; Photon has
+no page, so it takes an absolute address and refuses the rest. A file the app holds in memory is
+`IFileSaver`'s. *How does Flutter solve it?* `url_launcher`'s `launchUrl`, a plugin; here it ships with
+the navigator.
 
 ## Which destinations a link carries
 
@@ -1102,7 +1813,7 @@ still takes the viewport.
 
 ```csharp
 Simulated(SimulatedState.Hovered, Button("Save"))
-Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check))
+Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Check, "Done"))
 ```
 
 A pressed button cannot be handed to a constructor: pressed is something the host observes, not
@@ -1164,6 +1875,104 @@ On the web the server and the browser write the frame the same way, the isolatio
 iframe's `sandbox` and what the page hands over into its `allow`, so a wallet does not appear only
 once the page has finished loading. Photon has no surface for a web document yet, and when it has
 one it reads the same flags.
+
+### Talking to the framed page
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="interface IFrameHost" src="src/eQuantic.UI.Primitives" -->
+
+A frame and the document in it can talk, and both sides are C#: an editor that frames the site it
+edits hears which text was tapped there, and tells the frame to read its texts again after a save.
+
+The page that frames hears with `onMessage` and posts with `post`:
+
+```csharp
+public sealed class SiteEditor : StatefulComponent
+{
+    private FramePost? _refresh;
+    private string _editing = "";
+
+    private void Selected(FrameMessage message)
+    {
+        if (message.Kind == "select") SetState(() => _editing = message.Data);   // "text:Home_Title"
+    }
+
+    private void Saved() => SetState(() =>
+        _refresh = new FramePost((_refresh?.Version ?? 0) + 1, "refresh", _editing));
+
+    public override VisualNode Build(ComponentContext context) =>
+        WebFrame(WebContent.Url("https://site.example.com/?preview=ticket"), "The site",
+            sandbox: WebSandbox.Scripts | WebSandbox.SameOrigin,
+            onMessage: Selected, post: _refresh);
+}
+```
+
+The framed page takes `IFrameHost`, and asks whether it is framed in `OnMount`:
+
+```csharp
+public sealed class EditableHome(IFrameHost host) : StatefulComponent
+{
+    private IDisposable? _messages;
+    private bool _editing;
+    private int _reads;
+
+    protected override void OnMount()
+    {
+        _messages = host.Subscribe(message =>
+        {
+            if (message.Kind == "refresh") SetState(() => _reads++);
+        });
+        SetState(() => _editing = host.IsFramed);
+    }
+
+    protected override void OnUnmount() => _messages?.Dispose();
+
+    private void Tapped(string key) => host.Post("select", $"text:{key}");
+}
+```
+
+The app says which pages may frame its pages and talk to them, in `Program.cs` or in configuration:
+
+```csharp
+ui.AllowFrameHostOrigins("https://backoffice.example.com")
+```
+
+```json
+{ "EQuantic": { "FrameHost": { "AllowedOrigins": [ "https://backoffice.example.com" ] } } }
+```
+
+A message is two strings, a `Kind` the app names and `Data` it writes and reads, and
+`FrameMessage.Origin` is the origin the browser stamped on it, never one the message claims. Who is
+heard is decided before any callback runs:
+
+- The frame hears only the document it loaded, from the origin of its address. A message from the
+  page's own window, from another frame, or from the frame after it navigated to another site is
+  dropped. A post is addressed to that same origin, so the browser delivers it to no other document.
+- The framed page hears only the page that frames it, and only when that page's origin is one the
+  app allows. It posts to the allowed origins by name, so a page of any other origin that frames it
+  receives nothing. A value that is not an origin stops the app at start.
+- The allowed origins alone may frame the app's pages, besides the app's own, with the
+  Content-Security-Policy on or off. With it off, each page carries
+  `Content-Security-Policy: frame-ancestors 'self'` and the allowed origins, and nothing else. With
+  it on, its own `frame-ancestors` carries them, and `AllowFramingBy` lets a page frame without being
+  heard. A page that shows editing controls when framed cannot be framed by another site.
+- An `http` origin is refused at start outside Development, since anyone on the network between the
+  browser and it could pose as it, unless its host is the loopback (`localhost`, `127.0.0.1`, `[::1]`).
+
+A post is data, as a scroll request is: the frame sends each `Version` once, after the page has
+drawn, to the document in it at that moment. A document still loading misses it, so a framed page
+that needs to be told something asks first.
+
+A frame that talks needs `SameOrigin` and a document loaded by address. Without `SameOrigin` the
+browser gives the document an opaque origin, and a document handed over whole has none of its own,
+so no message could be traced to either. The page refuses such a frame, on the server and in the
+browser, with a message naming the fix. It never adds `SameOrigin` for you, since that would loosen
+the isolation you chose.
+
+Outside a frame `IFrameHost` is inert: `IsFramed` is false, a post goes nowhere and nothing arrives.
+On the server it is the same, so the page renders there as a page nobody frames, and reading
+`IsFramed` in `OnMount` keeps the browser's first frame the server's. Photon has no surface for a
+web document yet and registers no `IFrameHost`, so a page shared with Photon takes `IFrameHost?`.
+A native web view will answer the same members through its script message handlers.
 
 ## See Also
 

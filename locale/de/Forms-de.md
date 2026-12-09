@@ -158,12 +158,30 @@ actions.Add(new FormSubmit(_form, "Create account", Submit));
 actions.Add(new Button("Reset", Variant.Ghost) { OnPressed = () => _form.Reset() });
 ```
 
+Der Name des Feldes ist das dritte Argument, `title:`, ein `VisualNode`, den ein String füllt, und auch `helper:` nimmt einen Knoten. `semanticLabel:` benennt das Feld mit einem String, der nie gezeichnet wird, für ein Formular, das seine Beschriftungen in einer eigenen Zelle anordnet ([Components](Components-de)).
+
 Der Absendeknopf bleibt **drückbar, während das Formular ungültig ist**, und das ist eine
 Entscheidung, die es zu verteidigen lohnt: Ein deaktiviertes Submit ist die häufigste Art, ein
 Formular kaputt wirken zu lassen, denn das Feld, das falsch ist, ist meist eines, das die Nutzerin nie
 besucht hat. Es zu drücken ist, was die Antwort enthüllt: `SubmitAsync` berührt zuerst jedes Feld.
 
 ---
+
+### Ein Feld einer Art
+
+*Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="TextEntryKind kind = TextEntryKind.Text" src="src/eQuantic.UI.Components/FormInput.cs" -->
+
+`FormInput` nimmt die `kind` seines Feldes und ein `prefix` und ein `suffix`, wie `TextInput` (siehe
+Komponenten): Ein E-Mail-Feld öffnet die E-Mail-Tastatur und bietet das automatische Ausfüllen des
+Browsers an.
+
+```csharp
+card.Add(new FormInput(_form, "email", "E-Mail", kind: TextEntryKind.Email));
+card.Add(new FormInput(_form, "phone", "Telefon", kind: TextEntryKind.Phone));
+```
+
+Ein Geldbetrag oder eine Anzahl ist kein Textfeld des Formulars: `MoneyInput` und `NumberInput`
+halten einen typisierten Wert der Seite selbst.
 
 ## Das Modell hat es schon gesagt
 
@@ -200,8 +218,7 @@ public FormScreen()
 }
 ```
 
-Felder sind nach der EIGENSCHAFT benannt (`"Email"`), und das ist auch, was der Model State eines
-Servers meldet, sodass `ApplyServerErrors` ohne etwas dazwischen auf dem richtigen Feld landet.
+Felder heißen nach der EIGENSCHAFT (`"Email"`), so benennt sie auch eine Ablehnung des Servers (`Address.PostalCode` für eine verschachtelte), sodass das Urteil ohne etwas dazwischen auf dem richtigen Feld landet.
 
 **Getragen**: `Required`, `EmailAddress`, `MinLength`, `MaxLength`, `StringLength` (beide Grenzen),
 `Range`, `RegularExpression` und `Compare`. `ErrorMessage` gewinnt über die eigene Meldung der Regel,
@@ -221,22 +238,38 @@ Absenden wird abgelehnt, während das erste in der Luft ist (der Doppelklick, de
 belastet), und ein Wurf wird `SubmitError` statt einer unbehandelten Ausnahme, denn dass das Netz
 ausfällt, ist etwas, das Formularen passiert, kein Absturz.
 
-Clientseitige Regeln sind eine Höflichkeit. Die Validierung, die zählt, läuft dort, wo die Daten
-leben, und `ApplyServerErrors` ist, wie ihre Antwort zurück auf das Feld kommt, zu dem sie gehört:
+Clientseitige Regeln sind eine Höflichkeit. Die Validierung, die zählt, läuft dort, wo die Daten leben: eine
+[Server Action](ServerIntegration-de#useserveractions) prüft die DataAnnotations ihrer Argumente,
+bevor sie läuft. Die Action nimmt also das Modell, und die Ablehnung kommt von selbst auf die Felder des Formulars zurück:
 
 ```csharp
+public sealed class Registration
+{
+    [Required, EmailAddress, NotRegistered] public string Email { get; set; } = "";   // NotRegistered ist ein ValidationAttribute, das nur der Server beantworten kann
+}
+
 [ServerAction]
-public async Task<List<FieldError>> Register(string email) =>
-    await _users.Exists(email)
-        ? [new FieldError("email", "That address is already registered.")]
-        : [];
+public async Task Register(Registration registration) => await _users.Add(registration.Email);
 
 private async Task Submit()
 {
-    var verdict = await Register(_form.Field("email")!.Value);
-    if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
+    await Register(new Registration { Email = _form.Field("Email")!.Value });
     _form.Accept();   // die aktuellen Werte werden die neue Grundlinie: nichts schmutzig, nichts ruft
 }
+```
+
+`Submit` ist der Handler, den die Seite `SubmitAsync` übergibt. Lehnt der Server ab, wirft der Aufruf `ServerValidationException`. `SubmitAsync` fängt sie und
+ruft `ApplyServerErrors` mit ihren `Errors` auf: jede Meldung landet auf dem Feld, das ihr Pfad nennt, und
+`SubmitAsync` antwortet `false`. Ein Fehler, der kein Feld des Formulars nennt (ein Urteil über das ganze
+Objekt oder über einen Pfad, für den das Formular kein Feld zeichnet), geht in `SubmitError`, nach dem
+`formError`, wenn einer übergeben wird, durch ein Leerzeichen getrennt.
+
+`ApplyServerErrors` bleibt für ein Urteil, das die Seite selbst berechnet, etwa die `FieldError`s, die eine
+Action zurückgibt:
+
+```csharp
+var verdict = await CheckCoupon(code);   // eine Action, die eine List<FieldError> beantwortet
+if (verdict.Count > 0) { _form.ApplyServerErrors(verdict); return; }
 ```
 
 ---

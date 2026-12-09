@@ -407,6 +407,55 @@ public async Task<List<Todo>> LoadTodos()
 }
 ```
 
+#### Validierung, bevor eine Action läuft
+
+Bevor die Action läuft, validiert der Endpunkt jedes Argument, das er deserialisiert hat, mit den DataAnnotations von .NET: die Attribute des Parameters selbst, jedes Attribut und `IValidatableObject` eines Modells und, rekursiv, jede Eigenschaft, die ein Modell hält, und jedes Element einer Sammlung. Ein Modell ist ein Typ der Assemblies, aus denen eine Action eines erhalten darf (die gescannten Assemblies und `UIOptions.AllowedDeserializationAssemblies`), und ein Zyklus im Graphen beendet den Durchlauf.
+
+```csharp
+public sealed class Patient
+{
+    [Required] public string Name { get; set; } = "";
+    public Address Address { get; set; } = new();
+}
+
+public sealed class Address
+{
+    [Required, RegularExpression(@"^\d{5}$")] public string PostalCode { get; set; } = "";
+}
+
+[ServerAction]
+public Task Save(Patient patient, [Range(1, 100)] int page) => _patients.Save(patient);
+```
+
+Ein Fehler wird durch seinen Pfad ab dem Argument geschlüsselt, wie `Microsoft.Extensions.Validation` sie schlüsselt: `Name`, `Address.PostalCode`, `Items[0].Name`. Ein skalares oder ein Sammlungsargument wird durch den Namen des Parameters geschlüsselt (`page`, `items[0].Name`), und ein `IValidatableObject`-Ergebnis, das kein Mitglied nennt, durch den Pfad des Objekts, an der Wurzel leer.
+
+Eine Ablehnung ist `400` mit `application/problem+json`, dem `HttpValidationProblemDetails` von .NET selbst, und die Action läuft nicht. Ein gültiger Aufruf wird wie bisher beantwortet:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Name": ["The Name field is required."],
+    "Address.PostalCode": ["The field PostalCode must match the regular expression '^\\d{5}$'."],
+    "page": ["The field page must be between 1 and 100."]
+  }
+}
+```
+
+- **Kultur.** Eine Meldung wird in der Kultur der Anfrage geschrieben, die die der Seite ist: die Runtime nennt sie bei jedem Aufruf. .NET liefert seine eigenen DataAnnotations-Meldungen nur auf Englisch. `ErrorMessageResourceType` und `ErrorMessageResourceName` eines Attributs, die resx der App, lösen in der Kultur der Seite auf.
+- **Im Browser** wirft der Aufruf `ServerValidationException` (Namespace `eQuantic.UI.Primitives`): `Message` ist der Titel des Problems und `Errors` eine `IReadOnlyList<FieldError>`, ein Eintrag je Meldung. Ein C#-`catch` um den Aufruf fängt sie, und jeder andere Fehler wirft wie bisher. Ein Formular zeigt die Ablehnung von selbst auf seinen Feldern: siehe [Forms](Forms-de).
+- **Es gibt kein Abschalten.** Eine Action, die ein ungültiges Modell annehmen muss, einen halb ausgefüllten Entwurf, nimmt einen Typ ohne die Attribute.
+
+```csharp
+try { await Save(patient, page); }
+catch (ServerValidationException refusal)
+{
+    foreach (var error in refusal.Errors) Console.WriteLine($"{error.Field}: {error.Message}");
+}
+```
+
 ### MapUI
 
 Bildet das SPA-Routing ab: jede `[Page]`-Route bekommt einen Endpunkt, und ein Rückfall liefert die
@@ -471,7 +520,7 @@ den Grund lohnt es zu kennen statt zu erraten:
 - **Styling** ist jetzt eine Engine: typisiertes C#, auf dedupliziert atomare Klassen gesenkt,
   beschrieben in [Styling](Styling-de). Nichts wird registriert und kein Utility-Stylesheet wird
   geholt. Welches externe CSS du mitbringst, ist die Sache deines eigenen Builds.
-- **Icons** sind Kataloge, keine Anbieter: du benennst die Glyphe (`Glyph(LucideIcons.Search)`) und der
+- **Icons** sind Kataloge, keine Anbieter: du benennst die Glyphe (`Icon(LucideIcons.Search)`) und der
   Compiler bindet genau diese ein. Es gibt kein Register, dem etwas hinzuzufügen wäre, und keinen
   Namen, der zur Laufzeit aufzulösen wäre. Siehe [Icons](Icons-de).
 
@@ -656,11 +705,24 @@ Drei Dinge entscheiden, ob das funktioniert:
   gelangt in den Browser, wie auch immer sie markiert ist, und eine Klasse, die der Code des Clients
   benennt, darf es nicht tragen: Der Build lehnt diesen Code ab (`EQ2010`), für die Klasse der App selbst
   wie für die eines referenzierten Projekts.
+  Eine Klasse, ein Record oder eine statische Klasse, die keine Komponente nennt, braucht gar keine
+  Markierung: Der Build schreibt ein Modul nur für das, was eine Komponente über ihre Importe erreicht,
+  also ist eine Middleware, ein Endpunkt oder ein Konfigurationsleser Servercode durch Schlussfolgerung,
+  und ebenso ein `[GeneratedRegex]`, den der Regex-Generator daneben implementiert (#1779). Eine
+  Komponente gelangt in den Browser, wie auch immer sie markiert ist, und was von ihr nur auf dem Server
+  läuft, ist ein `[ServerOnly]`-Member oder eine Server Action.
 - **Halte ein Ergebnis dort, wo die Seite es liest.** Ein Feld, eine automatische Eigenschaft und ein
   Parameter eines primären Konstruktors, den der Prefetch neu schreibt, gehen alle hinüber, jedes unter
   dem Namen, unter dem der Code des Browsers es liest (unten).
 - Es läuft **einmal je Anfrage, vor dem ersten Build**, und das unterscheidet es vom Laden in einem
   Handler und einem Aufruf von `SetState`.
+- **Ein Stateful-Abschnitt wird mit dem gezeichnet, was seine Seite geladen hat.** Die Seite wird gebaut,
+  bevor ihr Prefetch läuft, und danach noch einmal, und eine Position behält eine `StatefulComponent` von
+  einem Build zum nächsten. Während der Server die Daten einer Seite lädt, behält er nur eine Komponente,
+  die selbst Daten lädt: Jede andere Stateful-Komponente, die die Seite baut, `new HeroSection(_stats)`
+  als `StatefulComponent` geschrieben, wird mit dem neu gebaut, was die Seite nach dem Laden hält, so wie
+  der Browser sie baut. Ein Stateful-Abschnitt behielt früher, was die Seite vor ihrem Prefetch hielt, und
+  die ausgelieferte Seite zeigte ihre Standardwerte.
 
 Native Hosts rendern lokal und laden nichts vor: eine Photon-Shell lädt dieselben Daten, bevor sie den
 Baum konstruiert, als ausdrücklichen Aufruf.
@@ -861,6 +923,22 @@ rendert dann genau das, was sie renderte, bevor dies existierte.
 Markup: eine Client-Navigation hat die Komponente schon und baut den Baum selbst, hier gerendertes HTML
 wäre also weggeworfenes HTML. Einmal je Navigation tragbar, und überhaupt nicht einmal je überfahrenem
 Link, worum es im nächsten Abschnitt geht.
+
+### Router und Server wählen dieselbe Seite
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="routerDisagrees" src="src/eQuantic.UI.Runtime" -->
+
+Der Server zeichnet die Seite, die sein Routing für eine Anfrage auflöst, nachdem die Middleware der App damit getan hat, was sie tut; der Router des Browsers löst eine URL allein aus der Routentabelle auf. Wählen die beiden verschieden, zeigt eine Navigation, die der Router beantwortet, seine Seite mit den Daten, die der Server für die andere lädt: Eine Site, die `/` auf dem Server auf ihren Katalog umschrieb, sah ihre Startseite nach einem Sprachwechsel leere Texte zeichnen, und nichts sagte, warum.
+
+Deshalb vergleicht der Browser beide, beim Laden (die Seite, die laut Dokument der Server gezeichnet hat) und nach jeder Client-Navigation (der Payload nennt die Seite des Servers, `"page": "CataloguePage"`). In der Entwicklung ist eine abweichende Seite ein Fehler in der Konsole:
+
+```
+[eQuantic.UI] the server drew CataloguePage, the router chose HomePage for /. …
+```
+
+Die Produktion sagt nichts. `HydrationAssert` schlägt dabei in beiden Umgebungen fehl (siehe [Testing](Testing-de)).
+
+Um eine Seite unter dem Pfad einer anderen auszuliefern, deklarieren Sie sie dort, statt die Anfrage umzuschreiben: Geben Sie der Seite die Route (`[Page("/")]`, oder `MapPage`), oder lassen Sie die Seite, die die Route deklariert, zeichnen, was dieser Host zeigen soll. Ein Umschreiben verbirgt den Pfad vor der Routentabelle, die der Browser liest.
 
 ### Ein überfahrener Link kommt warm an
 

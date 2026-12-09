@@ -18,8 +18,29 @@ servidor resolve a execução.
 [Authorize(Roles = "Admin")]
 public async Task<bool> DeleteUser(Guid userId) {
     // Lógica executada apenas no servidor
+    return await _users.Delete(userId);
 }
 ```
+
+### Quanto tempo o browser espera
+
+O browser espera 30 segundos por uma action e depois abandona a chamada: o `await` da página lança
+"Server action timed out", embora o servidor siga em frente e termine o trabalho. Uma action lenta mas
+com limite diz a sua própria espera, em segundos (*desde 0.2.0-preview.73*):
+
+```csharp
+[ServerAction(TimeoutSeconds = 120)]
+public async Task<Report> BuildReport(int year) {
+    // Um relatório que leva um ou dois minutos
+    return await _reports.Build(year);
+}
+```
+
+O build lê o valor como uma constante (`2 * 60` e uma `const` incluídas) e a chamada o entrega ao
+browser. 0, ou nenhum valor, mantém os 30 segundos, e um valor abaixo de 0 ou acima de 600 falha o build
+com [`EQ2017`](Diagnostics-pt-BR). Nada no servidor limita uma action, mas um proxy reverso à frente do app
+pode encerrar o pedido antes (muitos encerram aos 60 ou 100 segundos). Um trabalho sem limite deve
+voltar de imediato e mandar o seu resultado depois, por um [`ServerTopic<T>`](ServerEvents-pt-BR).
 
 ## 🔒 Uma página que exige autorização
 
@@ -88,6 +109,7 @@ Para prevenir ataques de injeção e consumo excessivo de recursos:
 ```
 
 - **Whitelist de tipos**: a desserialização de argumentos é restrita a tipos conhecidos e seguros, prevenindo ataques de desserialização insegura. Argumentos malformados são culpa de quem chama: respondem `400` e deixam um aviso no log, não um erro.
+- **DataAnnotations**: os atributos dos argumentos são validados antes de a action rodar, e uma violação responde `400` com os caminhos e as mensagens dos campos, sem rodar. A forma está em [Server Integration](ServerIntegration-pt-BR). Não há como desligar: uma action que precisa aceitar um modelo inválido recebe um tipo sem os atributos.
 - **Arquivos**: um `UploadedFile` é vinculado ao registro do upload no servidor só quando é um parâmetro da própria ação. Um dentro de outro valor (um DTO, uma lista) é recusado, porque seria o que quem chama escreveu: receba o arquivo como um parâmetro próprio.
 - **O resultado** é escrito como o tipo que a ação declara: uma entidade devolvida onde se declarou um resumo manda os campos do resumo.
 

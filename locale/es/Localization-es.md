@@ -61,13 +61,42 @@ posterior exactamente como el controlador de tema repinta al cambiar de modo. Co
 de verdad sin transpilación, `ResourceManager` y los ensamblados satélite ya funcionan ahí: una
 aplicación nativa se localiza hoy con resx corriente.
 
+### El build escribe los accesores
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticResourceAccessors" src="src/eQuantic.UI.Sdk" -->
+
+Un `Strings.resx` es todo lo que una app escribe: el build escribe `Strings.Hero_Title` y sus
+hermanas, la clase que el diseñador de Visual Studio escribiría, así que no se mantiene, ni se
+commitea, ni se compara en CI ningún `Strings.Designer.cs`. Es el generador del propio MSBuild, en el
+namespace raíz seguido de la carpeta del archivo (`MyApp.Resources.Strings`), con una propiedad por
+clave: en una clave que no es un identificador, lo que no puede contener se convierte en `_`
+(`Hero.Title` pasa a ser `Hero_Title`). El archivo de una cultura (`Strings.pt-BR.resx`) no lleva
+claves propias y no recibe nada. El navegador lee los mismos catálogos, sea que la clase la haya
+escrito el build o se mantuviera a mano, así que borrar un Designer no cambia ninguna página. Un
+`.resx` con un `Strings.Designer.cs` al lado lo conserva, y lo mismo un proyecto en cualquiera de los
+SDK, web o nativo.
+
+### Una página lleva solo las cadenas que lee
+
+*Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
+
+El documento de una página incrusta las cadenas que leen sus propios módulos, y las de su layout, no el catálogo
+entero: las páginas de la tienda ya no llevan las palabras del back office, y una prueba puede decir que una
+palabra no está en una página. eqc escribe, junto a los catálogos, qué cadenas lee cada página a través de los
+módulos que alcanza (`page-strings.json`), y el payload de una navegación en el cliente trae las de la página
+siguiente. Un catálogo guarda solo lo que lee el código que corre el navegador, así que una cadena que solo lee
+código de servidor (el asunto de un correo) nunca se envía. El catálogo del propio SDK viaja entero en cada
+página, porque los componentes que lleva el runtime lo leen. Nada cambia en lo que escribe una app: una página
+que el build no indexó recibe el catálogo entero, y una clave que el navegador no recibió se pide junto con el
+resto de su catálogo antes de darla por ausente.
+
 ### Una página habla resx en la web, de punta a punta
 
 *Desde **0.2.0-preview.26***  <!-- eq:since 0.2.0-preview.26 symbol="ResourceAccessorStrategy" -->
 
 El M0 del Track L: una aplicación escribe la localización exactamente como lo hace cualquier
-aplicación .NET: un `Resources/Strings.resx` más `Strings.pt-BR.resx`, los accesores Designer
-corrientes, `string.Format(Strings.Greeting, name)`, y la página responde en la cultura de la
+aplicación .NET: un `Resources/Strings.resx` más `Strings.pt-BR.resx`, los accesores corrientes
+(que escribe el build), `string.Format(Strings.Greeting, name)`, y la página responde en la cultura de la
 petición en LAS DOS mitades del destino web.
 
 ```mermaid
@@ -100,10 +129,47 @@ Las piezas, reflejando la forma del puente de tema punto por punto:
   `format` son el `NumberFormatInfo` y el `DateTimeFormatInfo` propios de la cultura de formato,
   escritos desde .NET en cada página, tenga o no la aplicación una cadena que traducir: el navegador
   escribe cada número y cada fecha, y nombra cada mes de un calendario, a partir de ello
-  (*Desde 0.2.0-preview.61*).
+  (*Desde 0.2.0-preview.61*). Lleva el calendario en que se cuentan los números de una fecha, medido
+  del propio .NET, así que th-TH escribe y lee los años budistas tailandeses, fa-IR los del calendario
+  persa y ar-SA los del Um al-Qura como lo hace .NET (*Desde 0.2.0-preview.69*). La cuadrícula del mes también
+  cuenta en ese calendario: `Calendar` y `DatePicker` muestran, titulan y paginan el mes del calendario de
+  la cultura, y `CultureCalendar` responde el año, el mes y el día de una fecha en él
+  (*Desde 0.2.0-preview.73*). La columna de un día se encabeza con los nombres CORTOS de día de la cultura, el ancho corto de CLDR, de la tabla que lleva el SDK ("dom." en pt-PT, "Su" en en-US, "So." en de-DE), igual en todo host, Windows incluido (*Desde 0.2.0-preview.80*), que los datos de formato también llevan: los abreviados son palabras enteras en pt-PT y no cabían (*Desde 0.2.0-preview.75*). `Intl` no tiene ancho corto, así que una cultura cambiada en el navegador mientras sus datos no pudieron obtenerse (sin red, un servidor caído) encabeza las columnas con los nombres abreviados de `Intl` hasta que la siguiente petición traiga los datos.
 - **`string.Format` sobre un accesor se valida en el build.** EQ2100 rechaza argumentos que no son
   cadenas, especificadores de formato y desvíos de aridad contra el resx neutro, el subconjunto M0
   del D7 del plan.
+
+### Una página en árabe o hebreo se lee de derecha a izquierda
+
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class Directionality" src="src/eQuantic.UI.Primitives" -->
+
+El vocabulario de layout ya habla de inicio y fin, nunca de izquierda y derecha: `EdgeInsets(Start, Top, End,
+Bottom)`, `Positioned.Start`, `TextAlignment.End`, `MainAlign.Start`. Así la misma pantalla se lee bien en un idioma
+que va de derecha a izquierda, sin escribir nada. El servidor escribe `dir` junto a `lang` a partir de la cultura de
+interfaz de la petición, que .NET dice si va de derecha a izquierda, y un cambio de cultura en el navegador lo vuelve
+a poner sin recargar. La web escribe cada inicio y fin como CSS lógico, así que el padding, las posiciones y la
+alineación se reflejan con ese único atributo.
+
+```csharp
+// The page reads the way its culture does: nothing to write. A subtree that must read the other way:
+Directionality(TextDirection.LeftToRight, new CodeBlock(snippet, "csharp"));
+
+// A back link draws the glyph as it points in English: it turns where the page reads right to left.
+var back = Icons.ChevronLeft;
+
+// A glyph of the app's own that points somewhere says so, and turns the same way:
+var own = new IconGlyph("back", "M15 6l-6 6 6 6", IconGlyphStyle.Stroke, MatchTextDirection: true);
+```
+
+Un glifo que fija `MatchTextDirection` (el `IconData.matchTextDirection` de Flutter) se dibuja reflejado donde su elemento se lee de derecha a izquierda, en la web. `Icons.ChevronLeft` e `Icons.ChevronRight` lo fijan, así que un enlace de volver dibuja `ChevronLeft` y se da la vuelta, sin comprobar la dirección en el componente. Dentro de una superficie de izquierda a derecha (código, una hoja, una tabla) queda como se dibujó, y Photon lo dibuja sin reflejar. Un glifo de un paquete de iconos aún no lo fija (#1875): la app marca el suyo con `MatchTextDirection: true`.
+
+Los gestos y las teclas siguen la dirección del mismo modo, sin nada que escribir en la web. Un arrastre horizontal (un `Switch`, un `SwipeableRow`, un `Slider`, el borde de redimensionado de una columna) y una lista ordenable horizontal cuentan "hacia el final". Las flechas Izquierda y Derecha de `Tabs`, `RadioGroup`, `SegmentedControl`, `Slider`, `Calendar` y `TreeView` significan anterior y siguiente en el orden de lectura. El desplazamiento de un `ScrollView` horizontal cuenta desde el inicio. Un componente nunca elige un glifo ni un signo a partir de `context.TextDirection`: la web enlaza la dirección donde está el elemento.
+
+`Directionality` fija la dirección de un subárbol, y `context.TextDirection` la lee: el `Directionality` más
+cercano, o el de la cultura cuando no hay ninguno. El editor de código, el bloque de código, los diagramas y las
+hojas de cálculo se leen de izquierda a derecha en todo idioma, y una tabla mantiene sus columnas de izquierda a
+derecha por ahora. Photon lee la dirección y hace el layout de izquierda a derecha: el texto de derecha a izquierda
+en la pista nativa llega después de la 1.0.
 
 ### Cambiar de idioma re-renderiza, nunca recarga
 

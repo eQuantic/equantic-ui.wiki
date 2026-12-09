@@ -19,6 +19,156 @@ Os diagnósticos saem no formato canônico do MSBuild, então a IDE e o `dotnet 
 Pages/Counter.cs(14,9): error EQ2002: C# 'goto' cannot be transpiled to JavaScript …
 ```
 
+## Os que você encontra primeiro
+
+A maioria dos builds que param, param num de poucos códigos, e cada um tem o mesmo tipo de
+correção. Aqui estão eles como o build os imprime, cada um com o código que o causou e o código que
+o corrige.
+
+### Um arquivo, um banco de dados ou outro serviço: `EQ2112`, `EQ2102`, `EQ2103`
+
+```csharp
+private void Open() => SetState(() => _text = File.ReadAllText("draft.txt"));
+```
+
+```text
+Pages/DraftPage.cs(9,51): error EQ2112: 'System.IO.File' (file-system access) is not available in a client component. Move this to a [ServerAction].
+```
+
+O handler roda no browser, que não tem sistema de arquivos. Leia o arquivo numa Server Action, e
+entregue à página o texto dele:
+
+```csharp
+[ServerAction]
+public Task<string> ReadDraft() => File.ReadAllTextAsync("draft.txt");
+
+private async Task Open()
+{
+    var text = await ReadDraft();
+    SetState(() => _text = text);
+}
+```
+
+Um banco de dados (`EQ2102`) e o `HttpClient` (`EQ2103`) vão para uma Server Action do mesmo jeito.
+[Onde o seu código roda](WhereCodeRuns-pt-BR#serviços-numa-action) mostra como uma action alcança um
+serviço.
+
+### Esperar uma task sem `await`: `EQ2004`
+
+```csharp
+private void Load() => SetState(() => _orders = LoadOrders().Result);
+```
+
+```text
+Pages/OrdersPage.cs(19,53): error EQ2004: 'System.Threading.Tasks.Task<System.Collections.Generic.List<Todos.Pages.Order>>.Result' has no JavaScript translation …
+```
+
+O browser roda a página numa thread só, então não consegue parar e esperar. Use `await` na task em
+vez disso:
+
+```csharp
+private async Task Load()
+{
+    var orders = await LoadOrders();
+    SetState(() => _orders = orders);
+}
+
+// Dentro do Build:
+Button("Load", onPressed: () => _ = Load())
+```
+
+O `.Wait()` para o build do mesmo jeito.
+
+### Reflexão: `EQ2004`
+
+```csharp
+Text($"{typeof(Order).Name} list", TypeRole.Title)
+```
+
+```text
+Pages/OrdersPage.cs(29,21): error EQ2004: 'System.Reflection.MemberInfo.Name' has no JavaScript translation …
+```
+
+O browser não guarda descrição nenhuma dos seus tipos. Um nome que você conhece enquanto escreve o
+código vem do `nameof`, que o build responde:
+
+```csharp
+Text($"{nameof(Order)} list", TypeRole.Title)
+```
+
+### Comparar texto pela cultura atual: `EQ1004`
+
+```csharp
+.. _orders.Where(o => o.Reference.StartsWith(_query)).Select(o => Text(o.Reference)),
+```
+
+```text
+Pages/OrdersPage.cs(30,35): error EQ1004: 'o.Reference.StartsWith(_query)' matched the string.StartsWith with no StringComparison (.NET searches by the current culture here, which has no search in the browser: pass StringComparison.Ordinal or OrdinalIgnoreCase) …
+```
+
+Sem um `StringComparison`, o .NET compara pela cultura atual, o que o browser não consegue fazer do
+mesmo jeito. Diga como comparar:
+
+```csharp
+.. _orders.Where(o => o.Reference.StartsWith(_query, StringComparison.OrdinalIgnoreCase)).Select(o => Text(o.Reference)),
+```
+
+### Um método que só o servidor tem: `EQ2010`
+
+```csharp
+[ServerOnly]
+public Task<decimal> SumOrders() => GetService<OrderStore>()!.SumAsync();
+
+private async Task ShowSum()
+{
+    var sum = await SumOrders();
+    SetState(() => _sum = sum);
+}
+```
+
+```text
+Pages/OrdersPage.cs(23,25): error EQ2010: 'Todos.Pages.OrdersPage.SumOrders' is HOST ONLY ([ServerOnly]) and the runtime ships no twin for it, so a client component naming it would fail at hydration rather than here. …
+```
+
+O `[ServerOnly]` deixa o método fora do browser, então o próprio código da página não pode chamá-lo.
+Um método que a página chama é uma Server Action:
+
+```csharp
+[ServerAction]
+public Task<decimal> SumOrders() => GetService<OrderStore>()!.SumAsync();
+```
+
+### Um serviço que a página recebeu no servidor: `EQ2114`
+
+```csharp
+public sealed class NotesPage(NoteStore store) : StatefulComponent
+{
+    private async Task Reload()
+    {
+        var notes = await store.ListAsync();
+        SetState(() => _notes = notes);
+    }
+}
+```
+
+```text
+Pages/NotesPage.cs(37,27): error EQ2114: 'NotesPage' uses 'store', which only the server has, at 'store.ListAsync()': a method is called on it. …
+```
+
+O servidor constrói a página com o `store`, e o browser a constrói sem ele. Chame o serviço a partir
+de uma Server Action, e faça o handler chamar a action:
+
+```csharp
+[ServerAction]
+public Task<List<Note>> LoadNotes() => store.ListAsync();
+
+private async Task Reload()
+{
+    var notes = await LoadNotes();
+    SetState(() => _notes = notes);
+}
+```
+
 ## EQ0xxx — o host de build
 
 O próprio processo `eqc`, antes ou em volta de uma compilação.
@@ -40,20 +190,20 @@ nada o faz. São os códigos que encolhem conforme o compilador cresce.
 | `EQ1002` | Um tipo de **statement** C# sem estratégia. | Idem. |
 | `EQ1003` | Um **nó** C# (nem expressão nem statement) sem estratégia. | Idem. |
 | `EQ1004` | Uma estratégia **casou** com o construto, mas esta forma exata não tem emissão — a tradução sairia silenciosamente errada, então ela para. | Reescreva a forma, ou adicione o caso que falta à estratégia. |
-| `EQ1005` | Dois tipos dividem o mesmo nome de arquivo do twin — o mesmo nome duas vezes, ou dois nomes que diferem só em maiúsculas (um arquivo só no Windows e no macOS). Os twins seriam UM arquivo e o segundo sobrescreveria o primeiro. | Renomeie um dos tipos. |
+| `EQ1005` | Dois tipos dividem o nome do twin, que os namespaces não separam. Dois tipos da app, ou dos projetos que ela referencia, com o mesmo nome ou com nomes que diferem só em maiúsculas (um arquivo só no Windows e no macOS), em dois arquivos ou num só: os twins seriam UM arquivo e o segundo sobrescreveria o primeiro. Ou um módulo nomeia um tipo da app e um tipo do SDK com um mesmo nome, o record `Text` da própria app ao lado do `Text` do vocabulário, ou um record chamado `Card` numa tela que mostra o `Card` do SDK: o módulo importa o nome uma vez, então o código que construiu um receberia o outro no navegador (#1777). O que só o código de servidor nomeia (um membro `[ServerOnly]`, o corpo de uma Server Action) não é nome do módulo. | Renomeie o tipo da app. |
 | `EQ1006` | *(aviso)* Um tipo está declarado em mais de um lugar e o eqc emite um módulo por declaração, então o twin fica só com os membros da primeira. | Junte numa declaração só, ou mantenha juntos os membros que um componente usa. Inofensivo quando as outras metades são server-only, e é por isso que não para a build. |
 | `EQ1007` | Um nome de método declarado duas vezes num tipo: duas sobrecargas, ou dois nomes que viram um só (`Foo` e `foo`). O C# distingue sobrecargas pelos parâmetros, e uma classe JavaScript tem um membro por nome, então o twin ficaria com uma delas e toda chamada chegaria a ela: uma classe, um record ou uma classe estática ficavam com a ÚLTIMA, um componente com a PRIMEIRA, tudo em silêncio. Um método estático e um de instância podem ter o mesmo nome, as duas metades de um método partial são um método só, e também as de uma propriedade, de um indexador ou de um evento partial, escritos a partir da metade que os implementa (*Desde 0.2.0-preview.69*), e uma implementação explícita de interface leva o nome da interface, que nenhuma renomeação muda, então a checagem de sobrecargas a deixa de fora; ao lado de um padrão de outra interface ela leva o nome do seu membro como qualquer membro, e é checada. Dois padrões que uma classe herda de interfaces diferentes, ou um padrão e um membro que a classe declara, caem num nome só do mesmo jeito, e os mesmos pares ao longo da cadeia de classes também: um membro que uma classe derivada declara com o nome de um padrão que a base herda (a menos que ele implemente o membro de interface desse padrão, com a classe listando a interface de novo), um padrão com o nome de um membro que a base declara, e dois padrões de membros de interface diferentes, um herdado pela base e o outro pela derivada. Um indexador leva dois nomes no seu twin, `item` para o getter e `setItem` para o setter, então um segundo indexador, ou qualquer membro que o twin guarde nesses nomes (um método, um campo, uma propriedade, um evento, o parâmetro de um construtor primário que um membro lê, e qualquer parâmetro de um componente) cai no mesmo membro, e a mensagem diz o que renomear. Uma implementação explícita do indexador de uma interface guarda `item` e `setItem`, que todo acesso pela interface alcança, e o indexador próprio do tipo ao lado dela ganha nomes próprios; o que um acesso por uma interface não consegue distinguir, duas implementações explícitas ou uma ao lado de um indexador ou de um padrão que responde a outra interface, é recusado. Os membros de instância de um record ou de uma struct que caem num mesmo nome também são recusados: o twin guarda o estado de cada instância como propriedades próprias e os seus métodos e propriedades calculadas no protótipo, então dois deles dividiam um lugar (`struct S(int x) { public int X { get; } = x * 2; }` respondia `6|6` para `3|6`) ou o construtor escrevia um por cima do outro (`readonly struct Money(decimal amount) { public decimal Amount => amount; }` lançava no `new`). Um membro que o corpo declara com o nome próprio de um parâmetro posicional é a propriedade desse parâmetro, e o parâmetro de um construtor primário lido só por um inicializador não fica em nenhuma instância (*Desde 0.2.0-preview.61*). Uma classe comum guarda do mesmo jeito o parâmetro do construtor primário que um membro lê, então um que cai no nome de outro membro é recusado: `class Greeter(string name) { public string Name => name.ToUpper(); }` responderia o parâmetro para `Name` (*Desde 0.2.0-preview.61*). Um CAMPO de instância de uma classe comum que difere de outro membro só pela caixa não é recusado: ele vai para um lugar próprio, `value$` ao lado de `Value`, toda leitura e escrita dele chega a esse lugar, e a propriedade, o método ou o evento fica com o nome (*Desde 0.2.0-preview.61*). Dois parâmetros de um construtor primário que caem num mesmo nome (`x` ao lado de `X`) são recusados numa classe, num record e numa struct igualmente: o construtor do twin os nomeia em camelCase, e uma função não aceita dois parâmetros de um mesmo nome (*Desde 0.2.0-preview.61*). Um método que OCULTA um membro herdado, com `new` ou com a mesma assinatura e sem `override`, não é um segundo método: o twin o guarda sob um nome próprio (`name$1`), e uma chamada ligada ao membro oculto continua chegando a ele, então ele não é recusado; um que oculta um membro e responde a uma interface é, já que uma chamada pela interface chega ao nome do membro oculto (*Desde 0.2.0-preview.61*). O mesmo vale para um método ao lado de uma implementação explícita de interface do seu nome, que guarda esse nome: um que também responde a outra interface é recusado, já que uma chamada por essa interface chegaria à explícita (*Desde 0.2.0-preview.61*). Uma implementação explícita que devolve o que o membro dono do seu nome responde (`string IBar.Run() => ((IFoo)this).Run();`, `string IFoo.Run() => Run();`, `int IVal.Value => Value;`, com os parâmetros repassados como chegaram, sobre `this` e sem passar por membro que um tipo derivado possa sobrescrever, e o valor devolvido como estava: um número alargado para `long`, uma struct encaixotada numa cópia, um `as` ou uma conversão para baixo, um `out` ou um `ref`, um array entregue a um parâmetro `params` e um corpo async não são repasse, e o stub de uma server action ou um membro mantido no servidor é onde um repasse termina) não é escrita: esse membro responde a toda chamada por cada interface, então um método a que ela repassa mantém o seu nome, e não é recusado por responder a outra interface. Toda outra é escrita sob o nome do seu membro, que uma chamada pela interface alcança seja qual for o tipo que a implementa, então o que mais o twin guardaria nesse nome ao longo da sua cadeia é recusado, onde o navegador ficava com um deles em silêncio (`IFoo.Run()` e `IBar.Run()` respondiam ambos como o de `IBar`, e um que repassava ao outro, escrito por último, chamava a si mesmo até estourar a pilha): duas implementações explícitas de um nome (membros de duas interfaces, ou uma interface sobre dois argumentos de tipo, estáticas também), uma ao lado de uma propriedade, de um evento ou de um override do próprio tipo (um campo estático ao lado de uma estática explícita do seu nome vai para um lugar próprio, *Desde 0.2.0-preview.69*), uma no nome de um membro que uma base declarada no código-fonte guarda (o de um método abstrato incluído, que os seus overrides preenchem), a não ser que seja a implementação explícita da base do mesmo membro de interface, que o tipo reimplementa, e uma num nome que o runtime lê de todo objeto, `equals`, `getHashCode` ou `toString` (*Desde 0.2.0-preview.66*). Um `Equals` tipado, qualquer sobrecarga de `Equals` que não seja `Equals(object)`, também guarda um nome próprio (`equals$1`, numerado ao longo da cadeia de classes, implementações explícitas primeiro), então dois deles num tipo, ou um ao lado do da base, não são recusados, e cada chamada chega à sobrecarga a que se liga (*Desde 0.2.0-preview.64*). O twin de uma sequência tem uma iteração só e um `current` só, então um tipo que implementa `IEnumerable<T>`, ou `IEnumerator<T>`, sobre dois tipos é recusado, já que o LINQ, um spread e um `foreach` sobre cada um deles percorreriam uma sequência só, e também um `GetEnumerator()` não genérico ou um `Current` que o twin guarda como um só com o membro que mantém, quando responde de outro modo, o que o C# permite. Um que devolve o que esse membro responde (`IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();`, `object IEnumerator.Current => Current;`) responde igual, e é guardado como um só (*Desde 0.2.0-preview.61*). TODO OUTRO PAR de membros de um tipo que cai numa mesma chave do twin, o mesmo nome rebaixado e o mesmo caráter estático, também é recusado, seja qual for o tipo de cada membro: um campo, uma constante, uma propriedade, um evento, um método, um operador, uma conversão, a propriedade, o indexador ou o método de um bloco de extensão, e o parâmetro de um construtor primário que o twin guarda, que num componente é todo parâmetro, lido ou não, porque o construtor dele escreve na instância cada um que recebe, a menos que só inicialize a propriedade automática ou o campo do seu nome, em qualquer caixa, sem nada a converter entre os dois (`PolicyHref { get; init; } = policyHref`), que o twin guarda como esse membro (*Desde 0.2.0-preview.66*). Cada um passava no build, e o navegador ficava com um deles: um campo estático tomava o lugar de um acessor ou de um método estático do seu nome quando a classe era definida (`static int next;` ao lado de `static int Next() => ++next;` fazia `Next()` "not a function", e o campo agora sai do caminho, veja abaixo), um valor guardado em cada instância escondia um acessor ou um método do seu nome (o `label` de um componente ao lado de `Label => label.ToUpper()` respondia `x`), e dois `operator +` de um tipo, que o twin nomeia só pelo símbolo, respondiam um pelo outro. O que o twin guarda como um membro só continua valendo: os dois acessores de uma propriedade, o campo de uma classe simples ao lado de um membro do seu nome, que vai para um lugar próprio (`name$`), o campo estático de qualquer tipo ao lado de um membro estático do seu nome, do seu tipo ou da sua cadeia, uma constante incluída, que vai para um lugar próprio do mesmo jeito (o idioma do campo de apoio, `private static int count;` ao lado de `public static int Count`, *Desde 0.2.0-preview.69*), e um método que guarda um nome próprio; uma autopropriedade estática é o membro que quem chama lê pelo nome, e continua recusada ao lado de um método estático do seu nome; o campo de um componente não se move, porque o servidor o hidrata pelo nome. Um membro num nome que o próprio twin guarda é recusado do mesmo jeito: o `constructor` de uma classe (o de um componente é da base dele no runtime, que a EQ2011 guarda) e o seu `prototype` estático, que o JavaScript dá a toda classe (um método `Constructor()` deixava um módulo que não fazia parse), o `with` de um record ou de uma struct, e `equals`, `getHashCode`, `toString` e `toJSON`, que o runtime e o JavaScript pedem a qualquer valor, um componente incluído, onde o .NET chama `Equals(object)`, `GetHashCode()` e `ToString()`, e nunca um `ToJSON`. Um override de `Equals(object)`, `GetHashCode()` ou `ToString()` é o membro que o .NET chama ali, e o twin o escreve no lugar do seu, então ele continua valendo, enquanto um override de um `Equals` tipado que uma base declara ocupa o nome próprio daquele e deixa o `equals` do twin no lugar; uma sobrecarga (`ToString(string)`, `GetHashCode(int)`) ou um `With(int)` é recusado. Também é recusado um default que a classe recebe de uma interface, ou um helper privado copiado com ele, em qualquer desses nomes, inclusive o `constructor` de um componente, porque a EQ2011 só lê o que um componente declara. Uma implementação explícita de interface fica de fora, como fica para as sobrecargas. Uma classe estática aninhada num tipo é um módulo próprio, verificado uma vez, como tal, e uma `[ServerOnly]`, que não é módulo, não é verificada. Ao longo da cadeia de classes cada par é julgado como os de um tipo só (*Desde 0.2.0-preview.69*): uma propriedade, um evento, um campo ou um método que uma classe derivada declara na chave que um membro de uma base declarada no código-fonte guarda, estáticos incluídos, quando um dos dois não é método, é recusado, com o arquivo e a linha da base (`Base.Size => 3` sob um `size()` derivado fazia de `new Derived().Size` uma função, e o campo de um componente escondia um getter derivado do seu nome); um override, um método que esconde um membro e guarda um nome próprio, e um campo que muda de lugar continuam valendo. Uma propriedade ou um evento de instância que esconde com `new` um membro do mesmo nome da base também é recusado, porque uma leitura pelo tipo base chegaria ao derivado, enquanto um estático que esconde um estático do mesmo nome da base continua valendo, cada um alcançado pela sua própria classe. Um EVENTO padrão recebe os dois nomes dos seus acessores, `$add$<e>` e `$remove$<e>`, então dois eventos padrão de um mesmo nome são recusados ([#1511](https://github.com/eQuantic/equantic-ui/issues/1511)). | Dê a cada sobrecarga um nome próprio, e mantenha um indexador só (`Compare` e `CompareLines`); renomeie o membro de um record ou de uma struct que encontra outro (um campo privado `_amount`, o parâmetro de um construtor primário pelo que ele guarda), e o parâmetro do construtor primário de uma classe que encontra um membro, ou guarde-o num campo seu (`private readonly string _name = name;`). Implemente `IEnumerable<T>` sobre um tipo só e entregue outra sequência por um membro próprio (`public IEnumerable<string> Names => …`), e devolva de um `GetEnumerator()` não genérico ou de um `Current` o que o membro que o twin mantém devolve, por meio dele. Faça uma implementação explícita devolver o que o membro com que ela se encontra responde, onde os dois respondem igual (`string IBar.Run() => ((IFoo)this).Run();`), ou dê a um dos membros das interfaces um nome próprio. A árvore vinculada diz qual sobrecarga cada chamada liga, então esta é uma lacuna que o compilador pode fechar dando nomes distintos às sobrecargas, como já faz com os operadores definidos pelo usuário. Renomeie um de dois membros numa mesma chave (uma autopropriedade estática ao lado de um método estático do seu nome, o campo `_label` de um componente ao lado de `Label`, um membro derivado na chave da sua base), mantenha um `operator +` só e escreva o outro como um método de nome próprio, e dê um nome próprio a um membro num nome que o twin guarda (`Resized(int)` para o `With(int)` de um record, `Format(string)` para `ToString(string)`). |
 | `EQ1008` | Uma classe depende de um membro padrão de uma interface compilada num assembly referenciado de fora do SDK. O JavaScript não tem interfaces, então o eqc escreve no twin de cada classe os padrões que ela herda: convertidos do código-fonte da interface quando a compilação o tem, e delegados à cópia do runtime para as interfaces do próprio SDK (`IAppTheme`, `ICodeLanguage`, `ICodeCompletionProvider`), as interfaces públicas dos assemblies que o runtime provê. A interface de qualquer outro assembly não tem nem um nem outro, seja qual for o namespace que ela declara, então o twin fica sem esse membro e uma chamada a ele no browser encontraria undefined. O mesmo vale para um padrão que usa um membro estático de uma interface, que não tem forma no JavaScript para guardá-lo. | Declare o membro na classe, ou mantenha a classe fora do código do cliente. |
 | `EQ1009` | Um construtor de um record, de uma struct ou de uma classe comum que o twin não alcança (o de uma classe comum *Desde 0.2.0-preview.61*). Uma classe JavaScript tem um construtor só, então o twin toma um ramo por construtor C# pela quantidade de argumentos que chegaram, contando os parâmetros opcionais: cada construtor que faz o próprio trabalho (o primário, ou um explícito que não encadeia com `: this(…)`) liga os seus parâmetros, define os membros, chama o construtor da base e roda o seu corpo, e cada um que encadeia roda aquele em que encadeia depois de avaliar os argumentos do encadeamento. Um construtor que aceita uma quantidade de argumentos que outro também aceita não se distingue dele, e um que encadeia num construtor que encadeia por sua vez, ou um `: this()` para o construtor implícito de uma struct ao lado de construtores próprios, não chega ao trabalho por nada. O construtor de cópia de um record (`protected R(R original)`) não é um ramo: nenhum `new` o alcança (*Desde 0.2.0-preview.61*). Nem o construtor que só a serialização do .NET chama, `(SerializationInfo, StreamingContext)`, que o template de exceção do Visual Studio escreve ao lado de `(string, Exception)`: o browser não tem `SerializationInfo`, e uma classe de exceção da app é uma classe cujos construtores são verificados como os de qualquer classe (*Desde 0.2.0-preview.61*). Uma chamada dele que o browser faria, um `new`, ou o `: base(…)`, o `: this(…)` ou a cláusula de base de um construtor que o twin escreve, é recusada, já que sem um ramo para ele a chamada rodaria outro construtor de dois argumentos (`new Snap(info, context)` rodava `Snap(string, string)`); o do template chama o da base, não é um ramo, e não faz chamada nenhuma (*Desde 0.2.0-preview.61*). | Dê ao construtor uma quantidade de argumentos só sua, ou encadeie-o num que faz o próprio trabalho. Uma factory estática (`static Coded FromText(string text) => new(text.Length)`) diz o mesmo sem um segundo construtor. Construa um objeto cujo construtor de serialização uma chamada alcança por outro dos seus construtores. |
 
-## EQ2001–EQ2016 — o construto não atravessa
+## EQ2001–EQ2019 — o construto não atravessa
 
 Não é lacuna: não há equivalente no browser, ou a tradução teria de ser um palpite. Estes não
 encolhem com trabalho no compilador — são o formato do alvo.
 
 | Código | Significado | O que fazer |
 |---|---|---|
-| `EQ2001` | Um construto C# sem equivalente em runtime no browser (intrínsecos de typed reference: `__makeref`, `__reftype`, `__refvalue`, `stackalloc`, ponteiros). | Reestruture sem ele. |
+| `EQ2001` | Um construto C# sem equivalente em runtime no browser (intrínsecos de typed reference: `__makeref`, `__reftype`, `__refvalue`, ponteiros). | Reestruture sem ele. |
 | `EQ2002` | `goto`. | Reestruture com laços e condicionais, ou um `break`/`continue` rotulado (esses TRADUZEM). |
 | `EQ2003` | `new T()` sobre parâmetro de tipo — argumentos genéricos são apagados em runtime no JavaScript, então o tipo concreto é desconhecido. | Passe uma fábrica (`Func<T>`) ou o valor já construído. |
 | `EQ2004` | Um membro sem tradução para JavaScript: um método de extensão cuja classe declarante não faz parte desta compilação, ou uma chamada que o transpilador não mapeia (`Stopwatch.StartNew`, Roslyn…) dentro de uma classe que ele espelha, escrita qualificada ou alcançada pelo nome simples por um `using static` (`WriteLine` sob `using static System.Console`, *desde 0.2.0-preview.60*). Também uma propriedade ou um campo de um tipo .NET que nenhum valor no navegador carrega, reportado uma vez na cabeça de uma cadeia (`CultureInfo.CurrentCulture` em `CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator`, `Environment.NewLine`, `TimeZoneInfo.Local`, `typeof(T).Name`, o `Capacity` de uma lista), que saía como um nome que nada define e lia undefined ou lançava no navegador (*desde 0.2.0-preview.64*). Também um valor `System.Range` guardado em vez de usado como índice, ou passado a um indexador que recebe o próprio `Range` (`this[Range r]`, *desde 0.2.0-preview.61*). Um grupo de métodos de um membro que nenhum gêmeo carrega é o delegate que a sua chamada é, então um grupo cuja chamada não tem tradução falha com a mensagem da própria chamada, no grupo (`Func<string, string, IFormatProvider, TimeSpan> read = TimeSpan.ParseExact`), e também um grupo cujo método devolve um valor por um parâmetro `out` ou `ref`, e um delegate com tais parâmetros construído a partir de outro. Também um membro de uma data, uma hora, um instante ou um intervalo que o seu gêmeo não carrega (`TimeSpan.TryFormat`, `DateTime.ToBinary`); um static de um tipo de PACOTE, de um assembly cujo fonte o build não tem, lido, chamado ou alcançado por `using static`, e uma construção de um, nomeados com o assembly (`Status.Label`, `new Gauge("a")`), enquanto um valor dele que o servidor envia continua lendo os seus membros e uma constante e o membro de um enum são os seus valores; uma construção de um tipo .NET que nenhuma estratégia constrói (`new Random()`, `new Stopwatch()`); e uma interpolação feita `FormattableString` ou `IFormattable` fora de `FormattableString.Invariant`, `FormattableString.CurrentCulture` e `string.Create(provider, …)` (*desde 0.2.0-preview.64*). Também `GetType()` fora de uma comparação de tipos em tempo de execução, e `MemberwiseClone()`, chamados ou tomados como method group, uma cadeia lida a partir de um deles (`x.GetType().Name`) acusada uma vez, na raiz (*desde 0.2.0-preview.64*). Também uma comparação de tipos em tempo de execução que o browser não sabe distinguir, um receptor guardado como número, string ou array, ou através de `object` ou de uma interface (`o.GetType() == typeof(int)`), enquanto a de exceções e de classes e structs cujos valores o browser constrói é traduzida; e um guarda de argumento sobre um tipo que o browser não guarda como número ou não sabe ordenar como o .NET (`ThrowIfNegative` de um `nint`, `ThrowIfGreaterThan` de um `Guid`) (*desde 0.2.0-preview.68*). Um membro de uma API que só um servidor tem (arquivos, rede, threads do sistema) nunca é este código: é da fronteira do cliente (`EQ2102`–`EQ2107`, `EQ2112`), dito uma vez na chamada. Também um teste de tipo ou `as` de um tipo de pacote, que nenhum twin pode responder. | Use um membro de instância ou traga o fonte declarante; adicione uma estratégia; para o nome de um tipo, escreva `nameof(T)`, e leia os dados de uma cultura ou da máquina numa `[ServerAction]` que entregue a resposta ao navegador; para um intervalo, indexe com ele diretamente (`text[a..b]`), ou dê ao tipo um `Length` (ou um `Count`) e um `Slice(int start, int length)`, que um intervalo chama; construa o tipo de um pacote e leia os seus statics num `[ServerAction]`, ou referencie o projeto onde ele é escrito, cujos tipos o build compila; chame um método com um `out` onde o seu valor é preciso; mova a chamada para trás de um `[ServerAction]`; ou, quando a classe inteira só roda no servidor, marque a CLASSE com `[ServerOnly]` e nenhum módulo é emitido para ela (0.2.0-preview.46). |
@@ -68,7 +218,10 @@ encolhem com trabalho no compilador — são o formato do alvo.
 | `EQ2013` | Um tipo do vocabulário cuja metade no browser revive os valores de um argumento de tipo (`ServerTopic<T>`) é construído onde esse argumento é, ou contém, um parâmetro de tipo, como em `static ServerTopic<T> Topic<T>(string name) => new(name)`. O JavaScript apaga o tipo ali, então o tópico não levaria spec e todo payload chegaria aos assinantes sem ser revivido: um decimal ou um long como o texto que o fio escreve, um record sem os seus membros. | Construa o tópico onde o tipo do payload é concreto, como um membro estático do tipo que declara os tópicos do app: `static ServerTopic<RoomEvent> Room(string id) => new($"room:{id}")`. Veja [Eventos do servidor](ServerEvents-pt-BR). |
 | `EQ2014` | Um tipo de exceção é construído ou testado onde um argumento de tipo que ele carrega, o seu ou o de um tipo em que está aninhado, é, ou contém, um parâmetro de tipo, como em `static Exception Of<T>() => new Failed<T>()`, `catch (Failed<T>)`, ou `new Missing()` dentro da classe genérica que a declara. Uma exceção carrega os tipos que é, que um `catch` tipado, um `is` e o seu nome leem, e o JavaScript apaga um parâmetro de tipo, então a exceção carregaria, ou o teste compararia, o próprio `T`: `catch (Failed<int>)` não pegava o que `Of<int>()` lançava (*Desde 0.2.0-preview.61*). | Construa e teste uma exceção onde os seus argumentos de tipo são tipos concretos, e declare uma classe de exceção fora de um tipo genérico. |
 | `EQ2015` | Um teste de tipo contra uma interface que o browser não sabe responder, como em `x is IComparable`, `x as IEnumerable<int>` ou um padrão de tipo sobre uma. O JavaScript não tem interfaces, então uma classe que o compilador escreve declara as que um teste pode perguntar, e o teste as lê: uma interface do próprio app ou de um projeto que ele referencia, uma de um assembly que o runtime carrega transpilado inteiro, e `IDisposable`. Uma interface com argumentos de tipo é recusada, já que o JavaScript os apaga, e também uma que uma string, um número ou um array implementa, ou uma do vocabulário visual, cujas classes o runtime escreve à mão. | Teste a classe que o valor é, ou declare uma interface do próprio app que a classe implementa e teste essa. |
-| `EQ2016` | Uma marca de servidor em um acessor. O C# aceita `[ServerAction]` e `[ServerOnly]`, atributos de método, em qualquer acessor, e nenhuma das duas significa ali o que significa em um método. `[ServerAction]` em qualquer acessor (um getter, um setter, o de um indexador ou o `add`/`remove` de um evento) é recusada: o servidor não registra acessor algum como ação e nenhum stub do cliente consegue chamar um. `[ServerOnly]` em um getter ou setter de propriedade ou de indexador também é recusada, pois atravessaria com o código do servidor em vez de manter leituras e escritas do cliente de fora. As mesmas marcas são recusadas em um acessor de propriedade, indexador ou evento padrão de uma interface, e `[method: ServerAction]` em um evento de campo. `[ServerOnly]` no `add` ou `remove` de um evento mantém o acessor no servidor e vale. | Mova o código para um método `[ServerAction]` e chame-o, ou para um método `[ServerOnly]` chamado do código do servidor, ou tire a marca. |
+| `EQ2016` | Um teste de tipo contra um parâmetro de tipo, como em `x is T`, `x as T`, um padrão de tipo `T t` num `switch` ou um `catch (T e)`. O browser não carrega argumentos de tipo em tempo de execução: um valor só é marcado com eles como texto, e "é um `T`" aceita uma subclasse, que nenhum texto responde, então nada diz o que `T` é. O teste era `x != null`, verdadeiro para qualquer valor. | Passe o teste como argumento (um `Func<object, bool>`, ou o `Type` a comparar), ou teste por uma classe que o valor é. |
+| `EQ2017` | Um `[ServerAction(TimeoutSeconds = …)]` que a chamada não poderia cumprir: abaixo de 0, acima de 600, ou não uma constante que o build consiga ler. O browser espera esse tempo e depois abandona a chamada (sem valor, ou 0, são 30 segundos); um valor negativo desistiria de imediato, e uma hora manteria um pedido aberto muito depois de um proxy à frente do app o ter cortado (*desde 0.2.0-preview.73*). | Indique de 1 a 600 segundos, ou 0 para o padrão. Um trabalho sem limite volta de imediato e manda o seu resultado por um [`ServerTopic<T>`](ServerEvents-pt-BR). |
+| `EQ2018` | Um membro estático de uma classe estática genérica alcançado por um argumento de tipo conhecido só em tempo de execução: `Cache<U>.Keep(u)` dentro de um método genérico, ou `Cache<T>` a partir de um tipo declarado dentro dela. O C# guarda um conjunto de estáticos por tipo fechado, e o browser também guarda um por tipo fechado, criado no primeiro uso; dentro da classe, os próprios membros alcançam o próprio tipo fechado, e um tipo fechado que o código nomeia (`Cache<int>`) é o dele. O browser não carrega argumentos de tipo em tempo de execução, então nada diz qual tipo fechado `Cache<U>` é (*desde 0.2.0-preview.73*). | Alcance a classe por um tipo fechado, ou passe o que os estáticos dela guardam (o valor, ou um `Func<T>` que o lê), a partir de um código em que o argumento de tipo é conhecido. |
+| `EQ2019` | Uma marca de servidor em um acessor. O C# aceita `[ServerAction]` e `[ServerOnly]`, atributos de método, em qualquer acessor, e nenhuma das duas significa ali o que significa em um método. `[ServerAction]` em qualquer acessor (um getter, um setter, o de um indexador ou o `add`/`remove` de um evento) é recusada: o servidor não registra acessor algum como ação e nenhum stub do cliente consegue chamar um. `[ServerOnly]` em um getter ou setter de propriedade ou de indexador também é recusada, pois atravessaria com o código do servidor em vez de manter leituras e escritas do cliente de fora. As mesmas marcas são recusadas em um acessor de propriedade, indexador ou evento padrão de uma interface, e `[method: ServerAction]` em um evento de campo. `[ServerOnly]` no `add` ou `remove` de um evento mantém o acessor no servidor e vale. | Mova o código para um método `[ServerAction]` e chame-o, ou para um método `[ServerOnly]` chamado do código do servidor, ou tire a marca. |
 
 ## EQ2100–EQ2101 — templates resx
 
@@ -111,7 +264,7 @@ O `EQ2112` fica separado da família de propósito: `System.IO` era reportado co
 código se revelar pertencente à checagem de resx acima, que a wiki já publicava. Não é um deslize
 de numeração para arrumar de volta.
 
-## EQ2108–EQ2111 — um significado por alvo, ou nenhum
+## EQ2108–EQ2111, EQ2113 — um significado por alvo, ou nenhum
 
 O construto traduz, mas seria LIDO de forma diferente no servidor e no browser. Em vez de escolher
 por você, o eqc pergunta.
@@ -152,9 +305,11 @@ Um componente que recebe um serviço do próprio app pelo construtor o recebe no
 | `EQ3006` | Um app Photon escreve o próprio entry point. O SDK gera um a partir do `CreateApp`, então um app que manteve o `Main` dele (ou as instruções de nível superior) tem dois — o que o compilador reporta como `CS0017` contra um arquivo gerado que o app nunca viu. Apague o do app: o que ele fazia primeiro pertence ao `CreateApp`, que é a única metade que o Android roda. |
 | `EQ3007` | Um esquema que um app de telefone abre precisa ser uma constante. Um telefone responde `CanOpen` só para os esquemas que o manifesto dele lista (`LSApplicationQueriesSchemes` no iOS, `queries` no Android), e o manifesto é escrito em tempo de build, então um esquema passado a `builder.Workspace.Opens(…)` ou a `OpenUrlPolicy.Allowing(…)` construído em runtime abriria os links dele e ainda ouviria que nada os abre. Reportado só onde um manifesto é escrito: um app de desktop lê a linha só em runtime. |
 
-## EQ3101–EQ3105 — os source generators
+## EQ3101–EQ3107 — os source generators e seus analisadores
 
-A superfície de factories gerada e os modelos de formulário.
+A superfície de factories gerada e os modelos de formulário, e o que os analisadores dos generators
+leem em todo build e no editor, enquanto se digita. EQ3106 e EQ3107 vêm dos dois SDKs: um app Photon
+os encontra como um app web.
 
 | Código | Significado |
 |---|---|
@@ -163,6 +318,8 @@ A superfície de factories gerada e os modelos de formulário.
 | `EQ3103` | Uma propriedade de form model tem tipo que nenhuma caixa de texto comporta. |
 | `EQ3104` | Um atributo de validação sem regra em que virar. |
 | `EQ3105` | Um `[Compare]` nomeia uma propriedade que este formulário não tem. |
+| `EQ3106` | Uma constante passada a um parâmetro fora dos valores que ele aceita, como o parâmetro os declara com o `[AllowedValues]` do próprio .NET: um `Icon` de 22 dp, cujo tamanho é um de 16, 20, 24 e 32 (`IconSize`). O nó a recusa quando é construído, no servidor e no navegador, então a página quebrava onde nada no build olhava (#1776). Um parâmetro da própria app marcado com `[AllowedValues]` é lido do mesmo jeito. Um valor só conhecido quando o código roda fica com a verificação do próprio parâmetro. |
+| `EQ3107` | *(aviso)* Um acessor de resx lido uma vez só, num static: `static readonly string Title = Strings.Title;`, o inicializador de uma propriedade static ou um construtor static. O acessor responde na cultura do momento em que é lido, e um static é inicializado por quem chega primeiro: no servidor, toda requisição seguinte recebe o texto daquela, e no navegador uma troca de idioma o deixa para trás (#1776). Leia-o onde ele aparece, num getter (`static string Title => Strings.Title;`) ou num método. |
 
 ## EQ4xxx — o build do SDK
 
@@ -179,3 +336,4 @@ Levantados pelos próprios targets MSBuild do SDK, antes ou depois de o compilad
 | `EQ4007` | Um `[assembly: GoogleFont(…)]` que o build não consegue ler. O build o lê antes de o app compilar, pela sintaxe do arquivo onde ele está, porque as faces que busca são embutidas nesse mesmo compile: a família é um literal de string, cada peso um membro de `FontWeight`, e `Italic` é `true` ou `false`, escritos por extenso onde o atributo está. A mensagem diz o que encontrou no lugar, como uma constante declarada em outro lugar, um cast ou um número, ou uma família vazia. Ou duas famílias declaradas cujos nomes têm as mesmas letras e dígitos, como `Roboto Mono` e `RobotoMono`, sob os quais o build guarda os arquivos. Ou um alias do atributo (`using GFont = …GoogleFontAttribute;`), que o build não lê: ele conhece o atributo pelo próprio nome. | Escreva a família e os pesos por extenso no atributo: `[assembly: GoogleFont("Inter", FontWeight.Regular, FontWeight.Bold, Italic = true)]`. |
 | `EQ4008` | O Google Fonts não consegue servir uma família que o app declara com `GoogleFont`: não tem família com esse nome, ou não tem o peso ou o itálico pedido, que a mensagem nomeia. Ou o Google Fonts não pôde ser alcançado, ou não respondeu, enquanto ainda havia um arquivo a buscar, um nunca fixado ou um fixado que ainda não está sob `obj`. | Escreva o nome da família e os cortes como o Google Fonts os tem. Para um provedor fora de alcance, faça o build de novo quando a rede voltar: um build com todos os arquivos já buscados não pede nada ao Google. |
 | `EQ4009` | Um pin do `fonts.lock.json` não se sustenta mais. O arquivo que o Google serve numa URL fixada não é o que foi fixado (o SHA-256 difere), o Google não serve mais a URL fixada, ou um corte foi acrescentado a uma família que o Google substituiu desde que seus cortes foram fixados, o que misturaria duas versões do Google numa família. Ou o próprio lock não se sustenta, e nunca é lido como menos pins. O build para em vez de mudar o texto do app sem o app escolher, e deixa o lock como estava. | Tire a família do `fonts.lock.json`, ou apague o arquivo para renovar todas as famílias, e o build seguinte fixa os arquivos que o Google serve agora. Faça commit do novo lock depois de olhar o texto neles. Um lock que não se sustenta é o SDK quem escreve: apague-o. |
+| `EQ4010` | O projeto define `EQuanticUIVersion` com uma versão diferente da do próprio SDK. O SDK, fixado no `msbuild-sdks` do `global.json`, vem com os seus pacotes na versão dele e lê essa versão do próprio pacote, então uma segunda versão declarada no projeto restaurava pacotes de uma versão sob um SDK de outra, e o build falhava depois de formas que não nomeavam nenhuma das duas. Levantado antes de os pacotes serem coletados para um restore, e antes de um build. | Remova `EQuanticUIVersion` (geralmente do `Directory.Build.props`) e mude a versão só no `global.json`. |

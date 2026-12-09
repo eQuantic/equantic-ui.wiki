@@ -43,7 +43,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   ```
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
   (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (whitelist §07 16/20/24/32;
-  tamanhos arbitrários lançam), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
+  uma constante fora dela falha o build, `EQ3106`, e qualquer outro tamanho lança), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
   analítica por nó), **movimento** (durações + curvas + mola).
 
 ## Densidade: o mesmo botão, 32dp sob um polegar e 26dp sob um mouse
@@ -140,7 +140,8 @@ governam a realização web:
    Transform2D estático, diffs de estado Hover/Focus, adaptatividade por classe de tamanho de
    janela (`AdaptiveNode`), Pinned, Layer, scroll nos dois eixos.
 3. **Sem reescrita por construção**: toda declaração regular desce para UMA classe atômica
-   deduplicada (`eq-` + hash FNV-1a de `prop:valor`); cores de tema referenciam
+   deduplicada (`eq-` + hash FNV-1a de `prop:valor`, depois de um sublinhado quando o hash começa
+   por `vc`, `vm` ou `vx`, que nomeiam os braços de um `AdaptiveNode`); cores de tema referenciam
    `var(--eq-color-*)`; o SSR junta as regras da página num único `<style id="eq-atomic">` que o
    cliente **adota por identidade** (hidratação = igualdade de classe, garantida de ponta a ponta
    pelo teste e2e de identidade). ~118 regras / 4,8 KB cobriram o showroom inteiro.
@@ -191,6 +192,11 @@ BorderStrong 15 → 30), nunca abaixo das metas WCAG 2, e os testes dele rodam u
 web as variáveis de cor do tema são declaradas de novo sob `@media (prefers-contrast: more)`, então
 toda classe atômica acompanha sem classe própria. O Photon resolve cada token com o nível na pintura.
 
+Um token do próprio app sobe do mesmo jeito, declare o tema um par More ou não (#1951). A web
+escreve um token com par More com os dois pares, cada um atrás de um interruptor que a mesma
+consulta vira, então um texto, uma borda ou um ladrilho tingido por ele pinta as cores More na web
+como no Photon.
+
 ### Slots do tema
 
 *Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
@@ -224,6 +230,30 @@ definiu, as escadas aninhadas incluídas. Ele repassa todos os outros membros do
 os membros que declara. Os slots chegam ao navegador com o resto do tema, então uma página os mantém
 depois de hidratar. O PhotonTheme os preenche com os tamanhos do próprio design system, e o Button do
 MaterialTheme é o botão comum do Material 3.
+
+#### O estilo próprio de um componente
+
+*Desde **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="ButtonTheme? style = null" src="src/eQuantic.UI.Components" -->
+
+Um componente também recebe o registro do slot da sua família como `style:`, sobreposto ao slot do tema
+membro a membro: o que ele nomeia vence, e o que deixa nulo é do slot, depois da escada e do padrão. É o
+primeiro passo da ordem, para uma instância, onde `With` é para um tema inteiro:
+
+```csharp
+Button("Delete", Variant.Outline, style: new ButtonTheme { OutlineWidth = 2, MinWidth = 120 })
+Checkbox(accepted, onChanged, "I agree", style: new SelectionControlsTheme { Box = new DensityPair { Comfortable = 24 } })
+Dialog("Delete the report?", "It goes for good.", actions, style: new ModalTheme { DialogMaxWidth = 480 })
+```
+
+Os botões (`Button` e `FormSubmit` com `ButtonTheme`, `IconButton` com `IconButtonTheme`), os chips
+(`ChipTheme`), os controles de seleção (`Checkbox`, `RadioGroup`, `Switch` e `Slider` com
+`SelectionControlsTheme`) e o progresso (`ProgressBar`, `PullToRefresh` e `Skeleton` com `ProgressTheme`)
+o recebem, na web e no Photon igualmente.
+
+O mesmo vale para os selos (`Avatar`, `Badge` e `EmptyState` com `BadgeTheme`), os avisos (`Banner`, `Toast`
+e `CookieConsent` com `NoticeTheme`), as superfícies (`Dialog`, `BottomSheet` e `Drawer` com `ModalTheme`) e os
+menus (`Menu`, `ContextMenu`, `Popover` e `Tooltip` com `MenuTheme`). Um avatar dimensionado pelo seu próprio
+estilo move o divisor da linha de lista que ele abre.
 
 #### Os slots dos controles de formulário
 
@@ -286,7 +316,8 @@ tamanhos, paddings, espaços, bordas e o tipo do rótulo, e as cores que cada um
 uma variante dá continua sendo da variante. O PhotonTheme deixa nula a cor que é um dos seus papéis,
 incluindo o contorno e o preenchimento discreto do Button: o componente lê o papel ele mesmo, então um
 tema que recolore o papel recolore o componente. O estilo do documento renderizado também é um slot,
-`Markdown` (veja [Markdown](Markdown-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
+`Markdown` (veja [Markdown](Markdown-pt-BR)), e também a aparência de um item que uma lista ordenável
+carrega, `Sortable` (veja [Components](Components-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
 Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
 32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
 
@@ -361,7 +392,7 @@ quando é monoespaçado, a de texto nos outros casos. O texto de um campo a rece
 
 ```csharp
 Text("git log", TypeRole.Caption, mono: true)                     // recebe MonoFamily
-Text("git log", TypeRole.Caption) { StyleOverride = style with { Family = new("Fira Code"), Mono = true } }
+Text("git log", TypeRole.Caption, styleOverride: style with { Family = new("Fira Code"), Mono = true })
 ```
 
 ### Uma face que não existe é REPORTADA
@@ -426,7 +457,7 @@ Nomear a família é o que a distribui, em todo alvo:
   texto pede a família (CoreText na Apple, DirectWrite no Windows, as typefaces da plataforma no
   Android), lidos do assembly do app. Nada é acrescentado ao bundle do app. O texto é escrito no arquivo
   do seu peso e da sua inclinação, ou no arquivo que um browser escolheria quando a família não traz esse peso.
-  Na Apple, um arquivo variável é escrito no peso pedido, sobre o seu eixo.
+  Na Apple e no Windows, um arquivo variável é escrito no peso pedido, sobre o seu eixo.
 
 Uma biblioteca que distribui um tema declara as faces ela mesma, com os arquivos embutidos no próprio
 assembly sob os nomes de recurso que lhes der:

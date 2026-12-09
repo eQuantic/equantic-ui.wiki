@@ -11,15 +11,18 @@ The first stable release is the web SDK, with the native track experimental
 ([#898](https://github.com/eQuantic/equantic-ui/issues/898)). What it promises is a contract: an app
 written against 1.0 keeps compiling and keeps answering the same through the 1.x line, and what
 changes does so through a deprecation window. Photon ships in it as experimental (see
-[Photon](Photon#the-native-track-is-experimental-in-10)). What stands between today and that release:
+[Photon](Photon#the-native-track-is-experimental-in-10)).
 
-- **Three decisions, taken on 2026-10-14 and now 1.0 work**: the Element tree (one instance per
-  position on every target, inherited components, a theme found per position), the spreadsheet's
-  engine in an assembly of its own, as the code editor's is, and per-component theme slots on
-  `IAppTheme`. The design is `docs/ELEMENT-TREE-PLAN.md` in the main repo.
-- **The bar for production-ready**: an accessibility checklist and a variant matrix for every shipped
-  component, through a test harness an app can use too; a security review and a CSP the SDK writes;
-  an edit reaching the screen in under a second, measured.
+Part of the way there has shipped. The three decisions taken on 2026-10-14 are in the SDK (the
+design is `docs/ELEMENT-TREE-PLAN.md` in the main repo): the Element tree, one instance per position
+on Photon in 0.2.0-preview.64 and in the browser and on the server in 0.2.0-preview.69, which also
+brought inherited components and a theme found per position; the spreadsheet's engine in an assembly
+of its own, as the code editor's is, in 0.2.0-preview.64; and per-component theme slots on
+`IAppTheme` in 0.2.0-preview.69. So is the bar for production-ready: a test harness an
+app can use too, a security review and a CSP the SDK writes, in 0.2.0-preview.68; every shipped
+component pinned at every variant and announcing the same on every target, and an edit reaching the
+screen in under a second, measured, in 0.2.0-preview.69. What stands between today and that release:
+
 - **No silent wrong answer from the transpiler**: no bug open where code compiles and answers
   differently, and the new ones a week falling.
 - **The .NET it targets**, decided before the release candidate, and a release candidate the apps
@@ -30,7 +33,7 @@ changes does so through a deprecation window. Photon ships in it as experimental
 - **Global state** (signals, context).
 - **Hydration-time benchmarks and tree-shaking verification**, the rest of the performance pillar: the served runtime and the Photon frame already have budgets that fail in CI.
 - **Server events, the next slices**: a Server Action that streams (`IAsyncEnumerable<T>`), presence, replay from the last event's id, a WebSocket transport, a Redis backplane package and the Photon realization. Typed topics over one stream per page are on [Server events](ServerEvents).
-- **Typed programmatic `Navigator` API** for client-side navigation (the router itself is complete, and link-driven).
+- **Typed programmatic `Navigator` API**: routes as types for client-side navigation (the router itself is complete, and `Navigator.Of(context).Go` navigates by a path string today).
 
 ## Native track (Photon)
 
@@ -39,8 +42,9 @@ changes does so through a deprecation window. Photon ships in it as experimental
 ## Component track
 
 - **ListView variable item extents** (incremental measurement); v1 is fixed-extent vertical.
-- **Spreadsheet**: 2D scroll (wide sheets), formula engine, per-cell formatting, merges, frozen panes, all outside v1 scope.
-- **Inline marked-text rendering in code surfaces** during IME composition.
+- **Spreadsheet**: formula engine, per-cell formatting, merges, frozen panes, all outside v1 scope. The 2D scroll for wide sheets shipped in 0.2.0-preview.66.
+
+Inline marked-text rendering in the code surfaces during IME composition shipped in 0.2.0-preview.58.
 
 ## Track D: a phone's capabilities in C#
 
@@ -52,10 +56,12 @@ platforms offer a developer today (355 capabilities on iOS 26 and 27, and 323 on
 with Jetpack and Play services, 129 of them AI), half of iOS and 60% of Android are already bound by
 the .NET workloads and need only a contract.
 
-- **The contracts that need no bridge**: the camera on Android, deep links on the phones, opening a
-  link, sharing, notifications, a document picker, device and power information, the full camera,
+- **The contracts that need no bridge**: an https link the app owns opening it on the phones,
+  sharing, notifications, a document picker, device and power information, the full camera,
   barcodes, faces and text, saving to the library, contacts, sound, the other sensors and haptics.
   Four declarations that write a permission no API uses yet come back with the API that uses them.
+  Shipped from this group: the camera on Android (0.2.0-preview.62), a link to the app's own scheme
+  opening it on the phones (0.2.0-preview.63), and a phone opening a link (0.2.0-preview.64).
 - **The bridge**: Swift connectors the SDK compiles into a framework, and Kotlin connectors into an
   `.aar`, both shipped inside the SDK's own packages. Your machine needs nothing new, and nothing comes
   from MAUI.
@@ -94,11 +100,13 @@ two-pane pattern as a component (the first adaptive one in the catalog).
 ## Track W: Photon on the desktop
 
 The fences between Photon today and a shippable **desktop app** platform, each verified in code:
-no arbitrary paths in the engine (nine SDF/texture commands, and the ninth, `FillAnnularSector`,
-shipped in 0.2.0-preview.45), a deliberately periodic `IClock` whose
-own fence names the frame clock as the thing not yet built, rectangle-only hit-testing, a desktop
-shell surface only begun (file dialogs, deep links and the workspace on macOS; menus, tray and
-notifications ahead), and one window per process.
+no arbitrary paths in the engine (SDF and texture commands only, `FillAnnularSector` among them since
+0.2.0-preview.45), a desktop shell surface only begun (file dialogs, deep links and the workspace on
+macOS; menus, tray and notifications ahead), and one window per process. Two fences of the first
+sweep have closed: the periodic `IClock` has a frame clock beside it (`IFrameTicker`,
+0.2.0-preview.46), and hit-testing is no longer rectangle-only (a drawing node takes the pointer in
+its own coordinates since 0.2.0-preview.46, and a drawing's shapes are pressed where they are painted
+since 0.2.0-preview.66).
 
 What shrinks the work, found in the same sweep: a deterministic time channel already runs through
 native layout (`TransitionClock`), the 120 Hz driver and two-stop radial gradients exist, and the
@@ -106,8 +114,9 @@ shader toolchain self-resolves, and the first engine shape, the annular sector, 
 SDF with Reference↔Metal↔Vulkan parity, consumer-proven on a real 5.38-million-file sunburst.
 
 Seven workstreams: engine shapes (the sector shipped; the polygon-vs-texture decision waits on the
-consumer's blob benchmark), frame clock + animation + a UI dispatcher, a custom drawing node with
-local-coordinate pointer events, the macOS shell surface, real packaging (delivered: a signing
+consumer's blob benchmark), frame clock + animation + a UI dispatcher (shipped in
+0.2.0-preview.46), a custom drawing node with local-coordinate pointer events (shipped in
+0.2.0-preview.46), the macOS shell surface, real packaging (delivered: a signing
 identity, entitlements, notarization, bundles from the publish output and a DMG; owed: a notarized
 bundle actually produced, which needs a Developer ID, and the minimal updater; see [Photon](Photon)),
 the developer loop (one-command simulator/emulator runs, IDE profiles, redeploy-on-save), and the
@@ -132,22 +141,20 @@ design and the fences are on **[Email Rendering](EmailRealizer)**.
 ## Track I: editor intelligence (`CodeEditor`)
 
 The framework ships a real code editor (document model, selection, history, highlighting, bracket
-matching, find, squiggles) and it currently cannot help you write. The missing half is
-intelligence, and the piece that makes it possible is proven: Roslyn answers **semantic**
-completions over the same compilation the page builds (proven in the
-[playground](https://ui.equantic.tech/playground), which compiles visitors' C# with the real eqc) (`context.` offers `Theme`; `Col` offers
-`Column`, because the `using static` surface is part of that compilation).
+matching, find, squiggles), and the intelligence half it lacked has shipped, on the piece that made
+it possible: Roslyn answers **semantic** completions over the same compilation the page builds
+(proven in the [playground](https://ui.equantic.tech/playground), which compiles visitors' C# with
+the real eqc) (`context.` offers `Theme`; `Col` offers `Column`, because the `using static` surface
+is part of that compilation).
 
-- **I1, the completion model** in `Primitives`, beside `CodeEditorController`: items, selection,
-  the span a commit replaces, open/filter/move/accept/dismiss. Write-once, testable headless.
-- **I2, keys and the list** in `Components`: the list is placed at the caret from the metrics the
-  editor already computes (`ContentTop`, `LineHeight`, `ContentLeft`, `ColumnWidth`), the way the
-  find bar already floats over the code.
-- **I3, signature help**: the parameter panel on `(`, on I1's plumbing and I2's placement.
+- **I1, the completion model, and I2, keys and the list**: shipped in 0.2.0-preview.61. The editor
+  completes as a word is typed, and the arrows, Tab, Enter and Escape walk, accept and close the list.
+- **I3, signature help**: shipped in 0.2.0-preview.66, the editor helping with the call being
+  written.
 
-The real problem is latency, not completions: fetch on a trigger (`.` or Ctrl+Space), filter
-locally while typing continues, cancel stale requests. Live diagnostics, squiggles as you type,
-are the same shape.
+Latency was the real problem, not completions, and the editor answers it: it asks its providers
+once when a word starts, filters what they answered on every keystroke, and drops a late answer.
+Live diagnostics, squiggles as you type, shipped in 0.2.0-preview.65.
 
 ## Track E: the "eQuantic UI" VS Code extension
 

@@ -118,12 +118,18 @@ new ListDetail(
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
+    ListTitle = () => "Inbox",
+    Title = _selected is { } open ? () => Inbox.Items[open].Title : null,
     Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
         "Choose one on the left and it opens here."),
 }
 ```
+
+Auch die Titel sind Builder, `Func<VisualNode>?` wie die Bereiche, weil jeder in beiden Formen gezeichnet wird: Ein
+String wird über das Lambda gelesen, und jeder Knoten der App selbst, eine Glyphe neben den Wörtern oder ein Zähler,
+ist der Titel der Leiste und die Überschrift des Bildschirms.
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="Func<VisualNode>? ListTitle" src="src/eQuantic.UI.Components" -->
 
 Ein Feld antwortet auf beide Formen. Auf einem Telefon ist ein `Detail` von null ein ORT: Die Liste
 ist der Bildschirm, und zurück wählt ab; jenseits von `TwoPaneFrom` (840dp, die Expanded-Klasse der

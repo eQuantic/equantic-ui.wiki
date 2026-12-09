@@ -21,6 +21,7 @@ whether the upgrade was worth taking.
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
   title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
 - **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
+- **A list-detail's titles take your own content:** `ListDetail.Title` and `ListTitle` are builders, `Func<VisualNode>?`, like its panes, so `ListTitle = "Inbox"` becomes `ListTitle = () => "Inbox"`, and a glyph beside the words or a count is a title too ([Components](Components#catalog)).
 
 ### A dialog, a toast, a banner, an empty state, a tooltip, an avatar and the consent card take the developer's own content
 

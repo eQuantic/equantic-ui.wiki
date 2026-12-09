@@ -113,12 +113,18 @@ new ListDetail(
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
     onBack: () => SetState(() => _selected = null))
 {
-    ListTitle = "Inbox",
-    Title = _selected is { } open ? Inbox.Items[open].Title : null,
+    ListTitle = () => "Inbox",
+    Title = _selected is { } open ? () => Inbox.Items[open].Title : null,
     Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
         "Choose one on the left and it opens here."),
 }
 ```
+
+The titles are builders too, `Func<VisualNode>?` like the panes, because each is drawn in both shapes: a string
+reads through the lambda, and any node of the app's own, a glyph beside the words or a count, is the bar's title and
+the screen's heading.
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="Func<VisualNode>? ListTitle" src="src/eQuantic.UI.Components" -->
 
 One field answers both shapes. On a phone `Detail` being null is a PLACE: the list is the screen,
 and back un-chooses; past `TwoPaneFrom` (840dp, the spec's Expanded class) it is only an absence,

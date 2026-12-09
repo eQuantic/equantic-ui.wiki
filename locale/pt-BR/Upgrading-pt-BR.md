@@ -21,6 +21,7 @@ se valeu a pena atualizar.
   um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
   diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
 - **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+- **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail.Title` e `ListTitle` são builders, `Func<VisualNode>?`, como os seus painéis, então `ListTitle = "Inbox"` vira `ListTitle = () => "Inbox"`, e um glifo ao lado das palavras ou uma contagem também é um título ([Componentes](Components-pt-BR#catálogo)).
 
 ### Um diálogo, um toast, um banner, um estado vazio, um tooltip, um avatar e o cartão de consentimento recebem o conteúdo do próprio app
 

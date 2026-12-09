@@ -382,7 +382,7 @@ Die Familie zu benennen ist das, was sie mitliefert, auf jedem Ziel:
   zum ersten Mal anfordert (CoreText auf Apple, DirectWrite unter Windows, die Typefaces der Plattform
   unter Android), gelesen aus der Assembly der App. Dem Bundle der App wird nichts hinzugefügt. Text wird in
   der Datei seines Gewichts und seiner Lage gesetzt, oder in der, die ein Browser wählen würde, wenn die
-  Familie dieses Gewicht nicht mitbringt. Auf Apple wird eine variable Datei im angeforderten Gewicht auf
+  Familie dieses Gewicht nicht mitbringt. Auf Apple und unter Windows wird eine variable Datei im angeforderten Gewicht auf
   ihrer Achse gesetzt.
 
 Eine Bibliothek, die ein Theme mitliefert, deklariert ihre Schriften selbst, mit den Dateien in ihrer

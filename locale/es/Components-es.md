@@ -279,7 +279,7 @@ acción.
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
 new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
-new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
 ```
 
 Una fila que se pulsa, el encabezado de una sección y una acción revelada se nombran por las palabras de su contenido,
@@ -320,6 +320,25 @@ los conserva. El `child` de un avatar se dibuja entero en una línea, en el colo
 persona, así que pasa las iniciales que quieras dibujar. El tono nace de `name:`, después de las palabras de un `child`
 string: un `child` que es otro nodo toma el primer tono de la paleta salvo que el avatar reciba un `name`, que es lo que
 una app pasa para conservar tonos distintos. `name` es también el nombre accesible de una foto fijada con `ImageSource`.
+
+### El icono de un botón, de un campo o de una acción es un nodo de la propia app
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+El `leading` de un `Button`, el `icon` y el `selectedIcon` de un `IconButton`, el `leading` de un `TextInput` y de un
+`FormInput`, el `icon` de un `CultureSwitcher` y el `actionIcon` de un `SwipeableRow` reciben cada uno un nodo:
+`Icon(Icons.Plus)`, un icono de un paquete o un componente de la propia app. Un `Icon` que no nombra tamaño ni color se
+dibuja al tamaño y en el color que el control daba a su glifo, y uno que nombra los suyos los conserva.
+
+```csharp
+Button("New invoice", onPressed: Create, leading: Icon(Icons.Plus))
+IconButton(Icon(Icons.Heart), "Favourite", onPressed: Toggle, selectedIcon: Icon(Icons.HeartFilled))
+TextInput(phone, onChanged, "Phone", leading: Row(gap: 4, children: [Text("+55")]))
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
+```
+
+Un botón de icono se nombra por su `label`, un campo por su título, y un botón y una acción por sus palabras, sea cual
+sea el icono. Un botón que carga muestra su spinner en lugar del nodo delantero.
 
 ### Las superficies modales son dueñas del teclado, y lo devuelven
 

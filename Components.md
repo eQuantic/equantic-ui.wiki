@@ -265,7 +265,7 @@ the row's title, its caption, the section's header or the action's words always 
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
 new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
-new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
 ```
 
 A pressable row, a section's header and a revealed action are named by the words of their content, on the web and on
@@ -306,6 +306,25 @@ an `Icon` that names no size or colour is drawn at the well's, while one that na
 The tint is seeded by `name:`, then by the words of a string `child`: a `child` that is any other node takes the
 palette's first tint unless the avatar is given a `name`, which is what an app passes to keep distinct tints. `name`
 is also the accessible name of a photo set with `ImageSource`.
+
+### A button's, a field's or an action's icon is the app's own node
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+A `Button`'s `leading`, an `IconButton`'s `icon` and `selectedIcon`, a `TextInput`'s and a `FormInput`'s `leading`, a
+`CultureSwitcher`'s `icon` and a `SwipeableRow`'s `actionIcon` each take a node: `Icon(Icons.Plus)`, an icon of a
+pack, or a component of the app's own. An `Icon` that names no size and no colour is drawn at the size and in the
+colour the control gave its glyph, and one that names its own keeps them.
+
+```csharp
+Button("New invoice", onPressed: Create, leading: Icon(Icons.Plus))
+IconButton(Icon(Icons.Heart), "Favourite", onPressed: Toggle, selectedIcon: Icon(Icons.HeartFilled))
+TextInput(phone, onChanged, "Phone", leading: Row(gap: 4, children: [Text("+55")]))
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
+```
+
+An icon button is named by its `label`, a field by its title, and a button and an action by their words, whatever the
+icon is. A loading button shows its spinner in place of its leading node.
 
 ### Modal surfaces own the keyboard, and give it back
 

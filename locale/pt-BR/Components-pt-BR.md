@@ -271,7 +271,7 @@ Um `ListItem` recebe o seu `title` e o seu `subtitle` como nós, um `AccordionIt
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
 new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
-new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
 ```
 
 Uma linha que se toca, o cabeçalho de uma seção e uma ação revelada são nomeados pelas palavras do seu conteúdo, na web
@@ -312,6 +312,25 @@ mantém. O `child` de um avatar é desenhado inteiro em uma linha, na cor do tom
 então passe as iniciais a desenhar. O tom nasce de `name:`, depois das palavras de um `child` string: um `child` que é
 outro nó toma o primeiro tom da paleta a menos que o avatar receba um `name`, que é o que um app passa para manter tons
 distintos. `name` também é o nome acessível de uma foto definida com `ImageSource`.
+
+### O ícone de um botão, de um campo ou de uma ação é um nó do próprio app
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+O `leading` de um `Button`, o `icon` e o `selectedIcon` de um `IconButton`, o `leading` de um `TextInput` e de um
+`FormInput`, o `icon` de um `CultureSwitcher` e o `actionIcon` de um `SwipeableRow` recebem cada um um nó:
+`Icon(Icons.Plus)`, um ícone de um pacote ou um componente do próprio app. Um `Icon` que não nomeia tamanho nem cor é
+desenhado no tamanho e na cor que o controle dava ao seu glifo, e um que nomeia os seus os mantém.
+
+```csharp
+Button("New invoice", onPressed: Create, leading: Icon(Icons.Plus))
+IconButton(Icon(Icons.Heart), "Favourite", onPressed: Toggle, selectedIcon: Icon(Icons.HeartFilled))
+TextInput(phone, onChanged, "Phone", leading: Row(gap: 4, children: [Text("+55")]))
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
+```
+
+Um botão de ícone é nomeado pelo seu `label`, um campo pelo seu título, e um botão e uma ação pelas suas palavras, seja
+qual for o ícone. Um botão carregando mostra o seu spinner no lugar do nó à frente.
 
 ### Superfícies modais tomam o teclado, e devolvem
 

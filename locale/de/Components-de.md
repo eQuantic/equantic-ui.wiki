@@ -282,7 +282,7 @@ Abschnitts oder die Wörter der Aktion immer gezeichnet wurden.
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
 new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
-new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
 ```
 
 Eine Zeile, die man drückt, die Überschrift eines Abschnitts und eine aufgedeckte Aktion werden durch die Wörter ihres
@@ -327,6 +327,26 @@ gezeichnet, und keines zeichnet das Personenglyph, also übergeben Sie die Initi
 Ton stammt aus `name:`, dann aus den Wörtern eines String-`child`: Ein `child`, das ein anderer Knoten ist, nimmt den
 ersten Ton der Palette, außer der Avatar bekommt einen `name`, den eine App übergibt, um verschiedene Töne zu behalten.
 `name` ist auch der zugängliche Name eines Fotos, das mit `ImageSource` gesetzt wird.
+
+### Das Symbol eines Buttons, eines Felds oder einer Aktion ist ein Knoten der App
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+Das `leading` eines `Button`, das `icon` und das `selectedIcon` eines `IconButton`, das `leading` eines `TextInput` und
+eines `FormInput`, das `icon` eines `CultureSwitcher` und das `actionIcon` einer `SwipeableRow` nehmen je einen
+Knoten: `Icon(Icons.Plus)`, ein Symbol eines Pakets oder eine Komponente der App. Ein `Icon`, das weder Größe noch Farbe
+nennt, wird in der Größe und Farbe gezeichnet, die das Steuerelement seinem Glyph gab, und eines, das seine eigenen
+nennt, behält sie.
+
+```csharp
+Button("New invoice", onPressed: Create, leading: Icon(Icons.Plus))
+IconButton(Icon(Icons.Heart), "Favourite", onPressed: Toggle, selectedIcon: Icon(Icons.HeartFilled))
+TextInput(phone, onChanged, "Phone", leading: Row(gap: 4, children: [Text("+55")]))
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
+```
+
+Ein Symbol-Button wird durch sein `label` benannt, ein Feld durch seinen Titel, und ein Button und eine Aktion durch
+ihre Wörter, welches Symbol es auch ist. Ein ladender Button zeigt seinen Spinner anstelle des vorangestellten Knotens.
 
 ### Modale Flächen besitzen die Tastatur und geben sie zurück
 

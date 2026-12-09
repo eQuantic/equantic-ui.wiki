@@ -281,7 +281,7 @@ les mots de l'action.
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
 new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
-new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
 ```
 
 Une ligne qu'on appuie, l'en-tête d'une section et une action révélée sont nommés par les mots de leur contenu, sur le
@@ -326,6 +326,25 @@ aucun dessine le glyphe de personne, donc passez les initiales à dessiner. La t
 d'un `child` string : un `child` qui est un autre nœud prend la première teinte de la palette, sauf si l'avatar reçoit
 un `name`, ce que passe une app pour garder des teintes distinctes. `name` est aussi le nom accessible d'une photo
 posée avec `ImageSource`.
+
+### L'icône d'un bouton, d'un champ ou d'une action est un nœud de l'app
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+Le `leading` d'un `Button`, l'`icon` et le `selectedIcon` d'un `IconButton`, le `leading` d'un `TextInput` et d'un
+`FormInput`, l'`icon` d'un `CultureSwitcher` et l'`actionIcon` d'une `SwipeableRow` prennent chacun un nœud :
+`Icon(Icons.Plus)`, une icône d'un pack ou un composant de l'app. Une `Icon` qui ne nomme ni taille ni couleur est
+dessinée à la taille et dans la couleur que le contrôle donnait à son glyphe, et une qui nomme les siennes les garde.
+
+```csharp
+Button("New invoice", onPressed: Create, leading: Icon(Icons.Plus))
+IconButton(Icon(Icons.Heart), "Favourite", onPressed: Toggle, selectedIcon: Icon(Icons.HeartFilled))
+TextInput(phone, onChanged, "Phone", leading: Row(gap: 4, children: [Text("+55")]))
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
+```
+
+Un bouton d'icône est nommé par son `label`, un champ par son titre, et un bouton et une action par leurs mots, quelle
+que soit l'icône. Un bouton qui charge montre son spinner à la place du nœud de tête.
 
 ### Les surfaces modales possèdent le clavier, et le rendent
 

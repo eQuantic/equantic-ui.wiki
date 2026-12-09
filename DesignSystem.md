@@ -71,7 +71,7 @@ Authoring is 100% typed C# (`BoxStyle`, `StyleDiff`, tokens), and there is no CS
 
 1. **One semantics**: the same style vocabulary drives dp values on Photon and CSS on web.
 2. **No expressiveness ceiling**: Wrap, Grid, AspectRatio, AlignSelf, group Opacity, static Transform2D, Hover/Focus state diffs, window-size-class adaptivity (`AdaptiveNode`), Pinned, Layer, both-axis scroll.
-3. **No rewrite by construction**: every regular declaration lowers to ONE deduplicated atomic class (`eq-` + FNV-1a hash of `prop:value`); theme colors reference `var(--eq-color-*)`; SSR collects the page's rules into a single `<style id="eq-atomic">` the client **adopts by identity** (hydration = class equality, enforced end-to-end by the e2e identity test). ~118 rules / 4.8 KB covered the entire showroom.
+3. **No rewrite by construction**: every regular declaration lowers to ONE deduplicated atomic class (`eq-` + FNV-1a hash of `prop:value`, after an underscore when the hash starts `vc`, `vm` or `vx`, which name an `AdaptiveNode`'s arms); theme colors reference `var(--eq-color-*)`; SSR collects the page's rules into a single `<style id="eq-atomic">` the client **adopts by identity** (hydration = class equality, enforced end-to-end by the e2e identity test). ~118 rules / 4.8 KB covered the entire showroom.
 
 Pseudo-states lower to pseudo-variant atomic rules (`:hover`/`:focus-visible`, zero JS); size classes to fixed media-gate classes. The C# `StyleAtomizer` and the TS `style-atomizer.ts` are byte-identical twins (cross-pinned fixture).
 
@@ -365,8 +365,8 @@ Naming the family is what ships it, on every target:
 - **Photon:** each shell registers the files with its own text engine the first time text asks for
   the family (CoreText on Apple, DirectWrite on Windows, the platform's typefaces on Android), read
   from the app's assembly. Nothing is added to the app's bundle. Text is set in the file of its weight
-  and slant, or the file a browser would choose when the family ships none at that weight. On Apple, a
-  variable file is set at the weight on its axis.
+  and slant, or the file a browser would choose when the family ships none at that weight. On Apple and
+  on Windows, a variable file is set at the weight on its axis.
 
 A library that ships a theme declares its faces itself, with the files embedded in its own assembly
 under the resource names it gives them:

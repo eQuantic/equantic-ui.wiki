@@ -140,7 +140,8 @@ governam a realização web:
    Transform2D estático, diffs de estado Hover/Focus, adaptatividade por classe de tamanho de
    janela (`AdaptiveNode`), Pinned, Layer, scroll nos dois eixos.
 3. **Sem reescrita por construção**: toda declaração regular desce para UMA classe atômica
-   deduplicada (`eq-` + hash FNV-1a de `prop:valor`); cores de tema referenciam
+   deduplicada (`eq-` + hash FNV-1a de `prop:valor`, depois de um sublinhado quando o hash começa
+   por `vc`, `vm` ou `vx`, que nomeiam os braços de um `AdaptiveNode`); cores de tema referenciam
    `var(--eq-color-*)`; o SSR junta as regras da página num único `<style id="eq-atomic">` que o
    cliente **adota por identidade** (hidratação = igualdade de classe, garantida de ponta a ponta
    pelo teste e2e de identidade). ~118 regras / 4,8 KB cobriram o showroom inteiro.
@@ -456,7 +457,7 @@ Nomear a família é o que a distribui, em todo alvo:
   texto pede a família (CoreText na Apple, DirectWrite no Windows, as typefaces da plataforma no
   Android), lidos do assembly do app. Nada é acrescentado ao bundle do app. O texto é escrito no arquivo
   do seu peso e da sua inclinação, ou no arquivo que um browser escolheria quando a família não traz esse peso.
-  Na Apple, um arquivo variável é escrito no peso pedido, sobre o seu eixo.
+  Na Apple e no Windows, um arquivo variável é escrito no peso pedido, sobre o seu eixo.
 
 Uma biblioteca que distribui um tema declara as faces ela mesma, com os arquivos embutidos no próprio
 assembly sob os nomes de recurso que lhes der:

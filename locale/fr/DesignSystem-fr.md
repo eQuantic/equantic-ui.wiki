@@ -72,7 +72,7 @@ L'écriture est à 100 % du C# typé (`BoxStyle`, `StyleDiff`, tokens), et il n'
 
 1. **Une sémantique** : le même vocabulaire de style pilote des valeurs en dp sur Photon et du CSS sur le web.
 2. **Aucun plafond d'expressivité** : Wrap, Grid, AspectRatio, AlignSelf, Opacity de groupe, Transform2D statique, diffs d'état Hover/Focus, adaptativité par classe de taille de fenêtre (`AdaptiveNode`), Pinned, Layer, défilement sur les deux axes.
-3. **Aucune réécriture par construction** : toute déclaration régulière s'abaisse en UNE classe atomique dédupliquée (`eq-` + hachage FNV-1a de `prop:value`) ; les couleurs de thème référencent `var(--eq-color-*)` ; le SSR rassemble les règles de la page dans un unique `<style id="eq-atomic">` que le client **adopte par identité** (hydratation = égalité de classes, imposée de bout en bout par le test e2e d'identité). ~118 règles / 4,8 Ko couvraient tout le showroom.
+3. **Aucune réécriture par construction** : toute déclaration régulière s'abaisse en UNE classe atomique dédupliquée (`eq-` + hachage FNV-1a de `prop:value`, après un tiret bas quand le hachage commence par `vc`, `vm` ou `vx`, qui nomment les bras d'un `AdaptiveNode`) ; les couleurs de thème référencent `var(--eq-color-*)` ; le SSR rassemble les règles de la page dans un unique `<style id="eq-atomic">` que le client **adopte par identité** (hydratation = égalité de classes, imposée de bout en bout par le test e2e d'identité). ~118 règles / 4,8 Ko couvraient tout le showroom.
 
 Les pseudo-états s'abaissent en règles atomiques de pseudo-variante (`:hover`/`:focus-visible`, zéro JS) ; les classes de taille en classes fixes de barrière média. Le `StyleAtomizer` C# et le `style-atomizer.ts` TS sont des jumeaux identiques octet par octet (fixture épinglée de part et d'autre).
 
@@ -380,7 +380,7 @@ Nommer la famille, c'est ce qui la livre, sur chaque cible :
   fois qu'un texte demande la famille (CoreText sur Apple, DirectWrite sur Windows, les typefaces de la
   plateforme sur Android), lus depuis l'assembly de l'app. Rien n'est ajouté au bundle de l'app. Le texte
   est composé dans le fichier de sa graisse et de son style, ou dans celui qu'un navigateur choisirait quand
-  la famille n'a pas cette graisse. Sur Apple, un fichier variable est composé à la graisse demandée, sur son
+  la famille n'a pas cette graisse. Sur Apple et sous Windows, un fichier variable est composé à la graisse demandée, sur son
   axe.
 
 Une bibliothèque qui livre un thème déclare elle-même ses polices, avec les fichiers embarqués dans sa

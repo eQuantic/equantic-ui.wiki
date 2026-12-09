@@ -73,7 +73,7 @@ Geschrieben wird zu 100 % in typisiertem C# (`BoxStyle`, `StyleDiff`, Tokens), u
 
 1. **Eine Semantik**: dasselbe Stilvokabular treibt dp-Werte auf Photon und CSS im Web.
 2. **Keine Ausdrucksdecke**: Wrap, Grid, AspectRatio, AlignSelf, Gruppen-Opacity, statisches Transform2D, Hover/Focus-Zustandsdiffs, Anpassung nach Fenstergrößenklasse (`AdaptiveNode`), Pinned, Layer, Scrollen auf beiden Achsen.
-3. **Kein Umschreiben durch Konstruktion**: jede reguläre Deklaration senkt sich auf EINE dedupliziert atomare Klasse (`eq-` + FNV-1a-Hash von `prop:value`); Theme-Farben verweisen auf `var(--eq-color-*)`; SSR sammelt die Regeln der Seite in ein einziges `<style id="eq-atomic">`, das der Client **nach Identität übernimmt** (Hydration = Klassengleichheit, durchgehend vom e2e-Identitätstest erzwungen). ~118 Regeln / 4,8 KB deckten den gesamten Showroom ab.
+3. **Kein Umschreiben durch Konstruktion**: jede reguläre Deklaration senkt sich auf EINE dedupliziert atomare Klasse (`eq-` + FNV-1a-Hash von `prop:value`, nach einem Unterstrich, wenn der Hash mit `vc`, `vm` oder `vx` beginnt, die die Zweige eines `AdaptiveNode` benennen); Theme-Farben verweisen auf `var(--eq-color-*)`; SSR sammelt die Regeln der Seite in ein einziges `<style id="eq-atomic">`, das der Client **nach Identität übernimmt** (Hydration = Klassengleichheit, durchgehend vom e2e-Identitätstest erzwungen). ~118 Regeln / 4,8 KB deckten den gesamten Showroom ab.
 
 Pseudozustände senken sich auf atomare Pseudovarianten-Regeln (`:hover`/`:focus-visible`, null JS); Größenklassen auf feste Medien-Gate-Klassen. Der C#-`StyleAtomizer` und der TS-`style-atomizer.ts` sind byteidentische Zwillinge (gegenseitig festgenagelte Fixture).
 
@@ -382,7 +382,7 @@ Die Familie zu benennen ist das, was sie mitliefert, auf jedem Ziel:
   zum ersten Mal anfordert (CoreText auf Apple, DirectWrite unter Windows, die Typefaces der Plattform
   unter Android), gelesen aus der Assembly der App. Dem Bundle der App wird nichts hinzugefügt. Text wird in
   der Datei seines Gewichts und seiner Lage gesetzt, oder in der, die ein Browser wählen würde, wenn die
-  Familie dieses Gewicht nicht mitbringt. Auf Apple wird eine variable Datei im angeforderten Gewicht auf
+  Familie dieses Gewicht nicht mitbringt. Auf Apple und unter Windows wird eine variable Datei im angeforderten Gewicht auf
   ihrer Achse gesetzt.
 
 Eine Bibliothek, die ein Theme mitliefert, deklariert ihre Schriften selbst, mit den Dateien in ihrer

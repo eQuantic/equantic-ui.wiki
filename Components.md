@@ -79,7 +79,7 @@ component. On the component itself a `[ServerAction]` is fine whether it is stat
 widths: hand one `NavItem` list to both inside an `AdaptiveNode` and the shell follows the window,
 bar under a phone and rail down the leading edge of a tablet, with no listener and no second state.
 The bar takes 3-5 destinations, the rail 3-7 (it is taller than a bar is wide); past that the answer
-is a `Drawer` on either.
+is a `Drawer` on either. The bar's title, leading slot and actions, and a destination's icon, are nodes, not strings or catalog glyphs ([Navigation takes your own content](#navigation-takes-your-own-content)).
 
 *Since **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
@@ -270,6 +270,42 @@ new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
 
 A pressable row, a section's header and a revealed action are named by the words of their content, on the web and on
 Photon. A row is read by its title and its subtitle together, as Flutter's `ListTile` merges them.
+
+### A dialog, a notice, a tooltip or an avatar shows the app's own content
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+
+What these components show is a node, a row with an icon, a bold amount or a component of the app's own, and a string
+works as before. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
+`content` and its `action`, a `Banner` its `title` and `content`, a `Tooltip` its `message`, an `EmptyState` its
+`icon`, `title` and `content`, and an `Avatar` its `child`. Each text that names no look of its own is drawn in the look
+the component always gave it, and a node that names its own look keeps it.
+
+```csharp
+Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
+    Row(children: ["Its ", Text("automatic payments", TypeRole.Label), " will stop."]),
+    [new DialogAction("Keep", Close, Variant.Ghost), new DialogAction("Delete", Delete, Variant.Destructive)])
+Toast(Row(children: ["Sent ", Text("€120.00", TypeRole.Label)]), action: "Undo", onAction: Undo)
+Banner(Variant.Warning, "Offline", content: Row(children: ["Changes sync when ", Link("/status", "you reconnect")]))
+EmptyState(Image("/empty-inbox.svg", 48, 48), "Inbox zero", "Nothing waits for you.")
+Tooltip(IconButton(Icon(Icons.Search), "Search"), Row(gap: Space.S1, children: ["Search", Text("⌘K", TypeRole.Label)]))
+Avatar("JD", name: "Jane Doe")
+```
+
+A dialog is named by its title, whatever the title is: the title is a `LabelPart` that names only the dialog
+(`NamesContainer`, Flutter's `Semantics(namesRoute: true)`), so a title that is a component of the app's own still
+names it, and a field in the content, labelled or not, never takes the title. A dialog drawn with `InFlow` has no layer
+to name, and its title is text where it stands. A dialog's action, a toast's `action` and a tooltip's `message` can be
+a component of the app's own: an action is named by the words inside it on both targets, and a tooltip is read after
+its anchor's own name. The web describes the anchor by the words of the drawn panel, so two tooltips whose messages are
+components each describe their own anchor.
+
+An empty state's `icon` is any node, an `Icon` of a pack or an `Image` of the app's own. It is centred in the well, and
+an `Icon` that names no size or colour is drawn at the well's, while one that names its own keeps them. An avatar's
+`child` is drawn whole on one line in the tint's colour, and none draws the person glyph, so pass the initials to draw.
+The tint is seeded by `name:`, then by the words of a string `child`: a `child` that is any other node takes the
+palette's first tint unless the avatar is given a `name`, which is what an app passes to keep distinct tints. `name`
+is also the accessible name of a photo set with `ImageSource`.
 
 ### Modal surfaces own the keyboard, and give it back
 
@@ -532,6 +568,12 @@ Row(children: [ExcludeSemantics(Avatar("JD")), Text("Jane Doe")]);      // the i
 Wrap no control in `ExcludeSemantics`: like Flutter's, it hides everything it holds, so a control inside still
 takes a press and a Tab while no reader can tell anyone it is there. On the web the merged stop names itself by
 the parts it hides with `aria-labelledby`, so the browser computes the name and it changes when the text does.
+
+A merge can also be a heading. `MergeSemantics(child, headingLevel: 2)` makes the one stop a heading of that level
+(1 to 6; anything else throws), named by what its child holds, so a title that is a row of a glyph and a word, or a
+logo with a label, is ONE heading. The web writes an `h2` when the child lowers to phrasing content only (text, its
+runs, an inline glyph or image) and a `div` with `role="heading"` and `aria-level` when it holds a box; Photon
+writes a static text with that heading level.
 
 ### A part names or describes what it stands beside
 
@@ -834,6 +876,34 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Account") : Text(path[i].Label))
 ```
 
+## Navigation takes your own content
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+An `AppBar`'s title, leading slot and actions are nodes, as Flutter's `AppBar(leading:, title:, actions:)` takes
+them: a text, a row of a glyph and a word, a logo, an avatar or a button. A string is a node, so `AppBar("Inbox")`
+still compiles, and `AppBar(Text("Inbox"))` says the same. The bar keeps its chrome and hands the title its colour,
+its type and one line, and everything it draws its ink and the icon size, so a node you pass draws as the string did.
+Actions are any nodes and the bar caps nothing: Material's guidance of three, then an overflow menu, stays in the
+doc comment as guidance and the constructor no longer throws on a fourth.
+
+The title stays the screen's level-1 heading, whatever it holds: the bar wraps it in
+`MergeSemantics(title, headingLevel: 1)`, so a reader hears one heading named by what the title says, and no text of
+it is a heading of its own. A `NavItem` is `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`:
+its icons are nodes, so a pack's glyph, an avatar or an image sits in a destination. `BottomNavigation` and
+`NavigationRail` draw the node inside the pill and hand it the tint and the icon size they gave the glyph. Nothing
+converts an `Icons` value into a node: write `Icon(Icons.Mail)`. `NavigationRail` takes `leading` in its
+constructor, after `destinationBuilder`.
+
+```csharp
+AppBar(Text("Inbox"), actions: [
+    IconButton(Icon(Icons.Search), "Search", onPressed: Search),
+    Avatar("JD", name: "Jane Doe")])
+AppBar(Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]))   // one level-1 heading, named "Inbox"
+new NavItem(Icon(Icons.Heart), "Saved", SelectedIcon: Icon(Icons.HeartFilled))
+NavigationRail(items, page, Go, leading: Avatar("JD"))
+```
+
 ## A style of your own for lists, cards and tables
 
 *The lists, the card and the tables take their family's theme record as a `style`, and a table builders for its
@@ -912,6 +982,60 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   scroll views. *Since 0.2.0-preview.66*.
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
+
+## CustomScrollView and SliverList: a scroll view of lists
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+
+A scroll view composed of slivers along one axis. It lays them out in order, each after the extents of those before it. Each sliver builds only what it shows, plus `cacheExtent` points beyond each edge (250 by default). The content keeps every sliver's whole extent, so the scrollbar is right.
+
+`SliverList(count, itemBuilder, itemExtent: …)` or `SliverList(count, itemBuilder, itemExtentBuilder: i => …)`: exactly one of the two extents, or it throws. It builds only the items in view and the cache around them, and finds them by arithmetic over the extents the app states. It never measures an item.
+
+Slivers have no factory. They are written with `new`, as the parts of a protocol, like the layout delegates.
+
+```csharp
+// Two lists in one scroll view: a fixed extent, then an extent that depends on the item.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: 5_000, itemBuilder: i => RowFor(i), itemExtent: 44),
+        new SliverList(count: 800, itemBuilder: i => SectionFor(i),
+            itemExtentBuilder: i => i % 10 == 0 ? 64 : 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill,
+    cacheExtent: 250)
+```
+
+An app's own sliver derives from `Sliver` and implements the protocol:
+
+```csharp
+// An app's own sliver: it states its geometry, then builds what that geometry says is shown.
+public sealed class Banner : Sliver
+{
+    private const float Extent = 120;
+
+    public override SliverGeometry Layout(SliverConstraints constraints) =>
+        new(ScrollExtent: Extent,
+            PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
+            FirstBuilt: 0, LastBuilt: 0);
+
+    public override VisualNode Build(SliverConstraints constraints) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+}
+```
+
+- `SliverGeometry Layout(SliverConstraints)` states the sliver's extent and what it builds.
+- `VisualNode Build(SliverConstraints)` builds it.
+- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` is what the view hands in.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` is what the sliver answers.
+
+The view builds again only when a sliver's built range moves.
+
+`ListView` is a `CustomScrollView` of one `SliverList`. It is used exactly as before.
+
+The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Grids and boxes come next.
+
 
 ## ContextTarget and ContextMenu: a menu asked for anywhere
 

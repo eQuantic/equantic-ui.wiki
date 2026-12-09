@@ -352,7 +352,7 @@ editor conserva su propio Escape. `Select`, `Menu`, `TimePicker` y `DatePicker` 
 de su panel igual, así que abrir un panel no mueve nada en el árbol y el foco del teclado se queda
 donde estaba.
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 La fábrica `Shortcut` recibe los dos, `focusScoped:` y `enabled:`, como su constructor, así que una pantalla
 los pasa como argumentos y nunca los fija en un inicializador.
@@ -1599,6 +1599,14 @@ contenido: el flujo da primero el tamaño al stack, y entonces `Positioned(actio
 alrededor de una caja de altura `Fill` es exactamente tan alto como la fila de al lado. Así la acción
 de un `SwipeableRow` es tan alta como su fila en todos los destinos, como la caja absoluta de la web y
 el hijo posicionado de Flutter.
+
+Una caja que no llena, anclada al inicio y al final, ocupa el ancho entre ellos, como un bloque ocupa
+el ancho de su contenedor en la web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` es una línea de hora tan ancha como su día, en todos
+los destinos. El estiramiento es el de un bloque, así que un botón o un enlace dentro conserva su
+propio ancho, la altura no se estira entre un ancla arriba y otra abajo, y un hijo desplazado por
+`ShiftX` o `ShiftY` conserva su propio ancho, para que el desplazamiento siga siendo una fracción del
+hijo.
 
 ### Colocado por fracción, desplazado por su propio tamaño
 

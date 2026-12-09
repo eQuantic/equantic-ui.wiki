@@ -334,7 +334,7 @@ the bar or the code, and while the bar is closed a dialog around the editor keep
 `Select`, `Menu`, `TimePicker` and `DatePicker` hold their panel's keys the same way, so opening a
 panel moves nothing in the tree and the keyboard focus stays where it was.
 
-*Since **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
 them as arguments and never sets them in an initializer.
@@ -1536,6 +1536,13 @@ its content: the flow sizes the stack first, and then `Positioned(action, top: 0
 around a box whose height is `Fill` is exactly as tall as the row beside it. That is how a
 `SwipeableRow`'s action stands as tall as its row on every target, as the web's absolute box and
 Flutter's positioned child do.
+
+A box that does not fill, anchored at both the start and the end, takes the width between them, as
+a block takes the width of its container on the web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` is an hour line as wide as its day, on every target.
+The stretch is a block's, so a button or a link inside keeps its own width, the height is not
+stretched between a top and a bottom anchor, and a child moved by `ShiftX` or `ShiftY` keeps its own
+width, so the shift stays a fraction of the child.
 
 ### Placed by fraction, shifted by its own size
 

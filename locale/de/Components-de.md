@@ -358,7 +358,7 @@ den Editor sein eigenes Escape. `Select`, `Menu`, `TimePicker` und `DatePicker` 
 ihres Panels genauso, also verschiebt das Öffnen eines Panels nichts im Baum, und der Tastaturfokus
 bleibt, wo er war.
 
-*Seit **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
 Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
@@ -1636,6 +1636,14 @@ sich nach seinem Inhalt misst: Der Fluss gibt dem Stack zuerst seine Größe, un
 `Positioned(action, top: 0, bottom: 0, end: 0)` um eine Box der Höhe `Fill` genau so hoch wie die Zeile
 daneben. So ist die Aktion einer `SwipeableRow` auf jedem Ziel so hoch wie ihre Zeile, wie die absolute
 Box des Webs und das positionierte Kind von Flutter.
+
+Eine Box, die nicht füllt und am Anfang und am Ende verankert ist, nimmt die Breite dazwischen ein, wie
+ein Block im Web die Breite seines Containers einnimmt:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` ist eine Stundenlinie so breit wie ihr Tag, auf
+jedem Ziel. Die Dehnung ist die eines Blocks: Ein Button oder ein Link darin behält seine eigene
+Breite, die Höhe wird zwischen einem Anker oben und einem unten nicht gedehnt, und ein mit `ShiftX`
+oder `ShiftY` verschobenes Kind behält seine eigene Breite, damit die Verschiebung ein Bruchteil des
+Kindes bleibt.
 
 ### Nach Bruchteil platziert, um die eigene Größe verschoben
 

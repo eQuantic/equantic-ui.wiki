@@ -341,7 +341,7 @@ teclado, na barra ou no código, e com a barra fechada um diálogo em volta do e
 próprio Escape. `Select`, `Menu`, `TimePicker` e `DatePicker` guardam as teclas do seu painel do
 mesmo jeito, então abrir um painel não move nada na árvore e o foco do teclado fica onde estava.
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 A fábrica `Shortcut` recebe os dois, `focusScoped:` e `enabled:`, como o seu construtor, então uma tela os
 passa como argumentos e nunca os define num inicializador.
@@ -1562,6 +1562,13 @@ pelo conteúdo: o fluxo dá o tamanho ao stack primeiro, e então `Positioned(ac
 em volta de uma caixa de altura `Fill` fica exatamente da altura da linha ao lado. É assim que a ação
 de um `SwipeableRow` fica da altura da sua linha em todos os alvos, como a caixa absoluta da web e o
 filho posicionado do Flutter.
+
+Uma caixa que não preenche, ancorada no início e no fim, ocupa a largura entre eles, como um bloco
+ocupa a largura do seu contêiner na web:
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` é uma linha de hora tão larga quanto o seu dia, em
+todos os alvos. O esticamento é o de um bloco, então um botão ou um link dentro dele mantém a própria
+largura, a altura não é esticada entre uma âncora no topo e outra embaixo, e um filho deslocado por
+`ShiftX` ou `ShiftY` mantém a própria largura, para que o deslocamento continue uma fração do filho.
 
 ### Posicionado por fração, deslocado pelo próprio tamanho
 

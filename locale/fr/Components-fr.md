@@ -355,7 +355,7 @@ autour de l'éditeur garde son propre Escape. `Select`, `Menu`, `TimePicker` et 
 les touches de leur panneau de la même façon, donc ouvrir un panneau ne déplace rien dans l'arbre et
 le focus clavier reste où il était.
 
-*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
 
 La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
 passe en arguments et ne les fixe jamais dans un initialiseur.
@@ -1620,6 +1620,13 @@ contenu : le flux donne d'abord sa taille au stack, puis `Positioned(action, top
 autour d'une boîte de hauteur `Fill` est exactement aussi haut que la ligne à côté. C'est ainsi que
 l'action d'un `SwipeableRow` est aussi haute que sa ligne sur toutes les cibles, comme la boîte absolue
 du web et l'enfant positionné de Flutter.
+
+Une boîte qui ne remplit pas, ancrée au début et à la fin, prend la largeur entre les deux, comme un
+bloc prend la largeur de son conteneur sur le web :
+`Positioned(Box(new BoxStyle { Height = 1, Background = line }), top: 40, start: 0, end: 0)` est une ligne d'heure aussi large que son jour, sur
+toutes les cibles. L'étirement est celui d'un bloc : un bouton ou un lien à l'intérieur garde sa propre
+largeur, la hauteur n'est pas étirée entre une ancre en haut et une en bas, et un enfant décalé par
+`ShiftX` ou `ShiftY` garde sa propre largeur, pour que le décalage reste une fraction de l'enfant.
 
 ### Placé par fraction, décalé par sa propre taille
 

@@ -16,10 +16,12 @@ whether the upgrade was worth taking.
 ## To 0.2.0-preview.80
 
 **What got simpler.**
+- **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
 - **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
   title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
 - **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
+- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
 
 ### A dialog, a toast, a banner, an empty state, a tooltip, an avatar and the consent card take the developer's own content
 
@@ -72,6 +74,35 @@ Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave)
 
 `Shortcut.FocusScoped` and `Shortcut.Enabled` are read-only: the constructor takes them as `focusScoped:` and
 `enabled:`, and so does the `Shortcut` factory. An initializer that set either no longer compiles (CS0200). (#2074)
+
+### `AppBar` and `NavItem` take nodes
+
+`AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](Components#navigation-takes-your-own-content)).
+
+```csharp
+AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // was new AppBar("Inbox") { Actions = [search, filter, sort] }
+new NavItem(Icon(Icons.Mail), "Inbox")                          // was new NavItem(Icons.Mail, "Inbox")
+MergeSemantics(row, headingLevel: 1)                            // one heading, level 1 to 6
+NavigationRail(items, page, Go, leading: logo)                  // was new NavigationRail(items, page, Go) { Leading = logo }
+```
+
+- **`AppBar` takes nodes.** Its constructor is `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, and `Leading` and `Actions` are no longer `init` properties, so `new AppBar("T") { Leading = l, Actions = [a] }` becomes `AppBar(Text("T"), leading: l, actions: [a])`. A string still converts, so `AppBar("Inbox")` compiles unchanged and `AppBar(Text("Inbox"))` is the same call written out.
+- **Actions are any nodes, with no cap.** `AppBar.Actions` is `IReadOnlyList<VisualNode>?`: code that read an action as an `IconButton` casts it, and code that relied on the `ArgumentException` for a fourth action checks its own count.
+- **`AppBar.Title` is a `VisualNode`.** Code that read `bar.Title` as a `string` keeps the string it passed.
+- **The title's heading is its box.** A text title is still an `h1`, now around the title's `span`; a title that holds a `Row` or another box is a `div` with `role="heading"` and `aria-level="1"`.
+- **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
+- **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
+- **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
+
+### What answers differently
+
+- **`ListView` is a stateless component** that composes a `CustomScrollView` of one `SliverList`. Its `AdoptConfig`
+  override is gone, and a tree read by type finds the `CustomScrollView` between the `ListView` and its `ScrollView`.
+  Its window is the cache region's, as Flutter's is: the far edge builds one row fewer, a row that was always out of view.
+- **A calendar on a server that runs on Windows heads its columns with the short day names**, CLDR's short width, as
+  on macOS and Linux: "Su Mo Tu" in en-US and "dom. seg. ter." in pt-PT, where it read single letters, "S M T" and
+  "D S T". The SDK carries the table, so the host no longer decides it, and `CalendarNames.DayNamesShortFor(culture)`
+  answers it for any culture. A test that pinned a Windows header's letters pins the short names.
 
 ## To 0.2.0-preview.79
 
@@ -416,10 +447,6 @@ A server error whose path names no field now reaches `SubmitError`; it was dropp
 - **A calendar's header reads the culture's short day names**, .NET's `ShortestDayNames`, where it read the
   abbreviated ones: "Su Mo Tu" in en-US, "di lu ma" in fr-FR, "So. Mo. Di." in de-DE and "dom. seg. ter." in pt-PT,
   whose abbreviated names were whole words cut to "domi…". A test that pinned a header's names pins the short ones.
-- **On a server that runs on Windows, the header reads single letters**: "S M T W T F S" in en-US, "D S T Q Q S S" in
-  pt-PT. The table is what the host's .NET answers for `ShortestDayNames`, CLDR's narrow width on Windows and its short
-  width on macOS and Linux, and no choice of the SDK; the browser reads the server's table, so a page shows what its
-  server's host answers. Carrying CLDR's short table in the SDK, the same on every host, is #2032.
 - **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
   abbreviated names until the next request carries the data, since `Intl` has no short width
   ([Localization](Localization)).

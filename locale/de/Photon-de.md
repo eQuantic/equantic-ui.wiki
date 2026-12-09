@@ -840,6 +840,9 @@ Klasse:
   anzubieten ist, wie ein Knoten sagt, dass er geschlossen ist. Die Ansicht muss sich als
   `IMPORTANT_FOR_ACCESSIBILITY_YES` deklarieren, da sie die einzige Ansicht im Fenster ist, und ohne
   das hat das Fenster überhaupt keine zugängliche Wurzel.
+- **Windows-Brücke** (`UiaBridge`, UI Automation): das Fenster beantwortet `WM_GETOBJECT` mit einer
+  Fragmentwurzel, und jeder Knoten ist ein eigenes Element darunter, das die Sprachausgabe (Narrator),
+  NVDA und Inspect lesen (unten).
 - **Zwei Grenzen, eine auf jedem Telefon**: keine Plattform hat einen dritten Häkchenzustand, also wird
   ein `mixed`-Häkchen ohne einen gemeldet, statt zu behaupten, es sei aus; und Android hat keine
   Link-Klasse, also wird ein Link als das gemeldet, was er tut.
@@ -851,8 +854,52 @@ Klasse:
   Objective-C-Selektoren, und unter Android liest `uiautomator dump` die App von außen über dieselbe
   Dienstkette, die TalkBack nutzt. Derselbe Bildschirm antwortet auf allen drei mit denselben 26
   Elementen.
+  Unter Windows fragt `UiaClientTests` UI Automation selbst, aus einem anderen Apartment, was es in
+  einem echten Fenster liest.
 - Die Web-Parität ist dem Web-Realisierer eingeboren (echte `<button>`/`aria-label`/placeholder), also
   ist dort nichts geschuldet. Der Baum ist zielneutral und jede Shell hat nun ihre Brücke.
+
+### Windows: UI Automation
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class UiaBridge" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Ein Photon-Fenster unter Windows wird über UI Automation gelesen, aus demselben Semantikbaum, den
+VoiceOver und TalkBack lesen, und die App schreibt nichts dafür
+([#310](https://github.com/eQuantic/equantic-ui/issues/310)).
+
+- **Ein Element je Knoten**, ein direktes Kind der Wurzel des Fensters in Lesereihenfolge, gefunden über
+  die Id des Knotens (seine `AutomationId`), solange der Knoten lebt. Eine Position, die eine andere ART
+  von Knoten aufnimmt, eine andere Rolle oder einen Zustand, der ihr ein anderes Muster gibt, ist ein
+  anderes Element, wie auf dem Mac: ein Leser behält den Steuerelementtyp und die Muster, die er gelesen
+  hat.
+- **Der Steuerelementtyp** ist die Rolle in den Worten, die Chromiums Windows-Provider derselben
+  ARIA-Rolle gibt (`NativeRole.Uia`): ein Feld ist ein `Edit`, ein Häkchen eine `CheckBox`, ein Schalter
+  ein `Button`, ein Tab ein `TabItem` in einem `Tab`, ein Dialog ein `Window`, dessen `IsDialog` wahr
+  ist, ein Raster ein `DataGrid` aus `DataItem`s, ein Teiler ein `Thumb`.
+- **Die Muster folgen dem Zustand**, wie Chromium sie entscheidet, also bekommt ein Leser nie zwei Wege,
+  dasselbe zu drücken: ein Häkchen oder ein Schalter ist `Toggle` und nie `Invoke` daneben; ein Radio
+  und ein gewählter Tab, eine Option, eine Baumzeile oder eine Zelle sind `SelectionItem`; ein Knoten,
+  der sich öffnet, ist `ExpandCollapse`; ein Feld und eine Combobox sind `Value`; ein Slider und ein
+  Fortschrittsbalken sind `RangeValue`, schreibgeschützt, wo nichts ihn einstellt; eine Tabelle oder ein
+  Raster ist `Grid` und seine Zellen `GridItem`; `Invoke` ist, was von einem drückbaren Element bleibt.
+  Ein Tab trägt kein `Invoke`.
+- **Die Eigenschaften**: die Beschriftung ist der Name, die Beschreibung der Hilfetext, eine Überschrift
+  ihre Ebene, eine Live-Region ihre Live-Einstellung, eine Baumzeile ihre Ebene und ihr Platz, ein Wert,
+  der seine Prüfung nicht besteht, `IsDataValidForForm` falsch, und das aktuelle Ziel `current=page` in
+  seinen ARIA-Eigenschaften.
+- **Handeln**: `Invoke`, `Toggle`, `Select`, `Expand` und `Collapse` führen den Knoten über `Activate`
+  aus, wie es ein Druck tut; `RangeValue.SetValue` macht einen Schritt zum Wert hin über `Adjust`; und
+  `SetFocus` landet auf einem Halt, ohne ihn zu drücken, in einem Feld, wo ein Leser tippt, wie eine
+  Person tippt. Den Text eines Feldes über UI Automation zu setzen, wird noch nicht angeboten.
+- **Was sich ändert, wird nach dem Bild gesagt, das es geändert hat**: die Tastatur, die sich bewegt, der
+  neue Zustand jedes Musters und die Worte jeder Live-Region als Benachrichtigung, eine bestimmte als die
+  wichtigste. Nichts wird ausgelöst, bevor ein Leser das Fenster erfragt hat, oder solange keiner
+  zuhört, also zahlt ein Fenster, das niemand liest, nichts.
+- **Ein Thread**: UI Automation ruft die Brücke auf dem eigenen Thread des Fensters auf, zwischen zwei
+  seiner Nachrichten, also liest ein Leser nie ein halb gebautes Bild. Das braucht ein Single-Threaded
+  Apartment, und das `Main`, das das SDK schreibt, deklariert eines (`[STAThread]`), wie jeder
+  UI-Thread unter Windows. Ein Fenster, das auf einem Thread geöffnet wird, der keines ist, lässt UI
+  Automation aus und druckt, warum.
 
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 
@@ -862,15 +909,15 @@ Ein Radio, ein Tab, ein Menüpunkt, eine Option und ein Navigationsziel erreiche
 eigene Rolle, mit ihrem Zustand dort, wo das Web ihn hinlegt, und jede Brücke sagt es in den eigenen
 Worten der Plattform. Bis zu dieser Version wurden alle fünf als Button gemeldet.
 
-| `PressableRole` | macOS (AppKit) | Android-Klasse | iOS (UIKit) | Zustand |
-|---|---|---|---|---|
-| `Radio` | `AXRadioButton` | `RadioButton` | Button, ausgewählt wenn gewählt | checked, wie `aria-checked` |
-| `Tab` | `AXRadioButton`, Unterrolle `AXTabButton` | `View` | Button | selected, wie `aria-selected` |
-| `MenuItem` | `AXMenuItem` | `MenuItem` | Button | keiner |
-| `Option` | `AXMenuItem` | `View` | Button | selected, wie `aria-selected` |
-| `Destination` | `AXButton` | `Button` | Button | current, wie `aria-current` |
+| `PressableRole` | macOS (AppKit) | Android-Klasse | iOS (UIKit) | Windows (UI Automation) | Zustand |
+|---|---|---|---|---|---|
+| `Radio` | `AXRadioButton` | `RadioButton` | Button, ausgewählt wenn gewählt | `RadioButton` | checked, wie `aria-checked` |
+| `Tab` | `AXRadioButton`, Unterrolle `AXTabButton` | `View` | Button | `TabItem` | selected, wie `aria-selected` |
+| `MenuItem` | `AXMenuItem` | `MenuItem` | Button | `MenuItem` | keiner |
+| `Option` | `AXMenuItem` | `View` | Button | `ListItem` | selected, wie `aria-selected` |
+| `Destination` | `AXButton` | `Button` | Button | `Button` | current, wie `aria-current` |
 
-Die Worte von AppKit und Android folgen dem Core-AAM des W3C für dieselbe ARIA-Rolle, und das ist, was
+Die Worte von AppKit, Android und UI Automation folgen dem Core-AAM des W3C für dieselbe ARIA-Rolle, und das ist, was
 Safari und Chrome für die Web-Hälfte derselben Komponente offenlegen, mit zwei Abweichungen. Eine
 Option ist `AXMenuItem`, das Wort für eine Wahl in macOS' eigenen Popups, wo Core-AAMs `AXStaticText`
 sie als Absatz lesen würde. Ein Ziel behält auf allen drei die Worte eines Buttons, wie es das

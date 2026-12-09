@@ -582,7 +582,9 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 On the web the part's host takes `role="img"` with the label, because a name written on an element whose role takes
 none is read by no one. On Photon its stop is an image at the part's bounds. Use it outside any control, and wrap no
 control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
-Inside a `MergeSemantics`, the part is one of the words the merge joins.
+Inside a `MergeSemantics`, the part is one of the words the merge joins. Keep it out of a `LabelPart` and a
+`DescriptionPart` for now: Photon does not yet read a named part among the words that name a dialog, a group or a
+field, while the web does (#2096).
 
 ### A navigation says WHERE YOU ARE
 

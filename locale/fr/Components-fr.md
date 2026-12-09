@@ -614,7 +614,8 @@ Sur le web l'hôte de la partie prend `role="img"` avec le libellé, car un nom 
 prend aucun n'est lu par personne. Sur Photon son arrêt est une image aux limites de la partie. Utilisez-la hors de
 tout contrôle, et n'y enveloppez aucun contrôle : un contrôle à l'intérieur prendrait encore un appui et un Tab sans
 qu'aucun lecteur puisse dire à quiconque qu'il est là. Dans un `MergeSemantics`, la partie est l'un des mots que le
-merge réunit.
+merge réunit. Pour l'instant, gardez-la aussi hors d'un `LabelPart` et d'un `DescriptionPart` : Photon ne lit pas
+encore une partie nommée parmi les mots qui nomment un dialogue, un groupe ou un champ, alors que le web la lit (#2096).
 
 ### Une navigation dit OÙ VOUS ÊTES
 

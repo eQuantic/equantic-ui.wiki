@@ -621,7 +621,9 @@ Im Web bekommt der Host des Teils `role="img"` mit der Beschriftung, denn einen 
 keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Verwenden Sie ihn außerhalb
 jedes Steuerelements, und umschließen Sie kein Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
 Druck und einen Tab, ohne dass ein Leser jemandem sagen könnte, dass es da ist. In einem `MergeSemantics` ist der Teil
-eines der Wörter, die der Merge verbindet.
+eines der Wörter, die der Merge verbindet. Halten Sie ihn vorerst auch aus einem `LabelPart` und einem
+`DescriptionPart` heraus: Photon liest einen benannten Teil unter den Wörtern, die einen Dialog, eine Gruppe oder ein
+Feld benennen, noch nicht, das Web schon (#2096).
 
 ### Eine Navigation sagt, WO SIE SIND
 

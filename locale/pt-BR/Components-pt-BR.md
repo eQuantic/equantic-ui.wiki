@@ -595,7 +595,8 @@ Na web o host da parte recebe `role="img"` com o rótulo, porque um nome escrito
 nenhum não é lido por ninguém. No Photon a sua parada é uma imagem nos limites da parte. Use-a fora de qualquer
 controle, e não envolva nenhum controle com ela: um controle dentro ainda receberia um toque e um Tab sem que nenhum
 leitor pudesse dizer a alguém que ele está ali. Dentro de um `MergeSemantics`, a parte é uma das palavras que o merge
-junta.
+junta. Por enquanto, mantenha-a também fora de um `LabelPart` e de um `DescriptionPart`: o Photon ainda não lê uma
+parte nomeada entre as palavras que nomeiam um diálogo, um grupo ou um campo, e a web lê (#2096).
 
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 

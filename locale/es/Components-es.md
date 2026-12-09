@@ -607,7 +607,8 @@ En la web el host de la parte toma `role="img"` con la etiqueta, porque un nombr
 admite ninguno no lo lee nadie. En Photon su parada es una imagen en los límites de la parte. Úsela fuera de cualquier
 control, y no envuelva ningún control con ella: un control dentro seguiría recibiendo una pulsación y un Tab sin que
 ningún lector pudiera decirle a nadie que está ahí. Dentro de un `MergeSemantics`, la parte es una de las palabras que
-el merge une.
+el merge une. Por ahora, manténgala también fuera de un `LabelPart` y de un `DescriptionPart`: Photon todavía no lee
+una parte nombrada entre las palabras que nombran un diálogo, un grupo o un campo, y la web sí (#2096).
 
 ### Una navegación dice DÓNDE ESTÁS
 

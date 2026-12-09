@@ -949,7 +949,7 @@ de la aplicación):
 
 ## CustomScrollView y SliverList: un scroll de listas
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
 
 Una vista de desplazamiento compuesta de slivers a lo largo de un eje. Los coloca en orden, cada uno después de las extensiones de los anteriores. Cada sliver construye solo lo que muestra, más `cacheExtent` puntos más allá de cada borde (250 por defecto). El contenido conserva la extensión completa de cada sliver, así que la barra de desplazamiento es correcta.
 

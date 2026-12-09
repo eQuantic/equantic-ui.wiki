@@ -13,6 +13,18 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.80
+
+**O que ficou mais simples.**
+- **Uma área de rolagem compõe listas que constroem só o que está visível:** `CustomScrollView` posiciona slivers ao longo de um eixo e `SliverList` constrói só os itens à vista e o cache em volta, encontrando-os por aritmética sobre as extensões que o app declara. `ListView` agora é um `SliverList` em um `CustomScrollView` e se usa como antes ([Components](Components-pt-BR)).
+
+### O que responde diferente
+
+- **`ListView` é um componente sem estado** que compõe um `CustomScrollView` de uma `SliverList`. Sua sobrescrita de
+  `AdoptConfig` saiu, e uma árvore lida por tipo encontra o `CustomScrollView` entre o `ListView` e seu `ScrollView`.
+  Sua janela é a da região de cache, como a do Flutter: a borda distante constrói uma linha a menos, uma linha que nunca
+  estava à vista.
+
 ## Para 0.2.0-preview.79
 
 **O que ficou mais simples.**

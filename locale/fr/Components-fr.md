@@ -959,7 +959,7 @@ d'application) :
 
 ## CustomScrollView et SliverList : un défilement de listes
 
-*Depuis **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
 
 Une vue de défilement composée de slivers le long d'un axe. Elle les dispose dans l'ordre, chacun après les étendues des précédents. Chaque sliver ne construit que ce qu'il montre, plus `cacheExtent` points au-delà de chaque bord (250 par défaut). Le contenu garde l'étendue entière de chaque sliver, donc la barre de défilement est juste.
 

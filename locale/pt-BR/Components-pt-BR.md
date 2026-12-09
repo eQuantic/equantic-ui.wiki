@@ -930,7 +930,7 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
 
 ## CustomScrollView e SliverList: uma rolagem de listas
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
 
 Uma área de rolagem composta de slivers ao longo de um eixo. Ela os posiciona em ordem, cada um depois das extensões dos anteriores. Cada sliver constrói só o que mostra, mais `cacheExtent` pontos além de cada borda (250 por padrão). O conteúdo mantém a extensão inteira de cada sliver, então a barra de rolagem fica certa.
 

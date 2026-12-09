@@ -575,7 +575,7 @@ Photon a sua parada é nomeada e descrita pelo texto sob as partes.
 
 ### Uma parte recebe um nome próprio
 
-*Desde **0.2.0-preview.79***  <!-- eq:since 0.2.0-preview.79 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
 
 Um glifo e uma decoração que um builder desenha para a migalha atual, uma avaliação desenhada como estrelas, um estado
 desenhado como uma forma colorida: cada um é uma parte sem palavras próprias, e nenhum dos wrappers acima consegue

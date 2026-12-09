@@ -62,6 +62,13 @@ A dialog is named by its title through a `LabelPart` that names only the dialog,
 `aria-label` of its own; and a tooltip's description follows the words of its drawn panel, so a tooltip of plain text
 keeps the id it had.
 
+### What answers differently
+
+- **A calendar on a server that runs on Windows heads its columns with the short day names**, CLDR's short width, as
+  on macOS and Linux: "Su Mo Tu" in en-US and "dom. seg. ter." in pt-PT, where it read single letters, "S M T" and
+  "D S T". The SDK carries the table, so the host no longer decides it, and `CalendarNames.DayNamesShortFor(culture)`
+  answers it for any culture. A test that pinned a Windows header's letters pins the short names.
+
 ## To 0.2.0-preview.79
 
 **What got simpler.**
@@ -405,10 +412,6 @@ A server error whose path names no field now reaches `SubmitError`; it was dropp
 - **A calendar's header reads the culture's short day names**, .NET's `ShortestDayNames`, where it read the
   abbreviated ones: "Su Mo Tu" in en-US, "di lu ma" in fr-FR, "So. Mo. Di." in de-DE and "dom. seg. ter." in pt-PT,
   whose abbreviated names were whole words cut to "domi…". A test that pinned a header's names pins the short ones.
-- **On a server that runs on Windows, the header reads single letters**: "S M T W T F S" in en-US, "D S T Q Q S S" in
-  pt-PT. The table is what the host's .NET answers for `ShortestDayNames`, CLDR's narrow width on Windows and its short
-  width on macOS and Linux, and no choice of the SDK; the browser reads the server's table, so a page shows what its
-  server's host answers. Carrying CLDR's short table in the SDK, the same on every host, is #2032.
 - **A culture switched in the browser while its data could not be fetched** heads a calendar with `Intl`'s
   abbreviated names until the next request carries the data, since `Intl` has no short width
   ([Localization](Localization)).

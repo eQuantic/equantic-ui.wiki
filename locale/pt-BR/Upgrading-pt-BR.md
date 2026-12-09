@@ -62,6 +62,13 @@ Um diálogo é nomeado pelo seu título por meio de uma `LabelPart` que nomeia s
 `aria-label` próprio; e a descrição de um tooltip segue as palavras do seu painel desenhado, então um tooltip de texto
 simples mantém o id que tinha.
 
+### O que responde diferente
+
+- **Um calendário num servidor que roda no Windows encabeça as colunas com os nomes curtos de dia**, a largura curta
+  do CLDR, como no macOS e no Linux: "Su Mo Tu" em en-US e "dom. seg. ter." em pt-PT, onde lia letras simples, "S M T"
+  e "D S T". O SDK carrega a tabela, então o host não decide mais, e `CalendarNames.DayNamesShortFor(culture)` a
+  responde para qualquer cultura. Um teste que fixava as letras de um cabeçalho no Windows passa a fixar os nomes curtos.
+
 ## Para 0.2.0-preview.79
 
 **O que ficou mais simples.**
@@ -403,7 +410,6 @@ Um erro do servidor cujo caminho não nomeia nenhum campo agora chega ao `Submit
 ### O que responde diferente
 
 - **O cabeçalho de um calendário lê os nomes curtos de dia da cultura**, os `ShortestDayNames` do .NET, onde lia os abreviados: "Su Mo Tu" em en-US, "di lu ma" em fr-FR, "So. Mo. Di." em de-DE e "dom. seg. ter." em pt-PT, cujos nomes abreviados eram palavras inteiras cortadas em "domi…". Um teste que fixava os nomes de um cabeçalho passa a fixar os curtos.
-- **Num servidor que roda no Windows, o cabeçalho lê letras simples**: "S M T W T F S" em en-US, "D S T Q Q S S" em pt-PT. A tabela é o que o .NET do host responde para `ShortestDayNames`, a largura estreita do CLDR no Windows e a curta no macOS e no Linux, e não uma escolha do SDK. O navegador lê a tabela do servidor, então uma página mostra o que o host do seu servidor responde. Carregar a tabela curta do CLDR no SDK, igual em todo host, é a #2032.
 - **Uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados** encabeça um calendário com os nomes abreviados do `Intl` até a próxima requisição trazer os dados, já que o `Intl` não tem largura curta ([Localization](Localization-pt-BR)).
 - **Um `ColorToken` próprio do app com um par More sobe de nível na web** sob o contraste alto do sistema, como já subia no Photon, declare o tema uma paleta More própria ou não (#1951).
 - **Uma imagem numa janela escura do Photon desenha o seu `DarkSource`**, como a web a mostra, onde desenhava `Source` (#1945).

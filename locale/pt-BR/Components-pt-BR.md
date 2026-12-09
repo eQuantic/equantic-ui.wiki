@@ -277,6 +277,42 @@ new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
 Uma linha que se toca, o cabeçalho de uma seção e uma ação revelada são nomeados pelas palavras do seu conteúdo, na web
 e no Photon. Uma linha é lida pelo seu título e pelo seu subtítulo juntos, como o `ListTile` do Flutter os junta.
 
+### Um diálogo, um aviso, um tooltip ou um avatar mostra o conteúdo do próprio app
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+
+O que esses componentes mostram é um nó, uma linha com um ícone, um valor em negrito ou um componente do próprio app, e
+uma string funciona como antes. Um `Dialog` recebe `title`, `content` e `actions`, uma `DialogAction` o seu `Child`, um
+`Toast` o seu `content` e a sua `action`, um `Banner` o seu `title` e o seu `content`, um `Tooltip` a sua `message`, um
+`EmptyState` o seu `icon`, `title` e `content`, e um `Avatar` o seu `child`. Cada texto que não nomeia visual próprio é
+desenhado no visual que o componente sempre lhe deu, e um nó que nomeia o seu próprio visual o mantém.
+
+```csharp
+Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
+    Row(children: ["Its ", Text("automatic payments", TypeRole.Label), " will stop."]),
+    [new DialogAction("Keep", Close, Variant.Ghost), new DialogAction("Delete", Delete, Variant.Destructive)])
+Toast(Row(children: ["Sent ", Text("€120.00", TypeRole.Label)]), action: "Undo", onAction: Undo)
+Banner(Variant.Warning, "Offline", content: Row(children: ["Changes sync when ", Link("/status", "you reconnect")]))
+EmptyState(Image("/empty-inbox.svg", 48, 48), "Inbox zero", "Nothing waits for you.")
+Tooltip(IconButton(Icon(Icons.Search), "Search"), Row(gap: Space.S1, children: ["Search", Text("⌘K", TypeRole.Label)]))
+Avatar("JD", name: "Jane Doe")
+```
+
+Um diálogo é nomeado pelo seu título, seja qual for: o título é uma `LabelPart` que nomeia só o diálogo
+(`NamesContainer`, o `Semantics(namesRoute: true)` do Flutter), então um título que é um componente do próprio app
+ainda o nomeia, e um campo no conteúdo, com rótulo ou sem, nunca toma o título. Um diálogo desenhado com `InFlow` não
+tem camada a nomear, e o seu título é texto onde está. A ação de um diálogo, a `action` de um toast e a `message` de um
+tooltip podem ser um componente do próprio app: uma ação é nomeada pelas palavras que tem dentro nos dois alvos, e um
+tooltip é lido depois do nome da própria âncora. A web descreve a âncora pelas palavras do painel desenhado, então dois
+tooltips cujas mensagens são componentes descrevem cada um a sua âncora.
+
+O `icon` de um estado vazio é qualquer nó, um `Icon` de um pacote ou uma `Image` do próprio app. Ele é centralizado no
+círculo, e um `Icon` que não nomeia tamanho nem cor é desenhado com os do círculo, enquanto um que nomeia os seus os
+mantém. O `child` de um avatar é desenhado inteiro em uma linha, na cor do tom, e nenhum desenha o glifo de pessoa,
+então passe as iniciais a desenhar. O tom nasce de `name:`, depois das palavras de um `child` string: um `child` que é
+outro nó toma o primeiro tom da paleta a menos que o avatar receba um `name`, que é o que um app passa para manter tons
+distintos. `name` também é o nome acessível de uma foto definida com `ImageSource`.
+
 ### Superfícies modais tomam o teclado, e devolvem
 
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="data-eq-trap" src="src/eQuantic.UI.Web" -->

@@ -378,7 +378,7 @@ Nombrar la familia es lo que la distribuye, en todos los destinos:
   pide la familia (CoreText en Apple, DirectWrite en Windows, las typefaces de la plataforma en
   Android), leídos del ensamblado de la app. No se añade nada al bundle de la app. El texto se escribe en el
   archivo de su peso y su inclinación, o en el que elegiría un navegador cuando la familia no trae ese peso.
-  En Apple, un archivo variable se escribe en el peso pedido, sobre su eje.
+  En Apple y en Windows, un archivo variable se escribe en el peso pedido, sobre su eje.
 
 Una biblioteca que distribuye un tema declara sus tipografías ella misma, con los archivos incrustados
 en su propio ensamblado bajo los nombres de recurso que les dé:

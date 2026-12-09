@@ -380,7 +380,7 @@ Nommer la famille, c'est ce qui la livre, sur chaque cible :
   fois qu'un texte demande la famille (CoreText sur Apple, DirectWrite sur Windows, les typefaces de la
   plateforme sur Android), lus depuis l'assembly de l'app. Rien n'est ajouté au bundle de l'app. Le texte
   est composé dans le fichier de sa graisse et de son style, ou dans celui qu'un navigateur choisirait quand
-  la famille n'a pas cette graisse. Sur Apple, un fichier variable est composé à la graisse demandée, sur son
+  la famille n'a pas cette graisse. Sur Apple et sous Windows, un fichier variable est composé à la graisse demandée, sur son
   axe.
 
 Une bibliothèque qui livre un thème déclare elle-même ses polices, avec les fichiers embarqués dans sa

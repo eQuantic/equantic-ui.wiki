@@ -110,7 +110,7 @@ l'application écrive une ligne de JavaScript :
   détient le navigateur.
 - **`CookieConsent(policyHref)`** : la carte qui demande. Dessinée seulement pendant que la réponse
   est inconnue, partie dès qu'elle est donnée ; deux boutons (accepter / refuser) et le lien vers la
-  politique de confidentialité, le tout localisé (EN, pt-BR, es) et chaque élément surchargeable.
+  politique de confidentialité, le tout localisé (EN, pt-BR, es) et chaque élément surchargeable par un nœud de l'app elle-même.
   C'est une carte, pas une couche : mettez-la là où le shell la veut (un `Pinned` au bas de la page
   est son logis habituel).
 - **`UseGtm(id)`** : l'installeur conditionne le conteneur à la réponse. Le
@@ -138,6 +138,19 @@ elle-même peut écrire ; une page servie en HTTP, comme en développement, la g
 Un refus après une acceptation remet tous les signaux de Consent Mode à `denied` sur la page. Une
 acceptation n'active que `analytics_storage` ; une app dont la carte demande aussi la publicité nomme ces
 signaux : `gtm.WithConsentGrants(GtmConsentSignals.All)`.
+
+### Les textes de la carte sont des nœuds
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? Reject" src="src/eQuantic.UI.Components" -->
+
+Les cinq textes de la carte (`title`, `content`, `accept`, `reject` et `policy`) sont des paramètres du constructeur,
+chacun un nœud. Laissé nul, chacun reste la valeur localisée par défaut du SDK, donc la carte sans arguments dit ce
+qu'elle a toujours dit. Un nœud de l'app elle-même peut porter un lien dans le texte de la carte.
+
+```csharp
+Pinned(CookieConsent("/privacy", content: Row(children: ["We use cookies. ", Link("/terms", "Terms")])))
+Pinned(CookieConsent("/privacy", accept: "Allow all", reject: "Only essential"))
+```
 
 ## Ce qui est délibérément absent
 

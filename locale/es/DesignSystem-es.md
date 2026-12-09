@@ -72,7 +72,7 @@ La autoría es 100 % C# tipado (`BoxStyle`, `StyleDiff`, tokens), y no hay plano
 
 1. **Una semántica**: el mismo vocabulario de estilo impulsa valores en dp en Photon y CSS en la web.
 2. **Sin techo de expresividad**: Wrap, Grid, AspectRatio, AlignSelf, Opacity de grupo, Transform2D estático, diffs de estado Hover/Focus, adaptabilidad por clase de tamaño de ventana (`AdaptiveNode`), Pinned, Layer, scroll en ambos ejes.
-3. **Sin reescritura por construcción**: toda declaración regular baja a UNA clase atómica deduplicada (`eq-` + hash FNV-1a de `prop:value`); los colores de tema referencian `var(--eq-color-*)`; el SSR recoge las reglas de la página en un único `<style id="eq-atomic">` que el cliente **adopta por identidad** (hidratación = igualdad de clases, impuesta de extremo a extremo por la prueba e2e de identidad). ~118 reglas / 4,8 KB cubrieron el showroom completo.
+3. **Sin reescritura por construcción**: toda declaración regular baja a UNA clase atómica deduplicada (`eq-` + hash FNV-1a de `prop:value`, tras un guion bajo cuando el hash empieza por `vc`, `vm` o `vx`, que nombran los brazos de un `AdaptiveNode`); los colores de tema referencian `var(--eq-color-*)`; el SSR recoge las reglas de la página en un único `<style id="eq-atomic">` que el cliente **adopta por identidad** (hidratación = igualdad de clases, impuesta de extremo a extremo por la prueba e2e de identidad). ~118 reglas / 4,8 KB cubrieron el showroom completo.
 
 Los pseudoestados bajan a reglas atómicas de pseudovariante (`:hover`/`:focus-visible`, cero JS); las clases de tamaño a clases fijas de compuerta de medios. El `StyleAtomizer` de C# y el `style-atomizer.ts` de TS son gemelos idénticos byte a byte (fixture fijada cruzadamente).
 

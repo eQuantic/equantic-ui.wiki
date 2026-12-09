@@ -457,7 +457,7 @@ Nomear a família é o que a distribui, em todo alvo:
   texto pede a família (CoreText na Apple, DirectWrite no Windows, as typefaces da plataforma no
   Android), lidos do assembly do app. Nada é acrescentado ao bundle do app. O texto é escrito no arquivo
   do seu peso e da sua inclinação, ou no arquivo que um browser escolheria quando a família não traz esse peso.
-  Na Apple, um arquivo variável é escrito no peso pedido, sobre o seu eixo.
+  Na Apple e no Windows, um arquivo variável é escrito no peso pedido, sobre o seu eixo.
 
 Uma biblioteca que distribui um tema declara as faces ela mesma, com os arquivos embutidos no próprio
 assembly sob os nomes de recurso que lhes der:

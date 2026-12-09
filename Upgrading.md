@@ -16,13 +16,38 @@ whether the upgrade was worth taking.
 ## To 0.2.0-preview.79
 
 **What got simpler.**
-- **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
+- **A block moved over a grid:** `DropZone` and `DragItem` carry a block over an area by pointer, finger and keyboard and land it where it is dropped, snapped to the zone's steps, so a week's event moves to another time and another day, on the web and on Photon ([DropZone](Components#dropzone-a-block-lands-where-it-is-dropped)).
+- **A field that takes a negative value types one:** a `NumberInput` or a `MoneyInput` keeps its unsigned pad only when its `min` is zero or more, so every field that hands on a negative value opens a keyboard with the minus.
+- **A line across a stack on Photon:** a box anchored at both the start and the end of a stack takes the width between them, as it does in the browser ([Components](Components)).
 
-### What answers differently
+### A number field with no `min` opens the minus
 
-- **`ListView` is a stateless component** that composes a `CustomScrollView` of one `SliverList`. Its `AdoptConfig`
-  override is gone, and a tree read by type finds the `CustomScrollView` between the `ListView` and its `ScrollView`.
-  Its window is the cache region's, as Flutter's is: the far edge builds one row fewer, a row that was always out of view.
+```csharp
+NumberInput(count, onChanged, title, min: 0)   // a count or a price that is never negative keeps its pad
+```
+
+A `NumberInput` or a `MoneyInput` with no `min`, or with only a negative `max`, hands on a negative value, and now
+opens a keyboard with the minus: `NumbersAndPunctuation` on iOS, a signed pad on Android, the text keyboard on the
+web. A field that is never negative says `min: 0` to keep its digits or decimal pad. (#2115)
+
+### `DropZone` and `DragItem` are in scope in every file
+
+`UI.DropZone(child, id, onDropped, …)` and `UI.DragItem(child, id)` join the factories every file has in scope, so an
+app that declares its own `DropZone` or `DragItem` component meets an ambiguity (CS0121) where it calls one after
+upgrading: rename the app's component, or call it as `MyApp.DropZone(...)`. `IVisualNodeVisitor` gains a member for
+each new node; an app that implements the visitor adds them. (#2117)
+
+### What reads differently
+
+- **A value field is never autocorrected on the web:** every single-line entry of a kind but `Text` writes
+  `autocorrect="off"` beside `spellcheck` and `autocapitalize`, so Safari stops autocorrecting a value and offering
+  words over its keyboard, as Photon already did. (#2115)
+- **A sortable list's keyboard carry leaves the next Space to its button:** after a carry dropped by Enter or put
+  back, the next Space anywhere on the page pressed nothing once; it presses its button now. A carried item, a
+  sortable list's too, stays dimmed while the app builds again at each place it is told of. (#2117)
+- **On Photon, a box anchored at both the start and the end of a stack spans them:** a box with no width of its own
+  takes the width between its anchors, where it kept its content's, which drew nothing for a line. A button or a link
+  inside still keeps its own width, as on the web. (#2125)
 
 ## To 0.2.0-preview.78
 

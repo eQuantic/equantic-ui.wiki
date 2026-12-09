@@ -615,6 +615,31 @@ então a descrição de um diálogo que está no mesmo nó de um campo que se no
 `aria-labelledby` e `aria-describedby`, então o navegador calcula as palavras e elas mudam quando o texto muda; no
 Photon a sua parada é nomeada e descrita pelo texto sob as partes.
 
+### Uma parte recebe um nome próprio
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+
+Um glifo e uma decoração que um builder desenha para a migalha atual, uma avaliação desenhada como estrelas, um estado
+desenhado como uma forma colorida: cada um é uma parte sem palavras próprias, e nenhum dos wrappers acima consegue
+nomeá-la. Um controle é nomeado pelo seu próprio `Label`, um grupo por `Group`, e uma parte com palavras é ouvida como
+uma só parada por `MergeSemantics`.
+
+`Semantics` nomeia-a. A parte é UMA parada, uma imagem nomeada pelo rótulo, e nada do que ela desenha é ouvido além
+disso. Não desenha nada nem acrescenta geometria, e um rótulo vazio não nomeia nada, então a parte é lida como o que
+contém.
+
+```csharp
+Semantics(Row(children: [Icon(Icons.Heart), Icon(Icons.Heart), Icon(Icons.Heart)]), "Rated 3 of 5");   // one picture
+Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, online");                   // the initials are not read
+```
+
+Na web o host da parte recebe `role="img"` com o rótulo, porque um nome escrito num elemento cujo papel não aceita
+nenhum não é lido por ninguém. No Photon a sua parada é uma imagem nos limites da parte. Use-a fora de qualquer
+controle, e não envolva nenhum controle com ela: um controle dentro ainda receberia um toque e um Tab sem que nenhum
+leitor pudesse dizer a alguém que ele está ali. Dentro de um `MergeSemantics`, a parte é uma das palavras que o merge
+junta. Por enquanto, mantenha-a também fora de um `LabelPart` e de um `DescriptionPart`: o Photon ainda não lê uma
+parte nomeada entre as palavras que nomeiam um diálogo, um grupo ou um campo, e a web lê (#2096).
+
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

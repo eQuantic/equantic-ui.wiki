@@ -336,8 +336,8 @@ high*, the realizer decides *how that is spelled*, and chrome is not on the same
 
 On Photon a pinned header is painted after its parent's other children, and a floating one after
 those: it is drawn over the rows that scroll under it and takes the presses on it. Photon painted it in
-child order, the first of its column, under every row. Its controls keep their place for Tab, and its
-shortcuts theirs for a chord.
+child order, the first of its column, under every row. Its controls keep their place for Tab, its
+shortcuts theirs for a chord, and its live regions theirs for a reader.
 
 One exception to *one declaration, one class*, and it is not an exception at all once named: a
 **vendor prefix is not a declaration of its own**, it is the same one written for another engine.

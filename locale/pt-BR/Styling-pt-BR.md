@@ -350,7 +350,7 @@ conteúdo.
 No Photon um cabeçalho fixado é pintado depois dos outros filhos do pai, e um flutuante depois
 deles: é desenhado sobre as linhas que rolam por baixo e recebe os toques sobre ele. O Photon o
 pintava em ordem de filho, o primeiro da coluna, sob todas as linhas. Seus controles mantêm o lugar
-para o Tab, e seus atalhos o deles para um acorde.
+para o Tab, seus atalhos o deles para um acorde, e suas regiões vivas o delas para quem ouve.
 
 Uma exceção ao *uma declaração, uma classe*, e ela deixa de ser exceção assim que é nomeada: um
 **prefixo de fabricante não é uma declaração própria**, é a mesma escrita para outro motor. O par

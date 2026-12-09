@@ -360,7 +360,7 @@ misma escala que el contenido.
 En Photon una cabecera fijada se pinta después de los otros hijos de su padre, y una flotante después
 de ellos: se dibuja sobre las filas que se desplazan debajo y recibe las pulsaciones sobre ella. Photon
 la pintaba en orden de hijos, la primera de su columna, bajo todas las filas. Sus controles conservan
-su lugar para el Tab, y sus atajos el suyo para un acorde.
+su lugar para el Tab, sus atajos el suyo para un acorde, y sus regiones vivas el suyo para quien escucha.
 
 Una excepción a *una declaración, una clase*, y no es una excepción en absoluto una vez nombrada: un
 **prefijo de proveedor no es una declaración propia**, es la misma escrita para otro motor. El par

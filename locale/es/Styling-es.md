@@ -355,6 +355,13 @@ programa y tiene que elegir uno se le está pidiendo saber qué números eligió
 elevación dice *cuán alto*, el realizador decide *cómo se escribe eso*, y el chrome no está en la
 misma escala que el contenido.
 
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
+
+En Photon una cabecera fijada se pinta después de los otros hijos de su padre, y una flotante después
+de ellos: se dibuja sobre las filas que se desplazan debajo y recibe las pulsaciones sobre ella. Photon
+la pintaba en orden de hijos, la primera de su columna, bajo todas las filas. Sus controles conservan
+su lugar para el Tab, y sus atajos el suyo para un acorde.
+
 Una excepción a *una declaración, una clase*, y no es una excepción en absoluto una vez nombrada: un
 **prefijo de proveedor no es una declaración propia**, es la misma escrita para otro motor. El par
 comparte una clase cuya regla nombra las dos, la propiedad estándar al final. Sola en una regla,

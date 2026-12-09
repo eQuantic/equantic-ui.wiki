@@ -620,6 +620,12 @@ então a descrição de um diálogo que está no mesmo nó de um campo que se no
 `aria-labelledby` e `aria-describedby`, então o navegador calcula as palavras e elas mudam quando o texto muda; no
 Photon a sua parada é nomeada e descrita pelo texto sob as partes.
 
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` nomeia só o contêiner em volta da parte, nunca um controle ao lado dela:
+é assim que o título de um diálogo nomeia o diálogo, sejam quais forem os campos na sua coluna, como o
+`Semantics(namesRoute: true)` do Flutter nomeia a rota. O construtor e a fábrica o recebem como argumento.
+
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

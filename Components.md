@@ -610,6 +610,12 @@ as a field that names itself describes the field, not the dialog. On the web the
 `aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
 and described by the text under the parts.
 
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` names only the container around the part, never a control beside it:
+that is how a dialog's title names the dialog whatever fields stand in its column, as Flutter's
+`Semantics(namesRoute: true)` names the route. The constructor and the factory both take it as an argument.
+
 ### A navigation says WHERE YOU ARE
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

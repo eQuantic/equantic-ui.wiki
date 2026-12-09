@@ -643,6 +643,12 @@ nommer le premier champ : donnez à chaque champ sa propre `Column` ou son propr
 nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, donc le navigateur calcule les mots et
 ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties.
 
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` ne nomme que le conteneur autour de la partie, jamais un contrôle à côté
+d'elle : c'est ainsi que le titre d'un dialogue nomme le dialogue, quels que soient les champs de sa colonne, comme
+le `Semantics(namesRoute: true)` de Flutter nomme la route. Le constructeur et la fabrique le prennent en argument.
+
 ### Une navigation dit OÙ VOUS ÊTES
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

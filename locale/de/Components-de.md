@@ -650,6 +650,12 @@ also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement wei
 und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
 Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
 
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` benennt nur den Container um den Teil, nie ein Steuerelement daneben: So
+benennt der Titel eines Dialogs den Dialog, welche Felder auch in seiner Spalte stehen, wie Flutters
+`Semantics(namesRoute: true)` die Route benennt. Der Konstruktor und die Fabrik nehmen es als Argument.
+
 ### Eine Navigation sagt, WO SIE SIND
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->

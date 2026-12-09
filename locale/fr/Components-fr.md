@@ -82,7 +82,7 @@ ou stateless.
 de fenêtre : remettez une liste de `NavItem` aux deux dans un `AdaptiveNode` et le shell suit la
 fenêtre, barre sous un téléphone et rail le long du bord initial d'une tablette, sans listener et
 sans second état. La barre prend 3 à 5 destinations, le rail 3 à 7 (il est plus haut qu'une barre
-n'est large) ; au-delà, la réponse est un `Drawer` dans les deux cas.
+n'est large) ; au-delà, la réponse est un `Drawer` dans les deux cas. Le titre, le slot `leading` et les actions de la barre, et l'icône d'une destination, sont des nœuds, pas des chaînes ni des glyphes du catalogue ([La navigation reçoit votre propre contenu](#la-navigation-reçoit-votre-propre-contenu)).
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
@@ -287,6 +287,45 @@ new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
 Une ligne qu'on appuie, l'en-tête d'une section et une action révélée sont nommés par les mots de leur contenu, sur le
 web et sur Photon. Une ligne est lue par son titre et son sous-titre ensemble, comme le `ListTile` de Flutter les
 réunit.
+
+### Un dialogue, un avis, une infobulle ou un avatar montre le contenu de l'app elle-même
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
+
+Ce que ces composants montrent est un nœud, une ligne avec une icône, un montant en gras ou un composant de l'app
+elle-même, et une string fonctionne comme avant. Un `Dialog` reçoit `title`, `content` et `actions`, une
+`DialogAction` son `Child`, un `Toast` son `content` et son `action`, un `Banner` son `title` et son `content`, une
+`Tooltip` son `message`, un `EmptyState` son `icon`, `title` et `content`, et un `Avatar` son `child`. Chaque texte qui ne
+nomme pas d'apparence propre est dessiné dans l'apparence que le composant lui a toujours donnée, et un nœud qui nomme
+sa propre apparence la garde.
+
+```csharp
+Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
+    Row(children: ["Its ", Text("automatic payments", TypeRole.Label), " will stop."]),
+    [new DialogAction("Keep", Close, Variant.Ghost), new DialogAction("Delete", Delete, Variant.Destructive)])
+Toast(Row(children: ["Sent ", Text("€120.00", TypeRole.Label)]), action: "Undo", onAction: Undo)
+Banner(Variant.Warning, "Offline", content: Row(children: ["Changes sync when ", Link("/status", "you reconnect")]))
+EmptyState(Image("/empty-inbox.svg", 48, 48), "Inbox zero", "Nothing waits for you.")
+Tooltip(IconButton(Icon(Icons.Search), "Search"), Row(gap: Space.S1, children: ["Search", Text("⌘K", TypeRole.Label)]))
+Avatar("JD", name: "Jane Doe")
+```
+
+Un dialogue est nommé par son titre, quel qu'il soit : le titre est une `LabelPart` qui nomme seulement le dialogue
+(`NamesContainer`, le `Semantics(namesRoute: true)` de Flutter), donc un titre qui est un composant de l'app elle-même
+le nomme quand même, et un champ du contenu, étiqueté ou non, ne prend jamais le titre. Un dialogue dessiné avec
+`InFlow` n'a pas de couche à nommer, et son titre est du texte là où il se trouve. L'action d'un dialogue, l'`action`
+d'un toast et le `message` d'une infobulle peuvent être un composant de l'app elle-même : une action est nommée par les
+mots qu'elle contient sur les deux cibles, et une infobulle est lue après le nom de son propre ancrage. Le web décrit
+l'ancrage par les mots du panneau dessiné, donc deux infobulles dont les messages sont des composants décrivent chacune
+son ancrage.
+
+L'`icon` d'un état vide est n'importe quel nœud, une `Icon` d'un pack ou une `Image` de l'app elle-même. Il est centré
+dans le cercle, et une `Icon` qui ne nomme ni taille ni couleur est dessinée avec celles du cercle, tandis qu'une qui
+nomme les siennes les garde. Le `child` d'un avatar est dessiné entier sur une ligne, dans la couleur de la teinte, et
+aucun dessine le glyphe de personne, donc passez les initiales à dessiner. La teinte vient de `name:`, puis des mots
+d'un `child` string : un `child` qui est un autre nœud prend la première teinte de la palette, sauf si l'avatar reçoit
+un `name`, ce que passe une app pour garder des teintes distinctes. `name` est aussi le nom accessible d'une photo
+posée avec `ImageSource`.
 
 ### Les surfaces modales possèdent le clavier, et le rendent
 
@@ -563,6 +602,13 @@ N'enveloppez aucun contrôle dans `ExcludeSemantics` : comme celui de Flutter, i
 donc un contrôle à l'intérieur reçoit toujours l'appui et le Tab sans qu'aucun lecteur puisse dire qu'il est là.
 Sur le web, l'arrêt fusionné se nomme par les parties qu'il cache avec `aria-labelledby`, donc le navigateur
 calcule le nom, et il change quand le texte change.
+
+Un merge peut aussi être un titre. `MergeSemantics(child, headingLevel: 2)` fait de l'unique arrêt un titre de ce
+niveau (de 1 à 6 ; toute autre valeur lève une exception), nommé par ce que contient son enfant, de sorte qu'un titre
+qui est une ligne d'un glyphe et d'un mot, ou un logo avec libellé, est UN seul titre. Le web écrit un `h2` quand
+l'enfant ne se réduit qu'à du contenu de texte courant (texte, ses segments, un glyphe ou une image en ligne) et un
+`div` avec `role="heading"` et `aria-level` quand il contient une boîte ; Photon écrit un texte statique avec ce
+niveau de titre.
 
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
@@ -872,6 +918,35 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte") : Text(path[i].Label))
 ```
 
+## La navigation reçoit votre propre contenu
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+Le titre, le slot `leading` et les actions d'un `AppBar` sont des nœuds, comme le `AppBar(leading:, title:, actions:)`
+de Flutter les reçoit : un texte, une ligne d'un glyphe et d'un mot, un logo, un avatar ou un bouton. Une chaîne est un
+nœud, donc `AppBar("Inbox")` compile toujours, et `AppBar(Text("Inbox"))` dit la même chose. La barre garde son chrome
+et remet au titre sa couleur, son type et une seule ligne, et à tout ce qu'elle dessine son encre et la taille de
+l'icône, de sorte qu'un nœud que vous passez se dessine comme la chaîne le faisait. Les actions sont des nœuds
+quelconques et la barre ne plafonne rien : la recommandation de Material de trois, puis un menu de débordement, reste
+dans le commentaire de documentation comme recommandation, et le constructeur ne lève plus d'exception à la quatrième.
+
+Le titre reste le titre de niveau 1 de l'écran, quoi qu'il contienne : la barre l'enveloppe dans
+`MergeSemantics(title, headingLevel: 1)`, si bien que le lecteur entend un titre nommé par ce que dit le titre, et
+aucun texte qu'il contient n'est un titre à lui seul. Un `NavItem` est `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)` :
+ses icônes sont des nœuds, donc le glyphe d'un pack, un avatar ou une image tient dans une destination.
+`BottomNavigation` et `NavigationRail` dessinent le nœud dans la pastille et lui remettent la teinte et la taille
+d'icône qu'ils donnaient au glyphe. Rien ne convertit une valeur de `Icons` en nœud : écrivez `Icon(Icons.Mail)`.
+`NavigationRail` reçoit `leading` dans son constructeur, après `destinationBuilder`.
+
+```csharp
+AppBar(Text("Inbox"), actions: [
+    IconButton(Icon(Icons.Search), "Search", onPressed: Search),
+    Avatar("JD", name: "Jane Doe")])
+AppBar(Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]))   // one level-1 heading, named "Inbox"
+new NavItem(Icon(Icons.Heart), "Saved", SelectedIcon: Icon(Icons.HeartFilled))
+NavigationRail(items, page, Go, leading: Avatar("JD"))
+```
+
 ## Un style à soi pour les listes, les cartes et les tableaux
 
 *Les listes, la carte et les tableaux reçoivent l'enregistrement de thème de leur famille comme `style`, et un
@@ -956,6 +1031,60 @@ d'application) :
 - L'hydratation adopte les marqueurs `data-eq-*` du framework depuis l'arbre du client, parce que le
   SSR ne peut pas connaître les identités côté client, et les passes ultérieures retrouvent leurs
   éléments par eux.
+
+## CustomScrollView et SliverList : un défilement de listes
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class CustomScrollView" src="src/eQuantic.UI.Components" -->
+
+Une vue de défilement composée de slivers le long d'un axe. Elle les dispose dans l'ordre, chacun après les étendues des précédents. Chaque sliver ne construit que ce qu'il montre, plus `cacheExtent` points au-delà de chaque bord (250 par défaut). Le contenu garde l'étendue entière de chaque sliver, donc la barre de défilement est juste.
+
+`SliverList(count, itemBuilder, itemExtent: …)` ou `SliverList(count, itemBuilder, itemExtentBuilder: i => …)` : exactement une des deux étendues, sinon une exception est levée. Elle ne construit que les éléments visibles et le cache autour, et les trouve par arithmétique sur les étendues que l'app déclare. Elle ne mesure jamais un élément.
+
+Les slivers n'ont pas de factory. Ils s'écrivent avec `new`, comme les parties d'un protocole, à l'image des delegates de layout.
+
+```csharp
+// Two lists in one scroll view: a fixed extent, then an extent that depends on the item.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: 5_000, itemBuilder: i => RowFor(i), itemExtent: 44),
+        new SliverList(count: 800, itemBuilder: i => SectionFor(i),
+            itemExtentBuilder: i => i % 10 == 0 ? 64 : 40),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill,
+    cacheExtent: 250)
+```
+
+Le sliver propre à une app dérive de `Sliver` et implémente le protocole :
+
+```csharp
+// An app's own sliver: it states its geometry, then builds what that geometry says is shown.
+public sealed class Banner : Sliver
+{
+    private const float Extent = 120;
+
+    public override SliverGeometry Layout(SliverConstraints constraints) =>
+        new(ScrollExtent: Extent,
+            PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
+            FirstBuilt: 0, LastBuilt: 0);
+
+    public override VisualNode Build(SliverConstraints constraints) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+}
+```
+
+- `SliverGeometry Layout(SliverConstraints)` déclare l'étendue du sliver et ce qu'il construit.
+- `VisualNode Build(SliverConstraints)` le construit.
+- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` est ce que la vue remet.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` est ce que le sliver répond.
+
+La vue ne reconstruit que lorsque la plage construite d'un sliver bouge.
+
+`ListView` est un `CustomScrollView` d'un seul `SliverList`. Elle s'utilise exactement comme avant.
+
+La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Les grilles et les boîtes viennent ensuite.
+
 
 ## ContextTarget et ContextMenu : un menu demandé partout
 

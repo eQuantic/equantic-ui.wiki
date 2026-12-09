@@ -72,7 +72,7 @@ La autoría es 100 % C# tipado (`BoxStyle`, `StyleDiff`, tokens), y no hay plano
 
 1. **Una semántica**: el mismo vocabulario de estilo impulsa valores en dp en Photon y CSS en la web.
 2. **Sin techo de expresividad**: Wrap, Grid, AspectRatio, AlignSelf, Opacity de grupo, Transform2D estático, diffs de estado Hover/Focus, adaptabilidad por clase de tamaño de ventana (`AdaptiveNode`), Pinned, Layer, scroll en ambos ejes.
-3. **Sin reescritura por construcción**: toda declaración regular baja a UNA clase atómica deduplicada (`eq-` + hash FNV-1a de `prop:value`); los colores de tema referencian `var(--eq-color-*)`; el SSR recoge las reglas de la página en un único `<style id="eq-atomic">` que el cliente **adopta por identidad** (hidratación = igualdad de clases, impuesta de extremo a extremo por la prueba e2e de identidad). ~118 reglas / 4,8 KB cubrieron el showroom completo.
+3. **Sin reescritura por construcción**: toda declaración regular baja a UNA clase atómica deduplicada (`eq-` + hash FNV-1a de `prop:value`, tras un guion bajo cuando el hash empieza por `vc`, `vm` o `vx`, que nombran los brazos de un `AdaptiveNode`); los colores de tema referencian `var(--eq-color-*)`; el SSR recoge las reglas de la página en un único `<style id="eq-atomic">` que el cliente **adopta por identidad** (hidratación = igualdad de clases, impuesta de extremo a extremo por la prueba e2e de identidad). ~118 reglas / 4,8 KB cubrieron el showroom completo.
 
 Los pseudoestados bajan a reglas atómicas de pseudovariante (`:hover`/`:focus-visible`, cero JS); las clases de tamaño a clases fijas de compuerta de medios. El `StyleAtomizer` de C# y el `style-atomizer.ts` de TS son gemelos idénticos byte a byte (fixture fijada cruzadamente).
 
@@ -378,7 +378,7 @@ Nombrar la familia es lo que la distribuye, en todos los destinos:
   pide la familia (CoreText en Apple, DirectWrite en Windows, las typefaces de la plataforma en
   Android), leídos del ensamblado de la app. No se añade nada al bundle de la app. El texto se escribe en el
   archivo de su peso y su inclinación, o en el que elegiría un navegador cuando la familia no trae ese peso.
-  En Apple, un archivo variable se escribe en el peso pedido, sobre su eje.
+  En Apple y en Windows, un archivo variable se escribe en el peso pedido, sobre su eje.
 
 Una biblioteca que distribuye un tema declara sus tipografías ella misma, con los archivos incrustados
 en su propio ensamblado bajo los nombres de recurso que les dé:

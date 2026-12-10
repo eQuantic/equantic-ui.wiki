@@ -886,6 +886,8 @@ Abweichung, und öffnet statt der Zifferntastatur eine Tastatur mit Minus (`Sign
 
 ## Ein eigener Stil, und Builder für das, was sich wiederholt
 
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
+
 *Die Eingaben und Auswahlen des Katalogs nehmen den Theme-Record ihrer Familie als `style`, wie die Listen.*
 
 Jede Komponente unten nimmt den Konstruktorparameter `style:`, den die `UI`-Factory spiegelt. Er ist der
@@ -922,6 +924,8 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 ```
 
 ## Ein eigener Stil, und Builder für die Navigation
+
+*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Die Navigationsfamilie nimmt ihren Theme-Record als `style` und Builder für das, was sie wiederholt.*
 
@@ -983,6 +987,8 @@ NavigationRail(items, page, Go, leading: Avatar("JD"))
 ```
 
 ## Ein eigener Stil für Listen, Karten und Tabellen
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Die Listen, die Karte und die Tabellen nehmen den Theme-Datensatz ihrer Familie als `style`, und eine Tabelle
 Builder für ihre Überschriften und ihre Zellen.*

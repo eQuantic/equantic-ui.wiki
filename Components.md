@@ -1471,6 +1471,67 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   `cursor` mirror the web emits and Photon registers as a `CursorRegion`; the fill handle says
   crosshair because the engine says so (`CursorAt`), on both targets.
 
+### A cell holds the value it means
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+Until this release every cell was a string. A cell now keeps what was typed (the formula bar still shows it) and,
+beside it, the value it means: a number, text, a boolean, a date or an error. The value is read ONCE, when the
+input is written, in the culture the app runs in, by .NET's own rules and as Excel reads it, and it stays what it
+was read as if the culture changes later. The browser reads every input exactly as the server does.
+
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "1,000");
+
+SheetValue amount = ledger.Document.GetValue(new CellRef(0, 0)); // the number 1000 in en-US
+string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the cell draws: "1,000"
+```
+
+- **What an input means.** `1,000` is a thousand in `en-US` and `7,01` is text there, because a group separator
+  counts only where it separates whole groups as the culture writes them; in `pt-BR` `7,01` is a number and
+  `7.01` is text. A trailing `%` divides by a hundred (`50%` is 0.5). A date or a time the culture reads is a date
+  (a clock alone is a fraction of a day). The culture's words for true and false, in any case, are booleans: the
+  component hands the engine the words from the SDK's strings, in each language it has. Excel's seven error codes
+  (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`) are errors. Anything else is text, and an
+  empty input holds no value.
+- **The document.** `SheetDocument.GetValue(cell)` answers the value and `GetCell(cell)` still answers the input.
+  `SetValue(cell, input, value)` is the loading path of an import that already knows its values, a workbook's
+  cached results say; like `SetCell` it is not undoable, while an edit through the controller is, and its undo
+  puts back the value that was read, not one read again. `Reader` is the `SheetValueReader` that reads the
+  inputs, and `Shown(cell)` is what the cell draws.
+- **A calculator plugs in.** `ISheetCalculator` is the seam a formula engine uses (the formulas of
+  [#989](https://github.com/eQuantic/equantic-ui/issues/989) are built on it). `Claims(input)` says whether an
+  input is one it computes, `Evaluate(cell, input, document)` answers its value, and `Dependents(cell)` names, in
+  the order to evaluate them, the cells whose values follow that cell's. Set it as `SheetDocument.Calculator`: the
+  document asks it when an input is written and again for the dependents of every cell a step changed, and a
+  claimed cell shows its value as Excel's General format writes it, while its input stays in the formula bar.
+  References, order and cycles are the calculator's; the engine only keeps the values. Without a calculator
+  `=7*6` is the text that was typed.
+- **A cell draws its value's kind.** Numbers and dates stand at the end of the cell, text at its start, booleans
+  and errors in its middle. A text wider than its cell runs over the empty cells after it in its row, with no
+  gridline through it, and is cut at the first cell that holds something; the cells it covers still read as
+  blank to a screen reader. A number or a date wider than its column shows `#` repeated across the column, and
+  widening it shows the number again.
+- **The fill handle continues a series.** Numbers count on by the step of their linear trend, a single number
+  is copied, a date goes on by a day (two or more by their step), a weekday or a month goes on by the culture's own
+  names, full or short, and a text ending in a number counts on (`Item 1`, `Item 2`); numbers written as percents stay
+  percents (`10%`, `20%`, then `30%`), and anything else is copied. Holding Ctrl (⌥ on a Mac) at the release swaps the series and the
+  copy. A fill upwards or to the left counts back, while Ctrl+D and Ctrl+R still copy. Dragging the handle back
+  into the selection shades the cells it leaves and clears them on release, as one step of undo. A double-click
+  on the handle fills down to the last row of the data in the column beside the selection (the left one, or the
+  right one when the left is empty there): `SheetController.FillToData()` is the same move for a host that
+  has no mouse.
+- **AutoComplete.** In an entry, typing the start of a text that the column already holds in the cells above
+  and below the cell, with no gap, shows the rest of it selected after the caret when it is the only match; typing
+  on replaces it, Backspace takes it away, and Enter or Tab writes the whole text. A start that matches several
+  texts, and a number, offers nothing.
+- **The status bar reads values.** A cell counts as a number when its value is a number or a date, so `1,000`
+  adds a thousand on an `en-US` page and `7,01` is text there.
+
+The display of a number (a format, a currency) is not in this release: `R$ 10` and `$10` stay text until the formats
+of [#988](https://github.com/eQuantic/equantic-ui/issues/988) arrive.
+
 Scope: no formula engine, no per-cell formatting, no merges, no frozen panes; the editor does not
 wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under

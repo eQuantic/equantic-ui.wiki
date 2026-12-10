@@ -1553,6 +1553,69 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   `CursorRegion` ; la poignée de remplissage dit crosshair parce que le moteur le dit (`CursorAt`),
   sur les deux cibles.
 
+### Une cellule garde la valeur qu'elle signifie
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+Jusqu'à cette version, chaque cellule était une chaîne. Une cellule garde maintenant ce qui a été saisi (la barre de
+formule l'affiche toujours) et, à côté, la valeur que cela signifie : un nombre, un texte, un booléen, une date ou une
+erreur. La valeur est lue UNE fois, quand l'entrée est écrite, dans la culture où l'app tourne, par les règles de .NET
+lui-même et comme Excel la lit, et elle reste ce qu'elle a été lue si la culture change ensuite. Le navigateur lit
+chaque entrée exactement comme le serveur.
+
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "1,000");
+
+SheetValue amount = ledger.Document.GetValue(new CellRef(0, 0)); // the number 1000 in en-US
+string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the cell draws: "1,000"
+```
+
+- **Ce qu'une entrée signifie.** `1,000` vaut mille en `en-US` et `7,01` y est du texte, car un séparateur de milliers
+  ne compte que là où il sépare des groupes entiers comme la culture les écrit ; en `pt-BR`, `7,01` est un nombre et
+  `7.01` est du texte. Un `%` final divise par cent (`50%` vaut 0,5). Une date ou une heure que la culture lit est une
+  date (une heure seule est une fraction de jour). Les mots de la culture pour vrai et faux, quelle que soit la casse,
+  sont des booléens : le composant donne au moteur les mots des chaînes du SDK, dans chaque langue qu'il a. Les sept
+  codes d'erreur d'Excel (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`) sont des erreurs. Le reste
+  est du texte, et une entrée vide ne garde aucune valeur.
+- **Le document.** `SheetDocument.GetValue(cell)` répond la valeur et `GetCell(cell)` répond toujours l'entrée.
+  `SetValue(cell, input, value)` est le chemin de chargement d'un import qui connaît déjà ses valeurs, les résultats en
+  cache d'un classeur par exemple ; comme `SetCell`, il ne s'annule pas, alors qu'une modification par le contrôleur
+  s'annule, et son annulation remet la valeur qui avait été lue, non une valeur relue. `Reader` est le
+  `SheetValueReader` qui lit les entrées, et `Shown(cell)` est ce que la cellule dessine.
+- **Un calculateur se branche.** `ISheetCalculator` est la couture qu'utilise un moteur de formules (les formules de
+  [#989](https://github.com/eQuantic/equantic-ui/issues/989) s'appuient dessus). `Claims(input)` dit si une entrée est de celles qu'il calcule, `Evaluate(cell, input,
+  document)` répond sa valeur et `Dependents(cell)` nomme, dans l'ordre où les évaluer, les cellules dont les valeurs
+  suivent celle de cette cellule. Affectez-le à `SheetDocument.Calculator` : le document le consulte quand une entrée
+  est écrite, puis pour les dépendants de chaque cellule qu'une étape a changée, et une cellule revendiquée affiche sa
+  valeur comme le format Standard d'Excel l'écrit, tandis que son entrée reste dans la barre de formule. Les
+  références, l'ordre et les cycles sont ceux du calculateur ; le moteur ne fait que garder les valeurs. Sans
+  calculateur, `=7*6` est le texte qui a été saisi.
+- **Une cellule dessine le genre de sa valeur.** Les nombres et les dates se placent à la fin de la cellule, le texte au
+  début, les booléens et les erreurs au milieu. Un texte plus large que sa cellule déborde sur les cellules vides qui la
+  suivent dans la ligne, sans quadrillage au travers, et est coupé à la première qui contient quelque chose ; les
+  cellules recouvertes restent lues comme vides par un lecteur d'écran. Un nombre ou une date plus large que sa colonne
+  affiche `#` répété sur la largeur de la colonne, et l'élargir montre de nouveau le nombre.
+- **La poignée de recopie continue une série.** Les nombres suivent le pas de leur tendance linéaire, un nombre seul est
+  copié, une date continue d'un jour (deux ou plus, par leur pas), un jour de la semaine ou un mois continue par les noms
+  de la culture, en entier ou abrégés, et un texte qui finit par un nombre continue de compter (`Item 1`, `Item 2`) ; les
+  nombres écrits en pourcentage restent des pourcentages (`10%`, `20%`, puis `30%`), et le reste est copié. Maintenir
+  Ctrl (⌥ sur un Mac) au relâchement échange la série et la copie. Une recopie vers le haut ou vers la gauche compte à
+  rebours, alors que Ctrl+D et Ctrl+R continuent de copier. Faire glisser la poignée en arrière dans la sélection grise
+  les cellules qu'elle quitte et les vide au relâchement, en une étape de l'annulation. Un double-clic sur la poignée
+  recopie vers le bas jusqu'à la dernière ligne des données de la colonne voisine de la sélection (celle de gauche, ou
+  celle de droite quand la gauche est vide à cet endroit) : `SheetController.FillToData()` est le même geste pour un hôte
+  sans souris.
+- **AutoComplete.** Dans une entrée, saisir le début d'un texte que la colonne contient déjà dans les cellules au-dessus
+  et en dessous, sans trou, affiche la suite sélectionnée après le curseur quand c'est la seule correspondance ; continuer
+  à taper la remplace, Retour arrière l'enlève et Entrée ou Tab écrit le texte entier. Un début qui correspond à
+  plusieurs textes, et un nombre, ne propose rien.
+- **La barre d'état lit les valeurs.** Une cellule compte comme un nombre quand sa valeur est un nombre ou une date, donc
+  `1,000` ajoute mille sur une page `en-US` et `7,01` y est du texte.
+
+L'affichage d'un nombre (un format, une devise) n'est pas dans cette version : `R$ 10` et `$10` restent du texte
+jusqu'à l'arrivée des formats de [#988](https://github.com/eQuantic/equantic-ui/issues/988).
+
 Portée : pas de moteur de formules, pas de mise en forme par cellule, pas de fusions, pas de volets
 figés ; l'éditeur ne coupe pas une ligne au bord de la vue avant l'arrivée des lignes à renvoi. Les suites de contrôleur, d'édition et de composant mènent la grille à travers l'hôte ; le
 jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécifications de surface web avec

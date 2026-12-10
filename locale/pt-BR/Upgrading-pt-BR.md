@@ -25,6 +25,11 @@ se valeu a pena atualizar.
   .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
   suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez
   de ser ignorada.
+- **Uma parte recebe um nome próprio:** `Semantics(child, label)` nomeia um composto que não desenha palavras, uma
+  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Components-pt-BR#uma-parte-recebe-um-nome-próprio)).
+- **Photon no Windows:** o Narrator lê uma janela por UI Automation, uma janela recebe os arquivos que uma pessoa
+  solta sobre ela ou escolhe, uma fonte variável embarcada é ajustada no seu peso, e uma linha cortada termina em
+  reticências dentro da sua largura ([Photon](Photon-pt-BR)).
 
 ### Um diálogo, um toast, um banner, um estado vazio, um tooltip, um avatar e o cartão de consentimento recebem o conteúdo do próprio app
 
@@ -92,6 +97,23 @@ NavigationRail(items, page, Go, leading: logo)                  // era new Navig
 Erro de compilação `EQ2019`, na palavra-chave do acessor. Um `[ServerAction]` em um getter, um setter, um acessor de indexador ou o `add`/`remove` de um evento (os padrões de uma interface e `[method: ServerAction]` num evento field-like incluídos) era aceito e não significava nada: nenhum stub era escrito, o servidor registrava o acessor como ação, e o navegador recebia o corpo do acessor, ou o perdia, em silêncio. Um `[ServerOnly]` em um acessor de propriedade ou de indexador, os padrões de uma interface incluídos, atravessava com o seu código de servidor. Mova o código para um método `[ServerAction]` e chame-o, ou para um método `[ServerOnly]` chamado do código do servidor, ou tire a marca. `[ServerOnly]` no `add` ou `remove` de um evento continua sendo como esse acessor fica no servidor.
 
 Ao lado disso, um evento padrão de interface agora atravessa (era descartado em silêncio), uma inscrição por uma interface ou por um evento virtual cujo acessor fica no servidor é recusada com EQ2010, e um indexador, um estático ordenado ou uma propriedade calculada de uma base abstrata de componente ou de um componente primitivo passa a ser escrito no seu gêmeo.
+
+### O escopo de foco e o enabled de um atalho são argumentos da factory
+
+```csharp
+Shortcut(child, chord, Save, focusScoped: true, enabled: canSave)   // era new Shortcut(child, chord, Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`FocusScoped` e `Enabled` de `Shortcut` são somente leitura, definidos pelo seu construtor e por `UI.Shortcut`, que o
+espelha, então um inicializador que os definia encontra CS0200: passe-os como argumentos. `LabelPart` recebe
+`namesContainer` do mesmo jeito, falso por padrão, então uma chamada que não o nomeia compila sem mudança. (#2155)
+
+### `Semantics` e `CustomScrollView` estão no escopo de todo arquivo
+
+`UI.Semantics(child, label)` e `UI.CustomScrollView(slivers, …)` entram nas factories que todo arquivo tem no escopo,
+então um app que declara o seu próprio componente `Semantics` ou `CustomScrollView` encontra uma ambiguidade (CS0121)
+onde chama um deles depois de atualizar: renomeie o componente do app, ou chame-o como `MyApp.Semantics(...)`.
+`IVisualNodeVisitor` ganha uma visita para `Semantics`; um app que implementa o visitor a adiciona. (#2162, #2154)
 
 ### O que responde diferente
 

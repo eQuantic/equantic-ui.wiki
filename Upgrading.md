@@ -24,6 +24,11 @@ whether the upgrade was worth taking.
 - **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
   .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
   properties, and a mark that can mean nothing on an accessor is told at build time instead of being ignored.
+- **A part takes a name of its own:** `Semantics(child, label)` names a composite that draws no words, a row of
+  stars or a glyph beside an avatar, as one picture ([Components](Components#a-part-takes-a-name-of-its-own)).
+- **Photon on Windows:** Narrator reads a window through UI Automation, a window takes the files a person drops on
+  it or picks, a shipped variable face is set at its weight, and a cut line ends in an ellipsis inside its width
+  ([Photon](Photon)).
 
 ### A dialog, a toast, a banner, an empty state, a tooltip, an avatar and the consent card take the developer's own content
 
@@ -91,6 +96,23 @@ NavigationRail(items, page, Go, leading: logo)                  // was new Navig
 Compile error `EQ2019`, at the accessor's keyword. A `[ServerAction]` on a getter, a setter, an indexer's accessor or an event's `add` or `remove` (an interface's default ones and `[method: ServerAction]` on a field-like event included) was accepted and meant nothing: no stub was written, the server registered the accessor as an action, and the browser got the accessor's body, or lost it, in silence. A `[ServerOnly]` on a property's or an indexer's accessor, an interface's default ones included, crossed with its server code. Move the code into a `[ServerAction]` method and call that, or into a `[ServerOnly]` method called from server code, or take the mark off. `[ServerOnly]` on an event's `add` or `remove` is still how that accessor stays on the server.
 
 Beside it, a default interface event now crosses (it was dropped in silence), a subscription through an interface or a virtual event whose accessor stays on the server is refused with EQ2010, and an indexer, an ordered static or a computed property of an abstract component base or a primitive component is written to its twin.
+
+### A shortcut's focus scope and enabled are factory arguments
+
+```csharp
+Shortcut(child, chord, Save, focusScoped: true, enabled: canSave)   // was new Shortcut(child, chord, Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut`'s `FocusScoped` and `Enabled` are read-only, set by its constructor and by `UI.Shortcut`, which mirrors it,
+so an initializer that set them meets CS0200: pass them as arguments. `LabelPart` takes `namesContainer` the same way,
+false by default, so a call that does not name it compiles unchanged. (#2155)
+
+### `Semantics` and `CustomScrollView` are in scope in every file
+
+`UI.Semantics(child, label)` and `UI.CustomScrollView(slivers, …)` join the factories every file has in scope, so an
+app that declares its own `Semantics` or `CustomScrollView` component meets an ambiguity (CS0121) where it calls one
+after upgrading: rename the app's component, or call it as `MyApp.Semantics(...)`. `IVisualNodeVisitor` gains a visit
+for `Semantics`; an app that implements the visitor adds it. (#2162, #2154)
 
 ### What answers differently
 

@@ -198,7 +198,8 @@ atomic classes (`<style id="eq-atomic">`) among them.
 
 The server renders the first HTML from the SAME C#: `WebRealizer` lowers the component's tree to
 `HtmlElement`s, and the atomic style classes it writes hash identically to the ones the browser's
-`lowering.ts` writes, so hydration compares class names and repaints nothing. A page that implements
+lowering writes (`shared/lowering/` in the runtime: one strategy per node kind, the kinds only some pages show
+registered by the module of the node's class), so hydration compares class names and repaints nothing. A page that implements
 `IServerPrefetch` has its data loaded on the server BEFORE the first build, and the answer rides to
 the browser with the page: the first paint already has data, and there is no loading state to
 design. See [Write-Once Components](WriteOnceComponents) for the parity contract and

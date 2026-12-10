@@ -201,7 +201,8 @@ et les classes atomiques (`<style id="eq-atomic">`) comprises.
 
 Le serveur rend le premier HTML depuis le MÊME C# : `WebRealizer` abaisse l'arbre du composant en
 `HtmlElement`s, et les classes de style atomique qu'il écrit hachent à l'identique de celles
-qu'écrit le `lowering.ts` du navigateur, donc l'hydratation compare des noms de classes et ne
+qu'écrit le code d'abaissement du navigateur (`shared/lowering/` dans le runtime : une stratégie par genre de nœud, les
+genres que seules certaines pages montrent étant enregistrés par le module de la classe du nœud), donc l'hydratation compare des noms de classes et ne
 repeint rien. Une page qui implémente `IServerPrefetch` voit ses données chargées sur le serveur
 AVANT le premier build, et la réponse voyage vers le navigateur avec la page : le premier affichage a
 déjà les données, et il n'y a pas d'état de chargement à concevoir. Voir

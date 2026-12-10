@@ -199,7 +199,8 @@ generada y las clases atómicas (`<style id="eq-atomic">`) entre ellos.
 
 El servidor renderiza el primer HTML desde el MISMO C#: `WebRealizer` baja el árbol del componente a
 `HtmlElement`s, y las clases de estilo atómico que escribe hashean idénticas a las que escribe el
-`lowering.ts` del navegador, así que la hidratación compara nombres de clase y no repinta nada. Una
+código de bajada del navegador (`shared/lowering/` en el runtime: una estrategia por tipo de nodo, y los tipos que solo
+algunas páginas muestran los registra el módulo de la clase del nodo), así que la hidratación compara nombres de clase y no repinta nada. Una
 página que implementa `IServerPrefetch` tiene sus datos cargados en el servidor ANTES del primer
 build, y la respuesta viaja al navegador con la página: la primera pintura ya tiene datos, y no hay
 estado de carga que diseñar. Vea [Componentes write-once](WriteOnceComponents-es) para el contrato de

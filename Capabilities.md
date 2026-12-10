@@ -46,6 +46,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: offering a PERSON a file the page made, to keep. Web and desktop. See [Saving a file the page made](#saving-a-file-the-page-made) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: sending a `PickedFile` to the app's own server under an `UploadPolicy`, answered as an `Upload` to follow, pause or cancel. Web. See [Uploads](Uploads) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: the page that frames this one, heard and told only from the origins the app allows, which alone may frame the app's pages, with the Content-Security-Policy on or off (`http` only on the loopback outside Development). Web. See [Components](Components#talking-to-the-framed-page) | **0.2.0-preview.76** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: whether the app is in front, in view, out of view or stopped. Web, Windows and Android. See [When the app leaves view](#when-the-app-leaves-view) | **0.2.0-preview.81** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -98,6 +99,76 @@ stops. On a server there are no frames, so subscribing succeeds and never fires.
 physics, a simulation, geometry recomputed every frame from data that never stops.
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+
+### When the app leaves view
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+
+`IAppLifecycle` says where the app stands with the person using it, and every change of it. Its
+`Current` is an `AppLifecycleState`, the five states of Flutter's `WidgetsBindingObserver`, in
+Flutter's order:
+
+- `Resumed`: in view, in front and taking input.
+- `Inactive`: in view without the focus. Another window has it, or a prompt is over the app.
+- `Hidden`: out of view. The window is minimized or the tab is in the background.
+- `Paused`: stopped in the background, where a phone may end the process without another word.
+- `Detached`: no view at all, before the first one shows and after the last one closes.
+
+A change passes through every state between where the app was and where it is: a window minimized
+while it had the focus is heard as `Inactive`, then `Hidden`, and comes back as `Inactive`, then
+`Resumed`. So a component acts on the one state it cares about. A clock nobody sees stops at
+`Hidden` and starts again in view:
+
+```csharp
+public sealed class LiveCounter(IClock clock, IAppLifecycle lifecycle) : StatefulComponent
+{
+    private IDisposable? _tick;
+    private IDisposable? _watch;
+    private int _seconds;
+
+    protected override void OnMount()
+    {
+        _watch = lifecycle.Subscribe(state =>
+        {
+            if (state == AppLifecycleState.Hidden) Stop();
+            else if (InView(state) && _tick is null) Start();
+        });
+        if (InView(lifecycle.Current)) Start();
+    }
+
+    protected override void OnUnmount()
+    {
+        _watch?.Dispose();
+        Stop();
+    }
+
+    private static bool InView(AppLifecycleState state) =>
+        state is AppLifecycleState.Resumed or AppLifecycleState.Inactive;
+
+    private void Start() => _tick = clock.Every(TimeSpan.FromSeconds(1), () => SetState(() => _seconds++));
+
+    private void Stop()
+    {
+        _tick?.Dispose();
+        _tick = null;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text($"{_seconds}s in view");
+}
+```
+
+Each target reads the state from its own facts. The web reads the page's visibility, the window's
+focus, the page frozen or kept in the back-forward cache, and its unload. Windows reads the window
+being shown, minimized, activated and destroyed. Android reads the activity being started, resumed,
+paused, stopped and destroyed. Server rendering answers `Resumed` and hears nothing, since the
+markup is rendered to be seen. The macOS and iOS shells do not report it yet, so there the service
+resolves to `null`.
+
+One step past Flutter: an app that starts out of view enters the state it is in. Flutter walks up
+from `detached` and says `resumed` first, and a component that starts its work on `resumed` would
+start it for a screen nobody saw.
+
+The dashboard sample's `/clock` screen counts only the seconds the page was in view.
 
 ### A link into the app
 
@@ -544,6 +615,7 @@ one hands over, so this is the answer per contract, for the native shells:
 | `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
+| `IAppLifecycle` | `null` | `null` | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
@@ -560,7 +632,7 @@ one hands over, so this is the answer per contract, for the native shells:
 `IPasskeys` has no row: no native shell realizes it yet, so it resolves to `null` on each of them
 until [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) and
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). And `IFileSaver` is `null` on the phones until [#782](https://github.com/eQuantic/equantic-ui/issues/782) realizes their export picker.
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). And `IFileSaver` is `null` on the phones until [#782](https://github.com/eQuantic/equantic-ui/issues/782) realizes their export picker. `IAppLifecycle` is `null` on macOS and iOS until their shells report it ([#1566](https://github.com/eQuantic/equantic-ui/issues/1566)).
 
 The browser is [the next section](#the-web).
 

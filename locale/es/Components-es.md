@@ -1469,7 +1469,9 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   en ella edita la celda desde ahí, y Enter, Tab y Escape devuelven el teclado a la cuadrícula. El
   cuadro muestra la dirección de la celda activa, o el tamaño de un arrastre (`5F x 3C`, en el idioma de
   la app); Enter va adonde se le dice, un texto que no nombra nada se conserva y se marca como inválido,
-  Escape devuelve la dirección. La barra de estado, mientras la selección tiene dos o más celdas en
+  y un globo bajo el cuadro dice que la referencia no es válida, en el idioma de la app: un lector de
+  pantalla oye el cuadro como inválido, descrito por esas palabras, y las oye una vez cuando aparecen.
+  Escribir de nuevo o Escape quita el globo, y Escape devuelve la dirección. La barra de estado, mientras la selección tiene dos o más celdas en
   uso, escribe su Recuento y, cuando algunas tienen un número, su Suma y su Promedio, cada celda contada
   una vez aunque la cubran varios rangos, en el idioma y la cultura de la app (`7,01` es un número en una
   página pt-BR), y lo dice mientras el modo de agregar está activo. Cada vista escucha al controlador (`Refreshed`), y una app que cambia el

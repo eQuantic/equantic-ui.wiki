@@ -1504,7 +1504,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   Druck darauf editiert die Zelle von dort, und Enter, Tab und Escape geben die Tastatur dem Raster
   zurück. Das Feld zeigt die Adresse der aktiven Zelle oder die Größe eines Ziehens (`5Z x 3S`, in der
   Sprache der App); Enter geht dorthin, wohin es geschickt wird, ein Text, der nichts benennt, bleibt
-  stehen und wird als ungültig markiert, Escape stellt die Adresse wieder her. Die Statusleiste
+  stehen und wird als ungültig markiert, und eine Sprechblase unter dem Feld sagt, dass der Bezug nicht
+  gültig ist, in der Sprache der App: ein Screenreader hört das Feld als ungültig, beschrieben durch
+  diese Worte, und hört sie einmal, wenn sie erscheinen. Erneutes Tippen oder Escape nimmt die Sprechblase
+  weg, und Escape stellt die Adresse wieder her. Die Statusleiste
   schreibt, solange die Auswahl zwei oder mehr benutzte Zellen hält, deren Anzahl und, wenn einige eine
   Zahl halten, deren Summe und Mittelwert, jede Zelle einmal gezählt, wie viele Bereiche sie auch
   bedecken, in der Sprache und Kultur der App (`7,01` ist auf einer pt-BR-Seite eine Zahl), und sagt es,

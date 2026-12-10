@@ -1410,7 +1410,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   the cell's editor shows, so the two agree keystroke by keystroke; a press in it edits the cell from
   there, and Enter, Tab and Escape hand the keyboard back to the grid. The box shows the active cell's
   address, or the size of a drag (`5R x 3C`, in the app's language); Enter goes where it is told, a
-  text that names nothing is kept and marked invalid, Escape puts the address back. The status bar, while
+  text that names nothing is kept and marked invalid, and a balloon under the box says the reference is
+  not valid, in the app's language: a screen reader hears the box as invalid, described by those words,
+  and hears them once when they appear. Typing again or Escape takes the balloon away, and Escape puts the
+  address back. The status bar, while
   the selection holds two or more cells in use, writes their Count and, when some hold a number, their
   Sum and Average, each cell counted once however many ranges cover it, in the app's language and
   culture (`7,01` is a number on a pt-BR page), and says so while add mode is on. Every view listens

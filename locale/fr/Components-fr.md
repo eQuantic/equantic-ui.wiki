@@ -1486,8 +1486,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   même document que montre l'éditeur de la cellule, si bien que les deux concordent frappe par frappe ;
   un appui dedans édite la cellule depuis là, et Entrée, Tab et Échap rendent le clavier à la grille. La
   zone montre l'adresse de la cellule active, ou la taille d'un glisser (`5L x 3C`, dans la langue de
-  l'app) ; Entrée va là où on le lui dit, un texte qui ne nomme rien est gardé et marqué invalide, Échap
-  remet l'adresse. La barre d'état, tant que la sélection contient deux cellules utilisées ou plus,
+  l'app) ; Entrée va là où on le lui dit, un texte qui ne nomme rien est gardé et marqué invalide, et une
+  bulle sous la zone dit que la référence n'est pas valide, dans la langue de l'app : un lecteur d'écran
+  entend la zone comme invalide, décrite par ces mots, et les entend une fois quand ils apparaissent.
+  Taper de nouveau ou Échap retire la bulle, et Échap remet l'adresse. La barre d'état, tant que la sélection contient deux cellules utilisées ou plus,
   écrit leur Nombre et, quand certaines contiennent un nombre, leur Somme et leur Moyenne, chaque
   cellule comptée une fois quel que soit le nombre de plages qui la couvrent, dans la langue et la
   culture de l'app (`7,01` est un nombre sur une page pt-BR), et le dit tant que le mode d'ajout est

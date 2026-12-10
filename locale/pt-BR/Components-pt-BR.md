@@ -1435,7 +1435,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   documento que o editor da célula mostra, então as duas concordam tecla a tecla; um toque nela edita a
   célula a partir dali, e Enter, Tab e Escape devolvem o teclado à grade. A caixa mostra o endereço da
   célula ativa, ou o tamanho de um arrasto (`5L x 3C`, na língua do app); Enter vai aonde lhe mandam, um
-  texto que não nomeia nada é mantido e marcado como inválido, Escape devolve o endereço. A barra de
+  texto que não nomeia nada é mantido e marcado como inválido, e um balão sob a caixa diz que a referência
+  não é válida, na língua do app: um leitor de tela ouve a caixa como inválida, descrita por essas
+  palavras, e as ouve uma vez quando aparecem. Digitar de novo ou Escape tira o balão, e Escape devolve o
+  endereço. A barra de
   status, enquanto a seleção tem duas ou mais células em uso, escreve a Contagem delas e, quando
   algumas têm um número, a Soma e a Média, cada célula contada uma vez por mais intervalos que a
   cubram, na língua e na cultura do app (`7,01` é um número numa página pt-BR), e avisa enquanto o

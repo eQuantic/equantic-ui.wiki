@@ -47,6 +47,7 @@ momento peor.
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: ofrecerle a una PERSONA un archivo que hizo la página, para guardarlo. Web y escritorio. Véase [Guardar un archivo que hizo la página](#guardar-un-archivo-que-hizo-la-página) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar un `PickedFile` al servidor de la propia app bajo una `UploadPolicy`, respondido como un `Upload` para seguir, pausar o cancelar. Web. Véase [Uploads](Uploads-es) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: la página que enmarca a esta, oída y avisada solo desde los orígenes que la app permite, los únicos que pueden enmarcar las páginas de la app, con la Content-Security-Policy activada o no (`http` solo en el loopback fuera de Development). Web. Ver [Componentes](Components-es) | **0.2.0-preview.76** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: si la aplicación está al frente, a la vista, fuera de la vista o detenida. Web, Windows y Android. Ver [Cuando la aplicación sale de la vista](#cuando-la-aplicación-sale-de-la-vista) | **0.2.0-preview.81** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -105,6 +106,79 @@ puede expresar: física, una simulación, geometría recalculada en cada frame a
 nunca se detienen.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+
+### Cuando la aplicación sale de la vista
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+
+`IAppLifecycle` dice dónde está la aplicación para la persona que la usa, y cada cambio de ello. Su
+`Current` es un `AppLifecycleState`, los cinco estados del `WidgetsBindingObserver` de Flutter, en
+el orden de Flutter:
+
+- `Resumed`: a la vista, al frente y recibiendo la entrada.
+- `Inactive`: a la vista, sin el foco. Otra ventana lo tiene, o un aviso está sobre la aplicación.
+- `Hidden`: fuera de la vista. La ventana está minimizada o la pestaña está en segundo plano.
+- `Paused`: detenida en segundo plano, donde un teléfono puede terminar el proceso sin decir nada
+  más.
+- `Detached`: sin ninguna vista, antes de que aparezca la primera y después de que se cierre la
+  última.
+
+Un cambio pasa por cada estado entre donde estaba la aplicación y donde está: una ventana minimizada
+mientras tenía el foco se oye como `Inactive` y luego `Hidden`, y vuelve como `Inactive` y luego
+`Resumed`. Así un componente actúa sobre el único estado que le importa. Un reloj que nadie ve se
+detiene en `Hidden` y vuelve a andar a la vista:
+
+```csharp
+public sealed class LiveCounter(IClock clock, IAppLifecycle lifecycle) : StatefulComponent
+{
+    private IDisposable? _tick;
+    private IDisposable? _watch;
+    private int _seconds;
+
+    protected override void OnMount()
+    {
+        _watch = lifecycle.Subscribe(state =>
+        {
+            if (state == AppLifecycleState.Hidden) Stop();
+            else if (InView(state) && _tick is null) Start();
+        });
+        if (InView(lifecycle.Current)) Start();
+    }
+
+    protected override void OnUnmount()
+    {
+        _watch?.Dispose();
+        Stop();
+    }
+
+    private static bool InView(AppLifecycleState state) =>
+        state is AppLifecycleState.Resumed or AppLifecycleState.Inactive;
+
+    private void Start() => _tick = clock.Every(TimeSpan.FromSeconds(1), () => SetState(() => _seconds++));
+
+    private void Stop()
+    {
+        _tick?.Dispose();
+        _tick = null;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text($"{_seconds}s in view");
+}
+```
+
+Cada destino lee el estado de sus propios hechos. La web lee la visibilidad de la página, el foco de
+la ventana, la página congelada o guardada en la caché de ida y vuelta, y su descarga. Windows lee la
+ventana mostrada, minimizada, activada y destruida. Android lee la actividad iniciada, reanudada,
+pausada, detenida y destruida. El renderizado en el servidor responde `Resumed` y no oye nada,
+porque el marcado se renderiza para ser visto. Los shells de macOS e iOS todavía no lo informan, así
+que allí el servicio se resuelve a `null`.
+
+Un paso más allá de Flutter: una aplicación que empieza fuera de la vista entra en el estado en que
+está. Flutter sube desde `detached` y dice `resumed` primero, y un componente que empieza su trabajo
+en `resumed` lo empezaría para una pantalla que nadie vio.
+
+La pantalla `/clock` del ejemplo del dashboard cuenta solo los segundos en que la página estuvo a la
+vista.
 
 ### Un enlace hacia dentro de la aplicación
 
@@ -577,6 +651,7 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 | `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
+| `IAppLifecycle` | `null` | `null` | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
@@ -595,7 +670,7 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 `IPasskeys` no tiene fila: ningún shell nativo lo realiza todavía, así que se resuelve a `null` en
 cada uno hasta [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) y
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Y `IFileSaver` es `null` en los teléfonos hasta que [#782](https://github.com/eQuantic/equantic-ui/issues/782) realice su selector de exportación.
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Y `IFileSaver` es `null` en los teléfonos hasta que [#782](https://github.com/eQuantic/equantic-ui/issues/782) realice su selector de exportación. `IAppLifecycle` es `null` en macOS e iOS hasta que sus shells lo informen ([#1566](https://github.com/eQuantic/equantic-ui/issues/1566)).
 
 El navegador es [la siguiente sección](#la-web).
 

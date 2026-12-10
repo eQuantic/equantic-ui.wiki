@@ -42,20 +42,21 @@ Lisez ces pages dans l'ordre la première fois. Chacune s'appuie sur la précéd
 
 1. [Premiers pas](GettingStarted-fr) : créer une application, la lancer, et lire le code que le modèle
    vous donne.
-2. [Surface déclarative](DeclarativeSurface-fr) : comment s'écrit un écran, avec `Column`, `Row`,
+2. [Tutoriel](Tutorial-fr) : construire une liste de tâches avec connexion, pas à pas.
+3. [Surface déclarative](DeclarativeSurface-fr) : comment s'écrit un écran, avec `Column`, `Row`,
    `Text`, `Button` et vos propres composants.
-3. [Composants](Components-fr) : la bibliothèque de composants.
-4. [Design System](DesignSystem-fr) et [Styles](Styling-fr) : thémer l'application et styler une boîte.
-5. [Formulaires](Forms-fr) : champs, validation et soumission.
-6. [Où tourne votre code](WhereCodeRuns-fr) : ce qui tourne dans le navigateur, et ce qui tourne sur
+4. [Composants](Components-fr) : la bibliothèque de composants.
+5. [Design System](DesignSystem-fr) et [Styles](Styling-fr) : thémer l'application et styler une boîte.
+6. [Formulaires](Forms-fr) : champs, validation et soumission.
+7. [Où tourne votre code](WhereCodeRuns-fr) : ce qui tourne dans le navigateur, et ce qui tourne sur
    le serveur.
-7. [Routes et navigation](Routing-fr) : les pages, les liens, et passer de l'une à l'autre.
-8. [Intégration serveur](ServerIntegration-fr) : données du serveur avec les Server Actions, et
+8. [Routes et navigation](Routing-fr) : les pages, les liens, et passer de l'une à l'autre.
+9. [Intégration serveur](ServerIntegration-fr) : données du serveur avec les Server Actions, et
    configuration.
-9. [Sécurité](Security-fr) et [Connexion](SignIn-fr) : qui peut ouvrir une page et appeler une action,
+10. [Sécurité](Security-fr) et [Connexion](SignIn-fr) : qui peut ouvrir une page et appeler une action,
    et la page où l'on se connecte.
-10. [Tests de composants](Testing-fr) : tester un composant sans navigateur.
-11. [Déploiement](Deploy-fr) : publier l'application et la faire tourner sur un serveur.
+11. [Tests de composants](Testing-fr) : tester un composant sans navigateur.
+12. [Déploiement](Deploy-fr) : publier l'application et la faire tourner sur un serveur.
 
 La barre latérale garde cet ordre, puis viennent les sections à ouvrir quand vous en avez besoin :
 **Fonctionnement** (l'architecture, et ce que veut dire écrire une seule fois), **Référence** (le C#

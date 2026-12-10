@@ -6,6 +6,7 @@
 
 - [Start](Home-de)
 - [Erste Schritte](GettingStarted-de)
+- [Tutorial](Tutorial-de)
 
 **🧱 Oberflächen bauen**
 

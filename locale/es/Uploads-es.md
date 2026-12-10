@@ -32,16 +32,12 @@ que envía la página:
 builder.Services.AddUI(ui => ui.UseUploads(uploads => uploads.Accept(Uploads.Models)));
 ```
 
-**La política es la regla en los dos lados.** La página pregunta `policy.RefusalOf(name, size)` antes de
-enviar un byte, y el servidor vuelve a preguntar la misma regla, sea lo que sea que la página dejó
-pasar. La respuesta es la regla que el archivo incumple, un `UploadRefusal` (`Format`, luego `Size`), y
-los dos lados la dicen con las palabras del SDK, `SdkStrings.UploadRefused(policy, refusal)`, en la
-cultura de la página: la página le dice su cultura al servidor como lo hace la llamada de una Server
-Action, así que la fila y la respuesta del servidor dicen lo mismo. "Aquí solo se aceptan archivos STL,
-OBJ, 3MF." y "El archivo supera los 250 MB que se aceptan aquí." en una página en español, "Only STL,
-OBJ, 3MF files are accepted here." en una en inglés. Cualquier otro rechazo del servidor (una política
-que no acepta, un visitante bajo una política que exige sesión, demasiados uploads sin terminar) llega a
-la página como su motivo corto, en inglés.
+**La política es la regla en los dos lados.** La página pregunta `policy.RefusalOf(name, size)` antes
+de enviar un byte, y el servidor vuelve a preguntar la misma regla, con las mismas palabras, sea lo que
+sea que la página dejó pasar: "Only .stl, .obj, .3mf files are accepted here.", "The file is larger than
+the 262144000 bytes accepted here." Un rechazo del servidor (una política que no acepta, un visitante
+bajo una política que exige sesión, demasiados uploads sin terminar) llega a la página como su motivo
+corto, en inglés.
 
 ## Una página que recibe archivos
 
@@ -208,9 +204,7 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
     public override VisualNode Build(ComponentContext context) => _upload switch
     {
         null => Button("Send a model", onPressed: () => _ = Choose()),
-        { State: UploadState.Failed } failed => Text(failed.Refusal is { } refusal
-            ? SdkStrings.UploadRefused(failed.Policy, refusal)
-            : failed.Error ?? "", TypeRole.BodyM),
+        { State: UploadState.Failed } failed => Text(failed.Error ?? "", TypeRole.BodyM),
         { State: UploadState.Completed } => Text("Sent", TypeRole.BodyM),
         var sending => ProgressBar((float)sending.Sent / sending.Size, label: "Sending the model"),
     };
@@ -228,9 +222,8 @@ public sealed class ModelButton(IFilePicker? picker, IUploads? uploads) : Statef
 ```
 
 `Start` responde al instante con el `Upload`, que sigue solo. Su `State` es `Waiting`, `Sending`,
-`Paused`, `Completed`, `Failed` o `Cancelled`; `Sent` y `Size` son su progreso en bytes, `Refusal` la
-regla de su política que rechazó el archivo antes de enviarlo, `Error` por qué falló en cualquier otro
-caso y `Result` el `UploadedFile` cuando terminó. `Subscribe` escucha cada cambio y responde un
+`Paused`, `Completed`, `Failed` o `Cancelled`; `Sent` y `Size` son su progreso en bytes, `Error` por qué
+falló y `Result` el `UploadedFile` cuando terminó. `Subscribe` escucha cada cambio y responde un
 `IDisposable`, como [`INetworkStatus`](Capabilities-es), para que el componente lo termine donde él
 mismo termina.
 
@@ -240,6 +233,29 @@ mismo termina.
 nativos aún no tienen transporte: allí `IsAvailable` es falso, `FileUpload` dibuja la misma área
 deshabilitada y `Start` responde un upload que ya falló, diciéndolo. El navegador habilita el área
 cuando la página corre en él.
+
+### Un rechazo en el idioma de la página
+
+*Since **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="UploadRefusal" src="src/eQuantic.UI.Primitives" -->
+
+`policy.RefusalOf(name, size)` responde la regla que el archivo incumple, un `UploadRefusal`
+(`Format`, luego `Size`), y los dos lados la dicen con las palabras del SDK,
+`SdkStrings.UploadRefused(policy, refusal)`, en la cultura de la página: la página le dice su
+cultura al servidor como lo hace la llamada de una Server Action, así que la fila y la respuesta del
+servidor dicen lo mismo. "Aquí solo se aceptan archivos STL, OBJ, 3MF." y "El archivo supera los 250
+MB que se aceptan aquí." en una página en español, "Only STL, OBJ, 3MF files are accepted here." en
+una en inglés. Cualquier otro rechazo del servidor (una política que no acepta, un visitante bajo
+una política que exige sesión, demasiados uploads sin terminar) llega a la página como su motivo
+corto, en inglés.
+
+Un `Upload` que falló guarda esa regla en `Refusal`, la regla de su política que rechazó el archivo
+antes del envío, así que una página que dibuja el suyo la dice con las mismas palabras:
+
+```csharp
+{ State: UploadState.Failed } failed => Text(failed.Refusal is { } refusal
+    ? SdkStrings.UploadRefused(failed.Policy, refusal)
+    : failed.Error ?? "", TypeRole.BodyM),
+```
 
 ## Límites
 

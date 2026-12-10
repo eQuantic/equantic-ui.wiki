@@ -835,6 +835,8 @@ a keyboard with the minus instead of the digits keypad (`SignedNumber`).
 
 ## A style of your own, and builders for what repeats
 
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
+
 *The inputs and pickers of the catalog take their family's theme record as a `style`, as the lists do.*
 
 Each component below takes a `style:` constructor parameter, mirrored by the `UI` factory. It is the family's
@@ -869,6 +871,8 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 ```
 
 ## A style of your own, and builders for the navigation
+
+*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
 
 *The navigation family takes its theme record as a `style`, and builders for what it repeats.*
 
@@ -928,6 +932,8 @@ NavigationRail(items, page, Go, leading: Avatar("JD"))
 ```
 
 ## A style of your own for lists, cards and tables
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
 
 *The lists, the card and the tables take their family's theme record as a `style`, and a table builders for its
 headings and its cells.*

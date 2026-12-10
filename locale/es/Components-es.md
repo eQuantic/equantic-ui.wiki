@@ -1533,6 +1533,67 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   `CursorRegion`; el tirador de relleno dice crosshair porque el motor lo dice (`CursorAt`), en los
   dos destinos.
 
+### Una celda guarda el valor que significa
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+Hasta esta versión cada celda era una cadena. Ahora una celda guarda lo que se escribió (la barra de fórmulas lo sigue
+mostrando) y, a su lado, el valor que eso significa: un número, un texto, un booleano, una fecha o un error. El valor se
+lee UNA vez, cuando se escribe la entrada, en la cultura en que corre la app, con las reglas del propio .NET y como lo
+lee Excel, y sigue siendo lo que se leyó si la cultura cambia después. El navegador lee cada entrada exactamente como
+el servidor.
+
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "1,000");
+
+SheetValue amount = ledger.Document.GetValue(new CellRef(0, 0)); // the number 1000 in en-US
+string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the cell draws: "1,000"
+```
+
+- **Qué significa una entrada.** `1,000` es mil en `en-US` y `7,01` es texto allí, porque un separador de miles solo
+  vale donde separa grupos completos como los escribe la cultura; en `pt-BR` `7,01` es un número y `7.01` es texto. Un
+  `%` al final divide entre cien (`50%` es 0,5). Una fecha o una hora que la cultura lee es una fecha (una hora sola es
+  una fracción de día). Las palabras de la cultura para verdadero y falso, en cualquier caja, son booleanos: el
+  componente entrega al motor las palabras de las cadenas del SDK, en cada idioma que tiene. Los siete códigos de error
+  de Excel (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`) son errores. Lo demás es texto, y una
+  entrada vacía no guarda valor.
+- **El documento.** `SheetDocument.GetValue(cell)` responde el valor y `GetCell(cell)` sigue respondiendo la entrada.
+  `SetValue(cell, input, value)` es el camino de carga de una importación que ya conoce sus valores, los resultados en
+  caché de un libro, por ejemplo; como `SetCell`, no se puede deshacer, mientras que una edición por el controlador sí,
+  y su deshacer devuelve el valor que se leyó, no uno leído de nuevo. `Reader` es el `SheetValueReader` que lee las
+  entradas, y `Shown(cell)` es lo que la celda dibuja.
+- **Un calculador se conecta.** `ISheetCalculator` es la costura que usa un motor de fórmulas (las fórmulas de [#989](https://github.com/eQuantic/equantic-ui/issues/989) se
+  apoyan en ella). `Claims(input)` dice si una entrada es de las que calcula, `Evaluate(cell, input, document)`
+  responde su valor y `Dependents(cell)` nombra, en el orden de evaluarlas, las celdas cuyos valores siguen al de esa
+  celda. Asígnalo a `SheetDocument.Calculator`: el documento lo consulta cuando se escribe una entrada y otra vez por
+  los dependientes de toda celda que un paso cambió, y una celda reclamada muestra su valor como lo escribe el formato
+  General de Excel, mientras su entrada sigue en la barra de fórmulas. Referencias, orden y ciclos son del calculador;
+  el motor solo guarda los valores. Sin calculador, `=7*6` es el texto que se escribió.
+- **Una celda dibuja el tipo de su valor.** Números y fechas quedan al final de la celda, el texto al principio,
+  booleanos y errores en el medio. Un texto más ancho que su celda corre sobre las celdas vacías que le siguen en la
+  fila, sin línea de cuadrícula encima, y se corta en la primera que guarda algo; las celdas cubiertas siguen leyéndose
+  como vacías para un lector de pantalla. Un número o una fecha más ancho que su columna muestra `#` repetido a lo ancho
+  de la columna, y ensancharla muestra el número de nuevo.
+- **El controlador de relleno continúa una serie.** Los números siguen el paso de su tendencia lineal, un número solo se
+  copia, una fecha sigue de a un día (dos o más, por su paso), un día de la semana o un mes sigue por los nombres de la
+  propia cultura, completos o abreviados, y un texto que termina en un número sigue contando (`Item 1`, `Item 2`); los
+  números escritos como porcentaje siguen siendo porcentaje (`10%`, `20%`, luego `30%`), y lo demás se copia. Mantener
+  Ctrl (⌥ en un Mac) al soltar intercambia la serie y la copia. Un relleno hacia arriba o hacia la izquierda cuenta
+  hacia atrás, mientras que Ctrl+D y Ctrl+R siguen copiando. Arrastrar el controlador de vuelta hacia dentro de la
+  selección sombrea las celdas que deja y las borra al soltar, en un paso del deshacer. Un doble clic en el controlador
+  rellena hacia abajo hasta la última fila de los datos de la columna junto a la selección (la izquierda, o la derecha
+  cuando la izquierda está vacía allí): `SheetController.FillToData()` es el mismo movimiento para un host sin ratón.
+- **AutoComplete.** En una entrada, escribir el comienzo de un texto que la columna ya guarda en las celdas de arriba y
+  de abajo, sin hueco, muestra el resto seleccionado tras el cursor cuando es la única coincidencia; seguir escribiendo
+  lo reemplaza, Retroceso lo quita y Enter o Tab escribe el texto entero. Un comienzo que coincide con varios textos, y
+  un número, no ofrecen nada.
+- **La barra de estado lee valores.** Una celda cuenta como número cuando su valor es un número o una fecha, así que
+  `1,000` suma mil en una página `en-US` y `7,01` es texto allí.
+
+La visualización de un número (un formato, una moneda) no está en esta versión: `R$ 10` y `$10` siguen siendo texto
+hasta que lleguen los formatos de [#988](https://github.com/eQuantic/equantic-ui/issues/988).
+
 Alcance: sin motor de fórmulas, sin formato por celda, sin combinaciones, sin paneles congelados; el
 editor no rompe una línea en el borde de la vista hasta que lleguen las filas con ajuste. Las
 suites de controlador, de edición y de componente recorren la cuadrícula a través del host; el gemelo

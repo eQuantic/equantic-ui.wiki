@@ -1569,6 +1569,68 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   Spiegel des CSS-`cursor`, den das Web ausgibt und Photon als `CursorRegion` registriert; der
   Füllgriff sagt crosshair, weil die Engine es sagt (`CursorAt`), auf beiden Zielen.
 
+### Eine Zelle hält den Wert, den sie bedeutet
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+Bis zu dieser Version war jede Zelle ein String. Eine Zelle behält jetzt, was getippt wurde (die Bearbeitungsleiste
+zeigt es weiter), und daneben den Wert, den es bedeutet: eine Zahl, einen Text, einen Booleschen Wert, ein Datum oder
+einen Fehler. Der Wert wird EINMAL gelesen, wenn die Eingabe geschrieben wird, in der Kultur, in der die App läuft, nach
+den Regeln von .NET selbst und so, wie Excel ihn liest, und er bleibt, was gelesen wurde, wenn sich die Kultur später
+ändert. Der Browser liest jede Eingabe genau wie der Server.
+
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "1,000");
+
+SheetValue amount = ledger.Document.GetValue(new CellRef(0, 0)); // the number 1000 in en-US
+string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the cell draws: "1,000"
+```
+
+- **Was eine Eingabe bedeutet.** `1,000` ist in `en-US` eintausend und `7,01` ist dort Text, weil ein Tausendertrenner
+  nur zählt, wo er ganze Gruppen trennt, wie die Kultur sie schreibt; in `pt-BR` ist `7,01` eine Zahl und `7.01` Text.
+  Ein abschließendes `%` teilt durch hundert (`50%` ist 0,5). Ein Datum oder eine Uhrzeit, die die Kultur liest, ist ein
+  Datum (eine Uhrzeit allein ist ein Bruchteil eines Tages). Die Wörter der Kultur für wahr und falsch, in jeder
+  Schreibweise, sind Boolesche Werte: die Komponente gibt der Engine die Wörter aus den Strings des SDK, in jeder Sprache,
+  die es hat. Die sieben Fehlercodes von Excel (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`) sind
+  Fehler. Alles andere ist Text, und eine leere Eingabe hält keinen Wert.
+- **Das Dokument.** `SheetDocument.GetValue(cell)` antwortet mit dem Wert und `GetCell(cell)` weiter mit der Eingabe.
+  `SetValue(cell, input, value)` ist der Ladeweg eines Imports, der seine Werte schon kennt, etwa die zwischengespeicherten
+  Ergebnisse einer Arbeitsmappe; wie `SetCell` ist er nicht rückgängig zu machen, eine Änderung über den Controller
+  dagegen schon, und ihr Rückgängig stellt den Wert wieder her, der gelesen wurde, nicht einen neu gelesenen. `Reader`
+  ist der `SheetValueReader`, der die Eingaben liest, und `Shown(cell)` ist, was die Zelle zeichnet.
+- **Ein Rechner wird eingesteckt.** `ISheetCalculator` ist die Naht, die eine Formel-Engine nutzt (die Formeln von [#989](https://github.com/eQuantic/equantic-ui/issues/989)
+  bauen darauf). `Claims(input)` sagt, ob eine Eingabe eine ist, die er berechnet, `Evaluate(cell, input, document)`
+  antwortet mit ihrem Wert und `Dependents(cell)` nennt, in der Reihenfolge der Auswertung, die Zellen, deren Werte dem
+  dieser Zelle folgen. Setzen Sie ihn als `SheetDocument.Calculator`: das Dokument fragt ihn, wenn eine Eingabe
+  geschrieben wird, und noch einmal nach den Abhängigen jeder Zelle, die ein Schritt geändert hat, und eine beanspruchte
+  Zelle zeigt ihren Wert, wie Excels Standardformat ihn schreibt, während ihre Eingabe in der Bearbeitungsleiste bleibt.
+  Verweise, Reihenfolge und Zyklen gehören dem Rechner; die Engine hält nur die Werte. Ohne Rechner ist `=7*6` der Text,
+  der getippt wurde.
+- **Eine Zelle zeichnet die Art ihres Werts.** Zahlen und Daten stehen am Ende der Zelle, Text am Anfang, Boolesche Werte
+  und Fehler in der Mitte. Ein Text, der breiter ist als seine Zelle, läuft über die leeren Zellen dahinter in seiner
+  Zeile, ohne Gitterlinie darüber, und wird an der ersten abgeschnitten, die etwas enthält; die überdeckten Zellen liest
+  ein Screenreader weiter als leer. Eine Zahl oder ein Datum, breiter als die Spalte, zeigt `#` über die Spaltenbreite
+  wiederholt, und die Spalte zu verbreitern zeigt die Zahl wieder.
+- **Der Ausfüllgriff setzt eine Reihe fort.** Zahlen folgen der Schrittweite ihres linearen Trends, eine einzelne Zahl
+  wird kopiert, ein Datum geht um einen Tag weiter (zwei oder mehr nach ihrer Schrittweite), ein Wochentag oder Monat geht
+  mit den Namen der Kultur weiter, ausgeschrieben oder kurz, und ein Text, der auf eine Zahl endet, zählt weiter
+  (`Item 1`, `Item 2`); als Prozent geschriebene Zahlen bleiben Prozente (`10%`, `20%`, dann `30%`), und alles andere wird
+  kopiert. Wer beim Loslassen Strg (⌥ auf einem Mac) hält, tauscht Reihe und Kopie. Ein Ausfüllen nach oben oder links
+  zählt zurück, während Strg+D und Strg+R weiter kopieren. Den Griff zurück in die Auswahl zu ziehen schattiert die
+  Zellen, die er verlässt, und leert sie beim Loslassen, in einem Schritt des Rückgängigmachens. Ein Doppelklick auf den
+  Griff füllt nach unten bis zur letzten Zeile der Daten in der Spalte neben der Auswahl (der linken, oder der rechten,
+  wenn die linke dort leer ist): `SheetController.FillToData()` ist dieselbe Bewegung für einen Host ohne Maus.
+- **AutoComplete.** In einer Eingabe zeigt das Tippen des Anfangs eines Texts, den die Spalte in den Zellen darüber und
+  darunter ohne Lücke schon hält, den Rest nach dem Cursor markiert, wenn es der einzige Treffer ist; weiterzutippen
+  ersetzt ihn, Rücktaste nimmt ihn weg, und Enter oder Tab schreibt den ganzen Text. Ein Anfang, der auf mehrere Texte
+  passt, und eine Zahl bieten nichts an.
+- **Die Statusleiste liest Werte.** Eine Zelle zählt als Zahl, wenn ihr Wert eine Zahl oder ein Datum ist, also addiert
+  `1,000` auf einer `en-US`-Seite eintausend und `7,01` ist dort Text.
+
+Die Darstellung einer Zahl (ein Format, eine Währung) gehört nicht zu dieser Version: `R$ 10` und `$10` bleiben Text, bis
+die Formate von [#988](https://github.com/eQuantic/equantic-ui/issues/988) kommen.
+
 Umfang: keine Formel-Engine, keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche;
 der Editor bricht eine Zeile am Rand der Ansicht nicht um, bis umbrechende Zeilen kommen.
 Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch den Host; der

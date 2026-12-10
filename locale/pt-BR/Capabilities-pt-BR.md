@@ -46,6 +46,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: oferecer a uma PESSOA um arquivo que a página fez, para guardar. Web e desktop. Veja [Salvar um arquivo que a página fez](#salvar-um-arquivo-que-a-página-fez) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar um `PickedFile` ao servidor do próprio app sob uma `UploadPolicy`, respondido como um `Upload` para acompanhar, pausar ou cancelar. Web. Veja [Uploads](Uploads-pt-BR) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: a página que emoldura esta, ouvida e avisada só a partir das origens que o app permite, as únicas que podem emoldurar as páginas do app, com a Content-Security-Policy ligada ou não (`http` só no loopback fora de Development). Web. Veja [Componentes](Components-pt-BR) | **0.2.0-preview.76** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: se o app está à frente, à vista, fora de vista ou parado. Web, Windows e Android. Veja [Quando o app sai de vista](#quando-o-app-sai-de-vista) | **0.2.0-preview.81** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -100,6 +101,76 @@ movimento parar. Num servidor não há frames, então assinar funciona e nunca d
 simulação, geometria recalculada a cada frame a partir de dados que não param.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+
+### Quando o app sai de vista
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+
+O `IAppLifecycle` diz onde o app está para a pessoa que o usa, e cada mudança disso. O seu
+`Current` é um `AppLifecycleState`, os cinco estados do `WidgetsBindingObserver` do Flutter, na
+ordem do Flutter:
+
+- `Resumed`: à vista, à frente e recebendo a entrada.
+- `Inactive`: à vista, sem o foco. Outra janela está com ele, ou um aviso está sobre o app.
+- `Hidden`: fora de vista. A janela está minimizada ou a aba está em segundo plano.
+- `Paused`: parado em segundo plano, onde um telefone pode encerrar o processo sem dizer mais nada.
+- `Detached`: sem vista nenhuma, antes de a primeira aparecer e depois de a última fechar.
+
+Uma mudança passa por cada estado entre onde o app estava e onde está: uma janela minimizada
+enquanto tinha o foco é ouvida como `Inactive` e depois `Hidden`, e volta como `Inactive` e depois
+`Resumed`. Assim um componente age no único estado que lhe importa. Um relógio que ninguém vê para
+em `Hidden` e volta a andar à vista:
+
+```csharp
+public sealed class LiveCounter(IClock clock, IAppLifecycle lifecycle) : StatefulComponent
+{
+    private IDisposable? _tick;
+    private IDisposable? _watch;
+    private int _seconds;
+
+    protected override void OnMount()
+    {
+        _watch = lifecycle.Subscribe(state =>
+        {
+            if (state == AppLifecycleState.Hidden) Stop();
+            else if (InView(state) && _tick is null) Start();
+        });
+        if (InView(lifecycle.Current)) Start();
+    }
+
+    protected override void OnUnmount()
+    {
+        _watch?.Dispose();
+        Stop();
+    }
+
+    private static bool InView(AppLifecycleState state) =>
+        state is AppLifecycleState.Resumed or AppLifecycleState.Inactive;
+
+    private void Start() => _tick = clock.Every(TimeSpan.FromSeconds(1), () => SetState(() => _seconds++));
+
+    private void Stop()
+    {
+        _tick?.Dispose();
+        _tick = null;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text($"{_seconds}s in view");
+}
+```
+
+Cada alvo lê o estado dos próprios fatos. A web lê a visibilidade da página, o foco da janela, a
+página congelada ou guardada no cache de voltar e avançar, e o seu descarregamento. O Windows lê a
+janela sendo mostrada, minimizada, ativada e destruída. O Android lê a activity sendo iniciada,
+retomada, pausada, parada e destruída. A renderização no servidor responde `Resumed` e não ouve
+nada, porque a marcação é renderizada para ser vista. Os shells do macOS e do iOS ainda não o
+informam, então lá o serviço resolve para `null`.
+
+Um passo além do Flutter: um app que começa fora de vista entra no estado em que está. O Flutter
+sobe a partir de `detached` e diz `resumed` primeiro, e um componente que começa o seu trabalho em
+`resumed` o começaria para uma tela que ninguém viu.
+
+A tela `/clock` do exemplo do dashboard conta só os segundos em que a página esteve à vista.
 
 ### Um link para dentro da app
 
@@ -555,6 +626,7 @@ um entrega, então esta é a resposta por contrato, para os shells nativos:
 | `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
+| `IAppLifecycle` | `null` | `null` | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
@@ -571,7 +643,7 @@ um entrega, então esta é a resposta por contrato, para os shells nativos:
 O `IPasskeys` não tem linha: nenhum shell nativo o realiza ainda, então ele resolve para `null` em
 cada um até a [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 a [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) e a
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). E o `IFileSaver` é `null` nos telefones até a [#782](https://github.com/eQuantic/equantic-ui/issues/782) realizar o seletor de exportação deles.
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). E o `IFileSaver` é `null` nos telefones até a [#782](https://github.com/eQuantic/equantic-ui/issues/782) realizar o seletor de exportação deles. O `IAppLifecycle` é `null` no macOS e no iOS até os shells deles o informarem ([#1566](https://github.com/eQuantic/equantic-ui/issues/1566)).
 
 O navegador é [a próxima seção](#o-web).
 

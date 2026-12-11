@@ -679,6 +679,18 @@ das Getippte nicht wiederholt, und auf Android wird der Passwortzustand des Knot
 TalkBack ebenso liest. Ein Feld, dessen Punkte gezeigt und wieder verborgen werden, sagt es dem
 Screenreader, als dasselbe Element.
 
+### TalkBack hört die Einfügemarke und die Änderungen eines Felds
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+
+Auf Android sagt ein Feld TalkBack, was ihm Androids eigenes Eingabefeld sagt ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)): Der Knoten
+sagt, wo die Einfügemarke und die Auswahl stehen, und ein Feld, in das man tippt, sagt, dass es
+bearbeitbar ist, und dort bewegt TalkBack die Einfügemarke zeichen-, wort- und zeilenweise. Nach
+jedem Frame meldet ein Feld, dessen Text sich geändert hat, wo die Änderung beginnt und wie viel
+wegfiel und hinzukam, sodass TalkBack die getippten oder gelöschten Zeichen spricht, und ein Feld,
+dessen Einfügemarke sich bewegt hat, meldet ihre zwei Enden, sodass TalkBack liest, worüber sie sich
+bewegt hat. Eine Änderung wird nie als halbes Emoji gemeldet.
+
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

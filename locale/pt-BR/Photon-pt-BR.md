@@ -642,6 +642,17 @@ Um `TextEntry` com `Obscure` ligado é dito de senha, como o `type="password"` d
 que é digitado, e no Android o estado de senha do nó é ligado, que o TalkBack lê do mesmo jeito. Um
 campo cujos pontos são mostrados e escondidos de novo avisa o leitor, como o mesmo elemento.
 
+### O TalkBack ouve o cursor e as edições de um campo
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+
+No Android um campo diz ao TalkBack o que o campo de edição do próprio Android diz ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)): o nó
+diz onde estão o cursor e a seleção, e um campo em que se digita diz que é editável, que é onde o
+TalkBack move o cursor por caractere, palavra e linha. Depois de cada frame, um campo cujo texto
+mudou informa onde a mudança começa e quanto saiu e entrou, então o TalkBack fala os caracteres
+digitados ou apagados, e um campo cujo cursor andou informa as suas duas pontas, então o TalkBack lê
+o que o cursor atravessou. Uma mudança nunca é contada como meio emoji.
+
 ### Cada papel de pressionável, nas palavras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

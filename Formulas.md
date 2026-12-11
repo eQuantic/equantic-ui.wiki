@@ -152,15 +152,67 @@ recalculates in 62 ms in .NET and 215 ms in the browser, held by tests that fail
 A formula your loading code writes with the value it is given (`SetValue`, a workbook's cached result) is followed
 by later changes as one that was computed.
 
+## References that follow the grid
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+A formula's references follow what happens to the cells they name, as Excel's do. The engine rewrites the formula the
+sheet already holds and never parses it again, and every formula that changed, or that reads what changed, is
+recalculated once.
+
+**Inserted and deleted rows and columns.** An insert moves every reference past the band by its size, anchored or not,
+and widens a range the band falls inside. A delete moves what lies past it back, shrinks a range that crosses it and
+writes `#REF!` into the text of a reference wholly inside the band.
+
+| Before | Step | After |
+|---|---|---|
+| `=A5`, `=$A$5`, `=SUM(A2:A10)` | two rows inserted at row 3 | `=A7`, `=$A$7`, `=SUM(A2:A12)` |
+| `=SUM(A2:A10)` | a row inserted at row 2 | `=SUM(A3:A11)` |
+| `=SUM(A2:A10)` | a row inserted at row 11, just after the range | `=SUM(A2:A10)` |
+| `=A5+1` | row 5 deleted | `=#REF!+1`, value `#REF!` |
+| `=SUM(A2:A10)` | rows 4 and 5 deleted | `=SUM(A2:A8)` |
+| `=SUM(B2:B3)` | rows 2 to 3 deleted | `=SUM(#REF!)`, value `#REF!` |
+
+A formula in a row that moves goes with it: `=A5*2` in C5 is `=A6*2` in C6 after a row is inserted at row 3. An undo
+gives each formula's text and value back exactly. It restores them from what the step recorded, never from the
+`#REF!` the delete wrote, so `=A5+1` is `=A5+1` again, with the value 5 when A5 holds 4.
+
+**Fills, Ctrl+Enter and a paste of what the sheet copied.** The fill handle, ⌘D, ⌘R, Ctrl+Enter over a selection and a
+paste of cells the sheet itself copied write each formula with its relative references moved by the distance from its
+source. An anchored row or column is held, and a reference moved before the first row or column becomes `#REF!`. A
+line of formulas is never continued as a series: the handle copies them.
+
+| Source | Written at | Result |
+|---|---|---|
+| B1 `=A1*2` filled down | B2, B3 | `=A2*2`, `=A3*2` |
+| C1 `=$A$1*A1+A$1+$A1` filled right | D1 | `=$A$1*B1+B$1+$A1` |
+| `=A1` typed over B1:B3, then Ctrl+Enter | B1, B2, B3 | `=A1`, `=A2`, `=A3` |
+| B2 `=A1` copied | A1 | `=#REF!` |
+
+**The clipboard.** A copy puts on the clipboard what the cells show, as Excel and Sheets do: C1 holding `=A1` with A1
+at 7 puts `7` there. The sheet also remembers the cells it copied, so a paste inside the sheet writes their formulas
+moved (C5 holds `=A5` after C1 is pasted there), while text from another application is written as typed (`=A1`
+pasted into C6 stays `=A1`). A sheet with no calculator copies what it always copied, since an input no calculator
+claims shows as it is. A cut and paste writes the remembered formulas unmoved until a gesture binds it to a move.
+
+**Moving a range.** `SheetController.MoveRange(source, to)` moves a range's inputs and values unchanged and makes every
+reference into it follow, as one undo step. It answers `false` for a destination off the sheet or equal to the source.
+
+```csharp
+// A1 holds 5, B1 holds =A1, C1 holds =A1*2
+ledger.MoveRange(new SheetRange(new CellRef(0, 0)), new CellRef(3, 3)); // A1 to D4: B1 holds =D4 and 5
+ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to C5: C5 holds =D4*2 and 10
+```
+
+No gesture calls it yet: binding cut-and-paste and the border drag to it is a later issue of the spreadsheet's plan
+([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
+
 ## What comes next
 
 This page describes the first release of the engine. The rest of slice 7 of the
 [spreadsheet's plan](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) follows in later
 releases, and this page grows with each:
 
-- **References that follow the grid (7c):** inserts and deletes move and shrink references, a deleted cell becomes
-  `#REF!`, a fill, a copy and Ctrl+Enter shift the relative references and hold the anchored ones, and a moved range
-  takes the references to it along.
 - **Editing a formula (7d):** each reference coloured in the editor and outlined on the grid in the same colour,
   Point mode to write a reference with an arrow or a press, F4 to cycle the anchors, completion of function names and
   a hint for the argument the caret is in.

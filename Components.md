@@ -1537,6 +1537,15 @@ wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.
 
+### Copying a formula
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+A copy puts on the clipboard what the copied cells show: a cell holding `=A1` with A1 at 7 puts `7` there, and a sheet
+with no calculator copies what it always did. The sheet also remembers what it copied, so a paste inside the sheet writes
+the formulas with their relative references moved and the anchored ones held (`#REF!` off the grid), while text pasted
+from another application is written as typed. See [Formulas](Formulas#references-that-follow-the-grid).
+
 ---
 
 ## Sortable: lists a pointer puts in order

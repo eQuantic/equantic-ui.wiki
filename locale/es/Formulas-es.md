@@ -156,15 +156,69 @@ garantizado por pruebas que fallan por encima de 100 ms y 400 ms.
 Una fórmula que tu código de carga escribe con el valor que recibe (`SetValue`, el resultado en caché de un libro) la
 siguen los cambios posteriores como una que se calculó.
 
+## Referencias que siguen a la cuadrícula
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Las referencias de una fórmula siguen lo que ocurre con las celdas que nombran, como las de Excel. El motor reescribe la
+fórmula que la hoja ya guarda y nunca la analiza de nuevo, y cada fórmula que cambió, o que lee lo que cambió, se
+recalcula una vez.
+
+**Filas y columnas insertadas y eliminadas.** Una inserción mueve toda referencia posterior a la banda según su tamaño,
+anclada o no, y ensancha un rango en cuyo interior cae la banda. Una eliminación devuelve lo que queda después, encoge un
+rango que la cruza y escribe `#REF!` en el texto de una referencia que queda entera dentro de la banda.
+
+| Antes | Paso | Después |
+|---|---|---|
+| `=A5`, `=$A$5`, `=SUM(A2:A10)` | dos filas insertadas en la fila 3 | `=A7`, `=$A$7`, `=SUM(A2:A12)` |
+| `=SUM(A2:A10)` | una fila insertada en la fila 2 | `=SUM(A3:A11)` |
+| `=SUM(A2:A10)` | una fila insertada en la fila 11, justo después del rango | `=SUM(A2:A10)` |
+| `=A5+1` | fila 5 eliminada | `=#REF!+1`, valor `#REF!` |
+| `=SUM(A2:A10)` | filas 4 y 5 eliminadas | `=SUM(A2:A8)` |
+| `=SUM(B2:B3)` | filas 2 a 3 eliminadas | `=SUM(#REF!)`, valor `#REF!` |
+
+Una fórmula en una fila que se mueve va con ella: `=A5*2` en C5 pasa a `=A6*2` en C6 tras insertar una fila en la fila 3.
+Un deshacer devuelve el texto y el valor de cada fórmula exactamente. Los restaura desde lo que el paso registró, nunca
+desde el `#REF!` que escribió la eliminación, así que `=A5+1` vuelve a ser `=A5+1`, con el valor 5 cuando A5 guarda 4.
+
+**Rellenos, Ctrl+Enter y un pegado de lo que la hoja copió.** El controlador de relleno, ⌘D, ⌘R, Ctrl+Enter sobre una
+selección y el pegado de celdas que la propia hoja copió escriben cada fórmula con las referencias relativas movidas por
+la distancia desde su origen. Una fila o columna anclada se mantiene, y una referencia movida antes de la primera fila o
+columna pasa a `#REF!`. Una línea de fórmulas nunca se continúa como serie: el controlador las copia.
+
+| Origen | Escrita en | Resultado |
+|---|---|---|
+| B1 `=A1*2` rellenada hacia abajo | B2, B3 | `=A2*2`, `=A3*2` |
+| C1 `=$A$1*A1+A$1+$A1` rellenada a la derecha | D1 | `=$A$1*B1+B$1+$A1` |
+| `=A1` escrita sobre B1:B3, luego Ctrl+Enter | B1, B2, B3 | `=A1`, `=A2`, `=A3` |
+| B2 `=A1` copiada | A1 | `=#REF!` |
+
+**El portapapeles.** Una copia pone en el portapapeles lo que las celdas muestran, como Excel y Sheets: C1 con `=A1` y A1
+en 7 pone `7`. La hoja también recuerda las celdas que copió, así que un pegado dentro de ella escribe sus fórmulas
+movidas (C5 guarda `=A5` tras pegar C1 allí), mientras que el texto de otra aplicación se escribe tal como se tecleó
+(`=A1` pegada en C6 sigue siendo `=A1`). Una hoja sin calculadora copia lo que siempre copió, porque una entrada que
+ninguna calculadora reclama se muestra tal cual. Cortar y pegar escribe las fórmulas recordadas sin moverlas hasta que un
+gesto lo enlace con un movimiento.
+
+**Mover un rango.** `SheetController.MoveRange(source, to)` mueve las entradas y los valores de un rango sin cambiarlos y
+hace que toda referencia a él lo siga, en un solo paso de deshacer. Responde `false` para un destino fuera de la hoja o
+igual al origen.
+
+```csharp
+// A1 holds 5, B1 holds =A1, C1 holds =A1*2
+ledger.MoveRange(new SheetRange(new CellRef(0, 0)), new CellRef(3, 3)); // A1 to D4: B1 holds =D4 and 5
+ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to C5: C5 holds =D4*2 and 10
+```
+
+Ningún gesto lo llama todavía: enlazar cortar y pegar y el arrastre del borde a él es una issue posterior del plan de la
+hoja ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
+
 ## Lo que viene después
 
 Esta página describe la primera versión del motor. El resto de la porción 7 del
 [plan de la hoja](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) llega en versiones
 posteriores, y esta página crece con cada una:
 
-- **Referencias que siguen a la cuadrícula (7c):** las inserciones y eliminaciones mueven y encogen referencias, una
-  celda eliminada pasa a `#REF!`, un relleno, una copia y Ctrl+Enter desplazan las referencias relativas y mantienen las
-  ancladas, y un rango movido lleva consigo las referencias a él.
 - **Editar una fórmula (7d):** cada referencia coloreada en el editor y delineada en la cuadrícula con el mismo color, el
   modo Señalar para escribir una referencia con una flecha o una pulsación, F4 para alternar los anclajes, completado de
   nombres de función y una pista del argumento en que está el cursor.

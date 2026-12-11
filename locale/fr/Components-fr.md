@@ -1622,6 +1622,16 @@ figés ; l'éditeur ne coupe pas une ligne au bord de la vue avant l'arrivée de
 jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécifications de surface web avec
 de vrais événements DOM.
 
+### Copier une formule
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Une copie met dans le presse-papiers ce que les cellules copiées affichent : une cellule avec `=A1` et A1 à 7 y met `7`, et
+une feuille sans calculateur copie exactement ce qu'elle a toujours copié. La feuille se souvient aussi de ce qu'elle a
+copié, si bien qu'un collage dans la feuille écrit les formules avec leurs références relatives déplacées et les ancrées
+conservées (`#REF!` hors de la grille), tandis que le texte collé depuis une autre application s'écrit tel qu'il a été
+saisi. Voir [Formulas](Formulas-fr).
+
 ---
 
 ## Sortable : des listes qu'un pointeur met en ordre

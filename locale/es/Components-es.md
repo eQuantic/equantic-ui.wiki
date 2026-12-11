@@ -1602,6 +1602,15 @@ suites de controlador, de edición y de componente recorren la cuadrícula a tra
 transpilado corre los mismos movimientos bajo vitest, más especificaciones de superficie web con
 eventos de DOM reales.
 
+### Copiar una fórmula
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Una copia pone en el portapapeles lo que muestran las celdas copiadas: una celda con `=A1` y A1 en 7 pone `7`, y una hoja
+sin calculadora copia exactamente lo que siempre copió. La hoja también recuerda lo que copió, así que un pegado dentro de
+ella escribe las fórmulas con las referencias relativas movidas y las ancladas mantenidas (`#REF!` fuera de la
+cuadrícula), mientras que el texto pegado desde otra aplicación se escribe tal como se tecleó. Véase [Formulas](Formulas-es).
+
 ---
 
 ## Sortable: listas que un puntero pone en orden

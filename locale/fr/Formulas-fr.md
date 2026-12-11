@@ -159,15 +159,71 @@ sous .NET et 215 ms dans le navigateur, garanti par des tests qui échouent au-d
 Une formule que votre code de chargement écrit avec la valeur qu'il reçoit (`SetValue`, le résultat en cache d'un
 classeur) est suivie par les changements ultérieurs comme une formule qui a été calculée.
 
+## Des références qui suivent la grille
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Les références d'une formule suivent ce qui arrive aux cellules qu'elles nomment, comme celles d'Excel. Le moteur réécrit
+la formule que la feuille détient déjà et ne l'analyse jamais de nouveau, et chaque formule qui a changé, ou qui lit ce
+qui a changé, est recalculée une fois.
+
+**Lignes et colonnes insérées et supprimées.** Une insertion déplace toute référence située après la bande de sa taille,
+ancrée ou non, et élargit une plage dans laquelle la bande tombe. Une suppression ramène en arrière ce qui la suit,
+réduit une plage qui la traverse et écrit `#REF!` dans le texte d'une référence entièrement dans la bande.
+
+| Avant | Étape | Après |
+|---|---|---|
+| `=A5`, `=$A$5`, `=SUM(A2:A10)` | deux lignes insérées à la ligne 3 | `=A7`, `=$A$7`, `=SUM(A2:A12)` |
+| `=SUM(A2:A10)` | une ligne insérée à la ligne 2 | `=SUM(A3:A11)` |
+| `=SUM(A2:A10)` | une ligne insérée à la ligne 11, juste après la plage | `=SUM(A2:A10)` |
+| `=A5+1` | ligne 5 supprimée | `=#REF!+1`, valeur `#REF!` |
+| `=SUM(A2:A10)` | lignes 4 et 5 supprimées | `=SUM(A2:A8)` |
+| `=SUM(B2:B3)` | lignes 2 à 3 supprimées | `=SUM(#REF!)`, valeur `#REF!` |
+
+Une formule dans une ligne qui se déplace l'accompagne : `=A5*2` en C5 devient `=A6*2` en C6 après l'insertion d'une
+ligne à la ligne 3. Une annulation rend exactement le texte et la valeur de chaque formule. Elle les restaure à partir de
+ce que l'étape a enregistré, jamais à partir du `#REF!` que la suppression a écrit : `=A5+1` redevient `=A5+1`, avec la
+valeur 5 quand A5 contient 4.
+
+**Recopies, Ctrl+Entrée et un collage de ce que la feuille a copié.** La poignée de recopie, ⌘D, ⌘R, Ctrl+Entrée sur
+une sélection et le collage de cellules que la feuille elle-même a copiées écrivent chaque formule avec ses références
+relatives déplacées de la distance depuis sa source. Une ligne ou colonne ancrée est conservée, et une référence déplacée
+avant la première ligne ou colonne devient `#REF!`. Une ligne de formules n'est jamais prolongée comme une série : la
+poignée les copie.
+
+| Source | Écrite en | Résultat |
+|---|---|---|
+| B1 `=A1*2` recopiée vers le bas | B2, B3 | `=A2*2`, `=A3*2` |
+| C1 `=$A$1*A1+A$1+$A1` recopiée vers la droite | D1 | `=$A$1*B1+B$1+$A1` |
+| `=A1` saisie sur B1:B3, puis Ctrl+Entrée | B1, B2, B3 | `=A1`, `=A2`, `=A3` |
+| B2 `=A1` copiée | A1 | `=#REF!` |
+
+**Le presse-papiers.** Une copie met dans le presse-papiers ce que les cellules affichent, comme Excel et Sheets : C1 avec
+`=A1` et A1 à 7 y met `7`. La feuille se souvient aussi des cellules copiées, si bien qu'un collage dans la feuille écrit
+leurs formules déplacées (C5 contient `=A5` après y avoir collé C1), tandis que le texte d'une autre application s'écrit
+tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calculateur copie ce qu'elle a toujours copié,
+puisqu'une entrée qu'aucun calculateur ne revendique s'affiche telle quelle. Couper-coller écrit les formules mémorisées
+sans les déplacer, jusqu'à ce qu'un geste le lie à un déplacement.
+
+**Déplacer une plage.** `SheetController.MoveRange(source, to)` déplace les entrées et les valeurs d'une plage sans les
+changer et fait suivre toute référence qui la vise, en une seule étape d'annulation. Elle répond `false` pour une
+destination hors de la feuille ou égale à la source.
+
+```csharp
+// A1 holds 5, B1 holds =A1, C1 holds =A1*2
+ledger.MoveRange(new SheetRange(new CellRef(0, 0)), new CellRef(3, 3)); // A1 to D4: B1 holds =D4 and 5
+ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to C5: C5 holds =D4*2 and 10
+```
+
+Aucun geste ne l'appelle encore : lier le couper-coller et le glissement de la bordure à cette méthode est une issue
+ultérieure du plan de la feuille ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
+
 ## La suite
 
 Cette page décrit la première version du moteur. Le reste de la tranche 7 du
 [plan de la feuille](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) arrive dans des versions
 ultérieures, et cette page grandit avec chacune :
 
-- **Des références qui suivent la grille (7c) :** les insertions et suppressions déplacent et réduisent les références,
-  une cellule supprimée devient `#REF!`, une recopie, une copie et Ctrl+Entrée décalent les références relatives et
-  gardent les ancrées, et une plage déplacée emporte avec elle les références qui la visent.
 - **Modifier une formule (7d) :** chaque référence colorée dans l'éditeur et entourée sur la grille de la même couleur, le
   mode Pointer pour écrire une référence avec une flèche ou un appui, F4 pour faire tourner les ancrages, la complétion
   des noms de fonction et une aide sur l'argument où se trouve le curseur.

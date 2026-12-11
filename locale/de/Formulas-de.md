@@ -158,15 +158,71 @@ und 215 ms im Browser neu berechnet, gehalten von Tests, die über 100 ms und 40
 Eine Formel, die Ihr Ladecode mit dem Wert schreibt, den er erhält (`SetValue`, das zwischengespeicherte Ergebnis einer
 Arbeitsmappe), folgen spätere Änderungen wie einer, die berechnet wurde.
 
+## Verweise, die dem Gitter folgen
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Die Verweise einer Formel folgen dem, was mit den Zellen geschieht, die sie nennen, wie die von Excel. Die Engine
+schreibt die Formel um, die das Blatt schon hält, und analysiert sie nie erneut, und jede Formel, die sich geändert hat
+oder liest, was sich geändert hat, wird einmal neu berechnet.
+
+**Eingefügte und gelöschte Zeilen und Spalten.** Ein Einfügen verschiebt jeden Verweis hinter dem Band um dessen Größe,
+verankert oder nicht, und weitet einen Bereich, in den das Band fällt. Ein Löschen holt zurück, was dahinter liegt,
+verkleinert einen Bereich, den es kreuzt, und schreibt `#REF!` in den Text eines Verweises, der ganz im Band liegt.
+
+| Vorher | Schritt | Nachher |
+|---|---|---|
+| `=A5`, `=$A$5`, `=SUM(A2:A10)` | zwei Zeilen bei Zeile 3 eingefügt | `=A7`, `=$A$7`, `=SUM(A2:A12)` |
+| `=SUM(A2:A10)` | eine Zeile bei Zeile 2 eingefügt | `=SUM(A3:A11)` |
+| `=SUM(A2:A10)` | eine Zeile bei Zeile 11 eingefügt, direkt hinter dem Bereich | `=SUM(A2:A10)` |
+| `=A5+1` | Zeile 5 gelöscht | `=#REF!+1`, Wert `#REF!` |
+| `=SUM(A2:A10)` | Zeilen 4 und 5 gelöscht | `=SUM(A2:A8)` |
+| `=SUM(B2:B3)` | Zeilen 2 bis 3 gelöscht | `=SUM(#REF!)`, Wert `#REF!` |
+
+Eine Formel in einer Zeile, die sich verschiebt, geht mit: `=A5*2` in C5 ist nach dem Einfügen einer Zeile bei Zeile 3
+`=A6*2` in C6. Ein Rückgängig gibt Text und Wert jeder Formel exakt zurück. Es stellt sie aus dem her, was der Schritt
+aufgezeichnet hat, nie aus dem `#REF!`, das das Löschen schrieb: `=A5+1` ist wieder `=A5+1`, mit dem Wert 5, wenn A5 den
+Wert 4 hält.
+
+**Ausfüllen, Strg+Eingabe und ein Einfügen dessen, was das Blatt kopiert hat.** Der Ausfüllgriff, ⌘D, ⌘R, Strg+Eingabe
+über einer Auswahl und das Einfügen von Zellen, die das Blatt selbst kopiert hat, schreiben jede Formel mit relativen
+Verweisen, die um den Abstand zu ihrer Quelle verschoben sind. Eine verankerte Zeile oder Spalte bleibt, und ein Verweis,
+der vor die erste Zeile oder Spalte rutscht, wird `#REF!`. Eine Zeile von Formeln wird nie als Reihe fortgesetzt: der
+Griff kopiert sie.
+
+| Quelle | Geschrieben nach | Ergebnis |
+|---|---|---|
+| B1 `=A1*2` nach unten ausgefüllt | B2, B3 | `=A2*2`, `=A3*2` |
+| C1 `=$A$1*A1+A$1+$A1` nach rechts ausgefüllt | D1 | `=$A$1*B1+B$1+$A1` |
+| `=A1` über B1:B3 eingegeben, dann Strg+Eingabe | B1, B2, B3 | `=A1`, `=A2`, `=A3` |
+| B2 `=A1` kopiert | A1 | `=#REF!` |
+
+**Die Zwischenablage.** Ein Kopieren legt in die Zwischenablage, was die Zellen anzeigen, wie Excel und Sheets: C1 mit
+`=A1` und A1 bei 7 legt `7` dorthin. Das Blatt merkt sich auch die kopierten Zellen, sodass ein Einfügen im Blatt deren
+Formeln verschoben schreibt (C5 hält `=A5`, nachdem C1 dort eingefügt wurde), während Text aus einer anderen Anwendung
+so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`). Ein Blatt ohne Rechner kopiert, was es
+immer kopiert hat, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
+Einfügen schreibt die gemerkten Formeln unverschoben, bis eine Geste es an ein Verschieben bindet.
+
+**Einen Bereich verschieben.** `SheetController.MoveRange(source, to)` verschiebt die Eingaben und Werte eines Bereichs
+unverändert und lässt jeden Verweis auf ihn folgen, in einem einzigen Rückgängig-Schritt. Es antwortet `false` bei einem
+Ziel außerhalb des Blatts oder gleich der Quelle.
+
+```csharp
+// A1 holds 5, B1 holds =A1, C1 holds =A1*2
+ledger.MoveRange(new SheetRange(new CellRef(0, 0)), new CellRef(3, 3)); // A1 to D4: B1 holds =D4 and 5
+ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to C5: C5 holds =D4*2 and 10
+```
+
+Noch ruft keine Geste es auf: Ausschneiden und Einfügen sowie das Ziehen des Rands daran zu binden, ist eine spätere
+Issue im Plan des Blatts ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
+
 ## Was als Nächstes kommt
 
 Diese Seite beschreibt die erste Version der Engine. Der Rest von Scheibe 7 des
 [Tabellenplans](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) folgt in späteren
 Versionen, und diese Seite wächst mit jeder:
 
-- **Verweise, die dem Gitter folgen (7c):** Einfügen und Löschen verschieben und verkleinern Verweise, eine gelöschte
-  Zelle wird `#REF!`, ein Ausfüllen, ein Kopieren und Strg+Enter verschieben die relativen Verweise und halten die
-  verankerten, und ein verschobener Bereich nimmt die Verweise auf ihn mit.
 - **Eine Formel bearbeiten (7d):** jeder Verweis im Editor farbig und auf dem Gitter in derselben Farbe umrandet, der
   Zeigemodus, um einen Verweis mit einem Pfeil oder einem Klick zu schreiben, F4 zum Durchschalten der Anker,
   Vervollständigung von Funktionsnamen und ein Hinweis auf das Argument, in dem der Cursor steht.

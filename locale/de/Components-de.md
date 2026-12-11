@@ -1638,6 +1638,16 @@ Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch de
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit
 echten DOM-Events.
 
+### Eine Formel kopieren
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Ein Kopieren legt in die Zwischenablage, was die kopierten Zellen anzeigen: eine Zelle mit `=A1` und A1 bei 7 legt `7`
+dorthin, und ein Blatt ohne Rechner kopiert genau das, was es immer kopiert hat. Das Blatt merkt sich auch, was es
+kopiert hat, sodass ein Einfügen im Blatt die Formeln mit verschobenen relativen und gehaltenen verankerten Verweisen
+schreibt (`#REF!` außerhalb des Gitters), während aus einer anderen Anwendung eingefügter Text so geschrieben wird, wie
+er getippt wurde. Siehe [Formulas](Formulas-de).
+
 ---
 
 ## Sortable: Listen, die ein Zeiger ordnet

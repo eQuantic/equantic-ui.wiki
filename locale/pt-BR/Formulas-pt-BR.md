@@ -153,15 +153,69 @@ falham acima de 100 ms e 400 ms.
 Uma fórmula que o seu código de carga escreve com o valor que recebe (`SetValue`, o resultado em cache de uma pasta de
 trabalho) é seguida pelas mudanças posteriores como uma que foi calculada.
 
+## Referências que seguem a grade
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+As referências de uma fórmula seguem o que acontece com as células que elas nomeiam, como as do Excel. O motor reescreve
+a fórmula que a planilha já guarda e nunca a analisa de novo, e cada fórmula que mudou, ou que lê o que mudou, é
+recalculada uma vez.
+
+**Linhas e colunas inseridas e excluídas.** Uma inserção move toda referência depois da faixa pelo tamanho dela, ancorada
+ou não, e alarga um intervalo em cujo interior a faixa cai. Uma exclusão traz de volta o que fica depois dela, encolhe um
+intervalo que a atravessa e escreve `#REF!` no texto de uma referência inteira dentro da faixa.
+
+| Antes | Passo | Depois |
+|---|---|---|
+| `=A5`, `=$A$5`, `=SUM(A2:A10)` | duas linhas inseridas na linha 3 | `=A7`, `=$A$7`, `=SUM(A2:A12)` |
+| `=SUM(A2:A10)` | uma linha inserida na linha 2 | `=SUM(A3:A11)` |
+| `=SUM(A2:A10)` | uma linha inserida na linha 11, logo depois do intervalo | `=SUM(A2:A10)` |
+| `=A5+1` | linha 5 excluída | `=#REF!+1`, valor `#REF!` |
+| `=SUM(A2:A10)` | linhas 4 e 5 excluídas | `=SUM(A2:A8)` |
+| `=SUM(B2:B3)` | linhas 2 a 3 excluídas | `=SUM(#REF!)`, valor `#REF!` |
+
+Uma fórmula numa linha que se move vai com ela: `=A5*2` em C5 vira `=A6*2` em C6 depois de uma linha inserida na linha 3.
+Um desfazer devolve o texto e o valor de cada fórmula exatamente. Ele os restaura do que o passo gravou, nunca do `#REF!`
+que a exclusão escreveu, então `=A5+1` volta a ser `=A5+1`, com o valor 5 quando A5 guarda 4.
+
+**Preenchimentos, Ctrl+Enter e uma colagem do que a planilha copiou.** A alça de preenchimento, ⌘D, ⌘R, Ctrl+Enter sobre
+uma seleção e a colagem de células que a própria planilha copiou escrevem cada fórmula com as referências relativas
+movidas pela distância desde a origem. Uma linha ou coluna ancorada é mantida, e uma referência movida para antes da
+primeira linha ou coluna vira `#REF!`. Uma linha de fórmulas nunca é continuada como série: a alça as copia.
+
+| Origem | Escrita em | Resultado |
+|---|---|---|
+| B1 `=A1*2` preenchida para baixo | B2, B3 | `=A2*2`, `=A3*2` |
+| C1 `=$A$1*A1+A$1+$A1` preenchida para a direita | D1 | `=$A$1*B1+B$1+$A1` |
+| `=A1` digitada sobre B1:B3, depois Ctrl+Enter | B1, B2, B3 | `=A1`, `=A2`, `=A3` |
+| B2 `=A1` copiada | A1 | `=#REF!` |
+
+**A área de transferência.** Uma cópia põe na área de transferência o que as células mostram, como o Excel e o Sheets: C1
+com `=A1` e A1 em 7 põe `7`. A planilha também lembra as células que copiou, então uma colagem dentro dela escreve as
+fórmulas movidas (C5 guarda `=A5` depois de C1 colada ali), enquanto o texto de outro aplicativo é escrito como foi
+digitado (`=A1` colada em C6 continua `=A1`). Uma planilha sem calculadora copia o que sempre copiou, pois uma entrada que
+nenhuma calculadora reivindica aparece como é. Recortar e colar escreve as fórmulas lembradas sem mover até que um gesto o
+ligue a um movimento.
+
+**Mover um intervalo.** `SheetController.MoveRange(source, to)` move as entradas e os valores de um intervalo sem
+alterá-los e faz toda referência a ele acompanhar, num único passo de desfazer. Responde `false` para um destino fora da
+planilha ou igual à origem.
+
+```csharp
+// A1 holds 5, B1 holds =A1, C1 holds =A1*2
+ledger.MoveRange(new SheetRange(new CellRef(0, 0)), new CellRef(3, 3)); // A1 to D4: B1 holds =D4 and 5
+ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to C5: C5 holds =D4*2 and 10
+```
+
+Nenhum gesto o chama ainda: ligar recortar e colar e o arrasto da borda a ele é uma issue posterior do plano da planilha
+([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
+
 ## O que vem depois
 
 Esta página descreve o primeiro release do motor. O resto da fatia 7 do
 [plano da planilha](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) vem em releases
 seguintes, e esta página cresce com cada um:
 
-- **Referências que seguem a grade (7c):** inserções e exclusões movem e encolhem referências, uma célula excluída vira
-  `#REF!`, um preenchimento, uma cópia e Ctrl+Enter deslocam as referências relativas e mantêm as ancoradas, e um
-  intervalo movido leva consigo as referências a ele.
 - **Editar uma fórmula (7d):** cada referência colorida no editor e contornada na grade com a mesma cor, o modo Apontar
   para escrever uma referência com uma seta ou um toque, F4 para alternar as âncoras, completar nomes de função e uma
   dica do argumento em que o cursor está.

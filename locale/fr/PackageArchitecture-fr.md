@@ -29,7 +29,7 @@ eQuantic.UI.Sdk.nupkg ❌
 
 ```
 eQuantic.UI.Server.nupkg ✅
-├─ lib/net10.0/eQuantic.UI.Server.dll (embarque le runtime qu'il sert sur /_equantic/runtime.js)
+├─ lib/net10.0/eQuantic.UI.Server.dll (embarque le runtime qu'il sert sur /_equantic/runtime/<set hash>/runtime.js)
 └─ tools/runtime/runtime.js (les mêmes octets, pour que le SDK les copie)
 
 eQuantic.UI.Components.nupkg ✅
@@ -109,8 +109,8 @@ qu'elle importe déjà pour le vocabulaire les porte.
 Le compilateur (`eqc.dll`) construit un modèle sémantique de la page qu'il transpile, et ce modèle a
 besoin des définitions des composants : quand une page compose `Button(…)`, le compilateur lit la
 classe `Button` depuis les sources de Components. Le JavaScript de la bibliothèque n'est PAS compilé
-par application : les modules transpilés voyagent dans `runtime.js`, et eqc y aiguille les imports
-de `using eQuantic.UI.Components`.
+par application : les modules transpilés sont des modules de l'ensemble du runtime, à côté du noyau `runtime.js`, et
+eqc aiguille les imports de `using eQuantic.UI.Components` vers l'entrée de l'ensemble qui porte chacun (#2196).
 
 **Usage par le SDK :**
 
@@ -160,12 +160,12 @@ embarqué : `dotnet build src/eQuantic.UI.Runtime -t:TestRuntime` installe les d
 - Le système RPC des Server Actions
 - Les middlewares et le routage
 - Les métadonnées (`SeoBuilder`, `MetaTags`, `IHandleMetadata`) et les assets (`IRequireAssets`, `AssetBuilder`)
-- Le runtime.js embarqué, servi sur `/_equantic/runtime.js`
+- Le runtime.js embarqué, servi sur `/_equantic/runtime/<set hash>/runtime.js`
 - `tools/runtime/runtime.js` : les mêmes octets sous forme de fichier, pour que le SDK le copie à côté des modules d'une application
 
 **Note :** le Server est le seul à écrire le runtime. Sa cible `BundleRuntime` empaquette `boot.ts`
 dans `wwwroot/runtime.js` avant chaque build ; le compilateur embarque ce fichier comme
-**EmbeddedResource**, ce qui est ce que répond `/_equantic/runtime.js`, et la cible de pack
+**EmbeddedResource**, ce qui est ce que répond `/_equantic/runtime/<set hash>/runtime.js`, et la cible de pack
 `CollectServedRuntime` place le même fichier dans `tools/runtime/runtime.js`. La copie utilisée au
 build du consommateur est ce fichier, octet pour octet.
 
@@ -594,3 +594,21 @@ paquets `equantic.*` d'un coup.
 - [Runtime](Runtime-fr) - l'architecture du runtime et sa distribution
 - [Compilateur](Compiler-fr) - comment fonctionne le compilateur C# vers JS
 - [Diagnostics](Diagnostics-fr) - chaque EQxxxx que rapportent le SDK et le compilateur
+
+
+## Le runtime est un ensemble de modules (*Since 0.2.0-preview.81*)
+
+`runtime.js` est le noyau, et non plus le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
+runtime de développement (`runtime.dev.js`) et les modules que le noyau ne porte pas (toute la bibliothèque de composants, les trois moteurs derrière elle et les classes de nœud dont le lowering est différé) en UN build de bun avec `--splitting` : ce que deux d'entre eux partagent devient un chunk à part, et un module a une
+copie et un état. Il écrit l'ensemble dans `wwwroot/runtime/` et le `runtime.modules.json` à partir de ce que le bundler a exporté : pour chaque
+nom, le module qui l'exporte, et le hash de l'ensemble.
+
+Le noyau est ce que `boot.ts` atteint par import statique, et la bibliothèque n'a pas de tonneau : une page télécharge le module d'un composant, et ce que seul ce composant utilise, quand son graphe de modules atteint le composant, et jamais autrement.
+
+- eqc lit ce manifeste (`--runtime-modules`, fourni par `Sdk.targets`) : un nom que le noyau exporte s'importe depuis `@equantic/runtime`, un nom
+  qu'une entrée exporte depuis `@equantic/runtime/<Entrée>`, et un type que le manifeste n'a pas est l'erreur de build `EQ0003`.
+- Le Server sert l'ensemble sous `/_equantic/runtime/<hash de l'ensemble>/`, immuable et compressé, et l'import map de la page nomme le noyau et le
+  préfixe : `"@equantic/runtime": "/_equantic/runtime/<hash>/runtime.js"` et `"@equantic/runtime/": "/_equantic/runtime/<hash>/"`. Le hash vient des
+  fichiers de l'ensemble et change avec le SDK, jamais avec le build de l'app : un module a donc une seule URL pendant la vie d'un document, un
+  hot reload compris.
+- Le paquet livre l'ensemble dans `tools/runtime/`, et `CopyEQuanticRuntime` copie ce dossier vers `wwwroot/_equantic/runtime/`.

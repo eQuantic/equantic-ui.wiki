@@ -484,7 +484,8 @@ escrito, e cada static é um par de acessores sobre o seu slot, então `static i
 `static int B = 2;` lê o zero de B e responde 1, como o .NET, e dois tipos cujos statics leem um ao
 outro veem o zero que o .NET vê. O mesmo mecanismo serve a um record, a uma struct, a uma classe, a uma
 classe estática e a um componente. Por ser preguiçoso, ele também sobrevive aos ciclos de import da
-biblioteca compartilhada (os seus módulos se importam por um barril só, e o que carrega primeiro vê a
+biblioteca compartilhada (os seus módulos se importam de arquivo a arquivo e
+pelo agregador do runtime, e o que carrega primeiro vê a
 classe do outro como `undefined`), que era para o que servia o getter preguiçoso por static que ele
 substitui; esse getter inicializava cada static na sua própria primeira leitura, sem ordem nenhuma. Um
 tipo cujos inicializadores são constantes continua com campos simples, cada um escrito como o VALOR a que
@@ -527,7 +528,7 @@ record é um valor com COMPORTAMENTO, não só os membros posicionais dele).
 
 ### A biblioteca É o diretório dela
 
-Tanto o conjunto transpilado quanto o barril de exports do runtime são gerados a partir do diretório de
+Tanto o conjunto transpilado quanto o manifesto dos seus módulos (`modules.generated.json`) são gerados a partir do diretório de
 código, nunca de uma lista mantida à mão, então a biblioteca embarcada nunca consegue se afastar do
 código a partir do qual ela é construída.
 

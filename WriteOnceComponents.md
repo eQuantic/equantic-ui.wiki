@@ -214,7 +214,7 @@ exception at the line that got it wrong instead of a red panel once per frame.
 
 ## The library is runtime-provided
 
-The transpiled `eQuantic.UI.Components` modules ship **inside `runtime.js`**, byte-pinned in CI against the live eqc output, and apps import them from `@equantic/runtime`. User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).
+The transpiled `eQuantic.UI.Components` modules ship **with the runtime, as modules of its set**, byte-pinned in CI against the live eqc output. `runtime.js` is only the core: a page imports a component from the entry of the set the runtime's manifest names (`@equantic/runtime/<Entry>.js`), so it downloads a component's module when its module graph reaches the component, and never otherwise (#2196). User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).
 
 ## Generated, never hand-written
 

@@ -496,8 +496,8 @@ de ellos se lee o se escribe, y cada estático es un par de accesores sobre su r
 `static int A = B + 1;` encima de `static int B = 2;` lee el cero de B y responde 1, como lo hace .NET,
 y dos tipos cuyos estáticos se leen uno al otro ven el cero que ve .NET. El mismo mecanismo sirve a un
 record, un struct, una clase, una clase estática y un componente. Siendo perezoso, además sobrevive a
-los ciclos de import de la biblioteca compartida (sus módulos se importan unos a otros por un solo
-barril, y el que cargue primero ve la clase del otro como `undefined`), que es para lo que servía el
+los ciclos de import de la biblioteca compartida (sus módulos se importan unos a otros, de archivo a archivo
+y por el agregador del runtime, y el que cargue primero ve la clase del otro como `undefined`), que es para lo que servía el
 getter perezoso por estático que reemplaza; ese getter inicializaba cada estático en su propia primera
 lectura, sin orden alguno. Un tipo cuyos inicializadores son constantes conserva campos simples, cada
 uno escrito como el VALOR al que C# lo dobla (`static readonly int Max = Default * 2;` encima de
@@ -541,7 +541,7 @@ es un valor con COMPORTAMIENTO, no solo sus miembros posicionales).
 
 ### La biblioteca ES su directorio
 
-Tanto el conjunto transpilado como el barril de exportación del runtime se generan desde el directorio
+Tanto el conjunto transpilado como el manifiesto de sus módulos (`modules.generated.json`) se generan desde el directorio
 de fuentes, nunca desde un registro mantenido a mano, así que la biblioteca incrustada nunca puede
 apartarse del código del que se construye.
 

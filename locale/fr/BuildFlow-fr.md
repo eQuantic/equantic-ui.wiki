@@ -32,7 +32,7 @@ Ce document décrit le flux de compilation d'eQuantic.UI, en montrant comment le
          │
          ▼
   wwwroot/runtime.js  ──── le SEUL bundle : embarqué dans Server.dll et servi à
-         │                 /_equantic/runtime.js, et le fichier qu'une compilation
+         │                 /_equantic/runtime/<set hash>/runtime.js, et le fichier qu'une compilation
          │                 depuis l'arbre copie à côté des modules d'une app
          ▼
   ┌──────────────────────────────────┐
@@ -500,7 +500,7 @@ Preuve sans affichage pour une app native, aucune fenêtre nécessaire :
 | `Sdk/Sdk.props`       | Ajoute les paquets du framework, ou, à côté d'un arbre de sources, les PROJETS du framework et les deux arêtes d'outils (`IsEQuanticDevMode`) |
 | `Sdk/Sdk.targets`     | Trouve les outils (`_EqSourceTree` : la compilation de l'arbre ou le `tools/` du paquet), résout Bun, installe les items `<BunPackage>`, compile les composants (avec les source maps qu'`EQuanticSourceMaps` demande, et aucune dans une publication), copie runtime.js, écrit les vecteurs et l'icône de l'app, définit son dossier de sortie en static web assets ; échoue par nom quand un outil manque (EQ4001, EQ4002) |
 | `Runtime.csproj`      | Le TypeScript du runtime et sa preuve : `-t:TestRuntime` lance `bun install --frozen-lockfile`, `tsc` et `vitest run` par le bun embarqué. Il n'empaquette rien et n'est pas empaqueté (`IsPackable=false`) |
-| `Server.csproj`       | Le seul écrivain du runtime : empaquette `boot.ts` → `wwwroot/runtime.js` avant chaque compilation, l'embarque (servi à `/_equantic/runtime.js`) et empaquette le même fichier comme `tools/runtime/runtime.js` |
+| `Server.csproj`       | Le seul écrivain du runtime : empaquette `boot.ts` → `wwwroot/runtime.js` avant chaque compilation, l'embarque (servi à `/_equantic/runtime/<set hash>/runtime.js`) et empaquette le même fichier comme `tools/runtime/runtime.js` |
 | `Runtime.{Os}{Arch}.csproj` | Empaquette l'exécutable Bun compressé pour un OS et une architecture |
 | `Sdk.csproj`          | Empaquette `Sdk/`, et rassemble `eqc` et `eqicon` dans `tools/net10.0/` depuis les projets d'outils qu'il référence comme arêtes |
 
@@ -655,9 +655,9 @@ Pendant `dotnet build`, la cible **CopyEQuanticRuntime** du SDK s'exécute :
 </Target>
 ```
 
-Une app en marche ne lit jamais cette copie : le Server répond à `/_equantic/runtime.js` avec le bundle
+Une app en marche ne lit jamais cette copie : le Server répond à `/_equantic/runtime/<set hash>/runtime.js` avec le bundle
 qu'il embarque, avant les fichiers statiques. La copie est pour les outils qui chargent les modules
-d'une app hors d'un serveur (l'aperçu de VS Code lit `wwwroot/_equantic/runtime.js`), et c'est
+d'une app hors d'un serveur (l'aperçu de VS Code lit `wwwroot/_equantic/runtime/<set hash>/runtime.js`), et c'est
 pourquoi c'est ce bundle, octet pour octet.
 
 ### Déploiement de la source de Components
@@ -744,7 +744,7 @@ assets dépend d'elle (voir l'ordre d'exécution ci-dessus).
 
 Le runtime est UN fichier : le `BundleRuntime` du Server remet à bun un seul `--outfile`, et une page
 l'atteint comme un unique module nu, `@equantic/runtime`, que l'import map du shell pointe vers
-`/_equantic/runtime.js`. Un second bundle, `runtime.dev.js`, est le même runtime avec la boucle de
+`/_equantic/runtime/<set hash>/runtime.js`. Un second bundle, `runtime.dev.js`, est le même runtime avec la boucle de
 développement (la surcouche d'erreurs et la capture des champs d'une page autour d'un hot reload), écrit
 depuis `boot.dev.ts` par la même cible ; l'import map du serveur le nomme à sa place en Development et
 sous hot reload, donc une page de production ne charge aucun octet de la boucle de développement. C'est
@@ -769,3 +769,21 @@ bun calcule ce hachage d'après ce que le chunk contient et d'après le chemin d
 pris du dossier où bun tourne. Donc eqc lance bun dans le dossier du projet, où qu'eqc lui-même
 tourne, et un chunk garde son nom d'une compilation à la suivante tant que ce qu'il contient reste le
 même.
+
+
+## Le runtime est un ensemble de modules (*Since 0.2.0-preview.81*)
+
+`runtime.js` est le noyau, et non plus le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
+runtime de développement (`runtime.dev.js`) et les modules que le noyau ne porte pas (toute la bibliothèque de composants, les trois moteurs derrière elle et les classes de nœud dont le lowering est différé) en UN build de bun avec `--splitting` : ce que deux d'entre eux partagent devient un chunk à part, et un module a une
+copie et un état. Il écrit l'ensemble dans `wwwroot/runtime/` et le `runtime.modules.json` à partir de ce que le bundler a exporté : pour chaque
+nom, le module qui l'exporte, et le hash de l'ensemble.
+
+Le noyau est ce que `boot.ts` atteint par import statique, et la bibliothèque n'a pas de tonneau : une page télécharge le module d'un composant, et ce que seul ce composant utilise, quand son graphe de modules atteint le composant, et jamais autrement.
+
+- eqc lit ce manifeste (`--runtime-modules`, fourni par `Sdk.targets`) : un nom que le noyau exporte s'importe depuis `@equantic/runtime`, un nom
+  qu'une entrée exporte depuis `@equantic/runtime/<Entrée>`, et un type que le manifeste n'a pas est l'erreur de build `EQ0003`.
+- Le Server sert l'ensemble sous `/_equantic/runtime/<hash de l'ensemble>/`, immuable et compressé, et l'import map de la page nomme le noyau et le
+  préfixe : `"@equantic/runtime": "/_equantic/runtime/<hash>/runtime.js"` et `"@equantic/runtime/": "/_equantic/runtime/<hash>/"`. Le hash vient des
+  fichiers de l'ensemble et change avec le SDK, jamais avec le build de l'app : un module a donc une seule URL pendant la vie d'un document, un
+  hot reload compris.
+- Le paquet livre l'ensemble dans `tools/runtime/`, et `CopyEQuanticRuntime` copie ce dossier vers `wwwroot/_equantic/runtime/`.

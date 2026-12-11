@@ -200,7 +200,7 @@ movidas (C5 guarda `=A5` tras pegar C1 allí), mientras que el texto de otra apl
 ninguna calculadora reclama se muestra tal cual. Cortar y pegar escribe las fórmulas recordadas sin moverlas hasta que un
 gesto lo enlace con un movimiento.
 
-Una copia termina como el modo de copia de Excel: con Escape, con cualquier edición de la hoja (una entrada confirmada o cancelada, una limpieza, un relleno, Ctrl+Enter, el pegado de otro texto, una inserción, una eliminación o un movimiento), con un deshacer o un rehacer, y con una copia nueva. Mientras vive, dos pegados suyos escriben sus fórmulas movidas, y un corte termina en su primer pegado. Cuando una copia termina, el pegado del mismo texto es texto tal como se tecleó.
+Una copia termina como el modo de copia de Excel: con Escape, con cualquier edición de las celdas de la hoja (cambiar el tamaño de una fila o columna no lo es) (una entrada confirmada o cancelada, una limpieza, un relleno, Ctrl+Enter, el pegado de otro texto, una inserción, una eliminación o un movimiento), con un deshacer o un rehacer, y con una copia nueva. Mientras vive, dos pegados suyos escriben sus fórmulas movidas, y un corte termina en su primer pegado, tras el cual un segundo pegado de su texto no hace nada, porque Excel vacía su portapapeles cuando se pega un corte (el portapapeles de la plataforma aún guarda el texto, así que otra aplicación puede pegarlo). Cuando una copia termina, el pegado del mismo texto es texto tal como se tecleó.
 
 **Mover un rango.** `SheetController.MoveRange(source, to)` mueve las entradas y los valores de un rango sin cambiarlos y
 hace que toda referencia a él lo siga, en un solo paso de deshacer. Responde `false` para un destino fuera de la hoja o
@@ -217,7 +217,7 @@ Con D3:D5, G3:G5 y J3:J5 guardando 1, 2 y 3, `E1` en `=SUM(D3:D5)`, `F1` en `=D4
 | `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, conservada del mismo modo |
 | `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, todas las celdas sobrescritas |
 
-Las referencias a filas y columnas enteras siguen la misma regla que los rangos: `=SUM(A:A)` sigue a la columna A movida y pasa a `=SUM(D:D)`; una columna entera sobrescrita del todo pasa a `#REF!`, y una sobrescrita en parte conserva su texto.
+Las referencias a filas y columnas enteras (una columna seleccionada por su encabezado, sea cual sea el tamaño de la hoja) siguen la misma regla que los rangos: `=SUM(A:A)` sigue a la columna A movida y pasa a `=SUM(D:D)`; una columna entera sobrescrita del todo pasa a `#REF!`, y una sobrescrita en parte conserva su texto.
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

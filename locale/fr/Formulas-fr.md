@@ -205,7 +205,7 @@ tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calc
 puisqu'une entrée qu'aucun calculateur ne revendique s'affiche telle quelle. Couper-coller écrit les formules mémorisées
 sans les déplacer, jusqu'à ce qu'un geste le lie à un déplacement.
 
-Une copie se termine comme le mode copie d'Excel : à Échap, à toute modification de la feuille (une saisie validée ou annulée, un effacement, une recopie, Ctrl+Entrée, le collage d'un autre texte, une insertion, une suppression ou un déplacement), à une annulation ou un rétablissement, et à une nouvelle copie. Tant qu'elle vit, deux collages de celle-ci écrivent ses formules déplacées, et un couper se termine à son premier collage. Une fois une copie terminée, le collage du même texte est du texte tel que saisi.
+Une copie se termine comme le mode copie d'Excel : à Échap, à toute modification des cellules de la feuille (redimensionner une ligne ou une colonne n'en est pas une) (une saisie validée ou annulée, un effacement, une recopie, Ctrl+Entrée, le collage d'un autre texte, une insertion, une suppression ou un déplacement), à une annulation ou un rétablissement, et à une nouvelle copie. Tant qu'elle vit, deux collages de celle-ci écrivent ses formules déplacées, et un couper se termine à son premier collage, après lequel un second collage de son texte ne fait rien, puisqu'Excel vide son presse-papiers une fois un couper collé (le presse-papiers de la plateforme garde le texte, une autre application peut donc le coller). Une fois une copie terminée, le collage du même texte est du texte tel que saisi.
 
 **Déplacer une plage.** `SheetController.MoveRange(source, to)` déplace les entrées et les valeurs d'une plage sans les
 changer et fait suivre toute référence qui la vise, en une seule étape d'annulation. Elle répond `false` pour une
@@ -222,7 +222,7 @@ Avec D3:D5, G3:G5 et J3:J5 contenant 1, 2 et 3, `E1` à `=SUM(D3:D5)`, `F1` à `
 | `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, gardée de même |
 | `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, toutes les cellules écrasées |
 
-Les références à des lignes et colonnes entières suivent la même règle que les plages : `=SUM(A:A)` suit la colonne A déplacée et devient `=SUM(D:D)` ; une colonne entière entièrement écrasée devient `#REF!`, et une colonne écrasée en partie garde son texte.
+Les références à des lignes et colonnes entières (une colonne sélectionnée par son en-tête, quelle que soit la taille de la feuille) suivent la même règle que les plages : `=SUM(A:A)` suit la colonne A déplacée et devient `=SUM(D:D)` ; une colonne entière entièrement écrasée devient `#REF!`, et une colonne écrasée en partie garde son texte.
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

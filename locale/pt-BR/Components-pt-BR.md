@@ -850,7 +850,7 @@ diferença, e abre um teclado com o menos no lugar do teclado numérico (`Signed
 
 ## Um estilo próprio, e builders para o que se repete
 
-*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Os campos e seletores do catálogo recebem o registro de tema da sua família como `style`, como as listas.*
 
@@ -887,7 +887,7 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 
 ## Um estilo próprio, e builders para a navegação
 
-*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
 
 *A família de navegação recebe o seu registro de tema como `style`, e builders para o que ela repete.*
 
@@ -949,7 +949,7 @@ NavigationRail(items, page, Go, leading: Avatar("JD"))
 
 ## Um estilo próprio para listas, cards e tabelas
 
-*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
 
 *As listas, o card e as tabelas recebem o registro de tema da sua família como `style`, e uma tabela recebe
 builders para os seus cabeçalhos e as suas células.*

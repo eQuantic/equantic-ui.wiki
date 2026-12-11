@@ -231,7 +231,7 @@ quando a página roda nele.
 
 ### Uma recusa no idioma da página
 
-*Since **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="UploadRefusal" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="UploadRefusal" src="src/eQuantic.UI.Primitives" -->
 
 `policy.RefusalOf(name, size)` responde a regra que o arquivo quebra, um `UploadRefusal` (`Format`,
 depois `Size`), e os dois lados a dizem com as palavras do SDK, `SdkStrings.UploadRefused(policy,

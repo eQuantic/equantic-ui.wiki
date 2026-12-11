@@ -115,7 +115,7 @@ public sealed class TodoRow : StatelessComponent
 
     public override VisualNode Build(ComponentContext context) =>
         Row(gap: Space.S3, cross: CrossAlign.Center, children: [
-            Checkbox(Todo.Done, onChanged: OnToggle, label: Todo.Title),
+            Checkbox(Todo.Done, onChanged: OnToggle, title: Todo.Title),
             Spacer(),
             Button("Delete", Variant.Ghost, onPressed: OnDelete),
         ]);
@@ -204,7 +204,7 @@ public sealed class TodosPage(TodoStore store) : StatefulComponent, IServerPrefe
         return Column(gap: Space.S4, children: [
             Text("Todos", TypeRole.Title),
             Row(gap: Space.S2, cross: CrossAlign.End, children: [
-                TextInput(_title, value => SetState(() => _title = value), label: "New todo"),
+                TextInput(_title, value => SetState(() => _title = value), title: "New todo"),
                 Button("Add", onPressed: () => _ = Add()),
             ]),
             .. _todos.Select(todo => TodoRow(todo, () => _ = Toggle(todo), () => _ = Delete(todo))),

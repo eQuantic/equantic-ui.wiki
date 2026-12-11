@@ -51,7 +51,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 ### Semântica também é parâmetro
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
+*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
 
 Um botão só-ícone que o VoiceOver sabe nomear, um item de navegação que AFIRMA estar selecionado,
 o link da página em que o leitor está, tudo alcançável sem sair da forma de factory:
@@ -70,7 +70,7 @@ texto que ele formata ou uma linha de sugestões debaixo de um campo, diz isso c
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
 
 ### Layout também é parâmetro
 

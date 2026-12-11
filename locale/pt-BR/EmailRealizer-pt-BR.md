@@ -2,7 +2,7 @@
 
 > 🌐 Esta página em: [English](EmailRealizer) · **Português** · [Español](EmailRealizer-es) · [Français](EmailRealizer-fr) · [Deutsch](EmailRealizer-de)
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="public static class EmailRealizer" -->
+*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="public static class EmailRealizer" -->
 
 > **Estado: o núcleo SAIU na 0.2.0-preview.45** (merge em 2026-08-25).
 > `EmailRealizer` e `EmailRenderer` existem em `eQuantic.UI.Email` com o vocabulário abaixo. Ainda

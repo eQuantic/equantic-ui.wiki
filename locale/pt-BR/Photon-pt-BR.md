@@ -365,7 +365,7 @@ interno a alcançar o externo), e os dois alvos são fixados contra essas regras
 
 ## Publicar um app macOS: o bundle `.app`
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
+*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="_EqRuntimesPayload" src="src/eQuantic.UI.Sdk.Native" -->
 
 Um head desktop construído com `eQuantic.UI.Sdk.Native` no macOS sai como APLICAÇÃO, não como um
 processo com uma janela: depois do `Build`, o SDK escreve `<ApplicationTitle>.app` ao lado da saída

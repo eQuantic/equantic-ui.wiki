@@ -445,7 +445,7 @@ acrescentar um projeto.
 
 ## Consumir um SDK não lançado a partir de pacotes locais
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="GetDirectories('$(_NuGetCache)', 'equantic.*')" src="Directory.Build.targets" -->
+*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="GetDirectories('$(_NuGetCache)', 'equantic.*')" src="Directory.Build.targets" -->
 
 Valide uma mudança do framework num app REAL — pacotes, `global.json`, restore, o caminho inteiro do
 consumidor — sem cortar versão nem correr pipeline. O primeiro consumidor do Trilho W provou a sua

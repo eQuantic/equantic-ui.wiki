@@ -29,7 +29,7 @@ eQuantic.UI.Sdk.nupkg ❌
 
 ```
 eQuantic.UI.Server.nupkg ✅
-├─ lib/net10.0/eQuantic.UI.Server.dll (embeds the runtime it serves at /_equantic/runtime.js)
+├─ lib/net10.0/eQuantic.UI.Server.dll (embeds the runtime it serves at /_equantic/runtime/<set hash>/runtime.js)
 └─ tools/runtime/runtime.js (the same bytes, for the SDK to copy)
 
 eQuantic.UI.Components.nupkg ✅
@@ -159,12 +159,12 @@ pinned, type-checks with `tsc` and runs vitest once.
 - Server Actions RPC system
 - Middleware and routing
 - Metadata (`SeoBuilder`, `MetaTags`, `IHandleMetadata`) and assets (`IRequireAssets`, `AssetBuilder`)
-- Embedded runtime.js served at `/_equantic/runtime.js`
+- Embedded runtime.js served at `/_equantic/runtime/<set hash>/runtime.js`
 - `tools/runtime/runtime.js`: the same bytes as a file, for the SDK to copy beside an app's modules
 
 **Note:** the Server is the runtime's one writer. Its `BundleRuntime` target bundles `boot.ts` into
 `wwwroot/runtime.js` before every build; the compiler embeds that file as an **EmbeddedResource**,
-which is what `/_equantic/runtime.js` answers, and the pack target `CollectServedRuntime` puts the
+which is what `/_equantic/runtime/<set hash>/runtime.js` answers, and the pack target `CollectServedRuntime` puts the
 same file at `tools/runtime/runtime.js`. The consumer's build-time copy is that file, byte for byte.
 
 ### eQuantic.UI.Generators
@@ -583,3 +583,20 @@ package from the cache at once.
 - [Runtime](Runtime) - Runtime architecture and distribution
 - [Compiler](Compiler) - How the C# to JS compiler works
 - [Diagnostics](Diagnostics) - Every EQxxxx the SDK and the compiler report
+
+
+## The runtime is a set of modules (*Since 0.2.0-preview.81*)
+
+`runtime.js` is the core, and no longer the whole runtime. The Server's `BundleRuntime` runs `eqc runtime-set`, which builds the
+core, the dev runtime (`runtime.dev.js`) and the modules the core does not carry (the code editor's engine and the components built
+on it, so far) in ONE bun build with `--splitting`, so what two of them share is a chunk of its own and a module has one copy and one
+state. It writes the set into `wwwroot/runtime/`, and `runtime.modules.json` from what the bundler exported: for each name, the
+module that exports it, and the set's hash.
+
+- eqc reads that manifest (`--runtime-modules`, handed by `Sdk.targets`): a name the core exports is imported from `@equantic/runtime`,
+  a name an entry exports from `@equantic/runtime/<Entry>`, and a type the manifest lacks is the build error `EQ0003`.
+- The Server serves the set at `/_equantic/runtime/<set hash>/`, immutable and compressed, and the page's import map names the core and
+  the prefix: `"@equantic/runtime": "/_equantic/runtime/<hash>/runtime.js"` and `"@equantic/runtime/": "/_equantic/runtime/<hash>/"`. The
+  hash comes from the set's files and changes with the SDK, never with the app's build, so a module has one URL for the life of a
+  document, a hot reload included.
+- The package ships the set at `tools/runtime/`, and `CopyEQuanticRuntime` copies that folder to `wwwroot/_equantic/runtime/`.

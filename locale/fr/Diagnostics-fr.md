@@ -179,6 +179,7 @@ Le processus `eqc` lui-même, avant une compilation ou autour d'elle.
 | `EQ0000` | Une erreur de compilation est arrivée sans code propre. | Lisez le message : c'est le code qui manque, pas le diagnostic. |
 | `EQ0001` | eqc a planté. | Un bug du compilateur. Le message porte l'exception ; signalez-le avec la source qui l'a déclenché. Un cas n'est pas celui du compilateur : les projets que l'app référence n'ont pas pu être lus depuis leur source, parce que la liste que le SDK a écrite pour la compilation n'est pas là ou ne contient aucun projet, ou qu'un assemblage ou un projet qu'elle nomme n'est pas là. Le message nomme ce qui n'a pas tenu, et la compilation s'arrête là, puisque continuer écrirait une page qui nomme des types que rien n'importe (*Depuis 0.2.0-preview.62*). Compilez de nouveau, et signalez-le si cela persiste. |
 | `EQ0002` | La liste de références MSBuild est vide, donc le modèle sémantique serait construit depuis une compilation incomplète et les arguments nommés pourraient être émis dans le mauvais ordre. | Recompilez (`dotnet build`). Si cela persiste, `CompileEQuanticUI` a tourné sans `FindReferenceAssembliesForReferences`. |
+| `EQ0003` | L'ensemble du runtime, remis au build par son manifeste (`runtime.modules.json`), n'a aucun module qui exporte un type que l'app nomme. Le manifeste est écrit par le build du Server : le build et le SDK qui apporte le type ne s'accordent pas. | Compilez contre le SDK qui apporte le type, ou lancez `dotnet restore --force`. |
 
 ## EQ1xxx : aucune traduction n'existe encore
 

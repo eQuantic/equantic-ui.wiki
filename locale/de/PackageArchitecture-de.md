@@ -29,7 +29,7 @@ eQuantic.UI.Sdk.nupkg ❌
 
 ```
 eQuantic.UI.Server.nupkg ✅
-├─ lib/net10.0/eQuantic.UI.Server.dll (bettet die Runtime ein, die es auf /_equantic/runtime.js ausliefert)
+├─ lib/net10.0/eQuantic.UI.Server.dll (bettet die Runtime ein, die es auf /_equantic/runtime/<set hash>/runtime.js ausliefert)
 └─ tools/runtime/runtime.js (dieselben Bytes, damit das SDK sie kopiert)
 
 eQuantic.UI.Components.nupkg ✅
@@ -161,12 +161,12 @@ laufen.
 - Das RPC-System der Server Actions
 - Middleware und Routing
 - Metadaten (`SeoBuilder`, `MetaTags`, `IHandleMetadata`) und Assets (`IRequireAssets`, `AssetBuilder`)
-- Die eingebettete runtime.js, ausgeliefert auf `/_equantic/runtime.js`
+- Die eingebettete runtime.js, ausgeliefert auf `/_equantic/runtime/<set hash>/runtime.js`
 - `tools/runtime/runtime.js`: dieselben Bytes als Datei, damit das SDK sie neben die Module einer Anwendung kopiert
 
 **Hinweis:** Der Server ist der einzige Schreiber der Runtime. Sein Target `BundleRuntime` bündelt
 `boot.ts` vor jedem Build in `wwwroot/runtime.js`; der Compiler bettet diese Datei als
-**EmbeddedResource** ein, und das ist, was `/_equantic/runtime.js` beantwortet, und das Pack-Target
+**EmbeddedResource** ein, und das ist, was `/_equantic/runtime/<set hash>/runtime.js` beantwortet, und das Pack-Target
 `CollectServedRuntime` legt dieselbe Datei nach `tools/runtime/runtime.js`. Die Kopie, die der Build
 des Konsumenten verwendet, ist diese Datei, Byte für Byte.
 
@@ -597,3 +597,21 @@ auf einmal aus dem Cache.
 - [Runtime](Runtime-de) - die Architektur der Runtime und ihre Verteilung
 - [Compiler](Compiler-de) - wie der Compiler von C# nach JS arbeitet
 - [Diagnose](Diagnostics-de) - jedes EQxxxx, das SDK und Compiler melden
+
+
+## Die Runtime ist eine Menge von Modulen (*Since 0.2.0-preview.81*)
+
+`runtime.js` ist der Kern und nicht mehr die ganze Runtime. Das `BundleRuntime` des Servers startet `eqc runtime-set`, das den Kern, die
+Entwicklungs-Runtime (`runtime.dev.js`) und die Module, die der Kern nicht trägt (bisher die Engine des Code-Editors und die darauf gebauten
+Komponenten), in EINEM bun-Build mit `--splitting` baut: Was zwei davon teilen, ist ein eigener Chunk, und ein Modul hat eine Kopie und einen
+Zustand. Es schreibt die Menge nach `wwwroot/runtime/` und die `runtime.modules.json` aus dem, was der Bundler exportiert hat: je Name das Modul,
+das ihn exportiert, und den Hash der Menge.
+
+- eqc liest dieses Manifest (`--runtime-modules`, von `Sdk.targets` übergeben): Ein Name, den der Kern exportiert, wird aus `@equantic/runtime`
+  importiert, ein Name, den ein Einstieg exportiert, aus `@equantic/runtime/<Einstieg>`, und ein Typ, den das Manifest nicht kennt, ist der
+  Build-Fehler `EQ0003`.
+- Der Server liefert die Menge unter `/_equantic/runtime/<Hash der Menge>/`, unveränderlich und komprimiert, und die Import Map der Seite nennt den
+  Kern und das Präfix: `"@equantic/runtime": "/_equantic/runtime/<Hash>/runtime.js"` und `"@equantic/runtime/": "/_equantic/runtime/<Hash>/"`. Der
+  Hash stammt aus den Dateien der Menge und ändert sich mit dem SDK, nie mit dem Build der App, also hat ein Modul für die Lebenszeit eines
+  Dokuments eine URL, ein Hot Reload eingeschlossen.
+- Das Paket liefert die Menge unter `tools/runtime/`, und `CopyEQuanticRuntime` kopiert diesen Ordner nach `wwwroot/_equantic/runtime/`.

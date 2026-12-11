@@ -409,7 +409,7 @@ zurück, wie auf Photon.
 
 ### Eine variable Schrift auf Android
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 Auch auf Android wird eine variable Datei im angeforderten Gewicht auf ihrer Achse gesetzt: Eine SemiBold-Überschrift
 in einer mitgelieferten variablen Schrift erscheint dort mit 600, wie auf Apple, unter Windows und im Web.

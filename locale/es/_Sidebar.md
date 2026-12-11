@@ -47,6 +47,7 @@
 - [Diagnósticos](Diagnostics-es)
 - [Editor de código](CodeEditor-es)
 - [Vista de tabla](TableView-es)
+- [Fórmulas](Formulas-es)
 - [Markdown](Markdown-es)
 - [Mermaid](Mermaid-es)
 - [Image](Image-es) · [Gráficos](Charts-es) · [Iconos](Icons-es) · [Lottie](Lottie-es)

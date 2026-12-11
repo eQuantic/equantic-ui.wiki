@@ -217,6 +217,41 @@ SDK selbst auf, und das Werkzeug, das es ausführt (`eqicon`, für das Anwendung
 das Fähigkeiten-Manifest und die Vektor- und Schriftkataloge), ist entweder das, was der Quellbaum gerade gebaut hat, oder das, was das
 Paket unter `tools/net10.0/` ausgeliefert hat.
 
+### Eine Quellbibliothek: ein Paket aus Write-once-C#
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+**Zweck**: ein optionales Paket, dessen C# MIT jeder App kompiliert wird, sodass eine App, die es nicht referenziert,
+nichts dafür zahlt. [`eQuantic.UI.Sheet.Formulas`](Formulas-de) ist das erste; jeder Paketautor kann ein weiteres schreiben.
+
+**Enthält:**
+
+- Die `.cs`-Dateien des Pakets unter `tools/source`, wie `Components`, `Charts` und `Spreadsheets` ihre schon liefern
+- Eine `EqSourceLibrary.marker` im Stamm von `tools/source`. Sie ist die Erklärung des Pakets selbst, dass sein C# im
+  Browser ankommt, und das Pack schreibt hinein, was der Compiler des Pakets kompiliert hat: die `DefineConstants` des
+  Projekts und seine Compile-Elemente, ein Pfad je Zeile, und die Dateien, die der Build erzeugt hat. Eine von außerhalb
+  des Projekts verknüpfte Datei wird unter `linked/` verpackt
+- Die Assembly unter `lib/`, eine gewöhnliche .NET-Referenz für Photon und für den Server
+
+Ein Projekt erklärt sich, indem es eine eigene `EqSourceLibrary.marker` neben seiner Projektdatei hält, und `dotnet pack`
+erledigt den Rest; es wird keine MSBuild-Eigenschaft hinzugefügt.
+
+**Wie das SDK es an eqc übergibt:** `Sdk.targets` findet den Marker neben einer referenzierten Assembly, wie es den eines
+Icon-Pakets findet (`<Paket>/lib/<tfm>/X.dll` bis `<Paket>/tools/source`), und nimmt das Paket in die Liste der
+referenzierten Projekte auf, die es eqc gibt, mit den Quellen, die der Marker nennt. eqc kompiliert es dann, wie es ein
+Projekt kompiliert, das die App referenziert: nur was die Seiten erreichen, wird Modul des Bundles der App, jedes mit dem
+C#-Geltungsbereich und den Konstanten des Pakets selbst, und ein erreichter Typ, der nicht übergehen kann, wird dort
+gemeldet, wo er deklariert ist. Neben einem Quellbaum bleibt eine `ProjectReference` auf ein Projekt des SDK, dessen
+Verzeichnis den Marker hält, in dieser Liste, wo jedes andere Projekt des SDK das der Runtime ist. eqc lehnt einen
+Marker ab, der eine Datei außerhalb des Pakets nennt.
+
+**Was „die Runtime liefert es" entscheidet:** die Assembly des Typs selbst, vor seinem Namespace.
+`eQuantic.UI.Sheet.Formulas` beginnt wie das `eQuantic.UI.Sheet` der Engine, und der Namespace allein hätte seine Typen
+aus einer `runtime.js` importiert, die sie nicht hat.
+
+**Ändert sich NICHT:** die ausgelieferte `runtime.js`, Byte für Byte, mit dem Paket und ohne es; und eine App, die das
+Paket nicht referenziert, hat keines seiner Module.
+
 ### eQuantic.UI.Lucide / Heroicons / ...
 
 **Zweck**: Icon-Kataloge

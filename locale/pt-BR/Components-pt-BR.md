@@ -1528,13 +1528,14 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   cache de uma planilha, por exemplo; como `SetCell`, não é desfazível, enquanto uma edição pelo controlador é, e o
   desfazer devolve o valor que foi lido, não um lido de novo. `Reader` é o `SheetValueReader` que lê as entradas, e
   `Shown(cell)` é o que a célula desenha.
-- **Um calculador se conecta.** `ISheetCalculator` é a costura que um motor de fórmulas usa (as fórmulas de [#989](https://github.com/eQuantic/equantic-ui/issues/989) se
-  apoiam nela). `Claims(input)` diz se uma entrada é uma que ele calcula, `Evaluate(cell, input, document)` responde
-  o valor dela e `Dependents(cell)` nomeia, na ordem de avaliá-las, as células cujos valores seguem o dessa célula.
-  Atribua-o a `SheetDocument.Calculator`: o documento o consulta quando uma entrada é escrita e de novo pelos
-  dependentes de toda célula que um passo mudou, e uma célula reclamada mostra o valor como o formato Geral do Excel o
-  escreve, enquanto a entrada continua na barra de fórmulas. Referências, ordem e ciclos são do calculador; o motor só
-  guarda os valores. Sem calculador, `=7*6` é o texto que foi digitado.
+- **Um calculador se conecta.** `ISheetCalculator` é a costura que um motor de fórmulas usa, e o pacote opcional
+  [`eQuantic.UI.Sheet.Formulas`](Formulas-pt-BR) a implementa. `Claims(input)` diz se uma entrada é uma que ele calcula,
+  `Bind(cell, input)` ouve toda entrada que o documento guarda, `Evaluate(cell, document)` responde o valor do que ele
+  ligou e `Dependents(changed)` nomeia, uma vez cada, na ordem de avaliá-las, as células cujos valores seguem qualquer
+  uma das alteradas. Entregue-o ao controlador, `new SheetController(calculator: new FormulaCalculator())`, ou atribua-o a
+  `SheetDocument.Calculator`: o documento faz o bind de cada escrita, recalcula uma vez por passo, e uma célula
+  reclamada mostra o valor como o formato Geral do Excel o escreve, enquanto a entrada continua na barra de fórmulas.
+  Referências, ordem e ciclos são do calculador; o motor só guarda os valores. Sem calculador, `=7*6` é o texto que foi digitado.
 - **Uma célula desenha o tipo do seu valor.** Números e datas ficam no fim da célula, texto no começo, booleanos e
   erros no meio. Um texto mais largo que a célula corre sobre as células vazias depois dela, na mesma linha, sem linha
   de grade por cima, e é cortado na primeira que guarda algo; as células cobertas continuam lidas como vazias por um
@@ -1559,7 +1560,7 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
 A exibição de um número (um formato, uma moeda) não está nesta versão: `R$ 10` e `$10` continuam texto até chegarem os
 formatos de [#988](https://github.com/eQuantic/equantic-ui/issues/988).
 
-Escopo: sem motor de fórmulas, sem formatação por célula, sem mesclas, sem painéis congelados; o editor
+Escopo: fórmulas só pelo pacote opcional [Formulas](Formulas-pt-BR), sem formatação por célula, sem mesclas, sem painéis congelados; o editor
 não quebra uma linha na borda da vista até chegarem as linhas com quebra. As
 suítes de controller, edição e componente dirigem a grade pelo host; o gêmeo transpilado roda os
 mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de verdade.

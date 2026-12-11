@@ -13,6 +13,48 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.81
+
+**O que ficou mais simples.**
+- **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
+- **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
+
+### `ISheetCalculator` se alarga, e `SheetController` o recebe
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+A costura do calculador que veio com os valores tipados de uma célula (integrada depois da 0.2.0-preview.80) se
+alarga, e os membros antigos saem. Um calculador que um app escreveu contra ela encontra erros de compilação
+onde implementa a interface:
+
+```csharp
+calculator.Bind(cell, input);                       // NOVO: o input que o documento agora guarda em cell, reclamado ou não
+SheetValue v = calculator.Evaluate(cell, document); // era Evaluate(cell, input, document)
+calculator.Dependents(changedCells);                // era Dependents(cell); agora sobre um conjunto, cada resposta uma vez, em ordem
+calculator.Circular;                                // NOVO: as células de um ciclo
+calculator.Store(typed);                            // NOVO: como uma entrada digitada é guardada
+calculator.Display(input);                          // NOVO: o input guardado como a cultura o mostra
+calculator.Holder;                                  // NOVO: o documento que guarda o calculador
+new SheetController(rows: 1000, cols: 26, calculator: calc)   // era new SheetController(rows, cols)
+```
+
+`Shift`, `Relocate`, `Move` e `Assist` também são declarados, para os releases seguintes: referências que seguem
+inserções, exclusões, preenchimentos e movimentos, e a edição de uma fórmula. **Migração:** um calculador faz o bind de
+um input quando é escrito e avalia o que fez o bind; implemente os membros novos, ou use `FormulaCalculator`, que os
+implementa todos. Um documento guarda um calculador e um calculador é guardado por um documento: dar a mesma instância
+a um segundo documento lança `InvalidOperationException`. Sem calculador nada muda: `=1+1` continua sendo o texto
+digitado. (#989, #2208)
+
+### O que responde diferente
+
+- **Um número agrupado de dezoito dígitos ou mais é um número** (`999,999,999,999,999,999` em en-US), e `1, Jan 2026`
+  é uma data ali: uma letra em qualquer ponto deixa o leitor do próprio .NET decidir. Uma escrita vazia sobre uma
+  célula vazia não muda nada, e uma série decrescente de horas continua sendo uma hora do dia. (#2214)
+- **Um tipo simples como `case` de um `switch` testa o tipo**, como o C# faz. Era compilado para uma igualdade com a
+  classe, sem diagnóstico. A sobrecarga de cinco argumentos de `string.CompareOrdinal` compila. (#2222, #2223)
+
+---
+
 ## Para 0.2.0-preview.80
 
 **O que ficou mais simples.**

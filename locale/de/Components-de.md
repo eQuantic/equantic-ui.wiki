@@ -1599,14 +1599,15 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   Ergebnisse einer Arbeitsmappe; wie `SetCell` ist er nicht rückgängig zu machen, eine Änderung über den Controller
   dagegen schon, und ihr Rückgängig stellt den Wert wieder her, der gelesen wurde, nicht einen neu gelesenen. `Reader`
   ist der `SheetValueReader`, der die Eingaben liest, und `Shown(cell)` ist, was die Zelle zeichnet.
-- **Ein Rechner wird eingesteckt.** `ISheetCalculator` ist die Naht, die eine Formel-Engine nutzt (die Formeln von [#989](https://github.com/eQuantic/equantic-ui/issues/989)
-  bauen darauf). `Claims(input)` sagt, ob eine Eingabe eine ist, die er berechnet, `Evaluate(cell, input, document)`
-  antwortet mit ihrem Wert und `Dependents(cell)` nennt, in der Reihenfolge der Auswertung, die Zellen, deren Werte dem
-  dieser Zelle folgen. Setzen Sie ihn als `SheetDocument.Calculator`: das Dokument fragt ihn, wenn eine Eingabe
-  geschrieben wird, und noch einmal nach den Abhängigen jeder Zelle, die ein Schritt geändert hat, und eine beanspruchte
-  Zelle zeigt ihren Wert, wie Excels Standardformat ihn schreibt, während ihre Eingabe in der Bearbeitungsleiste bleibt.
-  Verweise, Reihenfolge und Zyklen gehören dem Rechner; die Engine hält nur die Werte. Ohne Rechner ist `=7*6` der Text,
-  der getippt wurde.
+- **Ein Rechner wird eingesteckt.** `ISheetCalculator` ist die Naht, die eine Formel-Engine nutzt, und das optionale
+  Paket [`eQuantic.UI.Sheet.Formulas`](Formulas-de) implementiert sie. `Claims(input)` sagt, ob eine Eingabe eine ist,
+  die er berechnet, `Bind(cell, input)` hört jede Eingabe, die das Dokument hält, `Evaluate(cell, document)` antwortet
+  mit dem Wert dessen, was er gebunden hat, und `Dependents(changed)` nennt, je einmal und in der Reihenfolge der
+  Auswertung, die Zellen, deren Werte einer der geänderten folgen. Geben Sie ihn dem Controller,
+  `new SheetController(calculator: new FormulaCalculator())`, oder setzen Sie ihn als `SheetDocument.Calculator`: das
+  Dokument bindet jeden Schreibvorgang, rechnet einmal je Schritt neu, und eine beanspruchte Zelle zeigt ihren Wert, wie
+  Excels Standardformat ihn schreibt, während ihre Eingabe in der Bearbeitungsleiste bleibt. Verweise, Reihenfolge und
+  Zyklen gehören dem Rechner; die Engine hält nur die Werte. Ohne Rechner ist `=7*6` der Text, der getippt wurde.
 - **Eine Zelle zeichnet die Art ihres Werts.** Zahlen und Daten stehen am Ende der Zelle, Text am Anfang, Boolesche Werte
   und Fehler in der Mitte. Ein Text, der breiter ist als seine Zelle, läuft über die leeren Zellen dahinter in seiner
   Zeile, ohne Gitterlinie darüber, und wird an der ersten abgeschnitten, die etwas enthält; die überdeckten Zellen liest
@@ -1631,7 +1632,7 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
 Die Darstellung einer Zahl (ein Format, eine Währung) gehört nicht zu dieser Version: `R$ 10` und `$10` bleiben Text, bis
 die Formate von [#988](https://github.com/eQuantic/equantic-ui/issues/988) kommen.
 
-Umfang: keine Formel-Engine, keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche;
+Umfang: Formeln nur über das optionale Paket [Formulas](Formulas-de), keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche;
 der Editor bricht eine Zeile am Rand der Ansicht nicht um, bis umbrechende Zeilen kommen.
 Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch den Host; der
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit

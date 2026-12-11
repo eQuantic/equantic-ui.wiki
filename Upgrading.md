@@ -13,6 +13,47 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.81
+
+**What got simpler.**
+- **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
+- **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
+
+### `ISheetCalculator` widens, and `SheetController` takes it
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+The calculator seam that came with the typed values of a cell (merged after 0.2.0-preview.80) is widened, and its
+old members go. A calculator an app wrote against it meets compile errors where it implements
+the interface:
+
+```csharp
+calculator.Bind(cell, input);                       // NEW: the input the document now holds at cell, claimed or not
+SheetValue v = calculator.Evaluate(cell, document); // was Evaluate(cell, input, document)
+calculator.Dependents(changedCells);                // was Dependents(cell); now over a set, each answer once, in order
+calculator.Circular;                                // NEW: the cells on a cycle
+calculator.Store(typed);                            // NEW: how a typed entry is stored
+calculator.Display(input);                          // NEW: the stored input as the culture shows it
+calculator.Holder;                                  // NEW: the document that holds the calculator
+new SheetController(rows: 1000, cols: 26, calculator: calc)   // was new SheetController(rows, cols)
+```
+
+`Shift`, `Relocate`, `Move` and `Assist` are declared too, for the releases that follow: references following
+inserts, deletes, fills and moves, and the editing of a formula. **Migration:** a calculator binds an input when it
+is written and evaluates what it bound; implement the new members, or use `FormulaCalculator`, which implements all
+of them. A document holds one calculator and a calculator is held by one document: giving a second document the same
+instance throws `InvalidOperationException`. Without a calculator nothing changes: `=1+1` is still the text typed. (#989, #2208)
+
+### What answers differently
+
+- **A grouped number of eighteen digits or more is a number** (`999,999,999,999,999,999` in en-US), and `1, Jan 2026`
+  is a date there: a letter anywhere lets .NET's own reader decide. An empty write over an empty cell changes
+  nothing, and a descending series of times stays a time of day. (#2214)
+- **A bare type as the case of a `switch` statement tests the type**, as C# does. It was compiled to an equality with
+  the class, with no diagnostic. `string.CompareOrdinal`'s five-argument overload builds. (#2222, #2223)
+
+---
+
 ## To 0.2.0-preview.80
 
 **What got simpler.**

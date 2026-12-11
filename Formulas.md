@@ -1,0 +1,171 @@
+# Formulas
+
+> 🌐 This page in: **English** · [Português](Formulas-pt-BR) · [Español](Formulas-es) · [Français](Formulas-fr) · [Deutsch](Formulas-de)
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+The [Spreadsheet](Components#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
+package of its own, `eQuantic.UI.Sheet.Formulas`, so an app that does not calculate pays nothing for it, in its
+bundle or in its build. Without it, `=1+1` is the text that was typed. All of it is C#: the same engine runs as
+.NET on Photon and, compiled with your app, in the browser.
+
+## Opting in
+
+Two steps, and nothing else: no property, no item, no script.
+
+```xml
+<PackageReference Include="eQuantic.UI.Sheet.Formulas" />
+```
+
+```csharp
+using eQuantic.UI.Sheet;
+using eQuantic.UI.Sheet.Formulas;
+
+var ledger = new SheetController(rows: 100_000, cols: 100, calculator: new FormulaCalculator());
+```
+
+Typing `=1+1` into A1 now shows `2`, in the browser and in a Photon window. The calculator belongs to the
+controller, so one page can hold a sheet that calculates beside one that must not (a grid of product codes that
+begin with `=`): the second is built without a calculator.
+
+On the web the package is a *source library* (see [Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)): your
+build compiles what your pages reach of it into modules of your own bundle, and the served `runtime.js` is the
+same with the package and without it.
+
+## What a formula says
+
+An input that starts with `=` is read by Excel's grammar:
+
+- references `A1`, `$A$1`, `A$1` and `$A1`; ranges `A1:B2` with each end anchored on its own; whole columns `A:C`
+  and whole rows `1:3`. A column past `XFD` or a row past 1 048 576 is not a reference, so `=XFE1` is `#NAME?`;
+- numbers (`1.5`, `.5`, `1E3`), text in double quotes with `""` for a quote, `TRUE` and `FALSE`, and the seven
+  error codes;
+- function calls, with a missing argument allowed (`=IF(A1,,2)`), and parentheses;
+- the operators, highest precedence first: `:`, the intersection (a space), unary `-` and `+`, `%`, `^`, `*` and
+  `/`, `+` and `-`, `&`, then the comparisons `=`, `<>`, `<`, `>`, `<=` and `>=`. Each is left-associative, as in
+  Excel, so `=-2^2` is 4 and `=2^3^2` is 64.
+
+A formula is read once, when it is written. A committed formula has its references and names upper-cased and a
+range's ends ordered: `=sum(b2:a1)` is kept as `=SUM(A1:B2)`. A typed formula that does not parse is not committed:
+the entry stays open, marked invalid with the page's words for why, until it is corrected or Escape cancels it.
+Written by your own loading code (`SetCell`), it holds `#NAME?`. A formula is limited to Excel's 8 192 characters and
+64 levels of nesting.
+
+### Values
+
+A formula's value is what Excel computes for it.
+
+- Arithmetic is on numbers. A result that is not a finite number is `#NUM!`, and a division by zero `#DIV/0!`.
+- Text the culture reads as a number or a date counts as that number in arithmetic (`="1"+1` is 2); other text is
+  `#VALUE!`. `TRUE` is 1 and `FALSE` is 0. An empty cell is 0, or empty text where text is expected.
+- Text is compared without regard to case, and across kinds numbers come before text, text before `FALSE` and
+  `FALSE` before `TRUE`.
+- The first error an operand or an argument holds is the result. Errors travel as values, never as exceptions.
+- A date plus or minus a number is a date, and a date minus a date is a number. An unknown function or name is
+  `#NAME?`.
+- A value is shown as Excel's General format writes it, in the culture: `=0.1+0.2` shows `0,3` in pt-BR.
+
+## The first tier
+
+`FormulaCatalog.Standard` holds 42 functions:
+
+| category | functions |
+|---|---|
+| Math | `SUM`, `PRODUCT`, `ABS`, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `TRUNC`, `MOD`, `POWER`, `SQRT`, `SIGN`, `PI` |
+| Statistics | `AVERAGE`, `COUNT`, `COUNTA`, `COUNTBLANK`, `MIN`, `MAX` |
+| Logic | `IF`, `AND`, `OR`, `NOT`, `IFERROR`, `IFNA`, `TRUE`, `FALSE` |
+| Text | `LEN`, `LEFT`, `RIGHT`, `MID`, `UPPER`, `LOWER`, `TRIM`, `CONCAT`, `CONCATENATE` |
+| Information | `ISBLANK`, `ISNUMBER`, `ISTEXT`, `ISERROR`, `ISNA`, `NA` |
+
+`ROUND`, `ROUNDUP`, `ROUNDDOWN` and `TRUNC` round the number as Excel shows it, its fifteen significant digits, so
+`=ROUND(2.675,2)` is 2.68 and `=ROUND(1.005,2)` is 1.01. `MOD` takes the divisor's sign (`=MOD(-3,2)` is 1). A
+function whose answer is infinite gives `#NUM!`, and a negative zero is 0. The functions the later tiers bring
+(statistics with conditions, dates, lookups, the names in each culture) are listed under [What comes next](#what-comes-next).
+
+## An app's own function
+
+A function is a name, its parameters and a delegate from its arguments to a value. Add it to the catalogue and
+give the catalogue to the calculator:
+
+```csharp
+var catalog = FormulaCatalog.Standard.With(new FormulaFunction(
+    "COMMISSION",
+    [new FormulaParameter("amount")],
+    args => SheetValue.FromNumber(args.Number(0) * 0.05)));
+
+var ledger = new SheetController(calculator: new FormulaCalculator(catalog));
+```
+
+`=COMMISSION(200)` is now 10, in the browser and on Photon alike, and `=COMMISSION("x")` is `#VALUE!`. The catalogue is
+immutable: `With` answers a new one, `Without(name)` answers one without a function, and `With` throws an
+`ArgumentException` naming a function that already exists. A function's category is `Custom` unless you say
+otherwise, and `Volatile: true` recalculates it in every step.
+
+`FormulaArguments` reads each argument as `Number(i)`, `Text(i)`, `Boolean(i)` or `Value(i)`, and a range as
+`Numbers(i)` or `Values(i)`, flattened. The first error an argument holds is the function's result without your
+delegate reading it. Your delegate is write-once C#, so it must stay inside what the browser can run
+([Supported C# Features](SupportedFeatures)).
+
+## Stored in Excel's form, shown in the culture's
+
+A cell holds a formula in Excel's own form: `.` as the decimal separator, `,` between arguments, `TRUE` and `FALSE`,
+English function names and error codes. The cell editor and the formula bar show it in the culture's form, and a
+formula typed in that form is stored in Excel's:
+
+| the culture | typed and shown | stored |
+|---|---|---|
+| `en-US` | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
+| `pt-BR` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
+| `de-DE` | `=IF(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+
+The decimal separator and the separator between arguments are the culture's own (the list separator of its
+`TextInfo`, which crosses to the browser with the rest of the culture's data), and the words for true and false are
+the ones the sheet already reads. So a sheet holds the same formulas and computes the same values whatever culture
+reads it, and a value never changes meaning when the page's culture does. The function names stay in English for now.
+
+## Errors and cycles
+
+An error is a value, one of Excel's seven (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`), and it
+travels through the formulas that read it.
+
+A cell that reads itself, directly or through others, holds 0, as Excel shows it, and the cells of the cycle are
+evaluated no further in that step. The controller names one of them (`SheetController.Circular`), the status bar
+writes the page's words for a circular reference with its address, and the sheet announces it once to a screen
+reader. Cells after the cycle compute from that 0. Giving a cell of the cycle a value that breaks it recalculates
+them and clears the report.
+
+## Recalculation
+
+A step (a commit, a paste, a fill, a clear, Ctrl+Enter, an undo, a redo, an app's write) recalculates, once and after
+everything each cell reads, only the cells that follow what it changed. A paste of a thousand numbers under
+`=SUM(A1:A1000)` evaluates the sum once. A range is held as an area, so a reference to `A1:A100000` is not 100 000
+edges, and the walk has no recursion, so the depth of a chain is no limit: a chain of 100 000 cells whose head changes
+recalculates in 62 ms in .NET and 215 ms in the browser, held by tests that fail above 100 ms and 400 ms.
+
+A formula your loading code writes with the value it is given (`SetValue`, a workbook's cached result) is followed
+by later changes as one that was computed.
+
+## What comes next
+
+This page describes the first release of the engine. The rest of slice 7 of the
+[spreadsheet's plan](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) follows in later
+releases, and this page grows with each:
+
+- **References that follow the grid (7c):** inserts and deletes move and shrink references, a deleted cell becomes
+  `#REF!`, a fill, a copy and Ctrl+Enter shift the relative references and hold the anchored ones, and a moved range
+  takes the references to it along.
+- **Editing a formula (7d):** each reference coloured in the editor and outlined on the grid in the same colour,
+  Point mode to write a reference with an arrow or a press, F4 to cycle the anchors, completion of function names and
+  a hint for the argument the caret is in.
+- **More functions (7e and 7f):** statistics, logic and text with conditions (`SUMIFS`, `COUNTIF`, `TEXTJOIN`), then
+  dates, lookups and references (`VLOOKUP`, `EDATE`, `OFFSET`). Until then, a name the catalogue does not hold is
+  `#NAME?`, and the `DATE` functions are among them.
+- **Names in the culture (7g):** `=SOMA(1,5;2)` in pt-BR, stored as `=SUM(1.5,2)`.
+
+Several sheets, named ranges, number formats and the XLSX file are other slices; the formulas of one sheet are what
+this page covers.
+
+## Related
+
+[Components: the Spreadsheet](Components#spreadsheet-the-editable-grid) · [Package Architecture](PackageArchitecture) ·
+[Localization](Localization) · [Upgrading](Upgrading)

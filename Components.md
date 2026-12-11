@@ -1500,14 +1500,14 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
   cached results say; like `SetCell` it is not undoable, while an edit through the controller is, and its undo
   puts back the value that was read, not one read again. `Reader` is the `SheetValueReader` that reads the
   inputs, and `Shown(cell)` is what the cell draws.
-- **A calculator plugs in.** `ISheetCalculator` is the seam a formula engine uses (the formulas of
-  [#989](https://github.com/eQuantic/equantic-ui/issues/989) are built on it). `Claims(input)` says whether an
-  input is one it computes, `Evaluate(cell, input, document)` answers its value, and `Dependents(cell)` names, in
-  the order to evaluate them, the cells whose values follow that cell's. Set it as `SheetDocument.Calculator`: the
-  document asks it when an input is written and again for the dependents of every cell a step changed, and a
-  claimed cell shows its value as Excel's General format writes it, while its input stays in the formula bar.
-  References, order and cycles are the calculator's; the engine only keeps the values. Without a calculator
-  `=7*6` is the text that was typed.
+- **A calculator plugs in.** `ISheetCalculator` is the seam a formula engine uses, and the opt-in package
+  [`eQuantic.UI.Sheet.Formulas`](Formulas) implements it. `Claims(input)` says whether an input is one it computes,
+  `Bind(cell, input)` hears every input the document holds, `Evaluate(cell, document)` answers the value of what it
+  bound, and `Dependents(changed)` names, once each and in the order to evaluate them, the cells whose values follow
+  any of the changed ones. Give it to the controller, `new SheetController(calculator: new FormulaCalculator())`, or set it as
+  `SheetDocument.Calculator`: the document binds each write, recalculates once per step, and a claimed cell shows its
+  value as Excel's General format writes it, while its input stays in the formula bar. References, order and cycles
+  are the calculator's; the engine only keeps the values. Without a calculator `=7*6` is the text that was typed.
 - **A cell draws its value's kind.** Numbers and dates stand at the end of the cell, text at its start, booleans
   and errors in its middle. A text wider than its cell runs over the empty cells after it in its row, with no
   gridline through it, and is cut at the first cell that holds something; the cells it covers still read as
@@ -1532,7 +1532,7 @@ string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the ce
 The display of a number (a format, a currency) is not in this release: `R$ 10` and `$10` stay text until the formats
 of [#988](https://github.com/eQuantic/equantic-ui/issues/988) arrive.
 
-Scope: no formula engine, no per-cell formatting, no merges, no frozen panes; the editor does not
+Scope: formulas only through the opt-in [Formulas](Formulas) package, no per-cell formatting, no merges, no frozen panes; the editor does not
 wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.

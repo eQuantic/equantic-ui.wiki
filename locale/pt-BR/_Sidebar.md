@@ -47,6 +47,7 @@
 - [Diagnósticos](Diagnostics-pt-BR)
 - [Editor de código](CodeEditor-pt-BR)
 - [Visualização de tabela](TableView-pt-BR)
+- [Fórmulas](Formulas-pt-BR)
 - [Markdown](Markdown-pt-BR)
 - [Mermaid](Mermaid-pt-BR)
 - [Image](Image-pt-BR) · [Gráficos](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)

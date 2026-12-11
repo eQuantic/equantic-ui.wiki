@@ -213,6 +213,40 @@ version, and the tool it runs (`eqicon`, for the app icon, the bundle, the capab
 the vector and font catalogs) is either what the source tree just built or what the package shipped
 under `tools/net10.0/`.
 
+### A source library: a package of write-once C#
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+**Purpose**: an opt-in package whose C# is compiled WITH each app, so an app that does not reference it pays nothing
+for it. [`eQuantic.UI.Sheet.Formulas`](Formulas) is the first; any package author can write another.
+
+**Contains:**
+
+- The package's `.cs` files under `tools/source`, as `Components`, `Charts` and `Spreadsheets` already ship theirs
+- An empty-looking `EqSourceLibrary.marker` at the root of `tools/source`. It is the package's own statement that its
+  C# crosses to the browser, and the pack writes into it what the package's compiler compiled: the project's
+  `DefineConstants` and its Compile items, one path a line, and the files its build generated. A file linked from
+  outside the project is packed under `linked/`
+- The assembly under `lib/`, an ordinary .NET reference for Photon and for the server
+
+A project declares itself by holding an `EqSourceLibrary.marker` of its own beside its project file, and `dotnet pack`
+does the rest; no MSBuild property is added.
+
+**How the SDK hands it to eqc:** `Sdk.targets` finds the marker beside a referenced assembly as it finds an icon
+pack's (`<package>/lib/<tfm>/X.dll` to `<package>/tools/source`) and puts the package in the list of referenced
+projects it gives eqc, with the sources the marker names. eqc then compiles it as it compiles a project the app
+references: only what the pages reach becomes a module of the app's bundle, each with the package's own C# scope and
+constants, and a reached type that cannot cross is reported where it is declared. Beside a source tree, a
+`ProjectReference` to a project of the SDK whose directory holds the marker is kept in that list, where every other
+project of the SDK is the runtime's. eqc refuses a marker that names a file outside the package.
+
+**What decides "the runtime provides it":** the type's own assembly, before its namespace. `eQuantic.UI.Sheet.Formulas`
+starts like the engine's `eQuantic.UI.Sheet`, and a namespace alone would have imported its types from a
+`runtime.js` that does not hold them.
+
+**Does NOT change:** the served `runtime.js`, byte for byte, with the package and without it; and an app that does
+not reference the package has none of its modules.
+
 ### eQuantic.UI.Lucide / Heroicons / ...
 
 **Purpose**: Icon catalogs

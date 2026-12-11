@@ -68,5 +68,6 @@ reescreve nada.
 
 - **Chunks por página**: cada página é o próprio módulo, que o boot importa na primeira navegação até
   ela, e o que duas ou mais páginas compartilham é um chunk que o bun separa uma vez. O usuário baixa
-  apenas o necessário para a rota atual.
+  apenas o necessário para a rota atual. O documento pré-carrega os módulos que sua página alcança, então um primeiro carregamento busca o grafo
+  inteiro de uma vez, e não um import por vez.
 - **Lazy loading**: componentes e bibliotecas complexos podem ser carregados sob demanda.

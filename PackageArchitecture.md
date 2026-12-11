@@ -602,3 +602,9 @@ The core is what `boot.ts` reaches by static import, and the library has no barr
   hash comes from the set's files and changes with the SDK, never with the app's build, so a module has one URL for the life of a
   document, a hot reload included.
 - The package ships the set at `tools/runtime/`, and `CopyEQuanticRuntime` copies that folder to `wwwroot/_equantic/runtime/`.
+- The document preloads its page's graph. eqc writes `wwwroot/_equantic/modules.graph.json` beside the bundle: for each page and
+  the layout, the app's modules it reaches by static import and the modules of the set behind them, read from the bundlers' own graphs.
+  The server writes one `<link rel="modulepreload">` per module of the core's closure (the dev runtime's where the dev loop runs) and of
+  the page's and the layout's graph, with the page's nonce, after the import map. Each names the URL the page then imports the module by,
+  so the browser requests the whole graph at once, and each module once, instead of finding it one import at a time. Nothing is
+  written by the app.

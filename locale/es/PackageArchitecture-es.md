@@ -611,3 +611,9 @@ El núcleo es lo que `boot.ts` alcanza por import estático, y la biblioteca no 
   sale de los archivos del conjunto y cambia con el SDK, nunca con el build de la app, así que un módulo tiene una sola URL durante la vida de
   un documento, un hot reload incluido.
 - El paquete lleva el conjunto en `tools/runtime/`, y `CopyEQuanticRuntime` copia esa carpeta a `wwwroot/_equantic/runtime/`.
+- El documento precarga el grafo de su página. eqc escribe `wwwroot/_equantic/modules.graph.json` junto al bundle: para cada página y
+  para el layout, los módulos de la app que alcanza por import estático y los módulos del conjunto detrás de ellos, leídos de los grafos
+  de los propios bundlers. El servidor escribe un `<link rel="modulepreload">` por módulo de la clausura del núcleo (la del runtime de
+  desarrollo donde corre el ciclo de desarrollo) y del grafo de la página y del layout, con el nonce de la página, después del import map.
+  Cada uno nombra la URL con la que la página luego importa el módulo, así que el navegador pide el grafo entero de una vez, y cada módulo
+  una sola vez, en lugar de descubrirlo un import a la vez. La app no escribe nada.

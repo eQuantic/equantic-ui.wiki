@@ -793,3 +793,9 @@ Der Kern ist, was `boot.ts` per statischem Import erreicht, und die Bibliothek h
   Hash stammt aus den Dateien der Menge und ändert sich mit dem SDK, nie mit dem Build der App, also hat ein Modul für die Lebenszeit eines
   Dokuments eine URL, ein Hot Reload eingeschlossen.
 - Das Paket liefert die Menge unter `tools/runtime/`, und `CopyEQuanticRuntime` kopiert diesen Ordner nach `wwwroot/_equantic/runtime/`.
+- Das Dokument lädt den Graphen seiner Seite vorab. eqc schreibt `wwwroot/_equantic/modules.graph.json` neben das Bundle: für jede Seite
+  und das Layout die Module der App, die sie per statischem Import erreicht, und die Module der Menge dahinter, gelesen aus den Graphen der
+  Bundler selbst. Der Server schreibt einen `<link rel="modulepreload">` je Modul der Hülle des Kerns (der des Dev-Runtimes, wo die
+  Dev-Schleife läuft) und des Graphen der Seite und des Layouts, mit der Nonce der Seite, nach der Import Map. Jeder nennt die URL, unter
+  der die Seite das Modul danach importiert, also fordert der Browser den ganzen Graphen auf einmal an, und jedes Modul nur einmal, statt
+  ihn Import für Import zu entdecken. Die App schreibt nichts.

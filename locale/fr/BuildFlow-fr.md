@@ -787,3 +787,9 @@ Le noyau est ce que `boot.ts` atteint par import statique, et la bibliothèque n
   fichiers de l'ensemble et change avec le SDK, jamais avec le build de l'app : un module a donc une seule URL pendant la vie d'un document, un
   hot reload compris.
 - Le paquet livre l'ensemble dans `tools/runtime/`, et `CopyEQuanticRuntime` copie ce dossier vers `wwwroot/_equantic/runtime/`.
+- Le document précharge le graphe de sa page. eqc écrit `wwwroot/_equantic/modules.graph.json` à côté du bundle : pour chaque page et
+  pour le layout, les modules de l'app qu'elle atteint par import statique et les modules de l'ensemble derrière eux, lus dans les graphes
+  des bundlers eux-mêmes. Le serveur écrit un `<link rel="modulepreload">` par module de la clôture du noyau (celle du runtime de
+  développement là où tourne la boucle de développement) et du graphe de la page et du layout, avec le nonce de la page, après l'import
+  map. Chacun nomme l'URL par laquelle la page importe ensuite le module : le navigateur demande donc tout le graphe d'un coup, et chaque
+  module une seule fois, au lieu de le découvrir un import après l'autre. L'app n'écrit rien.

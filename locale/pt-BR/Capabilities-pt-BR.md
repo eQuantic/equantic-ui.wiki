@@ -104,7 +104,7 @@ simulação, geometria recalculada a cada frame a partir de dados que não param
 
 ### Quando o app sai de vista
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
 
 O `IAppLifecycle` diz onde o app está para a pessoa que o usa, e cada mudança disso. O seu
 `Current` é um `AppLifecycleState`, os cinco estados do `WidgetsBindingObserver` do Flutter, na
@@ -173,7 +173,7 @@ A tela `/clock` do exemplo do dashboard conta só os segundos em que a página e
 
 ### O Mac e o iPhone também o informam
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
 
 Nada a escrever: no Mac e no iPhone o `IAppLifecycle` resolve como em qualquer outro lugar, e o
 `LiveCounter` acima para o relógio sob uma janela minimizada e no segundo plano de um telefone. Cada

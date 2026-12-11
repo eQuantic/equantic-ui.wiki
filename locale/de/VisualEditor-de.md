@@ -65,7 +65,7 @@ was jeder ausgelieferte Build ist. Eine Kompilierung im Design-Modus füllt es a
 ```csharp
 var compiler = new ComponentCompiler { DesignMode = true };
 // Jede Knotenkonstruktion wird umhüllt ausgegeben, damit der gebaute Knoten sich erinnert, woher er kam:
-//   $eq.origin(UI.text(…), "…/PaymentsPage.cs|28:12|28:73")
+//   $eq.origin(UI$text(…), "…/PaymentsPage.cs|28:12|28:73")
 ```
 
 Beide Realisierer tragen es als `data-eq-origin` ins DOM, angehängt an ihrer einzigen Weiche:

@@ -110,7 +110,7 @@ wird, die nie stillstehen.
 
 ### Wenn die Anwendung aus dem Blick gerät
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
 
 `IAppLifecycle` sagt, wo die Anwendung für die Person steht, die sie benutzt, und jede Änderung
 davon. Sein `Current` ist ein `AppLifecycleState`, die fünf Zustände von Flutters
@@ -183,7 +183,7 @@ war.
 
 ### Der Mac und das iPhone melden ihn auch
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
 
 Nichts zu schreiben: auf einem Mac und auf einem iPhone löst sich `IAppLifecycle` auf wie überall
 sonst, und der `LiveCounter` oben hält seine Uhr unter einem minimierten Fenster und im Hintergrund

@@ -109,7 +109,7 @@ frame à partir de données qui ne s'arrêtent jamais.
 
 ### Quand l'application quitte la vue
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
 
 `IAppLifecycle` dit où en est l'application pour la personne qui l'utilise, et chacun de ses
 changements. Son `Current` est un `AppLifecycleState`, les cinq états du `WidgetsBindingObserver` de
@@ -179,7 +179,7 @@ L'écran `/clock` de l'exemple du dashboard ne compte que les secondes où la pa
 
 ### Le Mac et l'iPhone le signalent aussi
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
 
 Rien à écrire : sur un Mac et sur un iPhone, `IAppLifecycle` se résout comme partout ailleurs, et le
 `LiveCounter` ci-dessus arrête son horloge sous une fenêtre réduite et dans l'arrière-plan d'un

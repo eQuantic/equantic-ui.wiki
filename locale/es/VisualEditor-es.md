@@ -64,7 +64,7 @@ lo que es toda compilación entregada. Una compilación en modo diseño lo relle
 ```csharp
 var compiler = new ComponentCompiler { DesignMode = true };
 // Cada construcción de nodo se emite envuelta, para que el nodo construido recuerde de dónde vino:
-//   $eq.origin(UI.text(…), "…/PaymentsPage.cs|28:12|28:73")
+//   $eq.origin(UI$text(…), "…/PaymentsPage.cs|28:12|28:73")
 ```
 
 Los dos realizadores lo llevan al DOM como `data-eq-origin`, adjunto en su único despacho:

@@ -878,7 +878,7 @@ ouvre un clavier avec le moins au lieu du pavé numérique (`SignedNumber`).
 
 ## Un style à soi, et des builders pour ce qui se répète
 
-*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Les champs et sélecteurs du catalogue reçoivent l'enregistrement de thème de leur famille comme `style`, comme les listes.*
 
@@ -915,7 +915,7 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 
 ## Un style à soi, et des builders pour la navigation
 
-*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
 
 *La famille de navigation reçoit son enregistrement de thème comme `style`, et des builders pour ce qu'elle répète.*
 
@@ -978,7 +978,7 @@ NavigationRail(items, page, Go, leading: Avatar("JD"))
 
 ## Un style à soi pour les listes, les cartes et les tableaux
 
-*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Les listes, la carte et les tableaux reçoivent l'enregistrement de thème de leur famille comme `style`, et un
 tableau des builders pour ses en-têtes et ses cellules.*

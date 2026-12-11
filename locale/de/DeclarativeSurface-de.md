@@ -313,7 +313,7 @@ Die generierte Oberfläche wird auf die Platte geschrieben (`EmitCompilerGenerat
 Dateien liest, nicht die C#-Kompilierung**: Eine Factory, die Ihre Seite aufruft, muss Teil dessen
 sein, was der Transpiler sieht, sonst löst der Aufruf sich zu nichts auf und das ausgegebene
 JavaScript verfällt stillschweigend. Sie wird dann wie jede andere Klasse zu einem Modul
-transpiliert, also existiert `AppUI.statTile(…)` im Bundle neben `UI.column(…)`.
+transpiliert, wie eine Klasse ohne Zustand, eine Funktion je Factory, also existiert `AppUI$statTile(…)` im Bundle neben `UI$column(…)`, und eine Seite importiert die Factories, die sie aufruft, und keine andere.
 
 > **Die Reste eines Generators gehen mit ihm.** Der Compiler entfernt keine generierte Datei, also
 > würde eine Komponente, die Sie löschen, oder ein Generator, den Sie umbenennen oder entfernen,

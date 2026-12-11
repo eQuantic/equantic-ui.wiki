@@ -401,6 +401,13 @@ su nombre, como la lee Photon: una biblioteca que la app nombra solo como texto,
 un único archivo, se sirve como cualquier otra. Una tipografía que no carga en el navegador retira su
 familia entera, como en Photon.
 
+### Una tipografía variable en Android
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+
+También en Android, un archivo variable se escribe en el peso pedido, sobre su eje: un título SemiBold en una
+tipografía variable incluida con la app sale a 600 allí, como en Apple, en Windows y en la web.
+
 ### Una tipografía de Google Fonts
 
 Una familia de Google Fonts se declara en C#, en cualquier lugar de la app, y se nombra en el tema como

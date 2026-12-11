@@ -240,7 +240,7 @@ das sagt. Der Browser aktiviert die Fläche, wenn die Seite in ihm läuft.
 
 ### Eine Ablehnung in der Sprache der Seite
 
-*Since **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="UploadRefusal" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.78***  <!-- eq:since 0.2.0-preview.78 symbol="UploadRefusal" src="src/eQuantic.UI.Primitives" -->
 
 `policy.RefusalOf(name, size)` antwortet mit der Regel, die die Datei verletzt, ein `UploadRefusal`
 (`Format`, dann `Size`), und beide Seiten sagen sie mit den Worten des SDK,

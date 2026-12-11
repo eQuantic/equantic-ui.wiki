@@ -885,6 +885,25 @@ VoiceOver e o TalkBack leem, e o app não escreve nada para isso
   o SDK escreve declara um (`[STAThread]`), como toda thread de UI do Windows. Uma janela aberta numa
   thread que não é um mantém o UI Automation desligado e imprime o porquê.
 
+#### Onde está o cursor de um campo
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Um campo e uma code surface também são lidos pelo padrão `Text` do UI Automation, então o Narrator
+ouve onde está o cursor e o que está selecionado, e lê o caractere, a palavra ou a linha que o cursor
+andou, como em qualquer controle de edição do Windows ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- O texto do campo é o seu intervalo de documento. A sua seleção é um intervalo, o intervalo vazio do
+  cursor quando nada está selecionado, e um campo que ninguém está editando não tem nenhum.
+- Um intervalo anda por caractere (um grafema inteiro, nunca meio emoji), por palavra, por linha e
+  parágrafo (nas quebras de linha do próprio texto) e por documento.
+- O texto de um campo de senha, em todo shell, são os pontos que ele desenha, um para cada caractere do
+  segredo: o leitor nunca recebe o segredo, e o cursor conta nos pontos.
+- Selecionar um intervalo muda a seleção do campo, como arrastar sobre o texto muda.
+- O cursor andando dispara `TextSelectionChanged`, e o texto mudando dispara `TextChanged`.
+- Os retângulos de um intervalo não são informados: o nó sabe onde está o campo, não onde está cada
+  glifo.
+
 ### Cada papel de pressionável, nas palavras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

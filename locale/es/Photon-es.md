@@ -914,6 +914,25 @@ leen VoiceOver y TalkBack, y la app no escribe nada para ello
   el `Main` que escribe el SDK declara uno (`[STAThread]`), como todo hilo de UI de Windows. Una ventana
   abierta en un hilo que no lo es mantiene UI Automation apagado e imprime por qué.
 
+#### Dónde está el cursor de un campo
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Un campo y una code surface también se leen por el patrón `Text` de UI Automation, así que Narrator
+oye dónde está el cursor y qué está seleccionado, y lee el carácter, la palabra o la línea que el
+cursor avanzó, como en cualquier control de edición de Windows ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- El texto del campo es su rango de documento. Su selección es un rango, el rango vacío del cursor
+  cuando no hay nada seleccionado, y un campo que nadie está editando no tiene ninguno.
+- Un rango se mueve por carácter (un grafema entero, nunca medio emoji), por palabra, por línea y
+  párrafo (en los saltos de línea del propio texto) y por documento.
+- El texto de un campo de contraseña, en todo shell, son los puntos que dibuja, uno por cada carácter del
+  secreto: el lector nunca recibe el secreto, y el cursor cuenta en los puntos.
+- Seleccionar un rango mueve la selección del campo, como arrastrar sobre el texto.
+- El cursor que se mueve dispara `TextSelectionChanged`, y el texto que cambia dispara `TextChanged`.
+- Los rectángulos de un rango no se informan: el nodo sabe dónde está el campo, no dónde está cada
+  glifo.
+
 ### Cada rol presionable, en las palabras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

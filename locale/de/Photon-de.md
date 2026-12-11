@@ -935,6 +935,25 @@ VoiceOver und TalkBack lesen, und die App schreibt nichts dafür
   UI-Thread unter Windows. Ein Fenster, das auf einem Thread geöffnet wird, der keines ist, lässt UI
   Automation aus und druckt, warum.
 
+#### Wo die Einfügemarke eines Felds steht
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Ein Feld und eine Code-Surface werden auch über das `Text`-Muster von UI Automation gelesen: Narrator
+hört, wo die Einfügemarke steht und was markiert ist, und liest das Zeichen, das Wort oder die Zeile, um
+die sie sich bewegt hat, wie in jedem Windows-Eingabefeld ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- Der Text des Felds ist sein Dokumentbereich. Seine Auswahl ist ein Bereich, der leere Bereich der
+  Einfügemarke, wenn nichts markiert ist, und ein Feld, das niemand bearbeitet, hat keinen.
+- Ein Bereich bewegt sich zeichenweise (ein ganzes Graphem, nie ein halbes Emoji), wortweise, zeilen-
+  und absatzweise (an den Zeilenumbrüchen des Texts selbst) und dokumentweise.
+- Der Text eines Passwortfelds sind auf jeder Shell die Punkte, die es zeichnet, einer für jedes Zeichen des
+  Geheimnisses: Ein Screenreader erhält das Geheimnis nie, und die Einfügemarke zählt in den Punkten.
+- Einen Bereich auszuwählen verschiebt die Auswahl des Felds, wie Ziehen über den Text es tut.
+- Eine bewegte Einfügemarke löst `TextSelectionChanged` aus, ein geänderter Text `TextChanged`.
+- Die Rechtecke eines Bereichs werden nicht gemeldet: Der Knoten weiß, wo das Feld ist, nicht, wo jedes
+  Glyph steht.
+
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

@@ -925,6 +925,25 @@ VoiceOver et TalkBack, et l'app n'écrit rien pour cela
   d'interface Windows. Une fenêtre ouverte sur un thread qui n'en est pas un garde UI Automation éteint
   et imprime pourquoi.
 
+#### Où se trouve le curseur d'un champ
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Un champ et une code surface se lisent aussi par le motif `Text` d'UI Automation : Narrator entend où
+se trouve le curseur et ce qui est sélectionné, et lit le caractère, le mot ou la ligne dont le curseur
+s'est déplacé, comme dans n'importe quel contrôle d'édition de Windows ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- Le texte du champ est sa plage de document. Sa sélection est une plage, la plage vide du curseur
+  quand rien n'est sélectionné, et un champ que personne n'édite n'en a aucune.
+- Une plage se déplace par caractère (un graphème entier, jamais la moitié d'un emoji), par mot, par
+  ligne et paragraphe (aux sauts de ligne du texte lui-même) et par document.
+- Le texte d'un champ de mot de passe, sur chaque shell, est fait des points qu'il dessine, un par caractère
+  du secret : le lecteur ne reçoit jamais le secret, et le curseur compte dans les points.
+- Sélectionner une plage déplace la sélection du champ, comme le fait un glissement sur le texte.
+- Le curseur qui bouge déclenche `TextSelectionChanged`, et le texte qui change `TextChanged`.
+- Les rectangles d'une plage ne sont pas fournis : le nœud sait où est le champ, pas où est chaque
+  glyphe.
+
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

@@ -870,6 +870,24 @@ and TalkBack read, and the app writes nothing for it
   and the `Main` the SDK writes declares one (`[STAThread]`), as every Windows UI thread does. A
   window opened on a thread that is not one keeps UI Automation off and prints why.
 
+#### Where a field's caret stands
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+A field and a code surface are also read through UI Automation's `Text` pattern, so Narrator hears
+where the caret is and what is selected, and reads the character, the word or the line the caret
+moved by, as in any Windows edit control ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- The field's text is its document range. Its selection is one range, the caret's range of nothing
+  when nothing is selected, and a field nobody is editing has none.
+- A range moves by character (a whole grapheme, never half an emoji), by word, by line and paragraph
+  (at the text's own line breaks), and by document.
+- A password field's text, on every shell, is the dots it draws, one for each character of the secret: a
+  reader is never handed the secret, and the caret counts in the dots.
+- Selecting a range moves the field's selection, as dragging over the text does.
+- The caret moving raises `TextSelectionChanged`, and the text changing raises `TextChanged`.
+- A range's rectangles are not reported: the node knows where the field is, not where each glyph is.
+
 ### Each pressable role, in each platform's words
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

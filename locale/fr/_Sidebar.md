@@ -69,6 +69,7 @@
 - [BunPackage](BunPackage-fr)
 - [Éditeur visuel](VisualEditor-fr)
 - [Fonctionnement interne de l'éditeur de code](CodeEditorInternals-fr)
+- [Fonctionnement interne du moteur Photon](PhotonInternals-fr)
 
 **📰 Versions**
 

@@ -69,6 +69,7 @@
 - [BunPackage](BunPackage)
 - [Visual Editor](VisualEditor)
 - [Code Editor Internals](CodeEditorInternals)
+- [Photon Engine Internals](PhotonInternals)
 
 **📰 Releases**
 

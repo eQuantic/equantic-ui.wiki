@@ -202,7 +202,8 @@ atomaren Klassen (`<style id="eq-atomic">`) darunter.
 
 Der Server rendert das erste HTML aus DEMSELBEN C#: `WebRealizer` senkt den Baum der Komponente zu
 `HtmlElement`s ab, und die atomaren Style-Klassen, die er schreibt, hashen identisch zu denen, die
-das `lowering.ts` des Browsers schreibt, also vergleicht die Hydration Klassennamen und malt nichts
+der Absenkungscode des Browsers schreibt (`shared/lowering/` in der Runtime: eine Strategie pro Knotenart, die
+Arten, die nur manche Seiten zeigen, vom Modul der Klasse des Knotens registriert), also vergleicht die Hydration Klassennamen und malt nichts
 neu. Eine Seite, die `IServerPrefetch` implementiert, bekommt ihre Daten auf dem Server VOR dem
 ersten Build geladen, und die Antwort reist mit der Seite zum Browser: Das erste Paint hat die Daten
 schon, und es gibt keinen Ladezustand zu entwerfen. Siehe

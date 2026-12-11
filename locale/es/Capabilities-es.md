@@ -47,7 +47,7 @@ momento peor.
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: ofrecerle a una PERSONA un archivo que hizo la página, para guardarlo. Web y escritorio. Véase [Guardar un archivo que hizo la página](#guardar-un-archivo-que-hizo-la-página) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar un `PickedFile` al servidor de la propia app bajo una `UploadPolicy`, respondido como un `Upload` para seguir, pausar o cancelar. Web. Véase [Uploads](Uploads-es) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: la página que enmarca a esta, oída y avisada solo desde los orígenes que la app permite, los únicos que pueden enmarcar las páginas de la app, con la Content-Security-Policy activada o no (`http` solo en el loopback fuera de Development). Web. Ver [Componentes](Components-es) | **0.2.0-preview.76** |
-| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: si la aplicación está al frente, a la vista, fuera de la vista o detenida. Web, Windows y Android. Ver [Cuando la aplicación sale de la vista](#cuando-la-aplicación-sale-de-la-vista) | **0.2.0-preview.81** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: si la aplicación está al frente, a la vista, fuera de la vista o detenida. Todos los destinos. Ver [Cuando la aplicación sale de la vista](#cuando-la-aplicación-sale-de-la-vista) | **0.2.0-preview.81** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -170,8 +170,7 @@ Cada destino lee el estado de sus propios hechos. La web lee la visibilidad de l
 la ventana, la página congelada o guardada en la caché de ida y vuelta, y su descarga. Windows lee la
 ventana mostrada, minimizada, activada y destruida. Android lee la actividad iniciada, reanudada,
 pausada, detenida y destruida. El renderizado en el servidor responde `Resumed` y no oye nada,
-porque el marcado se renderiza para ser visto. Los shells de macOS e iOS todavía no lo informan, así
-que allí el servicio se resuelve a `null`.
+porque el marcado se renderiza para ser visto.
 
 Un paso más allá de Flutter: una aplicación que empieza fuera de la vista entra en el estado en que
 está. Flutter sube desde `detached` y dice `resumed` primero, y un componente que empieza su trabajo
@@ -179,6 +178,29 @@ en `resumed` lo empezaría para una pantalla que nadie vio.
 
 La pantalla `/clock` del ejemplo del dashboard cuenta solo los segundos en que la página estuvo a la
 vista.
+
+### El Mac y el iPhone también lo informan
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+
+Nada que escribir: en el Mac y en el iPhone `IAppLifecycle` se resuelve como en cualquier otro sitio, y
+el `LiveCounter` de arriba detiene su reloj bajo una ventana minimizada y en el segundo plano de un
+teléfono. Cada shell lee lo que dice su plataforma.
+
+**En el Mac**, cuatro hechos leídos juntos: la aplicación activa o no, oculta (⌘H) o no, la ventana
+minimizada o no, y la ventana cubierta por otra o no. La ventana es `Hidden` mientras está minimizada,
+la aplicación oculta o la ventana cubierta, incluso con la aplicación activa, ya que un reloj que nadie
+ve debe detenerse. Es `Resumed` mientras la aplicación está activa y la ventana a la vista, e
+`Inactive` a la vista sin el foco: otra aplicación al frente, o al lado. Cerrar la ventana o salir es
+`Detached`, y después no se dice nada más.
+
+**En el iPhone**, los callbacks de la escena. Una escena que pasa a activa es `Resumed`. La que está a
+punto de perder el foco (una llamada, el selector de apps, el camino a la pantalla de inicio) es
+`Inactive`, la que entra en el segundo plano es `Paused`, oída pasando por `Hidden`, y la que vuelve es
+`Inactive` hasta que está activa de nuevo. Enviada a la pantalla de inicio y abierta otra vez, la app se
+oye `Inactive`, `Hidden`, `Paused`, y luego `Hidden`, `Inactive`, `Resumed`. El sistema puede terminar
+una escena en el segundo plano y conectar otra cuando la persona vuelve, y solo habla la escena más
+nueva: el fin de la antigua nunca se oye como la app deteniéndose bajo una pantalla que está al frente.
 
 ### Un enlace hacia dentro de la aplicación
 
@@ -651,7 +673,7 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 | `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
-| `IAppLifecycle` | `null` | `null` | ✓ | ✓ |
+| `IAppLifecycle` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
@@ -670,7 +692,7 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 `IPasskeys` no tiene fila: ningún shell nativo lo realiza todavía, así que se resuelve a `null` en
 cada uno hasta [#1018](https://github.com/eQuantic/equantic-ui/issues/1018),
 [#1019](https://github.com/eQuantic/equantic-ui/issues/1019) y
-[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Y `IFileSaver` es `null` en los teléfonos hasta que [#782](https://github.com/eQuantic/equantic-ui/issues/782) realice su selector de exportación. `IAppLifecycle` es `null` en macOS e iOS hasta que sus shells lo informen ([#1566](https://github.com/eQuantic/equantic-ui/issues/1566)).
+[#1020](https://github.com/eQuantic/equantic-ui/issues/1020). Y `IFileSaver` es `null` en los teléfonos hasta que [#782](https://github.com/eQuantic/equantic-ui/issues/782) realice su selector de exportación.
 
 El navegador es [la siguiente sección](#la-web).
 

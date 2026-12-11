@@ -485,6 +485,40 @@ d'accessibilité.
 
 *Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
+### Native AOT : la matrice, ligne par ligne
+
+Une app Photon se publie en image native avec `PublishAot`, et la CI la tient. Le projet dit une ligne, et le SDK fait
+le reste :
+
+```xml
+<PublishAot>true</PublishAot>
+```
+
+```bash
+dotnet publish -c Release -r win-x64
+```
+
+Ce qui est tenu est une matrice, une ligne par plateforme que l'affirmation couvre, et une ligne n'existe que lorsqu'un
+job de CI la publie, la compte et l'exécute :
+
+| Plateforme | Shell | Backend | Avertissements de trimming et d'AOT | CI |
+|---|---|---|---|---|
+| Windows (`win-x64`) | Win32 | Vulkan là où il y a un pilote ; le backend Reference là où il n'y en a pas (le runner n'en a pas) | **0** `IL2xxx`/`IL3xxx` | `aot-windows` |
+
+La ligne est l'app de bureau d'exemple (`samples/PhotonDesktop` : la galerie de composants, les graphiques, le tableur
+et ses formules, l'éditeur de code), publiée par le même SDK qu'utilise l'app d'un développeur. Le job échoue sur un
+avertissement de trimming ou d'AOT que la ligne de base commitée ne contient pas, et dit son code et son origine ; la
+ligne de base ne peut que rétrécir, et n'a aucune entrée aujourd'hui. Puis il exécute l'image avec 120 frames et lit ce
+qu'elle imprime, jamais seulement son code de sortie : l'image a présenté 120 frames par le backend Reference, a construit
+ses 124 éléments d'accessibilité par UI Automation et s'est terminée seule avec le code 0. Un processus qui n'a jamais
+démarré, ou jamais dessiné, est un échec.
+
+**Pas encore couvert :** macOS (une image native de l'exemple se fabrique et dessine sur un Mac, mais la CI ne la tient
+pas, et son bundle de développement a besoin de `UseAppHost` sous `PublishAot`), iOS, Android et Linux (Photon n'a pas
+encore de shell Linux). Chacune est une ligne à part, et aucune n'est promise par celle-ci.
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+
 ### Dire ce que le système lit de votre app
 
 L'Info.plist avait un jeu fixe de clés, donc tout le reste était indicible. C'est du C# maintenant, sur

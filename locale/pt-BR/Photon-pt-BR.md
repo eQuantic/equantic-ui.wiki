@@ -464,6 +464,40 @@ MB, zero avisos de trim, os mesmos 110 elementos de acessibilidade.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
+### Native AOT: a matriz, linha a linha
+
+Uma app Photon publica-se para uma imagem nativa com `PublishAot`, e o CI segura-a. O projeto diz uma linha, e o
+SDK faz o resto:
+
+```xml
+<PublishAot>true</PublishAot>
+```
+
+```bash
+dotnet publish -c Release -r win-x64
+```
+
+O que se segura é uma matriz, uma linha por plataforma que a afirmação cobre, e uma linha só existe quando um job de
+CI a publica, a conta e a corre:
+
+| Plataforma | Shell | Backend | Avisos de trimming e de AOT | CI |
+|---|---|---|---|---|
+| Windows (`win-x64`) | Win32 | Vulkan onde há driver; o backend Reference onde não há (o runner não tem) | **0** `IL2xxx`/`IL3xxx` | `aot-windows` |
+
+A linha é a app de desktop de exemplo (`samples/PhotonDesktop`: a galeria de componentes, os gráficos, a folha de
+cálculo com as suas fórmulas, o editor de código), publicada pelo mesmo SDK que a app de um programador usa. O job
+falha num aviso de trimming ou de AOT que a linha de base commitada não tenha, e diz o seu código e a sua origem; a
+linha de base só pode encolher, e hoje não tem nenhuma entrada. Depois corre a imagem com 120 frames e lê o que ela
+imprime, nunca só o código de saída: a imagem apresentou 120 frames pelo backend Reference, construiu os seus 124
+elementos de acessibilidade pelo UI Automation e saiu sozinha com código 0. Um processo que nunca arrancou, ou nunca
+desenhou, é uma falha.
+
+**Ainda não coberto:** macOS (uma imagem nativa do exemplo faz-se e desenha num Mac, mas o CI não a segura, e o seu
+bundle de desenvolvimento precisa de `UseAppHost` com `PublishAot`), iOS, Android e Linux (o Photon ainda não tem shell
+de Linux). Cada uma é uma linha própria, e nenhuma é prometida por esta.
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+
 ### Dizer o que o sistema lê sobre a sua app
 
 O Info.plist tinha um conjunto fixo de chaves, portanto tudo o resto era indizível. Agora é C#, no

@@ -490,6 +490,40 @@ Trimm-Warnungen, dieselben 110 Accessibility-Elemente.
 
 *Seit **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
+### Native AOT: die Matrix, Zeile für Zeile
+
+Eine Photon-App wird mit `PublishAot` zu einem nativen Image veröffentlicht, und die CI hält es. Das Projekt sagt eine
+Zeile, und das SDK erledigt den Rest:
+
+```xml
+<PublishAot>true</PublishAot>
+```
+
+```bash
+dotnet publish -c Release -r win-x64
+```
+
+Gehalten wird eine Matrix, eine Zeile je Plattform, die die Aussage abdeckt, und eine Zeile gibt es nur, wenn ein
+CI-Job sie veröffentlicht, zählt und ausführt:
+
+| Plattform | Shell | Backend | Trimming- und AOT-Warnungen | CI |
+|---|---|---|---|---|
+| Windows (`win-x64`) | Win32 | Vulkan, wo es einen Treiber gibt; das Reference-Backend, wo keiner da ist (der Runner hat keinen) | **0** `IL2xxx`/`IL3xxx` | `aot-windows` |
+
+Die Zeile ist die Desktop-Beispiel-App (`samples/PhotonDesktop`: die Komponentengalerie, die Diagramme, die Tabelle mit
+ihren Formeln, der Code-Editor), veröffentlicht mit demselben SDK, das die App eines Entwicklers nutzt. Der Job
+schlägt bei einer Trimming- oder AOT-Warnung fehl, die die eingecheckte Baseline nicht enthält, und nennt ihren Code und
+ihre Quelle; die Baseline darf nur schrumpfen und hat heute keinen Eintrag. Danach führt er das Image mit 120 Frames aus
+und liest, was es ausgibt, nie nur den Exit-Code: Das Image hat 120 Frames über das Reference-Backend präsentiert, seine
+124 Accessibility-Elemente über UI Automation aufgebaut und sich von selbst mit Code 0 beendet. Ein Prozess, der nie
+gestartet ist oder nie gezeichnet hat, ist ein Fehlschlag.
+
+**Noch nicht abgedeckt:** macOS (ein natives Image des Beispiels wird gebaut und zeichnet auf einem Mac, aber die CI
+hält es nicht, und sein Entwicklungs-Bundle braucht unter `PublishAot` `UseAppHost`), iOS, Android und Linux (Photon hat
+noch keine Linux-Shell). Jede ist eine eigene Zeile, und keine wird von dieser versprochen.
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+
 ### Sagen, was das System über deine App liest
 
 Die Info.plist hatte einen festen Satz von Schlüsseln, also war alles andere unsagbar. Es ist jetzt C#,

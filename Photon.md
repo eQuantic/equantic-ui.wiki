@@ -460,6 +460,39 @@ warnings, the same 110 accessibility elements.
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
+### Native AOT: the matrix, row by row
+
+A Photon app publishes to a native image with `PublishAot`, and CI holds it. The project says one line, and the
+SDK does the rest:
+
+```xml
+<PublishAot>true</PublishAot>
+```
+
+```bash
+dotnet publish -c Release -r win-x64
+```
+
+What is held is a matrix, one row for each platform the claim covers, and a row exists only when a CI job
+publishes, counts and runs it:
+
+| Platform | Shell | Backend | Trimming and AOT warnings | CI |
+|---|---|---|---|---|
+| Windows (`win-x64`) | Win32 | Vulkan where a driver exists; the Reference backend where none does (the runner has none) | **0** `IL2xxx`/`IL3xxx` | `aot-windows` |
+
+The row is the desktop sample (`samples/PhotonDesktop`: the component gallery, the charts, the spreadsheet with its
+formulas, the code editor), published through the same SDK a developer's app uses. The job fails on a trimming or
+AOT warning that the committed baseline does not hold, and names its code and its source; the baseline may only
+shrink, and holds no entry today. Then it runs the image with 120 frames and reads what it prints, never only its exit
+code: the image presented 120 frames through the Reference backend, built its 124 accessibility elements through UI
+Automation and exited by itself with code 0. A process that never started, or never drew, is a failure.
+
+**Not covered yet:** macOS (a native image of the sample is made and draws on a Mac, but CI does not hold it, and its
+development bundle needs `UseAppHost` under `PublishAot`), iOS, Android and Linux (Photon has no Linux shell yet). Each
+is a row of its own, and none is promised by this one.
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+
 ### Saying what the system reads about your app
 
 The Info.plist had a fixed set of keys, so anything else was unsayable. It is C# now, on the same

@@ -599,10 +599,11 @@ paquets `equantic.*` d'un coup.
 ## Le runtime est un ensemble de modules (*Since 0.2.0-preview.81*)
 
 `runtime.js` est le noyau, et non plus le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
-runtime de développement (`runtime.dev.js`) et les modules que le noyau ne porte pas (pour l'instant, le moteur de l'éditeur de code et les
-composants bâtis dessus) en UN build de bun avec `--splitting` : ce que deux d'entre eux partagent devient un chunk à part, et un module a une
+runtime de développement (`runtime.dev.js`) et les modules que le noyau ne porte pas (toute la bibliothèque de composants, les trois moteurs derrière elle et les classes de nœud dont le lowering est différé) en UN build de bun avec `--splitting` : ce que deux d'entre eux partagent devient un chunk à part, et un module a une
 copie et un état. Il écrit l'ensemble dans `wwwroot/runtime/` et le `runtime.modules.json` à partir de ce que le bundler a exporté : pour chaque
 nom, le module qui l'exporte, et le hash de l'ensemble.
+
+Le noyau est ce que `boot.ts` atteint par import statique, et la bibliothèque n'a pas de tonneau : une page télécharge le module d'un composant, et ce que seul ce composant utilise, quand son graphe de modules atteint le composant, et jamais autrement.
 
 - eqc lit ce manifeste (`--runtime-modules`, fourni par `Sdk.targets`) : un nom que le noyau exporte s'importe depuis `@equantic/runtime`, un nom
   qu'une entrée exporte depuis `@equantic/runtime/<Entrée>`, et un type que le manifeste n'a pas est l'erreur de build `EQ0003`.

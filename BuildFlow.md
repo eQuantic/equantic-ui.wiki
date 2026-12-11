@@ -748,10 +748,11 @@ keeps its name from one build to the next as long as what it holds stays the sam
 ## The runtime is a set of modules (*Since 0.2.0-preview.81*)
 
 `runtime.js` is the core, and no longer the whole runtime. The Server's `BundleRuntime` runs `eqc runtime-set`, which builds the
-core, the dev runtime (`runtime.dev.js`) and the modules the core does not carry (the code editor's engine and the components built
-on it, so far) in ONE bun build with `--splitting`, so what two of them share is a chunk of its own and a module has one copy and one
+core, the dev runtime (`runtime.dev.js`) and the modules the core does not carry (the whole component library, the three engines behind it and the node classes whose lowering is deferred) in ONE bun build with `--splitting`, so what two of them share is a chunk of its own and a module has one copy and one
 state. It writes the set into `wwwroot/runtime/`, and `runtime.modules.json` from what the bundler exported: for each name, the
 module that exports it, and the set's hash.
+
+The core is what `boot.ts` reaches by static import, and the library has no barrel: a page downloads a component's module, and what only that component uses, when its module graph reaches the component, and never otherwise.
 
 - eqc reads that manifest (`--runtime-modules`, handed by `Sdk.targets`): a name the core exports is imported from `@equantic/runtime`,
   a name an entry exports from `@equantic/runtime/<Entry>`, and a type the manifest lacks is the build error `EQ0003`.

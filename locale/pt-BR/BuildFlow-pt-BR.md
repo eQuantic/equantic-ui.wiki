@@ -753,10 +753,11 @@ rode, e um chunk mantém o nome de um build para o outro enquanto o que ele cont
 ## O runtime é um conjunto de módulos (*Since 0.2.0-preview.81*)
 
 `runtime.js` é o núcleo, e não mais o runtime inteiro. O `BundleRuntime` do Server roda `eqc runtime-set`, que constrói o núcleo, o
-runtime de desenvolvimento (`runtime.dev.js`) e os módulos que o núcleo não carrega (por ora, o motor do editor de código e os
-componentes construídos sobre ele) em UM build do bun com `--splitting`: o que dois deles compartilham vira um chunk próprio, e um módulo
+runtime de desenvolvimento (`runtime.dev.js`) e os módulos que o núcleo não carrega (toda a biblioteca de componentes, os três motores por trás dela e as classes de nó cujo lowering é adiado) em UM build do bun com `--splitting`: o que dois deles compartilham vira um chunk próprio, e um módulo
 tem uma cópia e um estado. Ele escreve o conjunto em `wwwroot/runtime/` e o `runtime.modules.json` a partir do que o bundler exportou:
 para cada nome, o módulo que o exporta, e o hash do conjunto.
+
+O núcleo é o que o `boot.ts` alcança por import estático, e a biblioteca não tem barril: uma página baixa o módulo de um componente, e o que só esse componente usa, quando o grafo de módulos dela alcança o componente, e nunca de outro modo.
 
 - O eqc lê esse manifesto (`--runtime-modules`, entregue pelo `Sdk.targets`): um nome que o núcleo exporta é importado de `@equantic/runtime`,
   um nome que uma entrada exporta, de `@equantic/runtime/<Entrada>`, e um tipo que o manifesto não tem é o erro de build `EQ0003`.

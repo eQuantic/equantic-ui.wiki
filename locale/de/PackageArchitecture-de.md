@@ -602,10 +602,11 @@ auf einmal aus dem Cache.
 ## Die Runtime ist eine Menge von Modulen (*Since 0.2.0-preview.81*)
 
 `runtime.js` ist der Kern und nicht mehr die ganze Runtime. Das `BundleRuntime` des Servers startet `eqc runtime-set`, das den Kern, die
-Entwicklungs-Runtime (`runtime.dev.js`) und die Module, die der Kern nicht trägt (bisher die Engine des Code-Editors und die darauf gebauten
-Komponenten), in EINEM bun-Build mit `--splitting` baut: Was zwei davon teilen, ist ein eigener Chunk, und ein Modul hat eine Kopie und einen
+Entwicklungs-Runtime (`runtime.dev.js`) und die Module, die der Kern nicht trägt (die ganze Komponentenbibliothek, die drei Engines dahinter und die Knotenklassen, deren Lowering aufgeschoben ist), in EINEM bun-Build mit `--splitting` baut: Was zwei davon teilen, ist ein eigener Chunk, und ein Modul hat eine Kopie und einen
 Zustand. Es schreibt die Menge nach `wwwroot/runtime/` und die `runtime.modules.json` aus dem, was der Bundler exportiert hat: je Name das Modul,
 das ihn exportiert, und den Hash der Menge.
+
+Der Kern ist, was `boot.ts` per statischem Import erreicht, und die Bibliothek hat kein Fass: Eine Seite lädt das Modul einer Komponente, und was nur diese Komponente braucht, wenn ihr Modulgraph die Komponente erreicht, und sonst nie.
 
 - eqc liest dieses Manifest (`--runtime-modules`, von `Sdk.targets` übergeben): Ein Name, den der Kern exportiert, wird aus `@equantic/runtime`
   importiert, ein Name, den ein Einstieg exportiert, aus `@equantic/runtime/<Einstieg>`, und ein Typ, den das Manifest nicht kennt, ist der

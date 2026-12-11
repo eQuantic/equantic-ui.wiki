@@ -770,10 +770,11 @@ siga siendo lo mismo.
 ## El runtime es un conjunto de módulos (*Since 0.2.0-preview.81*)
 
 `runtime.js` es el núcleo, y ya no el runtime entero. El `BundleRuntime` del Server ejecuta `eqc runtime-set`, que construye el núcleo, el
-runtime de desarrollo (`runtime.dev.js`) y los módulos que el núcleo no lleva (por ahora, el motor del editor de código y los componentes
-construidos sobre él) en UN build de bun con `--splitting`: lo que dos de ellos comparten es un chunk propio, y un módulo tiene una copia y
+runtime de desarrollo (`runtime.dev.js`) y los módulos que el núcleo no lleva (toda la biblioteca de componentes, los tres motores detrás de ella y las clases de nodo cuyo lowering está diferido) en UN build de bun con `--splitting`: lo que dos de ellos comparten es un chunk propio, y un módulo tiene una copia y
 un estado. Escribe el conjunto en `wwwroot/runtime/` y el `runtime.modules.json` a partir de lo que el bundler exportó: para cada nombre,
 el módulo que lo exporta, y el hash del conjunto.
+
+El núcleo es lo que `boot.ts` alcanza por import estático, y la biblioteca no tiene barril: una página descarga el módulo de un componente, y lo que solo ese componente usa, cuando su grafo de módulos alcanza el componente, y nunca en otro caso.
 
 - eqc lee ese manifiesto (`--runtime-modules`, entregado por `Sdk.targets`): un nombre que el núcleo exporta se importa de `@equantic/runtime`,
   uno que exporta una entrada, de `@equantic/runtime/<Entrada>`, y un tipo que el manifiesto no tiene es el error de build `EQ0003`.

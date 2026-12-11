@@ -109,7 +109,8 @@ carries them.
 The compiler (`eqc.dll`) builds a semantic model of the page it transpiles, and that model needs the
 component definitions: when a page composes `Button(…)`, the compiler reads the `Button` class from
 the Components sources. The library's JavaScript is NOT compiled per app: the transpiled modules
-ship inside `runtime.js`, and eqc routes `using eQuantic.UI.Components` imports there.
+ship as modules of the runtime's set, beside the core `runtime.js`, and eqc routes `using eQuantic.UI.Components`
+imports to the entry of the set that holds each one (#2196).
 
 **SDK Usage:**
 

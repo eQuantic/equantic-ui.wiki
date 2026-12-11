@@ -238,8 +238,10 @@ na linha que errou em vez de um painel vermelho uma vez por frame.
 
 ## A biblioteca é fornecida pelo runtime
 
-Os módulos transpilados de `eQuantic.UI.Components` viajam **dentro do `runtime.js`**, pinados byte a
-byte na CI contra a saída viva do eqc, e os apps os importam de `@equantic/runtime`. Componentes
+Os módulos transpilados de `eQuantic.UI.Components` viajam **com o runtime, como módulos do seu conjunto**,
+pinados byte a byte na CI contra a saída viva do eqc. O `runtime.js` é só o núcleo: uma página importa um
+componente da entrada do conjunto que o manifesto do runtime nomeia (`@equantic/runtime/<Entry>.js`), e assim
+baixa o módulo de um componente quando o seu grafo de módulos chega a ele, e nunca de outro modo (#2196). Componentes
 write-once escritos pelo usuário não precisam de fiação: vivem no app e fluem pela varredura normal
 de páginas (o eqc detecta as formas de componente de Primitives, incluindo stateful com `SetState`
 direto).

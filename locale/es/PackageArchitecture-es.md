@@ -109,8 +109,8 @@ importa para el vocabulario los lleva.
 El compilador (`eqc.dll`) construye un modelo semántico de la página que transpila, y ese modelo
 necesita las definiciones de los componentes: cuando una página compone `Button(…)`, el compilador
 lee la clase `Button` de las fuentes de Components. El JavaScript de la biblioteca NO se compila por
-aplicación: los módulos transpilados viajan dentro de `runtime.js`, y eqc encamina allí los imports
-de `using eQuantic.UI.Components`.
+aplicación: los módulos transpilados son módulos del conjunto del runtime, junto al núcleo `runtime.js`, y eqc
+encamina los imports de `using eQuantic.UI.Components` a la entrada del conjunto que tiene cada uno (#2196).
 
 **Uso desde el SDK:**
 

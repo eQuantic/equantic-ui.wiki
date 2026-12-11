@@ -218,7 +218,7 @@ frame.
 
 ## La biblioteca la provee el runtime
 
-Los módulos transpilados de `eQuantic.UI.Components` se entregan **dentro de `runtime.js`**, fijados byte a byte en CI contra la salida viva de eqc, y las aplicaciones los importan desde `@equantic/runtime`. Los componentes write-once escritos por quien usa el framework no necesitan ningún cableado: viven en la aplicación y pasan por el escaneo normal de páginas (eqc detecta las formas de componente de Primitives, incluido el stateful con `SetState` directo).
+Los módulos transpilados de `eQuantic.UI.Components` se entregan **con el runtime, como módulos de su conjunto**, fijados byte a byte en CI contra la salida viva de eqc. `runtime.js` es solo el núcleo: una página importa un componente desde la entrada del conjunto que nombra el manifiesto del runtime (`@equantic/runtime/<Entry>.js`), así que descarga el módulo de un componente cuando su grafo de módulos llega a él, y nunca de otro modo (#2196). Los componentes write-once escritos por quien usa el framework no necesitan ningún cableado: viven en la aplicación y pasan por el escaneo normal de páginas (eqc detecta las formas de componente de Primitives, incluido el stateful con `SetState` directo).
 
 ## Generado, nunca escrito a mano
 

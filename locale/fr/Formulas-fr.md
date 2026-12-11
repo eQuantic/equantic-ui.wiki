@@ -106,6 +106,8 @@ catalogue est immuable : `With` répond un nouveau, `Without(name)` répond un c
 une `ArgumentException` qui nomme une fonction déjà présente. La catégorie d'une fonction est `Custom` sauf si vous en
 dites une autre, et `Volatile: true` la recalcule à chaque étape.
 
+Un délégué qui lève une exception donne `#VALUE!` à la cellule, comme le fait dans Excel une fonction définie par l'utilisateur qui échoue. Le reste de l'étape est tout de même calculé, et la modification peut être annulée. Une fonction dont le nom est aussi une cellule de la grille d'Excel, comme `TAX2026` ou le `LOG10` d'Excel, est appelée quand une parenthèse suit directement son nom, comme Excel le lit.
+
 `FormulaArguments` lit chaque argument comme `Number(i)`, `Text(i)`, `Boolean(i)` ou `Value(i)`, et une plage comme
 `Numbers(i)` ou `Values(i)`, aplatie. La première erreur que tient un argument est le résultat de la fonction sans que
 votre délégué la lise. Votre délégué est du C# write-once, donc il doit rester dans ce que le navigateur sait exécuter
@@ -122,12 +124,15 @@ dans la forme de la culture, et une formule saisie dans cette forme est gardée 
 | `en-US` | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
 | `pt-BR` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 | `de-DE` | `=IF(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+| `en-PT` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 
 Le séparateur décimal et le séparateur entre arguments sont ceux de la culture elle-même (le séparateur de liste de son
 `TextInfo`, qui arrive dans le navigateur avec le reste des données de la culture), et les mots pour vrai et faux sont
 ceux que la feuille lit déjà. Ainsi une feuille garde les mêmes formules et calcule les mêmes valeurs quelle que soit la
 culture qui la lit, et une valeur ne change jamais de sens quand la culture de la page change. Les noms de fonction
 restent en anglais pour l'instant.
+
+Là où le séparateur de liste d'une culture est son propre séparateur décimal (le `en-PT` de .NET écrit une virgule pour les deux), les arguments sont séparés par un point-virgule, comme Excel le fait là où les deux entreraient en collision : `=SUM(1,5;2)`. Quand les mots de la feuille pour vrai et faux changent (le composant reçoit la langue de l'app à sa construction), toutes les formules sont recalculées, car une formule écrit un booléen en texte, et en lit un depuis du texte, avec ces mots.
 
 ## Erreurs et cycles
 
@@ -139,6 +144,8 @@ sont plus évaluées dans cette étape. Le contrôleur en nomme une (`SheetContr
 mots de la page pour une référence circulaire avec son adresse, et la feuille l'annonce une fois à un lecteur d'écran.
 Les cellules après le cycle calculent à partir de ce 0. Donner à une cellule du cycle une valeur qui le rompt les
 recalcule et efface le signalement.
+
+En se déplaçant sur une cellule qui contient une formule, un lecteur d'écran entend la valeur que la cellule affiche, comme le narrateur d'Excel la lit, et la formule elle-même est dans la barre de formule.
 
 ## Recalcul
 

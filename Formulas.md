@@ -101,6 +101,8 @@ immutable: `With` answers a new one, `Without(name)` answers one without a funct
 `ArgumentException` naming a function that already exists. A function's category is `Custom` unless you say
 otherwise, and `Volatile: true` recalculates it in every step.
 
+A delegate that throws makes the cell `#VALUE!`, as a user-defined function that fails does in Excel. The rest of the step is still computed, and the edit can be undone. A function whose name is also a cell of Excel's grid, such as `TAX2026` or Excel's `LOG10`, is called when a parenthesis follows its name directly, as Excel reads it.
+
 `FormulaArguments` reads each argument as `Number(i)`, `Text(i)`, `Boolean(i)` or `Value(i)`, and a range as
 `Numbers(i)` or `Values(i)`, flattened. The first error an argument holds is the function's result without your
 delegate reading it. Your delegate is write-once C#, so it must stay inside what the browser can run
@@ -117,11 +119,14 @@ formula typed in that form is stored in Excel's:
 | `en-US` | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
 | `pt-BR` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 | `de-DE` | `=IF(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+| `en-PT` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 
 The decimal separator and the separator between arguments are the culture's own (the list separator of its
 `TextInfo`, which crosses to the browser with the rest of the culture's data), and the words for true and false are
 the ones the sheet already reads. So a sheet holds the same formulas and computes the same values whatever culture
 reads it, and a value never changes meaning when the page's culture does. The function names stay in English for now.
+
+Where a culture's list separator is its own decimal separator (.NET's `en-PT` writes a comma for both), the arguments are separated by a semicolon, as Excel does where the two would collide: `=SUM(1,5;2)`. When the sheet's words for true and false change (the component hands the app's language once it builds), every formula is recalculated, since a formula writes a boolean as text, and reads one from text, in those words.
 
 ## Errors and cycles
 
@@ -133,6 +138,8 @@ evaluated no further in that step. The controller names one of them (`SheetContr
 writes the page's words for a circular reference with its address, and the sheet announces it once to a screen
 reader. Cells after the cycle compute from that 0. Giving a cell of the cycle a value that breaks it recalculates
 them and clears the report.
+
+Moving onto a cell that holds a formula, a screen reader hears the value the cell shows, as Excel's narrator reads it, and the formula itself is in the formula bar.
 
 ## Recalculation
 

@@ -101,6 +101,8 @@ var ledger = new SheetController(calculator: new FormulaCalculator(catalog));
 função que já existe. A categoria de uma função é `Custom` salvo se você disser outra, e `Volatile: true` a recalcula em
 todo passo.
 
+Um delegate que lança uma exceção faz da célula `#VALUE!`, como faz no Excel uma função definida pelo usuário que falha. O resto do passo continua sendo calculado, e a edição pode ser desfeita. Uma função cujo nome também é uma célula da grade do Excel, como `TAX2026` ou o `LOG10` do Excel, é chamada quando um parêntese segue diretamente o seu nome, como o Excel lê.
+
 `FormulaArguments` lê cada argumento como `Number(i)`, `Text(i)`, `Boolean(i)` ou `Value(i)`, e um intervalo como
 `Numbers(i)` ou `Values(i)`, achatado. O primeiro erro que um argumento guarda é o resultado da função sem que o seu
 delegate o leia. O seu delegate é C# write-once, então deve ficar dentro do que o navegador sabe rodar
@@ -117,11 +119,14 @@ cultura, e uma fórmula digitada nessa forma é guardada na do Excel:
 | `en-US` | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
 | `pt-BR` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 | `de-DE` | `=IF(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+| `en-PT` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 
 O separador decimal e o separador entre argumentos são os da própria cultura (o separador de lista do seu `TextInfo`, que
 chega ao navegador com o resto dos dados da cultura), e as palavras para verdadeiro e falso são as que a planilha já lê.
 Assim uma planilha guarda as mesmas fórmulas e calcula os mesmos valores seja qual for a cultura que a lê, e um valor
 nunca muda de sentido quando a cultura da página muda. Os nomes das funções ficam em inglês por enquanto.
+
+Onde o separador de lista de uma cultura é o seu próprio separador decimal (o `en-PT` do .NET escreve uma vírgula para os dois), os argumentos são separados por ponto e vírgula, como o Excel faz onde os dois colidiriam: `=SUM(1,5;2)`. Quando as palavras da planilha para verdadeiro e falso mudam (o componente recebe o idioma do app quando é construído), toda fórmula é recalculada, pois uma fórmula escreve um booleano como texto, e lê um de texto, nessas palavras.
 
 ## Erros e ciclos
 
@@ -133,6 +138,8 @@ avaliadas naquele passo. O controlador nomeia uma delas (`SheetController.Circul
 palavras da página para uma referência circular com o endereço, e a planilha a anuncia uma vez a um leitor de tela. As
 células depois do ciclo calculam a partir desse 0. Dar a uma célula do ciclo um valor que o quebra as recalcula e limpa
 o aviso.
+
+Ao mover-se para uma célula que guarda uma fórmula, um leitor de tela ouve o valor que a célula mostra, como o narrador do Excel o lê, e a própria fórmula está na barra de fórmulas.
 
 ## Recálculo
 

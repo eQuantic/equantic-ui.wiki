@@ -105,6 +105,8 @@ ist unveränderlich: `With` antwortet mit einem neuen, `Without(name)` mit einem
 `ArgumentException`, die eine bereits vorhandene Funktion nennt. Die Kategorie einer Funktion ist `Custom`, wenn Sie
 keine andere angeben, und `Volatile: true` berechnet sie in jedem Schritt neu.
 
+Ein Delegat, der eine Ausnahme wirft, macht die Zelle zu `#VALUE!`, wie es in Excel eine benutzerdefinierte Funktion tut, die fehlschlägt. Der Rest des Schritts wird trotzdem berechnet, und die Bearbeitung lässt sich rückgängig machen. Eine Funktion, deren Name auch eine Zelle in Excels Raster ist, etwa `TAX2026` oder Excels `LOG10`, wird aufgerufen, wenn direkt auf ihren Namen eine Klammer folgt, wie Excel es liest.
+
 `FormulaArguments` liest jedes Argument als `Number(i)`, `Text(i)`, `Boolean(i)` oder `Value(i)` und einen Bereich als
 `Numbers(i)` oder `Values(i)`, abgeflacht. Der erste Fehler, den ein Argument hält, ist das Ergebnis der Funktion, ohne
 dass Ihr Delegat ihn liest. Ihr Delegat ist Write-once-C#, muss also innerhalb dessen bleiben, was der Browser ausführen
@@ -121,12 +123,15 @@ und eine in dieser Form getippte Formel wird in Excels Form gespeichert:
 | `en-US` | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
 | `pt-BR` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 | `de-DE` | `=IF(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+| `en-PT` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 
 Der Dezimaltrenner und der Trenner zwischen Argumenten sind die der Kultur selbst (das Listentrennzeichen ihres
 `TextInfo`, das mit den übrigen Daten der Kultur im Browser ankommt), und die Wörter für wahr und falsch sind die, die
 die Tabelle schon liest. So hält eine Tabelle dieselben Formeln und berechnet dieselben Werte, gleich welche Kultur sie
 liest, und ein Wert ändert nie seine Bedeutung, wenn sich die Kultur der Seite ändert. Die Funktionsnamen bleiben
 vorerst englisch.
+
+Wo das Listentrennzeichen einer Kultur ihr eigener Dezimaltrenner ist (.NETs `en-PT` schreibt für beide ein Komma), werden die Argumente durch ein Semikolon getrennt, wie Excel es tut, wo beide kollidieren würden: `=SUM(1,5;2)`. Ändern sich die Wörter der Tabelle für wahr und falsch (die Komponente erhält die Sprache der App, sobald sie gebaut wird), werden alle Formeln neu berechnet, denn eine Formel schreibt einen Booleschen Wert als Text und liest ihn aus Text, in diesen Wörtern.
 
 ## Fehler und Zyklen
 
@@ -138,6 +143,8 @@ in diesem Schritt nicht weiter ausgewertet. Der Controller nennt eine davon (`Sh
 schreibt die Worte der Seite für einen Zirkelbezug mit ihrer Adresse, und die Tabelle kündigt ihn einem Screenreader
 einmal an. Zellen nach dem Zyklus rechnen von dieser 0 aus. Gibt man einer Zelle des Zyklus einen Wert, der ihn bricht,
 werden sie neu berechnet und die Meldung verschwindet.
+
+Beim Wechsel auf eine Zelle mit einer Formel hört ein Screenreader den Wert, den die Zelle zeigt, wie Excels Sprachausgabe ihn liest, und die Formel selbst steht in der Bearbeitungsleiste.
 
 ## Neuberechnung
 

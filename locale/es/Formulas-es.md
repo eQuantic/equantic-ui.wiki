@@ -103,6 +103,8 @@ inmutable: `With` responde uno nuevo, `Without(name)` responde uno sin una funci
 que nombra una función que ya existe. La categoría de una función es `Custom` salvo que digas otra, y `Volatile: true` la
 recalcula en cada paso.
 
+Un delegado que lanza una excepción deja la celda en `#VALUE!`, como hace en Excel una función definida por el usuario que falla. El resto del paso se calcula igualmente, y la edición se puede deshacer. Una función cuyo nombre es también una celda de la cuadrícula de Excel, como `TAX2026` o el `LOG10` de Excel, se llama cuando un paréntesis sigue directamente a su nombre, como Excel lo lee.
+
 `FormulaArguments` lee cada argumento como `Number(i)`, `Text(i)`, `Boolean(i)` o `Value(i)`, y un rango como
 `Numbers(i)` o `Values(i)`, aplanado. El primer error que guarda un argumento es el resultado de la función sin que tu
 delegado lo lea. Tu delegado es C# write-once, así que debe quedarse dentro de lo que el navegador sabe ejecutar
@@ -119,12 +121,15 @@ forma de la cultura, y una fórmula escrita en esa forma se guarda en la de Exce
 | `en-US` | `=SUM(1.5,2)` | `=SUM(1.5,2)` |
 | `pt-BR` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 | `de-DE` | `=IF(WAHR;1,5;0)` | `=IF(TRUE,1.5,0)` |
+| `en-PT` | `=SUM(1,5;2)` | `=SUM(1.5,2)` |
 
 El separador decimal y el separador entre argumentos son los de la propia cultura (el separador de lista de su
 `TextInfo`, que llega al navegador con el resto de los datos de la cultura), y las palabras para verdadero y falso son
 las que la hoja ya lee. Así una hoja guarda las mismas fórmulas y calcula los mismos valores sea cual sea la cultura que
 la lee, y un valor nunca cambia de sentido cuando cambia la cultura de la página. Los nombres de las funciones quedan en
 inglés por ahora.
+
+Donde el separador de lista de una cultura es su propio separador decimal (el `en-PT` de .NET escribe una coma para ambos), los argumentos se separan con punto y coma, como hace Excel donde los dos chocarían: `=SUM(1,5;2)`. Cuando cambian las palabras de la hoja para verdadero y falso (el componente recibe el idioma de la app al construirse), todas las fórmulas se recalculan, porque una fórmula escribe un booleano como texto, y lo lee de texto, con esas palabras.
 
 ## Errores y ciclos
 
@@ -136,6 +141,8 @@ evalúan más en ese paso. El controlador nombra una de ellas (`SheetController.
 palabras de la página para una referencia circular con su dirección, y la hoja lo anuncia una vez a un lector de pantalla.
 Las celdas posteriores al ciclo calculan a partir de ese 0. Dar a una celda del ciclo un valor que lo rompe las recalcula
 y borra el aviso.
+
+Al moverse a una celda que guarda una fórmula, un lector de pantalla oye el valor que la celda muestra, como lo lee el narrador de Excel, y la fórmula misma está en la barra de fórmulas.
 
 ## Recálculo
 

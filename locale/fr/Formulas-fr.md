@@ -205,9 +205,22 @@ tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calc
 puisqu'une entrée qu'aucun calculateur ne revendique s'affiche telle quelle. Couper-coller écrit les formules mémorisées
 sans les déplacer, jusqu'à ce qu'un geste le lie à un déplacement.
 
+Une copie se termine comme le mode copie d'Excel : par Échap, une saisie validée ou annulée, une insertion ou une suppression, un déplacement ou une nouvelle copie. Tant qu'elle vit, le collage de son texte écrit ses formules déplacées ; une fois terminée, le collage du même texte est du texte tel que saisi.
+
 **Déplacer une plage.** `SheetController.MoveRange(source, to)` déplace les entrées et les valeurs d'une plage sans les
 changer et fait suivre toute référence qui la vise, en une seule étape d'annulation. Elle répond `false` pour une
 destination hors de la feuille ou égale à la source.
+
+Un déplacement écrase ce qu'il atteint, comme le couper-coller d'Excel. Une référence à une seule cellule écrasée par le déplacement devient `#REF!`, de même qu'une plage dont toutes les cellules sont écrasées ; une plage écrasée en partie seulement garde son texte et additionne ce que les cellules contiennent maintenant.
+
+Avec D3:D5, G3:G5 et J3:J5 contenant 1, 2 et 3, `E1` à `=SUM(D3:D5)`, `F1` à `=D4`, `H1` à `=SUM(G3:G5)` et `K1` à `=SUM(J3:J5)`, A1 déplacée en D4, A2 en G3 et A5:A7 en J3 :
+
+| Cellule | Avant | Après |
+|---|---|---|
+| `F1` | `=D4` | `=#REF!` |
+| `E1` | `=SUM(D3:D5)` | `=SUM(D3:D5)`, un coin ou le milieu écrasé, garde son texte |
+| `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, gardée de même |
+| `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, toutes les cellules écrasées |
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

@@ -195,8 +195,21 @@ moved (C5 holds `=A5` after C1 is pasted there), while text from another applica
 pasted into C6 stays `=A1`). A sheet with no calculator copies what it always copied, since an input no calculator
 claims shows as it is. A cut and paste writes the remembered formulas unmoved until a gesture binds it to a move.
 
+A copy ends as Excel's copy mode does: with Escape, an entry committed or cancelled, an insert or a delete, a move, or a new copy. While it lives, a paste of its text writes its formulas moved; after it ends, a paste of the same text is text as typed.
+
 **Moving a range.** `SheetController.MoveRange(source, to)` moves a range's inputs and values unchanged and makes every
 reference into it follow, as one undo step. It answers `false` for a destination off the sheet or equal to the source.
+
+A move overwrites what it lands on, as Excel's cut and paste does. A reference to a single cell the move overwrites becomes `#REF!`, and so does a range every cell of which is overwritten; a range overwritten only in part keeps its text and sums what the cells hold now.
+
+With D3:D5, G3:G5 and J3:J5 holding 1, 2 and 3, `E1` at `=SUM(D3:D5)`, `F1` at `=D4`, `H1` at `=SUM(G3:G5)` and `K1` at `=SUM(J3:J5)`, A1 moved to D4, A2 to G3 and A5:A7 to J3:
+
+| Cell | Before | After |
+|---|---|---|
+| `F1` | `=D4` | `=#REF!` |
+| `E1` | `=SUM(D3:D5)` | `=SUM(D3:D5)`, a corner or the middle overwritten, it keeps its text |
+| `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, kept the same way |
+| `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, every cell overwritten |
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

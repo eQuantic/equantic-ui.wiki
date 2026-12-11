@@ -204,9 +204,22 @@ so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`
 immer kopiert hat, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
 Einfügen schreibt die gemerkten Formeln unverschoben, bis eine Geste es an ein Verschieben bindet.
 
+Ein Kopieren endet wie Excels Kopiermodus: mit Escape, einer bestätigten oder abgebrochenen Eingabe, einem Einfügen oder Löschen von Zeilen oder Spalten, einem Verschieben oder einem neuen Kopieren. Solange es lebt, schreibt das Einfügen seines Textes dessen Formeln verschoben; danach ist das Einfügen desselben Textes Text, so wie er getippt wurde.
+
 **Einen Bereich verschieben.** `SheetController.MoveRange(source, to)` verschiebt die Eingaben und Werte eines Bereichs
 unverändert und lässt jeden Verweis auf ihn folgen, in einem einzigen Rückgängig-Schritt. Es antwortet `false` bei einem
 Ziel außerhalb des Blatts oder gleich der Quelle.
+
+Ein Verschieben überschreibt, was es trifft, wie Excels Ausschneiden und Einfügen. Ein Verweis auf eine einzelne Zelle, die das Verschieben überschreibt, wird `#REF!`, ebenso ein Bereich, dessen Zellen alle überschrieben werden; ein nur teilweise überschriebener Bereich behält seinen Text und summiert, was die Zellen jetzt halten.
+
+Mit D3:D5, G3:G5 und J3:J5, die 1, 2 und 3 halten, `E1` bei `=SUM(D3:D5)`, `F1` bei `=D4`, `H1` bei `=SUM(G3:G5)` und `K1` bei `=SUM(J3:J5)`, A1 nach D4 verschoben, A2 nach G3 und A5:A7 nach J3:
+
+| Zelle | Vorher | Nachher |
+|---|---|---|
+| `F1` | `=D4` | `=#REF!` |
+| `E1` | `=SUM(D3:D5)` | `=SUM(D3:D5)`, eine Ecke oder die Mitte überschrieben, behält den Text |
+| `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, ebenso behalten |
+| `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, alle Zellen überschrieben |
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

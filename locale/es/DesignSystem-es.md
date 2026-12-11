@@ -406,8 +406,7 @@ familia entera, como en Photon.
 *Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 También en Android, un archivo variable se escribe en el peso pedido, sobre su eje: un título SemiBold en una
-tipografía variable incluida con la app sale a 600 allí, como en Apple, en Windows y en la web. Requiere Android 8
-(API 26). Por debajo, se dibuja la instancia del propio archivo en todos los pesos.
+tipografía variable incluida con la app sale a 600 allí, como en Apple, en Windows y en la web.
 
 ### Una tipografía de Google Fonts
 

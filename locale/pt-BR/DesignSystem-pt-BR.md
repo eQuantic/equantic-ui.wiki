@@ -484,8 +484,7 @@ que falha ao carregar no browser leva a família inteira de volta, como no Photo
 *Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 No Android também, um arquivo variável é desenhado no peso pedido, sobre o seu eixo: um título SemiBold numa face
-variável enviada com o app sai a 600 lá, como na Apple, no Windows e na web. Isso pede o Android 8 (API 26). Abaixo
-dele, a instância do próprio arquivo é desenhada em todos os pesos.
+variável enviada com o app sai a 600 lá, como na Apple, no Windows e na web.
 
 ### Uma face do Google Fonts
 

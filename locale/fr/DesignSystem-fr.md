@@ -409,8 +409,7 @@ navigateur retire sa famille entière, comme sur Photon.
 *Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 Sous Android aussi, un fichier variable est composé à la graisse demandée, sur son axe : un titre SemiBold dans
-une police variable livrée avec l'app y sort à 600, comme sur Apple, sous Windows et sur le web. Il faut Android 8
-(API 26). En dessous, l'instance du fichier lui-même est dessinée à toutes les graisses.
+une police variable livrée avec l'app y sort à 600, comme sur Apple, sous Windows et sur le web.
 
 ### Une police de Google Fonts
 

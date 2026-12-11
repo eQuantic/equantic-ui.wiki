@@ -393,8 +393,7 @@ Photon.
 *Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 On Android too, a variable file is set at the weight on its axis, so a SemiBold heading in a shipped variable
-face is drawn at 600 there, as on Apple, on Windows and on the web. It needs Android 8 (API 26). Below it, the
-file's own instance is drawn at every weight.
+face is drawn at 600 there, as on Apple, on Windows and on the web.
 
 ### A face from Google Fonts
 

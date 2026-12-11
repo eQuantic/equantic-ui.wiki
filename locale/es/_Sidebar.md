@@ -68,6 +68,7 @@
 - [Rendimiento](Performance-es)
 - [BunPackage](BunPackage-es)
 - [Editor visual](VisualEditor-es)
+- [Detalles internos del editor de código](CodeEditorInternals-es)
 
 **📰 Versiones**
 

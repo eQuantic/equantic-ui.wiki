@@ -68,6 +68,7 @@
 - [Performance](Performance-de)
 - [BunPackage](BunPackage-de)
 - [Visueller Editor](VisualEditor-de)
+- [Interna des Code-Editors](CodeEditorInternals-de)
 
 **📰 Releases**
 

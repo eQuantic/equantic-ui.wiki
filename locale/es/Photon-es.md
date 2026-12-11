@@ -933,6 +933,16 @@ cursor avanzó, como en cualquier control de edición de Windows ([#2180](https:
 - Los rectángulos de un rango no se informan: el nodo sabe dónde está el campo, no dónde está cada
   glifo.
 
+#### Un campo de contraseña
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+Un `TextEntry` con `Obscure` activado se dice de contraseña, como el `type="password"` de la web
+([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): el `IsPassword` de UI Automation es verdadero para él, así que Narrator lo llama contraseña
+y no repite lo que se escribe, y en Android se activa el estado de contraseña del nodo, que TalkBack
+lee del mismo modo. Un campo cuyos puntos se muestran y se ocultan de nuevo avisa al lector, como el
+mismo elemento.
+
 ### Cada rol presionable, en las palabras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

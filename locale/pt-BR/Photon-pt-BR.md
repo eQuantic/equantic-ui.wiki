@@ -904,6 +904,15 @@ andou, como em qualquer controle de edição do Windows ([#2180](https://github.
 - Os retângulos de um intervalo não são informados: o nó sabe onde está o campo, não onde está cada
   glifo.
 
+#### Um campo de senha
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+Um `TextEntry` com `Obscure` ligado é dito de senha, como o `type="password"` da web ([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): o
+`IsPassword` do UI Automation é verdadeiro para ele, então o Narrator o chama de senha e não repete o
+que é digitado, e no Android o estado de senha do nó é ligado, que o TalkBack lê do mesmo jeito. Um
+campo cujos pontos são mostrados e escondidos de novo avisa o leitor, como o mesmo elemento.
+
 ### Cada papel de pressionável, nas palavras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

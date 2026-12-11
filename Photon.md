@@ -888,6 +888,15 @@ moved by, as in any Windows edit control ([#2180](https://github.com/eQuantic/eq
 - The caret moving raises `TextSelectionChanged`, and the text changing raises `TextChanged`.
 - A range's rectangles are not reported: the node knows where the field is, not where each glyph is.
 
+#### A password's field
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+A `TextEntry` whose `Obscure` is set is said to be a password's, as the web's `type="password"` is
+([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): UI Automation's `IsPassword` is true for it, so Narrator names it a password and does not
+echo what is typed, and on Android the node's password state is set, which TalkBack reads the same
+way. A field whose dots are shown and hidden again tells a reader so, as the same element.
+
 ### Each pressable role, in each platform's words
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

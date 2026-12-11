@@ -944,6 +944,16 @@ s'est déplacé, comme dans n'importe quel contrôle d'édition de Windows ([#21
 - Les rectangles d'une plage ne sont pas fournis : le nœud sait où est le champ, pas où est chaque
   glyphe.
 
+#### Un champ de mot de passe
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+Un `TextEntry` dont `Obscure` est activé est dit de mot de passe, comme le `type="password"` du web
+([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)) : l'`IsPassword` d'UI Automation est vrai pour lui, donc Narrator le nomme mot de passe et ne
+répète pas ce qui est tapé, et sur Android l'état de mot de passe du nœud est activé, que TalkBack lit
+de la même façon. Un champ dont les points sont montrés puis cachés de nouveau le signale au lecteur,
+comme le même élément.
+
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

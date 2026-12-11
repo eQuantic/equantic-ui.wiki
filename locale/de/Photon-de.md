@@ -954,6 +954,16 @@ die sie sich bewegt hat, wie in jedem Windows-Eingabefeld ([#2180](https://githu
 - Die Rechtecke eines Bereichs werden nicht gemeldet: Der Knoten weiß, wo das Feld ist, nicht, wo jedes
   Glyph steht.
 
+#### Ein Passwortfeld
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+Ein `TextEntry` mit gesetztem `Obscure` gilt als Passwortfeld, wie das `type="password"` des Webs
+([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): Das `IsPassword` von UI Automation ist für ihn wahr, sodass Narrator es Passwort nennt und
+das Getippte nicht wiederholt, und auf Android wird der Passwortzustand des Knotens gesetzt, den
+TalkBack ebenso liest. Ein Feld, dessen Punkte gezeigt und wieder verborgen werden, sagt es dem
+Screenreader, als dasselbe Element.
+
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

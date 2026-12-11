@@ -679,7 +679,10 @@ modifiable, ce qui permet à TalkBack de déplacer le curseur par caractère, mo
 chaque frame, un champ dont le texte a changé indique où le changement commence et combien est parti
 et venu, donc TalkBack dit les caractères tapés ou effacés, et un champ dont le curseur a bougé
 indique ses deux extrémités, donc TalkBack lit ce que le curseur a traversé. Un changement n'est
-jamais dit comme la moitié d'un emoji.
+jamais dit comme la moitié d'un emoji. Une code surface donne au lecteur les lignes autour du curseur,
+une fenêtre qui glisse quand le curseur change de ligne : là, un changement n'est dit comme une
+modification que s'il se termine là où se trouve maintenant le curseur, comme taper, effacer et
+coller.
 
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 

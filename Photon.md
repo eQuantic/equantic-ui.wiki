@@ -636,7 +636,9 @@ the caret and the selection stand, and a field a person types into says it is ed
 where TalkBack moves the caret by character, word and line. After each frame, a field whose text
 changed reports where the change starts and how much went and came, so TalkBack speaks the
 characters typed or deleted, and a field whose caret moved reports its two ends, so TalkBack reads
-what the caret moved over. A change is never told as half an emoji.
+what the caret moved over. A change is never told as half an emoji. A code surface hands a reader the
+lines around its caret, a window that slides as the caret moves between lines, so there a change is
+told as an edit only when it ends where the caret now stands, as typing, deleting and pasting do.
 
 ### Each pressable role, in each platform's words
 

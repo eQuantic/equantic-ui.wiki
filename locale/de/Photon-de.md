@@ -689,7 +689,10 @@ bearbeitbar ist, und dort bewegt TalkBack die Einfügemarke zeichen-, wort- und 
 jedem Frame meldet ein Feld, dessen Text sich geändert hat, wo die Änderung beginnt und wie viel
 wegfiel und hinzukam, sodass TalkBack die getippten oder gelöschten Zeichen spricht, und ein Feld,
 dessen Einfügemarke sich bewegt hat, meldet ihre zwei Enden, sodass TalkBack liest, worüber sie sich
-bewegt hat. Eine Änderung wird nie als halbes Emoji gemeldet.
+bewegt hat. Eine Änderung wird nie als halbes Emoji gemeldet. Eine Code-Surface gibt dem
+Screenreader die Zeilen um die Einfügemarke, ein Fenster, das sich verschiebt, wenn die Einfügemarke
+die Zeile wechselt; dort gilt eine Änderung nur dann als Bearbeitung, wenn sie dort endet, wo die
+Einfügemarke jetzt steht, wie beim Tippen, Löschen und Einfügen.
 
 ### Jede drückbare Rolle, in den Worten jeder Plattform
 

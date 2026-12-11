@@ -651,7 +651,10 @@ diz onde estão o cursor e a seleção, e um campo em que se digita diz que é e
 TalkBack move o cursor por caractere, palavra e linha. Depois de cada frame, um campo cujo texto
 mudou informa onde a mudança começa e quanto saiu e entrou, então o TalkBack fala os caracteres
 digitados ou apagados, e um campo cujo cursor andou informa as suas duas pontas, então o TalkBack lê
-o que o cursor atravessou. Uma mudança nunca é contada como meio emoji.
+o que o cursor atravessou. Uma mudança nunca é contada como meio emoji. Uma code surface entrega ao
+leitor as linhas em volta do cursor, uma janela que desliza quando o cursor muda de linha, então ali
+uma mudança só é contada como edição quando termina onde o cursor agora está, como digitar, apagar e
+colar fazem.
 
 ### Cada papel de pressionável, nas palavras de cada plataforma
 

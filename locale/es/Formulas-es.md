@@ -200,7 +200,7 @@ movidas (C5 guarda `=A5` tras pegar C1 allí), mientras que el texto de otra apl
 ninguna calculadora reclama se muestra tal cual. Cortar y pegar escribe las fórmulas recordadas sin moverlas hasta que un
 gesto lo enlace con un movimiento.
 
-Una copia termina como el modo de copia de Excel: con Escape, una entrada confirmada o cancelada, una inserción o una eliminación, un movimiento o una copia nueva. Mientras vive, el pegado de su texto escribe sus fórmulas movidas; cuando termina, el pegado del mismo texto es texto tal como se tecleó.
+Una copia termina como el modo de copia de Excel: con Escape, con cualquier edición de la hoja (una entrada confirmada o cancelada, una limpieza, un relleno, Ctrl+Enter, el pegado de otro texto, una inserción, una eliminación o un movimiento), con un deshacer o un rehacer, y con una copia nueva. Mientras vive, dos pegados suyos escriben sus fórmulas movidas, y un corte termina en su primer pegado. Cuando una copia termina, el pegado del mismo texto es texto tal como se tecleó.
 
 **Mover un rango.** `SheetController.MoveRange(source, to)` mueve las entradas y los valores de un rango sin cambiarlos y
 hace que toda referencia a él lo siga, en un solo paso de deshacer. Responde `false` para un destino fuera de la hoja o
@@ -216,6 +216,8 @@ Con D3:D5, G3:G5 y J3:J5 guardando 1, 2 y 3, `E1` en `=SUM(D3:D5)`, `F1` en `=D4
 | `E1` | `=SUM(D3:D5)` | `=SUM(D3:D5)`, una esquina o el medio sobrescritos, conserva su texto |
 | `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, conservada del mismo modo |
 | `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, todas las celdas sobrescritas |
+
+Las referencias a filas y columnas enteras siguen la misma regla que los rangos: `=SUM(A:A)` sigue a la columna A movida y pasa a `=SUM(D:D)`; una columna entera sobrescrita del todo pasa a `#REF!`, y una sobrescrita en parte conserva su texto.
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

@@ -197,7 +197,7 @@ digitado (`=A1` colada em C6 continua `=A1`). Uma planilha sem calculadora copia
 nenhuma calculadora reivindica aparece como é. Recortar e colar escreve as fórmulas lembradas sem mover até que um gesto o
 ligue a um movimento.
 
-Uma cópia termina como o modo de cópia do Excel: com Escape, uma entrada confirmada ou cancelada, uma inserção ou uma exclusão, um movimento ou uma nova cópia. Enquanto ela vive, a colagem do seu texto escreve as fórmulas movidas; depois que termina, a colagem do mesmo texto é texto como foi digitado.
+Uma cópia termina como o modo de cópia do Excel: no Escape, em qualquer edição da planilha (uma entrada confirmada ou cancelada, uma limpeza, um preenchimento, Ctrl+Enter, a colagem de outro texto, uma inserção, uma exclusão ou um movimento), num desfazer ou refazer, e numa nova cópia. Enquanto ela vive, duas colagens dela escrevem as fórmulas movidas, e um recorte termina na primeira colagem. Depois que uma cópia termina, a colagem do mesmo texto é texto como foi digitado.
 
 **Mover um intervalo.** `SheetController.MoveRange(source, to)` move as entradas e os valores de um intervalo sem
 alterá-los e faz toda referência a ele acompanhar, num único passo de desfazer. Responde `false` para um destino fora da
@@ -213,6 +213,8 @@ Com D3:D5, G3:G5 e J3:J5 guardando 1, 2 e 3, `E1` em `=SUM(D3:D5)`, `F1` em `=D4
 | `E1` | `=SUM(D3:D5)` | `=SUM(D3:D5)`, um canto ou o meio sobrescrito, mantém o texto |
 | `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, mantida do mesmo modo |
 | `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, todas as células sobrescritas |
+
+As referências a linhas e colunas inteiras seguem a mesma regra dos intervalos: `=SUM(A:A)` acompanha a coluna A movida e vira `=SUM(D:D)`; uma coluna inteira totalmente sobrescrita vira `#REF!`, e uma sobrescrita em parte mantém o texto.
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

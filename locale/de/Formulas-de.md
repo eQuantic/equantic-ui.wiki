@@ -204,7 +204,7 @@ so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`
 immer kopiert hat, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
 Einfügen schreibt die gemerkten Formeln unverschoben, bis eine Geste es an ein Verschieben bindet.
 
-Ein Kopieren endet wie Excels Kopiermodus: mit Escape, einer bestätigten oder abgebrochenen Eingabe, einem Einfügen oder Löschen von Zeilen oder Spalten, einem Verschieben oder einem neuen Kopieren. Solange es lebt, schreibt das Einfügen seines Textes dessen Formeln verschoben; danach ist das Einfügen desselben Textes Text, so wie er getippt wurde.
+Ein Kopieren endet wie Excels Kopiermodus: bei Escape, bei jeder Bearbeitung des Blatts (eine bestätigte oder abgebrochene Eingabe, ein Leeren, ein Ausfüllen, Strg+Eingabe, das Einfügen anderen Textes, ein Einfügen oder Löschen von Zeilen oder Spalten oder ein Verschieben), bei einem Rückgängig oder Wiederholen und bei einem neuen Kopieren. Solange es lebt, schreiben zwei Einfügungen davon dessen Formeln verschoben, und ein Ausschneiden endet an seinem ersten Einfügen. Nachdem ein Kopieren endet, ist das Einfügen desselben Textes Text, so wie er getippt wurde.
 
 **Einen Bereich verschieben.** `SheetController.MoveRange(source, to)` verschiebt die Eingaben und Werte eines Bereichs
 unverändert und lässt jeden Verweis auf ihn folgen, in einem einzigen Rückgängig-Schritt. Es antwortet `false` bei einem
@@ -220,6 +220,8 @@ Mit D3:D5, G3:G5 und J3:J5, die 1, 2 und 3 halten, `E1` bei `=SUM(D3:D5)`, `F1` 
 | `E1` | `=SUM(D3:D5)` | `=SUM(D3:D5)`, eine Ecke oder die Mitte überschrieben, behält den Text |
 | `H1` | `=SUM(G3:G5)` | `=SUM(G3:G5)`, ebenso behalten |
 | `K1` | `=SUM(J3:J5)` | `=SUM(#REF!)`, alle Zellen überschrieben |
+
+Verweise auf ganze Zeilen und Spalten folgen derselben Regel wie Bereiche: `=SUM(A:A)` folgt der verschobenen Spalte A und wird `=SUM(D:D)`; eine ganz überschriebene Spalte wird `#REF!`, eine nur teilweise überschriebene behält ihren Text.
 
 ```csharp
 // A1 holds 5, B1 holds =A1, C1 holds =A1*2

@@ -404,6 +404,14 @@ bibliothèque par son nom, comme Photon la lit : une bibliothèque que l'app ne 
 dans une app publiée en un seul fichier, est servie comme une autre. Une police qui échoue à charger dans le
 navigateur retire sa famille entière, comme sur Photon.
 
+### Une police variable sous Android
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+
+Sous Android aussi, un fichier variable est composé à la graisse demandée, sur son axe : un titre SemiBold dans
+une police variable livrée avec l'app y sort à 600, comme sur Apple, sous Windows et sur le web. Il faut Android 8
+(API 26). En dessous, l'instance du fichier lui-même est dessinée à toutes les graisses.
+
 ### Une police de Google Fonts
 
 Une famille de Google Fonts se déclare en C#, n'importe où dans l'app, et se nomme dans le thème comme

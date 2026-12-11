@@ -407,6 +407,14 @@ liest: Eine Bibliothek, die die App nur als Text benennt, in einer als Einzeldat
 wird wie jede andere ausgeliefert. Eine Schrift, die im Browser nicht lädt, nimmt ihre ganze Familie
 zurück, wie auf Photon.
 
+### Eine variable Schrift auf Android
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+
+Auch auf Android wird eine variable Datei im angeforderten Gewicht auf ihrer Achse gesetzt: Eine SemiBold-Überschrift
+in einer mitgelieferten variablen Schrift erscheint dort mit 600, wie auf Apple, unter Windows und im Web. Das setzt
+Android 8 (API 26) voraus. Darunter wird in jedem Gewicht die eigene Instanz der Datei gezeichnet.
+
 ### Eine Schrift von Google Fonts
 
 Eine Familie von Google Fonts wird in C# deklariert, an beliebiger Stelle der App, und im Theme benannt

@@ -151,7 +151,8 @@ Dans les builds de production :
 ## 🎨 Le pont du thème
 
 Le thème de l'application est du C# typé sur le serveur (`IAppTheme`, choisi via `UseTheme`, voir
-[DesignSystem](DesignSystem-fr)). Le serveur sérialise le thème choisi dans `window.__EQ_THEME__` à
-côté de la configuration de boot, et le pont de thème du runtime (`shared/theme-bridge.ts`) l'adopte
+[DesignSystem](DesignSystem-fr)). Le serveur sérialise le thème choisi dans `window.__EQ_THEME__`, un
+script que la page lie avant le boot (rien ne transite pour le thème de Photon, que le runtime porte
+déjà), et le pont de thème du runtime (`shared/theme-bridge.ts`) l'adopte
 au boot, si bien que les pixels du SSR et le lowering du client résolvent les mêmes tokens, et qu'une
 bascule clair/sombre à l'exécution retourne une seule déclaration `color-scheme`.

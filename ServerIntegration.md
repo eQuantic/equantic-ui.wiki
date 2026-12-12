@@ -287,20 +287,32 @@ nonce and cannot run script.
 
 A page's `<head>` holds, in this order:
 
-1. **The framework's invariants**, structural: `#app` is a determinate frame (`height: 100dvh;
-   display: grid`, its child `min-height: 100%`), the web mirror of the native window. An APP page
-   (root `Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page
-   (auto-height root) overflows the frame and the body scrolls as it always did.
-2. **The theme's stylesheet**: its tokens, the classes the components name, and the document it
-   draws (surface, text, faces, selection, placeholder, scrollbars). Every page carries it, Photon's
-   when the app chose no theme.
-3. **The app's own CSS**, from `AddStyles`, in the order it was added.
-4. **The app's head tags.**
+1. **The shell's stylesheet**, linked, which holds:
+   - **the framework's invariants**, structural: `#app` is a determinate frame (`height: 100dvh;
+     display: grid`, its child `min-height: 100%`), the web mirror of the native window. An APP page
+     (root `Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page
+     (auto-height root) overflows the frame and the body scrolls as it always did;
+   - **the theme's stylesheet**: its tokens, the classes the components name, and the document it
+     draws (surface, text, faces, selection, placeholder, scrollbars). Every page links it, Photon's
+     when the app chose no theme.
+2. **The app's own CSS**, from `AddStyles`, in the order it was added.
+3. **The app's head tags.**
 
-Every `<script>` and `<style>` the shell writes, in the head and below the page, carries the
-request's nonce: 128 random bits, made once per request, so a Content-Security-Policy can admit
-the SDK's own elements and nothing else. That is why a head tag is an `HtmlTag` and never markup:
-the shell renders it for each request, and stamps it when it is a script or a style.
+When the app turns the policy on (`UseContentSecurityPolicy`), every `<script>` and `<style>` the
+shell writes, in the head and below the page, carries the request's nonce: 128 random bits, made once
+per request, so the policy can admit the SDK's own elements and nothing else. That is why a head tag
+is an `HtmlTag` and never markup: the shell renders it for each request, and stamps it when it is a
+script or a style. With no policy, nothing reads a nonce, and none is written.
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+What every page carries alike is not written into each document. The shell's stylesheet, one per
+theme mode, and the data of a theme the runtime does not already carry are files named by the hash of
+their text, `/_equantic/shell/<hash>.css` and `.js`: the browser fetches them once, compressed, and
+keeps them for every page it visits, since they never change under that name. The document itself is
+never compressed (it answers one visitor), so what stays in it is the page's own: its markup, its
+atomic classes, its state and its strings. Photon's theme, which the runtime carries, crosses no data,
+whether the app chose it or not.
 
 `AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
 after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. It

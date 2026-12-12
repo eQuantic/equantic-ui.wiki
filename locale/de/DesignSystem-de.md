@@ -274,8 +274,8 @@ public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-Im Web trägt jede Seite das Stylesheet des Themes (das von Photon, wenn die App keins gewählt hat), und
-es kommt vor dem eigenen CSS der App. Eine Regel, die die App mit `AddStyles` hinzufügt, gewinnt also
+Im Web verlinkt jede Seite das Stylesheet des Themes (das von Photon, wenn die App keins gewählt hat), eine
+Datei, die der Browser einmal für alle Seiten lädt, und es kommt vor dem eigenen CSS der App. Eine Regel, die die App mit `AddStyles` hinzufügt, gewinnt also
 jeden Gleichstand mit denen des SDK (siehe [ServerIntegration](ServerIntegration-de#htmlshelloptions)).
 Photon füllt sein Fenster mit `Background`, setzt Text in `TextFamily` und zeichnet den Platzhalter
 eines Feldes, die Scrollleisten einer Tabelle und die Auswahl des Code-Editors aus denselben Slots.

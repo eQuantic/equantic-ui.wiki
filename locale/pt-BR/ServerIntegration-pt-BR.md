@@ -286,20 +286,32 @@ nonce e não consegue executar script.
 
 O `<head>` de uma página traz, nesta ordem:
 
-1. **As invariantes do framework**, estruturais: `#app` é um quadro determinado (`height: 100dvh;
-   display: grid`, o filho com `min-height: 100%`), o espelho web da janela nativa. Uma página de APP
-   (raiz `Height = Fill`) recebe exatamente um viewport e rola internamente; uma página de DOCUMENTO
-   (raiz de altura automática) transborda o quadro e o body rola como sempre rolou.
-2. **A folha de estilo do tema**: os tokens, as classes que os componentes usam e o documento que ela
-   desenha (superfície, texto, fontes, seleção, placeholder, barras de rolagem). Toda página a leva, a
-   do Photon quando o app não escolheu nenhum tema.
-3. **O CSS do próprio app**, do `AddStyles`, na ordem em que foi acrescentado.
-4. **As head tags do app.**
+1. **A folha de estilo do shell**, ligada por um link, que traz:
+   - **as invariantes do framework**, estruturais: `#app` é um quadro determinado (`height: 100dvh;
+     display: grid`, o filho com `min-height: 100%`), o espelho web da janela nativa. Uma página de APP
+     (raiz `Height = Fill`) recebe exatamente um viewport e rola internamente; uma página de DOCUMENTO
+     (raiz de altura automática) transborda o quadro e o body rola como sempre rolou;
+   - **a folha de estilo do tema**: os tokens, as classes que os componentes usam e o documento que ela
+     desenha (superfície, texto, fontes, seleção, placeholder, barras de rolagem). Toda página a liga, a
+     do Photon quando o app não escolheu nenhum tema.
+2. **O CSS do próprio app**, do `AddStyles`, na ordem em que foi acrescentado.
+3. **As head tags do app.**
 
-Todo `<script>` e todo `<style>` que o shell escreve, no head e abaixo da página, leva o nonce do
-pedido: 128 bits aleatórios, feitos uma vez por pedido, para que uma Content-Security-Policy admita
-os elementos do próprio SDK e nada mais. É por isso que uma head tag é um `HtmlTag` e nunca markup:
-o shell a renderiza a cada pedido e a carimba quando é um script ou um style.
+Quando o app liga a política (`UseContentSecurityPolicy`), todo `<script>` e todo `<style>` que o shell
+escreve, no head e abaixo da página, leva o nonce do pedido: 128 bits aleatórios, feitos uma vez por
+pedido, para que a política admita os elementos do próprio SDK e nada mais. É por isso que uma head tag
+é um `HtmlTag` e nunca markup: o shell a renderiza a cada pedido e a carimba quando é um script ou um
+style. Sem política, nada lê um nonce, e nenhum é escrito.
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+O que toda página leva igual não é escrito em cada documento. A folha de estilo do shell, uma por modo
+do tema, e os dados de um tema que o runtime ainda não traz são arquivos nomeados pelo hash do seu
+texto, `/_equantic/shell/<hash>.css` e `.js`: o navegador os busca uma vez, comprimidos, e os guarda
+para toda página que visita, já que nunca mudam sob esse nome. O documento em si nunca é comprimido
+(ele responde a um visitante), então o que fica nele é o da própria página: o markup, as classes
+atômicas, o estado e as strings. O tema do Photon, que o runtime traz, não atravessa dado nenhum, tenha
+o app escolhido ele ou não.
 
 O `AddStyles` é o escape hatch para o que um tema ainda não sabe dizer. Cada chamada acrescenta, e o
 CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer. Ele

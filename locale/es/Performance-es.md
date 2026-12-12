@@ -92,4 +92,28 @@ toda la biblioteca por adelantado, y una visita que abre `/` y luego `/sheet` a�
 bytes) que `/` sola antes. Cada paso desde 0.2.0-preview.80, los tamaños crudo y Brotli, y cómo repetir la medición
 están en el [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) del repositorio.
 
+### Lo que lleva el documento de una página
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+El documento de una página responde a un visitante, así que nunca se comprime, y cada byte cruza tal
+cual. Lleva lo que solo esa página tiene: su markup, las reglas atómicas que ese markup nombra, su estado
+para la hidratación y sus textos. Lo que todas las páginas llevan igual es un archivo que el navegador
+descarga una vez y guarda: la hoja de estilos del shell (el marco, las tipografías y la hoja del tema) y
+los datos de un tema que el runtime todavía no trae. El reset del botón del navegador en un control es una
+clase en lugar de siete, y el nonce solo se escribe donde una política lo lee.
+
+Los documentos de la app del benchmark, servidos en Production (bytes, sin comprimir):
+
+| Ruta | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
+|---|---:|---:|---:|
+| `/` | 138,492 | 99,650 | 29,937 |
+| `/grid` | 1,609,146 | 1,427,492 | 333,822 |
+| `/form` | 56,721 | 25,279 | 7,495 |
+
+Lo que queda es sobre todo las clases atómicas del markup: una caja nombra una clase por declaración, y
+en `/grid` eso es tres cuartos del markup. Cada ruta del sample del dashboard tiene el tamaño de su
+documento registrado en el repositorio, y la suite falla cuando uno crece por encima de él
+(`DocumentBudgetTests`).
+
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

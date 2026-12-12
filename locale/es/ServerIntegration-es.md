@@ -292,15 +292,35 @@ un nonce y no puede ejecutar script.
 
 El `<head>` de una página contiene, en este orden:
 
-1. **Los invariantes del framework**, estructurales: `#app` es un marco determinado (`height: 100dvh;
-   display: grid`, su hijo con `min-height: 100%`), el espejo web de la ventana nativa. Una página de
-   APP (raíz con `Height = Fill`) obtiene exactamente un viewport y hace scroll internamente; una
-   página de DOCUMENTO (raíz de altura automática) desborda el marco y el body hace scroll como siempre
-   lo hizo.
-2. **La hoja de estilos del tema**: sus tokens, las clases que nombran los componentes y el documento
-   que dibuja (superficie, texto, tipografías, selección, placeholder, barras de desplazamiento). Toda
-   página la lleva, la de Photon cuando la app no eligió ningún tema.
-3. **El CSS propio de la app**, de `AddStyles`, en el orden en que se añadió.
+1. **La hoja de estilos del shell**, enlazada, que contiene:
+   - **los invariantes del framework**, estructurales: `#app` es un marco determinado (`height: 100dvh;
+     display: grid`, su hijo con `min-height: 100%`), el espejo web de la ventana nativa. Una página de
+     APP (raíz con `Height = Fill`) obtiene exactamente un viewport y hace scroll internamente; una
+     página de DOCUMENTO (raíz de altura automática) desborda el marco y el body hace scroll como siempre
+     lo hizo;
+   - **la hoja de estilos del tema**: sus tokens, las clases que nombran los componentes y el documento
+     que dibuja (superficie, texto, tipografías, selección, placeholder, barras de desplazamiento). Toda
+     página la enlaza, la de Photon cuando la app no eligió ningún tema.
+2. **El CSS propio de la app**, de `AddStyles`, en el orden en que se añadió.
+3. **Las etiquetas del head de la app.**
+
+Cuando la app activa la política (`UseContentSecurityPolicy`), cada `<script>` y cada `<style>` que
+escribe el shell, en el head y debajo de la página, lleva el nonce de la petición: 128 bits aleatorios,
+hechos una vez por petición, para que la política admita los elementos del propio SDK y nada más. Por
+eso una etiqueta del head es un `HtmlTag` y nunca markup: el shell la renderiza en cada petición y la
+sella cuando es un script o un style. Sin política, nada lee un nonce, y no se escribe ninguno.
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+Lo que todas las páginas llevan igual no se escribe en cada documento. La hoja de estilos del shell,
+una por modo del tema, y los datos de un tema que el runtime todavía no trae son archivos nombrados por
+el hash de su texto, `/_equantic/shell/<hash>.css` y `.js`: el navegador los descarga una vez,
+comprimidos, y los guarda para cada página que visita, ya que nunca cambian bajo ese nombre. El
+documento en sí nunca se comprime (responde a un visitante), así que lo que queda en él es lo de la
+propia página: su markup, sus clases atómicas, su estado y sus textos. El tema de Photon, que el runtime
+trae, no cruza ningún dato, lo haya elegido la app o no.
+
+`AddStyles`, en el orden en que se añadió.
 4. **Las etiquetas del head de la app.**
 
 Cada `<script>` y cada `<style>` que escribe el shell, en el head y debajo de la página, lleva el

@@ -292,14 +292,34 @@ porter de nonce ni exécuter de script.
 
 Le `<head>` d'une page contient, dans cet ordre :
 
-1. **Les invariants du framework**, structurels : `#app` est un cadre déterminé (`height: 100dvh;
-   display: grid`, son enfant en `min-height: 100%`), le miroir web de la fenêtre native. Une page
-   d'APP (racine en `Height = Fill`) obtient exactement un viewport et défile en interne ; une page de
-   DOCUMENT (racine à hauteur automatique) déborde du cadre et le body défile comme il l'a toujours fait.
-2. **La feuille de style du thème** : ses tokens, les classes que nomment les composants et le
-   document qu'elle dessine (surface, texte, polices, sélection, placeholder, barres de défilement).
-   Chaque page la porte, celle de Photon quand l'app n'a choisi aucun thème.
-3. **Le CSS propre de l'app**, issu d'`AddStyles`, dans l'ordre où il a été ajouté.
+1. **La feuille de style du shell**, liée, qui contient :
+   - **les invariants du framework**, structurels : `#app` est un cadre déterminé (`height: 100dvh;
+     display: grid`, son enfant en `min-height: 100%`), le miroir web de la fenêtre native. Une page
+     d'APP (racine en `Height = Fill`) obtient exactement un viewport et défile en interne ; une page de
+     DOCUMENT (racine à hauteur automatique) déborde du cadre et le body défile comme il l'a toujours fait ;
+   - **la feuille de style du thème** : ses tokens, les classes que nomment les composants et le
+     document qu'elle dessine (surface, texte, polices, sélection, placeholder, barres de défilement).
+     Chaque page la lie, celle de Photon quand l'app n'a choisi aucun thème.
+2. **Le CSS propre de l'app**, issu d'`AddStyles`, dans l'ordre où il a été ajouté.
+3. **Les balises du head de l'app.**
+
+Quand l'app active la politique (`UseContentSecurityPolicy`), chaque `<script>` et chaque `<style>` que
+le shell écrit, dans le head et sous la page, porte le nonce de la requête : 128 bits aléatoires, faits
+une fois par requête, pour que la politique admette les éléments du SDK lui-même et rien d'autre. C'est
+pourquoi une balise du head est un `HtmlTag` et jamais du markup : le shell la rend à chaque requête et
+la marque quand c'est un script ou un style. Sans politique, rien ne lit de nonce, et aucun n'est écrit.
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+Ce que toutes les pages portent à l'identique n'est pas écrit dans chaque document. La feuille de style
+du shell, une par mode du thème, et les données d'un thème que le runtime ne porte pas déjà sont des
+fichiers nommés par le hash de leur texte, `/_equantic/shell/<hash>.css` et `.js` : le navigateur les
+télécharge une fois, compressés, et les garde pour chaque page qu'il visite, puisqu'ils ne changent
+jamais sous ce nom. Le document lui-même n'est jamais compressé (il répond à un visiteur), donc ce qui
+y reste est propre à la page : son markup, ses classes atomiques, son état et ses textes. Le thème de
+Photon, que le runtime porte, ne transmet aucune donnée, que l'app l'ait choisi ou non.
+
+`AddStyles`, dans l'ordre où il a été ajouté.
 4. **Les balises du head de l'app.**
 
 Chaque `<script>` et chaque `<style>` que le shell écrit, dans le head et sous la page, porte le

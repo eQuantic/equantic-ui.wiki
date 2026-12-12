@@ -151,7 +151,8 @@ Em builds de produção:
 
 O tema do app é C# tipado no servidor (`IAppTheme`, selecionado via `UseTheme`, veja
 [DesignSystem](DesignSystem-pt-BR)). O servidor serializa o tema selecionado em
-`window.__EQ_THEME__` ao lado da configuração de boot, e a ponte de tema do runtime
+`window.__EQ_THEME__`, um script que a página liga antes do boot (nada atravessa para o tema do Photon,
+que o runtime já traz), e a ponte de tema do runtime
 (`shared/theme-bridge.ts`) o adota no boot, para que os pixels do SSR e o rebaixamento do cliente
 resolvam os mesmos tokens, e uma troca claro/escuro em tempo de execução vire uma única declaração
 `color-scheme`.

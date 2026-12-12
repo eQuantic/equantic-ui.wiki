@@ -294,15 +294,36 @@ Nonce tragen und kein Script ausführen kann.
 
 Der `<head>` einer Seite enthält, in dieser Reihenfolge:
 
-1. **Die Invarianten des Frameworks**, strukturell: `#app` ist ein bestimmter Rahmen (`height: 100dvh;
-   display: grid`, sein Kind mit `min-height: 100%`), das Web-Spiegelbild des nativen Fensters. Eine
-   APP-Seite (Wurzel mit `Height = Fill`) bekommt genau einen Viewport und scrollt innen; eine
-   DOKUMENT-Seite (Wurzel mit automatischer Höhe) läuft über den Rahmen hinaus und der Body scrollt,
-   wie er es immer tat.
-2. **Das Stylesheet des Themes**: seine Tokens, die Klassen, die die Komponenten nennen, und das
-   Dokument, das es zeichnet (Fläche, Text, Schriften, Auswahl, Platzhalter, Scrollleisten). Jede
-   Seite trägt es, das von Photon, wenn die App kein Theme gewählt hat.
-3. **Das eigene CSS der App**, aus `AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
+1. **Das Stylesheet der Shell**, verlinkt, das enthält:
+   - **die Invarianten des Frameworks**, strukturell: `#app` ist ein bestimmter Rahmen (`height: 100dvh;
+     display: grid`, sein Kind mit `min-height: 100%`), das Web-Spiegelbild des nativen Fensters. Eine
+     APP-Seite (Wurzel mit `Height = Fill`) bekommt genau einen Viewport und scrollt innen; eine
+     DOKUMENT-Seite (Wurzel mit automatischer Höhe) läuft über den Rahmen hinaus und der Body scrollt,
+     wie er es immer tat;
+   - **das Stylesheet des Themes**: seine Tokens, die Klassen, die die Komponenten nennen, und das
+     Dokument, das es zeichnet (Fläche, Text, Schriften, Auswahl, Platzhalter, Scrollleisten). Jede
+     Seite verlinkt es, das von Photon, wenn die App kein Theme gewählt hat.
+2. **Das eigene CSS der App**, aus `AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
+3. **Die Head-Tags der App.**
+
+Wenn die App die Richtlinie einschaltet (`UseContentSecurityPolicy`), trägt jedes `<script>` und jedes
+`<style>`, das die Shell schreibt, im Head und unter der Seite, die Nonce der Anfrage: 128 zufällige
+Bits, einmal pro Anfrage erzeugt, damit die Richtlinie die Elemente des SDK selbst zulässt und sonst
+nichts. Deshalb ist ein Head-Tag ein `HtmlTag` und nie Markup: Die Shell rendert es für jede Anfrage
+und stempelt es, wenn es ein Script oder ein Style ist. Ohne Richtlinie liest niemand eine Nonce, und
+es wird keine geschrieben.
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+Was jede Seite gleich trägt, wird nicht in jedes Dokument geschrieben. Das Stylesheet der Shell, eines
+pro Theme-Modus, und die Daten eines Themes, das die Runtime nicht schon mitbringt, sind Dateien, die
+nach dem Hash ihres Textes benannt sind, `/_equantic/shell/<hash>.css` und `.js`: Der Browser lädt sie
+einmal, komprimiert, und behält sie für jede Seite, die er besucht, da sie sich unter diesem Namen nie
+ändern. Das Dokument selbst wird nie komprimiert (es antwortet einem Besucher), also bleibt darin, was
+nur die Seite hat: ihr Markup, ihre atomaren Klassen, ihr Zustand und ihre Texte. Das Theme von Photon,
+das die Runtime mitbringt, überträgt keine Daten, ob die App es gewählt hat oder nicht.
+
+`AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
 4. **Die Head-Tags der App.**
 
 Jedes `<script>` und jedes `<style>`, das die Shell schreibt, im Head und unter der Seite, trägt die

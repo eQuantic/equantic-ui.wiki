@@ -92,4 +92,28 @@ plus toute la bibliothèque à l'avance, et une visite qui ouvre `/` puis `/shee
 (488,331 octets) que `/` seule avant. Chaque étape depuis 0.2.0-preview.80, les tailles brutes et Brotli, et la manière
 de refaire la mesure sont dans le [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) du dépôt.
 
+### Ce que porte le document d'une page
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+Le document d'une page répond à un visiteur, il n'est donc jamais compressé, et chaque octet passe tel
+quel. Il porte ce que seule cette page a : son markup, les règles atomiques que ce markup nomme, son état
+pour l'hydratation et ses textes. Ce que toutes les pages portent à l'identique est un fichier que le
+navigateur télécharge une fois et garde : la feuille de style du shell (le cadre, les polices et la
+feuille du thème) et les données d'un thème que le runtime ne porte pas déjà. Le reset du bouton du
+navigateur sur un contrôle est une classe au lieu de sept, et le nonce n'est écrit que là où une politique
+le lit.
+
+Les documents de l'app du benchmark, servis en Production (octets, non compressés) :
+
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
+|---|---:|---:|---:|
+| `/` | 138,492 | 99,650 | 29,937 |
+| `/grid` | 1,609,146 | 1,427,492 | 333,822 |
+| `/form` | 56,721 | 25,279 | 7,495 |
+
+Ce qui reste est surtout les classes atomiques du markup : une boîte nomme une classe par déclaration, et
+sur `/grid` c'est les trois quarts du markup. Chaque route du sample du dashboard a la taille de son
+document enregistrée dans le dépôt, et la suite échoue quand l'un d'eux la dépasse (`DocumentBudgetTests`).
+
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

@@ -89,4 +89,26 @@ it, and a visit that opens `/` and then `/sheet` still downloads less in all (48
 Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat the measurement are in the repository's
 [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240).
 
+### What a page's document carries
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+A page's document answers one visitor, so it is never compressed, and every byte of it crosses as it is. It carries
+what only that page has: its markup, the atomic rules that markup names, its state for hydration and its strings.
+What every page carries alike is a file the browser fetches once and keeps: the shell's stylesheet (the frame, the
+faces and the theme's sheet) and the data of a theme the runtime does not already carry. A control's reset of the
+browser's button is one class rather than seven, and the nonce is written only where a policy reads it.
+
+The benchmark app's documents, served in Production (bytes, uncompressed):
+
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
+|---|---:|---:|---:|
+| `/` | 138,492 | 99,650 | 29,937 |
+| `/grid` | 1,609,146 | 1,427,492 | 333,822 |
+| `/form` | 56,721 | 25,279 | 7,495 |
+
+What is left is mostly the markup's atomic classes: a box names one class per declaration, and on `/grid` that is
+three quarters of the markup. Every route of the dashboard sample has its document's size recorded in the repository,
+and the suite fails when one grows past it (`DocumentBudgetTests`).
+
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

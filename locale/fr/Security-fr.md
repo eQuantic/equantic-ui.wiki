@@ -168,7 +168,7 @@ builder.Services.AddUI(options => options.UseContentSecurityPolicy());
 
 L'app n'écrit ni politique, ni nonce, ni hôte de script. Le SDK les dérive :
 
-- **Un nonce par requête.** Chaque script et chaque style que le shell écrit le porte, comme chaque style que le runtime crée, et `'strict-dynamic'` admet ce que ces scripts chargent. Un attribut `style` est admis à part, puisqu'il ne peut pas exécuter de script.
+- **Un nonce par requête.** Chaque script et chaque style que le shell écrit le porte, comme chaque style que le runtime crée, et `'strict-dynamic'` admet ce que ces scripts chargent. Un attribut `style` est admis à part, puisqu'il ne peut pas exécuter de script. Une app sans la politique ne reçoit aucun nonce, puisque rien ne le lirait.
 - **Ce dont les intégrations ont besoin.** `UseGtm` déclare lui-même les hôtes de Google.
 - **Ce dont une boucle de développement a besoin.** Sous `dotnet watch`, dont le propre script n'est admis par aucun nonce, la politique signale et ne refuse rien, et le journal de démarrage la nomme.
 - **Ce que le navigateur refuserait de toute façon.** Un handler inline écrit par l'échappatoire (`OnClientClick`, `OnLoad` ou une clé `on…` de `CustomAttributes`) fait échouer le build avec [EQ2115](Diagnostics-fr), dans l'app et dans chaque projet qu'elle référence.

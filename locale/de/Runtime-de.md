@@ -151,8 +151,9 @@ In Produktionsbuilds:
 ## 🎨 Die Theme-Brücke
 
 Das Theme der Anwendung ist typisiertes C# auf dem Server (`IAppTheme`, über `UseTheme` gewählt,
-siehe [DesignSystem](DesignSystem-de)). Der Server serialisiert das gewählte Theme neben die
-Boot-Konfiguration in `window.__EQ_THEME__`, und die Theme-Brücke der Runtime
+siehe [DesignSystem](DesignSystem-de)). Der Server serialisiert das gewählte Theme in
+`window.__EQ_THEME__`, ein Skript, das die Seite vor dem Boot verlinkt (für das Theme von Photon, das die
+Runtime schon mitbringt, wird nichts übertragen), und die Theme-Brücke der Runtime
 (`shared/theme-bridge.ts`) übernimmt es beim Boot, sodass die Pixel des SSR und das Lowering des
 Clients dieselben Tokens auflösen, und ein Hell-/Dunkel-Umschalten zur Laufzeit eine einzige
 `color-scheme`-Deklaration umlegt.

@@ -18,6 +18,9 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
 - **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
+- **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
+  inicializador.
 
 ### `ISheetCalculator` se alarga, e `SheetController` o recebe
 
@@ -44,6 +47,25 @@ um input quando é escrito e avalia o que fez o bind; implemente os membros novo
 implementa todos. Um documento guarda um calculador e um calculador é guardado por um documento: dar a mesma instância
 a um segundo documento lança `InvalidOperationException`. Sem calculador nada muda: `=1+1` continua sendo o texto
 digitado. (#989, #2208)
+
+### Os ajustes de um painel ancorado, de uma camada e de um banner são argumentos
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// era: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // era: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // era: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // era: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // era: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // era: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+Os doze ajustes de `Anchored` (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` e `Motion`), os cinco de `Overlay` (`Modal`, `Label`,
+`Alert`, `Open` e `Motion`), `Popover.Placement`, `Tooltip.Placement`, o `PrimaryAction`, o `SecondaryAction` e o
+`OnDismiss` de `Banner`, e o `Edge` e o `Width` de `Drawer` são somente leitura. Cada construtor os recebe como
+parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional compila sem
+mudança. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo nome. (#2140, #2141)
 
 ### O que responde diferente
 

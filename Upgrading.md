@@ -18,6 +18,9 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
 - **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
+- **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
+  initializer.
 
 ### `ISheetCalculator` widens, and `SheetController` takes it
 
@@ -43,6 +46,25 @@ inserts, deletes, fills and moves, and the editing of a formula. **Migration:** 
 is written and evaluates what it bound; implement the new members, or use `FormulaCalculator`, which implements all
 of them. A document holds one calculator and a calculator is held by one document: giving a second document the same
 instance throws `InvalidOperationException`. Without a calculator nothing changes: `=1+1` is still the text typed. (#989, #2208)
+
+### An anchored panel's, an overlay's and a banner's knobs are arguments
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// was: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // was: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // was: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // was: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // was: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+`Anchored`'s twelve knobs (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` and `Motion`), `Overlay`'s five (`Modal`, `Label`, `Alert`,
+`Open` and `Motion`), `Popover.Placement`, `Tooltip.Placement`, `Banner`'s `PrimaryAction`, `SecondaryAction` and
+`OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
+the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
+longer compiles (CS0200): pass it by name instead. (#2140, #2141)
 
 ### What answers differently
 

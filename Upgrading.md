@@ -105,14 +105,14 @@ var (role, id, bounds, label, value, disabled, @checked, expanded, current, sele
 - **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
 - **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
-  title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
+  title whatever the title is ([Components](Interaction#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
 - **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
-- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
+- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](FieldsAndStyles#navigation-takes-your-own-content)).
 - **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
   .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
   properties, and a mark that can mean nothing on an accessor is told at build time instead of being ignored.
 - **A part takes a name of its own:** `Semantics(child, label)` names a composite that draws no words, a row of
-  stars or a glyph beside an avatar, as one picture ([Components](Components#a-part-takes-a-name-of-its-own)).
+  stars or a glyph beside an avatar, as one picture ([Components](Interaction#a-part-takes-a-name-of-its-own)).
 - **Photon on Windows:** Narrator reads a window through UI Automation, a window takes the files a person drops on
   it or picks, a shipped variable face is set at its weight, and a cut line ends in an ellipsis inside its width
   ([Photon](Photon)).
@@ -171,7 +171,7 @@ Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave)
 
 ### `AppBar` and `NavItem` take nodes
 
-`AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](Components#navigation-takes-your-own-content)).
+`AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](FieldsAndStyles#navigation-takes-your-own-content)).
 
 ```csharp
 AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // was new AppBar("Inbox") { Actions = [search, filter, sort] }
@@ -224,7 +224,7 @@ for `Semantics`; an app that implements the visitor adds it. (#2162, #2154)
 ## To 0.2.0-preview.79
 
 **What got simpler.**
-- **A block moved over a grid:** `DropZone` and `DragItem` carry a block over an area by pointer, finger and keyboard and land it where it is dropped, snapped to the zone's steps, so a week's event moves to another time and another day, on the web and on Photon ([DropZone](Components#dropzone-a-block-lands-where-it-is-dropped)).
+- **A block moved over a grid:** `DropZone` and `DragItem` carry a block over an area by pointer, finger and keyboard and land it where it is dropped, snapped to the zone's steps, so a week's event moves to another time and another day, on the web and on Photon ([DropZone](ListsAndData#dropzone-a-block-lands-where-it-is-dropped)).
 - **A field that takes a negative value types one:** a `NumberInput` or a `MoneyInput` keeps its unsigned pad only when its `min` is zero or more, so every field that hands on a negative value opens a keyboard with the minus.
 - **A line across a stack on Photon:** a box anchored at both the start and the end of a stack takes the width between them, as it does in the browser ([Components](Components)).
 
@@ -305,7 +305,7 @@ Thirteen components take their family's slot record as `style:` ([A component's 
 `ContextMenu`, `Popover` and `Tooltip`. Each constructor gains it as an optional trailing parameter, and each
 factory takes it in the constructor's place. `UI.ContextMenu` also takes `itemBuilder`, both ahead of its
 `enabled` tail, so a call that passes `enabled` by position meets a type error, and naming it is the fix. `Menu`
-and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Components#a-menus-items-take-a-builder)),
+and `ContextMenu` take an `itemBuilder` ([a menu's items take a builder](Interaction#a-menus-items-take-a-builder)),
 and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
 
 ### What answers differently
@@ -318,7 +318,7 @@ and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
 ## To 0.2.0-preview.76
 
 **What got simpler.**
-- **A field's title, helper and error are content:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker` take a `title:` that is a node, so a `Row` with an `Icon` and a `Text` is the title, and the field is named by the words it draws. `helper:` and `error:` take a node too, and a string still works in all three ([Components](Components#a-fields-title-helper-and-error-are-content)).
+- **A field's title, helper and error are content:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` and `DatePicker` take a `title:` that is a node, so a `Row` with an `Icon` and a `Text` is the title, and the field is named by the words it draws. `helper:` and `error:` take a node too, and a string still works in all three ([Components](Interaction#a-fields-title-helper-and-error-are-content)).
 - **A name that is not drawn:** `semanticLabel:` names a field with a string the screen never shows, for a form that lays its labels in a cell of its own.
 - **A `Select` and a `FileUpload` take a node** for what their closed field and their drop area show: `hint:` and `title:`.
 - **`NumberInput` and `MoneyInput` take `style:`,** an `InputTheme` handed to the `TextInput` they draw.
@@ -327,13 +327,13 @@ and `UI.Menu`, `UI.Popover` and `UI.BottomSheet` are new.
   own, drawn in the control's look and naming it on both targets ([Components](Components)).
 - **Lists, cards and tables take a style of their own:** one row taller, one card with a thicker border, one
   table with roomier rows, and a list's style reaches the rows inside it. A table draws its headings and its cells
-  with builders of yours ([Components](Components#a-style-of-your-own-for-lists-cards-and-tables)).
+  with builders of yours ([Components](FieldsAndStyles#a-style-of-your-own-for-lists-cards-and-tables)).
 - **A list row, a section or an action:** a row's title and subtitle, an accordion section's header and a swipeable
   row's revealed action are nodes, drawn in their component's look and naming it on both targets
-  ([Components](Components#a-list-row-a-section-or-an-action-shows-the-apps-own-content)).
+  ([Components](Interaction#a-list-row-a-section-or-an-action-shows-the-apps-own-content)).
 - **A framed page talks to the page around it:** `WebFrame` takes `onMessage:` and `post:`, the framed page takes
   `IFrameHost`, and `AllowFrameHostOrigins` (or `EQuantic:FrameHost:AllowedOrigins`) names the pages that may frame
-  the app's pages and be heard ([Talking to the framed page](Components#talking-to-the-framed-page)).
+  the app's pages and be heard ([Talking to the framed page](LayoutLinksAndOverlays#talking-to-the-framed-page)).
 
 A field's `label:` is now `title:` (a node) for what is drawn, and `semanticLabel:` for a name that is not drawn.
 
@@ -514,7 +514,7 @@ takes it in the constructor's place, which is ahead of the tail four factories h
 (`Switch`'s `label`, `Slider`'s `min`, `ProgressBar`'s `label`, `Checkbox`'s `disabled`). A call that names
 those arguments, as most do, compiles unchanged. One that passes them by position meets a type error on the
 first, and naming it is the fix. `RadioGroup` also takes an `optionBuilder`
-([its options take a builder](Components#a-radio-groups-options-take-a-builder)).
+([its options take a builder](Interaction#a-radio-groups-options-take-a-builder)).
 
 ### `SemanticNode` carries `Description`
 
@@ -1285,7 +1285,7 @@ files larger than a byte limit, which would refuse every upload: raise the limit
 **What got simpler.** A `WebFrame` hands the embedded document what its page may use, by name:
 `WebSandbox.Payment`, `Camera`, `Microphone`, `Location`, `Fullscreen`, `CopyToClipboard` and
 `Passkeys`, so a payment provider's checkout embedded in a page offers Apple Pay and Google Pay, with
-no iframe written by hand ([Components](Components#an-embedded-page-webframe)). And an app in European
+no iframe written by hand ([Components](LayoutLinksAndOverlays#an-embedded-page-webframe)). And an app in European
 Portuguese reads the SDK's components in Portuguese: `pt-PT`, `pt-AO`, `pt-MZ` and every Portuguese
 culture but Brazil's fall back to the new `pt` catalog, where they read English
 ([Localization](Localization)).

@@ -46,6 +46,23 @@ wwwroot/_equantic/runtime/ del consumidor (los mismos archivos)
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+## ⏱️ Cuándo llega un cambio de estado a la pantalla
+
+Un `SetState` marca lo que cambia y pide un render, y el render se ejecuta cuando termina la tarea que lo pidió, en el
+punto de control de microtareas de esa tarea: después de que el manejador del evento haya vuelto y antes de que el
+navegador calcule el diseño o pinte nada. Así el fotograma que sigue a un clic, una pulsación de tecla o la respuesta de
+una server action ya muestra su resultado, como Flutter construye en el fotograma para el que se hizo la marca y Blazor
+renderiza dentro del evento.
+
+- **Un render por tarea.** Todos los `SetState` de un manejador, y de los manejadores que alcanza un evento, se dibujan
+  con un solo render.
+- **Un render pedido durante un render espera al siguiente fotograma.** Un `SetState` dentro de un `Build` se dibuja en
+  el siguiente fotograma de animación. Una tarea ejecuta como mucho ocho renders, y el siguiente espera un fotograma,
+  así que un build que vuelve a pedir después de cada escritura va al ritmo de los fotogramas y nunca bloquea la página.
+- **Una pestaña oculta sigue renderizando.** Un render que espera un fotograma también espera un temporizador, porque
+  una pestaña en segundo plano no recibe fotogramas, y lo que aún espera se dibuja en cuanto la pestaña vuelve a
+  mostrarse.
+
 ## 🔄 El reconciliador
 
 A diferencia de los frameworks que recrean el DOM entero, el `Reconciler` de eQuantic.UI compara la página actual con la nueva versión deseada y aplica solo los cambios mínimos necesarios.

@@ -107,15 +107,15 @@ var (role, id, bounds, label, value, disabled, @checked, expanded, current, sele
 - **Uma área de rolagem compõe listas que constroem só o que está visível:** `CustomScrollView` posiciona slivers ao longo de um eixo e `SliverList` constrói só os itens à vista e o cache em volta, encontrando-os por aritmética sobre as extensões que o app declara. `ListView` agora é um `SliverList` em um `CustomScrollView` e se usa como antes ([Components](Components-pt-BR)).
 - **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
   um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
-  diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
+  diálogo é nomeado pelo seu título, seja qual for ([Components](Interaction-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
 - **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
-- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](FieldsAndStyles-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 - **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
   .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
   suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez
   de ser ignorada.
 - **Uma parte recebe um nome próprio:** `Semantics(child, label)` nomeia um composto que não desenha palavras, uma
-  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Components-pt-BR#uma-parte-recebe-um-nome-próprio)).
+  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Interaction-pt-BR#uma-parte-recebe-um-nome-próprio)).
 - **Photon no Windows:** o Narrator lê uma janela por UI Automation, uma janela recebe os arquivos que uma pessoa
   solta sobre ela ou escolhe, uma fonte variável embarcada é ajustada no seu peso, e uma linha cortada termina em
   reticências dentro da sua largura ([Photon](Photon-pt-BR)).
@@ -174,7 +174,7 @@ Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave)
 
 ### `AppBar` e `NavItem` recebem nós
 
-`AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+`AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](FieldsAndStyles-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 
 ```csharp
 AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // era new AppBar("Inbox") { Actions = [search, filter, sort] }
@@ -228,7 +228,7 @@ onde chama um deles depois de atualizar: renomeie o componente do app, ou chame-
 ## Para 0.2.0-preview.79
 
 **O que ficou mais simples.**
-- **Um bloco movido sobre uma grade:** `DropZone` e `DragItem` carregam um bloco sobre uma área com o ponteiro, o dedo e o teclado e o deixam onde é solto, encaixado nos passos da zona, então um evento da semana vai para outro horário e outro dia, na web e no Photon ([DropZone](Components-pt-BR#dropzone-um-bloco-cai-onde-é-solto)).
+- **Um bloco movido sobre uma grade:** `DropZone` e `DragItem` carregam um bloco sobre uma área com o ponteiro, o dedo e o teclado e o deixam onde é solto, encaixado nos passos da zona, então um evento da semana vai para outro horário e outro dia, na web e no Photon ([DropZone](ListsAndData-pt-BR#dropzone-um-bloco-cai-onde-é-solto)).
 - **Um campo que aceita um valor negativo deixa digitá-lo:** um `NumberInput` ou um `MoneyInput` só mantém o teclado sem sinal quando o seu `min` é zero ou mais, então todo campo que repassa um valor negativo abre um teclado com o sinal de menos.
 - **Uma linha de ponta a ponta de um stack no Photon:** uma caixa ancorada no início e no fim de um stack ocupa a largura entre eles, como no navegador ([Components](Components-pt-BR)).
 
@@ -310,7 +310,7 @@ Treze componentes recebem o registro do slot da sua família como `style:` ([O e
 `ContextMenu`, `Popover` e `Tooltip`. Cada construtor o ganha como um parâmetro final opcional, e cada factory o
 recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
 final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
-`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
+`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Interaction-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
 e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 
 ### O que responde diferente
@@ -324,7 +324,7 @@ e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 ## Para 0.2.0-preview.76
 
 **O que ficou mais simples.**
-- **O título, a ajuda e o erro de um campo são conteúdo:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem um `title:` que é um nó, então um `Row` com um `Icon` e um `Text` é o título, e o campo é nomeado pelas palavras que desenha. `helper:` e `error:` também recebem um nó, e uma string continua valendo nos três ([Components](Components-pt-BR#o-título-a-ajuda-e-o-erro-de-um-campo-são-conteúdo)).
+- **O título, a ajuda e o erro de um campo são conteúdo:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem um `title:` que é um nó, então um `Row` com um `Icon` e um `Text` é o título, e o campo é nomeado pelas palavras que desenha. `helper:` e `error:` também recebem um nó, e uma string continua valendo nos três ([Components](Interaction-pt-BR#o-título-a-ajuda-e-o-erro-de-um-campo-são-conteúdo)).
 - **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
@@ -334,14 +334,14 @@ e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 - **Listas, cards e tabelas recebem um estilo próprio:** uma linha mais alta, um card com uma borda mais grossa,
   uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
   seus cabeçalhos e as suas células com builders seus
-  ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
+  ([Components](FieldsAndStyles-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
 - **Uma linha, uma seção ou uma ação:** o título e o subtítulo de uma linha, o cabeçalho de uma seção de accordion e a
   ação revelada de uma linha deslizável são nós, desenhados no visual do seu componente e nomeando-o nos dois alvos
-  ([Components](Components-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
+  ([Components](Interaction-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
 - **Uma página emoldurada conversa com a página à sua volta:** `WebFrame` recebe `onMessage:` e `post:`, a página
   emoldurada recebe `IFrameHost`, e `AllowFrameHostOrigins` (ou `EQuantic:FrameHost:AllowedOrigins`) nomeia as páginas
   que podem emoldurar as do app e ser ouvidas
-  ([Conversando com a página emoldurada](Components-pt-BR#conversando-com-a-página-emoldurada)).
+  ([Conversando com a página emoldurada](LayoutLinksAndOverlays-pt-BR#conversando-com-a-página-emoldurada)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -520,7 +520,7 @@ no lugar do construtor, que fica antes da cauda que quatro factories tinham para
 `Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
 esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
 no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
-([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+([as suas opções recebem um builder](Interaction-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
 
 ### `SemanticNode` carrega `Description`
 
@@ -1304,7 +1304,7 @@ a política.
 usar, por nome: `WebSandbox.Payment`, `Camera`, `Microphone`, `Location`, `Fullscreen`,
 `CopyToClipboard` e `Passkeys`, então o checkout de um provedor de pagamento embutido numa página
 oferece Apple Pay e Google Pay, sem iframe escrito à mão
-([Componentes](Components-pt-BR#uma-página-embutida-webframe)). E uma app em português europeu lê os
+([Componentes](LayoutLinksAndOverlays-pt-BR#uma-página-embutida-webframe)). E uma app em português europeu lê os
 componentes do SDK em português: `pt-PT`, `pt-AO`, `pt-MZ` e toda cultura portuguesa menos a do
 Brasil recaem no novo catálogo `pt`, onde liam inglês ([Localização](Localization-pt-BR)).
 

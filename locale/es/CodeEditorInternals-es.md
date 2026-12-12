@@ -143,11 +143,11 @@ equivocar de una manera que parece implementada:
   manejador está desprendida para cuando algo corre después, y `scrollIntoView` sobre un caret
   desprendido tiene éxito en silencio. La superficie lleva su ruta (`data-eq-code`), y la revelación
   se resuelve por ella.
-- **Cuándo.** El render se descarga en un fotograma de animación, así que un microtask encuentra un
-  caret que todavía no se ha movido y decide correctamente que ya está en pantalla. Espera el fotograma
-  después de la descarga, y TAMBIÉN un tiempo de espera, el mismo par que conserva el programador de
-  render, porque una pestaña oculta o limitada deja de entregar fotogramas y el render ocurre de todos
-  modos.
+- **Cuándo.** El render de una pulsación se ejecuta al final de su tarea, pero un render que este pide a
+  su vez espera al siguiente fotograma ([Runtime](Runtime-es)), así que la revelación espera al fotograma
+  siguiente al próximo, el primero en que el caret está con seguridad donde la pulsación lo puso, y
+  TAMBIÉN un tiempo de espera, el mismo par que conserva el programador de render para ese render, porque
+  una pestaña oculta o limitada deja de entregar fotogramas y el render ocurre de todos modos.
 
 ## En una página renderizada en el servidor
 

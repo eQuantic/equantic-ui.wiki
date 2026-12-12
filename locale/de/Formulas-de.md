@@ -4,7 +4,7 @@
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-Die [Spreadsheet](Components-de#spreadsheet-das-editierbare-gitter) rechnet, wenn die App es verlangt. Die Engine ist ein
+Die [Spreadsheet](ListsAndData-de#spreadsheet-das-editierbare-gitter) rechnet, wenn die App es verlangt. Die Engine ist ein
 eigenes Paket, `eQuantic.UI.Sheet.Formulas`, sodass eine App, die nicht rechnet, nichts dafür zahlt, weder in ihrem Bundle
 noch in ihrem Build. Ohne es ist `=1+1` der Text, der getippt wurde. Alles ist C#: dieselbe Engine läuft als .NET auf
 Photon und, mit Ihrer App kompiliert, im Browser.
@@ -251,5 +251,5 @@ sind das, was diese Seite abdeckt.
 
 ## Siehe auch
 
-[Components: die Spreadsheet](Components-de#spreadsheet-das-editierbare-gitter) · [Package Architecture](PackageArchitecture-de) ·
+[Components: die Spreadsheet](ListsAndData-de#spreadsheet-das-editierbare-gitter) · [Package Architecture](PackageArchitecture-de) ·
 [Localization](Localization-de) · [Upgrading](Upgrading)

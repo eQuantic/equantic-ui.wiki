@@ -46,6 +46,22 @@ wwwroot/_equantic/runtime/ du consommateur (les mêmes fichiers)
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+## ⏱️ Quand un changement d'état atteint l'écran
+
+Un `SetState` marque ce qui change et demande un rendu, et le rendu s'exécute quand se termine la tâche qui l'a
+demandé, au point de contrôle des microtâches de cette tâche : après le retour du gestionnaire d'événement et avant que
+le navigateur ne calcule la mise en page ou ne peigne quoi que ce soit. Ainsi l'image qui suit un clic, une frappe ou la
+réponse d'une server action montre déjà son résultat, comme Flutter construit dans l'image pour laquelle la marque a
+été posée et comme Blazor rend dans l'événement.
+
+- **Un rendu par tâche.** Tous les `SetState` d'un gestionnaire, et des gestionnaires qu'un événement atteint, sont
+  dessinés par un seul rendu.
+- **Un rendu demandé pendant un rendu attend l'image suivante.** Un `SetState` dans un `Build` est dessiné à l'image
+  d'animation suivante. Une tâche exécute au plus huit rendus, et le suivant attend une image, donc un build qui
+  redemande après chaque écriture suit le rythme des images et ne bloque jamais la page.
+- **Un onglet caché rend toujours.** Un rendu qui attend une image attend aussi un minuteur, parce qu'un onglet en
+  arrière-plan ne reçoit pas d'images, et ce qui attend encore est dessiné dès que l'onglet est de nouveau affiché.
+
 ## 🔄 Le réconciliateur
 
 À la différence des frameworks qui recréent tout le DOM, le `Reconciler` d'eQuantic.UI compare la page actuelle avec la nouvelle version voulue et n'applique que les changements minimaux nécessaires.

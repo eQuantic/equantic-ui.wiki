@@ -46,6 +46,21 @@ wwwroot/_equantic/runtime/ do consumidor (os mesmos arquivos)
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+## ⏱️ Quando uma mudança de estado chega à tela
+
+Um `SetState` marca o que muda e pede um render, e o render roda quando termina a tarefa que o pediu, no ponto de
+verificação de microtasks dessa tarefa: depois que o handler do evento retornou e antes que o navegador faça o layout
+ou pinte qualquer coisa. Assim o frame que segue um clique, uma tecla ou a resposta de uma server action já mostra o
+resultado, como o Flutter constrói no frame para o qual a marca foi feita e o Blazor renderiza dentro do evento.
+
+- **Um render por tarefa.** Todos os `SetState` de um handler, e dos handlers que um evento alcança, são desenhados por
+  um único render.
+- **Um render pedido durante um render espera o próximo frame.** Um `SetState` dentro de um `Build` é desenhado no
+  próximo frame de animação. Uma tarefa roda no máximo oito renders, e o seguinte espera um frame, então um build que
+  pede de novo depois de cada escrita é compassado pelos frames e nunca trava a página.
+- **Uma aba escondida continua renderizando.** Um render que espera um frame também espera um timer, porque uma aba em
+  segundo plano não recebe frames, e o que ainda espera é desenhado no instante em que a aba volta a ser mostrada.
+
 ## 🔄 O reconciliador
 
 Diferente de frameworks que recriam o DOM inteiro, o `Reconciler` do eQuantic.UI compara a página atual com a nova versão desejada e aplica só as mudanças mínimas necessárias.

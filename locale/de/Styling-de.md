@@ -326,12 +326,66 @@ Beide Ebenen werden gezeichnet, übereinander, und jede sagt, wie sie gescrollt 
   CSS-Regel sagen kann, und Photon folgt dem nächsten Header in jeder Tiefe.
 - Eine Box außerhalb jedes Headers zeigt ihr `Scrolled`-Diff nie. Ein Header, der nichts an sich selbst
   gestaltet, wird trotzdem verfolgt.
-- Die Zustände eines Steuerelements liegen darüber: der Stil der Box selbst, dann `Scrolled`, dann
-  `Hover`, `Focus` und `Pressed`, Mitglied für Mitglied. Ein Link in einem Header, der beim Scrollen
+- Die Zustände eines Steuerelements liegen darüber: der Stil der Box selbst, dann `Scrolled`, dann `Collapsed`
+  (der nächste Abschnitt), dann `Hover`, `Focus` und `Pressed`, Mitglied für Mitglied. Ein Link in einem Header, der beim Scrollen
   dunkler wird, leuchtet unter dem Zeiger trotzdem auf.
 - Eine auf `Opacity = 0` ausgeblendete Ebene ist weiter da, um gedrückt zu werden, und wird weiter
   vorgelesen: Legen Sie beide Ebenen in denselben Link, wie oben, damit jede an denselben Ort führt,
   unter einem Namen.
+
+### Eine Box, die dem Einklappen ihres Headers folgt
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Collapsed` ist das Aussehen einer Box, wenn der Header um sie eingeklappt ist, und die Box blendet in dem
+Maß dorthin über, wie weit der Header eingeklappt ist. Ein Header klappt ein, wenn sein `Pinned.CollapseExtent`
+über null liegt: Er scrollt um so viele Punkte weg und heftet sich dann an, und sein Anteil läuft von 0 in Ruhe
+bis 1, sobald er angeheftet ist. Eine `SliverPersistentHeader` und eine `SliverAppBar` schreiben dieses `Pinned`
+für dich ([Komponenten](Components-de#sliverpersistentheader-slivermainaxisgroup-und-sliverappbar-header-die-sich-anheften-und-einklappen)), und ein eigener Header wird so geschrieben, ein 200 hoher Header, der seine
+letzten 56 Punkte anheftet:
+
+```csharp
+new Pinned(
+    Box(new BoxStyle
+    {
+        Height = SizeValue.Fixed(200),
+        Background = theme.Surface,
+        Collapsed = new StyleDiff { Elevation = 2 },                    // gains its shadow as it collapses
+    }, Box(new BoxStyle
+    {
+        Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
+    }, cover)),
+    offset: 0)
+{
+    CollapseExtent = 144,
+}
+```
+
+Die Überblendung folgt dem Scrollen Frame für Frame im Web und auf Photon, ohne dass etwas neu gebaut wird. Die Regeln:
+
+- **Die Reihenfolge** ist der Stil der Box selbst, dann `Scrolled`, dann `Collapsed`, dann `Hover`, `Focus` und
+  `Pressed`, Mitglied für Mitglied. Eine Leiste, die beim Einklappen einen Schatten bekommt, leuchtet unter dem
+  Zeiger trotzdem auf.
+- **Sie geht vom eigenen Wert der Box aus**, für jedes Mitglied, das sie nennt, nicht vom gescrollten. Ein Mitglied,
+  das `Scrolled` und `Collapsed` nennen, erhält die Überblendung des Einklappens.
+- **Sie akzeptiert** die Farben (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
+  `Shadows` und `BackdropBlur`.
+- **Sie verweigert `Gradient` und `BorderWidth`**, dort, wo der `BoxStyle` geschrieben wird, mit einer
+  `ArgumentException`, die das Mitglied nennt: Ein Verlauf blendet nicht zwischen zwei Aussehen über, und die
+  Breite eines Rands verschiebt das Layout, wo ein Einklappen nur das Zeichnen verschiebt.
+- **Der NÄCHSTE einklappende Header entscheidet.** Ein Header, der nichts einklappt, reicht den ihn umgebenden
+  durch, die in eine einklappende Leiste angeheftete Toolbar folgt also weiter der Leiste. (`Scrolled` folgt dem
+  nächsten Header, was er auch einklappt.) Eine Box in keinem einklappenden Header zeigt ihr `Collapsed`-Diff nie.
+- **Ein Mitglied, das `Collapsed` nennt, gleitet nicht.** Die `Transition` der Box lässt es aus, sonst hinge der
+  Wert jedes Frames dem Scrollen hinterher; ein Hover auf demselben Mitglied springt aus demselben Grund.
+- **Eine auf `Opacity = 0` ausgeblendete Ebene ist weiter da, um gedrückt zu werden, und wird weiter gelesen**, wie die von `Scrolled`.
+- Eine auf dem Server gerenderte Seite zeigt das Aussehen in Ruhe, und der Browser korrigiert es auf das
+  wiederhergestellte Scrollen vor dem ersten Zeichnen.
+
+Flutter baut einen einklappenden Header bei jedem Scroll-Frame aus seinem `shrinkOffset` neu. Hier wird das
+Aussehen deklariert und nichts neu gebaut. Eine Kurve, die nicht linear ist, oder ein anderes Kind bei einer
+Schrumpfung wird nicht angeboten: Zwei Ebenen mit gegenläufiger Deckkraft leisten das Zweite, wie das
+`Scrolled`-Beispiel oben.
 
 ### Was obenauf liegt
 

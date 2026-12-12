@@ -1094,27 +1094,98 @@ public sealed class Banner : Sliver
 {
     private const float Extent = 120;
 
-    public override SliverGeometry Layout(SliverConstraints constraints) =>
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
         new(ScrollExtent: Extent,
             PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
             FirstBuilt: 0, LastBuilt: 0);
 
-    public override VisualNode Build(SliverConstraints constraints) =>
-        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent), Background = context.Theme.Surface },
+            Text("Welcome"));
 }
 ```
 
-- `SliverGeometry Layout(SliverConstraints)` declara la extensión del sliver y lo que construye.
-- `VisualNode Build(SliverConstraints)` lo construye.
-- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` es lo que la vista entrega.
-- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` es lo que el sliver responde.
+- `SliverGeometry Layout(SliverConstraints, SliverContext)` declara la extensión del sliver y lo que construye.
+- `VisualNode Build(SliverConstraints, SliverContext)` lo construye.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` es lo que la vista entrega. `Overlap` es cuánto del inicio del viewport mantienen cubierto las cabeceras fijadas antes del sliver: una cabecera propia que se fija queda debajo de ellas al fijarse en ese valor.
+- `SliverContext(Theme)` se entrega junto a las constraints a todo `Layout` y `Build`, el mismo para todos los slivers de la vista: el tema en el que la vista construye, del que la extensión de un sliver puede depender, como la altura de la toolbar de una barra es la del tema. Un sliver que contiene otros llama a los suyos con el contexto que recibió.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` es lo que el sliver responde. `MaxScrollObstructionExtent` es cuánto del inicio del viewport mantiene cubierto el sliver por mucho que la vista se desplace (una cabecera fijada responde su `minExtent`), y la vista lo suma al `Overlap` de los slivers siguientes. `Inner` son las geometrías de los slivers que un grupo colocó. Los tres últimos tienen valor por defecto, así que un sliver que no tiene ninguno no dice nada.
 
-La vista solo construye de nuevo cuando el rango construido de un sliver se mueve.
+La vista solo construye de nuevo cuando el rango construido de un sliver se mueve, también el de uno dentro de un grupo.
 
 `ListView` es un `CustomScrollView` de un solo `SliverList`. Se usa exactamente como antes.
 
 La diferencia con Flutter: el protocolo corre en la pasada de build de la vista de desplazamiento, a partir del desplazamiento y del viewport que informa el frame realizado, no en el layout. Una lista cuyos elementos se miden solos no está soportada. Las cuadrículas y las cajas vienen después.
 
+
+## SliverPersistentHeader, SliverMainAxisGroup y SliverAppBar: cabeceras que se fijan y se contraen
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+Tres slivers de un `CustomScrollView` para las dos cosas que pide toda pantalla de detalle y toda lista agrupada: una barra de app que se contrae en una toolbar fijada, y una cabecera de sección que se queda encima de su propia sección y es empujada fuera al final de ella. Corren en la web y en Photon, y se escriben con `new`, como `SliverList`.
+
+```csharp
+CustomScrollView(slivers:
+[
+    new SliverAppBar(
+        title: "Field guide",
+        actions: [IconButton(Icon(Icons.Search), "Search")],
+        flexibleSpace: new FlexibleSpaceBar(background: Image("/guide/cover.jpg", width: 1200, height: 400)),
+        expandedHeight: 200,
+        pinned: true),
+    .. families.Select(family => new SliverMainAxisGroup(
+    [
+        new SliverPersistentHeader(SectionTitle(family.Name), maxExtent: 40, pinned: true),
+        new SliverList(family.Species.Count, i => SpeciesRow(family.Species[i]), itemExtent: 56),
+    ])),
+])
+```
+
+**`SliverPersistentHeader(child, maxExtent, minExtent, pinned)`** ocupa `maxExtent` a lo largo del eje. Fijada, se contrae hasta `minExtent` a medida que la vista se desplaza y se queda en el inicio del viewport, bajo las cabeceras anteriores. Sin fijar, se contrae y después se va con el contenido. `minExtent` vale `maxExtent` por defecto, una cabecera que no se contrae. Las extensiones las declaras tú, como las de un `SliverList`: el sliver nunca mide a su hijo. Una extensión por debajo de cero, o un `minExtent` por encima de `maxExtent`, lanza una excepción donde se escribe.
+
+**`SliverMainAxisGroup(slivers)`** es una sección: sus slivers colocados uno tras otro desde su inicio. Una cabecera fijada en ella se queda encima de los slivers del propio grupo y se suelta cuando el grupo termina, así que la cabecera de la sección siguiente ocupa su lugar. Un grupo que queda entero antes o después de lo visible y de la caché no construye nada, así que una lista larga de secciones cuesta solo las que están al alcance.
+
+**Una cabecera de sección se fija bajo la barra** sin ningún argumento tuyo. Cada sliver recibe el `Overlap` de las cabeceras fijadas antes que él, y una cabecera se fija en él: en el ejemplo la cabecera de la familia se detiene bajo la toolbar de la barra, no detrás.
+
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** es una barra de app que se contrae. Ocupa `expandedHeight`, o la altura de su toolbar cuando esta es mayor, y se contrae hasta la toolbar. La toolbar, el espacio `leading` y las acciones, se queda arriba de la vista mientras la barra se contrae, y se va con el final de la barra cuando esta no está fijada. La altura de la toolbar, el relleno de la barra, su elevación una vez contraída y el aspecto del título vienen del slot de navegación del tema, como los de un `AppBar`, con `style` encima. Fijada, la barra se queda una vez contraída; sin fijar, se desplaza fuera.
+
+La barra tiene UN título, `title`, y es el único encabezado de nivel 1 de la pantalla en cada fase de la contracción. Con un espacio flexible, se dibuja en el inicio inferior de la barra expandida, a `expandedTitleScale` veces su tamaño, y se encoge hacia la toolbar a medida que la barra se contrae. Sin uno, se queda en la toolbar. La toolbar es una cabecera fijada anidada en la de la barra, así que se queda arriba por layout y no por un aspecto: sus botones están donde se dibujan, para un puntero y para un lector de pantalla por igual.
+
+**`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** dice qué llena la barra detrás de la toolbar y cómo se mueve. El fondo se desvanece a medida que la barra se contrae, y `collapseMode` es cómo viaja mientras tanto:
+
+| `CollapseMode` | El fondo |
+|---|---|
+| `Parallax` (el predeterminado) | sigue el desplazamiento a un cuarto de su velocidad |
+| `Pin` | se va con la barra |
+| `None` | se queda donde empieza la vista mientras la barra se contrae sobre él |
+
+`expandedTitleScale` es 1.5 por defecto y nunca menor que 1: un título dibujado más pequeño expandido que contraído crecería a medida que la barra se contrae, así que una escala menor lanza una excepción. Un `FlexibleSpaceBar` es un objeto que la barra lee y no un nodo, y no recibe título propio.
+
+El aspecto de una contracción es `BoxStyle.Collapsed`, un diff en el que la caja se mezcla a medida que su cabecera se contrae, sin reconstruir nada ([Estilos](Styling-es#una-caja-que-sigue-la-contracción-de-su-cabecera)). La barra lo usa en su título, su fondo y su sombra, y una cabecera que tú escribes lo usa en lo que dibujas en ella:
+
+```csharp
+new SliverPersistentHeader(
+    Box(new BoxStyle { Background = theme.Surface, Collapsed = new StyleDiff { Elevation = 2 } }, SectionTitle("Herons")),
+    maxExtent: 96, minExtent: 48, pinned: true)
+```
+
+El sliver propio de una app recibe el `SliverContext` de la vista junto a sus constraints, y lo pasa a los slivers que contiene:
+
+```csharp
+// A sliver that wraps another: the context it was given goes down with the constraints.
+public sealed class Framed(Sliver inner) : Sliver
+{
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        inner.Layout(constraints, context);
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Padding = EdgeInsets.All(8) }, inner.Build(constraints, context));
+}
+```
+
+Las diferencias con Flutter. No hay `SliverPersistentHeaderDelegate` ni un builder del desplazamiento de encogimiento: Flutter reconstruye la cabecera en cada frame de desplazamiento, lo que aquí construiría de nuevo todos los slivers de la vista, así que el aspecto se declara y se sigue. Lo que un builder haría y un diff no, elegir otro hijo en un encogimiento o desvanecer por una curva, no se ofrece: dos capas con opacidades opuestas hacen lo primero. El fondo se desvanece de forma lineal a lo largo de toda la contracción, donde Flutter lo desvanece en la última altura de la toolbar. `floating` y `snap`, una barra que vuelve ante cualquier desplazamiento hacia el inicio, llegan en sus propias versiones (#2158, #2159).
+
+El `AppBar` que no es un sliver ya no recibe `Scrolled`: sigue a la cabecera en la que está ([Upgrading](Upgrading#to-020-preview81)).
 
 ## ContextTarget y ContextMenu: un menú pedido en cualquier lugar
 

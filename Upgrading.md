@@ -18,6 +18,7 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
 - **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
+- **A header pins or collapses over its scroll view:** `SliverAppBar` collapses into a toolbar that stays at the top, `SliverPersistentHeader` pins or collapses, and a `SliverMainAxisGroup` lets its section header go at the section's end, on the web and on Photon alike, with the look of a collapse declared as `BoxStyle.Collapsed` and nothing rebuilt ([Components](Components#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse), [Styling](Styling#a-box-that-follows-its-headers-collapse)).
 
 ### `ISheetCalculator` widens, and `SheetController` takes it
 
@@ -43,6 +44,34 @@ inserts, deletes, fills and moves, and the editing of a formula. **Migration:** 
 is written and evaluates what it bound; implement the new members, or use `FormulaCalculator`, which implements all
 of them. A document holds one calculator and a calculator is held by one document: giving a second document the same
 instance throws `InvalidOperationException`. Without a calculator nothing changes: `=1+1` is still the text typed. (#989, #2208)
+
+### `AppBar.Scrolled` is gone
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+An `AppBar` no longer takes `Scrolled`, and nothing is kept beside it. The bar's box declares its scrolled look itself, from the theme's navigation slot, as `BoxStyle.Scrolled` ([Styling](Styling#what-is-inside-a-header-that-scrolls)), so a bar inside any header follows that header's scroll. An initializer that set it no longer compiles (CS0117):
+
+```csharp
+Pinned(AppBar(Text("Inbox")))                       // was new AppBar("Inbox") { Scrolled = scrolled }
+new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, in a CustomScrollView
+```
+
+**Migration:** delete `Scrolled = …` from the `AppBar`. Put the bar in a `Pinned` for it to follow the scroll, or write a `SliverAppBar`. A bar in no header never shows its scrolled look. (#1558)
+
+### The sliver protocol takes a `SliverContext`
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="record SliverContext" src="src/eQuantic.UI.Components" -->
+
+`Sliver.Layout` and `Sliver.Build` take the view's `SliverContext` beside the constraints, and the constraints and the geometry widen. A sliver an app wrote meets compile errors where it overrides them (CS0534, CS0115), and where it builds the constraints (CS7036):
+
+```csharp
+public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
+public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
+inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+```
+
+`SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
 
 ### What answers differently
 

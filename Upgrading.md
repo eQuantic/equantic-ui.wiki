@@ -13,6 +13,47 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.2.0-preview.81
+
+**What got simpler.**
+- **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
+- **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
+
+### `ISheetCalculator` widens, and `SheetController` takes it
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+The calculator seam that came with the typed values of a cell (merged after 0.2.0-preview.80) is widened, and its
+old members go. A calculator an app wrote against it meets compile errors where it implements
+the interface:
+
+```csharp
+calculator.Bind(cell, input);                       // NEW: the input the document now holds at cell, claimed or not
+SheetValue v = calculator.Evaluate(cell, document); // was Evaluate(cell, input, document)
+calculator.Dependents(changedCells);                // was Dependents(cell); now over a set, each answer once, in order
+calculator.Circular;                                // NEW: the cells on a cycle
+calculator.Store(typed);                            // NEW: how a typed entry is stored
+calculator.Display(input);                          // NEW: the stored input as the culture shows it
+calculator.Holder;                                  // NEW: the document that holds the calculator
+new SheetController(rows: 1000, cols: 26, calculator: calc)   // was new SheetController(rows, cols)
+```
+
+`Shift`, `Relocate`, `Move` and `Assist` are declared too, for the releases that follow: references following
+inserts, deletes, fills and moves, and the editing of a formula. **Migration:** a calculator binds an input when it
+is written and evaluates what it bound; implement the new members, or use `FormulaCalculator`, which implements all
+of them. A document holds one calculator and a calculator is held by one document: giving a second document the same
+instance throws `InvalidOperationException`. Without a calculator nothing changes: `=1+1` is still the text typed. (#989, #2208)
+
+### What answers differently
+
+- **A grouped number of eighteen digits or more is a number** (`999,999,999,999,999,999` in en-US), and `1, Jan 2026`
+  is a date there: a letter anywhere lets .NET's own reader decide. An empty write over an empty cell changes
+  nothing, and a descending series of times stays a time of day. (#2214)
+- **A bare type as the case of a `switch` statement tests the type**, as C# does. It was compiled to an equality with
+  the class, with no diagnostic. `string.CompareOrdinal`'s five-argument overload builds. (#2222, #2223)
+
+---
+
 ## To 0.2.0-preview.80
 
 **What got simpler.**
@@ -21,7 +62,16 @@ whether the upgrade was worth taking.
 - **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
   title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
+- **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
 - **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
+- **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
+  .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
+  properties, and a mark that can mean nothing on an accessor is told at build time instead of being ignored.
+- **A part takes a name of its own:** `Semantics(child, label)` names a composite that draws no words, a row of
+  stars or a glyph beside an avatar, as one picture ([Components](Components#a-part-takes-a-name-of-its-own)).
+- **Photon on Windows:** Narrator reads a window through UI Automation, a window takes the files a person drops on
+  it or picks, a shipped variable face is set at its weight, and a cut line ends in an ellipsis inside its width
+  ([Photon](Photon)).
 
 ### `Navigable.FocusVersion` is gone
 
@@ -85,6 +135,16 @@ A dialog is named by its title through a `LabelPart` that names only the dialog,
 `aria-label` of its own; and a tooltip's description follows the words of its drawn panel, so a tooltip of plain text
 keeps the id it had.
 
+### A shortcut's `FocusScoped` and `Enabled` are arguments
+
+```csharp
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave);
+// was: new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut.FocusScoped` and `Shortcut.Enabled` are read-only: the constructor takes them as `focusScoped:` and
+`enabled:`, and so does the `Shortcut` factory. An initializer that set either no longer compiles (CS0200). (#2074)
+
 ### `AppBar` and `NavItem` take nodes
 
 `AppBar`, `NavItem` and `MergeSemantics` change shape, and nothing is kept beside the old one ([Components](Components#navigation-takes-your-own-content)).
@@ -103,6 +163,29 @@ NavigationRail(items, page, Go, leading: logo)                  // was new Navig
 - **`NavItem`'s icons are nodes.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` becomes `new NavItem(Icon(Icons.Mail), "Inbox")`, and `Deconstruct` yields nodes. Nothing converts an `Icons` value to a node. Code that drew `Icon(item.Icon, …)` draws `item.Icon`, which the bar and the rail hand the tint and the icon size.
 - **`MergeSemantics` takes `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` is one heading of that level, from 1 to 6 (anything else throws); the factory mirrors it.
 - **`NavigationRail`'s `leading` is a constructor parameter**, after `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` becomes `NavigationRail(items, s, leading: l)`.
+
+### A `[ServerAction]` or `[ServerOnly]` on an accessor is refused (EQ2019)
+
+Compile error `EQ2019`, at the accessor's keyword. A `[ServerAction]` on a getter, a setter, an indexer's accessor or an event's `add` or `remove` (an interface's default ones and `[method: ServerAction]` on a field-like event included) was accepted and meant nothing: no stub was written, the server registered the accessor as an action, and the browser got the accessor's body, or lost it, in silence. A `[ServerOnly]` on a property's or an indexer's accessor, an interface's default ones included, crossed with its server code. Move the code into a `[ServerAction]` method and call that, or into a `[ServerOnly]` method called from server code, or take the mark off. `[ServerOnly]` on an event's `add` or `remove` is still how that accessor stays on the server.
+
+Beside it, a default interface event now crosses (it was dropped in silence), a subscription through an interface or a virtual event whose accessor stays on the server is refused with EQ2010, and an indexer, an ordered static or a computed property of an abstract component base or a primitive component is written to its twin.
+
+### A shortcut's focus scope and enabled are factory arguments
+
+```csharp
+Shortcut(child, chord, Save, focusScoped: true, enabled: canSave)   // was new Shortcut(child, chord, Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut`'s `FocusScoped` and `Enabled` are read-only, set by its constructor and by `UI.Shortcut`, which mirrors it,
+so an initializer that set them meets CS0200: pass them as arguments. `LabelPart` takes `namesContainer` the same way,
+false by default, so a call that does not name it compiles unchanged. (#2155)
+
+### `Semantics` and `CustomScrollView` are in scope in every file
+
+`UI.Semantics(child, label)` and `UI.CustomScrollView(slivers, …)` join the factories every file has in scope, so an
+app that declares its own `Semantics` or `CustomScrollView` component meets an ambiguity (CS0121) where it calls one
+after upgrading: rename the app's component, or call it as `MyApp.Semantics(...)`. `IVisualNodeVisitor` gains a visit
+for `Semantics`; an app that implements the visitor adds it. (#2162, #2154)
 
 ### What answers differently
 

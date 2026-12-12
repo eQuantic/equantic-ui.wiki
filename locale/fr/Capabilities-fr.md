@@ -47,6 +47,7 @@ tard, à un pire moment.
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)` : offrir à une PERSONNE un fichier que la page a créé, pour qu'elle le garde. Web et bureau. Voir [Enregistrer un fichier que la page a créé](#enregistrer-un-fichier-que-la-page-a-créé) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)` : envoyer un `PickedFile` au serveur de l'app elle-même sous une `UploadPolicy`, rendu comme un `Upload` à suivre, mettre en pause ou annuler. Web. Voir [Uploads](Uploads-fr) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)` : la page qui encadre celle-ci, entendue et prévenue seulement depuis les origines que l'app autorise, les seules qui peuvent encadrer les pages de l'app, avec ou sans Content-Security-Policy (`http` seulement sur le loopback hors de Development). Web. Voir [Composants](Components-fr) | **0.2.0-preview.76** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)` : si l'application est au premier plan, en vue, hors de vue ou arrêtée. Toutes les cibles. Voir [Quand l'application quitte la vue](#quand-lapplication-quitte-la-vue) | **0.2.0-preview.81** |
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -105,6 +106,101 @@ qu'un style ne peut pas exprimer : de la physique, une simulation, une géométr
 frame à partir de données qui ne s'arrêtent jamais.
 
 *Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="interface IFrameTicker" src="src/eQuantic.UI.Primitives" -->
+
+### Quand l'application quitte la vue
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+
+`IAppLifecycle` dit où en est l'application pour la personne qui l'utilise, et chacun de ses
+changements. Son `Current` est un `AppLifecycleState`, les cinq états du `WidgetsBindingObserver` de
+Flutter, dans l'ordre de Flutter :
+
+- `Resumed` : en vue, au premier plan et recevant la saisie.
+- `Inactive` : en vue, sans le focus. Une autre fenêtre l'a, ou une invite est au-dessus de
+  l'application.
+- `Hidden` : hors de vue. La fenêtre est réduite ou l'onglet est en arrière-plan.
+- `Paused` : arrêtée en arrière-plan, où un téléphone peut terminer le processus sans autre avis.
+- `Detached` : aucune vue, avant que la première s'affiche et après que la dernière se ferme.
+
+Un changement passe par chaque état entre celui où était l'application et celui où elle est : une
+fenêtre réduite alors qu'elle avait le focus est entendue comme `Inactive`, puis `Hidden`, et revient
+comme `Inactive`, puis `Resumed`. Un composant agit donc sur le seul état qui l'intéresse. Une
+horloge que personne ne voit s'arrête à `Hidden` et repart en vue :
+
+```csharp
+public sealed class LiveCounter(IClock clock, IAppLifecycle lifecycle) : StatefulComponent
+{
+    private IDisposable? _tick;
+    private IDisposable? _watch;
+    private int _seconds;
+
+    protected override void OnMount()
+    {
+        _watch = lifecycle.Subscribe(state =>
+        {
+            if (state == AppLifecycleState.Hidden) Stop();
+            else if (InView(state) && _tick is null) Start();
+        });
+        if (InView(lifecycle.Current)) Start();
+    }
+
+    protected override void OnUnmount()
+    {
+        _watch?.Dispose();
+        Stop();
+    }
+
+    private static bool InView(AppLifecycleState state) =>
+        state is AppLifecycleState.Resumed or AppLifecycleState.Inactive;
+
+    private void Start() => _tick = clock.Every(TimeSpan.FromSeconds(1), () => SetState(() => _seconds++));
+
+    private void Stop()
+    {
+        _tick?.Dispose();
+        _tick = null;
+    }
+
+    public override VisualNode Build(ComponentContext context) => Text($"{_seconds}s in view");
+}
+```
+
+Chaque cible lit l'état à partir de ses propres faits. Le web lit la visibilité de la page, le focus
+de la fenêtre, la page gelée ou gardée dans le cache de navigation, et son déchargement. Windows lit
+la fenêtre affichée, réduite, activée et détruite. Android lit l'activité démarrée, reprise, mise en
+pause, arrêtée et détruite. Le rendu serveur répond `Resumed` et n'entend rien, car le balisage est
+rendu pour être vu.
+
+Un pas au-delà de Flutter : une application qui démarre hors de vue entre dans l'état où elle est.
+Flutter monte depuis `detached` et dit `resumed` d'abord, et un composant qui commence son travail à
+`resumed` le commencerait pour un écran que personne n'a vu.
+
+L'écran `/clock` de l'exemple du dashboard ne compte que les secondes où la page était en vue.
+
+### Le Mac et l'iPhone le signalent aussi
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+
+Rien à écrire : sur un Mac et sur un iPhone, `IAppLifecycle` se résout comme partout ailleurs, et le
+`LiveCounter` ci-dessus arrête son horloge sous une fenêtre réduite et dans l'arrière-plan d'un
+téléphone. Chaque shell lit ce que dit sa plateforme.
+
+**Sur le Mac**, quatre faits lus ensemble : l'application active ou non, masquée (⌘H) ou non, la fenêtre
+réduite ou non, et la fenêtre recouverte par une autre ou non. La fenêtre est `Hidden` tant qu'elle est
+réduite, que l'application est masquée ou que la fenêtre est recouverte, même avec l'application
+active, puisqu'une horloge que personne ne voit doit s'arrêter. Elle est `Resumed` tant que
+l'application est active et la fenêtre en vue, et `Inactive` en vue sans le focus : une autre
+application au premier plan, ou à côté. Fermer la fenêtre ou quitter est `Detached`, et rien n'est dit
+ensuite.
+
+**Sur l'iPhone**, les callbacks de la scène. Une scène qui devient active est `Resumed`. Celle qui est
+sur le point de perdre le focus (un appel, le sélecteur d'apps, le chemin vers l'écran d'accueil) est
+`Inactive`, celle qui passe à l'arrière-plan est `Paused`, entendue en passant par `Hidden`, et celle
+qui revient est `Inactive` jusqu'à ce qu'elle soit de nouveau active. Renvoyée à l'écran d'accueil puis
+rouverte, l'application est entendue `Inactive`, `Hidden`, `Paused`, puis `Hidden`, `Inactive`,
+`Resumed`. Le système peut mettre fin à une scène à l'arrière-plan et en connecter une autre quand la
+personne revient, et seule la scène la plus récente parle : la fin de l'ancienne n'est jamais entendue
+comme l'application qui s'arrête sous un écran au premier plan.
 
 ### Un lien vers l'intérieur de l'application
 
@@ -582,6 +678,7 @@ natifs :
 | `IAppStorage` | ✓ | ✓ | ✓ | ✓ |
 | `ISecretStore` | ✓ | ✓ | ✓ | ✓ |
 | `IDeepLinks` | ✓ | ✓ | ✓ | ✓ |
+| `IAppLifecycle` | ✓ | ✓ | ✓ | ✓ |
 | `IFileDialogs` | ✓ | `null` | `null` | ✓ |
 | `IFileSaver` | ✓ | `null` | `null` | ✓ |
 | `IFilePicker` | `null` | `null` | `null` | ✓ |

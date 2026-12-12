@@ -54,7 +54,7 @@ ausgeliefert wurde:
 | `CodeHistory` | Rückgängig und Wiederholen: ein Schritt sind die Bearbeitungen, die ein Befehl gemacht hat, und eine Folge von Tastendrücken verschmilzt zu einem. |
 | `CodeEditorController` | Jeder Editierbefehl, auf einem Dokument und einer Auswahl: der Editor minus die Pixel. |
 | `CodeLineCells` | Wo eine Zeile auf dem Gitter landet: die Zelle, bei der jedes Textelement beginnt, und die Breite der Zeile in Zellen. |
-| `ICodeSurfaceModel` | Was ein Realisierer dem Editor sagen darf (eine Taste, etwas Text, eine Komposition, den Zeiger, die Zwischenablage, den Fokus) und ihn fragen darf (die Carets zum Malen, und was ein Screenreader ihn enthalten hört, `Reading`). In Primitives, neben `CodeSurface`. |
+| `ICodeSurfaceModel` | Was ein Realisierer dem Editor sagen darf (eine Taste, etwas Text, eine Komposition, den Zeiger, die Zwischenablage, den Fokus) und ihn fragen darf (die Carets zum Malen, und was ein Screenreader ihn enthalten hört, `Reading`). In Primitives, neben `CodeSurface`, das sagt, ob sein Inhalt ungültig ist und warum (`Invalid`, `Description`), wie es ein Texteingabefeld sagt. |
 
 ---
 

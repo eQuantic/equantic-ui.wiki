@@ -42,20 +42,21 @@ La primera vez, léelas en este orden. Cada página parte de la anterior:
 
 1. [Primeros pasos](GettingStarted-es): crea una aplicación, ejecútala y lee el código que te da la
    plantilla.
-2. [Superficie declarativa](DeclarativeSurface-es): cómo se escribe una pantalla, con `Column`, `Row`,
+2. [Tutorial](Tutorial-es): construye una lista de tareas con inicio de sesión, paso a paso.
+3. [Superficie declarativa](DeclarativeSurface-es): cómo se escribe una pantalla, con `Column`, `Row`,
    `Text`, `Button` y tus propios componentes.
-3. [Componentes](Components-es): la biblioteca de componentes.
-4. [Design System](DesignSystem-es) y [Estilos](Styling-es): aplica un tema a la aplicación y da estilo
+4. [Componentes](Components-es): la biblioteca de componentes.
+5. [Design System](DesignSystem-es) y [Estilos](Styling-es): aplica un tema a la aplicación y da estilo
    a una caja.
-5. [Formularios](Forms-es): campos, validación y envío.
-6. [Dónde corre tu código](WhereCodeRuns-es): qué corre en el navegador, y qué en el servidor.
-7. [Rutas y navegación](Routing-es): páginas, enlaces, y cómo pasar de una a otra.
-8. [Integración con el servidor](ServerIntegration-es): datos del servidor con Server Actions, y
+6. [Formularios](Forms-es): campos, validación y envío.
+7. [Dónde corre tu código](WhereCodeRuns-es): qué corre en el navegador, y qué en el servidor.
+8. [Rutas y navegación](Routing-es): páginas, enlaces, y cómo pasar de una a otra.
+9. [Integración con el servidor](ServerIntegration-es): datos del servidor con Server Actions, y
    configuración.
-9. [Seguridad](Security-es) e [Inicio de sesión](SignIn-es): quién puede abrir una página y llamar a
+10. [Seguridad](Security-es) e [Inicio de sesión](SignIn-es): quién puede abrir una página y llamar a
    una acción, y la página donde se inicia sesión.
-10. [Pruebas](Testing-es): prueba un componente sin navegador.
-11. [Despliegue](Deploy-es): publica la aplicación y ejecútala en un servidor.
+11. [Pruebas](Testing-es): prueba un componente sin navegador.
+12. [Despliegue](Deploy-es): publica la aplicación y ejecútala en un servidor.
 
 La barra lateral mantiene ese orden y después las secciones que se abren cuando hacen falta: **Cómo
 funciona** (la arquitectura, y qué significa escribir una sola vez), **Referencia** (el C# que corre

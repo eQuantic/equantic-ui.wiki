@@ -41,20 +41,21 @@ partir dos pacotes do nuget.org.
 Na primeira vez, leia estas páginas em ordem. Cada uma parte da anterior:
 
 1. [Primeiros passos](GettingStarted-pt-BR): crie um app, rode-o e leia o código que o template te dá.
-2. [Superfície declarativa](DeclarativeSurface-pt-BR): como uma tela é escrita, com `Column`, `Row`,
+2. [Tutorial](Tutorial-pt-BR): construa uma lista de tarefas com login, passo a passo.
+3. [Superfície declarativa](DeclarativeSurface-pt-BR): como uma tela é escrita, com `Column`, `Row`,
    `Text`, `Button` e os seus próprios componentes.
-3. [Componentes](Components-pt-BR): a biblioteca de componentes.
-4. [Design System](DesignSystem-pt-BR) e [Estilo](Styling-pt-BR): aplique um tema ao app e estilize
+4. [Componentes](Components-pt-BR): a biblioteca de componentes.
+5. [Design System](DesignSystem-pt-BR) e [Estilo](Styling-pt-BR): aplique um tema ao app e estilize
    uma caixa.
-5. [Formulários](Forms-pt-BR): campos, validação e envio.
-6. [Onde o seu código roda](WhereCodeRuns-pt-BR): o que roda no browser, e o que roda no servidor.
-7. [Rotas e navegação](Routing-pt-BR): páginas, links, e como ir de uma para outra.
-8. [Integração com o servidor](ServerIntegration-pt-BR): dados do servidor com Server Actions, e
+6. [Formulários](Forms-pt-BR): campos, validação e envio.
+7. [Onde o seu código roda](WhereCodeRuns-pt-BR): o que roda no browser, e o que roda no servidor.
+8. [Rotas e navegação](Routing-pt-BR): páginas, links, e como ir de uma para outra.
+9. [Integração com o servidor](ServerIntegration-pt-BR): dados do servidor com Server Actions, e
    configuração.
-9. [Segurança](Security-pt-BR) e [Login](SignIn-pt-BR): quem pode abrir uma página e chamar uma
+10. [Segurança](Security-pt-BR) e [Login](SignIn-pt-BR): quem pode abrir uma página e chamar uma
    action, e a página onde se faz login.
-10. [Testes](Testing-pt-BR): teste um componente sem browser.
-11. [Deploy](Deploy-pt-BR): publique o app e rode-o num servidor.
+11. [Testes](Testing-pt-BR): teste um componente sem browser.
+12. [Deploy](Deploy-pt-BR): publique o app e rode-o num servidor.
 
 A barra lateral mantém essa ordem e depois traz as seções para abrir quando você precisar delas:
 **Como funciona** (a arquitetura, e o que significa escrever uma vez), **Referência** (o C# que o

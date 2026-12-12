@@ -63,7 +63,7 @@ que todo build publicado é. Uma compilação em modo de design preenche isso:
 ```csharp
 var compiler = new ComponentCompiler { DesignMode = true };
 // Toda construção de nó é emitida envolvida, então o nó construído lembra de onde veio:
-//   $eq.origin(UI.text(…), "…/PaymentsPage.cs|28:12|28:73")
+//   $eq.origin(UI$text(…), "…/PaymentsPage.cs|28:12|28:73")
 ```
 
 Os dois realizadores levam isso para o DOM como `data-eq-origin`, anexado no despacho único de cada

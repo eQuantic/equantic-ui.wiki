@@ -56,5 +56,5 @@ und die Hydration nichts umschreibt.
 
 ### Code-Splitting
 
-- **Chunks je Seite**: Jede Seite ist ihr eigenes Modul, das der Boot bei der ersten Navigation dorthin importiert, und was zwei oder mehr Seiten teilen, ist ein Chunk, den bun einmal heraustrennt. Der Nutzer lädt nur, was für die aktuelle Route nötig ist.
+- **Chunks je Seite**: Jede Seite ist ihr eigenes Modul, das der Boot bei der ersten Navigation dorthin importiert, und was zwei oder mehr Seiten teilen, ist ein Chunk, den bun einmal heraustrennt. Der Nutzer lädt nur, was für die aktuelle Route nötig ist. Das Dokument lädt die Module, die seine Seite erreicht, vorab, also holt ein erster Aufruf seinen ganzen Graphen auf einmal statt Import für Import.
 - **Lazy Loading**: Komplexe Komponenten und Bibliotheken können bei Bedarf geladen werden.

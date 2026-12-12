@@ -6,6 +6,7 @@
 
 - [Home](Home)
 - [Getting Started](GettingStarted)
+- [Tutorial](Tutorial)
 
 **🧱 Building screens**
 
@@ -46,6 +47,7 @@
 - [Diagnostics](Diagnostics)
 - [Code Editor](CodeEditor)
 - [Table View](TableView)
+- [Formulas](Formulas)
 - [Markdown](Markdown)
 - [Mermaid](Mermaid)
 - [Image](Image) · [Charts](Charts) · [Icons](Icons) · [Lottie](Lottie)

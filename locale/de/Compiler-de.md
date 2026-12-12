@@ -516,7 +516,7 @@ Platz, sodass `static int A = B + 1;` über `static int B = 2;` die Null von B l
 wie .NET es tut, und zwei Typen, deren Statics einander lesen, die Null sehen, die .NET sieht.
 Derselbe Mechanismus dient einem Record, einem Struct, einer Klasse, einer statischen Klasse und
 einer Komponente. Da er faul ist, übersteht er auch die Import-Zyklen der gemeinsamen Bibliothek (ihre
-Module importieren einander über ein Fass, und welches zuerst lädt, sieht die Klasse des anderen als
+Module importieren einander, Datei für Datei und über den Aggregator der Laufzeit, und welches zuerst lädt, sieht die Klasse des anderen als
 `undefined`), und dafür war der faule Getter je Static da, den er ersetzt; dieser Getter
 initialisierte jedes Static beim eigenen ersten Lesen, in keiner Reihenfolge. Ein Typ, dessen
 Initialisierer Konstanten sind, behält schlichte Felder, jedes als der WERT geschrieben, zu dem C# es
@@ -562,7 +562,7 @@ Record ist ein Wert mit VERHALTEN, nicht nur seine Positionsmitglieder).
 
 ### Die Bibliothek IST ihr Verzeichnis
 
-Sowohl die transpilierte Menge als auch das Export-Fass der Laufzeit werden aus dem Quellverzeichnis
+Sowohl die transpilierte Menge als auch das Manifest ihrer Module (`modules.generated.json`) werden aus dem Quellverzeichnis
 erzeugt, nie aus einer handgepflegten Liste, also kann die eingebettete Bibliothek nie von dem Code
 abweichen, aus dem sie gebaut ist.
 

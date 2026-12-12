@@ -346,7 +346,7 @@ kind, and `FocusScoped` is for them: the chord answers only while the focus is i
 and a key no scope holds is left alone, to the browser on the web.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 The code editor's ⌘F and the diff's F7 are declared this way. With two editors on a page, ⌘F opened
@@ -362,13 +362,18 @@ with `Enabled`: not, and it binds nothing, so the key goes on to whatever else w
 it would move that subtree in the tree.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 The code editor's find bar closes this way: Escape closes the bar of the editor the keyboard is in,
 the bar or the code, and while the bar is closed a dialog around the editor keeps its own Escape.
 `Select`, `Menu`, `TimePicker` and `DatePicker` hold their panel's keys the same way, so opening a
 panel moves nothing in the tree and the keyboard focus stays where it was.
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+The `Shortcut` factory takes both, `focusScoped:` and `enabled:`, as its constructor does, so a screen passes
+them as arguments and never sets them in an initializer.
 
 Of two shortcuts of one chord where one wraps the other, the inner one answers, on the web and on
 Photon, as the shortcuts nearest the focus answer first in Flutter: in a dialog, the find bar's
@@ -603,7 +608,37 @@ beside it names the dialog around both, and never a control further on. A `Descr
 is the only control in its node and no nearer part reached it, so a dialog's description that stands in the same node
 as a field that names itself describes the field, not the dialog. On the web the nameable points at the parts with `aria-labelledby` and
 `aria-describedby`, so the browser computes the words and they change when the text does; on Photon its stop is named
-and described by the text under the parts.
+and described by the text under the parts, and VoiceOver and TalkBack read the description after the name (TalkBack
+from Android 9 on a control that is not a field).
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` names only the container around the part, never a control beside it:
+that is how a dialog's title names the dialog whatever fields stand in its column, as Flutter's
+`Semantics(namesRoute: true)` names the route. The constructor and the factory both take it as an argument.
+
+### A part takes a name of its own
+
+*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+
+A glyph and a decoration a builder draws for the current crumb, a rating drawn as stars, a status drawn as a coloured
+shape: each is a part with no words of its own, and none of the wrappers above can name it. A control is named by its
+own `Label`, a group by `Group`, and a part with words is heard as one stop by `MergeSemantics`.
+
+`Semantics` names it. The part is ONE stop, a picture named by the label, and nothing it draws is heard besides. It
+draws nothing and adds no geometry, and an empty label names nothing, so the part then reads as what it holds.
+
+```csharp
+Semantics(Row(children: [Icon(Icons.Heart), Icon(Icons.Heart), Icon(Icons.Heart)]), "Rated 3 of 5");   // one picture
+Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, online");                   // the initials are not read
+```
+
+On the web the part's host takes `role="img"` with the label, because a name written on an element whose role takes
+none is read by no one. On Photon its stop is an image at the part's bounds. Use it outside any control, and wrap no
+control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
+Inside a `MergeSemantics`, the part is one of the words the merge joins. Keep it out of a `LabelPart` and a
+`DescriptionPart` for now: Photon does not yet read a named part among the words that name a dialog, a group or a
+field, while the web does (#2096).
 
 ### A navigation says WHERE YOU ARE
 
@@ -812,6 +847,8 @@ a keyboard with the minus instead of the digits keypad (`SignedNumber`).
 
 ## A style of your own, and builders for what repeats
 
+*Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
+
 *The inputs and pickers of the catalog take their family's theme record as a `style`, as the lists do.*
 
 Each component below takes a `style:` constructor parameter, mirrored by the `UI` factory. It is the family's
@@ -846,6 +883,8 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 ```
 
 ## A style of your own, and builders for the navigation
+
+*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
 
 *The navigation family takes its theme record as a `style`, and builders for what it repeats.*
 
@@ -905,6 +944,8 @@ NavigationRail(items, page, Go, leading: Avatar("JD"))
 ```
 
 ## A style of your own for lists, cards and tables
+
+*Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
 
 *The lists, the card and the tables take their family's theme record as a `style`, and a table builders for its
 headings and its cells.*
@@ -1473,7 +1514,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   the cell's editor shows, so the two agree keystroke by keystroke; a press in it edits the cell from
   there, and Enter, Tab and Escape hand the keyboard back to the grid. The box shows the active cell's
   address, or the size of a drag (`5R x 3C`, in the app's language); Enter goes where it is told, a
-  text that names nothing is kept and marked invalid, Escape puts the address back. The status bar, while
+  text that names nothing is kept and marked invalid, and a balloon under the box says the reference is
+  not valid, in the app's language: a screen reader hears the box as invalid, described by those words,
+  and hears them once when they appear. Typing again or Escape takes the balloon away, and Escape puts the
+  address back. The status bar, while
   the selection holds two or more cells in use, writes their Count and, when some hold a number, their
   Sum and Average, each cell counted once however many ranges cover it, in the app's language and
   culture (`7,01` is a number on a pt-BR page), and says so while add mode is on. Every view listens
@@ -1525,10 +1569,80 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   `cursor` mirror the web emits and Photon registers as a `CursorRegion`; the fill handle says
   crosshair because the engine says so (`CursorAt`), on both targets.
 
-Scope: no formula engine, no per-cell formatting, no merges, no frozen panes; the editor does not
+### A cell holds the value it means
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+Until this release every cell was a string. A cell now keeps what was typed (the formula bar still shows it) and,
+beside it, the value it means: a number, text, a boolean, a date or an error. The value is read ONCE, when the
+input is written, in the culture the app runs in, by .NET's own rules and as Excel reads it, and it stays what it
+was read as if the culture changes later. The browser reads every input exactly as the server does.
+
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "1,000");
+
+SheetValue amount = ledger.Document.GetValue(new CellRef(0, 0)); // the number 1000 in en-US
+string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the cell draws: "1,000"
+```
+
+- **What an input means.** `1,000` is a thousand in `en-US` and `7,01` is text there, because a group separator
+  counts only where it separates whole groups as the culture writes them; in `pt-BR` `7,01` is a number and
+  `7.01` is text. A trailing `%` divides by a hundred (`50%` is 0.5). A date or a time the culture reads is a date
+  (a clock alone is a fraction of a day). The culture's words for true and false, in any case, are booleans: the
+  component hands the engine the words from the SDK's strings, in each language it has. Excel's seven error codes
+  (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`) are errors. Anything else is text, and an
+  empty input holds no value.
+- **The document.** `SheetDocument.GetValue(cell)` answers the value and `GetCell(cell)` still answers the input.
+  `SetValue(cell, input, value)` is the loading path of an import that already knows its values, a workbook's
+  cached results say; like `SetCell` it is not undoable, while an edit through the controller is, and its undo
+  puts back the value that was read, not one read again. `Reader` is the `SheetValueReader` that reads the
+  inputs, and `Shown(cell)` is what the cell draws.
+- **A calculator plugs in.** `ISheetCalculator` is the seam a formula engine uses, and the opt-in package
+  [`eQuantic.UI.Sheet.Formulas`](Formulas) implements it. `Claims(input)` says whether an input is one it computes,
+  `Bind(cell, input)` hears every input the document holds, `Evaluate(cell, document)` answers the value of what it
+  bound, and `Dependents(changed)` names, once each and in the order to evaluate them, the cells whose values follow
+  any of the changed ones. Give it to the controller, `new SheetController(calculator: new FormulaCalculator())`, or set it as
+  `SheetDocument.Calculator`: the document binds each write, recalculates once per step, and a claimed cell shows its
+  value as Excel's General format writes it, while its input stays in the formula bar. References, order and cycles
+  are the calculator's; the engine only keeps the values. Without a calculator `=7*6` is the text that was typed.
+- **A cell draws its value's kind.** Numbers and dates stand at the end of the cell, text at its start, booleans
+  and errors in its middle. A text wider than its cell runs over the empty cells after it in its row, with no
+  gridline through it, and is cut at the first cell that holds something; the cells it covers still read as
+  blank to a screen reader. A number or a date wider than its column shows `#` repeated across the column, and
+  widening it shows the number again.
+- **The fill handle continues a series.** Numbers count on by the step of their linear trend, a single number
+  is copied, a date goes on by a day (two or more by their step), a weekday or a month goes on by the culture's own
+  names, full or short, and a text ending in a number counts on (`Item 1`, `Item 2`); numbers written as percents stay
+  percents (`10%`, `20%`, then `30%`), and anything else is copied. Holding Ctrl (⌥ on a Mac) at the release swaps the series and the
+  copy. A fill upwards or to the left counts back, while Ctrl+D and Ctrl+R still copy. Dragging the handle back
+  into the selection shades the cells it leaves and clears them on release, as one step of undo. A double-click
+  on the handle fills down to the last row of the data in the column beside the selection (the left one, or the
+  right one when the left is empty there): `SheetController.FillToData()` is the same move for a host that
+  has no mouse.
+- **AutoComplete.** In an entry, typing the start of a text that the column already holds in the cells above
+  and below the cell, with no gap, shows the rest of it selected after the caret when it is the only match; typing
+  on replaces it, Backspace takes it away, and Enter or Tab writes the whole text. A start that matches several
+  texts, and a number, offers nothing.
+- **The status bar reads values.** A cell counts as a number when its value is a number or a date, so `1,000`
+  adds a thousand on an `en-US` page and `7,01` is text there.
+
+The display of a number (a format, a currency) is not in this release: `R$ 10` and `$10` stay text until the formats
+of [#988](https://github.com/eQuantic/equantic-ui/issues/988) arrive.
+
+Scope: formulas only through the opt-in [Formulas](Formulas) package, no per-cell formatting, no merges, no frozen panes; the editor does not
 wrap a line at the view's edge until wrapping rows come. Controller, editing and
 component suites drive the grid through the host; the transpiled twin runs the same moves under
 vitest, plus web-surface specs with real DOM events.
+
+### Copying a formula
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+A copy puts on the clipboard what the copied cells show: a cell holding `=A1` with A1 at 7 puts `7` there, and a sheet
+with no calculator copies what it always did. The sheet also remembers what it copied, so a paste inside the sheet writes
+the formulas with their relative references moved and the anchored ones held (`#REF!` off the grid), while text pasted
+from another application is written as typed. See [Formulas](Formulas#references-that-follow-the-grid).
 
 ---
 
@@ -1572,7 +1686,9 @@ Sortable(
   position, `{2}` the count and `{3}` the list's name, or `{1}` the item it lands inside, and a text may leave any
   of them out. A carry speaks in the words of the list the item was picked up from. An item is named in them by
   its `name` when it has one, and by what it holds otherwise: a heading that holds a "Sort by Amount" press is
-  `name: "Amount"`.
+  `name: "Amount"`. The `Instructions` describe every control of an item, after what describes it already, so a
+  reader hears the keys after the control's name, on the web and on Photon; a field in an item keeps its own keys and
+  is not described with them.
 
 ```csharp
 Sortable(
@@ -1625,8 +1741,8 @@ Sortable(
     indent: 24)
 ```
 
-Scope: on Photon a focused item does not describe the keys yet ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)),
-and the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Scope: on Photon the keyboard reaches an item through a control of its own (a box with none is not a Tab stop there)
+([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DropZone: a block lands where it is dropped
 
@@ -1673,14 +1789,14 @@ DropZone(
 - **The words are the app's.** Each step is said through a polite live region in the zone's `announcements`, the
   SDK's in the reader's language unless you pass your own: `{0}` is the block's name, its `name` or what it holds,
   and `{1}` the place, in your words from `describes`, or the zone's `label` without it ("Picked up Dentist,
-  Tuesday, 10:30.").
+  Tuesday, 10:30."). The `Instructions` describe every control of a block, as a sortable item's, on the web and on
+  Photon.
 
 Put the scroller around the zone, never inside it: a place is measured in the zone's own box, which moves with the
 scroll around it.
 
-Scope: on Photon a focused block does not describe the keys yet, and the keyboard reaches a block through a control of
-its own (a box with none is not a Tab stop there), as a sortable item's
-([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Scope: on Photon the keyboard reaches a block through a control of its own (a box with none is not a Tab stop there),
+as a sortable item's ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: columns a person orders and sizes
 

@@ -221,7 +221,7 @@ Frame ein rotes Panel.
 
 ## Die Bibliothek wird von der Runtime bereitgestellt
 
-Die transpilierten Module von `eQuantic.UI.Components` werden **innerhalb von `runtime.js`** ausgeliefert, in der CI byte-gepinnt gegen die lebende eqc-Ausgabe, und Anwendungen importieren sie aus `@equantic/runtime`. Selbst geschriebene Write-once-Komponenten brauchen keine Verdrahtung: Sie leben in der Anwendung und fließen durch den normalen Seiten-Scan (eqc erkennt die Komponentenformen von Primitives, einschließlich der mit direktem `SetState`).
+Die transpilierten Module von `eQuantic.UI.Components` werden **mit der Runtime ausgeliefert, als Module ihres Satzes**, in der CI byte-gepinnt gegen die lebende eqc-Ausgabe. `runtime.js` ist nur der Kern: Eine Seite importiert eine Komponente aus dem Eintrag des Satzes, den das Manifest der Runtime nennt (`@equantic/runtime/<Entry>.js`), und lädt das Modul einer Komponente also herunter, wenn ihr Modulgraph die Komponente erreicht, und sonst nie (#2196). Selbst geschriebene Write-once-Komponenten brauchen keine Verdrahtung: Sie leben in der Anwendung und fließen durch den normalen Seiten-Scan (eqc erkennt die Komponentenformen von Primitives, einschließlich der mit direktem `SetState`).
 
 ## Generiert, nie handgeschrieben
 

@@ -485,6 +485,40 @@ d'accessibilité.
 
 *Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
+### Native AOT : la matrice, ligne par ligne
+
+Une app Photon se publie en image native avec `PublishAot`, et la CI la tient. Le projet dit une ligne, et le SDK fait
+le reste :
+
+```xml
+<PublishAot>true</PublishAot>
+```
+
+```bash
+dotnet publish -c Release -r win-x64
+```
+
+Ce qui est tenu est une matrice, une ligne par plateforme que l'affirmation couvre, et une ligne n'existe que lorsqu'un
+job de CI la publie, la compte et l'exécute :
+
+| Plateforme | Shell | Backend | Avertissements de trimming et d'AOT | CI |
+|---|---|---|---|---|
+| Windows (`win-x64`) | Win32 | Vulkan là où il y a un pilote ; le backend Reference là où il n'y en a pas (le runner n'en a pas) | **0** `IL2xxx`/`IL3xxx` | `aot-windows` |
+
+La ligne est l'app de bureau d'exemple (`samples/PhotonDesktop` : la galerie de composants, les graphiques, le tableur
+et ses formules, l'éditeur de code), publiée par le même SDK qu'utilise l'app d'un développeur. Le job échoue sur un
+avertissement de trimming ou d'AOT que la ligne de base commitée ne contient pas, et dit son code et son origine ; la
+ligne de base ne peut que rétrécir, et n'a aucune entrée aujourd'hui. Puis il exécute l'image avec 120 frames et lit ce
+qu'elle imprime, jamais seulement son code de sortie : l'image a présenté 120 frames par le backend Reference, a construit
+ses 124 éléments d'accessibilité par UI Automation et s'est terminée seule avec le code 0. Un processus qui n'a jamais
+démarré, ou jamais dessiné, est un échec.
+
+**Pas encore couvert :** macOS (une image native de l'exemple se fabrique et dessine sur un Mac, mais la CI ne la tient
+pas, et son bundle de développement a besoin de `UseAppHost` sous `PublishAot`), iOS, Android et Linux (Photon n'a pas
+encore de shell Linux). Chacune est une ligne à part, et aucune n'est promise par celle-ci.
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+
 ### Dire ce que le système lit de votre app
 
 L'Info.plist avait un jeu fixe de clés, donc tout le reste était indicible. C'est du C# maintenant, sur
@@ -890,6 +924,35 @@ VoiceOver et TalkBack, et l'app n'écrit rien pour cela
   single-threaded apartment, et le `Main` qu'écrit le SDK en déclare un (`[STAThread]`), comme tout thread
   d'interface Windows. Une fenêtre ouverte sur un thread qui n'en est pas un garde UI Automation éteint
   et imprime pourquoi.
+
+#### Où se trouve le curseur d'un champ
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Un champ et une code surface se lisent aussi par le motif `Text` d'UI Automation : Narrator entend où
+se trouve le curseur et ce qui est sélectionné, et lit le caractère, le mot ou la ligne dont le curseur
+s'est déplacé, comme dans n'importe quel contrôle d'édition de Windows ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- Le texte du champ est sa plage de document. Sa sélection est une plage, la plage vide du curseur
+  quand rien n'est sélectionné, et un champ que personne n'édite n'en a aucune.
+- Une plage se déplace par caractère (un graphème entier, jamais la moitié d'un emoji), par mot, par
+  ligne et paragraphe (aux sauts de ligne du texte lui-même) et par document.
+- Le texte d'un champ de mot de passe, sur chaque shell, est fait des points qu'il dessine, un par caractère
+  du secret : le lecteur ne reçoit jamais le secret, et le curseur compte dans les points.
+- Sélectionner une plage déplace la sélection du champ, comme le fait un glissement sur le texte.
+- Le curseur qui bouge déclenche `TextSelectionChanged`, et le texte qui change `TextChanged`.
+- Les rectangles d'une plage ne sont pas fournis : le nœud sait où est le champ, pas où est chaque
+  glyphe.
+
+#### Un champ de mot de passe
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+Un `TextEntry` dont `Obscure` est activé est dit de mot de passe, comme le `type="password"` du web
+([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)) : l'`IsPassword` d'UI Automation est vrai pour lui, donc Narrator le nomme mot de passe et ne
+répète pas ce qui est tapé, et sur Android l'état de mot de passe du nœud est activé, que TalkBack lit
+de la même façon. Un champ dont les points sont montrés puis cachés de nouveau le signale au lecteur,
+comme le même élément.
 
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 

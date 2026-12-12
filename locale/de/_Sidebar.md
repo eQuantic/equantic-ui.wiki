@@ -6,6 +6,7 @@
 
 - [Start](Home-de)
 - [Erste Schritte](GettingStarted-de)
+- [Tutorial](Tutorial-de)
 
 **🧱 Oberflächen bauen**
 
@@ -46,6 +47,7 @@
 - [Diagnose](Diagnostics-de)
 - [Code-Editor](CodeEditor-de)
 - [Tabellenansicht](TableView-de)
+- [Formeln](Formulas-de)
 - [Markdown](Markdown-de)
 - [Mermaid](Mermaid-de)
 - [Image](Image-de) · [Diagramme](Charts-de) · [Icons](Icons-de) · [Lottie](Lottie-de)

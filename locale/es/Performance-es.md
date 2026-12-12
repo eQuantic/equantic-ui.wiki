@@ -56,5 +56,5 @@ la hidratación no reescribe nada.
 
 ### División del código
 
-- **Chunks por página**: cada página es su propio módulo, que el boot importa en la primera navegación hacia ella, y lo que dos o más páginas comparten es un chunk que bun separa una vez. Quien usa la aplicación descarga solo lo necesario para la ruta actual.
+- **Chunks por página**: cada página es su propio módulo, que el boot importa en la primera navegación hacia ella, y lo que dos o más páginas comparten es un chunk que bun separa una vez. Quien usa la aplicación descarga solo lo necesario para la ruta actual. El documento precarga los módulos que alcanza su página, así que una primera carga trae su grafo entero de una vez y no un import a la vez.
 - **Carga diferida**: los componentes y las bibliotecas complejas se pueden cargar a demanda.

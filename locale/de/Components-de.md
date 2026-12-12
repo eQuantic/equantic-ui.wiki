@@ -377,7 +377,7 @@ Der Akkord antwortet nur, solange der Fokus innerhalb des Teilbaums ist, und ein
 Bereich hält, wird in Ruhe gelassen, im Web dem Browser.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 Das ⌘F des Code-Editors und das F7 des Diffs werden so deklariert. Mit zwei Editoren auf einer Seite
@@ -394,7 +394,7 @@ nehmen würde, so wie eine `Action`, die nicht aktiviert ist, sie in Flutter dur
 seinen Teilbaum herum montiert und abmontiert, würde er diesen Teilbaum im Baum verschieben.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 Die Suchleiste des Code-Editors schließt so: Escape schließt die Leiste des Editors, in dem die
@@ -402,6 +402,11 @@ Tastatur ist, die Leiste oder den Code, und während die Leiste geschlossen ist,
 den Editor sein eigenes Escape. `Select`, `Menu`, `TimePicker` und `DatePicker` halten die Tasten
 ihres Panels genauso, also verschiebt das Öffnen eines Panels nichts im Baum, und der Tastaturfokus
 bleibt, wo er war.
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+Die Fabrik `Shortcut` nimmt beide, `focusScoped:` und `enabled:`, wie ihr Konstruktor, also übergibt ein
+Bildschirm sie als Argumente und setzt sie nie in einem Initialisierer.
 
 Von zwei Shortcuts eines Akkords, bei denen einer den anderen umhüllt, antwortet der innere, im Web
 und auf Photon, so wie in Flutter die Shortcuts dem Fokus am nächsten zuerst antworten: In einem
@@ -649,7 +654,14 @@ Eine Spalte mit einer Beschriftung und zwei Feldern wird beim Zeichnen abgelehnt
 zu benennen: Geben Sie jedem Feld seine eigene `Column` oder `Group`. Ein Feld, das sein eigenes `Label` trägt, wird nur gegen Label-Teile beansprucht,
 also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement weiter hinten. Ein `DescriptionPart` beschreibt es weiterhin, wenn es das einzige Steuerelement seines Knotens ist und kein näherer Teil es erreicht hat, also beschreibt die Beschreibung eines Dialogs, die im selben Knoten steht wie ein Feld, das sich selbst benennt, das Feld und nicht den Dialog. Im Web verweist das Benennbare mit `aria-labelledby`
 und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
-Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
+Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben, und VoiceOver und TalkBack lesen die
+Beschreibung nach dem Namen (TalkBack ab Android 9 bei einem Steuerelement, das kein Feld ist).
+
+*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` benennt nur den Container um den Teil, nie ein Steuerelement daneben: So
+benennt der Titel eines Dialogs den Dialog, welche Felder auch in seiner Spalte stehen, wie Flutters
+`Semantics(namesRoute: true)` die Route benennt. Der Konstruktor und die Fabrik nehmen es als Argument.
 
 ### Ein Teil bekommt einen eigenen Namen
 
@@ -892,6 +904,8 @@ Abweichung, und öffnet statt der Zifferntastatur eine Tastatur mit Minus (`Sign
 
 ## Ein eigener Stil, und Builder für das, was sich wiederholt
 
+*Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
+
 *Die Eingaben und Auswahlen des Katalogs nehmen den Theme-Record ihrer Familie als `style`, wie die Listen.*
 
 Jede Komponente unten nimmt den Konstruktorparameter `style:`, den die `UI`-Factory spiegelt. Er ist der
@@ -928,6 +942,8 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 ```
 
 ## Ein eigener Stil, und Builder für die Navigation
+
+*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Die Navigationsfamilie nimmt ihren Theme-Record als `style` und Builder für das, was sie wiederholt.*
 
@@ -989,6 +1005,8 @@ NavigationRail(items, page, Go, leading: Avatar("JD"))
 ```
 
 ## Ein eigener Stil für Listen, Karten und Tabellen
+
+*Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Die Listen, die Karte und die Tabellen nehmen den Theme-Datensatz ihrer Familie als `style`, und eine Tabelle
 Builder für ihre Überschriften und ihre Zellen.*
@@ -1510,7 +1528,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   Druck darauf editiert die Zelle von dort, und Enter, Tab und Escape geben die Tastatur dem Raster
   zurück. Das Feld zeigt die Adresse der aktiven Zelle oder die Größe eines Ziehens (`5Z x 3S`, in der
   Sprache der App); Enter geht dorthin, wohin es geschickt wird, ein Text, der nichts benennt, bleibt
-  stehen und wird als ungültig markiert, Escape stellt die Adresse wieder her. Die Statusleiste
+  stehen und wird als ungültig markiert, und eine Sprechblase unter dem Feld sagt, dass der Bezug nicht
+  gültig ist, in der Sprache der App: ein Screenreader hört das Feld als ungültig, beschrieben durch
+  diese Worte, und hört sie einmal, wenn sie erscheinen. Erneutes Tippen oder Escape nimmt die Sprechblase
+  weg, und Escape stellt die Adresse wieder her. Die Statusleiste
   schreibt, solange die Auswahl zwei oder mehr benutzte Zellen hält, deren Anzahl und, wenn einige eine
   Zahl halten, deren Summe und Mittelwert, jede Zelle einmal gezählt, wie viele Bereiche sie auch
   bedecken, in der Sprache und Kultur der App (`7,01` ist auf einer pt-BR-Seite eine Zahl), und sagt es,
@@ -1566,11 +1587,84 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   Spiegel des CSS-`cursor`, den das Web ausgibt und Photon als `CursorRegion` registriert; der
   Füllgriff sagt crosshair, weil die Engine es sagt (`CursorAt`), auf beiden Zielen.
 
-Umfang: keine Formel-Engine, keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche;
+### Eine Zelle hält den Wert, den sie bedeutet
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+Bis zu dieser Version war jede Zelle ein String. Eine Zelle behält jetzt, was getippt wurde (die Bearbeitungsleiste
+zeigt es weiter), und daneben den Wert, den es bedeutet: eine Zahl, einen Text, einen Booleschen Wert, ein Datum oder
+einen Fehler. Der Wert wird EINMAL gelesen, wenn die Eingabe geschrieben wird, in der Kultur, in der die App läuft, nach
+den Regeln von .NET selbst und so, wie Excel ihn liest, und er bleibt, was gelesen wurde, wenn sich die Kultur später
+ändert. Der Browser liest jede Eingabe genau wie der Server.
+
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "1,000");
+
+SheetValue amount = ledger.Document.GetValue(new CellRef(0, 0)); // the number 1000 in en-US
+string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the cell draws: "1,000"
+```
+
+- **Was eine Eingabe bedeutet.** `1,000` ist in `en-US` eintausend und `7,01` ist dort Text, weil ein Tausendertrenner
+  nur zählt, wo er ganze Gruppen trennt, wie die Kultur sie schreibt; in `pt-BR` ist `7,01` eine Zahl und `7.01` Text.
+  Ein abschließendes `%` teilt durch hundert (`50%` ist 0,5). Ein Datum oder eine Uhrzeit, die die Kultur liest, ist ein
+  Datum (eine Uhrzeit allein ist ein Bruchteil eines Tages). Die Wörter der Kultur für wahr und falsch, in jeder
+  Schreibweise, sind Boolesche Werte: die Komponente gibt der Engine die Wörter aus den Strings des SDK, in jeder Sprache,
+  die es hat. Die sieben Fehlercodes von Excel (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`) sind
+  Fehler. Alles andere ist Text, und eine leere Eingabe hält keinen Wert.
+- **Das Dokument.** `SheetDocument.GetValue(cell)` antwortet mit dem Wert und `GetCell(cell)` weiter mit der Eingabe.
+  `SetValue(cell, input, value)` ist der Ladeweg eines Imports, der seine Werte schon kennt, etwa die zwischengespeicherten
+  Ergebnisse einer Arbeitsmappe; wie `SetCell` ist er nicht rückgängig zu machen, eine Änderung über den Controller
+  dagegen schon, und ihr Rückgängig stellt den Wert wieder her, der gelesen wurde, nicht einen neu gelesenen. `Reader`
+  ist der `SheetValueReader`, der die Eingaben liest, und `Shown(cell)` ist, was die Zelle zeichnet.
+- **Ein Rechner wird eingesteckt.** `ISheetCalculator` ist die Naht, die eine Formel-Engine nutzt, und das optionale
+  Paket [`eQuantic.UI.Sheet.Formulas`](Formulas-de) implementiert sie. `Claims(input)` sagt, ob eine Eingabe eine ist,
+  die er berechnet, `Bind(cell, input)` hört jede Eingabe, die das Dokument hält, `Evaluate(cell, document)` antwortet
+  mit dem Wert dessen, was er gebunden hat, und `Dependents(changed)` nennt, je einmal und in der Reihenfolge der
+  Auswertung, die Zellen, deren Werte einer der geänderten folgen. Geben Sie ihn dem Controller,
+  `new SheetController(calculator: new FormulaCalculator())`, oder setzen Sie ihn als `SheetDocument.Calculator`: das
+  Dokument bindet jeden Schreibvorgang, rechnet einmal je Schritt neu, und eine beanspruchte Zelle zeigt ihren Wert, wie
+  Excels Standardformat ihn schreibt, während ihre Eingabe in der Bearbeitungsleiste bleibt. Verweise, Reihenfolge und
+  Zyklen gehören dem Rechner; die Engine hält nur die Werte. Ohne Rechner ist `=7*6` der Text, der getippt wurde.
+- **Eine Zelle zeichnet die Art ihres Werts.** Zahlen und Daten stehen am Ende der Zelle, Text am Anfang, Boolesche Werte
+  und Fehler in der Mitte. Ein Text, der breiter ist als seine Zelle, läuft über die leeren Zellen dahinter in seiner
+  Zeile, ohne Gitterlinie darüber, und wird an der ersten abgeschnitten, die etwas enthält; die überdeckten Zellen liest
+  ein Screenreader weiter als leer. Eine Zahl oder ein Datum, breiter als die Spalte, zeigt `#` über die Spaltenbreite
+  wiederholt, und die Spalte zu verbreitern zeigt die Zahl wieder.
+- **Der Ausfüllgriff setzt eine Reihe fort.** Zahlen folgen der Schrittweite ihres linearen Trends, eine einzelne Zahl
+  wird kopiert, ein Datum geht um einen Tag weiter (zwei oder mehr nach ihrer Schrittweite), ein Wochentag oder Monat geht
+  mit den Namen der Kultur weiter, ausgeschrieben oder kurz, und ein Text, der auf eine Zahl endet, zählt weiter
+  (`Item 1`, `Item 2`); als Prozent geschriebene Zahlen bleiben Prozente (`10%`, `20%`, dann `30%`), und alles andere wird
+  kopiert. Wer beim Loslassen Strg (⌥ auf einem Mac) hält, tauscht Reihe und Kopie. Ein Ausfüllen nach oben oder links
+  zählt zurück, während Strg+D und Strg+R weiter kopieren. Den Griff zurück in die Auswahl zu ziehen schattiert die
+  Zellen, die er verlässt, und leert sie beim Loslassen, in einem Schritt des Rückgängigmachens. Ein Doppelklick auf den
+  Griff füllt nach unten bis zur letzten Zeile der Daten in der Spalte neben der Auswahl (der linken, oder der rechten,
+  wenn die linke dort leer ist): `SheetController.FillToData()` ist dieselbe Bewegung für einen Host ohne Maus.
+- **AutoComplete.** In einer Eingabe zeigt das Tippen des Anfangs eines Texts, den die Spalte in den Zellen darüber und
+  darunter ohne Lücke schon hält, den Rest nach dem Cursor markiert, wenn es der einzige Treffer ist; weiterzutippen
+  ersetzt ihn, Rücktaste nimmt ihn weg, und Enter oder Tab schreibt den ganzen Text. Ein Anfang, der auf mehrere Texte
+  passt, und eine Zahl bieten nichts an.
+- **Die Statusleiste liest Werte.** Eine Zelle zählt als Zahl, wenn ihr Wert eine Zahl oder ein Datum ist, also addiert
+  `1,000` auf einer `en-US`-Seite eintausend und `7,01` ist dort Text.
+
+Die Darstellung einer Zahl (ein Format, eine Währung) gehört nicht zu dieser Version: `R$ 10` und `$10` bleiben Text, bis
+die Formate von [#988](https://github.com/eQuantic/equantic-ui/issues/988) kommen.
+
+Umfang: Formeln nur über das optionale Paket [Formulas](Formulas-de), keine Formatierung je Zelle, keine Verbünde, keine fixierten Bereiche;
 der Editor bricht eine Zeile am Rand der Ansicht nicht um, bis umbrechende Zeilen kommen.
 Die Suiten für Controller, Editieren und Komponente treiben das Gitter durch den Host; der
 transpilierte Zwilling spielt dieselben Züge unter vitest, dazu Web-Flächen-Spezifikationen mit
 echten DOM-Events.
+
+### Eine Formel kopieren
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Ein Kopieren legt in die Zwischenablage, was die kopierten Zellen anzeigen: eine Zelle mit `=A1` und A1 bei 7 legt `7`
+dorthin, und ein Blatt ohne Rechner kopiert genau das, was es immer kopiert hat. Das Blatt merkt sich auch, was es
+kopiert hat, sodass ein Einfügen im Blatt die Formeln mit verschobenen relativen und gehaltenen verankerten Verweisen
+schreibt (`#REF!` außerhalb des Gitters), während aus einer anderen Anwendung eingefügter Text so geschrieben wird, wie
+er getippt wurde. Siehe [Formulas](Formulas-de).
 
 ---
 
@@ -1617,6 +1711,9 @@ Sortable(
   das Element, in das es fällt, und ein Text darf jede davon auslassen. Ein Tragen spricht in den Worten der
   Liste, aus der das Element genommen wurde. Ein Element wird darin bei seinem `name` genannt, wenn es eines hat,
   und sonst bei dem, was es enthält: eine Überschrift mit einer Schaltfläche „Sort by Amount“ ist `name: "Amount"`.
+  Die `Instructions` beschreiben jedes Steuerelement eines Elements, nach dem, was es schon beschreibt, also hört die
+  lesende Person die Tasten nach dem Namen des Steuerelements, im Web und auf Photon; ein Feld in einem Element behält
+  seine eigenen Tasten und wird nicht damit beschrieben.
 
 ```csharp
 Sortable(
@@ -1670,8 +1767,8 @@ Sortable(
     indent: 24)
 ```
 
-Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
-Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Umfang: Auf Photon erreicht die Tastatur ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort
+kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DropZone: Ein Block landet dort, wo er losgelassen wird
 
@@ -1721,14 +1818,14 @@ DropZone(
 - **Die Worte sind die der App.** Jeder Schritt wird über eine höfliche Live-Region in den `announcements` der Zone
   gesagt, denen des SDK in der Sprache der lesenden Person, sofern Sie nicht Ihre eigenen übergeben: `{0}` ist der
   Name des Blocks, sein `name` oder was er enthält, und `{1}` der Platz, in Ihren Worten aus `describes`, oder ohne
-  es das `label` der Zone.
+  es das `label` der Zone. Die `Instructions` beschreiben jedes Steuerelement eines Blocks, wie die eines sortierbaren
+  Elements, im Web und auf Photon.
 
 Setzen Sie den Scroller um die Zone, nie hinein: Ein Platz wird in der Box der Zone selbst gemessen, die sich mit dem
 Scrollen darum bewegt.
 
-Umfang: Auf Photon beschreibt ein fokussierter Block die Tasten noch nicht, und die Tastatur erreicht einen Block über
-ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Halt), wie ein Element einer sortierbaren Liste
-([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Umfang: Auf Photon erreicht die Tastatur einen Block über ein eigenes Steuerelement (eine Box ohne eines ist dort
+kein Tab-Halt), wie ein Element einer sortierbaren Liste ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: Spalten, die eine Person ordnet und bemisst
 

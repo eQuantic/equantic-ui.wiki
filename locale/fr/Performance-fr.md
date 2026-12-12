@@ -56,5 +56,5 @@ nomment une classe pour un style, et l'hydratation ne réécrit rien.
 
 ### Découpage du code
 
-- **Des chunks par page** : chaque page est son propre module, que le boot importe à la première navigation vers elle, et ce que deux pages ou plus partagent est un chunk que bun sépare une fois. L'utilisateur ne télécharge que le nécessaire pour la route courante.
+- **Des chunks par page** : chaque page est son propre module, que le boot importe à la première navigation vers elle, et ce que deux pages ou plus partagent est un chunk que bun sépare une fois. L'utilisateur ne télécharge que le nécessaire pour la route courante. Le document précharge les modules que sa page atteint : un premier chargement récupère tout son graphe d'un coup, et non un import après l'autre.
 - **Chargement paresseux** : les composants et bibliothèques complexes peuvent être chargés à la demande.

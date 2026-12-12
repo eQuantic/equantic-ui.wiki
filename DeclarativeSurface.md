@@ -294,8 +294,8 @@ Icon(Icons.Check)                                  // the curated set
 The generated surface is written to disk (`EmitCompilerGeneratedFiles`) because **eqc reads files,
 not the C# compilation**: a factory your page calls has to be part of what the transpiler sees, or
 the call resolves to nothing and the emitted JavaScript degrades silently. It is then transpiled
-into a module like any other class, so `AppUI.statTile(…)` exists in the bundle beside
-`UI.column(…)`.
+into modules as a class that holds no state is, one function for each factory, so `AppUI$statTile(…)`
+exists in the bundle beside `UI$column(…)`, and a page imports the factories it calls and no other.
 
 > **A generator's leftovers go with it.** The compiler removes no generated file, so a component you
 > delete, or a generator you rename or remove, would leave its last output behind for eqc to read:

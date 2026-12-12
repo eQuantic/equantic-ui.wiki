@@ -51,7 +51,7 @@ Text("42", TypeRole.Display, align: TextAlignment.Center, tabular: true)
 
 ### Semântica também é parâmetro
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
+*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="bool? selected = null, bool disabled = false" -->
 
 Um botão só-ícone que o VoiceOver sabe nomear, um item de navegação que AFIRMA estar selecionado,
 o link da página em que o leitor está, tudo alcançável sem sair da forma de factory:
@@ -70,7 +70,7 @@ texto que ele formata ou uma linha de sugestões debaixo de um campo, diz isso c
 Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: false)
 ```
 
-*Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="PressableRole role = PressableRole.Button, bool canRequestFocus = true" src="src/eQuantic.UI.Components" -->
 
 ### Layout também é parâmetro
 
@@ -297,8 +297,8 @@ Icon(Icons.Check)                                  // o conjunto curado
 A superfície gerada é escrita em disco (`EmitCompilerGeneratedFiles`) porque **o eqc lê arquivos, não
 a compilação C#**: uma fábrica que a sua página chama tem que fazer parte do que o transpilador
 enxerga, ou a chamada resolve para nada e o JavaScript emitido degrada em silêncio. Depois ela é
-transpilada num módulo como qualquer outra classe, então `AppUI.statTile(…)` existe no bundle ao lado
-de `UI.column(…)`.
+transpilada em módulos como uma classe sem estado, uma função para cada factory, então `AppUI$statTile(…)`
+existe no bundle ao lado de `UI$column(…)`, e uma página importa as factories que chama e nenhuma outra.
 
 > **O que um gerador deixa vai com ele.** O compilador não remove arquivo gerado nenhum, então um
 > componente que você apaga, ou um gerador que você renomeia ou remove, deixaria a última saída para

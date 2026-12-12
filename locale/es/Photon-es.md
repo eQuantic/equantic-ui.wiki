@@ -478,6 +478,40 @@ accesibilidad.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
+### Native AOT: la matriz, fila por fila
+
+Una app Photon se publica como imagen nativa con `PublishAot`, y el CI la sostiene. El proyecto dice una línea, y el
+SDK hace el resto:
+
+```xml
+<PublishAot>true</PublishAot>
+```
+
+```bash
+dotnet publish -c Release -r win-x64
+```
+
+Lo que se sostiene es una matriz, una fila por cada plataforma que la afirmación cubre, y una fila existe solo cuando
+un job de CI la publica, la cuenta y la ejecuta:
+
+| Plataforma | Shell | Backend | Avisos de trimming y de AOT | CI |
+|---|---|---|---|---|
+| Windows (`win-x64`) | Win32 | Vulkan donde hay driver; el backend Reference donde no lo hay (el runner no lo tiene) | **0** `IL2xxx`/`IL3xxx` | `aot-windows` |
+
+La fila es la app de escritorio de ejemplo (`samples/PhotonDesktop`: la galería de componentes, los gráficos, la hoja
+de cálculo con sus fórmulas, el editor de código), publicada con el mismo SDK que usa la app de un desarrollador. El
+job falla ante un aviso de trimming o de AOT que la línea base confirmada no tenga, y dice su código y su origen; la
+línea base solo puede encogerse, y hoy no tiene ninguna entrada. Después ejecuta la imagen con 120 frames y lee lo que
+imprime, nunca solo su código de salida: la imagen presentó 120 frames por el backend Reference, construyó sus 124
+elementos de accesibilidad mediante UI Automation y salió sola con código 0. Un proceso que nunca arrancó, o nunca
+dibujó, es un fallo.
+
+**Aún sin cubrir:** macOS (una imagen nativa del ejemplo se genera y dibuja en un Mac, pero el CI no la sostiene, y su
+bundle de desarrollo necesita `UseAppHost` con `PublishAot`), iOS, Android y Linux (Photon aún no tiene shell para
+Linux). Cada una es una fila propia, y ninguna la promete esta.
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+
 ### Decir lo que el sistema lee sobre tu app
 
 El Info.plist tenía un juego fijo de claves, así que cualquier otra cosa era indecible. Ahora es C#, en
@@ -879,6 +913,35 @@ leen VoiceOver y TalkBack, y la app no escribe nada para ello
   así que un lector nunca lee un fotograma a medio construir. Eso exige un single-threaded apartment, y
   el `Main` que escribe el SDK declara uno (`[STAThread]`), como todo hilo de UI de Windows. Una ventana
   abierta en un hilo que no lo es mantiene UI Automation apagado e imprime por qué.
+
+#### Dónde está el cursor de un campo
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Un campo y una code surface también se leen por el patrón `Text` de UI Automation, así que Narrator
+oye dónde está el cursor y qué está seleccionado, y lee el carácter, la palabra o la línea que el
+cursor avanzó, como en cualquier control de edición de Windows ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- El texto del campo es su rango de documento. Su selección es un rango, el rango vacío del cursor
+  cuando no hay nada seleccionado, y un campo que nadie está editando no tiene ninguno.
+- Un rango se mueve por carácter (un grafema entero, nunca medio emoji), por palabra, por línea y
+  párrafo (en los saltos de línea del propio texto) y por documento.
+- El texto de un campo de contraseña, en todo shell, son los puntos que dibuja, uno por cada carácter del
+  secreto: el lector nunca recibe el secreto, y el cursor cuenta en los puntos.
+- Seleccionar un rango mueve la selección del campo, como arrastrar sobre el texto.
+- El cursor que se mueve dispara `TextSelectionChanged`, y el texto que cambia dispara `TextChanged`.
+- Los rectángulos de un rango no se informan: el nodo sabe dónde está el campo, no dónde está cada
+  glifo.
+
+#### Un campo de contraseña
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+Un `TextEntry` con `Obscure` activado se dice de contraseña, como el `type="password"` de la web
+([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): el `IsPassword` de UI Automation es verdadero para él, así que Narrator lo llama contraseña
+y no repite lo que se escribe, y en Android se activa el estado de contraseña del nodo, que TalkBack
+lee del mismo modo. Un campo cuyos puntos se muestran y se ocultan de nuevo avisa al lector, como el
+mismo elemento.
 
 ### Cada rol presionable, en las palabras de cada plataforma
 

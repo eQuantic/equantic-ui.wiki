@@ -388,6 +388,13 @@ its name, as Photon reads it: a library the app names only as text, in an app pu
 is served like any other. A face that fails to load in the browser takes its family back whole, as on
 Photon.
 
+### A variable face on Android
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+
+On Android too, a variable file is set at the weight on its axis, so a SemiBold heading in a shipped variable
+face is drawn at 600 there, as on Apple, on Windows and on the web.
+
 ### A face from Google Fonts
 
 A family from Google Fonts is declared in C#, anywhere in the app, and named in the theme as one under

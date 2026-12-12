@@ -306,8 +306,8 @@ Icon(Icons.Check)                                  // el conjunto curado
 La superficie generada se escribe a disco (`EmitCompilerGeneratedFiles`) porque **eqc lee archivos,
 no la compilación de C#**: una factory que llama tu página tiene que ser parte de lo que ve el
 transpilador, o la llamada se resuelve a nada y el JavaScript emitido se degrada en silencio.
-Después se transpila a un módulo como cualquier otra clase, así que `AppUI.statTile(…)` existe en el
-bundle al lado de `UI.column(…)`.
+Después se transpila a módulos como una clase sin estado, una función por cada factory, así que `AppUI$statTile(…)`
+existe en el bundle al lado de `UI$column(…)`, y una página importa las factories que llama y ninguna otra.
 
 > **Las sobras de un generador se van con él.** El compilador no elimina ningún archivo generado, así
 > que un componente que borres, o un generador que renombres o quites, dejaría su última salida ahí

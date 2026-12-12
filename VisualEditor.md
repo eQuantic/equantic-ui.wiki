@@ -60,7 +60,7 @@ which is what every shipped build is. A design-mode compilation fills it in:
 ```csharp
 var compiler = new ComponentCompiler { DesignMode = true };
 // Every node construction is emitted wrapped, so the built node remembers where it came from:
-//   $eq.origin(UI.text(…), "…/PaymentsPage.cs|28:12|28:73")
+//   $eq.origin(UI$text(…), "…/PaymentsPage.cs|28:12|28:73")
 ```
 
 Both realizers carry it into the DOM as `data-eq-origin`, attached at their single dispatch:

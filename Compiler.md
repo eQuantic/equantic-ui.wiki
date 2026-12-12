@@ -475,8 +475,8 @@ one another (an initialiser that is not a constant, or a static constructor) hol
 is an accessor pair over its slot, so `static int A = B + 1;` above `static int B = 2;` reads B's
 zero and answers 1, as .NET does, and two types whose statics read each other see the zero .NET sees.
 The same mechanism serves a record, a struct, a class, a static class and a component. Being lazy, it
-also survives the shared library's import cycles (its modules import each other through one barrel,
-and whichever loads first sees the other's class as `undefined`), which is what the lazy getter per
+also survives the shared library's import cycles (its modules import each other, file to file and
+through the runtime's aggregator, and whichever loads first sees the other's class as `undefined`), which is what the lazy getter per
 static it replaces was for; that getter initialised each static on its own first read, in no order.
 A type whose initialisers are constants keeps plain fields, each written as the VALUE C# folds it to
 (`static readonly int Max = Default * 2;` above `const int Default = 50;` is `100`, where the expression
@@ -517,7 +517,7 @@ value with BEHAVIOUR, not just its positional members).
 
 ### The library IS its directory
 
-Both the transpiled set and the runtime's export barrel are generated from the source directory,
+Both the transpiled set and the manifest of its modules (`modules.generated.json`) are generated from the source directory,
 never from a hand-kept roster, so the embedded library can never drift from the code it is built
 from.
 

@@ -460,6 +460,39 @@ warnings, the same 110 accessibility elements.
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
+### Native AOT: the matrix, row by row
+
+A Photon app publishes to a native image with `PublishAot`, and CI holds it. The project says one line, and the
+SDK does the rest:
+
+```xml
+<PublishAot>true</PublishAot>
+```
+
+```bash
+dotnet publish -c Release -r win-x64
+```
+
+What is held is a matrix, one row for each platform the claim covers, and a row exists only when a CI job
+publishes, counts and runs it:
+
+| Platform | Shell | Backend | Trimming and AOT warnings | CI |
+|---|---|---|---|---|
+| Windows (`win-x64`) | Win32 | Vulkan where a driver exists; the Reference backend where none does (the runner has none) | **0** `IL2xxx`/`IL3xxx` | `aot-windows` |
+
+The row is the desktop sample (`samples/PhotonDesktop`: the component gallery, the charts, the spreadsheet with its
+formulas, the code editor), published through the same SDK a developer's app uses. The job fails on a trimming or
+AOT warning that the committed baseline does not hold, and names its code and its source; the baseline may only
+shrink, and holds no entry today. Then it runs the image with 120 frames and reads what it prints, never only its exit
+code: the image presented 120 frames through the Reference backend, built its 124 accessibility elements through UI
+Automation and exited by itself with code 0. A process that never started, or never drew, is a failure.
+
+**Not covered yet:** macOS (a native image of the sample is made and draws on a Mac, but CI does not hold it, and its
+development bundle needs `UseAppHost` under `PublishAot`), iOS, Android and Linux (Photon has no Linux shell yet). Each
+is a row of its own, and none is promised by this one.
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+
 ### Saying what the system reads about your app
 
 The Info.plist had a fixed set of keys, so anything else was unsayable. It is C# now, on the same
@@ -836,6 +869,33 @@ and TalkBack read, and the app writes nothing for it
   messages, so a reader never reads a frame half built. That needs a single-threaded apartment,
   and the `Main` the SDK writes declares one (`[STAThread]`), as every Windows UI thread does. A
   window opened on a thread that is not one keeps UI Automation off and prints why.
+
+#### Where a field's caret stands
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+A field and a code surface are also read through UI Automation's `Text` pattern, so Narrator hears
+where the caret is and what is selected, and reads the character, the word or the line the caret
+moved by, as in any Windows edit control ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)).
+
+- The field's text is its document range. Its selection is one range, the caret's range of nothing
+  when nothing is selected, and a field nobody is editing has none.
+- A range moves by character (a whole grapheme, never half an emoji), by word, by line and paragraph
+  (at the text's own line breaks), and by document.
+- A password field's text, on every shell, is the dots it draws, one for each character of the secret: a
+  reader is never handed the secret, and the caret counts in the dots.
+- Selecting a range moves the field's selection, as dragging over the text does.
+- The caret moving raises `TextSelectionChanged`, and the text changing raises `TextChanged`.
+- A range's rectangles are not reported: the node knows where the field is, not where each glyph is.
+
+#### A password's field
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+
+A `TextEntry` whose `Obscure` is set is said to be a password's, as the web's `type="password"` is
+([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): UI Automation's `IsPassword` is true for it, so Narrator names it a password and does not
+echo what is typed, and on Android the node's password state is set, which TalkBack reads the same
+way. A field whose dots are shown and hidden again tells a reader so, as the same element.
 
 ### Each pressable role, in each platform's words
 

@@ -40,19 +40,20 @@ the packages on nuget.org.
 Read these in order the first time. Each page builds on the one before:
 
 1. [Getting Started](GettingStarted): create an app, run it, and read the code the template gives you.
-2. [Declarative Surface](DeclarativeSurface): how a screen is written, with `Column`, `Row`, `Text`,
+2. [Tutorial](Tutorial): build a todo list with a sign-in, step by step.
+3. [Declarative Surface](DeclarativeSurface): how a screen is written, with `Column`, `Row`, `Text`,
    `Button` and your own components.
-3. [Components](Components): the component library.
-4. [Design System](DesignSystem) and [Styling](Styling): theme the app and style a box.
-5. [Forms](Forms): fields, validation and submitting.
-6. [Where Your Code Runs](WhereCodeRuns): what runs in the browser, and what on the server.
-7. [Routes and Navigation](Routing): pages, links, and moving between them.
-8. [Server Integration](ServerIntegration): data from the server with Server Actions, and
+4. [Components](Components): the component library.
+5. [Design System](DesignSystem) and [Styling](Styling): theme the app and style a box.
+6. [Forms](Forms): fields, validation and submitting.
+7. [Where Your Code Runs](WhereCodeRuns): what runs in the browser, and what on the server.
+8. [Routes and Navigation](Routing): pages, links, and moving between them.
+9. [Server Integration](ServerIntegration): data from the server with Server Actions, and
    configuration.
-9. [Security](Security) and [Signing In](SignIn): who may open a page and call an action, and the
+10. [Security](Security) and [Signing In](SignIn): who may open a page and call an action, and the
    page where they sign in.
-10. [Testing](Testing): test a component without a browser.
-11. [Deploying](Deploy): publish the app and run it on a server.
+11. [Testing](Testing): test a component without a browser.
+12. [Deploying](Deploy): publish the app and run it on a server.
 
 The sidebar keeps that order, then the sections to open when you need them: **How it works** (the
 architecture, and what writing once means), **Reference** (the C# the browser runs, every build

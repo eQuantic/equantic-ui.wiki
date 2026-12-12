@@ -294,7 +294,8 @@ Nonce tragen und kein Script ausführen kann.
 
 Der `<head>` einer Seite enthält, in dieser Reihenfolge:
 
-1. **Das Stylesheet der Shell**, verlinkt, das enthält:
+1. **Das Stylesheet der Shell**, im Dokument der ersten Seite, die ein Browser öffnet, und auf jeder
+   späteren verlinkt (siehe unten), das enthält:
    - **die Invarianten des Frameworks**, strukturell: `#app` ist ein bestimmter Rahmen (`height: 100dvh;
      display: grid`, sein Kind mit `min-height: 100%`), das Web-Spiegelbild des nativen Fensters. Eine
      APP-Seite (Wurzel mit `Height = Fill`) bekommt genau einen Viewport und scrollt innen; eine
@@ -302,7 +303,7 @@ Der `<head>` einer Seite enthält, in dieser Reihenfolge:
      wie er es immer tat;
    - **das Stylesheet des Themes**: seine Tokens, die Klassen, die die Komponenten nennen, und das
      Dokument, das es zeichnet (Fläche, Text, Schriften, Auswahl, Platzhalter, Scrollleisten). Jede
-     Seite verlinkt es, das von Photon, wenn die App kein Theme gewählt hat.
+     Seite wird von ihm gezeichnet, dem von Photon, wenn die App kein Theme gewählt hat.
 2. **Das eigene CSS der App**, aus `AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
 3. **Die Head-Tags der App.**
 
@@ -322,6 +323,14 @@ einmal, komprimiert, und behält sie für jede Seite, die er besucht, da sie sic
 ändern. Das Dokument selbst wird nie komprimiert (es antwortet einem Besucher), also bleibt darin, was
 nur die Seite hat: ihr Markup, ihre atomaren Klassen, ihr Zustand und ihre Texte. Das Theme von Photon,
 das die Runtime mitbringt, überträgt keine Daten, ob die App es gewählt hat oder nicht.
+
+Das Stylesheet macht eine Ausnahme, für die erste Seite, die ein Browser öffnet. Ein verlinktes
+Stylesheet hält das erste Zeichnen auf, bis es ankommt, einen Roundtrip nach dem des Dokuments, also
+erhält ein Browser, der es nicht hat, seinen Text im Dokument. Ist die Seite gelesen, lädt er die Datei,
+ohne auf sie zu warten, und behält ein Cookie `eq-shell`, das sie benennt. Jede spätere Seite verlinkt
+die Datei, und der Cache des Browsers beantwortet sie. Das Cookie benennt die Datei und nichts über den
+Besucher. Die Cookie-Einwilligungsrichtlinie der App (`UseCookiePolicy`) entscheidet, ob es geschrieben
+wird: ohne Einwilligung trägt jede Seite das Stylesheet.
 
 `AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
 4. **Die Head-Tags der App.**

@@ -286,14 +286,15 @@ nonce e não consegue executar script.
 
 O `<head>` de uma página traz, nesta ordem:
 
-1. **A folha de estilo do shell**, ligada por um link, que traz:
+1. **A folha de estilo do shell**, no documento da primeira página que um navegador abre e ligada por
+   um link em todas as seguintes (veja abaixo), que traz:
    - **as invariantes do framework**, estruturais: `#app` é um quadro determinado (`height: 100dvh;
      display: grid`, o filho com `min-height: 100%`), o espelho web da janela nativa. Uma página de APP
      (raiz `Height = Fill`) recebe exatamente um viewport e rola internamente; uma página de DOCUMENTO
      (raiz de altura automática) transborda o quadro e o body rola como sempre rolou;
    - **a folha de estilo do tema**: os tokens, as classes que os componentes usam e o documento que ela
-     desenha (superfície, texto, fontes, seleção, placeholder, barras de rolagem). Toda página a liga, a
-     do Photon quando o app não escolheu nenhum tema.
+     desenha (superfície, texto, fontes, seleção, placeholder, barras de rolagem). Toda página é desenhada
+     por ela, a do Photon quando o app não escolheu nenhum tema.
 2. **O CSS do próprio app**, do `AddStyles`, na ordem em que foi acrescentado.
 3. **As head tags do app.**
 
@@ -312,6 +313,14 @@ para toda página que visita, já que nunca mudam sob esse nome. O documento em 
 (ele responde a um visitante), então o que fica nele é o da própria página: o markup, as classes
 atômicas, o estado e as strings. O tema do Photon, que o runtime traz, não atravessa dado nenhum, tenha
 o app escolhido ele ou não.
+
+A folha de estilo abre uma exceção, para a primeira página que um navegador abre. Uma folha linkada
+segura a primeira pintura até chegar, uma ida e volta depois da do documento, então um navegador que
+não a tem recebe o texto dela dentro do documento. Lida a página, ele busca o arquivo sem esperar por
+ele, e guarda um cookie `eq-shell` que o nomeia. Toda página seguinte linka o arquivo, e o cache do
+navegador o responde. O cookie nomeia o arquivo e nada sobre o visitante. A política de consentimento
+de cookies do app (`UseCookiePolicy`) decide se ele é escrito: sem consentimento, toda página leva a
+folha.
 
 O `AddStyles` é o escape hatch para o que um tema ainda não sabe dizer. Cada chamada acrescenta, e o
 CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer. Ele

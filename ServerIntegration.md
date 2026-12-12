@@ -287,14 +287,15 @@ nonce and cannot run script.
 
 A page's `<head>` holds, in this order:
 
-1. **The shell's stylesheet**, linked, which holds:
+1. **The shell's stylesheet**, in the document on the first page a browser opens and linked on every
+   later one (see below), which holds:
    - **the framework's invariants**, structural: `#app` is a determinate frame (`height: 100dvh;
      display: grid`, its child `min-height: 100%`), the web mirror of the native window. An APP page
      (root `Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page
      (auto-height root) overflows the frame and the body scrolls as it always did;
    - **the theme's stylesheet**: its tokens, the classes the components name, and the document it
-     draws (surface, text, faces, selection, placeholder, scrollbars). Every page links it, Photon's
-     when the app chose no theme.
+     draws (surface, text, faces, selection, placeholder, scrollbars). Every page is drawn from it,
+     Photon's when the app chose no theme.
 2. **The app's own CSS**, from `AddStyles`, in the order it was added.
 3. **The app's head tags.**
 
@@ -313,6 +314,14 @@ keeps them for every page it visits, since they never change under that name. Th
 never compressed (it answers one visitor), so what stays in it is the page's own: its markup, its
 atomic classes, its state and its strings. Photon's theme, which the runtime carries, crosses no data,
 whether the app chose it or not.
+
+The stylesheet makes one exception, for the first page a browser opens. A linked sheet holds the
+first paint until it arrives, a round trip after the document's own, so a browser that does not have
+it is sent its text inside the document. Once the page is read, it fetches the file without waiting
+for it, and keeps an `eq-shell` cookie that names it. Every later page links the file, and the
+browser's cache answers it. The cookie names the file and nothing about the visitor. An app's cookie
+consent policy (`UseCookiePolicy`) decides whether it is written: without consent, every page carries
+the sheet.
 
 `AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
 after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. It

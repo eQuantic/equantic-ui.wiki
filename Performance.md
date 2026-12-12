@@ -102,11 +102,15 @@ nonce is written only where a policy reads it.
 
 The benchmark app's documents, served in Production (bytes, uncompressed):
 
-| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
-|---|---:|---:|---:|
-| `/` | 138,492 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 24,803 | 7,495 |
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2, first page | 0.3.0-preview.2, later pages | Blazor Server |
+|---|---:|---:|---:|---:|
+| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+
+The first page a browser opens carries the shell's stylesheet (15,650 bytes here), so it paints without waiting for
+another request: on the benchmark's weak 4G a linked sheet made a cold page's first paint about twice as late. The
+pages after it link the sheet, which the browser's cache answers.
 
 What is left is mostly the markup's atomic classes: a box names one class per declaration, and on `/grid` that is
 three quarters of the markup. Every route of the dashboard sample has its document's size recorded in the repository,

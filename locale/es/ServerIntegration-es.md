@@ -292,7 +292,8 @@ un nonce y no puede ejecutar script.
 
 El `<head>` de una página contiene, en este orden:
 
-1. **La hoja de estilos del shell**, enlazada, que contiene:
+1. **La hoja de estilos del shell**, en el documento de la primera página que abre un navegador y
+   enlazada en cada una de las siguientes (ver más abajo), que contiene:
    - **los invariantes del framework**, estructurales: `#app` es un marco determinado (`height: 100dvh;
      display: grid`, su hijo con `min-height: 100%`), el espejo web de la ventana nativa. Una página de
      APP (raíz con `Height = Fill`) obtiene exactamente un viewport y hace scroll internamente; una
@@ -300,7 +301,7 @@ El `<head>` de una página contiene, en este orden:
      lo hizo;
    - **la hoja de estilos del tema**: sus tokens, las clases que nombran los componentes y el documento
      que dibuja (superficie, texto, tipografías, selección, placeholder, barras de desplazamiento). Toda
-     página la enlaza, la de Photon cuando la app no eligió ningún tema.
+     página se dibuja con ella, la de Photon cuando la app no eligió ningún tema.
 2. **El CSS propio de la app**, de `AddStyles`, en el orden en que se añadió.
 3. **Las etiquetas del head de la app.**
 
@@ -319,6 +320,14 @@ comprimidos, y los guarda para cada página que visita, ya que nunca cambian baj
 documento en sí nunca se comprime (responde a un visitante), así que lo que queda en él es lo de la
 propia página: su markup, sus clases atómicas, su estado y sus textos. El tema de Photon, que el runtime
 trae, no cruza ningún dato, lo haya elegido la app o no.
+
+La hoja de estilos hace una excepción, para la primera página que abre un navegador. Una hoja enlazada
+retiene la primera pintura hasta que llega, un viaje de ida y vuelta después del del documento, así que
+un navegador que no la tiene recibe su texto dentro del documento. Leída la página, descarga el archivo
+sin esperarlo y guarda una cookie `eq-shell` que lo nombra. Cada página siguiente enlaza el archivo, y
+la caché del navegador lo responde. La cookie nombra el archivo y nada del visitante. La política de
+consentimiento de cookies de la app (`UseCookiePolicy`) decide si se escribe: sin consentimiento, cada
+página lleva la hoja.
 
 `AddStyles`, en el orden en que se añadió.
 4. **Las etiquetas del head de la app.**

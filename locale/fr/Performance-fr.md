@@ -106,11 +106,15 @@ atomiques sur chacun, et le nonce n'est écrit que là où une politique le lit.
 
 Les documents de l'app du benchmark, servis en Production (octets, non compressés) :
 
-| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
-|---|---:|---:|---:|
-| `/` | 138,492 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 24,803 | 7,495 |
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2, première page | 0.3.0-preview.2, pages suivantes | Blazor Server |
+|---|---:|---:|---:|---:|
+| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+
+La première page qu'ouvre un navigateur porte la feuille de style du shell (15,650 octets ici), donc elle s'affiche
+sans attendre une autre requête : sur la 4G faible du benchmark, une feuille liée rendait le premier rendu d'une page
+à froid environ deux fois plus tardif. Les pages suivantes lient la feuille, et le cache du navigateur y répond.
 
 Ce qui reste est surtout les classes atomiques du markup : une boîte nomme une classe par déclaration, et
 sur `/grid` c'est les trois quarts du markup. Chaque route du sample du dashboard a la taille de son

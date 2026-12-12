@@ -292,14 +292,15 @@ porter de nonce ni exécuter de script.
 
 Le `<head>` d'une page contient, dans cet ordre :
 
-1. **La feuille de style du shell**, liée, qui contient :
+1. **La feuille de style du shell**, dans le document de la première page qu'ouvre un navigateur et
+   liée sur chacune des suivantes (voir plus bas), qui contient :
    - **les invariants du framework**, structurels : `#app` est un cadre déterminé (`height: 100dvh;
      display: grid`, son enfant en `min-height: 100%`), le miroir web de la fenêtre native. Une page
      d'APP (racine en `Height = Fill`) obtient exactement un viewport et défile en interne ; une page de
      DOCUMENT (racine à hauteur automatique) déborde du cadre et le body défile comme il l'a toujours fait ;
    - **la feuille de style du thème** : ses tokens, les classes que nomment les composants et le
      document qu'elle dessine (surface, texte, polices, sélection, placeholder, barres de défilement).
-     Chaque page la lie, celle de Photon quand l'app n'a choisi aucun thème.
+     Chaque page est dessinée par elle, celle de Photon quand l'app n'a choisi aucun thème.
 2. **Le CSS propre de l'app**, issu d'`AddStyles`, dans l'ordre où il a été ajouté.
 3. **Les balises du head de l'app.**
 
@@ -318,6 +319,14 @@ télécharge une fois, compressés, et les garde pour chaque page qu'il visite, 
 jamais sous ce nom. Le document lui-même n'est jamais compressé (il répond à un visiteur), donc ce qui
 y reste est propre à la page : son markup, ses classes atomiques, son état et ses textes. Le thème de
 Photon, que le runtime porte, ne transmet aucune donnée, que l'app l'ait choisi ou non.
+
+La feuille de style fait une exception, pour la première page qu'ouvre un navigateur. Une feuille liée
+retient le premier rendu jusqu'à son arrivée, un aller-retour après celui du document, donc un
+navigateur qui ne l'a pas reçoit son texte dans le document. Une fois la page lue, il télécharge le
+fichier sans l'attendre, et garde un cookie `eq-shell` qui le nomme. Chaque page suivante lie le
+fichier, et le cache du navigateur y répond. Le cookie nomme le fichier et rien du visiteur. La
+politique de consentement aux cookies de l'app (`UseCookiePolicy`) décide s'il est écrit : sans
+consentement, chaque page porte la feuille.
 
 `AddStyles`, dans l'ordre où il a été ajouté.
 4. **Les balises du head de l'app.**

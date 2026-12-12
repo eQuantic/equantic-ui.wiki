@@ -118,11 +118,15 @@ runtime ainda não traz. O que toda caixa e todo controle declaram igual é uma 
 
 Os documentos do app do benchmark, servidos em Production (bytes, sem compressão):
 
-| Rota | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
-|---|---:|---:|---:|
-| `/` | 138,492 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 24,803 | 7,495 |
+| Rota | 0.3.0-preview.1 | 0.3.0-preview.2, primeira página | 0.3.0-preview.2, páginas seguintes | Blazor Server |
+|---|---:|---:|---:|---:|
+| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+
+A primeira página que um navegador abre leva a folha de estilo do shell (15,650 bytes aqui), então pinta sem esperar
+outra requisição: no 4G fraco do benchmark, uma folha linkada deixava a primeira pintura de uma página fria cerca de
+duas vezes mais tarde. As páginas seguintes linkam a folha, e o cache do navegador a responde.
 
 O que sobra é sobretudo as classes atômicas do markup: uma caixa usa uma classe por declaração, e em
 `/grid` isso é três quartos do markup. Toda rota do sample do dashboard tem o tamanho do seu documento

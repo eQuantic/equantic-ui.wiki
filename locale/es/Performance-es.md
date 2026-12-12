@@ -106,11 +106,15 @@ una política lo lee.
 
 Los documentos de la app del benchmark, servidos en Production (bytes, sin comprimir):
 
-| Ruta | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
-|---|---:|---:|---:|
-| `/` | 138,492 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 24,803 | 7,495 |
+| Ruta | 0.3.0-preview.1 | 0.3.0-preview.2, primera página | 0.3.0-preview.2, páginas siguientes | Blazor Server |
+|---|---:|---:|---:|---:|
+| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+
+La primera página que abre un navegador lleva la hoja de estilos del shell (15,650 bytes aquí), así que pinta sin
+esperar otra petición: en el 4G débil del benchmark, una hoja enlazada dejaba la primera pintura de una página en frío
+cerca del doble de tarde. Las páginas siguientes enlazan la hoja, y la caché del navegador la responde.
 
 Lo que queda es sobre todo las clases atómicas del markup: una caja nombra una clase por declaración, y
 en `/grid` eso es tres cuartos del markup. Cada ruta del sample del dashboard tiene el tamaño de su

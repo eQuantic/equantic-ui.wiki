@@ -106,11 +106,16 @@ jedem, und die Nonce wird nur geschrieben, wo eine Richtlinie sie liest.
 
 Die Dokumente der Benchmark-App, in Production ausgeliefert (Bytes, unkomprimiert):
 
-| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
-|---|---:|---:|---:|
-| `/` | 138,492 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 24,803 | 7,495 |
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2, erste Seite | 0.3.0-preview.2, spätere Seiten | Blazor Server |
+|---|---:|---:|---:|---:|
+| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+
+Die erste Seite, die ein Browser öffnet, trägt das Stylesheet der Shell (hier 15,650 Bytes), also zeichnet sie, ohne
+auf eine weitere Anfrage zu warten: Im schwachen 4G des Benchmarks machte ein verlinktes Stylesheet das erste
+Zeichnen einer kalten Seite etwa doppelt so spät. Die späteren Seiten verlinken das Stylesheet, und der Cache des
+Browsers beantwortet es.
 
 Was bleibt, sind vor allem die atomaren Klassen des Markups: Eine Box nennt eine Klasse pro Deklaration,
 und auf `/grid` sind das drei Viertel des Markups. Jede Route des Dashboard-Samples hat die Größe ihres

@@ -265,8 +265,8 @@ public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-On the web every page links the theme's stylesheet (Photon's when the app chose none), a file the
-browser fetches once for every page, and it comes before the app's own CSS, so a rule an app adds with `AddStyles` wins every tie with the SDK's (see
+On the web every page is drawn from the theme's stylesheet (Photon's when the app chose none), a file
+the browser fetches once for every page (the first page it opens carries the text itself), and it comes before the app's own CSS, so a rule an app adds with `AddStyles` wins every tie with the SDK's (see
 [ServerIntegration](ServerIntegration#htmlshelloptions)). Photon clears its window to `Background`,
 sets text in `TextFamily`, and draws a field's placeholder, a table's scrollbars and the code editor's
 selection from the same slots.

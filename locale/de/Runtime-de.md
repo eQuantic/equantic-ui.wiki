@@ -46,6 +46,23 @@ wwwroot/_equantic/runtime/ des Konsumenten (dieselben Dateien)
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+## ⏱️ Wann eine Zustandsänderung den Bildschirm erreicht
+
+Ein `SetState` markiert, was sich ändert, und fordert ein Rendern an, und das Rendern läuft, wenn die Aufgabe endet,
+die es angefordert hat, an deren Microtask-Kontrollpunkt: nachdem der Event-Handler zurückgekehrt ist und bevor der
+Browser irgendetwas layoutet oder zeichnet. So zeigt das Bild, das auf einen Klick, einen Tastendruck oder die Antwort
+einer Server Action folgt, schon das Ergebnis, wie Flutter in dem Bild baut, für das die Markierung gesetzt wurde, und
+Blazor innerhalb des Ereignisses rendert.
+
+- **Ein Rendern pro Aufgabe.** Alle `SetState` eines Handlers, und der Handler, die ein Ereignis erreicht, werden von
+  einem einzigen Rendern gezeichnet.
+- **Ein Rendern, das während eines Renderns angefordert wird, wartet auf das nächste Bild.** Ein `SetState` in einem
+  `Build` wird im nächsten Animationsbild gezeichnet. Eine Aufgabe führt höchstens acht Renderdurchläufe aus, und der
+  nächste wartet auf ein Bild, sodass ein Build, der nach jedem Schreiben erneut anfordert, im Takt der Bilder läuft
+  und die Seite nie blockiert.
+- **Ein verborgener Tab rendert weiter.** Ein Rendern, das auf ein Bild wartet, wartet auch auf einen Timer, weil ein
+  Tab im Hintergrund keine Bilder bekommt, und was noch wartet, wird gezeichnet, sobald der Tab wieder angezeigt wird.
+
 ## 🔄 Der Reconciler
 
 Anders als Frameworks, die das ganze DOM neu erzeugen, vergleicht der `Reconciler` von eQuantic.UI die aktuelle Seite mit der gewünschten neuen Fassung und wendet nur die minimal nötigen Änderungen an.

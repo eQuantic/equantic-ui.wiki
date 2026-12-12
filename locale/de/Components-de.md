@@ -330,7 +330,7 @@ ersten Ton der Palette, außer der Avatar bekommt einen `name`, den eine App üb
 
 ### Das Symbol eines Buttons, eines Felds oder einer Aktion ist ein Knoten der App
 
-*Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
 
 Das `leading` eines `Button`, das `icon` und das `selectedIcon` eines `IconButton`, das `leading` eines `TextInput` und
 eines `FormInput`, das `icon` eines `CultureSwitcher` und das `actionIcon` einer `SwipeableRow` nehmen je einen

@@ -323,7 +323,7 @@ una app pasa para conservar tonos distintos. `name` es también el nombre accesi
 
 ### El icono de un botón, de un campo o de una acción es un nodo de la propia app
 
-*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
 
 El `leading` de un `Button`, el `icon` y el `selectedIcon` de un `IconButton`, el `leading` de un `TextInput` y de un
 `FormInput`, el `icon` de un `CultureSwitcher` y el `actionIcon` de un `SwipeableRow` reciben cada uno un nodo:

@@ -18,6 +18,9 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
 - **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
+- **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
+  icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
+  the app's own ([Components](Components#a-buttons-a-fields-or-an-actions-icon-is-the-apps-own-node)).
 
 ### `ISheetCalculator` widens, and `SheetController` takes it
 
@@ -44,6 +47,29 @@ is written and evaluates what it bound; implement the new members, or use `Formu
 of them. A document holds one calculator and a calculator is held by one document: giving a second document the same
 instance throws `InvalidOperationException`. Without a calculator nothing changes: `=1+1` is still the text typed. (#989, #2208)
 
+### A button's, a field's and a revealed action's icon take the developer's node
+
+```csharp
+Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
+IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
+TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
+new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
+CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
+new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
+iconButton.Icon            // was iconButton.Glyph
+iconButton.SelectedIcon    // was iconButton.SelectedGlyph
+```
+
+A glyph does not convert to a node, so a call that handed one writes `Icon(...)` around it, as Flutter asks for
+`Icon(...)` in each of these slots. A button's `Leading`, a culture switcher's `Icon` and an icon button's
+`SelectedGlyph` were `init` members and move into the constructor, so an object initializer that set one meets CS0200
+and passes it by name instead. An icon button's `glyph:` is `icon:`, and code that read `Glyph` or `SelectedGlyph`
+reads `Icon` or `SelectedIcon`, a node. `IconButton(Icon(Icons.Close), "Close")` compiles unchanged.
+
+The node is drawn whole, in a box that states the size and the colour the glyph took: an `Icon` that names neither
+looks as it did, and one that names its own keeps it, where an icon button used to throw its node's size and colour
+away. On the web that box carries the icon's colour, so the icon's `svg` carries no colour class of its own.
+
 ### What answers differently
 
 - **A grouped number of eighteen digits or more is a number** (`999,999,999,999,999,999` in en-US), and `1, Jan 2026`
@@ -61,9 +87,6 @@ instance throws `InvalidOperationException`. Without a calculator nothing change
 - **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
   title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
-- **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
-  icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
-  the app's own ([Components](Components#a-buttons-a-fields-or-an-actions-icon-is-the-apps-own-node)).
 - **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
 - **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
 - **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
@@ -116,29 +139,6 @@ A dialog is named by its title through a `LabelPart` that names only the dialog,
 `aria-labelledby` where it carried `aria-label`; a toast's action is named by its words and no longer carries an
 `aria-label` of its own; and a tooltip's description follows the words of its drawn panel, so a tooltip of plain text
 keeps the id it had.
-
-### A button's, a field's and a revealed action's icon take the developer's node
-
-```csharp
-Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
-IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
-TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
-new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
-CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
-new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
-iconButton.Icon            // was iconButton.Glyph
-iconButton.SelectedIcon    // was iconButton.SelectedGlyph
-```
-
-A glyph does not convert to a node, so a call that handed one writes `Icon(...)` around it, as Flutter asks for
-`Icon(...)` in each of these slots. A button's `Leading`, a culture switcher's `Icon` and an icon button's
-`SelectedGlyph` were `init` members and move into the constructor, so an object initializer that set one meets CS0200
-and passes it by name instead. An icon button's `glyph:` is `icon:`, and code that read `Glyph` or `SelectedGlyph`
-reads `Icon` or `SelectedIcon`, a node. `IconButton(Icon(Icons.Close), "Close")` compiles unchanged.
-
-The node is drawn whole, in a box that states the size and the colour the glyph took: an `Icon` that names neither
-looks as it did, and one that names its own keeps it, where an icon button used to throw its node's size and colour
-away. On the web that box carries the icon's colour, so the icon's `svg` carries no colour class of its own.
 
 ### A shortcut's `FocusScoped` and `Enabled` are arguments
 

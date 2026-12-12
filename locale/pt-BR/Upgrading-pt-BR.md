@@ -18,6 +18,10 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
 - **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
+- **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
+  ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
+  de um pacote ou um componente do próprio app
+  ([Componentes](Components-pt-BR#o-ícone-de-um-botão-de-um-campo-ou-de-uma-ação-é-um-nó-do-próprio-app)).
 
 ### `ISheetCalculator` se alarga, e `SheetController` o recebe
 
@@ -45,6 +49,29 @@ implementa todos. Um documento guarda um calculador e um calculador é guardado 
 a um segundo documento lança `InvalidOperationException`. Sem calculador nada muda: `=1+1` continua sendo o texto
 digitado. (#989, #2208)
 
+### O ícone de um botão, de um campo e de uma ação revelada recebem o nó do desenvolvedor
+
+```csharp
+Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
+IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
+TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
+new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
+CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
+new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
+iconButton.Icon            // was iconButton.Glyph
+iconButton.SelectedIcon    // was iconButton.SelectedGlyph
+```
+
+Um glifo não se converte em nó, então uma chamada que passava um escreve `Icon(...)` em volta dele, como o Flutter pede
+`Icon(...)` em cada um desses lugares. O `Leading` de um botão, o `Icon` de um seletor de cultura e o `SelectedGlyph` de
+um botão de ícone eram membros `init` e passam para o construtor, então um inicializador de objeto que definia um
+encontra CS0200 e o passa pelo nome. O `glyph:` de um botão de ícone é `icon:`, e o código que lia `Glyph` ou
+`SelectedGlyph` lê `Icon` ou `SelectedIcon`, um nó. `IconButton(Icon(Icons.Close), "Close")` compila sem mudança.
+
+O nó é desenhado inteiro, numa caixa que declara o tamanho e a cor que o glifo tinha: um `Icon` que não nomeia nenhum
+dos dois fica como era, e um que nomeia os seus os mantém, onde um botão de ícone jogava fora o tamanho e a cor do seu
+nó. Na web essa caixa leva a cor do ícone, então o `svg` do ícone não carrega classe de cor própria.
+
 ### O que responde diferente
 
 - **Um número agrupado de dezoito dígitos ou mais é um número** (`999,999,999,999,999,999` em en-US), e `1, Jan 2026`
@@ -62,10 +89,6 @@ digitado. (#989, #2208)
 - **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
   um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
   diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
-- **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
-  ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
-  de um pacote ou um componente do próprio app
-  ([Componentes](Components-pt-BR#o-ícone-de-um-botão-de-um-campo-ou-de-uma-ação-é-um-nó-do-próprio-app)).
 - **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
 - **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 - **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
@@ -119,29 +142,6 @@ Um diálogo é nomeado pelo seu título por meio de uma `LabelPart` que nomeia s
 `aria-labelledby` onde trazia `aria-label`; a ação de um toast é nomeada pelas suas palavras e não traz mais um
 `aria-label` próprio; e a descrição de um tooltip segue as palavras do seu painel desenhado, então um tooltip de texto
 simples mantém o id que tinha.
-
-### O ícone de um botão, de um campo e de uma ação revelada recebem o nó do desenvolvedor
-
-```csharp
-Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
-IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
-TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
-new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
-CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
-new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
-iconButton.Icon            // was iconButton.Glyph
-iconButton.SelectedIcon    // was iconButton.SelectedGlyph
-```
-
-Um glifo não se converte em nó, então uma chamada que passava um escreve `Icon(...)` em volta dele, como o Flutter pede
-`Icon(...)` em cada um desses lugares. O `Leading` de um botão, o `Icon` de um seletor de cultura e o `SelectedGlyph` de
-um botão de ícone eram membros `init` e passam para o construtor, então um inicializador de objeto que definia um
-encontra CS0200 e o passa pelo nome. O `glyph:` de um botão de ícone é `icon:`, e o código que lia `Glyph` ou
-`SelectedGlyph` lê `Icon` ou `SelectedIcon`, um nó. `IconButton(Icon(Icons.Close), "Close")` compila sem mudança.
-
-O nó é desenhado inteiro, numa caixa que declara o tamanho e a cor que o glifo tinha: um `Icon` que não nomeia nenhum
-dos dois fica como era, e um que nomeia os seus os mantém, onde um botão de ícone jogava fora o tamanho e a cor do seu
-nó. Na web essa caixa leva a cor do ícone, então o `svg` do ícone não carrega classe de cor própria.
 
 ### O `FocusScoped` e o `Enabled` de um atalho são argumentos
 

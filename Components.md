@@ -309,7 +309,7 @@ is also the accessible name of a photo set with `ImageSource`.
 
 ### A button's, a field's or an action's icon is the app's own node
 
-*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
 
 A `Button`'s `leading`, an `IconButton`'s `icon` and `selectedIcon`, a `TextInput`'s and a `FormInput`'s `leading`, a
 `CultureSwitcher`'s `icon` and a `SwipeableRow`'s `actionIcon` each take a node: `Icon(Icons.Plus)`, an icon of a

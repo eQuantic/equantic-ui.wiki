@@ -315,7 +315,7 @@ distintos. `name` também é o nome acessível de uma foto definida com `ImageSo
 
 ### O ícone de um botão, de um campo ou de uma ação é um nó do próprio app
 
-*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
 
 O `leading` de um `Button`, o `icon` e o `selectedIcon` de um `IconButton`, o `leading` de um `TextInput` e de um
 `FormInput`, o `icon` de um `CultureSwitcher` e o `actionIcon` de um `SwipeableRow` recebem cada um um nó:

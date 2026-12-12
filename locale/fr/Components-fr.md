@@ -329,7 +329,7 @@ posée avec `ImageSource`.
 
 ### L'icône d'un bouton, d'un champ ou d'une action est un nœud de l'app
 
-*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
 
 Le `leading` d'un `Button`, l'`icon` et le `selectedIcon` d'un `IconButton`, le `leading` d'un `TextInput` et d'un
 `FormInput`, l'`icon` d'un `CultureSwitcher` et l'`actionIcon` d'une `SwipeableRow` prennent chacun un nœud :

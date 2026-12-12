@@ -237,10 +237,8 @@ está trazado o rellenado, y el nodo `Icon` lo dibuja. El realizador web escribe
 el realizador de Photon rasteriza el trazado una vez y lo cachea. No hay registro que consultar ni
 nada que registrar.
 
-Fue una interfaz de proveedor una vez (`IIconProvider` en `eQuantic.UI.Core`, resolviendo nombres a
-componentes por DI), y eso se fue con el modelo de componentes previo a la escritura única en
-0.2.0-preview.48. Un proveedor solo puede responder en el destino para el que fue escrito, y un
-icono tiene que ser el mismo icono en tres.
+No hay interfaz de proveedor: un proveedor solo puede responder en el destino para el que fue
+escrito, y un icono tiene que ser el mismo icono en tres.
 
 ## Tus propios iconos
 

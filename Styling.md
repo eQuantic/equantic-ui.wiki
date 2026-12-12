@@ -36,7 +36,7 @@ Two rules ride the emission itself. Every atomic `:hover` rule is wrapped in
 the rule, never the hash, so SSR and hydration still compare identical class strings. And on
 Photon, hover is tracked by the node's POSITION as a CHAIN of everything under the pointer, because CSS
 `:hover` matches every ancestor: hovering a tooltip's trigger hovers the tooltip too, and a
-component rebuild, which replaces every node instance, no longer drops the hover it repainted.
+component rebuild, which replaces every node instance, keeps the hover it repainted.
 
 ### A colour a component derives runs in the browser
 
@@ -47,11 +47,9 @@ generated design system and a hydration payload all make one without a construct
 browser-side code still writes it as C#: `Brand.WithOpacity(0.8f)`, `a.MidpointWith(b)`,
 `new Color(…)`, `default(Color)`, `$"{color}"`, and a method group such as
 `Func<float, Color> fade = Brand.WithOpacity`. eqc lowers each one to the runtime's `Color`, and the
-text is the record text .NET writes, `Color { R = 248, G = 113, B = 113, A = 204 }`. An aligned hole, a hole with a format and `string.Format` write the same text, padded, where they wrote `[object Object]`, and so does a `Curve` (*Since 0.2.0-preview.64*).
+text is the record text .NET writes, `Color { R = 248, G = 113, B = 113, A = 204 }`. An aligned hole, a hole with a format and `string.Format` write the same text, padded, and so does a `Curve` (*Since 0.2.0-preview.64*).
 
-Before 0.2.0-preview.60 these rendered on the server and threw in the browser once the page
-hydrated (`withOpacity is not a function`), and an app's own type named `Color` was built as the
-vocabulary's.
+An app's own type named `Color` is built as the app's, not as the vocabulary's.
 
 ### A curve a component makes runs in the browser
 
@@ -77,19 +75,13 @@ function, so the browser evaluates the curve itself, and a component that calls 
 `CurveEvaluator.Ease(curve, t)` fails the build with `EQ2010`. Hand the curve to a `TransitionSpec`,
 or call the evaluator from server code.
 
-Before 0.2.0-preview.61 a preset was an array in the browser and a motion role's curve a name, so a
-point read `undefined`, `new Curve(…)` threw "is not a constructor" once the page hydrated, and
-`curve.Ease(t)` built and threw.
-
 ### A state changes any member of the style
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
 
 A `StyleDiff` is what a box looks like while a state is active: `BoxStyle.Hover` under the pointer,
 and `BoxStyle.Focus` and `BoxStyle.Pressed` while its control is focused or pressed (below). Every member it sets applies, on
-the web and on Photon, and every member it leaves unset keeps the base's value. Until this release a
-hover on Photon applied only its background and border, and on the web it could not move a box or
-change its own shadows.
+the web and on Photon, and every member it leaves unset keeps the base's value.
 
 ```csharp
 Box(new BoxStyle
@@ -123,14 +115,12 @@ does while the state is active:
 A shadow with no offset, blur or spread draws nothing, so it is left out of the list on both targets.
 Under a `Transition`, both targets glide the opacity, the transform, the colours and every shadow,
 custom ones included, and a shadow a state adds or takes away fades in or out (Photon since
-0.2.0-preview.61). A lifted box also takes its hit area with it on the web, as any CSS transform does, so a pointer
-resting on the edge the box moves away from can lift it off and drop it back. Photon still hit-tests a
-transformed box where it was laid out, its resting transform included
-([#513](https://github.com/eQuantic/equantic-ui/issues/513)). Keep a lift small, or put the hover on a
-box that does not move.
+0.2.0-preview.61). A lifted box also takes its hit area with it, on the web as any CSS transform does
+and on Photon alike, so a pointer resting on the edge the box moves away from can lift it off and drop
+it back. Keep a lift small, or put the hover on a box that does not move.
 
-`StyleDiff` is a class since this release (it was a struct): `Hover!.Value.Background` becomes
-`Hover!.Background`, and a box that declares no state carries a null in its place.
+`StyleDiff` is a class: a state's member reads as `Hover!.Background`, and a box that declares no
+state carries a null in its place.
 
 ### A control's press and focus
 
@@ -156,32 +146,25 @@ That control presses in to 98.5% and back, and takes a focus border from the key
 targets. The rules:
 
 - When states meet, a press beats a focus and a focus beats a hover, member by member, as the
-  handoff's §10 orders them. A pressed fill is the `Pressed` diff's `Background` on the box it
-  fills, so it takes the same order as the rest of the diff.
+  design system's interaction contract orders them. A pressed fill is the `Pressed` diff's
+  `Background` on the box it fills, so it takes the same order as the rest of the diff.
 - The focus ring is drawn beside the box's shadows: a raised or glowing control keeps its elevation
-  and its glow while it has focus. On the web the ring used to replace them.
+  and its glow while it has focus.
 - A `Simulated` press or focus draws what a real one does, the ring included.
 - A control's press and focus stop at a control nested in it: pressing a row leaves the button in it
   as it is, pressing the button leaves the row as it is, and a `Simulated` picture of the row
-  pictures the row alone. Until this release the inner control's `Pressed` and `Focus` showed while
-  the outer one was pressed or focused, on both targets, and on the web the outer control pressed
-  along with the inner one.
-- Inside a control a hover is the control's. Until this release a `Hover` there applied only with
-  the pointer on that very box. A box inside a disabled control still hovers itself.
-- A control whose boxes declare no pressed fill keeps its own fill while pressed. On the web it
-  went transparent.
+  pictures the row alone.
+- Inside a control a hover is the control's. A box inside a disabled control still hovers itself.
+- A control whose boxes declare no pressed fill keeps its own fill while pressed.
 - A transition the surface declares is its own: the pressed fill's fade is a default that a
-  `Transition` on the box overrides, so a press that scales glides. On the web the fade used to
-  replace it.
+  `Transition` on the box overrides, so a press that scales glides.
 - A disabled control shows no press and no focus, on both targets: not when it was disabled while
   held, not in a `Simulated` picture, and not when an enabled control around it is pressed.
 
 Where the targets differ: Photon has no held key, a key activates its control on the way down, so a
 `Pressed` diff shows for a held key on the web only.
 
-`Focus` changed its meaning in this release, from the box's own `:focus-visible`, which a box never
-has, to its control's focus: a `Focus` written before applied nowhere on the web and nowhere on
-Photon, and now applies.
+`Focus` follows its control's focus, not the box's own `:focus-visible`, which a box never has.
 
 ### A colour the text inside inherits
 
@@ -203,9 +186,9 @@ Pressable(Box(new BoxStyle
 ])), onPressed: open)
 ```
 
-The nearest box above that states one decides, and with none the text is the theme's `TextPrimary`, as
-before. A `Color` the text or the icon names is its own and stays. On the web a text with no colour
-writes none and inherits it, as an icon already did.
+The nearest box above that states one decides, and with none the text is the theme's `TextPrimary`.
+A `Color` the text or the icon names is its own and stays. On the web a text with no colour writes
+none and inherits it, as an icon does.
 
 `Transform2D.FractionalTranslate(x, y)` moves a box by fractions of its own size, Flutter's
 `FractionalTranslation`: `-1.3` is 130% of its width to the left, whatever that width is, so a band can
@@ -231,7 +214,7 @@ Box(new BoxStyle
 ```
 
 The nearest box that states a member decides it, and with none a text is `BodyL`, has no line limit, aligns to the
-start, and an icon is 24 dp, so an existing tree draws as before. A text that names its own `Role` keeps that
+start, and an icon is 24 dp. A text that names its own `Role` keeps that
 role's type whole. `Text.Role`, `Text.MaxLines`, `Text.Align` and `Icon.Size` are optional for this reason.
 
 A `string` converts implicitly to a node, a `Text` naming nothing, so `Column(children: ["Title"])` works and a
@@ -265,9 +248,6 @@ content scrolls under. Under the header's `Transition` it glides in and out on b
 The surface is the one `position: sticky` pins to: the nearest `ScrollView` around the header, or the
 page when it is in none. A header inside a scrolling panel follows the panel, not the window. On
 Photon the page itself never scrolls, so a header outside every `ScrollView` is never scrolled there.
-
-Before this the web wrote four members of seven and a border alone, so an `Elevation`, a `Gradient`,
-a `Transform` and the `Shadows` did nothing, and Photon drew none of it.
 
 ### What is inside a header that scrolls
 
@@ -319,14 +299,14 @@ Photon paints in CHILD ORDER: a later sibling is on top, and nothing has to be s
 working that way the moment boxes acquire stacking contexts, so the web realizer spells out what
 native gives for free, in the design system's own words, never in CSS's.
 
-**`Elevation` decides what is above, not only how deep the shadow is.** It drew a shadow and
-nothing else, which is half a sentence: a raised surface that anything painted after it covers is
-not raised. Levels 1–5 are the CONTENT plane, and they are the only numbers an author writes.
+**`Elevation` decides what is above, not only how deep the shadow is.** A shadow and nothing else
+would be half a sentence: a raised surface that anything painted after it covers is not raised.
+Levels 1–5 are the CONTENT plane, and they are the only numbers an author writes.
 
 **Chrome is a plane, not a raised card.** Anything pinned (a `Pinned` header, floating or in flow)
-sits above every content elevation. It used to sit one step above nothing, which is a number
-competing with other numbers: give elevation the 1–5 range and a merely raised card would out-stack
-the header and scroll straight over it.
+sits above every content elevation, never at a step of its own, which would be a number competing
+with other numbers: give elevation the 1–5 range and a merely raised card would out-stack the header
+and scroll straight over it.
 
 That is why `Pinned` has no `Layer` and never will. A z-index is CSS vocabulary, and an author who
 has to pick one is being asked to know which numbers everything else chose. Elevation says *how
@@ -335,16 +315,15 @@ high*, the realizer decides *how that is spelled*, and chrome is not on the same
 *Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
 
 On Photon a pinned header is painted after its parent's other children, and a floating one after
-those: it is drawn over the rows that scroll under it and takes the presses on it. Photon painted it in
-child order, the first of its column, under every row. Its controls keep their place for Tab, its
-shortcuts theirs for a chord, and its live regions theirs for a reader.
+those: it is drawn over the rows that scroll under it and takes the presses on it. Its controls keep
+their place for Tab, its shortcuts theirs for a chord, and its live regions theirs for a reader.
 
 One exception to *one declaration, one class*, and it is not an exception at all once named: a
 **vendor prefix is not a declaration of its own**, it is the same one written for another engine.
 The pair shares a class whose rule names both, standard property last. Alone in a rule,
 `-webkit-backdrop-filter` is dropped whole by an engine that only takes the standard name
-(`insertRule` leaves an EMPTY rule in Chromium, measured), so the class was computed, hashed,
-emitted, put on the element, and did nothing. *Since 0.2.0-preview.21.*
+(`insertRule` leaves an EMPTY rule in Chromium, measured), so the class would be computed, hashed,
+emitted, put on the element, and do nothing. *Since 0.2.0-preview.21.*
 
 **An atomic class is the weakest selector there is.** One class is specificity (0,1,0), so every
 rule in the generated stylesheet that names an element (`.eq-spinner rect` is (0,1,1)) outranks
@@ -353,13 +332,12 @@ never declare a property a node can carry atomically, and a **shorthand counts**
 every longhand it leaves out.
 
 The spinner is the measured case. Its eight bars each carry their own negative `animation-delay`,
-and that phase IS the rotation; the fade beside them was written as
-`animation: eq-spinner-fade 800ms linear infinite`, which quietly wrote `animation-delay: 0s` over
-all eight. Server-rendered, the ring pulsed in place instead of turning, while the client turned
-correctly for the wrong reason, an inline style outranking every selector. That rule is longhands
-now, and a guard asserts nothing but Reduce Motion declares a bar's delay. The same shape as the
-vendor prefix above: the class was computed, hashed, emitted, put on the element, and something
-else won.
+and that phase IS the rotation; a fade beside them written as
+`animation: eq-spinner-fade 800ms linear infinite` would quietly write `animation-delay: 0s` over
+all eight, and the server-rendered ring would pulse in place instead of turning. So that rule is
+written in longhands, and a guard asserts nothing but Reduce Motion declares a bar's delay. The same
+shape as the vendor prefix above: the class is computed, hashed, emitted, put on the element, and
+something else wins.
 
 ### The code face
 
@@ -367,8 +345,8 @@ else won.
 
 A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in a stack the framework
 owns, and it lands on an **atomic class**, which beats a `body { font-family }` rule, and whose
-name is a content hash that moves between builds. So there was nowhere to hang your own code face.
-The hook is a variable:
+name is a content hash that moves between builds, so a rule of your own has nothing to hang on. The
+hook for your own code face is a variable:
 
 ```css
 :root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
@@ -446,20 +424,20 @@ new BoxStyle
 }
 ```
 
-`BorderSides.All` by default, so every box written before this renders byte for byte the same: a
-full border still emits the one-declaration shorthand and its single atomic class.
+`BorderSides.All` by default, and a full border emits the one-declaration shorthand and its single
+atomic class.
 
 A border is inside the box, and so is the child: the box keeps its child inside its padding and its
 border on the sides the border is drawn on, and a box that hugs its child counts both in its size,
-on both targets (Photon laid the child over the border until 0.2.0-preview.61).
+on both targets.
 
 A state's border follows the same edges: a `Hover` with `BorderWidth = 2` on a box that draws its
-bottom edge thickens that edge alone, in the base's colour when the state names none. The web drew
-it on all four edges, and wrote nothing for a width alone (*since 0.2.0-preview.61*).
+bottom edge thickens that edge alone, in the base's colour when the state names none
+(*since 0.2.0-preview.61*).
 
 None of these is a `Divider`. A `Divider` is a sibling **between** two things; these belong to the
-box itself, and the only way to draw one was a `Row` wrapping a one-dp `Box`, which is a layout lie
-about what the design meant.
+box itself, and drawing one as a `Row` wrapping a one-dp `Box` is a layout lie about what the design
+meant.
 
 `Start` and `End` rather than `Left` and `Right`, matching `EdgeInsets`: they mirror in a
 right-to-left reading, and an accent bar that stays on the left when the text flows the other way is
@@ -492,8 +470,7 @@ new BoxStyle
 ```
 
 Only the width is given, so the height follows the artwork's shape (about 253 dp here). With no `tint`, the
-shapes the artwork leaves as `currentColor` take the theme's `TextPrimary`. The single `Pattern` member of
-`BoxStyle` is gone: see [Upgrading](Upgrading).
+shapes the artwork leaves as `currentColor` take the theme's `TextPrimary`.
 
 ### The members
 
@@ -518,8 +495,8 @@ Every kind has these:
 `DrawingPattern` adds `tint` (a `ColorToken`) and `Opacity` (0 to 1, painted as ONE picture, so shapes that
 overlap inside the tile do not blend twice). `ImagePattern` adds `DarkSource`. `GridPattern(cell, color,
 lineWidth)` takes the three members of the first table, and its rules start at the placing area's origin and
-continue across the clip area. On Photon a grid is now placed in the padding area and clipped to the rounded
-corners, as the web already did.
+continue across the clip area. On both targets a grid is placed in the padding area and clipped to the
+rounded corners.
 
 ### Several layers in one box
 

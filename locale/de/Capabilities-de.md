@@ -59,14 +59,14 @@ andere, was eine Anwendung tut, passiert anderswo: ein Scanner, der eine Platte 
 Download, ein Lesevorgang in einer Datenbank. Wenn eines davon fertig ist, will es zeigen, was es
 gefunden hat, und `SetState` ist der Weg.
 
-Das war früher ein Data Race ohne Fehlermeldung. `SetState` änderte die Felder der Komponente von
-dem Thread aus, der es gerade aufrief, während der Render-Thread genau diesen Baum las: ein Frame,
-gezeichnet aus halb altem Zustand, eine Sammlung, die aufgezählt wird, während sie wächst, ein
-Absturz, der sich einmal pro Woche reproduziert.
+Felder einer Komponente, die von einem anderen Thread aus geändert werden, während der
+Render-Thread genau diesen Baum liest, sind ein Data Race ohne Fehlermeldung: ein Frame, gezeichnet
+aus halb altem Zustand, eine Sammlung, die aufgezählt wird, während sie wächst, ein Absturz, der
+sich einmal pro Woche reproduziert.
 
 **Nichts, was einzuschalten wäre.** `SetState` fragt zuerst `IUiDispatcher`. Abseits des UI-Threads
 wird die ganze Änderung eingereiht und läuft am Anfang des nächsten Frames, bevor irgendetwas gebaut
-wird; auf ihm läuft sie inline, genau wie zuvor. Wo es keinen anderen Thread gibt, gibt es nichts zu
+wird; auf ihm läuft sie inline. Wo es keinen anderen Thread gibt, gibt es nichts zu
 marshallen, und die ehrliche Antwort ist, dass die Fähigkeit sich als bereits auf dem UI-Thread
 meldet: Der Browser hat einen Thread, und ein Server rendert eine Anfrage auf dem Thread, der
 gefragt hat.
@@ -101,7 +101,7 @@ Ein Abonnement HÄLT DIE FRAMES AM LAUFEN, was der Zweck ist und auch der Preis:
 wenn die Bewegung aufhört. Auf einem Server gibt es keine Frames, das Abonnieren gelingt also und
 feuert nie.
 
-**Die meiste Bewegung braucht nichts davon.** Eine Stiländerung gleitet inzwischen von selbst (siehe
+**Die meiste Bewegung braucht nichts davon.** Eine Stiländerung gleitet von selbst (siehe
 [Photon](Photon-de#bewegung-die-meint-was-sie-sagt)); der Ticker ist für das, was ein Stil nicht
 ausdrücken kann: Physik, eine Simulation, Geometrie, die in jedem Frame aus Daten neu berechnet
 wird, die nie stillstehen.
@@ -453,9 +453,9 @@ iPhone erst später in einem Callback sagt, ob es den Link geöffnet hat; ein De
 antworten sofort, und der Task ist schon erledigt.
 
 Jede Photon-Shell realisiert ihn. Der Browser registriert keinen: Dort ist ein Link ein Anker, und
-der Browser leitet ihn bereits weiter. Es waren `IWorkspace.OpenUrl` und `IWorkspace.CanOpen`, bis
-ein Telefon sie brauchte, und einen Kontrakt, der auch eine Datei im Dateibrowser zeigt, könnte ein
-Telefon nie registrieren.
+der Browser leitet ihn bereits weiter. Er ist ein eigener Kontrakt, getrennt von `IWorkspace`,
+denn einen Kontrakt, der auch eine Datei im Dateibrowser zeigt, könnte ein Telefon nie
+registrieren.
 
 *Seit **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
@@ -612,7 +612,7 @@ Seite selbst.
 `Subscribe` also ein `IDisposable` zurück statt eines Werts. Geben Sie es frei, wenn die Komponente
 verschwindet, sonst überlebt das Abonnement das, was es aktualisiert hat.
 
-`IClock` ist die, deren Antwort NICHTS ALS Änderung ist, und sie ist, was einem Bildschirm fehlte,
+`IClock` ist die, deren Antwort NICHTS ALS Änderung ist, und sie ist, was ein Bildschirm braucht,
 der sich selbst weiterbewegt: ein Karussell, ein Live-Zähler, ein Status, der pollt. Alles andere
 hier reagiert auf etwas, das eine Person getan hat.
 
@@ -636,10 +636,9 @@ Frame, das erste Bild ist also der Zustand, mit dem die Komponente gebaut wurde,
 beginnt bei der Hydration. Ein Telefon, das zehn Minuten in einer Tasche verbracht hat, kommt zu
 EINEM Tick zurück, nie zu sechshundert.
 
-Sie ist bewusst eine PERIODISCHE Uhr und keine Frame-Uhr. Animation pro Frame braucht zwei Dinge,
-die es noch nicht gibt, die Erhaltung von positionsgebundenem Zustand durch den Reconciler und einen
-Geometriekanal in `StyleChannels`, und ein 60-Hz-Callback ohne sie wäre der langsamste Weg zu
-animieren.
+Sie ist bewusst eine PERIODISCHE Uhr und keine Frame-Uhr. Was sich in jedem Frame bewegt, nimmt die
+[Frame-Uhr](#die-frame-uhr), `IFrameTicker`, und die meiste Bewegung braucht keine von beiden: Das
+`Transition` eines Stils lässt sie gleiten.
 
 `INetworkStatus` meldet **Erreichbarkeit, wie die Plattform sie sieht**, kein Versprechen, dass ein
 bestimmter Host antworten wird. Eine Anwendung, die ein veraltetes "online" zeigt, ist schlechter
@@ -666,9 +665,9 @@ Der Build liest sie in das Manifest der Plattform (`Info.plist`, das Android-Man
 den ein Nutzer liest, steht also einmal da, in der Anwendung, neben dem Code, der ihn braucht.
 
 > **Wandert per NAME hinüber, nie per Ordinalzahl.** Das Manifest gleicht den String der Fähigkeit
-> ab. Das Einfügen eines Werts in die Mitte eines Enums machte einmal in einem ausgelieferten
-> Manifest aus Location Motion: Der Build war grün, und die Anwendung fragte nach der falschen
-> Berechtigung.
+> ab. Per Ordinalzahl würde ein Wert, der in die Mitte eines Enums eingefügt wird, in einem
+> ausgelieferten Manifest aus Location Motion machen: der Build grün, und die Anwendung fragte nach
+> der falschen Berechtigung.
 
 ## Welche Shell antwortet
 
@@ -713,9 +712,7 @@ Der Browser ist [der nächste Abschnitt](#das-web).
 
 ### Die Kamera auf einem Telefon
 
-`ICamera` antwortet auf Android wie auf iOS (*Seit 0.2.0-preview.62*). Bis dahin schrieb
-`UseCamera(reason)` die Berechtigung ins Manifest, und die Shell registrierte nichts, eine
-`CameraPreview` zeichnete ihren Nicht-verfügbar-Zustand also auf dem einen Telefon, dem sie fehlte.
+`ICamera` antwortet auf Android wie auf iOS (*Seit 0.2.0-preview.62*).
 
 ```csharp
 public sealed class ScanPage(ICamera? camera) : StatefulComponent
@@ -772,11 +769,8 @@ Nativ löst `ActivatorUtilities` sie auf. Im Browser löst der transpilierte Kon
 auf, über den NAMEN der Schnittstelle: Ein C#-Typ existiert dort zur Laufzeit nicht, aber
 `IPhotoLibrary` als String schon, und beide Seiten sind sich darüber einig.
 
-Welche Konstruktorform sie auch deklariert. Ein primärer Konstruktor nahm bis **0.2.0-preview.33**
-einen anderen Weg durch den Parser, und ein Abschnitt, der als `PairLoop(IClock clock)` geschrieben
-war, bekam stattdessen `if (clock !== undefined) this.clock = clock`: Niemand, der ihn mitten in
-einem Baum zusammensetzt, übergibt eine Uhr, das Feld blieb also undefined, und die Komponente war
-träge, still, auf nur einem Ziel.
+Welche Konstruktorform sie auch deklariert: Ein Abschnitt mit primärem Konstruktor,
+`PairLoop(IClock clock)`, löst seine Uhr so auf wie einer, der ausgeschrieben ist.
 
 Es übergibt sie auch niemand. Die Abhängigkeit verlässt den emittierten Konstruktor, sie verlässt
 also auch die AUFRUFSTELLE und die generierte Factory: `Quark(mood, size)` ist die ganze Signatur,
@@ -802,10 +796,11 @@ public sealed class CopyButton : StatelessComponent
 ```
 
 Konstruktor-Injektion bleibt die bessere Antwort, wo sie passt: explizit, testbar, in der Signatur
-lesbar. Aber sie reicht nur bis zur SEITE. Alles darunter musste dasselbe von Hand gereicht
+lesbar. Aber sie reicht nur bis zur SEITE. Ohne dies muss alles darunter dasselbe von Hand gereicht
 bekommen: Eine Karte mit einem Kopieren-Button braucht ein `ITextClipboard`, der Artikel darüber
-trug also eines, das er nie benutzte, und der Abschnitt darüber trug es ebenfalls. Eine Komponente,
-die einen Bedarf bekam, erzwang eine Änderung in jedem Vorfahren zwischen ihr und der Seite.
+trägt also eines, das er nie benutzt, und der Abschnitt darüber trägt es ebenfalls. Eine
+Komponente, die einen Bedarf bekommt, erzwingt eine Änderung in jedem Vorfahren zwischen ihr und
+der Seite.
 
 `context.GetService<T>()` antwortet null, wenn das Ziel die Fähigkeit nicht hat, was die Antwort
 ist, die der Aufrufer jeder Fähigkeit ohnehin behandeln muss.
@@ -814,13 +809,6 @@ WOHER aufgelöst wird, ist Sache des Hosts: SSR nutzt den Container der ANFRAGE 
 Scoped-Registrierung funktioniert also, und die eigenen Registrierungen einer Seite gewinnen), der
 Browser nutzt, was der Boot registriert hat, eine Photon-Anwendung nutzt den der Shell. Die
 Komponente stellt überall dieselbe Frage.
-
-> Im WEB kam das erst in **0.2.0-preview.21** funktionierend an. Das Typargument ging bei der
-> Transpilation verloren: Die Strategie, die den Aufruf in einen Schlüssel verwandelt, erkannte den
-> älteren `RenderContext` aus Core und einen `IServiceProvider`, und `ComponentContext` ist keines
-> von beiden, der Aufruf fiel also auf den gewöhnlichen Aufrufpfad durch, der Typargumente fallen
-> lässt. Jede Seite fragte nach einer Fähigkeit ganz ohne Namen und bekam null zurück, auf dem einen
-> Ziel, für das es das Feature gibt.
 
 ## Wo es keinen Kontext gibt
 
@@ -840,10 +828,9 @@ public sealed class PairLoop : StatefulComponent
 
 `OnMount` ist der Ort, an den ein Abonnement gehört. Es läuft einmal, auf der Instanz, die der
 Reconciler behält, und es bildet ein Paar mit `OnUnmount`, was verhindert, dass eine verlassene
-Seite ewig weitertickt. Es erhält keinen `ComponentContext`, davor war der einzige Weg, in der Tiefe
-eine Fähigkeit zu erreichen, also innerhalb von `Build` hinter einem Nur-einmal-Flag: Das Abonnement
-lebte in der einen Methode, die das Framework wiederholt aufruft, und die Paarung mit `OnUnmount`
-las sich wie ein Zufall.
+Seite ewig weitertickt. Es erhält keinen `ComponentContext`, deshalb hat die Komponente einen eigenen
+Accessor, und das Abonnement bleibt außerhalb von `Build`, der einen Methode, die das Framework
+wiederholt aufruft.
 
 Der Accessor an der Komponente antwortet genau das, was `context.GetService<T>()` antwortet, von
 überall in der Komponente: ein Lifecycle-Hook, ein Event-Handler, `Build` selbst.
@@ -866,8 +853,8 @@ welche Komponente und beide Auswege: sie beim Host registrieren oder den Paramet
 deklarieren. Beide Ziele sagen es, sonst wäre der Browser der nachsichtige, und der Fehler
 existierte nur dort.
 
-Eine Datei mit deaktiviertem Nullable gibt in keine Richtung ein Signal und behält die Bedeutung,
-die sie immer hatte.
+Eine Datei mit deaktiviertem Nullable gibt in keine Richtung ein Signal, eine fehlende Fähigkeit
+ist dort also `null`, und die Komponente behandelt es.
 
 ## Eine in einem Test übergeben
 
@@ -883,10 +870,8 @@ owner.EndFrame();
 
 Eine Fähigkeit, über dem, was schon gilt, bei Dispose zurückgestellt. Verschachtelung setzt sich
 zusammen. Die Sektion wird gemountet, wenn das Bild endet, das sie gebaut hat, also fragt ihr
-`OnMount` innerhalb des Bereichs nach der Uhr (*Seit 0.2.0-preview.64*: ein Test rief `NotifyMounted`
-selbst auf, das jetzt nur der Besitzer des Baums aufruft). Der Besitzer kommt von `new ComponentBoundary().Owner()` (*Seit 0.2.0-preview.68*), der ihm die Fehlergrenze übergibt, durch die jedes Ziel baut, sodass ein Build, der wirft, eingegrenzt und gemeldet wird wie in der App. Die Zeremonie, die es ersetzt, war ein von Hand geschriebener Resolver, der auf jede
-ANDERE Fähigkeit, nach der die Komponente fragen könnte, `null` antwortete und in einem `finally`
-rückgängig gemacht werden musste, das ein Test vergessen konnte.
+`OnMount` innerhalb des Bereichs nach der Uhr (*Seit 0.2.0-preview.64*), und ein Test ruft
+`NotifyMounted` nie auf: Das tut nur der Besitzer des Baums. Der Besitzer kommt von `new ComponentBoundary().Owner()` (*Seit 0.2.0-preview.68*), der ihm die Fehlergrenze übergibt, durch die jedes Ziel baut, sodass ein Build, der wirft, eingegrenzt und gemeldet wird wie in der App.
 
 ## Rendern auf dem Server
 
@@ -897,9 +882,9 @@ Fähigkeit löst dort zu einer ABWESENDEN Realisierung auf: Sie meldet sich als 
 gibt nichts zurück.
 
 Ohne sie ließe sich die Seite gar nicht konstruieren: kein Konstruktor, den der Container erfüllen
-könnte, und die Anfrage endete in einem 500. Die eine Seite, die etwas tut, war die eine Seite, die
-ein Crawler nie sah, und die Besucherin wartete auf JavaScript, nur um zu erfahren, dass es die
-Seite gibt.
+könnte, und die Anfrage endete in einem 500. Die eine Seite, die etwas tut, wäre die eine Seite,
+die ein Crawler nie sieht, und die Besucherin würde auf JavaScript warten, nur um zu erfahren, dass
+es die Seite gibt.
 
 Abwesend, bewusst, und nicht simuliert. In einem Rechenzentrum gibt es keine Kamera, und das
 `localStorage` der Besucherin liegt auf der Maschine der Besucherin, ein serverseitiger Fake wäre

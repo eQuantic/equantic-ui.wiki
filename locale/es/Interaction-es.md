@@ -9,7 +9,7 @@ para un componente propio de la app. El catálogo de componentes está en
 
 ## El contrato de interacción
 
-El contrato de interacción del design system (§10 de la especificación) lo implementan los
+El contrato de interacción del design system lo implementan los
 realizadores, así que cada componente lo hereda en lugar de improvisarlo uno a uno. Lo que sigue es
 el comportamiento entregado.
 
@@ -76,8 +76,8 @@ texto al que el builder no da color toma el del elemento, el destructivo para un
 *Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` y `Chip` reciben un `child`, y `Checkbox` y `RadioGroup` un `title`, cada uno un nodo: una
-cadena como antes, o una fila con un icono, una insignia o un componente de la propia app. Un texto que no indica su
-propio aspecto se dibuja como siempre se dibujó la etiqueta del control, y un `Icon` al tamaño de los iconos del
+cadena, o una fila con un icono, una insignia o un componente de la propia app. Un texto que no indica su propio
+aspecto se dibuja como la etiqueta del control, y un `Icon` al tamaño de los iconos del
 propio control.
 
 ```csharp
@@ -99,9 +99,8 @@ alterna.
 *Desde **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
 
 Un `ListItem` recibe su `title` y su `subtitle` como nodos, un `AccordionItem` su `Title`, y un `SwipeableRow` el
-`actionTitle` que muestra su acción revelada. Una string funciona como antes, y un texto que no nombra aspecto propio se
-dibuja como siempre se dibujaron el título de la fila, su leyenda, el encabezado de la sección o las palabras de la
-acción.
+`actionTitle` que muestra su acción revelada. Una string también funciona, y un texto que no nombra aspecto propio se
+dibuja como el título de la fila, su leyenda, el encabezado de la sección o las palabras de la acción.
 
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
@@ -117,10 +116,10 @@ en la web y en Photon. Una fila se lee por su título y su subtítulo juntos, co
 *Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 Lo que estos componentes muestran es un nodo, una fila con un icono, una cifra en negrita o un componente de la propia
-app, y una string funciona como antes. Un `Dialog` recibe `title`, `content` y `actions`, una `DialogAction` su `Child`,
+app, y una string también funciona. Un `Dialog` recibe `title`, `content` y `actions`, una `DialogAction` su `Child`,
 un `Toast` su `content` y su `action`, un `Banner` su `title` y su `content`, un `Tooltip` su `message`, un
 `EmptyState` su `icon`, `title` y `content`, y un `Avatar` su `child`. Cada texto que no nombra aspecto propio se dibuja
-con el aspecto que el componente siempre le dio, y un nodo que nombra su propio aspecto lo conserva.
+con el aspecto que el componente le da, y un nodo que nombra su propio aspecto lo conserva.
 
 ```csharp
 Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
@@ -244,7 +243,7 @@ exactamente la cadena que lee quien ve. `SearchField` y la barra de buscar del e
 promueven su placeholder a nombre real: un placeholder desaparece bajo el texto, así que nunca
 sustituye a uno.
 
-En Photon el error también es el estado del campo (#1967): AppKit lo lee como `AXInvalid`, que es lo
+En Photon el error también es el estado del campo: AppKit lo lee como `AXInvalid`, que es lo
 que WebKit informa para `aria-invalid`, y Android como la marca de contenido inválido del nodo.
 UIKit no tiene ese estado en su API pública, así que en iOS VoiceOver oye el mensaje que anuncia la
 región viva del texto, y no un estado.
@@ -265,8 +264,8 @@ TextInput(_email, v => SetState(() => _email = v),
 secundario, salvo que el nodo diga su propio aspecto. La ayuda y el error se dibujan en la línea del texto. El título
 nombra el campo y la ayuda o el error lo describe, y un título que es un componente propio (un `Row` con un `Icon` y
 un `Text`, por ejemplo) nombra el campo con las palabras que dibuja. Un `Select` recibe `hint:`, un nodo, para lo que
-su campo cerrado muestra antes de una elección, y dibuja la palabra localizada del SDK cuando no tiene ninguno. Era
-`placeholder:`. Un `FileUpload` recibe `title:` y `hint:` como nodos. Un `Select` recibe `title:`, `semanticLabel:` y `titleHidden:` como los campos.
+su campo cerrado muestra antes de una elección, y dibuja la palabra localizada del SDK cuando no tiene ninguno.
+Un `FileUpload` recibe `title:` y `hint:` como nodos. Un `Select` recibe `title:`, `semanticLabel:` y `titleHidden:` como los campos.
 
 ### Un formulario que dibuja sus propias etiquetas
 
@@ -299,8 +298,8 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
     dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
 ```
 
-`TimePicker` recibe `title:`, dibujado encima del selector como el título de un campo, y `semanticLabel:`, que era su
-`label:` y nunca se dibujó. `DateTimePicker` recibe `dateTitle:` y `timeTitle:`, dibujados encima de cada mitad, y
+`TimePicker` recibe `title:`, dibujado encima del selector como el título de un campo, y `semanticLabel:`, que nunca se
+dibuja. `DateTimePicker` recibe `dateTitle:` y `timeTitle:`, dibujados encima de cada mitad, y
 `dateSemanticLabel:` y `timeSemanticLabel:`. Un selector se nombra por las palabras que dibuja su título, un componente propio incluido, en la web y en Photon
 por igual. `semanticLabel:` lo nombra por encima del título. Un selector sin ninguno de los dos se nombra con el
 "Choose a time" del SDK, así que la app no repite las palabras del título en `semanticLabel`.
@@ -334,7 +333,7 @@ DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfW
 Un calendario empieza sus semanas en el día que nombra la cultura, que es el del CLDR: domingo en pt-PT y en Estados Unidos,
 lunes en la mayor parte de Europa. Una aplicación cuyos lectores cuentan la semana de otra manera nombra el día con
 `firstDayOfWeek:` en `Calendar`, `DatePicker` o `DateTimePicker`, sin cambiar su cultura. Empieza las semanas de la
-cuadrícula, encabeza su primera columna y acota las teclas Home y End. Si se omite, es el día de la cultura, como antes.
+cuadrícula, encabeza su primera columna y acota las teclas Home y End. Si se omite, es el día de la cultura.
 
 ### En un teléfono, el calendario de un selector de fecha sube en una sheet
 
@@ -342,7 +341,7 @@ cuadrícula, encabeza su primera columna y acota las teclas Home y End. Si se om
 
 En una ventana más estrecha que 600 dp, la de un teléfono, un `DatePicker` abre su calendario en un `BottomSheet` que sube
 desde el borde inferior, donde llega el pulgar. Desde una ventana mediana hacia arriba se abre en el panel anclado bajo el
-campo, como antes. El SDK decide por la clase de tamaño de la ventana, en la web y en Photon, y la aplicación no escribe
+campo. El SDK decide por la clase de tamaño de la ventana, en la web y en Photon, y la aplicación no escribe
 nada: el campo sigue siendo escribible a cualquier ancho, el scrim, Esc y un día elegido cierran la sheet, y el foco vuelve
 al botón del calendario. Un lector de pantalla oye la sheet como "Choose date": un `BottomSheet` recibe `label:`, su nombre
 accesible, que cualquier sheet de una aplicación propia también puede pasar.
@@ -356,8 +355,8 @@ accesible, que cualquier sheet de una aplicación propia también puede pasar.
 NOMBRE accesible es para qué sirve el control, y nunca cambia cuando cambia el estado (un nombre que
 alterna se lee como si apareciera un control distinto). De forma nativa el árbol de semántica lleva
 la misma respuesta (`SemanticCheck` Off/On/Mixed), que macOS mapea al valor numérico de
-`AXCheckBox`, así que VoiceOver anuncia el estado **en el idioma del usuario**, que es por lo que las
-viejas cadenas "Checked"/"On" salieron del SDK por completo.
+`AXCheckBox`, así que VoiceOver anuncia el estado **en el idioma del usuario**, y el SDK no lleva
+cadenas "Checked"/"On" propias.
 
 ### Un slider dice lo que tiene
 
@@ -365,9 +364,8 @@ viejas cadenas "Checked"/"On" salieron del SDK por completo.
 
 Un `Slider` declara su VALOR, no solo su nombre: `aria-valuenow`, `aria-valuemin` y `aria-valuemax`
 en la web, y el valor del nodo semántico en Photon, así que VoiceOver y TalkBack anuncian la misma
-cadena. ARIA exige que `role="slider"` lleve `aria-valuenow`, y cada slider anterior a esta versión
-anunciaba su etiqueta y nada más. Cuando el número no es lo que diría una persona, `valueText` lo
-dice en palabras, y un lector anuncia esas palabras EN LUGAR del número:
+cadena. ARIA exige que `role="slider"` lleve `aria-valuenow`. Cuando el número no es lo que diría
+una persona, `valueText` lo dice en palabras, y un lector anuncia esas palabras EN LUGAR del número:
 
 ```csharp
 Slider(budget, onBudget, valueText: "R$ 400");
@@ -496,14 +494,14 @@ una parte nombrada entre las palabras que nombran un diálogo, un grupo o un cam
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-Una barra anunciaba sus tres destinos de forma idéntica, "Activity, button", "Search, button",
-"Profile, button", porque el activo era una píldora y un tinte, que es absolutamente nada para un
-lector de pantalla. Es la única pieza de estado que una navegación existe para llevar, y ninguna de
-las tres grafías que tenía el vocabulario podía decirla: un destino no está PRESSED (no alterna), no
+Dibujado como una píldora y un tinte, el destino activo es absolutamente nada para un lector de
+pantalla: una barra anunciaría sus tres destinos de forma idéntica, "Activity, button", "Search,
+button", "Profile, button". Es la única pieza de estado que una navegación existe para llevar, y
+ninguna de las otras tres grafías del vocabulario puede decirla: un destino no está PRESSED (no alterna), no
 está CHECKED (no se está eligiendo nada), y no está SELECTED (una pestaña cambia un panel; un destino
 cambia dónde ESTÁS).
 
-Así que `PressableRole.Destination` se sumó al conjunto, y `Link.Current` a su lado para el modismo
+Así que el vocabulario tiene `PressableRole.Destination`, y `Link.Current` a su lado para el modismo
 de navegación propio de la web. `BottomNavigation`, `NavigationRail` y un `ListItem` marcado
 `Selected` lo declaran por ti; una barra lateral construida a mano con `Link`s dice `Current = true`
 en el que coincide con la ruta.
@@ -584,10 +582,9 @@ Select(
 
 Ningún componente lleva una cadena de cara al usuario escrita a mano: los recursos para descartar, el
 placeholder de búsqueda, las etiquetas de la barra de buscar, todos leen `SdkStrings`, la costura
-respaldada por resx que la [vía de localización](Localization-es) llena por cultura. El conjunto se
-ENCOGIÓ en la preview.29: los viejos anuncios de alternancia ("Checked", "On") se fueron cuando el
-estado de una casilla pasó a `aria-checked`, porque la plataforma anuncia el estado en el idioma del
-usuario, que ningún resx nuestro podría igualar.
+respaldada por resx que la [vía de localización](Localization-es) llena por cultura. El conjunto no
+tiene anuncios de alternancia ("Checked", "On"): el estado de una casilla es `aria-checked`, y la
+plataforma anuncia el estado en el idioma del usuario, que ningún resx nuestro podría igualar.
 
 ## ContextTarget y ContextMenu: un menú pedido en cualquier lugar
 
@@ -681,8 +678,8 @@ Todo reconocedor bajo un puntero compite por él en una sola arena con los gesto
 botón, un arrastre, la recogida de una lista ordenable, una pulsación larga de menú, el desplazamiento de un área de
 desplazamiento o de una tabla. Cada uno conserva su regla de cuándo actúa (una pulsación solo gana al levantar, un
 arrastre una vez que pasa su holgura), y gana el primero que pide. Al levantar sin nada decidido gana el más
-interno, así que un toque en un botón dentro de un detector todavía lo pulsa. Una pantalla sin detector se comporta
-como siempre.
+interno, así que un toque en un botón dentro de un detector todavía lo pulsa. Una pantalla sin detector no se ve
+afectada por nada de esto.
 
 En Photon la arena es la de Flutter entera: el desplazamiento de un área de desplazamiento espera, así que una
 pulsación larga que aceptó impide que la lista se mueva. En el navegador el desplazamiento es del navegador: se

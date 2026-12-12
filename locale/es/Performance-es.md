@@ -87,7 +87,7 @@ el servidor lo responde. Bytes en gzip, y entre paréntesis el número de módul
 | `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
 
 "Antes" es `main` en `147d61f9a`, antes de que la biblioteca saliera del núcleo. Una primera carga es de un 19% a un 49%
-más ligera. Llegar a una página que construye un motor cuesta más que antes, porque la página de inicio ya no descarga
+más ligera. Llegar a una página que construye un motor cuesta más que antes, porque la página de inicio no descarga
 toda la biblioteca por adelantado, y una visita que abre `/` y luego `/sheet` aún descarga menos en total (488,331
 bytes) que `/` sola antes. Cada paso desde 0.2.0-preview.80, los tamaños crudo y Brotli, y cómo repetir la medición
 están en el [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) del repositorio.

@@ -67,7 +67,7 @@ d'ASP.NET Core décide avec les schémas et les politiques que l'application a c
 `[Authorize]` sans politique demande seulement une visiteuse connectée. Sous une `FallbackPolicy`
 applicable à toute l'application, une page marquée `[AllowAnonymous]` (la page de connexion) se sert
 toujours, ainsi que le runtime et les modules de page dont elle a besoin. Un `[Authorize]` au niveau de
-la classe ne gardait que les Server Actions de la page ; il garde aussi la page maintenant.
+la classe garde la page en plus de ses Server Actions.
 
 Aux pages 404 et 500 qu'une application enregistre on pose la même question avant de les dessiner à la
 place d'une route, comme le font leurs propres routes : une page qui ne nomme aucune exigence est sous

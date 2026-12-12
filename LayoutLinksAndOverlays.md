@@ -10,12 +10,9 @@ opening them, and a page embedded in a page. The catalog of components is in
 ## A corner badge, and the contract `Positioned` is
 
 `Positioned` is a contract with the PARENT: like a flex weight, it means nothing anywhere else. It
-has to be a child of a `Stack`, and until 0.2.0-preview.18 that meant a *direct* child: a component
-whose `Build` returned one was not recognised, degraded to its child, and joined the flow. A corner
-button rendered above the slab it belonged to, hard against the left edge, on both targets and
-silently.
+has to be a child of a `Stack`, directly or as what a component's `Build` returns.
 
-Both realizers now resolve through the component, so this works:
+Both realizers resolve through the component, so this works:
 
 ```csharp
 Stack(children: [
@@ -81,13 +78,13 @@ content there is nothing to divide, so it is one column at its minimum, as CSS a
 InView(Heading(section.Title), visible => SetState(() => _active = visible ? section.Id : _active))
 ```
 
-The question a table of contents actually asks is *which heading is the reader looking at*, and the
-only way to answer it was the page's scroll position, which lives on a `ScrollView`, so the article
-had to be wrapped in one. That changes the scroll model of the whole page: the sticky header stops
-sticking to the window, the browser's own scroll restoration stops working, and the address bar
-stops hiding on a phone.
+The question a table of contents actually asks is *which heading is the reader looking at*, and
+without this the only way to answer it is the page's scroll position, which lives on a `ScrollView`,
+so the article would have to be wrapped in one. That changes the scroll model of the whole page:
+the sticky header stops sticking to the window, the browser's own scroll restoration stops working,
+and the address bar stops hiding on a phone.
 
-A raw offset would not have helped much either. It is a number in the page's coordinates, and
+A raw offset would not help much either. It is a number in the page's coordinates, and
 answering "is this heading past it" needs every heading's position, measurement a write-once
 component has no business doing, and cannot do the same way on both targets. Presence is the
 question, so presence is what this reports.
@@ -110,17 +107,15 @@ narrow; on the web the observer clips to every ancestor by itself. So a windowed
 what the reader can see, which is the job this makes cheap. *Clipping narrowed on Photon since
 0.2.0-preview.21.*
 
-Two things had to be true on the web before any of it reported anything, and both were false when
-this shipped (fixed in **0.2.0-preview.21**):
+On the web, two things make any of it report at all:
 
 - **The marker goes on the CHILD**, never on the layout-transparent wrapper. `display: contents`
   generates no box, so an observer pointed at the wrapper watches a 0×0 rectangle at the origin. It
   reports faithfully, about a place the heading never is.
 - **The observers attach after the pass has been WRITTEN.** A pass produces a tree; the render
-  manager writes it once the pass returns. Committing inside the pass looked for elements that did
-  not exist yet, found none, and cleared the declarations, so a freshly hydrated page carried every
-  marked node with no observer, and only a later re-render attached them. On a page where nothing
-  else ever changes, that is never.
+  manager writes it once the pass returns. Inside the pass the elements do not exist yet: observers
+  attached there would find none, and a freshly hydrated page would carry every marked node with no
+  observer until a later re-render, which on a page where nothing else ever changes is never.
 
 ## Where a link leaves the reader
 
@@ -136,7 +131,7 @@ sidebar is the case that names it: the shell is preserved and only a couple of h
 patched, and then everything jumps to the top, which reads, to the person looking at it, exactly
 like the page reloaded.
 
-Chrome that keeps its OWN scrolling never had the problem and does not need this. It is for the
+Chrome that keeps its OWN scrolling does not have the problem and does not need this. It is for the
 layouts where the list and the content share one scroll.
 
 ## A link that opens beside the page
@@ -228,9 +223,9 @@ Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Chec
 ```
 
 A pressed button cannot be handed to a constructor: pressed is something the host observes, not
-something a tree states. So a documentation gallery, a design review and a visual-regression suite
-could only ever show a control's rest state, and the three states a reader most wants to compare
-were the three no page could draw.
+something a tree states. Without this node, a documentation gallery, a design review and a
+visual-regression suite could only ever show a control's rest state, and the three states a reader
+most wants to compare would be the three no page can draw.
 
 One node rather than a property on every interactive component: it composes, it covers the
 components that do not exist yet, and it works for a control nested three levels inside a card being

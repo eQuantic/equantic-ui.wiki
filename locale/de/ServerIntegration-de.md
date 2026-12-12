@@ -132,7 +132,7 @@ Framework bietet noch keinen Einwilligungs-Haken zur Laufzeit.
 
 Dies existiert, damit nichts raten muss. Eine Komponente, die eine Theme-Umschaltung anbietet, löst
 `IThemeController` auf; im Browser ist das der Controller, der `data-theme` stempelt, aber während des
-SSR gibt es keinen Browser, und eine Komponente, die nichts auflöste, musste einen Modus annehmen, eine
+SSR gibt es keinen Browser, und eine Komponente, die nichts auflöst, müsste einen Modus annehmen, eine
 Annahme, die über das Markup entscheidet, das der Leser zuerst sieht, also bedeutet falsch zu raten,
 dass die erste Malung das falsche Theme ist und die Hydration es vor ihm korrigiert.
 
@@ -359,9 +359,8 @@ ein Script oder ein Style ist.
 
 `AddStyles` ist der Notausgang für das, was ein Theme noch nicht sagen kann. Jeder Aufruf hängt an, und
 das CSS kommt nach dem des SDK. Eine Regel der App gewinnt also jeden Gleichstand und kann die des SDK
-nie aus Versehen wegwischen. Es hat in 0.2.0-preview.66 `SetBaseStyles` ersetzt, dessen Block den des
-SDK ersetzte: die Regeln des Dokuments gehören jetzt dem Theme, für eine App bleibt also nichts zu
-ersetzen.
+nie aus Versehen wegwischen. Nichts ersetzt den Block des SDK: die Regeln des Dokuments gehören dem
+Theme, für eine App bleibt also nichts zu ersetzen.
 
 ## MapPage: eine Route, neben jedem anderen Endpunkt deklariert
 
@@ -403,8 +402,8 @@ einem nach ihm benannten Modul wird.
 
 Jede Seitenroute, ein `[Page]` oder ein `MapPage<T>`, und die Module unter `/_equantic/` antworten auf
 ein HEAD, wie sie auf ein GET antworten: derselbe Status und dieselben Header, und kein Körper
-(RFC 9110, Abschnitt 9.3.2). Ein HEAD fiel früher auf den Rückfall durch und antwortete 404, also las
-ein Verfügbarkeitsmonitor, ein Linkprüfer oder ein Crawler, der mit HEAD fragt, jede Seite als fehlend.
+(RFC 9110, Abschnitt 9.3.2), also liest ein Verfügbarkeitsmonitor, ein Linkprüfer oder ein Crawler,
+der mit HEAD fragt, eine Seite so, wie sie ist.
 
 ## Eine Seite wird aus den Diensten der ANFRAGE gebaut
 
@@ -416,21 +415,18 @@ builder.Services.AddScoped<IOrders, Orders>();   // ein DbContext, eine Arbeitse
 public sealed class OrdersPage(IOrders orders) : StatelessComponent { … }
 ```
 
-Seiten und Server Actions werden aus `context.RequestServices` konstruiert. Das ist eine Korrektur,
-keine Funktion: beide wurden früher aus dem Wurzelcontainer der Anwendung gebaut, und .NET weigert
-sich von Entwurf wegen, einen Scoped-Dienst aus der Wurzel herauszugeben, weil ein dort aufgelöster
-Scoped-Dienst die Anfrage überlebt und danach von jeder späteren geteilt wird.
+Seiten und Server Actions werden aus `context.RequestServices` konstruiert, nie aus dem
+Wurzelcontainer der Anwendung: .NET weigert sich von Entwurf wegen, einen Scoped-Dienst aus der Wurzel
+herauszugeben, weil ein dort aufgelöster Scoped-Dienst die Anfrage überlebt und danach von jeder
+späteren geteilt wird.
 
-Der Weg der Server Actions war der, wo es am meisten wehtat, denn genau dort leben die Scoped-Dinge. Es
-zeigte sich als 500 mit dem Text *„An error occurred while processing the request.“*
+Am meisten zählt das auf dem Weg der Server Actions, denn genau dort leben die Scoped-Dinge.
 
 > Unsichtbar, bis der Container zum Prüfen aufgefordert wird: ein mit den Vorgabeoptionen gebauter
 > Container gibt Scoped-Dienste völlig vergnügt aus der Wurzel heraus, und ASP.NET Core validiert nur
 > in Development.
 
-Eine Seite, deren eigener Konstruktor wirft, sagt es nun. Dieser Fehlschlag wurde früher verschluckt
-und die Seite im Stillen ohne irgendetwas Injiziertes neu gebaut: sie renderte ihren leeren Zustand,
-als hätte sie um nichts gebeten, die Abhängigkeit war null, und die Ausnahme, die es erklärte, war weg.
+Eine Seite, deren eigener Konstruktor wirft, sagt es, mit der Ausnahme, die es erklärt.
 
 ## Middleware
 
@@ -560,10 +556,10 @@ seine Routen.
 
 ### Styling und Icons brauchen keine Registrierung
 
-Es gibt kein `UseTailwind()` und kein `UseLucideIcons()`. Beide waren einmal echt und sind weg, und
-den Grund lohnt es zu kennen statt zu erraten:
+Es gibt kein `UseTailwind()` und kein `UseLucideIcons()`, und den Grund lohnt es zu kennen statt zu
+erraten:
 
-- **Styling** ist jetzt eine Engine: typisiertes C#, auf dedupliziert atomare Klassen gesenkt,
+- **Styling** ist eine Engine: typisiertes C#, auf dedupliziert atomare Klassen gesenkt,
   beschrieben in [Styling](Styling-de). Nichts wird registriert und kein Utility-Stylesheet wird
   geholt. Welches externe CSS du mitbringst, ist die Sache deines eigenen Builds.
 - **Icons** sind Kataloge, keine Anbieter: du benennst die Glyphe (`Icon(LucideIcons.Search)`) und der
@@ -613,7 +609,7 @@ jedem Pull Request gemessen (`scripts/measure-edit-to-view.cs`).
 
 Der Stream ist die einzige Quelle für das Neuladen der Seite, und jedes Speichern lädt die Seite einmal
 neu. `dotnet watch` injiziert in jede Seite, die es ausliefert, ein eigenes Refresh-Skript, das die
-Seite neu lud, sobald der Server die Änderung bekam, mit den Modulen von davor: solange der Stream
+Seite neu laden würde, sobald der Server die Änderung bekäme, mit den Modulen von davor: solange der Stream
 läuft, sagt die Seite diesem Skript, dass sie schon vergeben ist, und das Skript verbindet sich nicht.
 
 Verhalten, die den Kreis verlässlich machen:
@@ -646,7 +642,7 @@ Verhalten, die den Kreis verlässlich machen:
   zeigt. Die Seite führt weiter den Code aus, den sie hat, und das nächste Speichern, das kompiliert,
   lädt sie neu.
 - Eine Änderung an einer Datei im eigenen `wwwroot` der App lädt die Seite ebenfalls neu, die sie
-  hydriert, wie es das Skript von `dotnet watch` tat. Die Ausgabe von eqc meldet der Rebuild, der sie schrieb.
+  hydriert, wie es das Skript von `dotnet watch` täte. Die Ausgabe von eqc meldet der Rebuild, der sie schrieb.
 - Der SSE-Kanal sendet alle 20 s einen `: ping`-Kommentar, damit Proxys, die bei Untätigkeit kappen,
   und Kestrel die geparkte Anfrage am Leben halten; die eigene Wiederverbindung des `EventSource` des
   Browsers kümmert sich um vorübergehende Abbrüche.
@@ -754,7 +750,7 @@ Drei Dinge entscheiden, ob das funktioniert:
   Eine Klasse, ein Record oder eine statische Klasse, die keine Komponente nennt, braucht gar keine
   Markierung: Der Build schreibt ein Modul nur für das, was eine Komponente über ihre Importe erreicht,
   also ist eine Middleware, ein Endpunkt oder ein Konfigurationsleser Servercode durch Schlussfolgerung,
-  und ebenso ein `[GeneratedRegex]`, den der Regex-Generator daneben implementiert (#1779). Eine
+  und ebenso ein `[GeneratedRegex]`, den der Regex-Generator daneben implementiert. Eine
   Komponente gelangt in den Browser, wie auch immer sie markiert ist, und was von ihr nur auf dem Server
   läuft, ist ein `[ServerOnly]`-Member oder eine Server Action.
 - **Halte ein Ergebnis dort, wo die Seite es liest.** Ein Feld, eine automatische Eigenschaft und ein
@@ -767,8 +763,7 @@ Drei Dinge entscheiden, ob das funktioniert:
   einem Build zum nächsten. Während der Server die Daten einer Seite lädt, behält er nur eine Komponente,
   die selbst Daten lädt: Jede andere Stateful-Komponente, die die Seite baut, `new HeroSection(_stats)`
   als `StatefulComponent` geschrieben, wird mit dem neu gebaut, was die Seite nach dem Laden hält, so wie
-  der Browser sie baut. Ein Stateful-Abschnitt behielt früher, was die Seite vor ihrem Prefetch hielt, und
-  die ausgelieferte Seite zeigte ihre Standardwerte.
+  der Browser sie baut.
 
 Native Hosts rendern lokal und laden nichts vor: eine Photon-Shell lädt dieselben Daten, bevor sie den
 Baum konstruiert, als ausdrücklichen Aufruf.
@@ -815,12 +810,6 @@ public sealed class Quote(string symbol) : StatelessComponent, IServerPrefetch
 Wert, den der Prefetch hinterlassen hat. Ein Delegat geht nicht hinüber, und eine Abhängigkeit, die der
 Browser selbst auflöst, auch nicht (siehe unten). Eine Eigenschaft mit eigenem Körper speichert nichts,
 also berechnet der Browser sie erneut aus den Werten, die hinübergingen.
-
-Vor 0.2.0-preview.60 ging nur ein Feld hinüber. Der Server benannte eine automatische Eigenschaft nach
-dem Feld, das der C#-Compiler für sie erzeugt, und einen erfassten Parameter nach seinem Speicher,
-Namen, die kein Zwilling deklariert: beide Werte zeichneten auf dem Server und der erste Build des
-Browsers zeichnete ihre Vorgaben, was sich nach einer Client-Navigation oder beim ersten Neurendern
-zeigte. Eine Seite, die ihre Ergebnisse deswegen in Felder verschoben hat, kann sie zurückverschieben.
 
 #### Jedes Feld ist öffentlich
 
@@ -908,9 +897,6 @@ ist, wird aus der Seite ausgelassen, und das Protokoll benennt das Mitglied, das
 Dienst, als der er registriert ist: ein als `object` typisiertes Feld ist die eine Stelle, an der der
 Build nicht sehen kann, was ein Wert ist.
 
-Vor 0.2.0-preview.60 ging ein solcher Dienst ganz in das HTML einer Seite, die vorlud, und die Seite
-einer, die es nicht tat, trug nichts davon, also zeichnete der Browser den anderen Zweig.
-
 #### Ein Service, den eine Komponente über ein Interface erhält
 
 Eine Komponente, die einen eigenen Service der App über ihren Konstruktor als Interface erhält, bekommt
@@ -942,13 +928,13 @@ Komponente ohne ihn arbeiten kann.
 
 *Seit **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
 
-Ein Link innerhalb einer gestarteten App erreicht den Server nie, also tauschte er eine Zeit lang die
-Komponente und nichts weiter: der Prefetch lief nicht, und jede Seite, zu der navigiert wurde, renderte
-den leeren Zustand, den sie zeigen soll, während Daten laden, mit nichts, das sie lud. Der Head behielt
-den Titel und das Canonical des vorherigen Dokuments, was für einen Crawler eine Seite ist, die
-behauptet, zwei URLs seien dasselbe Dokument.
+Ein Link innerhalb einer gestarteten App lädt kein neues Dokument, doch die Seite, die er öffnet,
+braucht die Daten, die ihr Prefetch lädt, sonst rendert sie den leeren Zustand, den sie zeigen soll,
+während Daten laden, mit nichts, das sie lädt. Auch ihr Head braucht seinen eigenen Titel und sein
+eigenes Canonical: ein Head, der die des vorherigen Dokuments behielte, wäre für einen Crawler eine
+Seite, die behauptet, zwei URLs seien dasselbe Dokument.
 
-Der Router fragt nun die **Zielroute selbst** nach den Daten der Seite und trägt dabei einen Header:
+Deshalb fragt der Router die **Zielroute selbst** nach den Daten der Seite und trägt dabei einen Header:
 
 ```
 GET /docs/Photon        X-EQ-Navigate: 1
@@ -996,15 +982,13 @@ Seite und die Nutzlast von oben. Der Klick, der folgt, macht **überhaupt keine 
 Auf der eigenen Website dieses Wikis gemessen, an einem großen Dokument: **172 ms → 28 ms** bis zum
 ersten DOM-Flicken.
 
-Drei Dinge mussten wahr sein, und zwei davon waren lange still falsch:
+Drei Dinge müssen wahr sein:
 
-- **Ein Link muss dazu einladen.** Der Router wärmt Routen beim Überfahren seit er geschrieben wurde,
-  an `data-prefetch` gebunden, und nichts im Framework markierte je einen Link: toter Code, und jede
-  Navigation zahlte zur Klickzeit für alles. App-interne Ziele tragen es jetzt; eine absolute URL ist
+- **Ein Link muss dazu einladen.** Der Router wärmt eine Route beim Überfahren, wenn ihr Link
+  `data-prefetch` trägt, und das Framework markiert jedes App-interne Ziel damit; eine absolute URL ist
   der Server von jemand anderem und trägt es nicht.
-- **Die gewärmte Antwort muss GEFUNDEN werden.** Zuerst gemessen, und die gewärmte Navigation kam
-  *langsamer* heraus als die kalte: das Überfahren legte die Nutzlast unter einer Zeichenkette ab und
-  der Klick suchte sie mit einem URL-Objekt. Ein Cache, den niemand trifft, ist schlimmer als kein
+- **Die gewärmte Antwort muss GEFUNDEN werden.** Das Überfahren legt die Nutzlast unter genau dem
+  Schlüssel ab, mit dem der Klick sie sucht. Ein Cache, den niemand trifft, ist schlimmer als kein
   Cache, denn er kostet die Anfrage, die er einsparen sollte, und er sieht aus, als funktioniere er.
 - **Der Router fragt einmal je Link** und verschluckt Fehlschläge, der schlimmste Fall ist also
   Arbeit, die der Klick sowieso gleich getan hätte, nur etwas früher getan.
@@ -1101,12 +1085,9 @@ public void ConfigureMetadata(SeoBuilder seo) =>
        .Image("https://acme.test/og-playground.png");
 ```
 
-Das lohnt es, deutlich zu sagen, weil es früher nicht funktionierte. `AddDescription` schrieb rohes HTML
-in den Head, und rohes HTML teilt mit nichts einen Schlüssel, also lieferte eine App mit einer globalen
-Beschreibung und eine Seite mit ihrer eigenen **zwei** `<meta name="description">`, und keine Seite
-konnte gewinnen. Der einzige Ausweg war, die globale leer zu lassen, was sie für das Einzige unbrauchbar
-machte, wofür eine globale da ist. Die Metadaten der Shell säen jetzt dieselbe Sammlung, in die die
-Seite schreibt.
+Die Metadaten der Shell säen dieselbe Sammlung, in die die Seite schreibt, also liefern eine App mit
+einer globalen Beschreibung und eine Seite mit ihrer eigenen **ein** `<meta name="description">`, das
+der Seite.
 
 `AddHeadTag` bleibt der Notausgang für wirklich rohes Markup (ein `<link rel="icon">`, ein JSON-LD-
 Block). Alles mit einem Metadatenschlüssel gehört in `ConfigureMetadata`, sonst kann es nicht
@@ -1128,8 +1109,7 @@ app.MapPage<ReportPage>("/report", title: "Report | Acme");
 ```
 
 Jede Route gibt ihren eigenen Titel, eine Seite, die an zwei Routen deklariert ist, wird also von der
-betitelt, über die sie erreicht wurde. Vor dieser Version erreichte der Titel der Route das Dokument
-nie: er galt nur, wenn nichts einen gesetzt hatte, und das `SetTitle` der App hatte es immer getan.
+betitelt, über die sie erreicht wurde.
 
 Eine Client-Navigation ersetzt die Metadaten des Heads als Satz: jedes Tag, das die Metadaten schreiben,
 wird markiert, und der Satz der nächsten Seite nimmt den Platz des vorherigen ein, ihre

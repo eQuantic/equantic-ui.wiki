@@ -100,7 +100,7 @@ public sealed class Banner : Sliver
 
 A área só constrói de novo quando a faixa construída de um sliver se move.
 
-`ListView` é um `CustomScrollView` de um só `SliverList`. Usa-se exatamente como antes.
+`ListView` é um `CustomScrollView` de um só `SliverList`.
 
 A diferença do Flutter: o protocolo roda na passagem de build da área de rolagem, a partir do deslocamento e da viewport que o frame realizado informa, não no layout. Uma lista cujos itens se medem sozinhos não é suportada. Grades e caixas vêm a seguir.
 
@@ -419,8 +419,8 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
-Até esta versão toda célula era uma string. Agora uma célula guarda o que foi digitado (a barra de fórmulas continua
-mostrando isso) e, ao lado, o valor que isso significa: um número, um texto, um booleano, uma data ou um erro. O valor
+Uma célula guarda o que foi digitado (a barra de fórmulas mostra isso) e,
+ao lado, o valor que isso significa: um número, um texto, um booleano, uma data ou um erro. O valor
 é lido UMA vez, quando a entrada é escrita, na cultura em que o app roda, pelas regras do próprio .NET e como o Excel
 lê, e continua sendo o que foi lido se a cultura mudar depois. O navegador lê cada entrada exatamente como o servidor.
 
@@ -486,7 +486,7 @@ mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Uma cópia põe na área de transferência o que as células copiadas mostram: uma célula com `=A1` e A1 em 7 põe `7`, e uma
-planilha sem calculadora copia exatamente o que sempre copiou. A planilha também lembra o que copiou, então uma colagem
+planilha sem calculadora copia o texto das células como foi digitado. A planilha também lembra o que copiou, então uma colagem
 dentro dela escreve as fórmulas com as referências relativas movidas e as ancoradas mantidas (`#REF!` fora da grade),
 enquanto o texto colado de outro aplicativo é escrito como foi digitado. Veja [Formulas](Formulas-pt-BR).
 

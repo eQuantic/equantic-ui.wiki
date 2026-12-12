@@ -191,23 +191,22 @@ permission, and a refused read pastes nothing.
 The numbers are a column of their own, BESIDE the sideways scroll and inside the vertical one: they
 travel down the file with the code and stay put as it slides across.
 
-Two other arrangements were tried first and both were wrong in the same way. Inside the scroll, the
-numbers left with the code and a reader lost the number of the line they were reading. Overlaid on
-top of it, the code slid UNDER an opaque column and real characters disappeared: `using` became
-`eQuantic.UI.Core;`, which looks like a rendering bug and is actually a layering one.
+The two other arrangements are wrong in the same way. Inside the scroll, the numbers would leave
+with the code and a reader would lose the number of the line they are reading. Overlaid on top of
+it, the code would slide UNDER an opaque column and real characters would disappear: `using` would
+become `eQuantic.UI.Core;`, which looks like a rendering bug and is actually a layering one.
 
 Beside it, both stay true and neither compensates for the other. The price is stated in the metrics:
 
 ```
 ContentLeft  =  the code's own left padding          ← where column 0 begins
-             ≠  gutter + padding                      ← what it used to be
+             ≠  gutter + padding                      ← the gutter is not counted
 ```
 
-That one line is why this took a deliberate change rather than a tweak. Column zero is where the
-caret, the selection band and every decoration start counting, so moving its origin moves all three
-at once, which is exactly why it is one property and not three, and why they could all be moved in
-one edit. The GAP between the numbers and the code belongs to the gutter now, not to the code:
-padding inside the scroll slides away, and the digits ended up touching the first character.
+Column zero is where the caret, the selection band and every decoration start counting, so its
+origin is one property and not three, and moving it moves all three at once. The GAP between the
+numbers and the code belongs to the gutter, not to the code: padding inside the scroll slides away
+with it, and the digits would end up touching the first character.
 
 ## Finding, matching, and files too long to build
 
@@ -871,11 +870,7 @@ app added to `Editor.Completion.Providers` itself stays beside them.
 | `a` | text (a word of the document) |
 
 Fenced, on purpose: a wheel over the list scrolls the code and not the list, which the arrows and the
-page keys walk; the documentation is plain text until the hover card renders Markdown; and on Photon
-the list stands one border's width off its web twin until a bordered box keeps its child inside the
-border ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), while a row's touch margin can take
-a press meant for the row above it ([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp of
-it under a finger, and 3dp under a pointer, whose target keeps a 24dp floor.
+page keys walk; and the documentation is plain text until the hover card renders Markdown.
 
 ## Problems and the card
 

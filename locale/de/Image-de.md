@@ -75,7 +75,7 @@ von 0 bis 1 oder ein Zoom unter 1 wirft eine Ausnahme, wo er gesetzt wird.
 Im Web ist der Fokuspunkt `object-position`, und ein Zoom ist ein `scale` um einen
 `transform-origin` am selben Punkt, in einem Rahmen von der Größe des Platzes, der das Bild
 beschneidet und den Radius trägt. Der Server schreibt all das, also ändert die Hydration nichts, und
-ein Bild, das keines von beiden setzt, ist das Markup, das es immer war. Photon platziert und zoomt
+ein Bild, das keines von beiden setzt, schreibt nichts davon. Photon platziert und zoomt
 das Bild nach denselben zwei Regeln. *Wie löst Flutter das?* `Image.alignment` mit einem
 `FractionalOffset` und ein `Transform.scale` darum.
 
@@ -109,9 +109,8 @@ Verlangen skaliert, neu kodiert und zwischenspeichert.
 
 **Lesen Sie das zuerst, denn die Form dieser Funktion ist nicht, wonach sie aussieht.** Der Endpoint
 ist nicht an den `Image`-Knoten verdrahtet. Nichts im Vokabular verlangt von ihm eine skalierte
-Variante, und der Knoten hat keine Eigenschaft für Qualität, srcset oder Opt-in, und die Seite, die
-Sie lesen, sagte einmal das Gegenteil und beschrieb ein reines Web-Element, das dem Vokabular
-voranging. Ausgeliefert wird der Dienst; etwas darauf zu richten ist heute der Zug des Aufrufers.
+Variante, und der Knoten hat keine Eigenschaft für Qualität, srcset oder Opt-in. Ausgeliefert wird
+der Dienst; etwas darauf zu richten ist heute der Zug des Aufrufers.
 
 ## Ihn einschalten
 

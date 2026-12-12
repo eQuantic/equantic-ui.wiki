@@ -59,8 +59,7 @@ decimais, como faz o embedder do Flutter, e o Android acrescenta o sinal aos seu
 nenhum `inputmode` abre um teclado numérico com o menos no iPhone, então o campo pede o teclado de
 texto, cuja página de números tem o menos e os separadores, no iOS e no Android. `MoneyInput` e
 `NumberInput` usam o tipo com sinal sozinhos, a menos que o seu `min` seja zero ou mais: sem `min`
-aceitam um valor negativo, então um campo que nunca é negativo diz `min: 0` (na 0.2.0-preview.78 um campo
-sem `min` mantinha o teclado numérico).
+aceitam um valor negativo, então um campo que nunca é negativo diz `min: 0`.
 
 ### Um prefixo e um sufixo ao lado do texto
 
@@ -173,11 +172,11 @@ reticências que desenha; seus passos Anterior e Próximo são `Button`s e mant�
   (o índice em `items`, desenhado sob a pílula que guarda o glifo, o selo e a seleção) e `Breadcrumb` recebe
   `crumbBuilder` (o índice em `crumbs`). O componente mantém o seu chrome (o indicador da aba, a pílula do
   destino, os separadores e os links) e entrega ao conteúdo a sua cor e o seu tipo, de modo que um builder que
-  responde `Text(labels[i])` desenha como a aba desenhava. O texto da parte continua sendo o seu nome acessível,
+  responde `Text(labels[i])` desenha como a aba desenha sem ele. O texto da parte continua sendo o seu nome acessível,
   então um item só de ícone se nomeia com o `label` do ícone. `AppBar`, `Pagination` e `PageIndicator` não
   repetem nada seu e não recebem builder.
-- **Três fábricas novas.** `Breadcrumb`, `Pagination` e `PageIndicator` só se alcançavam com `new`; cada um tem
-  agora a fábrica `UI` que espelha o seu construtor. Num arquivo que importa a superfície declarativa elas
+- **Três fábricas.** `Breadcrumb`, `Pagination` e `PageIndicator` têm cada um a fábrica `UI` que espelha o seu
+  construtor. Num arquivo que importa a superfície declarativa elas
   ofuscam o nome dos seus tipos, então escreva os estáticos pelo namespace
   (`eQuantic.UI.Components.Pagination.Window`).
 
@@ -195,11 +194,11 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Conta") 
 
 O título, o slot `leading` e as ações de um `AppBar` são nós, como o `AppBar(leading:, title:, actions:)` do Flutter
 os recebe: um texto, uma linha com um glifo e uma palavra, um logo, um avatar ou um botão. Uma string é um nó, então
-`AppBar("Inbox")` continua compilando, e `AppBar(Text("Inbox"))` diz o mesmo. A barra mantém o seu chrome e entrega ao
+`AppBar("Inbox")` compila, e `AppBar(Text("Inbox"))` diz o mesmo. A barra mantém o seu chrome e entrega ao
 título a cor, o tipo e a linha única, e a tudo o que desenha a sua tinta e o tamanho do ícone, então um nó que você
-passa se desenha como a string se desenhava. As ações são quaisquer nós e a barra não limita nada: a orientação do
+passa se desenha como uma string se desenha. As ações são quaisquer nós e a barra não limita nada: a orientação do
 Material de três, depois um menu de transbordo, fica no comentário de documentação como orientação, e o construtor
-não lança mais na quarta.
+aceita uma quarta.
 
 O título continua sendo o título de nível 1 da tela, seja o que for que contenha: a barra o envolve em
 `MergeSemantics(title, headingLevel: 1)`, então quem lê ouve um título nomeado pelo que o título diz, e nenhum texto

@@ -131,7 +131,7 @@ runtime consent hook.
 
 This exists so nothing has to guess. A component offering a theme toggle resolves `IThemeController`;
 in the browser that is the controller which stamps `data-theme`, but during SSR there is no browser,
-and a component that resolved nothing had to assume a mode, an assumption that decides the markup
+and a component that resolved nothing would have to assume a mode, an assumption that decides the markup
 the reader sees first, so guessing wrong means the first paint is the wrong theme and hydration
 corrects it in front of them.
 
@@ -335,9 +335,9 @@ and what it costs:
 - the document varies by that cookie, so a CDN that caches documents has to vary them by it.
 
 `AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
-after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. It
-replaced `SetBaseStyles` in 0.2.0-preview.66, whose block replaced the SDK's own: the document's
-rules are the theme's now, so there is nothing left for an app to replace.
+after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. Nothing
+replaces the SDK's own block: the document's rules are the theme's, so there is nothing left for an
+app to replace.
 
 ## MapPage: a route declared beside every other endpoint
 
@@ -375,9 +375,8 @@ at both routes, with no error. Inside one project the build still refuses two ty
 *Since **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="MapGetAndHead" src="src/eQuantic.UI.Server" -->
 
 Every page route, a `[Page]` or a `MapPage<T>`, and the modules under `/_equantic/` answer a HEAD as
-they answer a GET: the same status and headers, and no body (RFC 9110, section 9.3.2). A HEAD used
-to fall through to the fallback and answer 404, so an uptime monitor, a link checker or a crawler
-that asks with HEAD read every page as missing.
+they answer a GET: the same status and headers, and no body (RFC 9110, section 9.3.2), so an uptime
+monitor, a link checker or a crawler that asks with HEAD reads a page as it is.
 
 ## A page is built from the REQUEST's services
 
@@ -389,20 +388,17 @@ builder.Services.AddScoped<IOrders, Orders>();   // a DbContext, a unit of work,
 public sealed class OrdersPage(IOrders orders) : StatelessComponent { … }
 ```
 
-Pages and server actions are constructed from `context.RequestServices`. This is a fix, not a
-feature: both used to build from the application's root container, and .NET refuses to hand a scoped
-service out of the root by design, because a scoped service resolved there outlives the request and
-is then shared by every later one.
+Pages and server actions are constructed from `context.RequestServices`, never from the
+application's root container: .NET refuses to hand a scoped service out of the root by design,
+because a scoped service resolved there outlives the request and is then shared by every later one.
 
-The server-action path is where it hurt most, since that is precisely where the scoped things live.
-It surfaced as a 500 reading *"An error occurred while processing the request."*
+The server-action path is where that matters most, since that is precisely where the scoped things
+live.
 
 > Invisible until the container is asked to check: a container built with the default options hands
 > scoped services out of the root perfectly happily, and ASP.NET Core only validates in Development.
 
-A page whose own constructor throws now says so. That failure used to be swallowed and the page
-quietly rebuilt with nothing injected: it rendered its empty state as if it had asked for nothing,
-the dependency was null, and the exception that explained it was gone.
+A page whose own constructor throws says so, with the exception that explains it.
 
 ## Middleware
 
@@ -528,10 +524,10 @@ method and an app gains both its services and its routes from a single line.
 
 ### Styling and icons need no registration
 
-There is no `UseTailwind()` and no `UseLucideIcons()`. Both were real once and are gone, and the
-reason is worth knowing rather than guessing at:
+There is no `UseTailwind()` and no `UseLucideIcons()`, and the reason is worth knowing rather than
+guessing at:
 
-- **Styling** is one engine now: typed C# lowered to deduplicated atomic classes, described in
+- **Styling** is one engine: typed C# lowered to deduplicated atomic classes, described in
   [Styling](Styling). Nothing is registered and no utility stylesheet is fetched. Whatever external
   CSS you bring is your own build's concern.
 - **Icons** are catalogs, not providers: you name the glyph (`Icon(LucideIcons.Search)`) and the
@@ -578,8 +574,8 @@ says so in the page's configuration. The time from a save to the frame that draw
 every pull request (`scripts/measure-edit-to-view.cs`).
 
 The stream is the page's one source of reloads, and each save reloads the page once. `dotnet watch`
-injects a refresh script of its own into every page it serves, which reloaded the page as soon as the
-server took the edit, with the modules from before it: while the stream runs, the page tells that
+injects a refresh script of its own into every page it serves, which would reload the page as soon as
+the server took the edit, with the modules from before it: while the stream runs, the page tells that
 script it is taken, and the script does not connect.
 
 Behaviors that make the circuit reliable:
@@ -608,7 +604,7 @@ Behaviors that make the circuit reliable:
 - A rebuild that does not compile sends its errors, which the development overlay shows over the
   page. The page keeps running the code it has, and the next save that compiles reloads it.
 - A change to a file under the app's own `wwwroot` reloads the page too, which hydrates it, as
-  `dotnet watch`'s script did. eqc's output is announced by the rebuild that wrote it.
+  `dotnet watch`'s script would. eqc's output is announced by the rebuild that wrote it.
 - The SSE channel sends a `: ping` comment every 20s so idle-dropping proxies and Kestrel keep the
   parked request alive; the browser's own `EventSource` reconnection handles transient drops.
 - No MSBuild runs for a save. The server asks the project's MSBuild once, while the app starts, how
@@ -704,7 +700,7 @@ Three things decide whether this works:
   A class, a record or a static class no component names needs no mark at all: the build writes a
   module only for what a component reaches through what it imports, so a middleware, an endpoint or a
   configuration reader is server code by inference, and so is a `[GeneratedRegex]` the regex generator
-  implements beside it (#1779). A component crosses whatever it is marked, and what of it runs on the
+  implements beside it. A component crosses whatever it is marked, and what of it runs on the
   server alone is a `[ServerOnly]` member or a Server Action.
 - **Keep a result where the page reads it.** A field, an auto-property and a primary-constructor
   parameter the prefetch rewrites all cross, each under the name the browser's code reads it by
@@ -715,8 +711,7 @@ Three things decide whether this works:
   runs and again after it, and a position keeps a `StatefulComponent` from one build to the next. While
   the server loads a page's data it keeps only a component that loads data itself: any other stateful
   component the page builds, `new HeroSection(_stats)` written as a `StatefulComponent`, is built again
-  with what the page holds once it has loaded, as the browser builds it. A stateful section used to keep
-  what the page held before its prefetch ran, and the served page showed its defaults.
+  with what the page holds once it has loaded, as the browser builds it.
 
 Native hosts render locally and prefetch nothing: a Photon shell loads the same data before
 constructing the tree, as an explicit call.
@@ -762,12 +757,6 @@ public sealed class Quote(string symbol) : StatelessComponent, IServerPrefetch
 left. A delegate does not cross, and neither does a dependency the browser resolves for itself (see
 below). A property with a body of its own stores nothing, so the browser computes it again from the
 values that did cross.
-
-Before 0.2.0-preview.60 only a field crossed. The server named an auto-property after the field the C#
-compiler synthesizes for it, and a captured parameter after its storage, names no twin declares: both
-values drew on the server and the browser's first build drew their defaults, which showed after a
-client navigation or at the first re-render. A page that moved its results into fields to get around
-that can move them back.
 
 #### Every field is public
 
@@ -846,9 +835,6 @@ registered as its own type or as an interface or a base type the value's type de
 of the page, and the log names the member that held it and the service it is registered as: a field
 typed `object` is the one place the build cannot see what a value is.
 
-Before 0.2.0-preview.60 such a service crossed whole into the HTML of a page that prefetched, and the
-page of one that did not carried nothing, so the browser drew the other branch.
-
 #### A service a component takes through an interface
 
 A component that takes an app's own service through its constructor, as an interface, gets it on every
@@ -878,12 +864,12 @@ than once. Declare the parameter as `IWalletLedger?` when the component can work
 
 *Since **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
 
-A link inside a booted app never reaches the server, so for a while it swapped the component and
-nothing else: the prefetch did not run, and every navigated-to page rendered the empty state it was
-written to show while data loads, with nothing loading it. The head kept the previous document's
-title and canonical, which for a crawler is one page asserting that two URLs are the same document.
+A link inside a booted app loads no new document, yet the page it opens needs the data its prefetch
+loads, or it renders the empty state it was written to show while data loads, with nothing loading
+it. Its head needs its own title and canonical too: a head that kept the previous document's would be,
+for a crawler, one page asserting that two URLs are the same document.
 
-The router now asks the **target route itself** for the page's data, carrying a header:
+So the router asks the **target route itself** for the page's data, carrying a header:
 
 ```
 GET /docs/Photon        X-EQ-Navigate: 1
@@ -937,15 +923,13 @@ payload above. The click that follows makes **no request at all**.
 
 Measured on this wiki's own site, on a large document: **172 ms → 28 ms** to the first DOM patch.
 
-Three things had to be true, and two of them were quietly false for a long time:
+Three things have to be true:
 
-- **A link has to invite it.** The router has warmed routes on hover since it was written, gated on
-  `data-prefetch`, and nothing in the framework ever marked a link: dead code, and every navigation
-  paid for everything at click time. App-internal destinations carry it now; an absolute URL is
-  somebody else's server and does not.
-- **The warmed answer has to be FOUND.** Measured first, and the warmed navigation came out *slower*
-  than the cold one: the hover stored the payload under a string and the click looked it up with a
-  URL object. A cache nobody hits is worse than no cache, because it costs the request it was there to
+- **A link has to invite it.** The router warms a route on hover when its link carries
+  `data-prefetch`, and the framework marks every app-internal destination with it; an absolute URL is
+  somebody else's server and does not carry it.
+- **The warmed answer has to be FOUND.** The hover stores the payload under the key the click looks it
+  up by. A cache nobody hits is worse than no cache, because it costs the request it was there to
   save, and it looks like it is working.
 - **The router asks once per link** and swallows failures, so the worst case is work the click was
   about to do anyway, done slightly earlier.
@@ -1040,11 +1024,8 @@ public void ConfigureMetadata(SeoBuilder seo) =>
        .Image("https://acme.test/og-playground.png");
 ```
 
-This is worth stating plainly because it used not to work. `AddDescription` wrote raw HTML into the
-head, and raw HTML shares no key with anything, so an app with a global description and a page with
-its own shipped **two** `<meta name="description">`, and no page could win. The only way out was to
-leave the global empty, which made it useless for the one thing a global is for. Shell metadata now
-seeds the same collection the page writes into.
+Shell metadata seeds the same collection the page writes into, so an app with a global description
+and a page with its own ships **one** `<meta name="description">`, the page's.
 
 `AddHeadTag` is still the escape hatch for genuinely raw markup (a `<link rel="icon">`, a JSON-LD
 block). Anything with a metadata key belongs in `ConfigureMetadata`, or it cannot be overridden.
@@ -1064,8 +1045,7 @@ app.MapPage<ReportPage>("/report", title: "Report | Acme");
 ```
 
 Each route gives its own title, so a page declared at two routes is titled by the one it was reached
-at. Before this version the route's title never reached the document: it applied only when nothing
-had set one, and the app's `SetTitle` always had.
+at.
 
 A client navigation replaces the head's metadata as a set: every tag the metadata writes is marked,
 and the next page's set takes the place of the previous one's, its translation group included, so a

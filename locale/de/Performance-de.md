@@ -87,7 +87,7 @@ wie der Server es ausliefert. Bytes gzip, in Klammern die Zahl der Module:
 | `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
 
 „Vorher" ist `main` bei `147d61f9a`, bevor die Bibliothek den Kern verließ. Ein erster Aufruf ist 19 % bis 49 % leichter.
-Die Ankunft auf einer Seite, die eine Engine baut, kostet mehr als vorher, weil die Startseite nicht mehr die ganze
+Die Ankunft auf einer Seite, die eine Engine baut, kostet mehr als vorher, weil die Startseite nicht die ganze
 Bibliothek im Voraus herunterlädt, und ein Besuch, der `/` und dann `/sheet` öffnet, lädt insgesamt immer noch weniger
 herunter (488,331 Bytes) als `/` allein vorher. Jeder Schritt seit 0.2.0-preview.80, die rohen und die Brotli-Größen
 und wie man die Messung wiederholt, stehen in [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) des Repositorys.

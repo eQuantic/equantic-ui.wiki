@@ -186,8 +186,8 @@ Tous exécutent le programme que contient leur zip depuis le cache de l'utilisat
 sur macOS, `$XDG_CACHE_HOME/eQuantic` (ou `~/.cache/eQuantic`) sur Linux, `%LOCALAPPDATA%\eQuantic\Cache` sur
 Windows, dans un dossier nommé par le SHA-256 du zip (`ProgramArchive`, dans `eQuantic.UI.Sdk.Tasks`, que le
 harnais de conformité interroge aussi). Rien n'est écrit à côté du zip, donc un cache de paquets peut être en
-lecture seule, intégré à une image ou partagé sur un volume (#364), et un zip qui passe à une autre version est
-décompressé à nouveau au lieu d'être masqué par le Bun qu'un plus ancien a laissé (#932). Le dossier apparaît en
+lecture seule, intégré à une image ou partagé sur un volume, et un zip qui passe à une autre version est
+décompressé à nouveau au lieu d'être masqué par le Bun qu'un plus ancien a laissé. Le dossier apparaît en
 un seul renommage, entier, donc deux builds qui démarrent ensemble sur un cache vide n'en laissent qu'un. Dans
 un arbre de sources, le chemin est à une commande : `dotnet msbuild -restore src/eQuantic.UI.Runtime -t:ResolveEmbeddedBun -getProperty:_BunPath`.
 
@@ -233,15 +233,14 @@ Le code propre de la bibliothèque lit les projets que la bibliothèque référe
 C# les lit, quoi qu'il en lise : une constante, ou un type qu'il n'utilise qu'à l'intérieur d'une
 méthode. Quel projet référence lequel est pris de ce que restore a écrit pour l'app, et les
 assemblages ne peuvent pas le dire : une constante est copiée dans le code qui la lit, donc une
-bibliothèque qui ne lit qu'une constante d'un projet ne nomme aucune référence vers ce projet
-([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
+bibliothèque qui ne lit qu'une constante d'un projet ne nomme aucune référence vers ce projet.
 
 **Le build lit ce que le compilateur C# a compilé** (*Depuis 0.2.0-preview.69*). Pour l'app et pour chaque
 projet qu'elle référence, eqc reçoit les éléments `Compile` et le `DefineConstants` du projet tels que MSBuild
 les a évalués, dont les symboles implicites de son target framework. Un fichier que le projet retire avec
 `<Compile Remove>` n'est pas un module, un fichier qu'il lie depuis l'extérieur de son dossier en est un,
 `#if DEBUG` prend la branche que la configuration compile, dans chaque projet selon ses propres symboles, et
-un build Release lit ses propres usings générés, pas ceux d'un build Debug à côté d'eux ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+un build Release lit ses propres usings générés, pas ceux d'un build Debug à côté d'eux.
 
 **Seul ce que le code du navigateur atteint est compilé.** La compilation écrit les types propres de
 l'app et suit ce qu'ils importent, jusqu'à ce qu'aucun import ne reste non satisfait. Une classe de la
@@ -264,13 +263,12 @@ Un type atteint est tenu aux règles auxquelles les types propres de l'app sont 
 - Un module est nommé d'après son type, donc deux types ATTEINTS d'un même nom sont refusés, en
   nommant les deux fichiers (`EQ1005`). Un type que rien n'atteint n'entre en collision avec rien.
 
-Un cas est plus strict qu'il ne l'était. Un record d'un projet référencé qu'une Server Action renvoie
-traversait autrefois comme des données seules, quoi qu'il contînt d'autre, parce qu'il n'avait aucun
-jumeau. Son jumeau est le record entier maintenant, comme l'est celui d'un record propre de l'app,
-donc une de ses méthodes qu'un navigateur ne peut pas exécuter casse la compilation à cette méthode,
-bien qu'aucune page ne l'appelle. Jusqu'à ce qu'un membre puisse être laissé hors d'un jumeau
-([#826](https://github.com/eQuantic/equantic-ui/issues/826)), gardez cette méthode hors du type que la
-page lit : une méthode d'extension dans une classe à elle s'appelle de la même façon.
+Un record d'un projet référencé qu'une Server Action renvoie a pour jumeau le record entier, comme un
+record propre de l'app, donc une de ses méthodes qu'un navigateur ne peut pas exécuter casse la
+compilation à cette méthode, bien qu'aucune page ne l'appelle. Jusqu'à ce qu'un membre puisse être
+laissé hors d'un jumeau ([#826](https://github.com/eQuantic/equantic-ui/issues/826)), gardez cette
+méthode hors du type que la page lit : une méthode d'extension dans une classe à elle s'appelle de la
+même façon.
 
 Chaque projet garde sa propre portée C# : les directives `global using` d'une bibliothèque et ses
 types internes sont les siens, et ceux de l'app sont ceux de l'app. Un type interne que la
@@ -304,15 +302,13 @@ Un projet qui ne contient aucun composant, un Domain, ne référence rien d'eQua
 
 ### Ce qui n'est pas encore là
 
-- Un composant de la bibliothèque n'a pas de fabrique, donc une page écrit `new Wordmark()`
-  ([#818](https://github.com/eQuantic/equantic-ui/issues/818)).
 - Un `[Page]` ou un `[ServerAction]` déclaré dans la bibliothèque
   ([#819](https://github.com/eQuantic/equantic-ui/issues/819)).
 - Ce qu'un générateur de source écrit dans la bibliothèque n'atteint pas la compilation
   ([#820](https://github.com/eQuantic/equantic-ui/issues/820)).
-- Un type d'un PAQUET, pour lequel la compilation n'a pas de source, reste un nom que rien ne définit
-  quand une page lit un de ses membres
-  ([#822](https://github.com/eQuantic/equantic-ui/issues/822)).
+- Un statique d'un type d'un PAQUET, pour lequel la compilation n'a pas de source, est refusé là où
+  une page le lit, l'appelle ou le construit (`EQ2004`) : lisez-le dans une `[ServerAction]`, ou
+  référencez le projet où il est écrit.
 
 `samples/SharedLibrary` est cette section en trois projets : une app web, la bibliothèque qu'elle
 référence et le projet que cette bibliothèque référence.
@@ -320,7 +316,7 @@ référence et le projet que cette bibliothèque référence.
 ## Développer le framework : aucun paquet du tout
 
 Une compilation depuis l'arbre propre du dépôt, les samples, un scaffold en cours de test, ne passe
-jamais par un paquet. (Le site web n'est PLUS l'un de ceux-là : `equantic-web` consomme des paquets
+jamais par un paquet. (Le site web n'est PAS l'un de ceux-là : `equantic-web` consomme des paquets
 publiés par `global.json`, comme tout autre consommateur. La section d'après la suivante est comment
 un dépôt hors de cet arbre obtient quand même la boucle sans paquets.) `Sdk.props` voit l'arbre de
 sources à côté de lui et échange chaque `PackageReference` contre un `ProjectReference` ;
@@ -349,8 +345,7 @@ demande au runtime.
 
 Rien de cela n'atteint une app. Les samples et les modèles compilent avec le compilateur du SDK .NET
 lui-même et C# 14, les paquets ne dépendent d'aucun compilateur, et aucun type qu'une app voit n'est un
-union ni un type closed : un test lit les assemblys publiés et échoue sur un seul
-([#2018](https://github.com/eQuantic/equantic-ui/issues/2018)). Un IDE dont le Roslyn est plus ancien peut
+union ni un type closed : un test lit les assemblys publiés et échoue sur un seul. Un IDE dont le Roslyn est plus ancien peut
 souligner la nouvelle syntaxe dans le code du framework alors que le build passe.
 
 ## La même boucle depuis UN AUTRE dépôt
@@ -479,8 +474,7 @@ produit. Dans l'app :
 Après chaque repack, videz la copie en cache et restaurez de nouveau : NuGet ne retélécharge jamais une
 version qu'il a déjà. `ClearEQuanticCache` vit dans le `Directory.Build.targets` du framework, donc
 lancez-le depuis ce checkout (il atteint chaque projet par la solution) ; il retire chaque paquet
-`equantic.*` du cache NuGet de façon réactive (une liste tenue à la main a une fois manqué tous les
-paquets natifs) :
+`equantic.*` du cache NuGet de façon réactive :
 
 ```bash
 dotnet msbuild -t:ClearEQuanticCache
@@ -531,14 +525,14 @@ résolve ses entrées, et elle dépend du compilateur, de la copie du runtime et
 
 Le dossier n'est pas `Content` pour la même raison. Le pipeline enregistre ce que `wwwroot/` contient
 pendant que le projet s'évalue, et la compilation réécrit ensuite ce dossier : un fichier enregistré
-puis supprimé faisait échouer la compression de la publication suivante. C'était chaque carte qu'une
+puis supprimé ferait échouer la compression de la publication suivante, et c'est chaque carte qu'une
 compilation Release retire, et chaque chunk partagé que bun renomme quand un composant que deux pages
-partagent change, dans la séquence la plus ordinaire qui soit : modifier, puis publier. Défini depuis
-le disque une fois que ses écrivains ont tourné, le dossier atteint la compression, les manifestes et
-la publication tel que cette compilation l'a écrit, et cela seulement. Une publication `--no-build`
-charge le manifeste de la compilation à la place, donc elle porte les fichiers que la dernière
-compilation a écrits. Avec `EnableEQuanticUICompilation=false` aucune des deux moitiés ne s'applique,
-et les fichiers du dossier restent du `Content` ordinaire.
+partagent change, dans la séquence la plus ordinaire qui soit : modifier, puis publier. Défini depuis le
+disque une fois que ses écrivains ont tourné, le dossier atteint la compression, les manifestes et la
+publication tel que cette compilation l'a écrit, et cela seulement. Une publication `--no-build` charge
+le manifeste de la compilation à la place, donc elle porte les fichiers que la dernière compilation a
+écrits. Avec `EnableEQuanticUICompilation=false` aucune des deux moitiés ne s'applique, et les fichiers
+du dossier restent du `Content` ordinaire.
 
 ### Dans le SDK (publication du consommateur)
 
@@ -710,22 +704,19 @@ Pendant `dotnet build`, la cible **CompileEQuanticUI** du SDK s'exécute :
 
 Dans `Sdk.targets` ce sont trois cibles, enchaînées : ce qu'eqc lit (ses racines de sources et les
 listes des références, les packs d'icônes et les projets référencés), le fichier de réponse, et eqc
-lui-même. eqc est démarré avec `RunProgram`, la tâche avec laquelle le SDK démarre chaque programme :
-le compilateur et le fichier de réponse par son chemin complet, comme une liste d'arguments, sans
-aucun shell entre la compilation et le programme. L'`Exec` propre de MSBuild écrit sa commande dans un
-script qu'un shell lit d'abord, et il a lu un nom d'assemblage `Cash$Flow` comme `Cash`. Donc un nom
-ou un dossier contenant un `$`, un accent grave ou un guillemet, simple ou double, atteint eqc tel
-quel, et bun après lui, auquel eqc remet chaque chemin comme un argument à lui (*Depuis
-0.2.0-preview.62*).
+lui-même. eqc est démarré avec `RunProgram`, la tâche avec laquelle le SDK démarre chaque programme : le
+compilateur et le fichier de réponse par son chemin complet, comme une liste d'arguments, sans aucun
+shell entre la compilation et le programme. L'`Exec` propre de MSBuild écrit sa commande dans un script
+qu'un shell lit d'abord, et ce shell lit un nom d'assemblage `Cash$Flow` comme `Cash`. Donc un nom ou un
+dossier contenant un `$`, un accent grave ou un guillemet, simple ou double, atteint eqc tel quel, et
+bun après lui, auquel eqc remet chaque chemin comme un argument à lui (*Depuis 0.2.0-preview.62*).
 
-Il en va de même pour chaque autre programme que les deux SDK démarrent : le `chmod` et le `bun add`
-de bun, `eqicon`, `git` dans un arbre de sources, et sur macOS `codesign`, `ditto`, `notarytool`,
-`stapler` et `hdiutil`. Un argument est un item dont la métadonnée `Value` tient le texte, après sa
-métadonnée `Option` quand elle en nomme une, donc MSBuild ne le coupe ni à un point-virgule ni
-n'étend un joker dedans. Avec le dossier des paquets NuGet sous un dossier nommé `nuget $b`, une
-compilation s'arrêtait au `chmod +x` sur le chemin propre de bun. Les tâches sont livrées dans les
-paquets du SDK, sous `tools/netstandard2.0/`, et un programme qui échoue sans erreur à lui est
-`EQ4004`, en nommant les arguments avec lesquels il a été démarré.
+Il en va de même pour chaque autre programme que les deux SDK démarrent : le `chmod` et le `bun add` de
+bun, `eqicon`, `git` dans un arbre de sources, et sur macOS `codesign`, `ditto`, `notarytool`, `stapler`
+et `hdiutil`. Un argument est un item dont la métadonnée `Value` tient le texte, après sa métadonnée
+`Option` quand elle en nomme une, donc MSBuild ne le coupe ni à un point-virgule ni n'étend un joker
+dedans. Les tâches sont livrées dans les paquets du SDK, sous `tools/netstandard2.0/`, et un programme
+qui échoue sans erreur à lui est `EQ4004`, en nommant les arguments avec lesquels il a été démarré.
 
 `BeforeTargets="Build"` est le plus tard que la cible puisse tourner. Dans une compilation elle tourne
 plus tôt, juste après `CoreCompile`, parce que la cible qui définit le dossier de sortie en static web
@@ -773,7 +764,7 @@ même.
 
 ## Le runtime est un ensemble de modules (*Since 0.3.0-preview.1*)
 
-`runtime.js` est le noyau, et non plus le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
+`runtime.js` est le noyau, pas le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
 runtime de développement (`runtime.dev.js`) et les modules que le noyau ne porte pas (toute la bibliothèque de composants, les trois moteurs derrière elle et les classes de nœud dont le lowering est différé) en UN build de bun avec `--splitting` : ce que deux d'entre eux partagent devient un chunk à part, et un module a une
 copie et un état. Il écrit l'ensemble dans `wwwroot/runtime/` et le `runtime.modules.json` à partir de ce que le bundler a exporté : pour chaque
 nom, le module qui l'exporte, et le hash de l'ensemble.

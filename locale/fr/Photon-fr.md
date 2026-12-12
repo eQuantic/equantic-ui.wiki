@@ -598,15 +598,14 @@ l'app est INVISIBLE pour un lecteur d'écran. L'arbre est un artefact d'image de
   Sous Windows, `UiaClientTests` demande à UI Automation lui-même, depuis un autre apartment, ce qu'il
   lit dans une vraie fenêtre.
 - La parité web est native au réalisateur web (de vrais `<button>`/`aria-label`/placeholder), donc rien
-  n'est dû là. L'arbre est neutre vis-à-vis de la cible et chaque shell a désormais son pont.
+  n'est dû là. L'arbre est neutre vis-à-vis de la cible et chaque shell a son pont.
 
 ### Windows : UI Automation
 
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class UiaBridge" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 Une fenêtre Photon sous Windows est lue par UI Automation, depuis le même arbre de sémantique que lisent
-VoiceOver et TalkBack, et l'app n'écrit rien pour cela
-([#310](https://github.com/eQuantic/equantic-ui/issues/310)).
+VoiceOver et TalkBack, et l'app n'écrit rien pour cela.
 
 - **Un élément par nœud**, enfant direct de la racine de la fenêtre dans l'ordre de lecture, retrouvé
   par l'id du nœud (son `AutomationId`) tant que le nœud vit. Une position qui en vient à porter une
@@ -722,8 +721,8 @@ comme ce qu'ils sont, avec les mots que le web leur donne : `tablist`, `radiogro
 - **Une barre d'onglets et un groupe de radios sont des conteneurs.** Un lecteur atterrit sur la barre
   ou sur le groupe, entend son nom quand l'auteur en a donné un (l'étiquette d'un `RadioGroup`), puis
   chaque onglet ou radio à son tour, avec s'il est choisi ou coché ; en activer un lance le
-  gestionnaire qu'une touche lance. Le clavier n'a pas changé : la barre est toujours un seul arrêt de
-  Tab, et ses flèches déplacent toujours le choix. Le groupe lui-même ne prend aucun geste d'ajustement
+  gestionnaire qu'une touche lance. Le clavier reste intact : la barre est un seul arrêt de Tab, et
+  ses flèches déplacent le choix. Le groupe lui-même ne prend aucun geste d'ajustement
   sur aucune plateforme, comme les groupes d'onglets de macOS et les groupes de radios d'Android n'en
   prennent aucun.
 - **Le combobox est le champ depuis lequel une liste s'ouvre** : le pressable auquel un panneau de
@@ -743,8 +742,7 @@ comme ce qu'ils sont, avec les mots que le web leur donne : `tablist`, `radiogro
 
 *Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
 
-Un champ de texte auquel une listbox est accrochée est un **combobox éditable**
-([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), et le champ aller à de l'éditeur de code en est un. Il est
+Un champ de texte auquel une listbox est accrochée est un **combobox éditable**, et le champ aller à de l'éditeur de code en est un. Il est
 nommé par son étiquette, a son texte pour valeur et dit si sa liste est ouverte, dans les mots de Core-AAM
 pour un combo box dans lequel la personne tape : l'`AXComboBox` de NSComboBox, que VoiceOver appelle
 « combo box », et l'`EditText` d'Android. L'option sur laquelle est le clavier est annoncée depuis le champ à

@@ -25,7 +25,7 @@ Icon(LucideIcons.Search)
 Icon(LucideIcons.Check, size: 20)
 ```
 
-Die Größen sind die §07-Whitelist (16 / 20 / 24 / 32). Für eine Größe außerhalb dieser Liste zeichnet
+Die Größen sind die Icon-Größenskala (16 / 20 / 24 / 32). Für eine Größe außerhalb dieser Liste zeichnet
 `Vector(glyph, size)` dieselben Pfade ohne die Icon-Zusage, und `Vector(glyph, size, height: h)` gibt
 einer nicht quadratischen Figur ihr eigenes Seitenverhältnis (seit 0.2.0-preview.28; der Verbinder eines Diagramms war der Fall). Dasselbe `Icon(...)` nimmt auch das
 kuratierte `Icons`-Enum des Frameworks selbst: ein kuratiertes Mitglied wird zu einem `IconGlyph`,
@@ -64,9 +64,7 @@ Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 
 Eine Fabrik für jede Glyphe: `Icon` nimmt ein `IconGlyph`, und ein kuratiertes `Icons`-Mitglied
 wird zu einem, also behält die deklarative Fläche ihre Regel ohne Überladungen mit einem einzigen
-Namen. Bis 0.2.0-preview.56 brauchte eine Pack-Glyphe eine zweite Fabrik, `Glyph`, weil `Icon` nur
-das kuratierte Enum nahm; siehe [Upgrading](Upgrading#to-020-preview57).
-Die Größen sind die §07-Whitelist (16 / 20 / 24 / 32); für alles außerhalb zeichnet
+Namen. Die Größen sind die Icon-Größenskala (16 / 20 / 24 / 32); für alles außerhalb zeichnet
 `Vector(glyph, size)` dieselben Pfade ohne die Icon-Zusage, und ein `height:`-Argument befreit die
 Box vom Quadrat.
 
@@ -87,7 +85,7 @@ gibt keine `FILL`-Achse, also sind `X` und `XOutline` zwei Einträge. Die Namen 
 PascalCase, also ist `material-symbols:play-arrow-rounded` gleich `PlayArrowRounded`.
 
 Es ist außerdem das schwerste Pack, das das Framework veröffentlicht (~13 MB Assembly gegen Phosphors
-8), was früher ein Rat dazu war, welches Pack zu wählen ist, und es nicht mehr ist. Siehe unten.
+8), und eine getrimmte App trägt dieses Gewicht nicht. Siehe unten.
 
 ## Ein Pack liefert die Glyphen, die deine App benennt
 
@@ -96,22 +94,22 @@ hat. Am größten gemessen: die Assembly des Packs geht von **14.558.720 Byte au
 Veröffentlichung, die sie trug, von 35.256 KB auf 20.952 KB, 41 % kleiner, für eine App, die eine
 Handvoll Glyphen aus 16.284 zeichnet.
 
-Nichts zu konfigurieren und nichts zu benennen. Was sich geändert hat, ist die FORM, in der die Packs
+Nichts zu konfigurieren und nichts zu benennen. Es kommt von der FORM, in der die Packs
 erzeugt werden: ein Feldinitialisierer kompiliert in einen statischen Konstruktor für die ganze
-Klasse, und ein statischer Konstruktor ist nicht entfernbar, also wurde ein Feld-Pack ganz
+Klasse, und ein statischer Konstruktor ist nicht entfernbar, also wird ein Pack aus Feldern ganz
 ausgeliefert, alles davon, um fünf Glyphen zu zeichnen. Eine Eigenschaft mit Ausdruckskörper ist ein
 eigener Methodenkörper, und der IL-Trimmer wirft die weg, die nichts aufruft:
 
 ```csharp
-// vorher: ein statischer Konstruktor, 16.284 Glyphen, nicht entfernbar
+// ein Feld: ein statischer Konstruktor, 16.284 Glyphen, nicht entfernbar
 public static readonly IconGlyph Camera = new("camera", "M14.5 4h-5L7 7", …);
 
-// jetzt: ein Methodenkörper pro Glyphe, und der Trimmer behält die, die du benennst
+// eine Eigenschaft: ein Methodenkörper pro Glyphe, und der Trimmer behält die, die du benennst
 public static IconGlyph Camera => new("camera", "M14.5 4h-5L7 7", …);
 ```
 
-**Es braucht `PublishTrimmed`,** was den Trimmer überhaupt laufen lässt. Ohne es hat das Pack
-dieselbe Größe, die es immer hatte, also bleibt „wähle ein kleineres Pack“ der Rat für eine
+**Es braucht `PublishTrimmed`,** was den Trimmer überhaupt laufen lässt. Ohne es wird das Pack
+ganz ausgeliefert, also ist „wähle ein kleineres Pack“ der Rat für eine
 Veröffentlichung ohne Trimmen. Mit ihm hört die Packgröße auf, ein Grund zu sein, einen Satz einem
 anderen vorzuziehen: nimm die Icons, die richtig aussehen.
 
@@ -190,14 +188,14 @@ Jedes Ziel malt die Folge so, wie es es nativ kann. Im Web trägt die Grafik ihr
 jede Form benennt einen mit `url(#…)`, sodass der Browser in jeder Größe interpoliert, in der die Box
 endet; die id ist ein Hash des Gradienten selbst, also wird eine Folge, die zwei Formen verwenden,
 einmal deklariert und der Server und der Client-Zwilling landen auf derselben Zeichenkette. Auf Photon
-wird dieselbe Alphamaske, die der Rasterisierer schon gemacht hat, mit der eigenen Gradientenfarbe der
-Engine gefüllt, die der Pfadgradient ist, den der TEXT schon verwendete: kein neuer Zeichenbefehl und
-kein neuer Shader-Einstiegspunkt.
+wird die Alphamaske, die der Rasterisierer macht, mit der eigenen Gradientenfarbe der Engine gefüllt,
+derselben, die der TEXT verwendet: kein eigener Zeichenbefehl und kein eigener
+Shader-Einstiegspunkt.
 
 Zwei Grenzen: eine Folge geht mit **zwei Stopps** auf Photon hinüber (dem ersten und dem letzten,
 weil die Farbe der Engine zwischen einem Paar interpoliert; mehrere Stopps sind ein eigenes Stück),
 und `gradientTransform`, `spreadMethod` und der Brennpunkt eines Radialen werden weggelassen. Ein
-Malserver, den der Leser nicht versteht, malt weiterhin NICHTS, was jeder Malserver vor diesem tat.
+Malserver, den der Leser nicht versteht, malt NICHTS.
 
 ### Formen, die Eingaben sind
 

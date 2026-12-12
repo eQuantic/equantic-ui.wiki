@@ -65,8 +65,8 @@ ASP.NET Core decide con los esquemas y las políticas que la aplicación configu
 
 `[Authorize]` sin política pide solo que haya sesión iniciada. Bajo una `FallbackPolicy` para toda la
 aplicación, una página marcada `[AllowAnonymous]` (la página de inicio de sesión) sigue sirviéndose, y
-también el runtime y los módulos de página que necesita. Un `[Authorize]` a nivel de clase guardaba
-solo las Server Actions de la página; ahora guarda también la página.
+también el runtime y los módulos de página que necesita. Un `[Authorize]` a nivel de clase guarda la
+página además de sus Server Actions.
 
 A las páginas 404 y 500 que registra una aplicación se les hace la misma pregunta antes de dibujarlas
 en lugar de una ruta, igual que la hacen sus propias rutas: una página que no nombra requisito alguno

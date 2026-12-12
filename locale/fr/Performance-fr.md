@@ -88,7 +88,7 @@ que le serveur le répond. Octets gzip, et entre parenthèses le nombre de modul
 
 « Avant » est `main` à `147d61f9a`, avant que la bibliothèque sorte du cœur. Un premier chargement est de 19 % à 49 %
 plus léger. Arriver sur une page qui construit un moteur coûte plus qu'avant, puisque la page d'accueil ne télécharge
-plus toute la bibliothèque à l'avance, et une visite qui ouvre `/` puis `/sheet` télécharge encore moins au total
+pas toute la bibliothèque à l'avance, et une visite qui ouvre `/` puis `/sheet` télécharge encore moins au total
 (488,331 octets) que `/` seule avant. Chaque étape depuis 0.2.0-preview.80, les tailles brutes et Brotli, et la manière
 de refaire la mesure sont dans le [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) du dépôt.
 

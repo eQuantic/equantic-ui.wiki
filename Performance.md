@@ -84,7 +84,7 @@ server answers it. Bytes gzip, and in brackets the number of modules:
 | `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
 
 "Before" is `main` at `147d61f9a`, before the library left the core. A first load is 19% to 49% lighter. Arriving at a
-page that builds an engine costs more than it did, since the home page no longer downloads the whole library ahead of
+page that builds an engine costs more than it did, since the home page does not download the whole library ahead of
 it, and a visit that opens `/` and then `/sheet` still downloads less in all (488,331 bytes) than `/` alone did before.
 Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat the measurement are in the repository's
 [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240).

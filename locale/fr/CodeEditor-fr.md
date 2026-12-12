@@ -198,25 +198,23 @@ navigateur peut d'abord demander la permission de la personne, et une lecture re
 Les numéros sont une colonne à eux, À CÔTÉ du défilement latéral et dans le vertical : ils descendent
 le fichier avec le code et restent en place pendant qu'il glisse en travers.
 
-Deux autres dispositions ont été essayées d'abord et les deux étaient fausses de la même façon. Dans le
-défilement, les numéros partaient avec le code et un lecteur perdait le numéro de la ligne qu'il
-lisait. Posés par-dessus, le code glissait SOUS une colonne opaque et de vrais caractères
-disparaissaient : `using` devenait `eQuantic.UI.Core;`, ce qui ressemble à un bug de rendu et est en
-réalité un bug de couches.
+Les deux autres dispositions sont fausses de la même façon. Dans le défilement, les numéros
+partiraient avec le code et un lecteur perdrait le numéro de la ligne qu'il lit. Posés par-dessus,
+le code glisserait SOUS une colonne opaque et de vrais caractères disparaîtraient : `using`
+deviendrait `eQuantic.UI.Core;`, ce qui ressemble à un bug de rendu et est en réalité un bug de
+couches.
 
 À côté, les deux restent vrais et aucun ne compense l'autre. Le prix est énoncé dans les métriques :
 
 ```
 ContentLeft  =  le padding gauche propre du code       ← où la colonne 0 commence
-             ≠  gouttière + padding                     ← ce que c'était avant
+             ≠  gouttière + padding                     ← la gouttière n'y compte pas
 ```
 
-Cette seule ligne est la raison pour laquelle cela a demandé un changement délibéré plutôt qu'un
-ajustement. La colonne zéro est là où le caret, la bande de sélection et chaque décoration commencent à
-compter, donc déplacer son origine déplace les trois d'un coup, et c'est exactement pourquoi c'est une
-propriété et non trois, et pourquoi elles ont toutes pu être déplacées en une édition. L'ÉCART entre
-les numéros et le code appartient à la gouttière maintenant, pas au code : le padding dans le
-défilement glisse au loin, et les chiffres finissaient par toucher le premier caractère.
+La colonne zéro est là où le caret, la bande de sélection et chaque décoration commencent à compter,
+donc son origine est une propriété et non trois, et la déplacer déplace les trois d'un coup. L'ÉCART
+entre les numéros et le code appartient à la gouttière, pas au code : le padding dans le défilement
+glisse au loin avec lui, et les chiffres finiraient par toucher le premier caractère.
 
 ## Chercher, apparier, et des fichiers trop longs à bâtir
 
@@ -915,13 +913,8 @@ elle a été demandée. Il ne retire que ce qu'il a mis : un fournisseur qu'une 
 | `a` | texte (un mot du document) |
 
 Clôturé, exprès : une molette sur la liste fait défiler le code et non la liste, que les flèches et les
-touches de page parcourent ; la documentation est du texte brut jusqu'à ce que la carte de survol rende
-du Markdown ; et sur Photon la liste se tient à la largeur d'une bordure de sa jumelle web jusqu'à ce
-qu'une boîte bordée garde son enfant dans la bordure
-([#629](https://github.com/eQuantic/equantic-ui/issues/629)), tandis que la marge de toucher d'une
-rangée peut prendre une pression destinée à la rangée au-dessus
-([#630](https://github.com/eQuantic/equantic-ui/issues/630)) : 13dp de celle-ci sous un doigt, et 3dp
-sous un pointeur, dont la cible garde un plancher de 24dp.
+touches de page parcourent ; et la documentation est du texte brut jusqu'à ce que la carte de survol
+rende du Markdown.
 
 ## Les problèmes et la carte
 

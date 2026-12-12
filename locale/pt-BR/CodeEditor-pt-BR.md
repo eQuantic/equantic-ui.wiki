@@ -193,23 +193,22 @@ da pessoa, e uma leitura recusada não cola nada.
 Os números são uma coluna própria, AO LADO da rolagem lateral e dentro da vertical: eles descem o arquivo
 com o código e ficam parados enquanto ele desliza de lado.
 
-Dois outros arranjos foram tentados antes e os dois estavam errados do mesmo jeito. Dentro da rolagem, os
-números iam embora com o código e o leitor perdia o número da linha que estava lendo. Sobrepostos por
-cima dela, o código deslizava POR BAIXO de uma coluna opaca e caracteres reais sumiam: `using` virava
+Os outros dois arranjos estão errados do mesmo jeito. Dentro da rolagem, os números iriam embora com o
+código e o leitor perderia o número da linha que está lendo. Sobrepostos por cima dela, o código
+deslizaria POR BAIXO de uma coluna opaca e caracteres reais sumiriam: `using` viraria
 `eQuantic.UI.Core;`, o que parece um bug de renderização e na verdade é de camada.
 
 Ao lado, os dois continuam verdadeiros e nenhum compensa o outro. O preço está declarado nas métricas:
 
 ```
 ContentLeft  =  o padding esquerdo do próprio código      ← onde a coluna 0 começa
-             ≠  calha + padding                            ← o que era antes
+             ≠  calha + padding                            ← a calha não entra na conta
 ```
 
-Essa linha é por que isto exigiu uma mudança deliberada e não um retoque. A coluna zero é de onde o
-cursor, a faixa de seleção e toda decoração começam a contar, então mover a origem dela move as três de
-uma vez, que é exatamente por que ela é uma propriedade e não três, e por que todas puderam ser movidas
-numa edição. O ESPAÇO entre os números e o código pertence à calha agora, não ao código: um padding
-dentro da rolagem desliza embora, e os dígitos acabavam encostando no primeiro caractere.
+A coluna zero é de onde o cursor, a faixa de seleção e toda decoração começam a contar, então a origem
+dela é uma propriedade e não três, e movê-la move as três de uma vez. O ESPAÇO entre os números e o
+código pertence à calha, não ao código: um padding dentro da rolagem desliza embora com ela, e os
+dígitos acabariam encostando no primeiro caractere.
 
 ## Buscar, casar, e arquivos longos demais para construir
 
@@ -885,12 +884,8 @@ pôs: um provedor que a app acrescentou ao próprio `Editor.Completion.Providers
 | `a` | texto (uma palavra do documento) |
 
 Cercado, de propósito: a roda do mouse sobre a lista rola o código e não a lista, que as setas e as
-teclas de página percorrem; a documentação é texto simples até o cartão de hover renderizar Markdown; e
-no Photon a lista fica à distância da largura de uma borda da sua gêmea da web até uma caixa com borda
-manter o filho dentro da borda ([#629](https://github.com/eQuantic/equantic-ui/issues/629)), enquanto
-a margem de toque de uma linha pode pegar um toque destinado à linha acima dela
-([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp dela sob um dedo, e 3dp sob um
-ponteiro, cujo alvo guarda um piso de 24dp.
+teclas de página percorrem; e a documentação é texto simples até o cartão de hover renderizar
+Markdown.
 
 ## Problemas e o cartão
 

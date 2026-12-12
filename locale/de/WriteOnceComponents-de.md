@@ -73,14 +73,12 @@ var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
 ]);
 ```
 
-Bis 0.2.0-preview.60 hob der Konstruktor eine Null ohne ein Wort auf 1, also wuchs das Bild und
-quetschte den Text daneben. Ein negatives Gewicht, eine negative Basis oder ein negatives Shrink wird
-jetzt dort abgelehnt, wo es geschrieben wird, mit einer `ArgumentOutOfRangeException`, statt auf eine
-Zahl gebracht zu werden, die niemand geschrieben hat.
+Ein negatives Gewicht, eine negative Basis oder ein negatives Shrink wird dort abgelehnt, wo es
+geschrieben wird, mit einer `ArgumentOutOfRangeException`, statt auf eine Zahl gebracht zu werden, die
+niemand geschrieben hat.
 
-Ein `Spacer` hat kein Kind, dessen Größe er behalten könnte, also ist sein Gewicht 1 oder mehr, wie
-in Flutter: `Spacer(0)` wird genauso abgelehnt, wo es früher auf 1 gehoben wurde, und ein starrer
-Abstand ist `Gap(dp)`.
+Ein `Spacer` hat kein Kind, dessen Größe er behalten könnte, also ist sein Gewicht 1 oder mehr, wie in
+Flutter: `Spacer(0)` wird genauso abgelehnt, und ein starrer Abstand ist `Gap(dp)`.
 
 ### Ein Kind gegen die eigene Box bauen: `LayoutBuilder`, `BoxConstraints` und `ConstrainedBox`
 
@@ -177,11 +175,11 @@ alles ringsum rendert weiter. Eine Seite, die kein Elternteil hat, das sie einfa
 dieselbe Grenze an ihrer eigenen Rendernaht, also ist eine kaputte Seite ein Panel, nie ein leeres
 Dokument.
 
-|                  | vorher                                      | jetzt                                      |
+|                  | ein Throw ohne Grenze                       | mit der Grenze                             |
 | ---------------- | ------------------------------------------- | ------------------------------------------ |
 | Server (SSR)     | 500 für die ganze Anfrage                   | 200, Panel anstelle des Teilbaums          |
-| Browser          | der Mount warf, die Wurzel nie geschrieben  | Panel, die Geschwister interaktiv          |
-| Fenster (Photon) | der Frame kam nie an                        | Panel, die App präsentiert weiter          |
+| Browser          | der Mount wirft, die Wurzel nie geschrieben | Panel, die Geschwister interaktiv          |
+| Fenster (Photon) | kein Frame kommt an                         | Panel, die App präsentiert weiter          |
 
 Das Panel ist aus dem **Vokabular** gebaut, also ist es auf einer Seite und in einem Fenster
 dieselbe Fläche. In der Entwicklung nennt es die Komponente und zitiert den Wurf; in der Produktion
@@ -200,19 +198,19 @@ Hot Reload), baut im nächsten Durchgang einfach wieder.
 *Seit **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Eine Komponente, deren `Build` sie selbst zurückgibt, oder zwei, die einander zurückgeben, wird
-genauso eingefasst. Jeder Realisierer entfaltet, was `Build` zurückgab, also lief ein Zyklus zurück
-in `Build`, bis der Stack überlief, und .NET lässt niemanden eine `StackOverflowException` fangen:
-Die Anfrage, der Frame oder das Fenster gingen mit ihr. Die Naht zählt nun, wie tief Komponenten
-schachteln, und jenseits von 64 behandelt sie den Gang als einen, der nie endet: dasselbe Panel,
-derselbe Eintrag in `Contained` der Grenze, derselbe Report. Ein endlicher Baum, der tiefer
+genauso eingefasst. Jeder Realisierer entfaltet, was `Build` zurückgab, also liefe ein Zyklus zurück
+in `Build`, bis der Stack überläuft, und .NET lässt niemanden eine `StackOverflowException` fangen:
+Die Anfrage, der Frame oder das Fenster würden mit ihr gehen. Darum zählt die Naht, wie tief
+Komponenten schachteln, und jenseits von 64 behandelt sie den Gang als einen, der nie endet: dasselbe
+Panel, derselbe Eintrag in `Contained` der Grenze, derselbe Report. Ein endlicher Baum, der tiefer
 geschachtelt ist, sieht von innen identisch aus, also nennt das Panel, was es beobachtet hat (eine
 Komponente, die nach 64 Entfaltungen noch Komponenten baut), statt es einen Zyklus zu nennen.
 
 Das gilt auch dort, wo ein Host den Baum baut, bevor er ihn zeichnet, wie der Server für jede Seite und
 der Browser für jedes Rendern: Eine Komponente, die sich selbst baut oder eine Box um sich selbst,
-kostet auch dort nur ihren eigenen Teilbaum und wird einmal gemeldet. Eine Seite, die der Server über
-seinen Host zeichnete, riss den Prozess des Servers mit, und der Tab des Browsers fror ein, bis das
-Zeichnen lernte, den Positionen zu folgen, die der Baum gebaut hat, wie es ein Fenster schon tat.
+kostet auch dort nur ihren eigenen Teilbaum und wird einmal gemeldet: das Zeichnen folgt den
+Positionen, die der Baum gebaut hat, auf dem Server und im Browser wie in einem Fenster, also reißt
+eine solche Seite weder den Prozess des Servers mit, noch lässt sie den Tab des Browsers einfrieren.
 
 Der eigene KONTRAKT einer Komponente ist kein Fehler zur Renderzeit und gehört nicht hierher:
 Formulieren Sie ihn dort, wo der Fehler geschrieben wird (`init => field = value.Count > 3 ? throw …
@@ -221,7 +219,7 @@ Frame ein rotes Panel.
 
 ## Die Bibliothek wird von der Runtime bereitgestellt
 
-Die transpilierten Module von `eQuantic.UI.Components` werden **mit der Runtime ausgeliefert, als Module ihres Satzes**, in der CI byte-gepinnt gegen die lebende eqc-Ausgabe. `runtime.js` ist nur der Kern: Eine Seite importiert eine Komponente aus dem Eintrag des Satzes, den das Manifest der Runtime nennt (`@equantic/runtime/<Entry>.js`), und lädt das Modul einer Komponente also herunter, wenn ihr Modulgraph die Komponente erreicht, und sonst nie (#2196). Selbst geschriebene Write-once-Komponenten brauchen keine Verdrahtung: Sie leben in der Anwendung und fließen durch den normalen Seiten-Scan (eqc erkennt die Komponentenformen von Primitives, einschließlich der mit direktem `SetState`).
+Die transpilierten Module von `eQuantic.UI.Components` werden **mit der Runtime ausgeliefert, als Module ihres Satzes**, in der CI byte-gepinnt gegen die lebende eqc-Ausgabe. `runtime.js` ist nur der Kern: Eine Seite importiert eine Komponente aus dem Eintrag des Satzes, den das Manifest der Runtime nennt (`@equantic/runtime/<Entry>.js`), und lädt das Modul einer Komponente also herunter, wenn ihr Modulgraph die Komponente erreicht, und sonst nie. Selbst geschriebene Write-once-Komponenten brauchen keine Verdrahtung: Sie leben in der Anwendung und fließen durch den normalen Seiten-Scan (eqc erkennt die Komponentenformen von Primitives, einschließlich der mit direktem `SetState`).
 
 ## Generiert, nie handgeschrieben
 
@@ -262,7 +260,7 @@ new Text("", TypeRole.BodyM)
 Ein `Link` um den ganzen `Text` macht den gesamten Absatz zu einem Link. Eine `Row` aus `Text`s
 bricht zwischen **Runs** statt zwischen Wörtern, also bricht ein Satz mit drei Code-Spans an den
 Spans um, und genau darum muss gemischte Betonung von Anfang an ein `Text` mit `Spans` sein.
-Zwischen diesen beiden war ein Link mitten im Satz nicht ausdrückbar, und bei Prosa sind das die
+Zwischen diesen beiden wäre ein Link mitten im Satz nicht ausdrückbar, und bei Prosa sind das die
 meisten Absätze.
 
 Ein Run kann auch eine andere GRÖSSE haben als die Prosa um ihn herum: `StyleOverride` am Run,
@@ -287,9 +285,6 @@ Der NAME folgt derselben Regel. Apple sagt `link`, Android sagt `URLSpan`, HTML 
 `href` das Wort eines Ziels, und die abstrakte Schicht spricht die Sprache keines Ziels
 (`Pressable`, nicht "Button"). Es heißt `Destination`, auf `Link` wie auf `TextRun`: was der Wert
 IST, nämlich eine Route oder eine URL, in einem Wort, das keinem der drei Ziele gehört.
-
-> **Umbenannt in 0.2.0-preview.13**, von `Href`, in derselben Version, in der es zuerst erschien. Ein Breaking Change, genommen solange er eine Zeile pro Anwendung ist
-> und nicht erst, wenn es Anwendungen zu brechen gibt.
 
 > **`Spans` wird heute im Web realisiert.** Photon realisiert `Link` (es sammelt Link-Regionen und
 > testet sie auf Treffer, wobei es das Ziel an die Navigationsnaht der Shell übergibt), aber nicht
@@ -324,11 +319,10 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
 - `context.Route.Query("page")` für den Query-String.
 - Nie null; ein Name ohne Treffer antwortet `null`.
 
-Davor war der einzige Weg dorthin `IHttpContextAccessor`. Das funktioniert, und es kostet die Seite
-genau das, was sie write-once macht: Eine Komponente, die von ASP.NET weiß, ist eine Komponente, die
-nicht auf Photon laufen kann. Einen Routenparameter zu lesen ist das Gewöhnlichste, was eine Seite
-tut, und wenn der Weg dazu webspezifisch ist, dann gilt "write-once" für das Visuelle und nicht für
-die Seite.
+`IHttpContextAccessor` funktioniert auch, und es kostet die Seite genau das, was sie write-once macht:
+Eine Komponente, die von ASP.NET weiß, ist eine Komponente, die nicht auf Photon laufen kann. Einen
+Routenparameter zu lesen ist das Gewöhnlichste, was eine Seite tut, und wenn der Weg dazu
+webspezifisch ist, dann gilt "write-once" für das Visuelle und nicht für die Seite.
 
 Die Route wird **vor** dem Prefetch armiert, und das ist der Teil, auf den es ankommt: Eine Seite auf
 `/docs/{slug}` lädt *anhand* des Slugs, also kommt eine Route, die nach dem Prefetch ankommt, nach
@@ -337,12 +331,6 @@ der einzigen Frage, für die sie da war.
 Pro Anfrage, auf einem `AsyncLocal` wie jeder andere Wert pro Anfrage, denn SSR rendert gleichzeitige
 Anfragen auf gemeinsam genutzten Instanzen, und ein Slug in einem Feld würde das Dokument eines
 Besuchers einem anderen aushändigen.
-
-> **Braucht 0.2.0-preview.14, um aus `Build` gelesen zu werden.** In preview.13 hatte die Runtime
-> keinen `RouteValues`-Export, also starb eine Seite, die ihn außerhalb von `[ServerOnly]` nannte,
-> bei der Hydration an *"does not provide an export named 'RouteValues'"*, während SSR weiter mit
-> 200 und korrektem Markup antwortete, und genau darum sah es aus, als wäre nichts kaputt. Ihn aus
-> einem `[ServerOnly]`-Prefetch zu lesen funktioniert auf beiden.
 
 ## In den Baum eintreten und ihn verlassen
 
@@ -383,8 +371,7 @@ Vier Dinge, die man wissen sollte:
   plant das nächste Bild, statt mit dem aktuellen zu kämpfen.
 - **Ein Bild zeigt, was ein `SetState` gesagt hat.** Ein Bild baut die Komponenten, die ein
   `SetState` markiert hat, also erscheint ein ohne es geändertes Feld erst, wenn etwas anderes seine
-  Komponente neu baut, auf jedem Ziel (*Seit 0.2.0-preview.64* auf Photon, das bei jedem Bild den
-  ganzen Baum neu baute).
+  Komponente neu baut, auf jedem Ziel (*Seit 0.2.0-preview.64* auf Photon).
 
 Eine Seiten-WURZEL hat kein Elternteil, das sie mountet: auf Photon ist sie eine Position wie die
 anderen und wird gemountet, wenn das erste Bild endet, und im Web mountet die Basis sie bei
@@ -414,8 +401,6 @@ aus den Hälften heraus und adaptiert nur die Navigation darum herum. Die Seite 
 Baum, an derselben Stelle bei jeder Breite. Ein Screen, der in beiden Hälften stehen muss, behält
 seinen Zustand über sie hinweg mit einem `GlobalKey`, wie es die nativen Shells `tabs` und `drawer`
 tun (siehe [Write-once-Komponenten](WriteOnceComponents-de#eine-position-die-wandert-globalkey)).
-Eine mit `--shell dashboard` erzeugte `AppShell` setzte bis 0.2.0-preview.57 Seite und Header in
-beide Hälften, und es lohnt sich, sie auf diese Form umzustellen.
 
 ## Eine Position, die wandert: `GlobalKey`
 
@@ -436,8 +421,8 @@ public sealed class AppShell : StatefulComponent
 ```
 
 Eine Komponente behält ihren Zustand, solange derselbe Typ an derselben Position steht. Ein Screen, der in beiden
-Hälften eines `AdaptiveNode` gebaut wird, steht an zwei Positionen, daher fing ihn ein Fenster, das die Schwelle
-überschritt (ein Telefon, das ins Querformat dreht), früher neu an. Ein `GlobalKey` macht daraus eine Position:
+Hälften eines `AdaptiveNode` gebaut wird, steht an zwei Positionen, daher fängt ihn ein Fenster, das die Schwelle
+überschreitet (ein Telefon, das ins Querformat dreht), neu an. Ein `GlobalKey` macht daraus eine Position:
 unter einen anderen Parent im selben Frame gesetzt, wandert die Position mit, samt jeder zustandsbehafteten
 Komponente darunter, und für den Umzug wird nichts ab- oder angemeldet. Es ist Flutters `GlobalKey` und
 funktioniert auf Photon und im Browser gleich.
@@ -473,8 +458,8 @@ public sealed class BasketBadge : StatelessComponent
 }
 ```
 
-Eine Seite, die einen Wert hält, den ihr ganzer Teilbaum liest, reicht ihn nicht mehr durch jeden
-Konstruktor auf dem Weg. Sie setzt eine `InheritedComponent` über den Teilbaum, und eine Komponente
+Eine Seite, die einen Wert hält, den ihr ganzer Teilbaum liest, reicht ihn nicht durch jeden
+Konstruktor auf dem Weg: Sie setzt eine `InheritedComponent` über den Teilbaum, und eine Komponente
 irgendwo darunter liest die nächste mit `context.DependOn<T>()`. Wenn die Seite erneut baut und einen
 Wert setzt, dessen `UpdateShouldNotify` true antwortet, bauen die Komponenten, die ihn gelesen haben,
 im selben Frame erneut, und der Teilbaum dazwischen nicht. `context.Find<T>()` liest einen Wert einmal

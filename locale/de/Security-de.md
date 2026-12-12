@@ -67,7 +67,7 @@ Autorisierung von ASP.NET Core mit den Schemata und Richtlinien, die die Anwendu
 `[Authorize]` ohne Richtlinie verlangt nur eine angemeldete Besucherin. Unter einer anwendungsweiten
 `FallbackPolicy` wird eine mit `[AllowAnonymous]` markierte Seite (die Anmeldeseite) weiter
 ausgeliefert, und ebenso die Runtime und die Seitenmodule, die sie braucht. Ein `[Authorize]` auf
-Klassenebene bewachte früher nur die Server Actions der Seite; es bewacht nun auch die Seite.
+Klassenebene bewacht die Seite ebenso wie ihre Server Actions.
 
 Den 404- und 500-Seiten, die eine Anwendung registriert, wird dieselbe Frage gestellt, bevor sie
 anstelle einer Route gezeichnet werden, so wie ihre eigenen Routen sie stellen: Eine Seite, die keine

@@ -8,7 +8,7 @@ eigene Komponente der App. Der Katalog der Komponenten steht unter [Komponenten]
 
 ## Der Interaktionskontrakt
 
-Der Interaktionskontrakt des Design Systems (§10 der Spezifikation) wird von den Realisierern
+Der Interaktionskontrakt des Design Systems wird von den Realisierern
 umgesetzt, also erbt ihn jede Komponente, statt dass jede improvisiert. Was folgt, ist das
 ausgelieferte Verhalten.
 
@@ -76,9 +76,8 @@ destruktiven Eintrag.
 *Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` und `Chip` nehmen ein `child`, und `Checkbox` und `RadioGroup` einen `title`, jeweils einen
-Knoten: einen String wie bisher, oder eine Zeile mit einem Icon, einem Badge oder einer eigenen Komponente der App.
-Ein Text, der kein eigenes Aussehen angibt, wird gezeichnet, wie das Label des Steuerelements immer gezeichnet wurde,
-und ein `Icon` in der Größe der eigenen Icons des Steuerelements.
+Knoten: einen String oder eine Zeile mit einem Icon, einem Badge oder einer eigenen Komponente der App. Ein Text,
+der kein eigenes Aussehen angibt, wird gezeichnet, wie das Label des Steuerelements gezeichnet wird, und ein `Icon` in der Größe der eigenen Icons des Steuerelements.
 
 ```csharp
 Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
@@ -100,9 +99,9 @@ des Avatars, sodass der Chip seine Breite behält, wenn er umschaltet.
 *Seit **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
 
 Ein `ListItem` nimmt seinen `title` und seinen `subtitle` als Knoten, ein `AccordionItem` seinen `Title`, und eine
-`SwipeableRow` den `actionTitle`, den ihre aufgedeckte Aktion zeigt. Ein String funktioniert wie zuvor, und ein Text,
+`SwipeableRow` den `actionTitle`, den ihre aufgedeckte Aktion zeigt. Ein String funktioniert ebenso, und ein Text,
 der kein eigenes Aussehen nennt, wird gezeichnet, wie der Titel der Zeile, ihre Bildunterschrift, die Überschrift des
-Abschnitts oder die Wörter der Aktion immer gezeichnet wurden.
+Abschnitts oder die Wörter der Aktion gezeichnet werden.
 
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
@@ -119,10 +118,10 @@ Flutters `ListTile` sie zusammenführt.
 *Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 Was diese Komponenten zeigen, ist ein Knoten, eine Zeile mit einem Icon, ein fetter Betrag oder eine Komponente der App
-selbst, und ein String funktioniert wie zuvor. Ein `Dialog` nimmt `title`, `content` und `actions`, eine `DialogAction`
+selbst, und ein String funktioniert ebenso. Ein `Dialog` nimmt `title`, `content` und `actions`, eine `DialogAction`
 ihr `Child`, ein `Toast` seinen `content` und seine `action`, ein `Banner` seinen `title` und `content`, ein `Tooltip`
 seine `message`, ein `EmptyState` sein `icon`, `title` und `content`, und ein `Avatar` sein `child`. Jeder Text, der kein
-eigenes Aussehen nennt, wird in dem Aussehen gezeichnet, das die Komponente ihm immer gab, und ein Knoten, der sein
+eigenes Aussehen nennt, wird in dem Aussehen gezeichnet, das die Komponente ihm gibt, und ein Knoten, der sein
 eigenes Aussehen nennt, behält es.
 
 ```csharp
@@ -252,7 +251,7 @@ Screenreader hört, ist genau die Zeichenkette, die die sehende Person liest. `S
 Suchleiste des Code-Editors erheben ihren Platzhalter zu einem echten Namen: Ein Platzhalter
 verschwindet unter dem Text, er tritt also nie an die Stelle eines Namens.
 
-Auf Photon ist die Fehlerhaftigkeit auch der Zustand des Felds (#1967): AppKit liest sie als
+Auf Photon ist die Fehlerhaftigkeit auch der Zustand des Felds: AppKit liest sie als
 `AXInvalid`, was WebKit für `aria-invalid` meldet, und Android als das Inhalt-ungültig-Kennzeichen
 des Knotens. UIKit hat diesen Zustand in seiner öffentlichen API nicht, also hört VoiceOver auf iOS
 die Meldung, die die Live-Region der Textzeile ankündigt, und keinen Zustand.
@@ -274,7 +273,7 @@ Sekundärfarbe gezeichnet, es sei denn, der Knoten nennt sein eigenes Aussehen. 
 Textzeile gezeichnet. Der Titel benennt das Feld, und Hilfetext oder Fehler beschreibt es, und ein Titel, der eine
 eigene Komponente ist (etwa eine `Row` mit einem `Icon` und einem `Text`), benennt das Feld mit den Wörtern, die er
 zeichnet. Ein `Select` nimmt `hint:`, einen Knoten, für das, was sein geschlossenes Feld vor einer Wahl zeigt, und
-zeichnet das lokalisierte Wort des SDK, wenn es keinen hat. Es hieß `placeholder:`. Ein `FileUpload` nimmt `title:`
+zeichnet das lokalisierte Wort des SDK, wenn es keinen hat. Ein `FileUpload` nimmt `title:`
 und `hint:` als Knoten. Ein `Select` nimmt `title:`, `semanticLabel:` und `titleHidden:` wie die Felder.
 
 ### Ein Formular, das seine eigenen Beschriftungen zeichnet
@@ -309,8 +308,8 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
     dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
 ```
 
-`TimePicker` nimmt `title:`, über dem Picker gezeichnet wie der Titel eines Feldes, und `semanticLabel:`, das sein
-`label:` war und nie gezeichnet wurde. `DateTimePicker` nimmt `dateTitle:` und `timeTitle:`, über jeder Hälfte
+`TimePicker` nimmt `title:`, über dem Picker gezeichnet wie der Titel eines Feldes, und `semanticLabel:`, das nie
+gezeichnet wird. `DateTimePicker` nimmt `dateTitle:` und `timeTitle:`, über jeder Hälfte
 gezeichnet, sowie `dateSemanticLabel:` und `timeSemanticLabel:`. Ein Picker wird von den Wörtern benannt, die sein Titel zeichnet, eine eigene Komponente eingeschlossen, im Web wie
 auf Photon. `semanticLabel:` benennt ihn über dem Titel. Ein Picker mit keinem von beiden wird vom "Choose a time" des
 SDK benannt, also wiederholt die App die Wörter des Titels nicht in `semanticLabel`.
@@ -345,7 +344,7 @@ Ein Kalender beginnt seine Wochen an dem Tag, den die Kultur nennt, und das ist 
 Vereinigten Staaten, Montag in den meisten Ländern Europas. Eine Anwendung, deren Leser die Woche anders zählen, nennt den
 Tag mit `firstDayOfWeek:` an `Calendar`, `DatePicker` oder `DateTimePicker`, ohne ihre Kultur zu ändern. Er beginnt die
 Wochen des Gitters, überschreibt seine erste Spalte und begrenzt die Tasten Pos1 und Ende. Wird er weggelassen, gilt der Tag
-der Kultur, wie zuvor.
+der Kultur.
 
 ### Auf einem Telefon steigt der Kalender einer Datumsauswahl in einem Sheet auf
 
@@ -353,7 +352,7 @@ der Kultur, wie zuvor.
 
 In einem Fenster, das schmaler als 600 dp ist, dem eines Telefons, öffnet ein `DatePicker` seinen Kalender in einem
 `BottomSheet`, das vom unteren Rand aufsteigt, wo der Daumen es erreicht. Ab einem mittleren Fenster öffnet er sich im
-Panel unter dem Feld, wie zuvor. Das SDK entscheidet nach der Größenklasse des Fensters, im Web und auf Photon, und die
+Panel unter dem Feld. Das SDK entscheidet nach der Größenklasse des Fensters, im Web und auf Photon, und die
 Anwendung schreibt nichts: Das Feld bleibt bei jeder Breite tippbar, der Scrim, Esc und ein gewählter Tag schließen das
 Sheet, und der Fokus kehrt zur Kalender-Schaltfläche zurück. Ein Screenreader liest das Sheet als „Choose date“: Ein
 `BottomSheet` nimmt `label:` entgegen, seinen zugänglichen Namen, den auch jedes Sheet einer eigenen Anwendung übergeben kann.
@@ -368,7 +367,7 @@ zugängliche NAME sagt, wofür das Control da ist, und er ändert sich nie, wenn
 ändert (ein Name, der umschaltet, liest sich wie ein anderes Control, das auftaucht). Nativ trägt der
 Semantikbaum dieselbe Antwort (`SemanticCheck` Off/On/Mixed), die macOS auf den numerischen Wert von
 `AXCheckBox` abbildet, sodass VoiceOver den Zustand **in der Sprache des Nutzers** ankündigt, und
-darum haben die alten "Checked"/"On"-Zeichenketten das SDK ganz verlassen.
+das SDK trägt keine eigenen "Checked"/"On"-Zeichenketten.
 
 ### Ein Slider sagt, was er hält
 
@@ -377,9 +376,8 @@ darum haben die alten "Checked"/"On"-Zeichenketten das SDK ganz verlassen.
 Ein `Slider` nennt seinen WERT, nicht nur seinen Namen: `aria-valuenow`, `aria-valuemin` und
 `aria-valuemax` im Web und den Wert des semantischen Knotens auf Photon, sodass VoiceOver und
 TalkBack dieselbe Zeichenkette ankündigen. ARIA verlangt, dass `role="slider"` `aria-valuenow`
-trägt, und jeder Slider vor dieser Version kündigte sein Label und nichts weiter an. Wenn die Zahl
-nicht das ist, was ein Mensch sagen würde, sagt `valueText` es in Worten, und ein Reader kündigt
-diese Worte ANSTELLE der Zahl an:
+trägt. Wenn die Zahl nicht das ist, was ein Mensch sagen würde, sagt `valueText` es in Worten, und
+ein Reader kündigt diese Worte ANSTELLE der Zahl an:
 
 ```csharp
 Slider(budget, onBudget, valueText: "R$ 400");
@@ -512,14 +510,14 @@ Feld benennen, noch nicht, das Web schon (#2096).
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-Eine Leiste kündigte ihre drei Ziele identisch an, "Activity, button", "Search, button",
-"Profile, button", weil das aktive eine Pille und ein Farbton war, was für einen Screenreader
-überhaupt nichts ist. Es ist das eine Stück Zustand, für dessen Tragen eine Navigation existiert, und
-keine der drei Schreibweisen, die das Vokabular hatte, konnte es sagen: Ein Ziel ist nicht GEDRÜCKT
+Als Pille und Farbton gezeichnet, ist das aktive Ziel für einen Screenreader überhaupt nichts: Eine
+Leiste würde ihre drei Ziele identisch ankündigen, "Activity, button", "Search, button", "Profile,
+button". Es ist das eine Stück Zustand, für dessen Tragen eine Navigation existiert, und keine der
+drei anderen Schreibweisen des Vokabulars kann es sagen: Ein Ziel ist nicht GEDRÜCKT
 (es schaltet nicht um), nicht ANGEHAKT (es wird nichts gewählt) und nicht AUSGEWÄHLT (ein Tab
 wechselt ein Panel; ein Ziel wechselt, wo Sie SIND).
 
-Also trat `PressableRole.Destination` dem Satz bei, und `Link.Current` daneben für das eigene
+Also hat das Vokabular `PressableRole.Destination`, und `Link.Current` daneben für das eigene
 Navigationsidiom des Webs. `BottomNavigation`, `NavigationRail` und ein als `Selected` markiertes
 `ListItem` nennen es für Sie; eine handgebaute Seitenleiste aus `Link`s sagt `Current = true` an
 jenem, der zur Route passt.
@@ -601,10 +599,10 @@ Select(
 
 Keine Komponente verdrahtet eine an den Nutzer gerichtete Zeichenkette fest: die Verwerfen-Affordanzen,
 der Suchplatzhalter, die Labels der Suchleiste lesen alle `SdkStrings`, die resx-gestützte Naht, die
-die [Lokalisierungsspur](Localization-de) je Kultur füllt. Der Satz SCHRUMPFTE in preview.29: Die
-alten Umschaltankündigungen ("Checked", "On") gingen, als der Zustand einer Checkbox in
-`aria-checked` wanderte, weil die Plattform den Zustand in der Sprache des Nutzers ankündigt, was kein
-resx von uns erreichen könnte.
+die [Lokalisierungsspur](Localization-de) je Kultur füllt. Der Satz enthält keine
+Umschaltankündigungen ("Checked", "On"): Der Zustand einer Checkbox ist `aria-checked`, und die
+Plattform kündigt den Zustand in der Sprache des Nutzers an, was kein resx von uns erreichen
+könnte.
 
 ## ContextTarget und ContextMenu: ein Menü, überall angefragt
 
@@ -701,7 +699,7 @@ Drücken eines Buttons, einem Ziehen, dem Aufnehmen einer sortierbaren Liste, ei
 Bildlauf eines Bildlaufbereichs oder einer Tabelle. Jede behält ihre eigene Regel, wann sie handelt (ein Drücken
 gewinnt erst beim Loslassen, ein Ziehen, sobald es seinen Spielraum überschreitet), und wer zuerst anfordert,
 gewinnt. Beim Loslassen ohne Entscheidung gewinnt der innerste, sodass ein Tippen auf einen Button in einem Detektor
-ihn weiterhin drückt. Ein Bildschirm ohne Detektor verhält sich wie immer.
+ihn weiterhin drückt. Einen Bildschirm ohne Detektor berührt nichts davon.
 
 Auf Photon ist die Arena die von Flutter, vollständig: der Bildlauf eines Bildlaufbereichs wartet, sodass ein langer
 Druck, der angenommen hat, die Liste stillhält. Im Browser gehört der Bildlauf dem Browser: er scrollt nach seinem

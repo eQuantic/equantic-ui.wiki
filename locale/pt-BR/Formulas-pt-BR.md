@@ -193,7 +193,7 @@ primeira linha ou coluna vira `#REF!`. Uma linha de fórmulas nunca é continuad
 **A área de transferência.** Uma cópia põe na área de transferência o que as células mostram, como o Excel e o Sheets: C1
 com `=A1` e A1 em 7 põe `7`. A planilha também lembra as células que copiou, então uma colagem dentro dela escreve as
 fórmulas movidas (C5 guarda `=A5` depois de C1 colada ali), enquanto o texto de outro aplicativo é escrito como foi
-digitado (`=A1` colada em C6 continua `=A1`). Uma planilha sem calculadora copia o que sempre copiou, pois uma entrada que
+digitado (`=A1` colada em C6 continua `=A1`). Uma planilha sem calculadora copia o texto das células como foi digitado, pois uma entrada que
 nenhuma calculadora reivindica aparece como é. Recortar e colar escreve as fórmulas lembradas sem mover até que um gesto o
 ligue a um movimento.
 

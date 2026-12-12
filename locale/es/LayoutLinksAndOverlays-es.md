@@ -10,12 +10,9 @@ sin que nada los abra, y una página incrustada en una página. El catálogo de 
 ## Una insignia en la esquina, y el contrato que `Positioned` es
 
 `Positioned` es un contrato con el PADRE: como un peso de flex, no significa nada en ningún otro
-sitio. Tiene que ser hijo de un `Stack`, y hasta la 0.2.0-preview.18 eso quería decir hijo *directo*:
-un componente cuyo `Build` devolvía uno no era reconocido, degradaba a su hijo y se unía al flujo. Un
-botón de esquina se renderizaba encima de la losa a la que pertenecía, pegado al borde izquierdo, en
-los dos destinos y en silencio.
+sitio. Tiene que ser hijo de un `Stack`, directo o como lo que devuelve el `Build` de un componente.
 
-Los dos realizadores resuelven ahora a través del componente, así que esto funciona:
+Los dos realizadores resuelven a través del componente, así que esto funciona:
 
 ```csharp
 Stack(children: [
@@ -87,13 +84,13 @@ responde CSS ahí.
 InView(Heading(section.Title), visible => SetState(() => _active = visible ? section.Id : _active))
 ```
 
-La pregunta que una tabla de contenidos hace de verdad es *qué encabezado está mirando quien lee*, y
-la única manera de responderla era la posición de scroll de la página, que vive en un `ScrollView`,
-así que el artículo tenía que envolverse en uno. Eso cambia el modelo de scroll de toda la página: la
+La pregunta que una tabla de contenidos hace de verdad es *qué encabezado está mirando quien lee*, y,
+sin esto, la única manera de responderla es la posición de scroll de la página, que vive en un
+`ScrollView`, así que el artículo tendría que envolverse en uno. Eso cambia el modelo de scroll de toda la página: la
 cabecera fija deja de fijarse a la ventana, la restauración de scroll propia del navegador deja de
 funcionar, y la barra de direcciones deja de esconderse en un teléfono.
 
-Un desplazamiento crudo tampoco habría ayudado mucho. Es un número en las coordenadas de la página, y
+Un desplazamiento crudo tampoco ayudaría mucho. Es un número en las coordenadas de la página, y
 responder "está este encabezado más allá de él" necesita la posición de cada encabezado, una medición
 que un componente write-once no tiene por qué hacer, y no puede hacer igual en los dos destinos. La
 presencia es la pregunta, así que la presencia es lo que esto reporta.
@@ -116,17 +113,16 @@ ya se estrechan la pintura y la entrada; en la web el observer recorta a cada an
 Así que una lista en ventana solo carga lo que quien lee puede ver, que es el trabajo que esto hace
 barato. *El recorte se estrecha en Photon desde la 0.2.0-preview.21.*
 
-Dos cosas tenían que ser verdad en la web antes de que nada de esto reportara algo, y las dos eran
-falsas cuando se entregó (corregido en la **0.2.0-preview.21**):
+En la web, que algo de esto reporte depende de dos cosas:
 
 - **El marcador va en el HIJO**, nunca en el envoltorio transparente al layout. `display: contents`
   no genera ninguna caja, así que un observer apuntado al envoltorio vigila un rectángulo de 0×0 en
   el origen. Reporta con fidelidad, sobre un lugar donde el encabezado nunca está.
 - **Los observers se adjuntan después de que la pasada se haya ESCRITO.** Una pasada produce un
-  árbol; el gestor de render lo escribe una vez que la pasada vuelve. Confirmar dentro de la pasada
-  buscaba elementos que todavía no existían, no encontraba ninguno y limpiaba las declaraciones, así
-  que una página recién hidratada llevaba cada nodo marcado sin observer, y solo un re-render
-  posterior los adjuntaba. En una página donde nada más cambia nunca, eso es nunca.
+  árbol; el gestor de render lo escribe una vez que la pasada vuelve. Dentro de la pasada los
+  elementos todavía no existen: observers adjuntados allí no encontrarían ninguno, y una página
+  recién hidratada llevaría cada nodo marcado sin observer hasta un re-render posterior, que en una
+  página donde nada más cambia nunca es nunca.
 
 ## Dónde deja un enlace a quien lee
 
@@ -142,7 +138,7 @@ camino. Una barra lateral de documentación es el caso que le da nombre: el shel
 se parchean un par de cientos de nodos, y entonces todo salta arriba, lo que se lee, para la persona
 que lo está mirando, exactamente como si la página se hubiera recargado.
 
-El chrome que conserva su PROPIO scroll nunca tuvo el problema y no necesita esto. Es para los
+El chrome que conserva su PROPIO scroll no tiene el problema y no necesita esto. Es para los
 layouts donde la lista y el contenido comparten un solo scroll.
 
 ## Un enlace que se abre junto a la página
@@ -236,9 +232,9 @@ Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Chec
 ```
 
 Un botón pulsado no se le puede entregar a un constructor: pulsado es algo que el host observa, no
-algo que un árbol declara. Así que una galería de documentación, una revisión de diseño y una suite
-de regresión visual solo podían mostrar el estado de reposo de un control, y los tres estados que
-quien lee más quiere comparar eran los tres que ninguna página podía dibujar.
+algo que un árbol declara. Sin este nodo, una galería de documentación, una revisión de diseño y una
+suite de regresión visual solo podrían mostrar el estado de reposo de un control, y los tres estados
+que quien lee más quiere comparar serían los tres que ninguna página puede dibujar.
 
 Un nodo en lugar de una propiedad en cada componente interactivo: compone, cubre los componentes que
 todavía no existen, y funciona para un control anidado tres niveles dentro de una tarjeta que se está

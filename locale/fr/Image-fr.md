@@ -75,7 +75,7 @@ de 0 à 1, ou un zoom inférieur à 1, lève une exception là où il est défin
 Sur le web, le point focal est `object-position`, et un zoom est un `scale` autour d'un
 `transform-origin` au même point, dans un cadre de la taille de l'emplacement qui découpe l'image et
 porte le rayon. Le serveur écrit tout cela, donc l'hydratation ne change rien, et une image qui ne
-définit ni l'un ni l'autre est le balisage qu'elle a toujours été. Photon place et zoome l'image par
+définit ni l'un ni l'autre n'en écrit rien. Photon place et zoome l'image par
 les deux mêmes règles. *Comment Flutter le résout-il ?* `Image.alignment` avec un
 `FractionalOffset`, et un `Transform.scale` autour de lui.
 
@@ -110,10 +110,8 @@ en cache des images à la demande.
 
 **Lisez ceci d'abord, parce que la forme de la fonctionnalité n'est pas celle qu'elle paraît.**
 L'endpoint n'est pas câblé au nœud `Image`. Rien dans le vocabulaire ne lui demande une variante
-redimensionnée, et le nœud n'a ni propriété de qualité, ni de srcset, ni d'opt-in, et la page que
-vous lisez disait le contraire, en décrivant un élément uniquement web qui précédait le vocabulaire.
-Ce qui est livré, c'est le service ; pointer quelque chose vers lui est aujourd'hui l'affaire de
-l'appelant.
+redimensionnée, et le nœud n'a ni propriété de qualité, ni de srcset, ni d'opt-in. Ce qui est livré,
+c'est le service ; pointer quelque chose vers lui est aujourd'hui l'affaire de l'appelant.
 
 ## L'activer
 

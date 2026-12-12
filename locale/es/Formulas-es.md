@@ -196,7 +196,7 @@ columna pasa a `#REF!`. Una línea de fórmulas nunca se continúa como serie: e
 **El portapapeles.** Una copia pone en el portapapeles lo que las celdas muestran, como Excel y Sheets: C1 con `=A1` y A1
 en 7 pone `7`. La hoja también recuerda las celdas que copió, así que un pegado dentro de ella escribe sus fórmulas
 movidas (C5 guarda `=A5` tras pegar C1 allí), mientras que el texto de otra aplicación se escribe tal como se tecleó
-(`=A1` pegada en C6 sigue siendo `=A1`). Una hoja sin calculadora copia lo que siempre copió, porque una entrada que
+(`=A1` pegada en C6 sigue siendo `=A1`). Una hoja sin calculadora copia el texto de las celdas tal como se escribió, porque una entrada que
 ninguna calculadora reclama se muestra tal cual. Cortar y pegar escribe las fórmulas recordadas sin moverlas hasta que un
 gesto lo enlace con un movimiento.
 

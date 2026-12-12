@@ -10,12 +10,9 @@ Katalog der Komponenten steht unter [Komponenten](Components-de).
 ## Ein Abzeichen in der Ecke, und der Kontrakt, der `Positioned` ist
 
 `Positioned` ist ein Kontrakt mit dem ELTERNTEIL: wie ein Flex-Gewicht bedeutet es sonst nirgends
-etwas. Es muss Kind eines `Stack` sein, und bis 0.2.0-preview.18 hieß das *direktes* Kind: Eine
-Komponente, deren `Build` eines zurückgab, wurde nicht erkannt, fiel auf ihr Kind zurück und trat dem
-Fluss bei. Ein Eckenbutton rendete über der Platte, zu der er gehörte, hart am linken Rand, auf beiden
-Zielen und stillschweigend.
+etwas. Es muss Kind eines `Stack` sein, direkt oder als das, was das `Build` einer Komponente zurückgibt.
 
-Beide Realisierer lösen nun durch die Komponente auf, also funktioniert das hier:
+Beide Realisierer lösen durch die Komponente auf, also funktioniert das hier:
 
 ```csharp
 Stack(children: [
@@ -88,12 +85,12 @@ InView(Heading(section.Title), visible => SetState(() => _active = visible ? sec
 ```
 
 Die Frage, die ein Inhaltsverzeichnis wirklich stellt, ist *welche Überschrift die Leserin ansieht*,
-und die einzige Art, sie zu beantworten, war die Scrollposition der Seite, die auf einer `ScrollView`
-lebt, der Artikel musste also in eine gehüllt werden. Das ändert das Scrollmodell der ganzen Seite:
+und ohne dies ist die einzige Art, sie zu beantworten, die Scrollposition der Seite, die auf einer
+`ScrollView` lebt, der Artikel müsste also in eine gehüllt werden. Das ändert das Scrollmodell der ganzen Seite:
 Der klebende Header klebt nicht mehr am Fenster, die eigene Scroll-Wiederherstellung des Browsers
 funktioniert nicht mehr, und die Adressleiste versteckt sich auf einem Telefon nicht mehr.
 
-Ein roher Versatz hätte auch nicht viel geholfen. Er ist eine Zahl in den Koordinaten der Seite, und
+Ein roher Versatz würde auch nicht viel helfen. Er ist eine Zahl in den Koordinaten der Seite, und
 "ist diese Überschrift darüber hinaus" zu beantworten braucht die Position jeder Überschrift, eine
 Messung, die eine Write-once-Komponente nichts angeht und die sie auf beiden Zielen nicht gleich
 machen kann. Anwesenheit ist die Frage, also ist Anwesenheit, was dies meldet.
@@ -118,18 +115,16 @@ selbst an jedem Vorfahren. So lädt eine gefensterte Liste nur, was die Leserin 
 ist die Arbeit, die dies billig macht. *Das Beschneiden verengt sich auf Photon seit
 0.2.0-preview.21.*
 
-Zwei Dinge mussten im Web wahr sein, bevor irgendetwas davon etwas meldete, und beide waren falsch,
-als dies ausgeliefert wurde (behoben in **0.2.0-preview.21**):
+Im Web sorgen zwei Dinge dafür, dass irgendetwas davon überhaupt etwas meldet:
 
 - **Der Marker gehört auf das KIND**, nie auf die layout-durchlässige Hülle. `display: contents`
   erzeugt keine Box, also beobachtet ein auf die Hülle gerichteter Observer ein 0×0-Rechteck am
   Ursprung. Er meldet treu, über einen Ort, an dem die Überschrift nie ist.
 - **Die Observer hängen sich an, nachdem der Durchgang GESCHRIEBEN wurde.** Ein Durchgang erzeugt
-  einen Baum; der Render-Manager schreibt ihn, sobald der Durchgang zurückkehrt. Das Festschreiben
-  innerhalb des Durchgangs suchte Elemente, die noch nicht existierten, fand keine und löschte die
-  Deklarationen, sodass eine frisch hydrierte Seite jeden markierten Knoten ohne Observer trug und
-  erst ein spätes Neurendern sie anhängte. Auf einer Seite, auf der sich sonst nie etwas ändert, ist
-  das nie.
+  einen Baum; der Render-Manager schreibt ihn, sobald der Durchgang zurückkehrt. Innerhalb des
+  Durchgangs existieren die Elemente noch nicht: Dort angehängte Observer fänden keine, und eine
+  frisch hydrierte Seite trüge jeden markierten Knoten ohne Observer bis zu einem späteren
+  Neurendern, was auf einer Seite, auf der sich sonst nie etwas ändert, nie ist.
 
 ## Wo ein Link die Leserin zurücklässt
 
@@ -145,7 +140,7 @@ Eine Dokumentations-Seitenleiste ist der Fall, der ihm den Namen gibt: Die Shell
 nur ein paar hundert Knoten werden geflickt, und dann springt alles nach oben, was sich für die
 Person, die hinsieht, genau so liest, als hätte die Seite neu geladen.
 
-Chrome, das sein EIGENES Scrollen behält, hatte das Problem nie und braucht dies nicht. Es ist für
+Chrome, das sein EIGENES Scrollen behält, hat das Problem nicht und braucht dies nicht. Es ist für
 die Layouts, in denen Liste und Inhalt ein Scrollen teilen.
 
 ## Ein Link, der neben der Seite öffnet
@@ -240,10 +235,10 @@ Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Chec
 ```
 
 Ein gedrückter Button kann einem Konstruktor nicht übergeben werden: gedrückt ist etwas, das der Host
-beobachtet, nicht etwas, das ein Baum nennt. Also konnten eine Dokumentationsgalerie, eine
-Design-Durchsicht und eine Suite visueller Regression immer nur den Ruhezustand eines Controls
-zeigen, und die drei Zustände, die eine Leserin am meisten vergleichen will, waren die drei, die
-keine Seite zeichnen konnte.
+beobachtet, nicht etwas, das ein Baum nennt. Ohne diesen Knoten könnten eine
+Dokumentationsgalerie, eine Design-Durchsicht und eine Suite visueller Regression immer nur den
+Ruhezustand eines Controls zeigen, und die drei Zustände, die eine Leserin am meisten vergleichen
+will, wären die drei, die keine Seite zeichnen kann.
 
 Ein Knoten statt einer Eigenschaft an jeder interaktiven Komponente: Er komponiert, er deckt die
 Komponenten ab, die noch nicht existieren, und er funktioniert für ein Control, das drei Ebenen tief

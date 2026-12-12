@@ -201,24 +201,23 @@ nichts ein.
 Die Zahlen sind eine eigene Spalte, NEBEN dem seitlichen Scrollen und innerhalb des vertikalen: sie
 fahren mit dem Code die Datei hinab und bleiben stehen, während er quer hinüber gleitet.
 
-Zwei andere Anordnungen wurden zuerst versucht und beide waren auf dieselbe Weise falsch. Innerhalb
-des Scrollens gingen die Zahlen mit dem Code und ein Leser verlor die Nummer der Zeile, die er las.
-Darüber gelegt, glitt der Code UNTER eine deckende Spalte und echte Zeichen verschwanden: `using`
-wurde `eQuantic.UI.Core;`, was wie ein Renderfehler aussieht und tatsächlich ein Schichtfehler ist.
+Die beiden anderen Anordnungen sind auf dieselbe Weise falsch. Innerhalb des Scrollens würden die
+Zahlen mit dem Code wandern, und ein Leser verlöre die Nummer der Zeile, die er liest. Darüber gelegt,
+glitte der Code UNTER eine deckende Spalte, und echte Zeichen verschwänden: `using` würde zu
+`eQuantic.UI.Core;`, was wie ein Renderfehler aussieht und tatsächlich ein Schichtfehler ist.
 
 Daneben bleiben beide wahr und keines gleicht das andere aus. Der Preis steht in den Metriken:
 
 ```
 ContentLeft  =  das eigene linke Padding des Codes     ← wo Spalte 0 beginnt
-             ≠  Randspalte + Padding                    ← was es früher war
+             ≠  Randspalte + Padding                    ← die Randspalte zählt nicht mit
 ```
 
-Diese eine Zeile ist der Grund, warum das eine absichtliche Änderung und keine Feinjustierung
-brauchte. Spalte null ist der Ort, an dem das Caret, das Auswahlband und jede Dekoration zu zählen
-beginnen, also bewegt ihren Ursprung zu bewegen alle drei auf einmal, und genau darum ist es eine
-Eigenschaft und nicht drei, und darum konnten sie alle in einer Bearbeitung bewegt werden. Der ABSTAND
-zwischen den Zahlen und dem Code gehört nun der Randspalte, nicht dem Code: Padding innerhalb des
-Scrollens gleitet weg, und die Ziffern berührten am Ende das erste Zeichen.
+Spalte null ist der Ort, an dem das Caret, das Auswahlband und jede Dekoration zu zählen beginnen,
+also ist ihr Ursprung eine Eigenschaft und nicht drei, und ihn zu bewegen bewegt alle drei auf
+einmal. Der ABSTAND zwischen den Zahlen und dem Code gehört der Randspalte, nicht dem Code: Padding
+innerhalb des Scrollens gleitet mit ihm weg, und die Ziffern würden am Ende das erste Zeichen
+berühren.
 
 ## Suchen, zuordnen, und Dateien, die zu lang zum Bauen sind
 
@@ -926,13 +925,8 @@ hat, bleibt neben ihnen.
 | `a` | Text (ein Wort des Dokuments) |
 
 Eingezäunt, mit Absicht: ein Rad über der Liste scrollt den Code und nicht die Liste, die die Pfeile
-und die Seitentasten abgehen; die Dokumentation ist einfacher Text, bis die Hover-Karte Markdown
-rendert; und auf Photon steht die Liste eine Randbreite neben ihrem Web-Zwilling, bis ein
-umrandeter Kasten sein Kind innerhalb des Randes hält
-([#629](https://github.com/eQuantic/equantic-ui/issues/629)), während der Berührungsrand einer Zeile
-einen Druck nehmen kann, der der Zeile darüber gedacht war
-([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp davon unter einem Finger und 3dp
-unter einem Zeiger, dessen Ziel einen Boden von 24dp behält.
+und die Seitentasten abgehen; und die Dokumentation ist einfacher Text, bis die Hover-Karte
+Markdown rendert.
 
 ## Die Probleme und die Karte
 

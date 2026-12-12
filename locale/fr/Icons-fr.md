@@ -25,7 +25,7 @@ Icon(LucideIcons.Search)
 Icon(LucideIcons.Check, size: 20)
 ```
 
-Les tailles sont la liste blanche §07 (16 / 20 / 24 / 32). Pour une taille hors de cette liste,
+Les tailles sont l'échelle de tailles d'icône (16 / 20 / 24 / 32). Pour une taille hors de cette liste,
 `Vector(glyph, size)` dessine les mêmes tracés sans le contrat d'icône, et
 `Vector(glyph, size, height: h)` donne à une figure non carrée sa propre proportion (depuis 0.2.0-preview.28 ; le connecteur d'un diagramme en fut le cas). Le même `Icon(...)` prend l'enum
 `Icons` curaté du framework lui-même : un membre curaté se convertit en `IconGlyph`, donc
@@ -64,10 +64,9 @@ Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 
 Une seule fabrique pour tout glyphe : `Icon` prend un `IconGlyph`, et un membre curaté d'`Icons` se
 convertit en un, donc la surface déclarative garde sa règle sans surcharges avec un seul nom.
-Jusqu'à 0.2.0-preview.56, un glyphe de pack demandait une seconde fabrique, `Glyph`, parce qu'`Icon`
-ne prenait que l'enum curaté ; voir [Upgrading](Upgrading#to-020-preview57). Les tailles
-sont la liste blanche §07 (16 / 20 / 24 / 32) ; pour tout ce qui en sort, `Vector(glyph, size)`
-dessine les mêmes tracés sans le contrat d'icône, et un argument `height:` libère la boîte du carré.
+Les tailles sont l'échelle de tailles d'icône (16 / 20 / 24 / 32) ; pour tout ce qui en sort,
+`Vector(glyph, size)` dessine les mêmes tracés sans le contrat d'icône, et un argument `height:`
+libère la boîte du carré.
 
 **Vous payez ce que vous nommez.** eqc n'intègre que les glyphes qu'une page référence vraiment : une
 page qui utilise deux glyphes de Material Symbols émet un module de 627 octets, dans un catalogue
@@ -85,7 +84,7 @@ a pas d'axe `FILL`, donc `X` et `XOutline` sont deux entrées. Les noms sont ceu
 PascalCase, donc `material-symbols:play-arrow-rounded` est `PlayArrowRounded`.
 
 C'est aussi le pack le plus lourd que le framework publie (~13 Mo d'assemblage contre les 8 de
-Phosphor), ce qui était autrefois un conseil sur le pack à choisir, et ne l'est plus. Voir plus bas.
+Phosphor), et une app découpée ne porte pas ce poids. Voir plus bas.
 
 ## Un pack livre les glyphes que votre app nomme
 
@@ -94,23 +93,23 @@ gros : l'assemblage du pack passe de **14 558 720 octets à 7680**, et une publi
 de 35 256 Ko à 20 952 Ko, soit 41 % de moins, pour une app qui dessine une poignée de glyphes sur
 16 284.
 
-Rien à configurer et rien à nommer. Ce qui a changé, c'est la FORME dans laquelle les packs sont
+Rien à configurer et rien à nommer. Cela vient de la FORME dans laquelle les packs sont
 générés : un initialiseur de champ compile en un constructeur statique pour toute la classe, et un
-constructeur statique n'est pas supprimable, donc un pack de champs se livrait entier, tout entier,
+constructeur statique n'est pas supprimable, donc un pack de champs se livre entier, tout entier,
 pour dessiner cinq glyphes. Une propriété à corps d'expression est un corps de méthode à part, et le
 découpeur d'IL jette ceux que rien n'appelle :
 
 ```csharp
-// avant : un constructeur statique, 16 284 glyphes, non supprimable
+// un champ : un constructeur statique, 16 284 glyphes, non supprimable
 public static readonly IconGlyph Camera = new("camera", "M14.5 4h-5L7 7", …);
 
-// maintenant : un corps de méthode par glyphe, et le découpeur garde ceux que vous nommez
+// une propriété : un corps de méthode par glyphe, et le découpeur garde ceux que vous nommez
 public static IconGlyph Camera => new("camera", "M14.5 4h-5L7 7", …);
 ```
 
 **Cela a besoin de `PublishTrimmed`,** qui est ce qui fait tourner le découpeur du tout. Sans lui le
-pack a la taille qu'il a toujours eue, donc « choisissez un pack plus petit » reste le conseil pour
-une publication sans découpe. Avec lui, la taille d'un pack cesse d'être une raison de choisir un jeu
+pack se livre entier, donc « choisissez un pack plus petit » est le conseil pour une publication
+sans découpe. Avec lui, la taille d'un pack cesse d'être une raison de choisir un jeu
 plutôt qu'un autre : prenez les icônes qui vont bien.
 
 *Depuis **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
@@ -187,15 +186,14 @@ Chaque cible peint la suite comme elle le peut nativement. Sur le web le dessin 
 `defs` et chaque forme en nomme un avec `url(#…)`, donc le navigateur interpole à la taille où la
 boîte finit ; l'id est un hachage du dégradé lui-même, donc une suite utilisée par deux formes est
 déclarée une fois et le serveur et le jumeau du client atterrissent sur la même chaîne. Sur Photon le
-même masque alpha que le rastériseur a déjà fait est rempli avec la peinture de dégradé propre au
-moteur, qui est le dégradé de tracé que le TEXTE utilisait déjà : aucune nouvelle commande de dessin
-et aucun nouveau point d'entrée de shader.
+masque alpha que fait le rastériseur est rempli avec la peinture de dégradé propre au moteur, celle
+du dégradé qu'utilise le TEXTE : aucune commande de dessin et aucun point d'entrée de shader à
+lui.
 
 Deux barrières : une suite traverse avec **deux arrêts** sur Photon (le premier et le dernier, parce
 que la peinture du moteur interpole entre une paire ; le multi-arrêt est sa propre tranche), et
 `gradientTransform`, `spreadMethod` et le point focal d'un radial sont écartés. Un serveur de
-peinture que le lecteur ne comprend pas peint toujours RIEN, ce que faisait chaque serveur de
-peinture avant cela.
+peinture que le lecteur ne comprend pas ne peint RIEN.
 
 ### Des formes qui sont des entrées
 

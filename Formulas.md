@@ -192,7 +192,7 @@ line of formulas is never continued as a series: the handle copies them.
 **The clipboard.** A copy puts on the clipboard what the cells show, as Excel and Sheets do: C1 holding `=A1` with A1
 at 7 puts `7` there. The sheet also remembers the cells it copied, so a paste inside the sheet writes their formulas
 moved (C5 holds `=A5` after C1 is pasted there), while text from another application is written as typed (`=A1`
-pasted into C6 stays `=A1`). A sheet with no calculator copies what it always copied, since an input no calculator
+pasted into C6 stays `=A1`). A sheet with no calculator copies its cells' text as typed, since an input no calculator
 claims shows as it is. A cut and paste writes the remembered formulas unmoved until a gesture binds it to a move.
 
 A copy ends as Excel's copy mode does: at Escape, at any edit of the sheet's cells (a resize of a row or a column is not one) (an entry committed or cancelled, a clear, a fill, Ctrl+Enter, a paste of other text, an insert, a delete or a move), at an undo or a redo, and at a new copy. While it lives, two pastes of it both write its formulas moved, and a cut ends at its first paste, after which a second paste of its text does nothing, as Excel empties its clipboard once a cut is pasted (the platform clipboard still holds the text, so another application can paste it). After a copy ends, a paste of the same text is text as typed.

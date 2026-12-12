@@ -8,7 +8,7 @@ component of the app's own. The catalog of components is in [Components](Compone
 
 ## The interaction contract
 
-The design system's interaction contract (spec §10) is implemented by the realizers, so every
+The design system's interaction contract is implemented by the realizers, so every
 component inherits it rather than each one improvising. What follows is the shipped behavior.
 
 ### Hover is derived, and it never fires on touch
@@ -71,9 +71,9 @@ gives no colour takes the item's, the destructive one for a destructive item.
 
 *Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
-`Button`, `FormSubmit` and `Chip` take a `child`, and `Checkbox` and `RadioGroup` a `title`, each a node: a string as
-before, or a row with an icon, a badge or a component of the app's own. A text that names no look of its own is drawn
-as the control's label always was, and an `Icon` at the size the control's own icons take.
+`Button`, `FormSubmit` and `Chip` take a `child`, and `Checkbox` and `RadioGroup` a `title`, each a node: a string,
+or a row with an icon, a badge or a component of the app's own. A text that names no look of its own is drawn as the
+control's label is, and an `Icon` at the size the control's own icons take.
 
 ```csharp
 Button(Row(gap: Space.S2, children: [Icon(Icons.Plus), Text("New invoice")]), onPressed: Create)
@@ -93,8 +93,8 @@ draws its check in the avatar's place, so the chip keeps its width when it toggl
 *Since **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
 
 A `ListItem` takes its `title` and its `subtitle` as nodes, an `AccordionItem` its `Title`, and a `SwipeableRow` the
-`actionTitle` its revealed action shows. A string works as before, and a text that names no look of its own is drawn as
-the row's title, its caption, the section's header or the action's words always were.
+`actionTitle` its revealed action shows. A string works too, and a text that names no look of its own is drawn as the
+row's title, its caption, the section's header or the action's words are.
 
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
@@ -110,10 +110,10 @@ Photon. A row is read by its title and its subtitle together, as Flutter's `List
 *Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 What these components show is a node, a row with an icon, a bold amount or a component of the app's own, and a string
-works as before. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
+works too. A `Dialog` takes `title`, `content` and `actions`, a `DialogAction` its `Child`, a `Toast` its
 `content` and its `action`, a `Banner` its `title` and `content`, a `Tooltip` its `message`, an `EmptyState` its
 `icon`, `title` and `content`, and an `Avatar` its `child`. Each text that names no look of its own is drawn in the look
-the component always gave it, and a node that names its own look keeps it.
+the component gives it, and a node that names its own look keeps it.
 
 ```csharp
 Dialog(Row(gap: Space.S2, children: [Icon(Icons.Warning), "Delete card?"]),
@@ -232,7 +232,7 @@ screen reader hears is exactly the string the sighted user reads. `SearchField` 
 editor's find bar promote their placeholder to a real name: a placeholder vanishes under text, so it
 never substitutes for one.
 
-On Photon the error-ness is the field's state too (#1967): AppKit reads it as `AXInvalid`, which is
+On Photon the error-ness is the field's state too: AppKit reads it as `AXInvalid`, which is
 what WebKit reports for `aria-invalid`, and Android as the node's content-invalid flag. UIKit has no
 such state in its public API, so on iOS VoiceOver hears the message the caption's live region
 announces, and not a state.
@@ -253,8 +253,8 @@ TextInput(_email, v => SetState(() => _email = v),
 secondary colour, unless the node names its own look. The helper and the error are drawn in the caption line.
 The title names the field and the helper or the error describes it, and a title that is a component of your own
 (a `Row` with an `Icon` and a `Text`, say) names the field by the words it draws. A `Select` takes `hint:`, a node,
-for what its closed field shows before a choice, and draws the SDK's localized word when it has none. It was
-`placeholder:`. A `FileUpload` takes `title:` and `hint:` as nodes. A `Select` takes `title:`, `semanticLabel:` and `titleHidden:` as the fields do.
+for what its closed field shows before a choice, and draws the SDK's localized word when it has none.
+A `FileUpload` takes `title:` and `hint:` as nodes. A `Select` takes `title:`, `semanticLabel:` and `titleHidden:` as the fields do.
 
 ### A form that draws its own labels
 
@@ -287,8 +287,8 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
     dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
 ```
 
-`TimePicker` takes `title:`, drawn above the picker as a field's title is, and `semanticLabel:`, which was its
-`label:` and was never drawn. `DateTimePicker` takes `dateTitle:` and `timeTitle:`, drawn above each half, and
+`TimePicker` takes `title:`, drawn above the picker as a field's title is, and `semanticLabel:`, which is never
+drawn. `DateTimePicker` takes `dateTitle:` and `timeTitle:`, drawn above each half, and
 `dateSemanticLabel:` and `timeSemanticLabel:`. A picker is named by the words its title draws, a component of your own included, on the web and on Photon alike.
 `semanticLabel:` names it over the title. A picker with neither is named by the SDK's "Choose a time", so the app
 does not repeat the title's words in `semanticLabel`.
@@ -321,15 +321,15 @@ DatePicker(day, d => SetState(() => day = d), title: "Delivery day", firstDayOfW
 A calendar starts its weeks on the day the culture names, which is CLDR's: Sunday in pt-PT and in the United States,
 Monday in most of Europe. An app whose readers count their week another way names the day with `firstDayOfWeek:` on
 `Calendar`, `DatePicker` or `DateTimePicker`, without changing its culture. It starts the grid's weeks, heads its first
-column and bounds the Home and End keys. Left out, it is the culture's day, as before.
+column and bounds the Home and End keys. Left out, it is the culture's day.
 
 ### On a phone, a date picker's calendar rises in a sheet
 
 *Since **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="SheetOpener" src="src/eQuantic.UI.Components" -->
 
 In a window narrower than 600 dp, a phone's, a `DatePicker` opens its calendar in a `BottomSheet` that rises from
-the bottom edge, where a thumb reaches it. From a medium window up it opens in the panel anchored under the field,
-as before. The SDK decides by the window's size class, on the web and on Photon, and the app writes nothing: the
+the bottom edge, where a thumb reaches it. From a medium window up it opens in the panel anchored under the field.
+The SDK decides by the window's size class, on the web and on Photon, and the app writes nothing: the
 field stays typeable at every width, the scrim, Esc and a picked day close the sheet, and the focus goes back to the
 calendar button. A screen reader hears the sheet as "Choose date": a `BottomSheet` takes `label:`, its accessible
 name, which any sheet of an app's own can pass too.
@@ -343,8 +343,8 @@ name, which any sheet of an app's own can pass too.
 accessible NAME is what the control is for, and it never changes when the state does (a name that
 toggles reads as a different control appearing). Natively the semantics tree carries the same
 answer (`SemanticCheck` Off/On/Mixed), which macOS maps onto `AXCheckBox`'s numeric value, so
-VoiceOver announces the state **in the user's language**, which is why the old "Checked"/"On"
-strings left the SDK entirely.
+VoiceOver announces the state **in the user's language**, and the SDK carries no "Checked"/"On"
+strings of its own.
 
 ### A slider says what it holds
 
@@ -352,9 +352,9 @@ strings left the SDK entirely.
 
 A `Slider` states its VALUE, not only its name: `aria-valuenow`, `aria-valuemin` and
 `aria-valuemax` on the web, and the semantic node's value on Photon, so VoiceOver and TalkBack
-announce the same string. ARIA requires `role="slider"` to carry `aria-valuenow`, and every slider
-before this release announced its label and nothing else. When the number is not what a person
-would say, `valueText` says it in words, and a reader announces those words INSTEAD of the number:
+announce the same string. ARIA requires `role="slider"` to carry `aria-valuenow`. When the number
+is not what a person would say, `valueText` says it in words, and a reader announces those words
+INSTEAD of the number:
 
 ```csharp
 Slider(budget, onBudget, valueText: "R$ 400");
@@ -478,14 +478,14 @@ field, while the web does (#2096).
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-A bar announced its three destinations identically, "Activity, button", "Search, button",
-"Profile, button", because the active one was a pill and a tint, which is nothing at all to a
-screen reader. It is the one piece of state a navigation exists to carry, and none of the three
-spellings the vocabulary had could say it: a destination is not PRESSED (it does not toggle), not
+Drawn as a pill and a tint, the active destination is nothing at all to a screen reader: a bar would
+announce its three destinations identically, "Activity, button", "Search, button", "Profile,
+button". It is the one piece of state a navigation exists to carry, and none of the vocabulary's
+other three spellings can say it: a destination is not PRESSED (it does not toggle), not
 CHECKED (nothing is being chosen), and not SELECTED (a tab switches a panel; a destination changes
 where you ARE).
 
-So `PressableRole.Destination` joined the set, and `Link.Current` beside it for the web's own
+So the vocabulary has `PressableRole.Destination`, and `Link.Current` beside it for the web's own
 navigation idiom. `BottomNavigation`, `NavigationRail` and a `ListItem` marked `Selected` state it
 for you; a hand-built sidebar of `Link`s says `Current = true` on the one that matches the route.
 
@@ -563,9 +563,9 @@ Select(
 
 No component hardcodes a user-facing string: dismiss affordances, the search placeholder, the
 find bar's labels all read `SdkStrings`, the resx-backed seam the
-[localization track](Localization) fills per culture. The set SHRANK in preview.29: the old
-toggle announcements ("Checked", "On") left when a check's state moved into `aria-checked`, because
-the platform announces state in the user's language, which no resx of ours could match.
+[localization track](Localization) fills per culture. The set holds no toggle announcements
+("Checked", "On"): a check's state is `aria-checked`, and the platform announces state in the user's
+language, which no resx of ours could match.
 
 ## ContextTarget and ContextMenu: a menu asked for anywhere
 
@@ -656,7 +656,7 @@ Every recognizer under a pointer competes for it in one arena with the SDK's own
 a sortable list's pick-up, a context hold, a scroll view's or a table's pan. Each keeps its own rule for when it
 moves (a press wins only at the up, a drag once it travels past its slop), and the first to ask wins. At the up with
 nothing decided the innermost wins, so a tap on a button inside a detector still presses it. A screen with no
-detector behaves as it always did.
+detector is untouched by any of it.
 
 On Photon the arena is Flutter's whole: a scroll view's pan waits, so a hold that accepted keeps the list from
 moving. In the browser the scroll is the browser's: it pans by its own slop and cancels the pointer, which every

@@ -63,8 +63,7 @@ with the schemes and policies the app configured (`AddAuthentication`, `AddAutho
 
 `[Authorize]` with no policy asks only for a signed-in visitor. Under an app-wide `FallbackPolicy`, a
 page marked `[AllowAnonymous]` (the sign-in page) still serves, and so do the runtime and the page
-modules it needs. A class-level `[Authorize]` used to guard only the page's Server Actions; it guards
-the page now too.
+modules it needs. A class-level `[Authorize]` guards the page as well as its Server Actions.
 
 The 404 and 500 pages an app registers are asked the same question before they are drawn in place of
 a route, as their own routes ask it: a page that names no requirement is under the `FallbackPolicy`,

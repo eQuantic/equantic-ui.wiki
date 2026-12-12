@@ -57,8 +57,7 @@ separators, as Flutter's embedder does, and Android adds the sign to its digits.
 `inputmode` opens a pad with a minus on an iPhone, so the field asks for the text keyboard, whose
 numbers page has the minus and the separators on iOS and Android alike. `MoneyInput` and
 `NumberInput` take the signed kind by themselves unless their `min` is zero or more, since with no `min`
-they take a negative value, so a field that is never negative says `min: 0` (in 0.2.0-preview.78 a field
-with no `min` kept the pad).
+they take a negative value, so a field that is never negative says `min: 0`.
 
 ### A prefix and a suffix beside the text
 
@@ -171,11 +170,11 @@ its Previous and Next steps are `Button`s and keep the button's own record.
   index into `items`, drawn under the pill that keeps the glyph, the badge and the selection) and `Breadcrumb`
   takes `crumbBuilder` (the index into `crumbs`). The component keeps its chrome (the tab's indicator, the
   destination's pill, the separators and links) and hands the content its colour and its type, so a builder that
-  answers `Text(labels[i])` draws as the tab did. The part's text stays its accessible name, so an icon-only
+  answers `Text(labels[i])` draws as the tab does without one. The part's text stays its accessible name, so an icon-only
   crumb names itself with the icon's `label`. `AppBar`, `Pagination` and `PageIndicator` repeat nothing of
   yours and take no builder.
-- **Three new factories.** `Breadcrumb`, `Pagination` and `PageIndicator` were reached only with `new`; each now
-  has the `UI` factory that mirrors its constructor. In a file that imports the declarative surface they shadow
+- **Three factories.** `Breadcrumb`, `Pagination` and `PageIndicator` each have the `UI` factory that mirrors
+  its constructor. In a file that imports the declarative surface they shadow
   their types' names, so write their statics through the namespace
   (`eQuantic.UI.Components.Pagination.Window`).
 
@@ -193,10 +192,10 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Account"
 
 An `AppBar`'s title, leading slot and actions are nodes, as Flutter's `AppBar(leading:, title:, actions:)` takes
 them: a text, a row of a glyph and a word, a logo, an avatar or a button. A string is a node, so `AppBar("Inbox")`
-still compiles, and `AppBar(Text("Inbox"))` says the same. The bar keeps its chrome and hands the title its colour,
-its type and one line, and everything it draws its ink and the icon size, so a node you pass draws as the string did.
+compiles, and `AppBar(Text("Inbox"))` says the same. The bar keeps its chrome and hands the title its colour,
+its type and one line, and everything it draws its ink and the icon size, so a node you pass draws as a string does.
 Actions are any nodes and the bar caps nothing: Material's guidance of three, then an overflow menu, stays in the
-doc comment as guidance and the constructor no longer throws on a fourth.
+doc comment as guidance and the constructor takes a fourth.
 
 The title stays the screen's level-1 heading, whatever it holds: the bar wraps it in
 `MergeSemantics(title, headingLevel: 1)`, so a reader hears one heading named by what the title says, and no text of

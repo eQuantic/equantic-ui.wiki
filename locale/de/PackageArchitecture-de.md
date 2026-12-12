@@ -56,11 +56,10 @@ eQuantic.UI.Sdk.nupkg ✅
 
 ## Zuständigkeiten der Pakete
 
-Es gibt kein Paket `eQuantic.UI.Core`. Es wurde in die Assemblys aufgelöst, die seine Teile besaßen:
-Die DOM-Oberfläche ging an **Web**, die Kontraktattribute an **Primitives**, Metadaten und Assets an
-**Server**, der Zustand der Bildoptimierung an **Images**. Eine Seite, die `eQuantic.UI.Core` wegen
-`[Page]` oder `[ServerAction]` importierte, löscht die Zeile: Der Namespace, den sie für das
-Vokabular schon importiert, trägt sie.
+Es gibt kein Paket `eQuantic.UI.Core`: Jeder Teil lebt in der Assembly, der er gehört. Die
+DOM-Oberfläche liegt in **Web**, die Kontraktattribute in **Primitives**, Metadaten und Assets in
+**Server**, der Zustand der Bildoptimierung in **Images**, und `[Page]` und `[ServerAction]` kommen
+mit dem Namespace, den eine Seite für das Vokabular schon importiert.
 
 ### eQuantic.UI.Primitives
 
@@ -110,7 +109,7 @@ Der Compiler (`eqc.dll`) baut ein semantisches Modell der Seite, die er transpil
 Modell braucht die Definitionen der Komponenten: Wenn eine Seite `Button(…)` komponiert, liest der
 Compiler die Klasse `Button` aus den Components-Quellen. Das JavaScript der Bibliothek wird NICHT je
 Anwendung kompiliert: Die transpilierten Module sind Module des Satzes der Runtime, neben dem Kern
-`runtime.js`, und eqc leitet die Imports von `using eQuantic.UI.Components` zum Eintrag des Satzes, der jedes hält (#2196).
+`runtime.js`, und eqc leitet die Imports von `using eQuantic.UI.Components` zum Eintrag des Satzes, der jedes hält.
 
 **Nutzung durch das SDK:**
 
@@ -360,10 +359,10 @@ Vorlage einstempelt, und die Geschwister folgen. Das native SDK macht dasselbe m
 
 `EQuanticUIVersion` wird weiterhin gelesen, und ein Projekt, das sie auf etwas anderes als die Version
 des SDK selbst setzt, scheitert mit [EQ4010](Diagnostics-de), das beide nennt, bevor eine
-Wiederherstellung die Pakete sammelt. Pakete der einen Version unter einem SDK einer anderen wurden
-gebaut und scheiterten dann auf Wegen, die keine von beiden nannten, also entfernt ein Projekt, das
-beide gepinnt hatte, in `Directory.Build.props` und in `global.json`, die Eigenschaft und ändert die
-Version allein in `global.json`.
+Wiederherstellung die Pakete sammelt: Pakete der einen Version unter einem SDK einer anderen würden
+gebaut und dann auf Wegen scheitern, die keine von beiden nennen. Ein Projekt, das beide pinnt, in
+`Directory.Build.props` und in `global.json`, entfernt die Eigenschaft und ändert die Version allein in
+`global.json`.
 
 ## Entwicklungs- gegen Konsumentenszenario
 
@@ -443,11 +442,11 @@ Entwicklungsmodus deklariert es zusätzlich die zwei Build-Werkzeuge als Kanten 
 </ItemGroup>
 ```
 
-Warum Kanten und keine `<MSBuild>`-Task inline: Ein Inline-Build führte eine ZWEITE Instanz jedes
+Warum Kanten und keine `<MSBuild>`-Task inline: Ein Inline-Build führt eine ZWEITE Instanz jedes
 Werkzeugprojekts unter eigenen globalen Eigenschaften aus, im Wettlauf mit dem Build der Solution in
-dasselbe `bin/`, und jedes Target, das das Werkzeug ausführte, war durch `Exists(eqicon.dll)`
-abgesichert, das bei einem kalten Build "nein" und beim zweiten "ja" antwortete. Es ging Monate lang
-durch, aus dem Zufall, wo die Projekte in der `.sln` standen. Eine Kante wird von MSBuild selbst
+dasselbe `bin/`, und ein Target, das das Werkzeug hinter `Exists(eqicon.dll)` ausführt, liest bei
+einem kalten Build "nein" und beim zweiten "ja", besteht oder scheitert also nach dem Zufall, wo die
+Projekte in der `.sln` stehen. Eine Kante wird von MSBuild selbst
 geordnet und serialisiert. `Private="false"` hält Apphost und json einer exe aus dem `bin/` der
 Anwendung; `GlobalPropertiesToRemove` verhindert, dass ein Gerätekopf einem einfachen
 `net10.0`-Werkzeug sein Framework oder seinen Runtime-Identifier mitgibt.
@@ -601,7 +600,7 @@ auf einmal aus dem Cache.
 
 ## Die Runtime ist eine Menge von Modulen (*Since 0.3.0-preview.1*)
 
-`runtime.js` ist der Kern und nicht mehr die ganze Runtime. Das `BundleRuntime` des Servers startet `eqc runtime-set`, das den Kern, die
+`runtime.js` ist der Kern, nicht die ganze Runtime. Das `BundleRuntime` des Servers startet `eqc runtime-set`, das den Kern, die
 Entwicklungs-Runtime (`runtime.dev.js`) und die Module, die der Kern nicht trägt (die ganze Komponentenbibliothek, die drei Engines dahinter und die Knotenklassen, deren Lowering aufgeschoben ist), in EINEM bun-Build mit `--splitting` baut: Was zwei davon teilen, ist ein eigener Chunk, und ein Modul hat eine Kopie und einen
 Zustand. Es schreibt die Menge nach `wwwroot/runtime/` und die `runtime.modules.json` aus dem, was der Bundler exportiert hat: je Name das Modul,
 das ihn exportiert, und den Hash der Menge.

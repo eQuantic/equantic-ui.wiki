@@ -200,8 +200,8 @@ Griff kopiert sie.
 **Die Zwischenablage.** Ein Kopieren legt in die Zwischenablage, was die Zellen anzeigen, wie Excel und Sheets: C1 mit
 `=A1` und A1 bei 7 legt `7` dorthin. Das Blatt merkt sich auch die kopierten Zellen, sodass ein Einfügen im Blatt deren
 Formeln verschoben schreibt (C5 hält `=A5`, nachdem C1 dort eingefügt wurde), während Text aus einer anderen Anwendung
-so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`). Ein Blatt ohne Rechner kopiert, was es
-immer kopiert hat, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
+so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`). Ein Blatt ohne Rechner kopiert den Text
+der Zellen, wie er getippt wurde, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
 Einfügen schreibt die gemerkten Formeln unverschoben, bis eine Geste es an ein Verschieben bindet.
 
 Ein Kopieren endet wie Excels Kopiermodus: bei Escape, bei jeder Bearbeitung der Zellen des Blatts (das Ändern der Größe einer Zeile oder Spalte zählt nicht) (eine bestätigte oder abgebrochene Eingabe, ein Leeren, ein Ausfüllen, Strg+Eingabe, das Einfügen anderen Textes, ein Einfügen oder Löschen von Zeilen oder Spalten oder ein Verschieben), bei einem Rückgängig oder Wiederholen und bei einem neuen Kopieren. Solange es lebt, schreiben zwei Einfügungen davon dessen Formeln verschoben, und ein Ausschneiden endet an seinem ersten Einfügen, danach tut ein zweites Einfügen seines Textes nichts, da Excel seine Zwischenablage leert, sobald ein Ausschneiden eingefügt ist (die Zwischenablage der Plattform hält den Text noch, eine andere Anwendung kann ihn also einfügen). Nachdem ein Kopieren endet, ist das Einfügen desselben Textes Text, so wie er getippt wurde.

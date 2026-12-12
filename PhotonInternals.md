@@ -41,7 +41,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // the window/host
 
 - **`Sdf.cs` is a spec, not a library**: per-corner rounded-rect signed distance, centered stroke (`|d| − w/2`), 1-pixel anti-aliasing coverage ramp. Every rasterizer, the CPU reference and the GPU fragment shaders alike, implements exactly these formulas.
 - **Color model**: sRGB authoring → **premultiplied blending of the sRGB-encoded values** → sRGB store, as the browsers, Flutter and Skia blend, so a translucent paint reads on Photon what it reads on the web: white at half alpha over black is 128. An image is still filtered in linear light, and a glyph's edge takes a coverage correction (Skia's mask gamma) so text keeps its weight (*Since 0.2.0-preview.80*).
-- **Display lists**: flat, heap-free `DrawCommand` records — nine kinds: Clear, FillRRect, StrokeRRect, ShadowRRect (the analytic §05 shadow), BeginLayer/EndLayer (group opacity), Texture (A8 coverage or RGBA8 images), BackdropBlur (frosted glass) and FillAnnularSector (the ring slice, since 0.2.0-preview.45); solid, two-stop linear and elliptical radial paints; baked 2D transforms and device-space clips.
+- **Display lists**: flat, heap-free `DrawCommand` records — nine kinds: Clear, FillRRect, StrokeRRect, ShadowRRect (the analytic elevation shadow), BeginLayer/EndLayer (group opacity), Texture (A8 coverage or RGBA8 images), BackdropBlur (frosted glass) and FillAnnularSector (the ring slice, since 0.2.0-preview.45); solid, two-stop linear and elliptical radial paints; baked 2D transforms and device-space clips.
 
 ## Golden-image harness
 
@@ -57,7 +57,7 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 |---|---|
 | Shapes, borders, gradients, transforms, blending, clip | ✅ Full, golden-tested |
 | Layout (flex + wrap, grid, stacks, adaptive, truncation) | ✅ C# engine |
-| Shadows (elevation §05) | ✅ Analytic `ShadowCoverage`, both backends |
+| Shadows (elevation) | ✅ Analytic `ShadowCoverage`, both backends |
 | **Text** | ✅ REAL. `Texture` primitive (A8 coverage × tint) + platform `ITextRasterizer`; macOS = **CoreText** (system frameworks only, no HarfBuzz/FreeType where the platform has a text engine). One engine measures AND rasters, so line breaks agree by construction. Two faces: the system's proportional one and its **monospaced** one (`TypeStyle.Mono`). **No glyph is ever clipped**: the bitmap is sized from the line's INK box (`CTLineGetImageBounds`, not the font's declared metrics, since a deep `g` tail passes beyond them) and reports how far above the line box it had to reach, so the realizer raises the draw by exactly that and the line box still lands where layout put it |
 | **Icons** | ✅ REAL. Pure-C# SVG path parser (full command set, arcs via F.6.5) + CoreGraphics rasterizer, same Texture primitive |
 | Group opacity / transforms | ✅ Engine layers |
@@ -72,21 +72,18 @@ The native realizer draws real component chrome (token-resolved fills, inside bo
 
 *Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="TextFragment" src="src/eQuantic.UI.Native.Framework" -->
 
-A rich paragraph (`Text.Spans`) used to rasterize as ONE block in the base style, so the bold
-word, the inline code span, the italic term and the mid-sentence link all dissolved into flat
-prose, the widest write-once divergence left, since the web has emitted a span per run from the
-day runs existed. The unit is now a FRAGMENT, a run on a line, because that is the only piece
-with a rectangle and both halves need one: each fragment rasterizes in its own style (weight,
-mono, italic, its own size), and a linked fragment's rectangle is a hit region the shell
-navigates from, so inline links are pressable on Photon, closing the roadmap item that named them.
+A rich paragraph (`Text.Spans`) draws run by run, as the web emits a span per run. The unit is a
+FRAGMENT, a run on a line, because that is the only piece with a rectangle and both halves need
+one: each fragment rasterizes in its own style (weight, mono, italic, its own size), and a linked
+fragment's rectangle is a hit region the shell navigates from, so inline links are pressable on
+Photon.
 
 #### A paragraph aligns its lines
 
-`Text.Align` was honoured by the web realizer and IGNORED by Photon, from a real onboarding screen:
-a two-line centred paragraph rendered flush left, under a title that only looked right because ONE
-line centres by its container.
+`Text.Align` aligns a paragraph's lines on Photon as it does on the web: a two-line centred
+paragraph centres each line, not only the block, which ONE line gets from its container anyway.
 
-It was not a pass-through, because every text service cuts its raster tight to the longest line and
+It is not a pass-through, because every text service cuts its raster tight to the longest line and
 there is no box to align inside. Offsetting the finished raster by (box − raster) / 2 centres the
 BLOCK, and for a paragraph whose longest line already fills its box that is a shift of about zero
 while the short lines stay left — exactly the case that hurts. **Alignment is per LINE.** The
@@ -122,8 +119,8 @@ behind, while a mouse keeps its hover through a click. The macOS shell installs 
 `NSTrackingArea` and routes `MouseExited` to `PointerLeave()`, so crossing the window edge clears
 the hover instead of latching it.
 
-Hover identity is the node's POSITION, not the node reference, and the press learned this first: a
-component rebuild replaces every instance, and a hover that only knew the old reference painted
+Hover identity is the node's POSITION, not the node reference, as a press's is: a
+component rebuild replaces every instance, and a hover that knew only the old reference would paint
 exactly one frame. It is also a CHAIN of every region under the pointer (CSS `:hover` matches
 every ancestor, and the native realizer answers the same question the web twin answers), which is
 what lets a hover-opened Anchored stay open while you hover the trigger inside it. Pressed still
@@ -134,7 +131,7 @@ wins over hover on the box that consumed the swap.
 *Since **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
 
 A GUI process launched outside a terminal has no `LANG`/`LC_*`, so .NET starts invariant even on
-a pt-BR machine. The shells now resolve the platform's locale truth and apply it before the first
+a pt-BR machine. The shells resolve the platform's locale truth and apply it before the first
 frame: `AppleLocale` reads `NSLocale`, where `preferredLanguages[0]` is the UI culture (resources) and
 `currentLocale` the format culture (dates, separators), natively the same pair .NET models as
 `CurrentUICulture`/`CurrentCulture`, and `AndroidLocale` feeds both statics from
@@ -152,9 +149,8 @@ The native engine is judged against the browser, because the web twin renders th
 
 *Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
 A box whose height is DECIDED (fixed, filled or clamped) hands it to its single child, on both
-targets. This is the rule that retired the recurring "toolbar glued to the top of its
-fixed-height bar" family, where every Row inside a 64dp Box needed a manual `Height = Fill` to
-reach the bottom of its own bar.
+targets, so a Row inside a 64dp Box reaches the bottom of its own bar with no `Height = Fill` of
+its own.
 - **flex-shrink with a min-content floor**: a line that does not fit shrinks its items instead of overflowing, and never below each item's min-content (the longest word of a text, the sum of a row's children), except a `Flexible`, whose minimum is zero as the web's `min-width: 0` (`min-height: 0` in a column) makes it: it gives space back past its child's min-content, and a child with a fixed size overflows it. In a single-line column, a box or a flex container that fills the column with no fixed height, and a scroller or a table viewport whose height is not fixed, shrink as far as the minimum the web writes for them, and any other item keeps its min-content height, so text is never cut. The floor matters doubly because the clip guards pixels AND pointer: a clipped press region cannot be pressed.
 - **Min/Max reflow**: when a clamp changes a box's extent, its child re-measures against the final size.
 

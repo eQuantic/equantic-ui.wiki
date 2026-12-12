@@ -197,26 +197,24 @@ puede pedir antes el permiso de la persona, y una lectura rechazada no pega nada
 Los números son una columna propia, AL LADO del desplazamiento lateral y dentro del vertical: viajan
 hacia abajo por el archivo con el código y se quedan quietos mientras se desliza de lado.
 
-Se probaron antes otras dos disposiciones y las dos estaban mal de la misma manera. Dentro del scroll,
-los números se iban con el código y un lector perdía el número de la línea que estaba leyendo.
-Superpuestos encima de él, el código se deslizaba POR DEBAJO de una columna opaca y caracteres reales
-desaparecían: `using` se volvía `eQuantic.UI.Core;`, lo cual parece un defecto de renderizado y en
-realidad es uno de capas.
+Las otras dos disposiciones están mal de la misma manera. Dentro del scroll, los números se irían
+con el código y un lector perdería el número de la línea que está leyendo. Superpuestos encima de
+él, el código se deslizaría POR DEBAJO de una columna opaca y caracteres reales desaparecerían:
+`using` se volvería `eQuantic.UI.Core;`, lo cual parece un defecto de renderizado y en realidad es
+uno de capas.
 
 Al lado, los dos siguen siendo verdad y ninguno compensa al otro. El precio se declara en las
 métricas:
 
 ```
 ContentLeft  =  el padding izquierdo propio del código  ← donde empieza la columna 0
-             ≠  margen + padding                         ← lo que era antes
+             ≠  margen + padding                         ← el margen no cuenta
 ```
 
-Esa única línea es por lo que esto llevó un cambio deliberado y no un retoque. La columna cero es donde
-el caret, la banda de selección y toda decoración empiezan a contar, así que mover su origen mueve las
-tres a la vez, que es exactamente por lo que es una propiedad y no tres, y por lo que todas pudieron
-moverse en una sola edición. El HUECO entre los números y el código pertenece al margen ahora, no al
-código: el relleno dentro del scroll se desliza fuera, y los dígitos acabaron tocando el primer
-carácter.
+La columna cero es donde el caret, la banda de selección y toda decoración empiezan a contar, así que
+su origen es una propiedad y no tres, y moverlo mueve las tres a la vez. El HUECO entre los números
+y el código pertenece al margen, no al código: el relleno dentro del scroll se desliza fuera con él,
+y los dígitos acabarían tocando el primer carácter.
 
 ## Buscar, emparejar, y archivos demasiado largos para construir
 
@@ -903,13 +901,8 @@ lado de ellos.
 | `a` | texto (una palabra del documento) |
 
 Cercado, a propósito: una rueda sobre la lista desplaza el código y no la lista, que recorren las
-flechas y las teclas de página; la documentación es texto plano hasta que la tarjeta de hover
-renderice Markdown; y en Photon la lista se para a un ancho de borde de su gemela web hasta que una
-caja con borde mantenga a su hijo dentro del borde
-([#629](https://github.com/eQuantic/equantic-ui/issues/629)), mientras que el margen de toque de una
-fila puede tomar una presión destinada a la fila de arriba
-([#630](https://github.com/eQuantic/equantic-ui/issues/630)): 13dp de él bajo un dedo, y 3dp bajo un
-puntero, cuyo objetivo conserva un suelo de 24dp.
+flechas y las teclas de página; y la documentación es texto plano hasta que la tarjeta de hover
+renderice Markdown.
 
 ## Los problemas y la tarjeta
 

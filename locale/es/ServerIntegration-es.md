@@ -132,7 +132,7 @@ el framework todavía no expone un gancho de consentimiento en tiempo de ejecuci
 
 Esto existe para que nada tenga que adivinar. Un componente que ofrece un cambio de tema resuelve
 `IThemeController`; en el navegador ese es el controlador que estampa `data-theme`, pero durante el
-SSR no hay navegador, y un componente que no resolvía nada tenía que asumir un modo, una suposición
+SSR no hay navegador, y un componente que no resolviera nada tendría que asumir un modo, una suposición
 que decide el marcado que el lector ve primero, así que adivinar mal significa que la primera pintura
 es el tema equivocado y la hidratación lo corrige delante de él.
 
@@ -354,9 +354,8 @@ o un style.
 
 `AddStyles` es el escape hatch para lo que un tema todavía no sabe decir. Cada llamada añade, y el CSS
 va después del SDK, así que una regla de la app gana cualquier empate y nunca borra las del SDK por
-accidente. Reemplazó a `SetBaseStyles` en la 0.2.0-preview.66, cuyo bloque reemplazaba el del propio
-SDK: las reglas del documento ahora son del tema, así que ya no queda nada que una app tenga que
-reemplazar.
+accidente. Nada reemplaza el bloque del propio SDK: las reglas del documento son del tema, así que no
+queda nada que una app tenga que reemplazar.
 
 ## MapPage: una ruta declarada al lado de cualquier otro endpoint
 
@@ -398,9 +397,8 @@ módulo nombrado por él.
 
 Toda ruta de página, un `[Page]` o un `MapPage<T>`, y los módulos bajo `/_equantic/` responden a un
 HEAD como responden a un GET: el mismo estado y los mismos encabezados, y sin cuerpo (RFC 9110,
-sección 9.3.2). Un HEAD solía caer al camino de reserva y responder 404, así que un monitor de
-disponibilidad, un verificador de enlaces o un rastreador que pregunta con HEAD leía toda página como
-faltante.
+sección 9.3.2), así que un monitor de disponibilidad, un verificador de enlaces o un rastreador que
+pregunta con HEAD lee una página tal como es.
 
 ## Una página se construye con los servicios de la PETICIÓN
 
@@ -412,22 +410,19 @@ builder.Services.AddScoped<IOrders, Orders>();   // un DbContext, una unidad de 
 public sealed class OrdersPage(IOrders orders) : StatelessComponent { … }
 ```
 
-Las páginas y las server actions se construyen desde `context.RequestServices`. Esto es un arreglo, no
-una función: las dos se construían desde el contenedor raíz de la aplicación, y .NET se niega a
-entregar un servicio con ámbito desde la raíz por diseño, porque un servicio con ámbito resuelto allí
-sobrevive a la petición y queda compartido por todas las siguientes.
+Las páginas y las server actions se construyen desde `context.RequestServices`, nunca desde el
+contenedor raíz de la aplicación: .NET se niega a entregar un servicio con ámbito desde la raíz por
+diseño, porque un servicio con ámbito resuelto allí sobrevive a la petición y queda compartido por
+todas las siguientes.
 
-El camino de las server actions es donde más dolía, ya que es precisamente donde viven las cosas con
-ámbito. Salía a la superficie como un 500 que decía *«An error occurred while processing the
-request.»*
+El camino de las server actions es donde más importa, ya que es precisamente donde viven las cosas con
+ámbito.
 
 > Invisible hasta que se le pide al contenedor que compruebe: un contenedor construido con las
 > opciones por defecto entrega servicios con ámbito desde la raíz con toda tranquilidad, y ASP.NET
 > Core solo valida en Development.
 
-Una página cuyo propio constructor lanza ahora lo dice. Ese fallo solía tragarse y la página se
-reconstruía en silencio sin nada inyectado: renderizaba su estado vacío como si no hubiera pedido
-nada, la dependencia era nula, y la excepción que lo explicaba se había ido.
+Una página cuyo propio constructor lanza lo dice, con la excepción que lo explica.
 
 ## Middleware
 
@@ -557,10 +552,9 @@ método de extensión y una app gana tanto sus servicios como sus rutas de una s
 
 ### Los estilos y los iconos no necesitan registro
 
-No hay `UseTailwind()` ni `UseLucideIcons()`. Los dos fueron reales una vez y se han ido, y la razón
-vale conocerla en vez de adivinarla:
+No hay `UseTailwind()` ni `UseLucideIcons()`, y la razón vale conocerla en vez de adivinarla:
 
-- **Los estilos** son un solo motor ahora: C# tipado bajado a clases atómicas deduplicadas, descrito
+- **Los estilos** son un solo motor: C# tipado bajado a clases atómicas deduplicadas, descrito
   en [Estilos](Styling-es). No se registra nada y no se trae ninguna hoja de estilos de utilidades.
   Cualquier CSS externo que traigas es asunto de tu propia compilación.
 - **Los iconos** son catálogos, no proveedores: nombras el glifo (`Icon(LucideIcons.Search)`) y el
@@ -609,8 +603,8 @@ tiempo de guardar al frame que dibuja la edición se mide en cada pull request
 (`scripts/measure-edit-to-view.cs`).
 
 El stream es la única fuente de recargas de la página, y cada guardado recarga la página una vez.
-`dotnet watch` inyecta un script de refresco propio en cada página que sirve, que recargaba la página en
-cuanto el servidor recibía la edición, con los módulos de antes de ella: mientras el stream corre, la
+`dotnet watch` inyecta un script de refresco propio en cada página que sirve, que recargaría la página
+en cuanto el servidor recibiera la edición, con los módulos de antes de ella: mientras el stream corre, la
 página le dice a ese script que ya está tomada, y el script no se conecta.
 
 Comportamientos que hacen fiable el circuito:
@@ -642,7 +636,7 @@ Comportamientos que hacen fiable el circuito:
   página. La página sigue ejecutando el código que tiene, y el siguiente guardado que compila la
   recarga.
 - Un cambio en un archivo del propio `wwwroot` de la app también recarga la página, que lo hidrata,
-  como hacía el script de `dotnet watch`. La salida de eqc la anuncia la reconstrucción que la escribió.
+  como lo haría el script de `dotnet watch`. La salida de eqc la anuncia la reconstrucción que la escribió.
 - El canal SSE envía un comentario `: ping` cada 20 s para que los proxies que cortan por inactividad
   y Kestrel mantengan viva la petición aparcada; la propia reconexión del `EventSource` del navegador
   se encarga de las caídas pasajeras.
@@ -744,7 +738,7 @@ Tres cosas deciden si esto funciona:
   Una clase, un record o una clase estática que ningún componente nombra no necesita marca alguna: el
   build escribe un módulo solo para lo que un componente alcanza por lo que importa, así que un
   middleware, un endpoint o un lector de configuración es código de servidor por inferencia, y también un
-  `[GeneratedRegex]` que el generador de regex implementa a su lado (#1779). Un componente cruza como
+  `[GeneratedRegex]` que el generador de regex implementa a su lado. Un componente cruza como
   sea que esté marcado, y lo que de él corre solo en el servidor es un miembro `[ServerOnly]` o una Server Action.
 - **Guarda un resultado donde la página lo lea.** Un campo, una propiedad automática y un parámetro de
   constructor primario que el prefetch reescribe cruzan todos, cada uno bajo el nombre por el que lo
@@ -756,8 +750,7 @@ Tres cosas deciden si esto funciona:
   siguiente. Mientras el servidor carga los datos de una página, conserva solo el componente que carga
   datos él mismo: cualquier otro componente stateful que la página construye, `new HeroSection(_stats)`
   escrito como `StatefulComponent`, se construye de nuevo con lo que la página tiene una vez cargado,
-  como lo construye el navegador. Antes, una sección stateful conservaba lo que la página tenía antes de
-  su prefetch, y la página servida mostraba sus valores por defecto.
+  como lo construye el navegador.
 
 Los hosts nativos renderizan localmente y no hacen prefetch de nada: un shell de Photon carga los
 mismos datos antes de construir el árbol, como una llamada explícita.
@@ -804,13 +797,6 @@ con `"acme"` exactamente como lo hizo el servidor: lo que dibuja después de la 
 el valor que dejó el prefetch. Un delegado no cruza, y tampoco una dependencia que el navegador
 resuelve por sí mismo (ver abajo). Una propiedad con un cuerpo propio no guarda nada, así que el
 navegador la computa otra vez desde los valores que sí cruzaron.
-
-Antes de 0.2.0-preview.60 solo cruzaba un campo. El servidor nombraba una propiedad automática por el
-campo que el compilador de C# sintetiza para ella, y un parámetro capturado por su almacenamiento,
-nombres que ningún gemelo declara: los dos valores dibujaban en el servidor y el primer build del
-navegador dibujaba sus valores por defecto, lo cual se veía después de una navegación del cliente o en
-el primer re-renderizado. Una página que movió sus resultados a campos para esquivar eso puede
-devolverlos.
 
 #### Todo campo es público
 
@@ -894,9 +880,6 @@ deja fuera de la página, y el registro nombra el miembro que lo guardaba y el s
 registrado: un campo tipado `object` es el único lugar donde la compilación no puede ver qué es un
 valor.
 
-Antes de 0.2.0-preview.60 tal servicio cruzaba entero al HTML de una página que hacía prefetch, y la
-página de una que no lo hacía no llevaba nada, así que el navegador dibujaba la otra rama.
-
 #### Un servicio que un componente recibe por una interfaz
 
 Un componente que recibe un servicio propio de la app por su constructor, como interfaz, lo recibe en
@@ -927,13 +910,13 @@ de una vez. Declare el parámetro como `IWalletLedger?` cuando el componente pue
 
 *Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
 
-Un enlace dentro de una app arrancada nunca llega al servidor, así que por un tiempo cambiaba el
-componente y nada más: el prefetch no corría, y toda página a la que se navegaba renderizaba el estado
-vacío que estaba escrita para mostrar mientras los datos cargan, sin nada cargándolos. El head
-conservaba el título y el canónico del documento anterior, lo cual para un rastreador es una página
-afirmando que dos URL son el mismo documento.
+Un enlace dentro de una app arrancada no carga un documento nuevo, pero la página que abre necesita
+los datos que carga su prefetch, o renderiza el estado vacío que está escrita para mostrar mientras los
+datos cargan, sin nada cargándolos. Su head también necesita su propio título y su propio canónico: un
+head que conservara los del documento anterior sería, para un rastreador, una página afirmando que dos
+URL son el mismo documento.
 
-El router ahora le pide a la **ruta de destino misma** los datos de la página, llevando un encabezado:
+Por eso el router le pide a la **ruta de destino misma** los datos de la página, llevando un encabezado:
 
 ```
 GET /docs/Photon        X-EQ-Navigate: 1
@@ -981,15 +964,13 @@ página, y la carga de arriba. El clic que sigue no hace **ninguna petición**.
 Medido en el sitio propio de este wiki, en un documento grande: **172 ms → 28 ms** al primer parche de
 DOM.
 
-Tres cosas tenían que ser verdad, y dos de ellas eran falsas en silencio desde hacía mucho:
+Tres cosas tienen que ser verdad:
 
-- **Un enlace tiene que invitarlo.** El router ha calentado rutas al pasar por encima desde que se
-  escribió, condicionado a `data-prefetch`, y nada en el framework marcaba nunca un enlace: código
-  muerto, y toda navegación pagaba por todo en el momento del clic. Los destinos internos de la app lo
-  llevan ahora; una URL absoluta es el servidor de alguien más y no lo lleva.
-- **La respuesta calentada tiene que ser ENCONTRADA.** Medido primero, y la navegación calentada salió
-  *más lenta* que la fría: el paso por encima guardaba la carga bajo una cadena y el clic la buscaba
-  con un objeto URL. Una caché a la que nadie acierta es peor que ninguna caché, porque cuesta la
+- **Un enlace tiene que invitarlo.** El router calienta una ruta al pasar por encima cuando su enlace
+  lleva `data-prefetch`, y el framework lo pone en todo destino interno de la app; una URL absoluta es
+  el servidor de alguien más y no lo lleva.
+- **La respuesta calentada tiene que ser ENCONTRADA.** El paso por encima guarda la carga bajo la misma
+  clave con la que el clic la busca. Una caché a la que nadie acierta es peor que ninguna caché, porque cuesta la
   petición que estaba ahí para ahorrar, y parece estar funcionando.
 - **El router pregunta una vez por enlace** y se traga los fallos, así que el peor caso es trabajo que
   el clic estaba a punto de hacer de todos modos, hecho un poco antes.
@@ -1085,11 +1066,9 @@ public void ConfigureMetadata(SeoBuilder seo) =>
        .Image("https://acme.test/og-playground.png");
 ```
 
-Vale la pena decirlo con claridad porque antes no funcionaba. `AddDescription` escribía HTML crudo en
-el head, y el HTML crudo no comparte clave con nada, así que una app con una descripción global y una
-página con la suya entregaban **dos** `<meta name="description">`, y ninguna página podía ganar. La
-única salida era dejar la global vacía, lo cual la hacía inútil para lo único para lo que una global
-sirve. Los metadatos del shell ahora siembran la misma colección en la que escribe la página.
+Los metadatos del shell siembran la misma colección en la que escribe la página, así que una app con
+una descripción global y una página con la suya entregan **una** `<meta name="description">`, la de la
+página.
 
 `AddHeadTag` sigue siendo la salida de emergencia para marcado genuinamente crudo (un
 `<link rel="icon">`, un bloque de JSON-LD). Cualquier cosa con una clave de metadatos pertenece a
@@ -1111,8 +1090,7 @@ app.MapPage<ReportPage>("/report", title: "Report | Acme");
 ```
 
 Cada ruta da su propio título, así que una página declarada en dos rutas se titula por la por la que
-se alcanzó. Antes de esta versión el título de la ruta nunca llegaba al documento: se aplicaba solo
-cuando nada había puesto uno, y el `SetTitle` de la app siempre lo había hecho.
+se alcanzó.
 
 Una navegación del cliente reemplaza los metadatos del head como conjunto: toda etiqueta que los
 metadatos escriben queda marcada, y el conjunto de la página siguiente toma el lugar del de la

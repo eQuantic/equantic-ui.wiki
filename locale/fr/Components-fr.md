@@ -636,7 +636,9 @@ Une colonne avec un libellé et deux champs est refusée quand elle est dessiné
 nommer le premier champ : donnez à chaque champ sa propre `Column` ou son propre `Group`. Un champ qui porte son propre
 `Label` n'est réclamé que contre les parties de libellé, donc un titre à côté de lui nomme le dialogue qui les entoure tous deux, et jamais un contrôle plus loin. Une `DescriptionPart` le décrit encore quand il est le seul contrôle de son nœud et qu'aucune partie plus proche ne l'a atteint, donc la description d'un dialogue qui se tient dans le même nœud qu'un champ qui se nomme lui-même décrit le champ, pas le dialogue. Sur le web le
 nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, donc le navigateur calcule les mots et
-ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties.
+ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties, et
+VoiceOver et TalkBack lisent la description après le nom (TalkBack à partir d'Android 9 sur un contrôle qui n'est pas
+un champ).
 
 ### Une partie reçoit un nom à elle
 
@@ -1677,7 +1679,9 @@ Sortable(
   `{0}` le nom de l'élément, puis `{1}` sa position, `{2}` le nombre et `{3}` le nom de la liste, ou `{1}`
   l'élément dans lequel il tombe, et un texte peut omettre n'importe lequel. Un transport parle avec les mots de
   la liste d'où l'élément a été pris. Un élément y est nommé par son `name` quand il en a un, et sinon par ce
-  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `name: "Amount"`.
+  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `name: "Amount"`. Les `Instructions`
+  décrivent chaque contrôle d'un élément, après ce qui le décrit déjà, donc qui lit entend les touches après le nom
+  du contrôle, sur le web et sur Photon ; un champ dans un élément garde ses propres touches et n'en est pas décrit.
 
 ```csharp
 Sortable(
@@ -1732,8 +1736,8 @@ Sortable(
     indent: 24)
 ```
 
-Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
-clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Portée : sur Photon le clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un
+arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DropZone : un bloc tombe là où on le lâche
 
@@ -1781,13 +1785,14 @@ DropZone(
 - **Les mots sont ceux de l'app.** Chaque étape est dite par une région vivante polie dans les `announcements` de la
   zone, ceux du SDK dans la langue de qui lit sauf si vous donnez les vôtres : `{0}` est le nom du bloc, son `name`
   ou ce qu'il contient, et `{1}` la place, dans vos mots venus de `describes`, ou le `label` de la zone sans lui.
+  Les `Instructions` décrivent chaque contrôle d'un bloc, comme celles d'un élément triable, sur le web et sur
+  Photon.
 
 Mettez le défileur autour de la zone, jamais dedans : une place se mesure dans la boîte de la zone elle-même, qui
 bouge avec le défilement autour.
 
-Portée : sur Photon un bloc qui a le focus ne décrit pas encore les touches, et le clavier atteint un bloc par un
-contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab), comme l'élément d'une liste triable
-([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Portée : sur Photon le clavier atteint un bloc par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt
+de Tab), comme l'élément d'une liste triable ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable : des colonnes qu'une personne ordonne et dimensionne
 

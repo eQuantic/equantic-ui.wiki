@@ -643,7 +643,8 @@ Eine Spalte mit einer Beschriftung und zwei Feldern wird beim Zeichnen abgelehnt
 zu benennen: Geben Sie jedem Feld seine eigene `Column` oder `Group`. Ein Feld, das sein eigenes `Label` trägt, wird nur gegen Label-Teile beansprucht,
 also benennt ein Titel daneben den Dialog um beide und nie ein Steuerelement weiter hinten. Ein `DescriptionPart` beschreibt es weiterhin, wenn es das einzige Steuerelement seines Knotens ist und kein näherer Teil es erreicht hat, also beschreibt die Beschreibung eines Dialogs, die im selben Knoten steht wie ein Feld, das sich selbst benennt, das Feld und nicht den Dialog. Im Web verweist das Benennbare mit `aria-labelledby`
 und `aria-describedby` auf die Teile, also berechnet der Browser die Wörter und sie ändern sich mit dem Text; auf
-Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben.
+Photon wird sein Halt durch den Text unter den Teilen benannt und beschrieben, und VoiceOver und TalkBack lesen die
+Beschreibung nach dem Namen (TalkBack ab Android 9 bei einem Steuerelement, das kein Feld ist).
 
 ### Ein Teil bekommt einen eigenen Namen
 
@@ -1693,6 +1694,9 @@ Sortable(
   das Element, in das es fällt, und ein Text darf jede davon auslassen. Ein Tragen spricht in den Worten der
   Liste, aus der das Element genommen wurde. Ein Element wird darin bei seinem `name` genannt, wenn es eines hat,
   und sonst bei dem, was es enthält: eine Überschrift mit einer Schaltfläche „Sort by Amount“ ist `name: "Amount"`.
+  Die `Instructions` beschreiben jedes Steuerelement eines Elements, nach dem, was es schon beschreibt, also hört die
+  lesende Person die Tasten nach dem Namen des Steuerelements, im Web und auf Photon; ein Feld in einem Element behält
+  seine eigenen Tasten und wird nicht damit beschrieben.
 
 ```csharp
 Sortable(
@@ -1746,8 +1750,8 @@ Sortable(
     indent: 24)
 ```
 
-Umfang: Auf Photon beschreibt ein fokussiertes Element die Tasten noch nicht ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), und die
-Tastatur erreicht ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Umfang: Auf Photon erreicht die Tastatur ein Element über ein eigenes Steuerelement (eine Box ohne eines ist dort
+kein Tab-Stopp) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DropZone: Ein Block landet dort, wo er losgelassen wird
 
@@ -1797,14 +1801,14 @@ DropZone(
 - **Die Worte sind die der App.** Jeder Schritt wird über eine höfliche Live-Region in den `announcements` der Zone
   gesagt, denen des SDK in der Sprache der lesenden Person, sofern Sie nicht Ihre eigenen übergeben: `{0}` ist der
   Name des Blocks, sein `name` oder was er enthält, und `{1}` der Platz, in Ihren Worten aus `describes`, oder ohne
-  es das `label` der Zone.
+  es das `label` der Zone. Die `Instructions` beschreiben jedes Steuerelement eines Blocks, wie die eines sortierbaren
+  Elements, im Web und auf Photon.
 
 Setzen Sie den Scroller um die Zone, nie hinein: Ein Platz wird in der Box der Zone selbst gemessen, die sich mit dem
 Scrollen darum bewegt.
 
-Umfang: Auf Photon beschreibt ein fokussierter Block die Tasten noch nicht, und die Tastatur erreicht einen Block über
-ein eigenes Steuerelement (eine Box ohne eines ist dort kein Tab-Halt), wie ein Element einer sortierbaren Liste
-([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Umfang: Auf Photon erreicht die Tastatur einen Block über ein eigenes Steuerelement (eine Box ohne eines ist dort
+kein Tab-Halt), wie ein Element einer sortierbaren Liste ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable: Spalten, die eine Person ordnet und bemisst
 

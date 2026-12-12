@@ -250,7 +250,11 @@ chacun garde sa teinte et est assombri ou éclairci jusqu'à ce que son texte at
 clair et en mode sombre. L'emplacement de la feuille dans le thème est le seul endroit pour les changer :
 
 ```csharp
-public SheetTheme? Sheet => new() { References = [Blue, Red, Purple, Green] };
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
 ```
 
 **Mode Pointer.** Là où un opérande peut commencer, c'est-à-dire après `=`, un opérateur, `(` ou le séparateur de liste

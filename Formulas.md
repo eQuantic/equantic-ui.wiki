@@ -237,7 +237,11 @@ names none gets tones derived from its data series: each keeps its hue and is da
 reads at 4.5:1 against the cell, in light and dark mode. The sheet's slot is the one place to change them:
 
 ```csharp
-public SheetTheme? Sheet => new() { References = [Blue, Red, Purple, Green] };
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
 ```
 
 **Point mode.** Where an operand may start, which is after `=`, an operator, `(` or the culture's list separator, an

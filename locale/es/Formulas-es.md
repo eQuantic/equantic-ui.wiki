@@ -244,7 +244,11 @@ conserva su matiz y se oscurece o aclara hasta que el texto llega a 4,5:1 frente
 espacio de la hoja en el tema es el único lugar para cambiarlos:
 
 ```csharp
-public SheetTheme? Sheet => new() { References = [Blue, Red, Purple, Green] };
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
 ```
 
 **Modo Señalar.** Donde un operando puede empezar, es decir, tras `=`, un operador, `(` o el separador de lista de la

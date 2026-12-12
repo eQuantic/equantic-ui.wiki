@@ -241,7 +241,11 @@ mantém o matiz e é escurecido ou clareado até o texto atingir 4,5:1 contra a 
 espaço da planilha no tema é o único lugar para mudá-los:
 
 ```csharp
-public SheetTheme? Sheet => new() { References = [Blue, Red, Purple, Green] };
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
 ```
 
 **Modo Apontar.** Onde um operando pode começar, ou seja, depois de `=`, de um operador, de `(` ou do separador de

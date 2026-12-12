@@ -249,7 +249,11 @@ Zelle 4,5:1 erreicht, im hellen wie im dunklen Modus. Der Platz des Blatts im Th
 ändern:
 
 ```csharp
-public SheetTheme? Sheet => new() { References = [Blue, Red, Purple, Green] };
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
 ```
 
 **Zeigen-Modus.** Wo ein Operand beginnen darf, also nach `=`, einem Operator, `(` oder dem Listentrennzeichen der

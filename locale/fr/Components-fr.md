@@ -1568,7 +1568,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### Une cellule garde la valeur qu'elle signifie
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Jusqu'à cette version, chaque cellule était une chaîne. Une cellule garde maintenant ce qui a été saisi (la barre de
 formule l'affiche toujours) et, à côté, la valeur que cela signifie : un nombre, un texte, un booléen, une date ou une
@@ -1637,7 +1637,7 @@ de vrais événements DOM.
 
 ### Copier une formule
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Une copie met dans le presse-papiers ce que les cellules copiées affichent : une cellule avec `=A1` et A1 à 7 y met `7`, et
 une feuille sans calculateur copie exactement ce qu'elle a toujours copié. La feuille se souvient aussi de ce qu'elle a

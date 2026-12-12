@@ -491,7 +491,7 @@ Automation and exited by itself with code 0. A process that never started, or ne
 development bundle needs `UseAppHost` under `PublishAot`), iOS, Android and Linux (Photon has no Linux shell yet). Each
 is a row of its own, and none is promised by this one.
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
 
 ### Saying what the system reads about your app
 
@@ -872,7 +872,7 @@ and TalkBack read, and the app writes nothing for it
 
 #### Where a field's caret stands
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 A field and a code surface are also read through UI Automation's `Text` pattern, so Narrator hears
 where the caret is and what is selected, and reads the character, the word or the line the caret
@@ -890,7 +890,7 @@ moved by, as in any Windows edit control ([#2180](https://github.com/eQuantic/eq
 
 #### A password's field
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
 
 A `TextEntry` whose `Obscure` is set is said to be a password's, as the web's `type="password"` is
 ([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): UI Automation's `IsPassword` is true for it, so Narrator names it a password and does not

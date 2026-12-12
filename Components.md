@@ -1485,7 +1485,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### A cell holds the value it means
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Until this release every cell was a string. A cell now keeps what was typed (the formula bar still shows it) and,
 beside it, the value it means: a number, text, a boolean, a date or an error. The value is read ONCE, when the
@@ -1551,7 +1551,7 @@ vitest, plus web-surface specs with real DOM events.
 
 ### Copying a formula
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 A copy puts on the clipboard what the copied cells show: a cell holding `=A1` with A1 at 7 puts `7` there, and a sheet
 with no calculator copies what it always did. The sheet also remembers what it copied, so a paste inside the sheet writes

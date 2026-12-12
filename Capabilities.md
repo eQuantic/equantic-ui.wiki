@@ -46,7 +46,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: offering a PERSON a file the page made, to keep. Web and desktop. See [Saving a file the page made](#saving-a-file-the-page-made) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: sending a `PickedFile` to the app's own server under an `UploadPolicy`, answered as an `Upload` to follow, pause or cancel. Web. See [Uploads](Uploads) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: the page that frames this one, heard and told only from the origins the app allows, which alone may frame the app's pages, with the Content-Security-Policy on or off (`http` only on the loopback outside Development). Web. See [Components](Components#talking-to-the-framed-page) | **0.2.0-preview.76** |
-| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: whether the app is in front, in view, out of view or stopped. Every target. See [When the app leaves view](#when-the-app-leaves-view) | **0.2.0-preview.81** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: whether the app is in front, in view, out of view or stopped. Every target. See [When the app leaves view](#when-the-app-leaves-view) | **0.3.0-preview.1** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -102,7 +102,7 @@ physics, a simulation, geometry recomputed every frame from data that never stop
 
 ### When the app leaves view
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
 
 `IAppLifecycle` says where the app stands with the person using it, and every change of it. Its
 `Current` is an `AppLifecycleState`, the five states of Flutter's `WidgetsBindingObserver`, in
@@ -171,7 +171,7 @@ The dashboard sample's `/clock` screen counts only the seconds the page was in v
 
 ### The Mac and the iPhone report it too
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
 
 Nothing to write: on a Mac and on an iPhone `IAppLifecycle` resolves as it does everywhere else, and the
 `LiveCounter` above stops its clock under a minimized window and in a phone's background. Each shell reads what its

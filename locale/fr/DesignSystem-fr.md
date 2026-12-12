@@ -115,7 +115,7 @@ couleurs More sur le web comme sur Photon.
 
 ### Slots du thème
 
-*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
 
 Ce qui donne à un contrôle son allure, c'est au thème de le dire, par des slots : un record par
 famille de composants, chaque membre facultatif. `Controls` est l'échelle que lit tout contrôle à
@@ -174,7 +174,7 @@ dimensionné par son propre style déplace le séparateur de la ligne de liste q
 
 #### Les slots des contrôles de formulaire
 
-*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
 
 Les contrôles de formulaire ont un slot par famille, lu dans le même ordre :
 
@@ -204,7 +204,7 @@ de 56dp, une case de 18dp, un switch de 52 sur 32 et un chip de 32dp au petit co
 
 #### Les slots des surfaces
 
-*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ModalTheme" src="src/eQuantic.UI.Primitives" -->
 
 Les surfaces, les menus, les avis, la progression et les cartes ont leurs propres slots : `Modal` (le
 Dialog, le BottomSheet et le Drawer), `Menu` (le Popover, le Menu et le Tooltip), `Notice` (le Toast, le
@@ -224,7 +224,7 @@ ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 5
 
 #### Les slots de la navigation et des collections
 
-*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record NavigationTheme" src="src/eQuantic.UI.Primitives" -->
 
 La navigation et les collections lisent les leurs de la même façon. `Navigation` porte l'allure des
 onglets, de la barre et du rail de navigation, de la barre d'application, du fil d'Ariane, de la
@@ -406,7 +406,7 @@ navigateur retire sa famille entière, comme sur Photon.
 
 ### Une police variable sous Android
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 Sous Android aussi, un fichier variable est composé à la graisse demandée, sur son axe : un titre SemiBold dans
 une police variable livrée avec l'app y sort à 600, comme sur Apple, sous Windows et sur le web.

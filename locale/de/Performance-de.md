@@ -92,4 +92,4 @@ Bibliothek im Voraus herunterlädt, und ein Besuch, der `/` und dann `/sheet` ö
 herunter (488,331 Bytes) als `/` allein vorher. Jeder Schritt seit 0.2.0-preview.80, die rohen und die Brotli-Größen
 und wie man die Messung wiederholt, stehen in [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) des Repositorys.
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

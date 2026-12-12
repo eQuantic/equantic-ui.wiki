@@ -510,7 +510,7 @@ dibujó, es un fallo.
 bundle de desarrollo necesita `UseAppHost` con `PublishAot`), iOS, Android y Linux (Photon aún no tiene shell para
 Linux). Cada una es una fila propia, y ninguna la promete esta.
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
 
 ### Decir lo que el sistema lee sobre tu app
 
@@ -916,7 +916,7 @@ leen VoiceOver y TalkBack, y la app no escribe nada para ello
 
 #### Dónde está el cursor de un campo
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 Un campo y una code surface también se leen por el patrón `Text` de UI Automation, así que Narrator
 oye dónde está el cursor y qué está seleccionado, y lee el carácter, la palabra o la línea que el
@@ -935,7 +935,7 @@ cursor avanzó, como en cualquier control de edición de Windows ([#2180](https:
 
 #### Un campo de contraseña
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
 
 Un `TextEntry` con `Obscure` activado se dice de contraseña, como el `type="password"` de la web
 ([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): el `IsPassword` de UI Automation es verdadero para él, así que Narrator lo llama contraseña

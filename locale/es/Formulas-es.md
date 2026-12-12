@@ -2,7 +2,7 @@
 
 > 🌐 Esta página en: [English](Formulas) · [Português](Formulas-pt-BR) · **Español** · [Français](Formulas-fr) · [Deutsch](Formulas-de)
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 La [Spreadsheet](Components-es#spreadsheet-la-cuadrícula-editable) calcula cuando la app lo pide. El motor es un paquete
 aparte, `eQuantic.UI.Sheet.Formulas`, así que una app que no calcula no paga nada por él, ni en su bundle ni en su build.
@@ -158,7 +158,7 @@ siguen los cambios posteriores como una que se calculó.
 
 ## Referencias que siguen a la cuadrícula
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Las referencias de una fórmula siguen lo que ocurre con las celdas que nombran, como las de Excel. El motor reescribe la
 fórmula que la hoja ya guarda y nunca la analiza de nuevo, y cada fórmula que cambió, o que lee lo que cambió, se

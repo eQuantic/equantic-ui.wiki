@@ -2,7 +2,7 @@
 
 > 🌐 This page in: **English** · [Português](Formulas-pt-BR) · [Español](Formulas-es) · [Français](Formulas-fr) · [Deutsch](Formulas-de)
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 The [Spreadsheet](Components#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
 package of its own, `eQuantic.UI.Sheet.Formulas`, so an app that does not calculate pays nothing for it, in its
@@ -154,7 +154,7 @@ by later changes as one that was computed.
 
 ## References that follow the grid
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 A formula's references follow what happens to the cells they name, as Excel's do. The engine rewrites the formula the
 sheet already holds and never parses it again, and every formula that changed, or that reads what changed, is

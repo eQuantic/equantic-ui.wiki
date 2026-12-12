@@ -1547,7 +1547,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### Una celda guarda el valor que significa
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Hasta esta versión cada celda era una cadena. Ahora una celda guarda lo que se escribió (la barra de fórmulas lo sigue
 mostrando) y, a su lado, el valor que eso significa: un número, un texto, un booleano, una fecha o un error. El valor se
@@ -1616,7 +1616,7 @@ eventos de DOM reales.
 
 ### Copiar una fórmula
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Una copia pone en el portapapeles lo que muestran las celdas copiadas: una celda con `=A1` y A1 en 7 pone `7`, y una hoja
 sin calculadora copia exactamente lo que siempre copió. La hoja también recuerda lo que copió, así que un pegado dentro de

@@ -497,7 +497,7 @@ lado está en el lado equivocado de él.
 
 ## Arte en mosaico detrás de una superficie
 
-*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Una caja pinta capas de arte repetido detrás de su contenido: `BoxStyle.Patterns`, una lista de `Pattern`. Son tres
 tipos, y el conjunto es cerrado: `GridPattern` (la rejilla de líneas finas), `DrawingPattern` (una baldosa vectorial)

@@ -761,7 +761,7 @@ liest die Schleife die eigenen Klassen der Laufzeit, und `instanceof` antwortet 
 - **Was eine Seite zuerst lädt**: der Kern, und nichts aus der Komponentenbibliothek, deren Module mit der Seite kommen, die sie erreicht. [Performance](Performance-de) zeigt den Kern, gemessen bei jedem Schritt seit 0.2.0-preview.80, und was jede Seite des Dashboard-Samples herunterlädt.
 - **Größe**: ein Budget, keine hier zitierte Zahl. `ServedRuntimeBudgetTests` gzippt jede Datei des Kerns, wie der Server sie einbettet (`CompressionLevel.SmallestSize`), addiert sie und vergleicht die Summe mit dem Eintrag in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: ein Wachstum über 1 % scheitert, und ebenso ein Schrumpfen über 5 %, was einen Gewinn festhält. Eine Änderung, die eine der beiden Grenzen überschreitet, schreibt ihr eigenes Delta neben die Basis, `Budgets/served-runtime/<branch>.json`, mit `EQ_UPDATE_RUNTIME_BUDGET=1` und `EQ_RUNTIME_BOUGHT`, das sagt, was die Bytes gekauft haben, und ein Release addiert die Deltas zur Basis (`./scripts/fold-runtime-budget.sh`), sodass zwei Pull Requests nie dieselbe Zahl umschreiben
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 Die Seitenmodule sind der umgekehrte Fall. eqc führt bun mit `--splitting` aus, also ist das, was zwei
 oder mehr Module teilen, ein Chunk, der nach einem von ihnen mit einem Hash benannt ist
@@ -776,7 +776,7 @@ selbst auch läuft, und ein Chunk behält seinen Namen von einem Build zum näch
 enthält, dasselbe bleibt.
 
 
-## Die Runtime ist eine Menge von Modulen (*Since 0.2.0-preview.81*)
+## Die Runtime ist eine Menge von Modulen (*Since 0.3.0-preview.1*)
 
 `runtime.js` ist der Kern und nicht mehr die ganze Runtime. Das `BundleRuntime` des Servers startet `eqc runtime-set`, das den Kern, die
 Entwicklungs-Runtime (`runtime.dev.js`) und die Module, die der Kern nicht trägt (die ganze Komponentenbibliothek, die drei Engines dahinter und die Knotenklassen, deren Lowering aufgeschoben ist), in EINEM bun-Build mit `--splitting` baut: Was zwei davon teilen, ist ein eigener Chunk, und ein Modul hat eine Kopie und einen

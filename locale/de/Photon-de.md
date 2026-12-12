@@ -522,7 +522,7 @@ gestartet ist oder nie gezeichnet hat, ist ein Fehlschlag.
 hält es nicht, und sein Entwicklungs-Bundle braucht unter `PublishAot` `UseAppHost`), iOS, Android und Linux (Photon hat
 noch keine Linux-Shell). Jede ist eine eigene Zeile, und keine wird von dieser versprochen.
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
 
 ### Sagen, was das System über deine App liest
 
@@ -937,7 +937,7 @@ VoiceOver und TalkBack lesen, und die App schreibt nichts dafür
 
 #### Wo die Einfügemarke eines Felds steht
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 Ein Feld und eine Code-Surface werden auch über das `Text`-Muster von UI Automation gelesen: Narrator
 hört, wo die Einfügemarke steht und was markiert ist, und liest das Zeichen, das Wort oder die Zeile, um
@@ -956,7 +956,7 @@ die sie sich bewegt hat, wie in jedem Windows-Eingabefeld ([#2180](https://githu
 
 #### Ein Passwortfeld
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
 
 Ein `TextEntry` mit gesetztem `Obscure` gilt als Passwortfeld, wie das `type="password"` des Webs
 ([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)): Das `IsPassword` von UI Automation ist für ihn wahr, sodass Narrator es Passwort nennt und

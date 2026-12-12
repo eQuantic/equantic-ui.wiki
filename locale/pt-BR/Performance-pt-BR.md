@@ -105,4 +105,4 @@ inteira antes dela, e uma visita que abre `/` e depois `/sheet` ainda baixa meno
 sozinha baixava antes. Cada passo desde a 0.2.0-preview.80, os tamanhos cru e Brotli, e como repetir a medição estão no
 [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) do repositório.
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

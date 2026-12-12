@@ -490,7 +490,7 @@ lado está do lado errado dele.
 
 ## Arte em ladrilhos atrás de uma superfície
 
-*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Uma caixa pinta camadas de arte repetida atrás do conteúdo: `BoxStyle.Patterns`, uma lista de `Pattern`. São três
 tipos, e o conjunto é fechado: `GridPattern` (a grade de linhas finas), `DrawingPattern` (um ladrilho vetorial) e

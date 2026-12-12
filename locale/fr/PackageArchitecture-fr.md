@@ -218,7 +218,7 @@ paquet a livré sous `tools/net10.0/`.
 
 ### Une bibliothèque de sources : un paquet de C# write-once
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 **Objet** : un paquet facultatif dont le C# est compilé AVEC chaque app, si bien qu'une app qui ne le référence pas n'en
 paie rien. [`eQuantic.UI.Sheet.Formulas`](Formulas-fr) est le premier ; tout auteur de paquet peut en écrire un autre.
@@ -596,7 +596,7 @@ paquets `equantic.*` d'un coup.
 - [Diagnostics](Diagnostics-fr) - chaque EQxxxx que rapportent le SDK et le compilateur
 
 
-## Le runtime est un ensemble de modules (*Since 0.2.0-preview.81*)
+## Le runtime est un ensemble de modules (*Since 0.3.0-preview.1*)
 
 `runtime.js` est le noyau, et non plus le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
 runtime de développement (`runtime.dev.js`) et les modules que le noyau ne porte pas (toute la bibliothèque de composants, les trois moteurs derrière elle et les classes de nœud dont le lowering est différé) en UN build de bun avec `--splitting` : ce que deux d'entre eux partagent devient un chunk à part, et un module a une

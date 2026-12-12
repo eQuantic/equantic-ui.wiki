@@ -732,7 +732,7 @@ reads the runtime's own classes and `instanceof` answers true.
 - **What a page loads first**: the core, and none of the component library, whose modules come with the page that reaches them. [Performance](Performance) has the core measured at each step since 0.2.0-preview.80 and what each page of the dashboard sample downloads.
 - **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips each file of the core as the Server embeds it (`CompressionLevel.SmallestSize`), adds them up and compares the sum with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. A change past either writes its own delta beside the base, `Budgets/served-runtime/<branch>.json`, with `EQ_UPDATE_RUNTIME_BUDGET=1` and `EQ_RUNTIME_BOUGHT` saying what the bytes bought, and a release folds the deltas into the base (`./scripts/fold-runtime-budget.sh`), so two pull requests never rewrite one number
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules
 share is a chunk named after one of them with a hash (`NotFoundScreen-<hash>.js` in the
@@ -745,7 +745,7 @@ folder bun runs in. So eqc runs bun in the project's folder, wherever eqc itself
 keeps its name from one build to the next as long as what it holds stays the same.
 
 
-## The runtime is a set of modules (*Since 0.2.0-preview.81*)
+## The runtime is a set of modules (*Since 0.3.0-preview.1*)
 
 `runtime.js` is the core, and no longer the whole runtime. The Server's `BundleRuntime` runs `eqc runtime-set`, which builds the
 core, the dev runtime (`runtime.dev.js`) and the modules the core does not carry (the whole component library, the three engines behind it and the node classes whose lowering is deferred) in ONE bun build with `--splitting`, so what two of them share is a chunk of its own and a module has one copy and one

@@ -44,7 +44,7 @@ Consumer's wwwroot/_equantic/runtime/ (the same files)
 - ✅ **No Duplication**: one copy of each module, so each module has one state
 - ✅ **Zero Dependencies**: Consumers get the runtime automatically without Node.js/npm
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## 🔄 The Reconciler
 

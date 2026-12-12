@@ -46,7 +46,7 @@ lugar: reportar a ausência em vez de fingir com um stub que falha mais tarde, n
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: oferecer a uma PESSOA um arquivo que a página fez, para guardar. Web e desktop. Veja [Salvar um arquivo que a página fez](#salvar-um-arquivo-que-a-página-fez) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar um `PickedFile` ao servidor do próprio app sob uma `UploadPolicy`, respondido como um `Upload` para acompanhar, pausar ou cancelar. Web. Veja [Uploads](Uploads-pt-BR) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: a página que emoldura esta, ouvida e avisada só a partir das origens que o app permite, as únicas que podem emoldurar as páginas do app, com a Content-Security-Policy ligada ou não (`http` só no loopback fora de Development). Web. Veja [Componentes](Components-pt-BR) | **0.2.0-preview.76** |
-| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: se o app está à frente, à vista, fora de vista ou parado. Todos os alvos. Veja [Quando o app sai de vista](#quando-o-app-sai-de-vista) | **0.2.0-preview.81** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: se o app está à frente, à vista, fora de vista ou parado. Todos os alvos. Veja [Quando o app sai de vista](#quando-o-app-sai-de-vista) | **0.3.0-preview.1** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -104,7 +104,7 @@ simulação, geometria recalculada a cada frame a partir de dados que não param
 
 ### Quando o app sai de vista
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
 
 O `IAppLifecycle` diz onde o app está para a pessoa que o usa, e cada mudança disso. O seu
 `Current` é um `AppLifecycleState`, os cinco estados do `WidgetsBindingObserver` do Flutter, na
@@ -173,7 +173,7 @@ A tela `/clock` do exemplo do dashboard conta só os segundos em que a página e
 
 ### O Mac e o iPhone também o informam
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
 
 Nada a escrever: no Mac e no iPhone o `IAppLifecycle` resolve como em qualquer outro lugar, e o
 `LiveCounter` acima para o relógio sob uma janela minimizada e no segundo plano de um telefone. Cada

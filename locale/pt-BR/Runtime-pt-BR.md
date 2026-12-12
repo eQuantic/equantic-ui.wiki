@@ -44,7 +44,7 @@ wwwroot/_equantic/runtime/ do consumidor (os mesmos arquivos)
 - ✅ **Sem duplicação**: uma cópia de cada módulo, então cada módulo tem um só estado
 - ✅ **Zero dependências**: os consumidores recebem o runtime automaticamente, sem Node.js/npm
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## 🔄 O reconciliador
 

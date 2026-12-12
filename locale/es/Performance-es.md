@@ -58,3 +58,38 @@ la hidratación no reescribe nada.
 
 - **Chunks por página**: cada página es su propio módulo, que el boot importa en la primera navegación hacia ella, y lo que dos o más páginas comparten es un chunk que bun separa una vez. Quien usa la aplicación descarga solo lo necesario para la ruta actual. El documento precarga los módulos que alcanza su página, así que una primera carga trae su grafo entero de una vez y no un import a la vez.
 - **Carga diferida**: los componentes y las bibliotecas complejas se pueden cargar a demanda.
+
+### Lo que descarga una página, medido
+
+Medido el 2026-12-12 en `main` en `b0bda507e`. El runtime que una página carga primero es su núcleo, `runtime.js` y
+los chunks que importa estáticamente; cada archivo se mide solo y los tamaños se suman (crudo, `gzip -9`,
+`brotli -q 11`):
+
+| | Archivos | Crudo | gzip | Brotli |
+|---|---:|---:|---:|---:|
+| `runtime.js` como lo publicó 0.2.0-preview.80, con toda la biblioteca de componentes dentro | 1 | 1,735,683 | 425,369 | 336,697 |
+| El núcleo en `main` | 7 | 574,475 | 179,689 | 155,027 |
+
+Es un 58% menos en gzip. Dos cambios hicieron la mayor parte: todo local renombrado corto mientras toda clase y función
+conserva su nombre (61,543 bytes en gzip), y la biblioteca de componentes saliendo del núcleo (185,792), de modo que un
+componente es un módulo que la página descarga donde lo alcanza.
+
+Lo que descarga cada página del sample del dashboard, construido en Release y servido en Production, medido con
+`scripts/measure-page-downloads.py`, que sigue los imports estáticos que sigue un navegador y descarga cada módulo como
+el servidor lo responde. Bytes en gzip, y entre paréntesis el número de módulos:
+
+| Página | Primera carga antes | Primera carga en `main` | Llegando desde `/` antes | Llegando desde `/` en `main` |
+|---|---:|---:|---:|---:|
+| `/` | 551,102 (4) | 323,601 (65) | — | — |
+| `/code` | 549,662 (4) | 402,433 (50) | 8,787 (1) | 129,260 (20) |
+| `/sheet` | 542,112 (4) | 437,683 (52) | 1,237 (1) | 164,730 (23) |
+| `/markdown` | 543,571 (4) | 316,956 (64) | 2,696 (1) | 40,880 (29) |
+| `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
+
+"Antes" es `main` en `147d61f9a`, antes de que la biblioteca saliera del núcleo. Una primera carga es de un 19% a un 49%
+más ligera. Llegar a una página que construye un motor cuesta más que antes, porque la página de inicio ya no descarga
+toda la biblioteca por adelantado, y una visita que abre `/` y luego `/sheet` aún descarga menos en total (488,331
+bytes) que `/` sola antes. Cada paso desde 0.2.0-preview.80, los tamaños crudo y Brotli, y cómo repetir la medición
+están en el [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) del repositorio.
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

@@ -58,3 +58,38 @@ und die Hydration nichts umschreibt.
 
 - **Chunks je Seite**: Jede Seite ist ihr eigenes Modul, das der Boot bei der ersten Navigation dorthin importiert, und was zwei oder mehr Seiten teilen, ist ein Chunk, den bun einmal heraustrennt. Der Nutzer lädt nur, was für die aktuelle Route nötig ist. Das Dokument lädt die Module, die seine Seite erreicht, vorab, also holt ein erster Aufruf seinen ganzen Graphen auf einmal statt Import für Import.
 - **Lazy Loading**: Komplexe Komponenten und Bibliotheken können bei Bedarf geladen werden.
+
+### Was eine Seite herunterlädt, gemessen
+
+Gemessen am 2026-12-12 auf `main` bei `b0bda507e`. Die Runtime, die eine Seite zuerst lädt, ist ihr Kern, `runtime.js`
+und die Chunks, die es statisch importiert; jede Datei wird einzeln gemessen und die Größen addiert (roh, `gzip -9`,
+`brotli -q 11`):
+
+| | Dateien | Roh | gzip | Brotli |
+|---|---:|---:|---:|---:|
+| `runtime.js`, wie 0.2.0-preview.80 es veröffentlichte, mit der ganzen Komponentenbibliothek darin | 1 | 1,735,683 | 425,369 | 336,697 |
+| Der Kern auf `main` | 7 | 574,475 | 179,689 | 155,027 |
+
+Das sind 58 % weniger in gzip. Zwei Änderungen machten den größten Teil aus: jede lokale Variable kurz umbenannt,
+während jede Klasse und Funktion ihren Namen behält (61,543 Bytes gzip), und die Komponentenbibliothek, die den Kern
+verließ (185,792), sodass eine Komponente ein Modul ist, das eine Seite dort herunterlädt, wo sie es erreicht.
+
+Was jede Seite des Dashboard-Samples herunterlädt, in Release gebaut und in Production ausgeliefert, gemessen mit
+`scripts/measure-page-downloads.py`, das den statischen Imports folgt, denen ein Browser folgt, und jedes Modul so holt,
+wie der Server es ausliefert. Bytes gzip, in Klammern die Zahl der Module:
+
+| Seite | Erster Aufruf vorher | Erster Aufruf auf `main` | Ankunft von `/` vorher | Ankunft von `/` auf `main` |
+|---|---:|---:|---:|---:|
+| `/` | 551,102 (4) | 323,601 (65) | — | — |
+| `/code` | 549,662 (4) | 402,433 (50) | 8,787 (1) | 129,260 (20) |
+| `/sheet` | 542,112 (4) | 437,683 (52) | 1,237 (1) | 164,730 (23) |
+| `/markdown` | 543,571 (4) | 316,956 (64) | 2,696 (1) | 40,880 (29) |
+| `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
+
+„Vorher" ist `main` bei `147d61f9a`, bevor die Bibliothek den Kern verließ. Ein erster Aufruf ist 19 % bis 49 % leichter.
+Die Ankunft auf einer Seite, die eine Engine baut, kostet mehr als vorher, weil die Startseite nicht mehr die ganze
+Bibliothek im Voraus herunterlädt, und ein Besuch, der `/` und dann `/sheet` öffnet, lädt insgesamt immer noch weniger
+herunter (488,331 Bytes) als `/` allein vorher. Jeder Schritt seit 0.2.0-preview.80, die rohen und die Brotli-Größen
+und wie man die Messung wiederholt, stehen in [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) des Repositorys.
+
+*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

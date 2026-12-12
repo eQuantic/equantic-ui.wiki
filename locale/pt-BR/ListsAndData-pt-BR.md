@@ -400,6 +400,11 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   ```csharp
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
+
+  Uma planilha que calcula também nomeia `References`, os tons em que as referências de uma fórmula são desenhadas
+  durante a edição (um tema que não nomeia nenhum recebe tons derivados das suas séries de dados). Os modos da entrada
+  são Enter, Editar e, desde 0.3.0-preview.2, Apontar, em que uma seta ou um toque escreve uma referência; F2 sai dele e
+  F4 alterna as âncoras de uma referência. Veja [Formulas](Formulas-pt-BR).
 - Ligação da interação: os dois hosts entregam os eventos da plataforma ao modelo e não decidem nada.
   O host nativo entrega toques, movimentos, teclas, texto, o texto marcado de uma composição e a sua
   área de transferência, pinta os cursores da entrada e ancora a janela de um método de entrada onde o

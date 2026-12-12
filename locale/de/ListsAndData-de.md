@@ -424,6 +424,11 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   ```csharp
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
+
+  Ein Blatt, das rechnet, nennt auch `References`, die Töne, in denen die Verweise einer Formel beim Bearbeiten
+  gezeichnet werden (ein Theme, das keine nennt, erhält Töne, die aus seinen Datenreihen abgeleitet sind). Die Modi der
+  Eingabe sind Eingabe, Bearbeiten und, seit 0.3.0-preview.2, Zeigen, in dem ein Pfeil oder ein Klick einen Verweis
+  schreibt; F2 verlässt ihn und F4 schaltet die Anker eines Verweises durch. Siehe [Formulas](Formulas-de).
 - Verdrahtung der Interaktion: Beide Hosts geben die Events der Plattform an das Modell und
   entscheiden nichts. Der native Host übergibt Drücke, Bewegungen, Tasten, Text, den markierten Text
   einer Komposition und seine Zwischenablage, malt die Carets der Eingabe und verankert das Fenster

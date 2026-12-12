@@ -393,6 +393,11 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   ```csharp
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
+
+  A sheet that calculates also names `References`, the tones a formula's references are drawn in while it is edited
+  (a theme that names none gets tones derived from its data series). The entry's modes are Enter, Edit and, since
+  0.3.0-preview.2, Point, in which an arrow or a press writes a reference; F2 leaves it and F4 cycles a reference's
+  anchors. See [Formulas](Formulas#editing-a-formula).
 - Interaction wiring: both hosts hand the platform's events to the model and decide nothing. The
   native host hands it presses, moves, keys, text, the marked text of a composition and its
   clipboard, paints the entry's carets and anchors an input method's window where the model says; the

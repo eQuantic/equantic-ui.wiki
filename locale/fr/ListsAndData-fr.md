@@ -416,6 +416,11 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   ```csharp
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
+
+  Une feuille qui calcule nomme aussi `References`, les tons dans lesquels les références d'une formule sont dessinées
+  pendant la modification (un thème qui n'en nomme aucun reçoit des tons dérivés de ses séries de données). Les modes de
+  la saisie sont Entrée, Modifier et, depuis 0.3.0-preview.2, Pointer, où une flèche ou un clic écrit une référence ;
+  F2 en sort et F4 fait défiler les ancrages d'une référence. Voir [Formulas](Formulas-fr).
 - Câblage de l'interaction : les deux hôtes remettent les événements de la plateforme au modèle et ne
   décident rien. L'hôte natif lui remet les appuis, les déplacements, les touches, le texte, le texte
   marqué d'une composition et son presse-papiers, peint les carets de la saisie et ancre la fenêtre d'une

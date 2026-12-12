@@ -412,6 +412,11 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   ```csharp
   public SheetTheme? Sheet => new() { Gridline = BorderStrong, RangeFill = FocusRing.WithOpacity(0.12f) };
   ```
+
+  Una hoja que calcula también nombra `References`, los tonos en que se dibujan las referencias de una fórmula mientras
+  se edita (un tema que no nombra ninguno recibe tonos derivados de sus series de datos). Los modos de la entrada son
+  Enter, Editar y, desde 0.3.0-preview.2, Señalar, en el que una flecha o un clic escribe una referencia; F2 sale de él y
+  F4 alterna las anclas de una referencia. Véase [Formulas](Formulas-es).
 - Conexión de la interacción: los dos hosts entregan los eventos de la plataforma al modelo y no
   deciden nada. El host nativo entrega pulsaciones, movimientos, teclas, texto, el texto marcado de una
   composición y su portapapeles, pinta los cursores de la entrada y ancla la ventana de un método de

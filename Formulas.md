@@ -222,15 +222,56 @@ ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to
 No gesture calls it yet: binding cut-and-paste and the border drag to it is a later issue of the spreadsheet's plan
 ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
 
+## Editing a formula
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferencesOf" src="src/eQuantic.UI.Primitives" -->
+
+A formula being edited is written with help, in the cell's editor and in the formula bar alike, in the browser and in
+a Photon window. An app writes nothing for it: a sheet built with `new FormulaCalculator()` has it.
+
+**Coloured references.** Each reference of the formula is drawn in a tone, and the range it names is outlined on the
+grid in the same tone, as Excel does. The same range keeps its tone whatever its anchors (`A1` and `$A$1` share one),
+and the marks follow the text as it is typed, before the formula is whole: `=SUM(A1,` already draws `A1`. The range
+being pointed (below) is outlined dashed, the others solid. The tones are `SheetTheme.References`, and a theme that
+names none gets tones derived from its data series: each keeps its hue and is darkened or lightened until its text
+reads at 4.5:1 against the cell, in light and dark mode. The sheet's slot is the one place to change them:
+
+```csharp
+public SheetTheme? Sheet => new() { References = [Blue, Red, Purple, Green] };
+```
+
+**Point mode.** Where an operand may start, which is after `=`, an operator, `(` or the culture's list separator, an
+arrow writes the reference of the neighbouring cell, Shift stretches it to a range, and Ctrl (⌘ on a Mac) moves it to
+the edge of the data. A click writes a cell's reference, a drag a range's, and a column's or a row's header the whole
+column (`F:F`) or row (`3:3`), instead of committing the entry. Typing leaves Point mode for Enter mode, and F2 switches
+it to Edit mode. Where the caret is not at such a place, an arrow and a click do what they always did.
+
+**F4.** It cycles the reference at the caret through `A1`, `$A$1`, `A$1` and `$A1`, and back. A typed range changes only
+the end at the caret, a range being pointed changes whole, and with text selected every reference in it follows the
+first one's next state. The references changed stay selected, and the change is one step of the entry's own undo. On a
+Mac the chord is ⌘T in a Photon app. In a browser ⌘T belongs to the browser and never reaches the page, so the key
+there is F4 (fn+F4 on a Mac's keyboard). The sheet claims neither while nothing is being edited.
+
+**Completion.** A name typed where an operand may start opens a list of the catalogue's names that begin with it, an
+app's own registered functions included, in the culture's spelling. ↑ and ↓ move in the list, Tab writes the name and
+`(` and opens its hint, Escape closes only the list, and a click on a name writes it as Tab does. The list is a
+listbox a screen reader hears, named by the field that has the caret. When the formula bar has it, the list and the
+hint stand under the bar, over the grid.
+
+**The argument hint.** Inside a call, a hint shows the function's parameters, an optional one in brackets and
+separated by the culture's list separator, with the one the caret is in marked. A repeating parameter expands as
+arguments are typed: after `=SUM(1,2,3,` it reads `SUM(..., [number4], [number5], ...)`.
+
+These rules were measured in Excel for the web on 2026-12-12; what that could not show (the list's own keys, the
+separator in other cultures, F4 in Point mode followed by an arrow) follows Excel's documented behaviour and is marked
+in the change's design.
+
 ## What comes next
 
 This page describes the first release of the engine. The rest of slice 7 of the
 [spreadsheet's plan](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) follows in later
 releases, and this page grows with each:
 
-- **Editing a formula (7d):** each reference coloured in the editor and outlined on the grid in the same colour,
-  Point mode to write a reference with an arrow or a press, F4 to cycle the anchors, completion of function names and
-  a hint for the argument the caret is in.
 - **More functions (7e and 7f):** statistics, logic and text with conditions (`SUMIFS`, `COUNTIF`, `TEXTJOIN`), then
   dates, lookups and references (`VLOOKUP`, `EDATE`, `OFFSET`). Until then, a name the catalogue does not hold is
   `#NAME?`, and the `DATE` functions are among them.

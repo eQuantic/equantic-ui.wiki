@@ -225,15 +225,58 @@ ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to
 Nenhum gesto o chama ainda: ligar recortar e colar e o arrasto da borda a ele é uma issue posterior do plano da planilha
 ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
 
+## Editar uma fórmula
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferencesOf" src="src/eQuantic.UI.Primitives" -->
+
+Uma fórmula em edição é escrita com ajuda, no editor da célula e na barra de fórmulas, no navegador e numa janela
+Photon. O app não escreve nada para isso: uma planilha criada com `new FormulaCalculator()` já a tem.
+
+**Referências coloridas.** Cada referência da fórmula é desenhada num tom, e o intervalo que ela nomeia é contornado na
+grade com o mesmo tom, como no Excel. O mesmo intervalo mantém o tom qualquer que seja a âncora (`A1` e `$A$1`
+compartilham um), e as marcas acompanham o texto enquanto é digitado, antes de a fórmula estar inteira: `=SUM(A1,` já
+desenha `A1`. O intervalo que está sendo apontado (abaixo) é contornado tracejado, os outros em linha contínua. Os tons
+são `SheetTheme.References`, e um tema que não nomeia nenhum recebe tons derivados das suas séries de dados: cada um
+mantém o matiz e é escurecido ou clareado até o texto atingir 4,5:1 contra a célula, no modo claro e no escuro. O
+espaço da planilha no tema é o único lugar para mudá-los:
+
+```csharp
+public SheetTheme? Sheet => new() { References = [Blue, Red, Purple, Green] };
+```
+
+**Modo Apontar.** Onde um operando pode começar, ou seja, depois de `=`, de um operador, de `(` ou do separador de
+lista da cultura, uma seta escreve a referência da célula vizinha, Shift a estende a um intervalo e Ctrl (⌘ no Mac) a
+leva até a borda dos dados. Um clique escreve a referência de uma célula, um arrasto a de um intervalo, e o cabeçalho de
+uma coluna ou de uma linha escreve a coluna (`F:F`) ou a linha (`3:3`) inteira, em vez de confirmar a entrada. Digitar
+sai do modo Apontar para o modo Enter, e F2 passa para o modo Editar. Onde o cursor não está num lugar assim, a seta e o
+clique fazem o que sempre fizeram.
+
+**F4.** Alterna a referência sob o cursor entre `A1`, `$A$1`, `A$1` e `$A1`, e volta. Um intervalo digitado muda só a
+ponta onde está o cursor, um intervalo apontado muda inteiro, e com texto selecionado cada referência segue o próximo
+estado da primeira. As referências alteradas ficam selecionadas, e a mudança é um passo do desfazer da própria entrada.
+No Mac, o atalho é ⌘T num app Photon. No navegador, ⌘T pertence ao navegador e nunca chega à página, então a tecla ali é
+F4 (fn+F4 no teclado de um Mac). A planilha não reivindica nenhuma das duas enquanto nada está sendo editado.
+
+**Completar.** Um nome digitado onde um operando pode começar abre uma lista dos nomes do catálogo que começam com ele,
+as funções próprias registradas pelo app incluídas, na grafia da cultura. ↑ e ↓ andam pela lista, Tab escreve o nome e
+`(` e abre a sua dica, Escape fecha só a lista, e um clique num nome o escreve como o Tab. A lista é uma listbox que um
+leitor de tela ouve, nomeada pelo campo que tem o cursor. Quando a barra de fórmulas o tem, a lista e a dica ficam sob a
+barra, sobre a grade.
+
+**A dica de argumentos.** Dentro de uma chamada, uma dica mostra os parâmetros da função, o opcional entre colchetes e
+separados pelo separador de lista da cultura, com o do argumento em que o cursor está marcado. Um parâmetro repetido se
+expande conforme os argumentos são digitados: depois de `=SUM(1,2,3,` ela diz `SUM(..., [number4], [number5], ...)`.
+
+Estas regras foram medidas no Excel para a web em 2026-12-12; o que ele não pôde mostrar (as teclas da própria lista, o
+separador em outras culturas, F4 no modo Apontar seguido de uma seta) segue o comportamento documentado do Excel e está
+marcado no design da mudança.
+
 ## O que vem depois
 
 Esta página descreve o primeiro release do motor. O resto da fatia 7 do
 [plano da planilha](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) vem em releases
 seguintes, e esta página cresce com cada um:
 
-- **Editar uma fórmula (7d):** cada referência colorida no editor e contornada na grade com a mesma cor, o modo Apontar
-  para escrever uma referência com uma seta ou um toque, F4 para alternar as âncoras, completar nomes de função e uma
-  dica do argumento em que o cursor está.
 - **Mais funções (7e e 7f):** estatística, lógica e texto com condições (`SUMIFS`, `COUNTIF`, `TEXTJOIN`), depois datas,
   buscas e referências (`VLOOKUP`, `EDATE`, `OFFSET`). Até lá, um nome que o catálogo não guarda é `#NAME?`, e as
   funções `DATE` estão entre eles.

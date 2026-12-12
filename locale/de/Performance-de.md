@@ -87,9 +87,39 @@ wie der Server es ausliefert. Bytes gzip, in Klammern die Zahl der Module:
 | `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
 
 „Vorher" ist `main` bei `147d61f9a`, bevor die Bibliothek den Kern verließ. Ein erster Aufruf ist 19 % bis 49 % leichter.
-Die Ankunft auf einer Seite, die eine Engine baut, kostet mehr als vorher, weil die Startseite nicht mehr die ganze
+Die Ankunft auf einer Seite, die eine Engine baut, kostet mehr als vorher, weil die Startseite nicht die ganze
 Bibliothek im Voraus herunterlädt, und ein Besuch, der `/` und dann `/sheet` öffnet, lädt insgesamt immer noch weniger
 herunter (488,331 Bytes) als `/` allein vorher. Jeder Schritt seit 0.2.0-preview.80, die rohen und die Brotli-Größen
 und wie man die Messung wiederholt, stehen in [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240) des Repositorys.
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+### Was das Dokument einer Seite trägt
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+Das Dokument einer Seite antwortet einem Besucher, es wird also nie komprimiert, und jedes Byte geht so
+über die Leitung, wie es ist. Es trägt, was nur diese Seite hat: ihr Markup, die atomaren Regeln, die
+dieses Markup nennt, ihren Zustand für die Hydration und ihre Texte. Die Daten eines Themes, das die Runtime nicht
+schon mitbringt, sind eine Datei, die der Browser einmal lädt und behält. Das Stylesheet der Shell (der Rahmen,
+die Schriften und das Stylesheet des Themes) bleibt im Dokument, also wartet das erste Zeichnen auf nichts. Was jede Box und jedes
+Steuerelement gleich deklariert, ist eine Klasse ihrer Art (`eq-box`, `eq-press`) statt zwei oder sieben atomarer an
+jedem, und die Nonce wird nur geschrieben, wo eine Richtlinie sie liest.
+
+Die Dokumente der Benchmark-App, in Production ausgeliefert (Bytes, unkomprimiert):
+
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | verlinkt, spätere Seiten | Blazor Server |
+|---|---:|---:|---:|---:|
+| `/` | 138,492 | 112,857 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,312,925 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,368 | 24,803 | 7,495 |
+
+Jedes Dokument trägt das Stylesheet der Shell (hier 15,565 Bytes), also wartet das erste Zeichnen auf keine weitere
+Anfrage: Im schwachen 4G des Benchmarks machte ein verlinktes Stylesheet das erste Zeichnen einer kalten Seite etwa
+doppelt so spät. Eine App, die `UseLinkedShellStylesheet()` aufruft, spart diese Bytes auf jeder Seite nach der
+ersten, die die Datei aus dem Cache des Browsers verlinkt, um den Preis eines Cookies (siehe [ServerIntegration](ServerIntegration-de#htmlshelloptions)).
+
+Was bleibt, sind vor allem die atomaren Klassen des Markups: Eine Box nennt eine Klasse pro Deklaration,
+und auf `/grid` sind das drei Viertel des Markups. Jede Route des Dashboard-Samples hat die Größe ihres
+Dokuments im Repository festgehalten, und die Suite schlägt fehl, wenn eines darüber wächst
+(`DocumentBudgetTests`).
+
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

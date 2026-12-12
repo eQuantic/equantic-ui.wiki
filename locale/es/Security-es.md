@@ -65,8 +65,8 @@ ASP.NET Core decide con los esquemas y las políticas que la aplicación configu
 
 `[Authorize]` sin política pide solo que haya sesión iniciada. Bajo una `FallbackPolicy` para toda la
 aplicación, una página marcada `[AllowAnonymous]` (la página de inicio de sesión) sigue sirviéndose, y
-también el runtime y los módulos de página que necesita. Un `[Authorize]` a nivel de clase guardaba
-solo las Server Actions de la página; ahora guarda también la página.
+también el runtime y los módulos de página que necesita. Un `[Authorize]` a nivel de clase guarda la
+página además de sus Server Actions.
 
 A las páginas 404 y 500 que registra una aplicación se les hace la misma pregunta antes de dibujarlas
 en lugar de una ruta, igual que la hacen sus propias rutas: una página que no nombra requisito alguno
@@ -167,7 +167,7 @@ builder.Services.AddUI(options => options.UseContentSecurityPolicy());
 
 La app no escribe política, nonce ni host de script. El SDK los deriva:
 
-- **Un nonce por solicitud.** Cada script y cada estilo que escribe el shell lo lleva, igual que cada estilo que crea el runtime, y `'strict-dynamic'` admite lo que esos scripts cargan. Un atributo `style` se admite por sí solo, ya que no puede ejecutar script.
+- **Un nonce por solicitud.** Cada script y cada estilo que escribe el shell lo lleva, igual que cada estilo que crea el runtime, y `'strict-dynamic'` admite lo que esos scripts cargan. Un atributo `style` se admite por sí solo, ya que no puede ejecutar script. Una app sin la política no recibe ningún nonce, ya que nada lo leería.
 - **Lo que necesitan las integraciones.** `UseGtm` declara los hosts de Google por sí mismo.
 - **Lo que necesita un ciclo de desarrollo.** Bajo `dotnet watch`, cuyo propio script ningún nonce admite, la política informa y no rechaza nada, y el log de arranque la nombra.
 - **Lo que el navegador rechazaría de todos modos.** Un handler inline escrito por la vía de escape (`OnClientClick`, `OnLoad` o una clave `on…` de `CustomAttributes`) hace fallar el build con [EQ2115](Diagnostics-es), en la app y en cada proyecto que referencia.

@@ -74,11 +74,10 @@ Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: 
 
 ### Layout is parameters too
 
-A container that fills its parent (the most common layout there is) no longer needs `new`:
+A container that fills its parent (the most common layout there is) needs no `new` either:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` and `ListView` take `width` and `height` before
 `children` (a `SizeValue`; leaving them out is Hug, exactly what an initializer without them means),
-and `Pressable` takes its composite `role`. Counted by a real app after migrating its whole UI: 49
-places that had stayed imperative for a width, 3 for a role.
+and `Pressable` takes its composite `role`.
 
 ```csharp
 Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
@@ -90,9 +89,9 @@ Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 
 ### And the settings controls
 
-Three more from the same report, and the same rule. A `Switch` announces itself and goes inert while
-a batch applies; a `Checkbox` goes inert too; and `SegmentedControl` had no factory at all, so a tab
-strip stayed imperative for one knob.
+Three more, by the same rule. A `Switch` announces itself and goes inert while a batch applies; a
+`Checkbox` goes inert too; and `SegmentedControl` has a factory of its own, so a tab strip is written
+without `new`.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
@@ -131,13 +130,13 @@ today: a bookmark is somewhere to scroll to, and programmatic scrolling is still
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
-Because `Stack` gained two knobs before `children`, its children is named, `Stack(Alignment.Center,
-children: [ … ])`, the rule every other container already followed.
+`Stack` takes two knobs before `children`, so its children is named, `Stack(Alignment.Center,
+children: [ … ])`, as every other container's is.
 
 `Row` and `Column` take `main`, `cross`, `wrap`, `runGap` and `padding`; `Text` takes `align`,
-`mono`, `tabular` and `styleOverride`. These were init-only properties, so setting one meant an
-object initializer, which means `new`, and `new` is exactly what this surface removes. A row that
-had to centre its content dropped out of the surface entirely and had to be written the old way.
+`mono`, `tabular` and `styleOverride`. They are parameters, not init-only properties, because
+setting a property takes an object initializer, which means `new`, and `new` is exactly what this
+surface removes: a row that centres its content stays in the surface.
 
 Width, height, background and corner radius are deliberately **not** parameters on a flex: a flex
 carrying those is a `Box` wrapping a flex, and the properties already say so.
@@ -147,9 +146,8 @@ a design that reaches past them everywhere has stopped having a scale, but a clo
 way out gets worked around by nesting a raw `HtmlElement`, which is worse, because it only works on
 one target.
 
-> **Breaking in 0.2.0-preview.13.** `children` is trailing (the container contract), so the knobs sit
-> between it and `gap`: `Column(Space.S3, [ … ])` becomes `Column(Space.S3, children: [ … ])`. One
-> word, and it is the surface's normal form already.
+`children` is trailing (the container contract), so the knobs sit between it and `gap`, and a call
+that passes `gap` by position names its children: `Column(Space.S3, children: [ … ])`.
 
 Rarer `init` properties keep the constructor + initializer form; the factories are sugar over the
 same types, never a second API:
@@ -257,11 +255,11 @@ C# resolves names declared in the **current namespace** ahead of `using static` 
 components are never shadowed by their own factories, and you never need the workaround below.
 
 That holds in the component's own namespace. From another one, where a file brings the component in
-with a `using` at its top, the factory and the type arrive at one level and C# takes the method, so
-`ProductEditor.Toggled(true)` was CS0119 there. The generator writes a `global using` alias for each of
-your components that declares a static member, which outranks both, and the factory still answers a
-call of the name (#1781). It writes none for a component named like a type a file of yours imports from
-elsewhere (`Timer`, beside `System.Threading`), where the alias would change what that file means.
+with a `using` at its top, the factory and the type arrive at one level and C# would take the method,
+making `ProductEditor.Toggled(true)` CS0119 there. So the generator writes a `global using` alias for
+each of your components that declares a static member, which outranks both, and the factory still
+answers a call of the name. It writes none for a component named like a type a file of yours imports
+from elsewhere (`Timer`, beside `System.Threading`), where the alias would change what that file means.
 
 The framework's own statics that sit behind a factory name get a factory under a name of their own:
 
@@ -278,9 +276,7 @@ them until each has a named factory, so a third one cannot appear unnoticed.
 
 A pack glyph needs no factory of its own: `Icon` has **one** constructor, taking the `IconGlyph` an
 icon package hands out, and the framework's curated `Icons` enum converts to an `IconGlyph`, so the
-mirrored `Icon(...)` draws both. Up to 0.2.0-preview.56 `Icon` had a constructor for each, the
-mirrored factory could only be one of them, and a pack glyph took a named factory, `Glyph`: see
-[Icons](Icons#pack-glyphs-write-once).
+mirrored `Icon(...)` draws both: see [Icons](Icons#pack-glyphs-write-once).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;

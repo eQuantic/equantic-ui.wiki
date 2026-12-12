@@ -43,8 +43,7 @@ ninguna regla, y la puerta envuelve la regla, nunca el hash, así que SSR e hidr
 comparando cadenas de clase idénticas. Y en Photon el hover se rastrea por la POSICIÓN del nodo como una
 CADENA de todo lo que está bajo el puntero, porque el `:hover` de CSS coincide con cada ancestro:
 hacer hover sobre el disparador de un tooltip hace hover sobre el tooltip también, y una
-reconstrucción de componente, que reemplaza cada instancia de nodo, ya no pierde el hover que
-repintó.
+reconstrucción de componente, que reemplaza cada instancia de nodo, conserva el hover que repintó.
 
 ### Un color que un componente deriva corre en el navegador
 
@@ -55,11 +54,10 @@ el design system generado y un payload de hidratación lo construyen todos sin u
 código del lado del navegador de un componente sigue escribiéndolo como C#: `Brand.WithOpacity(0.8f)`,
 `a.MidpointWith(b)`, `new Color(…)`, `default(Color)`, `$"{color}"`, y un grupo de métodos como
 `Func<float, Color> fade = Brand.WithOpacity`. eqc baja cada uno al `Color` del runtime, y el texto es
-el texto de record que escribe .NET, `Color { R = 248, G = 113, B = 113, A = 204 }`. Un hueco de interpolación alineado, uno con formato y `string.Format` escriben el mismo texto, alineado, donde escribían `[object Object]`, y un `Curve` también (*Desde 0.2.0-preview.64*).
+el texto de record que escribe .NET, `Color { R = 248, G = 113, B = 113, A = 204 }`. Un hueco de interpolación alineado, uno con formato y `string.Format` escriben el mismo texto, alineado, y un `Curve` también (*Desde 0.2.0-preview.64*).
 
-Antes de la 0.2.0-preview.60 estos se renderizaban en el servidor y lanzaban en el navegador una vez
-que la página hidrataba (`withOpacity is not a function`), y un tipo propio de la aplicación llamado
-`Color` se construía como el del vocabulario.
+Un tipo propio de la aplicación llamado `Color` se construye como el de la aplicación, no como el del
+vocabulario.
 
 ### Una curva que un componente hace corre en el navegador
 
@@ -86,10 +84,6 @@ temporización de CSS, así que el navegador evalúa la curva él mismo, y un co
 `curve.Ease(t)` o a `CurveEvaluator.Ease(curve, t)` falla el build con `EQ2010`. Entrega la curva a un
 `TransitionSpec`, o llama al evaluador desde código de servidor.
 
-Antes de la 0.2.0-preview.61 un preset era un array en el navegador y la curva de un rol de
-movimiento un nombre, así que un punto leía `undefined`, `new Curve(…)` lanzaba "is not a
-constructor" una vez que la página hidrataba, y `curve.Ease(t)` construía y lanzaba.
-
 ### Un estado cambia cualquier miembro del estilo
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
@@ -97,8 +91,7 @@ constructor" una vez que la página hidrataba, y `curve.Ease(t)` construía y la
 Un `StyleDiff` es el aspecto que tiene una caja mientras un estado está activo: `BoxStyle.Hover` bajo
 el puntero, y `BoxStyle.Focus` y `BoxStyle.Pressed` mientras su control está enfocado o pulsado (más
 abajo). Cada miembro que fija se aplica, en la web y en Photon, y cada miembro que deja sin fijar
-conserva el valor de la base. Hasta esta versión un hover en Photon aplicaba solo su fondo y su
-borde, y en la web no podía mover una caja ni cambiar sus propias sombras.
+conserva el valor de la base.
 
 ```csharp
 Box(new BoxStyle
@@ -134,14 +127,12 @@ Una sombra sin desplazamiento, desenfoque ni expansión no dibuja nada, así que
 lista en los dos destinos. Bajo una `Transition`, los dos destinos deslizan la opacidad, el
 transform, los colores y cada sombra, las personalizadas incluidas, y una sombra que un estado añade
 o quita aparece o desaparece con un fundido (Photon desde la 0.2.0-preview.61). Una caja levantada se
-lleva además su área de impacto en la web, como hace cualquier transform de CSS, así que un puntero
-que descansa en el borde del que la caja se aparta puede levantarla y dejarla caer otra vez. Photon
-todavía hace hit-test de una caja transformada donde se maquetó, su transform de reposo incluido
-([#513](https://github.com/eQuantic/equantic-ui/issues/513)). Mantén un levantamiento pequeño, o pon
-el hover en una caja que no se mueva.
+lleva además su área de impacto, en la web como hace cualquier transform de CSS y en Photon igual, así
+que un puntero que descansa en el borde del que la caja se aparta puede levantarla y dejarla caer otra
+vez. Mantén un levantamiento pequeño, o pon el hover en una caja que no se mueva.
 
-`StyleDiff` es una clase desde esta versión (era un struct): `Hover!.Value.Background` pasa a ser
-`Hover!.Background`, y una caja que no declara ningún estado lleva un null en su lugar.
+`StyleDiff` es una clase: un miembro de un estado se lee como `Hover!.Background`, y una caja que no
+declara ningún estado lleva un null en su lugar.
 
 ### La pulsación y el foco de un control
 
@@ -168,24 +159,21 @@ Ese control se hunde al 98,5% y vuelve, y toma un borde de foco del teclado, en 
 reglas:
 
 - Cuando los estados se encuentran, una pulsación le gana a un foco y un foco le gana a un hover,
-  miembro por miembro, como los ordena la §10 del handoff. Un relleno pulsado es el `Background` del
-  diff `Pressed` de la caja que rellena, así que sigue el mismo orden que el resto del diff.
+  miembro por miembro, como los ordena el contrato de interacción del design system. Un relleno
+  pulsado es el `Background` del diff `Pressed` de la caja que rellena, así que sigue el mismo orden
+  que el resto del diff.
 - El anillo de foco se dibuja al lado de las sombras de la caja: un control elevado o con resplandor
-  conserva su elevación y su resplandor mientras tiene el foco. En la web el anillo las reemplazaba.
+  conserva su elevación y su resplandor mientras tiene el foco.
 - Una pulsación o un foco `Simulated` dibuja lo que dibuja uno real, el anillo incluido.
 - La pulsación y el foco de un control se detienen en un control anidado en él: pulsar una fila deja
   el botón que contiene como está, pulsar el botón deja la fila como está, y una imagen `Simulated`
-  de la fila muestra solo la fila. Hasta esta versión el `Pressed` y el `Focus` del control de
-  dentro se mostraban mientras el de fuera estaba pulsado o enfocado, en los dos destinos, y en la
-  web el control de fuera se pulsaba junto con el de dentro.
-- Dentro de un control el hover es del control. Hasta esta versión un `Hover` allí se aplicaba solo con
-  el puntero sobre esa misma caja. Una caja dentro de un control deshabilitado sigue haciendo su propio
-  hover.
+  de la fila muestra solo la fila.
+- Dentro de un control el hover es del control. Una caja dentro de un control deshabilitado sigue
+  haciendo su propio hover.
 - Un control cuyas cajas no declaran relleno pulsado conserva su propio relleno mientras está
-  pulsado. En la web se volvía transparente.
+  pulsado.
 - Una transición que declara la superficie es la suya: el fundido del relleno pulsado es un valor por
-  defecto que una `Transition` en la caja sobrescribe, así que una pulsación que escala se desliza. En
-  la web el fundido la reemplazaba.
+  defecto que una `Transition` en la caja sobrescribe, así que una pulsación que escala se desliza.
 - Un control deshabilitado no muestra pulsación ni foco, en los dos destinos: no cuando se
   deshabilitó mientras se mantenía pulsado, no en una imagen `Simulated`, y no cuando un control
   habilitado a su alrededor está pulsado.
@@ -193,9 +181,8 @@ reglas:
 Donde los destinos difieren: Photon no tiene tecla mantenida, una tecla activa su control al bajar,
 así que un diff `Pressed` se muestra para una tecla mantenida solo en la web.
 
-`Focus` cambió de significado en esta versión, del `:focus-visible` propio de la caja, que una caja
-nunca tiene, al foco de su control: un `Focus` escrito antes no se aplicaba en ningún sitio en la web
-ni en Photon, y ahora se aplica.
+`Focus` sigue el foco de su control, no el `:focus-visible` propio de la caja, que una caja nunca
+tiene.
 
 ### Un color que hereda el texto de dentro
 
@@ -217,9 +204,9 @@ Pressable(Box(new BoxStyle
 ])), onPressed: open)
 ```
 
-Decide la caja más cercana encima que declara uno, y sin ninguna el texto es el `TextPrimary` del tema,
-como antes. Un `Color` que el texto o el icono nombra es suyo y se queda. En la web un texto sin color no
-escribe ninguno y lo hereda, como ya hacía un icono.
+Decide la caja más cercana encima que declara uno, y sin ninguna el texto es el `TextPrimary` del tema.
+Un `Color` que el texto o el icono nombra es suyo y se queda. En la web un texto sin color no escribe
+ninguno y lo hereda, como hace un icono.
 
 `Transform2D.FractionalTranslate(x, y)` mueve una caja en fracciones de su propio tamaño, el
 `FractionalTranslation` de Flutter: `-1.3` es el 130% de su ancho hacia la izquierda, sea cual sea ese
@@ -246,7 +233,7 @@ Box(new BoxStyle
 ```
 
 Decide la caja más cercana que declara un miembro, y sin ninguna el texto es `BodyL`, sin límite de líneas,
-alineado al inicio, y el icono mide 24 dp, así que un árbol existente se dibuja como antes. Un texto que nombra su
+alineado al inicio, y el icono mide 24 dp. Un texto que nombra su
 propio `Role` conserva entero el tipo de ese papel. Por eso `Text.Role`, `Text.MaxLines`, `Text.Align` e `Icon.Size`
 son opcionales.
 
@@ -283,9 +270,6 @@ La superficie es aquella a la que `position: sticky` se fija: el `ScrollView` m�
 la cabecera, o la página cuando no está en ninguno. Una cabecera dentro de un panel que se desplaza
 sigue al panel, no a la ventana. En Photon la página misma nunca se desplaza, así que una cabecera
 fuera de todo `ScrollView` nunca está desplazada ahí.
-
-Antes de esto la web escribía cuatro miembros de siete y un borde a solas, así que una `Elevation`, un
-`Gradient`, un `Transform` y los `Shadows` no hacían nada, y Photon no dibujaba nada de ello.
 
 ### Lo que hay dentro de una cabecera que se desplaza
 
@@ -339,14 +323,14 @@ de funcionar así en el momento en que las cajas adquieren contextos de apilado,
 web deja escrito lo que el nativo da gratis, en las palabras propias del design system, nunca en las
 de CSS.
 
-**`Elevation` decide qué está por encima, no solo cuán profunda es la sombra.** Dibujaba una sombra y
-nada más, lo que es media frase: una superficie elevada que cualquier cosa pintada después tapa no
+**`Elevation` decide qué está por encima, no solo cuán profunda es la sombra.** Una sombra y nada
+más sería media frase: una superficie elevada que cualquier cosa pintada después tapa no
 está elevada. Los niveles 1 a 5 son el plano de CONTENIDO, y son los únicos números que escribe quien
 programa.
 
 **El chrome es un plano, no una tarjeta elevada.** Cualquier cosa fijada (una cabecera `Pinned`,
-flotante o en el flujo) se sitúa por encima de toda elevación de contenido. Antes se situaba un paso
-por encima de nada, lo que es un número compitiendo con otros números: dale a la elevación el rango 1
+flotante o en el flujo) se sitúa por encima de toda elevación de contenido, nunca en un
+escalón propio, que sería un número compitiendo con otros números: dale a la elevación el rango 1
 a 5 y una tarjeta meramente elevada superaría a la cabecera en el apilado y se desplazaría por encima
 de ella.
 
@@ -358,16 +342,16 @@ misma escala que el contenido.
 *Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="ReturnToDocument" src="src/eQuantic.UI.Native.Components" -->
 
 En Photon una cabecera fijada se pinta después de los otros hijos de su padre, y una flotante después
-de ellos: se dibuja sobre las filas que se desplazan debajo y recibe las pulsaciones sobre ella. Photon
-la pintaba en orden de hijos, la primera de su columna, bajo todas las filas. Sus controles conservan
-su lugar para el Tab, sus atajos el suyo para un acorde, y sus regiones vivas el suyo para quien escucha.
+de ellos: se dibuja sobre las filas que se desplazan debajo y recibe las pulsaciones sobre ella. Sus
+controles conservan su lugar para el Tab, sus atajos el suyo para un acorde, y sus regiones vivas el
+suyo para quien escucha.
 
 Una excepción a *una declaración, una clase*, y no es una excepción en absoluto una vez nombrada: un
 **prefijo de proveedor no es una declaración propia**, es la misma escrita para otro motor. El par
 comparte una clase cuya regla nombra las dos, la propiedad estándar al final. Sola en una regla,
 `-webkit-backdrop-filter` la descarta entera un motor que solo acepta el nombre estándar
-(`insertRule` deja una regla VACÍA en Chromium, medido), así que la clase se computaba, se hasheaba,
-se emitía, se ponía en el elemento y no hacía nada. *Desde 0.2.0-preview.21.*
+(`insertRule` deja una regla VACÍA en Chromium, medido), así que la clase se computaría, se hashearía,
+se emitiría, se pondría en el elemento y no haría nada. *Desde 0.2.0-preview.21.*
 
 **Una clase atómica es el selector más débil que existe.** Una clase es especificidad (0,1,0), así que
 cada regla de la hoja de estilos generada que nombre un elemento (`.eq-spinner rect` es (0,1,1))
@@ -376,13 +360,12 @@ nunca debe declarar una propiedad que un nodo pueda llevar atómicamente, y un *
 porque escribe cada propiedad larga que deja fuera.
 
 El spinner es el caso medido. Sus ocho barras llevan cada una su propio `animation-delay` negativo, y
-esa fase ES la rotación; el fundido que estaba a su lado se escribió como
-`animation: eq-spinner-fade 800ms linear infinite`, que en silencio escribía `animation-delay: 0s`
-sobre las ocho. Renderizado en el servidor, el anillo pulsaba en el sitio en lugar de girar, mientras
-el cliente giraba correctamente por la razón equivocada, un estilo en línea superando a cada
-selector. Esa regla son propiedades largas ahora, y una guarda afirma que nada salvo Reduce Motion
+esa fase ES la rotación; un fundido a su lado escrito como
+`animation: eq-spinner-fade 800ms linear infinite` escribiría en silencio `animation-delay: 0s`
+sobre las ocho, y el anillo renderizado en el servidor pulsaría en el sitio en lugar de girar. Por
+eso esa regla se escribe en propiedades largas, y una guarda afirma que nada salvo Reduce Motion
 declara el retardo de una barra. La misma forma que el prefijo de proveedor de arriba: la clase se
-computaba, se hasheaba, se emitía, se ponía en el elemento, y ganaba otra cosa.
+computa, se hashea, se emite, se pone en el elemento, y gana otra cosa.
 
 ### La tipografía de código
 
@@ -390,8 +373,9 @@ computaba, se hasheaba, se emitía, se ponía en el elemento, y ganaba otra cosa
 
 Un fragmento monoespaciado (un `Text` con `Mono`, un fragmento enriquecido, un `CodeBlock`) se dibuja
 en una pila que el framework posee, y aterriza en una **clase atómica**, que le gana a una regla
-`body { font-family }`, y cuyo nombre es un hash de contenido que se mueve entre builds. Así que no
-había dónde colgar tu propia tipografía de código. El gancho es una variable:
+`body { font-family }`, y cuyo nombre es un hash de contenido que se mueve entre builds, así que una
+regla propia no tiene de dónde colgarse. El gancho para tu propia tipografía de código es una
+variable:
 
 ```css
 :root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
@@ -470,21 +454,20 @@ new BoxStyle
 }
 ```
 
-`BorderSides.All` por defecto, así que cada caja escrita antes de esto se renderiza byte por byte
-igual: un borde completo sigue emitiendo el atajo de una declaración y su única clase atómica.
+`BorderSides.All` por defecto, y un borde completo emite el atajo de una declaración y su única clase
+atómica.
 
 Un borde está dentro de la caja, y el hijo también: la caja mantiene a su hijo dentro de su padding y
 de su borde en los lados en los que el borde se dibuja, y una caja que abraza a su hijo cuenta los dos
-en su tamaño, en los dos destinos (Photon ponía al hijo sobre el borde hasta la 0.2.0-preview.61).
+en su tamaño, en los dos destinos.
 
 El borde de un estado sigue los mismos lados: un `Hover` con `BorderWidth = 2` en una caja que dibuja
-su lado inferior engrosa ese lado solo, en el color de la base cuando el estado no nombra ninguno. La
-web lo dibujaba en los cuatro lados, y no escribía nada para un ancho a solas
+su lado inferior engrosa ese lado solo, en el color de la base cuando el estado no nombra ninguno
 (*desde 0.2.0-preview.61*).
 
 Nada de esto es un `Divider`. Un `Divider` es un hermano **entre** dos cosas; estos pertenecen a la
-caja misma, y la única manera de dibujar uno era una `Row` envolviendo una `Box` de un dp, que es una
-mentira de layout sobre lo que el diseño quería decir.
+caja misma, y dibujar uno como una `Row` envolviendo una `Box` de un dp es una mentira de layout
+sobre lo que el diseño quería decir.
 
 `Start` y `End` en lugar de `Left` y `Right`, igual que `EdgeInsets`: se reflejan en una lectura de
 derecha a izquierda, y una barra de acento que se queda a la izquierda cuando el texto fluye al otro
@@ -497,7 +480,7 @@ lado está en el lado equivocado de él.
 
 ## Arte en mosaico detrás de una superficie
 
-*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Una caja pinta capas de arte repetido detrás de su contenido: `BoxStyle.Patterns`, una lista de `Pattern`. Son tres
 tipos, y el conjunto es cerrado: `GridPattern` (la rejilla de líneas finas), `DrawingPattern` (una baldosa vectorial)
@@ -517,8 +500,7 @@ new BoxStyle
 ```
 
 Solo se da el ancho, así que el alto sigue la proporción del arte (unos 253 dp aquí). Sin `tint`, las formas que el
-arte deja como `currentColor` toman el `TextPrimary` del tema. El miembro único `Pattern` de `BoxStyle` desapareció:
-mira [Upgrading](Upgrading).
+arte deja como `currentColor` toman el `TextPrimary` del tema.
 
 ### Los miembros
 
@@ -543,8 +525,8 @@ Todo tipo tiene estos:
 `DrawingPattern` añade `tint` (un `ColorToken`) y `Opacity` (0 a 1, pintada como UNA sola imagen, así que las formas
 que se solapan dentro de la baldosa no se mezclan dos veces). `ImagePattern` añade `DarkSource`.
 `GridPattern(cell, color, lineWidth)` usa los tres miembros de la primera tabla, y sus líneas empiezan en el origen
-del área de colocación y siguen por toda el área de recorte. En Photon la rejilla ahora se coloca en el área de
-padding y se recorta en las esquinas redondeadas, como la web ya hacía.
+del área de colocación y siguen por toda el área de recorte. En los dos destinos la rejilla se coloca en el área
+de padding y se recorta en las esquinas redondeadas.
 
 ### Varias capas en una caja
 

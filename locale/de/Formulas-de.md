@@ -2,9 +2,9 @@
 
 > 🌐 Diese Seite auf: [English](Formulas) · [Português](Formulas-pt-BR) · [Español](Formulas-es) · [Français](Formulas-fr) · **Deutsch**
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-Die [Spreadsheet](Components-de#spreadsheet-das-editierbare-gitter) rechnet, wenn die App es verlangt. Die Engine ist ein
+Die [Spreadsheet](ListsAndData-de#spreadsheet-das-editierbare-gitter) rechnet, wenn die App es verlangt. Die Engine ist ein
 eigenes Paket, `eQuantic.UI.Sheet.Formulas`, sodass eine App, die nicht rechnet, nichts dafür zahlt, weder in ihrem Bundle
 noch in ihrem Build. Ohne es ist `=1+1` der Text, der getippt wurde. Alles ist C#: dieselbe Engine läuft als .NET auf
 Photon und, mit Ihrer App kompiliert, im Browser.
@@ -160,7 +160,7 @@ Arbeitsmappe), folgen spätere Änderungen wie einer, die berechnet wurde.
 
 ## Verweise, die dem Gitter folgen
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Die Verweise einer Formel folgen dem, was mit den Zellen geschieht, die sie nennen, wie die von Excel. Die Engine
 schreibt die Formel um, die das Blatt schon hält, und analysiert sie nie erneut, und jede Formel, die sich geändert hat
@@ -200,8 +200,8 @@ Griff kopiert sie.
 **Die Zwischenablage.** Ein Kopieren legt in die Zwischenablage, was die Zellen anzeigen, wie Excel und Sheets: C1 mit
 `=A1` und A1 bei 7 legt `7` dorthin. Das Blatt merkt sich auch die kopierten Zellen, sodass ein Einfügen im Blatt deren
 Formeln verschoben schreibt (C5 hält `=A5`, nachdem C1 dort eingefügt wurde), während Text aus einer anderen Anwendung
-so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`). Ein Blatt ohne Rechner kopiert, was es
-immer kopiert hat, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
+so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`). Ein Blatt ohne Rechner kopiert den Text
+der Zellen, wie er getippt wurde, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
 Einfügen schreibt die gemerkten Formeln unverschoben, bis eine Geste es an ein Verschieben bindet.
 
 Ein Kopieren endet wie Excels Kopiermodus: bei Escape, bei jeder Bearbeitung der Zellen des Blatts (das Ändern der Größe einer Zeile oder Spalte zählt nicht) (eine bestätigte oder abgebrochene Eingabe, ein Leeren, ein Ausfüllen, Strg+Eingabe, das Einfügen anderen Textes, ein Einfügen oder Löschen von Zeilen oder Spalten oder ein Verschieben), bei einem Rückgängig oder Wiederholen und bei einem neuen Kopieren. Solange es lebt, schreiben zwei Einfügungen davon dessen Formeln verschoben, und ein Ausschneiden endet an seinem ersten Einfügen, danach tut ein zweites Einfügen seines Textes nichts, da Excel seine Zwischenablage leert, sobald ein Ausschneiden eingefügt ist (die Zwischenablage der Plattform hält den Text noch, eine andere Anwendung kann ihn also einfügen). Nachdem ein Kopieren endet, ist das Einfügen desselben Textes Text, so wie er getippt wurde.
@@ -251,5 +251,5 @@ sind das, was diese Seite abdeckt.
 
 ## Siehe auch
 
-[Components: die Spreadsheet](Components-de#spreadsheet-das-editierbare-gitter) · [Package Architecture](PackageArchitecture-de) ·
+[Components: die Spreadsheet](ListsAndData-de#spreadsheet-das-editierbare-gitter) · [Package Architecture](PackageArchitecture-de) ·
 [Localization](Localization-de) · [Upgrading](Upgrading)

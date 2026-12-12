@@ -66,12 +66,10 @@ se rompe antes de que una página salte en la hidratación.
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class MermaidCurve" src="src/eQuantic.UI.Components" -->
 
 Una arista de flowchart es una cúbica, la S que dibuja cada herramienta de flowcharts, trazada como un
-único `Vector` de aspecto libre, en los dos destinos. La valla que esto cierra decía "las aristas son
-ortogonales, las splines curvas necesitarían un nodo de ruta trazada que el vocabulario todavía no
-tiene": el vocabulario lo tiene ahora, y este componente fue el caso que le dio nombre. La paridad se
-sostiene igual que se sostiene todo lo demás aquí: la cadena de la ruta se construye con ENTEROS en
-los dos lados (un float formateado a través de la cultura de una máquina se lee `72,5` en la mitad de
-los portátiles del mundo), y el fixture fijado lleva la caja y la ruta de cada curva verbatim.
+único `Vector` de aspecto libre, en los dos destinos. La paridad se sostiene igual que se sostiene
+todo lo demás aquí: la cadena de la ruta se construye con ENTEROS en los dos lados (un float
+formateado a través de la cultura de una máquina se lee `72,5` en la mitad de los portátiles del
+mundo), y el fixture fijado lleva la caja y la ruta de cada curva verbatim.
 
 ## Vallas (v1, deliberadas)
 

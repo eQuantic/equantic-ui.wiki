@@ -25,7 +25,7 @@ Icon(LucideIcons.Search)
 Icon(LucideIcons.Check, size: 20)
 ```
 
-Sizes are the §07 whitelist (16 / 20 / 24 / 32). For a size off that list, `Vector(glyph, size)`
+Sizes are the icon size scale (16 / 20 / 24 / 32). For a size off that list, `Vector(glyph, size)`
 draws the same paths without the icon contract, and `Vector(glyph, size, height: h)` gives a
 non-square figure its own aspect (since 0.2.0-preview.28; a diagram's connector was the case). The same `Icon(...)` takes the framework's own
 curated `Icons` enum: a curated member converts to an `IconGlyph`, so `Icon(Icons.Check)` and
@@ -62,10 +62,8 @@ Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 ```
 
 One factory for every glyph: `Icon` takes an `IconGlyph`, and a curated `Icons` member converts to
-one, so the declarative surface keeps its no-overloads rule with a single name. Up to
-0.2.0-preview.56 a pack glyph took a second factory, `Glyph`, because `Icon` took only the curated
-enum; see [Upgrading](Upgrading#to-020-preview57). Sizes are the
-§07 whitelist (16 / 20 / 24 / 32); for anything off it, `Vector(glyph, size)` draws the same paths
+one, so the declarative surface keeps its no-overloads rule with a single name. Sizes are the
+icon size scale (16 / 20 / 24 / 32); for anything off it, `Vector(glyph, size)` draws the same paths
 without the icon contract, and a `height:` argument frees the box from the square.
 
 **You pay for what you name.** eqc inlines only the glyphs a page actually references: a page using
@@ -83,8 +81,8 @@ cannot draw a font, so this package carries the resolved paths instead: the cut 
 are two entries. Names are the Iconify ones in PascalCase, so `material-symbols:play-arrow-rounded`
 is `PlayArrowRounded`.
 
-It is also the heaviest pack the framework publishes (~13 MB of assembly against Phosphor's 8) —
-which used to be advice about which pack to choose, and no longer is. See below.
+It is also the heaviest pack the framework publishes (~13 MB of assembly against Phosphor's 8), and
+a trimmed app does not carry that weight. See below.
 
 ## A pack ships the glyphs your app names
 
@@ -92,24 +90,23 @@ A published app carries the icons it USES, not the pack it referenced. Measured 
 the pack assembly goes from **14,558,720 bytes to 7,680**, and a publish that carried it from
 35,256 KB to 20,952 KB — 41% smaller, for an app drawing a handful of glyphs out of 16,284.
 
-Nothing to configure and nothing to name. What changed is the SHAPE the packs are generated in: a
+Nothing to configure and nothing to name. It comes from the SHAPE the packs are generated in: a
 field initializer compiles into one static constructor for the whole class, and a static
-constructor is unremovable — so a field pack shipped whole, all of it, to draw five glyphs. An
+constructor is unremovable — so a pack of fields ships whole, all of it, to draw five glyphs. An
 expression-bodied property is a separate method body, and the IL trimmer drops the ones nothing
 calls:
 
 ```csharp
-// before: one static constructor, 16,284 glyphs, unremovable
+// a field: one static constructor, 16,284 glyphs, unremovable
 public static readonly IconGlyph Camera = new("camera", "M14.5 4h-5L7 7", …);
 
-// now: a method body per glyph, and the trimmer keeps the ones you name
+// a property: a method body per glyph, and the trimmer keeps the ones you name
 public static IconGlyph Camera => new("camera", "M14.5 4h-5L7 7", …);
 ```
 
-**It needs `PublishTrimmed`,** which is what makes the trimmer run at all. Without it the pack is
-the same size it always was, so "choose a smaller pack" is still the advice for an untrimmed
-publish. With it, pack size stops being a reason to choose one set over another — pick the icons
-that look right.
+**It needs `PublishTrimmed`,** which is what makes the trimmer run at all. Without it the pack
+ships whole, so "choose a smaller pack" is the advice for an untrimmed publish. With it, pack size
+stops being a reason to choose one set over another — pick the icons that look right.
 
 *Since **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
@@ -180,14 +177,14 @@ the exporters in the world write.
 Each target paints the run the way it natively can. On the web the artwork carries its own `defs`
 and every shape names one with `url(#…)`, so the browser interpolates at whatever size the box ends
 up; the id is a hash of the gradient itself, so one run used by two shapes is declared once and the
-server and the client twin land on the same string. On Photon the same alpha mask the rasterizer
-already made is filled with the engine's own gradient paint, which is the path gradient TEXT
-already used: no new draw command and no new shader entry point.
+server and the client twin land on the same string. On Photon the alpha mask the rasterizer makes
+is filled with the engine's own gradient paint, the one gradient TEXT uses: no draw command and no
+shader entry point of its own.
 
 Two fences: a run crosses with **two stops** on Photon (the first and the last, because the engine's
 paint interpolates between a pair; multi-stop is its own slice), and `gradientTransform`,
 `spreadMethod` and a radial's focal point are dropped. A paint server the reader does not
-understand still paints NOTHING, which is what every paint server did before this.
+understand paints NOTHING.
 
 ### Shapes that are inputs
 

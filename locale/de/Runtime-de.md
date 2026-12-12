@@ -44,7 +44,24 @@ wwwroot/_equantic/runtime/ des Konsumenten (dieselben Dateien)
 - ✅ **Keine Duplikate**: eine Kopie jedes Moduls, also hat jedes Modul einen Zustand
 - ✅ **Null Abhängigkeiten**: Wer sie konsumiert, bekommt die Runtime automatisch, ohne Node.js und ohne npm
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
+## ⏱️ Wann eine Zustandsänderung den Bildschirm erreicht
+
+Ein `SetState` markiert, was sich ändert, und fordert ein Rendern an, und das Rendern läuft, wenn die Aufgabe endet,
+die es angefordert hat, an deren Microtask-Kontrollpunkt: nachdem der Event-Handler zurückgekehrt ist und bevor der
+Browser irgendetwas layoutet oder zeichnet. So zeigt das Bild, das auf einen Klick, einen Tastendruck oder die Antwort
+einer Server Action folgt, schon das Ergebnis, wie Flutter in dem Bild baut, für das die Markierung gesetzt wurde, und
+Blazor innerhalb des Ereignisses rendert.
+
+- **Ein Rendern pro Aufgabe.** Alle `SetState` eines Handlers, und der Handler, die ein Ereignis erreicht, werden von
+  einem einzigen Rendern gezeichnet.
+- **Ein Rendern, das während eines Renderns angefordert wird, wartet auf das nächste Bild.** Ein `SetState` in einem
+  `Build` wird im nächsten Animationsbild gezeichnet. Eine Aufgabe führt höchstens acht Renderdurchläufe aus, und der
+  nächste wartet auf ein Bild, sodass ein Build, der nach jedem Schreiben erneut anfordert, im Takt der Bilder läuft
+  und die Seite nie blockiert.
+- **Ein verborgener Tab rendert weiter.** Ein Rendern, das auf ein Bild wartet, wartet auch auf einen Timer, weil ein
+  Tab im Hintergrund keine Bilder bekommt, und was noch wartet, wird gezeichnet, sobald der Tab wieder angezeigt wird.
 
 ## 🔄 Der Reconciler
 
@@ -151,8 +168,9 @@ In Produktionsbuilds:
 ## 🎨 Die Theme-Brücke
 
 Das Theme der Anwendung ist typisiertes C# auf dem Server (`IAppTheme`, über `UseTheme` gewählt,
-siehe [DesignSystem](DesignSystem-de)). Der Server serialisiert das gewählte Theme neben die
-Boot-Konfiguration in `window.__EQ_THEME__`, und die Theme-Brücke der Runtime
+siehe [DesignSystem](DesignSystem-de)). Der Server serialisiert das gewählte Theme in
+`window.__EQ_THEME__`, ein Skript, das die Seite vor dem Boot verlinkt (für das Theme von Photon, das die
+Runtime schon mitbringt, wird nichts übertragen), und die Theme-Brücke der Runtime
 (`shared/theme-bridge.ts`) übernimmt es beim Boot, sodass die Pixel des SSR und das Lowering des
 Clients dieselben Tokens auflösen, und ein Hell-/Dunkel-Umschalten zur Laufzeit eine einzige
 `color-scheme`-Deklaration umlegt.

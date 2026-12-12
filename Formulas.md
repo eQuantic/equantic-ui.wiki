@@ -2,9 +2,9 @@
 
 > 🌐 This page in: **English** · [Português](Formulas-pt-BR) · [Español](Formulas-es) · [Français](Formulas-fr) · [Deutsch](Formulas-de)
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-The [Spreadsheet](Components#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
+The [Spreadsheet](ListsAndData#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
 package of its own, `eQuantic.UI.Sheet.Formulas`, so an app that does not calculate pays nothing for it, in its
 bundle or in its build. Without it, `=1+1` is the text that was typed. All of it is C#: the same engine runs as
 .NET on Photon and, compiled with your app, in the browser.
@@ -154,7 +154,7 @@ by later changes as one that was computed.
 
 ## References that follow the grid
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 A formula's references follow what happens to the cells they name, as Excel's do. The engine rewrites the formula the
 sheet already holds and never parses it again, and every formula that changed, or that reads what changed, is
@@ -192,7 +192,7 @@ line of formulas is never continued as a series: the handle copies them.
 **The clipboard.** A copy puts on the clipboard what the cells show, as Excel and Sheets do: C1 holding `=A1` with A1
 at 7 puts `7` there. The sheet also remembers the cells it copied, so a paste inside the sheet writes their formulas
 moved (C5 holds `=A5` after C1 is pasted there), while text from another application is written as typed (`=A1`
-pasted into C6 stays `=A1`). A sheet with no calculator copies what it always copied, since an input no calculator
+pasted into C6 stays `=A1`). A sheet with no calculator copies its cells' text as typed, since an input no calculator
 claims shows as it is. A cut and paste writes the remembered formulas unmoved until a gesture binds it to a move.
 
 A copy ends as Excel's copy mode does: at Escape, at any edit of the sheet's cells (a resize of a row or a column is not one) (an entry committed or cancelled, a clear, a fill, Ctrl+Enter, a paste of other text, an insert, a delete or a move), at an undo or a redo, and at a new copy. While it lives, two pastes of it both write its formulas moved, and a cut ends at its first paste, after which a second paste of its text does nothing, as Excel empties its clipboard once a cut is pasted (the platform clipboard still holds the text, so another application can paste it). After a copy ends, a paste of the same text is text as typed.
@@ -241,5 +241,5 @@ this page covers.
 
 ## Related
 
-[Components: the Spreadsheet](Components#spreadsheet-the-editable-grid) · [Package Architecture](PackageArchitecture) ·
+[Components: the Spreadsheet](ListsAndData#spreadsheet-the-editable-grid) · [Package Architecture](PackageArchitecture) ·
 [Localization](Localization) · [Upgrading](Upgrading)

@@ -2,9 +2,9 @@
 
 > 🌐 Esta página en: [English](Formulas) · [Português](Formulas-pt-BR) · **Español** · [Français](Formulas-fr) · [Deutsch](Formulas-de)
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-La [Spreadsheet](Components-es#spreadsheet-la-cuadrícula-editable) calcula cuando la app lo pide. El motor es un paquete
+La [Spreadsheet](ListsAndData-es#spreadsheet-la-cuadrícula-editable) calcula cuando la app lo pide. El motor es un paquete
 aparte, `eQuantic.UI.Sheet.Formulas`, así que una app que no calcula no paga nada por él, ni en su bundle ni en su build.
 Sin él, `=1+1` es el texto que se escribió. Todo es C#: el mismo motor corre como .NET en Photon y, compilado con tu app,
 en el navegador.
@@ -158,7 +158,7 @@ siguen los cambios posteriores como una que se calculó.
 
 ## Referencias que siguen a la cuadrícula
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Las referencias de una fórmula siguen lo que ocurre con las celdas que nombran, como las de Excel. El motor reescribe la
 fórmula que la hoja ya guarda y nunca la analiza de nuevo, y cada fórmula que cambió, o que lee lo que cambió, se
@@ -196,7 +196,7 @@ columna pasa a `#REF!`. Una línea de fórmulas nunca se continúa como serie: e
 **El portapapeles.** Una copia pone en el portapapeles lo que las celdas muestran, como Excel y Sheets: C1 con `=A1` y A1
 en 7 pone `7`. La hoja también recuerda las celdas que copió, así que un pegado dentro de ella escribe sus fórmulas
 movidas (C5 guarda `=A5` tras pegar C1 allí), mientras que el texto de otra aplicación se escribe tal como se tecleó
-(`=A1` pegada en C6 sigue siendo `=A1`). Una hoja sin calculadora copia lo que siempre copió, porque una entrada que
+(`=A1` pegada en C6 sigue siendo `=A1`). Una hoja sin calculadora copia el texto de las celdas tal como se escribió, porque una entrada que
 ninguna calculadora reclama se muestra tal cual. Cortar y pegar escribe las fórmulas recordadas sin moverlas hasta que un
 gesto lo enlace con un movimiento.
 
@@ -247,5 +247,5 @@ lo que cubre esta página.
 
 ## Relacionado
 
-[Components: la Spreadsheet](Components-es#spreadsheet-la-cuadrícula-editable) · [Package Architecture](PackageArchitecture-es) ·
+[Components: la Spreadsheet](ListsAndData-es#spreadsheet-la-cuadrícula-editable) · [Package Architecture](PackageArchitecture-es) ·
 [Localization](Localization-es) · [Upgrading](Upgrading)

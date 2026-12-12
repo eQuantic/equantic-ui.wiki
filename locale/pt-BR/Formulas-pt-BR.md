@@ -2,9 +2,9 @@
 
 > 🌐 Esta página em: [English](Formulas) · **Português** · [Español](Formulas-es) · [Français](Formulas-fr) · [Deutsch](Formulas-de)
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-A [Spreadsheet](Components-pt-BR#spreadsheet-a-grade-editável) calcula quando o app pede. O motor é um pacote à parte,
+A [Spreadsheet](ListsAndData-pt-BR#spreadsheet-a-grade-editável) calcula quando o app pede. O motor é um pacote à parte,
 `eQuantic.UI.Sheet.Formulas`, de modo que um app que não calcula nada paga por ele, nem no bundle nem no build. Sem ele,
 `=1+1` é o texto que foi digitado. Tudo é C#: o mesmo motor roda como .NET no Photon e, compilado com o seu app, no
 navegador.
@@ -155,7 +155,7 @@ trabalho) é seguida pelas mudanças posteriores como uma que foi calculada.
 
 ## Referências que seguem a grade
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 As referências de uma fórmula seguem o que acontece com as células que elas nomeiam, como as do Excel. O motor reescreve
 a fórmula que a planilha já guarda e nunca a analisa de novo, e cada fórmula que mudou, ou que lê o que mudou, é
@@ -193,7 +193,7 @@ primeira linha ou coluna vira `#REF!`. Uma linha de fórmulas nunca é continuad
 **A área de transferência.** Uma cópia põe na área de transferência o que as células mostram, como o Excel e o Sheets: C1
 com `=A1` e A1 em 7 põe `7`. A planilha também lembra as células que copiou, então uma colagem dentro dela escreve as
 fórmulas movidas (C5 guarda `=A5` depois de C1 colada ali), enquanto o texto de outro aplicativo é escrito como foi
-digitado (`=A1` colada em C6 continua `=A1`). Uma planilha sem calculadora copia o que sempre copiou, pois uma entrada que
+digitado (`=A1` colada em C6 continua `=A1`). Uma planilha sem calculadora copia o texto das células como foi digitado, pois uma entrada que
 nenhuma calculadora reivindica aparece como é. Recortar e colar escreve as fórmulas lembradas sem mover até que um gesto o
 ligue a um movimento.
 
@@ -244,5 +244,5 @@ planilha são o que esta página cobre.
 
 ## Relacionados
 
-[Components: a Spreadsheet](Components-pt-BR#spreadsheet-a-grade-editável) · [Package Architecture](PackageArchitecture-pt-BR) ·
+[Components: a Spreadsheet](ListsAndData-pt-BR#spreadsheet-a-grade-editável) · [Package Architecture](PackageArchitecture-pt-BR) ·
 [Localization](Localization-pt-BR) · [Upgrading](Upgrading-pt-BR)

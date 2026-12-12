@@ -2,9 +2,9 @@
 
 > 🌐 Cette page en : [English](Formulas) · [Português](Formulas-pt-BR) · [Español](Formulas-es) · **Français** · [Deutsch](Formulas-de)
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-La [Spreadsheet](Components-fr#spreadsheet--la-grille-éditable) calcule quand l'app le demande. Le moteur est un paquet à
+La [Spreadsheet](ListsAndData-fr#spreadsheet--la-grille-éditable) calcule quand l'app le demande. Le moteur est un paquet à
 part, `eQuantic.UI.Sheet.Formulas`, si bien qu'une app qui ne calcule pas n'en paie rien, ni dans son bundle ni dans son
 build. Sans lui, `=1+1` est le texte qui a été saisi. Tout est du C# : le même moteur tourne comme .NET sur Photon et,
 compilé avec votre app, dans le navigateur.
@@ -161,7 +161,7 @@ classeur) est suivie par les changements ultérieurs comme une formule qui a ét
 
 ## Des références qui suivent la grille
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Les références d'une formule suivent ce qui arrive aux cellules qu'elles nomment, comme celles d'Excel. Le moteur réécrit
 la formule que la feuille détient déjà et ne l'analyse jamais de nouveau, et chaque formule qui a changé, ou qui lit ce
@@ -201,7 +201,7 @@ poignée les copie.
 **Le presse-papiers.** Une copie met dans le presse-papiers ce que les cellules affichent, comme Excel et Sheets : C1 avec
 `=A1` et A1 à 7 y met `7`. La feuille se souvient aussi des cellules copiées, si bien qu'un collage dans la feuille écrit
 leurs formules déplacées (C5 contient `=A5` après y avoir collé C1), tandis que le texte d'une autre application s'écrit
-tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calculateur copie ce qu'elle a toujours copié,
+tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calculateur copie le texte des cellules tel qu'il a été saisi,
 puisqu'une entrée qu'aucun calculateur ne revendique s'affiche telle quelle. Couper-coller écrit les formules mémorisées
 sans les déplacer, jusqu'à ce qu'un geste le lie à un déplacement.
 
@@ -252,5 +252,5 @@ sont ce que couvre cette page.
 
 ## Voir aussi
 
-[Components : la Spreadsheet](Components-fr#spreadsheet--la-grille-éditable) · [Package Architecture](PackageArchitecture-fr) ·
+[Components : la Spreadsheet](ListsAndData-fr#spreadsheet--la-grille-éditable) · [Package Architecture](PackageArchitecture-fr) ·
 [Localization](Localization-fr) · [Upgrading](Upgrading)

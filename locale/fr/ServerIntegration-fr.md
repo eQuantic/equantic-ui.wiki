@@ -130,9 +130,9 @@ Notez la barrière : ceci est un interrupteur de **compilation**. Une app qui ve
 au moment où un visiteur accepte une bannière a besoin de sa propre main sur l'écriture : le framework
 n'expose pas encore de crochet de consentement à l'exécution.
 
-Ceci existe pour que rien n'ait à devenir. Un composant qui offre une bascule de thème résout
+Ceci existe pour que rien n'ait à deviner. Un composant qui offre une bascule de thème résout
 `IThemeController` ; dans le navigateur c'est le contrôleur qui estampille `data-theme`, mais pendant
-le SSR il n'y a pas de navigateur, et un composant qui ne résolvait rien devait supposer un mode, une
+le SSR il n'y a pas de navigateur, et un composant qui ne résoudrait rien devrait supposer un mode, une
 supposition qui décide du balisage que le lecteur voit d'abord, donc se tromper veut dire que la
 première peinture est le mauvais thème et que l'hydratation le corrige devant lui.
 
@@ -292,14 +292,58 @@ porter de nonce ni exécuter de script.
 
 Le `<head>` d'une page contient, dans cet ordre :
 
-1. **Les invariants du framework**, structurels : `#app` est un cadre déterminé (`height: 100dvh;
-   display: grid`, son enfant en `min-height: 100%`), le miroir web de la fenêtre native. Une page
-   d'APP (racine en `Height = Fill`) obtient exactement un viewport et défile en interne ; une page de
-   DOCUMENT (racine à hauteur automatique) déborde du cadre et le body défile comme il l'a toujours fait.
-2. **La feuille de style du thème** : ses tokens, les classes que nomment les composants et le
-   document qu'elle dessine (surface, texte, polices, sélection, placeholder, barres de défilement).
-   Chaque page la porte, celle de Photon quand l'app n'a choisi aucun thème.
-3. **Le CSS propre de l'app**, issu d'`AddStyles`, dans l'ordre où il a été ajouté.
+1. **La feuille de style du shell**, écrite dans le document (voir plus bas), qui contient :
+   - **les invariants du framework**, structurels : `#app` est un cadre déterminé (`height: 100dvh;
+     display: grid`, son enfant en `min-height: 100%`), le miroir web de la fenêtre native. Une page
+     d'APP (racine en `Height = Fill`) obtient exactement un viewport et défile en interne ; une page de
+     DOCUMENT (racine à hauteur automatique) déborde du cadre et le body défile comme il l'a toujours fait ;
+   - **la feuille de style du thème** : ses tokens, les classes que nomment les composants et le
+     document qu'elle dessine (surface, texte, polices, sélection, placeholder, barres de défilement).
+     Chaque page est dessinée par elle, celle de Photon quand l'app n'a choisi aucun thème.
+2. **Le CSS propre de l'app**, issu d'`AddStyles`, dans l'ordre où il a été ajouté.
+3. **Les balises du head de l'app.**
+
+Quand l'app active la politique (`UseContentSecurityPolicy`), chaque `<script>` et chaque `<style>` que
+le shell écrit, dans le head et sous la page, porte le nonce de la requête : 128 bits aléatoires, faits
+une fois par requête, pour que la politique admette les éléments du SDK lui-même et rien d'autre. C'est
+pourquoi une balise du head est un `HtmlTag` et jamais du markup : le shell la rend à chaque requête et
+la marque quand c'est un script ou un style. Sans politique, rien ne lit de nonce, et aucun n'est écrit.
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+Les données d'un thème que le runtime ne porte pas déjà ne sont pas écrites dans chaque document. Ce
+sont un fichier nommé par le hash de son texte, `/_equantic/shell/<hash>.js`, que le navigateur
+télécharge une fois, compressé, et garde pour chaque page qu'il visite, puisqu'il ne change jamais
+sous ce nom. Le thème de Photon, que le runtime porte, ne transmet aucune donnée, que l'app l'ait
+choisi ou non. Le document lui-même n'est jamais compressé (il répond à un visiteur), donc ce qui y
+reste est propre à la page (son markup, ses classes atomiques, son état et ses textes), plus la
+feuille de style du shell. Une feuille liée retiendrait le premier rendu jusqu'à son arrivée, un
+aller-retour après celui du document, donc chaque page la porte et s'affiche sans rien attendre.
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
+
+Une app dont les visiteurs ouvrent beaucoup de documents peut plutôt lier la feuille sur chaque page
+après la première :
+
+```csharp
+builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
+```
+
+La première page qu'ouvre un navigateur porte toujours la feuille. Une fois cette page lue, il
+télécharge le fichier de la feuille, `/_equantic/shell/<hash>.css`, sans l'attendre, et garde un
+cookie `eq-shell` qui le nomme. Chaque page suivante lie le fichier, et le cache du navigateur y
+répond. Ce que cela apporte et ce que cela coûte :
+
+- cela économise les octets de la feuille, environ 15 Ko avec le thème de Photon, sur chaque
+  document après le premier ;
+- cela écrit un cookie fonctionnel, qui nomme le fichier et rien du visiteur, et qu'une app peut
+  devoir déclarer dans sa politique de confidentialité. Sous une politique de consentement aux
+  cookies (`UseCookiePolicy`) sans consentement donné, rien n'est écrit et chaque page porte la
+  feuille ;
+- le document varie selon ce cookie, donc un CDN qui met des documents en cache doit les faire varier
+  selon lui.
+
+`AddStyles`, dans l'ordre où il a été ajouté.
 4. **Les balises du head de l'app.**
 
 Chaque `<script>` et chaque `<style>` que le shell écrit, dans le head et sous la page, porte le
@@ -310,9 +354,8 @@ quand c'est un script ou un style.
 
 `AddStyles` est l'escape hatch pour ce qu'un thème ne sait pas encore dire. Chaque appel ajoute, et le
 CSS vient après celui du SDK, donc une règle de l'app l'emporte à chaque égalité et ne peut jamais
-effacer celles du SDK par accident. Il a remplacé `SetBaseStyles` dans la 0.2.0-preview.66, dont le
-bloc remplaçait celui du SDK : les règles du document sont désormais au thème, il ne reste donc rien
-qu'une app doive remplacer.
+effacer celles du SDK par accident. Rien ne remplace le bloc du SDK : les règles du document sont au
+thème, il ne reste donc rien qu'une app doive remplacer.
 
 ## MapPage : une route déclarée à côté de tout autre point de terminaison
 
@@ -353,9 +396,8 @@ nommé d'après lui.
 
 Chaque route de page, un `[Page]` ou un `MapPage<T>`, et les modules sous `/_equantic/` répondent à un
 HEAD comme ils répondent à un GET : le même statut et les mêmes en-têtes, et aucun corps (RFC 9110,
-section 9.3.2). Un HEAD tombait autrefois dans le repli et répondait 404, donc un moniteur de
-disponibilité, un vérificateur de liens ou un robot qui demande avec HEAD lisait chaque page comme
-manquante.
+section 9.3.2), donc un moniteur de disponibilité, un vérificateur de liens ou un robot qui demande
+avec HEAD lit une page telle qu'elle est.
 
 ## Une page est construite avec les services de la REQUÊTE
 
@@ -367,22 +409,19 @@ builder.Services.AddScoped<IOrders, Orders>();   // un DbContext, une unité de 
 public sealed class OrdersPage(IOrders orders) : StatelessComponent { … }
 ```
 
-Les pages et les server actions sont construites depuis `context.RequestServices`. C'est une
-correction, pas une fonctionnalité : les deux se construisaient depuis le conteneur racine de
-l'application, et .NET refuse par conception de sortir un service à portée de la racine, parce qu'un
-service à portée résolu là survit à la requête et est ensuite partagé par toutes les suivantes.
+Les pages et les server actions sont construites depuis `context.RequestServices`, jamais depuis le
+conteneur racine de l'application : .NET refuse par conception de sortir un service à portée de la
+racine, parce qu'un service à portée résolu là survit à la requête et est ensuite partagé par toutes
+les suivantes.
 
-Le chemin des server actions est là où cela faisait le plus mal, puisque c'est précisément là que
-vivent les choses à portée. Cela se manifestait par un 500 disant *« An error occurred while processing
-the request. »*
+Le chemin des server actions est là où cela compte le plus, puisque c'est précisément là que vivent
+les choses à portée.
 
 > Invisible jusqu'à ce qu'on demande au conteneur de vérifier : un conteneur construit avec les options
 > par défaut sort des services à portée de la racine sans broncher, et ASP.NET Core ne valide qu'en
 > Development.
 
-Une page dont le constructeur lève le dit maintenant. Cet échec était autrefois avalé et la page
-silencieusement reconstruite sans rien d'injecté : elle rendait son état vide comme si elle n'avait
-rien demandé, la dépendance était nulle, et l'exception qui l'expliquait avait disparu.
+Une page dont le constructeur lève le dit, avec l'exception qui l'explique.
 
 ## Middlewares
 
@@ -509,10 +548,10 @@ d'extension et une app gagne à la fois ses services et ses routes d'une seule l
 
 ### Les styles et les icônes n'ont besoin d'aucun enregistrement
 
-Il n'y a pas d'`UseTailwind()` ni d'`UseLucideIcons()`. Les deux ont été réels un jour et sont partis,
-et la raison vaut d'être connue plutôt que devinée :
+Il n'y a pas d'`UseTailwind()` ni d'`UseLucideIcons()`, et la raison vaut d'être connue plutôt que
+devinée :
 
-- **Les styles** sont un seul moteur maintenant : du C# typé abaissé en classes atomiques dédupliquées,
+- **Les styles** sont un seul moteur : du C# typé abaissé en classes atomiques dédupliquées,
   décrit dans [Styles](Styling-fr). Rien n'est enregistré et aucune feuille de styles d'utilitaires
   n'est récupérée. Tout CSS externe que vous apportez est l'affaire de votre propre compilation.
 - **Les icônes** sont des catalogues, pas des fournisseurs : vous nommez le glyphe
@@ -562,7 +601,7 @@ de l'enregistrement à la frame qui dessine la modification est mesuré sur chaq
 
 Le flux est la seule source de rechargements de la page, et chaque enregistrement recharge la page une
 fois. `dotnet watch` injecte son propre script de rafraîchissement dans chaque page qu'il sert, qui
-rechargeait la page dès que le serveur recevait la modification, avec les modules d'avant elle : tant
+rechargerait la page dès que le serveur recevrait la modification, avec les modules d'avant elle : tant
 que le flux tourne, la page dit à ce script qu'elle est déjà prise, et le script ne se connecte pas.
 
 Les comportements qui rendent le circuit fiable :
@@ -594,7 +633,7 @@ Les comportements qui rendent le circuit fiable :
   par-dessus la page. La page continue d'exécuter le code qu'elle a, et le prochain enregistrement qui
   compile la recharge.
 - Un changement dans un fichier du propre `wwwroot` de l'app recharge aussi la page, qui l'hydrate,
-  comme le faisait le script de `dotnet watch`. La sortie d'eqc est annoncée par la reconstruction qui l'a écrite.
+  comme le ferait le script de `dotnet watch`. La sortie d'eqc est annoncée par la reconstruction qui l'a écrite.
 - Le canal SSE envoie un commentaire `: ping` toutes les 20 s pour que les proxys qui coupent sur
   inactivité et Kestrel gardent la requête garée en vie ; la reconnexion propre de l'`EventSource` du
   navigateur gère les coupures passagères.
@@ -701,7 +740,7 @@ Trois choses décident si cela marche :
   Une classe, un record ou une classe statique qu'aucun composant ne nomme n'a besoin d'aucune marque :
   le build n'écrit un module que pour ce qu'un composant atteint par ce qu'il importe, donc un
   middleware, un endpoint ou un lecteur de configuration est du code serveur par inférence, et un
-  `[GeneratedRegex]` que le générateur de regex implémente à côté aussi (#1779). Un composant passe au
+  `[GeneratedRegex]` que le générateur de regex implémente à côté aussi. Un composant passe au
   navigateur quel que soit son marquage, et ce qui de lui ne tourne que sur le serveur est un membre `[ServerOnly]` ou une Server Action.
 - **Gardez un résultat là où la page le lit.** Un champ, une propriété automatique et un paramètre de
   constructeur primaire que le prefetch réécrit traversent tous, chacun sous le nom par lequel le code
@@ -713,8 +752,7 @@ Trois choses décident si cela marche :
   l'autre. Pendant que le serveur charge les données d'une page, il ne garde que le composant qui charge
   lui-même des données : tout autre composant stateful que la page construit, `new HeroSection(_stats)`
   écrit comme un `StatefulComponent`, est construit à nouveau avec ce que la page tient une fois chargée,
-  comme le navigateur le construit. Une section stateful gardait ce que la page tenait avant son
-  prefetch, et la page servie montrait ses valeurs par défaut.
+  comme le navigateur le construit.
 
 Les hôtes natifs rendent localement et ne préchargent rien : un shell Photon charge les mêmes données
 avant de construire l'arbre, comme un appel explicite.
@@ -761,12 +799,6 @@ construit avec `"acme"` exactement comme le serveur l'a fait : ce qu'il dessine 
 `ACME`, la valeur que le prefetch a laissée. Un délégué ne traverse pas, ni une dépendance que le
 navigateur résout lui-même (voir plus bas). Une propriété avec un corps à elle ne stocke rien, donc le
 navigateur la recalcule depuis les valeurs qui ont traversé.
-
-Avant 0.2.0-preview.60 seul un champ traversait. Le serveur nommait une propriété automatique d'après
-le champ que le compilateur C# synthétise pour elle, et un paramètre capturé d'après son stockage, des
-noms qu'aucun jumeau ne déclare : les deux valeurs dessinaient sur le serveur et le premier build du
-navigateur dessinait leurs défauts, ce qui se voyait après une navigation client ou au premier
-re-rendu. Une page qui a déplacé ses résultats dans des champs pour contourner cela peut les remettre.
 
 #### Chaque champ est public
 
@@ -853,9 +885,6 @@ laissée hors de la page, et le journal nomme le membre qui la tenait et le serv
 enregistrée : un champ typé `object` est le seul endroit où la compilation ne peut pas voir ce qu'une
 valeur est.
 
-Avant 0.2.0-preview.60 un tel service traversait entier dans le HTML d'une page qui préchargeait, et la
-page d'une qui ne le faisait pas n'en portait rien, donc le navigateur dessinait l'autre branche.
-
 #### Un service qu'un composant reçoit par une interface
 
 Un composant qui reçoit un service propre à l'app par son constructeur, comme interface, le reçoit sur
@@ -887,13 +916,13 @@ peut fonctionner sans lui.
 
 *Depuis **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
 
-Un lien à l'intérieur d'une app démarrée n'atteint jamais le serveur, donc pendant un temps il
-échangeait le composant et rien d'autre : le prefetch ne tournait pas, et chaque page vers laquelle on
-naviguait rendait l'état vide qu'elle était écrite pour montrer pendant que les données chargent, sans
-rien pour les charger. Le head gardait le titre et le canonique du document précédent, ce qui pour un
-robot est une page affirmant que deux URL sont le même document.
+Un lien à l'intérieur d'une app démarrée ne charge pas de nouveau document, mais la page qu'il ouvre a
+besoin des données que charge son prefetch, sinon elle rend l'état vide qu'elle est écrite pour montrer
+pendant que les données chargent, sans rien pour les charger. Son head a aussi besoin de son propre
+titre et de son propre canonique : un head qui garderait ceux du document précédent serait, pour un
+robot, une page affirmant que deux URL sont le même document.
 
-Le routeur demande maintenant à la **route cible elle-même** les données de la page, en portant un
+Le routeur demande donc à la **route cible elle-même** les données de la page, en portant un
 en-tête :
 
 ```
@@ -943,16 +972,13 @@ page, et la charge ci-dessus. Le clic qui suit ne fait **aucune requête**.
 Mesuré sur le site propre de ce wiki, sur un grand document : **172 ms → 28 ms** jusqu'au premier
 correctif du DOM.
 
-Trois choses devaient être vraies, et deux d'entre elles étaient silencieusement fausses depuis
-longtemps :
+Trois choses doivent être vraies :
 
-- **Un lien doit y inviter.** Le routeur réchauffe les routes au survol depuis qu'il a été écrit,
-  conditionné à `data-prefetch`, et rien dans le framework ne marquait jamais un lien : du code mort,
-  et chaque navigation payait tout au moment du clic. Les destinations internes de l'app le portent
-  maintenant ; une URL absolue est le serveur de quelqu'un d'autre et ne le porte pas.
-- **La réponse réchauffée doit être TROUVÉE.** Mesuré d'abord, et la navigation réchauffée est sortie
-  *plus lente* que la froide : le survol stockait la charge sous une chaîne et le clic la cherchait avec
-  un objet URL. Un cache que personne n'atteint est pire que pas de cache, parce qu'il coûte la requête
+- **Un lien doit y inviter.** Le routeur réchauffe une route au survol quand son lien porte
+  `data-prefetch`, et le framework en marque chaque destination interne de l'app ; une URL absolue est
+  le serveur de quelqu'un d'autre et ne le porte pas.
+- **La réponse réchauffée doit être TROUVÉE.** Le survol stocke la charge sous la clé même avec
+  laquelle le clic la cherche. Un cache que personne n'atteint est pire que pas de cache, parce qu'il coûte la requête
   qu'il était là pour épargner, et il a l'air de fonctionner.
 - **Le routeur demande une fois par lien** et avale les échecs, donc le pire cas est du travail que le
   clic allait faire de toute façon, fait un peu plus tôt.
@@ -1048,12 +1074,9 @@ public void ConfigureMetadata(SeoBuilder seo) =>
        .Image("https://acme.test/og-playground.png");
 ```
 
-Cela vaut d'être dit clairement parce que cela ne marchait pas avant. `AddDescription` écrivait du HTML
-brut dans le head, et le HTML brut ne partage de clé avec rien, donc une app avec une description
-globale et une page avec la sienne livraient **deux** `<meta name="description">`, et aucune page ne
-pouvait gagner. La seule sortie était de laisser la globale vide, ce qui la rendait inutile pour la
-seule chose à laquelle une globale sert. Les métadonnées du shell amorcent maintenant la même
-collection dans laquelle la page écrit.
+Les métadonnées du shell amorcent la même collection dans laquelle la page écrit, donc une app avec
+une description globale et une page avec la sienne livrent **une** `<meta name="description">`, celle
+de la page.
 
 `AddHeadTag` reste la sortie de secours pour du balisage vraiment brut (un `<link rel="icon">`, un bloc
 JSON-LD). Tout ce qui a une clé de métadonnée appartient à `ConfigureMetadata`, sinon cela ne peut pas
@@ -1075,8 +1098,7 @@ app.MapPage<ReportPage>("/report", title: "Report | Acme");
 ```
 
 Chaque route donne son propre titre, donc une page déclarée à deux routes est titrée par celle par
-laquelle on l'a atteinte. Avant cette version le titre de la route n'atteignait jamais le document : il
-ne s'appliquait que quand rien n'en avait posé un, et le `SetTitle` de l'app l'avait toujours fait.
+laquelle on l'a atteinte.
 
 Une navigation client remplace les métadonnées du head comme un ensemble : chaque balise que les
 métadonnées écrivent est marquée, et l'ensemble de la page suivante prend la place de celui de la

@@ -16,6 +16,7 @@ whether the upgrade was worth taking.
 ## To 0.2.0-preview.81
 
 **What got simpler.**
+- **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Components#focus-a-component-holds-the-keyboard)).
 - **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
 - **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
 
@@ -44,35 +45,6 @@ is written and evaluates what it bound; implement the new members, or use `Formu
 of them. A document holds one calculator and a calculator is held by one document: giving a second document the same
 instance throws `InvalidOperationException`. Without a calculator nothing changes: `=1+1` is still the text typed. (#989, #2208)
 
-### What answers differently
-
-- **A grouped number of eighteen digits or more is a number** (`999,999,999,999,999,999` in en-US), and `1, Jan 2026`
-  is a date there: a letter anywhere lets .NET's own reader decide. An empty write over an empty cell changes
-  nothing, and a descending series of times stays a time of day. (#2214)
-- **A bare type as the case of a `switch` statement tests the type**, as C# does. It was compiled to an equality with
-  the class, with no diagnostic. `string.CompareOrdinal`'s five-argument overload builds. (#2222, #2223)
-
----
-
-## To 0.2.0-preview.80
-
-**What got simpler.**
-- **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Components#focus-a-component-holds-the-keyboard)).
-- **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
-- **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
-  and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
-  title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
-- **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
-- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
-- **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
-  .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
-  properties, and a mark that can mean nothing on an accessor is told at build time instead of being ignored.
-- **A part takes a name of its own:** `Semantics(child, label)` names a composite that draws no words, a row of
-  stars or a glyph beside an avatar, as one picture ([Components](Components#a-part-takes-a-name-of-its-own)).
-- **Photon on Windows:** Narrator reads a window through UI Automation, a window takes the files a person drops on
-  it or picks, a shipped variable face is set at its weight, and a cut line ends in an ellipsis inside its width
-  ([Photon](Photon)).
-
 ### `Navigable.FocusVersion` is gone
 
 ```csharp
@@ -92,6 +64,34 @@ applied after the write that follows it, as the version was, so a field the same
 declares its own `Focus` or `FocusScope` component meets an ambiguity (CS0121) where it calls one after upgrading:
 rename the app's component, or call it as `MyApp.Focus(...)`. `IVisualNodeVisitor` gains a member for each new node;
 an app that implements the visitor adds them. (#1897)
+
+### What answers differently
+
+- **A grouped number of eighteen digits or more is a number** (`999,999,999,999,999,999` in en-US), and `1, Jan 2026`
+  is a date there: a letter anywhere lets .NET's own reader decide. An empty write over an empty cell changes
+  nothing, and a descending series of times stays a time of day. (#2214)
+- **A bare type as the case of a `switch` statement tests the type**, as C# does. It was compiled to an equality with
+  the class, with no diagnostic. `string.CompareOrdinal`'s five-argument overload builds. (#2222, #2223)
+
+---
+
+## To 0.2.0-preview.80
+
+**What got simpler.**
+- **A scroll view composes lists that each build only what is visible:** `CustomScrollView` lays slivers out along one axis and `SliverList` builds only the items in view and the cache around them, finding them by arithmetic over the extents the app states. `ListView` is now one `SliverList` in a `CustomScrollView` and is used as before ([Components](Components)).
+- **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
+  and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
+  title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
+- **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
+- **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
+- **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
+  .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
+  properties, and a mark that can mean nothing on an accessor is told at build time instead of being ignored.
+- **A part takes a name of its own:** `Semantics(child, label)` names a composite that draws no words, a row of
+  stars or a glyph beside an avatar, as one picture ([Components](Components#a-part-takes-a-name-of-its-own)).
+- **Photon on Windows:** Narrator reads a window through UI Automation, a window takes the files a person drops on
+  it or picks, a shipped variable face is set at its weight, and a cut line ends in an ellipsis inside its width
+  ([Photon](Photon)).
 
 ### A dialog, a toast, a banner, an empty state, a tooltip, an avatar and the consent card take the developer's own content
 

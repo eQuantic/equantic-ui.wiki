@@ -16,6 +16,7 @@ se valeu a pena atualizar.
 ## Para 0.2.0-preview.81
 
 **O que ficou mais simples.**
+- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Components-pt-BR#foco-um-componente-segura-o-teclado)).
 - **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
 - **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
 
@@ -45,36 +46,6 @@ implementa todos. Um documento guarda um calculador e um calculador é guardado 
 a um segundo documento lança `InvalidOperationException`. Sem calculador nada muda: `=1+1` continua sendo o texto
 digitado. (#989, #2208)
 
-### O que responde diferente
-
-- **Um número agrupado de dezoito dígitos ou mais é um número** (`999,999,999,999,999,999` em en-US), e `1, Jan 2026`
-  é uma data ali: uma letra em qualquer ponto deixa o leitor do próprio .NET decidir. Uma escrita vazia sobre uma
-  célula vazia não muda nada, e uma série decrescente de horas continua sendo uma hora do dia. (#2214)
-- **Um tipo simples como `case` de um `switch` testa o tipo**, como o C# faz. Era compilado para uma igualdade com a
-  classe, sem diagnóstico. A sobrecarga de cinco argumentos de `string.CompareOrdinal` compila. (#2222, #2223)
-
----
-
-## Para 0.2.0-preview.80
-
-**O que ficou mais simples.**
-- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Components-pt-BR#foco-um-componente-segura-o-teclado)).
-- **Uma área de rolagem compõe listas que constroem só o que está visível:** `CustomScrollView` posiciona slivers ao longo de um eixo e `SliverList` constrói só os itens à vista e o cache em volta, encontrando-os por aritmética sobre as extensões que o app declara. `ListView` agora é um `SliverList` em um `CustomScrollView` e se usa como antes ([Components](Components-pt-BR)).
-- **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
-  um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
-  diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
-- **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
-- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
-- **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
-  .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
-  suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez
-  de ser ignorada.
-- **Uma parte recebe um nome próprio:** `Semantics(child, label)` nomeia um composto que não desenha palavras, uma
-  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Components-pt-BR#uma-parte-recebe-um-nome-próprio)).
-- **Photon no Windows:** o Narrator lê uma janela por UI Automation, uma janela recebe os arquivos que uma pessoa
-  solta sobre ela ou escolhe, uma fonte variável embarcada é ajustada no seu peso, e uma linha cortada termina em
-  reticências dentro da sua largura ([Photon](Photon-pt-BR)).
-
 ### `Navigable.FocusVersion` saiu
 
 ```csharp
@@ -94,6 +65,35 @@ O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
 que declara o seu próprio componente `Focus` ou `FocusScope` encontra uma ambiguidade (CS0121) onde o chama depois de
 atualizar: renomeie o componente do app, ou chame-o como `MyApp.Focus(...)`. O `IVisualNodeVisitor` ganha um membro
 para cada nó novo; um app que implementa o visitor os acrescenta. (#1897)
+
+### O que responde diferente
+
+- **Um número agrupado de dezoito dígitos ou mais é um número** (`999,999,999,999,999,999` em en-US), e `1, Jan 2026`
+  é uma data ali: uma letra em qualquer ponto deixa o leitor do próprio .NET decidir. Uma escrita vazia sobre uma
+  célula vazia não muda nada, e uma série decrescente de horas continua sendo uma hora do dia. (#2214)
+- **Um tipo simples como `case` de um `switch` testa o tipo**, como o C# faz. Era compilado para uma igualdade com a
+  classe, sem diagnóstico. A sobrecarga de cinco argumentos de `string.CompareOrdinal` compila. (#2222, #2223)
+
+---
+
+## Para 0.2.0-preview.80
+
+**O que ficou mais simples.**
+- **Uma área de rolagem compõe listas que constroem só o que está visível:** `CustomScrollView` posiciona slivers ao longo de um eixo e `SliverList` constrói só os itens à vista e o cache em volta, encontrando-os por aritmética sobre as extensões que o app declara. `ListView` agora é um `SliverList` em um `CustomScrollView` e se usa como antes ([Components](Components-pt-BR)).
+- **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
+  um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
+  diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
+- **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
+- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+- **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
+  .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
+  suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez
+  de ser ignorada.
+- **Uma parte recebe um nome próprio:** `Semantics(child, label)` nomeia um composto que não desenha palavras, uma
+  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Components-pt-BR#uma-parte-recebe-um-nome-próprio)).
+- **Photon no Windows:** o Narrator lê uma janela por UI Automation, uma janela recebe os arquivos que uma pessoa
+  solta sobre ela ou escolhe, uma fonte variável embarcada é ajustada no seu peso, e uma linha cortada termina em
+  reticências dentro da sua largura ([Photon](Photon-pt-BR)).
 
 ### Um diálogo, um toast, um banner, um estado vazio, um tooltip, um avatar e o cartão de consentimento recebem o conteúdo do próprio app
 

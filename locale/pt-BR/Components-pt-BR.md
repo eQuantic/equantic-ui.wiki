@@ -1202,7 +1202,7 @@ leva para o lado.
 
 ## Foco: um componente segura o teclado
 
-*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
 
 O foco do teclado é um objeto que o componente segura, com os nomes do Flutter. Um `FocusNode` vive num campo, como
 um controller, e sobrevive a toda reconstrução. Entregue a um `Focus` em volta de qualquer filho, ele representa o foco

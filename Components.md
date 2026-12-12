@@ -1182,7 +1182,7 @@ The dashboard's `/gestures` screen shows it: cards in a scrolling list that a ho
 
 ## Focus: a component holds the keyboard
 
-*Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
 
 The keyboard focus is an object a component holds, with Flutter's names. A `FocusNode` lives in a field, as a
 controller does, and outlives every rebuild. Handed to a `Focus` around any child, it stands for that child's focus

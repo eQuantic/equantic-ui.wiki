@@ -2,18 +2,69 @@
 
 > 🌐 Esta página en: [English](Photon) · [Português](Photon-pt-BR) · **Español** · [Français](Photon-fr) · [Deutsch](Photon-de)
 
-**Photon** es el motor de renderizado de GPU propio de eQuantic.UI para los destinos nativos: un
-renderizador hecho desde cero, inspirado en Impeller, que dibuja el árbol de componentes **píxel a
-píxel en la GPU** (Metal en macOS e iOS, Vulkan en Android), **sin capa de Skia y sin WebView**. Es el
-segundo destino de realización de la [arquitectura de componentes de escritura única](WriteOnceComponents-es):
-los mismos componentes de C# que bajan a DOM y CSS en la web los rasteriza Photon de forma nativa.
+**Photon** ejecuta una app de eQuantic.UI en una ventana nativa. Los componentes son los que la web
+dibuja, y Photon los dibuja píxel a píxel en la GPU (Metal en macOS e iOS, Vulkan en Android y
+Windows), sin WebView y sin Skia.
+
+```bash
+dotnet new equantic-native -n Notes
+cd Notes
+dotnet run
+```
+
+`dotnet run` abre una ventana en esta máquina. La app de la plantilla son dos archivos:
+`Program.cs` declara la app, y `AppShell` es su raíz, el mismo tipo de componente del que está hecha
+una página web.
+
+```csharp
+public partial class Program
+{
+    public static PhotonApplication CreateApp(string[] args)
+    {
+        var builder = PhotonApplication.CreateBuilder(args);
+        builder.UseTheme(PhotonTheme.Instance);
+        builder.Configure(photon =>
+        {
+            photon.Title = "Notes";
+            photon.Width = 900;
+            photon.Height = 620;
+        });
+        return builder.Build().UseRoot<AppShell>();
+    }
+}
+
+public sealed class AppShell : StatefulComponent
+{
+    private int _count;
+
+    public override VisualNode Build(ComponentContext context) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fill, Background = context.Theme.Background },
+            Column(gap: Space.S4, main: MainAlign.Center, cross: CrossAlign.Center, children:
+            [
+                Text("Notes", TypeRole.Heading),
+                Text($"Pressed {_count} times"),
+                Button("Count up", onPressed: () => SetState(() => _count++)),
+            ]));
+}
+```
+
+Bajo `dotnet watch run`, una edición de `Build` redibuja la ventana con su estado intacto
+([Recarga en caliente](#recarga-en-caliente-dotnet-watch-run-y-la-app-sigue)).
+
+El resto de la página es lo propio de una app nativa: [la ventana, y el atrás y el teclado de un
+teléfono](#los-shells-photon-en-una-ventana-de-verdad), [correr en un simulador](#correr-en-un-simulador-o-emulador-hoy),
+[dibujar tus propios píxeles](#dibujar-tus-propios-píxeles-canvas), [el movimiento](#movimiento-que-significa-lo-que-dice),
+[entregar una app de macOS](#entregar-una-app-de-macos-el-bundle-app) y
+[lo que oye un lector de pantalla](#accesibilidad-el-árbol-de-semántica). Cómo dibuja el motor, desde
+su arquitectura hasta sus shaders y los números con los que se le mide, está en
+[Detalles internos del motor Photon](PhotonInternals-es).
 
 ## La pista nativa es experimental en 1.0
 
 1.0 promete la pista web: una app escrita contra ella sigue compilando y sigue respondiendo lo mismo a
 lo largo de la línea 1.x. La pista nativa todavía no está prometida (*Desde 0.2.0-preview.64*). Sus
 ensamblados, todo `eQuantic.UI.Native.*`, llevan el `[Experimental("EQX0001")]` de .NET, y su API
-puede cambiar en una versión menor ([#324](https://github.com/eQuantic/equantic-ui/issues/324)).
+puede cambiar en una versión menor.
 
 Una app construida con `eQuantic.UI.Sdk.Native` no escribe nada para eso. Elegir el SDK nativo es
 elegir la pista, así que el SDK suprime EQX0001, y una publicación lo dice una vez. Un proyecto que no
@@ -27,172 +78,16 @@ propio proyecto, que lo quiere:
 Los componentes que una app Photon coloca son los del contrato, los mismos que la web dibuja. Lo que
 la promesa todavía no cubre es cómo la pista nativa los dibuja, y la API propia de la pista.
 
-## Por qué propio, por qué sin Skia
-
-Tener una capa nativa propia significa tener **toda** la pila de renderizado: backends directos de
-Metal y Vulkan con **shaders precompilados**, no una envoltura sobre Skia. Eso compra:
-
-- **Rendimiento predecible**: registro fijo de estados de pipeline, cero compilación de shaders en tiempo de ejecución (la fuente de tirones que Impeller nació para matar). Las cachés de pipeline persisten entre arranques en los dos backends.
-- **Una superficie diminuta**: renderizar una UI necesita un puñado de primitivas, no una biblioteca 2D general.
-- **Un solo modelo normativo**: la misma matemática, comprobable al píxel, en la referencia de CPU y en todo backend de GPU.
-
-## La arquitectura de un vistazo
-
-```
-C# components (write-once, eQuantic.UI.Primitives vocabulary)
-        │  Build(ComponentContext)          // pure, token-based, mode-free
-        ▼
-eQuantic.UI.Native.Framework                // C# flex layout engine (spec A2)
-        ▼
-eQuantic.UI.Native.Components               // PhotonRealizer: abstract tree → display list
-        ▼
-eQuantic.UI.Native.Engine                   // geometry, color model, Sdf.cs (NORMATIVE), DisplayList
-        ▼
-IRenderBackend
-   ├── eQuantic.UI.Native.Engine.Reference  // scalar CPU rasterizer (golden ground truth, never shipped)
-   ├── eQuantic.UI.Native.Engine.Metal      // Apple GPUs (macOS, iOS)
-   └── eQuantic.UI.Native.Engine.Vulkan     // Android
-
-eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // the window/host per platform
-```
-
-## El núcleo normativo
-
-- **`Sdf.cs` es una especificación, no una biblioteca**: distancia con signo de rectángulo redondeado por esquina, trazo centrado (`|d| − w/2`), rampa de cobertura de antialias de 1 píxel. Todo rasterizador, la referencia de CPU y los shaders de fragmento de la GPU por igual, implementa exactamente estas fórmulas.
-- **Modelo de color**: autoría en sRGB → **mezcla premultiplicada de los valores codificados en sRGB** → almacenamiento en sRGB, como mezclan los navegadores, Flutter y Skia, así que una pintura translúcida lee en Photon lo que lee en la web: blanco a media alfa sobre negro da 128. Una imagen se sigue filtrando en luz lineal, y el borde de un glifo recibe una corrección de cobertura (el mask gamma de Skia) para que el texto conserve su peso (*Desde 0.2.0-preview.80*).
-- **Listas de display**: registros `DrawCommand` planos y sin montículo, nueve tipos: Clear, FillRRect, StrokeRRect, ShadowRRect (la sombra analítica de §05), BeginLayer/EndLayer (opacidad de grupo), Texture (cobertura A8 o imágenes RGBA8), BackdropBlur (vidrio esmerilado) y FillAnnularSector (la tajada de anillo, desde 0.2.0-preview.45); pinturas sólidas, lineales de dos paradas y radiales elípticas; transformaciones 2D cocidas y recortes en espacio de dispositivo.
-
-## El arnés de imágenes golden
-
-Toda escena se renderiza por un backend a una superficie, se leen de vuelta los píxeles sRGB, y se comparan con PNG golden comiteados (códec sin dependencias, flujo de regeneración con `EQ_UPDATE_GOLDENS=1`, tolerancia de ±2, artefactos de fallo con diferencias amplificadas). El catálogo de escenas es compartido: el backend de Referencia fija los golden, los backends de GPU corren el mismo catálogo para la paridad, y **la paridad GPU↔CPU se cumple en todo el catálogo compartido dentro de la tolerancia golden**, en Metal y en Vulkan.
-
-Los backends de GPU se manejan por **enlaces tipados y delgados de `objc_msgSend` y P-Invoke: ningún framework de enlaces, ningún shim de C, cero paquetes de terceros**.
-
-## Renderizado de componentes
-
-El realizador nativo dibuja cromo de componente de verdad (rellenos resueltos por token, bordes por dentro, radios por esquina):
-
-| Subsistema | Estado |
-|---|---|
-| Formas, bordes, degradados, transformaciones, mezcla, recorte | ✅ Completo, probado con golden |
-| Maquetación (flex + wrap, grid, pilas, adaptativo, truncado) | ✅ Motor en C# |
-| Sombras (elevación §05) | ✅ `ShadowCoverage` analítica, los dos backends |
-| **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinte) + `ITextRasterizer` de plataforma; macOS = **CoreText** (solo frameworks del sistema, sin HarfBuzz ni FreeType donde la plataforma tiene motor de texto). Un solo motor mide Y rasteriza, así que los cortes de línea coinciden por construcción. Dos tipografías: la proporcional del sistema y su **monoespaciada** (`TypeStyle.Mono`). **Ningún glifo se recorta nunca**: el bitmap se dimensiona desde la caja de TINTA de la línea (`CTLineGetImageBounds`, no las métricas declaradas de la fuente, ya que la cola de una `g` profunda pasa más allá de ellas) y reporta cuánto por encima de la caja de línea tuvo que llegar, así que el realizador eleva el dibujo exactamente eso y la caja de línea igual aterriza donde la maquetación la puso |
-| **Iconos** | ✅ REAL. Parser de trazados SVG en C# puro (juego completo de comandos, arcos por F.6.5) + rasterizador de CoreGraphics, la misma primitiva Texture |
-| Opacidad de grupo / transformaciones | ✅ Capas del motor |
-| Compositor de scroll | ✅ El desplazamiento de cada vista guardado en su posición, fijado `Pinned` real (vertical) |
-| Movimiento | ✅ Movimiento en bucle, entrada y salida de Presence con repetición de instantánea de comandos, y **todo canal de estilo se desliza**, ver abajo |
-| Dibujo propio | ✅ `Canvas`: la app pinta las formas propias del motor en su caja, y el puntero llega en sus coordenadas |
-| Gestos | ✅ Cadena de hover, presión con cancelación por holgura, arrastrar para descartar (seguir + deslizar) |
-| Superposiciones ancladas | ✅ Capas de superposición sintéticas posicionadas desde límites de ancla absolutos |
-| Imágenes | ✅ REAL en Apple y Windows. Decodificadas por la plataforma (`CoreGraphicsImageLoader` en los shells de Apple, `WicImageLoader` en Windows) a texturas RGBA8 en sRGB directo, dibujadas por la misma primitiva Texture que el texto y los iconos. El shell de Android aún no tiene decodificador, así que allí un `Image` dibuja su relleno `SurfaceSubtle` |
-
-### Una frase se dibuja serie por serie
-
-*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="TextFragment" src="src/eQuantic.UI.Native.Framework" -->
-
-Un párrafo rico (`Text.Spans`) solía rasterizarse como UN bloque en el estilo base, así que la palabra
-en negrita, la serie de código en línea, el término en cursiva y el enlace en medio de la frase se
-disolvían todos en prosa plana, la divergencia de escritura única más ancha que quedaba, ya que la web
-emite un span por serie desde el día en que las series existieron. La unidad ahora es un FRAGMENTO,
-una serie en una línea, porque es la única pieza con un rectángulo y las dos mitades necesitan uno:
-cada fragmento se rasteriza en su propio estilo (peso, mono, cursiva, su propio tamaño), y el
-rectángulo de un fragmento enlazado es una región de impacto desde la que el shell navega, así que los
-enlaces en línea se pueden presionar en Photon, cerrando el punto de la hoja de ruta que los nombraba.
-
-#### Un párrafo alinea sus líneas
-
-`Text.Align` lo honraba el realizador web e IGNORABA Photon, salido de una pantalla de bienvenida de
-verdad: un párrafo centrado de dos líneas se renderizaba pegado a la izquierda, bajo un título que
-solo parecía correcto porque UNA línea se centra por su contenedor.
-
-No era un paso directo, porque todo servicio de texto corta su raster justo a la línea más larga y no
-hay caja dentro de la que alinear. Desplazar el raster terminado por (caja − raster) / 2 centra el
-BLOQUE, y para un párrafo cuya línea más larga ya llena su caja eso es un desplazamiento de casi cero
-mientras las líneas cortas se quedan a la izquierda, exactamente el caso que duele. **La alineación es
-por LÍNEA.** El rasterizador la toma, los tres servicios colocan cada línea por ella, y las barras de
-relleno sin cabeza colocan sus rectángulos por la misma aritmética, que es lo que la hace afirmable
-sin ningún servicio de texto de plataforma en el circuito.
-
-Dos consecuencias que vale conocer cuando lo usas:
-
-- **Un `Text` de Photon toma el ancho que decide su padre**, como hace un bloque en la web y como hace
-  el de Flutter bajo una restricción apretada: un `Box` con un ancho, una `Row` o una `Column` que
-  estira a sus hijos, la página misma. Sus líneas se alinean en ese ancho, la más larga incluida.
-  Donde nada decide uno (a lo largo de una `Row`, dentro de un botón), el texto es el ancho de su
-  contenido, así que el bloque en el que una línea se centra es la línea más larga del párrafo, y el
-  párrafo como un todo lo coloca su contenedor. Centrar el bloque y centrar sus líneas son dos
-  trabajos distintos, y una etiqueta de dos líneas dentro de una forma (los nodos de `Mermaid`, por
-  ejemplo) quiere los dos.
-- **Un párrafo rico también se alinea**, y sus piezas se mueven con la línea en vez de con el raster,
-  así que una serie enlazada se queda presionable donde se dibuja. Esos son dos cálculos separados en
-  el código y pasan por una sola función a propósito: un enlace que se mueve en pantalla y no en la
-  prueba de impacto es un enlace que deja de funcionar.
-
-La interacción está conectada: `PhotonHost` mantiene su árbol entre fotogramas, `SetState` marca su componente para el siguiente fotograma, los toques se despachan a regiones de impacto: gana la caja dibujada bajo el punto, y el objetivo que un control conserva más allá de su caja (≥48dp bajo un dedo, al menos 24dp bajo un puntero, ver [Densidad](DesignSystem-es)) responde solo donde no hay caja dibujada a su lado, o delante de la caja en la que está, así que una lista de filas cortas le da a cada fila sus propias presiones; un control deshabilitado se la traga. Una caja transformada toma el puntero donde se dibuja, una rotada en su forma, y una presión sobre un campo, una superficie de código, una hoja o un lienzo dibujado a escala o girado aterriza en el caret, la celda o el punto bajo él; una vista de scroll dibujada a escala o girada revela un control enfocado y un caret tan lejos como lo haría sin transformar. Un campo de texto, una superficie de código o una hoja toma presiones solo donde está en pantalla dentro de la vista de scroll que la muestra. El Counter nativo corre toque → SetState → reconstrucción de extremo a extremo en las pruebas. `PhotonHost.FocusedId` reporta qué tiene el teclado, por el id de su posición, **incluido un campo en edición** (el caret es el indicador de foco propio de ese campo), porque un puente de accesibilidad de plataforma necesita una respuesta honesta, no la mitad del anillo.
-
-#### Los dedos nunca pasan por encima, y el hover sobrevive a la reconstrucción
-
-*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="enum PointerKind" src="src/eQuantic.UI.Native.Components" -->
-
-Los eventos de puntero llevan un `PointerKind`, por EVENTO y no por host, porque la capacidad de pasar
-por encima pertenece al dispositivo que está en la mano (un iPad gana un trackpad, un Android gana un
-ratón). Un `PointerMove` etiquetado `Touch` maneja arrastres, paneos y selecciones exactamente como un
-ratón y solo se salta la resolución de hover; un `PressUp`/`PointerCancel` de toque limpia cualquier
-hover que una sesión de entrada mixta haya dejado atrás, mientras que un ratón conserva su hover a lo
-largo de un clic. El shell de macOS instala un `NSTrackingArea` y enruta `MouseExited` a
-`PointerLeave()`, así que cruzar el borde de la ventana limpia el hover en vez de dejarlo trabado.
-
-La identidad del hover es la POSICIÓN del nodo, no la referencia al nodo, y la presión lo aprendió
-primero: una reconstrucción de componente reemplaza toda instancia, y un hover que solo conocía la
-referencia vieja pintaba exactamente un fotograma. Es además una CADENA de toda región bajo el
-puntero (el `:hover` de CSS coincide con todo ancestro, y el realizador nativo responde la misma
-pregunta que responde el gemelo web), que es lo que deja a un Anchored abierto por hover quedarse
-abierto mientras pasas por encima del disparador que está dentro de él. Presionado sigue ganando sobre
-hover en la caja que consumió el cambio.
-
-### La ventana aprende el idioma de la máquina
-
-*Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
-
-Un proceso de GUI lanzado fuera de una terminal no tiene `LANG` ni `LC_*`, así que .NET arranca
-invariante incluso en una máquina pt-BR. Los shells ahora resuelven la verdad de la configuración
-regional de la plataforma y la aplican antes del primer fotograma: `AppleLocale` lee `NSLocale`, donde
-`preferredLanguages[0]` es la cultura de UI (recursos) y `currentLocale` la cultura de formato (fechas,
-separadores), nativamente el mismo par que .NET modela como `CurrentUICulture`/`CurrentCulture`, y
-`AndroidLocale` alimenta los dos estáticos desde `Locale.getDefault()`. `PhotonCultureController` es
-dueño de la escritura de los estáticos (hilo por defecto Y hilo actual, así que todo hilo posterior
-concuerda) y repinta en `Apply`, la forma del controlador de tema; registrado con TryAdd, así que una
-app que fuerza una cultura gana. Observar que la configuración regional del SO *cambia* en tiempo de
-ejecución es una cerca por shell.
-
-## Maquetación: las reglas de CSS que el motor te debe
-
-El motor nativo se juzga contra el navegador, porque el gemelo web renderiza el mismo árbol allí:
-
-- **Fill hereda la indeterminación**: en un eje en el que el padre se dimensiona por contenido, un hijo `Fill` no tiene nada que llenar y pasa la pregunta adelante; lo que sobra no se distribuye en un eje así.
-- **Semántica de bloque en el ancho, y una altura DECIDIDA se entrega hacia abajo**: una caja cuyo ancho está decidido estira a un hijo CONTENEDOR de tamaño automático por todo él (el hijo div de un div es de ancho completo), mientras que un **botón, un enlace o un input se ajustan** ahí: son inline-block, y solo un estirado FLEX los atraviesa (`StretchKind`). La mitad de la altura está abajo.
-
-*Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
-Una caja cuya altura está DECIDIDA (fija, llenada o acotada) se la entrega a su único hijo, en los dos
-destinos. Esta es la regla que retiró la familia recurrente de «barra de herramientas pegada arriba de
-su barra de altura fija», donde toda Row dentro de un Box de 64dp necesitaba un `Height = Fill` manual
-para llegar al fondo de su propia barra.
-- **flex-shrink con un suelo de min-content**: una línea que no cabe encoge sus elementos en vez de desbordar, y nunca por debajo del min-content de cada elemento (la palabra más larga de un texto, la suma de los hijos de una fila), salvo un `Flexible`, cuyo mínimo es cero como lo hace el `min-width: 0` de la web (`min-height: 0` en una columna): devuelve espacio más allá del min-content de su hijo, y un hijo de tamaño fijo lo desborda. En una columna de una sola línea, una caja o un contenedor flex que llena la columna sin altura fija, y un scroller o una table viewport sin altura fija, se encogen hasta el mínimo que la web escribe para ellos, y cualquier otro elemento conserva la altura de su min-content, así que un texto nunca se corta. El suelo importa doblemente porque el recorte guarda los píxeles Y el puntero: una región de presión recortada no se puede presionar.
-- **Reflujo por Min/Max**: cuando una cota cambia la extensión de una caja, su hijo vuelve a medirse contra el tamaño final.
-
 ## Los shells: Photon en una ventana de verdad
 
-**macOS** (`eQuantic.UI.Native.Shell.MacOS`): una NSWindow que hospeda una CAMetalLayer, **cero paquetes de terceros**, solo enlaces tipados y delgados de AppKit por `objc_msgSend`. El backend de Metal codifica cada fotograma directo en el drawable de la capa (caché de pipeline por formato de píxel, BGRA8Unorm para ventanas); `PhotonHost.RenderScale` rasteriza a `backingScaleFactor` mientras la maquetación y la entrada se quedan en dp (retina). Los eventos de ratón, scroll y teclado del SO se enrutan a la cadena de entrada ordinaria, así que los visuales de presión, los diffs de hover y los menús anclados se comportan exactamente como en las pruebas. Texto San Francisco de verdad e iconos de paquete de verdad se renderizan en pantalla. Pruébalo: `dotnet run --project samples/PhotonDesktop`. Dos modos sin cabeza no necesitan ventana en absoluto: `--Photon:MaxFrames 120` presenta esa cantidad de fotogramas y sale, y **`--Photon:ScreenshotPath out.png`** (con `--Photon:Mode Dark` para la otra paleta) renderiza UN fotograma asentado por el backend de referencia con las mismas métricas de CoreText. Ese es el paso de captura de CI, y la manera de comprobar una pasada de fidelidad contra una entrega de diseño. Llamar a `Run()` fuera del hilo principal lo dice en términos de .NET en vez de morir dentro de AppKit. Redimensiona la ventana libremente: el host adopta el viewport con todo el estado intacto.
+**macOS** (`eQuantic.UI.Native.Shell.MacOS`): una NSWindow que hospeda una CAMetalLayer, **cero paquetes de terceros**, solo enlaces tipados y delgados de AppKit por `objc_msgSend`. El backend de Metal codifica cada fotograma directo en el drawable de la capa (caché de pipeline por formato de píxel, BGRA8Unorm para ventanas); `PhotonHost.RenderScale` rasteriza a `backingScaleFactor` mientras la maquetación y la entrada se quedan en dp (retina). Los eventos de ratón, scroll y teclado del SO se enrutan a la cadena de entrada ordinaria, así que los visuales de presión, los diffs de hover y los menús anclados se comportan exactamente como en las pruebas. Texto San Francisco de verdad e iconos de paquete de verdad se renderizan en pantalla. Dos modos sin cabeza no necesitan ventana en absoluto: `--Photon:MaxFrames 120` presenta esa cantidad de fotogramas y sale, y **`--Photon:ScreenshotPath out.png`** (con `--Photon:Mode Dark` para la otra paleta) renderiza UN fotograma asentado por el backend de referencia con las mismas métricas de CoreText. Ese es el paso de captura de CI, y la manera de comprobar una pasada de fidelidad contra una entrega de diseño. Llamar a `Run()` fuera del hilo principal lo dice en términos de .NET en vez de morir dentro de AppKit. Redimensiona la ventana libremente: el host adopta el viewport con todo el estado intacto.
 
 **Ninguno de los dos modos sin cabeza te dice que la app funcionó, y vale entenderlo antes de
 construir una comprobación sobre uno.** Un componente que lanza está CONTENIDO: su subárbol se
 reemplaza por una pequeña superficie roja y la app sigue, que es lo que una app entregada debería
 hacer. Toda señal automática se pone del lado de la contención: los fotogramas se presentan, el código
 de salida es cero, y la cuenta de accesibilidad SUBE, porque la superficie de contención tiene texto
-propio. Un consumidor tenía «fotogramas presentados y salida 0» anotado como la comprobación que
-atrapa una ventana negra, y descubrió una app cuya barra de título entera lanzaba en cada fotograma
-pasándola toda.
+propio.
 
 Así que el resumen de fotograma nombra lo que quedó contenido:
 
@@ -294,42 +189,78 @@ guarda el teclado con la edición.
   pegar pasan por el portapapeles del sistema, el mismo `ITextClipboard` que pide el botón Copiar
   propio de una página ([Capacidades](Capabilities-es)).
 
-## Movimiento que significa lo que dice
+## Recarga en caliente: `dotnet watch run`, y la app sigue
 
-Un `BoxStyle.Transition` solía ser un deslizado solo de web: el nativo SALTABA a cada valor nuevo, y lo
-decía en una cerca. Ya no. Los colores, la opacidad, los componentes de la transformación, la sombra de
-elevación y un tamaño fijo todos interpolan bajo la especificación propia de la caja, su duración, su
-retraso, su curva, y un canal que el autor dejó fuera de `Channels` salta, por la misma llamada.
+Ejecuta cualquier app Photon bajo `dotnet watch run`, edita un cuerpo de `Build`, guarda, y la ventana
+se redibuja con el código nuevo y TODO el estado intacto, dentro de un tick. Ningún comando de SDK,
+ninguna configuración: la plomería se entrega en `eQuantic.UI.Native.Components` y todo host se apunta
+en su construcción.
 
-```csharp
-new Box(new BoxStyle
-{
-    Background = hovered ? theme.SurfaceSubtle : theme.Surface,
-    Elevation = hovered ? 3 : 1,
-    Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
-})
-```
+La arquitectura tiene forma de recarga en caliente por construcción:
 
-Dos consecuencias que vale declarar, porque ninguna es obvia:
+- una recarga en caliente reconstruye todos los componentes en el próximo fotograma, así que un
+  cuerpo de `Build` parcheado simplemente toma efecto ahí;
+- el estado del componente vive en la instancia que conserva su posición, no en los objetos que una
+  edición reemplaza, así que nada hay que migrar. Tres clics de estado de contador sobreviven a una recarga
+  porque nada los tocó.
 
-- **La sombra crece en vez de cambiarse.** Una tarjeta que se eleva de elevación 1 a 3 interpola el
-  desplazamiento, el desenfoque, la extensión y el color; una que cae a 0 SE DESVANECE, lo cual
-  `if (Elevation > 0)` nunca podría dibujar. El nivel 0 es una especificación de verdad, geometría cero,
-  color transparente, así que no hay caso especial.
-- **Un tamaño que se desliza se maqueta en el valor interpolado**, así que todo lo que está después de
-  él sigue: el wrap del hijo, la parte de los hermanos en la fila. Eso es lo que hace
-  `transition: width` en un navegador, y es por lo que el canal Size vive en la maquetación y no en la
-  pintura.
+`PhotonHotReload` (el `[MetadataUpdateHandler]`) provee la pieza que falta, el próximo fotograma
+mismo, porque una ventana inactiva no presenta nada y una actualización de metadatos llega sin ningún
+evento de entrada adjunto. Hace exactamente dos cosas:
 
-Las curvas también son de verdad ahora. `Curve` eran cuatro puntos de control sin evaluador, así que el
-almacén nativo sustituía un smoothstep por cada una de ellas: `Motion.Press` producía el
-`cubic-bezier(.2,0,0,1)` de CSS en la web y otra cosa en Photon, una intención de autoría, dos
-movimientos. El solucionador hace lo que hacen los navegadores, así que una curva con nombre significa
-lo mismo en los dos destinos. El solucionador, `CurveEvaluator`, es del host: en la web una transición
-es una función de tiempo de CSS, así que el runtime no entrega gemelo de él, y un componente que lo
-nombra rompe la compilación con `EQ2010` (*desde 0.2.0-preview.61*).
+1. despierta a todo host vivo por un bool que los bucles de render ya consultan (macOS dentro de 50ms,
+   los teléfonos en su próximo vsync), y
+2. incrementa una GENERACIÓN que el host compara **en su propio hilo de render** para soltar las cachés
+   de contenido una vez (rasters de texto, iconos, imágenes). Las claves son el contenido, así que la
+   mayoría de ediciones no las alcanzaría, pero un rasterizador parcheado o un trazado de icono editado
+   es exactamente la edición que una persona hace mientras afina visuales. Nada se muta desde el hilo
+   del manejador.
 
-*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
+Las ediciones groseras (tipos nuevos, firmas cambiadas) son del runtime rechazarlas. `dotnet watch`
+responde a esas con un reinicio, lo cual es correcto y no necesita nada del framework.
+
+Una app que publica recortada (trimming) o compilada de antemano (AOT) conserva esto: una edición
+llega a una app en ejecución por el startup hook de .NET, que el recorte apaga, y el SDK lo deja
+encendido en la compilación de Debug que ejecuta `dotnet watch`, mientras una publicación sale
+recortada como siempre. Cada edición dice en la consola de la app cuánto tardó en llegar a la ventana:
+`[eQuantic.HotReload] drew the edit 12ms after it was applied`.
+
+Móvil: el mismo registro sirve a los hosts de iOS y Android (sus ticks de vsync consultan el mismo
+bool), así que la recarga en caliente funciona en el SIMULADOR. Un dispositivo físico necesita que
+`dotnet watch` alcance el proceso, que es una pregunta de canal de despliegue, no de framework.
+
+### Correr en un simulador o emulador hoy
+
+Solo el bucle de escritorio es un comando hoy (`dotnet run`, `dotnet watch run`); los teléfonos son una
+receta a mano. Lo que funciona, y las trampas que conviene conocer:
+
+- **La comprobación de versión de Xcode está apagada por defecto.** .NET para iOS rechaza la
+  compilación (E0191) salvo que el `MAJOR.MINOR` del Xcode instalado iguale al que su pack de SDK
+  recomienda, una comparación de versiones, no una comprobación de capacidad. Instalar el Xcode
+  «correcto» tampoco lo resuelve: CUÁL pack resuelve lo decide el manifiesto de workload, no el Xcode
+  que tienes, así que una máquina que lleva Xcode 27.0 y los packs 26.0, 26.5 y 27.0 igual resuelve
+  26.5 y se le dice que busque Xcode 26.6. El SDK pone `ValidateXcodeVersion=false` para el target
+  framework de iOS, y solo cuando tú no lo has hecho: pon
+  `<ValidateXcodeVersion>true</ValidateXcodeVersion>` en tu csproj para recuperar la comparación. Una
+  cadena de herramientas que genuinamente no puede compilar igual falla, con el error de lo que falló.
+- **Simulador de iOS**: `xcrun simctl boot <udid>`, luego
+  `dotnet build -f net10.0-ios -r iossimulator-arm64 -c Release` (una compilación en Debug instala un
+  `.app` sin ensamblados y se cae al lanzar), `xcrun simctl install booted <path>.app`,
+  `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` va a NINGUNA PARTE en iOS: lee el
+  registro unificado (`xcrun simctl spawn booted log show --last 45s --predicate 'processImagePath
+  CONTAINS "<App>"'`). Los argumentos de lanzamiento nunca llegan a `Main`; la configuración viaja como
+  entorno (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). Una caída de «AOT module … out
+  of date» después de recompilar un shell significa `obj/` y `bin/` rancios para el TFM de iOS:
+  bórralos.
+- **Emulador de Android**: arráncalo con **`-gpu host`**: con `swiftshader_indirect` no hay Vulkan,
+  Photon cae al backend de Referencia por software, el hilo de UI se clava al 100% y toda consulta de
+  accesibilidad expira. Compila `-c Debug -p:EmbedAssembliesIntoApk=true` (si no el APK no lleva
+  ensamblados), luego `adb install -r` y `adb shell am start`. La configuración viaja por un archivo
+  `@(AndroidEnvironment)` (`Photon__MaxFrames=90`); `setprop debug.mono.env` no. Lo que el teclado en
+  pantalla y el shell se dicen se registra después de
+  `adb shell setprop log.tag.PhotonInput DEBUG`, desde la siguiente edición en adelante
+  (`adb logcat -s PhotonInput`). Un campo que esconde lo que se teclea muestra solo cuán largo es su
+  texto.
 
 ## Dibujar tus propios píxeles: `Canvas`
 
@@ -373,6 +304,41 @@ inicio o antes, un radio interno que alcanza al externo), y los dos destinos se 
 reglas en vez de uno contra el otro.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
+## Movimiento que significa lo que dice
+
+Un `BoxStyle.Transition` se desliza en Photon como lo hace en la web. Los colores, la opacidad, los
+componentes de la transformación, la sombra de elevación y un tamaño fijo todos interpolan bajo la
+especificación propia de la caja, su duración, su retraso, su curva, y un canal que el autor dejó
+fuera de `Channels` salta, por la misma llamada.
+
+```csharp
+new Box(new BoxStyle
+{
+    Background = hovered ? theme.SurfaceSubtle : theme.Surface,
+    Elevation = hovered ? 3 : 1,
+    Transition = TransitionSpec.Of(StyleChannels.Colors | StyleChannels.Shadow, Motion.State),
+})
+```
+
+Dos consecuencias que vale declarar, porque ninguna es obvia:
+
+- **La sombra crece en vez de cambiarse.** Una tarjeta que se eleva de elevación 1 a 3 interpola el
+  desplazamiento, el desenfoque, la extensión y el color; una que cae a 0 SE DESVANECE, lo cual
+  `if (Elevation > 0)` nunca podría dibujar. El nivel 0 es una especificación de verdad, geometría cero,
+  color transparente, así que no hay caso especial.
+- **Un tamaño que se desliza se maqueta en el valor interpolado**, así que todo lo que está después de
+  él sigue: el wrap del hijo, la parte de los hermanos en la fila. Eso es lo que hace
+  `transition: width` en un navegador, y es por lo que el canal Size vive en la maquetación y no en la
+  pintura.
+
+Una curva con nombre significa lo mismo en los dos destinos: el solucionador hace lo que hacen los
+navegadores, así que `Motion.Press` es el `cubic-bezier(.2,0,0,1)` de CSS también en Photon. El
+solucionador, `CurveEvaluator`, es del host: en la web una transición
+es una función de tiempo de CSS, así que el runtime no entrega gemelo de él, y un componente que lo
+nombra rompe la compilación con `EQ2010` (*desde 0.2.0-preview.61*).
+
+*Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="static class CurveEvaluator" src="src/eQuantic.UI.Primitives" -->
 
 ## Entregar una app de macOS: el bundle `.app`
 
@@ -439,42 +405,32 @@ que esto sobrevive a una suite completamente verde y aparece en tu primer lanzam
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class PhotonEntitlementAttribute" src="src/eQuantic.UI.Primitives" -->
 
-Tres reglas mantienen la firma honesta, cada una aprendida de una app de verdad:
+Tres reglas mantienen la firma honesta:
 
 - **El bundle es la carga.** `Contents/MacOS` se reconstruye desde la salida de compilación cada vez,
   nunca se acumula: un archivo que la salida dejó de producir no se queda dentro de la app.
 - **`runtimes/` es una lista blanca** (`osx*`, `unix*`). Solo entran los RID que un proceso de macOS
   puede cargar; un paquete que además entrega activos nativos de `browser-wasm` o `linux-x64`
-  (Microsoft.Data.Sqlite lo hace) ya no hace que `codesign --deep` rechace el bundle entero.
-- **Un fallo de firma rompe la compilación.** Antes era una advertencia, y la app conservaba la firma
-  ANTERIOR: una identidad que cambia entre compilaciones es cómo una concesión de Acceso Total al Disco
-  se evapora en silencio, porque TCC indexa sus concesiones por la identidad de firma.
+  (Microsoft.Data.Sqlite lo hace) no hace que `codesign --deep` rechace el bundle entero.
+- **Un fallo de firma rompe la compilación**, en vez de dejar la app con su firma anterior: una
+  identidad que cambia entre compilaciones es cómo una concesión de Acceso Total al Disco se evapora en
+  silencio, porque TCC indexa sus concesiones por la identidad de firma.
 
 ### La app que entregas viene de `dotnet publish`
 
-Hasta 0.2.0-preview.47 no venía. El `.app` se ensamblaba desde la salida de COMPILACIÓN y `publish/`
-tenía archivos suel­tos sin ningún bundle, así que toda decisión de publicación se detenía en la puerta
-del bundle: recorte, autocontenido, archivo único, AOT. Medido en el sample de escritorio propio de
-este repositorio con el recorte encendido: **publish 23 MB, bundle 172 MB**. La app que habrías
-entregado era siete veces la app que pediste, y nada del recorte la alcanzaba.
-
-Ahora el bundle aterriza DENTRO del directorio de publicación, al lado de los archivos sueltos, que es
-donde MAUI pone el suyo y por tanto donde las herramientas ya miran. Nada que configurar:
-`dotnet publish` lo produce.
+El bundle aterriza DENTRO del directorio de publicación, al lado de los archivos sueltos, que es donde
+MAUI pone el suyo y por tanto donde las herramientas ya miran, y toda decisión de publicación lo
+alcanza: recorte, autocontenido, archivo único, AOT. Nada que configurar: `dotnet publish` lo produce.
 
 ```bash
 dotnet publish -c Release -r osx-arm64 --self-contained
 # → bin/Release/net10.0/osx-arm64/publish/My App.app
 ```
 
-**El recorte funciona, y hubo que hacer que funcionara.** Cuatro defectos, cada uno de ellos el
-recortador leyendo la misma evidencia en la que este diseño se apoya y llegando a la conclusión
-opuesta: una app nunca nombra su shell en código, así que el recortador lo quitaba y la app moría al
-lanzar diciendo que no se referenciaba ningún shell. El SDK ahora enraíza lo que el SDK agregó, anota
-las costuras por las que el contenedor alcanza, y enciende el generador de enlace de configuración en
-el ensamblado que enlaza: sin este último una app abría su ventana e ignoraba todo ajuste, en silencio.
-Medido después: 86 MB → 23 MB, cero advertencias de recorte, los mismos 110 elementos de
-accesibilidad.
+**El recorte funciona.** Una app nunca nombra su shell en código, así que el SDK enraíza lo que
+agregó, anota las costuras por las que el contenedor alcanza, y enciende el generador de enlace de
+configuración en el ensamblado que enlaza sus ajustes. Una app recortada se publica sin advertencias
+de recorte.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="EQuanticMacAppPackage" src="src/eQuantic.UI.Sdk.Native" -->
 
@@ -514,8 +470,7 @@ Linux). Cada una es una fila propia, y ninguna la promete esta.
 
 ### Decir lo que el sistema lee sobre tu app
 
-El Info.plist tenía un juego fijo de claves, así que cualquier otra cosa era indecible. Ahora es C#, en
-el mismo builder que todo lo demás:
+El Info.plist se escribe desde C#, en el mismo builder que todo lo demás:
 
 ```csharp
 builder.Bundle
@@ -532,9 +487,8 @@ escribe dos veces. `Category` es un enum en vez de `public.app-category.utilitie
 está a un error de tipeo de ser ignorada en silencio y nadie debería tener que buscarla.
 
 Una cosa que el SDK arregla sin preguntar: la versión de Apple son de uno a tres enteros, y una versión
-de prelanzamiento de .NET no lo es. `0.2.0-preview.46` iba al plist tal cual y producía un bundle que
-la notarización rechaza, en un vocabulario que no nombra nada de lo que escribiste. Se vuelve `0.2.0`,
-y la compilación lo dice una vez.
+de prelanzamiento de .NET no lo es, así que la notarización rechaza un bundle que la lleve.
+`0.2.0-preview.46` se vuelve `0.2.0`, y la compilación lo dice una vez.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="class PhotonBundleBuilder" src="src/eQuantic.UI.Native.Hosting" -->
 
@@ -568,240 +522,6 @@ debería decirlo.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="_EqNotaryArgs" src="src/eQuantic.UI.Sdk.Native" -->
 
-## El caret, y lo que una selección tiene que mostrar
-
-Una selección tiene dos extremos y solo uno de ellos se mueve. Cuál no es algo que una persona pueda
-deducir de la banda, así que el caret se dibuja CON la selección, no en vez de ella: la banda dice qué
-caracteres están tomados, el caret dice qué EXTREMO estás sosteniendo, el que ⇧-flecha moverá, el
-desde el que el siguiente carácter reemplaza.
-
-Dos reglas van con eso, y las dos son sobre ser visible cuando importa:
-
-- **La fase del parpadeo empieza en el último MOVIMIENTO del caret**, no en la época. Con una fase
-  corriendo libre, un caret que acaba de llegar a algún lugar puede estar en su mitad APAGADA por medio
-  segundo: pulsas ⇧→ y miras a nada. Toda escritura al caret reinicia el ciclo, que es por lo que el
-  host las enruta todas por una sola propiedad.
-- **Mientras un arrastre dibuja una selección el caret no parpadea en absoluto.** El extremo que sigue
-  a tu puntero es lo único que estás mirando.
-
-En la web el campo es un `<input>` de verdad y el navegador es dueño de su caret; lo que se describe
-aquí es lo que Photon pinta, y lo que hace la superficie de editor (que los dos destinos pintan ellos
-mismos).
-
-### El parpadeo va a RITMO, no clavado
-
-Un caret es movimiento de 2Hz, no movimiento de vsync, así que un caret en edición PROGRAMA sus
-fotogramas en vez de mantener caliente el bucle de render:
-
-- `RenderFrame` deja `NeedsRender` en falso cuando el caret es la única razón para un próximo
-  fotograma, y anota cuándo vence la próxima TRANSICIÓN del parpadeo;
-- los ticks de inactividad de los shells (el temporizador de 120Hz de macOS, los callbacks de vsync de
-  los teléfonos) preguntan `host.IsFrameDue(nowMs)` junto a `NeedsRender`: una presentación por medio
-  período, aterrizando en la transición, ~2 por segundo en vez de la tasa de refresco de la pantalla.
-
-El movimiento de verdad (un spinner, un deslizado, una transición) todavía mantiene caliente el bucle,
-y la programación existe solo para el caret. Mientras un arrastre dibuja una selección no se programa
-nada en absoluto: el caret se fuerza sólido y el movimiento propio del puntero maneja los fotogramas.
-Diez segundos simulados de un campo enfocado: 20 presentaciones, cada una invirtiendo el parpadeo,
-afirmado en `CaretPacingTests`, la cuenta incluida.
-
-La web no necesita nada de esto: el navegador es dueño del caret del `<input>`, y el div del caret de
-la superficie de editor puede parpadear en el compositor.
-
-## Lo que construye un fotograma
-
-Un host Photon mantiene un elemento por nodo de su árbol entre fotogramas, el árbol del medio que
-Flutter llama árbol de elementos (el plan es `docs/ELEMENT-TREE-PLAN.md`). Un fotograma CONSTRUYE
-primero y luego maqueta y pinta lo construido, así que un contenedor que mide un hijo dos veces mide un
-subárbol, construido una vez (*Desde 0.2.0-preview.64*):
-
-- un `SetState` construye su propio componente, y lo que este construye, en el siguiente fotograma, y
-  nada más;
-- un fotograma dibujado solo para mover algo (un bucle, un deslizamiento, una transición, una
-  presencia, un suscriptor del ticker de fotogramas) no construye nada;
-- un fotograma tras una entrada construye lo que sus handlers marcaron con `SetState`. Una tecla
-  escrita en un campo no construye nada más: el campo guarda lo que se escribió y lo muestra hasta que
-  la página vuelve a construirlo, y entonces muestra lo que la página guarda, haya cambiado ese valor
-  o no, como hace un campo en la web tras un renderizado. El handler de una superficie de código o de
-  una hoja que no llama a `SetState` recibe un fotograma que reconstruye todos los componentes, porque
-  el host no ve qué componente muestra lo que guarda el modelo de la superficie;
-- el trabajo publicado para el hilo que dibuja construye lo que marca;
-- `PhotonHost.Invalidate()`, un cambio de tamaño, un cambio de densidad y una recarga en caliente
-  reconstruyen todos los componentes, porque cada uno cambia lo que lee todo build.
-
-Así que un componente cambia lo que muestra con `SetState`, como en la web. Un modelo que vive fuera
-del árbol, un controlador que una app maneja desde un temporizador o la red, lo observa el componente
-que lo muestra, que llama a `SetState`, o se le comunica al host con `Invalidate()`.
-
-Una instancia con estado pertenece a su POSICIÓN: el mismo tipo y la misma clave en el mismo lugar la
-conservan, los miembros de una lista con clave la conservan dondequiera que se muevan, y los demás la
-conservan por índice. El hijo de un overlay y el panel de un anchored se construyen cuando su capa se
-muestra, y salen del árbol cuando se cierra.
-
-Lo que un nodo guarda entre frames también pertenece a su posición: el desplazamiento de un scroll
-view, un arrastre, lo que un `InView` informó por última vez, la entrada de un `Presence` y el avance
-de una transición. Un nodo dibujado en el lugar de otro, porque una página reemplazó a otra o cambió
-una key, empieza con lo suyo: su lista en su propio desplazamiento, su caja en su propio tamaño, su
-`InView` informando lo que ve, y su `Presence` entrando mientras el anterior se desvanece, como en la
-web.
-
-El host también encuentra un control por su posición. Una presión, el foco del teclado, el campo en
-edición y el hover siguen al elemento del control entre reconstrucciones, y ninguno pasa a un nodo
-dibujado en su lugar: una página que reemplaza a otra bajo el foco no se lo entrega al botón de la
-página nueva, una presión cuyo control se reemplaza antes de que el dedo se levante no ejecuta nada, y
-un foco cuyo control sale del árbol se suelta, como el de un navegador. Cada posición lleva un id
-entero desde que se monta y mientras vive (`Element.Id`), y es por ese id que `PhotonHost.FocusedId`
-y los puentes de accesibilidad nombran un nodo.
-
-## Recarga en caliente: `dotnet watch run`, y la app sigue
-
-Ejecuta cualquier app Photon bajo `dotnet watch run`, edita un cuerpo de `Build`, guarda, y la ventana
-se redibuja con el código nuevo y TODO el estado intacto, dentro de un tick. Ningún comando de SDK,
-ninguna configuración: la plomería se entrega en `eQuantic.UI.Native.Components` y todo host se apunta
-en su construcción.
-
-La arquitectura tiene forma de recarga en caliente por construcción:
-
-- una recarga en caliente reconstruye todos los componentes en el próximo fotograma, así que un
-  cuerpo de `Build` parcheado simplemente toma efecto ahí;
-- el estado del componente vive en la instancia que conserva su posición, no en los objetos que una
-  edición reemplaza, así que nada hay que migrar. Tres clics de estado de contador sobreviven a una recarga
-  porque nada los tocó.
-
-`PhotonHotReload` (el `[MetadataUpdateHandler]`) provee la pieza que falta, el próximo fotograma
-mismo, porque una ventana inactiva no presenta nada y una actualización de metadatos llega sin ningún
-evento de entrada adjunto. Hace exactamente dos cosas:
-
-1. despierta a todo host vivo por un bool que los bucles de render ya consultan (macOS dentro de 50ms,
-   los teléfonos en su próximo vsync), y
-2. incrementa una GENERACIÓN que el host compara **en su propio hilo de render** para soltar las cachés
-   de contenido una vez (rasters de texto, iconos, imágenes). Las claves son el contenido, así que la
-   mayoría de ediciones no las alcanzaría, pero un rasterizador parcheado o un trazado de icono editado
-   es exactamente la edición que una persona hace mientras afina visuales. Nada se muta desde el hilo
-   del manejador.
-
-Las ediciones groseras (tipos nuevos, firmas cambiadas) son del runtime rechazarlas. `dotnet watch`
-responde a esas con un reinicio, lo cual es correcto y no necesita nada del framework.
-
-Una app que publica recortada (trimming) o compilada de antemano (AOT) conserva esto. El recorte apaga
-los startup hooks de .NET en cada compilación, una edición llega a una app en ejecución por uno de
-ellos, y una app así se reiniciaba en cada edición. El SDK deja el hook encendido en la compilación de
-Debug que ejecuta `dotnet watch`, y una publicación sale recortada exactamente como antes. Cada edición
-dice además en la consola de la app cuánto tardó en llegar a la ventana,
-`[eQuantic.HotReload] drew the edit 12ms after it was applied`, y `scripts/measure-edit-to-view.cs`
-sostiene el sample de escritorio en un segundo, desde el guardado hasta el fotograma que la dibuja.
-
-Móvil: el mismo registro sirve a los hosts de iOS y Android (sus ticks de vsync consultan el mismo
-bool), así que la recarga en caliente funciona en el SIMULADOR. Un dispositivo físico necesita que
-`dotnet watch` alcance el proceso, que es una pregunta de canal de despliegue, no de framework.
-
-### Correr en un simulador o emulador hoy
-
-Solo el bucle de escritorio es un comando hoy (`dotnet run`, `dotnet watch run`); los teléfonos son una
-receta a mano hasta que el W7 de la pista W lo doble en el SDK como `dotnet build -t:RunIos` /
-`-t:RunAndroid`. Lo que funciona ahora, y las trampas que costaron una sesión cada una:
-
-- **La comprobación de versión de Xcode está apagada por defecto.** .NET para iOS rechaza la
-  compilación (E0191) salvo que el `MAJOR.MINOR` del Xcode instalado iguale al que su pack de SDK
-  recomienda, una comparación de versiones, no una comprobación de capacidad. Instalar el Xcode
-  «correcto» tampoco lo resuelve: CUÁL pack resuelve lo decide el manifiesto de workload, no el Xcode
-  que tienes, así que una máquina que lleva Xcode 27.0 y los packs 26.0, 26.5 y 27.0 igual resuelve
-  26.5 y se le dice que busque Xcode 26.6. El SDK pone `ValidateXcodeVersion=false` para el target
-  framework de iOS, y solo cuando tú no lo has hecho: pon
-  `<ValidateXcodeVersion>true</ValidateXcodeVersion>` en tu csproj para recuperar la comparación. Una
-  cadena de herramientas que genuinamente no puede compilar igual falla, con el error de lo que falló.
-- **Simulador de iOS**: `xcrun simctl boot <udid>`, luego
-  `dotnet build -f net10.0-ios -r iossimulator-arm64 -c Release` (una compilación en Debug instala un
-  `.app` sin ensamblados y se cae al lanzar), `xcrun simctl install booted <path>.app`,
-  `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` va a NINGUNA PARTE en iOS: lee el
-  registro unificado (`xcrun simctl spawn booted log show --last 45s --predicate 'processImagePath
-  CONTAINS "<App>"'`). Los argumentos de lanzamiento nunca llegan a `Main`; la configuración viaja como
-  entorno (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). Una caída de «AOT module … out
-  of date» después de recompilar un shell significa `obj/` y `bin/` rancios para el TFM de iOS:
-  bórralos.
-- **Emulador de Android**: arráncalo con **`-gpu host`**: con `swiftshader_indirect` no hay Vulkan,
-  Photon cae al backend de Referencia por software, el hilo de UI se clava al 100% y toda consulta de
-  accesibilidad expira. Compila `-c Debug -p:EmbedAssembliesIntoApk=true` (si no el APK no lleva
-  ensamblados), luego `adb install -r` y `adb shell am start`. La configuración viaja por un archivo
-  `@(AndroidEnvironment)` (`Photon__MaxFrames=90`); `setprop debug.mono.env` no. Lo que el teclado en
-  pantalla y el shell se dicen se registra después de
-  `adb shell setprop log.tag.PhotonInput DEBUG`, desde la siguiente edición en adelante
-  (`adb logcat -s PhotonInput`). Un campo que esconde lo que se teclea muestra solo cuán largo es su
-  texto.
-
-## Shaders: UNA fuente normativa de Slang
-
-`Sdf.slang` (transliterando `Sdf.cs`) compila fuera de línea por la cadena de herramientas slangc
-fijada a MSL + SPIR-V comiteados: el fragmento de SDF más el **fragmento texturizado** (`Load` de
-texel, nearest por definición, porque los rasters son a escala de dispositivo, paridad exacta con
-Referencia). Los desarrolladores de apps nunca ejecutan la cadena de shaders; consumen los artefactos
-comiteados.
-
-## Rendimiento: las promesas reciben números
-
-`PerfHarnessTests` mide lo que la definición de hecho promete («120 Hz, cero asignaciones en estado
-estable, presupuestos cumplidos») en vez de asumirlo. En una escena con forma de dashboard (24
-tarjetas + una tira de movimiento en bucle), por fotograma en estado estable (línea base de serie M):
-**146 comandos de dibujo**, **realize p50 0,23 ms / p95 0,32 ms** contra el presupuesto de 8,33 ms, y
-**asignación en estado estable por debajo de 74 KB por fotograma con el reciclaje de fotogramas
-encendido**.
-
-Lo que mantiene el número bajo:
-
-- **ninguna cadena de identidad**: el host encuentra un nodo por su elemento, así que un fotograma no
-  forma ninguna ruta para encontrarlo ni guarda caché de ellas;
-- un **`DisplayListBuilder` reusado**: `Reset()` conserva la capacidad del búfer; los shells corren un
-  builder por bucle;
-- **reciclaje de fotogramas** (`PhotonHost.RecycleFrames`, hay que pedirlo, apagado por defecto):
-  `RealizeResult` lleva una historia de propiedad explícita. Con el reciclaje encendido, el host es
-  DUEÑO de todo fotograma que reemplaza, el árbol reemplazado alimenta un `LayoutNodePool`, y el
-  próximo fotograma se construye desde él. Los shells de producción (macOS, iOS, Android) lo encienden
-  porque nada retiene sus fotogramas; las pruebas y las herramientas que tienen `RealizeResult`s lo
-  dejan apagado y conservan árboles inmutables.
-
-Los techos se fijan como TRINQUETES de regresión un margen por encima de los números medidos (152 KB
-en el perfil por defecto / 74 KB con pool, 200 comandos, alarma de 33 ms, el tiempo deliberadamente
-holgado para que un CI compartido nunca se vuelva inestable). La mitad de GPU del fotograma sigue
-cubierta por golden de paridad, no por tiempos de CI.
-
-Una pantalla con capas abiertas tiene una regla propia. La escena densa no tiene superposición, así que
-su techo con pool no dice nada sobre un menú, una hoja y un tooltip abiertos; la regla es lo que
-agrega UNA capa, la diferencia entre una escena con 24 capas y una con 32, sobre las ocho que hay entre
-ellas. La parte densa son los mismos bytes en las dos, y entre 24 y 32 las listas por fotograma del
-realizador conservan una capacidad, así que lo que queda es el costo de una capa y no de una lista. El
-techo es 528 bytes por capa, lo cual deja menos margen que el objeto más pequeño que .NET asigna: un
-objeto más por capa falla. El arnés corre solo (`PerfHarnessCollection`, paralelización apagada),
-porque una regla de bytes por fotograma medida al lado del resto de la suite mide también algo de
-ella.
-
-## IME: la composición es el texto de la plataforma
-
-Mientras un campo tiene el caret, el shell de macOS entrega los eventos de tecla al contexto de entrada
-de la PLATAFORMA (`NSTextInputClient`: la vista se conforma, registrada en tiempo de ejecución como
-toda otra sobrescritura):
-
-- Una tecla muerta o un método CJK compone a lo largo de varias pulsaciones como **texto marcado**:
-  lo tiene el host (`SetMarkedText`), se renderiza EN LÍNEA en el caret con un subrayado, mientras el
-  VALOR del campo queda intacto. El commit (`CommitText`) entra al campo por la misma puerta que usa
-  toda pulsación; cancelar deja el campo exactamente como estaba. Componer sobre una selección la
-  reemplaza, la misma regla que tiene teclear. Un campo oscurecido compone a ciegas (hacer eco de la
-  composición haría eco del secreto).
-- Las teclas de edición vuelven DEL contexto de entrada como selectores (`doCommandBySelector:`) y
-  reentran por la misma puerta `OnKey`, reescritas a nombres del DOM: Backspace, flechas (con variantes
-  Shift y Alt), Home/End, Escape. Los acordes de Command y Control nunca entran al contexto: ⌘A/⌘C/⌘Z
-  son de la app.
-- `firstRectForCharacterRange` ancla la ventana de candidatos en el CARET (`CaretRect()` del host →
-  volteo en y → vista → ventana → pantalla), así que el selector CJK aparece bajo la composición.
-- Prueba: `ImeCompositionTests` en el host (secuencia de tecla muerta, cancelar, componer sobre
-  selección, cabalgar el caret, rangos, pérdida de foco suelta la composición), y la autoprueba de
-  ventana maneja los selectores REALES registrados (`setMarkedText:` → `insertText:`) contra un campo
-  vivo. Teclea `option+e e` en cualquier campo para ver `é` componerse.
-- Alcance: las superficies de código componen a ciegas. El commit funciona, pero la cara del editor no
-  renderiza serie marcada en línea.
-
-En un teléfono la composición no se tiene aparte: el teclado la mantiene dentro del texto del campo, y
-el host solo la marca ([El teclado del teléfono](#el-teclado-del-teléfono)).
-
 ## Accesibilidad: el árbol de semántica
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class PhotonAccessibility" src="src/eQuantic.UI.Native.Shell.iOS" -->
@@ -832,10 +552,8 @@ app es INVISIBLE para un lector de pantalla. El árbol es un artefacto de fotogr
   valor, habilitado, `accessibilityFrameInParentSpace` volteado en y, el id del nodo como
   `accessibilityIdentifier`, y `accessibilityPerformPress` enrutado por `Activate`. Cada nodo tiene UN
   elemento mientras vive, informado de lo que el nodo dice ahora en cada consulta, y liberado solo cuando
-  el nodo sale del árbol: cuando cada consulta construía elementos nuevos, el elemento en el que estaba
-  VoiceOver moría, y su recorrido se detenía en la barra de título
-  ([#1111](https://github.com/eQuantic/equantic-ui/issues/1111)). La vista de contenido es ella misma el
-  `AXGroup` que la ventana lista, el padre de los elementos. Su elemento enfocado es el del nodo que tiene
+  el nodo sale del árbol, así que el elemento en el que está VoiceOver nunca muere bajo él. La vista de
+  contenido es ella misma el `AXGroup` que la ventana lista, el padre de los elementos. Su elemento enfocado es el del nodo que tiene
   el teclado, y VoiceOver recibe aviso cuando el teclado se mueve
   (`NSAccessibilityFocusedUIElementChangedNotification`), una vez que una app de asistencia leyó el árbol.
 - **Puente de iOS** (`PhotonAccessibility`): el `PhotonView` es un CONTENEDOR de accesibilidad cuyos
@@ -949,7 +667,7 @@ mismo elemento.
 
 Un radio, una pestaña, un elemento de menú, una opción y un destino de navegación llegan cada uno al
 árbol como su propio rol, con su estado donde la web lo pone, y cada puente lo dice en las palabras
-propias de la plataforma. Hasta esta versión los cinco se anunciaban como un botón.
+propias de la plataforma.
 
 | `PressableRole` | macOS (AppKit) | Clase de Android | iOS (UIKit) | Windows (UI Automation) | Estado |
 |---|---|---|---|---|---|
@@ -981,11 +699,7 @@ grupo (abajo). Ningún elemento dice todavía dónde se sitúa en su conjunto
 
 Una tira de pestañas, un grupo de radios, el campo de un select y un diálogo abierto llegan al árbol
 como lo que son, con las palabras que la web les da: `tablist`, `radiogroup`, `combobox`, `dialog` y
-`alertdialog`. Hasta esta versión un `Tabs` y un `RadioGroup` eran un solo slider sin nombre cuyas
-pestañas y radios nunca se leían
-([#500](https://github.com/eQuantic/equantic-ui/issues/500)), el campo de un select era un botón que se
-expande, y un diálogo un grupo simple con un nombre
-([#501](https://github.com/eQuantic/equantic-ui/issues/501)).
+`alertdialog`.
 
 | `SemanticRole` | macOS (AppKit) | Clase de Android | iOS (UIKit) | Dónde |
 |---|---|---|---|---|

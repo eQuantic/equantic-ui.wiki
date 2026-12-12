@@ -68,6 +68,8 @@
 - [Performance](Performance-pt-BR)
 - [BunPackage](BunPackage-pt-BR)
 - [Editor visual](VisualEditor-pt-BR)
+- [Detalhes internos do editor de código](CodeEditorInternals-pt-BR)
+- [Detalhes internos do motor Photon](PhotonInternals-pt-BR)
 
 **📰 Versões**
 

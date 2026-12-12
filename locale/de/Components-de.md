@@ -82,36 +82,113 @@ Form: Deklarieren Sie die Aktion auf der konkreten Komponente. Auf der Komponent
 
 ## Katalog
 
-**Aktionen und Eingaben**: `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,
-`RadioGroup`, `Select`, `Slider`, `Stepper`, `NumberInput`, `MoneyInput`, `SegmentedControl`.
+Jede Komponente hier ist eine Klasse von `eQuantic.UI.Components` und in jeder Datei einer App ohne
+`using` verfügbar. Der Name führt zur Referenzseite der Komponente: ein Beispiel, jede Eigenschaft
+mit Typ und Standardwert, ihre Zustände und was ein Screenreader ansagt. Eine Komponente ohne
+Referenzseite führt zu dem Abschnitt, der sie erklärt.
 
-**Flächen und Darstellung**: `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`, `ProgressBar`,
-`EmptyState`, `Skeleton`.
+### Aktionen und Eingaben
 
-**Navigation**: `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination`,
-`PageIndicator`, `Menu`, `Drawer`. Die Leiste und die Schiene sind DIESELBEN Ziele für zwei
-Fensterbreiten: Geben Sie eine `NavItem`-Liste beiden innerhalb eines `AdaptiveNode`, und die Shell
-folgt dem Fenster, Leiste unter einem Telefon und Schiene am Anfangsrand eines Tablets, ohne Listener
-und ohne zweiten Zustand. Die Leiste nimmt 3 bis 5 Ziele, die Schiene 3 bis 7 (sie ist höher, als
-eine Leiste breit ist); darüber hinaus ist die Antwort bei beiden ein `Drawer`. Titel, `leading`-Slot und Aktionen der Leiste sowie das Icon eines Ziels sind Knoten, keine Strings und keine Glyphen des Katalogs ([Die Navigation nimmt deinen eigenen Inhalt](FieldsAndStyles-de#die-navigation-nimmt-deinen-eigenen-inhalt)).
+| Komponente | Wofür sie da ist |
+|------------|------------------|
+| [`Button`](https://ui.equantic.tech/docs/api-Button) | Eine Aktion, in zehn semantischen Varianten und vier Größen. |
+| [`IconButton`](https://ui.equantic.tech/docs/api-IconButton) | Eine Aktion, die nur als Glyphe erscheint, mit dem Namen, den ein Screenreader ansagt. |
+| [`TextInput`](https://ui.equantic.tech/docs/api-TextInput) | Eine Textzeile, mit einem Titel darüber und einer Zeile für Hilfe oder einen Fehler darunter. |
+| [`SearchField`](https://ui.equantic.tech/docs/api-SearchField) | Eine Suche, mit Enter zum Absenden, getrennt von jedem Tastendruck. |
+| [`Checkbox`](https://ui.equantic.tech/docs/api-Checkbox) | Ein Ja oder ein Nein, oder ein gemischter Zustand für eine Gruppe. |
+| [`Switch`](https://ui.equantic.tech/docs/api-Switch) | Eine Einstellung, die gilt, sobald sie umschaltet. |
+| [`RadioGroup`](https://ui.equantic.tech/docs/api-RadioGroup) | Eine von zwei bis fünf Optionen, alle sichtbar. |
+| [`Select`](https://ui.equantic.tech/docs/api-Select) | Eine von vielen Optionen, in einer Liste, die sich unter dem Feld öffnet. |
+| [`SegmentedControl`](https://ui.equantic.tech/docs/api-SegmentedControl) | Eine von zwei bis vier Wahlen in einem Streifen, die die aktuelle Ansicht filtert. |
+| [`Slider`](https://ui.equantic.tech/docs/api-Slider) | Ein ungefährer Wert in einem Bereich, von 0 bis 1, wenn Sie nichts anderes angeben. |
+| [`Stepper`](https://ui.equantic.tech/docs/api-Stepper) | Eine begrenzte ganze Zahl, Schritt für Schritt. |
+| [`NumberInput`](FieldsAndStyles-de#eine-ganze-zahl-mit-ihrer-einheit-numberinput) | Eine ganze Zahl, mit ihrer Einheit eingegeben. |
+| [`MoneyInput`](FieldsAndStyles-de#geld-moneyinput-und-currency) | Ein Geldbetrag in einer Währung. |
+
+```csharp
+Column(gap: Space.S4, children:
+[
+    new TextInput(_email, v => SetState(() => _email = v), title: "Work email", kind: TextEntryKind.Email),
+    new Select(["Personal", "Business"], _account, i => SetState(() => _account = i), title: "Account"),
+    new Checkbox(_accepted, () => SetState(() => _accepted = !_accepted), title: "I accept the terms"),
+    new Button("Create account", onPressed: CreateAccount) { Disabled = !_accepted },
+])
+```
+
+### Flächen und Darstellung
+
+| Komponente | Wofür sie da ist |
+|------------|------------------|
+| [`Card`](https://ui.equantic.tech/docs/api-Card) | Eine Fläche, die ein Kind gruppiert: erhöht, umrandet oder gefüllt. |
+| [`Divider`](https://ui.equantic.tech/docs/api-Divider) | Eine Haarlinie zwischen Inhaltsgruppen. |
+| [`Badge`](https://ui.equantic.tech/docs/api-Badge) | Eine Anzahl, oder ein Punkt, der nur eine Anwesenheit markiert. |
+| [`Chip`](https://ui.equantic.tech/docs/api-Chip) | Ein kurzes Element für einen Filter, ein Tag oder eine Entität, das man auswählen oder entfernen kann. |
+| [`Avatar`](https://ui.equantic.tech/docs/api-Avatar) | Eine Person: ein Foto, die Initialen oder eine neutrale Glyphe, mit einem Anwesenheitspunkt. |
+| [`Banner`](https://ui.equantic.tech/docs/api-Banner) | Eine Meldung über die Seite, die in ihrem Fluss bleibt, mit bis zu zwei Aktionen. |
+| [`ProgressBar`](https://ui.equantic.tech/docs/api-ProgressBar) | Fortschritt entlang einer Spur, gemessen oder nicht. |
+| [`EmptyState`](https://ui.equantic.tech/docs/api-EmptyState) | Was eine Sammlung zeigt, wenn sie leer ist, und die Aktion, die sie füllt. |
+| [`Skeleton`](https://ui.equantic.tech/docs/api-EmptyState) | Die Form eines Inhalts, der noch lädt. |
+
+```csharp
+new Card(Column(gap: Space.S3, children:
+[
+    Row(gap: Space.S3, cross: CrossAlign.Center, children:
+    [
+        new Avatar("AB", name: "Ana Beatriz") { Status = PresenceStatus.Online },
+        Text("Ana Beatriz", TypeRole.Title),
+        new Chip("Admin", ChipKind.Tag),
+    ]),
+    new ProgressBar(0.6f) { Label = "Profile complete" },
+]), CardKind.Outlined)
+```
+
+### Navigation
+
+| Komponente | Wofür sie da ist |
+|------------|------------------|
+| [`AppBar`](https://ui.equantic.tech/docs/api-AppBar) | Die Leiste oben auf einem Bildschirm: ein Titel, eine Aktion davor und weitere danach. |
+| [`Tabs`](https://ui.equantic.tech/docs/api-Tabs) | Geschwisteransichten innerhalb eines Bildschirms. |
+| [`BottomNavigation`](https://ui.equantic.tech/docs/api-BottomNavigation) | Drei bis fünf Hauptziele am unteren Rand eines Telefons. |
+| [`NavigationRail`](#dieselben-ziele-für-jede-fensterbreite) | Dieselben Ziele am Anfangsrand eines Tablets. |
+| [`Drawer`](https://ui.equantic.tech/docs/api-Drawer) | Ziele in einem Seitenpanel, für mehr, als eine Leiste oder eine Schiene fasst. |
+| [`Menu`](https://ui.equantic.tech/docs/api-Menu) | Eine Liste von Aktionen, an einem Auslöser verankert. |
+| [`Breadcrumb`](https://ui.equantic.tech/docs/api-Breadcrumb) | Der Weg zurück durch eine Hierarchie, auf einem breiten Bildschirm. |
+| [`Pagination`](https://ui.equantic.tech/docs/api-Pagination) | Ein langes Ergebnis, Seite für Seite. |
+| [`PageIndicator`](https://ui.equantic.tech/docs/api-PageIndicator) | Die Position in einem Karussell oder einem Onboarding. |
+| [`ListDetail`](#listdetail-eine-liste-neben-einem-detail) | Eine Liste neben einem Detail, auf einem Telefon ein Bereich nach dem anderen. |
+
+```csharp
+NavItem[] destinations =
+[
+    new(Icon(Icons.Mail), "Inbox"),
+    new(Icon(Icons.Calendar), "Agenda"),
+    new(Icon(Icons.Person), "Profile"),
+];
+return new AdaptiveNode(
+    Column(children: [Screen(), new BottomNavigation(destinations, _tab, i => SetState(() => _tab = i))]),
+    expanded: Row(children: [new NavigationRail(destinations, _tab, i => SetState(() => _tab = i)), Screen()]));
+```
+
+#### Dieselben Ziele für jede Fensterbreite
+
+Die Leiste und die Schiene sind dieselben Ziele für zwei Fensterbreiten: Geben Sie beiden eine
+`NavItem`-Liste innerhalb eines `AdaptiveNode`, wie oben, und die Shell folgt dem Fenster, die Leiste
+unten auf einem Telefon und die Schiene am Anfangsrand eines Tablets, ohne Listener und ohne zweiten
+Zustand. Die Leiste nimmt 3 bis 5 Ziele und die Schiene 3 bis 7; darüber hinaus ist die Antwort bei
+beiden ein `Drawer`. Titel, Anfangsplatz und Aktionen der App-Leiste sowie das Icon eines Ziels sind
+Knoten Ihrer Wahl, keine Strings und keine Glyphen des Katalogs ([Die Navigation nimmt deinen
+eigenen Inhalt](FieldsAndStyles-de#die-navigation-nimmt-deinen-eigenen-inhalt)).
 
 *Seit **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
-Die Leiste und die Schiene teilen das Ziel-MODELL und nicht ihre Metriken: Das Handoff gibt jeder die
-eigenen (B4: eine Pille 56×26, eine Md-24-Glyphe, ein Label 11/700; C16: eine Pille 52×30 in einer
-Zelle 80×56, Dense 20, ein Caption 12, das auf 700 geht, wenn es ausgewählt ist, und eine 1dp-Linie
-am Endrand). Die Schiene war aus der Leiste gebaut worden, war also die Leiste auf die Seite gestellt,
-und drei Shells zeichneten den Rand, den sie nun selbst malt.
+#### Wo die Ziele der Schiene sitzen
 
-*Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class NavigationHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
-
-Die Ziele der Schiene sitzen dort, wo `Alignment` es sagt (standardmäßig oben, wie bei Material,
-zentriert unter einem Header). Sie nimmt das `MainAlign` des Vokabulars selbst statt eines
-schienenförmigen Enums, und sie wartete auf eine Scheibe des Transpilers, nicht auf eine des
-Designs: Eine Komponente, die ihre Enum-Eigenschaft in einen Platz des Vokabulars weiterleitet,
-brauchte, dass diese Eigenschaft den Zwilling als UNION erreicht und nicht als nackten String.
+Die Ziele der Schiene sitzen dort, wo ihr `Alignment` es sagt: standardmäßig oben, wo Material sie
+hinsetzt, oder in der Mitte unter einem Header.
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
+
+#### ListDetail: eine Liste neben einem Detail
 
 `ListDetail` ist die dritte Form und die erste Komponente im Katalog, die selbst ADAPTIV ist: eine
 Liste neben einem Detail auf einem breiten Fenster, ein Bereich auf einmal auf einem Telefon.
@@ -154,43 +231,89 @@ Ein ehrlicher Zaun, zum Tausch des kompakten Bereichs, der eine Navigation und n
 Layout ist: Der Tastaturfokus bleibt, wo er war, statt in den angekommenen Bereich zu wandern (das
 Vokabular hat noch kein zielneutrales "fokussiere diesen Teilbaum").
 
-**Overlays**: `Dialog`, `Toast`, `BottomSheet` (ziehen zum Verwerfen), `Popover`, `Tooltip` (durch
-Hover enthüllt, nur Zeiger, null JS).
+### Overlays
 
-**Listen und Daten**: `List`/`ListItem`, `ListView` (recycelnd, siehe unten), `Accordion`, `Table`,
-`DataTable`, [`TableView`](TableView-de) (ein Fenster auf ein Gitter auf zwei Achsen), `Spreadsheet`
-(siehe unten), `TreeView` (ein Baum, der beim Öffnen lädt, siehe unten).
+| Komponente | Wofür sie da ist |
+|------------|------------------|
+| [`Dialog`](https://ui.equantic.tech/docs/api-Dialog) | Eine Entscheidung, die unterbricht, mit höchstens zwei Aktionen. |
+| [`BottomSheet`](https://ui.equantic.tech/docs/api-BottomSheet) | Eine Fläche, die von unten aufsteigt und nach unten weggezogen wird. |
+| [`Toast`](https://ui.equantic.tech/docs/api-Toast) | Eine kurze Bestätigung dessen, was geschah, mit höchstens einer Aktion. |
+| [`Popover`](https://ui.equantic.tech/docs/api-Popover) | Eine kleine Fläche an ihrem Auslöser, für zweitrangigen Inhalt. |
+| [`Tooltip`](https://ui.equantic.tech/docs/api-Tooltip) | Der Name eines Steuerelements, das nur aus einem Icon besteht, beim Überfahren oder langen Drücken, ohne JavaScript. |
 
-Eine Reihe ist 52 / 68 / 88 hoch für eine, zwei und drei Zeilen (`SubtitleLines = 2` bittet um die
-dritte, die existiert, damit ein Untertitel einer Einstellung einen zweiten Satz nehmen kann), und
-die `List` rückt jeden Trenner bis dorthin ein, wo die Reihe DARÜBER ihren Text beginnt,
-16 + Leading + Gap, sodass eine Haarlinie nie quer über ein Icon schneidet. Sie leitet das aus dem
-Platz ab: Ein `Icon` trägt seine Größe und ein `Avatar` seine Stufe, und nur ein Platz, den die
-Anwendung selbst gebaut hat, muss eine `LeadingWidth` nennen.
+Ein Overlay ist auf dem Bildschirm, solange die Seite es baut, und verschwindet, sobald sie es nicht
+mehr baut: Es gibt kein `Show()` aufzurufen und nichts zu schließen.
+
+```csharp
+_confirming
+    ? new Dialog("Delete card?", "Its automatic payments will stop.",
+    [
+        new DialogAction("Keep card", () => SetState(() => _confirming = false), Variant.Ghost),
+        new DialogAction("Delete", DeleteCard, Variant.Destructive),
+    ])
+    : new Button("Delete card", Variant.Destructive, onPressed: () => SetState(() => _confirming = true))
+```
+
+### Listen und Daten
+
+| Komponente | Wofür sie da ist |
+|------------|------------------|
+| [`List`](https://ui.equantic.tech/docs/api-List) und `ListItem` | Zeilen mit Titel, Untertitel und Plätzen davor und danach. |
+| [`ListView`](https://ui.equantic.tech/docs/api-ListView) | Eine Liste, die nur die Zeilen auf dem Bildschirm baut, für Tausende davon. |
+| [`Accordion`](https://ui.equantic.tech/docs/api-Accordion) | Zeilen, die sich öffnen, um mehr zu zeigen. |
+| [`Table`](https://ui.equantic.tech/docs/api-Table) | Zeilen und Spalten einfacher Werte. |
+| [`DataTable`](https://ui.equantic.tech/docs/api-Table) | Eine Tabelle, die eine Person sortiert, aus der sie auswählt und deren Spalten sie anpasst. |
+| [`TableView`](TableView-de) | Ein Fenster auf ein Gitter mit zwei Achsen. |
+| [`TreeView`](ListsAndData-de#treeview-ein-baum-den-die-tastatur-durchläuft) | Ein Baum, der beim Öffnen nachlädt. |
+| [`Spreadsheet`](ListsAndData-de#spreadsheet-das-editierbare-gitter) | Ein editierbares Gitter aus Zellen, mit Formeln. |
+
+```csharp
+new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
+    {
+        Leading = new Avatar(_messages[i].From),
+    })
+{
+    Height = SizeValue.Fill,
+}
+```
+
+Eine Grenze, benannt, weil sie eine Lücke ist und keine Entscheidung: Eine auswählbare Liste ist noch
+eine Folge einzelner Tab-Stopps, kein einziger Stopp mit ↑/↓ und Leertaste. Darum erklärt
+`ListItem.Selected` `aria-current="page"`, ein Navigationsziel, und nicht `aria-selected` in einer
+`listbox`, die den einen Stopp bräuchte, den die `List` noch nicht gibt.
+
+#### Die Höhe einer Zeile und ihr Trenner
+
+Eine Zeile ist 52, 68 oder 88 hoch für eine, zwei und drei Zeilen (`SubtitleLines = 2` verlangt die
+dritte, damit ein Einstellungs-Untertitel einen zweiten Satz fassen kann), und die `List` rückt jeden
+Trenner bis dorthin ein, wo die Zeile darüber ihren Text beginnt, damit die Haarlinie nie ein Icon
+schneidet. Sie liest das aus dem Platz: Ein `Icon` trägt seine Größe und ein `Avatar` seine Stufe, und
+nur ein Platz, den die App selbst gebaut hat, gibt eine `LeadingWidth` an.
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-Ein Zaun, benannt, weil er eine Lücke und keine Vorliebe ist: Eine AUSWÄHLBARE Liste ist weiterhin
-eine Reihe einzelner Tab-Stopps, nicht ein Stopp mit ↑/↓ und Leertaste. `ListItem.Selected` nennt
-deshalb `aria-current="page"` (ein Navigationsziel) und nicht `aria-selected` auf einer `listbox`:
-Der wandernde Stopp gehört dem Container, und bis `List` ihn komponiert, würde eine `option`-Reihe
-die Tab-Reihenfolge verlassen, ohne dass etwas sie zurückbringt.
+### Berührung
 
-**Berührungsinteraktion**: `PullToRefresh`, `SwipeableRow`. Eine Reihe, die offen ruht, behält das
-Transform, das ihre eigene Box zeichnet, das ihres Hovers eingeschlossen: Der Versatz ist das
-einzelne `translate`, das der Browser zusammen mit `transform` anwendet, so wie Photon die beiden
-komponiert, und ein Wischen, das vor dem Öffnen endet, gleitet zurück (*seit 0.2.0-preview.61*).
+| Komponente | Wofür sie da ist |
+|------------|------------------|
+| [`PullToRefresh`](https://ui.equantic.tech/docs/api-PullToRefresh) | Eine Liste, die man aktualisiert, indem man sie über ihren Anfang hinauszieht. |
+| [`SwipeableRow`](https://ui.equantic.tech/docs/api-SwipeableRow) | Eine Aktion, die beim Wischen über eine Zeile erscheint. |
 
-**Code**: `CodeBlock` (nur lesen) und `CodeEditor` (Caret, Auswahl, Tastatur). Das vollständige Modell
-und beide Flächen sind auf der Seite [Code-Editor](CodeEditor-de) dokumentiert.
+```csharp
+new PullToRefresh(Inbox(), onRefresh: () => _ = ReloadAsync()) { Refreshing = _loading }
+```
 
-Jede Komponente wird mit Pins des Web-Realisierers, nativen Golden-Bildern (hell + dunkel), gepinnten
-transpilierten Fixtures, die in vitest laufen, und dem lebenden Showroom ausgeliefert (`/` und
-`/shared` im DefaultUIDashboard: SSR + Hydration-Identität + Interaktion, Ende zu Ende von der
-Playwright-Suite verifiziert). Systeme, die neben der Bibliothek ausgeliefert werden: das
-Bewegungssystem für Zustandsübergänge (Presence Ein-/Ausgang), die Zeiger-Pipeline (Hover, Ziehen zum
-Verwerfen mit Slop/Cancel/Glide), der Scroll-Compositor (echtes Anheften mit `Pinned`), verankerte
-Overlays und die modale Fokusverwaltung (siehe unten).
+### Code
+
+| Komponente | Wofür sie da ist |
+|------------|------------------|
+| [`CodeBlock`](https://ui.equantic.tech/docs/api-CodeBlock) | Hervorgehobener Code, den ein Leser kopieren kann. |
+| [`CodeEditor`](CodeEditor-de) | Code, den eine Person bearbeitet: Caret, Auswahl, Tastatur und Vervollständigung. |
+
+```csharp
+new CodeBlock(_source, "csharp") { Caption = "Program.cs", ShowLineNumbers = true }
+```
 
 ## Siehe auch
 

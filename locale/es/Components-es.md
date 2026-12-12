@@ -82,36 +82,113 @@ stateful o stateless.
 
 ## Catálogo
 
-**Acciones y entradas**: `Button`, `IconButton`, `TextInput`, `SearchField`, `Checkbox`, `Switch`,
-`RadioGroup`, `Select`, `Slider`, `Stepper`, `NumberInput`, `MoneyInput`, `SegmentedControl`.
+Cada componente de aquí es una clase de `eQuantic.UI.Components`, disponible en cualquier archivo de
+una app sin ningún `using`. El nombre lleva a la página de referencia del componente: un ejemplo,
+cada propiedad con su tipo y su valor por defecto, sus estados y lo que anuncia un lector de
+pantalla. Un componente sin página de referencia lleva a la sección que lo enseña.
 
-**Superficies y presentación**: `Card`, `Divider`, `Badge`, `Chip`, `Avatar`, `Banner`,
-`ProgressBar`, `EmptyState`, `Skeleton`.
+### Acciones y entradas
 
-**Navegación**: `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination`,
-`PageIndicator`, `Menu`, `Drawer`. La barra y el raíl son los MISMOS destinos para dos anchos de
-ventana: entrega una lista de `NavItem` a los dos dentro de un `AdaptiveNode` y el shell sigue a la
-ventana, barra bajo un teléfono y raíl por el borde inicial de una tableta, sin ningún listener y
-sin un segundo estado. La barra admite de 3 a 5 destinos, el raíl de 3 a 7 (es más alto de lo que
-una barra es ancha); pasado eso la respuesta es un `Drawer` en cualquiera de los dos. El título, el slot `leading` y las acciones de la barra, y el icono de un destino, son nodos, no strings ni glifos del catálogo ([La navegación recibe tu propio contenido](FieldsAndStyles-es#la-navegación-recibe-tu-propio-contenido)).
+| Componente | Para qué sirve |
+|------------|----------------|
+| [`Button`](https://ui.equantic.tech/docs/api-Button) | Una acción, en diez variantes semánticas y cuatro tamaños. |
+| [`IconButton`](https://ui.equantic.tech/docs/api-IconButton) | Una acción mostrada solo con un glifo, con el nombre que anuncia el lector de pantalla. |
+| [`TextInput`](https://ui.equantic.tech/docs/api-TextInput) | Una línea de texto, con un título encima y una línea de ayuda o de error debajo. |
+| [`SearchField`](https://ui.equantic.tech/docs/api-SearchField) | Una búsqueda, con Enter para enviarla aparte de cada tecla. |
+| [`Checkbox`](https://ui.equantic.tech/docs/api-Checkbox) | Un sí o un no, o un estado mixto para un grupo. |
+| [`Switch`](https://ui.equantic.tech/docs/api-Switch) | Un ajuste que se aplica en el momento en que cambia. |
+| [`RadioGroup`](https://ui.equantic.tech/docs/api-RadioGroup) | Una de entre dos y cinco opciones, todas visibles. |
+| [`Select`](https://ui.equantic.tech/docs/api-Select) | Una de muchas opciones, en una lista que se abre bajo el campo. |
+| [`SegmentedControl`](https://ui.equantic.tech/docs/api-SegmentedControl) | Una de entre dos y cuatro opciones en una franja, que filtra la vista actual. |
+| [`Slider`](https://ui.equantic.tech/docs/api-Slider) | Un valor aproximado en un rango, de 0 a 1 si no se indica otro. |
+| [`Stepper`](https://ui.equantic.tech/docs/api-Stepper) | Un número entero con límites, paso a paso. |
+| [`NumberInput`](FieldsAndStyles-es#un-número-entero-con-su-unidad-numberinput) | Un número entero escrito con su unidad. |
+| [`MoneyInput`](FieldsAndStyles-es#dinero-moneyinput-y-currency) | Una cantidad de dinero, en una moneda. |
+
+```csharp
+Column(gap: Space.S4, children:
+[
+    new TextInput(_email, v => SetState(() => _email = v), title: "Work email", kind: TextEntryKind.Email),
+    new Select(["Personal", "Business"], _account, i => SetState(() => _account = i), title: "Account"),
+    new Checkbox(_accepted, () => SetState(() => _accepted = !_accepted), title: "I accept the terms"),
+    new Button("Create account", onPressed: CreateAccount) { Disabled = !_accepted },
+])
+```
+
+### Superficies y presentación
+
+| Componente | Para qué sirve |
+|------------|----------------|
+| [`Card`](https://ui.equantic.tech/docs/api-Card) | Una superficie que agrupa un hijo: elevada, con contorno o rellena. |
+| [`Divider`](https://ui.equantic.tech/docs/api-Divider) | Una línea fina entre grupos de contenido. |
+| [`Badge`](https://ui.equantic.tech/docs/api-Badge) | Un recuento, o un punto que solo marca presencia. |
+| [`Chip`](https://ui.equantic.tech/docs/api-Chip) | Una etiqueta corta para un filtro, una tag o una entidad, que se puede seleccionar o quitar. |
+| [`Avatar`](https://ui.equantic.tech/docs/api-Avatar) | Una persona: una foto, las iniciales o un glifo neutro, con un punto de presencia. |
+| [`Banner`](https://ui.equantic.tech/docs/api-Banner) | Un mensaje sobre la página que se queda en su flujo, con hasta dos acciones. |
+| [`ProgressBar`](https://ui.equantic.tech/docs/api-ProgressBar) | El progreso en una pista, medido o no. |
+| [`EmptyState`](https://ui.equantic.tech/docs/api-EmptyState) | Lo que muestra una colección cuando está vacía, y la acción que la llena. |
+| [`Skeleton`](https://ui.equantic.tech/docs/api-EmptyState) | La forma de un contenido que todavía se está cargando. |
+
+```csharp
+new Card(Column(gap: Space.S3, children:
+[
+    Row(gap: Space.S3, cross: CrossAlign.Center, children:
+    [
+        new Avatar("AB", name: "Ana Beatriz") { Status = PresenceStatus.Online },
+        Text("Ana Beatriz", TypeRole.Title),
+        new Chip("Admin", ChipKind.Tag),
+    ]),
+    new ProgressBar(0.6f) { Label = "Profile complete" },
+]), CardKind.Outlined)
+```
+
+### Navegación
+
+| Componente | Para qué sirve |
+|------------|----------------|
+| [`AppBar`](https://ui.equantic.tech/docs/api-AppBar) | La barra en la parte superior de una pantalla: un título, una acción antes y otras después. |
+| [`Tabs`](https://ui.equantic.tech/docs/api-Tabs) | Vistas hermanas dentro de una pantalla. |
+| [`BottomNavigation`](https://ui.equantic.tech/docs/api-BottomNavigation) | De tres a cinco destinos principales en la parte inferior de un teléfono. |
+| [`NavigationRail`](#los-mismos-destinos-para-cualquier-ancho-de-ventana) | Los mismos destinos en el borde inicial de una tableta. |
+| [`Drawer`](https://ui.equantic.tech/docs/api-Drawer) | Destinos en un panel lateral, para más de los que caben en una barra o un rail. |
+| [`Menu`](https://ui.equantic.tech/docs/api-Menu) | Una lista de acciones anclada a un disparador. |
+| [`Breadcrumb`](https://ui.equantic.tech/docs/api-Breadcrumb) | El camino de vuelta por una jerarquía, en una pantalla ancha. |
+| [`Pagination`](https://ui.equantic.tech/docs/api-Pagination) | Un resultado largo, página a página. |
+| [`PageIndicator`](https://ui.equantic.tech/docs/api-PageIndicator) | La posición en un carrusel o en un onboarding. |
+| [`ListDetail`](#listdetail-una-lista-junto-a-un-detalle) | Una lista junto a un detalle, un panel cada vez en un teléfono. |
+
+```csharp
+NavItem[] destinations =
+[
+    new(Icon(Icons.Mail), "Inbox"),
+    new(Icon(Icons.Calendar), "Agenda"),
+    new(Icon(Icons.Person), "Profile"),
+];
+return new AdaptiveNode(
+    Column(children: [Screen(), new BottomNavigation(destinations, _tab, i => SetState(() => _tab = i))]),
+    expanded: Row(children: [new NavigationRail(destinations, _tab, i => SetState(() => _tab = i)), Screen()]));
+```
+
+#### Los mismos destinos para cualquier ancho de ventana
+
+La barra y el rail son los mismos destinos para dos anchos de ventana: entrega una lista de
+`NavItem` a los dos dentro de un `AdaptiveNode`, como arriba, y el shell sigue a la ventana, la barra
+abajo en un teléfono y el rail en el borde inicial de una tableta, sin ningún listener y sin un
+segundo estado. La barra admite de 3 a 5 destinos y el rail de 3 a 7; más allá, la respuesta es un
+`Drawer` en los dos. El título, el hueco inicial y las acciones de la app bar, y el icono de un
+destino, son nodos tuyos, no strings ni glifos del catálogo ([La navegación recibe tu propio
+contenido](FieldsAndStyles-es#la-navegación-recibe-tu-propio-contenido)).
 
 *Desde **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
-La barra y el raíl comparten el MODELO de destino y no sus métricas: el handoff le da a cada uno las
-suyas (B4: una píldora de 56×26, un glifo Md 24, una etiqueta 11/700; C16: una píldora de 52×30 en
-una celda de 80×56, Dense 20, un Caption 12 que pasa a 700 cuando está seleccionado, y un borde de
-1dp en el borde final). El raíl se había construido a partir de la barra, así que era la barra
-puesta de lado, y tres shells dibujaban el borde que ahora se pinta él mismo.
+#### Dónde se colocan los destinos del rail
 
-*Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class NavigationHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
-
-Los destinos del raíl se sitúan donde dice `Alignment` (arriba por defecto, como Material, centrados
-bajo una cabecera). Toma el `MainAlign` del propio vocabulario en lugar de un enum con forma de
-raíl, y esperó a una porción del transpilador, no a una de diseño: un componente que reenvía su
-propiedad de enum a una ranura del vocabulario necesitaba que esa propiedad llegara al gemelo como
-UNIÓN y no como una cadena pelada.
+Los destinos del rail se colocan donde diga su `Alignment`: arriba por defecto, donde los pone
+Material, o en el centro bajo una cabecera.
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="TheRailsDestinationsSitWhereTheAppSays" src="tests/eQuantic.UI.Web.Tests" -->
+
+#### ListDetail: una lista junto a un detalle
 
 `ListDetail` es la tercera forma, y el primer componente del catálogo que es él mismo ADAPTATIVO:
 una lista al lado de un detalle en una ventana ancha, un panel a la vez en un teléfono.
@@ -154,42 +231,89 @@ Una valla honesta, sobre el cambio del panel compacto, que es una navegación y 
 re-layout: el foco del teclado se queda donde estaba en lugar de moverse al panel que llegó (el
 vocabulario todavía no tiene un "enfoca este subárbol" neutral respecto al destino).
 
-**Overlays**: `Dialog`, `Toast`, `BottomSheet` (arrastrar para descartar), `Popover`, `Tooltip`
-(revelado por hover, solo puntero, cero JS).
+### Overlays
 
-**Listas y datos**: `List`/`ListItem`, `ListView` (con reciclado, más abajo), `Accordion`, `Table`,
-`DataTable`, [`TableView`](TableView-es) (una ventana a una cuadrícula en dos ejes), `Spreadsheet`
-(más abajo), `TreeView` (un árbol que carga a medida que se abre, más abajo).
+| Componente | Para qué sirve |
+|------------|----------------|
+| [`Dialog`](https://ui.equantic.tech/docs/api-Dialog) | Una decisión que interrumpe, con dos acciones como mucho. |
+| [`BottomSheet`](https://ui.equantic.tech/docs/api-BottomSheet) | Una superficie que sube desde abajo y se descarta arrastrándola hacia abajo. |
+| [`Toast`](https://ui.equantic.tech/docs/api-Toast) | Una confirmación breve de lo que pasó, con una acción como mucho. |
+| [`Popover`](https://ui.equantic.tech/docs/api-Popover) | Una pequeña superficie anclada a su disparador, para contenido secundario. |
+| [`Tooltip`](https://ui.equantic.tech/docs/api-Tooltip) | El nombre de un control solo de icono, al pasar el puntero o con una pulsación larga, sin JavaScript. |
 
-Una fila mide 52 / 68 / 88 de alto para una, dos y tres líneas (`SubtitleLines = 2` pide la tercera,
-que existe para que el subtítulo de un ajuste pueda tomar una segunda frase), y la `List` mete cada
-divisor hasta donde la fila DE ARRIBA empieza su texto, 16 + leading + gap, así que una línea fina
-nunca corta un icono. Lo deriva de la ranura: un `Icon` lleva su tamaño y un `Avatar` su nivel, y
-solo una ranura que la aplicación construyó ella misma tiene que declarar un `LeadingWidth`.
+Un overlay está en pantalla mientras la página lo construye, y desaparece cuando deja de
+construirlo: no hay ningún `Show()` que llamar ni nada que cerrar.
+
+```csharp
+_confirming
+    ? new Dialog("Delete card?", "Its automatic payments will stop.",
+    [
+        new DialogAction("Keep card", () => SetState(() => _confirming = false), Variant.Ghost),
+        new DialogAction("Delete", DeleteCard, Variant.Destructive),
+    ])
+    : new Button("Delete card", Variant.Destructive, onPressed: () => SetState(() => _confirming = true))
+```
+
+### Listas y datos
+
+| Componente | Para qué sirve |
+|------------|----------------|
+| [`List`](https://ui.equantic.tech/docs/api-List) y `ListItem` | Filas con título, subtítulo y huecos antes y después. |
+| [`ListView`](https://ui.equantic.tech/docs/api-ListView) | Una lista que solo construye las filas en pantalla, para miles de ellas. |
+| [`Accordion`](https://ui.equantic.tech/docs/api-Accordion) | Filas que se abren para mostrar más. |
+| [`Table`](https://ui.equantic.tech/docs/api-Table) | Filas y columnas de valores simples. |
+| [`DataTable`](https://ui.equantic.tech/docs/api-Table) | Una tabla que la persona ordena, selecciona y redimensiona. |
+| [`TableView`](TableView-es) | Una ventana a una cuadrícula en dos ejes. |
+| [`TreeView`](ListsAndData-es#treeview-un-árbol-que-recorre-el-teclado) | Un árbol que se carga a medida que se abre. |
+| [`Spreadsheet`](ListsAndData-es#spreadsheet-la-cuadrícula-editable) | Una cuadrícula de celdas editable, con fórmulas. |
+
+```csharp
+new ListView(count: _messages.Count, itemExtent: 68, itemBuilder: i =>
+    new ListItem(_messages[i].From, _messages[i].Subject, onPressed: () => Open(i))
+    {
+        Leading = new Avatar(_messages[i].From),
+    })
+{
+    Height = SizeValue.Fill,
+}
+```
+
+Un límite, nombrado porque es una carencia y no una elección: una lista seleccionable sigue siendo
+una serie de paradas de Tab separadas, no una sola parada con ↑/↓ y Espacio. Por eso
+`ListItem.Selected` declara `aria-current="page"`, un destino de navegación, y no `aria-selected`
+en un `listbox`, que necesitaría la parada única que `List` todavía no da.
+
+#### La altura de una fila y su divisor
+
+Una fila mide 52, 68 u 88 de alto para una, dos y tres líneas (`SubtitleLines = 2` pide la tercera,
+para que un subtítulo de ajustes pueda ocupar una segunda frase), y la `List` sangra cada divisor
+hasta donde la fila de arriba empieza su texto, para que la línea nunca cruce un icono. Lo lee del
+hueco: un `Icon` lleva su tamaño y un `Avatar` su escalón, y solo un hueco que la app construyó por
+su cuenta declara un `LeadingWidth`.
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class ListHandoffFidelityTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-Una valla, nombrada porque es un hueco y no una preferencia: una lista SELECCIONABLE sigue siendo
-una fila de paradas de tabulación individuales, no una parada con ↑/↓ y Espacio. Por eso
-`ListItem.Selected` declara `aria-current="page"` (un destino de navegación) y no `aria-selected` en
-un `listbox`: la parada móvil pertenece al contenedor, y hasta que `List` la componga, una fila
-`option` dejaría el orden de tabulación sin nada que lo devuelva.
+### Táctil
 
-**Interacción táctil**: `PullToRefresh`, `SwipeableRow`. Una fila que descansa abierta conserva el
-transform que dibuja su propia caja, el de su hover incluido: el desplazamiento es el `translate`
-individual que el navegador aplica junto con `transform`, igual que Photon compone los dos, y un
-deslizamiento que termina sin llegar a abrir se desliza de vuelta (*desde 0.2.0-preview.61*).
+| Componente | Para qué sirve |
+|------------|----------------|
+| [`PullToRefresh`](https://ui.equantic.tech/docs/api-PullToRefresh) | Una lista que se actualiza al tirar de ella más allá de su inicio. |
+| [`SwipeableRow`](https://ui.equantic.tech/docs/api-SwipeableRow) | Una acción que aparece al deslizar una fila. |
 
-**Código**: `CodeBlock` (solo lectura) y `CodeEditor` (caret, selección, teclado). El modelo completo
-y las dos superficies están documentados en la página [Editor de código](CodeEditor-es).
+```csharp
+new PullToRefresh(Inbox(), onRefresh: () => _ = ReloadAsync()) { Refreshing = _loading }
+```
 
-Cada componente se entrega con pins del realizador web, imágenes golden nativas (claro + oscuro),
-fixtures transpilados y fijados que se ejecutan en vitest, y el showroom en vivo (`/` y `/shared` en
-DefaultUIDashboard: SSR + identidad de hidratación + interacción verificadas de punta a punta por la
-suite de Playwright). Sistemas que se entregan junto a la biblioteca: el sistema de movimiento por
-transición de estado (entrada/salida de Presence), la pipeline de puntero (hover, arrastrar para
-descartar con slop/cancel/glide), el compositor de scroll (anclado real con `Pinned`), los overlays
-anclados y la gestión de foco modal (más abajo).
+### Código
+
+| Componente | Para qué sirve |
+|------------|----------------|
+| [`CodeBlock`](https://ui.equantic.tech/docs/api-CodeBlock) | Código resaltado que el lector puede copiar. |
+| [`CodeEditor`](CodeEditor-es) | Código que la persona edita: cursor, selección, teclado y sugerencias. |
+
+```csharp
+new CodeBlock(_source, "csharp") { Caption = "Program.cs", ShowLineNumbers = true }
+```
 
 ## Ver también
 

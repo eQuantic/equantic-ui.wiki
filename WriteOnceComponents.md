@@ -22,7 +22,7 @@ The core promise of eQuantic.UI's multi-target story: **components are authored 
 
 Structure: `Box` (+`BoxStyle`: paint, opacity, transform, aspect-ratio, hover/focus diffs), `Row`/`Column` (gap-owned flex + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, the CSS Grid twin), `Stack`/`Positioned` (z-order + `Layer`), `AdaptiveNode` (window size classes, zero listeners), `LayoutBuilder` (a child built against its own box), `CustomMultiChildLayout`/`CustomSingleChildLayout` (your own layout, written in C#), `ScrollView` (+`Pinned`), `Overlay` (viewport layer, `Modal` flag), `Anchored` (floating panels: placements, outside-tap scrim, `MatchAnchorWidth`, `OpenOnHover`).
 Content: `Text` (type roles), `TextEntry`, `Icon` (curated + any pack glyph), `Image`, `Spinner`, [`Markdown`](Markdown) (a document rendered as the design system), [`Mermaid`](Mermaid) (diagrams drawn by it).
-Interaction & motion: `Pressable` (≥48dp hit contract under a finger, 24dp under a pointer), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion).
+Interaction & motion: `Pressable` (≥48dp hit contract under a finger, 24dp under a pointer), `Link` (real anchors on web, the host navigation seam on native), `DragDismiss` (the sheet gesture), `LoopMotion`, `Presence` (enter/exit motion), `AnimatedBuilder` (a child built from a value that moves).
 Plus value types (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` light/dark pairs, `StyleDiff`, `Transform2D`) and the component model (`StatelessComponent`, `StatefulComponent` + `SetState`, mode-free `ComponentContext`).
 
 **Styling has no CSS plane.** See the atomic style engine in [DesignSystem](DesignSystem): every style declaration becomes one deduplicated atomic class, byte-identical between SSR (C#) and hydration (TS).
@@ -103,6 +103,29 @@ ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
 ```
 
 Use `LayoutBuilder` when the child must CHANGE with the room it is given. Use `ConstrainedBox` when the room is already known and only has to be bounded. Use `AdaptiveNode` when the choice must be on the page the server sends.
+
+### A value that animates: `AnimatedBuilder`
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+A progress ring whose sweep follows the progress, a counter that rolls to its total: the drawing itself reads a value that changes over time. `AnimatedBuilder(value, builder)` is the node whose child is what `builder` answers for that value, frame by frame, on its way to `value`:
+
+```csharp
+AnimatedBuilder(_progress, shown => Row(gap: Space.S3, cross: CrossAlign.Center, children: [
+    Canvas(painter => DrawRing(painter, shown), width: 96, height: 96),
+    Text($"{(int)(shown * 100)}%", TypeRole.Title),
+]), motion: Motion.Enter, from: 0)
+```
+
+The builder is handed the value moving toward `value` on the curve and for the duration of a `MotionSpec` (`motion:`, `Motion.State` by default). `from:` is the value the node arrives at; without it the node arrives at `value` and moves only when a later build hands another one. `repeat:` takes `AnimationRepeat.None`, `Restart` or `Reverse`, for a value that loops from `from` to `value`, as a spinner does. `onEnd:` is told once when a run comes to rest, after the frame that drew it; a repeating run never ends.
+
+A build that hands another `value` starts from where the value is, over the full duration of the motion, so a ring pressed twice never jumps. A build that hands the same `value` changes nothing, so the component around the node can build again freely while the value moves. A frame rebuilds the builder's child alone, never the component that holds the node. The server draws the child for the arrival value, and the browser adopts it and moves on from there. With Reduce Motion on, the value is at `value` at once, `from` is ignored, a repeating run holds there and `onEnd` is told on that frame.
+
+A value is a number. Anything else moves by a progress from 0 to 1 that the builder turns into what it draws: the colour, the angle or the path.
+
+It is Flutter's `TweenAnimationBuilder` under the name a Flutter developer looks for. There is no controller to create, drive or dispose: the node holds the target and the motion, and the host keeps the run, written once for the web and for Photon. There is no `child:` parameter either. Flutter passes one so that the part that does not change is not built again at every frame, but here the builder closes over the nodes the component already built, and a frame never builds the component.
+
+`Simulation` (`X`, `Dx` and `IsDone` at a time in seconds) and `CurveSimulation` (a duration on a `Curve`, with its repeat) are public, written once in C# and the same on both targets, so an app can run one itself.
 
 ### Laying out children with your own layout: `CustomMultiChildLayout` and `CustomSingleChildLayout`
 

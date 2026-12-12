@@ -22,7 +22,7 @@ La promesa central de la historia multi-destino de eQuantic.UI: **los componente
 
 Estructura: `Box` (+`BoxStyle`: pintura, opacidad, transform, aspect-ratio, diffs de hover/focus), `Row`/`Column` (flex con el gap como dueño + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, el gemelo de CSS Grid), `Stack`/`Positioned` (orden z + `Layer`), `AdaptiveNode` (clases de tamaño de ventana, cero listeners), `LayoutBuilder` (un hijo construido contra su propia caja), `CustomMultiChildLayout`/`CustomSingleChildLayout` (su propio layout, escrito en C#), `ScrollView` (+`Pinned`), `Overlay` (capa del viewport, flag `Modal`), `Anchored` (paneles flotantes: emplazamientos, scrim al tocar fuera, `MatchAnchorWidth`, `OpenOnHover`).
 Contenido: `Text` (roles tipográficos), `TextEntry`, `Icon` (curados + cualquier glifo de un pack), `Image`, `Spinner`, [`Markdown`](Markdown-es) (un documento renderizado como el design system), [`Mermaid`](Mermaid-es) (diagramas dibujados por él).
-Interacción y movimiento: `Pressable` (contrato de área táctil ≥48dp bajo un dedo, 24dp bajo un puntero), `Link` (anclas reales en la web, la costura de navegación del host en nativo), `DragDismiss` (el gesto de la hoja), `LoopMotion`, `Presence` (movimiento de entrada/salida).
+Interacción y movimiento: `Pressable` (contrato de área táctil ≥48dp bajo un dedo, 24dp bajo un puntero), `Link` (anclas reales en la web, la costura de navegación del host en nativo), `DragDismiss` (el gesto de la hoja), `LoopMotion`, `Presence` (movimiento de entrada/salida), `AnimatedBuilder` (un hijo construido a partir de un valor que se mueve).
 Más los tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` con pares claro/oscuro, `StyleDiff`, `Transform2D`) y el modelo de componentes (`StatelessComponent`, `StatefulComponent` + `SetState`, `ComponentContext` sin modos).
 
 **Los estilos no tienen plano CSS.** Mira el motor de estilos atómico en [DesignSystem](DesignSystem-es): cada declaración de estilo se convierte en una clase atómica deduplicada, idéntica byte a byte entre SSR (C#) e hidratación (TS).
@@ -104,6 +104,29 @@ ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
 ```
 
 Use `LayoutBuilder` cuando el hijo deba CAMBIAR con el espacio que recibe. Use `ConstrainedBox` cuando el espacio ya se conoce y solo hay que acotarlo. Use `AdaptiveNode` cuando la elección deba estar en la página que envía el servidor.
+
+### Un valor que se anima: `AnimatedBuilder`
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+Un anillo de progreso cuyo trazo sigue al progreso, un contador que rueda hasta su total: el propio dibujo lee un valor que cambia con el tiempo. `AnimatedBuilder(value, builder)` es el nodo cuyo hijo es lo que `builder` responde para ese valor, fotograma a fotograma, de camino a `value`:
+
+```csharp
+AnimatedBuilder(_progress, shown => Row(gap: Space.S3, cross: CrossAlign.Center, children: [
+    Canvas(painter => DrawRing(painter, shown), width: 96, height: 96),
+    Text($"{(int)(shown * 100)}%", TypeRole.Title),
+]), motion: Motion.Enter, from: 0)
+```
+
+El builder recibe el valor en movimiento hacia `value`, en la curva y durante la duración de un `MotionSpec` (`motion:`, `Motion.State` por defecto). `from:` es el valor con que el nodo llega; sin él el nodo llega en `value` y solo se mueve cuando una construcción posterior entrega otro. `repeat:` acepta `AnimationRepeat.None`, `Restart` o `Reverse`, para un valor que se repite de `from` a `value`, como un spinner. `onEnd:` se avisa una vez cuando una carrera llega al reposo, después del fotograma que la dibujó; una carrera que se repite nunca termina.
+
+Una construcción que entrega otro `value` parte de donde está el valor, durante toda la duración del movimiento, así que un anillo pulsado dos veces nunca da un salto. Una construcción que entrega el mismo `value` no cambia nada, y por eso el componente que rodea al nodo puede construir de nuevo con libertad mientras el valor se mueve. Un fotograma reconstruye solo el hijo del builder, nunca el componente que contiene el nodo. El servidor dibuja el hijo para el valor de llegada, y el navegador lo adopta y sigue desde ahí. Con Reducir movimiento activado, el valor está en `value` de inmediato, `from` se ignora, una carrera que se repite se queda ahí y `onEnd` se avisa en ese fotograma.
+
+Un valor es un número. Cualquier otra cosa se mueve por un progreso de 0 a 1 que el builder convierte en lo que dibuja: el color, el ángulo o el trazado.
+
+Es el `TweenAnimationBuilder` de Flutter con el nombre que busca un desarrollador de Flutter. No hay controller que crear, conducir ni desechar: el nodo guarda el objetivo y el movimiento, y el host mantiene la carrera, escrita una vez para la web y para Photon. Tampoco hay parámetro `child:`. Flutter lo pasa para que la parte que no cambia no se construya de nuevo en cada fotograma, pero aquí el builder se cierra sobre los nodos que el componente ya construyó, y un fotograma nunca construye el componente.
+
+`Simulation` (`X`, `Dx` e `IsDone` en un instante en segundos) y `CurveSimulation` (una duración sobre una `Curve`, con su repetición) son públicas, escritas una vez en C# e iguales en ambos destinos, de modo que una app puede ejecutar una por su cuenta.
 
 ### Disponer hijos con su propio layout: `CustomMultiChildLayout` y `CustomSingleChildLayout`
 

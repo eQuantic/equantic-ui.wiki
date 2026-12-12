@@ -113,16 +113,16 @@ O documento de uma página responde a um visitante, então nunca é comprimido, 
 como está. Ele leva o que só aquela página tem: o markup, as regras atômicas que esse markup usa, o estado
 para a hidratação e as strings. O que toda página leva igual é um arquivo que o navegador busca uma vez e
 guarda: a folha de estilo do shell (o quadro, as fontes e a folha do tema) e os dados de um tema que o
-runtime ainda não traz. O reset do botão do navegador num controle é uma classe em vez de sete, e o nonce
-só é escrito onde uma política o lê.
+runtime ainda não traz. O que toda caixa e todo controle declaram igual é uma classe do seu tipo (`eq-box`,
+`eq-press`) em vez de duas ou sete atômicas em cada um, e o nonce só é escrito onde uma política o lê.
 
 Os documentos do app do benchmark, servidos em Production (bytes, sem compressão):
 
 | Rota | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
 |---|---:|---:|---:|
-| `/` | 138,492 | 99,650 | 29,937 |
-| `/grid` | 1,609,146 | 1,427,492 | 333,822 |
-| `/form` | 56,721 | 25,279 | 7,495 |
+| `/` | 138,492 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 24,803 | 7,495 |
 
 O que sobra é sobretudo as classes atômicas do markup: uma caixa usa uma classe por declaração, e em
 `/grid` isso é três quartos do markup. Toda rota do sample do dashboard tem o tamanho do seu documento

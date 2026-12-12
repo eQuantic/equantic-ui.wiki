@@ -100,17 +100,17 @@ Le document d'une page répond à un visiteur, il n'est donc jamais compressé, 
 quel. Il porte ce que seule cette page a : son markup, les règles atomiques que ce markup nomme, son état
 pour l'hydratation et ses textes. Ce que toutes les pages portent à l'identique est un fichier que le
 navigateur télécharge une fois et garde : la feuille de style du shell (le cadre, les polices et la
-feuille du thème) et les données d'un thème que le runtime ne porte pas déjà. Le reset du bouton du
-navigateur sur un contrôle est une classe au lieu de sept, et le nonce n'est écrit que là où une politique
-le lit.
+feuille du thème) et les données d'un thème que le runtime ne porte pas déjà. Ce que toute boîte et tout
+contrôle déclarent à l'identique est une classe de leur sorte (`eq-box`, `eq-press`) au lieu de deux ou sept classes
+atomiques sur chacun, et le nonce n'est écrit que là où une politique le lit.
 
 Les documents de l'app du benchmark, servis en Production (octets, non compressés) :
 
 | Route | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
 |---|---:|---:|---:|
-| `/` | 138,492 | 99,650 | 29,937 |
-| `/grid` | 1,609,146 | 1,427,492 | 333,822 |
-| `/form` | 56,721 | 25,279 | 7,495 |
+| `/` | 138,492 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 24,803 | 7,495 |
 
 Ce qui reste est surtout les classes atomiques du markup : une boîte nomme une classe par déclaration, et
 sur `/grid` c'est les trois quarts du markup. Chaque route du sample du dashboard a la taille de son

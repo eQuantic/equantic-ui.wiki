@@ -100,17 +100,17 @@ Das Dokument einer Seite antwortet einem Besucher, es wird also nie komprimiert,
 über die Leitung, wie es ist. Es trägt, was nur diese Seite hat: ihr Markup, die atomaren Regeln, die
 dieses Markup nennt, ihren Zustand für die Hydration und ihre Texte. Was jede Seite gleich trägt, ist eine
 Datei, die der Browser einmal lädt und behält: das Stylesheet der Shell (der Rahmen, die Schriften und das
-Stylesheet des Themes) und die Daten eines Themes, das die Runtime nicht schon mitbringt. Der Reset des
-Browser-Buttons an einem Steuerelement ist eine Klasse statt sieben, und die Nonce wird nur geschrieben, wo
-eine Richtlinie sie liest.
+Stylesheet des Themes) und die Daten eines Themes, das die Runtime nicht schon mitbringt. Was jede Box und jedes
+Steuerelement gleich deklariert, ist eine Klasse ihrer Art (`eq-box`, `eq-press`) statt zwei oder sieben atomarer an
+jedem, und die Nonce wird nur geschrieben, wo eine Richtlinie sie liest.
 
 Die Dokumente der Benchmark-App, in Production ausgeliefert (Bytes, unkomprimiert):
 
 | Route | 0.3.0-preview.1 | 0.3.0-preview.2 | Blazor Server |
 |---|---:|---:|---:|
-| `/` | 138,492 | 99,650 | 29,937 |
-| `/grid` | 1,609,146 | 1,427,492 | 333,822 |
-| `/form` | 56,721 | 25,279 | 7,495 |
+| `/` | 138,492 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 24,803 | 7,495 |
 
 Was bleibt, sind vor allem die atomaren Klassen des Markups: Eine Box nennt eine Klasse pro Deklaration,
 und auf `/grid` sind das drei Viertel des Markups. Jede Route des Dashboard-Samples hat die Größe ihres

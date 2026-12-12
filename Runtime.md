@@ -46,6 +46,21 @@ Consumer's wwwroot/_equantic/runtime/ (the same files)
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+## ⏱️ When a state change reaches the screen
+
+A `SetState` marks what it changes and asks for a render, and the render runs when the task that asked for it ends, in
+that task's microtask checkpoint: after the event handler has returned and before the browser lays out or paints
+anything. So the frame that follows a click, a keystroke or a server action's answer already shows its result, as
+Flutter builds in the frame a mark was made for and Blazor renders inside the event.
+
+- **One render per task.** Every `SetState` of one handler, and of the handlers one event reaches, is drawn by one
+  render.
+- **A render asked for during a render waits for the next frame.** A `SetState` inside a `Build` is drawn on the next
+  animation frame. A task runs at most eight renders, and the next one waits for a frame, so a build that asks again
+  after every write is paced by frames and never hangs the page.
+- **A hidden tab still renders.** A render that waits for a frame also waits on a timer, because a background tab gets
+  no frames, and whatever is still waiting is drawn the moment the tab is shown again.
+
 ## 🔄 The Reconciler
 
 Unlike frameworks that recreate the entire DOM, the eQuantic.UI `Reconciler` compares the current page with the desired new version and applies only the minimum necessary changes.

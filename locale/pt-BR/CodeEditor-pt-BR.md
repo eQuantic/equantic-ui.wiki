@@ -1151,10 +1151,11 @@ errar de um jeito que parece implementado:
   já está desanexada quando qualquer coisa roda depois, e o `scrollIntoView` num cursor desanexado tem
   sucesso em silêncio. A superfície carrega o caminho dela (`data-eq-code`), e a revelação resolve por
   ele.
-- **Quando.** O render é despejado num frame de animação, então um microtask acha um cursor que ainda não
-  se moveu e corretamente decide que ele já está na tela. Ele espera o frame depois do despejo, e TAMBÉM
-  um timeout, o mesmo par que o agendador de render mantém, porque uma aba escondida ou estrangulada para
-  de entregar frames e o render acontece de qualquer jeito.
+- **Quando.** O render de uma tecla roda no fim da tarefa dela, mas um render que ele pede por sua vez
+  espera o próximo frame ([Runtime](Runtime-pt-BR)), então a revelação espera o frame depois do próximo, o
+  primeiro em que o cursor está com certeza onde a tecla o pôs, e TAMBÉM um timeout, o mesmo par que o
+  agendador de render mantém para esse render, porque uma aba escondida ou estrangulada para de entregar
+  frames e o render acontece de qualquer jeito.
 
 ### A calha fica onde está
 

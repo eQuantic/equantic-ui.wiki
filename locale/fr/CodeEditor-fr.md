@@ -1188,10 +1188,11 @@ justes, et chacune est facile à rater d'une façon qui a l'air implémentée :
   tourné est détachée le temps que quoi que ce soit tourne après, et `scrollIntoView` sur un caret
   détaché réussit en silence. La surface porte son chemin (`data-eq-code`), et la révélation se résout
   par lui.
-- **Quand.** Le rendu se vide sur une image d'animation, donc une microtâche trouve un caret qui n'a
-  pas encore bougé et décide correctement qu'il est déjà à l'écran. Elle attend l'image après le vidage,
-  et AUSSI un délai, la même paire que garde l'ordonnanceur de rendu, parce qu'un onglet caché ou
-  bridé cesse de livrer des images et le rendu arrive quand même.
+- **Quand.** Le rendu d'une frappe s'exécute à la fin de sa tâche, mais un rendu que celui-ci demande à
+  son tour attend l'image suivante ([Runtime](Runtime-fr)), donc la révélation attend l'image d'après,
+  la première où le caret est sûrement là où la frappe l'a mis, et AUSSI un délai, la même paire que
+  garde l'ordonnanceur de rendu pour un tel rendu, parce qu'un onglet caché ou bridé cesse de livrer des
+  images et le rendu arrive quand même.
 
 ### La gouttière reste où elle est
 

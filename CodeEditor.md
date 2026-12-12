@@ -1130,10 +1130,11 @@ wrong in a way that looks implemented:
 - **Which element.** Every keystroke rebuilds the tree, so the surface the handler ran on is
   detached by the time anything runs afterwards, and `scrollIntoView` on a detached caret succeeds
   in silence. The surface carries its path (`data-eq-code`), and the reveal resolves through it.
-- **When.** The render flushes on an animation frame, so a microtask finds a caret that has not
-  moved yet and correctly decides it is already on screen. It waits for the frame after the flush,
-  and ALSO for a timeout, the same pair the render scheduler keeps, because a hidden or throttled
-  tab stops delivering frames and the render happens anyway.
+- **When.** A keystroke's render runs at the end of its task, but a render that one asks for in
+  turn waits for the next frame ([Runtime](Runtime)), so the reveal waits for the frame after next,
+  the first where the caret is surely where the keystroke put it, and ALSO for a timeout, the same
+  pair the render scheduler keeps for such a render, because a hidden or throttled tab stops
+  delivering frames and the render happens anyway.
 
 ### The gutter stays where it is
 

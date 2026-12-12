@@ -1204,11 +1204,12 @@ Zwei Dinge müssen stimmen, und jedes ist leicht so falsch zu machen, dass es um
   Handler lief, abgelöst, bis danach überhaupt etwas läuft, und `scrollIntoView` auf einem abgelösten
   Caret gelingt im Stillen. Die Oberfläche trägt ihren Pfad (`data-eq-code`), und die Enthüllung löst
   sich darüber auf.
-- **Wann.** Das Rendern wird auf einem Animationsbild geleert, also findet ein Microtask ein Caret,
-  das sich noch nicht bewegt hat, und entscheidet korrekt, dass es schon auf dem Bildschirm ist. Es
-  wartet auf das Bild nach dem Leeren und AUSSERDEM auf eine Zeitüberschreitung, dasselbe Paar, das
-  der Render-Planer hält, denn ein verborgener oder gebremster Tab liefert keine Bilder mehr und das
-  Rendern geschieht dennoch.
+- **Wann.** Das Rendern eines Tastendrucks läuft am Ende seiner Aufgabe, aber ein Rendern, das dieses
+  seinerseits anfordert, wartet auf das nächste Bild ([Runtime](Runtime-de)), also wartet das Einblenden
+  auf das übernächste Bild, das erste, in dem das Caret sicher dort ist, wo der Tastendruck es hinsetzte,
+  und AUSSERDEM auf eine Zeitüberschreitung, dasselbe Paar, das der Render-Planer für ein solches Rendern
+  hält, denn ein verborgener oder gebremster Tab liefert keine Bilder mehr und das Rendern geschieht
+  dennoch.
 
 ### Die Randspalte bleibt, wo sie ist
 

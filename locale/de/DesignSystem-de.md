@@ -116,7 +116,7 @@ wie auf Photon malt.
 
 ### Theme-Slots
 
-*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
 
 Was ein Control aussehen lässt wie es selbst, sagt das Theme, über Slots: ein Record je
 Komponentenfamilie, jedes Mitglied optional. `Controls` ist die Leiter, die jedes Control mit Größe
@@ -176,7 +176,7 @@ bemisst, verschiebt die Trennlinie der Listenzeile, die er anführt.
 
 #### Die Slots der Formularelemente
 
-*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
 
 Die Formularelemente haben einen Slot pro Familie, gelesen in derselben Reihenfolge:
 
@@ -206,7 +206,7 @@ eine Checkbox mit 18dp, ein Switch mit 52 mal 32 und ein Chip mit 32dp und klein
 
 #### Die Slots der Oberflächen
 
-*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ModalTheme" src="src/eQuantic.UI.Primitives" -->
 
 Die Oberflächen, Menüs, Hinweise, der Fortschritt und die Karten haben eigene Slots: `Modal` (der
 Dialog, das BottomSheet und der Drawer), `Menu` (das Popover, das Menu und der Tooltip), `Notice` (der
@@ -225,7 +225,7 @@ ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 5
 
 #### Die Slots der Navigation und der Sammlungen
 
-*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record NavigationTheme" src="src/eQuantic.UI.Primitives" -->
 
 Navigation und Sammlungen lesen ihre auf dieselbe Weise. `Navigation` hält das Aussehen der Tabs, der
 Navigationsleiste und -schiene, der App-Leiste, der Brotkrumen, der Seitennavigation und der
@@ -409,7 +409,7 @@ zurück, wie auf Photon.
 
 ### Eine variable Schrift auf Android
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 Auch auf Android wird eine variable Datei im angeforderten Gewicht auf ihrer Achse gesetzt: Eine SemiBold-Überschrift
 in einer mitgelieferten variablen Schrift erscheint dort mit 600, wie auf Apple, unter Windows und im Web.

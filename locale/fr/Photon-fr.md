@@ -517,7 +517,7 @@ démarré, ou jamais dessiné, est un échec.
 pas, et son bundle de développement a besoin de `UseAppHost` sous `PublishAot`), iOS, Android et Linux (Photon n'a pas
 encore de shell Linux). Chacune est une ligne à part, et aucune n'est promise par celle-ci.
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="aot-windows" src=".github/workflows" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="aot-windows" src=".github/workflows" -->
 
 ### Dire ce que le système lit de votre app
 
@@ -927,7 +927,7 @@ VoiceOver et TalkBack, et l'app n'écrit rien pour cela
 
 #### Où se trouve le curseur d'un champ
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class UiaTextRange" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 Un champ et une code surface se lisent aussi par le motif `Text` d'UI Automation : Narrator entend où
 se trouve le curseur et ce qui est sélectionné, et lit le caractère, le mot ou la ligne dont le curseur
@@ -946,7 +946,7 @@ s'est déplacé, comme dans n'importe quel contrôle d'édition de Windows ([#21
 
 #### Un champ de mot de passe
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool Obscured" src="src/eQuantic.UI.Primitives" -->
 
 Un `TextEntry` dont `Obscure` est activé est dit de mot de passe, comme le `type="password"` du web
 ([#2256](https://github.com/eQuantic/equantic-ui/issues/2256)) : l'`IsPassword` d'UI Automation est vrai pour lui, donc Narrator le nomme mot de passe et ne

@@ -472,7 +472,7 @@ on the wrong side of it.
 
 ## Tile artwork behind a surface
 
-*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 A box paints layers of repeating artwork behind its content: `BoxStyle.Patterns`, a list of `Pattern`. There are
 three kinds, and the set is closed: `GridPattern` (the hairline grid), `DrawingPattern` (a vector tile) and

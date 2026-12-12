@@ -219,7 +219,7 @@ Paket unter `tools/net10.0/` ausgeliefert hat.
 
 ### Eine Quellbibliothek: ein Paket aus Write-once-C#
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 **Zweck**: ein optionales Paket, dessen C# MIT jeder App kompiliert wird, sodass eine App, die es nicht referenziert,
 nichts dafür zahlt. [`eQuantic.UI.Sheet.Formulas`](Formulas-de) ist das erste; jeder Paketautor kann ein weiteres schreiben.
@@ -599,7 +599,7 @@ auf einmal aus dem Cache.
 - [Diagnose](Diagnostics-de) - jedes EQxxxx, das SDK und Compiler melden
 
 
-## Die Runtime ist eine Menge von Modulen (*Since 0.2.0-preview.81*)
+## Die Runtime ist eine Menge von Modulen (*Since 0.3.0-preview.1*)
 
 `runtime.js` ist der Kern und nicht mehr die ganze Runtime. Das `BundleRuntime` des Servers startet `eqc runtime-set`, das den Kern, die
 Entwicklungs-Runtime (`runtime.dev.js`) und die Module, die der Kern nicht trägt (die ganze Komponentenbibliothek, die drei Engines dahinter und die Knotenklassen, deren Lowering aufgeschoben ist), in EINEM bun-Build mit `--splitting` baut: Was zwei davon teilen, ist ein eigener Chunk, und ein Modul hat eine Kopie und einen

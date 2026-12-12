@@ -6,43 +6,45 @@ The **eQuantic.UI Runtime** is the library that brings the application to life i
 
 ## 📦 Runtime Distribution
 
-The runtime is distributed as a single bundled file (`runtime.js`; its size is not quoted here, because its gzip size is a budget that `ServedRuntimeBudgetTests` enforces, see [Build Flow](BuildFlow)) that includes:
+The runtime is a set of modules, built in one bundle and served together:
 
-- **Core Runtime**: Virtual DOM reconciler, component lifecycle
-- **State Management**: Reactive state system
-- **Event System**: WeakMap-based event tracking
-- **Server Actions Bridge**: Client-server RPC communication
-- **Development Tools**: Logger and error overlay, in a runtime of their own, `runtime.dev.js`, which the server's import map names in Development and under hot reload, so a production page loads none of them
-- **Service Provider**: Dependency injection container
+- **The core**, `runtime.js` and the chunks it imports statically, which every page loads first: the virtual DOM reconciler and the component lifecycle, the reactive state, the WeakMap-based event tracking, the Server Actions bridge (client-server RPC) and the service provider (dependency injection).
+- **The component library**: each component, and each engine behind one (the code editor's, the spreadsheet's, the masks'), is a module of the same set, which a page downloads where its module graph reaches it, and never otherwise.
+- **The development tools**: the logger and the error overlay, in a second entry, `runtime.dev.js`, which imports the same core chunks and which the server's import map names in Development and under hot reload, so a production page loads none of them.
+
+The core's size is a budget that `ServedRuntimeBudgetTests` enforces (see [Build Flow](BuildFlow)); what it measured at each step since 0.2.0-preview.80, and what each page downloads, is on [Performance](Performance).
 
 ### Packaging & Deployment
 
-The runtime ships inside the package that serves it, **eQuantic.UI.Server**: the Server embeds the
-bundle and answers `/_equantic/runtime.js` with it, and carries the same bytes as a file at
-`tools/runtime/runtime.js`. The SDK copies that file into the app's `wwwroot/_equantic/` during the
-build (the `CopyEQuanticRuntime` MSBuild target) for the tools that load an app's modules outside a
-server, such as the VS Code preview; a running app is always answered with the embedded bundle.
+The runtime ships inside the package that serves it, **eQuantic.UI.Server**: the Server embeds the set and answers it
+under `/_equantic/runtime/<set hash>/`, where the page's import map names the core as `@equantic/runtime`, and it
+carries the same files at `tools/runtime/`, with `runtime.modules.json`, the manifest that says which module exports
+each name. The SDK copies that folder into the app's `wwwroot/_equantic/runtime/` during the build (the
+`CopyEQuanticRuntime` MSBuild target) for the tools that load an app's modules outside a server, such as the VS Code
+preview; a running app is always answered with the embedded set.
 
 **Build Flow:**
 
 ```text
-TypeScript source (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
-    ↓ BundleRuntime target of eQuantic.UI.Server (embedded bun), before every build
-src/eQuantic.UI.Server/wwwroot/runtime.js (ONE bundle, and its one writer)
-    ├─ embedded in eQuantic.UI.Server.dll → served at /_equantic/runtime.js
+TypeScript source (src/eQuantic.UI.Runtime/src) + boot.ts and boot.dev.ts (src/eQuantic.UI.Sdk/Resources)
+    ↓ BundleRuntime target of eQuantic.UI.Server: eqc runtime-set, one build of the embedded bun with --splitting, before every build
+src/eQuantic.UI.Server/wwwroot/runtime/ (the set: runtime.js, runtime.dev.js, the component modules, their chunks, runtime.modules.json; its one writer)
+    ├─ embedded in eQuantic.UI.Server.dll → served under /_equantic/runtime/<set hash>/
     ↓ CollectServedRuntime target, at pack time
-eQuantic.UI.Server.nupkg/tools/runtime/runtime.js
+eQuantic.UI.Server.nupkg/tools/runtime/
     ↓ SDK resolves via $(PkgeQuantic_UI_Server)
     ↓ MSBuild CopyEQuanticRuntime target
-Consumer's wwwroot/_equantic/runtime.js (the same bytes)
+Consumer's wwwroot/_equantic/runtime/ (the same files)
 ```
 
 **Architecture Benefits:**
 
-- ✅ **One Writer**: the bundle is written once, by the package that serves it; the SDK only references it
-- ✅ **The Copy Is the Served Runtime**: what an app finds in `wwwroot/_equantic/runtime.js` is byte for byte what `/_equantic/runtime.js` answers
-- ✅ **No Duplication**: Single source of truth for runtime.js
+- ✅ **One Writer**: the set is written once, by the package that serves it; the SDK only references it
+- ✅ **The Copy Is the Served Runtime**: what an app finds in `wwwroot/_equantic/runtime/` is byte for byte what the server answers under `/_equantic/runtime/<set hash>/`
+- ✅ **No Duplication**: one copy of each module, so each module has one state
 - ✅ **Zero Dependencies**: Consumers get the runtime automatically without Node.js/npm
+
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## 🔄 The Reconciler
 
@@ -142,7 +144,7 @@ In production builds:
 - `logger.debug()` and `logger.info()` are silenced
 - Error overlay is never loaded
 - Only `logger.warn()` and `logger.error()` output to console
-- Minimal runtime overhead: one bundle, whose gzip size is a budget the suite enforces rather than a number quoted here
+- Minimal runtime overhead: a core every page loads, whose gzip size is a budget the suite enforces, and only the components a page reaches
 
 ## 🎨 Theme Bridge
 

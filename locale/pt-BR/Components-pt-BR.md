@@ -754,7 +754,7 @@ alvo dá à pessoa o teclado, o preenchimento automático e a leitura que esse t
 
 ### Um campo de texto recebe cada ajuste como argumento
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry`, `TextInput`, `NumberInput` e `MoneyInput` recebem cada ajuste como argumento, como os seus
 construtores, então um campo é uma chamada e nunca um initializer:
@@ -1526,7 +1526,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### Uma célula guarda o valor que significa
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Até esta versão toda célula era uma string. Agora uma célula guarda o que foi digitado (a barra de fórmulas continua
 mostrando isso) e, ao lado, o valor que isso significa: um número, um texto, um booleano, uma data ou um erro. O valor
@@ -1592,7 +1592,7 @@ mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de
 
 ### Copiar uma fórmula
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Uma cópia põe na área de transferência o que as células copiadas mostram: uma célula com `=A1` e A1 em 7 põe `7`, e uma
 planilha sem calculadora copia exatamente o que sempre copiou. A planilha também lembra o que copiou, então uma colagem

@@ -13,20 +13,24 @@ se valeu a pena atualizar.
 
 ---
 
-## Para 0.2.0-preview.81
+## Para 0.3.0-preview.1
 
 **O que ficou mais simples.**
 - **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
 - **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
 - **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Componentes](Components-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
+- **Uma página baixa os componentes que alcança, e nada mais:** o runtime que uma página carrega primeiro é um núcleo de 179.689 bytes em gzip, contra 425.369 na 0.2.0-preview.80, e o documento pré-carrega os módulos que a página importa, então uma primeira carga os busca numa só rodada ([Performance](Performance-pt-BR)). Nada do que um app escreve muda. (#2196: #2199, #2242, #2260, #2270, #2271)
+- **Um componente ouve o app ser mostrado, escondido, pausado e retomado,** por `IAppLifecycle`, na web, no Windows, no Android, no Mac e no iPhone ([Capabilities](Capabilities-pt-BR)). (#2187, #2232)
+- **Um leitor de tela ouve onde o cursor de um campo está e o que foi digitado, e que um campo é de senha,** no Windows e no Android, e uma superfície de código diz que está inválida. (#2259, #2261, #2263, #2183)
 
 ### `ISheetCalculator` se alarga, e `SheetController` o recebe
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
-A costura do calculador que veio com os valores tipados de uma célula (integrada depois da 0.2.0-preview.80) se
-alarga, e os membros antigos saem. Um calculador que um app escreveu contra ela encontra erros de compilação
-onde implementa a interface:
+`ISheetCalculator` é nova nesta versão, e `SheetController` a recebe como terceiro argumento opcional, então
+`new SheetController(rows, cols)` compila como antes. Um app na 0.2.0-preview.80 não encontra nada do resto: só um
+calculador escrito contra a `main` entre as duas versões, onde a costura veio primeiro com os valores tipados de uma
+célula (#2206), encontra erros de compilação onde implementa a interface:
 
 ```csharp
 calculator.Bind(cell, input);                       // NOVO: o input que o documento agora guarda em cell, reclamado ou não
@@ -46,6 +50,44 @@ implementa todos. Um documento guarda um calculador e um calculador é guardado 
 a um segundo documento lança `InvalidOperationException`. Sem calculador nada muda: `=1+1` continua sendo o texto
 digitado. (#989, #2208)
 
+### Uma célula guarda o valor que significa, ao lado do que foi digitado
+
+Uma célula de planilha é um número, um texto, um booleano, uma data ou um dos erros do Excel, lido uma vez na
+cultura do app quando seu input é escrito. O snapshot carrega os dois, então um código que lia o texto de `Value`
+encontra CS0029, uma desconstrução em dois encontra CS8129, e uma chamada que nomeia o parâmetro de `SetCell`
+encontra CS1739:
+
+```csharp
+SheetCellSnapshot cell = document.Snapshot(at);
+string typed = cell.Input;                 // era cell.Value
+SheetValue meant = cell.Value;             // NOVO: o número, texto, booleano, data ou erro que significa
+var (at2, input, value) = cell;            // era var (at2, value) = cell
+document.SetCell(at, input: "1,000");      // o parâmetro era value
+```
+
+`SheetController.Fill` e `CommitFill` recebem se um preenchimento é uma série e se o Ctrl o trocou, os dois
+opcionais. **Migração:** leia `Input` onde o código queria o texto que uma pessoa digitou, e `Value` onde queria o
+que a célula guarda: uma soma, uma ordenação ou uma comparação. (#987, #2206)
+
+### `SemanticNode` carrega o cursor de um campo e a marca de senha
+
+`SemanticNode`, o que o leitor de tela de cada alvo lê, ganha `Selection` (onde o cursor está, ou o que está
+selecionado) e `Obscured` (o campo é de senha), cada um no fim do construtor e do `Deconstruct`. Uma chamada por
+posição compila sem mudança; uma desconstrução em dezoito encontra CS8129:
+
+```csharp
+var (role, id, bounds, label, value, disabled, @checked, expanded, current, selected, heading,
+     live, range, place, extent, tree, invalid, description, selection, obscured) = node;   // mais duas
+```
+
+**Migração:** acrescente as duas saídas, ou leia os membros pelo nome (`node.Label`). (#2259, #2261)
+
+### Uma chamada compila sem mudança, contra uma biblioteca recompilada
+
+`UI.CodeSurface` recebe `description` e `invalid` (#2183), e o construtor de `SheetController`, `Fill` e
+`CommitFill` recebem os argumentos opcionais acima. Uma chamada compila como antes; uma biblioteca compilada contra a
+0.2.0-preview.80 que chama um deles é recompilada contra esta versão, ou encontra `MissingMethodException`.
+
 ### O que responde diferente
 
 - **Um número agrupado de dezoito dígitos ou mais é um número** (`999,999,999,999,999,999` em en-US), e `1, Jan 2026`
@@ -53,10 +95,14 @@ digitado. (#989, #2208)
   célula vazia não muda nada, e uma série decrescente de horas continua sendo uma hora do dia. (#2214)
 - **Um tipo simples como `case` de um `switch` testa o tipo**, como o C# faz. Era compilado para uma igualdade com a
   classe, sem diagnóstico. A sobrecarga de cinco argumentos de `string.CompareOrdinal` compila. (#2222, #2223)
+- **O runtime é um conjunto de módulos.** A página servida carrega um núcleo e importa o módulo de cada componente
+  onde o alcança, de `/_equantic/runtime/<hash>/`, com um `<link rel="modulepreload">` por módulo do seu grafo. Uma
+  classe estática que não guarda estado, `UI` incluída, atravessa como uma função por método. Nada do que um app
+  escreve muda. (#2242, #2260, #2270, #2271)
 
 ### Os ajustes de um campo de texto são argumentos
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
 TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);

@@ -507,7 +507,7 @@ Richtung fließt, ist auf der falschen Seite davon.
 
 ## Gekachelte Grafik hinter einer Fläche
 
-*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Eine Box malt hinter ihrem Inhalt Schichten aus sich wiederholender Grafik: `BoxStyle.Patterns`, eine Liste von
 `Pattern`. Es gibt drei Arten, und die Menge ist geschlossen: `GridPattern` (das Haarlinien-Raster),

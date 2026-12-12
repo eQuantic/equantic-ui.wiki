@@ -2,7 +2,7 @@
 
 > 🌐 Diese Seite auf: [English](Formulas) · [Português](Formulas-pt-BR) · [Español](Formulas-es) · [Français](Formulas-fr) · **Deutsch**
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 Die [Spreadsheet](Components-de#spreadsheet-das-editierbare-gitter) rechnet, wenn die App es verlangt. Die Engine ist ein
 eigenes Paket, `eQuantic.UI.Sheet.Formulas`, sodass eine App, die nicht rechnet, nichts dafür zahlt, weder in ihrem Bundle
@@ -160,7 +160,7 @@ Arbeitsmappe), folgen spätere Änderungen wie einer, die berechnet wurde.
 
 ## Verweise, die dem Gitter folgen
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Die Verweise einer Formel folgen dem, was mit den Zellen geschieht, die sie nennen, wie die von Excel. Die Engine
 schreibt die Formel um, die das Blatt schon hält, und analysiert sie nie erneut, und jede Formel, die sich geändert hat

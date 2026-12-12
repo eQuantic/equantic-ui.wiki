@@ -217,7 +217,7 @@ capacidades e os catálogos de vetores e de fontes) é ou o que a árvore de có
 
 ### Uma biblioteca de fontes: um pacote de C# write-once
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 **Propósito**: um pacote opcional cujo C# é compilado COM cada app, de modo que um app que não o referencia nada paga
 por ele. [`eQuantic.UI.Sheet.Formulas`](Formulas-pt-BR) é o primeiro; qualquer autor de pacote pode escrever outro.
@@ -590,7 +590,7 @@ A partir do checkout do framework, `dotnet msbuild -t:ClearEQuanticCache` remove
 - [Diagnósticos](Diagnostics-pt-BR) - todo EQxxxx que o SDK e o compilador reportam
 
 
-## O runtime é um conjunto de módulos (*Since 0.2.0-preview.81*)
+## O runtime é um conjunto de módulos (*Since 0.3.0-preview.1*)
 
 `runtime.js` é o núcleo, e não mais o runtime inteiro. O `BundleRuntime` do Server roda `eqc runtime-set`, que constrói o núcleo, o
 runtime de desenvolvimento (`runtime.dev.js`) e os módulos que o núcleo não carrega (toda a biblioteca de componentes, os três motores por trás dela e as classes de nó cujo lowering é adiado) em UM build do bun com `--splitting`: o que dois deles compartilham vira um chunk próprio, e um módulo

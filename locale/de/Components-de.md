@@ -789,7 +789,7 @@ braucht.
 
 ### Ein Textfeld nimmt jede Einstellung als Argument
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
 
 `TextEntry`, `TextInput`, `NumberInput` und `MoneyInput` nehmen jede Einstellung als Argument, wie ihre
 Konstruktoren, also ist ein Feld ein Aufruf und nie ein Initialisierer:
@@ -1596,7 +1596,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### Eine Zelle hält den Wert, den sie bedeutet
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Bis zu dieser Version war jede Zelle ein String. Eine Zelle behält jetzt, was getippt wurde (die Bearbeitungsleiste
 zeigt es weiter), und daneben den Wert, den es bedeutet: eine Zahl, einen Text, einen Booleschen Wert, ein Datum oder
@@ -1665,7 +1665,7 @@ echten DOM-Events.
 
 ### Eine Formel kopieren
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Ein Kopieren legt in die Zwischenablage, was die kopierten Zellen anzeigen: eine Zelle mit `=A1` und A1 bei 7 legt `7`
 dorthin, und ein Blatt ohne Rechner kopiert genau das, was es immer kopiert hat. Das Blatt merkt sich auch, was es

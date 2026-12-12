@@ -18,6 +18,20 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
 
+### `RenderChannels` recebe o tema com que a página é renderizada
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Web.RenderChannels.Theme.get" src="src/eQuantic.UI.Web" -->
+
+Código que monta um `RenderChannels` por conta própria (um teste que renderiza um componente, um host próprio)
+encontra CS7036: o tema com que a página é renderizada é agora o primeiro argumento, para que uma ponte desenhada
+num tema próprio saiba se as fontes dela diferem das da página.
+
+```csharp
+new RenderChannels(theme, density: Density.Compact)   // era new RenderChannels(density: Density.Compact)
+```
+
+O `ComponentTester` e o servidor já passam o seu tema; um app que só serve páginas não muda nada.
+
 ### `EffectiveTypeStyle.Resolve` recebe as fontes em vigor
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->

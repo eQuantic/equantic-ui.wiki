@@ -511,6 +511,9 @@ new Theme(new PricingTheme(context.Theme),
   thème qui ne nomme pas de `TextFamily` fixe la police de la plateforme.
 - Rien ne change là où une section nomme les polices de l'app elle-même : sa sortie est celle qu'elle
   avait sans le `Theme`.
+- Un pont dessiné dans un thème qui lui est propre (`new VisualNodeComponent(node, brand)`) est une telle section sur
+  le web, comme sur Photon : là où les polices de son thème diffèrent de celles de la page, sa racine les porte et son
+  texte est composé et mesuré dans ces polices. Un pont sans thème propre est dessiné dans le thème de la page.
 
 ## Tester un arbre sans serveur
 

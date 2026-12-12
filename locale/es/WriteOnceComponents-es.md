@@ -507,6 +507,9 @@ new Theme(new PricingTheme(context.Theme),
   no nombra `TextFamily` fija la tipografía de la plataforma.
 - No cambia nada donde una sección nombra las tipografías de la propia app: su salida es la que tenía
   sin el `Theme`.
+- Un puente dibujado en un tema propio (`new VisualNodeComponent(node, brand)`) es una sección así en la web, como en
+  Photon: donde las fuentes de su tema difieren de las de la página, su raíz las lleva y su texto se compone y se
+  mide en ellas. Un puente sin tema propio se dibuja en el tema de la página.
 
 ## Probar un árbol sin servidor
 

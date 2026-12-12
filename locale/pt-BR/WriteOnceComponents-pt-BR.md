@@ -535,6 +535,9 @@ new Theme(new PricingTheme(context.Theme),
 - O tema mais próximo vence, então uma seção dentro de uma seção lê no tema de dentro. Um tema que não
   nomeia `TextFamily` define a fonte da plataforma.
 - Nada muda onde uma seção nomeia as fontes do próprio app: a saída é a que ela tinha sem o `Theme`.
+- Uma ponte desenhada num tema próprio (`new VisualNodeComponent(node, brand)`) é uma seção assim na web, como no
+  Photon: onde as fontes do tema dela diferem das da página, a raiz dela as carrega e o texto é composto e medido
+  nelas. Uma ponte sem tema próprio é desenhada no tema da página.
 
 ## Testar uma árvore sem servidor
 

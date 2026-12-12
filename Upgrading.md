@@ -18,6 +18,20 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
 
+### `RenderChannels` takes the theme the page renders with
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Web.RenderChannels.Theme.get" src="src/eQuantic.UI.Web" -->
+
+Code that builds a `RenderChannels` itself (a test that renders a component, a host of its own) meets CS7036:
+the theme the page renders with is now its first argument, so a bridge drawn in a theme of its own can tell
+whether its faces differ from the page's.
+
+```csharp
+new RenderChannels(theme, density: Density.Compact)   // was new RenderChannels(density: Density.Compact)
+```
+
+`ComponentTester` and the server pass their theme already; an app that only serves pages changes nothing.
+
 ### `EffectiveTypeStyle.Resolve` takes the faces in effect
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->

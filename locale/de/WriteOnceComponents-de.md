@@ -513,6 +513,10 @@ new Theme(new PricingTheme(context.Theme),
   keine `TextFamily` nennt, setzt die Schrift der Plattform.
 - Nichts ändert sich dort, wo ein Abschnitt die Schriften der App selbst nennt: seine Ausgabe ist die,
   die er ohne das `Theme` hatte.
+- Eine Brücke, die in einem eigenen Theme gezeichnet wird (`new VisualNodeComponent(node, brand)`), ist im Web ein
+  solcher Abschnitt, wie auf Photon: Wo die Schriften ihres Themes von denen der Seite abweichen, trägt ihre Wurzel
+  sie, und ihr Text wird in ihnen gesetzt und gemessen. Eine Brücke ohne eigenes Theme wird im Theme der Seite
+  gezeichnet.
 
 ## Einen Baum ohne Server testen
 

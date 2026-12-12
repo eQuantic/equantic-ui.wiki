@@ -496,6 +496,9 @@ new Theme(new PricingTheme(context.Theme),
   `TextFamily` sets the platform's face.
 - Nothing changes where a section names the app's own faces: its output is the output it had without
   the `Theme`.
+- A bridge drawn in a theme of its own (`new VisualNodeComponent(node, brand)`) is such a section on the web, as on
+  Photon: where its theme's faces differ from the page's, its root carries them and its text is set and measured in
+  them. A bridge with no theme of its own is drawn in the page's theme.
 
 ## Testing a tree without a server
 

@@ -272,9 +272,8 @@ public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-En la web, toda página se dibuja con la hoja de estilos del tema (la de Photon cuando la app no eligió
-ninguno), un archivo que el navegador descarga una vez para todas las páginas (la primera que abre
-lleva el texto mismo), y va antes del CSS propio de la app, así que una regla que la app añade con `AddStyles` gana
+En la web, toda página lleva la hoja de estilos del tema (la de Photon cuando la app no eligió
+ninguno), y va antes del CSS propio de la app, así que una regla que la app añade con `AddStyles` gana
 cualquier empate con las del SDK (ver [ServerIntegration](ServerIntegration-es#htmlshelloptions)).
 Photon llena su ventana con `Background`, compone el texto en `TextFamily` y dibuja el placeholder de
 un campo, las barras de una tabla y la selección del editor de código a partir de los mismos slots.

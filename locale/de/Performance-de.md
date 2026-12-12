@@ -98,24 +98,24 @@ und wie man die Messung wiederholt, stehen in [docs/SERVED-RUNTIME-GROWTH.md](ht
 
 Das Dokument einer Seite antwortet einem Besucher, es wird also nie komprimiert, und jedes Byte geht so
 über die Leitung, wie es ist. Es trägt, was nur diese Seite hat: ihr Markup, die atomaren Regeln, die
-dieses Markup nennt, ihren Zustand für die Hydration und ihre Texte. Was jede Seite gleich trägt, ist eine
-Datei, die der Browser einmal lädt und behält: das Stylesheet der Shell (der Rahmen, die Schriften und das
-Stylesheet des Themes) und die Daten eines Themes, das die Runtime nicht schon mitbringt. Was jede Box und jedes
+dieses Markup nennt, ihren Zustand für die Hydration und ihre Texte. Die Daten eines Themes, das die Runtime nicht
+schon mitbringt, sind eine Datei, die der Browser einmal lädt und behält. Das Stylesheet der Shell (der Rahmen,
+die Schriften und das Stylesheet des Themes) bleibt im Dokument, also wartet das erste Zeichnen auf nichts. Was jede Box und jedes
 Steuerelement gleich deklariert, ist eine Klasse ihrer Art (`eq-box`, `eq-press`) statt zwei oder sieben atomarer an
 jedem, und die Nonce wird nur geschrieben, wo eine Richtlinie sie liest.
 
 Die Dokumente der Benchmark-App, in Production ausgeliefert (Bytes, unkomprimiert):
 
-| Route | 0.3.0-preview.1 | 0.3.0-preview.2, erste Seite | 0.3.0-preview.2, spätere Seiten | Blazor Server |
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | verlinkt, spätere Seiten | Blazor Server |
 |---|---:|---:|---:|---:|
-| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+| `/` | 138,492 | 112,857 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,312,925 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,368 | 24,803 | 7,495 |
 
-Die erste Seite, die ein Browser öffnet, trägt das Stylesheet der Shell (hier 15,650 Bytes), also zeichnet sie, ohne
-auf eine weitere Anfrage zu warten: Im schwachen 4G des Benchmarks machte ein verlinktes Stylesheet das erste
-Zeichnen einer kalten Seite etwa doppelt so spät. Die späteren Seiten verlinken das Stylesheet, und der Cache des
-Browsers beantwortet es.
+Jedes Dokument trägt das Stylesheet der Shell (hier 15,565 Bytes), also wartet das erste Zeichnen auf keine weitere
+Anfrage: Im schwachen 4G des Benchmarks machte ein verlinktes Stylesheet das erste Zeichnen einer kalten Seite etwa
+doppelt so spät. Eine App, die `UseLinkedShellStylesheet()` aufruft, spart diese Bytes auf jeder Seite nach der
+ersten, die die Datei aus dem Cache des Browsers verlinkt, um den Preis eines Cookies (siehe [ServerIntegration](ServerIntegration-de#htmlshelloptions)).
 
 Was bleibt, sind vor allem die atomaren Klassen des Markups: Eine Box nennt eine Klasse pro Deklaration,
 und auf `/grid` sind das drei Viertel des Markups. Jede Route des Dashboard-Samples hat die Größe ihres

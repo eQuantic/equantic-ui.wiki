@@ -98,23 +98,24 @@ están en el [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equanti
 
 El documento de una página responde a un visitante, así que nunca se comprime, y cada byte cruza tal
 cual. Lleva lo que solo esa página tiene: su markup, las reglas atómicas que ese markup nombra, su estado
-para la hidratación y sus textos. Lo que todas las páginas llevan igual es un archivo que el navegador
-descarga una vez y guarda: la hoja de estilos del shell (el marco, las tipografías y la hoja del tema) y
-los datos de un tema que el runtime todavía no trae. Lo que toda caja y todo control declaran igual es una
+para la hidratación y sus textos. Los datos de un tema que el runtime todavía no trae son un
+archivo que el navegador descarga una vez y guarda. La hoja de estilos del shell (el marco, las tipografías y
+la hoja del tema) queda en el documento, así que la primera pintura no espera nada. Lo que toda caja y todo control declaran igual es una
 clase de su tipo (`eq-box`, `eq-press`) en lugar de dos o siete atómicas en cada uno, y el nonce solo se escribe donde
 una política lo lee.
 
 Los documentos de la app del benchmark, servidos en Production (bytes, sin comprimir):
 
-| Ruta | 0.3.0-preview.1 | 0.3.0-preview.2, primera página | 0.3.0-preview.2, páginas siguientes | Blazor Server |
+| Ruta | 0.3.0-preview.1 | 0.3.0-preview.2 | enlazada, páginas siguientes | Blazor Server |
 |---|---:|---:|---:|---:|
-| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+| `/` | 138,492 | 112,857 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,312,925 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,368 | 24,803 | 7,495 |
 
-La primera página que abre un navegador lleva la hoja de estilos del shell (15,650 bytes aquí), así que pinta sin
-esperar otra petición: en el 4G débil del benchmark, una hoja enlazada dejaba la primera pintura de una página en frío
-cerca del doble de tarde. Las páginas siguientes enlazan la hoja, y la caché del navegador la responde.
+Cada documento lleva la hoja de estilos del shell (15,565 bytes aquí), así que la primera pintura no espera otra
+petición: en el 4G débil del benchmark, una hoja enlazada dejaba la primera pintura de una página en frío cerca del
+doble de tarde. Una app que llama a `UseLinkedShellStylesheet()` ahorra esos bytes en cada página después de la
+primera, que enlaza el archivo desde la caché del navegador, a cambio de una cookie (ver [ServerIntegration](ServerIntegration-es#htmlshelloptions)).
 
 Lo que queda es sobre todo las clases atómicas del markup: una caja nombra una clase por declaración, y
 en `/grid` eso es tres cuartos del markup. Cada ruta del sample del dashboard tiene el tamaño de su

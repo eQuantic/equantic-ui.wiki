@@ -95,22 +95,23 @@ Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat t
 
 A page's document answers one visitor, so it is never compressed, and every byte of it crosses as it is. It carries
 what only that page has: its markup, the atomic rules that markup names, its state for hydration and its strings.
-What every page carries alike is a file the browser fetches once and keeps: the shell's stylesheet (the frame, the
-faces and the theme's sheet) and the data of a theme the runtime does not already carry. What every box and every control
+The data of a theme the runtime does not already carry is a file the browser fetches once and keeps. The shell's
+stylesheet (the frame, the faces and the theme's sheet) stays in the document, so the first paint waits for nothing. What every box and every control
 declares alike is one class of its kind (`eq-box`, `eq-press`) rather than two or seven atomic ones on each, and the
 nonce is written only where a policy reads it.
 
 The benchmark app's documents, served in Production (bytes, uncompressed):
 
-| Route | 0.3.0-preview.1 | 0.3.0-preview.2, first page | 0.3.0-preview.2, later pages | Blazor Server |
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | linked, later pages | Blazor Server |
 |---|---:|---:|---:|---:|
-| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+| `/` | 138,492 | 112,857 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,312,925 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,368 | 24,803 | 7,495 |
 
-The first page a browser opens carries the shell's stylesheet (15,650 bytes here), so it paints without waiting for
-another request: on the benchmark's weak 4G a linked sheet made a cold page's first paint about twice as late. The
-pages after it link the sheet, which the browser's cache answers.
+Every document carries the shell's stylesheet (15,565 bytes here), so the first paint waits for no other
+request: on the benchmark's weak 4G a linked sheet made a cold page's first paint about twice as late. An app
+that calls `UseLinkedShellStylesheet()` saves those bytes on every page after the first, which links the file from
+the browser's cache, at the cost of a cookie (see [ServerIntegration](ServerIntegration#htmlshelloptions)).
 
 What is left is mostly the markup's atomic classes: a box names one class per declaration, and on `/grid` that is
 three quarters of the markup. Every route of the dashboard sample has its document's size recorded in the repository,

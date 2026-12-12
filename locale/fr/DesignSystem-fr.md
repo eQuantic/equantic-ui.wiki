@@ -274,9 +274,8 @@ public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-Sur le web, chaque page est dessinée par la feuille de style du thème (celle de Photon quand l'app
-n'en a choisi aucun), un fichier que le navigateur télécharge une fois pour toutes les pages (la
-première qu'il ouvre en porte le texte même), et elle vient avant le CSS propre de l'app, donc une règle que l'app ajoute avec `AddStyles`
+Sur le web, chaque page porte la feuille de style du thème (celle de Photon quand l'app n'en a
+choisi aucun), et elle vient avant le CSS propre de l'app, donc une règle que l'app ajoute avec `AddStyles`
 l'emporte à chaque égalité avec celles du SDK (voir [ServerIntegration](ServerIntegration-fr#htmlshelloptions)).
 Photon remplit sa fenêtre avec `Background`, compose le texte en `TextFamily` et dessine le placeholder
 d'un champ, les barres d'un tableau et la sélection de l'éditeur de code à partir des mêmes slots.

@@ -286,8 +286,7 @@ nonce e não consegue executar script.
 
 O `<head>` de uma página traz, nesta ordem:
 
-1. **A folha de estilo do shell**, no documento da primeira página que um navegador abre e ligada por
-   um link em todas as seguintes (veja abaixo), que traz:
+1. **A folha de estilo do shell**, escrita no documento (veja abaixo), que traz:
    - **as invariantes do framework**, estruturais: `#app` é um quadro determinado (`height: 100dvh;
      display: grid`, o filho com `min-height: 100%`), o espelho web da janela nativa. Uma página de APP
      (raiz `Height = Fill`) recebe exatamente um viewport e rola internamente; uma página de DOCUMENTO
@@ -306,21 +305,35 @@ style. Sem política, nada lê um nonce, e nenhum é escrito.
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-O que toda página leva igual não é escrito em cada documento. A folha de estilo do shell, uma por modo
-do tema, e os dados de um tema que o runtime ainda não traz são arquivos nomeados pelo hash do seu
-texto, `/_equantic/shell/<hash>.css` e `.js`: o navegador os busca uma vez, comprimidos, e os guarda
-para toda página que visita, já que nunca mudam sob esse nome. O documento em si nunca é comprimido
-(ele responde a um visitante), então o que fica nele é o da própria página: o markup, as classes
-atômicas, o estado e as strings. O tema do Photon, que o runtime traz, não atravessa dado nenhum, tenha
-o app escolhido ele ou não.
+Os dados de um tema que o runtime ainda não traz não são escritos em cada documento. São um arquivo
+nomeado pelo hash do seu texto, `/_equantic/shell/<hash>.js`, que o navegador busca uma vez,
+comprimido, e guarda para toda página que visita, já que nunca muda sob esse nome. O tema do Photon,
+que o runtime traz, não atravessa dado nenhum, tenha o app escolhido ele ou não. O documento em si
+nunca é comprimido (ele responde a um visitante), então o que fica nele é o da própria página (o
+markup, as classes atômicas, o estado e as strings) e a folha de estilo do shell. Uma folha linkada
+seguraria a primeira pintura até chegar, uma ida e volta depois da do documento, então toda página a
+leva e pinta sem esperar por nada.
 
-A folha de estilo abre uma exceção, para a primeira página que um navegador abre. Uma folha linkada
-segura a primeira pintura até chegar, uma ida e volta depois da do documento, então um navegador que
-não a tem recebe o texto dela dentro do documento. Lida a página, ele busca o arquivo sem esperar por
-ele, e guarda um cookie `eq-shell` que o nomeia. Toda página seguinte linka o arquivo, e o cache do
-navegador o responde. O cookie nomeia o arquivo e nada sobre o visitante. A política de consentimento
-de cookies do app (`UseCookiePolicy`) decide se ele é escrito: sem consentimento, toda página leva a
-folha.
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
+
+Um app cujos visitantes abrem muitos documentos pode, em vez disso, linkar a folha em toda página
+depois da primeira:
+
+```csharp
+builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
+```
+
+A primeira página que um navegador abre continua levando a folha. Lida essa página, ele busca o
+arquivo da folha, `/_equantic/shell/<hash>.css`, sem esperar por ele, e guarda um cookie `eq-shell`
+que o nomeia. Toda página seguinte linka o arquivo, e o cache do navegador o responde. O que isso
+compra e o que custa:
+
+- poupa os bytes da folha, cerca de 15 KB com o tema do Photon, em todo documento depois do primeiro;
+- escreve um cookie funcional, que nomeia o arquivo e nada sobre o visitante, e que um app pode ter de
+  declarar no seu aviso de privacidade. Sob uma política de consentimento de cookies
+  (`UseCookiePolicy`) sem consentimento dado, nada é escrito e toda página leva a folha;
+- o documento varia por esse cookie, então uma CDN que guarda documentos em cache tem de variá-los
+  por ele.
 
 O `AddStyles` é o escape hatch para o que um tema ainda não sabe dizer. Cada chamada acrescenta, e o
 CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer. Ele

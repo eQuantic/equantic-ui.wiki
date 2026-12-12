@@ -287,8 +287,7 @@ nonce and cannot run script.
 
 A page's `<head>` holds, in this order:
 
-1. **The shell's stylesheet**, in the document on the first page a browser opens and linked on every
-   later one (see below), which holds:
+1. **The shell's stylesheet**, written into the document (see below), which holds:
    - **the framework's invariants**, structural: `#app` is a determinate frame (`height: 100dvh;
      display: grid`, its child `min-height: 100%`), the web mirror of the native window. An APP page
      (root `Height = Fill`) gets exactly one viewport and scrolls internally; a DOCUMENT page
@@ -307,21 +306,33 @@ script or a style. With no policy, nothing reads a nonce, and none is written.
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-What every page carries alike is not written into each document. The shell's stylesheet, one per
-theme mode, and the data of a theme the runtime does not already carry are files named by the hash of
-their text, `/_equantic/shell/<hash>.css` and `.js`: the browser fetches them once, compressed, and
-keeps them for every page it visits, since they never change under that name. The document itself is
-never compressed (it answers one visitor), so what stays in it is the page's own: its markup, its
-atomic classes, its state and its strings. Photon's theme, which the runtime carries, crosses no data,
-whether the app chose it or not.
+The data of a theme the runtime does not already carry is not written into each document. It is a
+file named by the hash of its text, `/_equantic/shell/<hash>.js`, which the browser fetches once,
+compressed, and keeps for every page it visits, since it never changes under that name. Photon's
+theme, which the runtime carries, crosses no data, whether the app chose it or not. The document
+itself is never compressed (it answers one visitor), so what stays in it is the page's own (its
+markup, its atomic classes, its state and its strings) and the shell's stylesheet. A linked sheet
+would hold the first paint until it arrived, a round trip after the document's own, so every page
+carries it and paints without waiting for anything.
 
-The stylesheet makes one exception, for the first page a browser opens. A linked sheet holds the
-first paint until it arrives, a round trip after the document's own, so a browser that does not have
-it is sent its text inside the document. Once the page is read, it fetches the file without waiting
-for it, and keeps an `eq-shell` cookie that names it. Every later page links the file, and the
-browser's cache answers it. The cookie names the file and nothing about the visitor. An app's cookie
-consent policy (`UseCookiePolicy`) decides whether it is written: without consent, every page carries
-the sheet.
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
+
+An app whose visitors open many documents can link the sheet on every page after the first instead:
+
+```csharp
+builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
+```
+
+The first page a browser opens still carries the sheet. Once that page is read, it fetches the
+sheet's file, `/_equantic/shell/<hash>.css`, without waiting for it, and keeps an `eq-shell` cookie
+that names it. Every later page links the file, and the browser's cache answers it. What that buys
+and what it costs:
+
+- it saves the sheet's bytes, about 15 KB with Photon's theme, on every document after the first;
+- it sets a functional cookie, which names the file and nothing about the visitor, and which an app
+  may have to declare in its privacy notice. Under a cookie consent policy (`UseCookiePolicy`) that
+  has not been given, nothing is written and every page carries the sheet;
+- the document varies by that cookie, so a CDN that caches documents has to vary them by it.
 
 `AddStyles` is the escape hatch for what a theme cannot say yet. Each call appends, and the CSS comes
 after the SDK's, so an app's rule wins every tie and can never wipe the SDK's by accident. It

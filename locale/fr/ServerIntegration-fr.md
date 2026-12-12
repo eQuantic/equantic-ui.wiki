@@ -292,8 +292,7 @@ porter de nonce ni exécuter de script.
 
 Le `<head>` d'une page contient, dans cet ordre :
 
-1. **La feuille de style du shell**, dans le document de la première page qu'ouvre un navigateur et
-   liée sur chacune des suivantes (voir plus bas), qui contient :
+1. **La feuille de style du shell**, écrite dans le document (voir plus bas), qui contient :
    - **les invariants du framework**, structurels : `#app` est un cadre déterminé (`height: 100dvh;
      display: grid`, son enfant en `min-height: 100%`), le miroir web de la fenêtre native. Une page
      d'APP (racine en `Height = Fill`) obtient exactement un viewport et défile en interne ; une page de
@@ -312,21 +311,37 @@ la marque quand c'est un script ou un style. Sans politique, rien ne lit de nonc
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-Ce que toutes les pages portent à l'identique n'est pas écrit dans chaque document. La feuille de style
-du shell, une par mode du thème, et les données d'un thème que le runtime ne porte pas déjà sont des
-fichiers nommés par le hash de leur texte, `/_equantic/shell/<hash>.css` et `.js` : le navigateur les
-télécharge une fois, compressés, et les garde pour chaque page qu'il visite, puisqu'ils ne changent
-jamais sous ce nom. Le document lui-même n'est jamais compressé (il répond à un visiteur), donc ce qui
-y reste est propre à la page : son markup, ses classes atomiques, son état et ses textes. Le thème de
-Photon, que le runtime porte, ne transmet aucune donnée, que l'app l'ait choisi ou non.
+Les données d'un thème que le runtime ne porte pas déjà ne sont pas écrites dans chaque document. Ce
+sont un fichier nommé par le hash de son texte, `/_equantic/shell/<hash>.js`, que le navigateur
+télécharge une fois, compressé, et garde pour chaque page qu'il visite, puisqu'il ne change jamais
+sous ce nom. Le thème de Photon, que le runtime porte, ne transmet aucune donnée, que l'app l'ait
+choisi ou non. Le document lui-même n'est jamais compressé (il répond à un visiteur), donc ce qui y
+reste est propre à la page (son markup, ses classes atomiques, son état et ses textes), plus la
+feuille de style du shell. Une feuille liée retiendrait le premier rendu jusqu'à son arrivée, un
+aller-retour après celui du document, donc chaque page la porte et s'affiche sans rien attendre.
 
-La feuille de style fait une exception, pour la première page qu'ouvre un navigateur. Une feuille liée
-retient le premier rendu jusqu'à son arrivée, un aller-retour après celui du document, donc un
-navigateur qui ne l'a pas reçoit son texte dans le document. Une fois la page lue, il télécharge le
-fichier sans l'attendre, et garde un cookie `eq-shell` qui le nomme. Chaque page suivante lie le
-fichier, et le cache du navigateur y répond. Le cookie nomme le fichier et rien du visiteur. La
-politique de consentement aux cookies de l'app (`UseCookiePolicy`) décide s'il est écrit : sans
-consentement, chaque page porte la feuille.
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
+
+Une app dont les visiteurs ouvrent beaucoup de documents peut plutôt lier la feuille sur chaque page
+après la première :
+
+```csharp
+builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
+```
+
+La première page qu'ouvre un navigateur porte toujours la feuille. Une fois cette page lue, il
+télécharge le fichier de la feuille, `/_equantic/shell/<hash>.css`, sans l'attendre, et garde un
+cookie `eq-shell` qui le nomme. Chaque page suivante lie le fichier, et le cache du navigateur y
+répond. Ce que cela apporte et ce que cela coûte :
+
+- cela économise les octets de la feuille, environ 15 Ko avec le thème de Photon, sur chaque
+  document après le premier ;
+- cela écrit un cookie fonctionnel, qui nomme le fichier et rien du visiteur, et qu'une app peut
+  devoir déclarer dans sa politique de confidentialité. Sous une politique de consentement aux
+  cookies (`UseCookiePolicy`) sans consentement donné, rien n'est écrit et chaque page porte la
+  feuille ;
+- le document varie selon ce cookie, donc un CDN qui met des documents en cache doit les faire varier
+  selon lui.
 
 `AddStyles`, dans l'ordre où il a été ajouté.
 4. **Les balises du head de l'app.**

@@ -292,8 +292,7 @@ un nonce y no puede ejecutar script.
 
 El `<head>` de una página contiene, en este orden:
 
-1. **La hoja de estilos del shell**, en el documento de la primera página que abre un navegador y
-   enlazada en cada una de las siguientes (ver más abajo), que contiene:
+1. **La hoja de estilos del shell**, escrita en el documento (ver más abajo), que contiene:
    - **los invariantes del framework**, estructurales: `#app` es un marco determinado (`height: 100dvh;
      display: grid`, su hijo con `min-height: 100%`), el espejo web de la ventana nativa. Una página de
      APP (raíz con `Height = Fill`) obtiene exactamente un viewport y hace scroll internamente; una
@@ -313,21 +312,36 @@ sella cuando es un script o un style. Sin política, nada lee un nonce, y no se 
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-Lo que todas las páginas llevan igual no se escribe en cada documento. La hoja de estilos del shell,
-una por modo del tema, y los datos de un tema que el runtime todavía no trae son archivos nombrados por
-el hash de su texto, `/_equantic/shell/<hash>.css` y `.js`: el navegador los descarga una vez,
-comprimidos, y los guarda para cada página que visita, ya que nunca cambian bajo ese nombre. El
-documento en sí nunca se comprime (responde a un visitante), así que lo que queda en él es lo de la
-propia página: su markup, sus clases atómicas, su estado y sus textos. El tema de Photon, que el runtime
-trae, no cruza ningún dato, lo haya elegido la app o no.
+Los datos de un tema que el runtime todavía no trae no se escriben en cada documento. Son un archivo
+nombrado por el hash de su texto, `/_equantic/shell/<hash>.js`, que el navegador descarga una vez,
+comprimido, y guarda para cada página que visita, ya que nunca cambia bajo ese nombre. El tema de
+Photon, que el runtime trae, no cruza ningún dato, lo haya elegido la app o no. El documento en sí
+nunca se comprime (responde a un visitante), así que lo que queda en él es lo de la propia página (su
+markup, sus clases atómicas, su estado y sus textos) y la hoja de estilos del shell. Una hoja
+enlazada retendría la primera pintura hasta llegar, un viaje de ida y vuelta después del del
+documento, así que cada página la lleva y pinta sin esperar nada.
 
-La hoja de estilos hace una excepción, para la primera página que abre un navegador. Una hoja enlazada
-retiene la primera pintura hasta que llega, un viaje de ida y vuelta después del del documento, así que
-un navegador que no la tiene recibe su texto dentro del documento. Leída la página, descarga el archivo
-sin esperarlo y guarda una cookie `eq-shell` que lo nombra. Cada página siguiente enlaza el archivo, y
-la caché del navegador lo responde. La cookie nombra el archivo y nada del visitante. La política de
-consentimiento de cookies de la app (`UseCookiePolicy`) decide si se escribe: sin consentimiento, cada
-página lleva la hoja.
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
+
+Una app cuyos visitantes abren muchos documentos puede, en cambio, enlazar la hoja en cada página
+después de la primera:
+
+```csharp
+builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
+```
+
+La primera página que abre un navegador sigue llevando la hoja. Leída esa página, descarga el archivo
+de la hoja, `/_equantic/shell/<hash>.css`, sin esperarlo, y guarda una cookie `eq-shell` que lo
+nombra. Cada página siguiente enlaza el archivo, y la caché del navegador lo responde. Lo que eso
+compra y lo que cuesta:
+
+- ahorra los bytes de la hoja, unos 15 KB con el tema de Photon, en cada documento después del
+  primero;
+- escribe una cookie funcional, que nombra el archivo y nada del visitante, y que una app puede tener
+  que declarar en su aviso de privacidad. Bajo una política de consentimiento de cookies
+  (`UseCookiePolicy`) sin consentimiento dado, no se escribe nada y cada página lleva la hoja;
+- el documento varía según esa cookie, así que una CDN que guarda documentos en caché tiene que
+  variarlos según ella.
 
 `AddStyles`, en el orden en que se añadió.
 4. **Las etiquetas del head de la app.**

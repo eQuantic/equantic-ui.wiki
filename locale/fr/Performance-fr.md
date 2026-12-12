@@ -98,23 +98,24 @@ de refaire la mesure sont dans le [docs/SERVED-RUNTIME-GROWTH.md](https://github
 
 Le document d'une page répond à un visiteur, il n'est donc jamais compressé, et chaque octet passe tel
 quel. Il porte ce que seule cette page a : son markup, les règles atomiques que ce markup nomme, son état
-pour l'hydratation et ses textes. Ce que toutes les pages portent à l'identique est un fichier que le
-navigateur télécharge une fois et garde : la feuille de style du shell (le cadre, les polices et la
-feuille du thème) et les données d'un thème que le runtime ne porte pas déjà. Ce que toute boîte et tout
+pour l'hydratation et ses textes. Les données d'un thème que le runtime ne porte pas déjà sont un
+fichier que le navigateur télécharge une fois et garde. La feuille de style du shell (le cadre, les polices
+et la feuille du thème) reste dans le document, donc le premier rendu n'attend rien. Ce que toute boîte et tout
 contrôle déclarent à l'identique est une classe de leur sorte (`eq-box`, `eq-press`) au lieu de deux ou sept classes
 atomiques sur chacun, et le nonce n'est écrit que là où une politique le lit.
 
 Les documents de l'app du benchmark, servis en Production (octets, non compressés) :
 
-| Route | 0.3.0-preview.1 | 0.3.0-preview.2, première page | 0.3.0-preview.2, pages suivantes | Blazor Server |
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | liée, pages suivantes | Blazor Server |
 |---|---:|---:|---:|---:|
-| `/` | 138,492 | 112,942 | 97,292 | 29,937 |
-| `/grid` | 1,609,146 | 1,313,010 | 1,297,360 | 333,822 |
-| `/form` | 56,721 | 40,453 | 24,803 | 7,495 |
+| `/` | 138,492 | 112,857 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,312,925 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,368 | 24,803 | 7,495 |
 
-La première page qu'ouvre un navigateur porte la feuille de style du shell (15,650 octets ici), donc elle s'affiche
-sans attendre une autre requête : sur la 4G faible du benchmark, une feuille liée rendait le premier rendu d'une page
-à froid environ deux fois plus tardif. Les pages suivantes lient la feuille, et le cache du navigateur y répond.
+Chaque document porte la feuille de style du shell (15,565 octets ici), donc le premier rendu n'attend aucune autre
+requête : sur la 4G faible du benchmark, une feuille liée rendait le premier rendu d'une page à froid environ deux
+fois plus tardif. Une app qui appelle `UseLinkedShellStylesheet()` économise ces octets sur chaque page après la
+première, qui lie le fichier depuis le cache du navigateur, au prix d'un cookie (voir [ServerIntegration](ServerIntegration-fr#htmlshelloptions)).
 
 Ce qui reste est surtout les classes atomiques du markup : une boîte nomme une classe par déclaration, et
 sur `/grid` c'est les trois quarts du markup. Chaque route du sample du dashboard a la taille de son

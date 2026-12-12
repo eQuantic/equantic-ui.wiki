@@ -294,8 +294,7 @@ Nonce tragen und kein Script ausführen kann.
 
 Der `<head>` einer Seite enthält, in dieser Reihenfolge:
 
-1. **Das Stylesheet der Shell**, im Dokument der ersten Seite, die ein Browser öffnet, und auf jeder
-   späteren verlinkt (siehe unten), das enthält:
+1. **Das Stylesheet der Shell**, in das Dokument geschrieben (siehe unten), das enthält:
    - **die Invarianten des Frameworks**, strukturell: `#app` ist ein bestimmter Rahmen (`height: 100dvh;
      display: grid`, sein Kind mit `min-height: 100%`), das Web-Spiegelbild des nativen Fensters. Eine
      APP-Seite (Wurzel mit `Height = Fill`) bekommt genau einen Viewport und scrollt innen; eine
@@ -316,21 +315,38 @@ es wird keine geschrieben.
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-Was jede Seite gleich trägt, wird nicht in jedes Dokument geschrieben. Das Stylesheet der Shell, eines
-pro Theme-Modus, und die Daten eines Themes, das die Runtime nicht schon mitbringt, sind Dateien, die
-nach dem Hash ihres Textes benannt sind, `/_equantic/shell/<hash>.css` und `.js`: Der Browser lädt sie
-einmal, komprimiert, und behält sie für jede Seite, die er besucht, da sie sich unter diesem Namen nie
-ändern. Das Dokument selbst wird nie komprimiert (es antwortet einem Besucher), also bleibt darin, was
-nur die Seite hat: ihr Markup, ihre atomaren Klassen, ihr Zustand und ihre Texte. Das Theme von Photon,
-das die Runtime mitbringt, überträgt keine Daten, ob die App es gewählt hat oder nicht.
+Die Daten eines Themes, das die Runtime nicht schon mitbringt, werden nicht in jedes Dokument
+geschrieben. Sie sind eine Datei, die nach dem Hash ihres Textes benannt ist,
+`/_equantic/shell/<hash>.js`: Der Browser lädt sie einmal, komprimiert, und behält sie für jede Seite,
+die er besucht, da sie sich unter diesem Namen nie ändert. Das Theme von Photon, das die Runtime
+mitbringt, überträgt keine Daten, ob die App es gewählt hat oder nicht. Das Dokument selbst wird nie
+komprimiert (es antwortet einem Besucher), also bleibt darin, was nur die Seite hat (ihr Markup, ihre
+atomaren Klassen, ihr Zustand und ihre Texte), und das Stylesheet der Shell. Ein verlinktes
+Stylesheet würde das erste Zeichnen aufhalten, bis es ankommt, einen Roundtrip nach dem des
+Dokuments, also trägt jede Seite es und zeichnet, ohne auf etwas zu warten.
 
-Das Stylesheet macht eine Ausnahme, für die erste Seite, die ein Browser öffnet. Ein verlinktes
-Stylesheet hält das erste Zeichnen auf, bis es ankommt, einen Roundtrip nach dem des Dokuments, also
-erhält ein Browser, der es nicht hat, seinen Text im Dokument. Ist die Seite gelesen, lädt er die Datei,
-ohne auf sie zu warten, und behält ein Cookie `eq-shell`, das sie benennt. Jede spätere Seite verlinkt
-die Datei, und der Cache des Browsers beantwortet sie. Das Cookie benennt die Datei und nichts über den
-Besucher. Die Cookie-Einwilligungsrichtlinie der App (`UseCookiePolicy`) entscheidet, ob es geschrieben
-wird: ohne Einwilligung trägt jede Seite das Stylesheet.
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
+
+Eine App, deren Besucher viele Dokumente öffnen, kann das Stylesheet stattdessen auf jeder Seite nach
+der ersten verlinken:
+
+```csharp
+builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
+```
+
+Die erste Seite, die ein Browser öffnet, trägt das Stylesheet weiterhin. Ist diese Seite gelesen,
+lädt er die Datei des Stylesheets, `/_equantic/shell/<hash>.css`, ohne auf sie zu warten, und behält
+ein Cookie `eq-shell`, das sie benennt. Jede spätere Seite verlinkt die Datei, und der Cache des
+Browsers beantwortet sie. Was das bringt und was es kostet:
+
+- es spart die Bytes des Stylesheets, etwa 15 KB mit dem Theme von Photon, in jedem Dokument nach
+  dem ersten;
+- es setzt ein funktionales Cookie, das die Datei benennt und nichts über den Besucher, und das eine
+  App womöglich in ihrer Datenschutzerklärung angeben muss. Unter einer Cookie-Einwilligungsrichtlinie
+  (`UseCookiePolicy`) ohne erteilte Einwilligung wird nichts geschrieben, und jede Seite trägt das
+  Stylesheet;
+- das Dokument variiert mit diesem Cookie, also muss ein CDN, das Dokumente zwischenspeichert, sie
+  danach variieren.
 
 `AddStyles`, in der Reihenfolge, in der es hinzugefügt wurde.
 4. **Die Head-Tags der App.**

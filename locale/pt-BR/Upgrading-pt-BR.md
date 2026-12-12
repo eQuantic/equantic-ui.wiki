@@ -69,7 +69,8 @@ Todo ajuste de `TextEntry` é só de leitura, e o seu construtor e a sua fábric
 `disabled` e `obscure` onde a fábrica já os tinha, depois `description`, `invalid`, `onSubmit`, `onFocusChanged`,
 `kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` e `lines`. `TextInput` recebe `disabled`, `autofocus`,
 `obscure` e `onFocusChanged`, e `NumberInput` e `MoneyInput` recebem `disabled`, do mesmo jeito. Um initializer que
-definia um deles não compila mais (CS0200): passe-o como argumento. (#2142)
+definia um deles não compila mais, com CS0200 em `TextEntry` e CS0272 nos três componentes, cujos setters
+continuam privados: passe-o como argumento. (#2142)
 
 ---
 

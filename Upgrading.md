@@ -68,7 +68,8 @@ Every knob of `TextEntry` is read-only, and its constructor and its factory take
 `disabled` and `obscure` where the factory already had them, then `description`, `invalid`, `onSubmit`,
 `onFocusChanged`, `kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` and `lines`. `TextInput` takes
 `disabled`, `autofocus`, `obscure` and `onFocusChanged`, and `NumberInput` and `MoneyInput` take `disabled`, the same
-way. An initializer that set one no longer compiles (CS0200): pass it as an argument. (#2142)
+way. An initializer that set one no longer compiles, with CS0200 for `TextEntry` and CS0272 for the three
+components, whose setters stay private: pass it as an argument. (#2142)
 
 ---
 

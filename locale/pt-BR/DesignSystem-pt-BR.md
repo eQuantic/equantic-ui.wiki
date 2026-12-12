@@ -145,6 +145,10 @@ governam a realização web:
    `var(--eq-color-*)`; o SSR junta as regras da página num único `<style id="eq-atomic">` que o
    cliente **adota por identidade** (hidratação = igualdade de classe, garantida de ponta a ponta
    pelo teste e2e de identidade). ~118 regras / 4,8 KB cobriram o showroom inteiro.
+   O que todo nó de um tipo declara igual é antes uma classe do tipo, escrita uma vez na folha de
+   estilo do tema: `eq-box` em cada Box, Row e Column (border-box, e um alvo do ponteiro), `eq-press`
+   em cada pressable (o botão do navegador desfeito), então o markup de uma página não as repete em
+   cada elemento.
 
 Pseudo-estados descem para regras atômicas de pseudo-variante (`:hover`/`:focus-visible`, zero JS);
 classes de tamanho para classes fixas com media gate. O `StyleAtomizer` em C# e o

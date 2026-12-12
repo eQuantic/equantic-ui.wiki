@@ -18,6 +18,7 @@ whether the upgrade was worth taking.
 **What got simpler.**
 - **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
 - **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
+- **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Components](Components#a-text-field-takes-every-knob-as-an-argument)).
 
 ### `ISheetCalculator` widens, and `SheetController` takes it
 
@@ -51,6 +52,23 @@ instance throws `InvalidOperationException`. Without a calculator nothing change
   nothing, and a descending series of times stays a time of day. (#2214)
 - **A bare type as the case of a `switch` statement tests the type**, as C# does. It was compiled to an equality with
   the class, with no diagnostic. `string.CompareOrdinal`'s five-argument overload builds. (#2222, #2223)
+
+### A text field's knobs are arguments
+
+*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// was: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// was: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Every knob of `TextEntry` is read-only, and its constructor and its factory take them all: `label`, `placeholder`,
+`disabled` and `obscure` where the factory already had them, then `description`, `invalid`, `onSubmit`,
+`onFocusChanged`, `kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` and `lines`. `TextInput` takes
+`disabled`, `autofocus`, `obscure` and `onFocusChanged`, and `NumberInput` and `MoneyInput` take `disabled`, the same
+way. An initializer that set one no longer compiles (CS0200): pass it as an argument. (#2142)
 
 ---
 

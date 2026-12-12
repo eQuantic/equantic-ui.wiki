@@ -18,6 +18,7 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
 - **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
+- **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Componentes](Components-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 
 ### `ISheetCalculator` se alarga, e `SheetController` o recebe
 
@@ -52,6 +53,23 @@ digitado. (#989, #2208)
   célula vazia não muda nada, e uma série decrescente de horas continua sendo uma hora do dia. (#2214)
 - **Um tipo simples como `case` de um `switch` testa o tipo**, como o C# faz. Era compilado para uma igualdade com a
   classe, sem diagnóstico. A sobrecarga de cinco argumentos de `string.CompareOrdinal` compila. (#2222, #2223)
+
+### Os ajustes de um campo de texto são argumentos
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// era: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// era: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Todo ajuste de `TextEntry` é só de leitura, e o seu construtor e a sua fábrica recebem todos: `label`, `placeholder`,
+`disabled` e `obscure` onde a fábrica já os tinha, depois `description`, `invalid`, `onSubmit`, `onFocusChanged`,
+`kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` e `lines`. `TextInput` recebe `disabled`, `autofocus`,
+`obscure` e `onFocusChanged`, e `NumberInput` e `MoneyInput` recebem `disabled`, do mesmo jeito. Um initializer que
+definia um deles não compila mais (CS0200): passe-o como argumento. (#2142)
 
 ---
 

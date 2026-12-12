@@ -31,10 +31,10 @@ layout e estilo incluídos, e a mesma classe renderiza no web e no nativo pelo [
   parâmetros que correspondem, um a um, a uma propriedade *init-only* pública do nó (mesmo nome,
   mesmo tipo), aplicados via object initializer. É assim que uma tela declarativa afirma o que os
   construtores deliberadamente não carregam: `Pressable(child, onPressed, label:, selected:,
-  disabled:, expanded:)`, `Link(destination, child, label:, current:)` e
-  `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. A maquinaria de
+  disabled:, expanded:)` e `Link(destination, child, label:, current:)`. A maquinaria de
   compostos e modais (`Role`, `Mixed`, `InitialFocus`) fica só no initializer de propósito:
   pertence aos componentes que são donos desses padrões.
+- Um ajuste passa da cauda para o **construtor**, que a fábrica então espelha (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` recebe assim cada ajuste de um campo de texto, e um initializer que define um deles não compila mais.
 - Nós contêineres recebem um parâmetro **`children`** ao final, escrito como expressão de coleção.
 - **Não há sobrecargas**. A superfície transpila para um gêmeo JavaScript, e métodos JS não podem
   sobrecarregar, então cada tipo tem UMA fábrica canônica.

@@ -780,6 +780,19 @@ Une valeur qui a un type n'est jamais saisie dans une zone de texte libre. Le ch
 reçoit, et chaque cible donne à la personne le clavier, le remplissage automatique et la lecture que
 cette sorte demande.
 
+### Un champ de texte prend chaque réglage en argument
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry`, `TextInput`, `NumberInput` et `MoneyInput` prennent chaque réglage en argument, comme leurs
+constructeurs, donc un champ est un appel et jamais un initialiseur :
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
+```
+
 ### Une saisie de texte dit quelle sorte de valeur elle reçoit
 
 *Depuis **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->

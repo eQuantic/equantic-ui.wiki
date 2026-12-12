@@ -767,6 +767,19 @@ usuario, que ningún resx nuestro podría igualar.
 Un valor que tiene un tipo nunca se escribe en una caja de texto libre. El campo dice qué recibe, y
 cada destino le da a la persona el teclado, el autocompletado y la lectura que ese tipo necesita.
 
+### Un campo de texto recibe cada ajuste como argumento
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry`, `TextInput`, `NumberInput` y `MoneyInput` reciben cada ajuste como argumento, como sus
+constructores, así que un campo es una llamada y nunca un inicializador:
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
+```
+
 ### Una entrada de texto dice qué tipo de valor recibe
 
 *Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->

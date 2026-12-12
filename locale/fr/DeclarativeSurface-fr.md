@@ -33,10 +33,10 @@ l'interface, layout et styles compris, et la même classe se rend sur le web et 
   paramètres qui correspondent chacun à une propriété publique *init-only* du nœud (même nom, même
   type) et qui sont appliqués via un initialiseur d'objet. C'est ainsi qu'un écran déclaratif énonce
   ce que les constructeurs ne portent délibérément pas : `Pressable(child, onPressed, label:,
-  selected:, disabled:, expanded:)`, `Link(destination, child, label:,
-  current:)`, et `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:)`. La
+  selected:, disabled:, expanded:)` et `Link(destination, child, label:, current:)`. La
   mécanique de composition et des modales (`Role`, `Mixed`, `InitialFocus`) reste réservée à
   l'initialiseur à dessein : elle appartient aux composants qui possèdent ces motifs.
+- Un réglage passe de la queue au **constructeur**, que la fabrique reflète alors (#2122) : `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` prend ainsi chaque réglage d'un champ de texte, et un initialiseur qui en fixe un ne compile plus.
 - Les nœuds conteneurs prennent un paramètre **`children`** final, écrit comme une expression de
   collection.
 - **Il n'y a pas de surcharges.** La surface se transpile en un jumeau JavaScript, et les méthodes JS

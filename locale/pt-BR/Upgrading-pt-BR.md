@@ -13,6 +13,29 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.2
+
+**O que ficou mais simples.**
+- **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
+
+### `EffectiveTypeStyle.Resolve` recebe as fontes em vigor
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Quem lê a árvore e resolve sozinho a aparência de um texto (um realizer, um teste) encontra CS1501 onde chama
+`Resolve`: a fusão de um papel, um nó e um tema agora recebe o tema cujas FONTES estão em vigor, à parte do tema
+que define o papel.
+
+```csharp
+text.Resolve(theme, faces, content)   // era text.Resolve(theme, content)
+entry.Resolve(theme, faces)           // era entry.Resolve(theme)
+```
+
+Passe o tema do app como `faces` onde nenhuma seção está acima do texto, e o `Theme` mais próximo acima dele onde
+houver um. Uma árvore que só monta nós não muda nada.
+
+---
+
 ## Para 0.3.0-preview.1
 
 **O que ficou mais simples.**

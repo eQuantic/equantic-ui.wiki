@@ -13,6 +13,29 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.2
+
+**What got simpler.**
+- **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
+
+### `EffectiveTypeStyle.Resolve` takes the faces in effect
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+A reader of the tree that resolves a text's look itself (a realizer, a test) meets CS1501 where it calls
+`Resolve`: the merge of a role, a node and a theme now takes the theme whose FACES are in effect apart from the
+theme that cuts the role.
+
+```csharp
+text.Resolve(theme, faces, content)   // was text.Resolve(theme, content)
+entry.Resolve(theme, faces)           // was entry.Resolve(theme)
+```
+
+Pass the app's theme as `faces` where no section stands above the text, and the nearest `Theme` above it where one
+does. A tree that only builds nodes changes nothing.
+
+---
+
 ## To 0.3.0-preview.1
 
 **What got simpler.**

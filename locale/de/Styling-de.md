@@ -335,7 +335,7 @@ Beide Ebenen werden gezeichnet, übereinander, und jede sagt, wie sie gescrollt 
 
 ### Eine Box, die dem Einklappen ihres Headers folgt
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Collapsed` ist das Aussehen einer Box, wenn der Header um sie eingeklappt ist, und die Box blendet in dem
 Maß dorthin über, wie weit der Header eingeklappt ist. Ein Header klappt ein, wenn sein `Pinned.CollapseExtent`
@@ -561,7 +561,7 @@ Richtung fließt, ist auf der falschen Seite davon.
 
 ## Gekachelte Grafik hinter einer Fläche
 
-*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Eine Box malt hinter ihrem Inhalt Schichten aus sich wiederholender Grafik: `BoxStyle.Patterns`, eine Liste von
 `Pattern`. Es gibt drei Arten, und die Menge ist geschlossen: `GridPattern` (das Haarlinien-Raster),

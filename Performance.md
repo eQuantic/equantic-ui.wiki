@@ -56,3 +56,37 @@ the tree the client builds name one class for one style, and hydration rewrites 
 
 - **Chunks per Page**: Each page is its own module, which the boot imports on the first navigation to it, and what two or more pages share is a chunk bun splits out once. The user downloads only what is necessary for the current route. The document preloads the modules its page reaches, so a first load fetches its whole graph at once rather than one import at a time.
 - **Lazy Loading**: Complex components and libraries can be loaded on demand.
+
+### What a page downloads, measured
+
+Measured on 2026-12-12 on `main` at `b0bda507e`. The runtime a page loads first is its core, `runtime.js` and the
+chunks it imports statically; each file is measured alone and the sizes added up (raw, `gzip -9`, `brotli -q 11`):
+
+| | Files | Raw | gzip | Brotli |
+|---|---:|---:|---:|---:|
+| `runtime.js` as 0.2.0-preview.80 published it, the whole component library inside | 1 | 1,735,683 | 425,369 | 336,697 |
+| The core on `main` | 7 | 574,475 | 179,689 | 155,027 |
+
+That is 58% less gzipped. Two changes made most of it: every local renamed short while every class and function keeps
+its name (61,543 bytes gzip), and the component library leaving the core (185,792), so that a component is a module a
+page downloads where it reaches it.
+
+What each page of the dashboard sample downloads, built in Release and served in Production, measured with
+`scripts/measure-page-downloads.py`, which follows the static imports a browser follows and fetches each module as the
+server answers it. Bytes gzip, and in brackets the number of modules:
+
+| Page | First load before | First load on `main` | Arriving from `/` before | Arriving from `/` on `main` |
+|---|---:|---:|---:|---:|
+| `/` | 551,102 (4) | 323,601 (65) | — | — |
+| `/code` | 549,662 (4) | 402,433 (50) | 8,787 (1) | 129,260 (20) |
+| `/sheet` | 542,112 (4) | 437,683 (52) | 1,237 (1) | 164,730 (23) |
+| `/markdown` | 543,571 (4) | 316,956 (64) | 2,696 (1) | 40,880 (29) |
+| `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
+
+"Before" is `main` at `147d61f9a`, before the library left the core. A first load is 19% to 49% lighter. Arriving at a
+page that builds an engine costs more than it did, since the home page no longer downloads the whole library ahead of
+it, and a visit that opens `/` and then `/sheet` still downloads less in all (488,331 bytes) than `/` alone did before.
+Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat the measurement are in the repository's
+[docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240).
+
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

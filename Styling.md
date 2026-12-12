@@ -313,7 +313,7 @@ Both layers are drawn, one over the other, and each says what it looks like scro
 
 ### A box that follows its header's collapse
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Collapsed` is what a box looks like once the header around it has collapsed, and the box
 blends into it in proportion to how far the header has. A header collapses when its
@@ -524,7 +524,7 @@ on the wrong side of it.
 
 ## Tile artwork behind a surface
 
-*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 A box paints layers of repeating artwork behind its content: `BoxStyle.Patterns`, a list of `Pattern`. There are
 three kinds, and the set is closed: `GridPattern` (the hairline grid), `DrawingPattern` (a vector tile) and

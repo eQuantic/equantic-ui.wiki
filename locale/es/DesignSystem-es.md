@@ -115,7 +115,7 @@ en Photon.
 
 ### Slots del tema
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
 
 Lo que hace que un control se vea como sí mismo lo dice el tema, mediante slots: un record por
 familia de componentes, cada miembro opcional. `Controls` es la escalera que lee todo control con
@@ -174,7 +174,7 @@ por su propio estilo mueve el divisor de la fila de lista que encabeza.
 
 #### Los slots de los controles de formulario
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
 
 Los controles de formulario tienen un slot por familia, leído en el mismo orden:
 
@@ -204,7 +204,7 @@ de 56dp, un checkbox de 18dp, un switch de 52 por 32 y un chip de 32dp con esqui
 
 #### Los slots de las superficies
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ModalTheme" src="src/eQuantic.UI.Primitives" -->
 
 Las superficies, los menús, los avisos, el progreso y las tarjetas tienen slots propios: `Modal` (el
 Dialog, el BottomSheet y el Drawer), `Menu` (el Popover, el Menu y el Tooltip), `Notice` (el Toast, el
@@ -223,7 +223,7 @@ ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 5
 
 #### Los slots de la navegación y las colecciones
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record NavigationTheme" src="src/eQuantic.UI.Primitives" -->
 
 La navegación y las colecciones leen los suyos de la misma manera. `Navigation` guarda el aspecto de
 las pestañas, de la barra y el riel de navegación, de la barra de la app, del breadcrumb, de la
@@ -403,7 +403,7 @@ familia entera, como en Photon.
 
 ### Una tipografía variable en Android
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 También en Android, un archivo variable se escribe en el peso pedido, sobre su eje: un título SemiBold en una
 tipografía variable incluida con la app sale a 600 allí, como en Apple, en Windows y en la web.

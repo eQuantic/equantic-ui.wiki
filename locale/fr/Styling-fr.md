@@ -336,7 +336,7 @@ Les règles :
 
 ### Une boîte qui suit la réduction de son en-tête
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Collapsed` est l'apparence d'une boîte quand l'en-tête qui l'entoure s'est réduit, et la boîte s'y fond
 en proportion de ce que l'en-tête s'est réduit. Un en-tête se réduit quand son `Pinned.CollapseExtent` est
@@ -558,7 +558,7 @@ est du mauvais côté de lui.
 
 ## Un motif en tuiles derrière une surface
 
-*Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Une boîte peint des couches de motifs répétés derrière son contenu : `BoxStyle.Patterns`, une liste de `Pattern`.
 Il y a trois sortes, et l'ensemble est fermé : `GridPattern` (la grille de traits fins), `DrawingPattern` (une tuile

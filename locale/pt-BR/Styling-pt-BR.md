@@ -325,7 +325,7 @@ própria caixa desliza a troca nos dois sentidos, na web e no Photon. As regras:
 
 ### Uma caixa que acompanha o recolhimento do seu cabeçalho
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Collapsed` é como uma caixa fica quando o cabeçalho em volta dela se recolheu, e a caixa se mistura
 a ele na proporção de quanto o cabeçalho se recolheu. Um cabeçalho se recolhe quando o seu
@@ -543,7 +543,7 @@ lado está do lado errado dele.
 
 ## Arte em ladrilhos atrás de uma superfície
 
-*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Uma caixa pinta camadas de arte repetida atrás do conteúdo: `BoxStyle.Patterns`, uma lista de `Pattern`. São três
 tipos, e o conjunto é fechado: `GridPattern` (a grade de linhas finas), `DrawingPattern` (um ladrilho vetorial) e

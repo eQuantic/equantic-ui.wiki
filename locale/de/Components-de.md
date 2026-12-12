@@ -1144,7 +1144,7 @@ Der Unterschied zu Flutter: Das Protokoll läuft im Build-Durchlauf der Scrollan
 
 ## SliverPersistentHeader, SliverMainAxisGroup und SliverAppBar: Header, die sich anheften und einklappen
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
 
 Drei Sliver eines `CustomScrollView` für die zwei Dinge, die jeder Detailbildschirm und jede gruppierte Liste verlangt: eine App-Leiste, die sich zu einer angehefteten Toolbar einklappt, und ein Abschnitts-Header, der über seinem eigenen Abschnitt bleibt und an dessen Ende hinausgeschoben wird. Sie laufen im Web und auf Photon und werden mit `new` geschrieben, wie `SliverList`.
 
@@ -1654,7 +1654,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### Eine Zelle hält den Wert, den sie bedeutet
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Bis zu dieser Version war jede Zelle ein String. Eine Zelle behält jetzt, was getippt wurde (die Bearbeitungsleiste
 zeigt es weiter), und daneben den Wert, den es bedeutet: eine Zahl, einen Text, einen Booleschen Wert, ein Datum oder
@@ -1723,7 +1723,7 @@ echten DOM-Events.
 
 ### Eine Formel kopieren
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Ein Kopieren legt in die Zwischenablage, was die kopierten Zellen anzeigen: eine Zelle mit `=A1` und A1 bei 7 legt `7`
 dorthin, und ein Blatt ohne Rechner kopiert genau das, was es immer kopiert hat. Das Blatt merkt sich auch, was es

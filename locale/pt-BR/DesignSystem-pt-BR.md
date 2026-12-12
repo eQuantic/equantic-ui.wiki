@@ -199,7 +199,7 @@ como no Photon.
 
 ### Slots do tema
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
 
 O que faz um controle parecer ele mesmo é o tema que diz, por slots: um record por família de
 componentes, todo membro opcional. `Controls` é a escada que todo controle com tamanho lê (altura,
@@ -257,7 +257,7 @@ estilo move o divisor da linha de lista que ele abre.
 
 #### Os slots dos controles de formulário
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
 
 Os controles de formulário têm um slot por família, lido na mesma ordem:
 
@@ -287,7 +287,7 @@ de 56dp, um checkbox de 18dp, um switch de 52 por 32 e um chip de 32dp com canto
 
 #### Os slots das superfícies
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ModalTheme" src="src/eQuantic.UI.Primitives" -->
 
 As superfícies, os menus, os avisos, o progresso e os cards têm slots próprios: `Modal` (o Dialog, o
 BottomSheet e o Drawer), `Menu` (o Popover, o Menu e o Tooltip), `Notice` (o Toast, o Banner e o card de
@@ -306,7 +306,7 @@ ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 5
 
 #### Os slots da navegação e das coleções
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record NavigationTheme" src="src/eQuantic.UI.Primitives" -->
 
 A navegação e as coleções leem os seus do mesmo jeito. `Navigation` guarda a aparência das abas, da
 barra e do trilho de navegação, da barra do app, do breadcrumb, da paginação e do indicador de página,
@@ -481,7 +481,7 @@ que falha ao carregar no browser leva a família inteira de volta, como no Photo
 
 ### Uma face variável no Android
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 No Android também, um arquivo variável é desenhado no peso pedido, sobre o seu eixo: um título SemiBold numa face
 variável enviada com o app sai a 600 lá, como na Apple, no Windows e na web.

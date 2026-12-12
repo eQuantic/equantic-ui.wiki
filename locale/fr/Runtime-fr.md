@@ -6,44 +6,45 @@ Le **Runtime d'eQuantic.UI** est la bibliothèque qui donne vie à l'application
 
 ## 📦 Distribution du runtime
 
-Le runtime est distribué comme un unique fichier empaqueté (`runtime.js` ; sa taille n'est pas citée ici, parce que sa taille gzip est un budget que `ServedRuntimeBudgetTests` fait respecter, voir [Flux de build](BuildFlow-fr)) qui comprend :
+Le runtime est un ensemble de modules, construit en un seul bundle et servi ensemble :
 
-- **Le runtime central** : le réconciliateur de DOM virtuel, le cycle de vie des composants
-- **La gestion d'état** : le système d'état réactif
-- **Le système d'événements** : le suivi d'événements fondé sur WeakMap
-- **Le pont des Server Actions** : la communication RPC entre client et serveur
-- **Les outils de développement** : logger et overlay d'erreurs, dans un runtime à eux, `runtime.dev.js`, que l'import map du serveur nomme en Development et sous hot reload, donc une page de production n'en charge rien
-- **Le fournisseur de services** : le conteneur d'injection de dépendances
+- **Le cœur**, `runtime.js` et les chunks qu'il importe statiquement, que toute page charge d'abord : le réconciliateur de DOM virtuel et le cycle de vie des composants, l'état réactif, le suivi des événements par WeakMap, le pont des Server Actions (RPC entre client et serveur) et le service provider (injection de dépendances).
+- **La bibliothèque de composants** : chaque composant, et chaque moteur derrière l'un d'eux (celui de l'éditeur de code, celui du tableur, celui des masques), est un module du même ensemble, qu'une page télécharge là où son graphe de modules l'atteint, et jamais ailleurs.
+- **Les outils de développement** : le logger et la surcouche d'erreurs, dans une seconde entrée, `runtime.dev.js`, qui importe les mêmes chunks du cœur et que l'import map du serveur nomme en Development et sous hot reload, donc une page de production n'en charge aucun.
+
+La taille du cœur est un budget que `ServedRuntimeBudgetTests` fait respecter (voir [Flux de build](BuildFlow-fr)) ; ce qu'il a mesuré à chaque étape depuis 0.2.0-preview.80, et ce que télécharge chaque page, est sur [Performance](Performance-fr).
 
 ### Empaquetage et déploiement
 
-Le runtime voyage dans le paquet qui le sert, **eQuantic.UI.Server** : le Server embarque le bundle et
-répond `/_equantic/runtime.js` avec lui, et porte les mêmes octets sous forme de fichier à
-`tools/runtime/runtime.js`. Le SDK copie ce fichier dans le `wwwroot/_equantic/` de l'application
-pendant le build (la cible MSBuild `CopyEQuanticRuntime`) pour les outils qui chargent les modules
-d'une application hors d'un serveur, comme l'aperçu de VS Code ; à une application en marche on
-répond toujours avec le bundle embarqué.
+Le runtime voyage dans le paquet qui le sert, **eQuantic.UI.Server** : le Server embarque l'ensemble et le sert sous
+`/_equantic/runtime/<set hash>/`, où l'import map de la page nomme le cœur `@equantic/runtime`, et il porte les mêmes
+fichiers sous `tools/runtime/`, avec `runtime.modules.json`, le manifeste qui dit quel module exporte chaque nom. Le SDK
+copie ce dossier dans le `wwwroot/_equantic/runtime/` de l'app pendant le build (la cible MSBuild
+`CopyEQuanticRuntime`) pour les outils qui chargent les modules d'une app hors d'un serveur, comme l'aperçu de VS Code ;
+une app en marche reçoit toujours l'ensemble embarqué.
 
 **Flux de build :**
 
 ```text
-Source TypeScript (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
-    ↓ cible BundleRuntime d'eQuantic.UI.Server (bun embarqué), avant chaque build
-src/eQuantic.UI.Server/wwwroot/runtime.js (UN bundle, et son unique écrivain)
-    ├─ embarqué dans eQuantic.UI.Server.dll → servi sur /_equantic/runtime.js
+Source TypeScript (src/eQuantic.UI.Runtime/src) + boot.ts et boot.dev.ts (src/eQuantic.UI.Sdk/Resources)
+    ↓ cible BundleRuntime d'eQuantic.UI.Server : eqc runtime-set, un build du bun embarqué avec --splitting, avant chaque build
+src/eQuantic.UI.Server/wwwroot/runtime/ (l'ensemble : runtime.js, runtime.dev.js, les modules des composants, leurs chunks, runtime.modules.json ; son unique auteur)
+    ├─ embarqué dans eQuantic.UI.Server.dll → servi sous /_equantic/runtime/<set hash>/
     ↓ cible CollectServedRuntime, au moment du pack
-eQuantic.UI.Server.nupkg/tools/runtime/runtime.js
+eQuantic.UI.Server.nupkg/tools/runtime/
     ↓ le SDK le résout via $(PkgeQuantic_UI_Server)
     ↓ cible MSBuild CopyEQuanticRuntime
-wwwroot/_equantic/runtime.js du consommateur (les mêmes octets)
+wwwroot/_equantic/runtime/ du consommateur (les mêmes fichiers)
 ```
 
 **Bénéfices de l'architecture :**
 
-- ✅ **Un seul écrivain** : le bundle est écrit une fois, par le paquet qui le sert ; le SDK ne fait que le référencer
-- ✅ **La copie EST le runtime servi** : ce qu'une application trouve dans `wwwroot/_equantic/runtime.js` est octet pour octet ce que répond `/_equantic/runtime.js`
-- ✅ **Aucune duplication** : une seule source de vérité pour runtime.js
+- ✅ **Un seul auteur** : l'ensemble est écrit une fois, par le paquet qui le sert ; le SDK ne fait que le référencer
+- ✅ **La copie est le runtime servi** : ce qu'une app trouve dans `wwwroot/_equantic/runtime/` est, octet pour octet, ce que le serveur répond sous `/_equantic/runtime/<set hash>/`
+- ✅ **Aucune duplication** : une copie de chaque module, donc chaque module a un seul état
 - ✅ **Zéro dépendance** : qui le consomme reçoit le runtime automatiquement, sans Node.js ni npm
+
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## 🔄 Le réconciliateur
 
@@ -145,7 +146,7 @@ Dans les builds de production :
 - `logger.debug()` et `logger.info()` sont réduits au silence
 - L'overlay d'erreurs n'est jamais chargé
 - Seuls `logger.warn()` et `logger.error()` émettent dans la console
-- Surcoût de runtime minimal : un bundle, dont la taille gzip est un budget que la suite fait respecter plutôt qu'un nombre cité ici
+- Surcoût de runtime minimal : un cœur que toute page charge, dont la taille gzip est un budget que la suite fait respecter, et seulement les composants que la page atteint
 
 ## 🎨 Le pont du thème
 

@@ -332,7 +332,7 @@ de la propia caja desliza el cambio en los dos sentidos, en la web y en Photon. 
 
 ### Una caja que sigue la contracción de su cabecera
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
 
 `BoxStyle.Collapsed` es el aspecto de una caja cuando la cabecera que la rodea se ha contraído, y la caja se mezcla
 con él en proporción a cuánto se ha contraído la cabecera. Una cabecera se contrae cuando su
@@ -551,7 +551,7 @@ lado está en el lado equivocado de él.
 
 ## Arte en mosaico detrás de una superficie
 
-*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="class DrawingPattern" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="record DrawingPattern" src="src/eQuantic.UI.Primitives" -->
 
 Una caja pinta capas de arte repetido detrás de su contenido: `BoxStyle.Patterns`, una lista de `Pattern`. Son tres
 tipos, y el conjunto es cerrado: `GridPattern` (la rejilla de líneas finas), `DrawingPattern` (una baldosa vectorial)

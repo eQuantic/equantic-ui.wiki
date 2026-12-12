@@ -1120,7 +1120,7 @@ La diferencia con Flutter: el protocolo corre en la pasada de build de la vista 
 
 ## SliverPersistentHeader, SliverMainAxisGroup y SliverAppBar: cabeceras que se fijan y se contraen
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
 
 Tres slivers de un `CustomScrollView` para las dos cosas que pide toda pantalla de detalle y toda lista agrupada: una barra de app que se contrae en una toolbar fijada, y una cabecera de sección que se queda encima de su propia sección y es empujada fuera al final de ella. Corren en la web y en Photon, y se escriben con `new`, como `SliverList`.
 
@@ -1618,7 +1618,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### Una celda guarda el valor que significa
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Hasta esta versión cada celda era una cadena. Ahora una celda guarda lo que se escribió (la barra de fórmulas lo sigue
 mostrando) y, a su lado, el valor que eso significa: un número, un texto, un booleano, una fecha o un error. El valor se
@@ -1687,7 +1687,7 @@ eventos de DOM reales.
 
 ### Copiar una fórmula
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Una copia pone en el portapapeles lo que muestran las celdas copiadas: una celda con `=A1` y A1 en 7 pone `7`, y una hoja
 sin calculadora copia exactamente lo que siempre copió. La hoja también recuerda lo que copió, así que un pegado dentro de

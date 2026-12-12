@@ -1100,7 +1100,7 @@ A diferença do Flutter: o protocolo roda na passagem de build da área de rolag
 
 ## SliverPersistentHeader, SliverMainAxisGroup e SliverAppBar: cabeçalhos que se fixam e se recolhem
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
 
 Três slivers de um `CustomScrollView` para as duas coisas que toda tela de detalhe e toda lista agrupada pedem: uma barra de app que se recolhe numa toolbar fixada, e um cabeçalho de seção que fica acima da própria seção e é empurrado para fora no fim dela. Rodam na web e no Photon, e se escrevem com `new`, como o `SliverList`.
 
@@ -1584,7 +1584,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 ### Uma célula guarda o valor que significa
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
 Até esta versão toda célula era uma string. Agora uma célula guarda o que foi digitado (a barra de fórmulas continua
 mostrando isso) e, ao lado, o valor que isso significa: um número, um texto, um booleano, uma data ou um erro. O valor
@@ -1650,7 +1650,7 @@ mesmos movimentos sob o vitest, mais specs de superfície web com eventos DOM de
 
 ### Copiar uma fórmula
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Uma cópia põe na área de transferência o que as células copiadas mostram: uma célula com `=A1` e A1 em 7 põe `7`, e uma
 planilha sem calculadora copia exatamente o que sempre copiou. A planilha também lembra o que copiou, então uma colagem

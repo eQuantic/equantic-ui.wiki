@@ -13,20 +13,58 @@ whether the upgrade was worth taking.
 
 ---
 
-## To 0.2.0-preview.81
+## To 0.3.0-preview.2
+
+**What got simpler.**
+- **A header pins or collapses over its scroll view:** `SliverAppBar` collapses into a toolbar that stays at the top, `SliverPersistentHeader` pins or collapses, and a `SliverMainAxisGroup` lets its section header go at the section's end, on the web and on Photon alike, with the look of a collapse declared as `BoxStyle.Collapsed` and nothing rebuilt ([Components](Components#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse), [Styling](Styling#a-box-that-follows-its-headers-collapse)).
+
+### `AppBar.Scrolled` is gone
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+An `AppBar` no longer takes `Scrolled`, and nothing is kept beside it. The bar's box declares its scrolled look itself, from the theme's navigation slot, as `BoxStyle.Scrolled` ([Styling](Styling#what-is-inside-a-header-that-scrolls)), so a bar inside any header follows that header's scroll. An initializer that set it no longer compiles (CS0117):
+
+```csharp
+Pinned(AppBar(Text("Inbox")))                       // was new AppBar(Text("Inbox")) { Scrolled = scrolled }
+new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, in a CustomScrollView
+```
+
+**Migration:** delete `Scrolled = …` from the `AppBar`. Put the bar in a `Pinned` for it to follow the scroll, or write a `SliverAppBar`. A bar in no header never shows its scrolled look. (#1558)
+
+### The sliver protocol takes a `SliverContext`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SliverContext" src="src/eQuantic.UI.Components" -->
+
+`Sliver.Layout` and `Sliver.Build` take the view's `SliverContext` beside the constraints, and the constraints and the geometry widen. A sliver an app wrote meets compile errors where it overrides them (CS0534, CS0115), and where it builds the constraints (CS7036):
+
+```csharp
+public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
+public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
+inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+```
+
+`SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
+
+---
+
+## To 0.3.0-preview.1
 
 **What got simpler.**
 - **A sheet calculates, and an app opts in with a package and one argument:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` and `new SheetController(calculator: new FormulaCalculator())` give a sheet Excel's formulas, in the browser and on Photon alike ([Formulas](Formulas)). An app that does not reference the package has none of it in its bundle or its build.
 - **A package of write-once C# reaches the browser:** a package that packs its sources with an `EqSourceLibrary.marker` is compiled with each app, as a project the app references is, and the served `runtime.js` does not change ([Package Architecture](PackageArchitecture#a-source-library-a-package-of-write-once-c)).
-- **A header pins or collapses over its scroll view:** `SliverAppBar` collapses into a toolbar that stays at the top, `SliverPersistentHeader` pins or collapses, and a `SliverMainAxisGroup` lets its section header go at the section's end, on the web and on Photon alike, with the look of a collapse declared as `BoxStyle.Collapsed` and nothing rebuilt ([Components](Components#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse), [Styling](Styling#a-box-that-follows-its-headers-collapse)).
+- **A page downloads the components it reaches, and nothing else:** the runtime a page loads first is a core of 179,689 bytes gzip, from 425,369 in 0.2.0-preview.80, and the document preloads the modules its page imports, so a first load fetches them in one round ([Performance](Performance#what-a-page-downloads-measured)). Nothing an app writes changes. (#2196: #2199, #2242, #2260, #2270, #2271)
+- **A component hears the app shown, hidden, paused and resumed,** through `IAppLifecycle`, on the web, Windows, Android, the Mac and the iPhone ([Capabilities](Capabilities)). (#2187, #2232)
+- **A reader hears where a field's caret stands and what was typed, and that a field is a password's,** on Windows and Android, and a code surface says it is invalid. (#2259, #2261, #2263, #2183)
 
 ### `ISheetCalculator` widens, and `SheetController` takes it
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
-The calculator seam that came with the typed values of a cell (merged after 0.2.0-preview.80) is widened, and its
-old members go. A calculator an app wrote against it meets compile errors where it implements
-the interface:
+`ISheetCalculator` is new in this release, and `SheetController` takes one as an optional third argument, so
+`new SheetController(rows, cols)` compiles as before. An app on 0.2.0-preview.80 meets none of the rest: only a
+calculator written against `main` between the two releases, where the seam first came with the typed values of a
+cell (#2206), meets compile errors where it implements the interface:
 
 ```csharp
 calculator.Bind(cell, input);                       // NEW: the input the document now holds at cell, claimed or not
@@ -45,33 +83,42 @@ is written and evaluates what it bound; implement the new members, or use `Formu
 of them. A document holds one calculator and a calculator is held by one document: giving a second document the same
 instance throws `InvalidOperationException`. Without a calculator nothing changes: `=1+1` is still the text typed. (#989, #2208)
 
-### `AppBar.Scrolled` is gone
+### A cell holds the value it means, beside what was typed
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
-
-An `AppBar` no longer takes `Scrolled`, and nothing is kept beside it. The bar's box declares its scrolled look itself, from the theme's navigation slot, as `BoxStyle.Scrolled` ([Styling](Styling#what-is-inside-a-header-that-scrolls)), so a bar inside any header follows that header's scroll. An initializer that set it no longer compiles (CS0117):
-
-```csharp
-Pinned(AppBar(Text("Inbox")))                       // was new AppBar("Inbox") { Scrolled = scrolled }
-new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, in a CustomScrollView
-```
-
-**Migration:** delete `Scrolled = …` from the `AppBar`. Put the bar in a `Pinned` for it to follow the scroll, or write a `SliverAppBar`. A bar in no header never shows its scrolled look. (#1558)
-
-### The sliver protocol takes a `SliverContext`
-
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="record SliverContext" src="src/eQuantic.UI.Components" -->
-
-`Sliver.Layout` and `Sliver.Build` take the view's `SliverContext` beside the constraints, and the constraints and the geometry widen. A sliver an app wrote meets compile errors where it overrides them (CS0534, CS0115), and where it builds the constraints (CS7036):
+A cell of a sheet is a number, a text, a boolean, a date or one of Excel's errors, read once in the app's culture
+when its input is written. Its snapshot carries both, so code that read the text from `Value` meets CS0029, a
+deconstruction into two meets CS8129, and a call naming `SetCell`'s parameter meets CS1739:
 
 ```csharp
-public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
-public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
-inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
-new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+SheetCellSnapshot cell = document.Snapshot(at);
+string typed = cell.Input;                 // was cell.Value
+SheetValue meant = cell.Value;             // NEW: the number, text, boolean, date or error it means
+var (at2, input, value) = cell;            // was var (at2, value) = cell
+document.SetCell(at, input: "1,000");      // the parameter was value
 ```
 
-`SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
+`SheetController.Fill` and `CommitFill` take whether a fill is a series and whether Ctrl swapped it, both optional.
+**Migration:** read `Input` where the code wanted the text a person typed, and `Value` where it wanted what the cell
+holds: a sum, a sort or a comparison. (#987, #2206)
+
+### `SemanticNode` carries a field's caret and a password's mark
+
+`SemanticNode`, what each target's screen reader reads, gains `Selection` (where the caret stands, or what is
+selected) and `Obscured` (the field is a password's), each at the end of its constructor and its `Deconstruct`. A
+call by position compiles unchanged; a deconstruction into eighteen meets CS8129:
+
+```csharp
+var (role, id, bounds, label, value, disabled, @checked, expanded, current, selected, heading,
+     live, range, place, extent, tree, invalid, description, selection, obscured) = node;   // two more
+```
+
+**Migration:** add the two outputs, or read the members by name (`node.Label`). (#2259, #2261)
+
+### A call compiles unchanged, against a rebuilt library
+
+`UI.CodeSurface` takes `description` and `invalid` (#2183), and `SheetController`'s constructor, `Fill` and
+`CommitFill` take the optional arguments above. A call compiles as before; a library compiled against
+0.2.0-preview.80 that calls one of them is rebuilt against this release, or meets `MissingMethodException`.
 
 ### What answers differently
 
@@ -80,6 +127,10 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
   nothing, and a descending series of times stays a time of day. (#2214)
 - **A bare type as the case of a `switch` statement tests the type**, as C# does. It was compiled to an equality with
   the class, with no diagnostic. `string.CompareOrdinal`'s five-argument overload builds. (#2222, #2223)
+- **The runtime is a set of modules.** The served page loads a core and imports each component's module where it
+  reaches it, from `/_equantic/runtime/<hash>/`, with a `<link rel="modulepreload">` per module of its graph. A
+  static class that holds no state, `UI` included, crosses as one function per method. Nothing an app writes
+  changes. (#2242, #2260, #2270, #2271)
 
 ---
 

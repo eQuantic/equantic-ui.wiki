@@ -717,22 +717,22 @@ own is `EQ4004`, naming the arguments it was started with.
 - **Clear Interface**: SDK references packages via well-defined NuGet properties (`$(Pkg*)`)
 - **Development Fallback**: Source tree paths work for framework development
 
-### Runtime Single Bundle Strategy
+### The runtime's core and the dev runtime
 
-The runtime is ONE file: the Server's `BundleRuntime` hands bun a single `--outfile`, and a page
-reaches it as one bare module, `@equantic/runtime`, which the shell's import map points at
-`/_equantic/runtime/<set hash>/runtime.js`. A second bundle, `runtime.dev.js`, is the same runtime with the dev loop (the
-error overlay and the capture of a page's fields around a hot reload), written from `boot.dev.ts` by the
-same target; the server's import map names it instead in Development and under hot reload, so a
-production page loads no byte of the dev loop. It is a whole bundle rather than a chunk, since the loop
-reads the runtime's own classes and a second copy of them would answer `instanceof` false.
+A page reaches the runtime as one bare module, `@equantic/runtime`, which the shell's import map points at
+`/_equantic/runtime/<set hash>/runtime.js`. That file is the entry of the CORE, and the core is the entry and the chunks
+it imports statically, which the browser fetches with it; how the set is built is in the section below. A second entry,
+`runtime.dev.js`, is the same core with the dev loop (the error overlay and the capture of a page's fields around a hot
+reload), written from `boot.dev.ts` by the same build; the server's import map names it instead in Development and under
+hot reload, so a production page loads no byte of the dev loop. Both entries import the same core chunks, so the loop
+reads the runtime's own classes and `instanceof` answers true.
 
-**Why Single Bundle?**
+**What the core is held to**
 
-- **Simplified Deployment**: Only one file to copy (runtime.js)
-- **No Chunk Management**: no part of the runtime is split into a file of its own that a page would have to find
-- **Reliable Distribution**: every runtime feature a page runs is in the one file it loads, the dev loop in the dev one
-- **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips the bytes the Server embeds (`CompressionLevel.SmallestSize`) and compares them with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. A change past either writes its own delta beside the base, `Budgets/served-runtime/<branch>.json`, with `EQ_UPDATE_RUNTIME_BUDGET=1` and `EQ_RUNTIME_BOUGHT` saying what the bytes bought, and a release folds the deltas into the base (`./scripts/fold-runtime-budget.sh`), so two pull requests never rewrite one number
+- **What a page loads first**: the core, and none of the component library, whose modules come with the page that reaches them. [Performance](Performance) has the core measured at each step since 0.2.0-preview.80 and what each page of the dashboard sample downloads.
+- **Size**: a budget, not a number quoted here. `ServedRuntimeBudgetTests` gzips each file of the core as the Server embeds it (`CompressionLevel.SmallestSize`), adds them up and compares the sum with the record in `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: growth past 1% fails, and so does a shrink past 5%, which locks a win in. A change past either writes its own delta beside the base, `Budgets/served-runtime/<branch>.json`, with `EQ_UPDATE_RUNTIME_BUDGET=1` and `EQ_RUNTIME_BOUGHT` saying what the bytes bought, and a release folds the deltas into the base (`./scripts/fold-runtime-budget.sh`), so two pull requests never rewrite one number
+
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules
 share is a chunk named after one of them with a hash (`NotFoundScreen-<hash>.js` in the
@@ -745,7 +745,7 @@ folder bun runs in. So eqc runs bun in the project's folder, wherever eqc itself
 keeps its name from one build to the next as long as what it holds stays the same.
 
 
-## The runtime is a set of modules (*Since 0.2.0-preview.81*)
+## The runtime is a set of modules (*Since 0.3.0-preview.1*)
 
 `runtime.js` is the core, and no longer the whole runtime. The Server's `BundleRuntime` runs `eqc runtime-set`, which builds the
 core, the dev runtime (`runtime.dev.js`) and the modules the core does not carry (the whole component library, the three engines behind it and the node classes whose lowering is deferred) in ONE bun build with `--splitting`, so what two of them share is a chunk of its own and a module has one copy and one

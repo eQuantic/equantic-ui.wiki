@@ -2,7 +2,7 @@
 
 > 🌐 Esta página em: [English](Formulas) · **Português** · [Español](Formulas-es) · [Français](Formulas-fr) · [Deutsch](Formulas-de)
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 A [Spreadsheet](Components-pt-BR#spreadsheet-a-grade-editável) calcula quando o app pede. O motor é um pacote à parte,
 `eQuantic.UI.Sheet.Formulas`, de modo que um app que não calcula nada paga por ele, nem no bundle nem no build. Sem ele,
@@ -155,7 +155,7 @@ trabalho) é seguida pelas mudanças posteriores como uma que foi calculada.
 
 ## Referências que seguem a grade
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 As referências de uma fórmula seguem o que acontece com as células que elas nomeiam, como as do Excel. O motor reescreve
 a fórmula que a planilha já guarda e nunca a analisa de novo, e cada fórmula que mudou, ou que lê o que mudou, é

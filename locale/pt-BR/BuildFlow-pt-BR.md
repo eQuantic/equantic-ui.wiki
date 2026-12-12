@@ -720,23 +720,23 @@ dele (veja a ordem de execução acima).
 - **Interface clara**: o SDK referencia os pacotes por propriedades bem definidas do NuGet (`$(Pkg*)`)
 - **Alternativa em desenvolvimento**: os caminhos da árvore de código funcionam para o desenvolvimento do framework
 
-### Estratégia de bundle único do runtime
+### O núcleo do runtime e o runtime de dev
 
-O runtime é UM arquivo: o `BundleRuntime` do Server entrega ao bun um único `--outfile`, e uma página
-chega a ele como um único módulo, `@equantic/runtime`, que o import map do shell aponta para
-`/_equantic/runtime/<set hash>/runtime.js`. Um segundo bundle, `runtime.dev.js`, é o mesmo runtime com o laço de dev (o
-overlay de erro e a captura dos campos de uma página em volta de um hot reload), escrito a partir do
-`boot.dev.ts` pelo mesmo target; o import map do servidor indica ele no lugar em Development e com hot
-reload, então uma página de produção não carrega nenhum byte do laço de dev. É um bundle inteiro e não
-um chunk, porque o laço lê as próprias classes do runtime, e uma segunda cópia delas responderia
-`instanceof` falso.
+Uma página chega ao runtime como um único módulo, `@equantic/runtime`, que o import map do shell aponta para
+`/_equantic/runtime/<set hash>/runtime.js`. Esse arquivo é a entrada do NÚCLEO, e o núcleo é a entrada e os chunks que
+ela importa estaticamente, que o navegador busca junto com ela; a seção abaixo diz como o conjunto é construído. Uma
+segunda entrada, `runtime.dev.js`, é o mesmo núcleo com o laço de dev (o overlay de erro e a captura dos campos de uma
+página em volta de um hot reload), escrita a partir do `boot.dev.ts` pelo mesmo build; o import map do servidor indica
+ela no lugar em Development e com hot reload, então uma página de produção não carrega nenhum byte do laço de dev. As
+duas entradas importam os mesmos chunks do núcleo, então o laço lê as próprias classes do runtime e `instanceof`
+responde verdadeiro.
 
-**Por que um bundle único?**
+**O que o núcleo cumpre**
 
-- **Entrega simplificada**: só um arquivo para copiar (runtime.js)
-- **Sem gestão de chunks**: nenhuma parte do runtime é separada num arquivo próprio que uma página teria de encontrar
-- **Distribuição confiável**: todo recurso do runtime que uma página roda está no único arquivo que ela carrega, o laço de dev no de dev
-- **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip os bytes que o Server embarca (`CompressionLevel.SmallestSize`) e os compara com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. Uma mudança que passa de um dos dois grava o próprio delta ao lado da base, `Budgets/served-runtime/<branch>.json`, com `EQ_UPDATE_RUNTIME_BUDGET=1` e `EQ_RUNTIME_BOUGHT` dizendo o que os bytes compraram, e uma release soma os deltas na base (`./scripts/fold-runtime-budget.sh`), então dois pull requests nunca reescrevem o mesmo número
+- **O que uma página carrega primeiro**: o núcleo, e nada da biblioteca de componentes, cujos módulos chegam com a página que os alcança. [Performance](Performance-pt-BR) tem o núcleo medido a cada passo desde a 0.2.0-preview.80 e o que cada página do sample do dashboard baixa.
+- **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip cada arquivo do núcleo como o Server o embarca (`CompressionLevel.SmallestSize`), soma-os e compara a soma com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. Uma mudança que passa de um dos dois grava o próprio delta ao lado da base, `Budgets/served-runtime/<branch>.json`, com `EQ_UPDATE_RUNTIME_BUDGET=1` e `EQ_RUNTIME_BOUGHT` dizendo o que os bytes compraram, e uma release soma os deltas na base (`./scripts/fold-runtime-budget.sh`), então dois pull requests nunca reescrevem o mesmo número
+
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais
 módulos compartilham é um chunk com o nome de um deles e um hash (`NotFoundScreen-<hash>.js`
@@ -750,7 +750,7 @@ pasta em que o bun roda. Por isso o eqc roda o bun na pasta do projeto, onde que
 rode, e um chunk mantém o nome de um build para o outro enquanto o que ele contém não muda.
 
 
-## O runtime é um conjunto de módulos (*Since 0.2.0-preview.81*)
+## O runtime é um conjunto de módulos (*Since 0.3.0-preview.1*)
 
 `runtime.js` é o núcleo, e não mais o runtime inteiro. O `BundleRuntime` do Server roda `eqc runtime-set`, que constrói o núcleo, o
 runtime de desenvolvimento (`runtime.dev.js`) e os módulos que o núcleo não carrega (toda a biblioteca de componentes, os três motores por trás dela e as classes de nó cujo lowering é adiado) em UM build do bun com `--splitting`: o que dois deles compartilham vira um chunk próprio, e um módulo

@@ -2,7 +2,7 @@
 
 > 🌐 Cette page en : [English](Formulas) · [Português](Formulas-pt-BR) · [Español](Formulas-es) · **Français** · [Deutsch](Formulas-de)
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 La [Spreadsheet](Components-fr#spreadsheet--la-grille-éditable) calcule quand l'app le demande. Le moteur est un paquet à
 part, `eQuantic.UI.Sheet.Formulas`, si bien qu'une app qui ne calcule pas n'en paie rien, ni dans son bundle ni dans son
@@ -161,7 +161,7 @@ classeur) est suivie par les changements ultérieurs comme une formule qui a ét
 
 ## Des références qui suivent la grille
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Les références d'une formule suivent ce qui arrive aux cellules qu'elles nomment, comme celles d'Excel. Le moteur réécrit
 la formule que la feuille détient déjà et ne l'analyse jamais de nouveau, et chaque formule qui a changé, ou qui lit ce

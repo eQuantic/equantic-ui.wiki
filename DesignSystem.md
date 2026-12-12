@@ -112,7 +112,7 @@ text, a border or a tile tinted by it paints its More colours on the web as on P
 
 ### Theme slots
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
 
 What makes a control look like itself is the theme's to say, through slots: one record per component
 family, every member optional. `Controls` is the ladder every sized control reads (height,
@@ -170,7 +170,7 @@ style moves the divider of the list row it leads.
 
 #### The form controls' slots
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
 
 The form controls have a slot per family, read in the same order:
 
@@ -199,7 +199,7 @@ checkbox, a 52 by 32 switch, and a 32dp chip with a small corner.
 
 #### The surfaces' slots
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ModalTheme" src="src/eQuantic.UI.Primitives" -->
 
 The surfaces, menus, notices, progress and cards have slots of their own: `Modal` (the Dialog, the
 BottomSheet and the Drawer), `Menu` (the Popover, the Menu and the Tooltip), `Notice` (the Toast, the
@@ -218,7 +218,7 @@ ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 5
 
 #### The navigation and collection slots
 
-*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+*Since **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record NavigationTheme" src="src/eQuantic.UI.Primitives" -->
 
 Navigation and collections read theirs the same way. `Navigation` holds the tabs', the navigation
 bar's and rail's, the app bar's, the breadcrumb's, the pagination's and the page indicator's look,
@@ -390,7 +390,7 @@ Photon.
 
 ### A variable face on Android
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 On Android too, a variable file is set at the weight on its axis, so a SemiBold heading in a shipped variable
 face is drawn at 600 there, as on Apple, on Windows and on the web.

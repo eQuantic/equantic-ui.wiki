@@ -6,44 +6,45 @@ Die **Runtime von eQuantic.UI** ist die Bibliothek, die die Anwendung im Browser
 
 ## 📦 Verteilung der Runtime
 
-Die Runtime wird als eine einzige gebündelte Datei verteilt (`runtime.js`; ihre Größe wird hier nicht genannt, denn ihre gzip-Größe ist ein Budget, das `ServedRuntimeBudgetTests` erzwingt, siehe [Build-Ablauf](BuildFlow-de)), die Folgendes enthält:
+Die Runtime ist eine Menge von Modulen, in einem Bundle gebaut und zusammen ausgeliefert:
 
-- **Die Kern-Runtime**: der Reconciler des virtuellen DOM, der Lebenszyklus der Komponenten
-- **Zustandsverwaltung**: das reaktive Zustandssystem
-- **Event-System**: die Event-Verfolgung auf WeakMap-Basis
-- **Die Server-Actions-Brücke**: die RPC-Kommunikation zwischen Client und Server
-- **Entwicklungswerkzeuge**: Logger und Fehler-Overlay, in einer eigenen Laufzeit, `runtime.dev.js`, die die Import-Map des Servers in Development und unter Hot Reload nennt, sodass eine Produktionsseite nichts davon lädt
-- **Der Dienstanbieter**: der Container für Dependency Injection
+- **Der Kern**, `runtime.js` und die Chunks, die es statisch importiert, die jede Seite zuerst lädt: der Reconciler des virtuellen DOM und der Lebenszyklus der Komponenten, der reaktive Zustand, die Ereignisverfolgung mit WeakMap, die Brücke der Server Actions (RPC zwischen Client und Server) und der Service Provider (Dependency Injection).
+- **Die Komponentenbibliothek**: jede Komponente, und jede Engine hinter einer (die des Code-Editors, die der Tabellenkalkulation, die der Masken), ist ein Modul derselben Menge, das eine Seite dort herunterlädt, wo ihr Modulgraph es erreicht, und sonst nie.
+- **Die Entwicklungswerkzeuge**: der Logger und die Fehlerüberlagerung, in einem zweiten Einstieg, `runtime.dev.js`, der dieselben Chunks des Kerns importiert und den die Import-Map des Servers in Development und unter Hot Reload nennt, sodass eine Produktionsseite keines davon lädt.
+
+Die Größe des Kerns ist ein Budget, das `ServedRuntimeBudgetTests` erzwingt (siehe [Build-Ablauf](BuildFlow-de)); was es bei jedem Schritt seit 0.2.0-preview.80 gemessen hat und was jede Seite herunterlädt, steht unter [Performance](Performance-de).
 
 ### Paketierung und Auslieferung
 
-Die Runtime reist in dem Paket, das sie ausliefert, **eQuantic.UI.Server**: Der Server bettet das
-Bundle ein und antwortet `/_equantic/runtime.js` damit, und trägt dieselben Bytes als Datei unter
-`tools/runtime/runtime.js`. Das SDK kopiert diese Datei während des Builds in das
-`wwwroot/_equantic/` der Anwendung (das MSBuild-Target `CopyEQuanticRuntime`), für die Werkzeuge, die
-die Module einer Anwendung außerhalb eines Servers laden, etwa die Vorschau in VS Code; einer
-laufenden Anwendung wird immer mit dem eingebetteten Bundle geantwortet.
+Die Runtime reist im Paket, das sie ausliefert, **eQuantic.UI.Server**: der Server bettet die Menge ein und liefert sie
+unter `/_equantic/runtime/<set hash>/` aus, wo die Import-Map der Seite den Kern als `@equantic/runtime` nennt, und er
+trägt dieselben Dateien unter `tools/runtime/`, mit `runtime.modules.json`, dem Manifest, das sagt, welches Modul
+welchen Namen exportiert. Das SDK kopiert diesen Ordner beim Build in das `wwwroot/_equantic/runtime/` der App (das
+MSBuild-Target `CopyEQuanticRuntime`), für die Werkzeuge, die die Module einer App außerhalb eines Servers laden, etwa
+die Vorschau von VS Code; eine laufende App bekommt immer die eingebettete Menge.
 
 **Build-Ablauf:**
 
 ```text
-TypeScript-Quelle (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
-    ↓ Target BundleRuntime von eQuantic.UI.Server (eingebettetes bun), vor jedem Build
-src/eQuantic.UI.Server/wwwroot/runtime.js (EIN Bundle, und sein einziger Schreiber)
-    ├─ eingebettet in eQuantic.UI.Server.dll → ausgeliefert auf /_equantic/runtime.js
+TypeScript-Quelle (src/eQuantic.UI.Runtime/src) + boot.ts und boot.dev.ts (src/eQuantic.UI.Sdk/Resources)
+    ↓ Target BundleRuntime von eQuantic.UI.Server: eqc runtime-set, ein Build des eingebetteten bun mit --splitting, vor jedem Build
+src/eQuantic.UI.Server/wwwroot/runtime/ (die Menge: runtime.js, runtime.dev.js, die Komponentenmodule, ihre Chunks, runtime.modules.json; ihr einziger Schreiber)
+    ├─ eingebettet in eQuantic.UI.Server.dll → ausgeliefert unter /_equantic/runtime/<set hash>/
     ↓ Target CollectServedRuntime, beim Packen
-eQuantic.UI.Server.nupkg/tools/runtime/runtime.js
+eQuantic.UI.Server.nupkg/tools/runtime/
     ↓ das SDK löst es über $(PkgeQuantic_UI_Server) auf
     ↓ MSBuild-Target CopyEQuanticRuntime
-wwwroot/_equantic/runtime.js des Konsumenten (dieselben Bytes)
+wwwroot/_equantic/runtime/ des Konsumenten (dieselben Dateien)
 ```
 
 **Vorteile der Architektur:**
 
-- ✅ **Ein Schreiber**: Das Bundle wird einmal geschrieben, von dem Paket, das es ausliefert; das SDK referenziert es nur
-- ✅ **Die Kopie IST die ausgelieferte Runtime**: Was eine Anwendung in `wwwroot/_equantic/runtime.js` findet, ist Byte für Byte, was `/_equantic/runtime.js` antwortet
-- ✅ **Keine Duplikation**: eine einzige Quelle der Wahrheit für runtime.js
+- ✅ **Ein Schreiber**: die Menge wird einmal geschrieben, vom Paket, das sie ausliefert; das SDK verweist nur darauf
+- ✅ **Die Kopie ist die ausgelieferte Runtime**: was eine App in `wwwroot/_equantic/runtime/` findet, ist Byte für Byte, was der Server unter `/_equantic/runtime/<set hash>/` ausliefert
+- ✅ **Keine Duplikate**: eine Kopie jedes Moduls, also hat jedes Modul einen Zustand
 - ✅ **Null Abhängigkeiten**: Wer sie konsumiert, bekommt die Runtime automatisch, ohne Node.js und ohne npm
+
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 ## 🔄 Der Reconciler
 
@@ -145,7 +146,7 @@ In Produktionsbuilds:
 - `logger.debug()` und `logger.info()` werden stillgelegt
 - Das Fehler-Overlay wird nie geladen
 - Nur `logger.warn()` und `logger.error()` geben auf die Konsole aus
-- Minimaler Runtime-Mehraufwand: ein Bundle, dessen gzip-Größe ein Budget ist, das die Suite erzwingt, statt einer hier genannten Zahl
+- Minimaler Runtime-Mehraufwand: ein Kern, den jede Seite lädt, dessen gzip-Größe ein Budget ist, das die Suite erzwingt, und nur die Komponenten, die die Seite erreicht
 
 ## 🎨 Die Theme-Brücke
 

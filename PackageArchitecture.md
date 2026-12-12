@@ -216,7 +216,7 @@ under `tools/net10.0/`.
 
 ### A source library: a package of write-once C#
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 **Purpose**: an opt-in package whose C# is compiled WITH each app, so an app that does not reference it pays nothing
 for it. [`eQuantic.UI.Sheet.Formulas`](Formulas) is the first; any package author can write another.
@@ -586,7 +586,7 @@ package from the cache at once.
 - [Diagnostics](Diagnostics) - Every EQxxxx the SDK and the compiler report
 
 
-## The runtime is a set of modules (*Since 0.2.0-preview.81*)
+## The runtime is a set of modules (*Since 0.3.0-preview.1*)
 
 `runtime.js` is the core, and no longer the whole runtime. The Server's `BundleRuntime` runs `eqc runtime-set`, which builds the
 core, the dev runtime (`runtime.dev.js`) and the modules the core does not carry (the whole component library, the three engines behind it and the node classes whose lowering is deferred) in ONE bun build with `--splitting`, so what two of them share is a chunk of its own and a module has one copy and one

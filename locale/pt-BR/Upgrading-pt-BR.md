@@ -62,6 +62,7 @@ digitado. (#989, #2208)
 - **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
   um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
   diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
+- **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
 - **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 - **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
   .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
@@ -114,6 +115,16 @@ Um diálogo é nomeado pelo seu título por meio de uma `LabelPart` que nomeia s
 `aria-labelledby` onde trazia `aria-label`; a ação de um toast é nomeada pelas suas palavras e não traz mais um
 `aria-label` próprio; e a descrição de um tooltip segue as palavras do seu painel desenhado, então um tooltip de texto
 simples mantém o id que tinha.
+
+### O `FocusScoped` e o `Enabled` de um atalho são argumentos
+
+```csharp
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave);
+// era: new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut.FocusScoped` e `Shortcut.Enabled` são somente leitura: o construtor os recebe como `focusScoped:` e
+`enabled:`, e a fábrica `Shortcut` também. Um inicializador que definia um deles não compila mais (CS0200). (#2074)
 
 ### `AppBar` e `NavItem` recebem nós
 

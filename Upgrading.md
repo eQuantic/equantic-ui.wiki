@@ -61,6 +61,7 @@ instance throws `InvalidOperationException`. Without a calculator nothing change
 - **A dialog, a notice, a tooltip or an avatar:** what a dialog, a toast, a banner, an empty state, a tooltip, an avatar
   and the consent card show is a node, a row with an icon or a component of the app's own, and a dialog is named by its
   title whatever the title is ([Components](Components#a-dialog-a-notice-a-tooltip-or-an-avatar-shows-the-apps-own-content)).
+- **A focus-scoped shortcut is one factory call:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, where a screen wrote `new Shortcut(…) { FocusScoped = true }` ([Components](Components)).
 - **Navigation takes your own content:** an `AppBar`'s title, leading slot and actions are nodes, so a logo or a row of a glyph and a word is the title and still the screen's one heading, and a destination's icon is a node written `Icon(Icons.Mail)`, a pack's glyph or an avatar ([Components](Components#navigation-takes-your-own-content)).
 - **An accessor reaches the browser as C# writes it:** an interface's default event works there as it does in
   .NET, an abstract component base or a primitive component keeps its indexer, its statics and its computed
@@ -112,6 +113,16 @@ A dialog is named by its title through a `LabelPart` that names only the dialog,
 `aria-labelledby` where it carried `aria-label`; a toast's action is named by its words and no longer carries an
 `aria-label` of its own; and a tooltip's description follows the words of its drawn panel, so a tooltip of plain text
 keeps the id it had.
+
+### A shortcut's `FocusScoped` and `Enabled` are arguments
+
+```csharp
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave);
+// was: new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut.FocusScoped` and `Shortcut.Enabled` are read-only: the constructor takes them as `focusScoped:` and
+`enabled:`, and so does the `Shortcut` factory. An initializer that set either no longer compiles (CS0200). (#2074)
 
 ### `AppBar` and `NavItem` take nodes
 

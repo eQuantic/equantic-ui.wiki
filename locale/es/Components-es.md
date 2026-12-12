@@ -362,7 +362,7 @@ mientras el foco está dentro del subárbol, y una tecla que ningún ámbito tie
 navegador en la web.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 El ⌘F del editor de código y el F7 del diff se declaran así. Con dos editores en una página, ⌘F
@@ -379,7 +379,7 @@ una `Action` que no está habilitada la deja pasar en Flutter. Montado y desmont
 subárbol en cambio, movería ese subárbol dentro del árbol.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 La barra de buscar del editor de código se cierra así: Escape cierra la barra del editor en el que
@@ -387,6 +387,11 @@ está el teclado, la barra o el código, y mientras la barra está cerrada un di
 editor conserva su propio Escape. `Select`, `Menu`, `TimePicker` y `DatePicker` sostienen las teclas
 de su panel igual, así que abrir un panel no mueve nada en el árbol y el foco del teclado se queda
 donde estaba.
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+La fábrica `Shortcut` recibe los dos, `focusScoped:` y `enabled:`, como su constructor, así que una pantalla
+los pasa como argumentos y nunca los fija en un inicializador.
 
 De dos atajos del mismo acorde donde uno envuelve al otro, responde el de dentro, en la web y en
 Photon, igual que los atajos más cercanos al foco responden primero en Flutter: en un diálogo, el
@@ -628,6 +633,12 @@ la descripción de un diálogo que está en el mismo nodo que un campo que se no
 `aria-labelledby` y `aria-describedby`, así que el navegador calcula las palabras y cambian cuando cambia el texto; en
 Photon su parada se nombra y se describe con el texto bajo las partes, y VoiceOver y TalkBack leen la descripción
 después del nombre (TalkBack desde Android 9 en un control que no es un campo).
+
+*Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` nombra solo el contenedor alrededor de la parte, nunca un control a su
+lado: así el título de un diálogo nombra el diálogo, sean cuales sean los campos de su columna, como el
+`Semantics(namesRoute: true)` de Flutter nombra la ruta. El constructor y la fábrica lo reciben como argumento.
 
 ### Una parte recibe un nombre propio
 

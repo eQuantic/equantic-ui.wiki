@@ -4,7 +4,7 @@
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-A [Spreadsheet](Components-pt-BR#spreadsheet-a-grade-editável) calcula quando o app pede. O motor é um pacote à parte,
+A [Spreadsheet](ListsAndData-pt-BR#spreadsheet-a-grade-editável) calcula quando o app pede. O motor é um pacote à parte,
 `eQuantic.UI.Sheet.Formulas`, de modo que um app que não calcula nada paga por ele, nem no bundle nem no build. Sem ele,
 `=1+1` é o texto que foi digitado. Tudo é C#: o mesmo motor roda como .NET no Photon e, compilado com o seu app, no
 navegador.
@@ -244,5 +244,5 @@ planilha são o que esta página cobre.
 
 ## Relacionados
 
-[Components: a Spreadsheet](Components-pt-BR#spreadsheet-a-grade-editável) · [Package Architecture](PackageArchitecture-pt-BR) ·
+[Components: a Spreadsheet](ListsAndData-pt-BR#spreadsheet-a-grade-editável) · [Package Architecture](PackageArchitecture-pt-BR) ·
 [Localization](Localization-pt-BR) · [Upgrading](Upgrading-pt-BR)

@@ -12,6 +12,10 @@
 
 - [Superfície declarativa](DeclarativeSurface-pt-BR)
 - [Componentes](Components-pt-BR)
+- [Interação e acessibilidade](Interaction-pt-BR)
+- [Campos e estilos](FieldsAndStyles-pt-BR)
+- [Listas e dados](ListsAndData-pt-BR)
+- [Layout, links e overlays](LayoutLinksAndOverlays-pt-BR)
 - [Design System](DesignSystem-pt-BR)
 - [Estilo](Styling-pt-BR)
 - [Formulários](Forms-pt-BR)

@@ -4,7 +4,7 @@
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-The [Spreadsheet](Components#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
+The [Spreadsheet](ListsAndData#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
 package of its own, `eQuantic.UI.Sheet.Formulas`, so an app that does not calculate pays nothing for it, in its
 bundle or in its build. Without it, `=1+1` is the text that was typed. All of it is C#: the same engine runs as
 .NET on Photon and, compiled with your app, in the browser.
@@ -241,5 +241,5 @@ this page covers.
 
 ## Related
 
-[Components: the Spreadsheet](Components#spreadsheet-the-editable-grid) · [Package Architecture](PackageArchitecture) ·
+[Components: the Spreadsheet](ListsAndData#spreadsheet-the-editable-grid) · [Package Architecture](PackageArchitecture) ·
 [Localization](Localization) · [Upgrading](Upgrading)

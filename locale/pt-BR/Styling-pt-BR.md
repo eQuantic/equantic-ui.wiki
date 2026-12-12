@@ -361,21 +361,23 @@ posta no elemento, e outra coisa vence.
 
 *Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
-Um trecho monoespaçado (`Text` com `Mono`, um trecho rico, um `CodeBlock`) desenha numa pilha que o
-framework possui, e ela cai numa **classe atômica**, que vence uma regra `body { font-family }`, e
-cujo nome é um hash de conteúdo que muda entre builds, então uma regra sua não tem onde se pendurar.
-O gancho para a sua própria face de código é uma variável:
+Um trecho monoespaçado (`Text` com `Mono`, um trecho rico, um `CodeBlock`) desenha na `MonoFamily`
+do tema em que está, e na pilha monoespaçada da plataforma quando esse tema não nomeia nenhuma. A sua
+própria face de código se nomeia no tema, em C#, e você não escreve CSS para isso:
 
-```css
-:root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+```csharp
+public FontFamily? MonoFamily => new("JetBrains Mono");   // no seu IAppTheme
 ```
 
-Todo trecho mono a segue, com a pilha da plataforma como fallback quando ninguém a define.
+Uma seção envolvida num tema próprio, `new Theme(value, child)`, define o seu código na `MonoFamily`
+desse tema; [Componentes write-once](WriteOnceComponents-pt-BR) mostra como. Uma família que traz
+arquivos é declarada pela página que a usa.
 
-O **medidor lê a mesma variável**, e isso não é um detalhe de implementação que dá para ignorar se
-você publica um editor de código: o `CodeEditor` posiciona o cursor a partir de um avanço de coluna
+O **medidor lê a mesma face**, e isso não é um detalhe de implementação que dá para ignorar se você
+publica um editor de código: o `CodeEditor` posiciona o cursor a partir de um avanço de coluna
 medido, então medir numa face e desenhar em outra põe o cursor ao lado do caractere em que ele está,
-em vez de embaixo dele.
+em vez de embaixo dele. Ele mede na face do tema mais próximo acima do editor.
+
 
 O motor completo (leis, pseudo-estados, classes de tamanho, a folha de estilo gerada) está
 documentado em [DesignSystem](DesignSystem-pt-BR). O vocabulário abstrato em si (`Box`,

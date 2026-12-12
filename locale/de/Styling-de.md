@@ -376,22 +376,24 @@ etwas anderes gewinnt.
 
 *Seit **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
-Ein nicht proportionaler Lauf (ein `Text` mit `Mono`, ein reicher Lauf, ein `CodeBlock`) zeichnet in
-einem Stapel, den das Framework besitzt, und er landet auf einer **atomaren Klasse**, die eine
-`body { font-family }`-Regel schlägt und deren Name ein Inhaltshash ist, der sich zwischen Builds
-bewegt, also hat eine eigene Regel nichts, woran sie sich aufhängen könnte. Der Haken für Ihre
-eigene Code-Schrift ist eine Variable:
+Ein nicht proportionaler Lauf (ein `Text` mit `Mono`, ein reicher Lauf, ein `CodeBlock`) zeichnet in der
+`MonoFamily` des Themes, in dem er steht, und im Monospace-Stapel der Plattform, wenn dieses Theme keine
+nennt. Ihre eigene Code-Schrift nennen Sie im Theme, in C#, und Sie schreiben dafür kein CSS:
 
-```css
-:root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+```csharp
+public FontFamily? MonoFamily => new("JetBrains Mono");   // in Ihrem IAppTheme
 ```
 
-Jeder Mono-Lauf folgt ihr, mit dem Plattformstapel als Rückfall, wenn nichts sie setzt.
+Ein Abschnitt, der in ein eigenes Theme gehüllt ist, `new Theme(value, child)`, setzt seinen Code in der
+`MonoFamily` dieses Themes; [Write-once-Komponenten](WriteOnceComponents-de) zeigt es. Eine Familie, die
+Dateien mitbringt, wird von der Seite deklariert, die sie benutzt.
 
-Der **Messer liest dieselbe Variable**, und das ist kein Implementierungsdetail, das Sie ignorieren
+Der **Messer liest dieselbe Schrift**, und das ist kein Implementierungsdetail, das Sie ignorieren
 können, wenn Sie einen Code-Editor ausliefern: `CodeEditor` setzt seinen Caret aus einem gemessenen
-Spaltenvorschub, in einer Schrift zu messen und in einer anderen zu zeichnen setzt den Caret also
-neben das Zeichen, auf dem er steht, statt darunter.
+Spaltenvorschub, in einer Schrift zu messen und in einer anderen zu zeichnen setzt den Caret also neben
+das Zeichen, auf dem er steht, statt darunter. Er misst in der Schrift des nächsten Themes über dem
+Editor.
+
 
 Die vollständige Engine (Gesetze, Pseudozustände, Größenklassen, das generierte Stylesheet) ist in
 [DesignSystem](DesignSystem-de) dokumentiert. Das abstrakte Vokabular selbst (`Box`, `Row`/`Column`,

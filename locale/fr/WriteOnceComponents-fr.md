@@ -473,8 +473,44 @@ le changement dans `OnDependenciesChanged()`, avant de construire.
   Un e-mail est construit sans arbre, et ses recherches répondent null.
 - `new Theme(value, child)` donne un autre thème à son sous-arbre : un composant en dessous lit ce thème dans
   `context.Theme`, un composant à côté lit celui de l'app, et un nouveau thème construit ce qui l'a lu.
-  Une couleur qu'une cible choisit d'elle-même pour un nœud (le texte d'un champ, un curseur, l'ombre
-  d'une élévation) suit toujours le thème de l'app.
+  Les polices du texte en dessous suivent le thème du sous-arbre sur toutes les cibles, comme le dit la
+  section suivante. La taille d'un rôle, la couleur par défaut d'un texte et une couleur qu'une cible
+  choisit d'elle-même pour un nœud (le texte d'un champ, un curseur, l'ombre d'une élévation) suivent
+  toujours le thème de l'app.
+
+### Une section avec ses propres polices
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Une partie de l'écran qui se lit dans une autre typographie s'enveloppe dans un thème qui nomme les
+siennes, `TextFamily` pour le texte et `MonoFamily` pour le code. Tout texte en dessous, son code et les
+composants construits à l'intérieur (un `CodeBlock`, une `Spreadsheet`, les lignes d'une liste) se lisent
+dans ces polices sur le web, sur Photon et dans un e-mail, et aucun composant ne reçoit une police en
+argument. Un composant qui mesure du texte, un éditeur de code plaçant son caret, mesure dans la police
+dans laquelle il dessine.
+
+```csharp
+public sealed class PricingTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => new("Fraunces");
+    public FontFamily? MonoFamily => new("Victor Mono");
+    // …the rest delegates to inner
+}
+
+// in a component's Build
+new Theme(new PricingTheme(context.Theme),
+    Column(gap: Space.S3, children: [
+        Text("Pricing", TypeRole.Heading),
+        Text("dotnet add package eQuantic.UI", TypeRole.Caption, mono: true)]))
+```
+
+- Un texte ou un rôle qui nomme une famille à lui la garde.
+- Une famille qui livre des fichiers est déclarée par la page qui l'utilise : la nommer dans le thème de
+  la section suffit, et une page qui n'atteint pas la section ne déclare rien.
+- Le thème le plus proche gagne, donc une section dans une section se lit dans celle de l'intérieur. Un
+  thème qui ne nomme pas de `TextFamily` fixe la police de la plateforme.
+- Rien ne change là où une section nomme les polices de l'app elle-même : sa sortie est celle qu'elle
+  avait sans le `Theme`.
 
 ## Tester un arbre sans serveur
 

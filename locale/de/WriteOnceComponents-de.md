@@ -475,8 +475,44 @@ und baut nicht erneut, wenn er sich ändert. Eine `StatefulComponent` hört die 
   sonst. Eine E-Mail wird ohne Baum gebaut, und ihre Suchen antworten null.
 - `new Theme(value, child)` gibt seinem Teilbaum ein anderes Theme: eine Komponente darunter liest es aus
   `context.Theme`, eine Komponente daneben liest das der App, und ein neues Theme baut, was es gelesen
-  hat. Eine Farbe, die ein Ziel selbst für einen Knoten wählt (der Text eines Felds, ein Cursor, der
-  Schatten einer Erhebung), folgt weiterhin dem Theme der App.
+  hat. Die Schriften des Texts darunter folgen auf jedem Ziel dem Theme des Teilbaums, wie der nächste
+  Abschnitt sagt. Die Größe einer Rolle, die Standardfarbe eines Texts und eine Farbe, die ein Ziel
+  selbst für einen Knoten wählt (der Text eines Felds, ein Cursor, der Schatten einer Erhebung), folgen
+  weiterhin dem Theme der App.
+
+### Ein Abschnitt mit eigenen Schriften
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Ein Teil des Bildschirms, der in anderer Typografie gelesen wird, hüllt sich in ein Theme, das seine
+Schriften nennt, `TextFamily` für Text und `MonoFamily` für Code. Jeder Text darunter, sein Code und die
+Komponenten, die darin gebaut werden (ein `CodeBlock`, ein `Spreadsheet`, die Zeilen einer Liste), lesen
+sich im Web, auf Photon und in einer E-Mail in diesen Schriften, und keiner Komponente wird eine Schrift
+als Argument übergeben. Eine Komponente, die Text misst, ein Code-Editor, der seinen Caret setzt, misst
+in der Schrift, in der sie zeichnet.
+
+```csharp
+public sealed class PricingTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => new("Fraunces");
+    public FontFamily? MonoFamily => new("Victor Mono");
+    // …the rest delegates to inner
+}
+
+// in a component's Build
+new Theme(new PricingTheme(context.Theme),
+    Column(gap: Space.S3, children: [
+        Text("Pricing", TypeRole.Heading),
+        Text("dotnet add package eQuantic.UI", TypeRole.Caption, mono: true)]))
+```
+
+- Ein Text oder eine Rolle, die eine eigene Familie nennt, behält sie.
+- Eine Familie, die Dateien mitbringt, wird von der Seite deklariert, die sie benutzt: sie im Theme des
+  Abschnitts zu nennen genügt, und eine Seite, die den Abschnitt nicht erreicht, deklariert nichts.
+- Das nächste Theme gewinnt, ein Abschnitt in einem Abschnitt liest also in dem inneren. Ein Theme, das
+  keine `TextFamily` nennt, setzt die Schrift der Plattform.
+- Nichts ändert sich dort, wo ein Abschnitt die Schriften der App selbst nennt: seine Ausgabe ist die,
+  die er ohne das `Theme` hatte.
 
 ## Einen Baum ohne Server testen
 

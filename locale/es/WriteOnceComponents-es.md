@@ -469,8 +469,44 @@ cuando cambia. Un `StatefulComponent` oye el cambio en `OnDependenciesChanged()`
   Un correo se construye sin árbol, y sus búsquedas responden null.
 - `new Theme(value, child)` entrega otro tema a su subárbol: un componente debajo de él lee ese tema en
   `context.Theme`, un componente a su lado lee el de la app, y un tema nuevo construye lo que lo leyó.
-  Un color que un destino elige por sí mismo para un nodo (el texto de un campo, un cursor, la sombra de
-  una elevación) sigue el tema de la app.
+  Las tipografías del texto debajo de él siguen el tema del subárbol en todos los destinos, como dice la
+  sección siguiente. El tamaño de un rol, el color por defecto de un texto y un color que un destino
+  elige por sí mismo para un nodo (el texto de un campo, un caret, la sombra de una elevación) siguen
+  el tema de la app.
+
+### Una sección con sus propias tipografías
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Una parte de la pantalla que se lee en otra tipografía se envuelve en un tema que nombra las suyas,
+`TextFamily` para el texto y `MonoFamily` para el código. Todo texto debajo de él, su código y los
+componentes construidos dentro (un `CodeBlock`, una `Spreadsheet`, las filas de una lista) se leen en
+esas tipografías en la web, en Photon y en un correo, y a ningún componente se le pasa una tipografía
+como argumento. Un componente que mide texto, un editor de código que coloca su caret, mide en la
+tipografía en que dibuja.
+
+```csharp
+public sealed class PricingTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => new("Fraunces");
+    public FontFamily? MonoFamily => new("Victor Mono");
+    // …the rest delegates to inner
+}
+
+// in a component's Build
+new Theme(new PricingTheme(context.Theme),
+    Column(gap: Space.S3, children: [
+        Text("Pricing", TypeRole.Heading),
+        Text("dotnet add package eQuantic.UI", TypeRole.Caption, mono: true)]))
+```
+
+- Un texto o un rol que nombra una familia propia la conserva.
+- Una familia que trae archivos la declara la página que la usa: nombrarla en el tema de la sección
+  basta, y una página que no llega a la sección no declara nada.
+- Gana el tema más cercano, así que una sección dentro de una sección lee en la de dentro. Un tema que
+  no nombra `TextFamily` fija la tipografía de la plataforma.
+- No cambia nada donde una sección nombra las tipografías de la propia app: su salida es la que tenía
+  sin el `Theme`.
 
 ## Probar un árbol sin servidor
 

@@ -372,21 +372,22 @@ computa, se hashea, se emite, se pone en el elemento, y gana otra cosa.
 *Desde **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
 Un fragmento monoespaciado (un `Text` con `Mono`, un fragmento enriquecido, un `CodeBlock`) se dibuja
-en una pila que el framework posee, y aterriza en una **clase atómica**, que le gana a una regla
-`body { font-family }`, y cuyo nombre es un hash de contenido que se mueve entre builds, así que una
-regla propia no tiene de dónde colgarse. El gancho para tu propia tipografía de código es una
-variable:
+en la `MonoFamily` del tema en que está, y en la pila monoespaciada de la plataforma cuando ese tema no
+nombra ninguna. Tu propia tipografía de código se nombra en el tema, en C#, y no escribes CSS para ello:
 
-```css
-:root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+```csharp
+public FontFamily? MonoFamily => new("JetBrains Mono");   // en tu IAppTheme
 ```
 
-Cada fragmento mono la sigue, con la pila de la plataforma como alternativa cuando nada la fija.
+Una sección envuelta en un tema propio, `new Theme(value, child)`, fija su código en la `MonoFamily` de
+ese tema; [Componentes write-once](WriteOnceComponents-es) lo muestra. Una familia que trae archivos la
+declara la página que la usa.
 
-El **medidor lee la misma variable**, y eso no es un detalle de implementación que puedas ignorar si
-entregas un editor de código: `CodeEditor` coloca su caret a partir de un avance de columna medido,
-así que medir en una tipografía mientras se dibuja en otra pone el caret al lado del carácter en el
-que está en lugar de debajo.
+El **medidor lee la misma tipografía**, y eso no es un detalle de implementación que puedas ignorar si
+entregas un editor de código: `CodeEditor` coloca su caret a partir de un avance de columna medido, así
+que medir en una tipografía mientras se dibuja en otra pone el caret al lado del carácter en el que
+está en lugar de debajo. Mide en la tipografía del tema más cercano por encima del editor.
+
 
 El motor completo (leyes, pseudo-estados, clases de tamaño, la hoja de estilos generada) está
 documentado en [DesignSystem](DesignSystem-es). El vocabulario abstracto mismo (`Box`, `Row`/`Column`,

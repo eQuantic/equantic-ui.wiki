@@ -374,21 +374,25 @@ d'une barre. La même forme que le préfixe de fournisseur ci-dessus : la classe
 
 *Depuis **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
-Un passage à chasse fixe (un `Text` avec `Mono`, un run riche, un `CodeBlock`) se dessine dans une
-pile que le framework possède, et il atterrit sur une **classe atomique**, qui bat une règle
-`body { font-family }`, et dont le nom est un hash de contenu qui bouge d'un build à l'autre, donc une
-règle à vous n'a rien où s'accrocher. Le crochet pour votre propre police de code est une variable :
+Un passage à chasse fixe (un `Text` avec `Mono`, un run riche, un `CodeBlock`) se dessine dans la
+`MonoFamily` du thème où il se trouve, et dans la pile à chasse fixe de la plateforme quand ce thème n'en
+nomme aucune. Votre propre police de code se nomme sur le thème, en C#, et vous n'écrivez aucun CSS pour
+cela :
 
-```css
-:root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+```csharp
+public FontFamily? MonoFamily => new("JetBrains Mono");   // sur votre IAppTheme
 ```
 
-Chaque passage mono la suit, avec la pile de la plateforme en repli quand rien ne la fixe.
+Une section enveloppée dans un thème à elle, `new Theme(value, child)`, fixe son code dans la
+`MonoFamily` de ce thème ; [Composants write-once](WriteOnceComponents-fr) le montre. Une famille qui
+livre des fichiers est déclarée par la page qui l'utilise.
 
-Le **mesureur lit la même variable**, et ce n'est pas un détail d'implémentation que vous pouvez
-ignorer si vous livrez un éditeur de code : `CodeEditor` place son caret à partir d'une avance de
-colonne mesurée, donc mesurer dans une police tout en dessinant dans une autre met le caret à côté du
-caractère sur lequel il se trouve plutôt que dessous.
+Le **mesureur lit la même police**, et ce n'est pas un détail d'implémentation que vous pouvez ignorer
+si vous livrez un éditeur de code : `CodeEditor` place son caret à partir d'une avance de colonne
+mesurée, donc mesurer dans une police tout en dessinant dans une autre met le caret à côté du caractère
+sur lequel il se trouve plutôt que dessous. Il mesure dans la police du thème le plus proche au-dessus
+de l'éditeur.
+
 
 Le moteur complet (lois, pseudo-états, classes de taille, la feuille de styles générée) est documenté
 dans [DesignSystem](DesignSystem-fr). Le vocabulaire abstrait lui-même (`Box`, `Row`/`Column`,

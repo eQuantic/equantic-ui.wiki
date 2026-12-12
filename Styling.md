@@ -343,21 +343,23 @@ something else wins.
 
 *Since **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
-A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in a stack the framework
-owns, and it lands on an **atomic class**, which beats a `body { font-family }` rule, and whose
-name is a content hash that moves between builds, so a rule of your own has nothing to hang on. The
-hook for your own code face is a variable:
+A monospaced run (`Text` with `Mono`, a rich run, a `CodeBlock`) draws in the `MonoFamily` of the
+theme it stands in, and in the platform's monospace stack when that theme names none. Your own code
+face is named on the theme, in C#, and you write no CSS for it:
 
-```css
-:root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+```csharp
+public FontFamily? MonoFamily => new("JetBrains Mono");   // on your IAppTheme
 ```
 
-Every mono run follows it, with the platform stack as the fallback when nothing sets it.
+A section wrapped in a theme of its own, `new Theme(value, child)`, sets its code in that theme's
+`MonoFamily`; [Write-Once Components](WriteOnceComponents) shows it. A family that ships files is
+declared by the page that uses it.
 
-The **measurer reads the same variable**, and that is not an implementation detail you can ignore
-if you ship a code editor: `CodeEditor` places its caret from a measured column advance, so
-measuring in one face while drawing in another puts the caret beside the character it is on rather
-than under it.
+The **measurer reads the same face**, and that is not an implementation detail you can ignore if you
+ship a code editor: `CodeEditor` places its caret from a measured column advance, so measuring in one
+face while drawing in another puts the caret beside the character it is on rather than under it. It
+measures in the face of the nearest theme above the editor.
+
 
 The full engine (laws, pseudo-states, size classes, the generated stylesheet) is documented in
 [DesignSystem](DesignSystem). The abstract vocabulary itself (`Box`, `Row`/`Column`, `Grid`,

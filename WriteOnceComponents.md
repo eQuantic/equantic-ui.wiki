@@ -459,9 +459,43 @@ it changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`,
   navigation that keeps the page type builds what read the route (`context.Route`) and nothing else.
   An email builds with no tree, and its lookups answer null.
 - `new Theme(value, child)` hands its subtree another theme: a component below it reads that one from
-  `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. A colour
-  a target picks for a node by itself (a field's text, a caret, an elevation's shadow) still follows
-  the app's theme.
+  `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. The
+  faces of the text below it follow the subtree's theme on every target, as the section below says. A
+  role's size, a text's default colour, and a colour a target picks for a node by itself (a field's
+  text, a caret, an elevation's shadow) still follow the app's theme.
+
+### A section with its own faces
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+A part of a screen that reads in other type wraps itself in a theme that names its faces,
+`TextFamily` for text and `MonoFamily` for code. Every text under it, its code and the components
+built inside it (a `CodeBlock`, a `Spreadsheet`, a list's rows) read in those faces on the web, on
+Photon and in an email, and no component is handed a face as an argument. A component that measures
+text, a code editor placing its caret, measures in the face it draws in.
+
+```csharp
+public sealed class PricingTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => new("Fraunces");
+    public FontFamily? MonoFamily => new("Victor Mono");
+    // …the rest delegates to inner
+}
+
+// in a component's Build
+new Theme(new PricingTheme(context.Theme),
+    Column(gap: Space.S3, children: [
+        Text("Pricing", TypeRole.Heading),
+        Text("dotnet add package eQuantic.UI", TypeRole.Caption, mono: true)]))
+```
+
+- A text or a role that names a family of its own keeps it.
+- A family that ships files is declared by the page that uses it: naming it in the section's theme is
+  enough, and a page that does not reach the section declares nothing.
+- The nearest theme wins, so a section inside a section reads in the inner one. A theme that names no
+  `TextFamily` sets the platform's face.
+- Nothing changes where a section names the app's own faces: its output is the output it had without
+  the `Theme`.
 
 ## Testing a tree without a server
 

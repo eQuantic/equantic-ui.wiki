@@ -498,9 +498,43 @@ construir.
   mantém o tipo de página constrói o que leu a rota (`context.Route`) e nada mais. Um e-mail é
   construído sem árvore, e suas buscas respondem null.
 - `new Theme(value, child)` entrega outro tema à sua subárvore: um componente abaixo dele lê esse tema em
-  `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. Uma cor que
-  um alvo escolhe sozinho para um nó (o texto de um campo, um cursor, a sombra de uma elevação) ainda
-  segue o tema do app.
+  `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. As fontes
+  do texto abaixo dele seguem o tema da subárvore em todos os alvos, como a seção a seguir diz. O
+  tamanho de um papel, a cor padrão de um texto e uma cor que um alvo escolhe sozinho para um nó (o
+  texto de um campo, um cursor, a sombra de uma elevação) ainda seguem o tema do app.
+
+### Uma seção com as suas próprias fontes
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Uma parte da tela que se lê em outra tipografia se envolve num tema que nomeia as suas fontes,
+`TextFamily` para o texto e `MonoFamily` para o código. Todo texto abaixo dele, o seu código e os
+componentes construídos dentro dele (um `CodeBlock`, uma `Spreadsheet`, as linhas de uma lista) se
+leem nessas fontes na web, no Photon e num e-mail, e nenhum componente recebe uma fonte como
+argumento. Um componente que mede texto, um editor de código posicionando o cursor, mede na fonte em
+que desenha.
+
+```csharp
+public sealed class PricingTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => new("Fraunces");
+    public FontFamily? MonoFamily => new("Victor Mono");
+    // …the rest delegates to inner
+}
+
+// in a component's Build
+new Theme(new PricingTheme(context.Theme),
+    Column(gap: Space.S3, children: [
+        Text("Pricing", TypeRole.Heading),
+        Text("dotnet add package eQuantic.UI", TypeRole.Caption, mono: true)]))
+```
+
+- Um texto ou um papel que nomeia uma família própria a mantém.
+- Uma família que traz arquivos é declarada pela página que a usa: nomeá-la no tema da seção basta, e
+  uma página que não alcança a seção não declara nada.
+- O tema mais próximo vence, então uma seção dentro de uma seção lê no tema de dentro. Um tema que não
+  nomeia `TextFamily` define a fonte da plataforma.
+- Nada muda onde uma seção nomeia as fontes do próprio app: a saída é a que ela tinha sem o `Theme`.
 
 ## Testar uma árvore sem servidor
 

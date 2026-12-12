@@ -18,6 +18,7 @@ se valeu a pena atualizar.
 **O que ficou mais simples.**
 - **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
 - **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
+- **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Componentes](Components-pt-BR#catálogo)).
 
 ### `ISheetCalculator` se alarga, e `SheetController` o recebe
 
@@ -45,6 +46,16 @@ implementa todos. Um documento guarda um calculador e um calculador é guardado 
 a um segundo documento lança `InvalidOperationException`. Sem calculador nada muda: `=1+1` continua sendo o texto
 digitado. (#989, #2208)
 
+### Os títulos de `ListDetail` são builders, no seu construtor
+
+```csharp
+ListDetail(list, detail, listTitle: () => "Inbox", title: () => open.Title, onBack: back)   // era ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open.Title }
+```
+
+**Migração:** `ListTitle` e `Title` são `Func<VisualNode>?`, chamados uma vez por formato que mostra o painel, e o
+construtor e a fábrica os recebem depois de `detail`, então um `onBack` ou um `style` passado por posição passa a ser
+passado pelo nome. (#2086)
+
 ### O que responde diferente
 
 - **Um número agrupado de dezoito dígitos ou mais é um número** (`999,999,999,999,999,999` em en-US), e `1, Jan 2026`
@@ -64,7 +75,6 @@ digitado. (#989, #2208)
   diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
 - **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
 - **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
-- **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail.Title` e `ListTitle` são builders, `Func<VisualNode>?`, como os seus painéis, então `ListTitle = "Inbox"` vira `ListTitle = () => "Inbox"`, e um glifo ao lado das palavras ou uma contagem também é um título ([Componentes](Components-pt-BR#catálogo)).
 - **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
   .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
   suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez

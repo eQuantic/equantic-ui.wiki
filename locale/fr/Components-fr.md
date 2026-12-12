@@ -82,7 +82,7 @@ ou stateless.
 de fenêtre : remettez une liste de `NavItem` aux deux dans un `AdaptiveNode` et le shell suit la
 fenêtre, barre sous un téléphone et rail le long du bord initial d'une tablette, sans listener et
 sans second état. La barre prend 3 à 5 destinations, le rail 3 à 7 (il est plus haut qu'une barre
-n'est large) ; au-delà, la réponse est un `Drawer` dans les deux cas.
+n'est large) ; au-delà, la réponse est un `Drawer` dans les deux cas. Le titre, le slot `leading` et les actions de la barre, et l'icône d'une destination, sont des nœuds, pas des chaînes ni des glyphes du catalogue ([La navigation reçoit votre propre contenu](#la-navigation-reçoit-votre-propre-contenu)).
 
 *Depuis **0.2.0-preview.29***  <!-- eq:since 0.2.0-preview.29 symbol="class NavigationRail" src="src/eQuantic.UI.Components" -->
 
@@ -387,7 +387,7 @@ que pendant que le focus est dans le sous-arbre, et une touche qu'aucune portée
 laissée tranquille, au navigateur sur le web.
 
 ```csharp
-new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true }
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true)
 ```
 
 Le ⌘F de l'éditeur de code et le F7 du diff sont déclarés ainsi. Avec deux éditeurs sur une page, ⌘F
@@ -404,7 +404,7 @@ prendrait autrement, comme une `Action` non activée la laisse passer dans Flutt
 autour de son sous-arbre à la place, il déplacerait ce sous-arbre dans l'arbre.
 
 ```csharp
-new Shortcut(layers, KeyChord.Escape, CloseFind) { FocusScoped = true, Enabled = findOpen }
+Shortcut(layers, KeyChord.Escape, CloseFind, focusScoped: true, enabled: findOpen)
 ```
 
 La barre de recherche de l'éditeur de code se ferme ainsi : Escape ferme la barre de l'éditeur dans
@@ -412,6 +412,11 @@ lequel se trouve le clavier, la barre ou le code, et pendant que la barre est fe
 autour de l'éditeur garde son propre Escape. `Select`, `Menu`, `TimePicker` et `DatePicker` tiennent
 les touches de leur panneau de la même façon, donc ouvrir un panneau ne déplace rien dans l'arbre et
 le focus clavier reste où il était.
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool focusScoped = false" src="src/eQuantic.UI.Components" -->
+
+La fabrique `Shortcut` prend les deux, `focusScoped:` et `enabled:`, comme son constructeur, donc un écran les
+passe en arguments et ne les fixe jamais dans un initialiseur.
 
 De deux raccourcis d'un même accord dont l'un enveloppe l'autre, c'est celui de l'intérieur qui
 répond, sur le web et sur Photon, comme les raccourcis les plus proches du focus répondent d'abord
@@ -622,6 +627,13 @@ donc un contrôle à l'intérieur reçoit toujours l'appui et le Tab sans qu'auc
 Sur le web, l'arrêt fusionné se nomme par les parties qu'il cache avec `aria-labelledby`, donc le navigateur
 calcule le nom, et il change quand le texte change.
 
+Un merge peut aussi être un titre. `MergeSemantics(child, headingLevel: 2)` fait de l'unique arrêt un titre de ce
+niveau (de 1 à 6 ; toute autre valeur lève une exception), nommé par ce que contient son enfant, de sorte qu'un titre
+qui est une ligne d'un glyphe et d'un mot, ou un logo avec libellé, est UN seul titre. Le web écrit un `h2` quand
+l'enfant ne se réduit qu'à du contenu de texte courant (texte, ses segments, un glyphe ou une image en ligne) et un
+`div` avec `role="heading"` et `aria-level` quand il contient une boîte ; Photon écrit un texte statique avec ce
+niveau de titre.
+
 ### Une partie nomme ou décrit ce qui est à côté d'elle
 
 *Depuis **0.2.0-preview.75***  <!-- eq:since 0.2.0-preview.75 symbol="class LabelPart" src="src/eQuantic.UI.Primitives" -->
@@ -648,7 +660,40 @@ Une colonne avec un libellé et deux champs est refusée quand elle est dessiné
 nommer le premier champ : donnez à chaque champ sa propre `Column` ou son propre `Group`. Un champ qui porte son propre
 `Label` n'est réclamé que contre les parties de libellé, donc un titre à côté de lui nomme le dialogue qui les entoure tous deux, et jamais un contrôle plus loin. Une `DescriptionPart` le décrit encore quand il est le seul contrôle de son nœud et qu'aucune partie plus proche ne l'a atteint, donc la description d'un dialogue qui se tient dans le même nœud qu'un champ qui se nomme lui-même décrit le champ, pas le dialogue. Sur le web le
 nommable pointe vers les parties avec `aria-labelledby` et `aria-describedby`, donc le navigateur calcule les mots et
-ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties.
+ils changent quand le texte change ; sur Photon son arrêt est nommé et décrit par le texte sous les parties, et
+VoiceOver et TalkBack lisent la description après le nom (TalkBack à partir d'Android 9 sur un contrôle qui n'est pas
+un champ).
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="bool namesContainer = false" src="src/eQuantic.UI.Components" -->
+
+`LabelPart(title, namesContainer: true)` ne nomme que le conteneur autour de la partie, jamais un contrôle à côté
+d'elle : c'est ainsi que le titre d'un dialogue nomme le dialogue, quels que soient les champs de sa colonne, comme
+le `Semantics(namesRoute: true)` de Flutter nomme la route. Le constructeur et la fabrique le prennent en argument.
+
+### Une partie reçoit un nom à elle
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class Semantics" src="src/eQuantic.UI.Primitives" -->
+
+Un glyphe et une décoration qu'un builder dessine pour la miette courante, une note dessinée en étoiles, un état
+dessiné comme une forme colorée : chacun est une partie sans mots à elle, et aucun des wrappers ci-dessus ne peut la
+nommer. Un contrôle est nommé par son propre `Label`, un groupe par `Group`, et une partie qui a des mots est entendue
+comme un seul arrêt par `MergeSemantics`.
+
+`Semantics` la nomme. La partie est UN arrêt, une image nommée par le libellé, et rien de ce qu'elle dessine n'est
+entendu en plus. Elle ne dessine rien et n'ajoute aucune géométrie, et un libellé vide ne nomme rien, donc la partie se
+lit alors comme ce qu'elle contient.
+
+```csharp
+Semantics(Row(children: [Icon(Icons.Heart), Icon(Icons.Heart), Icon(Icons.Heart)]), "Rated 3 of 5");   // one picture
+Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, online");                   // the initials are not read
+```
+
+Sur le web l'hôte de la partie prend `role="img"` avec le libellé, car un nom écrit sur un élément dont le rôle n'en
+prend aucun n'est lu par personne. Sur Photon son arrêt est une image aux limites de la partie. Utilisez-la hors de
+tout contrôle, et n'y enveloppez aucun contrôle : un contrôle à l'intérieur prendrait encore un appui et un Tab sans
+qu'aucun lecteur puisse dire à quiconque qu'il est là. Dans un `MergeSemantics`, la partie est l'un des mots que le
+merge réunit. Pour l'instant, gardez-la aussi hors d'un `LabelPart` et d'un `DescriptionPart` : Photon ne lit pas
+encore une partie nommée parmi les mots qui nomment un dialogue, un groupe ou un champ, alors que le web la lit (#2096).
 
 ### Une navigation dit OÙ VOUS ÊTES
 
@@ -865,6 +910,8 @@ ouvre un clavier avec le moins au lieu du pavé numérique (`SignedNumber`).
 
 ## Un style à soi, et des builders pour ce qui se répète
 
+*Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="InputTheme? style" src="src/eQuantic.UI.Components" -->
+
 *Les champs et sélecteurs du catalogue reçoivent l'enregistrement de thème de leur famille comme `style`, comme les listes.*
 
 Chaque composant ci-dessous reçoit le paramètre de constructeur `style:`, reflété par la fabrique `UI`. C'est
@@ -900,6 +947,8 @@ SegmentedControl(Modes, mode, i => SetState(() => mode = i), segmentBuilder: i =
 
 ## Un style à soi, et des builders pour la navigation
 
+*Depuis **0.2.0-preview.74***  <!-- eq:since 0.2.0-preview.74 symbol="NavigationTheme? style" src="src/eQuantic.UI.Components" -->
+
 *La famille de navigation reçoit son enregistrement de thème comme `style`, et des builders pour ce qu'elle répète.*
 
 `Tabs`, `AppBar`, `BottomNavigation`, `NavigationRail`, `Breadcrumb`, `Pagination` et `PageIndicator` reçoivent
@@ -930,7 +979,38 @@ NavigationRail(destinations, page, Go, style: new NavigationTheme { RailBorderWi
 Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Compte") : Text(path[i].Label))
 ```
 
+## La navigation reçoit votre propre contenu
+
+*Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+Le titre, le slot `leading` et les actions d'un `AppBar` sont des nœuds, comme le `AppBar(leading:, title:, actions:)`
+de Flutter les reçoit : un texte, une ligne d'un glyphe et d'un mot, un logo, un avatar ou un bouton. Une chaîne est un
+nœud, donc `AppBar("Inbox")` compile toujours, et `AppBar(Text("Inbox"))` dit la même chose. La barre garde son chrome
+et remet au titre sa couleur, son type et une seule ligne, et à tout ce qu'elle dessine son encre et la taille de
+l'icône, de sorte qu'un nœud que vous passez se dessine comme la chaîne le faisait. Les actions sont des nœuds
+quelconques et la barre ne plafonne rien : la recommandation de Material de trois, puis un menu de débordement, reste
+dans le commentaire de documentation comme recommandation, et le constructeur ne lève plus d'exception à la quatrième.
+
+Le titre reste le titre de niveau 1 de l'écran, quoi qu'il contienne : la barre l'enveloppe dans
+`MergeSemantics(title, headingLevel: 1)`, si bien que le lecteur entend un titre nommé par ce que dit le titre, et
+aucun texte qu'il contient n'est un titre à lui seul. Un `NavItem` est `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)` :
+ses icônes sont des nœuds, donc le glyphe d'un pack, un avatar ou une image tient dans une destination.
+`BottomNavigation` et `NavigationRail` dessinent le nœud dans la pastille et lui remettent la teinte et la taille
+d'icône qu'ils donnaient au glyphe. Rien ne convertit une valeur de `Icons` en nœud : écrivez `Icon(Icons.Mail)`.
+`NavigationRail` reçoit `leading` dans son constructeur, après `destinationBuilder`.
+
+```csharp
+AppBar(Text("Inbox"), actions: [
+    IconButton(Icon(Icons.Search), "Search", onPressed: Search),
+    Avatar("JD", name: "Jane Doe")])
+AppBar(Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]))   // one level-1 heading, named "Inbox"
+new NavItem(Icon(Icons.Heart), "Saved", SelectedIcon: Icon(Icons.HeartFilled))
+NavigationRail(items, page, Go, leading: Avatar("JD"))
+```
+
 ## Un style à soi pour les listes, les cartes et les tableaux
+
+*Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="TableTheme? style" src="src/eQuantic.UI.Components" -->
 
 *Les listes, la carte et les tableaux reçoivent l'enregistrement de thème de leur famille comme `style`, et un
 tableau des builders pour ses en-têtes et ses cellules.*
@@ -1444,8 +1524,10 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   même document que montre l'éditeur de la cellule, si bien que les deux concordent frappe par frappe ;
   un appui dedans édite la cellule depuis là, et Entrée, Tab et Échap rendent le clavier à la grille. La
   zone montre l'adresse de la cellule active, ou la taille d'un glisser (`5L x 3C`, dans la langue de
-  l'app) ; Entrée va là où on le lui dit, un texte qui ne nomme rien est gardé et marqué invalide, Échap
-  remet l'adresse. La barre d'état, tant que la sélection contient deux cellules utilisées ou plus,
+  l'app) ; Entrée va là où on le lui dit, un texte qui ne nomme rien est gardé et marqué invalide, et une
+  bulle sous la zone dit que la référence n'est pas valide, dans la langue de l'app : un lecteur d'écran
+  entend la zone comme invalide, décrite par ces mots, et les entend une fois quand ils apparaissent.
+  Taper de nouveau ou Échap retire la bulle, et Échap remet l'adresse. La barre d'état, tant que la sélection contient deux cellules utilisées ou plus,
   écrit leur Nombre et, quand certaines contiennent un nombre, leur Somme et leur Moyenne, chaque
   cellule comptée une fois quel que soit le nombre de plages qui la couvrent, dans la langue et la
   culture de l'app (`7,01` est un nombre sur une page pt-BR), et le dit tant que le mode d'ajout est
@@ -1503,10 +1585,84 @@ Spreadsheet(ledger, height: SizeValue.Fill)
   `CursorRegion` ; la poignée de remplissage dit crosshair parce que le moteur le dit (`CursorAt`),
   sur les deux cibles.
 
-Portée : pas de moteur de formules, pas de mise en forme par cellule, pas de fusions, pas de volets
+### Une cellule garde la valeur qu'elle signifie
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+Jusqu'à cette version, chaque cellule était une chaîne. Une cellule garde maintenant ce qui a été saisi (la barre de
+formule l'affiche toujours) et, à côté, la valeur que cela signifie : un nombre, un texte, un booléen, une date ou une
+erreur. La valeur est lue UNE fois, quand l'entrée est écrite, dans la culture où l'app tourne, par les règles de .NET
+lui-même et comme Excel la lit, et elle reste ce qu'elle a été lue si la culture change ensuite. Le navigateur lit
+chaque entrée exactement comme le serveur.
+
+```csharp
+var ledger = new SheetController(rows: 100_000, cols: 100);
+ledger.Document.SetCell(new CellRef(0, 0), "1,000");
+
+SheetValue amount = ledger.Document.GetValue(new CellRef(0, 0)); // the number 1000 in en-US
+string shown = ledger.Document.Shown(new CellRef(0, 0));          // what the cell draws: "1,000"
+```
+
+- **Ce qu'une entrée signifie.** `1,000` vaut mille en `en-US` et `7,01` y est du texte, car un séparateur de milliers
+  ne compte que là où il sépare des groupes entiers comme la culture les écrit ; en `pt-BR`, `7,01` est un nombre et
+  `7.01` est du texte. Un `%` final divise par cent (`50%` vaut 0,5). Une date ou une heure que la culture lit est une
+  date (une heure seule est une fraction de jour). Les mots de la culture pour vrai et faux, quelle que soit la casse,
+  sont des booléens : le composant donne au moteur les mots des chaînes du SDK, dans chaque langue qu'il a. Les sept
+  codes d'erreur d'Excel (`#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`) sont des erreurs. Le reste
+  est du texte, et une entrée vide ne garde aucune valeur.
+- **Le document.** `SheetDocument.GetValue(cell)` répond la valeur et `GetCell(cell)` répond toujours l'entrée.
+  `SetValue(cell, input, value)` est le chemin de chargement d'un import qui connaît déjà ses valeurs, les résultats en
+  cache d'un classeur par exemple ; comme `SetCell`, il ne s'annule pas, alors qu'une modification par le contrôleur
+  s'annule, et son annulation remet la valeur qui avait été lue, non une valeur relue. `Reader` est le
+  `SheetValueReader` qui lit les entrées, et `Shown(cell)` est ce que la cellule dessine.
+- **Un calculateur se branche.** `ISheetCalculator` est la couture qu'utilise un moteur de formules, et le paquet
+  facultatif [`eQuantic.UI.Sheet.Formulas`](Formulas-fr) l'implémente. `Claims(input)` dit si une entrée est de celles
+  qu'il calcule, `Bind(cell, input)` entend chaque entrée que le document garde, `Evaluate(cell, document)` répond la
+  valeur de ce qu'il a lié et `Dependents(changed)` nomme, une fois chacune et dans l'ordre où les évaluer, les cellules
+  dont les valeurs suivent l'une des cellules changées. Donnez-le au contrôleur,
+  `new SheetController(calculator: new FormulaCalculator())`, ou affectez-le à `SheetDocument.Calculator` : le document
+  lie chaque écriture, recalcule une fois par étape, et une cellule revendiquée affiche sa valeur comme le format
+  Standard d'Excel l'écrit, tandis que son entrée reste dans la barre de formule. Les références, l'ordre et les cycles
+  sont ceux du calculateur ; le moteur ne fait que garder les valeurs. Sans calculateur, `=7*6` est le texte qui a été saisi.
+- **Une cellule dessine le genre de sa valeur.** Les nombres et les dates se placent à la fin de la cellule, le texte au
+  début, les booléens et les erreurs au milieu. Un texte plus large que sa cellule déborde sur les cellules vides qui la
+  suivent dans la ligne, sans quadrillage au travers, et est coupé à la première qui contient quelque chose ; les
+  cellules recouvertes restent lues comme vides par un lecteur d'écran. Un nombre ou une date plus large que sa colonne
+  affiche `#` répété sur la largeur de la colonne, et l'élargir montre de nouveau le nombre.
+- **La poignée de recopie continue une série.** Les nombres suivent le pas de leur tendance linéaire, un nombre seul est
+  copié, une date continue d'un jour (deux ou plus, par leur pas), un jour de la semaine ou un mois continue par les noms
+  de la culture, en entier ou abrégés, et un texte qui finit par un nombre continue de compter (`Item 1`, `Item 2`) ; les
+  nombres écrits en pourcentage restent des pourcentages (`10%`, `20%`, puis `30%`), et le reste est copié. Maintenir
+  Ctrl (⌥ sur un Mac) au relâchement échange la série et la copie. Une recopie vers le haut ou vers la gauche compte à
+  rebours, alors que Ctrl+D et Ctrl+R continuent de copier. Faire glisser la poignée en arrière dans la sélection grise
+  les cellules qu'elle quitte et les vide au relâchement, en une étape de l'annulation. Un double-clic sur la poignée
+  recopie vers le bas jusqu'à la dernière ligne des données de la colonne voisine de la sélection (celle de gauche, ou
+  celle de droite quand la gauche est vide à cet endroit) : `SheetController.FillToData()` est le même geste pour un hôte
+  sans souris.
+- **AutoComplete.** Dans une entrée, saisir le début d'un texte que la colonne contient déjà dans les cellules au-dessus
+  et en dessous, sans trou, affiche la suite sélectionnée après le curseur quand c'est la seule correspondance ; continuer
+  à taper la remplace, Retour arrière l'enlève et Entrée ou Tab écrit le texte entier. Un début qui correspond à
+  plusieurs textes, et un nombre, ne propose rien.
+- **La barre d'état lit les valeurs.** Une cellule compte comme un nombre quand sa valeur est un nombre ou une date, donc
+  `1,000` ajoute mille sur une page `en-US` et `7,01` y est du texte.
+
+L'affichage d'un nombre (un format, une devise) n'est pas dans cette version : `R$ 10` et `$10` restent du texte
+jusqu'à l'arrivée des formats de [#988](https://github.com/eQuantic/equantic-ui/issues/988).
+
+Portée : formules seulement par le paquet facultatif [Formulas](Formulas-fr), pas de mise en forme par cellule, pas de fusions, pas de volets
 figés ; l'éditeur ne coupe pas une ligne au bord de la vue avant l'arrivée des lignes à renvoi. Les suites de contrôleur, d'édition et de composant mènent la grille à travers l'hôte ; le
 jumeau transpilé joue les mêmes mouvements sous vitest, plus des spécifications de surface web avec
 de vrais événements DOM.
+
+### Copier une formule
+
+*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+
+Une copie met dans le presse-papiers ce que les cellules copiées affichent : une cellule avec `=A1` et A1 à 7 y met `7`, et
+une feuille sans calculateur copie exactement ce qu'elle a toujours copié. La feuille se souvient aussi de ce qu'elle a
+copié, si bien qu'un collage dans la feuille écrit les formules avec leurs références relatives déplacées et les ancrées
+conservées (`#REF!` hors de la grille), tandis que le texte collé depuis une autre application s'écrit tel qu'il a été
+saisi. Voir [Formulas](Formulas-fr).
 
 ---
 
@@ -1553,7 +1709,9 @@ Sortable(
   `{0}` le nom de l'élément, puis `{1}` sa position, `{2}` le nombre et `{3}` le nom de la liste, ou `{1}`
   l'élément dans lequel il tombe, et un texte peut omettre n'importe lequel. Un transport parle avec les mots de
   la liste d'où l'élément a été pris. Un élément y est nommé par son `name` quand il en a un, et sinon par ce
-  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `name: "Amount"`.
+  qu'il contient : un en-tête qui contient un bouton « Sort by Amount » est `name: "Amount"`. Les `Instructions`
+  décrivent chaque contrôle d'un élément, après ce qui le décrit déjà, donc qui lit entend les touches après le nom
+  du contrôle, sur le web et sur Photon ; un champ dans un élément garde ses propres touches et n'en est pas décrit.
 
 ```csharp
 Sortable(
@@ -1608,8 +1766,8 @@ Sortable(
     indent: 24)
 ```
 
-Portée : sur Photon un élément qui a le focus ne décrit pas encore les touches ([#1596](https://github.com/eQuantic/equantic-ui/issues/1596)), et le
-clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Portée : sur Photon le clavier atteint un élément par un contrôle à lui (une boîte qui n'en a pas n'y est pas un
+arrêt de Tab) ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DropZone : un bloc tombe là où on le lâche
 
@@ -1657,13 +1815,14 @@ DropZone(
 - **Les mots sont ceux de l'app.** Chaque étape est dite par une région vivante polie dans les `announcements` de la
   zone, ceux du SDK dans la langue de qui lit sauf si vous donnez les vôtres : `{0}` est le nom du bloc, son `name`
   ou ce qu'il contient, et `{1}` la place, dans vos mots venus de `describes`, ou le `label` de la zone sans lui.
+  Les `Instructions` décrivent chaque contrôle d'un bloc, comme celles d'un élément triable, sur le web et sur
+  Photon.
 
 Mettez le défileur autour de la zone, jamais dedans : une place se mesure dans la boîte de la zone elle-même, qui
 bouge avec le défilement autour.
 
-Portée : sur Photon un bloc qui a le focus ne décrit pas encore les touches, et le clavier atteint un bloc par un
-contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt de Tab), comme l'élément d'une liste triable
-([#1596](https://github.com/eQuantic/equantic-ui/issues/1596), [#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
+Portée : sur Photon le clavier atteint un bloc par un contrôle à lui (une boîte qui n'en a pas n'y est pas un arrêt
+de Tab), comme l'élément d'une liste triable ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).
 
 ## DataTable : des colonnes qu'une personne ordonne et dimensionne
 

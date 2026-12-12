@@ -502,8 +502,8 @@ fois que l'un d'eux est lu ou écrit, et chaque statique est une paire d'accesse
 `static int A = B + 1;` au-dessus de `static int B = 2;` lit le zéro de B et répond 1, comme .NET le
 fait, et deux types dont les statiques se lisent l'un l'autre voient le zéro que .NET voit. Le même
 mécanisme sert un record, un struct, une classe, une classe statique et un composant. Étant paresseux,
-il survit aussi aux cycles d'import de la bibliothèque partagée (ses modules s'importent l'un l'autre
-par un seul tonneau, et celui qui charge en premier voit la classe de l'autre comme `undefined`), et
+il survit aussi aux cycles d'import de la bibliothèque partagée (ses modules s'importent l'un l'autre,
+de fichier à fichier et par l'agrégateur du runtime, et celui qui charge en premier voit la classe de l'autre comme `undefined`), et
 c'est à cela que servait le getter paresseux par statique qu'il remplace ; ce getter initialisait
 chaque statique à sa propre première lecture, dans aucun ordre. Un type dont les initialiseurs sont
 des constantes garde des champs ordinaires, chacun écrit comme la VALEUR vers laquelle C# le replie
@@ -548,7 +548,7 @@ record est une valeur avec un COMPORTEMENT, pas seulement ses membres positionne
 
 ### La bibliothèque EST son répertoire
 
-L'ensemble transpilé et le tonneau d'exportation du runtime sont tous deux générés depuis le
+L'ensemble transpilé et le manifeste de ses modules (`modules.generated.json`) sont tous deux générés depuis le
 répertoire de sources, jamais depuis un registre tenu à la main, donc la bibliothèque embarquée ne
 peut jamais s'écarter du code dont elle est bâtie.
 

@@ -13,6 +13,48 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.2.0-preview.81
+
+**O que ficou mais simples.**
+- **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
+- **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
+
+### `ISheetCalculator` se alarga, e `SheetController` o recebe
+
+*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
+
+A costura do calculador que veio com os valores tipados de uma célula (integrada depois da 0.2.0-preview.80) se
+alarga, e os membros antigos saem. Um calculador que um app escreveu contra ela encontra erros de compilação
+onde implementa a interface:
+
+```csharp
+calculator.Bind(cell, input);                       // NOVO: o input que o documento agora guarda em cell, reclamado ou não
+SheetValue v = calculator.Evaluate(cell, document); // era Evaluate(cell, input, document)
+calculator.Dependents(changedCells);                // era Dependents(cell); agora sobre um conjunto, cada resposta uma vez, em ordem
+calculator.Circular;                                // NOVO: as células de um ciclo
+calculator.Store(typed);                            // NOVO: como uma entrada digitada é guardada
+calculator.Display(input);                          // NOVO: o input guardado como a cultura o mostra
+calculator.Holder;                                  // NOVO: o documento que guarda o calculador
+new SheetController(rows: 1000, cols: 26, calculator: calc)   // era new SheetController(rows, cols)
+```
+
+`Shift`, `Relocate`, `Move` e `Assist` também são declarados, para os releases seguintes: referências que seguem
+inserções, exclusões, preenchimentos e movimentos, e a edição de uma fórmula. **Migração:** um calculador faz o bind de
+um input quando é escrito e avalia o que fez o bind; implemente os membros novos, ou use `FormulaCalculator`, que os
+implementa todos. Um documento guarda um calculador e um calculador é guardado por um documento: dar a mesma instância
+a um segundo documento lança `InvalidOperationException`. Sem calculador nada muda: `=1+1` continua sendo o texto
+digitado. (#989, #2208)
+
+### O que responde diferente
+
+- **Um número agrupado de dezoito dígitos ou mais é um número** (`999,999,999,999,999,999` em en-US), e `1, Jan 2026`
+  é uma data ali: uma letra em qualquer ponto deixa o leitor do próprio .NET decidir. Uma escrita vazia sobre uma
+  célula vazia não muda nada, e uma série decrescente de horas continua sendo uma hora do dia. (#2214)
+- **Um tipo simples como `case` de um `switch` testa o tipo**, como o C# faz. Era compilado para uma igualdade com a
+  classe, sem diagnóstico. A sobrecarga de cinco argumentos de `string.CompareOrdinal` compila. (#2222, #2223)
+
+---
+
 ## Para 0.2.0-preview.80
 
 **O que ficou mais simples.**
@@ -24,6 +66,17 @@ se valeu a pena atualizar.
   ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
   de um pacote ou um componente do próprio app
   ([Componentes](Components-pt-BR#o-ícone-de-um-botão-de-um-campo-ou-de-uma-ação-é-um-nó-do-próprio-app)).
+- **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
+- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+- **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
+  .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
+  suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez
+  de ser ignorada.
+- **Uma parte recebe um nome próprio:** `Semantics(child, label)` nomeia um composto que não desenha palavras, uma
+  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Components-pt-BR#uma-parte-recebe-um-nome-próprio)).
+- **Photon no Windows:** o Narrator lê uma janela por UI Automation, uma janela recebe os arquivos que uma pessoa
+  solta sobre ela ou escolhe, uma fonte variável embarcada é ajustada no seu peso, e uma linha cortada termina em
+  reticências dentro da sua largura ([Photon](Photon-pt-BR)).
 
 ### Um diálogo, um toast, um banner, um estado vazio, um tooltip, um avatar e o cartão de consentimento recebem o conteúdo do próprio app
 
@@ -89,6 +142,58 @@ encontra CS0200 e o passa pelo nome. O `glyph:` de um botão de ícone é `icon:
 O nó é desenhado inteiro, numa caixa que declara o tamanho e a cor que o glifo tinha: um `Icon` que não nomeia nenhum
 dos dois fica como era, e um que nomeia os seus os mantém, onde um botão de ícone jogava fora o tamanho e a cor do seu
 nó. Na web essa caixa leva a cor do ícone, então o `svg` do ícone não carrega classe de cor própria.
+
+### O `FocusScoped` e o `Enabled` de um atalho são argumentos
+
+```csharp
+Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave);
+// era: new Shortcut(form, KeyChord.Command("s"), Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`Shortcut.FocusScoped` e `Shortcut.Enabled` são somente leitura: o construtor os recebe como `focusScoped:` e
+`enabled:`, e a fábrica `Shortcut` também. Um inicializador que definia um deles não compila mais (CS0200). (#2074)
+
+### `AppBar` e `NavItem` recebem nós
+
+`AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+
+```csharp
+AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // era new AppBar("Inbox") { Actions = [search, filter, sort] }
+new NavItem(Icon(Icons.Mail), "Inbox")                          // era new NavItem(Icons.Mail, "Inbox")
+MergeSemantics(row, headingLevel: 1)                            // um título, nível 1 a 6
+NavigationRail(items, page, Go, leading: logo)                  // era new NavigationRail(items, page, Go) { Leading = logo }
+```
+
+- **`AppBar` recebe nós.** O construtor é `AppBar(VisualNode title, VisualNode? leading = null, IReadOnlyList<VisualNode>? actions = null, NavigationTheme? style = null)`, e `Leading` e `Actions` deixam de ser propriedades `init`, então `new AppBar("T") { Leading = l, Actions = [a] }` vira `AppBar(Text("T"), leading: l, actions: [a])`. Uma string ainda converte, então `AppBar("Inbox")` compila sem mudança e `AppBar(Text("Inbox"))` é a mesma chamada escrita por extenso.
+- **As ações são quaisquer nós, sem limite.** `AppBar.Actions` é `IReadOnlyList<VisualNode>?`: o código que lia uma ação como `IconButton` faz o cast, e o que dependia da `ArgumentException` na quarta ação confere a própria contagem.
+- **`AppBar.Title` é um `VisualNode`.** O código que lia `bar.Title` como `string` fica com a string que passou.
+- **O título é um título pela sua caixa.** Um título de texto continua sendo um `h1`, agora em volta do `span` do título; um título que contém uma `Row` ou outra caixa é uma `div` com `role="heading"` e `aria-level="1"`.
+- **Os ícones de `NavItem` são nós.** `NavItem(VisualNode Icon, string Label, VisualNode? SelectedIcon = null)`: `new NavItem(Icons.Mail, "Inbox")` vira `new NavItem(Icon(Icons.Mail), "Inbox")`, e `Deconstruct` entrega nós. Nada converte um valor de `Icons` em nó. O código que desenhava `Icon(item.Icon, …)` desenha `item.Icon`, ao qual a barra e o rail entregam a cor e o tamanho de ícone.
+- **`MergeSemantics` recebe `headingLevel`.** `MergeSemantics(child, headingLevel: 1)` é um título desse nível, de 1 a 6 (qualquer outro valor lança); a factory o espelha.
+- **O `leading` do `NavigationRail` é parâmetro do construtor**, depois de `destinationBuilder`: `new NavigationRail(items, s) { Leading = l }` vira `NavigationRail(items, s, leading: l)`.
+
+### Um `[ServerAction]` ou `[ServerOnly]` em um acessor é recusado (EQ2019)
+
+Erro de compilação `EQ2019`, na palavra-chave do acessor. Um `[ServerAction]` em um getter, um setter, um acessor de indexador ou o `add`/`remove` de um evento (os padrões de uma interface e `[method: ServerAction]` num evento field-like incluídos) era aceito e não significava nada: nenhum stub era escrito, o servidor registrava o acessor como ação, e o navegador recebia o corpo do acessor, ou o perdia, em silêncio. Um `[ServerOnly]` em um acessor de propriedade ou de indexador, os padrões de uma interface incluídos, atravessava com o seu código de servidor. Mova o código para um método `[ServerAction]` e chame-o, ou para um método `[ServerOnly]` chamado do código do servidor, ou tire a marca. `[ServerOnly]` no `add` ou `remove` de um evento continua sendo como esse acessor fica no servidor.
+
+Ao lado disso, um evento padrão de interface agora atravessa (era descartado em silêncio), uma inscrição por uma interface ou por um evento virtual cujo acessor fica no servidor é recusada com EQ2010, e um indexador, um estático ordenado ou uma propriedade calculada de uma base abstrata de componente ou de um componente primitivo passa a ser escrito no seu gêmeo.
+
+### O escopo de foco e o enabled de um atalho são argumentos da factory
+
+```csharp
+Shortcut(child, chord, Save, focusScoped: true, enabled: canSave)   // era new Shortcut(child, chord, Save) { FocusScoped = true, Enabled = canSave }
+```
+
+`FocusScoped` e `Enabled` de `Shortcut` são somente leitura, definidos pelo seu construtor e por `UI.Shortcut`, que o
+espelha, então um inicializador que os definia encontra CS0200: passe-os como argumentos. `LabelPart` recebe
+`namesContainer` do mesmo jeito, falso por padrão, então uma chamada que não o nomeia compila sem mudança. (#2155)
+
+### `Semantics` e `CustomScrollView` estão no escopo de todo arquivo
+
+`UI.Semantics(child, label)` e `UI.CustomScrollView(slivers, …)` entram nas factories que todo arquivo tem no escopo,
+então um app que declara o seu próprio componente `Semantics` ou `CustomScrollView` encontra uma ambiguidade (CS0121)
+onde chama um deles depois de atualizar: renomeie o componente do app, ou chame-o como `MyApp.Semantics(...)`.
+`IVisualNodeVisitor` ganha uma visita para `Semantics`; um app que implementa o visitor a adiciona. (#2162, #2154)
 
 ### O que responde diferente
 

@@ -186,7 +186,7 @@ size on every pull request.
 
 | File | What it is |
 |---|---|
-| `runtime.js` | the browser runtime: the reconciler, events, state, the Server Actions bridge, the router, AND the shared component library, whose transpiled modules ship inside it. The page reaches it as the bare module `@equantic/runtime` through the shell's import map, and the Server answers that URL with the bundle it embeds; this file is the same bytes, for the tools that load the modules outside a server (the VS Code preview reads it) |
+| `runtime.js` | the browser runtime: the reconciler, events, state, the Server Actions bridge, the router, and no longer the shared component library: its transpiled modules are modules of the same set (`/_equantic/runtime/<set hash>/`), which a page imports where it reaches them. The page reaches it as the bare module `@equantic/runtime` through the shell's import map, and the Server answers that URL with the bundle it embeds; this file is the same bytes, for the tools that load the modules outside a server (the VS Code preview reads it) |
 | `<Component>.js`, and `.js.map` in Debug | one module per page or component, flat. The boot imports the page's module on navigation, so per-route lazy loading falls out of the module graph; there is no `pages/` folder. eqc runs bun with `--splitting`, so what two or more modules share is a chunk named after one of them with a content hash: `NotFoundScreen-<hash>.js` in the dashboard sample is its console shell, not a second type of that name. The map carries the C# the module came from, so `EQuanticSourceMaps` is `full` in Debug and `none` everywhere else (`external` writes one without the C#, for an error reporter), and a publish never takes one |
 | `strings/<culture>.json` | the culture catalogs, when the app has `.resx` |
 | `icons/` | the app icon sizes, the tab's `favicon.ico` and the web manifest, when an `AppIcon` is declared |
@@ -198,7 +198,8 @@ atomic classes (`<style id="eq-atomic">`) among them.
 
 The server renders the first HTML from the SAME C#: `WebRealizer` lowers the component's tree to
 `HtmlElement`s, and the atomic style classes it writes hash identically to the ones the browser's
-`lowering.ts` writes, so hydration compares class names and repaints nothing. A page that implements
+lowering writes (`shared/lowering/` in the runtime: one strategy per node kind, the kinds only some pages show
+registered by the module of the node's class), so hydration compares class names and repaints nothing. A page that implements
 `IServerPrefetch` has its data loaded on the server BEFORE the first build, and the answer rides to
 the browser with the page: the first paint already has data, and there is no loading state to
 design. See [Write-Once Components](WriteOnceComponents) for the parity contract and

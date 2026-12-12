@@ -65,7 +65,7 @@ qu'est chaque build livré. Une compilation en mode conception le remplit :
 ```csharp
 var compiler = new ComponentCompiler { DesignMode = true };
 // Chaque construction de nœud est émise enveloppée, pour que le nœud construit se souvienne d'où il vient :
-//   $eq.origin(UI.text(…), "…/PaymentsPage.cs|28:12|28:73")
+//   $eq.origin(UI$text(…), "…/PaymentsPage.cs|28:12|28:73")
 ```
 
 Les deux réalisateurs le portent dans le DOM comme `data-eq-origin`, attaché à leur unique

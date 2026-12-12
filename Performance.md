@@ -54,5 +54,5 @@ the tree the client builds name one class for one style, and hydration rewrites 
 
 ### Code Splitting
 
-- **Chunks per Page**: Each page is its own module, which the boot imports on the first navigation to it, and what two or more pages share is a chunk bun splits out once. The user downloads only what is necessary for the current route.
+- **Chunks per Page**: Each page is its own module, which the boot imports on the first navigation to it, and what two or more pages share is a chunk bun splits out once. The user downloads only what is necessary for the current route. The document preloads the modules its page reaches, so a first load fetches its whole graph at once rather than one import at a time.
 - **Lazy Loading**: Complex components and libraries can be loaded on demand.

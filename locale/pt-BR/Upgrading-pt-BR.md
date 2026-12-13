@@ -21,10 +21,15 @@ se valeu a pena atualizar.
   ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
   de um pacote ou um componente do próprio app
   ([Interação e acessibilidade](Interaction-pt-BR#o-ícone-de-um-botão-de-um-campo-ou-de-uma-ação-é-um-nó-do-próprio-app)).
+- **Uma fórmula é escrita com ajuda:** cada referência de uma fórmula ganha um tom, no texto e como contorno na grade,
+  uma seta ou um clique aponta uma referência para dentro da fórmula, F4 percorre as suas âncoras, e as funções que um
+  calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
+  de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
+  `new FormulaCalculator()` não escreve nada para isso. (#2210)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Web.RenderChannels.Theme.get" src="src/eQuantic.UI.Web" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Web.RenderChannels.Theme.get" src="src/eQuantic.UI.Web" -->
 
 Código que monta um `RenderChannels` por conta própria (um teste que renderiza um componente, um host próprio)
 encontra CS7036: o tema com que a página é renderizada é agora o primeiro argumento, para que uma ponte desenhada
@@ -38,7 +43,7 @@ O `ComponentTester` e o servidor já passam o seu tema; um app que só serve pá
 
 ### `EffectiveTypeStyle.Resolve` recebe as fontes em vigor
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
 
 Quem lê a árvore e resolve sozinho a aparência de um texto (um realizer, um teste) encontra CS1501 onde chama
 `Resolve`: a fusão de um papel, um nó e um tema agora recebe o tema cujas FONTES estão em vigor, à parte do tema
@@ -74,6 +79,34 @@ encontra CS0200 e o passa pelo nome. O `glyph:` de um botão de ícone é `icon:
 O nó é desenhado inteiro, numa caixa que declara o tamanho e a cor que o glifo tinha: um `Icon` que não nomeia nenhum
 dos dois fica como era, e um que nomeia os seus os mantém, onde um botão de ícone jogava fora o tamanho e a cor do seu
 nó. Na web essa caixa leva a cor do ícone, então o `svg` do ícone não carrega classe de cor própria.
+
+### O assistente de entrada próprio de um calculador lê as posições da entrada
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Sheet.ISheetEntryAssist.CallStart" src="src/eQuantic.UI.Sheet" -->
+
+Um app que passa `new FormulaCalculator()` não muda nada. Um `ISheetCalculator` do próprio app cujo `Assist` responde um
+`ISheetEntryAssist` próprio encontra CS0535: `Language` sai, já que nada o lia, `References` não recebe mais a célula, o
+cursor e a seleção são o `CodePosition` e o `CodeRange` da entrada, e `CallStart`, onde a dica fica, é novo.
+
+```csharp
+IReadOnlyList<SheetReferenceMark> References(string text)                         // era References(string text, CellRef cell)
+CodeRange? ReferenceSlot(string text, CodePosition caret)                           // era ReferenceSlot(string text, int offset)
+CodePosition? CallStart(string text, CodePosition caret)                            // novo
+(string Text, CodeRange Selection) CycleAnchor(string text, CodeRange selection)    // era (string Text, int Caret) CycleAnchor(string text, int offset)
+```
+
+### Uma região de planilha do Photon diz onde a sua lista e a sua dica são desenhadas
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SheetRegion.Notes" src="src/eQuantic.UI.Native.Components" -->
+
+```csharp
+var (bounds, surface, element, visible) = region;                    // não compila mais
+var (bounds, surface, element, visible, offered, notes) = region;
+```
+
+Para um teste que lê o que `PhotonRealizer.Realize` devolve. `SheetRegion` ganha `Offered`, a caixa da lista de
+completação, e `Notes`, as caixas da dica, no fim, então uma desconstrução posicional os nomeia, e a construção compila
+como antes.
 
 ---
 

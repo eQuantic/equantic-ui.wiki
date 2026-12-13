@@ -20,6 +20,11 @@ whether the upgrade was worth taking.
 - **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
   icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
   the app's own ([Interaction and Accessibility](Interaction#a-buttons-a-fields-or-an-actions-icon-is-the-apps-own-node)).
+- **A formula is written with help:** each reference of a formula takes a tone, in the text and as an outline on the
+  grid, an arrow or a click points a reference into the formula, F4 cycles its anchors, and the functions a calculator
+  knows complete as they are typed, with the hint of the argument being written, in the cell and in the formula bar,
+  on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
+  nothing for it. (#2210)
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -73,6 +78,35 @@ reads `Icon` or `SelectedIcon`, a node. `IconButton(Icon(Icons.Close), "Close")`
 The node is drawn whole, in a box that states the size and the colour the glyph took: an `Icon` that names neither
 looks as it did, and one that names its own keeps it, where an icon button used to throw its node's size and colour
 away. On the web that box carries the icon's colour, so the icon's `svg` carries no colour class of its own.
+
+### A calculator's own entry assist reads the entry's positions
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Sheet.ISheetEntryAssist.CallStart" src="src/eQuantic.UI.Sheet" -->
+
+An app that passes `new FormulaCalculator()` changes nothing. An `ISheetCalculator` of the app's own whose `Assist`
+answers an `ISheetEntryAssist` of its own meets CS0535: `Language` goes, since nothing read it, `References` no longer
+takes the cell, the caret and the selection are the entry's `CodePosition` and `CodeRange`, and `CallStart`, where the
+hint stands, is new.
+
+```csharp
+IReadOnlyList<SheetReferenceMark> References(string text)                         // was References(string text, CellRef cell)
+CodeRange? ReferenceSlot(string text, CodePosition caret)                           // was ReferenceSlot(string text, int offset)
+CodePosition? CallStart(string text, CodePosition caret)                            // new
+(string Text, CodeRange Selection) CycleAnchor(string text, CodeRange selection)    // was (string Text, int Caret) CycleAnchor(string text, int offset)
+```
+
+### A Photon sheet region says where its list and its hint are drawn
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SheetRegion.Notes" src="src/eQuantic.UI.Native.Components" -->
+
+```csharp
+var (bounds, surface, element, visible) = region;                    // no longer compiles
+var (bounds, surface, element, visible, offered, notes) = region;
+```
+
+For a test that reads what `PhotonRealizer.Realize` hands back. `SheetRegion` gains `Offered`, the box of the
+completion list, and `Notes`, the boxes of the hint, at the end, so a positional deconstruction names them, and
+construction compiles as before.
 
 ---
 

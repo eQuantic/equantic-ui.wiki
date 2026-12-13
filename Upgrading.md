@@ -17,6 +17,9 @@ whether the upgrade was worth taking.
 
 **What got simpler.**
 - **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
+- **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
+  icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
+  the app's own ([Interaction and Accessibility](Interaction#a-buttons-a-fields-or-an-actions-icon-is-the-apps-own-node)).
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -47,6 +50,29 @@ entry.Resolve(theme, faces)           // was entry.Resolve(theme)
 
 Pass the app's theme as `faces` where no section stands above the text, and the nearest `Theme` above it where one
 does. A tree that only builds nodes changes nothing.
+
+### A button's, a field's and a revealed action's icon take the developer's node
+
+```csharp
+Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
+IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
+TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
+new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
+CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
+new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
+iconButton.Icon            // was iconButton.Glyph
+iconButton.SelectedIcon    // was iconButton.SelectedGlyph
+```
+
+A glyph does not convert to a node, so a call that handed one writes `Icon(...)` around it, as Flutter asks for
+`Icon(...)` in each of these slots. A button's `Leading`, a culture switcher's `Icon` and an icon button's
+`SelectedGlyph` were `init` members and move into the constructor, so an object initializer that set one meets CS0200
+and passes it by name instead. An icon button's `glyph:` is `icon:`, and code that read `Glyph` or `SelectedGlyph`
+reads `Icon` or `SelectedIcon`, a node. `IconButton(Icon(Icons.Close), "Close")` compiles unchanged.
+
+The node is drawn whole, in a box that states the size and the colour the glyph took: an `Icon` that names neither
+looks as it did, and one that names its own keeps it, where an icon button used to throw its node's size and colour
+away. On the web that box carries the icon's colour, so the icon's `svg` carries no colour class of its own.
 
 ---
 

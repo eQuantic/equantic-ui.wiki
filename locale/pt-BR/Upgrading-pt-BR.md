@@ -108,6 +108,18 @@ Para um teste que lê o que `PhotonRealizer.Realize` devolve. `SheetRegion` ganh
 completação, e `Notes`, as caixas da dica, no fim, então uma desconstrução posicional os nomeia, e a construção compila
 como antes.
 
+### As factories de uma superfície de planilha e de código recebem a sua lista e a sua dica
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
+
+`SheetSurface(...)` e `CodeSurface(...)` recebem `options`, `optionsOrigin`, `highlightedOption` e `notes` no fim, os
+knobs que um inicializador definia. Uma chamada compila como antes; código compilado contra as factories antigas é
+compilado de novo.
+
+```csharp
+SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
+```
+
 ---
 
 ## Para 0.3.0-preview.1

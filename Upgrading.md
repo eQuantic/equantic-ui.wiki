@@ -108,6 +108,17 @@ For a test that reads what `PhotonRealizer.Realize` hands back. `SheetRegion` ga
 completion list, and `Notes`, the boxes of the hint, at the end, so a positional deconstruction names them, and
 construction compiles as before.
 
+### A sheet's and a code surface's factories take their list and their hint
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
+
+`SheetSurface(...)` and `CodeSurface(...)` take `options`, `optionsOrigin`, `highlightedOption` and `notes` at the end, the
+knobs an initializer used to set. A call compiles as before; code compiled against the old factories is built again.
+
+```csharp
+SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // was new SheetSurface(grid, sheet) { Options = list, … }
+```
+
 ---
 
 ## To 0.3.0-preview.1

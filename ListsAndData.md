@@ -99,7 +99,7 @@ public sealed class Banner : Sliver
 
 The view builds again only when a sliver's built range moves.
 
-`ListView` is a `CustomScrollView` of one `SliverList`. It is used exactly as before.
+`ListView` is a `CustomScrollView` of one `SliverList`.
 
 The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Grids and boxes come next.
 
@@ -415,7 +415,7 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
-Until this release every cell was a string. A cell now keeps what was typed (the formula bar still shows it) and,
+A cell keeps what was typed (the formula bar shows it) and,
 beside it, the value it means: a number, text, a boolean, a date or an error. The value is read ONCE, when the
 input is written, in the culture the app runs in, by .NET's own rules and as Excel reads it, and it stays what it
 was read as if the culture changes later. The browser reads every input exactly as the server does.
@@ -482,7 +482,7 @@ vitest, plus web-surface specs with real DOM events.
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 A copy puts on the clipboard what the copied cells show: a cell holding `=A1` with A1 at 7 puts `7` there, and a sheet
-with no calculator copies what it always did. The sheet also remembers what it copied, so a paste inside the sheet writes
+with no calculator copies the cells' text as typed. The sheet also remembers what it copied, so a paste inside the sheet writes
 the formulas with their relative references moved and the anchored ones held (`#REF!` off the grid), while text pasted
 from another application is written as typed. See [Formulas](Formulas#references-that-follow-the-grid).
 

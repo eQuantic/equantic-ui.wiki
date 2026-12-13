@@ -201,7 +201,7 @@ poignée les copie.
 **Le presse-papiers.** Une copie met dans le presse-papiers ce que les cellules affichent, comme Excel et Sheets : C1 avec
 `=A1` et A1 à 7 y met `7`. La feuille se souvient aussi des cellules copiées, si bien qu'un collage dans la feuille écrit
 leurs formules déplacées (C5 contient `=A5` après y avoir collé C1), tandis que le texte d'une autre application s'écrit
-tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calculateur copie ce qu'elle a toujours copié,
+tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calculateur copie le texte des cellules tel qu'il a été saisi,
 puisqu'une entrée qu'aucun calculateur ne revendique s'affiche telle quelle. Couper-coller écrit les formules mémorisées
 sans les déplacer, jusqu'à ce qu'un geste le lie à un déplacement.
 

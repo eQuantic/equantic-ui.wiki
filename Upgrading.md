@@ -13,6 +13,69 @@ whether the upgrade was worth taking.
 
 ---
 
+## To 0.3.0-preview.2
+
+**What got simpler.**
+- **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
+- **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
+  icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
+  the app's own ([Interaction and Accessibility](Interaction#a-buttons-a-fields-or-an-actions-icon-is-the-apps-own-node)).
+
+### `RenderChannels` takes the theme the page renders with
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Web.RenderChannels.Theme.get" src="src/eQuantic.UI.Web" -->
+
+Code that builds a `RenderChannels` itself (a test that renders a component, a host of its own) meets CS7036:
+the theme the page renders with is now its first argument, so a bridge drawn in a theme of its own can tell
+whether its faces differ from the page's.
+
+```csharp
+new RenderChannels(theme, density: Density.Compact)   // was new RenderChannels(density: Density.Compact)
+```
+
+`ComponentTester` and the server pass their theme already; an app that only serves pages changes nothing.
+
+### `EffectiveTypeStyle.Resolve` takes the faces in effect
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+A reader of the tree that resolves a text's look itself (a realizer, a test) meets CS1501 where it calls
+`Resolve`: the merge of a role, a node and a theme now takes the theme whose FACES are in effect apart from the
+theme that cuts the role.
+
+```csharp
+text.Resolve(theme, faces, content)   // was text.Resolve(theme, content)
+entry.Resolve(theme, faces)           // was entry.Resolve(theme)
+```
+
+Pass the app's theme as `faces` where no section stands above the text, and the nearest `Theme` above it where one
+does. A tree that only builds nodes changes nothing.
+
+### A button's, a field's and a revealed action's icon take the developer's node
+
+```csharp
+Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
+IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
+TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
+new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
+CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
+new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
+iconButton.Icon            // was iconButton.Glyph
+iconButton.SelectedIcon    // was iconButton.SelectedGlyph
+```
+
+A glyph does not convert to a node, so a call that handed one writes `Icon(...)` around it, as Flutter asks for
+`Icon(...)` in each of these slots. A button's `Leading`, a culture switcher's `Icon` and an icon button's
+`SelectedGlyph` were `init` members and move into the constructor, so an object initializer that set one meets CS0200
+and passes it by name instead. An icon button's `glyph:` is `icon:`, and code that read `Glyph` or `SelectedGlyph`
+reads `Icon` or `SelectedIcon`, a node. `IconButton(Icon(Icons.Close), "Close")` compiles unchanged.
+
+The node is drawn whole, in a box that states the size and the colour the glyph took: an `Icon` that names neither
+looks as it did, and one that names its own keeps it, where an icon button used to throw its node's size and colour
+away. On the web that box carries the icon's colour, so the icon's `svg` carries no colour class of its own.
+
+---
+
 ## To 0.3.0-preview.1
 
 **What got simpler.**

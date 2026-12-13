@@ -67,8 +67,8 @@ ASP.NET Core decide com os esquemas e as políticas que o app configurou (`AddAu
 
 `[Authorize]` sem política pede só um visitante autenticado. Sob uma `FallbackPolicy` do app inteiro,
 uma página marcada com `[AllowAnonymous]` (a página de entrada) continua servindo, e o runtime e os
-módulos de página de que ela precisa também. Um `[Authorize]` na classe protegia só as Server
-Actions da página; agora protege a página também.
+módulos de página de que ela precisa também. Um `[Authorize]` na classe protege a página, além das
+Server Actions dela.
 
 As páginas de 404 e de 500 que um app registra respondem à mesma pergunta antes de serem desenhadas
 no lugar de uma rota, como as rotas delas respondem: uma página que não declara requisito fica sob a

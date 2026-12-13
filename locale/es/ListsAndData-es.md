@@ -102,7 +102,7 @@ public sealed class Banner : Sliver
 
 La vista solo construye de nuevo cuando el rango construido de un sliver se mueve.
 
-`ListView` es un `CustomScrollView` de un solo `SliverList`. Se usa exactamente como antes.
+`ListView` es un `CustomScrollView` de un solo `SliverList`.
 
 La diferencia con Flutter: el protocolo corre en la pasada de build de la vista de desplazamiento, a partir del desplazamiento y del viewport que informa el frame realizado, no en el layout. Una lista cuyos elementos se miden solos no está soportada. Las cuadrículas y las cajas vienen después.
 
@@ -436,8 +436,8 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
-Hasta esta versión cada celda era una cadena. Ahora una celda guarda lo que se escribió (la barra de fórmulas lo sigue
-mostrando) y, a su lado, el valor que eso significa: un número, un texto, un booleano, una fecha o un error. El valor se
+Una celda guarda lo que se escribió (la barra de fórmulas lo muestra) y,
+a su lado, el valor que eso significa: un número, un texto, un booleano, una fecha o un error. El valor se
 lee UNA vez, cuando se escribe la entrada, en la cultura en que corre la app, con las reglas del propio .NET y como lo
 lee Excel, y sigue siendo lo que se leyó si la cultura cambia después. El navegador lee cada entrada exactamente como
 el servidor.
@@ -506,7 +506,7 @@ eventos de DOM reales.
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Una copia pone en el portapapeles lo que muestran las celdas copiadas: una celda con `=A1` y A1 en 7 pone `7`, y una hoja
-sin calculadora copia exactamente lo que siempre copió. La hoja también recuerda lo que copió, así que un pegado dentro de
+sin calculadora copia el texto de las celdas tal como se escribió. La hoja también recuerda lo que copió, así que un pegado dentro de
 ella escribe las fórmulas con las referencias relativas movidas y las ancladas mantenidas (`#REF!` fuera de la
 cuadrícula), mientras que el texto pegado desde otra aplicación se escribe tal como se tecleó. Véase [Formulas](Formulas-es).
 

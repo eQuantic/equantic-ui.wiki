@@ -8,7 +8,7 @@ pour un composant propre à l'app. Le catalogue des composants est dans [Composa
 
 ## Le contrat d'interaction
 
-Le contrat d'interaction du design system (§10 de la spécification) est implémenté par les
+Le contrat d'interaction du design system est implémenté par les
 réalisateurs, donc chaque composant en hérite au lieu que chacun improvise. Ce qui suit est le
 comportement livré.
 
@@ -75,8 +75,8 @@ auquel le builder ne donne pas de couleur prend celle de l'élément, la destruc
 *Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode? Avatar" src="src/eQuantic.UI.Components" -->
 
 `Button`, `FormSubmit` et `Chip` prennent un `child`, et `Checkbox` et `RadioGroup` un `title`, chacun un nœud : une
-chaîne comme avant, ou une ligne avec une icône, un badge ou un composant de l'app elle-même. Un texte qui n'indique
-pas son propre aspect est dessiné comme l'étiquette du contrôle l'a toujours été, et une `Icon` à la taille des icônes
+chaîne, ou une ligne avec une icône, un badge ou un composant de l'app elle-même. Un texte qui n'indique pas son
+propre aspect est dessiné comme l'étiquette du contrôle, et une `Icon` à la taille des icônes
 du contrôle lui-même.
 
 ```csharp
@@ -98,14 +98,14 @@ il bascule.
 *Depuis **0.2.0-preview.76***  <!-- eq:since 0.2.0-preview.76 symbol="public VisualNode ActionTitle" src="src/eQuantic.UI.Components" -->
 
 Un `ListItem` reçoit son `title` et son `subtitle` comme nœuds, un `AccordionItem` son `Title`, et un `SwipeableRow`
-l'`actionTitle` que montre son action révélée. Une string fonctionne comme avant, et un texte qui ne nomme pas
-d'apparence propre est dessiné comme l'ont toujours été le titre de la ligne, sa légende, l'en-tête de la section ou
-les mots de l'action.
+l'`actionTitle` que montre son action révélée. Une string fonctionne aussi, et un texte qui ne nomme pas
+d'apparence propre est dessiné comme le titre de la ligne, sa légende, l'en-tête de la section ou les mots de
+l'action.
 
 ```csharp
 ListItem(Row(gap: Space.S1, children: [Text("Inbox"), Badge(3)]), "3 new", onPressed: Open)
 new AccordionItem(Row(gap: Space.S2, children: [Icon(Icons.Info), Text("Shipping")])) { Content = details }
-new SwipeableRow(row, actionTitle: "Archive", Icons.Check, onAction: Archive)
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
 ```
 
 Une ligne qu'on appuie, l'en-tête d'une section et une action révélée sont nommés par les mots de leur contenu, sur le
@@ -117,10 +117,10 @@ réunit.
 *Depuis **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="public VisualNode Message" src="src/eQuantic.UI.Components" -->
 
 Ce que ces composants montrent est un nœud, une ligne avec une icône, un montant en gras ou un composant de l'app
-elle-même, et une string fonctionne comme avant. Un `Dialog` reçoit `title`, `content` et `actions`, une
+elle-même, et une string fonctionne aussi. Un `Dialog` reçoit `title`, `content` et `actions`, une
 `DialogAction` son `Child`, un `Toast` son `content` et son `action`, un `Banner` son `title` et son `content`, une
 `Tooltip` son `message`, un `EmptyState` son `icon`, `title` et `content`, et un `Avatar` son `child`. Chaque texte qui ne
-nomme pas d'apparence propre est dessiné dans l'apparence que le composant lui a toujours donnée, et un nœud qui nomme
+nomme pas d'apparence propre est dessiné dans l'apparence que le composant lui donne, et un nœud qui nomme
 sa propre apparence la garde.
 
 ```csharp
@@ -150,6 +150,25 @@ aucun dessine le glyphe de personne, donc passez les initiales à dessiner. La t
 d'un `child` string : un `child` qui est un autre nœud prend la première teinte de la palette, sauf si l'avatar reçoit
 un `name`, ce que passe une app pour garder des teintes distinctes. `name` est aussi le nom accessible d'une photo
 posée avec `ImageSource`.
+
+### L'icône d'un bouton, d'un champ ou d'une action est un nœud de l'app
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public VisualNode? SelectedIcon" src="src/eQuantic.UI.Components" -->
+
+Le `leading` d'un `Button`, l'`icon` et le `selectedIcon` d'un `IconButton`, le `leading` d'un `TextInput` et d'un
+`FormInput`, l'`icon` d'un `CultureSwitcher` et l'`actionIcon` d'une `SwipeableRow` prennent chacun un nœud :
+`Icon(Icons.Plus)`, une icône d'un pack ou un composant de l'app. Une `Icon` qui ne nomme ni taille ni couleur est
+dessinée à la taille et dans la couleur que le contrôle donnait à son glyphe, et une qui nomme les siennes les garde.
+
+```csharp
+Button("New invoice", onPressed: Create, leading: Icon(Icons.Plus))
+IconButton(Icon(Icons.Heart), "Favourite", onPressed: Toggle, selectedIcon: Icon(Icons.HeartFilled))
+TextInput(phone, onChanged, "Phone", leading: Row(gap: 4, children: [Text("+55")]))
+new SwipeableRow(row, actionTitle: "Archive", Icon(Icons.Check), onAction: Archive)
+```
+
+Un bouton d'icône est nommé par son `label`, un champ par son titre, et un bouton et une action par leurs mots, quelle
+que soit l'icône. Un bouton qui charge montre son spinner à la place du nœud de tête.
 
 ### Les surfaces modales possèdent le clavier, et le rendent
 
@@ -248,7 +267,7 @@ lit la personne qui voit. `SearchField` et la barre de recherche de l'éditeur d
 leur placeholder en nom réel : un placeholder disparaît sous le texte, il ne se substitue donc
 jamais à un nom.
 
-Sur Photon, l'erreur est aussi l'état du champ (#1967) : AppKit la lit comme `AXInvalid`, ce que
+Sur Photon, l'erreur est aussi l'état du champ : AppKit la lit comme `AXInvalid`, ce que
 WebKit rapporte pour `aria-invalid`, et Android comme l'indicateur de contenu invalide du nœud.
 UIKit n'a pas cet état dans son API publique, donc sur iOS VoiceOver entend le message qu'annonce la
 région vivante du texte, et non un état.
@@ -269,7 +288,7 @@ un `VisualNode`, et une chaîne reste valable. Le titre est dessiné au-dessus d
 secondaire, sauf si le nœud dit son propre aspect. L'aide et l'erreur sont dessinées dans la ligne du texte. Le titre
 nomme le champ et l'aide ou l'erreur le décrit, et un titre qui est un composant à vous (un `Row` avec un `Icon` et un
 `Text`, par exemple) nomme le champ par les mots qu'il dessine. Un `Select` reçoit `hint:`, un nœud, pour ce que son
-champ fermé montre avant un choix, et dessine le mot localisé du SDK quand il n'en a pas. C'était `placeholder:`.
+champ fermé montre avant un choix, et dessine le mot localisé du SDK quand il n'en a pas.
 Un `FileUpload` reçoit `title:` et `hint:` comme nœuds. Un `Select` reçoit `title:`, `semanticLabel:` et `titleHidden:` comme les champs.
 
 ### Un formulaire qui dessine ses propres libellés
@@ -304,8 +323,8 @@ DateTimePicker(_when, w => SetState(() => _when = w), dateTitle: "Day", timeTitl
     dateSemanticLabel: "Pickup day", timeSemanticLabel: "Pickup time")
 ```
 
-`TimePicker` reçoit `title:`, dessiné au-dessus du sélecteur comme le titre d'un champ, et `semanticLabel:`, qui était
-son `label:` et n'a jamais été dessiné. `DateTimePicker` reçoit `dateTitle:` et `timeTitle:`, dessinés au-dessus de
+`TimePicker` reçoit `title:`, dessiné au-dessus du sélecteur comme le titre d'un champ, et `semanticLabel:`, qui n'est
+jamais dessiné. `DateTimePicker` reçoit `dateTitle:` et `timeTitle:`, dessinés au-dessus de
 chaque moitié, et `dateSemanticLabel:` et `timeSemanticLabel:`. Un sélecteur est nommé par les mots que dessine son titre, un composant à vous compris, sur le web comme sur
 Photon. `semanticLabel:` le nomme à la place du titre. Un sélecteur sans l'un ni l'autre est nommé par le « Choose a
 time » du SDK, donc l'app ne répète pas les mots du titre dans `semanticLabel`.
@@ -340,7 +359,7 @@ Un calendrier commence ses semaines le jour que nomme la culture, qui est celui 
 États-Unis, le lundi dans la plupart de l'Europe. Une application dont les lecteurs comptent leur semaine autrement nomme
 le jour avec `firstDayOfWeek:` sur `Calendar`, `DatePicker` ou `DateTimePicker`, sans changer sa culture. Il commence les
 semaines de la grille, coiffe sa première colonne et borne les touches Home et End. S'il est omis, c'est le jour de la
-culture, comme avant.
+culture.
 
 ### Sur un téléphone, le calendrier d'un sélecteur de date monte dans une sheet
 
@@ -348,7 +367,7 @@ culture, comme avant.
 
 Dans une fenêtre plus étroite que 600 dp, celle d'un téléphone, un `DatePicker` ouvre son calendrier dans un `BottomSheet`
 qui monte du bord inférieur, là où le pouce l'atteint. À partir d'une fenêtre moyenne, il s'ouvre dans le panneau ancré
-sous le champ, comme avant. Le SDK décide par la classe de taille de la fenêtre, sur le web et sur Photon, et l'application
+sous le champ. Le SDK décide par la classe de taille de la fenêtre, sur le web et sur Photon, et l'application
 n'écrit rien : le champ reste saisissable à toute largeur, le scrim, Échap et un jour choisi ferment la sheet, et le focus
 revient au bouton du calendrier. Un lecteur d'écran entend la sheet comme « Choose date » : un `BottomSheet` prend
 `label:`, son nom accessible, que toute sheet propre à une application peut aussi passer.
@@ -362,8 +381,8 @@ revient au bouton du calendrier. Un lecteur d'écran entend la sheet comme « Ch
 NOM accessible dit à quoi sert le contrôle, et il ne change jamais quand l'état change (un nom qui
 bascule se lit comme un contrôle différent qui apparaît). En natif, l'arbre de sémantique porte la
 même réponse (`SemanticCheck` Off/On/Mixed), que macOS fait correspondre à la valeur numérique
-d'`AXCheckBox`, si bien que VoiceOver annonce l'état **dans la langue de l'utilisateur**, et c'est
-pourquoi les anciennes chaînes "Checked"/"On" ont entièrement quitté le SDK.
+d'`AXCheckBox`, si bien que VoiceOver annonce l'état **dans la langue de l'utilisateur**, et le SDK
+ne porte aucune chaîne "Checked"/"On" à lui.
 
 ### Un slider dit ce qu'il contient
 
@@ -371,10 +390,9 @@ pourquoi les anciennes chaînes "Checked"/"On" ont entièrement quitté le SDK.
 
 Un `Slider` énonce sa VALEUR, pas seulement son nom : `aria-valuenow`, `aria-valuemin` et
 `aria-valuemax` sur le web, et la valeur du nœud sémantique sur Photon, si bien que VoiceOver et
-TalkBack annoncent la même chaîne. ARIA exige que `role="slider"` porte `aria-valuenow`, et chaque
-slider antérieur à cette version annonçait son libellé et rien d'autre. Quand le nombre n'est pas ce
-qu'une personne dirait, `valueText` le dit en mots, et un lecteur annonce ces mots À LA PLACE du
-nombre :
+TalkBack annoncent la même chaîne. ARIA exige que `role="slider"` porte `aria-valuenow`. Quand le
+nombre n'est pas ce qu'une personne dirait, `valueText` le dit en mots, et un lecteur annonce ces
+mots À LA PLACE du nombre :
 
 ```csharp
 Slider(budget, onBudget, valueText: "R$ 400");
@@ -504,14 +522,14 @@ encore une partie nommée parmi les mots qui nomment un dialogue, un groupe ou u
 
 *Depuis **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="class DestinationSemanticsTests" src="tests/eQuantic.UI.Web.Tests" -->
 
-Une barre annonçait ses trois destinations de façon identique, "Activity, button", "Search, button",
-"Profile, button", parce que l'active était une pilule et une teinte, ce qui n'est absolument rien
-pour un lecteur d'écran. C'est le seul morceau d'état qu'une navigation existe pour porter, et aucune
-des trois orthographes que le vocabulaire avait ne pouvait le dire : une destination n'est pas
+Dessinée comme une pilule et une teinte, la destination active n'est absolument rien pour un lecteur
+d'écran : une barre annoncerait ses trois destinations de façon identique, "Activity, button",
+"Search, button", "Profile, button". C'est le seul morceau d'état qu'une navigation existe pour
+porter, et aucune des trois autres orthographes du vocabulaire ne peut le dire : une destination n'est pas
 PRESSÉE (elle ne bascule pas), pas COCHÉE (rien n'est en train d'être choisi), et pas SÉLECTIONNÉE
 (un onglet change un panneau ; une destination change où vous ÊTES).
 
-Alors `PressableRole.Destination` a rejoint l'ensemble, et `Link.Current` à côté pour l'idiome de
+Alors le vocabulaire a `PressableRole.Destination`, et `Link.Current` à côté pour l'idiome de
 navigation propre au web. `BottomNavigation`, `NavigationRail` et un `ListItem` marqué `Selected`
 l'énoncent pour vous ; une barre latérale construite à la main avec des `Link` dit `Current = true`
 sur celui qui correspond à la route.
@@ -593,10 +611,10 @@ Select(
 
 Aucun composant ne code en dur une chaîne destinée à l'utilisateur : les affordances de fermeture, le
 placeholder de recherche, les libellés de la barre de recherche lisent tous `SdkStrings`, la couture
-adossée au resx que la [voie de localisation](Localization-fr) remplit par culture. L'ensemble a
-RÉTRÉCI en preview.29 : les anciennes annonces de bascule ("Checked", "On") sont parties quand l'état
-d'une case est passé dans `aria-checked`, parce que la plateforme annonce l'état dans la langue de
-l'utilisateur, ce qu'aucun resx de notre part ne pourrait égaler.
+adossée au resx que la [voie de localisation](Localization-fr) remplit par culture. L'ensemble ne
+contient aucune annonce de bascule ("Checked", "On") : l'état d'une case est `aria-checked`, et la
+plateforme annonce l'état dans la langue de l'utilisateur, ce qu'aucun resx de notre part ne
+pourrait égaler.
 
 ## ContextTarget et ContextMenu : un menu demandé partout
 
@@ -692,8 +710,8 @@ Tout reconnaisseur sous un pointeur le dispute dans une seule arène aux gestes 
 un glisser, la prise d'une liste triable, un appui long de menu, le défilement d'une zone de défilement ou d'un
 tableau. Chacun garde sa règle pour agir (un appui ne gagne qu'au relâchement, un glisser une fois sa marge dépassée),
 et le premier qui demande gagne. Au relâchement sans rien de décidé, le plus intérieur gagne, si bien qu'un toucher
-sur un bouton à l'intérieur d'un détecteur l'appuie toujours. Un écran sans détecteur se comporte comme il l'a
-toujours fait.
+sur un bouton à l'intérieur d'un détecteur l'appuie toujours. Un écran sans détecteur n'est touché par rien de
+tout cela.
 
 Sur Photon l'arène est celle de Flutter tout entière : le défilement d'une zone de défilement attend, si bien qu'un
 appui long qui a accepté empêche la liste de bouger. Dans le navigateur le défilement est celui du navigateur : il

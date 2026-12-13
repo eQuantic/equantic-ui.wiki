@@ -62,7 +62,7 @@ hinzu. Im Web öffnet kein `inputmode` auf einem iPhone eine Zifferntastatur mit
 das Feld die Texttastatur, deren Ziffernseite das Minus und die Trennzeichen hat, auf iOS wie auf
 Android. `MoneyInput` und `NumberInput` nehmen die Art mit Vorzeichen von selbst, außer ihr `min` ist
 null oder mehr: ohne `min` nehmen sie einen negativen Wert, also sagt ein Feld, das nie negativ ist,
-`min: 0` (in 0.2.0-preview.78 behielt ein Feld ohne `min` die Zifferntastatur).
+`min: 0`.
 
 ### Ein Präfix und ein Suffix neben dem Text
 
@@ -178,11 +178,11 @@ Zurück und Weiter sind `Button`s und behalten den Record des Buttons selbst.
   `destinationBuilder` (der Index in `items`, gezeichnet unter der Pille, die Glyphe, Badge und Auswahl hält)
   und `Breadcrumb` nimmt `crumbBuilder` (der Index in `crumbs`). Die Komponente behält ihr Chrome (den Indikator
   des Tabs, die Pille des Ziels, die Trenner und Links) und reicht dem Inhalt ihre Farbe und ihre Schrift, sodass
-  ein Builder, der `Text(labels[i])` zurückgibt, wie der Tab zeichnet. Der Text des Teils bleibt sein
+  ein Builder, der `Text(labels[i])` zurückgibt, so zeichnet wie der Tab ohne Builder. Der Text des Teils bleibt sein
   zugänglicher Name, ein reines Icon-Element benennt sich also mit dem `label` des Icons. `AppBar`,
   `Pagination` und `PageIndicator` wiederholen nichts von Ihnen und nehmen keinen Builder.
-- **Drei neue Factories.** `Breadcrumb`, `Pagination` und `PageIndicator` waren nur mit `new` erreichbar; jedes
-  hat nun die `UI`-Factory, die seinen Konstruktor spiegelt. In einer Datei, die die deklarative Oberfläche
+- **Drei Factories.** `Breadcrumb`, `Pagination` und `PageIndicator` haben jedes die `UI`-Factory, die seinen
+  Konstruktor spiegelt. In einer Datei, die die deklarative Oberfläche
   importiert, verdecken sie den Namen ihrer Typen: Schreiben Sie ihre Statics über den Namensraum
   (`eQuantic.UI.Components.Pagination.Window`).
 
@@ -200,11 +200,11 @@ Breadcrumb(path, crumbBuilder: i => i == 0 ? Icon(Icons.Person, label: "Konto") 
 
 Titel, `leading`-Slot und Aktionen eines `AppBar` sind Knoten, wie Flutters `AppBar(leading:, title:, actions:)` sie
 nimmt: ein Text, eine Zeile aus Glyphe und Wort, ein Logo, ein Avatar oder eine Schaltfläche. Ein String ist ein Knoten,
-also kompiliert `AppBar("Inbox")` weiterhin, und `AppBar(Text("Inbox"))` sagt dasselbe. Die Leiste behält ihr Chrome und
+also kompiliert `AppBar("Inbox")`, und `AppBar(Text("Inbox"))` sagt dasselbe. Die Leiste behält ihr Chrome und
 gibt dem Titel ihre Farbe, ihren Typ und eine einzige Zeile, und allem, was sie zeichnet, ihre Tinte und die Icongröße,
-sodass ein übergebener Knoten so gezeichnet wird, wie es der String wurde. Aktionen sind beliebige Knoten, und die Leiste
+sodass ein übergebener Knoten so gezeichnet wird wie ein String. Aktionen sind beliebige Knoten, und die Leiste
 begrenzt nichts: Materials Empfehlung von drei, dann ein Überlaufmenü, bleibt als Empfehlung im Dokumentationskommentar,
-und der Konstruktor wirft bei einer vierten nicht mehr.
+und der Konstruktor nimmt auch eine vierte.
 
 Der Titel bleibt die Überschrift der Ebene 1 des Bildschirms, was auch immer er enthält: Die Leiste hüllt ihn in
 `MergeSemantics(title, headingLevel: 1)`, sodass ein Leser eine Überschrift hört, die nach dem benannt ist, was der

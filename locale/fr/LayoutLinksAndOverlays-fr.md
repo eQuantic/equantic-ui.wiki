@@ -10,12 +10,9 @@ sans que rien ne les ouvre, et une page intégrée dans une page. Le catalogue d
 ## Une pastille dans le coin, et le contrat qu'est `Positioned`
 
 `Positioned` est un contrat avec le PARENT : comme un poids de flex, il ne signifie rien ailleurs. Il
-doit être enfant d'un `Stack`, et jusqu'à la 0.2.0-preview.18 cela voulait dire enfant *direct* : un
-composant dont le `Build` en renvoyait un n'était pas reconnu, dégradait vers son enfant et
-rejoignait le flux. Un bouton de coin se rendait au-dessus de la dalle à laquelle il appartenait,
-collé au bord gauche, sur les deux cibles et en silence.
+doit être enfant d'un `Stack`, directement ou comme ce que renvoie le `Build` d'un composant.
 
-Les deux réalisateurs résolvent désormais à travers le composant, donc ceci marche :
+Les deux réalisateurs résolvent à travers le composant, donc ceci marche :
 
 ```csharp
 Stack(children: [
@@ -86,13 +83,13 @@ ce que CSS répond là aussi.
 InView(Heading(section.Title), visible => SetState(() => _active = visible ? section.Id : _active))
 ```
 
-La question qu'une table des matières pose réellement est *quel titre le lecteur regarde-t-il*, et la
-seule façon d'y répondre était la position de défilement de la page, qui vit sur un `ScrollView`,
-donc l'article devait être enveloppé dans un. Cela change le modèle de défilement de toute la page :
+La question qu'une table des matières pose réellement est *quel titre le lecteur regarde-t-il*, et, sans
+ceci, la seule façon d'y répondre est la position de défilement de la page, qui vit sur un
+`ScrollView`, donc l'article devrait être enveloppé dans un. Cela change le modèle de défilement de toute la page :
 l'en-tête collant cesse de coller à la fenêtre, la restauration de défilement propre au navigateur
 cesse de marcher, et la barre d'adresse cesse de se cacher sur un téléphone.
 
-Un décalage brut n'aurait pas beaucoup aidé non plus. C'est un nombre dans les coordonnées de la
+Un décalage brut n'aiderait pas beaucoup non plus. C'est un nombre dans les coordonnées de la
 page, et répondre "ce titre est-il au-delà" demande la position de chaque titre, une mesure qu'un
 composant write-once n'a pas à faire, et qu'il ne peut pas faire de la même façon sur les deux
 cibles. La présence est la question, donc la présence est ce que ceci rapporte.
@@ -115,18 +112,16 @@ façon que la peinture et l'entrée se resserrent déjà ; sur le web l'observer
 lui-même. Ainsi une liste en fenêtre ne charge que ce que le lecteur peut voir, ce qui est le travail
 que ceci rend bon marché. *Le rognage se resserre sur Photon depuis la 0.2.0-preview.21.*
 
-Deux choses devaient être vraies sur le web avant que tout cela ne rapporte quoi que ce soit, et les
-deux étaient fausses à la livraison (corrigé en **0.2.0-preview.21**) :
+Sur le web, tout cela ne rapporte quelque chose que grâce à deux choses :
 
 - **Le marqueur va sur l'ENFANT**, jamais sur l'enveloppe transparente au layout. `display: contents`
   ne génère aucune boîte, donc un observer pointé sur l'enveloppe surveille un rectangle de 0×0 à
   l'origine. Il rapporte fidèlement, à propos d'un endroit où le titre n'est jamais.
 - **Les observers s'attachent après que la passe a été ÉCRITE.** Une passe produit un arbre ; le
-  gestionnaire de rendu l'écrit une fois la passe revenue. Valider à l'intérieur de la passe
-  cherchait des éléments qui n'existaient pas encore, n'en trouvait aucun et effaçait les
-  déclarations, si bien qu'une page fraîchement hydratée portait chaque nœud marqué sans observer, et
-  que seul un re-rendu ultérieur les attachait. Sur une page où rien d'autre ne change jamais, c'est
-  jamais.
+  gestionnaire de rendu l'écrit une fois la passe revenue. À l'intérieur de la passe, les éléments
+  n'existent pas encore : des observers attachés là n'en trouveraient aucun, et une page fraîchement
+  hydratée porterait chaque nœud marqué sans observer jusqu'à un re-rendu ultérieur, ce qui, sur une
+  page où rien d'autre ne change jamais, est jamais.
 
 ## Où un lien laisse le lecteur
 
@@ -142,7 +137,7 @@ moitié. Une barre latérale de documentation est le cas qui le nomme : le shell
 deux ou trois cents nœuds sont rapiécés, et puis tout saute en haut, ce qui se lit, pour la personne
 qui regarde, exactement comme si la page s'était rechargée.
 
-Le chrome qui garde son PROPRE défilement n'a jamais eu le problème et n'en a pas besoin. C'est pour
+Le chrome qui garde son PROPRE défilement n'a pas le problème et n'en a pas besoin. C'est pour
 les layouts où la liste et le contenu partagent un seul défilement.
 
 ## Un lien qui s'ouvre à côté de la page
@@ -236,9 +231,9 @@ Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Chec
 ```
 
 Un bouton pressé ne peut pas être remis à un constructeur : pressé est quelque chose que l'hôte
-observe, pas quelque chose qu'un arbre énonce. Donc une galerie de documentation, une revue de design
-et une suite de régression visuelle ne pouvaient jamais montrer que l'état de repos d'un contrôle, et
-les trois états qu'un lecteur veut le plus comparer étaient les trois qu'aucune page ne pouvait
+observe, pas quelque chose qu'un arbre énonce. Sans ce nœud, une galerie de documentation, une revue de design
+et une suite de régression visuelle ne pourraient jamais montrer que l'état de repos d'un contrôle,
+et les trois états qu'un lecteur veut le plus comparer seraient les trois qu'aucune page ne peut
 dessiner.
 
 Un nœud plutôt qu'une propriété sur chaque composant interactif : il compose, il couvre les

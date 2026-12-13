@@ -607,15 +607,14 @@ Klasse:
   Unter Windows fragt `UiaClientTests` UI Automation selbst, aus einem anderen Apartment, was es in
   einem echten Fenster liest.
 - Die Web-Parität ist dem Web-Realisierer eingeboren (echte `<button>`/`aria-label`/placeholder), also
-  ist dort nichts geschuldet. Der Baum ist zielneutral und jede Shell hat nun ihre Brücke.
+  ist dort nichts geschuldet. Der Baum ist zielneutral und jede Shell hat ihre Brücke.
 
 ### Windows: UI Automation
 
 *Seit **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class UiaBridge" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 Ein Photon-Fenster unter Windows wird über UI Automation gelesen, aus demselben Semantikbaum, den
-VoiceOver und TalkBack lesen, und die App schreibt nichts dafür
-([#310](https://github.com/eQuantic/equantic-ui/issues/310)).
+VoiceOver und TalkBack lesen, und die App schreibt nichts dafür.
 
 - **Ein Element je Knoten**, ein direktes Kind der Wurzel des Fensters in Lesereihenfolge, gefunden über
   die Id des Knotens (seine `AutomationId`), solange der Knoten lebt. Eine Position, die eine andere ART
@@ -732,8 +731,8 @@ das, was sie sind, mit den Worten, die das Web ihnen gibt: `tablist`, `radiogrou
 - **Eine Tab-Leiste und eine Radiogruppe sind Container.** Ein Leser landet auf der Leiste oder auf der
   Gruppe, hört ihren Namen, wenn der Autor einen gegeben hat (die Beschriftung eines `RadioGroup`), und
   dann jeden Tab oder jedes Radio der Reihe nach, mit dem, ob es gewählt oder angehakt ist; eines zu
-  aktivieren führt den Handler aus, den eine Berührung ausführt. Die Tastatur hat sich nicht geändert:
-  die Leiste ist weiterhin ein Tab-Halt, und ihre Pfeile verschieben weiterhin die Wahl. Die Gruppe
+  aktivieren führt den Handler aus, den eine Berührung ausführt. Die Tastatur bleibt unberührt: die
+  Leiste ist ein Tab-Halt, und ihre Pfeile verschieben die Wahl. Die Gruppe
   selbst nimmt auf keiner Plattform eine Verstellgeste, wie macOS' Tab-Gruppen und Androids
   Radiogruppen keine nehmen.
 - **Die Combobox ist das Feld, aus dem eine Liste öffnet**: das Drückbare, an dem ein Listbox-Panel
@@ -753,8 +752,7 @@ das, was sie sind, mit den Worten, die das Web ihnen gibt: `tablist`, `radiogrou
 
 *Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
 
-Ein Textfeld, an dem eine Listbox hängt, ist eine **editierbare Combobox**
-([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), und das Gehe-zu-Feld des Code-Editors ist eine. Es ist nach
+Ein Textfeld, an dem eine Listbox hängt, ist eine **editierbare Combobox**, und das Gehe-zu-Feld des Code-Editors ist eine. Es ist nach
 seiner Beschriftung benannt, hat seinen Text als Wert und sagt, ob seine Liste offen ist, in den Worten von
 Core-AAM für eine Combobox, in die eine Person tippt: NSComboBoxs `AXComboBox`, die VoiceOver „Combobox“
 nennt, und Androids `EditText`. Die Option, auf der die Tastatur steht, wird vom Feld aus angesagt, während

@@ -591,15 +591,14 @@ app es INVISIBLE para un lector de pantalla. El árbol es un artefacto de fotogr
   En Windows, `UiaClientTests` pregunta al propio UI Automation, desde otro apartment, qué lee en una
   ventana real.
 - La paridad web es nativa del realizador web (`<button>`/`aria-label`/placeholder de verdad), así que
-  nada se debe allí. El árbol es neutral al destino y todo shell tiene ya su puente.
+  nada se debe allí. El árbol es neutral al destino y todo shell tiene su puente.
 
 ### Windows: UI Automation
 
 *Desde **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class UiaBridge" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 Una ventana Photon en Windows se lee a través de UI Automation, desde el mismo árbol de semántica que
-leen VoiceOver y TalkBack, y la app no escribe nada para ello
-([#310](https://github.com/eQuantic/equantic-ui/issues/310)).
+leen VoiceOver y TalkBack, y la app no escribe nada para ello.
 
 - **Un elemento por nodo**, hijo directo de la raíz de la ventana en orden de lectura, encontrado por el
   id del nodo (su `AutomationId`) mientras el nodo viva. Una posición que pasa a tener otro TIPO de nodo,
@@ -713,8 +712,8 @@ como lo que son, con las palabras que la web les da: `tablist`, `radiogroup`, `c
 - **Una barra de pestañas y un grupo de radios son contenedores.** Un lector aterriza en la barra o en
   el grupo, oye su nombre cuando el autor dio uno (la etiqueta de un `RadioGroup`), y luego cada
   pestaña o radio por turno, con si está elegida o marcada; activar una corre el manejador que corre un
-  toque. El teclado no cambió: la barra sigue siendo una sola parada de Tab, y sus flechas siguen
-  moviendo la elección. El grupo mismo no toma gesto de ajuste en ninguna plataforma, como no lo toman
+  toque. El teclado queda intacto: la barra es una sola parada de Tab, y sus flechas mueven la
+  elección. El grupo mismo no toma gesto de ajuste en ninguna plataforma, como no lo toman
   los grupos de pestañas de macOS ni los grupos de radios de Android.
 - **El combobox es el campo desde el que se abre una lista**: el presionable del que cuelga un panel
   de listbox, como en la web, diciendo si su lista está abierta. El disparador de un menú sigue siendo
@@ -733,8 +732,7 @@ como lo que son, con las palabras que la web les da: `tablist`, `radiogroup`, `c
 
 *Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
 
-Un campo de texto del que cuelga un listbox es un **combobox editable**
-([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), y el campo de ir a del editor de código es uno de ellos. Se
+Un campo de texto del que cuelga un listbox es un **combobox editable**, y el campo de ir a del editor de código es uno de ellos. Se
 nombra por su etiqueta, tiene su texto como valor y dice si su lista está abierta, en las palabras de
 Core-AAM para un combo box en el que la persona escribe: el `AXComboBox` de NSComboBox, que VoiceOver llama
 «combo box», y el `EditText` de Android. La opción en la que está el teclado se anuncia desde el campo a

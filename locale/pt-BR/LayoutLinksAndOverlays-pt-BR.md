@@ -10,12 +10,9 @@ abra, e uma página embutida numa página. O catálogo de componentes está em
 ## Um selo de canto, e o contrato que o `Positioned` é
 
 O `Positioned` é um contrato com o PAI: como um peso de flex, ele não significa nada em nenhum outro
-lugar. Ele tem que ser filho de um `Stack`, e até a 0.2.0-preview.18 isso significava filho *direto*: um
-componente cujo `Build` devolvia um não era reconhecido, degradava para o filho dele, e entrava no fluxo.
-Um botão de canto renderizava acima da laje a que ele pertencia, colado na aresta esquerda, nos dois
-alvos e em silêncio.
+lugar. Ele tem que ser filho de um `Stack`, direto ou como o que o `Build` de um componente devolve.
 
-Os dois realizadores agora resolvem através do componente, então isto funciona:
+Os dois realizadores resolvem através do componente, então isto funciona:
 
 ```csharp
 Stack(children: [
@@ -81,13 +78,13 @@ pelo próprio conteúdo não há o que dividir, então é uma coluna na largura 
 InView(Heading(section.Title), visible => SetState(() => _active = visible ? section.Id : _active))
 ```
 
-A pergunta que um índice de conteúdo de fato faz é *para qual título o leitor está olhando*, e o único
-jeito de responder isso era a posição de rolagem da página, que vive num `ScrollView`, então o artigo
-tinha que ser embrulhado num. Isso muda o modelo de rolagem da página inteira: o cabeçalho sticky para de
+A pergunta que um índice de conteúdo de fato faz é *para qual título o leitor está olhando*, e, sem isto, o
+único jeito de responder é a posição de rolagem da página, que vive num `ScrollView`, então o artigo
+teria que ser embrulhado num. Isso muda o modelo de rolagem da página inteira: o cabeçalho sticky para de
 grudar na janela, a restauração de rolagem do próprio browser para de funcionar, e a barra de endereço
 para de se esconder num celular.
 
-Um deslocamento cru também não teria ajudado muito. Ele é um número nas coordenadas da página, e
+Um deslocamento cru também não ajudaria muito. Ele é um número nas coordenadas da página, e
 responder "este título já passou dele" precisa da posição de cada título, uma medição que um componente
 write-once não tem por que fazer, e não consegue fazer do mesmo jeito nos dois alvos. Presença é a
 pergunta, então presença é o que isto reporta.
@@ -110,17 +107,15 @@ já se estreitam; no web o observador corta contra todo ancestral sozinho. Entã
 carrega o que o leitor consegue ver, que é o trabalho que isto torna barato. *Corte estreitado no Photon
 desde a 0.2.0-preview.21.*
 
-Duas coisas tinham que ser verdade no web antes de qualquer disso reportar algo, e as duas eram falsas
-quando isto foi publicado (corrigido na **0.2.0-preview.21**):
+No web, isto só reporta algo graças a duas coisas:
 
 - **O marcador vai no FILHO**, nunca no embrulho transparente para o layout. O `display: contents` não
   gera caixa, então um observador apontado ao embrulho fica olhando um retângulo 0×0 na origem. Ele
   reporta fielmente, sobre um lugar onde o título nunca está.
 - **Os observadores anexam depois que a passada foi ESCRITA.** Uma passada produz uma árvore; o gerente de
-  render a escreve assim que a passada retorna. Comitar dentro da passada procurava elementos que ainda
-  não existiam, não achava nenhum, e limpava as declarações, então uma página recém-hidratada carregava
-  todo nó marcado sem observador, e só um re-render posterior os anexava. Numa página onde mais nada muda,
-  isso é nunca.
+  render a escreve assim que a passada retorna. Dentro da passada os elementos ainda não existem:
+  observadores anexados ali não achariam nenhum, e uma página recém-hidratada carregaria todo nó marcado
+  sem observador até um re-render posterior, o que numa página onde mais nada muda é nunca.
 
 ## Onde um link deixa o leitor
 
@@ -136,7 +131,7 @@ de documentação é o caso que dá nome a isso: o shell é preservado e só uma
 remendados, e aí tudo salta para o topo, o que lê, para quem está olhando, exatamente como se a página
 tivesse recarregado.
 
-Chrome que mantém a PRÓPRIA rolagem nunca teve o problema e não precisa disto. Isto é para os layouts em
+Chrome que mantém a PRÓPRIA rolagem não tem o problema e não precisa disto. Isto é para os layouts em
 que a lista e o conteúdo dividem uma rolagem.
 
 ## Um link que abre ao lado da página
@@ -228,9 +223,9 @@ Simulated(SimulatedState.Pressed | SimulatedState.Focused, IconButton(Icons.Chec
 ```
 
 Um botão pressionado não pode ser entregue a um construtor: pressionado é algo que o host observa, não
-algo que uma árvore declara. Então uma galeria de documentação, uma revisão de design e uma suíte de
-regressão visual só conseguiam mostrar o estado de repouso de um controle, e os três estados que um leitor
-mais quer comparar eram os três que página nenhuma conseguia desenhar.
+algo que uma árvore declara. Sem este nó, uma galeria de documentação, uma revisão de design e uma
+suíte de regressão visual só conseguiriam mostrar o estado de repouso de um controle, e os três estados
+que um leitor mais quer comparar seriam os três que página nenhuma consegue desenhar.
 
 Um nó em vez de uma propriedade em todo componente interativo: ele compõe, cobre os componentes que ainda
 não existem, e funciona para um controle aninhado três níveis dentro de um cartão sendo previsualizado.

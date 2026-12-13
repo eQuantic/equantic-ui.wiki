@@ -13,6 +13,70 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.2
+
+**O que ficou mais simples.**
+- **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
+- **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
+  ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
+  de um pacote ou um componente do próprio app
+  ([Interação e acessibilidade](Interaction-pt-BR#o-ícone-de-um-botão-de-um-campo-ou-de-uma-ação-é-um-nó-do-próprio-app)).
+
+### `RenderChannels` recebe o tema com que a página é renderizada
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Web.RenderChannels.Theme.get" src="src/eQuantic.UI.Web" -->
+
+Código que monta um `RenderChannels` por conta própria (um teste que renderiza um componente, um host próprio)
+encontra CS7036: o tema com que a página é renderizada é agora o primeiro argumento, para que uma ponte desenhada
+num tema próprio saiba se as fontes dela diferem das da página.
+
+```csharp
+new RenderChannels(theme, density: Density.Compact)   // era new RenderChannels(density: Density.Compact)
+```
+
+O `ComponentTester` e o servidor já passam o seu tema; um app que só serve páginas não muda nada.
+
+### `EffectiveTypeStyle.Resolve` recebe as fontes em vigor
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Quem lê a árvore e resolve sozinho a aparência de um texto (um realizer, um teste) encontra CS1501 onde chama
+`Resolve`: a fusão de um papel, um nó e um tema agora recebe o tema cujas FONTES estão em vigor, à parte do tema
+que define o papel.
+
+```csharp
+text.Resolve(theme, faces, content)   // era text.Resolve(theme, content)
+entry.Resolve(theme, faces)           // era entry.Resolve(theme)
+```
+
+Passe o tema do app como `faces` onde nenhuma seção está acima do texto, e o `Theme` mais próximo acima dele onde
+houver um. Uma árvore que só monta nós não muda nada.
+
+### O ícone de um botão, de um campo e de uma ação revelada recebem o nó do desenvolvedor
+
+```csharp
+Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
+IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
+TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
+new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
+CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
+new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
+iconButton.Icon            // was iconButton.Glyph
+iconButton.SelectedIcon    // was iconButton.SelectedGlyph
+```
+
+Um glifo não se converte em nó, então uma chamada que passava um escreve `Icon(...)` em volta dele, como o Flutter pede
+`Icon(...)` em cada um desses lugares. O `Leading` de um botão, o `Icon` de um seletor de cultura e o `SelectedGlyph` de
+um botão de ícone eram membros `init` e passam para o construtor, então um inicializador de objeto que definia um
+encontra CS0200 e o passa pelo nome. O `glyph:` de um botão de ícone é `icon:`, e o código que lia `Glyph` ou
+`SelectedGlyph` lê `Icon` ou `SelectedIcon`, um nó. `IconButton(Icon(Icons.Close), "Close")` compila sem mudança.
+
+O nó é desenhado inteiro, numa caixa que declara o tamanho e a cor que o glifo tinha: um `Icon` que não nomeia nenhum
+dos dois fica como era, e um que nomeia os seus os mantém, onde um botão de ícone jogava fora o tamanho e a cor do seu
+nó. Na web essa caixa leva a cor do ícone, então o `svg` do ícone não carrega classe de cor própria.
+
+---
+
 ## Para 0.3.0-preview.1
 
 **O que ficou mais simples.**

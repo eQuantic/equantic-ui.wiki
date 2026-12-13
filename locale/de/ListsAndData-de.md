@@ -103,7 +103,7 @@ public sealed class Banner : Sliver
 
 Die Ansicht baut nur neu, wenn sich der gebaute Bereich eines Slivers verschiebt.
 
-`ListView` ist ein `CustomScrollView` aus einer einzigen `SliverList`. Sie wird genau wie vorher benutzt.
+`ListView` ist ein `CustomScrollView` aus einer einzigen `SliverList`.
 
 Der Unterschied zu Flutter: Das Protokoll läuft im Build-Durchlauf der Scrollansicht, aus dem Versatz und dem Viewport, die der realisierte Frame meldet, nicht im Layout. Eine Liste, deren Elemente sich selbst messen, wird nicht unterstützt. Raster und Boxen folgen.
 
@@ -447,8 +447,8 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
-Bis zu dieser Version war jede Zelle ein String. Eine Zelle behält jetzt, was getippt wurde (die Bearbeitungsleiste
-zeigt es weiter), und daneben den Wert, den es bedeutet: eine Zahl, einen Text, einen Booleschen Wert, ein Datum oder
+Eine Zelle behält, was getippt wurde (die Bearbeitungsleiste zeigt es), und
+daneben den Wert, den es bedeutet: eine Zahl, einen Text, einen Booleschen Wert, ein Datum oder
 einen Fehler. Der Wert wird EINMAL gelesen, wenn die Eingabe geschrieben wird, in der Kultur, in der die App läuft, nach
 den Regeln von .NET selbst und so, wie Excel ihn liest, und er bleibt, was gelesen wurde, wenn sich die Kultur später
 ändert. Der Browser liest jede Eingabe genau wie der Server.
@@ -517,7 +517,7 @@ echten DOM-Events.
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Ein Kopieren legt in die Zwischenablage, was die kopierten Zellen anzeigen: eine Zelle mit `=A1` und A1 bei 7 legt `7`
-dorthin, und ein Blatt ohne Rechner kopiert genau das, was es immer kopiert hat. Das Blatt merkt sich auch, was es
+dorthin, und ein Blatt ohne Rechner kopiert den Text der Zellen, wie er getippt wurde. Das Blatt merkt sich auch, was es
 kopiert hat, sodass ein Einfügen im Blatt die Formeln mit verschobenen relativen und gehaltenen verankerten Verweisen
 schreibt (`#REF!` außerhalb des Gitters), während aus einer anderen Anwendung eingefügter Text so geschrieben wird, wie
 er getippt wurde. Siehe [Formulas](Formulas-de).

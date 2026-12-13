@@ -7,7 +7,7 @@ completa de tokens/componentes (preservada no repositório em
 `docs/design/Photon-Design-System.dc.html`, a fonte da verdade) implementada como **tokens C#
 tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realização.
 
-## Camadas de tokens (§01–§09)
+## Camadas de tokens
 
 - **Cores**: toda cor é um `ColorToken` par claro/escuro; componentes nunca guardam cores cruas.
 - **Cores de dados**: com que um gráfico desenha os dados também vive no tema — `IAppTheme.Data`, uma `DataPalette` de oito posições de série fixas, uma rampa sequencial, um par divergente, os degraus de estado e um cinza de desênfase, auditada por `PaletteAudit` (veja [Styling](Styling-pt-BR)).
@@ -42,7 +42,7 @@ tipados** em `eQuantic.UI.Primitives` e consumida por todos os alvos de realiza�
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
 - **Espaçamento** (`Space.S1`–`S16`, base 4dp, pertencente ao gap, margem não existe), **raio**
-  (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (whitelist §07 16/20/24/32;
+  (`Radius.Xs`–`Full`, clampado pelo engine), **tamanhos de ícone** (uma escala fixa de 16/20/24/32;
   uma constante fora dela falha o build, `EQ3106`, e qualquer outro tamanho lança), **toque** (contrato de alvo ≥48dp sob um dedo, um piso de 24dp sob um ponteiro), **elevação** (uma sombra
   analítica por nó), **movimento** (durações + curvas + mola).
 
@@ -55,7 +55,7 @@ e o control size da Apple, e é o que mantém UMA árvore honesta num telefone e
 `Sizing.Height`, `PaddingX`, `LabelSize` e `HitTarget` resolvem por ela (Small 32→26, Medium 40→32,
 Large 48→40, XLarge 56→48), e a escada de seleção também (`SwitchWidth`/`SwitchHeight`/
 `SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Sob um ponteiro o **alvo de toque para
-de inflar**: o mínimo do §08 é um contrato de dedo, e numa toolbar de botões de 26dp aquelas
+de inflar**: o mínimo de 48dp é um contrato de dedo, e numa toolbar de botões de 26dp aquelas
 margens invisíveis se sobreporiam umas às outras. Ele guarda um piso no lugar,
 `Touch.MinPointerTarget` (24dp), o mínimo que o WCAG 2.2 SC 2.5.8 pede de um alvo: os degraus
 Compact já passam dele e não crescem, e uma Checkbox ou um Radio sem rótulo, uma caixa de 20dp, é um
@@ -78,8 +78,7 @@ ponteiro pede num cookie de sessão (`eq-density`), e todo pedido seguinte da se
 desde o primeiro byte. A página diz em que densidade foi montada, e a hidratação baixa nessa, então
 adota a marcação servida como ela é. No primeiro pedido de uma sessão o servidor ainda não sabe e
 monta `Comfortable`; sob um mouse a página inteira passa então a `Compact` de uma vez, logo depois da
-hidratação. Antes ela guardava a densidade servida até cada componente renderizar de novo, e uma
-página sob um mouse mostrava uma mistura das duas.
+hidratação.
 
 O cookie guarda um fato de exibição sobre o aparelho e some quando o browser fecha; não há nada a
 configurar.
@@ -121,7 +120,7 @@ pinados byte a byte na CI (um desvio falha o build; fluxos por variável de ambi
 A mesma regra sustenta a hidratação: o SSR (realizer C#) e o lowering do cliente (TS) são mantidos
 byte-idênticos por literais cross-pinadas nas duas suítes de teste.
 
-## Pipeline de ícones (spec A10)
+## Pipeline de ícones
 
 Um enum `Icons` curado (23 glifos e crescendo: `Menu`, o gatilho de navegação do shell compacto,
 chegou na 0.2.0-preview.26) com os dados de path vivendo **uma vez** no `IconRegistry` em C#
@@ -196,7 +195,7 @@ BorderStrong 15 → 30), nunca abaixo das metas WCAG 2, e os testes dele rodam u
 web as variáveis de cor do tema são declaradas de novo sob `@media (prefers-contrast: more)`, então
 toda classe atômica acompanha sem classe própria. O Photon resolve cada token com o nível na pintura.
 
-Um token do próprio app sobe do mesmo jeito, declare o tema um par More ou não (#1951). A web
+Um token do próprio app sobe do mesmo jeito, declare o tema um par More ou não. A web
 escreve um token com par More com os dois pares, cada um atrás de um interruptor que a mesma
 consulta vira, então um texto, uma borda ou um ladrilho tingido por ele pinta as cores More na web
 como no Photon.
@@ -208,7 +207,7 @@ como no Photon.
 O que faz um controle parecer ele mesmo é o tema que diz, por slots: um record por família de
 componentes, todo membro opcional. `Controls` é a escada que todo controle com tamanho lê (altura,
 padding horizontal e tamanho do rótulo por tamanho e densidade, e o espaço, o ícone e o raio por
-tamanho), e `Button` guarda a escada do próprio botão e o que ele escrevia como constantes (a largura
+tamanho), e `Button` guarda a escada do próprio botão e os valores que ele lê em vez de constantes (a largura
 mínima, o peso e o espaçamento do rótulo, a largura e a cor do contorno, o padding de um link, e o
 preenchimento das variantes outline e ghost sob o ponteiro ou ao pressionar).
 
@@ -296,10 +295,10 @@ de 56dp, um checkbox de 18dp, um switch de 52 por 32 e um chip de 32dp com canto
 As superfícies, os menus, os avisos, o progresso e os cards têm slots próprios: `Modal` (o Dialog, o
 BottomSheet e o Drawer), `Menu` (o Popover, o Menu e o Tooltip), `Notice` (o Toast, o Banner e o card de
 consentimento de cookies), `Progress` (o ProgressBar, o PullToRefresh e o Skeleton) e `Card`. Cada um
-guarda o que os seus componentes escreviam como constantes, a largura máxima e os espaçamentos de um
+guarda o que os seus componentes leem em vez de constantes, a largura máxima e os espaçamentos de um
 diálogo, elevações, formas e cores, enquanto o que é comportamento (o limiar de um puxão, uma duração)
-continua do componente. O PhotonTheme os preenche com os tamanhos que os seus componentes sempre
-tiveram, e o MaterialTheme com as especificações de componentes do Material 3.
+continua do componente. O PhotonTheme os preenche com os tamanhos do próprio design
+system, e o MaterialTheme com as especificações de componentes do Material 3.
 
 Uma cor que um dos papéis do tema já dá, como o texto de um tooltip ou de um toast, fica nula nos dois
 temas, então um tema que recolore o papel recolore também o componente.
@@ -342,10 +341,10 @@ para nenhum deles.
 | `Placeholder` | o placeholder de um campo vazio | `TextMuted` |
 | `ScrollbarThumb`, `ScrollbarTrack` | as barras de rolagem da página, e as de uma tabela | `TextMuted` a 55%, `SurfaceSubtle` |
 
-Cada padrão é o valor com que o SDK já desenhava antes de ser do tema, então um tema que não define
-nenhum desenha como antes. As barras de rolagem da própria página continuam as do navegador até um
-tema definir os dois slots delas: o `scrollbar-color` desliga o CSS `::-webkit-scrollbar` de um app
-onde vale, e as do navegador já seguem o claro ou escuro do tema. Uma marca define os que lhe interessam:
+Um tema que não define nenhum deles desenha com esses padrões. As barras de rolagem da própria
+página continuam as do navegador até um tema definir os dois slots delas: o `scrollbar-color`
+desliga o CSS `::-webkit-scrollbar` de um app onde vale, e as do navegador já seguem o claro ou
+escuro do tema. Uma marca define os que lhe interessam:
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
@@ -357,8 +356,7 @@ public sealed class BrandTheme(IAppTheme inner) : IAppTheme
 }
 ```
 
-Na web, toda página liga a folha de estilo do tema (a do Photon quando o app não escolheu nenhum), um
-arquivo que o navegador busca uma vez para todas as páginas, e ela vem antes do CSS do próprio app, então uma regra que o app acrescenta com `AddStyles` ganha todo
+Na web, toda página leva a folha de estilo do tema (a do Photon quando o app não escolheu nenhum), e ela vem antes do CSS do próprio app, então uma regra que o app acrescenta com `AddStyles` ganha todo
 empate com as do SDK (veja [ServerIntegration](ServerIntegration-pt-BR#htmlshelloptions)). O Photon
 preenche a janela com `Background`, compõe o texto em `TextFamily` e desenha o placeholder de um
 campo, as barras de rolagem de uma tabela e a seleção do editor de código a partir dos mesmos slots.
@@ -367,9 +365,7 @@ campo, as barras de rolagem de uma tabela e a seleção do editor de código a p
 
 *Desde **0.2.0-preview.51***  <!-- eq:since 0.2.0-preview.51 symbol="string? Family" src="src/eQuantic.UI.Primitives" -->
 
-Um tema nomeia as faces em que compõe o texto. Antes disto o vocabulário não tinha face nenhuma e
-todos os alvos desenhavam a do sistema, portanto um design feito sobre um tipo de letra de marca não
-era construível — nada falhava e nada avisava, a aplicação simplesmente saía noutro tipo de letra.
+Um tema nomeia as faces em que compõe o texto.
 
 Três propriedades, porque respondem a perguntas diferentes. `TypeStyle.Family` é por PAPEL, logo um
 tema pode compor títulos numa face e corpo noutra. `IAppTheme.TextFamily` é a face de todo texto cujo

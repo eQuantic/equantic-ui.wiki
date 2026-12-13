@@ -102,7 +102,7 @@ public sealed class Banner : Sliver
 
 La vue ne reconstruit que lorsque la plage construite d'un sliver bouge.
 
-`ListView` est un `CustomScrollView` d'un seul `SliverList`. Elle s'utilise exactement comme avant.
+`ListView` est un `CustomScrollView` d'un seul `SliverList`.
 
 La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Les grilles et les boîtes viennent ensuite.
 
@@ -440,8 +440,8 @@ Spreadsheet(ledger, height: SizeValue.Fill)
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface ISheetCalculator" src="src/eQuantic.UI.Sheet" -->
 
-Jusqu'à cette version, chaque cellule était une chaîne. Une cellule garde maintenant ce qui a été saisi (la barre de
-formule l'affiche toujours) et, à côté, la valeur que cela signifie : un nombre, un texte, un booléen, une date ou une
+Une cellule garde ce qui a été saisi (la barre de formule l'affiche) et,
+à côté, la valeur que cela signifie : un nombre, un texte, un booléen, une date ou une
 erreur. La valeur est lue UNE fois, quand l'entrée est écrite, dans la culture où l'app tourne, par les règles de .NET
 lui-même et comme Excel la lit, et elle reste ce qu'elle a été lue si la culture change ensuite. Le navigateur lit
 chaque entrée exactement comme le serveur.
@@ -510,7 +510,7 @@ de vrais événements DOM.
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Une copie met dans le presse-papiers ce que les cellules copiées affichent : une cellule avec `=A1` et A1 à 7 y met `7`, et
-une feuille sans calculateur copie exactement ce qu'elle a toujours copié. La feuille se souvient aussi de ce qu'elle a
+une feuille sans calculateur copie le texte des cellules tel qu'il a été saisi. La feuille se souvient aussi de ce qu'elle a
 copié, si bien qu'un collage dans la feuille écrit les formules avec leurs références relatives déplacées et les ancrées
 conservées (`#REF!` hors de la grille), tandis que le texte collé depuis une autre application s'écrit tel qu'il a été
 saisi. Voir [Formulas](Formulas-fr).

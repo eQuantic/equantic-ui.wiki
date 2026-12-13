@@ -42,7 +42,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // the window/host
 
 - **`Sdf.cs` ist eine Spezifikation, keine Bibliothek**: vorzeichenbehafteter Abstand eines abgerundeten Rechtecks je Ecke, zentrierter Strich (`|d| − w/2`), Deckungsrampe für ein Pixel Antialiasing. Jeder Rasterisierer, die CPU-Referenz und die Fragment-Shader der GPU gleichermaßen, setzt genau diese Formeln um.
 - **Farbmodell**: Autorenschaft in sRGB → **vormultipliziertes Mischen der sRGB-kodierten Werte** → Speicherung in sRGB, so wie Browser, Flutter und Skia mischen, sodass eine durchscheinende Farbe auf Photon liest, was sie im Web liest: Weiß mit halbem Alpha über Schwarz ergibt 128. Ein Bild wird weiterhin in linearem Licht gefiltert, und der Rand einer Glyphe erhält eine Deckungskorrektur (Skias Mask-Gamma), damit Text sein Gewicht behält (*Seit 0.2.0-preview.80*).
-- **Displaylisten**: flache, haldenfreie `DrawCommand`-Records, neun Arten: Clear, FillRRect, StrokeRRect, ShadowRRect (der analytische Schatten aus §05), BeginLayer/EndLayer (Gruppendeckkraft), Texture (A8-Deckung oder RGBA8-Bilder), BackdropBlur (Milchglas) und FillAnnularSector (das Ringstück, seit 0.2.0-preview.45); einfarbige, lineare Farben mit zwei Stopps und elliptisch radiale Farben; eingebackene 2D-Transformationen und Zuschnitte im Geräteraum.
+- **Displaylisten**: flache, haldenfreie `DrawCommand`-Records, neun Arten: Clear, FillRRect, StrokeRRect, ShadowRRect (der analytische Schatten der Elevation), BeginLayer/EndLayer (Gruppendeckkraft), Texture (A8-Deckung oder RGBA8-Bilder), BackdropBlur (Milchglas) und FillAnnularSector (das Ringstück, seit 0.2.0-preview.45); einfarbige, lineare Farben mit zwei Stopps und elliptisch radiale Farben; eingebackene 2D-Transformationen und Zuschnitte im Geräteraum.
 
 ## Das Golden-Image-Gerüst
 
@@ -58,7 +58,7 @@ Der native Realisierer zeichnet echtes Komponenten-Chrom (über Tokens aufgelös
 |---|---|
 | Formen, Ränder, Gradienten, Transformationen, Mischen, Zuschnitt | ✅ Vollständig, mit Golden geprüft |
 | Layout (Flex + Wrap, Grid, Stapel, adaptiv, Abschneiden) | ✅ Engine in C# |
-| Schatten (Elevation §05) | ✅ Analytische `ShadowCoverage`, beide Backends |
+| Schatten (Elevation) | ✅ Analytische `ShadowCoverage`, beide Backends |
 | **Text** | ✅ ECHT. `Texture`-Primitive (A8-Deckung × Tönung) + `ITextRasterizer` der Plattform; macOS = **CoreText** (nur Systemframeworks, kein HarfBuzz und kein FreeType, wo die Plattform eine Text-Engine hat). Eine Engine misst UND rasterisiert, also stimmen die Zeilenumbrüche durch Konstruktion überein. Zwei Schnitte: der proportionale des Systems und sein **nichtproportionaler** (`TypeStyle.Mono`). **Keine Glyphe wird je abgeschnitten**: die Bitmap wird aus dem TINTEN-Kasten der Zeile bemessen (`CTLineGetImageBounds`, nicht aus den deklarierten Metriken der Schrift, da die Unterlänge eines tiefen `g` darüber hinausgeht) und meldet, wie weit über den Zeilenkasten sie reichen musste, also hebt der Realisierer die Zeichnung um genau das und der Zeilenkasten landet dennoch dort, wo das Layout ihn hingelegt hat |
 | **Icons** | ✅ ECHT. SVG-Pfadparser in reinem C# (vollständiger Befehlssatz, Bögen nach F.6.5) + CoreGraphics-Rasterisierer, dieselbe Texture-Primitive |
 | Gruppendeckkraft / Transformationen | ✅ Schichten der Engine |
@@ -73,22 +73,19 @@ Der native Realisierer zeichnet echtes Komponenten-Chrom (über Tokens aufgelös
 
 *Seit **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="TextFragment" src="src/eQuantic.UI.Native.Framework" -->
 
-Ein reicher Absatz (`Text.Spans`) rasterisierte früher als EIN Block im Grundstil, also lösten sich
-das fette Wort, der Inline-Code-Lauf, der kursive Begriff und der Link mitten im Satz alle in flache
-Prosa auf, die größte verbliebene Write-once-Abweichung, da das Web seit dem Tag, an dem Läufe
-existierten, je Lauf einen Span ausgibt. Die Einheit ist jetzt ein FRAGMENT, ein Lauf auf einer Zeile,
-denn das ist das einzige Stück mit einem Rechteck und beide Hälften brauchen eines: jedes Fragment
-rasterisiert in seinem eigenen Stil (Gewicht, Mono, Kursiv, eigene Größe), und das Rechteck eines
-verlinkten Fragments ist eine Trefferregion, von der aus die Shell navigiert, also sind Inline-Links
-auf Photon drückbar, womit der Roadmap-Punkt geschlossen ist, der sie benannte.
+Ein reicher Absatz (`Text.Spans`) zeichnet Lauf für Lauf, so wie das Web je Lauf einen Span ausgibt.
+Die Einheit ist ein FRAGMENT, ein Lauf auf einer Zeile, denn das ist das einzige Stück mit einem
+Rechteck und beide Hälften brauchen eines: jedes Fragment rasterisiert in seinem eigenen Stil
+(Gewicht, Mono, Kursiv, eigene Größe), und das Rechteck eines verlinkten Fragments ist eine
+Trefferregion, von der aus die Shell navigiert, also sind Inline-Links auf Photon drückbar.
 
 #### Ein Absatz richtet seine Zeilen aus
 
-`Text.Align` wurde vom Web-Realisierer beachtet und von Photon IGNORIERT, aufgefallen an einem echten
-Begrüßungsbildschirm: ein zweizeiliger zentrierter Absatz renderte linksbündig, unter einem Titel, der
-nur richtig aussah, weil EINE Zeile sich durch ihren Container zentriert.
+`Text.Align` richtet die Zeilen eines Absatzes auf Photon so aus wie im Web: ein zweizeiliger
+zentrierter Absatz zentriert jede Zeile, nicht nur den Block, was EINE Zeile ohnehin von ihrem
+Container bekommt.
 
-Es war kein Durchreichen, denn jeder Textdienst schneidet seinen Raster knapp an der längsten Zeile und
+Es ist kein Durchreichen, denn jeder Textdienst schneidet seinen Raster knapp an der längsten Zeile und
 es gibt keinen Kasten, in dem auszurichten wäre. Den fertigen Raster um (Kasten − Raster) / 2 zu
 versetzen zentriert den BLOCK, und für einen Absatz, dessen längste Zeile seinen Kasten schon füllt,
 ist das eine Verschiebung von etwa null, während die kurzen Zeilen links bleiben, genau der Fall, der
@@ -125,9 +122,9 @@ eine Sitzung mit gemischter Eingabe hinterlassen hat, während eine Maus ihren H
 hinweg behält. Die macOS-Shell installiert eine `NSTrackingArea` und routet `MouseExited` zu
 `PointerLeave()`, also löscht das Überqueren des Fensterrands den Hover, statt ihn einzurasten.
 
-Die Identität des Hovers ist die POSITION des Knotens, nicht die Knotenreferenz, und der Druck hat das zuerst
-gelernt: ein Komponenten-Neubau ersetzt jede Instanz, und ein Hover, der nur die alte Referenz kannte,
-malte genau ein Bild. Es ist außerdem eine KETTE jeder Region unter dem Zeiger (CSS' `:hover` passt auf
+Die Identität des Hovers ist die POSITION des Knotens, nicht die Knotenreferenz, wie die eines Drucks: ein
+Komponenten-Neubau ersetzt jede Instanz, und ein Hover, der nur die alte Referenz kannte, würde genau
+ein Bild malen. Es ist außerdem eine KETTE jeder Region unter dem Zeiger (CSS' `:hover` passt auf
 jeden Vorfahren, und der native Realisierer antwortet auf dieselbe Frage, die der Web-Zwilling
 beantwortet), und das lässt ein per Hover geöffnetes Anchored offen bleiben, während man den Auslöser
 darin überfährt. Gedrückt gewinnt weiterhin über Hover auf dem Kasten, der den Tausch verbraucht hat.
@@ -137,7 +134,7 @@ darin überfährt. Gedrückt gewinnt weiterhin über Hover auf dem Kasten, der d
 *Seit **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
 
 Ein außerhalb eines Terminals gestarteter GUI-Prozess hat kein `LANG` und kein `LC_*`, also startet
-.NET selbst auf einer pt-BR-Maschine invariant. Die Shells lösen nun die Locale-Wahrheit der Plattform
+.NET selbst auf einer pt-BR-Maschine invariant. Die Shells lösen die Locale-Wahrheit der Plattform
 auf und wenden sie vor dem ersten Bild an: `AppleLocale` liest `NSLocale`, wo
 `preferredLanguages[0]` die UI-Kultur (Ressourcen) und `currentLocale` die Formatkultur (Daten,
 Trennzeichen) ist, von Natur aus dasselbe Paar, das .NET als `CurrentUICulture`/`CurrentCulture`
@@ -156,9 +153,8 @@ Die native Engine wird am Browser gemessen, denn der Web-Zwilling rendert dort d
 
 *Seit **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
 Ein Kasten, dessen Höhe ENTSCHIEDEN ist (fest, gefüllt oder begrenzt), gibt sie an sein einziges Kind
-weiter, auf beiden Zielen. Das ist die Regel, die die wiederkehrende Familie der „am oberen Rand ihrer
-Leiste fester Höhe klebenden Werkzeugleiste“ ausrangiert hat, bei der jede Row in einer 64dp-Box ein
-manuelles `Height = Fill` brauchte, um den Boden ihrer eigenen Leiste zu erreichen.
+weiter, auf beiden Zielen, sodass eine Row in einer 64dp-Box den Boden ihrer eigenen Leiste ohne ein
+eigenes `Height = Fill` erreicht.
 - **flex-shrink mit einem min-content-Boden**: eine Zeile, die nicht passt, schrumpft ihre Elemente statt überzulaufen, und nie unter das min-content jedes Elements (das längste Wort eines Textes, die Summe der Kinder einer Zeile), außer ein `Flexible`, dessen Minimum null ist, wie es das `min-width: 0` des Webs (`min-height: 0` in einer Spalte) macht: Es gibt Platz über das min-content seines Kindes hinaus zurück, und ein Kind mit fester Größe läuft darüber hinaus. In einer einzeiligen Spalte schrumpfen eine Box oder ein Flex-Container, der die Spalte ohne feste Höhe füllt, und ein Scroller oder ein Table-Viewport ohne feste Höhe bis zu dem Minimum, das das Web für sie schreibt, und jedes andere Element behält die Höhe seines min-content, sodass ein Text nie abgeschnitten wird. Der Boden zählt doppelt, weil der Zuschnitt die Pixel UND den Zeiger bewacht: eine zugeschnittene Druckregion kann nicht gedrückt werden.
 - **Umfluss durch Min/Max**: wenn eine Grenze die Ausdehnung eines Kastens ändert, vermisst sich sein Kind gegen die endgültige Größe neu.
 

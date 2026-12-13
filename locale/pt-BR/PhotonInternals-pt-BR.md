@@ -41,7 +41,7 @@ eQuantic.UI.Native.Shell.MacOS / .iOS / .Android / .Windows   // a janela/host d
 
 - **`Sdf.cs` é uma especificação, não uma biblioteca**: distância com sinal de retângulo arredondado por canto, traço centrado (`|d| − w/2`), rampa de cobertura de antialiasing de 1 pixel. Todo rasterizador, tanto a referência em CPU quanto os fragment shaders da GPU, implementa exatamente essas fórmulas.
 - **Modelo de cor**: autoria em sRGB → **mistura pré-multiplicada dos valores codificados em sRGB** → armazenamento em sRGB, como misturam os navegadores, o Flutter e o Skia, então uma pintura translúcida lê no Photon o que lê na web: branco a meio alfa sobre preto dá 128. Uma imagem continua filtrada em luz linear, e a borda de um glifo recebe uma correção de cobertura (o mask gamma do Skia) para o texto manter o peso (*Desde 0.2.0-preview.80*).
-- **Display lists**: registros `DrawCommand` planos e sem heap — nove tipos: Clear, FillRRect, StrokeRRect, ShadowRRect (a sombra analítica do §05), BeginLayer/EndLayer (opacidade de grupo), Texture (cobertura A8 ou imagens RGBA8), BackdropBlur (vidro fosco) e FillAnnularSector (a fatia de anel, desde a 0.2.0-preview.45); tintas sólidas, gradiente linear de duas paradas e radial elíptico; transforms 2D já assadas e clips em espaço de dispositivo.
+- **Display lists**: registros `DrawCommand` planos e sem heap — nove tipos: Clear, FillRRect, StrokeRRect, ShadowRRect (a sombra analítica da elevação), BeginLayer/EndLayer (opacidade de grupo), Texture (cobertura A8 ou imagens RGBA8), BackdropBlur (vidro fosco) e FillAnnularSector (a fatia de anel, desde a 0.2.0-preview.45); tintas sólidas, gradiente linear de duas paradas e radial elíptico; transforms 2D já assadas e clips em espaço de dispositivo.
 
 ## Arnês de imagens golden
 
@@ -57,7 +57,7 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 |---|---|
 | Formas, bordas, gradientes, transforms, mistura, clip | ✅ Completo, testado por golden |
 | Layout (flex + wrap, grid, stacks, adaptativo, truncamento) | ✅ Motor em C# |
-| Sombras (elevação §05) | ✅ `ShadowCoverage` analítico, nos dois backends |
+| Sombras (elevação) | ✅ `ShadowCoverage` analítico, nos dois backends |
 | **Texto** | ✅ REAL. Primitiva `Texture` (cobertura A8 × tinta) + `ITextRasterizer` da plataforma; no macOS = **CoreText** (só frameworks do sistema, sem HarfBuzz/FreeType onde a plataforma tem um motor de texto). Um motor mede E rasteriza, então as quebras de linha concordam por construção. Duas faces: a proporcional do sistema e a **monoespaçada** dele (`TypeStyle.Mono`). **Nenhum glifo é jamais cortado**: o bitmap é dimensionado pela caixa de TINTA da linha (`CTLineGetImageBounds`, não as métricas declaradas da fonte, já que a cauda profunda de um `g` passa além delas) e reporta o quanto acima da caixa de linha ele precisou alcançar, então o realizador levanta o desenho exatamente por isso e a caixa de linha continua caindo onde o layout a colocou |
 | **Ícones** | ✅ REAL. Parser de caminho SVG em C# puro (conjunto completo de comandos, arcos via F.6.5) + rasterizador CoreGraphics, a mesma primitiva Texture |
 | Opacidade/transforms de grupo | ✅ Camadas do motor |
@@ -72,22 +72,18 @@ O realizador nativo desenha chrome de componente de verdade (preenchimentos reso
 
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="TextFragment" src="src/eQuantic.UI.Native.Framework" -->
 
-Um parágrafo rico (`Text.Spans`) rasterizava como UM bloco no estilo base, então a palavra em
-negrito, o span de código inline, o termo em itálico e o link no meio da frase se dissolviam todos
-em prosa chapada, a divergência write-once mais larga que restava, já que o web emite um span por
-run desde o dia em que runs existem. A unidade agora é um FRAGMENTO, um run numa linha, porque essa
-é a única peça com um retângulo e as duas metades precisam de um: cada fragmento rasteriza no
+Um parágrafo rico (`Text.Spans`) desenha run por run, como o web emite um span por run. A unidade
+é um FRAGMENTO, um run numa linha, porque essa é a única peça com um retângulo e as duas metades
+precisam de um: cada fragmento rasteriza no
 próprio estilo (peso, mono, itálico, o tamanho próprio), e o retângulo de um fragmento com link é
-uma região de hit de onde o shell navega, então links inline são tocáveis no Photon, fechando o item do
-[Roadmap](Roadmap-pt-BR) que os nomeava.
+uma região de hit de onde o shell navega, então links inline são tocáveis no Photon.
 
 #### Um parágrafo alinha as suas linhas
 
-O `Text.Align` era honrado pelo realizador web e IGNORADO pelo Photon, vindo de um ecrã de
-onboarding real: um parágrafo centrado de duas linhas saía encostado à esquerda, debaixo de um
-título que só parecia certo porque UMA linha centra pelo seu container.
+O `Text.Align` alinha as linhas de um parágrafo no Photon como faz na web: um parágrafo centrado
+de duas linhas centra cada linha, não só o bloco, o que UMA linha já ganha do seu container.
 
-Não era repasse, porque todo serviço de texto corta o raster justo à linha mais comprida e não
+Não é repasse, porque todo serviço de texto corta o raster justo à linha mais comprida e não
 sobra caixa nenhuma onde alinhar. Deslocar o raster pronto por (caixa − raster) / 2 centra o BLOCO,
 e num parágrafo cuja linha mais comprida já preenche a caixa isso é um deslocamento de quase zero
 enquanto as linhas curtas ficam à esquerda — exatamente o caso que dói. **O alinhamento é por
@@ -123,9 +119,9 @@ sessão de entrada mista tenha deixado para trás, enquanto um mouse mantém o h
 clique. O shell do macOS instala uma `NSTrackingArea` e roteia `MouseExited` para `PointerLeave()`,
 então cruzar a borda da janela limpa o hover em vez de travá-lo.
 
-A identidade do hover é a POSIÇÃO do nó, não a referência do nó, e o toque aprendeu isso primeiro:
-uma reconstrução de componente substitui cada instância, e um hover que só conhecia a referência
-antiga pintava exatamente um frame. Ele também é uma CADEIA de toda região sob o ponteiro (o `:hover`
+A identidade do hover é a POSIÇÃO do nó, não a referência do nó, como a de um toque:
+uma reconstrução de componente substitui cada instância, e um hover que só conhecesse a referência
+antiga pintaria exatamente um frame. Ele também é uma CADEIA de toda região sob o ponteiro (o `:hover`
 do CSS casa com todo ancestral, e o realizador nativo responde a mesma pergunta que o gêmeo web
 responde), que é o que permite a um Anchored aberto por hover ficar aberto enquanto você faz hover no
 gatilho dentro dele. O pressionado continua vencendo o hover na caixa que consumiu a troca.
@@ -135,7 +131,7 @@ gatilho dentro dele. O pressionado continua vencendo o hover na caixa que consum
 *Desde **0.2.0-preview.24***  <!-- eq:since 0.2.0-preview.24 symbol="class PhotonCultureController" src="src/eQuantic.UI.Native.Hosting" -->
 
 Um processo gráfico lançado fora de um terminal não tem `LANG`/`LC_*`, então o .NET começa invariante
-mesmo numa máquina pt-BR. Os shells agora resolvem a verdade de locale da plataforma e a aplicam antes
+mesmo numa máquina pt-BR. Os shells resolvem a verdade de locale da plataforma e a aplicam antes
 do primeiro frame: o `AppleLocale` lê o `NSLocale`, onde `preferredLanguages[0]` é a cultura de interface
 (recursos) e `currentLocale` a cultura de formato (datas, separadores), nativamente o mesmo par que o
 .NET modela como `CurrentUICulture`/`CurrentCulture`, e o `AndroidLocale` alimenta os dois statics a
@@ -153,9 +149,8 @@ O motor nativo é julgado contra o browser, porque o gêmeo web renderiza a mesm
 
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="hands that height to its child" src="src/eQuantic.UI.Native.Framework" -->
 Uma caixa cuja altura foi DECIDIDA (fixa, preenchida ou limitada) a entrega ao filho único, nos
-dois alvos. Esta é a regra que aposentou a família recorrente da "toolbar colada no topo da barra
-de altura fixa", em que toda Row dentro de um Box de 64dp precisava de um `Height = Fill` manual
-para alcançar o fundo da própria barra.
+dois alvos, então uma Row dentro de um Box de 64dp alcança o fundo da própria barra sem um
+`Height = Fill` dela.
 - **flex-shrink com piso de min-content**: uma linha que não cabe encolhe os itens em vez de transbordar, e nunca abaixo do min-content de cada item (a palavra mais longa de um texto, a soma dos filhos de uma linha), exceto um `Flexible`, cujo mínimo é zero como o `min-width: 0` da web (`min-height: 0` numa coluna) o faz: ele devolve espaço além do min-content do filho, e um filho de tamanho fixo transborda dele. Numa coluna de uma linha só, uma caixa ou um contêiner flex que preenche a coluna sem altura fixa, e um scroller ou uma table viewport sem altura fixa, encolhem até o mínimo que a web escreve para eles, e qualquer outro item mantém a altura do seu min-content, então um texto nunca é cortado. O piso importa em dobro porque o clip guarda pixels E ponteiro: uma região de toque cortada não pode ser tocada.
 - **Refluxo de Min/Max**: quando um limite muda a extensão de uma caixa, o filho dela se remede contra o tamanho final.
 

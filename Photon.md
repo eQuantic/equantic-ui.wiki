@@ -561,15 +561,14 @@ is INVISIBLE to a screen reader. The tree is a first-class frame artifact:
   three. On Windows, `UiaClientTests` asks UI Automation itself, from another apartment, what it reads
   in a real window.
 - Web parity is native to the web realizer (real `<button>`/`aria-label`/placeholder), so nothing
-  is owed there. The tree is target-neutral and every shell now has its bridge.
+  is owed there. The tree is target-neutral and every shell has its bridge.
 
 ### Windows: UI Automation
 
 *Since **0.2.0-preview.80***  <!-- eq:since 0.2.0-preview.80 symbol="class UiaBridge" src="src/eQuantic.UI.Native.Shell.Windows" -->
 
 A Photon window on Windows is read through UI Automation, from the same semantics tree VoiceOver
-and TalkBack read, and the app writes nothing for it
-([#310](https://github.com/eQuantic/equantic-ui/issues/310)).
+and TalkBack read, and the app writes nothing for it.
 
 - **One element per node**, a direct child of the window's root in reading order, found by the
   node's id (its `AutomationId`) for as long as the node lives. A position that comes to hold
@@ -677,8 +676,8 @@ with the words the web gives them: `tablist`, `radiogroup`, `combobox`, `dialog`
 
 - **A tab bar and a radio group are containers.** A reader lands on the bar or the group, hears its
   name when the author gave one (a `RadioGroup`'s label), and then each tab or radio in turn, with
-  whether it is picked or checked; activating one runs the handler a tap runs. The keyboard did not
-  change: the bar is still one Tab stop, and its arrows still move the pick. The group itself takes
+  whether it is picked or checked; activating one runs the handler a tap runs. The keyboard is
+  untouched: the bar is one Tab stop, and its arrows move the pick. The group itself takes
   no adjust gesture on any platform, as macOS's tab groups and Android's radio groups take none.
 - **The combobox is the field a list opens from**: the pressable a listbox panel hangs from, as on
   the web, saying whether its list is open. A menu's trigger stays a button. A select's field and a
@@ -695,8 +694,7 @@ with the words the web gives them: `tablist`, `radiogroup`, `combobox`, `dialog`
 
 *Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="EditableComboBox" src="src/eQuantic.UI.Primitives" -->
 
-A text field a listbox hangs from is an **editable combobox**
-([#1088](https://github.com/eQuantic/equantic-ui/issues/1088)), the code editor's go-to field being one. It is named by its
+A text field a listbox hangs from is an **editable combobox**, the code editor's go-to field being one. It is named by its
 label, holds its text as its value and says whether its list is open, in Core-AAM's words for a combo box a
 person types into: NSComboBox's `AXComboBox`, which VoiceOver calls a "combo box", and Android's `EditText`.
 The option the keyboard is on is announced from the field as it moves, as a web reader follows the field's

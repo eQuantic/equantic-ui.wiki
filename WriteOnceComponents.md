@@ -105,7 +105,7 @@ Use `LayoutBuilder` when the child must CHANGE with the room it is given. Use `C
 
 ### A value that animates: `AnimatedBuilder`
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
 
 A progress ring whose sweep follows the progress, a counter that rolls to its total: the drawing itself reads a value that changes over time. `AnimatedBuilder(value, builder)` is the node whose child is what `builder` answers for that value, frame by frame, on its way to `value`:
 

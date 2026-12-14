@@ -106,7 +106,7 @@ Use `LayoutBuilder` cuando el hijo deba CAMBIAR con el espacio que recibe. Use `
 
 ### Un valor que se anima: `AnimatedBuilder`
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
 
 Un anillo de progreso cuyo trazo sigue al progreso, un contador que rueda hasta su total: el propio dibujo lee un valor que cambia con el tiempo. `AnimatedBuilder(value, builder)` es el nodo cuyo hijo es lo que `builder` responde para ese valor, fotograma a fotograma, de camino a `value`:
 

@@ -108,7 +108,7 @@ Verwenden Sie `LayoutBuilder`, wenn sich das Kind mit dem Platz ÄNDERN muss, de
 
 ### Ein Wert, der sich bewegt: `AnimatedBuilder`
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
 
 Ein Fortschrittsring, dessen Bogen dem Fortschritt folgt, ein Zähler, der bis zu seiner Summe hochrollt: Die Zeichnung selbst liest einen Wert, der sich mit der Zeit ändert. `AnimatedBuilder(value, builder)` ist der Knoten, dessen Kind das ist, was `builder` für diesen Wert antwortet, Bild für Bild, auf dem Weg zu `value`:
 

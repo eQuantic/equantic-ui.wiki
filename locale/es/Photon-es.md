@@ -660,6 +660,20 @@ y no repite lo que se escribe, y en Android se activa el estado de contraseña d
 lee del mismo modo. Un campo cuyos puntos se muestran y se ocultan de nuevo avisa al lector, como el
 mismo elemento.
 
+### TalkBack oye el cursor y las ediciones de un campo
+
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+
+En Android un campo le dice a TalkBack lo que le dice el propio campo de edición de Android
+([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)): el nodo dice dónde están el cursor y la selección, y un campo en el que se escribe dice
+que es editable, que es donde TalkBack mueve el cursor por carácter, palabra y línea. Después de
+cada frame, un campo cuyo texto cambió informa dónde empieza el cambio y cuánto salió y entró, así
+que TalkBack dice los caracteres escritos o borrados, y un campo cuyo cursor se movió informa sus dos
+extremos, así que TalkBack lee lo que el cursor recorrió. Un cambio nunca se cuenta como medio emoji.
+Una code surface entrega al lector las líneas alrededor del cursor, una ventana que se desliza cuando
+el cursor cambia de línea, así que allí un cambio solo se cuenta como edición cuando termina donde
+ahora está el cursor, como escribir, borrar y pegar.
+
 ### Cada rol presionable, en las palabras de cada plataforma
 
 *Desde **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

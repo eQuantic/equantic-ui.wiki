@@ -669,6 +669,21 @@ répète pas ce qui est tapé, et sur Android l'état de mot de passe du nœud e
 de la même façon. Un champ dont les points sont montrés puis cachés de nouveau le signale au lecteur,
 comme le même élément.
 
+### TalkBack entend le curseur et les modifications d'un champ
+
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+
+Sur Android un champ dit à TalkBack ce que lui dit le champ de saisie d'Android lui-même ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)) :
+le nœud dit où se trouvent le curseur et la sélection, et un champ où l'on tape dit qu'il est
+modifiable, ce qui permet à TalkBack de déplacer le curseur par caractère, mot et ligne. Après
+chaque frame, un champ dont le texte a changé indique où le changement commence et combien est parti
+et venu, donc TalkBack dit les caractères tapés ou effacés, et un champ dont le curseur a bougé
+indique ses deux extrémités, donc TalkBack lit ce que le curseur a traversé. Un changement n'est
+jamais dit comme la moitié d'un emoji. Une code surface donne au lecteur les lignes autour du curseur,
+une fenêtre qui glisse quand le curseur change de ligne : là, un changement n'est dit comme une
+modification que s'il se termine là où se trouve maintenant le curseur, comme taper, effacer et
+coller.
+
 ### Chaque rôle pressable, dans les mots de chaque plateforme
 
 *Depuis **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

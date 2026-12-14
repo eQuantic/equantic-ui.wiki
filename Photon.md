@@ -627,6 +627,19 @@ A `TextEntry` whose `Obscure` is set is said to be a password's, as the web's `t
 echo what is typed, and on Android the node's password state is set, which TalkBack reads the same
 way. A field whose dots are shown and hidden again tells a reader so, as the same element.
 
+### TalkBack hears a field's caret and its edits
+
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+
+On Android a field tells TalkBack what its own edit field tells it ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)): the node says where
+the caret and the selection stand, and a field a person types into says it is editable, which is
+where TalkBack moves the caret by character, word and line. After each frame, a field whose text
+changed reports where the change starts and how much went and came, so TalkBack speaks the
+characters typed or deleted, and a field whose caret moved reports its two ends, so TalkBack reads
+what the caret moved over. A change is never told as half an emoji. A code surface hands a reader the
+lines around its caret, a window that slides as the caret moves between lines, so there a change is
+told as an edit only when it ends where the caret now stands, as typing, deleting and pasting do.
+
 ### Each pressable role, in each platform's words
 
 *Since **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="AppKitSubrole" src="src/eQuantic.UI.Native.Components" -->

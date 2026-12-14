@@ -6,44 +6,62 @@ El **Runtime de eQuantic.UI** es la biblioteca que da vida a la aplicación en e
 
 ## 📦 Distribución del runtime
 
-El runtime se distribuye como un único archivo empaquetado (`runtime.js`; su tamaño no se cita aquí, porque su tamaño gzip es un presupuesto que `ServedRuntimeBudgetTests` hace cumplir, vea [Flujo de build](BuildFlow-es)) que incluye:
+El runtime es un conjunto de módulos, construido en un solo bundle y servido junto:
 
-- **Runtime central**: el reconciliador de DOM virtual, el ciclo de vida de los componentes
-- **Gestión de estado**: el sistema de estado reactivo
-- **Sistema de eventos**: el seguimiento de eventos basado en WeakMap
-- **Puente de Server Actions**: la comunicación RPC entre cliente y servidor
-- **Herramientas de desarrollo**: logger y overlay de errores, en un runtime propio, `runtime.dev.js`, que el import map del servidor nombra en Development y con hot reload, así que una página de producción no carga nada de ellas
-- **Proveedor de servicios**: el contenedor de inyección de dependencias
+- **El núcleo**, `runtime.js` y los chunks que importa estáticamente, que toda página carga primero: el reconciliador de DOM virtual y el ciclo de vida de los componentes, el estado reactivo, el seguimiento de eventos con WeakMap, el puente de Server Actions (RPC entre cliente y servidor) y el service provider (inyección de dependencias).
+- **La biblioteca de componentes**: cada componente, y cada motor detrás de uno (el del editor de código, el de la hoja de cálculo, el de las máscaras), es un módulo del mismo conjunto, que una página descarga donde su grafo de módulos lo alcanza, y nunca fuera de ahí.
+- **Las herramientas de desarrollo**: el logger y la superposición de errores, en una segunda entrada, `runtime.dev.js`, que importa los mismos chunks del núcleo y que el import map del servidor nombra en Development y con hot reload, así que una página de producción no carga ninguna de ellas.
+
+El tamaño del núcleo es un presupuesto que `ServedRuntimeBudgetTests` hace cumplir (vea [Flujo de build](BuildFlow-es)); lo que midió en cada paso desde 0.2.0-preview.80, y lo que descarga cada página, está en [Rendimiento](Performance-es).
 
 ### Empaquetado y despliegue
 
-El runtime viaja dentro del paquete que lo sirve, **eQuantic.UI.Server**: el Server incrusta el
-bundle y responde `/_equantic/runtime.js` con él, y lleva los mismos bytes como archivo en
-`tools/runtime/runtime.js`. El SDK copia ese archivo al `wwwroot/_equantic/` de la aplicación durante
-el build (el target de MSBuild `CopyEQuanticRuntime`) para las herramientas que cargan los módulos de
-una aplicación fuera de un servidor, como la vista previa de VS Code; a una aplicación en marcha
-siempre se le responde con el bundle incrustado.
+El runtime viaja dentro del paquete que lo sirve, **eQuantic.UI.Server**: el Server incrusta el conjunto y lo responde
+en `/_equantic/runtime/<set hash>/`, donde el import map de la página nombra el núcleo como `@equantic/runtime`, y lleva
+los mismos archivos en `tools/runtime/`, con `runtime.modules.json`, el manifiesto que dice qué módulo exporta cada
+nombre. El SDK copia esa carpeta al `wwwroot/_equantic/runtime/` de la app durante el build (el target MSBuild
+`CopyEQuanticRuntime`) para las herramientas que cargan los módulos de una app fuera de un servidor, como la vista previa
+de VS Code; una app en ejecución siempre recibe el conjunto incrustado.
 
 **Flujo de build:**
 
 ```text
-Fuente TypeScript (src/eQuantic.UI.Runtime/src) + boot.ts (src/eQuantic.UI.Sdk/Resources)
-    ↓ target BundleRuntime de eQuantic.UI.Server (bun embebido), antes de cada build
-src/eQuantic.UI.Server/wwwroot/runtime.js (UN bundle, y su único escritor)
-    ├─ incrustado en eQuantic.UI.Server.dll → servido en /_equantic/runtime.js
+Fuente TypeScript (src/eQuantic.UI.Runtime/src) + boot.ts y boot.dev.ts (src/eQuantic.UI.Sdk/Resources)
+    ↓ target BundleRuntime de eQuantic.UI.Server: eqc runtime-set, un build del bun incrustado con --splitting, antes de cada build
+src/eQuantic.UI.Server/wwwroot/runtime/ (el conjunto: runtime.js, runtime.dev.js, los módulos de los componentes, sus chunks, runtime.modules.json; su único escritor)
+    ├─ incrustado en eQuantic.UI.Server.dll → servido en /_equantic/runtime/<set hash>/
     ↓ target CollectServedRuntime, al empaquetar
-eQuantic.UI.Server.nupkg/tools/runtime/runtime.js
+eQuantic.UI.Server.nupkg/tools/runtime/
     ↓ el SDK lo resuelve vía $(PkgeQuantic_UI_Server)
-    ↓ target de MSBuild CopyEQuanticRuntime
-wwwroot/_equantic/runtime.js del consumidor (los mismos bytes)
+    ↓ target MSBuild CopyEQuanticRuntime
+wwwroot/_equantic/runtime/ del consumidor (los mismos archivos)
 ```
 
 **Beneficios de la arquitectura:**
 
-- ✅ **Un solo escritor**: el bundle se escribe una vez, por el paquete que lo sirve; el SDK solo lo referencia
-- ✅ **La copia ES el runtime servido**: lo que una aplicación encuentra en `wwwroot/_equantic/runtime.js` es byte por byte lo que responde `/_equantic/runtime.js`
-- ✅ **Sin duplicación**: una única fuente de verdad para runtime.js
+- ✅ **Un solo escritor**: el conjunto se escribe una vez, por el paquete que lo sirve; el SDK solo lo referencia
+- ✅ **La copia es el runtime servido**: lo que una app encuentra en `wwwroot/_equantic/runtime/` es, byte a byte, lo que el servidor responde en `/_equantic/runtime/<set hash>/`
+- ✅ **Sin duplicación**: una copia de cada módulo, así que cada módulo tiene un solo estado
 - ✅ **Cero dependencias**: quien lo consume recibe el runtime automáticamente, sin Node.js ni npm
+
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
+## ⏱️ Cuándo llega un cambio de estado a la pantalla
+
+Un `SetState` marca lo que cambia y pide un render, y el render se ejecuta cuando termina la tarea que lo pidió, en el
+punto de control de microtareas de esa tarea: después de que el manejador del evento haya vuelto y antes de que el
+navegador calcule el diseño o pinte nada. Así el fotograma que sigue a un clic, una pulsación de tecla o la respuesta de
+una server action ya muestra su resultado, como Flutter construye en el fotograma para el que se hizo la marca y Blazor
+renderiza dentro del evento.
+
+- **Un render por tarea.** Todos los `SetState` de un manejador, y de los manejadores que alcanza un evento, se dibujan
+  con un solo render.
+- **Un render pedido durante un render espera al siguiente fotograma.** Un `SetState` dentro de un `Build` se dibuja en
+  el siguiente fotograma de animación. Una tarea ejecuta como mucho ocho renders, y el siguiente espera un fotograma,
+  así que un build que vuelve a pedir después de cada escritura va al ritmo de los fotogramas y nunca bloquea la página.
+- **Una pestaña oculta sigue renderizando.** Un render que espera un fotograma también espera un temporizador, porque
+  una pestaña en segundo plano no recibe fotogramas, y lo que aún espera se dibuja en cuanto la pestaña vuelve a
+  mostrarse.
 
 ## 🔄 El reconciliador
 
@@ -144,13 +162,14 @@ En los builds de producción:
 - `logger.debug()` y `logger.info()` quedan silenciados
 - El overlay de errores nunca se carga
 - Solo `logger.warn()` y `logger.error()` emiten a la consola
-- Coste mínimo de runtime: un bundle, cuyo tamaño gzip es un presupuesto que la suite hace cumplir, en lugar de un número citado aquí
+- Coste mínimo de runtime: un núcleo que toda página carga, cuyo tamaño gzip es un presupuesto que la suite hace cumplir, y solo los componentes que la página alcanza
 
 ## 🎨 Puente del tema
 
 El tema de la aplicación es C# tipado en el servidor (`IAppTheme`, seleccionado vía `UseTheme`, vea
 [DesignSystem](DesignSystem-es)). El servidor serializa el tema seleccionado en
-`window.__EQ_THEME__` al lado de la configuración de boot, y el puente de tema del runtime
+`window.__EQ_THEME__`, un script que la página enlaza antes del boot (nada cruza para el tema de Photon,
+que el runtime ya trae), y el puente de tema del runtime
 (`shared/theme-bridge.ts`) lo adopta en el boot, así que los píxeles del SSR y el lowering del
 cliente resuelven los mismos tokens, y un cambio claro/oscuro en tiempo de ejecución voltea una sola
 declaración `color-scheme`.

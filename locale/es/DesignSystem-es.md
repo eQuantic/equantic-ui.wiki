@@ -4,7 +4,7 @@
 
 El sistema de diseño detrás de los [componentes de escritura única](WriteOnceComponents): una especificación completa de tokens y componentes (conservada en el repositorio en `docs/design/Photon-Design-System.dc.html`, la fuente de verdad) implementada como **tokens de C# tipados** en `eQuantic.UI.Primitives` y consumida por cada destino de realización.
 
-## Capas de tokens (§01–§09)
+## Capas de tokens
 
 - **Colores**: todo color es un `ColorToken` emparejado claro/oscuro; los componentes nunca guardan colores crudos. Las variantes interactivas resuelven cinco subtokens (`Base`, `OnBase`, `Pressed`, un token real y no una superposición, `Subtle`, `OnSubtle`). Deshabilitado no es un color: es un grupo al 38 % de opacidad.
 - **Colores de datos**: con qué dibuja datos un gráfico también vive en el tema, `IAppTheme.Data`, una `DataPalette` de ocho ranuras fijas de serie, una rampa secuencial, un par divergente, los pasos de estado y un gris de atenuación, auditada por `PaletteAudit` (ver [Estilos](Styling)).
@@ -16,13 +16,13 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (lista blanca §07 de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
 `Density` (`Comfortable` | `Compact`) es una propiedad del **destino**, nunca del lugar de llamada: una app nunca pide un botón más pequeño en el Mac; el Mac pide una app más densa. Es la densidad de Material y el tamaño de control de Apple, y es lo que mantiene honesto UN árbol en un teléfono y en un escritorio.
 
-`Sizing.Height`, `PaddingX`, `LabelSize` y `HitTarget` se resuelven por ella (Small 32→26, Medium 40→32, Large 48→40, XLarge 56→48), y también la escalera de selección (`SwitchWidth`/`SwitchHeight`/`SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Bajo un puntero el **área de acierto deja de inflarse**: el mínimo de §08 es el contrato de un dedo, y en una barra de herramientas de botones de 26dp esos márgenes invisibles se solaparían entre sí. En su lugar mantiene un suelo, `Touch.MinPointerTarget` (24dp), el mínimo que la SC 2.5.8 de WCAG 2.2 pide de un objetivo: los peldaños Compact ya lo superan y no crecen nada, y un Checkbox o un Radio sin etiqueta, una caja de 20dp, es un objetivo de 24 × 24. En la web el holgura queda bajo el contenido propio del control, así que un botón conserva su hover y un control dentro de un Pressable conserva sus propios aciertos, también cuando el hijo del control no dibuja caja propia (un `InView`, un `Adaptive`, una `Image` clara y oscura): las primeras cosas bajo él que dibujan una se elevan por encima de la holgura (*desde 0.2.0-preview.61*).
+`Sizing.Height`, `PaddingX`, `LabelSize` y `HitTarget` se resuelven por ella (Small 32→26, Medium 40→32, Large 48→40, XLarge 56→48), y también la escalera de selección (`SwitchWidth`/`SwitchHeight`/`SwitchThumb`/`SwitchTravel`, `SelectionBox`, `RadioDot`). Bajo un puntero el **área de acierto deja de inflarse**: el mínimo de 48dp es el contrato de un dedo, y en una barra de herramientas de botones de 26dp esos márgenes invisibles se solaparían entre sí. En su lugar mantiene un suelo, `Touch.MinPointerTarget` (24dp), el mínimo que la SC 2.5.8 de WCAG 2.2 pide de un objetivo: los peldaños Compact ya lo superan y no crecen nada, y un Checkbox o un Radio sin etiqueta, una caja de 20dp, es un objetivo de 24 × 24. En la web el holgura queda bajo el contenido propio del control, así que un botón conserva su hover y un control dentro de un Pressable conserva sus propios aciertos, también cuando el hijo del control no dibuja caja propia (un `InView`, un `Adaptive`, una `Image` clara y oscura): las primeras cosas bajo él que dibujan una se elevan por encima de la holgura (*desde 0.2.0-preview.61*).
 
 Llega a los componentes por `ComponentContext.Density`, la misma puerta por la que entra el tema, así que ninguna firma de `Build` cambió. Quien decide es el destino: el shell de macOS dice `Compact`; el arranque web lee `(pointer: fine)`.
 
@@ -30,7 +30,7 @@ Llega a los componentes por `ComponentContext.Density`, la misma puerta por la q
 
 *Desde **0.2.0-preview.61***  <!-- eq:since 0.2.0-preview.61 symbol="DENSITY_COOKIE" src="src/eQuantic.UI.Runtime" -->
 
-El servidor no puede ver el puntero, así que el navegador se lo dice: el runtime deja la densidad que pide su puntero en una cookie de sesión (`eq-density`), y toda petición posterior de la sesión se construye con ella, desde su primer byte. La página dice a qué densidad fue construida, y la hidratación baja a esa misma, así que adopta el marcado servido tal cual. En la primera petición de una sesión el servidor aún no lo sabe y construye `Comfortable`; bajo un ratón la página entera cambia entonces a `Compact` de una vez, justo después de la hidratación. Antes mantenía la densidad servida hasta que cada componente se volviera a renderizar, y una página bajo un ratón mostraba una mezcla de ambas.
+El servidor no puede ver el puntero, así que el navegador se lo dice: el runtime deja la densidad que pide su puntero en una cookie de sesión (`eq-density`), y toda petición posterior de la sesión se construye con ella, desde su primer byte. La página dice a qué densidad fue construida, y la hidratación baja a esa misma, así que adopta el marcado servido tal cual. En la primera petición de una sesión el servidor aún no lo sabe y construye `Comfortable`; bajo un ratón la página entera cambia entonces a `Compact` de una vez, justo después de la hidratación.
 
 La cookie guarda un hecho de presentación sobre el dispositivo y se va cuando el navegador se cierra; no hay nada que configurar.
 
@@ -62,7 +62,7 @@ Los artefactos de cliente que llevan **valores** del sistema de diseño se gener
 
 La misma regla impulsa la hidratación: el SSR (realizador de C#) y el lowering de cliente (TS) se mantienen idénticos byte a byte mediante literales fijados cruzadamente en ambas suites de pruebas.
 
-## Cadena de iconos (especificación A10)
+## Cadena de iconos
 
 Un enum `Icons` curado (23 glifos y creciendo: `Menu`, el disparador de navegación del shell compacto, llegó en 0.2.0-preview.26) con los datos de trazado viviendo **una sola vez** en el `IconRegistry` de C# (máscaras alfa de trazado único 24×24): la web emite `<svg fill="currentColor">` en línea (el tinte viaja con el token de color exactamente como el texto), el lado TS consume el módulo generado, y el futuro atlas nativo de glifos rasteriza desde el mismo registro. Contorno y relleno son glifos distintos; los iconos ignoran Dynamic Type.
 
@@ -72,7 +72,7 @@ La autoría es 100 % C# tipado (`BoxStyle`, `StyleDiff`, tokens), y no hay plano
 
 1. **Una semántica**: el mismo vocabulario de estilo impulsa valores en dp en Photon y CSS en la web.
 2. **Sin techo de expresividad**: Wrap, Grid, AspectRatio, AlignSelf, Opacity de grupo, Transform2D estático, diffs de estado Hover/Focus, adaptabilidad por clase de tamaño de ventana (`AdaptiveNode`), Pinned, Layer, scroll en ambos ejes.
-3. **Sin reescritura por construcción**: toda declaración regular baja a UNA clase atómica deduplicada (`eq-` + hash FNV-1a de `prop:value`, tras un guion bajo cuando el hash empieza por `vc`, `vm` o `vx`, que nombran los brazos de un `AdaptiveNode`); los colores de tema referencian `var(--eq-color-*)`; el SSR recoge las reglas de la página en un único `<style id="eq-atomic">` que el cliente **adopta por identidad** (hidratación = igualdad de clases, impuesta de extremo a extremo por la prueba e2e de identidad). ~118 reglas / 4,8 KB cubrieron el showroom completo.
+3. **Sin reescritura por construcción**: toda declaración regular baja a UNA clase atómica deduplicada (`eq-` + hash FNV-1a de `prop:value`, tras un guion bajo cuando el hash empieza por `vc`, `vm` o `vx`, que nombran los brazos de un `AdaptiveNode`); los colores de tema referencian `var(--eq-color-*)`; el SSR recoge las reglas de la página en un único `<style id="eq-atomic">` que el cliente **adopta por identidad** (hidratación = igualdad de clases, impuesta de extremo a extremo por la prueba e2e de identidad). ~118 reglas / 4,8 KB cubrieron el showroom completo. Lo que todo nodo de un tipo declara igual es en cambio una clase del tipo, escrita una vez en la hoja de estilos del tema: `eq-box` en cada Box, Row y Column (border-box, y un objetivo del puntero), `eq-press` en cada pressable (el botón del navegador deshecho), así el markup de una página no las repite en cada elemento.
 
 Los pseudoestados bajan a reglas atómicas de pseudovariante (`:hover`/`:focus-visible`, cero JS); las clases de tamaño a clases fijas de compuerta de medios. El `StyleAtomizer` de C# y el `style-atomizer.ts` de TS son gemelos idénticos byte a byte (fixture fijada cruzadamente).
 
@@ -108,20 +108,20 @@ por nivel. En la web las variables de color del tema se declaran de nuevo bajo
 `@media (prefers-contrast: more)`, así que toda clase atómica las sigue sin clase propia. Photon
 resuelve cada token con el nivel al pintar.
 
-Un token propio de la app sube igual, declare su tema un par More o no (#1951). La web escribe un
+Un token propio de la app sube igual, declare su tema un par More o no. La web escribe un
 token con par More con los dos pares, cada uno detrás de un interruptor que la misma consulta
 cambia, así que un texto, un borde o un mosaico teñido por él pinta sus colores More en la web como
 en Photon.
 
 ### Slots del tema
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ControlsTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ControlsTheme" src="src/eQuantic.UI.Primitives" -->
 
 Lo que hace que un control se vea como sí mismo lo dice el tema, mediante slots: un record por
 familia de componentes, cada miembro opcional. `Controls` es la escalera que lee todo control con
 tamaño (altura, padding horizontal y tamaño de la etiqueta por tamaño y densidad, y el espacio, el
-icono y el radio por tamaño), y `Button` guarda la escalera del propio botón y lo que antes escribía
-como constantes (su ancho mínimo, el peso y el espaciado de su etiqueta, el ancho y el color del contorno, el
+icono y el radio por tamaño), y `Button` guarda la escalera del propio botón y los valores que lee en lugar de
+constantes (su ancho mínimo, el peso y el espaciado de su etiqueta, el ancho y el color del contorno, el
 padding de un enlace, y el
 relleno de las variantes outline y ghost bajo el puntero o al pulsar).
 
@@ -174,7 +174,7 @@ por su propio estilo mueve el divisor de la fila de lista que encabeza.
 
 #### Los slots de los controles de formulario
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record IconButtonTheme" src="src/eQuantic.UI.Primitives" -->
 
 Los controles de formulario tienen un slot por familia, leído en el mismo orden:
 
@@ -204,15 +204,15 @@ de 56dp, un checkbox de 18dp, un switch de 52 por 32 y un chip de 32dp con esqui
 
 #### Los slots de las superficies
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class ModalTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record ModalTheme" src="src/eQuantic.UI.Primitives" -->
 
 Las superficies, los menús, los avisos, el progreso y las tarjetas tienen slots propios: `Modal` (el
 Dialog, el BottomSheet y el Drawer), `Menu` (el Popover, el Menu y el Tooltip), `Notice` (el Toast, el
 Banner y la tarjeta de consentimiento de cookies), `Progress` (el ProgressBar, PullToRefresh y el
-Skeleton) y `Card`. Cada uno guarda lo que sus componentes escribían como constantes, el ancho máximo y
+Skeleton) y `Card`. Cada uno guarda lo que sus componentes leen en lugar de constantes, el ancho máximo y
 los márgenes de un diálogo, elevaciones, formas y colores, mientras que lo que es comportamiento (el
-umbral de un tirón, una duración) sigue siendo del componente. PhotonTheme los llena con los tamaños que
-sus componentes siempre tuvieron, y MaterialTheme con las especificaciones de componentes de Material 3.
+umbral de un tirón, una duración) sigue siendo del componente. PhotonTheme los llena con los tamaños
+del propio sistema de diseño, y MaterialTheme con las especificaciones de componentes de Material 3.
 
 Un color que ya da uno de los roles del tema, como el texto de un tooltip o de un toast, queda nulo en los
 dos temas, así que un tema que cambia el color del rol cambia también el del componente.
@@ -223,7 +223,7 @@ ui.UseTheme(PhotonTheme.Instance.With(modal: new ModalTheme { DialogMaxWidth = 5
 
 #### Los slots de la navegación y las colecciones
 
-*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="class NavigationTheme" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.2.0-preview.69***  <!-- eq:since 0.2.0-preview.69 symbol="record NavigationTheme" src="src/eQuantic.UI.Primitives" -->
 
 La navegación y las colecciones leen los suyos de la misma manera. `Navigation` guarda el aspecto de
 las pestañas, de la barra y el riel de navegación, de la barra de la app, del breadcrumb, de la
@@ -256,11 +256,10 @@ app no escribe CSS para ninguno de ellos.
 | `Placeholder` | el placeholder de un campo vacío | `TextMuted` |
 | `ScrollbarThumb`, `ScrollbarTrack` | las barras de desplazamiento de la página, y las de una tabla | `TextMuted` al 55%, `SurfaceSubtle` |
 
-Cada valor predeterminado es el que el SDK ya usaba antes de que fuera del tema, así que un tema que
-no define ninguno dibuja como antes. Las barras de desplazamiento de la propia página siguen siendo las
-del navegador hasta que un tema define sus dos slots: `scrollbar-color` desactiva el CSS
-`::-webkit-scrollbar` de una app allí donde se aplica, y las del navegador ya siguen el claro u oscuro
-del tema. Una marca define los que le importan:
+Un tema que no define ninguno dibuja con estos valores predeterminados. Las barras de desplazamiento
+de la propia página siguen siendo las del navegador hasta que un tema define sus dos slots:
+`scrollbar-color` desactiva el CSS `::-webkit-scrollbar` de una app allí donde se aplica, y las del
+navegador ya siguen el claro u oscuro del tema. Una marca define los que le importan:
 
 ```csharp
 public sealed class BrandTheme(IAppTheme inner) : IAppTheme
@@ -282,10 +281,7 @@ un campo, las barras de una tabla y la selección del editor de código a partir
 
 *Desde **0.2.0-preview.51***  <!-- eq:since 0.2.0-preview.51 symbol="string? Family" src="src/eQuantic.UI.Primitives" -->
 
-Un tema nombra las tipografías en las que compone el texto. Antes de esto el vocabulario no tenía
-tipografía alguna y todo destino renderizaba la del sistema, así que un diseño dibujado contra una
-tipografía de marca no podía construirse: nada fallaba y nada avisaba, la app simplemente salía en
-otra tipografía.
+Un tema nombra las tipografías en las que compone el texto.
 
 Tres propiedades, porque responden preguntas distintas. `TypeStyle.Family` es por ROL, así que un tema
 puede componer los titulares en una tipografía y el cuerpo en otra. `IAppTheme.TextFamily` es la
@@ -403,7 +399,7 @@ familia entera, como en Photon.
 
 ### Una tipografía variable en Android
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="SetFontVariationSettings" src="src/eQuantic.UI.Native.Shell.Android" -->
 
 También en Android, un archivo variable se escribe en el peso pedido, sobre su eje: un título SemiBold en una
 tipografía variable incluida con la app sale a 600 allí, como en Apple, en Windows y en la web.

@@ -224,6 +224,31 @@ window.__EQ_DEBUG.reload();    // reloads the page
 component, so a component's live state and props are read where the debugger stops: set a breakpoint
 in its C#, as [Browser DevTools](#browser-devtools) above describes.
 
+### What the first load did with the server's markup
+
+*Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="__EQ_HYDRATION__" src="src/eQuantic.UI.Sdk/Resources" -->
+
+Once a page is on screen, the runtime writes on `window.__EQ_HYDRATION__` what its first load did
+with the HTML the server sent. Read it in the browser's console when a page looks right as it is
+served and wrong a moment later:
+
+```js
+window.__EQ_HYDRATION__
+// { page: "Catalogue", routed: "Catalogue", hydrated: false,
+//   drewOver: ["the client's tree did not match the server's markup"], warnings: [],
+//   differences: [{ kind: "text", where: "main > p:nth-child(2)", server: "3 items", client: "4 items" }] }
+```
+
+- `page` is the page the server drew, and `routed` the one the router chose for the URL. Two
+  different names mean the server and the browser disagree on the route.
+- `hydrated` is true when the browser adopted the server's markup, and false when it drew the page
+  over it. `drewOver` says why.
+- `differences` names each place where the client's tree and the server's markup said different
+  things: a text, an attribute, or an element only the server wrote, with the path to it.
+
+Nothing in the runtime reads the record back. [`HydrationAssert`](Testing#a-page-that-hydrates) reads it in a page's test,
+and fails with the same differences.
+
 ## 🧪 Testing & Debugging
 
 ### Integration Tests with Playwright

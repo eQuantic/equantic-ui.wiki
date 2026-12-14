@@ -56,11 +56,10 @@ eQuantic.UI.Sdk.nupkg ✅
 
 ## Responsabilités des paquets
 
-Il n'existe pas de paquet `eQuantic.UI.Core`. Il a été dissous dans les assemblys qui possédaient
-ses parties : la surface DOM est allée à **Web**, les attributs de contrat à **Primitives**, les
-métadonnées et les assets à **Server**, l'état d'optimisation d'images à **Images**. Une page qui
-importait `eQuantic.UI.Core` pour `[Page]` ou `[ServerAction]` supprime la ligne : le namespace
-qu'elle importe déjà pour le vocabulaire les porte.
+Il n'existe pas de paquet `eQuantic.UI.Core` : chaque partie vit dans l'assembly qui la possède. La
+surface DOM est dans **Web**, les attributs de contrat dans **Primitives**, les métadonnées et les
+assets dans **Server**, l'état d'optimisation d'images dans **Images**, et `[Page]` et
+`[ServerAction]` viennent avec le namespace que la page importe déjà pour le vocabulaire.
 
 ### eQuantic.UI.Primitives
 
@@ -110,7 +109,7 @@ Le compilateur (`eqc.dll`) construit un modèle sémantique de la page qu'il tra
 besoin des définitions des composants : quand une page compose `Button(…)`, le compilateur lit la
 classe `Button` depuis les sources de Components. Le JavaScript de la bibliothèque n'est PAS compilé
 par application : les modules transpilés sont des modules de l'ensemble du runtime, à côté du noyau `runtime.js`, et
-eqc aiguille les imports de `using eQuantic.UI.Components` vers l'entrée de l'ensemble qui porte chacun (#2196).
+eqc aiguille les imports de `using eQuantic.UI.Components` vers l'entrée de l'ensemble qui porte chacun.
 
 **Usage par le SDK :**
 
@@ -218,7 +217,7 @@ paquet a livré sous `tools/net10.0/`.
 
 ### Une bibliothèque de sources : un paquet de C# write-once
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 **Objet** : un paquet facultatif dont le C# est compilé AVEC chaque app, si bien qu'une app qui ne le référence pas n'en
 paie rien. [`eQuantic.UI.Sheet.Formulas`](Formulas-fr) est le premier ; tout auteur de paquet peut en écrire un autre.
@@ -359,8 +358,8 @@ qu'un SDK preview puisse restaurer ses propres frères preview.
 
 `EQuanticUIVersion` est toujours lue, et un projet qui la définit à une version autre que celle du SDK
 lui-même échoue avec [EQ4010](Diagnostics-fr), qui nomme les deux, avant qu'un restore collecte les
-paquets. Des paquets d'une version sous un SDK d'une autre se construisaient puis échouaient de
-façons qui ne nommaient ni l'une ni l'autre, donc un projet qui épinglait les deux, dans
+paquets : des paquets d'une version sous un SDK d'une autre se construiraient puis échoueraient de
+façons qui ne nomment ni l'une ni l'autre. Un projet qui épingle les deux, dans
 `Directory.Build.props` et dans `global.json`, retire la propriété et change la version dans
 `global.json` seul.
 
@@ -441,11 +440,11 @@ en plus les deux outils de build comme arêtes du graphe de build :
 </ItemGroup>
 ```
 
-Pourquoi des arêtes et non une tâche `<MSBuild>` en ligne : un build en ligne lançait une SECONDE
+Pourquoi des arêtes et non une tâche `<MSBuild>` en ligne : un build en ligne lance une SECONDE
 instance de chaque projet d'outil sous ses propres propriétés globales, en course avec le build de la
-solution vers le même `bin/`, et chaque cible qui lançait l'outil était gardée par
-`Exists(eqicon.dll)`, qui répondait "non" sur un build à froid et "oui" sur le second. Cela a passé
-pendant des mois par l'accident de l'endroit où se trouvaient les projets dans le `.sln`. Une arête
+solution vers le même `bin/`, et une cible qui lance l'outil derrière `Exists(eqicon.dll)` lit "non"
+sur un build à froid et "oui" sur le second, donc elle passe ou échoue selon l'accident de l'endroit
+où se trouvent les projets dans le `.sln`. Une arête
 est ordonnée et sérialisée par MSBuild lui-même. `Private="false"` garde l'apphost et le json d'un
 exe hors du `bin/` de l'application ; `GlobalPropertiesToRemove` empêche une tête d'appareil de
 remettre à un outil `net10.0` simple son framework ou son identifiant de runtime.
@@ -596,9 +595,9 @@ paquets `equantic.*` d'un coup.
 - [Diagnostics](Diagnostics-fr) - chaque EQxxxx que rapportent le SDK et le compilateur
 
 
-## Le runtime est un ensemble de modules (*Since 0.2.0-preview.81*)
+## Le runtime est un ensemble de modules (*Since 0.3.0-preview.1*)
 
-`runtime.js` est le noyau, et non plus le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
+`runtime.js` est le noyau, pas le runtime entier. Le `BundleRuntime` du Server lance `eqc runtime-set`, qui construit le noyau, le
 runtime de développement (`runtime.dev.js`) et les modules que le noyau ne porte pas (toute la bibliothèque de composants, les trois moteurs derrière elle et les classes de nœud dont le lowering est différé) en UN build de bun avec `--splitting` : ce que deux d'entre eux partagent devient un chunk à part, et un module a une
 copie et un état. Il écrit l'ensemble dans `wwwroot/runtime/` et le `runtime.modules.json` à partir de ce que le bundler a exporté : pour chaque
 nom, le module qui l'exporte, et le hash de l'ensemble.

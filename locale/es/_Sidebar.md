@@ -12,6 +12,10 @@
 
 - [Superficie declarativa](DeclarativeSurface-es)
 - [Componentes](Components-es)
+- [Interacción y accesibilidad](Interaction-es)
+- [Campos y estilos](FieldsAndStyles-es)
+- [Listas y datos](ListsAndData-es)
+- [Diseño, enlaces y overlays](LayoutLinksAndOverlays-es)
 - [Design System](DesignSystem-es)
 - [Estilos](Styling-es)
 - [Formularios](Forms-es)
@@ -68,6 +72,8 @@
 - [Rendimiento](Performance-es)
 - [BunPackage](BunPackage-es)
 - [Editor visual](VisualEditor-es)
+- [Detalles internos del editor de código](CodeEditorInternals-es)
+- [Detalles internos del motor Photon](PhotonInternals-es)
 
 **📰 Versiones**
 

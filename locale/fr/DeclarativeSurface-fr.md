@@ -78,11 +78,10 @@ Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: 
 
 ### Le layout aussi, ce sont des paramètres
 
-Un conteneur qui remplit son parent (le layout le plus courant qui soit) n'a plus besoin de `new` :
+Un conteneur qui remplit son parent (le layout le plus courant qui soit) se passe lui aussi de `new` :
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` et `ListView` prennent `width` et `height` avant
 `children` (un `SizeValue` ; les omettre vaut Hug, exactement ce que signifie un initialiseur sans
-eux), et `Pressable` prend son `role` composite. Compté par une véritable application après la
-migration de toute son interface : 49 endroits restés impératifs pour une largeur, 3 pour un rôle.
+eux), et `Pressable` prend son `role` composite.
 
 ```csharp
 Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
@@ -94,9 +93,9 @@ Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 
 ### Et les contrôles de réglages
 
-Trois autres venus du même rapport, et la même règle. Un `Switch` s'annonce et devient inerte
-pendant qu'un lot s'applique ; une `Checkbox` devient inerte aussi ; et `SegmentedControl` n'avait
-aucune factory, si bien qu'une bande d'onglets restait impérative pour un seul bouton.
+Trois autres, selon la même règle. Un `Switch` s'annonce et devient inerte pendant qu'un lot
+s'applique ; une `Checkbox` devient inerte aussi ; et `SegmentedControl` a sa propre factory, si bien
+qu'une bande d'onglets s'écrit sans `new`.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
@@ -137,14 +136,13 @@ le défilement programmatique reste à venir.
 
 *Depuis **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
-Comme `Stack` a gagné deux boutons avant `children`, son children devient nommé,
-`Stack(Alignment.Center, children: [ … ])`, la règle que tous les autres conteneurs suivaient déjà.
+`Stack` prend deux boutons avant `children`, donc son children est nommé,
+`Stack(Alignment.Center, children: [ … ])`, comme celui de tous les autres conteneurs.
 
 `Row` et `Column` prennent `main`, `cross`, `wrap`, `runGap` et `padding` ; `Text` prend `align`,
-`mono`, `tabular` et `styleOverride`. C'étaient des propriétés init-only, donc en fixer une voulait
-dire un initialiseur d'objet, ce qui veut dire `new`, et `new` est exactement ce que cette surface
-supprime. Une rangée qui devait centrer son contenu sortait entièrement de la surface et devait
-s'écrire à l'ancienne.
+`mono`, `tabular` et `styleOverride`. Ce sont des paramètres, pas des propriétés init-only, parce que
+fixer une propriété veut dire un initialiseur d'objet, ce qui veut dire `new`, et `new` est
+exactement ce que cette surface supprime : une rangée qui centre son contenu reste dans la surface.
 
 Largeur, hauteur, fond et rayon de coin ne sont délibérément **pas** des paramètres d'un flex : un
 flex qui les porte est une `Box` enveloppant un flex, et les propriétés le disent déjà.
@@ -154,9 +152,8 @@ défaut et un design qui les dépasse partout a cessé d'avoir une échelle, mai
 sortie se contourne en imbriquant un `HtmlElement` brut, ce qui est pire, parce que cela ne marche
 que sur une cible.
 
-> **Cassant en 0.2.0-preview.13.** `children` est en dernier (le contrat des conteneurs), donc les
-> boutons se placent entre lui et `gap` : `Column(Space.S3, [ … ])` devient
-> `Column(Space.S3, children: [ … ])`. Un mot, et c'est déjà la forme normale de la surface.
+`children` est en dernier (le contrat des conteneurs), donc les boutons se placent entre lui et `gap`,
+et un appel qui passe `gap` par position nomme son children : `Column(Space.S3, children: [ … ])`.
 
 Les propriétés `init` plus rares gardent la forme constructeur + initialiseur ; les factories sont du
 sucre au-dessus des mêmes types, jamais une seconde API :
@@ -267,10 +264,11 @@ propres composants ne sont jamais masqués par leurs propres factories, et vous 
 du contournement ci-dessous.
 
 Cela vaut dans le namespace du composant lui-même. Depuis un autre, où un fichier fait venir le composant
-par un `using` en tête, la fabrique et le type arrivent au même niveau et C# retient la méthode, donc
-`ProductEditor.Toggled(true)` était CS0119 là. Le générateur écrit un alias `global using` pour chacun
-de vos composants qui déclare un membre statique, qui l'emporte sur les deux, et la fabrique répond
-toujours à un appel du nom (#1781). Il n'en écrit aucun pour un composant nommé comme un type qu'un de vos
+par un `using` en tête, la fabrique et le type arrivent au même niveau et C# retiendrait la méthode,
+ce qui ferait de `ProductEditor.Toggled(true)` un CS0119 là. Le générateur écrit donc un alias
+`global using` pour chacun de vos composants qui déclare un membre statique, qui l'emporte sur les
+deux, et la fabrique répond toujours à un appel du nom. Il n'en écrit aucun pour un composant nommé
+comme un type qu'un de vos
 fichiers importe d'ailleurs (`Timer`, à côté de `System.Threading`), où l'alias changerait le sens de ce
 fichier.
 
@@ -291,9 +289,8 @@ pas apparaître sans qu'on le remarque.
 
 Un glyphe de pack n'a pas besoin d'une factory à lui : `Icon` a **un** constructeur, qui prend
 l'`IconGlyph` que distribue un paquet d'icônes, et l'enum `Icons` curé du framework se convertit en
-`IconGlyph`, donc l'`Icon(...)` reflété dessine les deux. Jusqu'à la 0.2.0-preview.56, `Icon` avait un
-constructeur pour chacun, la factory reflétée ne pouvait être que l'un des deux, et un glyphe de pack
-passait par une factory nommée, `Glyph` : voir [Icônes](Icons-fr#des-glyphes-de-pack-à-écriture-unique).
+`IconGlyph`, donc l'`Icon(...)` reflété dessine les deux : voir
+[Icônes](Icons-fr#des-glyphes-de-pack-à-écriture-unique).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;

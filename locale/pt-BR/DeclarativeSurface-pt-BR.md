@@ -74,11 +74,10 @@ Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: 
 
 ### Layout também é parâmetro
 
-Um contêiner que preenche o pai (o layout mais comum que existe) já não precisa de `new`:
+Um contêiner que preenche o pai (o layout mais comum que existe) também dispensa o `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` e `ListView` recebem `width` e `height` antes de
 `children` (um `SizeValue`; omitir é Hug, exatamente o que um initializer sem eles significa), e
-`Pressable` recebe seu `role` de composto. Contado por um app real depois de migrar a UI inteira:
-49 sítios que tinham ficado imperativos por uma largura, 3 por um role.
+`Pressable` recebe seu `role` de composto.
 
 ```csharp
 Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
@@ -86,16 +85,16 @@ Column(height: SizeValue.Fill, children: [ ScrollView(list, height: SizeValue.Fi
 Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 ```
 
-Como `Stack` ganhou dois knobs antes de `children`, o children dele passa a ser nomeado,
-`Stack(Alignment.Center, children: [ … ])`, a regra que todo outro contêiner já seguia.
+`Stack` recebe dois knobs antes de `children`, então o children dele é nomeado,
+`Stack(Alignment.Center, children: [ … ])`, como o de todo outro contêiner.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="SizeValue width = default, SizeValue height = default," src="src/eQuantic.UI.Components" -->
 
 ### E os controlos de configuração
 
-Mais três do mesmo relato, e a mesma regra. Um `Switch` anuncia-se e fica inerte enquanto um lote
-aplica; um `Checkbox` fica inerte também; e o `SegmentedControl` não tinha factory nenhuma, então uma
-faixa de abas ficava imperativa por um knob.
+Mais três, pela mesma regra. Um `Switch` se anuncia e fica inerte enquanto um lote se aplica; um
+`Checkbox` também fica inerte; e o `SegmentedControl` tem uma factory própria, então uma faixa de abas
+se escreve sem `new`.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
@@ -135,10 +134,9 @@ para onde rolar, e rolagem programática ainda está à frente.
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
 `Row` e `Column` recebem `main`, `cross`, `wrap`, `runGap` e `padding`; `Text` recebe `align`,
-`mono`, `tabular` e `styleOverride`. Essas eram propriedades init-only, então definir uma exigia um
-inicializador de objeto, que exige `new`, e `new` é exatamente o que essa superfície remove. Uma
-linha que precisava centralizar o conteúdo caía fora da superfície inteira e tinha que ser escrita
-do jeito antigo.
+`mono`, `tabular` e `styleOverride`. São parâmetros, e não propriedades init-only, porque definir uma
+propriedade exige um inicializador de objeto, que exige `new`, e `new` é exatamente o que essa
+superfície remove: uma linha que centraliza o conteúdo continua na superfície.
 
 Largura, altura, fundo e raio de canto deliberadamente **não** são parâmetros de um flex: um flex
 carregando isso é um `Box` embrulhando um flex, e as propriedades já dizem isso.
@@ -147,9 +145,8 @@ O `styleOverride` do `Text` é a saída de uma escala de tipo fechada. Os degrau
 um design que passa por cima deles em todo lugar deixou de ter escala, mas uma escala fechada sem
 saída acaba contornada aninhando um `HtmlElement` cru, o que é pior, porque só funciona num alvo.
 
-> **Quebra na 0.2.0-preview.13.** `children` vem ao final (o contrato de contêiner), então os botões
-> ficam entre ele e o `gap`: `Column(Space.S3, [ … ])` vira `Column(Space.S3, children: [ … ])`. Uma
-> palavra, e já é a forma normal da superfície.
+`children` vem ao final (o contrato de contêiner), então os botões ficam entre ele e o `gap`, e uma
+chamada que passa o `gap` por posição nomeia o children: `Column(Space.S3, children: [ … ])`.
 
 Propriedades `init` mais raras mantêm a forma construtor + inicializador; as fábricas são açúcar
 sobre os mesmos tipos, nunca uma segunda API:
@@ -257,10 +254,10 @@ O C# resolve nomes declarados no **namespace atual** antes dos imports `using st
 componentes nunca são sombreados pelas próprias fábricas, e você nunca precisa do contorno abaixo.
 
 Isso vale no namespace do próprio componente. De outro, onde um arquivo traz o componente com um
-`using` no topo, a factory e o tipo chegam no mesmo nível e o C# fica com o método, então
-`ProductEditor.Toggled(true)` era CS0119 ali. O gerador escreve um alias `global using` para cada
-componente seu que declara um membro estático, que vence os dois, e a factory continua respondendo a uma
-chamada do nome (#1781). Não escreve nenhum para um componente com o nome de um tipo que um arquivo seu
+`using` no topo, a factory e o tipo chegam no mesmo nível e o C# ficaria com o método, o que
+tornaria `ProductEditor.Toggled(true)` CS0119 ali. Por isso o gerador escreve um alias `global using` para
+cada componente seu que declara um membro estático, que vence os dois, e a factory continua respondendo a
+uma chamada do nome. Não escreve nenhum para um componente com o nome de um tipo que um arquivo seu
 importa de outro lugar (`Timer`, ao lado de `System.Threading`), onde o alias mudaria o que aquele arquivo
 quer dizer.
 
@@ -281,9 +278,8 @@ aparecer despercebida.
 
 Um glifo de pacote não precisa de fábrica própria: o `Icon` tem **um** construtor, que recebe o
 `IconGlyph` que um pacote de ícones entrega, e o enum `Icons` curado do framework se converte em um
-`IconGlyph`, então o `Icon(...)` espelhado desenha os dois. Até a 0.2.0-preview.56 o `Icon` tinha um
-construtor para cada, a fábrica espelhada só podia ser um deles, e um glifo de pacote usava uma
-fábrica com nome próprio, `Glyph`: veja [Ícones](Icons-pt-BR#glifos-de-pacote-write-once).
+`IconGlyph`, então o `Icon(...)` espelhado desenha os dois: veja
+[Ícones](Icons-pt-BR#glifos-de-pacote-write-once).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;

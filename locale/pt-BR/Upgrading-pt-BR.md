@@ -26,6 +26,8 @@ se valeu a pena atualizar.
   calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
   de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
+- **Um texto, uma imagem ou um componente de estado é uma chamada da fábrica:** `Text(content, italic: true)`,
+  `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` e `Badge(dot: true)`, onde uma tela escrevia um inicializador.
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -119,6 +121,27 @@ compilado de novo.
 ```csharp
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
+
+### Os ajustes de um texto, de uma imagem e dos componentes de estado são argumentos
+
+```csharp
+Text("Draft", italic: true, transition: fade)                  // era: new Text("Draft") { Italic = true, Transition = fade }
+Text("", TypeRole.BodyM, spans: [new TextRun("Read "), link])  // era: new Text("", TypeRole.BodyM) { Spans = [...] }
+Image(src, 220, 220, focalPoint: new Point(0.3f, 0.7f), zoom: 1.5f)  // era: new Image(src, 220, 220) { FocalPoint = …, Zoom = … }
+Avatar("AB", name: "Ana", status: PresenceStatus.Online)       // era: new Avatar("AB", name: "Ana") { Status = … }
+Badge(dot: true)                                               // era: new Badge { Dot = true }
+EmptyState(icon, title, action: retry, secondaryAction: back)  // era: new EmptyState(icon, title) { Action = retry, … }
+Markdown(source, style: theme)                                 // era: new Markdown(source) { Style = theme }
+PageIndicator(5, page, variant: Variant.Secondary)             // era: new PageIndicator(5, page) { Variant = … }
+```
+
+O `Italic`, o `ExcludeFromSemantics`, o `Spans`, o `Gradient` e o `Transition` de `Text`, o `DarkSource`, o
+`CornerRadius`, o `FocalPoint` e o `Zoom` de `Image`, o `ImageSource` e o `Status` de `Avatar`, o `Neutral`, o `Dot` e
+o `Ring` de `Badge`, o `Action` e o `SecondaryAction` de `EmptyState`, `Markdown.Style` e `PageIndicator.Variant` são
+somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os
+espelha, então uma chamada posicional compila sem mudança. Um inicializador que definia um deles não compila mais
+(CS0200): passe-o pelo nome. Uma imagem confere o ponto focal e o zoom quando é construída, e a
+`ArgumentOutOfRangeException` nomeia `focalPoint` ou `zoom`, onde nomeava a propriedade. (#2147)
 
 ---
 

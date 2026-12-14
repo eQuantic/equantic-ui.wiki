@@ -48,6 +48,7 @@ momento peor.
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar un `PickedFile` al servidor de la propia app bajo una `UploadPolicy`, respondido como un `Upload` para seguir, pausar o cancelar. Web. Véase [Uploads](Uploads-es) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: la página que enmarca a esta, oída y avisada solo desde los orígenes que la app permite, los únicos que pueden enmarcar las páginas de la app, con la Content-Security-Policy activada o no (`http` solo en el loopback fuera de Development). Web. Ver [Componentes](Components-es) | **0.2.0-preview.76** |
 | `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: si la aplicación está al frente, a la vista, fuera de la vista o detenida. Todos los destinos. Ver [Cuando la aplicación sale de la vista](#cuando-la-aplicación-sale-de-la-vista) | **0.3.0-preview.1** |
+| `IMaps` | `IsAvailable`, `SearchAsync(query)`, `ShowAsync(latitude, longitude, label)`: un lugar abierto en el mapa de la persona, con el enlace compuesto por cada shell. Photon. Ver [Un lugar en el mapa de la persona](#un-lugar-en-el-mapa-de-la-persona) | **0.3.0-preview.2** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -497,6 +498,35 @@ Lo que abre cada uno:
 El simulador de iOS no tiene la app Teléfono ni Mail, así que allí `tel:` y `mailto:` responden
 `false`.
 
+#### Un lugar en el mapa de la persona
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IMaps" src="src/eQuantic.UI.Primitives" -->
+
+La dirección de una tienda o un punto de encuentro se abre en el mapa de la persona con una
+llamada, y cada shell compone el enlace que atiende el mapa de su sistema: `maps.apple.com` en un Mac y
+en un iPhone, `geo:` en Android, `bingmaps:` en Windows. La aplicación dice el lugar y nunca aprende qué
+enlace quiere cada sistema.
+
+```csharp
+await Maps.SearchAsync("Praça do Comércio, Lisboa");        // el mapa lo busca
+await Maps.ShowAsync(38.7077, -9.1365, "Café da Baixa");    // un punto, con nombre
+if (Maps.IsAvailable) …                                     // una PREGUNTA: nada se abre
+```
+
+Cada una responde si el sistema lo aceptó. Donde falta la aplicación de mapas del sistema, como en un
+Windows sin Mapas o en un Android sin aplicación de mapas, el mismo lugar se abre en la página web de un
+mapa (Bing Maps en Windows, Google Maps en Android), y `false` significa que nada en el dispositivo
+abre ninguno de los dos. Una búsqueda en blanco y unas coordenadas que no son un punto de la Tierra son
+un error de quien llama y lanzan una excepción. Las coordenadas se escriben con punto en los decimales,
+sea cual sea la cultura de la persona.
+
+No se declara nada en `Program.cs`. La `OpenUrlPolicy` de la aplicación juzga los enlaces que la
+aplicación entrega, que pueden venir del contenido, y estos los compone el shell a partir del lugar, así
+que la política no se consulta. En Android el build incluye `geo` en las `queries` de toda aplicación,
+para que `IsAvailable` diga la verdad.
+
+Todo shell Photon registra `IMaps`. En el navegador, una página enlaza a la página web de un mapa con un ancla.
+
 ### Passkeys
 
 *Desde **0.2.0-preview.65***  <!-- eq:since 0.2.0-preview.65 symbol="interface IPasskeys" src="src/eQuantic.UI.Primitives" -->
@@ -697,6 +727,7 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
 | `IPasskeys` | `null` | `null` | `null` | ✓ |
+| `IMaps` | ✓ | ✓ | ✓ | ✓ |
 
 - **✓**: el shell tiene una realización. Si ESTA máquina tiene el hardware sigue siendo la respuesta
   propia del contrato: `IMotionSensor.IsAvailable` es `false` en un Mac, que tiene la API y ningún

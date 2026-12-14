@@ -120,6 +120,19 @@ compilado de novo.
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
 
+### O modelo de uma superfície de planilha ouve um clique antes de o teclado mudar
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
+
+Um modelo do próprio app por trás de um `SheetSurface` (um `ISheetSurfaceModel` que não o `SheetController`) encontra
+CS0535: `PressBegins()` é novo, chamado por cada alvo quando um clique na grade começa, antes de levar o teclado à
+planilha. O `SheetController` o usa para manter a dica da barra de fórmulas num clique que aponta; um modelo sem nada
+a fazer ali o deixa vazio.
+
+```csharp
+public void PressBegins() { }   // novo: um clique na grade começa
+```
+
 ---
 
 ## Para 0.3.0-preview.1

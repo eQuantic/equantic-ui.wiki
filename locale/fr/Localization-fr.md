@@ -128,7 +128,9 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
   le `NumberFormatInfo` et le `DateTimeFormatInfo` propres à la culture de format, écrits depuis .NET
   sur chaque page, que l'application ait ou non une chaîne à traduire : le navigateur écrit chaque
   nombre et chaque date, et nomme chaque mois d'un calendrier, à partir de cela
-  (*Depuis 0.2.0-preview.61*). Il porte le calendrier dans lequel se comptent les nombres d'une date,
+  (*Depuis 0.2.0-preview.61*). Le `format` d'une culture nommée n'est pas écrit dans le document : il voyage
+  dans un fichier que le shell lie, `/_equantic/shell/culture.<name>.<hash>.js`, le même pour chaque page de cette
+  culture, donc le navigateur le télécharge une fois et le garde en cache (*Depuis 0.3.0-preview.2*). Il porte le calendrier dans lequel se comptent les nombres d'une date,
   mesuré sur celui de .NET, donc th-TH écrit et lit les années bouddhistes thaïes, fa-IR celles du
   calendrier persan et ar-SA celles de l'Umm al-Qura comme .NET (*Depuis 0.2.0-preview.69*). La grille du mois compte aussi
   dans ce calendrier : `Calendar` et `DatePicker` affichent, titrent et paginent le mois du calendrier de

@@ -74,7 +74,7 @@ Un punto focal fuera de 0 a 1, o un zoom por debajo de 1, lanza una excepción d
 En la web el punto focal es `object-position`, y un zoom es un `scale` alrededor de un
 `transform-origin` en el mismo punto, dentro de un marco del tamaño del slot que recorta la imagen y
 lleva el radio. El servidor escribe todo eso, así que la hidratación no cambia nada, y una imagen
-que no fija ninguno de los dos es el marcado que siempre fue. Photon coloca y amplía la imagen con
+que no fija ninguno de los dos no escribe nada de eso. Photon coloca y amplía la imagen con
 las mismas dos reglas. *¿Cómo lo resuelve Flutter?* `Image.alignment` con un `FractionalOffset`, y
 un `Transform.scale` alrededor de él.
 
@@ -108,9 +108,8 @@ cachea imágenes a demanda.
 
 **Lee esto primero, porque la forma de la funcionalidad no es lo que parece.** El endpoint no está
 conectado al nodo `Image`. Nada del vocabulario le pide una variante redimensionada, y el nodo no
-tiene propiedad de calidad, de srcset ni de opt-in, y la página que estás leyendo decía lo contrario,
-describiendo un elemento solo de web que precedía al vocabulario. Lo que se entrega es el servicio;
-apuntar algo hacia él es hoy la jugada de quien llama.
+tiene propiedad de calidad, de srcset ni de opt-in. Lo que se entrega es el servicio; apuntar algo
+hacia él es hoy la jugada de quien llama.
 
 ## Habilitarlo
 

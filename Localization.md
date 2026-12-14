@@ -16,12 +16,12 @@ the browser, per-culture catalogs, the formatting subset, the honest fences) liv
 
 Components never hardcode a user-facing string. Every built-in label (the toggle announcements a
 screen reader hears ("Checked", "On"), the dismiss affordances, the search placeholder, the code
-editor's find bar) reads `SdkStrings`, a static class of properties (never consts: a const
-crosses assemblies by VALUE, and inlined call sites would keep announcing the build machine's
-language after the seam learns cultures). That seam is resx-backed today: each property reads
-`SdkResources`, an ordinary Designer accessor, and no component changed when it did. On the web
-`eqc` rewrites the accessor into a lookup in the culture catalog the shell inlines, so the same
-property answers from a satellite assembly on the server and from JSON in the browser.
+editor's find bar) reads `SdkStrings`, a static class of properties (never consts: a const crosses
+assemblies by VALUE, and inlined call sites would keep announcing the build machine's language after
+the seam learns cultures). That seam is resx-backed today: each property reads `SdkResources`, an
+ordinary Designer accessor. On the web `eqc` rewrites the accessor into a lookup in the culture
+catalog the shell inlines, so the same property answers from a satellite assembly on the server and
+from JSON in the browser.
 
 An app with **zero** resx of its own is already localized by it: the SDK's keys join the catalog of
 every culture the app emits, so a screen reader hears "Marcado" on a pt-BR page nobody translated.
@@ -75,7 +75,7 @@ written by the build or kept by hand, so deleting a Designer changes no page. A 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
 
 A page's document inlines the strings its own modules read, and its layout's, not the whole catalog:
-the shop's pages no longer carry the back office's words, and a test can say a word is absent from a
+the shop's pages carry none of the back office's words, and a test can say a word is absent from a
 page. eqc writes, beside the catalogs, which strings each page reads through the modules it reaches
 (`page-strings.json`), and a client navigation's payload brings the next page's. A catalog holds only
 what code the browser runs reads, so a string only server code reads (an email's subject) never ships.
@@ -125,7 +125,7 @@ The pieces, mirroring the theme bridge shape for shape:
   `CultureCalendar` answers a day's year, month and day in it (*Since 0.2.0-preview.73*). A day's column is
   headed with the culture's SHORT day names, CLDR's short width from the table the SDK carries ("dom." in pt-PT, "Su"
   in en-US, "So." in de-DE), the same on every host, Windows included (*Since 0.2.0-preview.80*), which the format
-  data carries too: the abbreviated ones are whole words in pt-PT and did not fit
+  data carries too: the abbreviated ones are whole words in pt-PT and do not fit
   (*Since 0.2.0-preview.75*). `Intl` has no short width, so a culture switched in the browser while its data
   could not be fetched (no network, a server down) heads the columns with `Intl`'s abbreviated names until the
   next request carries the data.
@@ -206,14 +206,14 @@ new CultureSwitcher([
 `{0:C2}` written once in C# prints **R$ 1.234,50** on a pt-BR page and **1234,50 €** on an es one
 with SSR and client agreeing character for character, and a culture switch re-formats live with the
 strings. The D7 subset: `N`/`F`/`P`/`C`/`D`/`E` with precision, the standard date/time letters,
-custom digit and date pictures, and the bare `{0}` (which is NOT invariant in .NET, and now is
+custom digit and date pictures, and the bare `{0}` (which is NOT invariant in .NET, and is
 not in the browser either).
 
 The proof is the method: the pinned fixture is **generated from real .NET**
 (`value.ToString(spec, culture)`, seven cultures chosen to disagree) and the transpiled runtime
-must reproduce it byte for byte, a no-break space included. That direction caught every divergence
+must reproduce it byte for byte, a no-break space included. That direction catches every divergence
 at build time. `Intl` and .NET read different ICU builds and lay a number out by different tables:
-`Intl` wrote ar-EG's own digits where .NET writes ASCII ones, a no-break space where .NET's currency
+`Intl` writes ar-EG's own digits where .NET writes ASCII ones, a no-break space where .NET's currency
 pattern has a plain one, and two digits for `N` where .NET reads three on ICU. So the browser draws
 every number and date from the culture's own `NumberFormatInfo` and `DateTimeFormatInfo`, which the
 server sends with the page, and `Intl` only lays out a culture switched to with no server to ask
@@ -258,7 +258,7 @@ way), and with `--culture pt-BR` it shows Marcado, Ativado, Planilha beside R$ 1
 
 *Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="CountedTimes" src="src/eQuantic.UI.Templates" -->
 
-`dotnet new equantic-app` now scaffolds what this page preaches: a `Resources/Strings.resx` with
+`dotnet new equantic-app` scaffolds what this page preaches: a `Resources/Strings.resx` with
 its `pt-BR` satellite and the ordinary Designer accessor, a `CultureSwitcher` on the home page,
 and the whole story in one line, `string.Format(Strings.CountedTimes, _count)`. A developer's
 first project answers in two languages before they have written any code, which is the cheapest
@@ -320,7 +320,7 @@ An app that configures the middleware with the lambda overload (`app.UseRequestL
 
 ## Still design (Track L, `docs/I18N-PLAN.md`)
 
-Satellites under NativeAOT are no longer a question: an executable harness
+Satellites under NativeAOT are settled: an executable harness
 (`scripts/verify-aot-satellites.sh`) publishes a native binary against the component library and
 refuses to pass unless en/pt-BR/es all answer with the TRANSLATION, because a dropped satellite does not
 crash, it silently answers English, so the check compares against expected translations.

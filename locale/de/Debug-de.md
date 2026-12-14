@@ -236,6 +236,32 @@ window.__EQ_DEBUG.reload();    // lädt die Seite neu
 führt zu seiner Komponente zurück, also werden der aktuelle Zustand und die Props einer Komponente dort
 gelesen, wo der Debugger anhält: Setze einen Haltepunkt in ihrem C#, wie [DevTools des Browsers](#devtools-des-browsers) oben beschreibt.
 
+### Was der erste Ladevorgang mit dem HTML des Servers gemacht hat
+
+*Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="__EQ_HYDRATION__" src="src/eQuantic.UI.Sdk/Resources" -->
+
+Sobald eine Seite auf dem Bildschirm ist, schreibt die Runtime in `window.__EQ_HYDRATION__`, was ihr
+erster Ladevorgang mit dem HTML des Servers gemacht hat. Lesen Sie es in der Konsole des Browsers,
+wenn eine Seite beim Ausliefern richtig aussieht und einen Moment später falsch:
+
+```js
+window.__EQ_HYDRATION__
+// { page: "Catalogue", routed: "Catalogue", hydrated: false,
+//   drewOver: ["the client's tree did not match the server's markup"], warnings: [],
+//   differences: [{ kind: "text", where: "main > p:nth-child(2)", server: "3 items", client: "4 items" }] }
+```
+
+- `page` ist die Seite, die der Server gezeichnet hat, und `routed` die, die der Router für die URL
+  gewählt hat. Zwei verschiedene Namen heißen, dass Server und Browser bei der Route uneins sind.
+- `hydrated` ist true, wenn der Browser das HTML des Servers übernommen hat, und false, wenn er die
+  Seite darüber gezeichnet hat. `drewOver` sagt, warum.
+- `differences` nennt jede Stelle, an der der Baum des Clients und das HTML des Servers Verschiedenes
+  gesagt haben: einen Text, ein Attribut oder ein Element, das nur der Server geschrieben hat, mit
+  dem Pfad dorthin.
+
+Nichts in der Runtime liest den Eintrag zurück. [`HydrationAssert`](Testing-de#eine-seite-die-hydriert) liest ihn im Test einer
+Seite und schlägt mit denselben Unterschieden fehl.
+
 ## 🧪 Testen und Debuggen
 
 ### Integrationstests mit Playwright

@@ -13,12 +13,139 @@ se valeu a pena atualizar.
 
 ---
 
+## Para 0.3.0-preview.2
+
+**O que ficou mais simples.**
+- **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
+- **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
+  ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
+  de um pacote ou um componente do próprio app
+  ([Interação e acessibilidade](Interaction-pt-BR#o-ícone-de-um-botão-de-um-campo-ou-de-uma-ação-é-um-nó-do-próprio-app)).
+- **Uma fórmula é escrita com ajuda:** cada referência de uma fórmula ganha um tom, no texto e como contorno na grade,
+  uma seta ou um clique aponta uma referência para dentro da fórmula, F4 percorre as suas âncoras, e as funções que um
+  calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
+  de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
+  `new FormulaCalculator()` não escreve nada para isso. (#2210)
+- **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
+
+### `RenderChannels` recebe o tema com que a página é renderizada
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Web.RenderChannels.Theme.get" src="src/eQuantic.UI.Web" -->
+
+Código que monta um `RenderChannels` por conta própria (um teste que renderiza um componente, um host próprio)
+encontra CS7036: o tema com que a página é renderizada é agora o primeiro argumento, para que uma ponte desenhada
+num tema próprio saiba se as fontes dela diferem das da página.
+
+```csharp
+new RenderChannels(theme, density: Density.Compact)   // era new RenderChannels(density: Density.Compact)
+```
+
+O `ComponentTester` e o servidor já passam o seu tema; um app que só serve páginas não muda nada.
+
+### `EffectiveTypeStyle.Resolve` recebe as fontes em vigor
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="static eQuantic.UI.Primitives.EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Quem lê a árvore e resolve sozinho a aparência de um texto (um realizer, um teste) encontra CS1501 onde chama
+`Resolve`: a fusão de um papel, um nó e um tema agora recebe o tema cujas FONTES estão em vigor, à parte do tema
+que define o papel.
+
+```csharp
+text.Resolve(theme, faces, content)   // era text.Resolve(theme, content)
+entry.Resolve(theme, faces)           // era entry.Resolve(theme)
+```
+
+Passe o tema do app como `faces` onde nenhuma seção está acima do texto, e o `Theme` mais próximo acima dele onde
+houver um. Uma árvore que só monta nós não muda nada.
+
+### O ícone de um botão, de um campo e de uma ação revelada recebem o nó do desenvolvedor
+
+```csharp
+Button("New", onPressed: Create, leading: Icon(Icons.Plus))                      // was Button("New", onPressed: Create) { Leading = Icons.Plus }
+IconButton(Icon(Icons.Heart), "Like", selectedIcon: Icon(Icons.HeartFilled))     // was IconButton(Icon(Icons.Heart), "Like") { SelectedGlyph = Icon(Icons.HeartFilled) }
+TextInput(value, onChanged, "Email", leading: Icon(Icons.Mail))                  // was leading: Icons.Mail
+new FormInput(form, "email", leading: Icon(Icons.Mail))                          // was leading: Icons.Mail
+CultureSwitcher(languages, icon: Icon(LucideIcons.Globe))                        // was CultureSwitcher(languages) { Icon = LucideIcons.Globe }
+new SwipeableRow(row, "Archive", Icon(Icons.Check))                              // was new SwipeableRow(row, "Archive", Icons.Check)
+iconButton.Icon            // was iconButton.Glyph
+iconButton.SelectedIcon    // was iconButton.SelectedGlyph
+```
+
+Um glifo não se converte em nó, então uma chamada que passava um escreve `Icon(...)` em volta dele, como o Flutter pede
+`Icon(...)` em cada um desses lugares. O `Leading` de um botão, o `Icon` de um seletor de cultura e o `SelectedGlyph` de
+um botão de ícone eram membros `init` e passam para o construtor, então um inicializador de objeto que definia um
+encontra CS0200 e o passa pelo nome. O `glyph:` de um botão de ícone é `icon:`, e o código que lia `Glyph` ou
+`SelectedGlyph` lê `Icon` ou `SelectedIcon`, um nó. `IconButton(Icon(Icons.Close), "Close")` compila sem mudança.
+
+O nó é desenhado inteiro, numa caixa que declara o tamanho e a cor que o glifo tinha: um `Icon` que não nomeia nenhum
+dos dois fica como era, e um que nomeia os seus os mantém, onde um botão de ícone jogava fora o tamanho e a cor do seu
+nó. Na web essa caixa leva a cor do ícone, então o `svg` do ícone não carrega classe de cor própria.
+
+### O assistente de entrada próprio de um calculador lê as posições da entrada
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Sheet.ISheetEntryAssist.CallStart" src="src/eQuantic.UI.Sheet" -->
+
+Um app que passa `new FormulaCalculator()` não muda nada. Um `ISheetCalculator` do próprio app cujo `Assist` responde um
+`ISheetEntryAssist` próprio encontra CS0535: `Language` sai, já que nada o lia, `References` não recebe mais a célula, o
+cursor e a seleção são o `CodePosition` e o `CodeRange` da entrada, e `CallStart`, onde a dica fica, é novo.
+
+```csharp
+IReadOnlyList<SheetReferenceMark> References(string text)                         // era References(string text, CellRef cell)
+CodeRange? ReferenceSlot(string text, CodePosition caret)                           // era ReferenceSlot(string text, int offset)
+CodePosition? CallStart(string text, CodePosition caret)                            // novo
+(string Text, CodeRange Selection) CycleAnchor(string text, CodeRange selection)    // era (string Text, int Caret) CycleAnchor(string text, int offset)
+```
+
+### Uma região de planilha do Photon diz onde a sua lista e a sua dica são desenhadas
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SheetRegion.Notes" src="src/eQuantic.UI.Native.Components" -->
+
+```csharp
+var (bounds, surface, element, visible) = region;                    // não compila mais
+var (bounds, surface, element, visible, offered, notes) = region;
+```
+
+Para um teste que lê o que `PhotonRealizer.Realize` devolve. `SheetRegion` ganha `Offered`, a caixa da lista de
+completação, e `Notes`, as caixas da dica, no fim, então uma desconstrução posicional os nomeia, e a construção compila
+como antes.
+
+### As factories de uma superfície de planilha e de código recebem a sua lista e a sua dica
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="int highlightedOption = -1, System.Collections.Generic.IReadOnlyList<eQuantic.UI.Primitives.Positioned!>? notes = null) -> eQuantic.UI.Primitives.SheetSurface!" src="src/eQuantic.UI.Components" -->
+
+`SheetSurface(...)` e `CodeSurface(...)` recebem `options`, `optionsOrigin`, `highlightedOption` e `notes` no fim, os
+knobs que um inicializador definia. Uma chamada compila como antes; código compilado contra as factories antigas é
+compilado de novo.
+
+```csharp
+SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
+```
+
+### Os ajustes de um campo de texto são argumentos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// era: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// era: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Todo ajuste de `TextEntry` é só de leitura, e o seu construtor e a sua fábrica recebem todos: `label`, `placeholder`,
+`disabled` e `obscure` onde a fábrica já os tinha, depois `description`, `invalid`, `onSubmit`, `onFocusChanged`,
+`kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` e `lines`. `TextInput` recebe `disabled`, `autofocus`,
+`obscure` e `onFocusChanged`, e `NumberInput` e `MoneyInput` recebem `disabled`, do mesmo jeito. Um initializer que
+definia um deles não compila mais, com CS0200 em `TextEntry` e CS0272 nos três componentes, cujos setters
+continuam privados: passe-o como argumento. (#2142)
+
+---
+
 ## Para 0.3.0-preview.1
 
 **O que ficou mais simples.**
 - **Uma planilha calcula, e o app adere com um pacote e um argumento:** `<PackageReference Include="eQuantic.UI.Sheet.Formulas" />` e `new SheetController(calculator: new FormulaCalculator())` dão à planilha as fórmulas do Excel, no navegador e no Photon por igual ([Formulas](Formulas-pt-BR)). Um app que não referencia o pacote não tem nada disso no bundle nem no build.
 - **Um pacote de C# write-once chega ao navegador:** um pacote que empacota seus fontes com um `EqSourceLibrary.marker` é compilado junto de cada app, como um projeto que o app referencia, e o `runtime.js` servido não muda ([Package Architecture](PackageArchitecture-pt-BR#uma-biblioteca-de-fontes-um-pacote-de-c-write-once)).
-- **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Componentes](Components-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 - **Uma página baixa os componentes que alcança, e nada mais:** o runtime que uma página carrega primeiro é um núcleo de 179.689 bytes em gzip, contra 425.369 na 0.2.0-preview.80, e o documento pré-carrega os módulos que a página importa, então uma primeira carga os busca numa só rodada ([Performance](Performance-pt-BR)). Nada do que um app escreve muda. (#2196: #2199, #2242, #2260, #2270, #2271)
 - **Um componente ouve o app ser mostrado, escondido, pausado e retomado,** por `IAppLifecycle`, na web, no Windows, no Android, no Mac e no iPhone ([Capabilities](Capabilities-pt-BR)). (#2187, #2232)
 - **Um leitor de tela ouve onde o cursor de um campo está e o que foi digitado, e que um campo é de senha,** no Windows e no Android, e uma superfície de código diz que está inválida. (#2259, #2261, #2263, #2183)
@@ -100,24 +227,6 @@ var (role, id, bounds, label, value, disabled, @checked, expanded, current, sele
   classe estática que não guarda estado, `UI` incluída, atravessa como uma função por método. Nada do que um app
   escreve muda. (#2242, #2260, #2270, #2271)
 
-### Os ajustes de um campo de texto são argumentos
-
-*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
-
-```csharp
-TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
-// era: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
-TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
-// era: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
-```
-
-Todo ajuste de `TextEntry` é só de leitura, e o seu construtor e a sua fábrica recebem todos: `label`, `placeholder`,
-`disabled` e `obscure` onde a fábrica já os tinha, depois `description`, `invalid`, `onSubmit`, `onFocusChanged`,
-`kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` e `lines`. `TextInput` recebe `disabled`, `autofocus`,
-`obscure` e `onFocusChanged`, e `NumberInput` e `MoneyInput` recebem `disabled`, do mesmo jeito. Um initializer que
-definia um deles não compila mais, com CS0200 em `TextEntry` e CS0272 nos três componentes, cujos setters
-continuam privados: passe-o como argumento. (#2142)
-
 ---
 
 ## Para 0.2.0-preview.80
@@ -126,15 +235,15 @@ continuam privados: passe-o como argumento. (#2142)
 - **Uma área de rolagem compõe listas que constroem só o que está visível:** `CustomScrollView` posiciona slivers ao longo de um eixo e `SliverList` constrói só os itens à vista e o cache em volta, encontrando-os por aritmética sobre as extensões que o app declara. `ListView` agora é um `SliverList` em um `CustomScrollView` e se usa como antes ([Components](Components-pt-BR)).
 - **Um diálogo, um aviso, um tooltip ou um avatar:** o que um diálogo, um toast, um banner, um estado vazio, um tooltip,
   um avatar e o cartão de consentimento mostram é um nó, uma linha com um ícone ou um componente do próprio app, e um
-  diálogo é nomeado pelo seu título, seja qual for ([Components](Components-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
+  diálogo é nomeado pelo seu título, seja qual for ([Components](Interaction-pt-BR#um-diálogo-um-aviso-um-tooltip-ou-um-avatar-mostra-o-conteúdo-do-próprio-app)).
 - **Um atalho do foco é uma chamada da fábrica:** `Shortcut(child, chord, onPressed, focusScoped: true, enabled: open)`, onde uma tela escrevia `new Shortcut(…) { FocusScoped = true }` ([Componentes](Components-pt-BR)).
-- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+- **A navegação recebe o seu próprio conteúdo:** o título, o slot inicial e as ações de um `AppBar` são nós, então um logotipo ou uma linha com um glifo e uma palavra é o título e continua sendo o único título de nível 1 da tela, e o ícone de um destino é um nó escrito `Icon(Icons.Mail)`, um glifo de pacote ou um avatar ([Componentes](FieldsAndStyles-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 - **Um acessor chega ao navegador como o C# o escreve:** o evento padrão de uma interface funciona lá como no
   .NET, uma base abstrata de componente ou um componente primitivo mantém o seu indexador, os seus estáticos e as
   suas propriedades calculadas, e uma marca que não pode significar nada num acessor é apontada na build em vez
   de ser ignorada.
 - **Uma parte recebe um nome próprio:** `Semantics(child, label)` nomeia um composto que não desenha palavras, uma
-  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Components-pt-BR#uma-parte-recebe-um-nome-próprio)).
+  fileira de estrelas ou um glifo ao lado de um avatar, como uma imagem só ([Components](Interaction-pt-BR#uma-parte-recebe-um-nome-próprio)).
 - **Photon no Windows:** o Narrator lê uma janela por UI Automation, uma janela recebe os arquivos que uma pessoa
   solta sobre ela ou escolhe, uma fonte variável embarcada é ajustada no seu peso, e uma linha cortada termina em
   reticências dentro da sua largura ([Photon](Photon-pt-BR)).
@@ -193,7 +302,7 @@ Shortcut(form, KeyChord.Command("s"), Save, focusScoped: true, enabled: canSave)
 
 ### `AppBar` e `NavItem` recebem nós
 
-`AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](Components-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
+`AppBar`, `NavItem` e `MergeSemantics` mudam de forma, e nada é mantido ao lado da antiga ([Components](FieldsAndStyles-pt-BR#a-navegação-recebe-o-seu-próprio-conteúdo)).
 
 ```csharp
 AppBar(Text("Inbox"), actions: [search, filter, sort, more])   // era new AppBar("Inbox") { Actions = [search, filter, sort] }
@@ -247,7 +356,7 @@ onde chama um deles depois de atualizar: renomeie o componente do app, ou chame-
 ## Para 0.2.0-preview.79
 
 **O que ficou mais simples.**
-- **Um bloco movido sobre uma grade:** `DropZone` e `DragItem` carregam um bloco sobre uma área com o ponteiro, o dedo e o teclado e o deixam onde é solto, encaixado nos passos da zona, então um evento da semana vai para outro horário e outro dia, na web e no Photon ([DropZone](Components-pt-BR#dropzone-um-bloco-cai-onde-é-solto)).
+- **Um bloco movido sobre uma grade:** `DropZone` e `DragItem` carregam um bloco sobre uma área com o ponteiro, o dedo e o teclado e o deixam onde é solto, encaixado nos passos da zona, então um evento da semana vai para outro horário e outro dia, na web e no Photon ([DropZone](ListsAndData-pt-BR#dropzone-um-bloco-cai-onde-é-solto)).
 - **Um campo que aceita um valor negativo deixa digitá-lo:** um `NumberInput` ou um `MoneyInput` só mantém o teclado sem sinal quando o seu `min` é zero ou mais, então todo campo que repassa um valor negativo abre um teclado com o sinal de menos.
 - **Uma linha de ponta a ponta de um stack no Photon:** uma caixa ancorada no início e no fim de um stack ocupa a largura entre eles, como no navegador ([Components](Components-pt-BR)).
 
@@ -329,7 +438,7 @@ Treze componentes recebem o registro do slot da sua família como `style:` ([O e
 `ContextMenu`, `Popover` e `Tooltip`. Cada construtor o ganha como um parâmetro final opcional, e cada factory o
 recebe no lugar do construtor. `UI.ContextMenu` também recebe `itemBuilder`, os dois antes do seu `enabled`
 final, então uma chamada que passa `enabled` por posição encontra um erro de tipo, e nomeá-lo é a correção.
-`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Components-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
+`Menu` e `ContextMenu` recebem um `itemBuilder` ([os itens de um menu recebem um builder](Interaction-pt-BR#os-itens-de-um-menu-recebem-um-builder)),
 e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 
 ### O que responde diferente
@@ -343,7 +452,7 @@ e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 ## Para 0.2.0-preview.76
 
 **O que ficou mais simples.**
-- **O título, a ajuda e o erro de um campo são conteúdo:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem um `title:` que é um nó, então um `Row` com um `Icon` e um `Text` é o título, e o campo é nomeado pelas palavras que desenha. `helper:` e `error:` também recebem um nó, e uma string continua valendo nos três ([Components](Components-pt-BR#o-título-a-ajuda-e-o-erro-de-um-campo-são-conteúdo)).
+- **O título, a ajuda e o erro de um campo são conteúdo:** `TextInput`, `FormInput`, `NumberInput`, `MoneyInput` e `DatePicker` recebem um `title:` que é um nó, então um `Row` com um `Icon` e um `Text` é o título, e o campo é nomeado pelas palavras que desenha. `helper:` e `error:` também recebem um nó, e uma string continua valendo nos três ([Components](Interaction-pt-BR#o-título-a-ajuda-e-o-erro-de-um-campo-são-conteúdo)).
 - **Um nome que não é desenhado:** `semanticLabel:` nomeia um campo com uma string que a tela nunca mostra, para um formulário que posiciona os rótulos em uma célula própria.
 - **Um `Select` e um `FileUpload` recebem um nó** para o que o campo fechado e a área de soltar mostram: `hint:` e `title:`.
 - **`NumberInput` e `MoneyInput` recebem `style:`,** um `InputTheme` entregue ao `TextInput` que desenham.
@@ -353,14 +462,14 @@ e `UI.Menu`, `UI.Popover` e `UI.BottomSheet` são novos.
 - **Listas, cards e tabelas recebem um estilo próprio:** uma linha mais alta, um card com uma borda mais grossa,
   uma tabela com linhas mais folgadas, e o estilo de uma lista chega às linhas dentro dela. Uma tabela desenha os
   seus cabeçalhos e as suas células com builders seus
-  ([Components](Components-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
+  ([Components](FieldsAndStyles-pt-BR#um-estilo-próprio-para-listas-cards-e-tabelas)).
 - **Uma linha, uma seção ou uma ação:** o título e o subtítulo de uma linha, o cabeçalho de uma seção de accordion e a
   ação revelada de uma linha deslizável são nós, desenhados no visual do seu componente e nomeando-o nos dois alvos
-  ([Components](Components-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
+  ([Components](Interaction-pt-BR#uma-linha-uma-seção-ou-uma-ação-mostra-o-conteúdo-do-próprio-app)).
 - **Uma página emoldurada conversa com a página à sua volta:** `WebFrame` recebe `onMessage:` e `post:`, a página
   emoldurada recebe `IFrameHost`, e `AllowFrameHostOrigins` (ou `EQuantic:FrameHost:AllowedOrigins`) nomeia as páginas
   que podem emoldurar as do app e ser ouvidas
-  ([Conversando com a página emoldurada](Components-pt-BR#conversando-com-a-página-emoldurada)).
+  ([Conversando com a página emoldurada](LayoutLinksAndOverlays-pt-BR#conversando-com-a-página-emoldurada)).
 
 O `label:` de um campo agora é `title:` (um nó) para o que é desenhado, e `semanticLabel:` para um nome que não é desenhado.
 
@@ -539,7 +648,7 @@ no lugar do construtor, que fica antes da cauda que quatro factories tinham para
 `Switch`, o `min` do `Slider`, o `label` do `ProgressBar`, o `disabled` do `Checkbox`). Uma chamada que nomeia
 esses argumentos, como a maioria, compila sem mudança. Uma que os passa por posição encontra um erro de tipo
 no primeiro, e nomeá-lo é a correção. O `RadioGroup` também recebe um `optionBuilder`
-([as suas opções recebem um builder](Components-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
+([as suas opções recebem um builder](Interaction-pt-BR#as-opções-de-um-grupo-de-rádio-recebem-um-builder)).
 
 ### `SemanticNode` carrega `Description`
 
@@ -1323,7 +1432,7 @@ a política.
 usar, por nome: `WebSandbox.Payment`, `Camera`, `Microphone`, `Location`, `Fullscreen`,
 `CopyToClipboard` e `Passkeys`, então o checkout de um provedor de pagamento embutido numa página
 oferece Apple Pay e Google Pay, sem iframe escrito à mão
-([Componentes](Components-pt-BR#uma-página-embutida-webframe)). E uma app em português europeu lê os
+([Componentes](LayoutLinksAndOverlays-pt-BR#uma-página-embutida-webframe)). E uma app em português europeu lê os
 componentes do SDK em português: `pt-PT`, `pt-AO`, `pt-MZ` e toda cultura portuguesa menos a do
 Brasil recaem no novo catálogo `pt`, onde liam inglês ([Localização](Localization-pt-BR)).
 

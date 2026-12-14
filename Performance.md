@@ -84,9 +84,37 @@ server answers it. Bytes gzip, and in brackets the number of modules:
 | `/azulejo` | 548,063 (6) | 279,171 (30) | 7,188 (3) | 6,218 (1) |
 
 "Before" is `main` at `147d61f9a`, before the library left the core. A first load is 19% to 49% lighter. Arriving at a
-page that builds an engine costs more than it did, since the home page no longer downloads the whole library ahead of
+page that builds an engine costs more than it did, since the home page does not download the whole library ahead of
 it, and a visit that opens `/` and then `/sheet` still downloads less in all (488,331 bytes) than `/` alone did before.
 Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat the measurement are in the repository's
 [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equantic-ui/blob/main/docs/SERVED-RUNTIME-GROWTH.md#measured-again-after-2196-2240).
+
+### What a page's document carries
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+A page's document answers one visitor, so it is never compressed, and every byte of it crosses as it is. It carries
+what only that page has: its markup, the atomic rules that markup names, its state for hydration and its strings.
+The data of a theme the runtime does not already carry is a file the browser fetches once and keeps. The shell's
+stylesheet (the frame, the faces and the theme's sheet) stays in the document, so the first paint waits for nothing. What every box and every control
+declares alike is one class of its kind (`eq-box`, `eq-press`) rather than two or seven atomic ones on each, and the
+nonce is written only where a policy reads it.
+
+The benchmark app's documents, served in Production (bytes, uncompressed):
+
+| Route | 0.3.0-preview.1 | 0.3.0-preview.2 | linked, later pages | Blazor Server |
+|---|---:|---:|---:|---:|
+| `/` | 138,492 | 112,857 | 97,292 | 29,937 |
+| `/grid` | 1,609,146 | 1,312,925 | 1,297,360 | 333,822 |
+| `/form` | 56,721 | 40,368 | 24,803 | 7,495 |
+
+Every document carries the shell's stylesheet (15,565 bytes here), so the first paint waits for no other
+request: on the benchmark's weak 4G a linked sheet made a cold page's first paint about twice as late. An app
+that calls `UseLinkedShellStylesheet()` saves those bytes on every page after the first, which links the file from
+the browser's cache, at the cost of a cookie (see [ServerIntegration](ServerIntegration#htmlshelloptions)).
+
+What is left is mostly the markup's atomic classes: a box names one class per declaration, and on `/grid` that is
+three quarters of the markup. Every route of the dashboard sample has its document's size recorded in the repository,
+and the suite fails when one grows past it (`DocumentBudgetTests`).
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

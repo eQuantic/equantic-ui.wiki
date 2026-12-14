@@ -66,12 +66,10 @@ différemment, une suite casse avant qu'une page ne saute à l'hydratation.
 *Depuis **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class MermaidCurve" src="src/eQuantic.UI.Components" -->
 
 Une arête de flowchart est une cubique, le S que dessine chaque outil de flowchart, tracée comme un
-seul `Vector` à aspect libre, sur les deux cibles. La limite que cela ferme disait "les arêtes sont
-orthogonales, les splines courbes demanderaient un nœud de chemin tracé que le vocabulaire n'a pas
-encore" : le vocabulaire l'a maintenant, et ce composant est le cas qui l'a nommé. La parité tient
-comme tout le reste tient ici : la chaîne du chemin est construite à partir d'ENTIERS des deux côtés
-(un float formaté via la culture d'une machine se lit `72,5` sur la moitié des portables du monde), et
-la fixture épinglée porte la boîte et le chemin de chaque courbe mot pour mot.
+seul `Vector` à aspect libre, sur les deux cibles. La parité tient comme tout le reste tient ici :
+la chaîne du chemin est construite à partir d'ENTIERS des deux côtés (un float formaté via la culture
+d'une machine se lit `72,5` sur la moitié des portables du monde), et la fixture épinglée porte la
+boîte et le chemin de chaque courbe mot pour mot.
 
 ## Limites (v1, délibérées)
 

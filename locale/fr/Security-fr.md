@@ -67,7 +67,7 @@ d'ASP.NET Core décide avec les schémas et les politiques que l'application a c
 `[Authorize]` sans politique demande seulement une visiteuse connectée. Sous une `FallbackPolicy`
 applicable à toute l'application, une page marquée `[AllowAnonymous]` (la page de connexion) se sert
 toujours, ainsi que le runtime et les modules de page dont elle a besoin. Un `[Authorize]` au niveau de
-la classe ne gardait que les Server Actions de la page ; il garde aussi la page maintenant.
+la classe garde la page en plus de ses Server Actions.
 
 Aux pages 404 et 500 qu'une application enregistre on pose la même question avant de les dessiner à la
 place d'une route, comme le font leurs propres routes : une page qui ne nomme aucune exigence est sous
@@ -168,7 +168,7 @@ builder.Services.AddUI(options => options.UseContentSecurityPolicy());
 
 L'app n'écrit ni politique, ni nonce, ni hôte de script. Le SDK les dérive :
 
-- **Un nonce par requête.** Chaque script et chaque style que le shell écrit le porte, comme chaque style que le runtime crée, et `'strict-dynamic'` admet ce que ces scripts chargent. Un attribut `style` est admis à part, puisqu'il ne peut pas exécuter de script.
+- **Un nonce par requête.** Chaque script et chaque style que le shell écrit le porte, comme chaque style que le runtime crée, et `'strict-dynamic'` admet ce que ces scripts chargent. Un attribut `style` est admis à part, puisqu'il ne peut pas exécuter de script. Une app sans la politique ne reçoit aucun nonce, puisque rien ne le lirait.
 - **Ce dont les intégrations ont besoin.** `UseGtm` déclare lui-même les hôtes de Google.
 - **Ce dont une boucle de développement a besoin.** Sous `dotnet watch`, dont le propre script n'est admis par aucun nonce, la politique signale et ne refuse rien, et le journal de démarrage la nomme.
 - **Ce que le navigateur refuserait de toute façon.** Un handler inline écrit par l'échappatoire (`OnClientClick`, `OnLoad` ou une clé `on…` de `CustomAttributes`) fait échouer le build avec [EQ2115](Diagnostics-fr), dans l'app et dans chaque projet qu'elle référence.

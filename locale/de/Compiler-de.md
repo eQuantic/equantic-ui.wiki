@@ -63,9 +63,8 @@ Build-Fehler (EQ2006), nie eine geratene Übersetzung.
 `JsClassMember` → `JsClass` → `JsModule`, und die Schreiber besitzen alles, was eine Strategie nie von
 Hand schreiben darf:
 
-- **Klammern** kommen aus Vorrang und Assoziativität, nie aus einer Vorlage. Davor wurde
-  `f ?? g && g` wörtlich ausgeliefert: C# braucht dort keine Klammern, JavaScript lehnt die nackte
-  Mischung ab, und das ganze Bundle ließ sich nicht parsen.
+- **Klammern** kommen aus Vorrang und Assoziativität, nie aus einer Vorlage: C# braucht in
+  `f ?? g && g` keine, JavaScript lehnt diese nackte Mischung ab, und der Schreiber klammert sie.
 - **Eine einzige Auswertung**: ein `JsTemplate` benennt, was es berechnet (`{0} === {0}.normalize()`),
   und der Schreiber bindet einen mehr als einmal verwendeten Teil genau einmal: ein einfacher Name
   oder ein Literal wird inline gesetzt, ein Mitgliedslesen nicht (ein Getter darf zählen). Ein Teil
@@ -92,7 +91,7 @@ nicht einem Styleguide.
 
 Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
 
-- **Ausdrücke**: arithmetische, logische, ternäre, Zeichenketteninterpolation, Null-Zusammenführung (`??`), bedingter Zugriff (`?.`, `?[]`). Ein Argument, das hinter `?.` wartet, wird dort gewartet, wo es geschrieben steht, nur wenn der Empfänger nicht null ist (*Seit 0.2.0-preview.60*), was der Empfänger auch ist: ein Aufruf, ein Element oder eine Eigenschaft vor `?.` wird einmal in eine Variable der Methode gelesen, in der sie geschrieben steht (*Seit 0.2.0-preview.61*; bis dahin brach ein solcher Empfänger den Build mit EQ1004). Ein bedingtes Null-Lesen antwortet `null`, wo sein Wert verwendet wird, wie C# es tut, nie JavaScripts `undefined` (*Seit 0.2.0-preview.61*). Eine Methodengruppe ist der Delegat, den C# macht: ihr Empfänger wird einmal gelesen, wenn der Delegat gemacht wird, `base.M` ruft die Methode der Basis auf diesem Objekt auf, und die Gruppe einer Erweiterungsmethode wird auf der Klasse gebunden, die sie deklariert, wohin ihr Aufruf geht (*Seit 0.2.0-preview.61*). Die Gruppe eines Mitglieds, das kein Zwilling trägt, eines .NET-Typs oder eines Pakets, ist der Delegat, der ihr Aufruf ist: ein Pfeil über die eigenen Parameter der Methode, dessen Rumpf dieser Aufruf ist, übersetzt wie der Aufruf, also antwortet `list.Any`, was `list.Any()` antwortet, und `items.Select(DateTime.Parse)` liest jeden Text in der Kultur der Seite; ihr Empfänger wird einmal gelesen und ein null-Empfänger dort abgelehnt, wo der Delegat gemacht wird, wie .NET ihn ablehnt, und eine Gruppe, deren Aufruf keine Übersetzung hat, bricht den Build mit der Ablehnung des Aufrufs selbst (*Seit 0.2.0-preview.64*, wo `list.Any` den Build mit EQ2004 brach)
+- **Ausdrücke**: arithmetische, logische, ternäre, Zeichenketteninterpolation, Null-Zusammenführung (`??`), bedingter Zugriff (`?.`, `?[]`). Ein Argument, das hinter `?.` wartet, wird dort gewartet, wo es geschrieben steht, nur wenn der Empfänger nicht null ist (*Seit 0.2.0-preview.60*), was der Empfänger auch ist: ein Aufruf, ein Element oder eine Eigenschaft vor `?.` wird einmal in eine Variable der Methode gelesen, in der sie geschrieben steht (*Seit 0.2.0-preview.61*). Ein bedingtes Null-Lesen antwortet `null`, wo sein Wert verwendet wird, wie C# es tut, nie JavaScripts `undefined` (*Seit 0.2.0-preview.61*). Eine Methodengruppe ist der Delegat, den C# macht: ihr Empfänger wird einmal gelesen, wenn der Delegat gemacht wird, `base.M` ruft die Methode der Basis auf diesem Objekt auf, und die Gruppe einer Erweiterungsmethode wird auf der Klasse gebunden, die sie deklariert, wohin ihr Aufruf geht (*Seit 0.2.0-preview.61*). Die Gruppe eines Mitglieds, das kein Zwilling trägt, eines .NET-Typs oder eines Pakets, ist der Delegat, der ihr Aufruf ist: ein Pfeil über die eigenen Parameter der Methode, dessen Rumpf dieser Aufruf ist, übersetzt wie der Aufruf, also antwortet `list.Any`, was `list.Any()` antwortet, und `items.Select(DateTime.Parse)` liest jeden Text in der Kultur der Seite; ihr Empfänger wird einmal gelesen und ein null-Empfänger dort abgelehnt, wo der Delegat gemacht wird, wie .NET ihn ablehnt, und eine Gruppe, deren Aufruf keine Übersetzung hat, bricht den Build mit der Ablehnung des Aufrufs selbst (*Seit 0.2.0-preview.64*)
 - **Kontrollfluss**: `if`, `switch`, `for`, `foreach`, `while`, `do-while`, `break`, `continue`, `throw`
 - **Moderne Muster**: vollständige Unterstützung rekursiver, Eigenschafts-, positioneller, relationaler und logischer Muster (C# 9.0 bis 12.0)
 - **Ressourcenverwaltung**: Unterstützung von `using`-Anweisungen und `using var`-Deklarationen
@@ -100,12 +99,12 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
 - **Indizes und Bereiche**: Unterstützung des Index-vom-Ende-Operators (`array[^1]` → `array[array.length - 1]`), der Empfänger einmal ausgewertet, was auch immer ihn schreibt (`Get()[^1] += 5` ruft `Get` einmal auf), und der Versatz ein einziger Wert, wie C# sie auswertet. Ein `out`- oder `ref`-Ziel vom Ende nach einem Empfänger oder Argument, das Code ausführt, lässt den Build fehlschlagen (EQ1004): Weisen Sie das Element nach dem Aufruf zu (*Seit 0.2.0-preview.66*)
 - **Zeichenketten-Methoden**: Instanzmethoden (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) und statische Methoden (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). Eine Methode, der ein `StringComparison` gegeben wird, antwortet danach, über die Laufzeit, und eine Suche mit einem Kulturvergleich bricht den Build (EQ1004): der Browser hat keine kulturbewusste Suche (*Seit 0.2.0-preview.60*)
 - **Zahlenmethoden**: `Parse` und `TryParse` auf jedem numerischen Typ (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), von der Laufzeit mit .NETs Grammatik gelesen
-- **List-Methoden**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` und `InsertRange` nehmen einen Bereich jeder Größe an, ein Element nach dem anderen, wo ein Spread in einen einzigen Aufruf die Grenze überschritt, die eine Engine den Argumenten eines Aufrufs setzt (etwa 124.000 in V8), und lehnen eine Sammlung, die null ist, und einen Index außerhalb der Liste ab wie .NET (*Seit 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` und `GetRange` nehmen jedes Argument an der Stelle seines Parameters, ein benanntes eingeschlossen, und lehnen eine Position außerhalb der Liste mit der Ausnahme von .NET in deren Worten ab, wo sie sie auf das Array beschränkten (*Seit 0.2.0-preview.66*)
+- **List-Methoden**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` und `InsertRange` nehmen einen Bereich jeder Größe an, ein Element nach dem anderen, über die Grenze hinaus, die eine Engine den Argumenten eines Aufrufs setzt (etwa 124.000 in V8), und lehnen eine Sammlung, die null ist, und einen Index außerhalb der Liste ab wie .NET (*Seit 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` und `GetRange` nehmen jedes Argument an der Stelle seines Parameters, ein benanntes eingeschlossen, und lehnen eine Position außerhalb der Liste mit der Ausnahme von .NET in deren Worten ab (*Seit 0.2.0-preview.66*)
 - **List-Gesichter**: ein Element, das über `IList<T>`, `IReadOnlyList<T>` oder `IList` gelesen oder geschrieben wird → `$eq.collections.item(list, i)` und `$eq.collections.setItem(list, i, value)`, sein `Count` → `$eq.collections.count(list)`, und das eigene `Add` und `Clear` von `ICollection<T>` → `$eq.collections.add(collection, item)` und `$eq.collections.clear(collection)`. Jedes antwortet für die Sammlung, die das Gesicht hält, wenn es läuft: ein Array über seinen Index, die Menge, verkettete Liste oder das Wörterbuch der Laufzeit über ihre eigenen Mitglieder, und ein eigener Typ von dir über seinen Indexer, sein `Count`, sein `Add` und sein `Clear` (*Seit 0.2.0-preview.61*)
 - **Statische Methoden von Array**: vollständige Unterstützung der statischen Methoden von Array
-  - `Array.Sort(array)` → `$eq.collections.arraySort(array, order)` - Sortiert das Array an Ort und Stelle mit .NETs introspektiver Sortierung, instabil wie die von .NET, wobei `order` der Standardvergleicher des Elementtyps oder der übergebene Vergleicher ist (*Seit 0.2.0-preview.61*, wo es `array.sort()` war, das Zahlen als Text sortiert)
+  - `Array.Sort(array)` → `$eq.collections.arraySort(array, order)` - Sortiert das Array an Ort und Stelle mit .NETs introspektiver Sortierung, instabil wie die von .NET, wobei `order` der Standardvergleicher des Elementtyps oder der übergebene Vergleicher ist (*Seit 0.2.0-preview.61*)
   - `Array.Sort(array, comparison)` → `$eq.collections.arraySortBy(array, comparison, name)` - Sortiert mit einem eigenen Vergleicher, mit derselben Sortierung (*Seit 0.2.0-preview.61*)
-  - `Array.Reverse(array)` → `$eq.collections.arrayReverse(array)` - Dreht das Array an Ort und Stelle um, weist ein null-Array ab, und `Reverse(array, index, length)` dreht nur diesen Bereich um (*Seit 0.2.0-preview.66*, wo es das ganze Array umdrehte)
+  - `Array.Reverse(array)` → `$eq.collections.arrayReverse(array)` - Dreht das Array an Ort und Stelle um, weist ein null-Array ab, und `Reverse(array, index, length)` dreht nur diesen Bereich um (*Seit 0.2.0-preview.66*)
   - `Array.Find(array, predicate)` → `$eq.collections.arrayFind(array, predicate, fallback)` - Findet das erste passende Element, oder den Standardwert des Elementtyps, wo keines passt (*Seit 0.2.0-preview.61*)
   - `Array.FindIndex(array, predicate)` → `$eq.collections.arrayFindIndex(array, predicate)` - Findet den Index des ersten Treffers, einen Bereich so geprüft, wie .NET ihn prüft (*Seit 0.2.0-preview.61*)
   - `Array.FindAll(array, predicate)` → `array.filter(predicate)` - Findet alle passenden Elemente
@@ -118,8 +117,7 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
 - **Enum-Methoden**: ein Enum hat im Browser kein eigenes Objekt, also rufen die Statics von `Enum`
   die Enum-Funktionen der Laufzeit auf, `$eq.enums`, mit der Gestalt des Enums am Aufruf geschrieben:
   seine Namen, die camelCase-Namen, die der Browser hält, seine Werte und ob es ein
-  `[Flags]`-Enum ist (*Seit 0.2.0-preview.60*; sie benannten ein Objekt, das kein Modul deklariert,
-  und warfen)
+  `[Flags]`-Enum ist (*Seit 0.2.0-preview.60*)
   - `Enum.Parse<T>(text)` und `Enum.Parse(typeof(T), text)` → `$eq.enums.parse(text, shape)`: ein
     Name, Namen durch Kommas verbunden oder eine Zahl, die Schreibung behalten, sofern `ignoreCase`
     nicht true ist, und ein Fehler dort, wo .NET einen wirft
@@ -149,7 +147,7 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
   - `TryGetValue(key, out var value)` → `(dict.has(key) ? ((value = dict.get(key)), true) : ((value = 0), false))` - ein Fehlschlag schreibt `default(TValue)` (hier `0`, für ein `int`)
   - `GetValueOrDefault(key[, defaultValue])` → `(dict.has(key) ? dict.get(key) : 0)` - eine ausdrückliche Vorgabe wird einmal ausgewertet, ob sie gebraucht wird oder nicht
   - Ein Empfänger oder Schlüssel, der über ein Mitglied oder einen Aufruf gelesen wird, wird einmal gebunden: `this.cache.TryGetValue(Next(), out var v)` → `(($0, $1) => …)(this.cache, next())`
-  - `Add(key, value)` → `dict.add(key, value)` - wirft .NETs `ArgumentException` für einen schon vorhandenen Schlüssel, wie .NETs es tut, wo das Schreiben über den Indexer ersetzt ([#440](https://github.com/eQuantic/equantic-ui/issues/440))
+  - `Add(key, value)` → `dict.add(key, value)` - wirft .NETs `ArgumentException` für einen schon vorhandenen Schlüssel, wie .NETs es tut, wo das Schreiben über den Indexer ersetzt
   - `Remove(key)` → `dict.delete(key)`, und `Remove(key, out var value)` bewegt den Wert in das out
   - `TryAdd(key, value)` → `dict.tryAdd(key, value)`, `ContainsValue(value)` → `dict.containsValue(value)`
   - `Clear()` → `dict.clear()`
@@ -168,7 +166,7 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
     - `Union(other)` → `[...new Set([...source, ...other])]` - Eindeutige Elemente aus beiden Folgen
     - `Intersect(other)` → `[...new Set(source)].filter(($x) => other.includes($x))` - Gemeinsame Elemente
     - `Except(other)` → `[...new Set(source)].filter(($x) => !other.includes($x))` - Elemente in der Quelle, aber nicht in der anderen
-    - `other` wird, wie jedes Argument eines LINQ-Aufrufs, das keine an Ort und Stelle geschriebene Lambda ist, einmal ausgewertet, in C#s Reihenfolge, bevor das Lowering läuft: es lief einmal je Element (*Seit 0.2.0-preview.61*)
+    - `other` wird, wie jedes Argument eines LINQ-Aufrufs, das keine an Ort und Stelle geschriebene Lambda ist, einmal ausgewertet, in C#s Reihenfolge, bevor das Lowering läuft (*Seit 0.2.0-preview.61*)
   - **Paare**: `Zip(second)` und `Zip(second, third)` → `$eq.linq.zipTuples`, das die Paare und Tripel antwortet, die .NET antwortet (*Seit 0.2.0-preview.62*)
   - **Gleichheit**: `SequenceEqual` → `$eq.linq.sequenceEqual`, das nach der Standardgleichheit des Elementtyps vergleicht (*Seit 0.2.0-preview.62*)
   - **Vergleicher**: ein Vergleicher, der `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct`, `ToHashSet` oder `SequenceEqual` übergeben wird und der nach dem Standard fragt (`EqualityComparer<T>.Default`, `null`, `StringComparer.Ordinal`), wird weggelassen, da das Lowering seine Schlüssel schon so findet, und jeder andere bricht den Build mit EQ2007 (*Seit 0.2.0-preview.61*)
@@ -185,27 +183,22 @@ Derzeit unterstützt der Compiler eine breite Spanne von C#-Konstrukten:
 
 ## Was C# dir umsonst gibt und JavaScript nicht
 
-Zwei Vorgaben sind in C# implizit und in JavaScript abwesend. Beide wurden eine Zeit lang als nichts
-ausgegeben, und beide scheitern SPÄT, nicht zur Build-Zeit, und nicht dort, wo die Ursache liegt.
+Zwei Vorgaben sind in C# implizit und in JavaScript abwesend, und der Compiler schreibt beide:
+weggelassen, scheitert jede SPÄT, nicht zur Build-Zeit, und nicht dort, wo die Ursache liegt.
 
 ### Ein nicht gesetzter Werttyp ist NULL
 
 *Seit **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="ImplicitValueDefaultJs" src="src/eQuantic.UI.Compiler" -->
 
-Ein Feld eines Werttyps ist null, ob jemand `= 0` geschrieben hat oder nicht. Auf dem Client war es
-`undefined`, und die beiden sind nicht derselbe Wert. Lesevorgänge überleben aus Glück so lange, wie
-sie PRÜFUNGEN sind (`undefined > 0` ist falsch, was 0 auch gesagt hätte), und dann verwandelt die
-erste ARITHMETIK es in NaN. `Math.max(width, undefined)` erreicht das Stylesheet als `width:NaNpx`,
-eine Regel, die der CSS-Parser ganz verwirft: die Klasse wird berechnet, gehasht, ausgegeben, auf das
-Element gelegt und tut nichts.
+Ein Feld eines Werttyps ist null, ob jemand `= 0` geschrieben hat oder nicht, auch auf dem Client.
+JavaScript ließe es `undefined`, und das ist nicht derselbe Wert: Lesevorgänge würden aus Glück
+überleben, solange sie PRÜFUNGEN sind (`undefined > 0` ist falsch, was 0 auch gesagt hätte), und die
+erste ARITHMETIK würde es in NaN verwandeln, sodass `Math.max(width, undefined)` das Stylesheet als
+`width:NaNpx` erreichen würde, eine Regel, die der CSS-Parser ganz verwirft.
 
-Es zeigt sich nur auf Seiten, die auf dem CLIENT gerendert werden, nie bei SSR oder einem direkten
-Laden, denn der Server berechnet dieselbe Eigenschaft in C#, wo sie von Anfang an 0 war. Also sind die
-beiden Ziele über ein Feld uneinig, und die Seite, die es beweist, ist die, die niemand neu lädt.
-
-Jeder nicht nullable Werttyp trägt nun seine Vorgabe (`0`, `false`, das Null-Mitglied eines Enums).
-Die nullablen nicht, denn dort IST `null` die Antwort von C#, und eine Null zu erfinden wäre dieselbe
-Abweichung in die andere Richtung.
+Jeder nicht nullable Werttyp trägt seine Vorgabe (`0`, `false`, das Null-Mitglied eines Enums). Die
+nullablen nicht, denn dort IST `null` die Antwort von C#, und eine Null zu erfinden wäre eine
+Abweichung zwischen den Zielen in die andere Richtung.
 
 ### Ein Parameter eines primären Konstruktors ist Instanz-ZUSTAND
 
@@ -430,7 +423,7 @@ ebenso (*Seit 0.2.0-preview.72*). `Enumerable.Sum` über einem `int` oder einem 
 `OverflowException` bei der Addition, die den Bereich des Typs verlässt, auch innerhalb von `unchecked`, selbst
 wenn die folgenden Elemente die Summe zurückbrächten, und die Summe eines Nullable übergeht ein null.
 `Math.Abs` und `CopySign` des `MinValue` einer vorzeichenbehafteten Ganzzahl werfen, weil sein Betrag kein Wert
-des Typs ist. Eine Summe reeller Zahlen addiert wie immer, ohne etwas zu prüfen.
+des Typs ist. Eine Summe reeller Zahlen addiert, ohne etwas zu prüfen.
 
 ### Implizite Konvertierungen setzt der gebundene Baum
 
@@ -451,7 +444,7 @@ schlichtes `120`, und ein Typ von außerhalb des SDK (`Index`) gibt sein Primiti
 Ein Wert auf seinem Weg in TEXT wird genauso gesetzt: in eine Verkettung geboxt, ein
 Zeichenketten-Operand einer solchen, oder ein schlichtes Interpolationsloch, druckt er, wie C# ihn
 druckt, ein Null als nichts, ein bool als "True", ein Enum nach seinem Mitgliedsnamen, `s += flag`
-eingeschlossen, was keine Syntaxregel gesehen hatte.
+eingeschlossen, was keine Syntaxregel sähe.
 
 ### Die eigenen Operatoren eines Typs gehen hinüber
 
@@ -469,16 +462,16 @@ Auf nullbare Werte angewendet wird jeder gehoben, wie C# ihn hebt: die statische
 über Werte, und ein fehlender Wert antwortet ohne sie, `==` findet zwei fehlende Werte gleich und einen
 fehlenden ungleich jedem Wert, ein Vergleich ist false, und jeder andere Operator null, ein
 Zusammengesetzter, ein Schritt, ein unärer Operator und eine Konvertierung zwischen zwei nullbaren
-Typen eingeschlossen (`Money? a = null; a + b` ist null, wo die statische Methode das null selbst
-bekam und warf). Ein Operator, der über den nullbaren Werten selbst deklariert ist,
+Typen eingeschlossen (`Money? a = null; a + b` ist null). Ein
+Operator, der über den nullbaren Werten selbst deklariert ist,
 `operator ==(Money? a, Money? b)`, wird aufgerufen, wie er geschrieben ist, ein null eingeschlossen.
 Das `==` und das `!=` eines Record Structs, die C# schreibt, und die eines Werts des Vokabulars, eines
 `Color?`, vergleichen zwei nullbare Werte nach Wert, sodass zwei gleiche, getrennt gebaute Werte gleich
-sind, wo der Browser zwei Referenzen verglich (*Seit 0.2.0-preview.64*). Eine Konvertierung eines
+sind (*Seit 0.2.0-preview.64*). Eine Konvertierung eines
 nullbaren Werts in einen Struct über einen Operator, der über dem Wert deklariert ist (`(Money)n` mit
 `int? n` und `explicit operator Money(int v)`), wird nicht gehoben: C# liest zuerst den Wert, also
-wirft ein leerer Wert `InvalidOperationException`, bevor der Operator läuft, im Browser wie in .NET,
-wo sie ein `Money` baute, das null hielt (*Seit 0.2.0-preview.64*).
+wirft ein leerer Wert `InvalidOperationException`, bevor der Operator läuft, im Browser wie in .NET
+(*Seit 0.2.0-preview.64*).
 
 Das ELEMENT eines `foreach` konvertiert genauso, eines auf einmal:
 `foreach (long l in ints)` macht aus jedem int ein BigInt, `foreach (int code in chars)` aus jedem
@@ -517,11 +510,10 @@ wie .NET es tut, und zwei Typen, deren Statics einander lesen, die Null sehen, d
 Derselbe Mechanismus dient einem Record, einem Struct, einer Klasse, einer statischen Klasse und
 einer Komponente. Da er faul ist, übersteht er auch die Import-Zyklen der gemeinsamen Bibliothek (ihre
 Module importieren einander, Datei für Datei und über den Aggregator der Laufzeit, und welches zuerst lädt, sieht die Klasse des anderen als
-`undefined`), und dafür war der faule Getter je Static da, den er ersetzt; dieser Getter
-initialisierte jedes Static beim eigenen ersten Lesen, in keiner Reihenfolge. Ein Typ, dessen
+`undefined`). Ein Typ, dessen
 Initialisierer Konstanten sind, behält schlichte Felder, jedes als der WERT geschrieben, zu dem C# es
-faltet (`static readonly int Max = Default * 2;` über `const int Default = 50;` ist `100`, wo der
-Ausdruck `Default` las, bevor seine Deklaration es definierte), und ein Static, dessen Null einen
+faltet (`static readonly int Max = Default * 2;` über `const int Default = 50;` ist `100`, nie der
+Ausdruck, der `Default` läse, bevor seine Deklaration es definiert), und ein Static, dessen Null einen
 Zwilling baut, wird auch beim ersten Gebrauch gebaut, nie während sein Modul ausgewertet wird. Ein
 Typ, der einen statischen Konstruktor deklariert, startet die Initialisierung außerdem zuerst in
 seinem Instanzkonstruktor und in jeder statischen Methode, jedem statischen Accessor und Operator, da

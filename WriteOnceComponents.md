@@ -71,12 +71,11 @@ var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
 ]);
 ```
 
-Until 0.2.0-preview.60 the constructor raised a zero to 1 without a word, so the picture grew and
-squeezed the text beside it. A negative weight, basis or shrink is now refused where it is written,
-with an `ArgumentOutOfRangeException`, instead of being clamped into a number nobody wrote.
+A negative weight, basis or shrink is refused where it is written, with an
+`ArgumentOutOfRangeException`, instead of being clamped into a number nobody wrote.
 
-A `Spacer` has no child to keep a size for, so its weight is 1 or more, as Flutter's is:
-`Spacer(0)` is refused the same way, where it used to be raised to 1, and a rigid gap is `Gap(dp)`.
+A `Spacer` has no child to keep a size for, so its weight is 1 or more, as Flutter's is: `Spacer(0)`
+is refused the same way, and a rigid gap is `Gap(dp)`.
 
 ### Building a child against its own box: `LayoutBuilder`, `BoxConstraints` and `ConstrainedBox`
 
@@ -195,11 +194,11 @@ throws, the failing component's subtree is replaced by a contained surface and e
 still renders. A page that has no parent to contain it carries the same boundary at its own render
 seam, so a broken page is a panel, never a blank document.
 
-|                 | before                          | now                                        |
-| --------------- | ------------------------------- | ------------------------------------------ |
-| Server (SSR)    | 500 for the whole request       | 200, panel in place of the subtree          |
-| Browser         | mount threw, root never written | panel, siblings interactive                 |
-| Window (Photon) | frame never arrived             | panel, the app keeps presenting             |
+|                 | a throw with no boundary              | with the boundary                          |
+| --------------- | ------------------------------------- | ------------------------------------------ |
+| Server (SSR)    | 500 for the whole request             | 200, panel in place of the subtree          |
+| Browser         | mount throws, root is never written   | panel, siblings interactive                 |
+| Window (Photon) | no frame arrives                      | panel, the app keeps presenting             |
 
 The panel is built from the **vocabulary**, so it is the same surface on a page and in a window. In
 development it names the component and quotes the throw; in production it says only that a section
@@ -217,19 +216,18 @@ builds again on the next pass.
 *Since **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 A component whose `Build` returns itself, or two that return each other, is contained the same way.
-Every realizer expands what `Build` returned, so a cycle walked back into `Build` until the stack
+Every realizer expands what `Build` returned, so a cycle would walk back into `Build` until the stack
 overflowed, and .NET does not let anyone catch a `StackOverflowException`: the request, the frame or
-the window went with it. The seam now counts how deeply components nest, and past 64 it treats the
+the window would go with it. So the seam counts how deeply components nest, and past 64 it treats the
 walk as one that never ends: the same panel, the same entry in the boundary's `Contained`, the same
-report. A finite tree nested deeper than that looks identical from inside, so the panel names what
-it observed (a component still building components after 64 expansions) rather than calling it a
-cycle.
+report. A finite tree nested deeper than that looks identical from inside, so the panel names what it
+observed (a component still building components after 64 expansions) rather than calling it a cycle.
 
 It holds where a host builds the tree before it draws it, as the server does for every page and the
 browser for every render: a component that builds itself, or a box around itself, costs its own
-subtree there too and is reported once. A page the server drew through its host took the server's
-process down with it, and the browser's tab froze, until the drawing learned to follow the positions
-the tree built, as a window already did.
+subtree there too and is reported once: the drawing follows the positions the tree built, on the
+server and in the browser as in a window, so such a page takes down neither the server's process nor
+the browser's tab.
 
 A component's own CONTRACT is not a render-time failure and does not belong here: state it where the
 mistake is written (`init => field = value.Count > 3 ? throw … : value`), so the author gets an
@@ -237,7 +235,7 @@ exception at the line that got it wrong instead of a red panel once per frame.
 
 ## The library is runtime-provided
 
-The transpiled `eQuantic.UI.Components` modules ship **with the runtime, as modules of its set**, byte-pinned in CI against the live eqc output. `runtime.js` is only the core: a page imports a component from the entry of the set the runtime's manifest names (`@equantic/runtime/<Entry>.js`), so it downloads a component's module when its module graph reaches the component, and never otherwise (#2196). User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).
+The transpiled `eQuantic.UI.Components` modules ship **with the runtime, as modules of its set**, byte-pinned in CI against the live eqc output. `runtime.js` is only the core: a page imports a component from the entry of the set the runtime's manifest names (`@equantic/runtime/<Entry>.js`), so it downloads a component's module when its module graph reaches the component, and never otherwise. User-authored write-once components need no wiring: they live in the app and flow through the normal page scan (eqc detects the Primitives component shapes, including direct-`SetState` stateful).
 
 ## Generated, never hand-written
 
@@ -278,7 +276,7 @@ new Text("", TypeRole.BodyM)
 A `Link` around the whole `Text` makes the entire paragraph one link. A `Row` of `Text`s breaks
 between **runs** rather than between words, so a sentence with three code spans wraps at the spans,
 which is why mixed emphasis has to be one `Text` with `Spans` to begin with. Between those two, a
-mid-sentence link was inexpressible, and for prose that is most paragraphs.
+mid-sentence link would be inexpressible, and for prose that is most paragraphs.
 
 A run can also be a different SIZE from the prose around it: `StyleOverride` on the run, the same
 escape hatch `Text.StyleOverride` is. Inline code at 13.5 inside a 16 paragraph is the case, and the
@@ -300,9 +298,6 @@ The NAME follows from the same rule. Apple says `link`, Android says `URLSpan`, 
 so `href` is one target's word, and the abstract layer does not speak any target's language
 (`Pressable`, not "Button"). It is `Destination` on both `Link` and `TextRun`: what the value IS,
 which is a route or a URL, in a word none of the three targets owns.
-
-> **Renamed in 0.2.0-preview.13**, from `Href`, in the same release it first shipped. A breaking change taken while it is one line per app
-> rather than after there are apps to break.
 
 > **`Spans` is web-realized today.** Photon realizes `Link` (it collects link regions and hit-tests
 > them, handing the destination to the shell's navigation seam) but not the per-RUN destination, so
@@ -337,10 +332,10 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
 - `context.Route.Query("page")` for the query string.
 - Never null; an unmatched name answers `null`.
 
-Before this the only way there was `IHttpContextAccessor`. That works, and it costs the page the
-thing that makes it write-once: a component that knows about ASP.NET is a component that cannot run
-on Photon. Reading a route parameter is the most ordinary thing a page does, and if the way to do it
-is web-specific then "write-once" holds for the visuals and not for the page.
+`IHttpContextAccessor` works too, and it costs the page the thing that makes it write-once: a
+component that knows about ASP.NET is a component that cannot run on Photon. Reading a route parameter
+is the most ordinary thing a page does, and if the way to do it is web-specific then "write-once"
+holds for the visuals and not for the page.
 
 The route is armed **before** the prefetch, which is the part that matters: a page on `/docs/{slug}`
 loads *by* the slug, so a route arriving after the prefetch arrives after the only question it was
@@ -349,11 +344,6 @@ there to answer.
 Per request, on an `AsyncLocal` like every other per-request value, because SSR renders concurrent
 requests on shared instances, and a slug held in a field would hand one visitor's document to
 another.
-
-> **Needs 0.2.0-preview.14 to be read from `Build`.** On preview.13 the runtime had no `RouteValues`
-> export, so a page naming it outside `[ServerOnly]` died at hydration on *"does not provide an
-> export named 'RouteValues'"*, while SSR kept answering 200 with correct markup, which is why it
-> looked like nothing was wrong. Reading it from a `[ServerOnly]` prefetch works on both.
 
 ## Entering the tree, and leaving it
 
@@ -394,7 +384,7 @@ Four things worth knowing:
   one.
 - **A frame shows what a `SetState` said.** A frame builds the components a `SetState` marked, so a
   field changed without one shows only when something else rebuilds its component, on either target
-  (*Since 0.2.0-preview.64* on Photon, which used to rebuild the whole tree on every frame).
+  (*Since 0.2.0-preview.64* on Photon).
 
 A page ROOT has no parent to mount it: on Photon it is a position like the others and mounts when
 the first frame ends, and on the web the base mounts it on mount/hydrate.
@@ -420,9 +410,7 @@ two places, so each half builds its own nodes, and a shell keeps the page and th
 halves and adapts only the navigation around them. The page is then in the tree once, at the same
 place at every width. A screen that has to sit inside both halves keeps its state across them with a
 `GlobalKey`, as the native `tabs` and `drawer` shells do (see
-[Write-once components](WriteOnceComponents#a-position-that-moves-globalkey)). An `AppShell`
-scaffolded with `--shell dashboard` up to 0.2.0-preview.57 put the page and the header in both halves,
-and is worth moving to that shape.
+[Write-once components](WriteOnceComponents#a-position-that-moves-globalkey)).
 
 ## A position that moves: `GlobalKey`
 
@@ -444,7 +432,7 @@ public sealed class AppShell : StatefulComponent
 
 A component keeps its state while the same type stands at the same position. A screen built in both
 halves of an `AdaptiveNode` stands at two positions, so a window crossing the threshold (a phone turning
-to landscape) used to start it again. A `GlobalKey` makes it one position: placed under another parent
+to landscape) starts it again. A `GlobalKey` makes it one position: placed under another parent
 in the same frame, the position goes along, with every stateful component below it, and nothing
 unmounts or mounts for the move. It is Flutter's `GlobalKey`, and works the same way on Photon and in
 the browser.
@@ -479,12 +467,12 @@ public sealed class BasketBadge : StatelessComponent
 }
 ```
 
-A page that holds a value its whole subtree reads no longer hands it down through every constructor
-between them. It places an `InheritedComponent` over the subtree, and a component anywhere below reads
+A page that holds a value its whole subtree reads does not hand it down through every constructor
+between them: it places an `InheritedComponent` over the subtree, and a component anywhere below reads
 the nearest one with `context.DependOn<T>()`. When the page builds again and places a value whose
 `UpdateShouldNotify` answers true, the components that read it build again in the same frame, and the
-subtree between them does not. `context.Find<T>()` reads a value once, and does not build again when it
-changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, before it builds.
+subtree between them does not. `context.Find<T>()` reads a value once, and does not build again when
+it changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, before it builds.
 
 - Keep the value's child built once (a field of the page's state): a child built again in every build
   is a new subtree, and builds everything it holds.
@@ -494,9 +482,46 @@ changes. A `StatefulComponent` hears the change in `OnDependenciesChanged()`, be
   navigation that keeps the page type builds what read the route (`context.Route`) and nothing else.
   An email builds with no tree, and its lookups answer null.
 - `new Theme(value, child)` hands its subtree another theme: a component below it reads that one from
-  `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. A colour
-  a target picks for a node by itself (a field's text, a caret, an elevation's shadow) still follows
-  the app's theme.
+  `context.Theme`, a component beside it reads the app's, and a new theme builds what read it. The
+  faces of the text below it follow the subtree's theme on every target, as the section below says. A
+  role's size, a text's default colour, and a colour a target picks for a node by itself (a field's
+  text, a caret, an elevation's shadow) still follow the app's theme.
+
+### A section with its own faces
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+A part of a screen that reads in other type wraps itself in a theme that names its faces,
+`TextFamily` for text and `MonoFamily` for code. Every text under it, its code and the components
+built inside it (a `CodeBlock`, a `Spreadsheet`, a list's rows) read in those faces on the web, on
+Photon and in an email, and no component is handed a face as an argument. A component that measures
+text, a code editor placing its caret, measures in the face it draws in.
+
+```csharp
+public sealed class PricingTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => new("Fraunces");
+    public FontFamily? MonoFamily => new("Victor Mono");
+    // …the rest delegates to inner
+}
+
+// in a component's Build
+new Theme(new PricingTheme(context.Theme),
+    Column(gap: Space.S3, children: [
+        Text("Pricing", TypeRole.Heading),
+        Text("dotnet add package eQuantic.UI", TypeRole.Caption, mono: true)]))
+```
+
+- A text or a role that names a family of its own keeps it.
+- A family that ships files is declared by the page that uses it: naming it in the section's theme is
+  enough, and a page that does not reach the section declares nothing.
+- The nearest theme wins, so a section inside a section reads in the inner one. A theme that names no
+  `TextFamily` sets the platform's face.
+- Nothing changes where a section names the app's own faces: its output is the output it had without
+  the `Theme`.
+- A bridge drawn in a theme of its own (`new VisualNodeComponent(node, brand)`) is such a section on the web, as on
+  Photon: where its theme's faces differ from the page's, its root carries them and its text is set and measured in
+  them. A bridge with no theme of its own is drawn in the page's theme.
 
 ## Testing a tree without a server
 

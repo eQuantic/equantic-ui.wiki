@@ -66,13 +66,10 @@ der Hydration springt.
 *Seit **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class MermaidCurve" src="src/eQuantic.UI.Components" -->
 
 Eine Flowchart-Kante ist eine Kubik, das S, das jedes Flowchart-Werkzeug zeichnet, als ein einziger
-`Vector` mit freiem Seitenverhältnis gestrichen, auf beiden Zielen. Der Zaun, den das schließt, las
-sich einmal "Kanten sind orthogonal, die gekrümmten Splines bräuchten einen gestrichenen Pfadknoten,
-den das Vokabular noch nicht hat": Das Vokabular hat ihn nun, und diese Komponente war der Fall, der
-ihn benannte. Die Parität hält so, wie hier alles andere hält: Der Pfad-String wird auf beiden Seiten
-aus GANZZAHLEN gebaut (ein Float, durch die Kultur einer Maschine formatiert, liest sich auf der
-Hälfte der Laptops der Welt als `72,5`), und die gepinnte Fixture trägt Box und Pfad jeder Kurve
-wörtlich.
+`Vector` mit freiem Seitenverhältnis gestrichen, auf beiden Zielen. Die Parität hält so, wie hier
+alles andere hält: Der Pfad-String wird auf beiden Seiten aus GANZZAHLEN gebaut (ein Float, durch die
+Kultur einer Maschine formatiert, liest sich auf der Hälfte der Laptops der Welt als `72,5`), und die
+gepinnte Fixture trägt Box und Pfad jeder Kurve wörtlich.
 
 ## Zäune (v1, absichtlich)
 

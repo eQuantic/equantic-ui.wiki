@@ -67,7 +67,7 @@ Autorisierung von ASP.NET Core mit den Schemata und Richtlinien, die die Anwendu
 `[Authorize]` ohne Richtlinie verlangt nur eine angemeldete Besucherin. Unter einer anwendungsweiten
 `FallbackPolicy` wird eine mit `[AllowAnonymous]` markierte Seite (die Anmeldeseite) weiter
 ausgeliefert, und ebenso die Runtime und die Seitenmodule, die sie braucht. Ein `[Authorize]` auf
-Klassenebene bewachte früher nur die Server Actions der Seite; es bewacht nun auch die Seite.
+Klassenebene bewacht die Seite ebenso wie ihre Server Actions.
 
 Den 404- und 500-Seiten, die eine Anwendung registriert, wird dieselbe Frage gestellt, bevor sie
 anstelle einer Route gezeichnet werden, so wie ihre eigenen Routen sie stellen: Eine Seite, die keine
@@ -169,7 +169,7 @@ builder.Services.AddUI(options => options.UseContentSecurityPolicy());
 
 Die App schreibt keine Policy, keinen Nonce und keinen Skript-Host. Das SDK leitet sie ab:
 
-- **Ein Nonce pro Anfrage.** Jedes Skript und jeder Style, den die Shell schreibt, trägt ihn, ebenso jeder Style, den die Runtime erzeugt, und `'strict-dynamic'` lässt zu, was diese Skripte laden. Ein `style`-Attribut wird für sich zugelassen, da es kein Skript ausführen kann.
+- **Ein Nonce pro Anfrage.** Jedes Skript und jeder Style, den die Shell schreibt, trägt ihn, ebenso jeder Style, den die Runtime erzeugt, und `'strict-dynamic'` lässt zu, was diese Skripte laden. Ein `style`-Attribut wird für sich zugelassen, da es kein Skript ausführen kann. Eine App ohne die Richtlinie bekommt keine Nonce, da niemand sie lesen würde.
 - **Was die Integrationen brauchen.** `UseGtm` deklariert Googles Hosts selbst.
 - **Was eine Entwicklungsschleife braucht.** Unter `dotnet watch`, dessen eigenes Skript kein Nonce zulässt, meldet die Policy nur und verweigert nichts, und das Startprotokoll nennt sie.
 - **Was der Browser ohnehin verweigern würde.** Ein Inline-Handler, über die Escape-Hatch geschrieben (`OnClientClick`, `OnLoad` oder ein `on…`-Schlüssel von `CustomAttributes`), lässt den Build mit [EQ2115](Diagnostics-de) fehlschlagen, in der App und in jedem Projekt, das sie referenziert.

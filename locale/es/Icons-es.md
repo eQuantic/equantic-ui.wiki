@@ -25,7 +25,7 @@ Icon(LucideIcons.Search)
 Icon(LucideIcons.Check, size: 20)
 ```
 
-Los tamaños son la lista blanca §07 (16 / 20 / 24 / 32). Para un tamaño fuera de esa lista,
+Los tamaños son la escala de tamaños de icono (16 / 20 / 24 / 32). Para un tamaño fuera de esa lista,
 `Vector(glyph, size)` dibuja los mismos trazados sin el contrato de icono, y
 `Vector(glyph, size, height: h)` le da su propia proporción a una figura no cuadrada (desde 0.2.0-preview.28; el conector de un diagrama fue el caso). El mismo `Icon(...)` recibe el enum
 `Icons` curado del propio framework: un miembro curado se convierte en un `IconGlyph`, así que tanto
@@ -64,9 +64,8 @@ Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 
 Una sola fábrica para todo glifo: `Icon` recibe un `IconGlyph`, y un miembro curado de `Icons` se
 convierte en uno, así que la superficie declarativa mantiene su regla de no tener sobrecargas con un
-solo nombre. Hasta 0.2.0-preview.56 un glifo de paquete pedía una segunda fábrica, `Glyph`, porque
-`Icon` solo recibía el enum curado; ver [Upgrading](Upgrading#to-020-preview57). Los
-tamaños son la lista blanca §07 (16 / 20 / 24 / 32); para cualquier cosa fuera de ella,
+solo nombre. Los tamaños son la escala de tamaños de icono (16 / 20 / 24 / 32); para cualquier cosa
+fuera de ella,
 `Vector(glyph, size)` dibuja los mismos trazados sin el contrato de icono, y un argumento `height:`
 libera la caja del cuadrado.
 
@@ -86,7 +85,7 @@ resueltos: el corte vive en el **nombre** del icono (`Home`, `HomeRounded`, `Hom
 que `material-symbols:play-arrow-rounded` es `PlayArrowRounded`.
 
 Es además el paquete más pesado que el framework publica (~13 MB de ensamblado contra los 8 de
-Phosphor), lo cual antes era un consejo sobre qué paquete elegir, y ya no lo es. Ver abajo.
+Phosphor), y una app recortada no carga con ese peso. Ver abajo.
 
 ## Un paquete entrega los glifos que tu app nombra
 
@@ -95,23 +94,23 @@ grande: el ensamblado del paquete pasa de **14 558 720 bytes a 7680**, y una pub
 llevaba, de 35 256 KB a 20 952 KB, un 41 % menos, para una app que dibuja un puñado de glifos de
 16 284.
 
-Nada que configurar y nada que nombrar. Lo que cambió es la FORMA en la que se generan los paquetes:
+Nada que configurar y nada que nombrar. Viene de la FORMA en la que se generan los paquetes:
 un inicializador de campo compila en un constructor estático para toda la clase, y un constructor
-estático no se puede eliminar, así que un paquete de campos se entregaba entero, todo él, para
+estático no se puede eliminar, así que un paquete de campos se entrega entero, todo él, para
 dibujar cinco glifos. Una propiedad con cuerpo de expresión es un cuerpo de método aparte, y el
 recortador de IL descarta los que nada llama:
 
 ```csharp
-// antes: un constructor estático, 16 284 glifos, imposible de eliminar
+// un campo: un constructor estático, 16 284 glifos, imposible de eliminar
 public static readonly IconGlyph Camera = new("camera", "M14.5 4h-5L7 7", …);
 
-// ahora: un cuerpo de método por glifo, y el recortador guarda los que nombras
+// una propiedad: un cuerpo de método por glifo, y el recortador guarda los que nombras
 public static IconGlyph Camera => new("camera", "M14.5 4h-5L7 7", …);
 ```
 
 **Necesita `PublishTrimmed`,** que es lo que hace que el recortador corra en absoluto. Sin él el
-paquete tiene el mismo tamaño que siempre tuvo, así que «elige un paquete más pequeño» sigue siendo
-el consejo para una publicación sin recorte. Con él, el tamaño del paquete deja de ser una razón para
+paquete se entrega entero, así que «elige un paquete más pequeño» es el consejo para una publicación
+sin recorte. Con él, el tamaño del paquete deja de ser una razón para
 elegir un conjunto sobre otro: elige los iconos que se vean bien.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
@@ -187,15 +186,14 @@ del mundo.
 Cada destino pinta la serie como nativamente puede. En la web el arte lleva sus propios `defs` y
 cada forma nombra uno con `url(#…)`, así que el navegador interpola al tamaño en el que la caja
 termine; el id es un hash del degradado mismo, así que una serie usada por dos formas se declara una
-vez y el servidor y el gemelo del cliente aterrizan en la misma cadena. En Photon la misma máscara
-alfa que el rasterizador ya hizo se rellena con la pintura de degradado propia del motor, que es el
-degradado de trazado que el TEXTO ya usaba: ningún comando de dibujo nuevo y ningún punto de entrada
-de shader nuevo.
+vez y el servidor y el gemelo del cliente aterrizan en la misma cadena. En Photon la máscara
+alfa que hace el rasterizador se rellena con la pintura de degradado propia del motor, la misma que
+usa el degradado del TEXTO: ningún comando de dibujo ni punto de entrada de shader propio.
 
 Dos cercas: una serie cruza con **dos paradas** en Photon (la primera y la última, porque la pintura
 del motor interpola entre un par; el multiparada es su propia tajada), y `gradientTransform`,
 `spreadMethod` y el punto focal de un radial se descartan. Un servidor de pintura que el lector no
-entiende sigue pintando NADA, que es lo que todo servidor de pintura hacía antes de esto.
+entiende no pinta NADA.
 
 ### Formas que son entradas
 

@@ -63,8 +63,7 @@ with the schemes and policies the app configured (`AddAuthentication`, `AddAutho
 
 `[Authorize]` with no policy asks only for a signed-in visitor. Under an app-wide `FallbackPolicy`, a
 page marked `[AllowAnonymous]` (the sign-in page) still serves, and so do the runtime and the page
-modules it needs. A class-level `[Authorize]` used to guard only the page's Server Actions; it guards
-the page now too.
+modules it needs. A class-level `[Authorize]` guards the page as well as its Server Actions.
 
 The 404 and 500 pages an app registers are asked the same question before they are drawn in place of
 a route, as their own routes ask it: a page that names no requirement is under the `FallbackPolicy`,
@@ -165,7 +164,7 @@ builder.Services.AddUI(options => options.UseContentSecurityPolicy());
 
 The app writes no policy, no nonce and no script host. The SDK derives them:
 
-- **A nonce per request.** Every script and style the shell writes carries it, and so does every style the runtime creates, and `'strict-dynamic'` admits what those scripts load. A `style` attribute is admitted on its own, since it cannot run script.
+- **A nonce per request.** Every script and style the shell writes carries it, and so does every style the runtime creates, and `'strict-dynamic'` admits what those scripts load. A `style` attribute is admitted on its own, since it cannot run script. An app without the policy is served no nonce, since nothing would read it.
 - **What the integrations need.** `UseGtm` declares Google's hosts itself.
 - **What a development loop needs.** Under `dotnet watch`, whose own script no nonce admits, the policy reports and refuses nothing, and the start-up log names it.
 - **What the browser would refuse anyway.** An inline handler written through the escape hatch (`OnClientClick`, `OnLoad`, or an `on…` key of `CustomAttributes`) fails the build with [EQ2115](Diagnostics), in the app and in every project it references.

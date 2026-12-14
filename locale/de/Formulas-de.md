@@ -2,9 +2,9 @@
 
 > 🌐 Diese Seite auf: [English](Formulas) · [Português](Formulas-pt-BR) · [Español](Formulas-es) · [Français](Formulas-fr) · **Deutsch**
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-Die [Spreadsheet](Components-de#spreadsheet-das-editierbare-gitter) rechnet, wenn die App es verlangt. Die Engine ist ein
+Die [Spreadsheet](ListsAndData-de#spreadsheet-das-editierbare-gitter) rechnet, wenn die App es verlangt. Die Engine ist ein
 eigenes Paket, `eQuantic.UI.Sheet.Formulas`, sodass eine App, die nicht rechnet, nichts dafür zahlt, weder in ihrem Bundle
 noch in ihrem Build. Ohne es ist `=1+1` der Text, der getippt wurde. Alles ist C#: dieselbe Engine läuft als .NET auf
 Photon und, mit Ihrer App kompiliert, im Browser.
@@ -160,7 +160,7 @@ Arbeitsmappe), folgen spätere Änderungen wie einer, die berechnet wurde.
 
 ## Verweise, die dem Gitter folgen
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Die Verweise einer Formel folgen dem, was mit den Zellen geschieht, die sie nennen, wie die von Excel. Die Engine
 schreibt die Formel um, die das Blatt schon hält, und analysiert sie nie erneut, und jede Formel, die sich geändert hat
@@ -200,8 +200,8 @@ Griff kopiert sie.
 **Die Zwischenablage.** Ein Kopieren legt in die Zwischenablage, was die Zellen anzeigen, wie Excel und Sheets: C1 mit
 `=A1` und A1 bei 7 legt `7` dorthin. Das Blatt merkt sich auch die kopierten Zellen, sodass ein Einfügen im Blatt deren
 Formeln verschoben schreibt (C5 hält `=A5`, nachdem C1 dort eingefügt wurde), während Text aus einer anderen Anwendung
-so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`). Ein Blatt ohne Rechner kopiert, was es
-immer kopiert hat, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
+so geschrieben wird, wie er getippt wurde (`=A1`, in C6 eingefügt, bleibt `=A1`). Ein Blatt ohne Rechner kopiert den Text
+der Zellen, wie er getippt wurde, da eine Eingabe, die kein Rechner beansprucht, so angezeigt wird, wie sie ist. Ausschneiden und
 Einfügen schreibt die gemerkten Formeln unverschoben, bis eine Geste es an ein Verschieben bindet.
 
 Ein Kopieren endet wie Excels Kopiermodus: bei Escape, bei jeder Bearbeitung der Zellen des Blatts (das Ändern der Größe einer Zeile oder Spalte zählt nicht) (eine bestätigte oder abgebrochene Eingabe, ein Leeren, ein Ausfüllen, Strg+Eingabe, das Einfügen anderen Textes, ein Einfügen oder Löschen von Zeilen oder Spalten oder ein Verschieben), bei einem Rückgängig oder Wiederholen und bei einem neuen Kopieren. Solange es lebt, schreiben zwei Einfügungen davon dessen Formeln verschoben, und ein Ausschneiden endet an seinem ersten Einfügen, danach tut ein zweites Einfügen seines Textes nichts, da Excel seine Zwischenablage leert, sobald ein Ausschneiden eingefügt ist (die Zwischenablage der Plattform hält den Text noch, eine andere Anwendung kann ihn also einfügen). Nachdem ein Kopieren endet, ist das Einfügen desselben Textes Text, so wie er getippt wurde.
@@ -232,15 +232,66 @@ ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to
 Noch ruft keine Geste es auf: Ausschneiden und Einfügen sowie das Ziehen des Rands daran zu binden, ist eine spätere
 Issue im Plan des Blatts ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
 
+## Eine Formel bearbeiten
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferencesOf" src="src/eQuantic.UI.Primitives" -->
+
+Eine Formel, die bearbeitet wird, entsteht mit Hilfe, im Editor der Zelle wie in der Formelleiste, im Browser und in
+einem Photon-Fenster. Die App schreibt dafür nichts: Ein Blatt, das mit `new FormulaCalculator()` gebaut wird, hat sie.
+
+**Farbige Verweise.** Jeder Verweis der Formel wird in einem Farbton gezeichnet, und der Bereich, den er nennt, wird auf
+dem Gitter im selben Ton umrandet, wie in Excel. Derselbe Bereich behält seinen Ton, welche Anker er auch hat (`A1`
+und `$A$1` teilen sich einen), und die Markierungen folgen dem Text beim Tippen, noch bevor die Formel vollständig ist:
+`=SUM(A1,` zeichnet `A1` schon. Der Bereich, auf den gerade gezeigt wird (unten), wird gestrichelt umrandet, die übrigen
+durchgezogen. Die Töne sind `SheetTheme.References`, und ein Theme, das keine nennt, erhält Töne, die aus seinen
+Datenreihen abgeleitet sind: Jeder behält seinen Farbton und wird abgedunkelt oder aufgehellt, bis sein Text gegen die
+Zelle 4,5:1 erreicht, im hellen wie im dunklen Modus. Der Platz des Blatts im Theme ist die einzige Stelle, sie zu
+ändern:
+
+```csharp
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
+```
+
+**Zeigen-Modus.** Wo ein Operand beginnen darf, also nach `=`, einem Operator, `(` oder dem Listentrennzeichen der
+Kultur, schreibt ein Pfeil den Verweis der Nachbarzelle, Umschalt dehnt ihn zu einem Bereich, und Strg (⌘ auf dem Mac)
+bringt ihn an den Rand der Daten. Ein Klick schreibt den Verweis einer Zelle, ein Ziehen den eines Bereichs, und die
+Kopfzelle einer Spalte oder Zeile schreibt die ganze Spalte (`F:F`) oder Zeile (`3:3`), statt die Eingabe zu
+übernehmen. Tippen verlässt den Zeigen-Modus in den Eingabe-Modus, und F2 wechselt in den Bearbeiten-Modus. Wo die
+Einfügemarke nicht an einer solchen Stelle steht, tun Pfeil und Klick, was sie immer taten.
+
+**F4.** Sie schaltet den Verweis an der Einfügemarke durch `A1`, `$A$1`, `A$1` und `$A1` und wieder zurück. Ein
+getippter Bereich ändert nur das Ende an der Einfügemarke, ein gezeigter Bereich ändert sich ganz, und bei markiertem
+Text folgt jeder Verweis dem nächsten Zustand des ersten. Die geänderten Verweise bleiben markiert, und die Änderung ist
+ein Schritt des eigenen Rückgängig der Eingabe. Auf dem Mac ist der Befehl ⌘T in einer Photon-App. In einem Browser
+gehört ⌘T dem Browser und erreicht die Seite nie, die Taste dort ist also F4 (fn+F4 auf der Tastatur eines Macs). Das
+Blatt beansprucht keine von beiden, solange nichts bearbeitet wird.
+
+**Vervollständigung.** Ein Name, der dort getippt wird, wo ein Operand beginnen darf, öffnet eine Liste der Namen des
+Katalogs, die damit beginnen, die eigenen registrierten Funktionen einer App eingeschlossen, in der Schreibweise der
+Kultur. ↑ und ↓ bewegen sich in der Liste, Tab schreibt den Namen und `(` und öffnet seinen Hinweis, Escape schließt nur
+die Liste, und ein Klick auf einen Namen schreibt ihn wie Tab. Die Liste ist eine Listbox, die ein Screenreader hört,
+benannt vom Feld, das die Einfügemarke hat. Hat die Formelleiste sie, stehen Liste und Hinweis unter der Leiste, über dem
+Gitter.
+
+**Der Argumenthinweis.** Innerhalb eines Aufrufs zeigt ein Hinweis die Parameter der Funktion, den optionalen in eckigen
+Klammern und getrennt durch das Listentrennzeichen der Kultur, mit dem Parameter des Arguments markiert, in dem die
+Einfügemarke steht. Ein sich wiederholender Parameter erweitert sich, während Argumente getippt werden: Nach
+`=SUM(1,2,3,` lautet er `SUM(..., [number4], [number5], ...)`.
+
+Diese Regeln wurden am 2026-12-12 in Excel für das Web gemessen; was es nicht zeigen konnte (die Tasten der Liste selbst,
+das Trennzeichen in anderen Kulturen, F4 im Zeigen-Modus gefolgt von einem Pfeil), folgt dem dokumentierten Verhalten von
+Excel und ist im Design der Änderung markiert.
+
 ## Was als Nächstes kommt
 
 Diese Seite beschreibt die erste Version der Engine. Der Rest von Scheibe 7 des
 [Tabellenplans](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) folgt in späteren
 Versionen, und diese Seite wächst mit jeder:
 
-- **Eine Formel bearbeiten (7d):** jeder Verweis im Editor farbig und auf dem Gitter in derselben Farbe umrandet, der
-  Zeigemodus, um einen Verweis mit einem Pfeil oder einem Klick zu schreiben, F4 zum Durchschalten der Anker,
-  Vervollständigung von Funktionsnamen und ein Hinweis auf das Argument, in dem der Cursor steht.
 - **Mehr Funktionen (7e und 7f):** Statistik, Logik und Text mit Bedingungen (`SUMIFS`, `COUNTIF`, `TEXTJOIN`), dann
   Daten, Suchen und Verweise (`VLOOKUP`, `EDATE`, `OFFSET`). Bis dahin ist ein Name, den der Katalog nicht hält,
   `#NAME?`, und die `DATE`-Funktionen gehören dazu.
@@ -251,5 +302,5 @@ sind das, was diese Seite abdeckt.
 
 ## Siehe auch
 
-[Components: die Spreadsheet](Components-de#spreadsheet-das-editierbare-gitter) · [Package Architecture](PackageArchitecture-de) ·
+[Components: die Spreadsheet](ListsAndData-de#spreadsheet-das-editierbare-gitter) · [Package Architecture](PackageArchitecture-de) ·
 [Localization](Localization-de) · [Upgrading](Upgrading)

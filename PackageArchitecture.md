@@ -56,11 +56,10 @@ eQuantic.UI.Sdk.nupkg ✅
 
 ## Package Responsibilities
 
-There is no `eQuantic.UI.Core` package. It was dissolved into the assemblies that owned its parts:
-the DOM surface went to **Web**, the contract attributes to **Primitives**, metadata and assets to
-**Server**, image optimization state to **Images**. A page that imported `eQuantic.UI.Core` for
-`[Page]` or `[ServerAction]` deletes the line: the namespace it already imports for the vocabulary
-carries them.
+There is no `eQuantic.UI.Core` package: each part lives in the assembly that owns it. The DOM
+surface is in **Web**, the contract attributes in **Primitives**, metadata and assets in **Server**,
+image optimization state in **Images**, and `[Page]` and `[ServerAction]` come with the namespace a
+page already imports for the vocabulary.
 
 ### eQuantic.UI.Primitives
 
@@ -110,7 +109,7 @@ The compiler (`eqc.dll`) builds a semantic model of the page it transpiles, and 
 component definitions: when a page composes `Button(…)`, the compiler reads the `Button` class from
 the Components sources. The library's JavaScript is NOT compiled per app: the transpiled modules
 ship as modules of the runtime's set, beside the core `runtime.js`, and eqc routes `using eQuantic.UI.Components`
-imports to the entry of the set that holds each one (#2196).
+imports to the entry of the set that holds each one.
 
 **SDK Usage:**
 
@@ -216,7 +215,7 @@ under `tools/net10.0/`.
 
 ### A source library: a package of write-once C#
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
 **Purpose**: an opt-in package whose C# is compiled WITH each app, so an app that does not reference it pays nothing
 for it. [`eQuantic.UI.Sheet.Formulas`](Formulas) is the first; any package author can write another.
@@ -354,10 +353,10 @@ preview SDK can restore its own preview siblings.
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 
 `EQuanticUIVersion` is still read, and a project that sets it to anything but the SDK's own version
-fails with [EQ4010](Diagnostics), naming both, before a restore collects the packages. Packages of one
-version under an SDK of another built and then failed in ways that named neither, so a project that
-once pinned both, in `Directory.Build.props` and `global.json`, removes the property and changes the
-version in `global.json` alone.
+fails with [EQ4010](Diagnostics), naming both, before a restore collects the packages: packages of one
+version under an SDK of another would build and then fail in ways that name neither. A project that
+pins both, in `Directory.Build.props` and `global.json`, removes the property and changes the version
+in `global.json` alone.
 
 ## Development vs. Consumer Scenarios
 
@@ -435,11 +434,11 @@ the two build tools as edges of the build graph:
 </ItemGroup>
 ```
 
-Why edges and not an inline `<MSBuild>` task: an inline build ran a SECOND instance of each tool
-project under its own global properties, racing the solution's own build into the same `bin/`, and
-every target that ran the tool was guarded by `Exists(eqicon.dll)`, which answered "no" on a cold
-build and "yes" on the second. It passed for months by the accident of where the projects sat in the
-`.sln`. An edge is ordered and serialized by MSBuild itself. `Private="false"` keeps an exe's
+Why edges and not an inline `<MSBuild>` task: an inline build runs a SECOND instance of each tool
+project under its own global properties, racing the solution's own build into the same `bin/`, and a
+target that runs the tool behind `Exists(eqicon.dll)` reads "no" on a cold build and "yes" on the
+second, so it passes or fails by the accident of where the projects sit in the `.sln`. An edge is
+ordered and serialized by MSBuild itself. `Private="false"` keeps an exe's
 apphost and json out of the app's `bin/`; `GlobalPropertiesToRemove` keeps a device head from handing
 a plain `net10.0` tool its framework or runtime identifier.
 
@@ -586,9 +585,9 @@ package from the cache at once.
 - [Diagnostics](Diagnostics) - Every EQxxxx the SDK and the compiler report
 
 
-## The runtime is a set of modules (*Since 0.2.0-preview.81*)
+## The runtime is a set of modules (*Since 0.3.0-preview.1*)
 
-`runtime.js` is the core, and no longer the whole runtime. The Server's `BundleRuntime` runs `eqc runtime-set`, which builds the
+`runtime.js` is the core, not the whole runtime. The Server's `BundleRuntime` runs `eqc runtime-set`, which builds the
 core, the dev runtime (`runtime.dev.js`) and the modules the core does not carry (the whole component library, the three engines behind it and the node classes whose lowering is deferred) in ONE bun build with `--splitting`, so what two of them share is a chunk of its own and a module has one copy and one
 state. It writes the set into `wwwroot/runtime/`, and `runtime.modules.json` from what the bundler exported: for each name, the
 module that exports it, and the set's hash.

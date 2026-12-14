@@ -119,6 +119,19 @@ knobs an initializer used to set. A call compiles as before; code compiled again
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // was new SheetSurface(grid, sheet) { Options = list, … }
 ```
 
+### A sheet surface's model hears a press before the keyboard moves
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
+
+A model of the app's own behind a `SheetSurface` (an `ISheetSurfaceModel` other than `SheetController`) meets CS0535:
+`PressBegins()` is new, called by each target when a press on the grid begins, before it moves the keyboard to the
+sheet. `SheetController` uses it to keep the formula bar's hint for a press that points; a model with nothing to do
+there leaves it empty.
+
+```csharp
+public void PressBegins() { }   // new: a press on the grid begins
+```
+
 ### A pass of the RHI is `IDisposable`
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->

@@ -702,6 +702,7 @@ natifs :
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
 
 - **✓** : le shell a une réalisation. Savoir si CETTE machine a le matériel reste la réponse propre
   au contrat : `IMotionSensor.IsAvailable` vaut `false` sur un Mac, qui a l'API et aucun capteur.

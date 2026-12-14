@@ -696,6 +696,7 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
 
 - **✓**: el shell tiene una realización. Si ESTA máquina tiene el hardware sigue siendo la respuesta
   propia del contrato: `IMotionSensor.IsAvailable` es `false` en un Mac, que tiene la API y ningún

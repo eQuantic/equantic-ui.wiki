@@ -658,6 +658,7 @@ one hands over, so this is the answer per contract, for the native shells:
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
 
 - **✓**: the shell has a realization. Whether THIS machine has the hardware is still the contract's
   own answer: `IMotionSensor.IsAvailable` is `false` on a Mac, which has the API and no sensor.

@@ -712,6 +712,7 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
 
 - **✓**: Die Shell hat eine Realisierung. Ob DIESE Maschine die Hardware hat, bleibt die eigene
   Antwort des Kontrakts: `IMotionSensor.IsAvailable` ist `false` auf einem Mac, der die API hat und

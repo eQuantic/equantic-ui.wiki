@@ -464,8 +464,8 @@ What each one opens:
 - `tel:` the phone's dialer, with the number in it. The person places the call.
 - `sms:` the messages app, and `mailto:` the mail app.
 - A place, as a map link: `https://maps.apple.com/?q=…` opens Maps on an iPhone, and `geo:0,0?q=…`
-  (with `Opens("geo")`) the map app on Android. One call that opens a place on every system is
-  [not there yet](https://github.com/eQuantic/equantic-ui/issues/916).
+  (with `Opens("geo")`) the map app on Android. One call opens a place on every system:
+  [a place in the person's map](#a-place-in-the-persons-map).
 
 The iOS simulator has no Phone and no Mail app, so there `tel:` and `mailto:` answer `false`.
 
@@ -493,7 +493,8 @@ Nothing is declared in `Program.cs`. The app's `OpenUrlPolicy` judges the links 
 which can come from content, and these the shell composes from the place, so the policy is not asked.
 On Android the build lists `geo` in every app's `queries`, so `IsAvailable` tells the truth.
 
-Every Photon shell registers `IMaps`. In the browser, a page links to a map's web page with an anchor.
+Every Photon shell registers `IMaps`. The browser registers one that is unavailable, so a page that takes it
+constructs there and shows its own link to a map's web page.
 
 ### Passkeys
 

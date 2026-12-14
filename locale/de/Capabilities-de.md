@@ -507,8 +507,8 @@ Was jedes davon öffnet:
 - `tel:` die Telefon-App mit der Nummer darin. Den Anruf tätigt die Person.
 - `sms:` die Nachrichten-App, und `mailto:` die Mail-App.
 - Einen Ort, als Kartenlink: `https://maps.apple.com/?q=…` öffnet Karten auf einem iPhone, und
-  `geo:0,0?q=…` (mit `Opens("geo")`) die Karten-App auf Android. Ein Aufruf, der einen Ort auf
-  jedem System öffnet, [gibt es noch nicht](https://github.com/eQuantic/equantic-ui/issues/916).
+  `geo:0,0?q=…` (mit `Opens("geo")`) die Karten-App auf Android. Ein Aufruf öffnet einen Ort auf
+  jedem System: [ein Ort auf der Karte der Person](#ein-ort-auf-der-karte-der-person).
 
 Der iOS-Simulator hat weder die Telefon-App noch Mail, deshalb antworten `tel:` und `mailto:` dort
 `false`.
@@ -540,7 +540,8 @@ Anwendung übergibt und die aus Inhalten stammen können, und diese setzt die Sh
 also wird die Richtlinie nicht gefragt. Auf Android trägt der Build `geo` in die `queries` jeder
 Anwendung ein, damit `IsAvailable` die Wahrheit sagt.
 
-Jede Photon-Shell registriert `IMaps`. Im Browser verlinkt eine Seite die Webseite einer Karte mit einem Anker.
+Jede Photon-Shell registriert `IMaps`. Der Browser registriert eines, das nicht verfügbar ist, damit eine Seite,
+die es erhält, dort entsteht und ihren eigenen Link zur Webseite einer Karte zeigt.
 
 ### Passkeys
 

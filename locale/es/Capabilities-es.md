@@ -492,8 +492,8 @@ Lo que abre cada uno:
 - `tel:` el marcador del teléfono, con el número en él. La llamada la hace la persona.
 - `sms:` la app de mensajes, y `mailto:` la app de correo.
 - Un lugar, como enlace de mapa: `https://maps.apple.com/?q=…` abre Mapas en un iPhone, y
-  `geo:0,0?q=…` (con `Opens("geo")`) la app de mapas en Android. Una llamada que abra un lugar en
-  cualquier sistema [todavía no existe](https://github.com/eQuantic/equantic-ui/issues/916).
+  `geo:0,0?q=…` (con `Opens("geo")`) la app de mapas en Android. Una llamada abre un lugar en
+  cualquier sistema: [un lugar en el mapa de la persona](#un-lugar-en-el-mapa-de-la-persona).
 
 El simulador de iOS no tiene la app Teléfono ni Mail, así que allí `tel:` y `mailto:` responden
 `false`.
@@ -525,7 +525,8 @@ aplicación entrega, que pueden venir del contenido, y estos los compone el shel
 que la política no se consulta. En Android el build incluye `geo` en las `queries` de toda aplicación,
 para que `IsAvailable` diga la verdad.
 
-Todo shell Photon registra `IMaps`. En el navegador, una página enlaza a la página web de un mapa con un ancla.
+Todo shell Photon registra `IMaps`. El navegador registra uno no disponible, para que una página que lo recibe
+se construya allí y muestre su propio enlace a la página web de un mapa.
 
 ### Passkeys
 

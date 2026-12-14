@@ -499,8 +499,8 @@ Ce que chacun ouvre :
 - `tel:` le composeur du téléphone, avec le numéro dedans. C'est la personne qui passe l'appel.
 - `sms:` l'app de messages, et `mailto:` l'app de messagerie.
 - Un lieu, comme lien de carte : `https://maps.apple.com/?q=…` ouvre Plans sur un iPhone, et
-  `geo:0,0?q=…` (avec `Opens("geo")`) l'app de cartes sur Android. Un appel qui ouvre un lieu sur
-  tous les systèmes [n'existe pas encore](https://github.com/eQuantic/equantic-ui/issues/916).
+  `geo:0,0?q=…` (avec `Opens("geo")`) l'app de cartes sur Android. Un appel ouvre un lieu sur
+  tous les systèmes : [un lieu dans la carte de la personne](#un-lieu-dans-la-carte-de-la-personne).
 
 Le simulateur iOS n'a ni l'app Téléphone ni Mail, donc là `tel:` et `mailto:` répondent `false`.
 
@@ -531,7 +531,8 @@ l'application remet, qui peuvent venir du contenu, et ceux-ci, le shell les comp
 la politique n'est donc pas consultée. Sur Android le build inscrit `geo` dans les `queries` de toute
 application, pour que `IsAvailable` dise vrai.
 
-Chaque shell Photon enregistre `IMaps`. Dans le navigateur, une page mène à la page web d'une carte par une ancre.
+Chaque shell Photon enregistre `IMaps`. Le navigateur en enregistre un indisponible, pour qu'une page qui le reçoit
+s'y construise et montre son propre lien vers la page web d'une carte.
 
 ### Passkeys
 

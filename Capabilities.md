@@ -45,8 +45,8 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IFilePicker` | `IsAvailable`, `PickFileAsync(filters)`, `PickFilesAsync(filters)`: asking a PERSON for files to read or send, answered as `PickedFile`s. Web and Windows. See [Choosing files](#choosing-files) | **0.2.0-preview.66** |
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: offering a PERSON a file the page made, to keep. Web and desktop. See [Saving a file the page made](#saving-a-file-the-page-made) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: sending a `PickedFile` to the app's own server under an `UploadPolicy`, answered as an `Upload` to follow, pause or cancel. Web. See [Uploads](Uploads) | **0.2.0-preview.66** |
-| `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: the page that frames this one, heard and told only from the origins the app allows, which alone may frame the app's pages, with the Content-Security-Policy on or off (`http` only on the loopback outside Development). Web. See [Components](Components#talking-to-the-framed-page) | **0.2.0-preview.76** |
-| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: whether the app is in front, in view, out of view or stopped. Every target. See [When the app leaves view](#when-the-app-leaves-view) | **0.2.0-preview.81** |
+| `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: the page that frames this one, heard and told only from the origins the app allows, which alone may frame the app's pages, with the Content-Security-Policy on or off (`http` only on the loopback outside Development). Web. See [Components](LayoutLinksAndOverlays#talking-to-the-framed-page) | **0.2.0-preview.76** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: whether the app is in front, in view, out of view or stopped. Every target. See [When the app leaves view](#when-the-app-leaves-view) | **0.3.0-preview.1** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -57,15 +57,15 @@ target, and the only thread there is in a browser. Everything else an app does h
 scanner walking a disk, a download, a database read. When one of those finishes it wants to show
 what it found, and `SetState` is how.
 
-That used to be a data race with no error message. `SetState` mutated the component's fields from
-whatever thread called it, while the render thread was reading that very tree: a frame drawn from
-half-old state, a collection enumerated while it grows, a crash that reproduces once a week.
+A component's fields changed from another thread while the render thread reads that very tree are a
+data race with no error message: a frame drawn from half-old state, a collection enumerated while it
+grows, a crash that reproduces once a week.
 
 **Nothing to opt into.** `SetState` asks `IUiDispatcher` first. Off the UI thread the whole
-mutation is posted and runs at the top of the next frame, before anything is built; on it, inline,
-exactly as before. Where there is no other thread there is nothing to marshal, and the honest
-answer is that the capability reports itself already on the UI thread — the browser has one
-thread, and a server renders a request on the thread that asked.
+mutation is posted and runs at the top of the next frame, before anything is built; on it, inline.
+Where there is no other thread there is nothing to marshal, and the honest answer is that the
+capability reports itself already on the UI thread — the browser has one thread, and a server
+renders a request on the thread that asked.
 
 **And the line it does not cross.** The dispatcher makes safe the state that travels through
 `SetState`. Shared state a worker thread touches OUTSIDE it is still the app's own to guard — a
@@ -94,7 +94,7 @@ protected override void OnUnmount() => _ticking?.Dispose();
 A subscription KEEPS FRAMES FLOWING, which is the point and also the cost: dispose when the motion
 stops. On a server there are no frames, so subscribing succeeds and never fires.
 
-**Most motion needs none of this.** A style change glides on its own now (see
+**Most motion needs none of this.** A style change glides on its own (see
 [Photon](Photon#motion-that-means-what-it-says)); the ticker is for what a style cannot express —
 physics, a simulation, geometry recomputed every frame from data that never stops.
 
@@ -102,7 +102,7 @@ physics, a simulation, geometry recomputed every frame from data that never stop
 
 ### When the app leaves view
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
 
 `IAppLifecycle` says where the app stands with the person using it, and every change of it. Its
 `Current` is an `AppLifecycleState`, the five states of Flutter's `WidgetsBindingObserver`, in
@@ -171,7 +171,7 @@ The dashboard sample's `/clock` screen counts only the seconds the page was in v
 
 ### The Mac and the iPhone report it too
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
 
 Nothing to write: on a Mac and on an iPhone `IAppLifecycle` resolves as it does everywhere else, and the
 `LiveCounter` above stops its clock under a minimized window and in a phone's background. Each shell reads what its
@@ -415,8 +415,8 @@ mistake and throws. Opening is asynchronous because an iPhone says whether it op
 callback, later; a desktop and Android answer at once, and the task is already done.
 
 Every Photon shell realizes it. The browser registers none: a link there is an anchor, and the
-browser already routes it. It was `IWorkspace.OpenUrl` and `IWorkspace.CanOpen` until a phone needed
-it, and a contract that also reveals a file in a file browser is one a phone could never register.
+browser already routes it. It is a contract of its own, apart from `IWorkspace`, because a contract
+that also reveals a file in a file browser is one a phone could never register.
 
 *Since **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
@@ -565,7 +565,7 @@ back an `IDisposable` from `Subscribe` rather than a value. Dispose it when the 
 or the subscription outlives what it was updating.
 
 `IClock` is the one whose answer is nothing BUT change, and it is what a screen that advances itself
-was missing: a carousel, a live counter, a status that polls. Everything else here reacts to
+needs: a carousel, a live counter, a status that polls. Everything else here reacts to
 something a person did.
 
 ```csharp
@@ -587,9 +587,9 @@ never ticks, which is the right answer rather than a missing one: a server rende
 first paint is the state the component was built with and the ticking starts at hydration. A phone
 that spent ten minutes in a pocket comes back to ONE tick, never to six hundred.
 
-It is a PERIODIC clock and not a frame clock, deliberately. Per-frame animation needs two things
-that do not exist yet, positional state retention through the reconciler and a geometry channel in
-`StyleChannels`, and a 60Hz callback without them would be the slowest way to animate.
+It is a PERIODIC clock and not a frame clock, deliberately. What moves every frame takes the
+[frame clock](#the-frame-clock), `IFrameTicker`, and most motion takes neither: a style's
+`Transition` glides it.
 
 `INetworkStatus` reports **reachability as the platform sees it**, not a promise a specific host will
 answer. An app showing a stale "online" is worse than one that says nothing.
@@ -613,9 +613,9 @@ On native, the strings the OS shows at the prompt come from the assembly:
 The build reads those into the platform's manifest (`Info.plist`, the Android manifest), so the
 reason a user reads is stated once, in the app, next to the code that needs it.
 
-> **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. Inserting a
-> value into the middle of an enum once turned Location into Motion in a shipped manifest: the
-> build was green and the app asked for the wrong permission.
+> **Crosses by NAME, never by ordinal.** The manifest matches the capability's string. By ordinal,
+> a value inserted into the middle of an enum would turn Location into Motion in a shipped manifest:
+> the build green, and the app asking for the wrong permission.
 
 ## Which shell answers
 
@@ -658,9 +658,7 @@ The browser is [the next section](#the-web).
 
 ### The camera on a phone
 
-`ICamera` answers on Android as it does on iOS (*Since 0.2.0-preview.62*). Until then `UseCamera(reason)`
-wrote the permission into the manifest and the shell registered nothing, so a `CameraPreview` drew its
-unavailable state on the one phone that lacked it.
+`ICamera` answers on Android as it does on iOS (*Since 0.2.0-preview.62*).
 
 ```csharp
 public sealed class ScanPage(ICamera? camera) : StatefulComponent
@@ -714,11 +712,8 @@ Natively `ActivatorUtilities` resolves it. In the browser the transpiled constru
 itself, by the interface's NAME: a C# type does not exist at run time there, but `IPhotoLibrary` as
 a string does, and both sides agree on it.
 
-Whichever constructor form declares it. A primary constructor took a different path through the
-parser until **0.2.0-preview.33**, and a section written `PairLoop(IClock clock)` got
-`if (clock !== undefined) this.clock = clock` instead: nobody composing it in the middle of a tree
-passes a clock, so the field stayed undefined and the component was inert, in silence, on one
-target only.
+Whichever constructor form declares it: a section written with a primary constructor,
+`PairLoop(IClock clock)`, resolves its clock as one written out in full does.
 
 Nobody passes it, either. The dependency leaves the emitted constructor, so it also leaves the
 CALL SITE and the generated factory: `Quark(mood, size)` is the whole signature a caller sees, and
@@ -743,10 +738,10 @@ public sealed class CopyButton : StatelessComponent
 ```
 
 Constructor injection stays the better answer where it fits: explicit, testable, readable in the
-signature. But it only reaches the PAGE. Everything below had to be handed the same thing by hand:
-a card with a Copy button needs an `ITextClipboard`, so the article above it carried one it never
-used, and the section above that carried it too. A component that gained a need forced an edit in
-every ancestor between it and the page.
+signature. But it only reaches the PAGE. Without this, everything below has to be handed the same
+thing by hand: a card with a Copy button needs an `ITextClipboard`, so the article above it carries
+one it never uses, and the section above that carries it too. A component that gains a need forces
+an edit in every ancestor between it and the page.
 
 `context.GetService<T>()` answers null when the target does not have the capability, which is the
 answer every capability's caller has to handle anyway.
@@ -754,12 +749,6 @@ answer every capability's caller has to handle anyway.
 Where it resolves FROM is the host's business: SSR uses the REQUEST's container (so a scoped
 registration works and a page's own registrations win), the browser uses what the boot registered,
 a Photon app uses the shell's. The component asks the same question everywhere.
-
-> On the WEB this arrived working only in **0.2.0-preview.21**. The type argument was dropped in
-> transpilation: the strategy that turns the call into a key recognised the older Core
-> `RenderContext` and an `IServiceProvider`, and `ComponentContext` is neither, so the call fell
-> through to the ordinary invocation path, which drops type arguments. Every page asked for a
-> capability by no name at all and got null back, on the one target the feature exists to serve.
 
 ## Where there is no context
 
@@ -779,9 +768,8 @@ public sealed class PairLoop : StatefulComponent
 
 `OnMount` is where a subscription belongs. It runs once, on the instance the reconciler keeps, and
 it pairs with `OnUnmount`, which is what stops a navigated away page ticking forever. It receives no
-`ComponentContext`, so before this the only way to reach a capability at depth was inside `Build`
-behind a run once flag: the subscription lived in the one method the framework calls repeatedly, and
-the pairing with `OnUnmount` read as an accident.
+`ComponentContext`, which is why the component has an accessor of its own, and the subscription
+stays out of `Build`, the one method the framework calls repeatedly.
 
 The accessor on the component answers exactly what `context.GetService<T>()` answers, from anywhere
 in the component: a lifecycle hook, an event handler, `Build` itself.
@@ -803,7 +791,8 @@ is broken. The message names which capability, which component, and both ways ou
 the host, or declare the parameter nullable. Both targets say it, or the browser would be the
 lenient one and the bug would exist only there.
 
-A file with nullable disabled gives no signal either way, and keeps the meaning it always had.
+A file with nullable disabled gives no signal either way, so a missing capability there is `null`,
+for the component to handle.
 
 ## Handing one over in a test
 
@@ -819,9 +808,8 @@ owner.EndFrame();
 
 One capability, over whatever is already in force, put back on dispose. Nesting composes. The
 section mounts when the frame that built it ends, so its `OnMount` asks for the clock inside the
-scope (*Since 0.2.0-preview.64*: a test called `NotifyMounted` itself, which only the tree's owner
-calls now). The owner comes from `new ComponentBoundary().Owner()` (*Since 0.2.0-preview.68*), which hands it the error boundary every target builds through, so a build that throws is contained and reported as it is in the app. The ceremony it replaces was a resolver written by hand, which answered `null` to every OTHER capability
-the component might ask for and had to be undone in a `finally` that a test could forget.
+scope (*Since 0.2.0-preview.64*), and a test never calls `NotifyMounted`: only the tree's owner
+does. The owner comes from `new ComponentBoundary().Owner()` (*Since 0.2.0-preview.68*), which hands it the error boundary every target builds through, so a build that throws is contained and reported as it is in the app.
 
 ## Rendering on the server
 
@@ -831,8 +819,8 @@ The same page has to be **server-renderable**, and the server has no camera. Eve
 resolves there to an ABSENT realization: it reports itself unavailable and hands back nothing.
 
 Without it the page could not be constructed at all: no constructor the container could satisfy,
-and the request ended in a 500. The one page that does something was the one page a crawler never
-saw, and the visitor waited for JavaScript just to be told the page exists.
+and the request would end in a 500. The one page that does something would be the one page a crawler
+never sees, and the visitor would wait for JavaScript just to be told the page exists.
 
 Absent, deliberately, and not simulated. There is no camera in a datacenter and the visitor's
 `localStorage` is on the visitor's machine, so a server-side fake would be worse than the failure:

@@ -25,7 +25,7 @@ Icon(LucideIcons.Search)
 Icon(LucideIcons.Check, size: 20)
 ```
 
-Os tamanhos são a lista branca do §07 (16 / 20 / 24 / 32). Para um tamanho fora dessa lista, o
+Os tamanhos são a escala de tamanhos de ícone (16 / 20 / 24 / 32). Para um tamanho fora dessa lista, o
 `Vector(glyph, size)` desenha os mesmos caminhos sem o contrato de ícone, e o
 `Vector(glyph, size, height: h)` dá a uma figura não quadrada o aspecto próprio dela (desde a
 0.2.0-preview.28; o conector de um diagrama foi o caso). O mesmo `Icon(...)` recebe o enum
@@ -65,11 +65,9 @@ Icon(MaterialSymbolsIcons.ExpandMore, size: 20)
 
 Uma fábrica para todo glifo: o `Icon` recebe um `IconGlyph`, e um membro curado de `Icons` se
 converte em um, então a superfície declarativa mantém a regra de não ter sobrecargas com um nome só.
-Até a 0.2.0-preview.56, um glifo de pacote pedia uma segunda fábrica, `Glyph`, porque o `Icon` só
-recebia o enum curado; veja [Upgrading](Upgrading-pt-BR#para-020-preview57). Os tamanhos são
-a lista branca do §07 (16 / 20 / 24 / 32); para qualquer coisa fora dela, o `Vector(glyph, size)`
-desenha os mesmos caminhos sem o contrato de ícone, e um argumento `height:` liberta a caixa do
-quadrado.
+Os tamanhos são a escala de tamanhos de ícone (16 / 20 / 24 / 32); para qualquer coisa fora dela, o
+`Vector(glyph, size)` desenha os mesmos caminhos sem o contrato de ícone, e um argumento `height:`
+liberta a caixa do quadrado.
 
 **Você paga pelo que nomeia.** O eqc embute apenas os glifos que uma página realmente referencia: uma
 página que usa dois glifos do Material Symbols emite um módulo de 627 bytes, de um catálogo cuja
@@ -87,7 +85,7 @@ vive no **nome** do ícone (`Home`, `HomeRounded`, `HomeSharp`) e não há eixo 
 `material-symbols:play-arrow-rounded` é `PlayArrowRounded`.
 
 Ele também é o pacote mais pesado que o framework publica (~13 MB de assembly contra os 8 do
-Phosphor) — o que era um conselho sobre qual pacote escolher, e já não é. Veja abaixo.
+Phosphor), e uma app com trimming não carrega esse peso. Veja abaixo.
 
 ## Um pacote entrega os glifos que a sua app nomeia
 
@@ -96,24 +94,24 @@ assembly do pacote passa de **14.558.720 bytes para 7.680**, e um publish que o 
 35.256 KB para 20.952 KB — 41% mais pequeno, para uma app que desenha um punhado de glifos de entre
 16.284.
 
-Nada para configurar e nada para nomear. O que mudou foi a FORMA em que os pacotes são gerados: um
+Nada para configurar e nada para nomear. Vem da FORMA em que os pacotes são gerados: um
 inicializador de campo compila para um único construtor estático da classe inteira, e um construtor
-estático não é removível — portanto um pacote de campos viajava inteiro, todo ele, para desenhar
+estático não é removível — portanto um pacote de campos viaja inteiro, todo ele, para desenhar
 cinco glifos. Uma propriedade de corpo-expressão é um corpo de método separado, e o trimmer de IL
 descarta os que ninguém chama:
 
 ```csharp
-// antes: um construtor estático, 16.284 glifos, não removível
+// um campo: um construtor estático, 16.284 glifos, não removível
 public static readonly IconGlyph Camera = new("camera", "M14.5 4h-5L7 7", …);
 
-// agora: um corpo de método por glifo, e o trimmer guarda os que você nomeia
+// uma propriedade: um corpo de método por glifo, e o trimmer guarda os que você nomeia
 public static IconGlyph Camera => new("camera", "M14.5 4h-5L7 7", …);
 ```
 
-**Precisa do `PublishTrimmed`,** que é o que faz o trimmer correr de todo. Sem ele o pacote tem o
-tamanho que sempre teve, portanto "escolha um pacote menor" continua a ser o conselho para um
-publish sem trimming. Com ele, o tamanho do pacote deixa de ser razão para escolher um conjunto em
-vez de outro — escolha os ícones que ficam bem.
+**Precisa do `PublishTrimmed`,** que é o que faz o trimmer correr de todo. Sem ele o pacote viaja
+inteiro, portanto "escolha um pacote menor" é o conselho para um publish sem trimming. Com ele, o
+tamanho do pacote deixa de ser razão para escolher um conjunto em vez de outro — escolha os ícones
+que ficam bem.
 
 *Desde **0.2.0-preview.47***  <!-- eq:since 0.2.0-preview.47 symbol="public static IconGlyph AArrowDown => new(" src="src/eQuantic.UI.Lucide" -->
 
@@ -184,14 +182,14 @@ declara depois dele, que é o que metade dos exportadores do mundo escreve.
 Cada alvo pinta a corrida do jeito que ele sabe nativamente. No web a arte carrega os próprios
 `defs` e cada forma nomeia um com `url(#…)`, então o browser interpola no tamanho em que a caixa
 acabar; o id é um hash do próprio gradiente, então uma corrida usada por duas formas é declarada uma
-vez e o servidor e o gêmeo cliente chegam na mesma string. No Photon a mesma máscara de alpha que o
-rasterizador já fez é preenchida com a paint de gradiente do engine, que é o caminho que o TEXTO em
-degradê já usava: nenhum comando de desenho novo e nenhum ponto de entrada novo no shader.
+vez e o servidor e o gêmeo cliente chegam na mesma string. No Photon a máscara de alpha que o
+rasterizador faz é preenchida com a paint de gradiente do engine, a mesma que o TEXTO em degradê
+usa: nenhum comando de desenho e nenhum ponto de entrada no shader só para isso.
 
 Duas cercas: uma corrida atravessa com **duas paradas** no Photon (a primeira e a última, porque a
 paint do engine interpola entre um par; multi-parada é fatia dele), e o `gradientTransform`, o
 `spreadMethod` e o ponto focal de um radial são descartados. Um paint server que o leitor não
-entende continua não pintando NADA, que é o que todo paint server fazia antes disto.
+entende não pinta NADA.
 
 ### Formas que são entradas
 
@@ -203,7 +201,7 @@ preenchimento, nunca pela caixa que a envolve, e um toque perto de uma fronteira
 que o dedo está. O Tab chega a cada forma de entrada na ordem do desenho, Enter e Espaço pressionam-na,
 e o foco do teclado traça o seu contorno na cor de foco do tema. Ela é anunciada como um botão com o
 nome do seu `Label`, com `Selected` como estado, e o desenho que a contém é um grupo em que um leitor
-de ecrã entra, com ou sem rótulo.
+de tela entra, com ou sem rótulo.
 
 ```csharp
 var shapes = concelhos.Select(concelho => new VectorShape(concelho.Path, VectorPaint.Solid(concelho.Fill))
@@ -229,23 +227,23 @@ tomados dentro do seu preenchimento. No Photon o host testa o toque contra o pat
 identidade própria, para que o toque, o foco, a ativação por um leitor e a semântica nomeiem a mesma
 região. O sample do dashboard mostra uma em `/map`.
 
-## Como um ícone chega ao ecrã
+## Como um ícone chega à tela
 
 Um ícone é um VALOR, não um serviço. O `Icons.Heart` se converte em um `IconGlyph` — um nome, um path, e se é
-traçado ou preenchido — e o nó `Icon` desenha-o. O realizador web escreve um `<svg>` inline; o
-realizador Photon rasteriza o path uma vez e mete-o em cache. Não há registo nenhum a consultar nem
-nada para registar.
+traçado ou preenchido — e o nó `Icon` o desenha. O realizador web escreve um `<svg>` inline; o
+realizador Photon rasteriza o path uma vez e o guarda em cache. Não há registro nenhum a consultar nem
+nada para registrar.
 
-Já foi uma interface de provedor (`IIconProvider` em `eQuantic.UI.Core`, a resolver nomes para
-componentes através de DI), e isso foi-se com o modelo de componentes pré-write-once na
-0.2.0-preview.48. Um provedor só sabe responder no alvo para que foi escrito, e um ícone tem de ser
+Já foi uma interface de provedor (`IIconProvider` em `eQuantic.UI.Core`, resolvendo nomes em
+componentes por DI), e isso saiu com o modelo de componentes pré-write-once na
+0.2.0-preview.48. Um provedor só sabe responder no alvo para o qual foi escrito, e um ícone tem que ser
 o mesmo ícone em três.
 
 ## Os seus próprios ícones
 
 Duas formas, ambas sem provedor:
 
-- **Um ficheiro `.svg`** em `Assets/` vira um `Vectors.Mark` em tempo de build — veja
+- **Um arquivo `.svg`** em `Assets/` vira um `Vectors.Mark` em tempo de build — veja
   [Arte a partir de um arquivo `.svg`](#arte-a-partir-de-um-arquivo-svg) acima.
 - **Um `IconGlyph` que você constrói**, quando já tem os dados do path:
 

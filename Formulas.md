@@ -2,9 +2,9 @@
 
 > 🌐 This page in: **English** · [Português](Formulas-pt-BR) · [Español](Formulas-es) · [Français](Formulas-fr) · [Deutsch](Formulas-de)
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-The [Spreadsheet](Components#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
+The [Spreadsheet](ListsAndData#spreadsheet-the-editable-grid) calculates when an app asks it to. The engine is a
 package of its own, `eQuantic.UI.Sheet.Formulas`, so an app that does not calculate pays nothing for it, in its
 bundle or in its build. Without it, `=1+1` is the text that was typed. All of it is C#: the same engine runs as
 .NET on Photon and, compiled with your app, in the browser.
@@ -154,7 +154,7 @@ by later changes as one that was computed.
 
 ## References that follow the grid
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 A formula's references follow what happens to the cells they name, as Excel's do. The engine rewrites the formula the
 sheet already holds and never parses it again, and every formula that changed, or that reads what changed, is
@@ -192,7 +192,7 @@ line of formulas is never continued as a series: the handle copies them.
 **The clipboard.** A copy puts on the clipboard what the cells show, as Excel and Sheets do: C1 holding `=A1` with A1
 at 7 puts `7` there. The sheet also remembers the cells it copied, so a paste inside the sheet writes their formulas
 moved (C5 holds `=A5` after C1 is pasted there), while text from another application is written as typed (`=A1`
-pasted into C6 stays `=A1`). A sheet with no calculator copies what it always copied, since an input no calculator
+pasted into C6 stays `=A1`). A sheet with no calculator copies its cells' text as typed, since an input no calculator
 claims shows as it is. A cut and paste writes the remembered formulas unmoved until a gesture binds it to a move.
 
 A copy ends as Excel's copy mode does: at Escape, at any edit of the sheet's cells (a resize of a row or a column is not one) (an entry committed or cancelled, a clear, a fill, Ctrl+Enter, a paste of other text, an insert, a delete or a move), at an undo or a redo, and at a new copy. While it lives, two pastes of it both write its formulas moved, and a cut ends at its first paste, after which a second paste of its text does nothing, as Excel empties its clipboard once a cut is pasted (the platform clipboard still holds the text, so another application can paste it). After a copy ends, a paste of the same text is text as typed.
@@ -222,15 +222,60 @@ ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to
 No gesture calls it yet: binding cut-and-paste and the border drag to it is a later issue of the spreadsheet's plan
 ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
 
+## Editing a formula
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferencesOf" src="src/eQuantic.UI.Primitives" -->
+
+A formula being edited is written with help, in the cell's editor and in the formula bar alike, in the browser and in
+a Photon window. An app writes nothing for it: a sheet built with `new FormulaCalculator()` has it.
+
+**Coloured references.** Each reference of the formula is drawn in a tone, and the range it names is outlined on the
+grid in the same tone, as Excel does. The same range keeps its tone whatever its anchors (`A1` and `$A$1` share one),
+and the marks follow the text as it is typed, before the formula is whole: `=SUM(A1,` already draws `A1`. The range
+being pointed (below) is outlined dashed, the others solid. The tones are `SheetTheme.References`, and a theme that
+names none gets tones derived from its data series: each keeps its hue and is darkened or lightened until its text
+reads at 4.5:1 against the cell, in light and dark mode. The sheet's slot is the one place to change them:
+
+```csharp
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
+```
+
+**Point mode.** Where an operand may start, which is after `=`, an operator, `(` or the culture's list separator, an
+arrow writes the reference of the neighbouring cell, Shift stretches it to a range, and Ctrl (⌘ on a Mac) moves it to
+the edge of the data. A click writes a cell's reference, a drag a range's, and a column's or a row's header the whole
+column (`F:F`) or row (`3:3`), instead of committing the entry. Typing leaves Point mode for Enter mode, and F2 switches
+it to Edit mode. Where the caret is not at such a place, an arrow and a click do what they always did.
+
+**F4.** It cycles the reference at the caret through `A1`, `$A$1`, `A$1` and `$A1`, and back. A typed range changes only
+the end at the caret, a range being pointed changes whole, and with text selected every reference in it follows the
+first one's next state. The references changed stay selected, and the change is one step of the entry's own undo. On a
+Mac the chord is ⌘T in a Photon app. In a browser ⌘T belongs to the browser and never reaches the page, so the key
+there is F4 (fn+F4 on a Mac's keyboard). The sheet claims neither while nothing is being edited.
+
+**Completion.** A name typed where an operand may start opens a list of the catalogue's names that begin with it, an
+app's own registered functions included, in the culture's spelling. ↑ and ↓ move in the list, Tab writes the name and
+`(` and opens its hint, Escape closes only the list, and a click on a name writes it as Tab does. The list is a
+listbox a screen reader hears, named by the field that has the caret. When the formula bar has it, the list and the
+hint stand under the bar, over the grid.
+
+**The argument hint.** Inside a call, a hint shows the function's parameters, an optional one in brackets and
+separated by the culture's list separator, with the one the caret is in marked. A repeating parameter expands as
+arguments are typed: after `=SUM(1,2,3,` it reads `SUM(..., [number4], [number5], ...)`.
+
+These rules were measured in Excel for the web on 2026-12-12; what that could not show (the list's own keys, the
+separator in other cultures, F4 in Point mode followed by an arrow) follows Excel's documented behaviour and is marked
+in the change's design.
+
 ## What comes next
 
 This page describes the first release of the engine. The rest of slice 7 of the
 [spreadsheet's plan](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) follows in later
 releases, and this page grows with each:
 
-- **Editing a formula (7d):** each reference coloured in the editor and outlined on the grid in the same colour,
-  Point mode to write a reference with an arrow or a press, F4 to cycle the anchors, completion of function names and
-  a hint for the argument the caret is in.
 - **More functions (7e and 7f):** statistics, logic and text with conditions (`SUMIFS`, `COUNTIF`, `TEXTJOIN`), then
   dates, lookups and references (`VLOOKUP`, `EDATE`, `OFFSET`). Until then, a name the catalogue does not hold is
   `#NAME?`, and the `DATE` functions are among them.
@@ -241,5 +286,5 @@ this page covers.
 
 ## Related
 
-[Components: the Spreadsheet](Components#spreadsheet-the-editable-grid) · [Package Architecture](PackageArchitecture) ·
+[Components: the Spreadsheet](ListsAndData#spreadsheet-the-editable-grid) · [Package Architecture](PackageArchitecture) ·
 [Localization](Localization) · [Upgrading](Upgrading)

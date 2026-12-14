@@ -44,7 +44,22 @@ Consumer's wwwroot/_equantic/runtime/ (the same files)
 - ✅ **No Duplication**: one copy of each module, so each module has one state
 - ✅ **Zero Dependencies**: Consumers get the runtime automatically without Node.js/npm
 
-*Since **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+*Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
+
+## ⏱️ When a state change reaches the screen
+
+A `SetState` marks what it changes and asks for a render, and the render runs when the task that asked for it ends, in
+that task's microtask checkpoint: after the event handler has returned and before the browser lays out or paints
+anything. So the frame that follows a click, a keystroke or a server action's answer already shows its result, as
+Flutter builds in the frame a mark was made for and Blazor renders inside the event.
+
+- **One render per task.** Every `SetState` of one handler, and of the handlers one event reaches, is drawn by one
+  render.
+- **A render asked for during a render waits for the next frame.** A `SetState` inside a `Build` is drawn on the next
+  animation frame. A task runs at most eight renders, and the next one waits for a frame, so a build that asks again
+  after every write is paced by frames and never hangs the page.
+- **A hidden tab still renders.** A render that waits for a frame also waits on a timer, because a background tab gets
+  no frames, and whatever is still waiting is drawn the moment the tab is shown again.
 
 ## 🔄 The Reconciler
 
@@ -150,6 +165,7 @@ In production builds:
 
 The app's theme is typed C# on the server (`IAppTheme`, selected via `UseTheme`, see
 [DesignSystem](DesignSystem)). The server serializes the selected theme into
-`window.__EQ_THEME__` next to the boot config, and the runtime's theme bridge
+`window.__EQ_THEME__`, a script the page links before the boot (nothing crosses for Photon's theme,
+which the runtime already carries), and the runtime's theme bridge
 (`shared/theme-bridge.ts`) adopts it at boot, so SSR pixels and client lowering resolve the
 same tokens, and a runtime light/dark switch flips one `color-scheme` declaration.

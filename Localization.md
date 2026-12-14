@@ -118,7 +118,9 @@ The pieces, mirroring the theme bridge shape for shape:
   resolves exactly the strings the server rendered. `format` is the format culture's own
   `NumberFormatInfo` and `DateTimeFormatInfo`, written from .NET on every page, whether or not the app
   has a string to translate: the browser writes every number and date, and names every month of a
-  calendar, from it (*Since 0.2.0-preview.61*). It carries the calendar a date's numbers are counted
+  calendar, from it (*Since 0.2.0-preview.61*). A named culture's `format` is not written into the document: it travels in a file the
+  shell links, `/_equantic/shell/culture.<name>.<hash>.js`, the same for every page in that culture, so the browser
+  downloads it once and caches it (*Since 0.3.0-preview.2*). It carries the calendar a date's numbers are counted
   in, measured from .NET's own, so th-TH writes and reads the Thai Buddhist years, fa-IR the Persian
   calendar's and ar-SA Um Al Qura's as .NET does (*Since 0.2.0-preview.69*). A month grid counts in that
   calendar too: `Calendar` and `DatePicker` show, title and page the culture calendar's month, and

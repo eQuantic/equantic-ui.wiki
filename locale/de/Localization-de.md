@@ -129,7 +129,9 @@ Die Teile, die Form der Theme-Brücke Zug für Zug spiegelnd:
   `format` sind die eigenen `NumberFormatInfo` und `DateTimeFormatInfo` der Formatkultur, auf jeder
   Seite aus .NET geschrieben, ob die Anwendung einen String zu übersetzen hat oder nicht: Der Browser
   schreibt jede Zahl und jedes Datum und benennt jeden Monat eines Kalenders daraus
-  (*Seit 0.2.0-preview.61*). Es trägt den Kalender, in dem die Zahlen eines Datums gezählt werden, an
+  (*Seit 0.2.0-preview.61*). Das `format` einer benannten Kultur steht nicht im Dokument: Es reist in einer
+  Datei, die die Shell verlinkt, `/_equantic/shell/culture.<name>.<hash>.js`, für jede Seite in dieser Kultur
+  dieselbe, sodass der Browser sie einmal lädt und zwischenspeichert (*Seit 0.3.0-preview.2*). Es trägt den Kalender, in dem die Zahlen eines Datums gezählt werden, an
   .NETs eigenem gemessen, sodass th-TH die thailändisch-buddhistischen Jahre, fa-IR die des persischen
   Kalenders und ar-SA die des Umm-al-Qura-Kalenders schreibt und liest, wie .NET es tut
   (*Seit 0.2.0-preview.69*). Auch das Monatsraster zählt in diesem

@@ -319,7 +319,7 @@ vai de 0 em repouso a 1 depois de fixado. Um `SliverPersistentHeader` e um `Sliv
 que fixa os seus últimos 56 pontos:
 
 ```csharp
-new Pinned(
+Pinned(
     Box(new BoxStyle
     {
         Height = SizeValue.Fixed(200),
@@ -329,10 +329,8 @@ new Pinned(
     {
         Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
     }, cover)),
-    offset: 0)
-{
-    CollapseExtent = 144,
-}
+    offset: 0,
+    collapseExtent: 144)
 ```
 
 A mistura acompanha a rolagem frame a frame na web e no Photon, sem reconstruir nada. As regras:

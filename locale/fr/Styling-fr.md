@@ -329,7 +329,7 @@ repos à 1 une fois épinglé. Un `SliverPersistentHeader` et un `SliverAppBar` 
 points :
 
 ```csharp
-new Pinned(
+Pinned(
     Box(new BoxStyle
     {
         Height = SizeValue.Fixed(200),
@@ -339,10 +339,8 @@ new Pinned(
     {
         Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
     }, cover)),
-    offset: 0)
-{
-    CollapseExtent = 144,
-}
+    offset: 0,
+    collapseExtent: 144)
 ```
 
 Le fondu suit le défilement image par image sur le web et sur Photon, sans rien reconstruire. Les règles :

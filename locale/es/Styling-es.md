@@ -326,7 +326,7 @@ va de 0 en reposo a 1 una vez fijada. Un `SliverPersistentHeader` y un `SliverAp
 56 puntos:
 
 ```csharp
-new Pinned(
+Pinned(
     Box(new BoxStyle
     {
         Height = SizeValue.Fixed(200),
@@ -336,10 +336,8 @@ new Pinned(
     {
         Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
     }, cover)),
-    offset: 0)
-{
-    CollapseExtent = 144,
-}
+    offset: 0,
+    collapseExtent: 144)
 ```
 
 La mezcla sigue el desplazamiento fotograma a fotograma en la web y en Photon, sin reconstruir nada. Las reglas:

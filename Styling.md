@@ -303,7 +303,7 @@ write that `Pinned` for you ([Lists and Data](ListsAndData#sliverpersistentheade
 and one of your own is written like this, a header 200 tall that pins its last 56 points:
 
 ```csharp
-new Pinned(
+Pinned(
     Box(new BoxStyle
     {
         Height = SizeValue.Fixed(200),
@@ -313,10 +313,8 @@ new Pinned(
     {
         Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
     }, cover)),
-    offset: 0)
-{
-    CollapseExtent = 144,
-}
+    offset: 0,
+    collapseExtent: 144)
 ```
 
 The blend follows the scroll frame by frame on the web and on Photon, with nothing rebuilt. The rules:

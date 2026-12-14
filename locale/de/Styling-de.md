@@ -330,7 +330,7 @@ für dich ([Listen und Daten](ListsAndData-de#sliverpersistentheader-slivermaina
 letzten 56 Punkte anheftet:
 
 ```csharp
-new Pinned(
+Pinned(
     Box(new BoxStyle
     {
         Height = SizeValue.Fixed(200),
@@ -340,10 +340,8 @@ new Pinned(
     {
         Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
     }, cover)),
-    offset: 0)
-{
-    CollapseExtent = 144,
-}
+    offset: 0,
+    collapseExtent: 144)
 ```
 
 Die Überblendung folgt dem Scrollen Frame für Frame im Web und auf Photon, ohne dass etwas neu gebaut wird. Die Regeln:

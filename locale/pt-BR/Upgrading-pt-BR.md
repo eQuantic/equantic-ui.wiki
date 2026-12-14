@@ -120,6 +120,18 @@ compilado de novo.
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
 
+### Uma passada do RHI é `IDisposable`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+Para um backend do próprio app. `IRhiCommandList` é `IDisposable`, e o renderizador descarta toda passada que começa,
+então um frame que lança no meio de uma passada deixa o dispositivo pronto para o próximo. Uma implementação ganha um
+`Dispose` que larga uma passada nunca submetida, e não faz nada depois de `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
+```
+
 ---
 
 ## Para 0.3.0-preview.1

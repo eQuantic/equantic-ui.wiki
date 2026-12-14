@@ -42,7 +42,7 @@ Regel findet, und das Gate hüllt die Regel, nie den Hash, sodass SSR und Hydrat
 identische Klassenstrings vergleichen. Und auf Photon wird der Hover nach der POSITION des Knotens als KETTE
 alles dessen verfolgt, was unter dem Zeiger liegt, denn CSS' `:hover` trifft jeden Vorfahren: Den
 Auslöser eines Tooltips zu hovern hovert auch den Tooltip, und ein Komponenten-Neuaufbau, der jede
-Knoteninstanz ersetzt, verliert den Hover, den er neu gemalt hat, nicht mehr.
+Knoteninstanz ersetzt, behält den Hover, den er neu gemalt hat.
 
 ### Eine Farbe, die eine Komponente ableitet, läuft im Browser
 
@@ -54,11 +54,10 @@ browserseitige Code einer Komponente schreibt sie weiterhin als C#: `Brand.WithO
 `a.MidpointWith(b)`, `new Color(…)`, `default(Color)`, `$"{color}"` und eine Methodengruppe wie
 `Func<float, Color> fade = Brand.WithOpacity`. eqc senkt jede davon auf die `Color` der Runtime ab,
 und der Text ist der Record-Text, den .NET schreibt,
-`Color { R = 248, G = 113, B = 113, A = 204 }`. Ein ausgerichtetes Interpolationsloch, eines mit Format und `string.Format` schreiben denselben Text, ausgerichtet, wo sie `[object Object]` schrieben, und ein `Curve` ebenso (*Seit 0.2.0-preview.64*).
+`Color { R = 248, G = 113, B = 113, A = 204 }`. Ein ausgerichtetes Interpolationsloch, eines mit Format und `string.Format` schreiben denselben Text, ausgerichtet, und ein `Curve` ebenso (*Seit 0.2.0-preview.64*).
 
-Vor 0.2.0-preview.60 rendeten diese auf dem Server und warfen im Browser, sobald die Seite hydrierte
-(`withOpacity is not a function`), und ein eigener Typ der Anwendung mit dem Namen `Color` wurde als
-der des Vokabulars gebaut.
+Ein eigener Typ der Anwendung mit dem Namen `Color` wird als der der Anwendung gebaut, nicht als der
+des Vokabulars.
 
 ### Eine Kurve, die eine Komponente baut, läuft im Browser
 
@@ -86,10 +85,6 @@ CSS-Timing-Funktion, der Browser wertet die Kurve also selbst aus, und eine Komp
 scheitern. Geben Sie die Kurve einem `TransitionSpec`, oder rufen Sie den Evaluator aus Servercode
 auf.
 
-Vor 0.2.0-preview.61 war ein Preset im Browser ein Array und die Kurve einer Bewegungsrolle ein Name,
-also las ein Punkt `undefined`, `new Curve(…)` warf "is not a constructor", sobald die Seite
-hydrierte, und `curve.Ease(t)` baute und warf.
-
 ### Ein Zustand ändert jedes Mitglied des Styles
 
 *Seit **0.2.0-preview.60***  <!-- eq:since 0.2.0-preview.60 symbol="sealed record StyleDiff" src="src/eQuantic.UI.Primitives" -->
@@ -97,9 +92,7 @@ hydrierte, und `curve.Ease(t)` baute und warf.
 Ein `StyleDiff` ist, wie eine Box aussieht, während ein Zustand aktiv ist: `BoxStyle.Hover` unter dem
 Zeiger und `BoxStyle.Focus` und `BoxStyle.Pressed`, während ihr Control fokussiert oder gedrückt ist
 (siehe unten). Jedes Mitglied, das er setzt, gilt, im Web und auf Photon, und jedes Mitglied, das er
-ungesetzt lässt, behält den Wert der Basis. Bis zu dieser Version wandte ein Hover auf Photon nur
-seinen Hintergrund und seinen Rand an, und im Web konnte er eine Box nicht bewegen und seine eigenen
-Schatten nicht ändern.
+ungesetzt lässt, behält den Wert der Basis.
 
 ```csharp
 Box(new BoxStyle
@@ -135,15 +128,13 @@ Richtungen. Was jedes Mitglied tut, während der Zustand aktiv ist:
 Ein Schatten ohne Versatz, Weichzeichnung oder Spreizung zeichnet nichts, er bleibt also auf beiden
 Zielen aus der Liste. Unter einer `Transition` gleiten beide Ziele die Deckkraft, das Transform, die
 Farben und jeden Schatten, die eigenen eingeschlossen, und ein Schatten, den ein Zustand hinzufügt
-oder wegnimmt, blendet ein oder aus (Photon seit 0.2.0-preview.61). Eine angehobene Box nimmt im Web
-auch ihre Trefferfläche mit, wie jedes CSS-Transform, sodass ein Zeiger, der auf dem Rand ruht, von
-dem sich die Box wegbewegt, sie anheben und wieder fallen lassen kann. Photon testet eine
-transformierte Box noch dort auf Treffer, wo sie ausgelegt wurde, ihr ruhendes Transform
-eingeschlossen ([#513](https://github.com/eQuantic/equantic-ui/issues/513)). Halten Sie eine Hebung
-klein, oder legen Sie den Hover auf eine Box, die sich nicht bewegt.
+oder wegnimmt, blendet ein oder aus (Photon seit 0.2.0-preview.61). Eine angehobene Box nimmt auch
+ihre Trefferfläche mit, im Web wie jedes CSS-Transform und auf Photon ebenso, sodass ein Zeiger, der
+auf dem Rand ruht, von dem sich die Box wegbewegt, sie anheben und wieder fallen lassen kann. Halten
+Sie eine Hebung klein, oder legen Sie den Hover auf eine Box, die sich nicht bewegt.
 
-`StyleDiff` ist seit dieser Version eine Klasse (es war ein Struct): `Hover!.Value.Background` wird
-`Hover!.Background`, und eine Box, die keinen Zustand deklariert, trägt an seiner Stelle ein null.
+`StyleDiff` ist eine Klasse: Ein Mitglied eines Zustands liest sich als `Hover!.Background`, und
+eine Box, die keinen Zustand deklariert, trägt an seiner Stelle ein null.
 
 ### Druck und Fokus eines Controls
 
@@ -170,24 +161,22 @@ Dieses Control drückt auf 98,5% ein und zurück und nimmt von der Tastatur eine
 Zielen. Die Regeln:
 
 - Wenn Zustände zusammentreffen, schlägt ein Druck einen Fokus und ein Fokus einen Hover, Mitglied
-  für Mitglied, in der Reihenfolge, die §10 des Handoffs gibt. Eine gedrückte Füllung ist der
-  `Background` des `Pressed`-Diffs der Box, die sie füllt, und folgt darum derselben Reihenfolge wie
-  der Rest des Diffs.
+  für Mitglied, in der Reihenfolge, die der Interaktionsvertrag des Design Systems gibt. Eine
+  gedrückte Füllung ist der `Background` des `Pressed`-Diffs der Box, die sie füllt, und folgt darum
+  derselben Reihenfolge wie der Rest des Diffs.
 - Der Fokusring wird neben den Schatten der Box gezeichnet: Ein angehobenes oder glühendes Control
-  behält seine Elevation und sein Glühen, während es den Fokus hat. Im Web ersetzte der Ring sie.
+  behält seine Elevation und sein Glühen, während es den Fokus hat.
 - Ein `Simulated`-Druck oder -Fokus zeichnet, was ein echter zeichnet, den Ring eingeschlossen.
 - Druck und Fokus eines Controls enden an einem darin verschachtelten Control: Eine gedrückte Zeile
   lässt den Button darin, wie er ist, ein gedrückter Button lässt die Zeile, wie sie ist, und ein
-  `Simulated`-Bild der Zeile zeigt nur die Zeile. Bis zu diesem Release zeigten sich `Pressed` und
-  `Focus` des inneren Controls, während das äußere gedrückt oder fokussiert war, auf beiden Zielen,
-  und im Web wurde das äußere Control mit dem inneren gedrückt.
-- In einem Control ist der Hover der des Controls. Bis zu diesem Release galt ein `Hover` dort nur, wenn
-  der Zeiger auf genau dieser Box lag. Eine Box in einem deaktivierten Control hovert weiterhin selbst.
+  `Simulated`-Bild der Zeile zeigt nur die Zeile.
+- In einem Control ist der Hover der des Controls. Eine Box in einem deaktivierten Control hovert
+  weiterhin selbst.
 - Ein Control, dessen Boxen keine gedrückte Füllung deklarieren, behält seine eigene Füllung,
-  während es gedrückt ist. Im Web wurde es durchsichtig.
+  während es gedrückt ist.
 - Eine Transition, die die Fläche deklariert, ist ihre eigene: Das Einblenden der gedrückten Füllung
   ist eine Voreinstellung, die eine `Transition` an der Box überschreibt, sodass ein Druck, der
-  skaliert, gleitet. Im Web ersetzte das Einblenden sie.
+  skaliert, gleitet.
 - Ein deaktiviertes Control zeigt keinen Druck und keinen Fokus, auf beiden Zielen: nicht, wenn es
   deaktiviert wurde, während es gehalten war, nicht in einem `Simulated`-Bild und nicht, wenn ein
   aktiviertes Control um es herum gedrückt ist.
@@ -195,9 +184,8 @@ Zielen. Die Regeln:
 Wo die Ziele sich unterscheiden: Photon hat keine gehaltene Taste, eine Taste aktiviert ihr Control
 beim Hinuntergehen, ein `Pressed`-Diff zeigt sich für eine gehaltene Taste also nur im Web.
 
-`Focus` hat in dieser Version seine Bedeutung geändert, vom eigenen `:focus-visible` der Box, das eine
-Box nie hat, zum Fokus ihres Controls: Ein früher geschriebenes `Focus` galt nirgends im Web und
-nirgends auf Photon, und gilt nun.
+`Focus` folgt dem Fokus des Controls, nicht dem eigenen `:focus-visible` der Box, das eine Box nie
+hat.
 
 ### Eine Farbe, die der Text darin erbt
 
@@ -220,8 +208,8 @@ Pressable(Box(new BoxStyle
 ```
 
 Es entscheidet die nächste Box darüber, die eine angibt, und ohne eine ist der Text das `TextPrimary` des
-Themes, wie bisher. Eine `Color`, die der Text oder das Icon nennt, ist seine eigene und bleibt. Im Web
-schreibt ein Text ohne Farbe keine und erbt sie, wie es ein Icon schon tat.
+Themes. Eine `Color`, die der Text oder das Icon nennt, ist seine eigene und bleibt. Im Web
+schreibt ein Text ohne Farbe keine und erbt sie, wie es ein Icon tut.
 
 `Transform2D.FractionalTranslate(x, y)` verschiebt eine Box um Bruchteile ihrer eigenen Größe, Flutters
 `FractionalTranslation`: `-1.3` sind 130 % ihrer Breite nach links, wie breit sie auch ist, also kann ein
@@ -248,7 +236,7 @@ Box(new BoxStyle
 ```
 
 Es entscheidet die nächste Box, die einen Member angibt, und ohne eine ist ein Text `BodyL`, ohne Zeilenlimit, am
-Anfang ausgerichtet, und ein Icon ist 24 dp groß, ein bestehender Baum wird also wie bisher gezeichnet. Ein Text, der
+Anfang ausgerichtet, und ein Icon ist 24 dp groß. Ein Text, der
 sein eigenes `Role` nennt, behält den Typ dieser Rolle ganz. Deshalb sind `Text.Role`, `Text.MaxLines`, `Text.Align`
 und `Icon.Size` optional.
 
@@ -285,9 +273,6 @@ Die Fläche ist die, an die sich `position: sticky` heftet: die nächste `Scroll
 oder die Seite, wenn er in keiner ist. Ein Header in einem scrollenden Panel folgt dem Panel, nicht
 dem Fenster. Auf Photon scrollt die Seite selbst nie, ein Header außerhalb jeder `ScrollView` ist dort
 also nie gescrollt.
-
-Davor schrieb das Web vier von sieben Mitgliedern und einen Rand allein, also taten eine `Elevation`,
-ein `Gradient`, ein `Transform` und die `Shadows` nichts, und Photon zeichnete davon nichts.
 
 ### Was in einem Header liegt, der scrollt
 
@@ -341,7 +326,7 @@ Beide Ebenen werden gezeichnet, übereinander, und jede sagt, wie sie gescrollt 
 Maß dorthin über, wie weit der Header eingeklappt ist. Ein Header klappt ein, wenn sein `Pinned.CollapseExtent`
 über null liegt: Er scrollt um so viele Punkte weg und heftet sich dann an, und sein Anteil läuft von 0 in Ruhe
 bis 1, sobald er angeheftet ist. Eine `SliverPersistentHeader` und eine `SliverAppBar` schreiben dieses `Pinned`
-für dich ([Komponenten](Components-de#sliverpersistentheader-slivermainaxisgroup-und-sliverappbar-header-die-sich-anheften-und-einklappen)), und ein eigener Header wird so geschrieben, ein 200 hoher Header, der seine
+für dich ([Listen und Daten](ListsAndData-de#sliverpersistentheader-slivermainaxisgroup-und-sliverappbar-header-die-sich-anheften-und-einklappen)), und ein eigener Header wird so geschrieben, ein 200 hoher Header, der seine
 letzten 56 Punkte anheftet:
 
 ```csharp
@@ -396,14 +381,14 @@ werden. CSS hört in dem Moment auf, so zu arbeiten, in dem Boxen Stapelkontexte
 buchstabiert der Web-Realisierer aus, was Native umsonst gibt, in den eigenen Worten des Design
 Systems, nie in denen von CSS.
 
-**`Elevation` entscheidet, was darüber liegt, nicht nur, wie tief der Schatten ist.** Sie zeichnete
-einen Schatten und sonst nichts, und das ist ein halber Satz: Eine erhobene Fläche, die alles
+**`Elevation` entscheidet, was darüber liegt, nicht nur, wie tief der Schatten ist.** Ein Schatten
+und sonst nichts wäre ein halber Satz: Eine erhobene Fläche, die alles
 überdeckt, was nach ihr gemalt wird, ist nicht erhoben. Die Stufen 1 bis 5 sind die INHALTSEBENE, und
 sie sind die einzigen Zahlen, die eine Autorin schreibt.
 
 **Chrome ist eine Ebene, keine erhobene Karte.** Alles Angeheftete (ein `Pinned`-Header, schwebend
-oder im Fluss) sitzt über jeder Inhaltselevation. Früher saß es eine Stufe über nichts, und das ist
-eine Zahl, die mit anderen Zahlen konkurriert: Geben Sie der Elevation den Bereich 1 bis 5, und eine
+oder im Fluss) sitzt über jeder Inhaltselevation, nie auf einer eigenen Stufe, denn das wäre eine
+Zahl, die mit anderen Zahlen konkurriert: Geben Sie der Elevation den Bereich 1 bis 5, und eine
 bloß erhobene Karte würde den Header im Stapel überbieten und geradewegs darüber scrollen.
 
 Darum hat `Pinned` kein `Layer` und wird nie eines haben. Ein z-index ist CSS-Vokabular, und von
@@ -415,16 +400,15 @@ Chrome liegt nicht auf derselben Skala wie der Inhalt.
 
 Unter Photon wird eine angeheftete Kopfzeile nach den übrigen Kindern ihres Elternelements gemalt, und
 eine schwebende nach diesen: Sie liegt über den Zeilen, die darunter scrollen, und nimmt die Drücke auf ihr
-an. Photon malte sie in Kindreihenfolge, als erstes Kind ihrer Spalte, unter jede Zeile. Ihre
-Bedienelemente behalten ihren Platz für Tab, ihre Tastenkürzel den ihren für eine Tastenkombination und ihre
-Live-Regionen den ihren für alle, die zuhören.
+an. Ihre Bedienelemente behalten ihren Platz für Tab, ihre Tastenkürzel den ihren für eine
+Tastenkombination und ihre Live-Regionen den ihren für alle, die zuhören.
 
 Eine Ausnahme von *eine Deklaration, eine Klasse*, und es ist überhaupt keine, sobald sie benannt ist:
 Ein **Herstellerpräfix ist keine eigene Deklaration**, es ist dieselbe, für eine andere Engine
 geschrieben. Das Paar teilt eine Klasse, deren Regel beide nennt, die Standardeigenschaft zuletzt.
 Allein in einer Regel wird `-webkit-backdrop-filter` ganz von einer Engine verworfen, die nur den
-Standardnamen nimmt (`insertRule` lässt in Chromium eine LEERE Regel zurück, gemessen), also wurde
-die Klasse berechnet, gehasht, ausgegeben, auf das Element gesetzt, und tat nichts. *Seit
+Standardnamen nimmt (`insertRule` lässt in Chromium eine LEERE Regel zurück, gemessen), also würde
+die Klasse berechnet, gehasht, ausgegeben, auf das Element gesetzt und täte nichts. *Seit
 0.2.0-preview.21.*
 
 **Eine atomare Klasse ist der schwächste Selektor, den es gibt.** Eine Klasse ist Spezifität (0,1,0),
@@ -434,35 +418,36 @@ Stylesheet darf nie eine Eigenschaft deklarieren, die ein Knoten atomar tragen k
 **Kurzschreibweise zählt**, weil sie jede Langform schreibt, die sie auslässt.
 
 Der Spinner ist der gemessene Fall. Seine acht Balken tragen je ihr eigenes negatives
-`animation-delay`, und diese Phase IST die Drehung; das Einblenden daneben war als
-`animation: eq-spinner-fade 800ms linear infinite` geschrieben, was stillschweigend
-`animation-delay: 0s` über alle acht schrieb. Serverseitig gerendert pulsierte der Ring an seinem
-Platz, statt sich zu drehen, während der Client sich aus dem falschen Grund korrekt drehte, ein
-Inline-Style, der jeden Selektor überbot. Diese Regel steht jetzt in Langformen, und eine Wache
+`animation-delay`, und diese Phase IST die Drehung; ein Einblenden daneben, geschrieben als
+`animation: eq-spinner-fade 800ms linear infinite`, würde stillschweigend
+`animation-delay: 0s` über alle acht schreiben, und der serverseitig gerenderte Ring würde an seinem
+Platz pulsieren, statt sich zu drehen. Darum steht diese Regel in Langformen, und eine Wache
 behauptet, dass nichts außer Reduce Motion den Verzug eines Balkens deklariert. Dieselbe Form wie das
-Herstellerpräfix oben: Die Klasse wurde berechnet, gehasht, ausgegeben, auf das Element gesetzt, und
-etwas anderes gewann.
+Herstellerpräfix oben: Die Klasse wird berechnet, gehasht, ausgegeben, auf das Element gesetzt, und
+etwas anderes gewinnt.
 
 ### Die Code-Schrift
 
 *Seit **0.2.0-preview.7***  <!-- eq:since 0.2.0-preview.7 symbol="eq-font-mono" -->
 
-Ein nicht proportionaler Lauf (ein `Text` mit `Mono`, ein reicher Lauf, ein `CodeBlock`) zeichnet in
-einem Stapel, den das Framework besitzt, und er landet auf einer **atomaren Klasse**, die eine
-`body { font-family }`-Regel schlägt und deren Name ein Inhaltshash ist, der sich zwischen Builds
-bewegt. Es gab also keinen Ort, an dem man seine eigene Code-Schrift aufhängen konnte. Der Haken ist
-eine Variable:
+Ein nicht proportionaler Lauf (ein `Text` mit `Mono`, ein reicher Lauf, ein `CodeBlock`) zeichnet in der
+`MonoFamily` des Themes, in dem er steht, und im Monospace-Stapel der Plattform, wenn dieses Theme keine
+nennt. Ihre eigene Code-Schrift nennen Sie im Theme, in C#, und Sie schreiben dafür kein CSS:
 
-```css
-:root { --eq-font-mono: 'JetBrains Mono', ui-monospace, monospace; }
+```csharp
+public FontFamily? MonoFamily => new("JetBrains Mono");   // in Ihrem IAppTheme
 ```
 
-Jeder Mono-Lauf folgt ihr, mit dem Plattformstapel als Rückfall, wenn nichts sie setzt.
+Ein Abschnitt, der in ein eigenes Theme gehüllt ist, `new Theme(value, child)`, setzt seinen Code in der
+`MonoFamily` dieses Themes; [Write-once-Komponenten](WriteOnceComponents-de) zeigt es. Eine Familie, die
+Dateien mitbringt, wird von der Seite deklariert, die sie benutzt.
 
-Der **Messer liest dieselbe Variable**, und das ist kein Implementierungsdetail, das Sie ignorieren
+Der **Messer liest dieselbe Schrift**, und das ist kein Implementierungsdetail, das Sie ignorieren
 können, wenn Sie einen Code-Editor ausliefern: `CodeEditor` setzt seinen Caret aus einem gemessenen
-Spaltenvorschub, in einer Schrift zu messen und in einer anderen zu zeichnen setzt den Caret also
-neben das Zeichen, auf dem er steht, statt darunter.
+Spaltenvorschub, in einer Schrift zu messen und in einer anderen zu zeichnen setzt den Caret also neben
+das Zeichen, auf dem er steht, statt darunter. Er misst in der Schrift des nächsten Themes über dem
+Editor.
+
 
 Die vollständige Engine (Gesetze, Pseudozustände, Größenklassen, das generierte Stylesheet) ist in
 [DesignSystem](DesignSystem-de) dokumentiert. Das abstrakte Vokabular selbst (`Box`, `Row`/`Column`,
@@ -531,23 +516,20 @@ new BoxStyle
 }
 ```
 
-`BorderSides.All` ist die Voreinstellung, also rendert jede Box, die davor geschrieben wurde, Byte
-für Byte gleich: Ein voller Rand gibt weiterhin die Ein-Deklarations-Kurzform und ihre eine atomare
-Klasse aus.
+`BorderSides.All` ist die Voreinstellung, und ein voller Rand gibt die Ein-Deklarations-Kurzform und
+ihre eine atomare Klasse aus.
 
 Ein Rand liegt innerhalb der Box, und das Kind auch: Die Box hält ihr Kind innerhalb ihres Paddings
 und ihres Randes an den Seiten, an denen der Rand gezeichnet wird, und eine Box, die ihr Kind
-umschließt, zählt beides in ihre Größe, auf beiden Zielen (Photon legte das Kind bis
-0.2.0-preview.61 über den Rand).
+umschließt, zählt beides in ihre Größe, auf beiden Zielen.
 
 Der Rand eines Zustands folgt denselben Kanten: Ein `Hover` mit `BorderWidth = 2` an einer Box, die
 ihre Unterkante zeichnet, verdickt nur diese Kante, in der Farbe der Basis, wenn der Zustand keine
-nennt. Das Web zeichnete ihn an allen vier Kanten und schrieb für eine Breite allein nichts
-(*seit 0.2.0-preview.61*).
+nennt (*seit 0.2.0-preview.61*).
 
 Keines davon ist ein `Divider`. Ein `Divider` ist ein Geschwister **zwischen** zwei Dingen; diese
-gehören der Box selbst, und die einzige Art, einen zu zeichnen, war eine `Row`, die eine Ein-dp-`Box`
-umhüllt, und das ist eine Layout-Lüge über das, was das Design meinte.
+gehören der Box selbst, und einen als `Row` zu zeichnen, die eine Ein-dp-`Box` umhüllt, ist eine
+Layout-Lüge über das, was das Design meinte.
 
 `Start` und `End` statt `Left` und `Right`, wie bei `EdgeInsets`: Sie spiegeln in einer
 Rechts-nach-links-Lesung, und ein Akzentbalken, der links bleibt, wenn der Text in die andere
@@ -582,8 +564,7 @@ new BoxStyle
 ```
 
 Nur die Breite ist angegeben, die Höhe folgt also dem Seitenverhältnis der Grafik (hier etwa 253 dp). Ohne `tint`
-nehmen die Formen, die die Grafik als `currentColor` lässt, das `TextPrimary` des Themes. Das einzelne Mitglied
-`Pattern` von `BoxStyle` ist entfallen: siehe [Upgrading](Upgrading).
+nehmen die Formen, die die Grafik als `currentColor` lässt, das `TextPrimary` des Themes.
 
 ### Die Mitglieder
 
@@ -608,8 +589,8 @@ Jede Art hat diese:
 `DrawingPattern` ergänzt `tint` (ein `ColorToken`) und `Opacity` (0 bis 1, als EIN Bild gemalt, überlappende Formen
 in der Kachel mischen sich also nicht doppelt). `ImagePattern` ergänzt `DarkSource`. `GridPattern(cell, color,
 lineWidth)` nimmt die drei Mitglieder der ersten Tabelle, und seine Linien beginnen am Ursprung der
-Platzierungsfläche und laufen über die ganze Beschnittfläche weiter. Auf Photon wird ein Raster jetzt in der
-Padding-Fläche platziert und an den abgerundeten Ecken beschnitten, wie es das Web schon tat.
+Platzierungsfläche und laufen über die ganze Beschnittfläche weiter. Auf beiden Zielen wird ein Raster in der
+Padding-Fläche platziert und an den abgerundeten Ecken beschnitten.
 
 ### Mehrere Schichten in einer Box
 

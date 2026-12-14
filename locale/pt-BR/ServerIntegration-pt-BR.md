@@ -130,7 +130,7 @@ expõe um gancho de consentimento em tempo de execução.
 
 Isto existe para que nada tenha que adivinhar. Um componente que oferece alternância de tema resolve
 `IThemeController`; no browser esse é o controller que carimba `data-theme`, mas durante o SSR não há
-browser, e um componente que resolvia nada tinha que assumir um modo, uma suposição que decide o
+browser, e um componente que não resolvesse nada teria que assumir um modo, uma suposição que decide o
 markup que o leitor vê primeiro, então adivinhar errado significa que o primeiro paint está no tema
 errado e a hidratação corrige na frente dele.
 
@@ -286,25 +286,59 @@ nonce e não consegue executar script.
 
 O `<head>` de uma página traz, nesta ordem:
 
-1. **As invariantes do framework**, estruturais: `#app` é um quadro determinado (`height: 100dvh;
-   display: grid`, o filho com `min-height: 100%`), o espelho web da janela nativa. Uma página de APP
-   (raiz `Height = Fill`) recebe exatamente um viewport e rola internamente; uma página de DOCUMENTO
-   (raiz de altura automática) transborda o quadro e o body rola como sempre rolou.
-2. **A folha de estilo do tema**: os tokens, as classes que os componentes usam e o documento que ela
-   desenha (superfície, texto, fontes, seleção, placeholder, barras de rolagem). Toda página a leva, a
-   do Photon quando o app não escolheu nenhum tema.
-3. **O CSS do próprio app**, do `AddStyles`, na ordem em que foi acrescentado.
-4. **As head tags do app.**
+1. **A folha de estilo do shell**, escrita no documento (veja abaixo), que traz:
+   - **as invariantes do framework**, estruturais: `#app` é um quadro determinado (`height: 100dvh;
+     display: grid`, o filho com `min-height: 100%`), o espelho web da janela nativa. Uma página de APP
+     (raiz `Height = Fill`) recebe exatamente um viewport e rola internamente; uma página de DOCUMENTO
+     (raiz de altura automática) transborda o quadro e o body rola como sempre rolou;
+   - **a folha de estilo do tema**: os tokens, as classes que os componentes usam e o documento que ela
+     desenha (superfície, texto, fontes, seleção, placeholder, barras de rolagem). Toda página é desenhada
+     por ela, a do Photon quando o app não escolheu nenhum tema.
+2. **O CSS do próprio app**, do `AddStyles`, na ordem em que foi acrescentado.
+3. **As head tags do app.**
 
-Todo `<script>` e todo `<style>` que o shell escreve, no head e abaixo da página, leva o nonce do
-pedido: 128 bits aleatórios, feitos uma vez por pedido, para que uma Content-Security-Policy admita
-os elementos do próprio SDK e nada mais. É por isso que uma head tag é um `HtmlTag` e nunca markup:
-o shell a renderiza a cada pedido e a carimba quando é um script ou um style.
+Quando o app liga a política (`UseContentSecurityPolicy`), todo `<script>` e todo `<style>` que o shell
+escreve, no head e abaixo da página, leva o nonce do pedido: 128 bits aleatórios, feitos uma vez por
+pedido, para que a política admita os elementos do próprio SDK e nada mais. É por isso que uma head tag
+é um `HtmlTag` e nunca markup: o shell a renderiza a cada pedido e a carimba quando é um script ou um
+style. Sem política, nada lê um nonce, e nenhum é escrito.
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
+
+Os dados de um tema que o runtime ainda não traz não são escritos em cada documento. São um arquivo
+nomeado pelo hash do seu texto, `/_equantic/shell/<hash>.js`, que o navegador busca uma vez,
+comprimido, e guarda para toda página que visita, já que nunca muda sob esse nome. O tema do Photon,
+que o runtime traz, não atravessa dado nenhum, tenha o app escolhido ele ou não. O documento em si
+nunca é comprimido (ele responde a um visitante), então o que fica nele é o da própria página (o
+markup, as classes atômicas, o estado e as strings) e a folha de estilo do shell. Uma folha linkada
+seguraria a primeira pintura até chegar, uma ida e volta depois da do documento, então toda página a
+leva e pinta sem esperar por nada.
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="UseLinkedShellStylesheet()" src="src/eQuantic.UI.Server" -->
+
+Um app cujos visitantes abrem muitos documentos pode, em vez disso, linkar a folha em toda página
+depois da primeira:
+
+```csharp
+builder.Services.AddUI(options => options.UseLinkedShellStylesheet());
+```
+
+A primeira página que um navegador abre continua levando a folha. Lida essa página, ele busca o
+arquivo da folha, `/_equantic/shell/<hash>.css`, sem esperar por ele, e guarda um cookie `eq-shell`
+que o nomeia. Toda página seguinte linka o arquivo, e o cache do navegador o responde. O que isso
+compra e o que custa:
+
+- poupa os bytes da folha, cerca de 15 KB com o tema do Photon, em todo documento depois do primeiro;
+- escreve um cookie funcional, que nomeia o arquivo e nada sobre o visitante, e que um app pode ter de
+  declarar no seu aviso de privacidade. Sob uma política de consentimento de cookies
+  (`UseCookiePolicy`) sem consentimento dado, nada é escrito e toda página leva a folha;
+- o documento varia por esse cookie, então uma CDN que guarda documentos em cache tem de variá-los
+  por ele.
 
 O `AddStyles` é o escape hatch para o que um tema ainda não sabe dizer. Cada chamada acrescenta, e o
-CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer. Ele
-substituiu o `SetBaseStyles` na 0.2.0-preview.66, cujo bloco substituía o do próprio SDK: as regras do
-documento agora são do tema, então não sobrou nada para um app substituir.
+CSS vem depois do SDK, então uma regra do app ganha todo empate e nunca apaga as do SDK sem querer.
+Nada substitui o bloco do próprio SDK: as regras do documento são do tema, então não sobra nada para
+um app substituir.
 
 ## MapPage: uma rota declarada ao lado de todo outro endpoint
 
@@ -343,8 +377,8 @@ recusa dois tipos de um mesmo nome (EQ1005), já que cada um vira um módulo com
 
 Toda rota de página, um `[Page]` ou um `MapPage<T>`, e os módulos sob `/_equantic/` respondem a um
 HEAD como respondem a um GET: o mesmo status e os mesmos headers, e nenhum corpo (RFC 9110, seção
-9.3.2). Um HEAD caía no fallback e respondia 404, então um monitor de disponibilidade, um verificador
-de links ou um crawler que pergunta com HEAD lia toda página como inexistente.
+9.3.2), então um monitor de disponibilidade, um verificador de links ou um crawler que pergunta com
+HEAD lê uma página como ela é.
 
 ## Uma página é construída a partir dos serviços da REQUISIÇÃO
 
@@ -356,21 +390,19 @@ builder.Services.AddScoped<IOrders, Orders>();   // um DbContext, uma unidade de
 public sealed class OrdersPage(IOrders orders) : StatelessComponent { … }
 ```
 
-As páginas e os server actions são construídos a partir do `context.RequestServices`. Isto é uma
-correção, não uma feature: os dois construíam do container raiz da aplicação, e o .NET recusa entregar
-um serviço scoped a partir da raiz por design, porque um serviço scoped resolvido ali sobrevive à
-requisição e passa a ser compartilhado por todas as seguintes.
+As páginas e os server actions são construídos a partir do `context.RequestServices`, nunca do
+container raiz da aplicação: o .NET recusa entregar um serviço scoped a partir da raiz por design,
+porque um serviço scoped resolvido ali sobrevive à requisição e passa a ser compartilhado por todas as
+seguintes.
 
-O caminho dos server actions é onde isso mais doía, já que é exatamente ali que as coisas scoped
-vivem. Aparecia como um 500 dizendo *"An error occurred while processing the request."*
+O caminho dos server actions é onde isso mais pesa, já que é exatamente ali que as coisas scoped
+vivem.
 
 > Invisível até se pedir ao container que confira: um container construído com as opções padrão
 > entrega serviços scoped a partir da raiz muito alegremente, e o ASP.NET Core só valida em
 > Development.
 
-Uma página cujo próprio construtor lança agora diz isso. Essa falha era engolida e a página
-silenciosamente reconstruída sem nada injetado: ela renderizava o estado vazio dela como se não
-tivesse pedido nada, a dependência era nula, e a exceção que explicava isso tinha sumido.
+Uma página cujo próprio construtor lança diz isso, com a exceção que o explica.
 
 ## Middleware
 
@@ -496,10 +528,9 @@ de extensão e um app ganha os serviços e as rotas dele numa linha só.
 
 ### Estilo e ícones não precisam de registro
 
-Não há `UseTailwind()` nem `UseLucideIcons()`. Os dois já existiram e sumiram, e a razão vale conhecer
-em vez de adivinhar:
+Não há `UseTailwind()` nem `UseLucideIcons()`, e a razão vale conhecer em vez de adivinhar:
 
-- **O estilo** é um motor só agora: C# tipado rebaixado para classes atômicas deduplicadas, descrito em
+- **O estilo** é um motor só: C# tipado rebaixado para classes atômicas deduplicadas, descrito em
   [Estilo](Styling-pt-BR). Nada é registrado e nenhuma folha de estilo utilitária é buscada. Qualquer
   CSS externo que você traga é assunto do build do seu app.
 - **Os ícones** são catálogos, não provedores: você nomeia o glifo (`Icon(LucideIcons.Search)`) e o
@@ -547,8 +578,8 @@ dela transmite: o servidor diz isso na configuração da página. O tempo de sal
 desenha a edição é medido em todo pull request (`scripts/measure-edit-to-view.cs`).
 
 O stream é a única fonte de reloads da página, e cada save recarrega a página uma vez. O `dotnet watch`
-injeta um script de refresh próprio em toda página que serve, que recarregava a página assim que o
-servidor recebia a edição, com os módulos de antes dela: enquanto o stream roda, a página diz a esse
+injeta um script de refresh próprio em toda página que serve, que recarregaria a página assim que o
+servidor recebesse a edição, com os módulos de antes dela: enquanto o stream roda, a página diz a esse
 script que já está tomada, e o script não se conecta.
 
 Comportamentos que tornam o circuito confiável:
@@ -578,7 +609,7 @@ Comportamentos que tornam o circuito confiável:
 - Um rebuild que não compila manda os seus erros, que o overlay de desenvolvimento mostra sobre a
   página. A página continua rodando o código que tem, e o próximo save que compila a recarrega.
 - Uma mudança num arquivo do próprio `wwwroot` do app também recarrega a página, que a hidrata, como
-  o script do `dotnet watch` fazia. A saída do eqc é anunciada pelo rebuild que a escreveu.
+  o script do `dotnet watch` faria. A saída do eqc é anunciada pelo rebuild que a escreveu.
 - O canal SSE manda um comentário `: ping` a cada 20s para que proxies que derrubam conexões ociosas e
   o Kestrel mantenham a requisição estacionada viva; a reconexão do próprio `EventSource` do browser
   trata quedas transitórias.
@@ -680,7 +711,7 @@ Três coisas decidem se isso funciona:
   Uma classe, um record ou uma classe estática que nenhum componente nomeia não precisa de marca
   nenhuma: o build escreve um módulo só para o que um componente alcança pelo que importa, então um
   middleware, um endpoint ou um leitor de configuração é código de servidor por inferência, e também um
-  `[GeneratedRegex]` que o gerador de regex implementa ao lado (#1779). Um componente atravessa como
+  `[GeneratedRegex]` que o gerador de regex implementa ao lado. Um componente atravessa como
   quer que esteja marcado, e o que dele roda só no servidor é um membro `[ServerOnly]` ou uma Server Action.
 - **Guarde o resultado onde a página o lê.** Um campo, uma auto-property e um parâmetro do construtor
   primário que o prefetch reescreve atravessam todos, cada um sob o nome pelo qual o código do browser
@@ -692,8 +723,7 @@ Três coisas decidem se isso funciona:
   Enquanto o servidor carrega os dados da página, mantém só o componente que carrega dados ele mesmo:
   qualquer outro componente stateful que a página constrói, `new HeroSection(_stats)` escrito como
   `StatefulComponent`, é construído de novo com o que a página tem depois de carregar, como o browser o
-  constrói. Antes, uma seção stateful mantinha o que a página tinha antes do prefetch, e a página servida
-  mostrava os valores padrão.
+  constrói.
 
 Hosts nativos renderizam localmente e não fazem prefetch nenhum: um shell Photon carrega os mesmos
 dados antes de construir a árvore, como uma chamada explícita.
@@ -740,12 +770,6 @@ browser constrói com `"acme"` exatamente como o servidor construiu: o que ele d
 hidratação é `ACME`, o valor que o prefetch deixou. Um delegate não atravessa, nem uma dependência que
 o browser resolve sozinho (veja abaixo). Uma propriedade com corpo próprio não guarda nada, então o
 browser a calcula de novo a partir dos valores que atravessaram.
-
-Antes da 0.2.0-preview.60 só um campo atravessava. O servidor nomeava uma auto-property pelo campo que o
-compilador C# sintetiza para ela, e um parâmetro capturado pelo seu armazenamento, nomes que nenhum
-gêmeo declara: os dois valores desenhavam no servidor e o primeiro build do browser desenhava os
-defaults, o que aparecia depois de uma navegação no cliente ou no primeiro re-render. Uma página que
-passou os resultados para campos para contornar isso pode desfazer a mudança.
 
 #### Todo campo é público
 
@@ -825,9 +849,6 @@ registrado com o próprio tipo ou como uma interface ou um tipo base de que o ti
 fora da página, e o log diz qual membro o guardava e como que serviço está registrado: um campo do tipo
 `object` é o único lugar onde o build não consegue ver o que um valor é.
 
-Antes da 0.2.0-preview.60 um serviço assim atravessava inteiro para o HTML de uma página que fazia
-prefetch, e a página de uma que não fazia não levava nada, então o browser desenhava o outro ramo.
-
 #### Um serviço que um componente recebe por uma interface
 
 Um componente que recebe um serviço do próprio app pelo construtor, como interface, o recebe em todo
@@ -858,13 +879,13 @@ uma vez. Declare o parâmetro como `IWalletLedger?` quando o componente funciona
 
 *Desde **0.2.0-preview.21***  <!-- eq:since 0.2.0-preview.21 symbol="NavigationHeader" src="src/eQuantic.UI.Server" -->
 
-Um link dentro de um app já iniciado nunca chega ao servidor, então por um tempo ele trocava o
-componente e mais nada: o prefetch não rodava, e toda página navegada renderizava o estado vazio que
-ela foi escrita para mostrar enquanto os dados carregam, sem nada carregando. O head mantinha o título
-e o canônico do documento anterior, o que para um crawler é uma página afirmando que duas URLs são o
-mesmo documento.
+Um link dentro de um app já iniciado não carrega um documento novo, mas a página que ele abre precisa
+dos dados que o prefetch dela carrega, senão renderiza o estado vazio que foi escrita para mostrar
+enquanto os dados carregam, sem nada carregando. O head dela também precisa do próprio título e do
+próprio canônico: um head que mantivesse os do documento anterior seria, para um crawler, uma página
+afirmando que duas URLs são o mesmo documento.
 
-O roteador agora pede os dados da página à **própria rota de destino**, carregando um cabeçalho:
+Por isso o roteador pede os dados da página à **própria rota de destino**, carregando um cabeçalho:
 
 ```
 GET /docs/Photon        X-EQ-Navigate: 1
@@ -912,15 +933,13 @@ carga acima. O clique que segue faz **nenhuma requisição**.
 Medido no próprio site desta wiki, num documento grande: **172 ms → 28 ms** até o primeiro remendo no
 DOM.
 
-Três coisas tinham que ser verdade, e duas delas eram silenciosamente falsas por muito tempo:
+Três coisas têm que ser verdade:
 
-- **Um link tem que convidar.** O roteador aquece rotas no hover desde que foi escrito, controlado por
-  `data-prefetch`, e nada no framework jamais marcava um link: código morto, e toda navegação pagava
-  por tudo na hora do clique. Destinos internos ao app o carregam agora; uma URL absoluta é o servidor
-  de outra pessoa e não carrega.
-- **A resposta aquecida tem que ser ENCONTRADA.** Medido primeiro, e a navegação aquecida saiu *mais
-  lenta* que a fria: o hover guardava a carga sob uma string e o clique a procurava com um objeto URL.
-  Um cache em que ninguém acerta é pior que nenhum cache, porque ele custa a requisição que estava lá para
+- **Um link tem que convidar.** O roteador aquece uma rota no hover quando o link dela carrega
+  `data-prefetch`, e o framework marca com ele todo destino interno ao app; uma URL absoluta é o
+  servidor de outra pessoa e não o carrega.
+- **A resposta aquecida tem que ser ENCONTRADA.** O hover guarda a carga sob a mesma chave com que o
+  clique a procura. Um cache em que ninguém acerta é pior que nenhum cache, porque ele custa a requisição que estava lá para
   poupar, e parece estar funcionando.
 - **O roteador pergunta uma vez por link** e engole as falhas, então o pior caso é trabalho que o
   clique ia fazer de qualquer forma, feito um pouco antes.
@@ -1015,11 +1034,8 @@ public void ConfigureMetadata(SeoBuilder seo) =>
        .Image("https://acme.test/og-playground.png");
 ```
 
-Vale declarar isso com clareza porque antes não funcionava. O `AddDescription` escrevia HTML cru no
-head, e HTML cru não compartilha chave com nada, então um app com uma descrição global e uma página com
-a dela publicavam **duas** `<meta name="description">`, e nenhuma página conseguia vencer. A única saída
-era deixar a global vazia, o que a tornava inútil para a única coisa para a qual uma global serve. Os
-metadados do shell agora semeiam a mesma coleção em que a página escreve.
+Os metadados do shell semeiam a mesma coleção em que a página escreve, então um app com uma descrição
+global e uma página com a dela publicam **uma** `<meta name="description">`, a da página.
 
 O `AddHeadTag` continua sendo a saída de emergência para markup genuinamente cru (um `<link rel="icon">`,
 um bloco JSON-LD). Qualquer coisa com uma chave de metadado pertence ao `ConfigureMetadata`, ou não
@@ -1040,8 +1056,7 @@ app.MapPage<ReportPage>("/report", title: "Report | Acme");
 ```
 
 Cada rota dá o seu próprio título, então uma página declarada em duas rotas leva o título daquela por
-onde foi alcançada. Antes desta versão o título da rota nunca chegava ao documento: ele só valia quando
-nada tinha definido um, e o `SetTitle` do app sempre tinha.
+onde foi alcançada.
 
 Uma navegação no cliente substitui os metadados do head como um conjunto: toda tag que os metadados
 escrevem é marcada, e o conjunto da próxima página toma o lugar do da anterior, o grupo de traduções

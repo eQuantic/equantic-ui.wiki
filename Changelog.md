@@ -13,6 +13,12 @@ From 0.2.0-preview.49 on, an entry is the summary the release was published with
 shipped without notes, so their entries list what was committed between one tag and the next: what
 is new, what changed a contract, what was fixed.
 
+## 0.3.0-preview.1
+
+*December 12, 2026* · [What to change](Upgrading#to-030-preview1) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.3.0-preview.1)
+
+A page downloads the components it reaches and nothing else. The runtime a page loads first is a core of 179,689 bytes gzip, from 425,369 in 0.2.0-preview.80: the component library left it, a static class that holds no state crosses as functions, and the document preloads the modules its page imports, so a first load fetches them in one round. A sheet holds the value each cell means and calculates Excel's formulas, in the browser and on Photon, with references that follow the grid. A component hears the app shown, hidden, paused and resumed, on every target. A screen reader hears where a field's caret stands and that a field is a password's, on Windows and Android, and a code surface says it is invalid. On Windows a Photon app publishes with Native AOT, and Android sets a shipped variable face at its weight.
+
 ## 0.2.0-preview.80
 
 *December 10, 2026* · [What to change](Upgrading#to-020-preview80) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.2.0-preview.80)

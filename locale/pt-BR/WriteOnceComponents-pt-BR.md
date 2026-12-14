@@ -88,12 +88,11 @@ var story = Row(gap: Space.S6, wrap: true, width: SizeValue.Fill, children: [
 ]);
 ```
 
-Até a 0.2.0-preview.60 o construtor elevava um zero para 1 sem avisar, então a imagem crescia e
-espremia o texto ao lado. Um peso, uma base ou um shrink negativos agora são recusados onde são
-escritos, com uma `ArgumentOutOfRangeException`, em vez de virarem um número que ninguém escreveu.
+Um peso, uma base ou um shrink negativos são recusados onde são escritos, com uma
+`ArgumentOutOfRangeException`, em vez de virarem um número que ninguém escreveu.
 
 Um `Spacer` não tem filho que guarde um tamanho, então o seu peso é 1 ou mais, como o do Flutter:
-`Spacer(0)` é recusado do mesmo jeito, onde antes virava 1, e um espaço rígido é `Gap(dp)`.
+`Spacer(0)` é recusado do mesmo jeito, e um espaço rígido é `Gap(dp)`.
 
 ### Construir um filho contra a própria caixa: `LayoutBuilder`, `BoxConstraints` e `ConstrainedBox`
 
@@ -196,11 +195,11 @@ lançar, a subárvore do componente que falhou é substituída por uma superfíc
 continua renderizando. Uma página que não tem pai para contê-la carrega a mesma fronteira na própria
 costura de render, então uma página quebrada vira um painel, nunca um documento em branco.
 
-|                 | antes                                | agora                                     |
+|                 | um throw sem fronteira               | com a fronteira                           |
 | --------------- | ------------------------------------ | ----------------------------------------- |
 | Servidor (SSR)  | 500 para a requisição inteira        | 200, painel no lugar da subárvore         |
-| Browser         | o mount lançou, a raiz nunca escreveu| painel, irmãos interativos                |
-| Janela (Photon) | o frame nunca chegou                 | painel, o app segue apresentando          |
+| Browser         | o mount lança, a raiz nunca é escrita| painel, irmãos interativos                |
+| Janela (Photon) | nenhum frame chega                   | painel, o app segue apresentando          |
 
 O painel é construído com o **vocabulário**, então é a mesma superfície numa página e numa janela.
 Em desenvolvimento ele nomeia o componente e cita o que foi lançado; em produção diz apenas que uma
@@ -218,19 +217,19 @@ simplesmente constrói de novo na próxima passada.
 *Desde **0.2.0-preview.55***  <!-- eq:since 0.2.0-preview.55 symbol="ExpandContained" src="src/eQuantic.UI.Primitives/Contracts/ComponentBoundary.cs" -->
 
 Um componente cujo `Build` devolve ele mesmo, ou dois que devolvem um ao outro, é contido do mesmo
-jeito. Todo realizador expande o que o `Build` devolveu, então um ciclo voltava ao `Build` até
+jeito. Todo realizador expande o que o `Build` devolveu, então um ciclo voltaria ao `Build` até
 estourar a pilha, e o .NET não deixa ninguém capturar um `StackOverflowException`: a requisição, o
-frame ou a janela iam junto. A costura agora conta a profundidade de aninhamento dos componentes, e
-depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma entrada no
+frame ou a janela iriam junto. Por isso a costura conta a profundidade de aninhamento dos componentes,
+e depois de 64 trata o percurso como um que nunca termina: o mesmo painel, a mesma entrada no
 `Contained` da fronteira, o mesmo relatório. Uma árvore finita aninhada mais fundo que isso parece
 idêntica vista de dentro, por isso o painel diz o que observou (um componente ainda construindo
 componentes depois de 64 expansões) em vez de chamar aquilo de ciclo.
 
 Vale também onde um host constrói a árvore antes de desenhá-la, como o servidor faz em toda página e o
 navegador em todo render: um componente que constrói a si mesmo, ou uma caixa em volta de si, custa ali
-também só a própria subárvore e é relatado uma vez. Uma página que o servidor desenhava pelo host levava
-o processo do servidor junto, e a aba do navegador congelava, até o desenho aprender a seguir as
-posições que a árvore construiu, como uma janela já fazia.
+também só a própria subárvore e é relatado uma vez: o desenho segue as posições que a árvore
+construiu, no servidor e no navegador como numa janela, então uma página assim não derruba o processo
+do servidor nem congela a aba do navegador.
 
 O CONTRATO do próprio componente não é uma falha de render e não pertence aqui: declare-o onde o erro
 é escrito (`init => field = value.Count > 3 ? throw … : value`), para que o autor receba uma exceção
@@ -241,7 +240,7 @@ na linha que errou em vez de um painel vermelho uma vez por frame.
 Os módulos transpilados de `eQuantic.UI.Components` viajam **com o runtime, como módulos do seu conjunto**,
 pinados byte a byte na CI contra a saída viva do eqc. O `runtime.js` é só o núcleo: uma página importa um
 componente da entrada do conjunto que o manifesto do runtime nomeia (`@equantic/runtime/<Entry>.js`), e assim
-baixa o módulo de um componente quando o seu grafo de módulos chega a ele, e nunca de outro modo (#2196). Componentes
+baixa o módulo de um componente quando o seu grafo de módulos chega a ele, e nunca de outro modo. Componentes
 write-once escritos pelo usuário não precisam de fiação: vivem no app e fluem pela varredura normal
 de páginas (o eqc detecta as formas de componente de Primitives, incluindo stateful com `SetState`
 direto).
@@ -292,7 +291,7 @@ new Text("", TypeRole.BodyM)
 Um `Link` em volta do `Text` inteiro faz o parágrafo todo virar um link. Uma `Row` de `Text`s quebra
 entre **runs** em vez de entre palavras, então uma frase com três spans de código quebra nos spans,
 que é justamente por que ênfase mista precisa ser um `Text` com `Spans`. Entre esses dois, um link no
-meio da frase era inexpressável, e para prosa isso é a maioria dos parágrafos.
+meio da frase seria inexpressável, e para prosa isso é a maioria dos parágrafos.
 
 Um run também pode ter TAMANHO diferente da prosa em volta: `StyleOverride` no run, a mesma válvula
 de escape que `Text.StyleOverride` é. Código inline em 13,5 dentro de um parágrafo 16 é o caso, e o
@@ -315,9 +314,6 @@ O NOME segue a mesma regra. A Apple diz `link`, o Android diz `URLSpan`, o HTML 
 `href` é a palavra de um alvo, e a camada abstrata não fala a língua de nenhum alvo (`Pressable`, não
 "Button"). É `Destination` tanto em `Link` quanto em `TextRun`: o que o valor É, que é uma rota ou uma
 URL, numa palavra que nenhum dos três alvos possui.
-
-> **Renomeado na 0.2.0-preview.13**, de `Href`, no mesmo release em que apareceu. Uma quebra tomada
-> enquanto custa uma linha por app, em vez de depois de existirem apps para quebrar.
 
 > **`Spans` é realizado no web hoje.** O Photon realiza `Link` (coleta as regiões do link e faz
 > hit-test nelas, entregando o destino à costura de navegação do shell) mas não o destino por RUN,
@@ -352,10 +348,10 @@ public sealed class DocPage : StatelessComponent, IServerPrefetch
 - `context.Route.Query("page")` para a query string.
 - Nunca nulo; um nome sem correspondência responde `null`.
 
-Antes disso o único caminho era o `IHttpContextAccessor`. Funciona, e custa à página justamente o que
-a torna write-once: um componente que conhece o ASP.NET é um componente que não roda no Photon. Ler
-um parâmetro de rota é a coisa mais ordinária que uma página faz, e se o jeito de fazer isso é
-específico do web, então "write-once" vale para o visual e não para a página.
+O `IHttpContextAccessor` também funciona, e custa à página justamente o que a torna write-once: um
+componente que conhece o ASP.NET é um componente que não roda no Photon. Ler um parâmetro de rota é a
+coisa mais ordinária que uma página faz, e se o jeito de fazer isso é específico do web, então
+"write-once" vale para o visual e não para a página.
 
 A rota é armada **antes** do prefetch, e essa é a parte que importa: uma página em `/docs/{slug}`
 carrega *pelo* slug, então uma rota que chega depois do prefetch chega depois da única pergunta que
@@ -364,12 +360,6 @@ ela existia para responder.
 Por requisição, num `AsyncLocal` como todo valor por requisição, porque o SSR renderiza requisições
 concorrentes sobre instâncias compartilhadas, e um slug guardado num campo entregaria o documento de
 um visitante a outro.
-
-> **Precisa da 0.2.0-preview.14 para ser lido do `Build`.** Na preview.13 o runtime não exportava
-> `RouteValues`, então uma página que o nomeasse fora de `[ServerOnly]` morria na hidratação com
-> *"does not provide an export named 'RouteValues'"*, enquanto o SSR seguia respondendo 200 com
-> markup correto, que é por que parecia que nada estava errado. Ler de um prefetch `[ServerOnly]`
-> funciona nas duas.
 
 ## Entrando na árvore, e saindo dela
 
@@ -410,7 +400,7 @@ Quatro coisas que vale saber:
   atual.
 - **Um frame mostra o que um `SetState` disse.** Um frame constrói os componentes que um `SetState`
   marcou, então um campo mudado sem um só aparece quando outra coisa reconstrói o componente dele, em
-  qualquer alvo (*Desde 0.2.0-preview.64* no Photon, que reconstruía a árvore inteira a cada frame).
+  qualquer alvo (*Desde 0.2.0-preview.64* no Photon).
 
 A RAIZ de uma página não tem pai para montá-la: no Photon ela é uma posição como as outras e monta
 quando o primeiro frame termina, e na web a base a monta no mount/hydrate.
@@ -437,8 +427,6 @@ mantém a página e o cabeçalho fora das metades e adapta só a navegação em 
 então na árvore uma vez, no mesmo lugar em qualquer largura. Uma tela que precisa ficar dentro das
 duas metades mantém o estado entre elas com uma `GlobalKey`, como fazem os shells nativos `tabs` e
 `drawer` (veja [Componentes write-once](WriteOnceComponents-pt-BR#uma-posição-que-se-move-globalkey)).
-Um `AppShell` criado com `--shell dashboard` até a 0.2.0-preview.57 punha a página e o cabeçalho nas
-duas metades, e vale a pena passá-lo para essa forma.
 
 ## Uma posição que se move: `GlobalKey`
 
@@ -460,7 +448,7 @@ public sealed class AppShell : StatefulComponent
 
 Um componente mantém o estado enquanto o mesmo tipo está na mesma posição. Uma tela construída nas duas metades
 de um `AdaptiveNode` está em duas posições, então uma janela que cruza o limiar (um telefone indo para a
-paisagem) a recomeçava. Uma `GlobalKey` faz dela uma posição só: colocada sob outro pai no mesmo frame, a
+paisagem) a recomeça. Uma `GlobalKey` faz dela uma posição só: colocada sob outro pai no mesmo frame, a
 posição vai junto, com todo componente com estado abaixo dela, e nada desmonta nem monta por causa da mudança.
 É a `GlobalKey` do Flutter, e funciona do mesmo jeito no Photon e no browser.
 
@@ -494,12 +482,12 @@ public sealed class BasketBadge : StatelessComponent
 }
 ```
 
-Uma página que guarda um valor lido por toda a sua subárvore não precisa mais repassá-lo por cada
-construtor no caminho. Ela coloca um `InheritedComponent` sobre a subárvore, e um componente em
-qualquer ponto abaixo lê o mais próximo com `context.DependOn<T>()`. Quando a página constrói de novo e
-coloca um valor cujo `UpdateShouldNotify` responde true, os componentes que o leram constroem de novo no
-mesmo frame, e a subárvore entre eles não. `context.Find<T>()` lê um valor uma vez, e não constrói de
-novo quando ele muda. Um `StatefulComponent` ouve a mudança em `OnDependenciesChanged()`, antes de
+Uma página que guarda um valor lido por toda a sua subárvore não o repassa por cada construtor no
+caminho: ela coloca um `InheritedComponent` sobre a subárvore, e um componente em qualquer ponto
+abaixo lê o mais próximo com `context.DependOn<T>()`. Quando a página constrói de novo e coloca um
+valor cujo `UpdateShouldNotify` responde true, os componentes que o leram constroem de novo no mesmo
+frame, e a subárvore entre eles não. `context.Find<T>()` lê um valor uma vez, e não constrói de novo
+quando ele muda. Um `StatefulComponent` ouve a mudança em `OnDependenciesChanged()`, antes de
 construir.
 
 - Mantenha o filho do valor construído uma vez (um campo do estado da página): um filho construído de
@@ -510,9 +498,46 @@ construir.
   mantém o tipo de página constrói o que leu a rota (`context.Route`) e nada mais. Um e-mail é
   construído sem árvore, e suas buscas respondem null.
 - `new Theme(value, child)` entrega outro tema à sua subárvore: um componente abaixo dele lê esse tema em
-  `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. Uma cor que
-  um alvo escolhe sozinho para um nó (o texto de um campo, um cursor, a sombra de uma elevação) ainda
-  segue o tema do app.
+  `context.Theme`, um componente ao lado lê o do app, e um tema novo constrói o que o leu. As fontes
+  do texto abaixo dele seguem o tema da subárvore em todos os alvos, como a seção a seguir diz. O
+  tamanho de um papel, a cor padrão de um texto e uma cor que um alvo escolhe sozinho para um nó (o
+  texto de um campo, um cursor, a sombra de uma elevação) ainda seguem o tema do app.
+
+### Uma seção com as suas próprias fontes
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="EffectiveTypeStyle.Resolve(this eQuantic.UI.Primitives.TextEntry! entry, eQuantic.UI.Primitives.IAppTheme! theme, eQuantic.UI.Primitives.IAppTheme! faces)" src="src/eQuantic.UI.Primitives" -->
+
+Uma parte da tela que se lê em outra tipografia se envolve num tema que nomeia as suas fontes,
+`TextFamily` para o texto e `MonoFamily` para o código. Todo texto abaixo dele, o seu código e os
+componentes construídos dentro dele (um `CodeBlock`, uma `Spreadsheet`, as linhas de uma lista) se
+leem nessas fontes na web, no Photon e num e-mail, e nenhum componente recebe uma fonte como
+argumento. Um componente que mede texto, um editor de código posicionando o cursor, mede na fonte em
+que desenha.
+
+```csharp
+public sealed class PricingTheme(IAppTheme inner) : IAppTheme
+{
+    public FontFamily? TextFamily => new("Fraunces");
+    public FontFamily? MonoFamily => new("Victor Mono");
+    // …the rest delegates to inner
+}
+
+// in a component's Build
+new Theme(new PricingTheme(context.Theme),
+    Column(gap: Space.S3, children: [
+        Text("Pricing", TypeRole.Heading),
+        Text("dotnet add package eQuantic.UI", TypeRole.Caption, mono: true)]))
+```
+
+- Um texto ou um papel que nomeia uma família própria a mantém.
+- Uma família que traz arquivos é declarada pela página que a usa: nomeá-la no tema da seção basta, e
+  uma página que não alcança a seção não declara nada.
+- O tema mais próximo vence, então uma seção dentro de uma seção lê no tema de dentro. Um tema que não
+  nomeia `TextFamily` define a fonte da plataforma.
+- Nada muda onde uma seção nomeia as fontes do próprio app: a saída é a que ela tinha sem o `Theme`.
+- Uma ponte desenhada num tema próprio (`new VisualNodeComponent(node, brand)`) é uma seção assim na web, como no
+  Photon: onde as fontes do tema dela diferem das da página, a raiz dela as carrega e o texto é composto e medido
+  nelas. Uma ponte sem tema próprio é desenhada no tema da página.
 
 ## Testar uma árvore sem servidor
 

@@ -64,12 +64,10 @@ a page jumps at hydration.
 *Since **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class MermaidCurve" src="src/eQuantic.UI.Components" -->
 
 A flowchart edge is one cubic, the S every flowchart tool draws, stroked as a single
-free-aspect `Vector`, on both targets. The fence this closes used to read "edges are orthogonal,
-the curved splines would need a stroked-path node the vocabulary doesn't have yet": the
-vocabulary has it now, and this component was the case that named it. Parity holds the same way
-everything else here holds: the path string is built from INTEGERS on both sides (a float
-formatted through a machine's culture reads `72,5` on half the world's laptops), and the pinned
-fixture carries every curve's box and path verbatim.
+free-aspect `Vector`, on both targets. Parity holds the same way everything else here holds: the
+path string is built from INTEGERS on both sides (a float formatted through a machine's culture
+reads `72,5` on half the world's laptops), and the pinned fixture carries every curve's box and
+path verbatim.
 
 ## Fences (v1, deliberate)
 

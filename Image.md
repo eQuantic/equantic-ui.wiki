@@ -72,8 +72,8 @@ or a zoom below 1, throws where it is set.
 
 On the web the focal point is `object-position`, and a zoom is a `scale` around a `transform-origin` at
 the same point, inside a frame of the slot's size that clips the picture and carries the radius. The
-server writes all of it, so hydration changes nothing, and an image that sets neither is the markup it
-always was. Photon places and zooms the picture by the same two rules. *How does Flutter solve it?*
+server writes all of it, so hydration changes nothing, and an image that sets neither writes none of
+it. Photon places and zooms the picture by the same two rules. *How does Flutter solve it?*
 `Image.alignment` with a `FractionalOffset`, and a `Transform.scale` around it.
 
 ## Dark artwork is a PAIR, not a branch
@@ -112,8 +112,7 @@ images on demand.
 
 **Read this first, because the shape of the feature is not what it looks like.** The endpoint is
 not wired to the `Image` node. Nothing in the vocabulary asks it for a resized variant, and the node
-has no quality, srcset or opt-in property, and the page you are reading used to say otherwise, and it
-described a web-only element that preceded the vocabulary. What ships is the service; pointing
+has no quality, srcset or opt-in property. What ships is the service; pointing
 something at it is the caller's move today.
 
 ## Enabling it

@@ -64,12 +64,10 @@ pular na hidratação.
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="class MermaidCurve" src="src/eQuantic.UI.Components" -->
 
 Uma aresta de fluxograma é uma cúbica, o S que toda ferramenta de fluxograma desenha, traçada
-como um único `Vector` de aspecto livre, nos dois alvos. A cerca que isto fecha dizia "as arestas
-são ortogonais, as splines curvas precisariam de um nó de path traçado que o vocabulário ainda não
-tem": o vocabulário agora tem, e este componente foi o caso que deu nome à lacuna. A paridade se
-sustenta como tudo aqui se sustenta: a string do path é construída de INTEIROS nos dois lados (um
-float formatado pela cultura da máquina lê `72,5` em metade dos laptops do mundo), e a fixture
-pinada carrega a caixa e o path de cada curva verbatim.
+como um único `Vector` de aspecto livre, nos dois alvos. A paridade se sustenta como tudo aqui se
+sustenta: a string do path é construída de INTEIROS nos dois lados (um float formatado pela cultura
+da máquina lê `72,5` em metade dos laptops do mundo), e a fixture pinada carrega a caixa e o path de
+cada curva verbatim.
 
 ## Cercas (v1, deliberadas)
 

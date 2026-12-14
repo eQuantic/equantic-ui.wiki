@@ -2,9 +2,9 @@
 
 > 🌐 Cette page en : [English](Formulas) · [Português](Formulas-pt-BR) · [Español](Formulas-es) · **Français** · [Deutsch](Formulas-de)
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
 
-La [Spreadsheet](Components-fr#spreadsheet--la-grille-éditable) calcule quand l'app le demande. Le moteur est un paquet à
+La [Spreadsheet](ListsAndData-fr#spreadsheet--la-grille-éditable) calcule quand l'app le demande. Le moteur est un paquet à
 part, `eQuantic.UI.Sheet.Formulas`, si bien qu'une app qui ne calcule pas n'en paie rien, ni dans son bundle ni dans son
 build. Sans lui, `=1+1` est le texte qui a été saisi. Tout est du C# : le même moteur tourne comme .NET sur Photon et,
 compilé avec votre app, dans le navigateur.
@@ -161,7 +161,7 @@ classeur) est suivie par les changements ultérieurs comme une formule qui a ét
 
 ## Des références qui suivent la grille
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="public bool MoveRange" src="src/eQuantic.UI.Sheet" -->
 
 Les références d'une formule suivent ce qui arrive aux cellules qu'elles nomment, comme celles d'Excel. Le moteur réécrit
 la formule que la feuille détient déjà et ne l'analyse jamais de nouveau, et chaque formule qui a changé, ou qui lit ce
@@ -201,7 +201,7 @@ poignée les copie.
 **Le presse-papiers.** Une copie met dans le presse-papiers ce que les cellules affichent, comme Excel et Sheets : C1 avec
 `=A1` et A1 à 7 y met `7`. La feuille se souvient aussi des cellules copiées, si bien qu'un collage dans la feuille écrit
 leurs formules déplacées (C5 contient `=A5` après y avoir collé C1), tandis que le texte d'une autre application s'écrit
-tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calculateur copie ce qu'elle a toujours copié,
+tel qu'il a été saisi (`=A1` collée en C6 reste `=A1`). Une feuille sans calculateur copie le texte des cellules tel qu'il a été saisi,
 puisqu'une entrée qu'aucun calculateur ne revendique s'affiche telle quelle. Couper-coller écrit les formules mémorisées
 sans les déplacer, jusqu'à ce qu'un geste le lie à un déplacement.
 
@@ -233,15 +233,65 @@ ledger.MoveRange(new SheetRange(new CellRef(0, 2)), new CellRef(4, 2)); // C1 to
 Aucun geste ne l'appelle encore : lier le couper-coller et le glissement de la bordure à cette méthode est une issue
 ultérieure du plan de la feuille ([#986](https://github.com/eQuantic/equantic-ui/issues/986)).
 
+## Modifier une formule
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferencesOf" src="src/eQuantic.UI.Primitives" -->
+
+Une formule en cours de modification s'écrit avec de l'aide, dans l'éditeur de la cellule comme dans la barre de
+formule, dans le navigateur et dans une fenêtre Photon. L'app n'écrit rien pour cela : une feuille créée avec
+`new FormulaCalculator()` l'a déjà.
+
+**Références colorées.** Chaque référence de la formule est dessinée dans un ton, et la plage qu'elle nomme est entourée
+sur la grille du même ton, comme dans Excel. La même plage garde son ton quelles que soient ses ancrages (`A1` et `$A$1`
+en partagent un), et les marques suivent le texte pendant la frappe, avant que la formule soit complète : `=SUM(A1,`
+dessine déjà `A1`. La plage désignée (ci-dessous) est entourée en pointillés, les autres d'un trait plein. Les tons
+sont `SheetTheme.References`, et un thème qui n'en nomme aucun reçoit des tons dérivés de ses séries de données :
+chacun garde sa teinte et est assombri ou éclairci jusqu'à ce que son texte atteigne 4,5:1 face à la cellule, en mode
+clair et en mode sombre. L'emplacement de la feuille dans le thème est le seul endroit pour les changer :
+
+```csharp
+public SheetTheme? Sheet => new()
+{
+    References = [Colors(Variant.Primary).Base, Colors(Variant.Destructive).Base,
+                  Colors(Variant.Success).Base, Colors(Variant.Info).Base],
+};
+```
+
+**Mode Pointer.** Là où un opérande peut commencer, c'est-à-dire après `=`, un opérateur, `(` ou le séparateur de liste
+de la culture, une flèche écrit la référence de la cellule voisine, Maj l'étend en plage et Ctrl (⌘ sur Mac) la porte
+jusqu'au bord des données. Un clic écrit la référence d'une cellule, un glissement celle d'une plage, et l'en-tête d'une
+colonne ou d'une ligne écrit la colonne (`F:F`) ou la ligne (`3:3`) entière, au lieu de valider la saisie. Taper quitte
+le mode Pointer pour le mode Entrée, et F2 passe au mode Modifier. Là où le curseur n'est pas à un tel endroit, la flèche
+et le clic font ce qu'ils ont toujours fait.
+
+**F4.** Elle fait défiler la référence sous le curseur entre `A1`, `$A$1`, `A$1` et `$A1`, puis revient. Une plage
+saisie ne change que l'extrémité où se trouve le curseur, une plage désignée change tout entière, et avec du texte
+sélectionné chaque référence suit l'état suivant de la première. Les références changées restent sélectionnées, et le
+changement est une étape de l'annulation propre à la saisie. Sur Mac, le raccourci est ⌘T dans une app Photon. Dans un
+navigateur, ⌘T appartient au navigateur et n'atteint jamais la page, donc la touche y est F4 (fn+F4 sur un clavier de
+Mac). La feuille ne réclame ni l'une ni l'autre tant que rien n'est modifié.
+
+**Complétion.** Un nom tapé là où un opérande peut commencer ouvre une liste des noms du catalogue qui commencent par
+lui, les fonctions propres enregistrées par l'app comprises, dans l'orthographe de la culture. ↑ et ↓ se déplacent dans
+la liste, Tab écrit le nom et `(` et ouvre son aide, Échap ferme seulement la liste, et un clic sur un nom l'écrit comme
+Tab. La liste est une listbox qu'un lecteur d'écran entend, nommée par le champ qui a le curseur. Quand la barre de
+formule l'a, la liste et l'aide se placent sous la barre, au-dessus de la grille.
+
+**L'aide des arguments.** À l'intérieur d'un appel, une aide montre les paramètres de la fonction, l'optionnel entre
+crochets et séparés par le séparateur de liste de la culture, avec celui de l'argument où se trouve le curseur marqué.
+Un paramètre répétable se déploie à mesure que les arguments sont tapés : après `=SUM(1,2,3,` elle dit
+`SUM(..., [number4], [number5], ...)`.
+
+Ces règles ont été mesurées dans Excel pour le web le 2026-12-12 ; ce qu'il n'a pas pu montrer (les touches de la liste
+elle-même, le séparateur dans d'autres cultures, F4 en mode Pointer suivi d'une flèche) suit le comportement documenté
+d'Excel et est marqué dans la conception du changement.
+
 ## La suite
 
 Cette page décrit la première version du moteur. Le reste de la tranche 7 du
 [plan de la feuille](https://github.com/eQuantic/equantic-ui/blob/main/docs/SPREADSHEET-PLAN.md) arrive dans des versions
 ultérieures, et cette page grandit avec chacune :
 
-- **Modifier une formule (7d) :** chaque référence colorée dans l'éditeur et entourée sur la grille de la même couleur, le
-  mode Pointer pour écrire une référence avec une flèche ou un appui, F4 pour faire tourner les ancrages, la complétion
-  des noms de fonction et une aide sur l'argument où se trouve le curseur.
 - **Plus de fonctions (7e et 7f) :** statistiques, logique et texte avec conditions (`SUMIFS`, `COUNTIF`, `TEXTJOIN`),
   puis dates, recherches et références (`VLOOKUP`, `EDATE`, `OFFSET`). D'ici là, un nom que le catalogue ne contient pas
   est `#NAME?`, et les fonctions `DATE` en font partie.
@@ -252,5 +302,5 @@ sont ce que couvre cette page.
 
 ## Voir aussi
 
-[Components : la Spreadsheet](Components-fr#spreadsheet--la-grille-éditable) · [Package Architecture](PackageArchitecture-fr) ·
+[Components : la Spreadsheet](ListsAndData-fr#spreadsheet--la-grille-éditable) · [Package Architecture](PackageArchitecture-fr) ·
 [Localization](Localization-fr) · [Upgrading](Upgrading)

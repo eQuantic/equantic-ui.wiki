@@ -47,7 +47,7 @@ momento peor.
 | `IFileSaver` | `IsAvailable`, `SaveTextAsync(name, text)`, `SaveBytesAsync(name, content)`: ofrecerle a una PERSONA un archivo que hizo la página, para guardarlo. Web y escritorio. Véase [Guardar un archivo que hizo la página](#guardar-un-archivo-que-hizo-la-página) | **0.2.0-preview.68** |
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar un `PickedFile` al servidor de la propia app bajo una `UploadPolicy`, respondido como un `Upload` para seguir, pausar o cancelar. Web. Véase [Uploads](Uploads-es) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: la página que enmarca a esta, oída y avisada solo desde los orígenes que la app permite, los únicos que pueden enmarcar las páginas de la app, con la Content-Security-Policy activada o no (`http` solo en el loopback fuera de Development). Web. Ver [Componentes](Components-es) | **0.2.0-preview.76** |
-| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: si la aplicación está al frente, a la vista, fuera de la vista o detenida. Todos los destinos. Ver [Cuando la aplicación sale de la vista](#cuando-la-aplicación-sale-de-la-vista) | **0.2.0-preview.81** |
+| `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: si la aplicación está al frente, a la vista, fuera de la vista o detenida. Todos los destinos. Ver [Cuando la aplicación sale de la vista](#cuando-la-aplicación-sale-de-la-vista) | **0.3.0-preview.1** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -59,14 +59,13 @@ una aplicación ocurre en otra parte: un escáner que recorre un disco, una desc
 base de datos. Cuando una de esas cosas termina quiere mostrar lo que encontró, y `SetState` es la
 forma.
 
-Eso solía ser una carrera de datos sin mensaje de error. `SetState` mutaba los campos del componente
-desde el hilo que lo llamara, mientras el hilo de render leía ese mismo árbol: un frame dibujado con
-estado medio viejo, una colección enumerada mientras crece, un fallo que se reproduce una vez por
-semana.
+Los campos de un componente cambiados desde otro hilo, mientras el hilo de render lee ese mismo
+árbol, son una carrera de datos sin mensaje de error: un frame dibujado con estado medio viejo, una
+colección enumerada mientras crece, un fallo que se reproduce una vez por semana.
 
 **Nada que activar.** `SetState` le pregunta primero a `IUiDispatcher`. Fuera del hilo de UI la
 mutación entera se encola y se ejecuta al principio del siguiente frame, antes de que se construya
-nada; dentro de él, en línea, exactamente como antes. Donde no hay otro hilo no hay nada que
+nada; dentro de él, en línea. Donde no hay otro hilo no hay nada que
 transferir, y la respuesta honesta es que la capacidad se reporta como ya en el hilo de UI: el
 navegador tiene un solo hilo, y un servidor renderiza una petición en el hilo que la pidió.
 
@@ -100,7 +99,7 @@ Una suscripción MANTIENE LOS FRAMES FLUYENDO, que es el propósito y también e
 cuando el movimiento se detenga. En un servidor no hay frames, así que suscribirse funciona y nunca
 se dispara.
 
-**La mayor parte del movimiento no necesita nada de esto.** Un cambio de estilo ahora se desliza
+**La mayor parte del movimiento no necesita nada de esto.** Un cambio de estilo se desliza
 solo (vea [Photon](Photon-es#movimiento-que-significa-lo-que-dice)); el ticker es para lo que un estilo no
 puede expresar: física, una simulación, geometría recalculada en cada frame a partir de datos que
 nunca se detienen.
@@ -109,7 +108,7 @@ nunca se detienen.
 
 ### Cuando la aplicación sale de la vista
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="interface IAppLifecycle" src="src/eQuantic.UI.Primitives" -->
 
 `IAppLifecycle` dice dónde está la aplicación para la persona que la usa, y cada cambio de ello. Su
 `Current` es un `AppLifecycleState`, los cinco estados del `WidgetsBindingObserver` de Flutter, en
@@ -181,7 +180,7 @@ vista.
 
 ### El Mac y el iPhone también lo informan
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class AppleSceneLifecycle" src="src/eQuantic.UI.Native.Shell.Apple" -->
 
 Nada que escribir: en el Mac y en el iPhone `IAppLifecycle` se resuelve como en cualquier otro sitio, y
 el `LiveCounter` de arriba detiene su reloj bajo una ventana minimizada y en el segundo plano de un
@@ -441,9 +440,9 @@ enlace en un callback, más tarde; un escritorio y Android responden en el acto,
 terminada.
 
 Cada shell de Photon lo realiza. El navegador no registra ninguno: allí un enlace es un ancla, y el
-navegador ya lo enruta. Eran `IWorkspace.OpenUrl` e `IWorkspace.CanOpen` hasta que un teléfono los
-necesitó, y un contrato que también muestra un archivo en un explorador de archivos es uno que un
-teléfono nunca podría registrar.
+navegador ya lo enruta. Es un contrato propio, aparte de `IWorkspace`, porque un contrato que
+también muestra un archivo en un explorador de archivos es uno que un teléfono nunca podría
+registrar.
 
 *Desde **0.2.0-preview.64***  <!-- eq:since 0.2.0-preview.64 symbol="interface IUrlLauncher" src="src/eQuantic.UI.Primitives" -->
 
@@ -597,7 +596,7 @@ relying party que solo comprueba que su desafío volvió, y lo dice en la propia
 devuelven un `IDisposable` desde `Subscribe` en lugar de un valor. Libéralo cuando el componente se
 vaya, o la suscripción sobrevive a lo que estaba actualizando.
 
-`IClock` es la que tiene una respuesta que NO ES MÁS QUE cambio, y es lo que le faltaba a una
+`IClock` es la que tiene una respuesta que NO ES MÁS QUE cambio, y es lo que necesita una
 pantalla que avanza sola: un carrusel, un contador en vivo, un estado que hace polling. Todo lo
 demás de aquí reacciona a algo que hizo una persona.
 
@@ -621,10 +620,9 @@ frame, así que el primer pintado es el estado con el que se construyó el compo
 empiezan en la hidratación. Un teléfono que pasó diez minutos en un bolsillo vuelve a UN tick, nunca
 a seiscientos.
 
-Es un reloj PERIÓDICO y no un reloj de frames, a propósito. La animación por frame necesita dos
-cosas que todavía no existen, la retención de estado posicional a través del reconciliador y un
-canal de geometría en `StyleChannels`, y un callback a 60 Hz sin ellas sería la forma más lenta de
-animar.
+Es un reloj PERIÓDICO y no un reloj de frames, a propósito. Lo que se mueve en cada frame usa el
+[reloj de frames](#el-reloj-de-frames), `IFrameTicker`, y la mayor parte del movimiento no usa
+ninguno de los dos: el `Transition` de un estilo lo anima.
 
 `INetworkStatus` reporta **la conectividad tal como la ve la plataforma**, no una promesa de que un
 host concreto vaya a responder. Una aplicación que muestra un "en línea" caducado es peor que una
@@ -651,9 +649,9 @@ El build los lee hacia el manifiesto de la plataforma (`Info.plist`, el manifies
 que la razón que lee un usuario se enuncia una vez, en la aplicación, junto al código que la
 necesita.
 
-> **Cruza por NOMBRE, nunca por ordinal.** El manifiesto compara la cadena de la capacidad. Insertar
-> un valor en medio de un enum convirtió una vez Location en Motion en un manifiesto publicado: el
-> build estaba en verde y la aplicación pidió el permiso equivocado.
+> **Cruza por NOMBRE, nunca por ordinal.** El manifiesto compara la cadena de la capacidad. Por
+> ordinal, un valor insertado en medio de un enum convertiría Location en Motion en un manifiesto
+> publicado: el build en verde, y la aplicación pidiendo el permiso equivocado.
 
 ## Qué shell responde
 
@@ -698,9 +696,7 @@ El navegador es [la siguiente sección](#la-web).
 
 ### La cámara en un teléfono
 
-`ICamera` responde en Android como lo hace en iOS (*Desde 0.2.0-preview.62*). Hasta entonces
-`UseCamera(reason)` escribía el permiso en el manifiesto y el shell no registraba nada, así que un
-`CameraPreview` dibujaba su estado no disponible en el único teléfono al que le faltaba.
+`ICamera` responde en Android como lo hace en iOS (*Desde 0.2.0-preview.62*).
 
 ```csharp
 public sealed class ScanPage(ICamera? camera) : StatefulComponent
@@ -757,11 +753,8 @@ De forma nativa lo resuelve `ActivatorUtilities`. En el navegador el constructor
 resuelve él mismo, por el NOMBRE de la interfaz: un tipo de C# no existe ahí en tiempo de ejecución,
 pero `IPhotoLibrary` como cadena sí, y los dos lados coinciden en ella.
 
-Sea cual sea la forma de constructor que lo declare. Un constructor primario tomaba un camino
-distinto por el parser hasta **0.2.0-preview.33**, y una sección escrita `PairLoop(IClock clock)`
-recibía `if (clock !== undefined) this.clock = clock` en su lugar: nadie que la componga en medio de
-un árbol pasa un reloj, así que el campo se quedaba undefined y el componente estaba inerte, en
-silencio, en un solo destino.
+Sea cual sea la forma de constructor que lo declare: una sección escrita con un constructor
+primario, `PairLoop(IClock clock)`, resuelve su reloj como una escrita por extenso.
 
 Tampoco lo pasa nadie. La dependencia sale del constructor emitido, así que también sale del SITIO
 DE LLAMADA y de la factory generada: `Quark(mood, size)` es la firma entera que ve quien llama, y
@@ -786,10 +779,10 @@ public sealed class CopyButton : StatelessComponent
 ```
 
 La inyección por constructor sigue siendo la mejor respuesta donde encaja: explícita, testeable,
-legible en la firma. Pero solo llega hasta la PÁGINA. A todo lo de abajo había que pasarle lo mismo
-a mano: una tarjeta con un botón Copiar necesita un `ITextClipboard`, así que el artículo de encima
-cargaba con uno que nunca usaba, y la sección de encima de ese también. Un componente que ganaba una
-necesidad forzaba una edición en cada ancestro entre él y la página.
+legible en la firma. Pero solo llega hasta la PÁGINA. Sin esto, a todo lo de abajo hay que pasarle
+lo mismo a mano: una tarjeta con un botón Copiar necesita un `ITextClipboard`, así que el artículo
+de encima carga con uno que nunca usa, y la sección de encima de ese también. Un componente que gana
+una necesidad fuerza una edición en cada ancestro entre él y la página.
 
 `context.GetService<T>()` responde null cuando el destino no tiene la capacidad, que es la respuesta
 que quien llama a cualquier capacidad tiene que manejar de todos modos.
@@ -798,13 +791,6 @@ DESDE dónde se resuelve es asunto del host: el SSR usa el contenedor de la PETI
 registro con ámbito funciona y los registros propios de una página ganan), el navegador usa lo que
 registró el arranque, una aplicación Photon usa el del shell. El componente hace la misma pregunta
 en todas partes.
-
-> En la WEB esto llegó funcionando solo en **0.2.0-preview.21**. El argumento de tipo se perdía en
-> la transpilación: la estrategia que convierte la llamada en una clave reconocía el `RenderContext`
-> más antiguo de Core y un `IServiceProvider`, y `ComponentContext` no es ninguno de los dos, así
-> que la llamada caía al camino de invocación corriente, que suelta los argumentos de tipo. Cada
-> página pedía una capacidad sin nombre alguno y recibía null, en el único destino al que la
-> funcionalidad existe para servir.
 
 ## Donde no hay contexto
 
@@ -824,10 +810,9 @@ public sealed class PairLoop : StatefulComponent
 
 `OnMount` es donde corresponde una suscripción. Se ejecuta una vez, en la instancia que el
 reconciliador conserva, y hace pareja con `OnUnmount`, que es lo que impide que una página de la que
-se navegó fuera siga haciendo tick para siempre. No recibe ningún `ComponentContext`, así que antes
-de esto la única forma de alcanzar una capacidad en profundidad era dentro de `Build` detrás de una
-bandera de una sola vez: la suscripción vivía en el único método que el framework llama
-repetidamente, y la pareja con `OnUnmount` se leía como un accidente.
+se navegó fuera siga haciendo tick para siempre. No recibe ningún `ComponentContext`, y por eso el
+componente tiene un accesor propio, y la suscripción queda fuera de `Build`, el único método que el
+framework llama repetidamente.
 
 El accesor del componente responde exactamente lo que responde `context.GetService<T>()`, desde
 cualquier parte del componente: un hook de ciclo de vida, un manejador de eventos, el propio
@@ -850,8 +835,8 @@ Un parámetro no anulable es el componente prometiendo que no puede funcionar si
 salidas: registrarla en el host o declarar el parámetro como anulable. Los dos destinos lo dicen, o
 el navegador sería el indulgente y el error existiría solo ahí.
 
-Un archivo con nullable desactivado no da señal en ningún sentido, y conserva el significado que
-siempre tuvo.
+Un archivo con nullable desactivado no da señal en ningún sentido, así que una capacidad que falta
+allí es `null`, para que el componente la maneje.
 
 ## Entregar una en una prueba
 
@@ -867,10 +852,8 @@ owner.EndFrame();
 
 Una capacidad, por encima de lo que ya esté en vigor, devuelta a su sitio al liberar. El anidamiento
 compone. La sección se monta cuando termina el fotograma que la construyó, así que su `OnMount` pide el
-reloj dentro del ámbito (*Desde 0.2.0-preview.64*: una prueba llamaba ella misma a `NotifyMounted`,
-que ahora solo llama el dueño del árbol). El dueño viene de `new ComponentBoundary().Owner()` (*Desde 0.2.0-preview.68*), que le entrega la frontera de errores por la que construye todo destino, así que un build que lanza queda contenido y reportado como en la app. La ceremonia que reemplaza era un resolver escrito a mano, que respondía `null` a
-cualquier OTRA capacidad que el componente pudiera pedir y había que deshacer en un `finally` que
-una prueba podía olvidar.
+reloj dentro del ámbito (*Desde 0.2.0-preview.64*), y una prueba nunca llama a `NotifyMounted`:
+solo lo llama el dueño del árbol. El dueño viene de `new ComponentBoundary().Owner()` (*Desde 0.2.0-preview.68*), que le entrega la frontera de errores por la que construye todo destino, así que un build que lanza queda contenido y reportado como en la app.
 
 ## Renderizar en el servidor
 
@@ -881,8 +864,8 @@ capacidad se resuelve ahí a una realización AUSENTE: se reporta como no dispon
 nada.
 
 Sin ella la página no se podría construir en absoluto: ningún constructor que el contenedor pudiera
-satisfacer, y la petición terminaba en un 500. La única página que hace algo era la única página que
-un crawler nunca veía, y quien visitaba esperaba al JavaScript solo para que le dijeran que la
+satisfacer, y la petición terminaría en un 500. La única página que hace algo sería la única página
+que un crawler nunca ve, y quien visita esperaría al JavaScript solo para que le dijeran que la
 página existe.
 
 Ausente, a propósito, y no simulada. No hay cámara en un centro de datos y el `localStorage` de

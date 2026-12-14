@@ -29,7 +29,7 @@ eQuantic.UI.Sdk.nupkg ❌
 
 ```
 eQuantic.UI.Server.nupkg ✅
-├─ lib/net10.0/eQuantic.UI.Server.dll (embarca o runtime que serve em /_equantic/runtime.js)
+├─ lib/net10.0/eQuantic.UI.Server.dll (embarca o runtime que serve em /_equantic/runtime/<set hash>/runtime.js)
 └─ tools/runtime/runtime.js (os mesmos bytes, para o SDK copiar)
 
 eQuantic.UI.Components.nupkg ✅
@@ -56,11 +56,10 @@ eQuantic.UI.Sdk.nupkg ✅
 
 ## Responsabilidades dos pacotes
 
-Não existe um pacote `eQuantic.UI.Core`. Ele foi dissolvido nos assemblies que eram donos das suas
-partes: a superfície do DOM foi para o **Web**, os atributos de contrato para o **Primitives**,
-metadados e assets para o **Server**, o estado de otimização de imagens para o **Images**. Uma página
-que importava `eQuantic.UI.Core` por causa de `[Page]` ou `[ServerAction]` apaga a linha: o namespace
-que ela já importa para o vocabulário os carrega.
+Não existe um pacote `eQuantic.UI.Core`: cada parte vive no assembly que é dono dela. A superfície do
+DOM fica no **Web**, os atributos de contrato no **Primitives**, metadados e assets no **Server**, o
+estado de otimização de imagens no **Images**, e `[Page]` e `[ServerAction]` vêm com o namespace que a
+página já importa para o vocabulário.
 
 ### eQuantic.UI.Primitives
 
@@ -109,8 +108,8 @@ que ela já importa para o vocabulário os carrega.
 O compilador (`eqc.dll`) constrói um modelo semântico da página que transpila, e esse modelo precisa
 das definições dos componentes: quando uma página compõe `Button(…)`, o compilador lê a classe
 `Button` a partir das fontes do Components. O JavaScript da biblioteca NÃO é compilado por app: os
-módulos transpilados vêm dentro do `runtime.js`, e o eqc encaminha para lá os imports de
-`using eQuantic.UI.Components`.
+módulos transpilados são módulos do conjunto do runtime, ao lado do núcleo `runtime.js`, e o eqc encaminha os
+imports de `using eQuantic.UI.Components` para a entrada do conjunto que tem cada um.
 
 **Uso pelo SDK:**
 
@@ -160,12 +159,12 @@ estão fixadas, verifica os tipos com o `tsc` e roda o vitest uma vez.
 - O sistema de RPC dos Server Actions
 - Middleware e roteamento
 - Metadados (`SeoBuilder`, `MetaTags`, `IHandleMetadata`) e assets (`IRequireAssets`, `AssetBuilder`)
-- O runtime.js embarcado, servido em `/_equantic/runtime.js`
+- O runtime.js embarcado, servido em `/_equantic/runtime/<set hash>/runtime.js`
 - `tools/runtime/runtime.js`: os mesmos bytes como arquivo, para o SDK copiar ao lado dos módulos de um app
 
 **Nota:** o Server é o único escritor do runtime. O target `BundleRuntime` dele empacota o `boot.ts`
 em `wwwroot/runtime.js` antes de todo build; o compilador embarca esse arquivo como
-**EmbeddedResource**, que é o que `/_equantic/runtime.js` responde, e o target de pack
+**EmbeddedResource**, que é o que `/_equantic/runtime/<set hash>/runtime.js` responde, e o target de pack
 `CollectServedRuntime` coloca o mesmo arquivo em `tools/runtime/runtime.js`. A cópia de tempo de build
 do consumidor é esse arquivo, byte a byte.
 
@@ -214,6 +213,39 @@ Ele responde às duas perguntas acima do mesmo jeito: os pacotes irmãos resolve
 SDK, e a ferramenta que ele executa (`eqicon`, para o ícone do app, o bundle, o manifesto de
 capacidades e os catálogos de vetores e de fontes) é ou o que a árvore de código acabou de construir, ou o que o pacote enviou em
 `tools/net10.0/`.
+
+### Uma biblioteca de fontes: um pacote de C# write-once
+
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FormulaCalculator" src="src/eQuantic.UI.Sheet.Formulas" -->
+
+**Propósito**: um pacote opcional cujo C# é compilado COM cada app, de modo que um app que não o referencia nada paga
+por ele. [`eQuantic.UI.Sheet.Formulas`](Formulas-pt-BR) é o primeiro; qualquer autor de pacote pode escrever outro.
+
+**Contém:**
+
+- Os arquivos `.cs` do pacote em `tools/source`, como `Components`, `Charts` e `Spreadsheets` já entregam os seus
+- Um `EqSourceLibrary.marker` na raiz de `tools/source`. É a declaração do próprio pacote de que seu C# chega ao
+  navegador, e o pack escreve nele o que o compilador do pacote compilou: as `DefineConstants` do projeto e seus itens
+  Compile, um caminho por linha, e os arquivos que o build gerou. Um arquivo vinculado de fora do projeto é empacotado
+  em `linked/`
+- O assembly em `lib/`, uma referência .NET comum para o Photon e para o servidor
+
+Um projeto se declara mantendo um `EqSourceLibrary.marker` próprio ao lado do arquivo de projeto, e o `dotnet pack` faz
+o resto; nenhuma propriedade de MSBuild é acrescentada.
+
+**Como o SDK o entrega ao eqc:** o `Sdk.targets` encontra o marker ao lado de um assembly referenciado como encontra o de
+um pacote de ícones (`<pacote>/lib/<tfm>/X.dll` até `<pacote>/tools/source`) e põe o pacote na lista de projetos
+referenciados que entrega ao eqc, com os fontes que o marker nomeia. O eqc então o compila como compila um projeto que
+o app referencia: só o que as páginas alcançam vira módulo do bundle do app, cada um com o escopo de C# e as constantes
+do próprio pacote, e um tipo alcançado que não pode cruzar é reportado onde é declarado. Ao lado de uma árvore de fontes,
+uma `ProjectReference` a um projeto do SDK cujo diretório guarda o marker permanece nessa lista, onde todo outro projeto
+do SDK é do runtime. O eqc recusa um marker que nomeia um arquivo fora do pacote.
+
+**O que decide "o runtime o fornece":** o assembly do próprio tipo, antes do seu namespace. `eQuantic.UI.Sheet.Formulas`
+começa como o `eQuantic.UI.Sheet` do motor, e só o namespace teria importado seus tipos de um `runtime.js` que não os tem.
+
+**NÃO muda:** o `runtime.js` servido, byte a byte, com o pacote e sem ele; e um app que não referencia o pacote não tem
+nenhum módulo dele.
 
 ### eQuantic.UI.Lucide / Heroicons / ...
 
@@ -322,9 +354,9 @@ conseguir restaurar os próprios irmãos preview.
 
 O `EQuanticUIVersion` ainda é lido, e um projeto que o define com qualquer versão que não seja a do
 próprio SDK falha com [EQ4010](Diagnostics-pt-BR), nomeando as duas, antes de um restore coletar os
-pacotes. Pacotes de uma versão sob um SDK de outra compilavam e depois falhavam de formas que não
-nomeavam nenhuma das duas, então um projeto que fixava as duas, no `Directory.Build.props` e no
-`global.json`, remove a propriedade e muda a versão só no `global.json`.
+pacotes: pacotes de uma versão sob um SDK de outra compilariam e depois falhariam de formas que não
+nomeiam nenhuma das duas. Um projeto que fixa as duas, no `Directory.Build.props` e no `global.json`,
+remove a propriedade e muda a versão só no `global.json`.
 
 ## Cenários de desenvolvimento vs. de consumo
 
@@ -403,11 +435,11 @@ duas ferramentas de build como arestas do grafo de build:
 </ItemGroup>
 ```
 
-Por que arestas e não uma tarefa `<MSBuild>` inline: um build inline rodava uma SEGUNDA instância de
+Por que arestas e não uma tarefa `<MSBuild>` inline: um build inline roda uma SEGUNDA instância de
 cada projeto de ferramenta sob as próprias propriedades globais, correndo contra o build da própria
-solução para o mesmo `bin/`, e todo target que executava a ferramenta estava guardado por
-`Exists(eqicon.dll)`, que respondia "não" num build frio e "sim" no segundo. Passou durante meses
-pelo acidente de onde os projetos estavam na `.sln`. Uma aresta é ordenada e serializada pelo próprio
+solução para o mesmo `bin/`, e um target que executa a ferramenta atrás de `Exists(eqicon.dll)` lê
+"não" num build frio e "sim" no segundo, então passa ou falha pelo acidente de onde os projetos estão
+na `.sln`. Uma aresta é ordenada e serializada pelo próprio
 MSBuild. `Private="false"` mantém o apphost e os json de um exe fora do `bin/` do app;
 `GlobalPropertiesToRemove` impede que uma cabeça de dispositivo entregue a uma ferramenta `net10.0`
 comum o seu framework ou identificador de runtime.
@@ -555,3 +587,27 @@ A partir do checkout do framework, `dotnet msbuild -t:ClearEQuanticCache` remove
 - [Runtime](Runtime-pt-BR) - a arquitetura e a distribuição do runtime
 - [Compilador](Compiler-pt-BR) - como o compilador de C# para JS funciona
 - [Diagnósticos](Diagnostics-pt-BR) - todo EQxxxx que o SDK e o compilador reportam
+
+
+## O runtime é um conjunto de módulos (*Since 0.3.0-preview.1*)
+
+`runtime.js` é o núcleo, não o runtime inteiro. O `BundleRuntime` do Server roda `eqc runtime-set`, que constrói o núcleo, o
+runtime de desenvolvimento (`runtime.dev.js`) e os módulos que o núcleo não carrega (toda a biblioteca de componentes, os três motores por trás dela e as classes de nó cujo lowering é adiado) em UM build do bun com `--splitting`: o que dois deles compartilham vira um chunk próprio, e um módulo
+tem uma cópia e um estado. Ele escreve o conjunto em `wwwroot/runtime/` e o `runtime.modules.json` a partir do que o bundler exportou:
+para cada nome, o módulo que o exporta, e o hash do conjunto.
+
+O núcleo é o que o `boot.ts` alcança por import estático, e a biblioteca não tem barril: uma página baixa o módulo de um componente, e o que só esse componente usa, quando o grafo de módulos dela alcança o componente, e nunca de outro modo.
+
+- O eqc lê esse manifesto (`--runtime-modules`, entregue pelo `Sdk.targets`): um nome que o núcleo exporta é importado de `@equantic/runtime`,
+  um nome que uma entrada exporta, de `@equantic/runtime/<Entrada>`, e um tipo que o manifesto não tem é o erro de build `EQ0003`.
+- O Server serve o conjunto em `/_equantic/runtime/<hash do conjunto>/`, imutável e comprimido, e o import map da página nomeia o núcleo e o
+  prefixo: `"@equantic/runtime": "/_equantic/runtime/<hash>/runtime.js"` e `"@equantic/runtime/": "/_equantic/runtime/<hash>/"`. O hash vem
+  dos arquivos do conjunto e muda com o SDK, nunca com o build do app, então um módulo tem uma URL só durante a vida de um documento,
+  inclusive num hot reload.
+- O pacote leva o conjunto em `tools/runtime/`, e o `CopyEQuanticRuntime` copia essa pasta para `wwwroot/_equantic/runtime/`.
+- O documento pré-carrega o grafo da sua página. O eqc escreve `wwwroot/_equantic/modules.graph.json` ao lado do bundle: para cada página
+  e para o layout, os módulos do app que ela alcança por import estático e os módulos do conjunto por trás deles, lidos dos grafos dos
+  próprios bundlers. O servidor escreve um `<link rel="modulepreload">` por módulo do fecho do núcleo (o do runtime de desenvolvimento onde o
+  ciclo de desenvolvimento roda) e do grafo da página e do layout, com o nonce da página, depois do import map. Cada um nomeia a URL pela
+  qual a página depois importa o módulo, então o navegador pede o grafo inteiro de uma vez, e cada módulo uma vez só, em vez de descobri-lo
+  um import por vez. O app não escreve nada.

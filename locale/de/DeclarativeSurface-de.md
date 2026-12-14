@@ -79,12 +79,10 @@ Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: 
 
 ### Layout sind auch Parameter
 
-Ein Container, der sein Elternteil füllt (das häufigste Layout überhaupt), braucht kein `new` mehr:
+Ein Container, der sein Elternteil füllt (das häufigste Layout überhaupt), braucht ebenfalls kein `new`:
 `Column`, `Row`, `Grid`, `Stack`, `ScrollView` und `ListView` nehmen `width` und `height` vor
 `children` (ein `SizeValue`; sie auszulassen heißt Hug, genau das, was ein Initialisierer ohne sie
-bedeutet), und `Pressable` nimmt seine zusammengesetzte `role`. Von einer echten Anwendung nach der
-Migration ihrer ganzen Oberfläche gezählt: 49 Stellen, die wegen einer Breite imperativ geblieben
-waren, 3 wegen einer Rolle.
+bedeutet), und `Pressable` nimmt seine zusammengesetzte `role`.
 
 ```csharp
 Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
@@ -96,10 +94,9 @@ Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 
 ### Und die Einstellungs-Controls
 
-Drei weitere aus demselben Bericht, und dieselbe Regel. Ein `Switch` kündigt sich an und wird
-untätig, während ein Stapel angewandt wird; eine `Checkbox` wird ebenfalls untätig; und
-`SegmentedControl` hatte überhaupt keine Factory, also blieb eine Tab-Leiste wegen eines einzigen
-Knopfes imperativ.
+Drei weitere, nach derselben Regel. Ein `Switch` kündigt sich an und wird untätig, während ein
+Stapel angewandt wird; eine `Checkbox` wird ebenfalls untätig; und `SegmentedControl` hat eine eigene
+Factory, also wird eine Tab-Leiste ohne `new` geschrieben.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
@@ -141,14 +138,13 @@ ist ein Ort, zu dem gescrollt wird, und programmatisches Scrollen liegt noch vor
 
 *Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
-Weil `Stack` zwei Knöpfe vor `children` bekam, wird sein children benannt,
-`Stack(Alignment.Center, children: [ … ])`, die Regel, der jeder andere Container schon folgte.
+`Stack` nimmt zwei Knöpfe vor `children`, also wird sein children benannt,
+`Stack(Alignment.Center, children: [ … ])`, wie das jedes anderen Containers.
 
 `Row` und `Column` nehmen `main`, `cross`, `wrap`, `runGap` und `padding`; `Text` nimmt `align`,
-`mono`, `tabular` und `styleOverride`. Das waren init-only-Eigenschaften, eine davon zu setzen hieß
-also ein Objektinitialisierer, was `new` heißt, und `new` ist genau das, was diese Oberfläche
-entfernt. Eine Reihe, die ihren Inhalt zentrieren musste, fiel ganz aus der Oberfläche heraus und
-musste auf die alte Art geschrieben werden.
+`mono`, `tabular` und `styleOverride`. Es sind Parameter, keine init-only-Eigenschaften, weil eine
+Eigenschaft zu setzen einen Objektinitialisierer heißt, was `new` heißt, und `new` ist genau das, was
+diese Oberfläche entfernt: Eine Reihe, die ihren Inhalt zentriert, bleibt in der Oberfläche.
 
 Breite, Höhe, Hintergrund und Eckenradius sind absichtlich **keine** Parameter an einem Flex: Ein
 Flex, das sie trägt, ist eine `Box`, die ein Flex umhüllt, und die Eigenschaften sagen das schon.
@@ -158,9 +154,8 @@ richtige Voreinstellung, und ein Design, das überall über sie hinausgreift, ha
 zu haben, aber eine geschlossene Skala ohne Ausweg wird umgangen, indem ein rohes `HtmlElement`
 geschachtelt wird, was schlimmer ist, weil es nur auf einem Ziel funktioniert.
 
-> **Brechend in 0.2.0-preview.13.** `children` steht am Ende (der Container-Kontrakt), die Knöpfe
-> sitzen also zwischen ihm und `gap`: `Column(Space.S3, [ … ])` wird
-> `Column(Space.S3, children: [ … ])`. Ein Wort, und es ist schon die Normalform der Oberfläche.
+`children` steht am Ende (der Container-Kontrakt), die Knöpfe sitzen also zwischen ihm und `gap`, und
+ein Aufruf, der `gap` nach Position übergibt, benennt sein children: `Column(Space.S3, children: [ … ])`.
 
 Seltenere `init`-Eigenschaften behalten die Form Konstruktor + Initialisierer; die Factories sind
 Zucker über denselben Typen, nie eine zweite API:
@@ -272,10 +267,10 @@ eigenen Komponenten werden also nie von ihren eigenen Factories verdeckt, und Si
 Umweg unten nie.
 
 Das gilt im Namespace der Komponente selbst. Aus einem anderen, in dem eine Datei die Komponente mit einem
-`using` am Anfang hereinholt, kommen die Fabrik und der Typ auf einer Ebene an, und C# nimmt die Methode,
-also war `ProductEditor.Toggled(true)` dort CS0119. Der Generator schreibt einen `global using`-Alias für
-jede Ihrer Komponenten, die ein statisches Member deklariert, der beide schlägt, und die Fabrik antwortet
-weiter auf einen Aufruf des Namens (#1781). Er schreibt keinen für eine Komponente, die wie ein Typ heißt,
+`using` am Anfang hereinholt, kommen die Fabrik und der Typ auf einer Ebene an, und C# würde die Methode nehmen,
+womit `ProductEditor.Toggled(true)` dort CS0119 wäre. Deshalb schreibt der Generator einen `global using`-Alias
+für jede Ihrer Komponenten, die ein statisches Member deklariert, der beide schlägt, und die Fabrik antwortet
+weiter auf einen Aufruf des Namens. Er schreibt keinen für eine Komponente, die wie ein Typ heißt,
 den eine Ihrer Dateien von anderswo importiert (`Timer`, neben `System.Threading`), wo der Alias ändern
 würde, was diese Datei bedeutet.
 
@@ -296,9 +291,8 @@ unbemerkt auftauchen kann.
 
 Eine Pack-Glyphe braucht keine eigene Factory: `Icon` hat **einen** Konstruktor, der das `IconGlyph`
 nimmt, das ein Icon-Paket herausgibt, und das kuratierte `Icons`-Enum des Frameworks wandelt sich in
-ein `IconGlyph`, also zeichnet das gespiegelte `Icon(...)` beide. Bis 0.2.0-preview.56 hatte `Icon`
-einen Konstruktor für jedes, die gespiegelte Factory konnte nur einer von beiden sein, und eine
-Pack-Glyphe nahm eine benannte Factory, `Glyph`: siehe [Icons](Icons-de#pack-glyphen-write-once).
+ein `IconGlyph`, also zeichnet das gespiegelte `Icon(...)` beide: siehe
+[Icons](Icons-de#pack-glyphen-write-once).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
@@ -313,7 +307,7 @@ Die generierte Oberfläche wird auf die Platte geschrieben (`EmitCompilerGenerat
 Dateien liest, nicht die C#-Kompilierung**: Eine Factory, die Ihre Seite aufruft, muss Teil dessen
 sein, was der Transpiler sieht, sonst löst der Aufruf sich zu nichts auf und das ausgegebene
 JavaScript verfällt stillschweigend. Sie wird dann wie jede andere Klasse zu einem Modul
-transpiliert, also existiert `AppUI.statTile(…)` im Bundle neben `UI.column(…)`.
+transpiliert, wie eine Klasse ohne Zustand, eine Funktion je Factory, also existiert `AppUI$statTile(…)` im Bundle neben `UI$column(…)`, und eine Seite importiert die Factories, die sie aufruft, und keine andere.
 
 > **Die Reste eines Generators gehen mit ihm.** Der Compiler entfernt keine generierte Datei, also
 > würde eine Komponente, die Sie löschen, oder ein Generator, den Sie umbenennen oder entfernen,

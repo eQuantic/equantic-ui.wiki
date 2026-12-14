@@ -6,11 +6,16 @@
 
 - [Home](Home)
 - [Getting Started](GettingStarted)
+- [Tutorial](Tutorial)
 
 **🧱 Building screens**
 
 - [Declarative Surface](DeclarativeSurface)
 - [Components](Components)
+- [Interaction and Accessibility](Interaction)
+- [Fields and Styles](FieldsAndStyles)
+- [Lists and Data](ListsAndData)
+- [Layout, Links and Overlays](LayoutLinksAndOverlays)
 - [Design System](DesignSystem)
 - [Styling](Styling)
 - [Forms](Forms)
@@ -46,6 +51,7 @@
 - [Diagnostics](Diagnostics)
 - [Code Editor](CodeEditor)
 - [Table View](TableView)
+- [Formulas](Formulas)
 - [Markdown](Markdown)
 - [Mermaid](Mermaid)
 - [Image](Image) · [Charts](Charts) · [Icons](Icons) · [Lottie](Lottie)
@@ -66,6 +72,8 @@
 - [Performance](Performance)
 - [BunPackage](BunPackage)
 - [Visual Editor](VisualEditor)
+- [Code Editor Internals](CodeEditorInternals)
+- [Photon Engine Internals](PhotonInternals)
 
 **📰 Releases**
 

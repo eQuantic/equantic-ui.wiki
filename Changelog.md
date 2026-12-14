@@ -13,6 +13,42 @@ From 0.2.0-preview.49 on, an entry is the summary the release was published with
 shipped without notes, so their entries list what was committed between one tag and the next: what
 is new, what changed a contract, what was fixed.
 
+## 0.3.0-preview.1
+
+*December 12, 2026* · [What to change](Upgrading#to-030-preview1) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.3.0-preview.1)
+
+A page downloads the components it reaches and nothing else. The runtime a page loads first is a core of 179,689 bytes gzip, from 425,369 in 0.2.0-preview.80: the component library left it, a static class that holds no state crosses as functions, and the document preloads the modules its page imports, so a first load fetches them in one round. A sheet holds the value each cell means and calculates Excel's formulas, in the browser and on Photon, with references that follow the grid. A component hears the app shown, hidden, paused and resumed, on every target. A screen reader hears where a field's caret stands and that a field is a password's, on Windows and Android, and a code surface says it is invalid. On Windows a Photon app publishes with Native AOT, and Android sets a shipped variable face at its weight.
+
+## 0.2.0-preview.80
+
+*December 10, 2026* · [What to change](Upgrading#to-020-preview80) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.2.0-preview.80)
+
+A scroll view composes slivers: CustomScrollView lays them out along one axis, SliverList builds only the rows in view, and ListView is rebuilt on them. Dialogs, notices, the empty state, the avatar, the tooltip and navigation take the developer's own content as nodes. A part that draws no words takes a name of its own with Semantics. On Windows, Narrator reads a Photon window through UI Automation, a window takes the files a person drops on it or picks, a shipped variable face is set at its weight, and a cut line ends in an ellipsis. An interface's default event reaches every twin, and an accessor is never a Server Action.
+
+## 0.2.0-preview.79
+
+*December 7, 2026* · [What to change](Upgrading#to-020-preview79) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.2.0-preview.79)
+
+A block dragged freely over a grid lands where it is dropped: DropZone and DragItem carry it by pointer, finger and keyboard, snap it to the zone's steps and report where it landed, on the web and on Photon. A NumberInput or a MoneyInput that takes a negative value opens a keyboard with the minus, and a value field is never autocorrected on the web. On Photon, a box anchored at both edges of a stack spans them, as it does on the web.
+
+## 0.2.0-preview.78
+
+*December 6, 2026* · [What to change](Upgrading#to-020-preview78) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.2.0-preview.78)
+
+A page drawn for a cookie is hydrated in a test as it is drawn: HydrationOptions.Cookies names the cookies the browser holds, and HydrationAssert keeps the ones each redirect sets, for the page, its window and its server actions. A NumberInput or a MoneyInput whose min is below zero opens a keyboard with a minus on every phone, through two new kinds of entry, SignedNumber and SignedDecimal. An upload's refusal says why in the page's language, on the page and from the server.
+
+## 0.2.0-preview.77
+
+*December 5, 2026* · [What to change](Upgrading#to-020-preview77) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.2.0-preview.77)
+
+Dialogs, menus and notices take a style of their own: thirteen components take their family's slot record as style:, laid over the theme's for that instance alone, and a menu takes an item builder that draws its items as the app likes while a reader still hears their labels. UI.Menu, UI.Popover and UI.BottomSheet are new. A page that draws a WebFrame hydrates in HydrationAssert, its frame left empty with nothing fetched, and the server writes a frame's size as the browser does.
+
+## 0.2.0-preview.76
+
+*December 5, 2026* · [What to change](Upgrading#to-020-preview76) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.2.0-preview.76)
+
+A field's title, helper and error are content: a node, a row with an icon and words, and the field is named by the words it draws, with a semantic label for a name that is not drawn. A button, a chip, a checkbox and a radio group show the developer's own content in the control's look. A field's edits can pass through a formatter, and MaskFormatter is a mask in .NET's own MaskedTextProvider language that answers what .NET answers. Lists, cards and tables take a style of their own, and a table builders for its headings and cells, and a list row, an accordion section and a revealed action take the developer's own content. A WebFrame and the page in it talk: the frame hears what the framed page posts and posts to it, the framed page takes IFrameHost, and the app names the pages that may frame it and be heard.
+
 ## 0.2.0-preview.75
 
 *November 30, 2026* · [What to change](Upgrading#to-020-preview75) · [Full notes](https://github.com/eQuantic/equantic-ui/releases/tag/v0.2.0-preview.75)

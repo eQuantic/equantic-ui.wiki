@@ -6,11 +6,16 @@
 
 - [Início](Home-pt-BR)
 - [Primeiros passos](GettingStarted-pt-BR)
+- [Tutorial](Tutorial-pt-BR)
 
 **🧱 Construindo telas**
 
 - [Superfície declarativa](DeclarativeSurface-pt-BR)
 - [Componentes](Components-pt-BR)
+- [Interação e acessibilidade](Interaction-pt-BR)
+- [Campos e estilos](FieldsAndStyles-pt-BR)
+- [Listas e dados](ListsAndData-pt-BR)
+- [Layout, links e overlays](LayoutLinksAndOverlays-pt-BR)
 - [Design System](DesignSystem-pt-BR)
 - [Estilo](Styling-pt-BR)
 - [Formulários](Forms-pt-BR)
@@ -46,6 +51,7 @@
 - [Diagnósticos](Diagnostics-pt-BR)
 - [Editor de código](CodeEditor-pt-BR)
 - [Visualização de tabela](TableView-pt-BR)
+- [Fórmulas](Formulas-pt-BR)
 - [Markdown](Markdown-pt-BR)
 - [Mermaid](Mermaid-pt-BR)
 - [Image](Image-pt-BR) · [Gráficos](Charts-pt-BR) · [Ícones](Icons-pt-BR) · [Lottie](Lottie-pt-BR)
@@ -66,6 +72,8 @@
 - [Performance](Performance-pt-BR)
 - [BunPackage](BunPackage-pt-BR)
 - [Editor visual](VisualEditor-pt-BR)
+- [Detalhes internos do editor de código](CodeEditorInternals-pt-BR)
+- [Detalhes internos do motor Photon](PhotonInternals-pt-BR)
 
 **📰 Versões**
 

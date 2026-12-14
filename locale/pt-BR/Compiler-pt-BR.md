@@ -60,9 +60,8 @@ nome na árvore que não vincula é erro de build (EQ2006), nunca uma tradução
 `JsClassMember` → `JsClass` → `JsModule` — e os escritores são donos de tudo o que uma strategy
 nunca deve escrever à mão:
 
-- **Parênteses** vêm de precedência e associatividade, nunca de um template. Antes disto,
-  `f ?? g && g` saía literal: o C# não precisa de parênteses ali, o JavaScript recusa a mistura
-  nua, e o bundle inteiro deixava de parsear.
+- **Parênteses** vêm de precedência e associatividade, nunca de um template: o C# não precisa de
+  nenhum em `f ?? g && g`, o JavaScript recusa essa mistura nua, e o escritor a põe entre parênteses.
 - **Avaliação única**: um `JsTemplate` diz o que computa (`{0} === {0}.normalize()`) e o escritor
   liga uma parte usada mais de uma vez exatamente uma vez — nome puro ou literal é inlined, leitura
   de membro não (um getter pode contar). Uma parte dentro de uma função que o template define também
@@ -85,7 +84,7 @@ lintados: código gerado responde ao seu escritor, não a um guia de estilo.
 
 Hoje o compilador suporta uma ampla gama de construções do C#:
 
-- **Expressões**: aritméticas, lógicas, ternárias, interpolação de string, null-coalescing (`??`), acesso condicional (`?.`, `?[]`). Um argumento que aguarda atrás de `?.` é aguardado onde está escrito, só quando o receptor não é nulo (*Desde 0.2.0-preview.60*), seja qual for o receptor: uma chamada, um elemento ou uma propriedade na frente de `?.` é lida uma vez para uma variável do método onde está escrita (*Desde 0.2.0-preview.61*; até então um receptor assim falhava o build com EQ1004). Uma leitura null-conditional responde `null` onde o seu valor é usado, como em C#, nunca o `undefined` do JavaScript (*Desde 0.2.0-preview.61*). Um method group é o delegate que o C# cria: o seu receptor é lido uma vez, quando o delegate é criado, `base.M` chama o método da base sobre este objeto, e o grupo de um método de extensão é ligado na classe que o declara, para onde vai a sua chamada (*Desde 0.2.0-preview.61*). O grupo de um membro que nenhum gêmeo carrega, de um tipo do .NET ou de um pacote, é o delegate que a sua chamada é: uma arrow sobre os parâmetros do próprio método cujo corpo é essa chamada, traduzida como a chamada é, então `list.Any` responde o que `list.Any()` responde e `items.Select(DateTime.Parse)` lê cada texto na cultura da página; o seu receptor é lido uma vez e um nulo é recusado onde o delegate é criado, como o .NET o recusa, e um grupo cuja chamada não tem tradução falha o build com a recusa da própria chamada (*Desde 0.2.0-preview.64*, onde `list.Any` falhava o build com EQ2004)
+- **Expressões**: aritméticas, lógicas, ternárias, interpolação de string, null-coalescing (`??`), acesso condicional (`?.`, `?[]`). Um argumento que aguarda atrás de `?.` é aguardado onde está escrito, só quando o receptor não é nulo (*Desde 0.2.0-preview.60*), seja qual for o receptor: uma chamada, um elemento ou uma propriedade na frente de `?.` é lida uma vez para uma variável do método onde está escrita (*Desde 0.2.0-preview.61*). Uma leitura null-conditional responde `null` onde o seu valor é usado, como em C#, nunca o `undefined` do JavaScript (*Desde 0.2.0-preview.61*). Um method group é o delegate que o C# cria: o seu receptor é lido uma vez, quando o delegate é criado, `base.M` chama o método da base sobre este objeto, e o grupo de um método de extensão é ligado na classe que o declara, para onde vai a sua chamada (*Desde 0.2.0-preview.61*). O grupo de um membro que nenhum gêmeo carrega, de um tipo do .NET ou de um pacote, é o delegate que a sua chamada é: uma arrow sobre os parâmetros do próprio método cujo corpo é essa chamada, traduzida como a chamada é, então `list.Any` responde o que `list.Any()` responde e `items.Select(DateTime.Parse)` lê cada texto na cultura da página; o seu receptor é lido uma vez e um nulo é recusado onde o delegate é criado, como o .NET o recusa, e um grupo cuja chamada não tem tradução falha o build com a recusa da própria chamada (*Desde 0.2.0-preview.64*)
 - **Controle de fluxo**: `if`, `switch`, `for`, `foreach`, `while`, `do-while`, `break`, `continue`, `throw`
 - **Padrões modernos**: suporte completo a padrões recursivos, de propriedade, posicionais, relacionais e lógicos (C# 9.0 - 12.0)
 - **Gestão de recursos**: suporte a instruções `using` e declarações `using var`
@@ -93,12 +92,12 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
 - **Índices e intervalos**: suporte ao operador de índice a partir do fim (`array[^1]` → `array[array.length - 1]`), o receptor avaliado uma vez, seja quem for que o escreva (`Get()[^1] += 5` chama `Get` uma vez), e o deslocamento um só valor, como o C# os avalia. Um alvo `out` ou `ref` a partir do fim, depois de um receptor ou de um argumento que executa código, falha o build (EQ1004): atribua o elemento depois da chamada (*Desde 0.2.0-preview.66*)
 - **Métodos de string**: métodos de instância (`Split`, `Replace`, `StartsWith`, `EndsWith`, `Contains`, `Substring`, `IndexOf`, `LastIndexOf`, `PadLeft`, `PadRight`, `Trim`, `TrimStart`, `TrimEnd`, `ToUpper`, `ToLower`, `ToUpperInvariant`, `ToLowerInvariant`, `Insert`, `Remove`, `ToCharArray`) e métodos estáticos (`IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Join`, `Concat`, `Compare`, `Equals`, `Format`). Um método com um `StringComparison` responde por ele, pelo runtime, e uma busca por uma comparação de cultura falha o build (EQ1004): o navegador não tem busca sensível à cultura (*Desde 0.2.0-preview.60*)
 - **Métodos numéricos**: `Parse` e `TryParse` de todo tipo numérico (`int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte`, `float`, `double`, `decimal`), lidos pelo runtime com a gramática do .NET
-- **Métodos de List**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` e `InsertRange` aceitam um intervalo de qualquer tamanho, um elemento por vez, onde um spread numa só chamada estourava o limite que o motor põe nos argumentos de uma chamada (cerca de 124.000 no V8), e recusam uma coleção nula e um índice fora da lista como o .NET recusa (*Desde 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` e `GetRange` recebem cada argumento no lugar do seu parâmetro, um nomeado incluído, e recusam uma posição fora da lista com a exceção do .NET, nas palavras dele, onde a ajustavam ao array (*Desde 0.2.0-preview.66*)
+- **Métodos de List**: `Add`, `AddRange`, `Insert`, `InsertRange`, `Remove`, `RemoveAt`, `RemoveRange`, `RemoveAll`, `Clear`, `IndexOf`, `LastIndexOf`, `Find`, `FindIndex`, `FindLast`, `FindLastIndex`, `FindAll`, `Exists`, `TrueForAll`, `Sort`, `ForEach`, `GetRange`, `CopyTo`, `BinarySearch`. `AddRange` e `InsertRange` aceitam um intervalo de qualquer tamanho, um elemento por vez, além do limite que o motor põe nos argumentos de uma chamada (cerca de 124.000 no V8), e recusam uma coleção nula e um índice fora da lista como o .NET recusa (*Desde 0.2.0-preview.66*). `Insert`, `RemoveAt`, `RemoveRange` e `GetRange` recebem cada argumento no lugar do seu parâmetro, um nomeado incluído, e recusam uma posição fora da lista com a exceção do .NET, nas palavras dele (*Desde 0.2.0-preview.66*)
 - **Interfaces de lista**: um elemento lido ou escrito por `IList<T>`, `IReadOnlyList<T>` ou `IList` → `$eq.collections.item(list, i)` e `$eq.collections.setItem(list, i, value)`, o seu `Count` → `$eq.collections.count(list)`, e o `Add` e o `Clear` próprios de `ICollection<T>` → `$eq.collections.add(collection, item)` e `$eq.collections.clear(collection)`. Cada um responde pela coleção que a interface guarda quando roda: um array pelo seu subscrito, o set, a lista ligada ou o dicionário do runtime pelos seus próprios membros, e um tipo seu pelo seu indexador, o seu `Count`, o seu `Add` e o seu `Clear` (*Desde 0.2.0-preview.61*)
 - **Métodos estáticos de Array**: suporte completo aos métodos estáticos de Array
-  - `Array.Sort(array)` → `$eq.collections.arraySort(array, order)` - ordena o array no lugar pelo sort introspectivo do .NET, instável como o do .NET, `order` sendo o comparador padrão do tipo do elemento ou o comparador passado (*Desde 0.2.0-preview.61*, onde era `array.sort()`, que ordena números como texto)
+  - `Array.Sort(array)` → `$eq.collections.arraySort(array, order)` - ordena o array no lugar pelo sort introspectivo do .NET, instável como o do .NET, `order` sendo o comparador padrão do tipo do elemento ou o comparador passado (*Desde 0.2.0-preview.61*)
   - `Array.Sort(array, comparison)` → `$eq.collections.arraySortBy(array, comparison, name)` - ordena com comparador próprio, pelo mesmo sort (*Desde 0.2.0-preview.61*)
-  - `Array.Reverse(array)` → `$eq.collections.arrayReverse(array)` - inverte o array no lugar, recusando um array nulo, e `Reverse(array, index, length)` inverte só esse trecho (*Desde 0.2.0-preview.66*, onde invertia o array inteiro)
+  - `Array.Reverse(array)` → `$eq.collections.arrayReverse(array)` - inverte o array no lugar, recusando um array nulo, e `Reverse(array, index, length)` inverte só esse trecho (*Desde 0.2.0-preview.66*)
   - `Array.Find(array, predicate)` → `$eq.collections.arrayFind(array, predicate, fallback)` - acha o primeiro elemento que casa, ou o padrão do tipo do elemento onde nenhum casa (*Desde 0.2.0-preview.61*)
   - `Array.FindIndex(array, predicate)` → `$eq.collections.arrayFindIndex(array, predicate)` - acha o índice do primeiro que casa, um intervalo conferido como o .NET confere (*Desde 0.2.0-preview.61*)
   - `Array.FindAll(array, predicate)` → `array.filter(predicate)` - acha todos os elementos que casam
@@ -110,8 +109,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - `Array.Resize(ref array, size)` → `array.length = size` - redimensiona o array
 - **Métodos de enum**: um enum não tem objeto próprio no navegador, então os estáticos de `Enum` chamam
   as funções de enum do runtime, `$eq.enums`, com a forma do enum escrita na chamada: os nomes, os nomes
-  em camelCase que o navegador guarda, os valores e se é um enum `[Flags]` (*Desde 0.2.0-preview.60*;
-  nomeavam um objeto que nenhum módulo declara, e lançavam)
+  em camelCase que o navegador guarda, os valores e se é um enum `[Flags]` (*Desde 0.2.0-preview.60*)
   - `Enum.Parse<T>(texto)` e `Enum.Parse(typeof(T), texto)` → `$eq.enums.parse(texto, forma)`: um nome,
     nomes separados por vírgulas ou um número, a caixa mantida a menos que `ignoreCase` seja true, e um
     erro onde o .NET lança um
@@ -139,7 +137,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
   - `TryGetValue(key, out var value)` → `(dict.has(key) ? ((value = dict.get(key)), true) : ((value = 0), false))` - uma chave ausente escreve `default(TValue)` (`0` aqui, para um `int`)
   - `GetValueOrDefault(key[, defaultValue])` → `(dict.has(key) ? dict.get(key) : 0)` - um padrão explícito é avaliado uma vez, seja ou não necessário
   - Um receptor ou uma chave lidos por um membro ou por uma chamada são vinculados uma vez: `this.cache.TryGetValue(Next(), out var v)` → `(($0, $1) => …)(this.cache, next())`
-  - `Add(key, value)` → `dict.add(key, value)` - lança o `ArgumentException` do .NET para uma chave que já existe, como o do .NET, onde a escrita pelo indexador substitui ([#440](https://github.com/eQuantic/equantic-ui/issues/440))
+  - `Add(key, value)` → `dict.add(key, value)` - lança o `ArgumentException` do .NET para uma chave que já existe, como o do .NET, onde a escrita pelo indexador substitui
   - `Remove(key)` → `dict.delete(key)`, e `Remove(key, out var value)` move o valor para o out
   - `TryAdd(key, value)` → `dict.tryAdd(key, value)`, `ContainsValue(value)` → `dict.containsValue(value)`
   - `Clear()` → `dict.clear()`
@@ -158,7 +156,7 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
     - `Union(other)` → `[...new Set([...source, ...other])]` - elementos únicos das duas sequências
     - `Intersect(other)` → `[...new Set(source)].filter(($x) => other.includes($x))` - elementos em comum
     - `Except(other)` → `[...new Set(source)].filter(($x) => !other.includes($x))` - elementos na origem mas não na outra
-    - `other`, como todo argumento de uma chamada LINQ que não é uma lambda escrita no lugar, é avaliado uma vez, na ordem do C#, antes de o lowering rodar: rodava uma vez por elemento (*Desde 0.2.0-preview.61*)
+    - `other`, como todo argumento de uma chamada LINQ que não é uma lambda escrita no lugar, é avaliado uma vez, na ordem do C#, antes de o lowering rodar (*Desde 0.2.0-preview.61*)
   - **Pares**: `Zip(second)` e `Zip(second, third)` → `$eq.linq.zipTuples`, que responde os pares e as triplas que o .NET responde (*Desde 0.2.0-preview.62*)
   - **Igualdade**: `SequenceEqual` → `$eq.linq.sequenceEqual`, que compara pela igualdade padrão do tipo do elemento (*Desde 0.2.0-preview.62*)
   - **Comparadores**: um comparador passado a `ToDictionary`, `ToLookup`, `GroupBy`, `Distinct`, `ToHashSet` ou `SequenceEqual` que pede o padrão (`EqualityComparer<T>.Default`, `null`, `StringComparer.Ordinal`) é descartado, já que o rebaixamento acha as chaves desse jeito, e qualquer outro faz a build falhar com EQ2007 (*Desde 0.2.0-preview.61*)
@@ -175,26 +173,22 @@ Hoje o compilador suporta uma ampla gama de construções do C#:
 
 ## O que o C# te dá de graça, e o JavaScript não
 
-Dois padrões são implícitos no C# e ausentes no JavaScript. Os dois foram emitidos como nada por um
-tempo, e os dois falham TARDE, não em tempo de build, e não onde está a causa.
+Dois padrões são implícitos no C# e ausentes no JavaScript, e o compilador escreve os dois: omitido,
+qualquer um deles falha TARDE, não em tempo de build, e não onde está a causa.
 
 ### Um tipo de valor não definido é ZERO
 
 *Desde **0.2.0-preview.22***  <!-- eq:since 0.2.0-preview.22 symbol="ImplicitValueDefaultJs" src="src/eQuantic.UI.Compiler" -->
 
-Um campo de tipo de valor é zero tenha alguém escrito `= 0` ou não. No cliente ele era `undefined`, e
-os dois não são o mesmo valor. As leituras sobrevivem por sorte enquanto forem TESTES (`undefined > 0`
-é falso, que é o que 0 teria dito), e aí a primeira ARITMÉTICA o transforma em NaN. Um
-`Math.max(width, undefined)` chega à folha de estilo como `width:NaNpx`, uma regra que o parser de CSS
-descarta inteira: a classe é computada, hasheada, emitida, posta no elemento, e não faz nada.
+Um campo de tipo de valor é zero tenha alguém escrito `= 0` ou não, no cliente também. O JavaScript
+o deixaria `undefined`, que não é o mesmo valor: as leituras sobreviveriam por sorte enquanto fossem
+TESTES (`undefined > 0` é falso, que é o que 0 teria dito), e a primeira ARITMÉTICA o transformaria
+em NaN, com `Math.max(width, undefined)` chegando à folha de estilo como `width:NaNpx`, uma regra que
+o parser de CSS descarta inteira.
 
-Isso aparece só em páginas RENDERIZADAS no cliente, nunca no SSR nem numa carga direta, porque o
-servidor computa a mesma propriedade em C#, onde ela era 0 o tempo todo. Então os dois alvos discordam
-sobre um campo e a página que prova isso é a que ninguém recarrega.
-
-Todo tipo de valor não anulável agora carrega o padrão dele (`0`, `false`, o membro zero de um enum).
-Os anuláveis não, porque ali `null` É a resposta do C#, e inventar um zero seria a mesma divergência
-apontando para o outro lado.
+Todo tipo de valor não anulável carrega o padrão dele (`0`, `false`, o membro zero de um enum). Os
+anuláveis não, porque ali `null` É a resposta do C#, e inventar um zero seria uma divergência entre os
+alvos apontando para o outro lado.
 
 ### Um parâmetro de construtor primário é ESTADO de instância
 
@@ -405,7 +399,7 @@ Alguns membros do .NET verificam o overflow seja qual for o contexto em que são
 também (*Desde 0.2.0-preview.72*). `Enumerable.Sum` sobre um `int` ou um `long` lança `OverflowException` na
 adição que sai do intervalo do tipo, dentro de `unchecked` também, mesmo que os elementos seguintes trouxessem
 o total de volta, e a soma de um nullable ignora um null. `Math.Abs` e `CopySign` do `MinValue` de um inteiro
-com sinal lançam, porque a sua magnitude não é valor do tipo. Uma soma de reais soma como sempre, sem nada a
+com sinal lançam, porque a sua magnitude não é valor do tipo. Uma soma de reais soma sem nada a
 verificar.
 
 ### Conversões implícitas assentam pela árvore vinculada
@@ -426,7 +420,7 @@ de um número declara exatamente isso, então `Width = 120` continua um simples 
 do SDK (`Index`) passa a sua primitiva adiante.
 Um valor a caminho de TEXTO assenta da mesma forma: embalado numa concatenação, operando string
 de uma, ou buraco simples de interpolação, imprime como o C# imprime — null como nada, um bool
-como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática vira.
+como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática veria.
 
 ### Os operadores próprios de um tipo atravessam
 
@@ -442,16 +436,16 @@ declaração, um argumento, o operando de um compound — e `explicit operator i
 Sobre valores NULLABLE cada um é elevado como o C# o eleva: o estático só roda sobre valores, e um
 ausente responde sem ele, o `==` achando iguais dois valores ausentes e um ausente diferente de
 qualquer valor, uma relação falsa, e todo outro operador null, um compound, um passo, um operador
-unário e uma conversão entre dois tipos nullable incluídos (`Money? a = null; a + b` é null, onde o
-estático recebia o próprio null e lançava). Um operador declarado sobre os próprios valores nullable,
+unário e uma conversão entre dois tipos nullable incluídos (`Money? a = null; a + b` é null). Um
+operador declarado sobre os próprios valores nullable,
 `operator ==(Money? a, Money? b)`, é chamado como está escrito, um null incluído. O `==` e o `!=` de um
 record struct, que o C# escreve, e os de um valor do vocabulário, de um `Color?`, comparam dois valores
-nullable pelo valor, então dois valores iguais construídos à parte são iguais, onde o navegador
-comparava duas referências (*Desde 0.2.0-preview.64*). Uma conversão de um valor nullable para uma
+nullable pelo valor, então dois valores iguais construídos à parte são iguais
+(*Desde 0.2.0-preview.64*). Uma conversão de um valor nullable para uma
 struct, por um operador declarado sobre o valor (`(Money)n` com `int? n` e
 `explicit operator Money(int v)`), não é elevada: o C# lê o valor primeiro, então um vazio lança
-`InvalidOperationException` antes de o operador rodar, no navegador como no .NET, onde construía um
-`Money` com null dentro (*Desde 0.2.0-preview.64*).
+`InvalidOperationException` antes de o operador rodar, no navegador como no .NET
+(*Desde 0.2.0-preview.64*).
 
 O ELEMENTO de um `foreach` converte da mesma forma, um item de cada vez: `foreach (long l in ints)`
 faz de cada int um BigInt, `foreach (int code in chars)` de cada char a sua unidade de código,
@@ -484,12 +478,12 @@ escrito, e cada static é um par de acessores sobre o seu slot, então `static i
 `static int B = 2;` lê o zero de B e responde 1, como o .NET, e dois tipos cujos statics leem um ao
 outro veem o zero que o .NET vê. O mesmo mecanismo serve a um record, a uma struct, a uma classe, a uma
 classe estática e a um componente. Por ser preguiçoso, ele também sobrevive aos ciclos de import da
-biblioteca compartilhada (os seus módulos se importam por um barril só, e o que carrega primeiro vê a
-classe do outro como `undefined`), que era para o que servia o getter preguiçoso por static que ele
-substitui; esse getter inicializava cada static na sua própria primeira leitura, sem ordem nenhuma. Um
+biblioteca compartilhada (os seus módulos se importam de arquivo a arquivo e
+pelo agregador do runtime, e o que carrega primeiro vê a
+classe do outro como `undefined`). Um
 tipo cujos inicializadores são constantes continua com campos simples, cada um escrito como o VALOR a que
-o C# o reduz (`static readonly int Max = Default * 2;` acima de `const int Default = 50;` é `100`, onde a
-expressão lia `Default` antes de a sua declaração o definir), e um static cujo zero monta um twin também
+o C# o reduz (`static readonly int Max = Default * 2;` acima de `const int Default = 50;` é `100`, nunca a
+expressão, que leria `Default` antes de a sua declaração o definir), e um static cujo zero monta um twin também
 é montado no primeiro uso, nunca enquanto o seu módulo é avaliado. Um tipo que declara um construtor
 estático também inicia a inicialização primeiro no seu construtor de instância e em cada método,
 acessor e operador estático, já que o C# roda esse construtor antes da primeira instância e do primeiro
@@ -527,7 +521,7 @@ record é um valor com COMPORTAMENTO, não só os membros posicionais dele).
 
 ### A biblioteca É o diretório dela
 
-Tanto o conjunto transpilado quanto o barril de exports do runtime são gerados a partir do diretório de
+Tanto o conjunto transpilado quanto o manifesto dos seus módulos (`modules.generated.json`) são gerados a partir do diretório de
 código, nunca de uma lista mantida à mão, então a biblioteca embarcada nunca consegue se afastar do
 código a partir do qual ela é construída.
 

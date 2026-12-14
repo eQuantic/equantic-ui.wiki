@@ -190,7 +190,7 @@ Größe jedes Seitenmoduls bei jedem Pull Request.
 
 | Datei | Was sie ist |
 |---|---|
-| `runtime.js` | die Browser-Runtime: der Reconciler, die Events, der Zustand, die Server-Actions-Brücke, der Router UND die gemeinsame Komponentenbibliothek, deren transpilierte Module darin mitreisen. Die Seite erreicht sie über die Import Map der Shell als nacktes Modul `@equantic/runtime`, und der Server antwortet auf diese URL mit dem Bundle, das er einbettet; diese Datei sind dieselben Bytes, für Werkzeuge, die die Module außerhalb eines Servers laden (die Vorschau in VS Code liest sie) |
+| `runtime.js` | die Browser-Runtime: der Reconciler, die Events, der Zustand, die Server-Actions-Brücke, der Router, aber nicht die gemeinsame Komponentenbibliothek: Ihre transpilierten Module sind Module derselben Menge (`/_equantic/runtime/<set hash>/`), die eine Seite dort importiert, wo sie sie erreicht. Die Seite erreicht sie über die Import Map der Shell als nacktes Modul `@equantic/runtime`, und der Server antwortet auf diese URL mit dem Bundle, das er einbettet; diese Datei sind dieselben Bytes, für Werkzeuge, die die Module außerhalb eines Servers laden (die Vorschau in VS Code liest sie) |
 | `<Component>.js`, und `.js.map` in Debug | ein Modul je Seite oder Komponente, flach. Der Boot importiert das Modul der Seite bei der Navigation, also fällt das Lazy Loading je Route aus dem Modulgraph selbst heraus; es gibt keinen `pages/`-Ordner. eqc führt bun mit `--splitting` aus, also ist das, was zwei oder mehr Module teilen, ein Chunk, der nach einem von ihnen mit einem Inhaltshash benannt ist: `NotFoundScreen-<hash>.js` im Dashboard-Beispiel ist seine Konsolen-Shell, kein zweiter Typ dieses Namens. Die Map trägt das C#, aus dem das Modul kam, also ist `EQuanticSourceMaps` in Debug `full` und überall sonst `none` (`external` schreibt eine ohne das C#, für einen Fehlerberichter), und ein Publish nimmt nie eine mit |
 | `strings/<culture>.json` | die Kulturkataloge, wenn die Anwendung `.resx` hat |
 | `icons/` | die Icon-Größen der Anwendung, das `favicon.ico` des Tabs und das Web-Manifest, wenn ein `AppIcon` deklariert ist |
@@ -202,7 +202,8 @@ atomaren Klassen (`<style id="eq-atomic">`) darunter.
 
 Der Server rendert das erste HTML aus DEMSELBEN C#: `WebRealizer` senkt den Baum der Komponente zu
 `HtmlElement`s ab, und die atomaren Style-Klassen, die er schreibt, hashen identisch zu denen, die
-das `lowering.ts` des Browsers schreibt, also vergleicht die Hydration Klassennamen und malt nichts
+der Absenkungscode des Browsers schreibt (`shared/lowering/` in der Runtime: eine Strategie pro Knotenart, die
+Arten, die nur manche Seiten zeigen, vom Modul der Klasse des Knotens registriert), also vergleicht die Hydration Klassennamen und malt nichts
 neu. Eine Seite, die `IServerPrefetch` implementiert, bekommt ihre Daten auf dem Server VOR dem
 ersten Build geladen, und die Antwort reist mit der Seite zum Browser: Das erste Paint hat die Daten
 schon, und es gibt keinen Ladezustand zu entwerfen. Siehe

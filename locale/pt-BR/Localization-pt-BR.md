@@ -67,7 +67,7 @@ um projeto em qualquer dos SDKs, web ou nativo.
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
 
 O documento de uma página embute as strings que os módulos dela leem, e as do layout, não o catálogo inteiro:
-as páginas da loja não carregam mais as palavras do back office, e um teste pode dizer que uma palavra está
+as páginas da loja não carregam nenhuma palavra do back office, e um teste pode dizer que uma palavra está
 ausente de uma página. O eqc escreve, ao lado dos catálogos, quais strings cada página lê pelos módulos que
 alcança (`page-strings.json`), e o payload de uma navegação no cliente traz as da próxima página. Um catálogo
 guarda só o que o código que o browser executa lê, então uma string que só o código de servidor lê (o assunto
@@ -112,12 +112,14 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
   hidratação, então o cliente resolve exatamente as strings que o servidor renderizou. O `format` é o
   `NumberFormatInfo` e o `DateTimeFormatInfo` da própria cultura de formatação, escritos pelo .NET em
   toda página, tenha o app strings para traduzir ou não: o browser escreve cada número e cada data, e
-  nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*). Ele leva o calendário
+  nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*). O `format` de uma cultura nomeada não vai escrito no documento: viaja num
+  arquivo que o shell linka, `/_equantic/shell/culture.<name>.<hash>.js`, o mesmo para toda página nessa cultura,
+  então o browser o baixa uma vez e o guarda em cache (*Desde 0.3.0-preview.2*). Ele leva o calendário
   em que se contam os números de uma data, medido do próprio .NET, então th-TH escreve e lê os anos
   budistas tailandeses, fa-IR os do calendário persa e ar-SA os do Umm al-Qura como o .NET faz
   (*Desde 0.2.0-preview.69*). A grade do mês conta nesse calendário
   também: `Calendar` e `DatePicker` mostram, intitulam e paginam o mês do calendário da cultura, e
-  `CultureCalendar` responde o ano, o mês e o dia de uma data nele (*Desde 0.2.0-preview.73*). A coluna de um dia é encabeçada com os nomes CURTOS de dia da cultura, os `ShortestDayNames` do .NET do servidor ("dom." em pt-PT, "Su" em en-US, "So." em de-DE no macOS e no Linux, letras simples no Windows, cujo .NET responde a largura estreita do CLDR), que os dados de formato também carregam: os abreviados são palavras inteiras em pt-PT e não cabiam (*Desde 0.2.0-preview.75*). O `Intl` não tem largura curta, então uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados (sem rede, servidor fora) encabeça as colunas com os nomes abreviados do `Intl` até a próxima requisição trazer os dados.
+  `CultureCalendar` responde o ano, o mês e o dia de uma data nele (*Desde 0.2.0-preview.73*). A coluna de um dia é encabeçada com os nomes CURTOS de dia da cultura, a largura curta do CLDR, da tabela que o SDK carrega ("dom." em pt-PT, "Su" em en-US, "So." em de-DE), igual em todo host, o Windows incluído (*Desde 0.2.0-preview.80*), que os dados de formato também carregam: os abreviados são palavras inteiras em pt-PT e não cabem (*Desde 0.2.0-preview.75*). O `Intl` não tem largura curta, então uma cultura trocada no navegador enquanto os seus dados não puderam ser buscados (sem rede, servidor fora) encabeça as colunas com os nomes abreviados do `Intl` até a próxima requisição trazer os dados.
 
 ## Uma página em árabe ou hebraico lê da direita para a esquerda
 
@@ -197,8 +199,8 @@ junto com as strings.
 
 A prova é o método: a fixture pinada é **gerada do .NET real** (`value.ToString(spec, culture)`,
 sete culturas escolhidas para discordar) e o runtime transpilado precisa reproduzi-la byte a byte,
-espaço inquebrável incluído. Essa direção pegou todas as divergências em tempo de build. O `Intl` e
-o .NET leem builds diferentes do ICU e dispõem um número por tabelas diferentes: o `Intl` escrevia
+espaço inquebrável incluído. Essa direção pega todas as divergências em tempo de build. O `Intl` e
+o .NET leem builds diferentes do ICU e dispõem um número por tabelas diferentes: o `Intl` escreve
 os dígitos próprios de ar-EG onde o .NET escreve ASCII, um espaço inquebrável onde o padrão de moeda
 do .NET tem um espaço comum, e dois dígitos para `N` onde o .NET lê três no ICU. Por isso o browser
 desenha cada número e cada data a partir do `NumberFormatInfo` e do `DateTimeFormatInfo` da própria
@@ -253,7 +255,7 @@ assim), e com `--culture pt-BR` ela mostra Marcado, Ativado, Planilha ao lado de
 
 *Desde **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="CountedTimes" src="src/eQuantic.UI.Templates" -->
 
-O `dotnet new equantic-app` agora scaffolda o que esta página prega: um `Resources/Strings.resx`
+O `dotnet new equantic-app` scaffolda o que esta página prega: um `Resources/Strings.resx`
 com o satélite `pt-BR` e o acessor comum do Designer, um `CultureSwitcher` na página inicial, e a
 história inteira numa linha, `string.Format(Strings.CountedTimes, _count)`. O primeiro projeto de
 uma pessoa responde em dois idiomas antes de ela escrever qualquer código, que é o momento mais

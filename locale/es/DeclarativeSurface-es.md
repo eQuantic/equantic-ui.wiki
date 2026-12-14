@@ -78,11 +78,10 @@ Pressable(Icon(Icons.Check), onPressed: Apply, label: "Apply", canRequestFocus: 
 
 ### El layout también son parámetros
 
-Un contenedor que llena a su padre (el layout más común que existe) ya no necesita `new`: `Column`,
+Un contenedor que llena a su padre (el layout más común que existe) tampoco necesita `new`: `Column`,
 `Row`, `Grid`, `Stack`, `ScrollView` y `ListView` toman `width` y `height` antes de `children` (un
 `SizeValue`; dejarlos fuera es Hug, exactamente lo que significa un inicializador sin ellos), y
-`Pressable` toma su `role` compuesto. Contado por una aplicación real después de migrar toda su UI:
-49 sitios que se habían quedado imperativos por un ancho, 3 por un rol.
+`Pressable` toma su `role` compuesto.
 
 ```csharp
 Row(gap: Space.S2, width: SizeValue.Fill, children: [ … ])
@@ -94,9 +93,9 @@ Pressable(Text("Overview"), Select, selected: true, role: PressableRole.Radio)
 
 ### Y los controles de configuración
 
-Tres más del mismo informe, y la misma regla. Un `Switch` se anuncia y se vuelve inerte mientras se
-aplica un lote; un `Checkbox` se vuelve inerte también; y `SegmentedControl` no tenía factory
-ninguna, así que una tira de pestañas se quedaba imperativa por un solo botón.
+Tres más, por la misma regla. Un `Switch` se anuncia y se vuelve inerte mientras se aplica un lote;
+un `Checkbox` se vuelve inerte también; y `SegmentedControl` tiene una factory propia, así que una
+tira de pestañas se escribe sin `new`.
 
 ```csharp
 Switch(on: item.Enabled, onChanged: Toggle, label: item.Name, disabled: applying)
@@ -137,14 +136,13 @@ desplazarse, y el desplazamiento programático todavía está por llegar.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="public string? Bookmark" src="src/eQuantic.UI.Primitives" -->
 
-Como `Stack` ganó dos mandos antes de `children`, su children pasa a ir nombrado,
-`Stack(Alignment.Center, children: [ … ])`, la regla que todos los demás contenedores ya seguían.
+`Stack` toma dos mandos antes de `children`, así que su children va nombrado,
+`Stack(Alignment.Center, children: [ … ])`, como el de todos los demás contenedores.
 
 `Row` y `Column` toman `main`, `cross`, `wrap`, `runGap` y `padding`; `Text` toma `align`, `mono`,
-`tabular` y `styleOverride`. Estas eran propiedades init-only, así que fijar una significaba un
-inicializador de objeto, lo que significa `new`, y `new` es exactamente lo que esta superficie
-quita. Una fila que tenía que centrar su contenido se caía de la superficie por completo y había que
-escribirla a la antigua.
+`tabular` y `styleOverride`. Son parámetros, no propiedades init-only, porque fijar una propiedad
+significa un inicializador de objeto, lo que significa `new`, y `new` es exactamente lo que esta
+superficie quita: una fila que centra su contenido se queda en la superficie.
 
 Ancho, alto, fondo y radio de esquina deliberadamente **no** son parámetros de un flex: un flex que
 lleve eso es un `Box` envolviendo un flex, y las propiedades ya lo dicen.
@@ -154,9 +152,8 @@ default correcto y un diseño que se sale de ellos en todas partes ha dejado de 
 pero una escala cerrada sin salida se sortea anidando un `HtmlElement` crudo, que es peor, porque
 solo funciona en un destino.
 
-> **Rompe en la 0.2.0-preview.13.** `children` va al final (el contrato de los contenedores), así
-> que los mandos se sitúan entre él y `gap`: `Column(Space.S3, [ … ])` pasa a ser
-> `Column(Space.S3, children: [ … ])`. Una palabra, y ya es la forma normal de la superficie.
+`children` va al final (el contrato de los contenedores), así que los mandos se sitúan entre él y
+`gap`, y una llamada que pasa `gap` por posición nombra su children: `Column(Space.S3, children: [ … ])`.
 
 Las propiedades `init` más raras conservan la forma constructor + inicializador; las factories son
 azúcar sobre los mismos tipos, nunca una segunda API:
@@ -266,10 +263,11 @@ así que tus propios componentes nunca quedan ensombrecidos por sus propias fact
 necesitas el apaño de abajo.
 
 Eso vale en el namespace del propio componente. Desde otro, donde un archivo trae el componente con un
-`using` arriba, la fábrica y el tipo llegan al mismo nivel y C# se queda con el método, así que
-`ProductEditor.Toggled(true)` era CS0119 allí. El generador escribe un alias `global using` para cada
-componente tuyo que declara un miembro estático, que gana a ambos, y la fábrica sigue respondiendo a una
-llamada del nombre (#1781). No escribe ninguno para un componente con el nombre de un tipo que un archivo
+`using` arriba, la fábrica y el tipo llegan al mismo nivel y C# se quedaría con el método, lo
+que haría de `ProductEditor.Toggled(true)` un CS0119 allí. Por eso el generador escribe un alias
+`global using` para cada componente tuyo que declara un miembro estático, que gana a ambos, y la fábrica
+sigue respondiendo a una llamada del nombre. No escribe ninguno para un componente con el nombre de
+un tipo que un archivo
 tuyo importa de otro lugar (`Timer`, junto a `System.Threading`), donde el alias cambiaría lo que ese
 archivo quiere decir.
 
@@ -290,9 +288,8 @@ sin que se note.
 
 Un glifo de pack no necesita factory propia: `Icon` tiene **un** constructor, que toma el `IconGlyph`
 que entrega un paquete de iconos, y el enum `Icons` curado del framework se convierte en un
-`IconGlyph`, así que el `Icon(...)` reflejado dibuja los dos. Hasta la 0.2.0-preview.56 `Icon` tenía
-un constructor para cada uno, la factory reflejada solo podía ser uno de ellos, y un glifo de pack
-usaba una factory con nombre, `Glyph`: ver [Iconos](Icons-es#glifos-de-paquete-escritura-única).
+`IconGlyph`, así que el `Icon(...)` reflejado dibuja los dos: ver
+[Iconos](Icons-es#glifos-de-paquete-escritura-única).
 
 ```csharp
 using eQuantic.UI.MaterialSymbols;
@@ -306,8 +303,8 @@ Icon(Icons.Check)                                  // el conjunto curado
 La superficie generada se escribe a disco (`EmitCompilerGeneratedFiles`) porque **eqc lee archivos,
 no la compilación de C#**: una factory que llama tu página tiene que ser parte de lo que ve el
 transpilador, o la llamada se resuelve a nada y el JavaScript emitido se degrada en silencio.
-Después se transpila a un módulo como cualquier otra clase, así que `AppUI.statTile(…)` existe en el
-bundle al lado de `UI.column(…)`.
+Después se transpila a módulos como una clase sin estado, una función por cada factory, así que `AppUI$statTile(…)`
+existe en el bundle al lado de `UI$column(…)`, y una página importa las factories que llama y ninguna otra.
 
 > **Las sobras de un generador se van con él.** El compilador no elimina ningún archivo generado, así
 > que un componente que borres, o un generador que renombres o quites, dejaría su última salida ahí

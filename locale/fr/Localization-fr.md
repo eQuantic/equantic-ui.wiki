@@ -20,11 +20,10 @@ Les composants ne codent jamais en dur une chaîne destinée à l'utilisateur. C
 fermeture, le placeholder de recherche, la barre de recherche de l'éditeur de code) lit
 `SdkStrings`, une classe statique de propriétés (jamais de constantes : une constante traverse les
 assemblys par VALEUR, et des sites d'appel inlinés continueraient d'annoncer la langue de la machine
-de build après que la couture a appris les cultures). Cette couture est adossée au resx aujourd'hui :
-chaque propriété lit `SdkResources`, un accesseur Designer ordinaire, et aucun composant n'a changé
-quand c'est arrivé. Sur le web, `eqc` réécrit l'accesseur en une recherche dans le catalogue de
-culture que le shell inline, si bien que la même propriété répond depuis un assembly satellite sur le
-serveur et depuis du JSON dans le navigateur.
+de build après que la couture a appris les cultures). Cette couture est adossée au resx aujourd'hui
+: chaque propriété lit `SdkResources`, un accesseur Designer ordinaire. Sur le web, `eqc` réécrit
+l'accesseur en une recherche dans le catalogue de culture que le shell inline, si bien que la même
+propriété répond depuis un assembly satellite sur le serveur et depuis du JSON dans le navigateur.
 
 Une application avec **zéro** resx à elle est déjà localisée par cela : les clés du SDK rejoignent le
 catalogue de chaque culture que l'application émet, donc un lecteur d'écran entend "Marcado" sur une
@@ -81,7 +80,7 @@ garde, et de même un projet sur l'un ou l'autre SDK, web ou natif.
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="PageIndexFile" src="src/eQuantic.UI.Compiler" -->
 
 Le document d'une page intègre les chaînes que lisent ses propres modules, et celles de son layout, pas le
-catalogue entier : les pages de la boutique ne portent plus les mots du back office, et un test peut dire qu'un
+catalogue entier : les pages de la boutique ne portent aucun mot du back office, et un test peut dire qu'un
 mot est absent d'une page. eqc écrit, à côté des catalogues, les chaînes que lit chaque page à travers les
 modules qu'elle atteint (`page-strings.json`), et la charge d'une navigation côté client apporte celles de la
 page suivante. Un catalogue ne contient que ce que lit le code que le navigateur exécute, donc une chaîne que
@@ -129,12 +128,14 @@ Les pièces, reflétant la forme du pont de thème trait pour trait :
   le `NumberFormatInfo` et le `DateTimeFormatInfo` propres à la culture de format, écrits depuis .NET
   sur chaque page, que l'application ait ou non une chaîne à traduire : le navigateur écrit chaque
   nombre et chaque date, et nomme chaque mois d'un calendrier, à partir de cela
-  (*Depuis 0.2.0-preview.61*). Il porte le calendrier dans lequel se comptent les nombres d'une date,
+  (*Depuis 0.2.0-preview.61*). Le `format` d'une culture nommée n'est pas écrit dans le document : il voyage
+  dans un fichier que le shell lie, `/_equantic/shell/culture.<name>.<hash>.js`, le même pour chaque page de cette
+  culture, donc le navigateur le télécharge une fois et le garde en cache (*Depuis 0.3.0-preview.2*). Il porte le calendrier dans lequel se comptent les nombres d'une date,
   mesuré sur celui de .NET, donc th-TH écrit et lit les années bouddhistes thaïes, fa-IR celles du
   calendrier persan et ar-SA celles de l'Umm al-Qura comme .NET (*Depuis 0.2.0-preview.69*). La grille du mois compte aussi
   dans ce calendrier : `Calendar` et `DatePicker` affichent, titrent et paginent le mois du calendrier de
   la culture, et `CultureCalendar` donne l'année, le mois et le jour d'une date dans celui-ci
-  (*Depuis 0.2.0-preview.73*). La colonne d'un jour est coiffée des noms COURTS de jour de la culture, les `ShortestDayNames` du .NET du serveur (« dom. » en pt-PT, « Su » en en-US, « So. » en de-DE sous macOS et Linux, des lettres seules sous Windows, dont le .NET répond la largeur étroite de CLDR), que les données de format portent aussi : les abrégés sont des mots entiers en pt-PT et ne tenaient pas (*Depuis 0.2.0-preview.75*). `Intl` n'a pas de largeur courte, donc une culture changée dans le navigateur alors que ses données n'ont pu être récupérées (pas de réseau, un serveur en panne) coiffe les colonnes des noms abrégés d'`Intl` jusqu'à ce que la requête suivante apporte les données.
+  (*Depuis 0.2.0-preview.73*). La colonne d'un jour est coiffée des noms COURTS de jour de la culture, la largeur courte de CLDR, tirée de la table que porte le SDK (« dom. » en pt-PT, « Su » en en-US, « So. » en de-DE), la même sur tout hôte, Windows compris (*Depuis 0.2.0-preview.80*), que les données de format portent aussi : les abrégés sont des mots entiers en pt-PT et ne tiennent pas (*Depuis 0.2.0-preview.75*). `Intl` n'a pas de largeur courte, donc une culture changée dans le navigateur alors que ses données n'ont pu être récupérées (pas de réseau, un serveur en panne) coiffe les colonnes des noms abrégés d'`Intl` jusqu'à ce que la requête suivante apporte les données.
 - **`string.Format` sur un accesseur est validé au build.** EQ2100 rejette les arguments qui ne sont
   pas des chaînes, les spécificateurs de format et les écarts d'arité face au resx neutre, le
   sous-ensemble M0 du D7 du plan.
@@ -217,13 +218,13 @@ new CultureSwitcher([
 es, le SSR et le client s'accordant caractère pour caractère, et un changement de culture reformate en
 direct avec les chaînes. Le sous-ensemble D7 : `N`/`F`/`P`/`C`/`D`/`E` avec précision, les lettres
 standard de date et d'heure, les gabarits personnalisés de chiffres et de date, et le `{0}` nu (qui
-n'est PAS invariant en .NET, et qui ne l'est plus dans le navigateur non plus).
+n'est PAS invariant en .NET, et qui ne l'est pas dans le navigateur non plus).
 
 La preuve est la méthode : la fixture épinglée est **générée depuis du vrai .NET**
 (`value.ToString(spec, culture)`, sept cultures choisies pour se contredire) et le runtime transpilé
-doit la reproduire octet pour octet, une espace insécable comprise. Cette direction a attrapé chaque
+doit la reproduire octet pour octet, une espace insécable comprise. Cette direction attrape chaque
 divergence au build. `Intl` et .NET lisent des builds d'ICU différents et disposent un nombre selon
-des tables différentes : `Intl` écrivait les chiffres propres à ar-EG là où .NET écrit les ASCII, une
+des tables différentes : `Intl` écrit les chiffres propres à ar-EG là où .NET écrit les ASCII, une
 espace insécable là où le motif monétaire de .NET en a une normale, et deux chiffres pour `N` là où
 .NET en lit trois sur ICU. Donc le navigateur dessine chaque nombre et chaque date depuis les
 `NumberFormatInfo` et `DateTimeFormatInfo` propres à la culture, que le serveur envoie avec la page,
@@ -271,7 +272,7 @@ R$ 1.234,50.
 
 *Depuis **0.2.0-preview.28***  <!-- eq:since 0.2.0-preview.28 symbol="CountedTimes" src="src/eQuantic.UI.Templates" -->
 
-`dotnet new equantic-app` génère maintenant ce que cette page prêche : un `Resources/Strings.resx`
+`dotnet new equantic-app` génère ce que cette page prêche : un `Resources/Strings.resx`
 avec son satellite `pt-BR` et l'accesseur Designer ordinaire, un `CultureSwitcher` sur la page
 d'accueil, et toute l'histoire en une ligne, `string.Format(Strings.CountedTimes, _count)`. Le
 premier projet de qui développe répond en deux langues avant d'avoir écrit du code, et c'est le
@@ -337,7 +338,7 @@ donnez-lui donc la même liste là avec `o.UseCultureRoutes("en", "pt-BR", "es")
 
 ## Encore de la conception (Track L, `docs/I18N-PLAN.md`)
 
-Les satellites sous NativeAOT ne sont plus une question : un harnais exécutable
+Les satellites sous NativeAOT sont réglés : un harnais exécutable
 (`scripts/verify-aot-satellites.sh`) publie un binaire natif contre la bibliothèque de composants et
 refuse de passer à moins que en, pt-BR et es répondent tous avec la TRADUCTION, parce qu'un satellite
 perdu ne plante pas, il répond silencieusement en anglais, donc la vérification compare aux

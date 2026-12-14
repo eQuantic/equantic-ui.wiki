@@ -32,7 +32,7 @@ Este documento descreve o fluxo de build do eQuantic.UI, demonstrando como o fra
          │
          ▼
   wwwroot/runtime.js  ──── o ÚNICO bundle: embarcado no Server.dll e servido em
-         │                 /_equantic/runtime.js, e o arquivo que um build da árvore
+         │                 /_equantic/runtime/<set hash>/runtime.js, e o arquivo que um build da árvore
          │                 copia ao lado dos módulos de um app
          ▼
   ┌──────────────────────────────────┐
@@ -187,8 +187,8 @@ Todos eles rodam o programa que o seu zip contém a partir do cache do usuário:
 no macOS, `$XDG_CACHE_HOME/eQuantic` (ou `~/.cache/eQuantic`) no Linux, `%LOCALAPPDATA%\eQuantic\Cache` no
 Windows, numa pasta com o nome do SHA-256 do zip (`ProgramArchive`, em `eQuantic.UI.Sdk.Tasks`, a quem o
 harness de conformidade também pergunta). Nada é escrito ao lado do zip, então um cache de pacotes pode ser
-somente leitura, embutido numa imagem ou compartilhado num volume (#364), e um zip que passa a outra versão
-é descompactado de novo em vez de ficar à sombra do Bun que um mais antigo deixou (#932). A pasta aparece
+somente leitura, embutido numa imagem ou compartilhado num volume, e um zip que passa a outra versão
+é descompactado de novo em vez de ficar à sombra do Bun que um mais antigo deixou. A pasta aparece
 num só rename, inteira, então dois builds que começam juntos num cache limpo deixam uma. Numa árvore de
 código o caminho está a um comando: `dotnet msbuild -restore src/eQuantic.UI.Runtime -t:ResolveEmbeddedBun -getProperty:_BunPath`.
 
@@ -233,14 +233,14 @@ O código da própria biblioteca lê os projetos que ela referencia como o compi
 for que leia deles: uma constante, ou um tipo que ela usa só dentro de um método. Qual projeto referencia
 qual sai do que o restore escreveu para o app, e os assemblies não sabem dizer: uma constante é copiada para
 o código que a lê, então uma biblioteca que lê só uma constante de um projeto não cita nenhuma referência a
-ele ([#887](https://github.com/eQuantic/equantic-ui/issues/887)).
+ele.
 
 **O build lê o que o compilador do C# compilou** (*Desde 0.2.0-preview.69*). Para o app e para cada
 projeto que ele referencia, o eqc recebe os itens `Compile` e o `DefineConstants` do projeto como o MSBuild
 os avaliou, entre eles os símbolos implícitos do seu target framework. Um arquivo que o projeto remove com
 `<Compile Remove>` não é módulo, um arquivo que ele liga de fora da sua pasta é, `#if DEBUG` toma o ramo que
 a configuração compila, em cada projeto pelos próprios símbolos, e um build de Release lê os próprios usings
-gerados, não os de um build de Debug ao lado deles ([#828](https://github.com/eQuantic/equantic-ui/issues/828), [#1003](https://github.com/eQuantic/equantic-ui/issues/1003)).
+gerados, não os de um build de Debug ao lado deles.
 
 **Só o que o código do browser alcança é compilado.** O build escreve os tipos do próprio app e segue o
 que eles importam, até não sobrar import sem módulo. Uma classe da biblioteca que nenhuma página cita
@@ -261,12 +261,11 @@ Um tipo alcançado segue as regras que os tipos do próprio app seguem:
 - Um módulo tem o nome do seu tipo, então dois tipos ALCANÇADOS com o mesmo nome são recusados, com os
   dois arquivos na mensagem (`EQ1005`). Um tipo que nada alcança não colide com nada.
 
-Um caso ficou mais rígido do que era. Um record de um projeto referenciado que um Server Action responde
-atravessava só como dado, tivesse o que tivesse, porque não tinha twin nenhum. O twin dele agora é o
-record inteiro, como o de um record do próprio app, então um método dele que um browser não consegue
-executar falha o build naquele método, mesmo que nenhuma página o chame. Até que um membro possa ficar
-fora de um twin ([#826](https://github.com/eQuantic/equantic-ui/issues/826)), mantenha esse método fora do
-tipo que a página lê: um método de extensão numa classe própria é chamado do mesmo jeito.
+Um record de um projeto referenciado que um Server Action responde tem como twin o record inteiro, como
+um record do próprio app, então um método dele que um browser não consegue executar falha o build
+naquele método, mesmo que nenhuma página o chame. Até que um membro possa ficar fora de um twin
+([#826](https://github.com/eQuantic/equantic-ui/issues/826)), mantenha esse método fora do tipo que a
+página lê: um método de extensão numa classe própria é chamado do mesmo jeito.
 
 Cada projeto mantém o seu próprio escopo de C#: as diretivas `global using` e os tipos internos de uma
 biblioteca são dela, e os do app são do app. Um tipo interno que a biblioteca abre para o app com
@@ -299,14 +298,13 @@ Um projeto que não contém componente, um Domain, não referencia nada do eQuan
 
 ### O que ainda não existe
 
-- Um componente da biblioteca não tem factory, então a página escreve `new Wordmark()`
-  ([#818](https://github.com/eQuantic/equantic-ui/issues/818)).
 - Uma `[Page]` ou um `[ServerAction]` declarados na biblioteca
   ([#819](https://github.com/eQuantic/equantic-ui/issues/819)).
 - O que um source generator escreve na biblioteca não chega ao build
   ([#820](https://github.com/eQuantic/equantic-ui/issues/820)).
-- Um tipo de um PACOTE, do qual o build não tem a fonte, continua sendo um nome que nada define quando
-  uma página lê um membro dele ([#822](https://github.com/eQuantic/equantic-ui/issues/822)).
+- Um estático de um tipo de um PACOTE, do qual o build não tem a fonte, é recusado onde uma página o
+  lê, o chama ou o constrói (`EQ2004`): leia-o num `[ServerAction]`, ou referencie o projeto em que ele
+  é escrito.
 
 `samples/SharedLibrary` é esta seção em três projetos: um app web, a biblioteca que ele referencia e o
 projeto que essa biblioteca referencia.
@@ -314,8 +312,8 @@ projeto que essa biblioteca referencia.
 ## Desenvolver o framework: sem pacote nenhum
 
 Um build a partir da própria árvore do repositório — os samples, um scaffold em teste — nunca
-passa por um pacote. (O site JÁ NÃO é um destes: o `equantic-web` consome pacotes publicados via
-`global.json`, como qualquer outro consumidor. A secção depois da próxima é como um repo fora desta
+passa por um pacote. (O site NÃO é um destes: o `equantic-web` consome pacotes publicados via
+`global.json`, como qualquer outro consumidor. A seção depois da próxima é como um repo fora desta
 árvore consegue o loop sem pacote mesmo assim.) O `Sdk.props` vê a árvore de código ao lado dele e troca cada `PackageReference`
 por um `ProjectReference`; o `Sdk.targets` executa o `eqc` e o `eqicon` que o grafo acabou de
 construir, e copia o `runtime.js` de `src/eQuantic.UI.Server/wwwroot/runtime.js`, que o
@@ -341,8 +339,7 @@ compila nele, internos, os três tipos que a linguagem pede ao runtime.
 
 Nada disso chega a um app. Os samples e os templates compilam com o compilador do próprio SDK do .NET e
 C# 14, os pacotes não dependem de compilador nenhum, e nenhum tipo que um app vê é um union ou um tipo
-closed: um teste lê os assemblies publicados e falha diante de um
-([#2018](https://github.com/eQuantic/equantic-ui/issues/2018)). Uma IDE cujo Roslyn é mais antigo pode
+closed: um teste lê os assemblies publicados e falha diante de um. Uma IDE cujo Roslyn é mais antigo pode
 sublinhar a sintaxe nova no código do framework enquanto o build passa.
 
 ## O mesmo loop a partir de OUTRO repositório
@@ -445,7 +442,7 @@ acrescentar um projeto.
 
 ## Consumir um SDK não lançado a partir de pacotes locais
 
-*Since **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="GetDirectories('$(_NuGetCache)', 'equantic.*')" src="Directory.Build.targets" -->
+*Desde **0.2.0-preview.45***  <!-- eq:since 0.2.0-preview.45 symbol="GetDirectories('$(_NuGetCache)', 'equantic.*')" src="Directory.Build.targets" -->
 
 Valide uma mudança do framework num app REAL — pacotes, `global.json`, restore, o caminho inteiro do
 consumidor — sem cortar versão nem correr pipeline. O primeiro consumidor do Trilho W provou a sua
@@ -467,7 +464,7 @@ da sua própria, e nem os samples nem os testes empacotam — o feed é só prod
 Depois de cada repack, limpe a cópia em cache e restaure de novo — o NuGet nunca baixa outra vez uma
 versão que já tem. O `ClearEQuanticCache` vive no `Directory.Build.targets` do framework, então corra
 a partir desse checkout (ele alcança todo projeto pela solução); ele remove todo pacote `equantic.*`
-do cache do NuGet reativamente (uma lista mantida à mão já deixou passar todos os pacotes nativos):
+do cache do NuGet reativamente:
 
 ```bash
 dotnet msbuild -t:ClearEQuanticCache
@@ -486,7 +483,7 @@ Prova headless para um app nativo, sem janela: `--Photon:ScreenshotPath out.png`
 | `Sdk/Sdk.props`       | Adiciona os pacotes do framework — ou, ao lado de uma árvore de código, os PROJETOS do framework e as duas arestas das ferramentas (`IsEQuanticDevMode`) |
 | `Sdk/Sdk.targets`     | Encontra as ferramentas (`_EqSourceTree`: o build da árvore ou o `tools/` do pacote), resolve o Bun, instala os itens `<BunPackage>`, compila os componentes (com os source maps que o `EQuanticSourceMaps` pede, e nenhum num publish), copia o runtime.js, escreve os vetores e o ícone do app, define a pasta de saída como static web assets; falha pelo nome quando uma ferramenta falta (EQ4001, EQ4002) |
 | `Runtime.csproj`      | O TypeScript do runtime e a prova dele: o `-t:TestRuntime` roda `bun install --frozen-lockfile`, `tsc` e `vitest run` pelo bun embarcado. Não empacota nada e não é empacotado (`IsPackable=false`) |
-| `Server.csproj`       | O único escritor do runtime: empacota `boot.ts` → `wwwroot/runtime.js` antes de todo build, embarca o arquivo (servido em `/_equantic/runtime.js`) e publica o mesmo arquivo como `tools/runtime/runtime.js` |
+| `Server.csproj`       | O único escritor do runtime: empacota `boot.ts` → `wwwroot/runtime.js` antes de todo build, embarca o arquivo (servido em `/_equantic/runtime/<set hash>/runtime.js`) e publica o mesmo arquivo como `tools/runtime/runtime.js` |
 | `Runtime.{Os}{Arch}.csproj` | Empacota o executável compactado do Bun para um sistema e arquitetura |
 | `Sdk.csproj`          | Empacota `Sdk/`, e recolhe `eqc` e `eqicon` em `tools/net10.0/` a partir dos projetos de ferramenta que referencia como arestas |
 
@@ -515,14 +512,14 @@ resolver as entradas dele, e depende do compilador, da cópia do runtime e do í
 `CompileEQuanticUI` continua declarando `BeforeTargets="Build"`, e nessa hora já rodou.
 
 A pasta não é `Content` pela mesma razão. O pipeline registra o que o `wwwroot/` contém enquanto o
-projeto é avaliado, e o build depois reescreve esta pasta: um arquivo registrado e depois apagado
-fazia falhar a compressão do publish seguinte. Foi assim com todo mapa que um build Release remove, e
-com todo chunk compartilhado que o bun renomeia quando muda um componente que duas páginas
-compartilham, na sequência mais comum que existe: editar, depois publicar. Definida a partir do disco
-depois que os escritores dela rodaram, a pasta chega à compressão, aos manifestos e ao publish como
-este build a escreveu, e só isso. Um publish com `--no-build` carrega o manifesto do build em vez
-disso, então leva os arquivos que o último build escreveu. Com `EnableEQuanticUICompilation=false`
-nenhuma das duas metades se aplica, e os arquivos da pasta continuam sendo `Content` comum.
+projeto é avaliado, e o build depois reescreve esta pasta: um arquivo registrado e depois apagado faria
+falhar a compressão do publish seguinte, e isso vale para todo mapa que um build Release remove, e para
+todo chunk compartilhado que o bun renomeia quando muda um componente que duas páginas compartilham, na
+sequência mais comum que existe: editar, depois publicar. Definida a partir do disco depois que os
+escritores dela rodaram, a pasta chega à compressão, aos manifestos e ao publish como este build a
+escreveu, e só isso. Um publish com `--no-build` carrega o manifesto do build em vez disso, então leva
+os arquivos que o último build escreveu. Com `EnableEQuanticUICompilation=false` nenhuma das duas
+metades se aplica, e os arquivos da pasta continuam sendo `Content` comum.
 
 ### No SDK (publish do consumidor)
 
@@ -638,9 +635,9 @@ Durante o `dotnet build`, o target **CopyEQuanticRuntime** do SDK executa:
 </Target>
 ```
 
-Um app em execução nunca lê essa cópia: o Server responde `/_equantic/runtime.js` com o bundle que
+Um app em execução nunca lê essa cópia: o Server responde `/_equantic/runtime/<set hash>/runtime.js` com o bundle que
 embarca, antes dos arquivos estáticos. A cópia é para as ferramentas que carregam os módulos de um app
-fora de um servidor (o preview do VS Code lê `wwwroot/_equantic/runtime.js`), e é por isso que ela é
+fora de um servidor (o preview do VS Code lê `wwwroot/_equantic/runtime/<set hash>/runtime.js`), e é por isso que ela é
 esse bundle, byte a byte.
 
 ### Entrega das fontes do Components
@@ -694,18 +691,17 @@ No `Sdk.targets` isso são três targets, encadeados: o que o eqc lê (as raíze
 referências, dos pacotes de ícones e dos projetos referenciados), o arquivo de resposta, e o próprio
 eqc. O eqc é iniciado com a `RunProgram`, a task com que o SDK inicia todo programa: o compilador e o
 arquivo de resposta pelo caminho completo, como uma lista de argumentos, sem shell entre o build e o
-programa. O `Exec` do próprio MSBuild escreve o comando num script que um shell lê primeiro, e ele lia
-um nome de assembly `Cash$Flow` como `Cash`. Então um nome ou uma pasta com `$`, crase ou aspas,
-simples ou duplas, chega ao eqc como é, e ao bun depois dele, a quem o eqc entrega cada caminho como um
-argumento à parte (*Desde 0.2.0-preview.62*).
+programa. O `Exec` do próprio MSBuild escreve o comando num script que um shell lê primeiro, e esse
+shell lê um nome de assembly `Cash$Flow` como `Cash`. Então um nome ou uma pasta com `$`, crase ou
+aspas, simples ou duplas, chega ao eqc como é, e ao bun depois dele, a quem o eqc entrega cada caminho
+como um argumento à parte (*Desde 0.2.0-preview.62*).
 
 O mesmo vale para todo outro programa que os dois SDKs iniciam: o `chmod` e o `bun add` do bun, o
 `eqicon`, o `git` numa árvore de fontes e, no macOS, `codesign`, `ditto`, `notarytool`, `stapler` e
 `hdiutil`. Um argumento é um item cujo metadado `Value` guarda o texto, depois do metadado `Option`
 quando ele nomeia uma opção, então o MSBuild nem o divide num ponto e vírgula nem expande um curinga
-nele. Com a pasta de pacotes do NuGet sob uma pasta chamada `nuget $b`, um build parava no `chmod +x`
-do caminho do próprio bun. As tasks viajam dentro dos pacotes dos SDKs, em `tools/netstandard2.0/`, e
-um programa que falha sem um erro próprio é o `EQ4004`, que nomeia os argumentos com que foi iniciado.
+nele. As tasks viajam dentro dos pacotes dos SDKs, em `tools/netstandard2.0/`, e um programa que falha
+sem um erro próprio é o `EQ4004`, que nomeia os argumentos com que foi iniciado.
 
 O `BeforeTargets="Build"` é o mais tarde que o target pode rodar. Num build ele roda antes, logo
 depois do `CoreCompile`, porque o target que define a pasta de saída como static web assets depende
@@ -720,23 +716,23 @@ dele (veja a ordem de execução acima).
 - **Interface clara**: o SDK referencia os pacotes por propriedades bem definidas do NuGet (`$(Pkg*)`)
 - **Alternativa em desenvolvimento**: os caminhos da árvore de código funcionam para o desenvolvimento do framework
 
-### Estratégia de bundle único do runtime
+### O núcleo do runtime e o runtime de dev
 
-O runtime é UM arquivo: o `BundleRuntime` do Server entrega ao bun um único `--outfile`, e uma página
-chega a ele como um único módulo, `@equantic/runtime`, que o import map do shell aponta para
-`/_equantic/runtime.js`. Um segundo bundle, `runtime.dev.js`, é o mesmo runtime com o laço de dev (o
-overlay de erro e a captura dos campos de uma página em volta de um hot reload), escrito a partir do
-`boot.dev.ts` pelo mesmo target; o import map do servidor indica ele no lugar em Development e com hot
-reload, então uma página de produção não carrega nenhum byte do laço de dev. É um bundle inteiro e não
-um chunk, porque o laço lê as próprias classes do runtime, e uma segunda cópia delas responderia
-`instanceof` falso.
+Uma página chega ao runtime como um único módulo, `@equantic/runtime`, que o import map do shell aponta para
+`/_equantic/runtime/<set hash>/runtime.js`. Esse arquivo é a entrada do NÚCLEO, e o núcleo é a entrada e os chunks que
+ela importa estaticamente, que o navegador busca junto com ela; a seção abaixo diz como o conjunto é construído. Uma
+segunda entrada, `runtime.dev.js`, é o mesmo núcleo com o laço de dev (o overlay de erro e a captura dos campos de uma
+página em volta de um hot reload), escrita a partir do `boot.dev.ts` pelo mesmo build; o import map do servidor indica
+ela no lugar em Development e com hot reload, então uma página de produção não carrega nenhum byte do laço de dev. As
+duas entradas importam os mesmos chunks do núcleo, então o laço lê as próprias classes do runtime e `instanceof`
+responde verdadeiro.
 
-**Por que um bundle único?**
+**O que o núcleo cumpre**
 
-- **Entrega simplificada**: só um arquivo para copiar (runtime.js)
-- **Sem gestão de chunks**: nenhuma parte do runtime é separada num arquivo próprio que uma página teria de encontrar
-- **Distribuição confiável**: todo recurso do runtime que uma página roda está no único arquivo que ela carrega, o laço de dev no de dev
-- **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip os bytes que o Server embarca (`CompressionLevel.SmallestSize`) e os compara com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. Uma mudança que passa de um dos dois grava o próprio delta ao lado da base, `Budgets/served-runtime/<branch>.json`, com `EQ_UPDATE_RUNTIME_BUDGET=1` e `EQ_RUNTIME_BOUGHT` dizendo o que os bytes compraram, e uma release soma os deltas na base (`./scripts/fold-runtime-budget.sh`), então dois pull requests nunca reescrevem o mesmo número
+- **O que uma página carrega primeiro**: o núcleo, e nada da biblioteca de componentes, cujos módulos chegam com a página que os alcança. [Performance](Performance-pt-BR) tem o núcleo medido a cada passo desde a 0.2.0-preview.80 e o que cada página do sample do dashboard baixa.
+- **Tamanho**: um orçamento, não um número citado aqui. O `ServedRuntimeBudgetTests` comprime em gzip cada arquivo do núcleo como o Server o embarca (`CompressionLevel.SmallestSize`), soma-os e compara a soma com o registro em `tests/eQuantic.UI.Server.Tests/Budgets/served-runtime.json`: crescer mais de 1% falha, e encolher mais de 5% também, o que trava um ganho. Uma mudança que passa de um dos dois grava o próprio delta ao lado da base, `Budgets/served-runtime/<branch>.json`, com `EQ_UPDATE_RUNTIME_BUDGET=1` e `EQ_RUNTIME_BOUGHT` dizendo o que os bytes compraram, e uma release soma os deltas na base (`./scripts/fold-runtime-budget.sh`), então dois pull requests nunca reescrevem o mesmo número
+
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
 Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais
 módulos compartilham é um chunk com o nome de um deles e um hash (`NotFoundScreen-<hash>.js`
@@ -748,3 +744,27 @@ no resumo do job de todo pull request.
 O bun calcula esse hash a partir do que o chunk contém e do caminho de cada módulo dele, contado da
 pasta em que o bun roda. Por isso o eqc roda o bun na pasta do projeto, onde quer que o próprio eqc
 rode, e um chunk mantém o nome de um build para o outro enquanto o que ele contém não muda.
+
+
+## O runtime é um conjunto de módulos (*Since 0.3.0-preview.1*)
+
+`runtime.js` é o núcleo, não o runtime inteiro. O `BundleRuntime` do Server roda `eqc runtime-set`, que constrói o núcleo, o
+runtime de desenvolvimento (`runtime.dev.js`) e os módulos que o núcleo não carrega (toda a biblioteca de componentes, os três motores por trás dela e as classes de nó cujo lowering é adiado) em UM build do bun com `--splitting`: o que dois deles compartilham vira um chunk próprio, e um módulo
+tem uma cópia e um estado. Ele escreve o conjunto em `wwwroot/runtime/` e o `runtime.modules.json` a partir do que o bundler exportou:
+para cada nome, o módulo que o exporta, e o hash do conjunto.
+
+O núcleo é o que o `boot.ts` alcança por import estático, e a biblioteca não tem barril: uma página baixa o módulo de um componente, e o que só esse componente usa, quando o grafo de módulos dela alcança o componente, e nunca de outro modo.
+
+- O eqc lê esse manifesto (`--runtime-modules`, entregue pelo `Sdk.targets`): um nome que o núcleo exporta é importado de `@equantic/runtime`,
+  um nome que uma entrada exporta, de `@equantic/runtime/<Entrada>`, e um tipo que o manifesto não tem é o erro de build `EQ0003`.
+- O Server serve o conjunto em `/_equantic/runtime/<hash do conjunto>/`, imutável e comprimido, e o import map da página nomeia o núcleo e o
+  prefixo: `"@equantic/runtime": "/_equantic/runtime/<hash>/runtime.js"` e `"@equantic/runtime/": "/_equantic/runtime/<hash>/"`. O hash vem
+  dos arquivos do conjunto e muda com o SDK, nunca com o build do app, então um módulo tem uma URL só durante a vida de um documento,
+  inclusive num hot reload.
+- O pacote leva o conjunto em `tools/runtime/`, e o `CopyEQuanticRuntime` copia essa pasta para `wwwroot/_equantic/runtime/`.
+- O documento pré-carrega o grafo da sua página. O eqc escreve `wwwroot/_equantic/modules.graph.json` ao lado do bundle: para cada página
+  e para o layout, os módulos do app que ela alcança por import estático e os módulos do conjunto por trás deles, lidos dos grafos dos
+  próprios bundlers. O servidor escreve um `<link rel="modulepreload">` por módulo do fecho do núcleo (o do runtime de desenvolvimento onde o
+  ciclo de desenvolvimento roda) e do grafo da página e do layout, com o nonce da página, depois do import map. Cada um nomeia a URL pela
+  qual a página depois importa o módulo, então o navegador pede o grafo inteiro de uma vez, e cada módulo uma vez só, em vez de descobri-lo
+  um import por vez. O app não escreve nada.

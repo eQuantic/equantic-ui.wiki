@@ -187,7 +187,7 @@ cada página en cada pull request.
 
 | Archivo | Lo que es |
 |---|---|
-| `runtime.js` | el runtime del navegador: el reconciliador, los eventos, el estado, el puente de Server Actions, el router, Y la biblioteca de componentes compartida, cuyos módulos transpilados viajan dentro de él. La página lo alcanza como el módulo desnudo `@equantic/runtime` a través del import map del shell, y el Server responde esa URL con el bundle que embebe; este archivo son los mismos bytes, para las herramientas que cargan los módulos fuera de un servidor (la vista previa de VS Code lo lee) |
+| `runtime.js` | el runtime del navegador: el reconciliador, los eventos, el estado, el puente de Server Actions, el router, pero no la biblioteca de componentes compartida: sus módulos transpilados son módulos del mismo conjunto (`/_equantic/runtime/<set hash>/`), que una página importa donde los alcanza. La página lo alcanza como el módulo desnudo `@equantic/runtime` a través del import map del shell, y el Server responde esa URL con el bundle que embebe; este archivo son los mismos bytes, para las herramientas que cargan los módulos fuera de un servidor (la vista previa de VS Code lo lee) |
 | `<Component>.js`, y `.js.map` en Debug | un módulo por página o componente, en plano. El arranque importa el módulo de la página al navegar, así que la carga diferida por ruta sale del propio grafo de módulos; no hay carpeta `pages/`. eqc ejecuta bun con `--splitting`, así que lo que dos o más módulos comparten es un chunk nombrado según uno de ellos con un hash de contenido: `NotFoundScreen-<hash>.js` en el ejemplo del dashboard es su shell de consola, no un segundo tipo con ese nombre. El map lleva el C# del que salió el módulo, así que `EQuanticSourceMaps` es `full` en Debug y `none` en todo lo demás (`external` escribe uno sin el C#, para un reportador de errores), y un publish nunca se lleva ninguno |
 | `strings/<culture>.json` | los catálogos de cultura, cuando la aplicación tiene `.resx` |
 | `icons/` | los tamaños del icono de la aplicación, el `favicon.ico` de la pestaña y el manifest web, cuando se declara un `AppIcon` |
@@ -199,7 +199,8 @@ generada y las clases atómicas (`<style id="eq-atomic">`) entre ellos.
 
 El servidor renderiza el primer HTML desde el MISMO C#: `WebRealizer` baja el árbol del componente a
 `HtmlElement`s, y las clases de estilo atómico que escribe hashean idénticas a las que escribe el
-`lowering.ts` del navegador, así que la hidratación compara nombres de clase y no repinta nada. Una
+código de bajada del navegador (`shared/lowering/` en el runtime: una estrategia por tipo de nodo, y los tipos que solo
+algunas páginas muestran los registra el módulo de la clase del nodo), así que la hidratación compara nombres de clase y no repinta nada. Una
 página que implementa `IServerPrefetch` tiene sus datos cargados en el servidor ANTES del primer
 build, y la respuesta viaja al navegador con la página: la primera pintura ya tiene datos, y no hay
 estado de carga que diseñar. Vea [Componentes write-once](WriteOnceComponents-es) para el contrato de

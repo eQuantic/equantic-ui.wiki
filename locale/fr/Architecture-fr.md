@@ -189,7 +189,7 @@ rapporte la taille du module de chaque page à chaque pull request.
 
 | Fichier | Ce que c'est |
 |---|---|
-| `runtime.js` | le runtime du navigateur : le réconciliateur, les événements, l'état, le pont des Server Actions, le routeur, ET la bibliothèque de composants partagée, dont les modules transpilés voyagent à l'intérieur. La page l'atteint comme le module nu `@equantic/runtime` via l'import map du shell, et le Server répond à cette URL avec le bundle qu'il embarque ; ce fichier, ce sont les mêmes octets, pour les outils qui chargent les modules hors d'un serveur (l'aperçu de VS Code le lit) |
+| `runtime.js` | le runtime du navigateur : le réconciliateur, les événements, l'état, le pont des Server Actions, le routeur, mais pas la bibliothèque de composants partagée : ses modules transpilés sont des modules du même ensemble (`/_equantic/runtime/<set hash>/`), qu'une page importe là où elle les atteint. La page l'atteint comme le module nu `@equantic/runtime` via l'import map du shell, et le Server répond à cette URL avec le bundle qu'il embarque ; ce fichier, ce sont les mêmes octets, pour les outils qui chargent les modules hors d'un serveur (l'aperçu de VS Code le lit) |
 | `<Component>.js`, et `.js.map` en Debug | un module par page ou composant, à plat. Le boot importe le module de la page à la navigation, donc le chargement paresseux par route découle du graphe de modules lui-même ; il n'y a pas de dossier `pages/`. eqc lance bun avec `--splitting`, donc ce que deux modules ou plus partagent est un chunk nommé d'après l'un d'eux avec un hash de contenu : `NotFoundScreen-<hash>.js` dans l'exemple du dashboard est son shell de console, pas un second type de ce nom. La map porte le C# dont vient le module, donc `EQuanticSourceMaps` vaut `full` en Debug et `none` partout ailleurs (`external` en écrit une sans le C#, pour un rapporteur d'erreurs), et un publish n'en emporte jamais |
 | `strings/<culture>.json` | les catalogues de culture, quand l'application a des `.resx` |
 | `icons/` | les tailles de l'icône de l'application, le `favicon.ico` de l'onglet et le manifest web, quand un `AppIcon` est déclaré |
@@ -201,7 +201,8 @@ et les classes atomiques (`<style id="eq-atomic">`) comprises.
 
 Le serveur rend le premier HTML depuis le MÊME C# : `WebRealizer` abaisse l'arbre du composant en
 `HtmlElement`s, et les classes de style atomique qu'il écrit hachent à l'identique de celles
-qu'écrit le `lowering.ts` du navigateur, donc l'hydratation compare des noms de classes et ne
+qu'écrit le code d'abaissement du navigateur (`shared/lowering/` dans le runtime : une stratégie par genre de nœud, les
+genres que seules certaines pages montrent étant enregistrés par le module de la classe du nœud), donc l'hydratation compare des noms de classes et ne
 repeint rien. Une page qui implémente `IServerPrefetch` voit ses données chargées sur le serveur
 AVANT le premier build, et la réponse voyage vers le navigateur avec la page : le premier affichage a
 déjà les données, et il n'y a pas d'état de chargement à concevoir. Voir

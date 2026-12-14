@@ -606,6 +606,25 @@ Signatur oder eine Attestierung. Die Seite `/passkeys` des Dashboard-Samples zei
 Rückweg mit einer Relying Party, die nur prüft, ob ihre Challenge zurückkam, und sagt das auf der
 Seite selbst.
 
+#### Unter Windows
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class WindowsPasskeys" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Eine Photon-App unter Windows erstellt und verwendet einen Passkey über die Abfrage, die das System
+zeichnet und die Windows Hello, einen Sicherheitsschlüssel und ein Telefon erreicht, wie es ein
+Browser auf demselben PC tut ([#1020](https://github.com/eQuantic/equantic-ui/issues/1020)). Die Seite ist dieselbe: Das JSON der Relying Party geht
+hinein, ihr JSON kommt heraus, und die Ausgänge sind dieselben.
+
+- **Die Optionen nennen ihre Relying Party**: die `rp.id` einer Erstellung und die `rpId` einer
+  Anmeldung. Ein Browser nimmt die Domain der Seite, wenn sie fehlen; eine Desktop-App hat keine
+  Seite, daher enden Optionen ohne sie in `Failed`. Die Bibliothek der Relying Party schreibt sie,
+  wenn sie ihre Domain kennt.
+- **Der Ursprung ist der der Relying Party selbst.** Die Client-Daten, die der Authenticator
+  signiert, tragen `https://` und die ID der Relying Party als Ursprung, den die Bibliothek des
+  Servers erwarten soll.
+- **Das Fenster zeichnet weiter.** Die Zeremonie läuft in einem eigenen Thread, ihre Abfrage gehört
+  dem Fenster der App.
+
 ## Antworten, die nicht stillhalten
 
 `ILocation`, `IMotionSensor` und `INetworkStatus` sind die, deren Antwort sich ÄNDERT, sie geben aus

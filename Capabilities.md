@@ -558,6 +558,23 @@ none yet: Apple, Android and Windows realize it in
 signature or an attestation. The dashboard sample's `/passkeys` page shows the round trip with a
 relying party that only checks that its challenge came back, and says so on the page.
 
+#### On Windows
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class WindowsPasskeys" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+A Photon app on Windows creates and uses a passkey through the prompt the system draws, which reaches
+Windows Hello, a security key and a phone, as a browser on the same PC does ([#1020](https://github.com/eQuantic/equantic-ui/issues/1020)). The page is
+the same one: the relying party's JSON in, its JSON out, and the same outcomes.
+
+- **The options name their relying party**: a creation's `rp.id` and a sign-in's `rpId`. A browser
+  takes the page's domain when they are left out; a desktop app has no page, so options without one
+  end in `Failed`. A relying party's library writes it when it is told its domain.
+- **The origin is the relying party's own.** The client data the authenticator signs carries
+  `https://` and the relying party's id as its origin, which is what the server's library is told to
+  expect.
+- **The window keeps drawing.** The ceremony runs on a thread of its own, its prompt owned by the
+  app's window.
+
 ## Answers that do not hold still
 
 `ILocation`, `IMotionSensor` and `INetworkStatus` are the ones whose answer CHANGES, so they hand

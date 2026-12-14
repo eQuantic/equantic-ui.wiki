@@ -590,6 +590,25 @@ ausente, y los shells nativos todavía ninguna: Apple, Android y Windows la real
 ni una atestación. La página `/passkeys` del sample del dashboard muestra la ida y la vuelta con un
 relying party que solo comprueba que su desafío volvió, y lo dice en la propia página.
 
+#### En Windows
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class WindowsPasskeys" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Una app Photon en Windows crea y usa un passkey a través del prompt que dibuja el sistema, que llega
+a Windows Hello, a una llave de seguridad y a un teléfono, como lo hace un navegador en el mismo PC
+([#1020](https://github.com/eQuantic/equantic-ui/issues/1020)). La página es la misma: entra el JSON del relying party, sale su JSON, y los desenlaces son
+los mismos.
+
+- **Las opciones nombran a su relying party**: el `rp.id` de una creación y el `rpId` de un inicio de
+  sesión. Un navegador usa el dominio de la página cuando faltan; una app de escritorio no tiene
+  página, así que unas opciones sin él terminan en `Failed`. La biblioteca del relying party lo
+  escribe cuando conoce su dominio.
+- **El origen es el del propio relying party.** El client data que firma el autenticador lleva
+  `https://` y el id del relying party como origen, que es lo que debe esperar la biblioteca del
+  servidor.
+- **La ventana sigue dibujando.** La ceremonia corre en un hilo propio, con el prompt perteneciente a
+  la ventana de la app.
+
 ## Respuestas que no se quedan quietas
 
 `ILocation`, `IMotionSensor` e `INetworkStatus` son las que tienen una respuesta que CAMBIA, así que

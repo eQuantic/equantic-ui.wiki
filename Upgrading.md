@@ -148,6 +148,19 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 
 `SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
 
+### A sheet surface's model hears a press before the keyboard moves
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
+
+A model of the app's own behind a `SheetSurface` (an `ISheetSurfaceModel` other than `SheetController`) meets CS0535:
+`PressBegins()` is new, called by each target when a press on the grid begins, before it moves the keyboard to the
+sheet. `SheetController` uses it to keep the formula bar's hint for a press that points; a model with nothing to do
+there leaves it empty.
+
+```csharp
+public void PressBegins() { }   // new: a press on the grid begins
+```
+
 ---
 
 ## To 0.3.0-preview.1

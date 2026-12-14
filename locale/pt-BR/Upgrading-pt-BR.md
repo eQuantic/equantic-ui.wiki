@@ -149,6 +149,19 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 
 O `SliverContext` carrega o tema em que a área constrói (`context.Theme`). `SliverConstraints` ganhou `Overlap`, o segundo parâmetro, e `SliverGeometry` ganhou `MaxScrollObstructionExtent` e `Inner`, que têm valor padrão, então `new SliverGeometry(extent, paint, first, last)` continua compilando. Um `Deconstruct` de qualquer um dos dois lista os membros novos. **Migração:** acrescente o parâmetro às duas sobrescritas e repasse-o a todo sliver que o sliver guarda; um sliver que fixa um cabeçalho próprio o fixa em `constraints.Overlap`. (#1558)
 
+### O modelo de uma superfície de planilha ouve um clique antes de o teclado mudar
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
+
+Um modelo do próprio app por trás de um `SheetSurface` (um `ISheetSurfaceModel` que não o `SheetController`) encontra
+CS0535: `PressBegins()` é novo, chamado por cada alvo quando um clique na grade começa, antes de levar o teclado à
+planilha. O `SheetController` o usa para manter a dica da barra de fórmulas num clique que aponta; um modelo sem nada
+a fazer ali o deixa vazio.
+
+```csharp
+public void PressBegins() { }   // novo: um clique na grade começa
+```
+
 ---
 
 ## Para 0.3.0-preview.1

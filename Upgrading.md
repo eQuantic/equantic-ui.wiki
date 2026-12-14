@@ -25,6 +25,10 @@ whether the upgrade was worth taking.
   knows complete as they are typed, with the hint of the argument being written, in the cell and in the formula bar,
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
+- **A value that animates:** `AnimatedBuilder(value, shown => …)` hands its builder a number on its way to `value`,
+  over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
+  digits, on the web and on Photon, with no controller to create or dispose
+  ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -118,6 +122,15 @@ knobs an initializer used to set. A call compiles as before; code compiled again
 ```csharp
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // was new SheetSurface(grid, sheet) { Options = list, … }
 ```
+
+### `AnimatedBuilder` is in scope in every file
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`UI.AnimatedBuilder(value, builder, …)` joins the factories every file has in scope, so an app that declares its own
+`AnimatedBuilder` component meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's
+component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
+that implements the visitor adds it. (#1559)
 
 ---
 

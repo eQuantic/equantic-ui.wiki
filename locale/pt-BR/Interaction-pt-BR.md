@@ -740,16 +740,20 @@ public sealed class FileSearch : StatefulComponent
 }
 ```
 - **Um pedido espera a escrita.** `RequestFocus()` vale depois da próxima escrita da árvore, então um controle que a
-  mesma mudança de estado remove já saiu antes de o teclado se mover: um campo de renomear fechado por Enter, e a lista
-  retoma o teclado. De dois pedidos antes de uma escrita vale o último, e um pedido feito antes que algum `Focus` tenha
-  mostrado o nó é atendido quando um o mostrar pela primeira vez.
-- **Os ajustes.** `Focus(canRequestFocus: false)` deixa o filho fora do Tab e de todo pedido.
-  `Focus(skipTraversal: true)` o deixa fora só do Tab: `RequestFocus()` ainda o alcança. `autofocus: true` pede o
-  teclado uma vez, quando a posição é construída pela primeira vez, e não quando o escopo dela já tem o teclado. Um
-  ajuste com valor é escrito no nó a cada construção; deixado nulo, vale o valor do próprio nó.
+  mesma mudança de estado remove já saiu antes de o teclado se mover: um campo de renomear fechado por Enter, e a
+  lista retoma o teclado. De dois pedidos antes de uma escrita vale o último, e um pedido feito antes que algum
+  `Focus` tenha mostrado o nó é atendido quando um o mostrar pela primeira vez. Um pedido não rola nada, como o do
+  Flutter: a parada recebe o teclado onde está, e um campo de texto traz o cursor à vista; o Tab, `NextFocus()` e
+  `PreviousFocus()` trazem à vista a parada que alcançam. `Unfocus()` antes da escrita cancela o pedido do próprio nó.
+- **Os ajustes.** `Focus(canRequestFocus: false)` deixa o filho fora do Tab e de todo pedido. `Focus(skipTraversal:
+  true)` o deixa fora só do Tab: `RequestFocus()` ainda o alcança. `autofocus: true` pede o teclado uma vez, quando a
+  posição é construída pela primeira vez, e não quando o escopo dela já tem o teclado. De várias construídas juntas, a
+  primeira na ordem da árvore fica com ele. Um ajuste com valor é escrito no nó a cada construção; deixado nulo, vale
+  o valor do próprio nó.
 - **Um `Focus` em volta de nenhum controle** faz do filho uma parada própria, que o Tab alcança e à qual um atalho
   `FocusScoped` dentro dele responde: um painel que atende Delete. Um `Focus` em volta de vários controles é um grupo,
-  e o pedido dele cai no primeiro controle.
+  e o pedido dele cai no primeiro controle. Um nó que não pode receber o teclado não faz parada, e um clique não o
+  foca.
 
 ### Um percurso, e suas bordas
 

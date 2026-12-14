@@ -777,19 +777,24 @@ public sealed class FileSearch : StatefulComponent
         ]);
 }
 ```
-- **Eine Anforderung wartet auf das Schreiben.** `RequestFocus()` wirkt nach dem nächsten Schreiben des Baums, also ist
-  ein Steuerelement, das dieselbe Zustandsänderung entfernt, weg, bevor sich die Tastatur bewegt: ein Umbenennungsfeld,
-  das Enter schließt, und die Liste nimmt die Tastatur zurück. Von zwei Anforderungen vor einem Schreiben gewinnt die
-  spätere, und eine Anforderung, die gestellt wird, bevor ein `Focus` den Knoten gezeigt hat, wird erfüllt, sobald einer
-  ihn zum ersten Mal zeigt.
+- **Eine Anforderung wartet auf das Schreiben.** `RequestFocus()` wirkt nach dem nächsten Schreiben des Baums, also
+  ist ein Steuerelement, das dieselbe Zustandsänderung entfernt, weg, bevor sich die Tastatur bewegt: ein
+  Umbenennungsfeld, das Enter schließt, und die Liste nimmt die Tastatur zurück. Von zwei Anforderungen vor einem
+  Schreiben gewinnt die spätere, und eine Anforderung, die gestellt wird, bevor ein `Focus` den Knoten gezeigt hat,
+  wird erfüllt, sobald einer ihn zum ersten Mal zeigt. Eine Anforderung scrollt nichts, wie die von Flutter: der Halt
+  bekommt die Tastatur dort, wo er ist, und ein Textfeld bringt seinen Cursor in Sicht; Tab, `NextFocus()` und
+  `PreviousFocus()` bringen den Halt, den sie erreichen, in Sicht. `Unfocus()` vor dem Schreiben bricht die
+  Anforderung des Knotens selbst ab.
 - **Die Einstellungen.** `Focus(canRequestFocus: false)` hält sein Kind aus Tab und aus jeder Anforderung heraus.
   `Focus(skipTraversal: true)` hält es nur aus Tab heraus: `RequestFocus()` erreicht es weiterhin. `autofocus: true`
   fordert die Tastatur einmal an, wenn die Position zum ersten Mal aufgebaut wird, und nicht, wenn ihr Bereich die
-  Tastatur schon hat. Eine Einstellung mit Wert wird bei jedem Aufbau auf den Knoten geschrieben; bleibt sie null, gilt
-  der Wert des Knotens selbst.
+  Tastatur schon hat. Von mehreren, die zusammen aufgebaut werden, bekommt sie die erste in der Reihenfolge des Baums.
+  Eine Einstellung mit Wert wird bei jedem Aufbau auf den Knoten geschrieben; bleibt sie null, gilt der Wert des
+  Knotens selbst.
 - **Ein `Focus` um kein Steuerelement** macht sein Kind zu einem eigenen Halt, den Tab erreicht und für den ein
   `FocusScoped`-Shortcut darin antwortet: ein Panel, das Entf annimmt. Ein `Focus` um mehrere Steuerelemente ist eine
-  Gruppe, und ihre Anforderung landet auf ihrem ersten Steuerelement.
+  Gruppe, und ihre Anforderung landet auf ihrem ersten Steuerelement. Ein Knoten, der die Tastatur nicht nehmen darf,
+  macht keinen Halt, und ein Klick fokussiert ihn nicht.
 
 ### Ein Durchlauf und seine Ränder
 

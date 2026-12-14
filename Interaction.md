@@ -733,14 +733,17 @@ public sealed class FileSearch : StatefulComponent
 - **A request waits for the write.** `RequestFocus()` takes effect after the next write of the tree, so a control the
   same state change removes is gone before the keyboard moves: a rename field closed by Enter, then the list takes the
   keyboard back. Of two requests before one write the later wins, and a request made before any `Focus` has shown the
-  node is honoured when one first does.
+  node is honoured when one first does. A request scrolls nothing, as Flutter's does: the stop takes the keyboard
+  where it is, and a text field brings its caret into view; Tab, `NextFocus()` and `PreviousFocus()` bring the stop
+  they reach into view. `Unfocus()` before the write cancels the node's own request.
 - **The knobs.** `Focus(canRequestFocus: false)` keeps its child out of Tab and out of every request.
   `Focus(skipTraversal: true)` keeps it out of Tab only: `RequestFocus()` still reaches it. `autofocus: true` asks for
-  the keyboard once, when the position is first built, and not when its scope already holds the keyboard. A knob given
-  a value is written onto the node at every build; left null, the node's own value stands.
+  the keyboard once, when the position is first built, and not when its scope already holds the keyboard. Of several
+  built together, the first in the tree's order takes it. A knob given a value is written onto the node at every
+  build; left null, the node's own value stands.
 - **A `Focus` around no control** makes its child a stop of its own, which Tab reaches and a `FocusScoped` shortcut
   inside it answers for: a panel that takes Delete. A `Focus` around several controls is a group, and its request
-  lands on its first control.
+  lands on its first control. A node that may not take the keyboard makes no stop, and a press does not focus it.
 
 ### One walk, and its edges
 

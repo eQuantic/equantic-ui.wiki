@@ -759,13 +759,18 @@ public sealed class FileSearch : StatefulComponent
   un control que el mismo cambio de estado quita ya no está antes de que el teclado se mueva: un campo de renombrar
   cerrado con Enter, y la lista recupera el teclado. De dos peticiones antes de una escritura gana la última, y una
   petición hecha antes de que ningún `Focus` haya mostrado el nodo se atiende cuando uno lo muestra por primera vez.
+  Una petición no desplaza nada, como la de Flutter: la parada recibe el teclado donde está, y un campo de texto trae
+  su cursor a la vista; el Tab, `NextFocus()` y `PreviousFocus()` traen a la vista la parada que alcanzan. `Unfocus()`
+  antes de la escritura cancela la petición del propio nodo.
 - **Los ajustes.** `Focus(canRequestFocus: false)` deja al hijo fuera del Tab y de toda petición.
   `Focus(skipTraversal: true)` lo deja fuera solo del Tab: `RequestFocus()` todavía lo alcanza. `autofocus: true` pide
-  el teclado una vez, cuando la posición se construye por primera vez, y no cuando su ámbito ya tiene el teclado. Un
-  ajuste con valor se escribe en el nodo en cada construcción; dejado nulo, vale el valor del propio nodo.
+  el teclado una vez, cuando la posición se construye por primera vez, y no cuando su ámbito ya tiene el teclado. De
+  varias construidas juntas, la primera en el orden del árbol se lo queda. Un ajuste con valor se escribe en el nodo
+  en cada construcción; dejado nulo, vale el valor del propio nodo.
 - **Un `Focus` alrededor de ningún control** hace de su hijo una parada propia, que el Tab alcanza y a la que responde
   un atajo `FocusScoped` dentro de él: un panel que atiende Delete. Un `Focus` alrededor de varios controles es un
-  grupo, y su petición cae en su primer control.
+  grupo, y su petición cae en su primer control. Un nodo que no puede tomar el teclado no hace parada, y un clic no lo
+  enfoca.
 
 ### Un recorrido, y sus bordes
 

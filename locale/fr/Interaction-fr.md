@@ -773,15 +773,19 @@ public sealed class FileSearch : StatefulComponent
 - **Une demande attend l'écriture.** `RequestFocus()` prend effet après la prochaine écriture de l'arbre, donc un
   contrôle que le même changement d'état retire est parti avant que le clavier ne bouge : un champ de renommage fermé
   par Entrée, puis la liste reprend le clavier. De deux demandes avant une écriture, la dernière l'emporte, et une
-  demande faite avant qu'un `Focus` ait montré le nœud est honorée quand l'un le montre pour la première fois.
+  demande faite avant qu'un `Focus` ait montré le nœud est honorée quand l'un le montre pour la première fois. Une
+  demande ne fait rien défiler, comme celle de Flutter : l'arrêt reçoit le clavier là où il est, et un champ de texte
+  amène son curseur à la vue ; Tab, `NextFocus()` et `PreviousFocus()` amènent à la vue l'arrêt qu'ils atteignent.
+  `Unfocus()` avant l'écriture annule la demande du nœud lui-même.
 - **Les réglages.** `Focus(canRequestFocus: false)` tient son enfant hors de Tab et de toute demande.
   `Focus(skipTraversal: true)` le tient hors de Tab seulement : `RequestFocus()` l'atteint encore. `autofocus: true`
-  demande le clavier une fois, quand la position est construite pour la première fois, et pas quand sa portée a déjà le
-  clavier. Un réglage doté d'une valeur est écrit sur le nœud à chaque construction ; laissé nul, la valeur du nœud
-  lui-même tient.
+  demande le clavier une fois, quand la position est construite pour la première fois, et pas quand sa portée a déjà
+  le clavier. De plusieurs construites ensemble, la première dans l'ordre de l'arbre le prend. Un réglage doté d'une
+  valeur est écrit sur le nœud à chaque construction ; laissé nul, la valeur du nœud lui-même tient.
 - **Un `Focus` autour d'aucun contrôle** fait de son enfant un arrêt à part entière, que Tab atteint et auquel répond
-  un raccourci `FocusScoped` placé dedans : un panneau qui prend Suppr. Un `Focus` autour de plusieurs contrôles est un
-  groupe, et sa demande tombe sur son premier contrôle.
+  un raccourci `FocusScoped` placé dedans : un panneau qui prend Suppr. Un `Focus` autour de plusieurs contrôles est
+  un groupe, et sa demande tombe sur son premier contrôle. Un nœud qui ne peut pas prendre le clavier ne fait pas
+  d'arrêt, et un clic ne le focalise pas.
 
 ### Un parcours, et ses bords
 

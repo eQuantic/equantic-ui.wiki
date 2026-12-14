@@ -644,7 +644,7 @@ campo cujos pontos são mostrados e escondidos de novo avisa o leitor, como o me
 
 ### O TalkBack ouve o cursor e as edições de um campo
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
 
 No Android um campo diz ao TalkBack o que o campo de edição do próprio Android diz ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)): o nó
 diz onde estão o cursor e a seleção, e um campo em que se digita diz que é editável, que é onde o

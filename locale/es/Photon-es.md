@@ -662,7 +662,7 @@ mismo elemento.
 
 ### TalkBack oye el cursor y las ediciones de un campo
 
-*Desde **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+*Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
 
 En Android un campo le dice a TalkBack lo que le dice el propio campo de edición de Android
 ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)): el nodo dice dónde están el cursor y la selección, y un campo en el que se escribe dice

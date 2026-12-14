@@ -681,7 +681,7 @@ Screenreader, als dasselbe Element.
 
 ### TalkBack hört die Einfügemarke und die Änderungen eines Felds
 
-*Seit **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+*Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
 
 Auf Android sagt ein Feld TalkBack, was ihm Androids eigenes Eingabefeld sagt ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)): Der Knoten
 sagt, wo die Einfügemarke und die Auswahl stehen, und ein Feld, in das man tippt, sagt, dass es

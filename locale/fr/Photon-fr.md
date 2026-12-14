@@ -671,7 +671,7 @@ comme le même élément.
 
 ### TalkBack entend le curseur et les modifications d'un champ
 
-*Depuis **0.2.0-preview.81***  <!-- eq:since 0.2.0-preview.81 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
+*Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->
 
 Sur Android un champ dit à TalkBack ce que lui dit le champ de saisie d'Android lui-même ([#2180](https://github.com/eQuantic/equantic-ui/issues/2180)) :
 le nœud dit où se trouvent le curseur et la sélection, et un champ où l'on tape dit qu'il est

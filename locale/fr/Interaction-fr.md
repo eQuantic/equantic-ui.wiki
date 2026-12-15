@@ -512,11 +512,21 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 Sur le web l'hôte de la partie prend `role="img"` avec le libellé, car un nom écrit sur un élément dont le rôle n'en
-prend aucun n'est lu par personne. Sur Photon son arrêt est une image aux limites de la partie. Utilisez-la hors de
-tout contrôle, et n'y enveloppez aucun contrôle : un contrôle à l'intérieur prendrait encore un appui et un Tab sans
+prend aucun n'est lu par personne. Sur Photon son arrêt est une image aux limites de la partie. N'y enveloppez aucun
+contrôle : un contrôle à l'intérieur prendrait encore un appui et un Tab sans
 qu'aucun lecteur puisse dire à quiconque qu'il est là. Dans un `MergeSemantics`, la partie est l'un des mots que le
-merge réunit. Pour l'instant, gardez-la aussi hors d'un `LabelPart` et d'un `DescriptionPart` : Photon ne lit pas
-encore une partie nommée parmi les mots qui nomment un dialogue, un groupe ou un champ, alors que le web la lit (#2096).
+merge réunit.
+
+#### Parmi les mots qui nomment
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+Un contrôle sans `Label` propre est nommé par ce qu'il contient, et un `LabelPart` et un `DescriptionPart` nomment et
+décrivent par les mots qu'ils contiennent. Parmi ces mots, une partie que son auteur a nommée donne ce nom et rien de ce
+qu'elle contient, sur le web comme sur Photon, comme un navigateur prend l'`aria-label` d'un enfant ou l'`alt` d'une
+image : un `Semantics` avec un libellé, et un `Icon`, une `Image`, un `Vector` ou un `Drawing` qui en a un. Un bouton qui
+contient `Icon(Icons.Close, label: "Close")` est « Close », et un dialogue dont le `LabelPart` contient
+`Semantics(Text("x"), "Rename")` est « Rename ». Ce qu'un lecteur ignore, dans un `ExcludeSemantics`, ne donne rien.
 
 ### Une navigation dit OÙ VOUS ÊTES
 

@@ -689,7 +689,7 @@ Textfeld nennt und das Getippte nicht wiederholt. Ein Feld, dessen Punkte gezeig
 Unterrolle, als dasselbe Element. iOS hat kein öffentliches Wort, mit dem das eigene
 Bedienungshilfen-Element einer App es sagen könnte: Die Traits von UIKit nennen kein sicheres Feld, und
 sein `secureTextEntry` wird von einer Texteingabe gelesen, die das Element des Feldes nicht ist. Dort
-nennt VoiceOver es ein Textfeld und liest seinen Wert als die Punkte, die es zeichnet, nie das Geheimnis.
+nennt VoiceOver es ein Textfeld und liest seinen Wert als die Punkte, die es zeichnet, nie das Geheimnis ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
 
 ### TalkBack hört die Einfügemarke und die Änderungen eines Felds
 

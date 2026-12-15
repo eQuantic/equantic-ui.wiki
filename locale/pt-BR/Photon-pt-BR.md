@@ -652,7 +652,7 @@ seguro e não repete o que é digitado. Um campo cujos pontos são mostrados per
 elemento. O iOS não tem uma palavra pública com que o elemento de acessibilidade do próprio app o diga:
 os traits do UIKit não nomeiam campo seguro, e o seu `secureTextEntry` é lido de uma entrada de texto,
 que o elemento do campo não é. Lá o VoiceOver o chama de campo de texto, e lê o seu valor como os pontos
-que ele desenha, nunca o segredo.
+que ele desenha, nunca o segredo ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
 
 ### O TalkBack ouve o cursor e as edições de um campo
 

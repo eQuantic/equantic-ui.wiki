@@ -636,7 +636,7 @@ On the Mac such a field is AppKit's secure text field, the `AXSecureTextField` s
 does not echo what is typed. A field whose dots are shown loses the subrole, as the same element. iOS
 has no public word an app's own accessibility element can say it with: UIKit's traits name no secure
 field, and its `secureTextEntry` is read from a text input, which the field's element is not. There
-VoiceOver names it a text field, and reads its value as the dots it draws, never the secret.
+VoiceOver names it a text field, and reads its value as the dots it draws, never the secret ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
 
 ### TalkBack hears a field's caret and its edits
 

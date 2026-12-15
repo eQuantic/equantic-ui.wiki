@@ -670,7 +670,7 @@ no repite lo que se escribe. Un campo cuyos puntos se muestran pierde el subrol,
 iOS no tiene una palabra pública con la que el elemento de accesibilidad propio de una app lo diga: los
 traits de UIKit no nombran ningún campo seguro, y su `secureTextEntry` se lee de una entrada de texto,
 que el elemento del campo no es. Allí VoiceOver lo llama campo de texto, y lee su valor como los puntos
-que dibuja, nunca el secreto.
+que dibuja, nunca el secreto ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
 
 ### TalkBack oye el cursor y las ediciones de un campo
 

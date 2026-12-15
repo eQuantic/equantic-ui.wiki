@@ -679,7 +679,7 @@ sécurisé et ne répète pas ce qui est tapé. Un champ dont les points sont mo
 le même élément. iOS n'a pas de mot public par lequel l'élément d'accessibilité propre à une app le
 dise : les traits d'UIKit ne nomment aucun champ sécurisé, et son `secureTextEntry` est lu sur une
 entrée de texte, ce que l'élément du champ n'est pas. Là VoiceOver le nomme champ de texte, et lit sa
-valeur comme les points qu'il dessine, jamais le secret.
+valeur comme les points qu'il dessine, jamais le secret ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
 
 ### TalkBack entend le curseur et les modifications d'un champ
 

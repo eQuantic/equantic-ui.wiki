@@ -32,7 +32,7 @@ Conteúdo: `Text` (papéis de tipo), `TextEntry`, `Icon` (curado + glifo de qual
 [`Mermaid`](Mermaid-pt-BR) (diagramas desenhados por ele).
 Interação e movimento: `Pressable` (contrato de alvo ≥48dp sob um dedo, 24dp sob um ponteiro), `Link` (âncoras reais no web, a costura
 de navegação do host no nativo), `DragDismiss` (o gesto da folha), `LoopMotion`, `Presence`
-(movimento de entrada/saída).
+(movimento de entrada/saída), `AnimatedBuilder` (um filho construído a partir de um valor que se move).
 Mais os tipos de valor (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` em
 pares claro/escuro, `StyleDiff`, `Transform2D`) e o modelo de componente (`StatelessComponent`,
 `StatefulComponent` + `SetState`, `ComponentContext` sem modo).
@@ -119,6 +119,29 @@ ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
 ```
 
 Use `LayoutBuilder` quando o filho precisa MUDAR com o espaço que recebe. Use `ConstrainedBox` quando o espaço já é conhecido e só precisa de limite. Use `AdaptiveNode` quando a escolha precisa estar na página que o servidor envia.
+
+### Um valor que se anima: `AnimatedBuilder`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+Um anel de progresso cujo traço acompanha o progresso, um contador que rola até o total: o próprio desenho lê um valor que muda com o tempo. `AnimatedBuilder(value, builder)` é o nó cujo filho é o que `builder` responde para esse valor, quadro a quadro, a caminho de `value`:
+
+```csharp
+AnimatedBuilder(_progress, shown => Row(gap: Space.S3, cross: CrossAlign.Center, children: [
+    Canvas(painter => DrawRing(painter, shown), width: 96, height: 96),
+    Text($"{(int)(shown * 100)}%", TypeRole.Title),
+]), motion: Motion.Enter, from: 0)
+```
+
+O builder recebe o valor em movimento rumo a `value`, na curva e pela duração de um `MotionSpec` (`motion:`, `Motion.State` por padrão). `from:` é o valor em que o nó chega; sem ele o nó chega em `value` e só se move quando uma construção posterior entrega outro. `repeat:` aceita `AnimationRepeat.None`, `Restart` ou `Reverse`, para um valor que se repete de `from` até `value`, como um spinner. `onEnd:` é avisado uma vez quando uma corrida chega ao repouso, depois do quadro que a desenhou; uma corrida que se repete nunca termina.
+
+Uma construção que entrega outro `value` parte de onde o valor está, pela duração inteira do movimento, então um anel pressionado duas vezes nunca dá um salto. Uma construção que entrega o mesmo `value` não muda nada, e por isso o componente ao redor do nó pode construir de novo à vontade enquanto o valor se move. Um quadro reconstrói só o filho do builder, nunca o componente que contém o nó. O servidor desenha o filho para o valor de chegada, e o navegador o adota e segue dali. Com Reduzir Movimento ligado, o valor está em `value` de imediato, `from` é ignorado, uma corrida que se repete fica parada ali e `onEnd` é avisado nesse quadro.
+
+Um valor é um número. Qualquer outra coisa se move por um progresso de 0 a 1 que o builder transforma no que desenha: a cor, o ângulo ou o caminho.
+
+É o `TweenAnimationBuilder` do Flutter, com o nome que um desenvolvedor Flutter procura. Não há controller para criar, conduzir nem descartar: o nó guarda o alvo e o movimento, e o host mantém a corrida, escrita uma vez para a web e para o Photon. Também não há parâmetro `child:`. O Flutter o passa para que a parte que não muda não seja construída de novo a cada quadro, mas aqui o builder fecha sobre os nós que o componente já construiu, e um quadro nunca constrói o componente.
+
+`Simulation` (`X`, `Dx` e `IsDone` num instante em segundos) e `CurveSimulation` (uma duração sobre uma `Curve`, com a sua repetição) são públicas, escritas uma vez em C# e iguais nos dois alvos, de modo que um app pode executar uma por conta própria.
 
 ### Dispor filhos com o seu próprio layout: `CustomMultiChildLayout` e `CustomSingleChildLayout`
 

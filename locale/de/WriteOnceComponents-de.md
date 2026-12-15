@@ -22,7 +22,7 @@ Das zentrale Versprechen der Multi-Target-Geschichte von eQuantic.UI: **Komponen
 
 Struktur: `Box` (+`BoxStyle`: Farbe, Deckkraft, Transform, Aspect-Ratio, Hover-/Focus-Diffs), `Row`/`Column` (Flex, dem der Gap gehört, + `Wrap`/`RunGap`), `Grid` (+`GridTrack`, der CSS-Grid-Zwilling), `Stack`/`Positioned` (z-Reihenfolge + `Layer`), `AdaptiveNode` (Fenstergrößenklassen, null Listener), `LayoutBuilder` (ein Kind, gegen die eigene Box gebaut), `CustomMultiChildLayout`/`CustomSingleChildLayout` (Ihr eigenes Layout, in C# geschrieben), `ScrollView` (+`Pinned`), `Overlay` (Viewport-Ebene, `Modal`-Flag), `Anchored` (schwebende Panels: Platzierungen, Scrim beim Tippen außerhalb, `MatchAnchorWidth`, `OpenOnHover`).
 Inhalt: `Text` (Typo-Rollen), `TextEntry`, `Icon` (kuratierte + jede Glyphe aus einem Pack), `Image`, `Spinner`, [`Markdown`](Markdown-de) (ein Dokument, gerendert als das Design System), [`Mermaid`](Mermaid-de) (Diagramme, die es selbst zeichnet).
-Interaktion und Bewegung: `Pressable` (Trefferkontrakt ≥48dp unter einem Finger, 24dp unter einem Zeiger), `Link` (echte Anker im Web, die Navigationsnaht des Hosts auf Native), `DragDismiss` (die Sheet-Gestik), `LoopMotion`, `Presence` (Ein-/Ausgangsbewegung).
+Interaktion und Bewegung: `Pressable` (Trefferkontrakt ≥48dp unter einem Finger, 24dp unter einem Zeiger), `Link` (echte Anker im Web, die Navigationsnaht des Hosts auf Native), `DragDismiss` (die Sheet-Gestik), `LoopMotion`, `Presence` (Ein-/Ausgangsbewegung), `AnimatedBuilder` (ein Kind, aus einem sich bewegenden Wert gebaut).
 Dazu die Wertetypen (`EdgeInsets`, `SizeValue` Hug/Fill/Fixed/WindowMinus, `CornerRadii`, `ColorToken` als Hell-/Dunkel-Paare, `StyleDiff`, `Transform2D`) und das Komponentenmodell (`StatelessComponent`, `StatefulComponent` + `SetState`, moduslose `ComponentContext`).
 
 **Styling hat keine CSS-Ebene.** Siehe die atomare Style-Engine in [DesignSystem](DesignSystem-de): Jede Style-Deklaration wird zu einer deduplizierten atomaren Klasse, byte-identisch zwischen SSR (C#) und Hydration (TS).
@@ -105,6 +105,29 @@ ConstrainedBox(BoxConstraints.Loose(new Size(320, 480)), child: Preview())
 ```
 
 Verwenden Sie `LayoutBuilder`, wenn sich das Kind mit dem Platz ÄNDERN muss, den es bekommt. Verwenden Sie `ConstrainedBox`, wenn der Platz bekannt ist und nur begrenzt werden muss. Verwenden Sie `AdaptiveNode`, wenn die Wahl auf der Seite stehen muss, die der Server sendet.
+
+### Ein Wert, der sich bewegt: `AnimatedBuilder`
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+Ein Fortschrittsring, dessen Bogen dem Fortschritt folgt, ein Zähler, der bis zu seiner Summe hochrollt: Die Zeichnung selbst liest einen Wert, der sich mit der Zeit ändert. `AnimatedBuilder(value, builder)` ist der Knoten, dessen Kind das ist, was `builder` für diesen Wert antwortet, Bild für Bild, auf dem Weg zu `value`:
+
+```csharp
+AnimatedBuilder(_progress, shown => Row(gap: Space.S3, cross: CrossAlign.Center, children: [
+    Canvas(painter => DrawRing(painter, shown), width: 96, height: 96),
+    Text($"{(int)(shown * 100)}%", TypeRole.Title),
+]), motion: Motion.Enter, from: 0)
+```
+
+Der Builder bekommt den Wert in Bewegung auf `value` zu, auf der Kurve und für die Dauer einer `MotionSpec` (`motion:`, standardmäßig `Motion.State`). `from:` ist der Wert, mit dem der Knoten ankommt; ohne ihn kommt der Knoten bei `value` an und bewegt sich erst, wenn ein späterer Build einen anderen übergibt. `repeat:` nimmt `AnimationRepeat.None`, `Restart` oder `Reverse`, für einen Wert, der von `from` nach `value` wiederholt läuft, wie ein Spinner. `onEnd:` wird einmal benachrichtigt, wenn ein Lauf zur Ruhe kommt, nach dem Bild, das ihn gezeichnet hat; ein sich wiederholender Lauf endet nie.
+
+Ein Build, der ein anderes `value` übergibt, startet dort, wo der Wert gerade ist, über die volle Dauer der Bewegung, sodass ein zweimal gedrückter Ring nie springt. Ein Build, der dasselbe `value` übergibt, ändert nichts, und die Komponente um den Knoten kann daher frei neu bauen, während sich der Wert bewegt. Ein Bild baut nur das Kind des Builders neu, nie die Komponente, die den Knoten hält. Der Server zeichnet das Kind für den Ankunftswert, und der Browser übernimmt es und bewegt sich von dort weiter. Bei aktivierter Bewegungsreduzierung ist der Wert sofort bei `value`, `from` wird ignoriert, ein sich wiederholender Lauf bleibt dort stehen und `onEnd` wird in diesem Bild benachrichtigt.
+
+Ein Wert ist eine Zahl. Alles andere bewegt sich über einen Fortschritt von 0 bis 1, den der Builder in das verwandelt, was er zeichnet: die Farbe, den Winkel oder den Pfad.
+
+Es ist Flutters `TweenAnimationBuilder` unter dem Namen, den ein Flutter-Entwickler sucht. Es gibt keinen Controller, der erzeugt, getrieben oder entsorgt werden müsste: Der Knoten hält das Ziel und die Bewegung, und der Host führt den Lauf, einmal für das Web und für Photon geschrieben. Einen `child:`-Parameter gibt es ebenfalls nicht. Flutter reicht einen durch, damit der unveränderte Teil nicht bei jedem Bild neu gebaut wird, doch hier schließt der Builder über die Knoten, die die Komponente schon gebaut hat, und ein Bild baut die Komponente nie.
+
+`Simulation` (`X`, `Dx` und `IsDone` zu einem Zeitpunkt in Sekunden) und `CurveSimulation` (eine Dauer auf einer `Curve`, mit ihrer Wiederholung) sind öffentlich, einmal in C# geschrieben und auf beiden Zielen gleich, sodass eine App selbst eine ausführen kann.
 
 ### Kinder mit dem eigenen Layout anordnen: `CustomMultiChildLayout` und `CustomSingleChildLayout`
 

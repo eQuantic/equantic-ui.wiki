@@ -34,10 +34,9 @@ Benutzeroberfläche, Layout und Styling eingeschlossen, und dieselbe Klasse rend
   nehmen: Parameter, die je einer öffentlichen *init-only*-Eigenschaft des Knotens entsprechen
   (gleicher Name, gleicher Typ) und über einen Objektinitialisierer angewandt werden. So sagt ein
   deklarativer Bildschirm, was Konstruktoren absichtlich nicht mitführen: `Pressable(child,
-  onPressed, label:, selected:, disabled:, expanded:)`, `Link(destination,
-  child, label:, current:)` und `TextEntry(value, onChanged, label:, placeholder:, disabled:,
-  obscure:)`. Die Maschinerie für Komposita und Modale (`Role`, `Mixed`, `InitialFocus`) bleibt
+  onPressed, label:, selected:, disabled:, expanded:)` und `Link(destination, child, label:, current:)`. Die Maschinerie für Komposita und Modale (`Role`, `Mixed`, `InitialFocus`) bleibt
   absichtlich nur im Initialisierer: Sie gehört den Komponenten, die diese Muster besitzen.
+- Eine Einstellung wandert aus dem Schwanz in den **Konstruktor**, den die Fabrik dann spiegelt (#2122): `TextEntry(value, onChanged, label:, placeholder:, disabled:, obscure:, description:, invalid:, onSubmit:, onFocusChanged:, kind:, formatter:, role:, autofocus:, selectOnFocus:, lines:)` nimmt so jede Einstellung eines Textfelds, und ein Initialisierer, der eine setzt, kompiliert nicht mehr.
 - Container-Knoten nehmen einen abschließenden **`children`**-Parameter, geschrieben als
   Collection-Ausdruck.
 - **Es gibt keine Überladungen.** Die Oberfläche transpiliert zu einem JavaScript-Zwilling, und

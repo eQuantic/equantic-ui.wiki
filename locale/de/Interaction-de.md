@@ -687,6 +687,47 @@ Umfang: Photon meldet einen Zeiger, wie seine Shells einen liefern, und einen Se
 Loslassen auf einmal. Ein Verhalten entscheidet, welche Listener hören, nie wer einen Druck bekommt: ein opaker
 Listener verdeckt die Listener dahinter, keinen Button.
 
+### Den Zeiger während eines Ziehens festhalten
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Jedes `PointerEvent` trägt außerdem sein `Delta`, Flutters `delta`: wie weit sich der Zeiger seit seinem vorigen
+Ereignis bewegt hat, in dp. Es ist null bei einem Drücken, einem Loslassen, einem Abbruch und einem Scrollen.
+
+Eine Ansicht, die orbitiert, oder ein seitlich gezogener Wert soll weiterlaufen, wenn der Cursor den Bildschirmrand
+erreichen würde. Mit `holdsPointer: true` hält ein Mausdruck auf dem Listener den Zeiger fest, sobald er
+`Touch.PressCancelSlop` überschreitet, bis der Druck endet. Solange der Zeiger festgehalten wird:
+
+- verschwindet der Cursor;
+- kommen die Bewegungen über den Rand hinaus weiter;
+- ist jede `Position` dort, wo der Zeiger wäre, hätte der Bildschirm keinen Rand.
+
+Endet das Festhalten, erscheint der Cursor wieder dort, wo es begann. Ein Klick wird nie festgehalten, ein Finger oder
+ein Stift auch nicht.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Escape beendet das Festhalten als Abbruch. Jeder Listener, der dem Druck folgte, hört `onPointerCancel` und nichts
+weiter davon, sodass ein Orbit dorthin zurückkehrt, wo er war, wie in Blender. Nimmt das System den Zeiger weg (das
+Fenster verliert ihn), endet das Festhalten ebenso.
+
+Jedes Ziel hält den Zeiger auf seine Weise fest:
+
+- der Browser über seine Zeigersperre (Pointer Lock);
+- Windows, indem es den versteckten Cursor in der Fenstermitte parkt und ihn nach jeder Bewegung dorthin zurückholt;
+- macOS, indem es den Cursor von der Maus löst.
+
+Ein Browser, der die Sperre verweigert, lässt das Ziehen ungehalten, mit seinen Deltas: ein Frame ohne Erlaubnis, sie
+anzufordern, oder eine Anfrage direkt nachdem die Person eine verlassen hat. Ein Telefon lässt es ebenfalls ungehalten.
+
 ## RawGestureDetector: eine eigene Geste der App
 
 *Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->

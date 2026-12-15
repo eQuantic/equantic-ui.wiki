@@ -26,6 +26,11 @@ se valeu a pena atualizar.
   calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
   de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
+- **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
+- **Um valor que se anima:** `AnimatedBuilder(value, shown => …)` entrega ao seu builder um número a caminho de
+  `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
+  um contador, na web e no Photon, sem controller a criar nem a descartar
+  ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -120,6 +125,24 @@ compilado de novo.
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
 
+### Os ajustes de um campo de texto são argumentos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// era: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// era: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Todo ajuste de `TextEntry` é só de leitura, e o seu construtor e a sua fábrica recebem todos: `label`, `placeholder`,
+`disabled` e `obscure` onde a fábrica já os tinha, depois `description`, `invalid`, `onSubmit`, `onFocusChanged`,
+`kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` e `lines`. `TextInput` recebe `disabled`, `autofocus`,
+`obscure` e `onFocusChanged`, e `NumberInput` e `MoneyInput` recebem `disabled`, do mesmo jeito. Um initializer que
+definia um deles não compila mais, com CS0200 em `TextEntry` e CS0272 nos três componentes, cujos setters
+continuam privados: passe-o como argumento. (#2142)
+
 ### O modelo de uma superfície de planilha ouve um clique antes de o teclado mudar
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
@@ -132,6 +155,15 @@ a fazer ali o deixa vazio.
 ```csharp
 public void PressBegins() { }   // novo: um clique na grade começa
 ```
+
+### `AnimatedBuilder` está em escopo em todo arquivo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`UI.AnimatedBuilder(value, builder, …)` junta-se às factories que todo arquivo tem em escopo, então um app que declara
+o seu próprio componente `AnimatedBuilder` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie
+o componente do app, ou chame-o como `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` ganha um membro para o novo
+nó; um app que implementa o visitor o adiciona. (#1559)
 
 ### Uma passada do RHI é `IDisposable`
 

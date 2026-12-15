@@ -11,6 +11,19 @@ próprio app e um builder para as partes que repete. O catálogo de componentes 
 Um valor que tem um tipo nunca é digitado numa caixa de texto livre. O campo diz o que recebe, e cada
 alvo dá à pessoa o teclado, o preenchimento automático e a leitura que esse tipo pede.
 
+### Um campo de texto recebe cada ajuste como argumento
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry`, `TextInput`, `NumberInput` e `MoneyInput` recebem cada ajuste como argumento, como os seus
+construtores, então um campo é uma chamada e nunca um initializer:
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
+```
+
 ### Uma entrada de texto diz que tipo de valor recebe
 
 *Desde **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->

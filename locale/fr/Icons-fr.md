@@ -239,9 +239,7 @@ fait qu'elle soit au trait ou pleine, et le nœud `Icon` la dessine. Le réalisa
 `<svg>` en ligne ; le réalisateur Photon rastérise le tracé une fois et le met en cache. Il n'y a
 aucun registre à consulter et rien à enregistrer.
 
-Ce fut une interface de fournisseur autrefois (`IIconProvider` dans `eQuantic.UI.Core`, résolvant des
-noms en composants par l'injection de dépendances), et cela est parti avec le modèle de composants
-d'avant l'écriture unique en 0.2.0-preview.48. Un fournisseur ne peut répondre que sur la cible pour
+Il n'y a pas d'interface de fournisseur : un fournisseur ne peut répondre que sur la cible pour
 laquelle il a été écrit, et une icône doit être la même icône sur trois.
 
 ## Vos propres icônes

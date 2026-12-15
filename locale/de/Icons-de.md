@@ -241,10 +241,8 @@ gestrichen oder gefüllt ist, und der `Icon`-Knoten zeichnet ihn. Der Web-Realis
 inline `<svg>`; der Photon-Realisierer rasterisiert den Pfad einmal und legt ihn in den Cache. Es
 gibt kein Register zu befragen und nichts zu registrieren.
 
-Es war einmal eine Anbieterschnittstelle (`IIconProvider` in `eQuantic.UI.Core`, die Namen über DI zu
-Komponenten auflöste), und das ging mit dem Komponentenmodell von vor write-once in
-0.2.0-preview.48. Ein Anbieter kann nur auf dem Ziel antworten, für das er geschrieben wurde, und ein
-Icon muss auf drei dasselbe Icon sein.
+Es gibt keine Anbieterschnittstelle: Ein Anbieter kann nur auf dem Ziel antworten, für das er
+geschrieben wurde, und ein Icon muss auf drei dasselbe Icon sein.
 
 ## Deine eigenen Icons
 

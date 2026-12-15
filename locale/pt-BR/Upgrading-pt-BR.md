@@ -28,6 +28,10 @@ se valeu a pena atualizar.
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
 - **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Interaction-pt-BR#foco-um-componente-segura-o-teclado)). (#1897)
 - **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
+- **Um valor que se anima:** `AnimatedBuilder(value, shown => …)` entrega ao seu builder um número a caminho de
+  `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
+  um contador, na web e no Photon, sem controller a criar nem a descartar
+  ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -172,6 +176,15 @@ a fazer ali o deixa vazio.
 ```csharp
 public void PressBegins() { }   // novo: um clique na grade começa
 ```
+
+### `AnimatedBuilder` está em escopo em todo arquivo
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`UI.AnimatedBuilder(value, builder, …)` junta-se às factories que todo arquivo tem em escopo, então um app que declara
+o seu próprio componente `AnimatedBuilder` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie
+o componente do app, ou chame-o como `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` ganha um membro para o novo
+nó; um app que implementa o visitor o adiciona. (#1559)
 
 ---
 

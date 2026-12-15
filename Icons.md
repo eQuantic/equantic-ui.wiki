@@ -227,10 +227,8 @@ is stroked or filled — and the `Icon` node draws it. The web realizer writes a
 Photon realizer rasterizes the path once and caches it. There is no registry to consult and nothing
 to register.
 
-It was a provider interface once (`IIconProvider` in `eQuantic.UI.Core`, resolving names to
-components through DI), and that went with the pre-write-once component model in
-0.2.0-preview.48. A provider can only answer on the target it was written for, and an icon has to
-be the same icon on three.
+There is no provider interface: a provider can only answer on the target it was written for, and an
+icon has to be the same icon on three.
 
 ## Your own icons
 

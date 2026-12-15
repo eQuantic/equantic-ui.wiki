@@ -669,6 +669,18 @@ répète pas ce qui est tapé, et sur Android l'état de mot de passe du nœud e
 de la même façon. Un champ dont les points sont montrés puis cachés de nouveau le signale au lecteur,
 comme le même élément.
 
+##### Sur le Mac et sur iOS
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SecureTextFieldSubrole" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+Sur le Mac ce champ est le champ de texte sécurisé d'AppKit, le sous-rôle `AXSecureTextField` que
+portent `NSSecureTextField` et le `type="password"` de WebKit, donc VoiceOver le nomme champ de texte
+sécurisé et ne répète pas ce qui est tapé. Un champ dont les points sont montrés perd le sous-rôle, comme
+le même élément. iOS n'a pas de mot public par lequel l'élément d'accessibilité propre à une app le
+dise : les traits d'UIKit ne nomment aucun champ sécurisé, et son `secureTextEntry` est lu sur une
+entrée de texte, ce que l'élément du champ n'est pas. Là VoiceOver le nomme champ de texte, et lit sa
+valeur comme les points qu'il dessine, jamais le secret.
+
 ### TalkBack entend le curseur et les modifications d'un champ
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->

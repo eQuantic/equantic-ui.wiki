@@ -642,6 +642,18 @@ Um `TextEntry` com `Obscure` ligado é dito de senha, como o `type="password"` d
 que é digitado, e no Android o estado de senha do nó é ligado, que o TalkBack lê do mesmo jeito. Um
 campo cujos pontos são mostrados e escondidos de novo avisa o leitor, como o mesmo elemento.
 
+##### No Mac e no iOS
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SecureTextFieldSubrole" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+No Mac esse campo é o campo de texto seguro do AppKit, o subrole `AXSecureTextField` que o
+`NSSecureTextField` e o `type="password"` do WebKit carregam, então o VoiceOver o chama de campo de texto
+seguro e não repete o que é digitado. Um campo cujos pontos são mostrados perde o subrole, como o mesmo
+elemento. O iOS não tem uma palavra pública com que o elemento de acessibilidade do próprio app o diga:
+os traits do UIKit não nomeiam campo seguro, e o seu `secureTextEntry` é lido de uma entrada de texto,
+que o elemento do campo não é. Lá o VoiceOver o chama de campo de texto, e lê o seu valor como os pontos
+que ele desenha, nunca o segredo.
+
 ### O TalkBack ouve o cursor e as edições de um campo
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->

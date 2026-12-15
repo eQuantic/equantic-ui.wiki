@@ -660,6 +660,18 @@ y no repite lo que se escribe, y en Android se activa el estado de contraseña d
 lee del mismo modo. Un campo cuyos puntos se muestran y se ocultan de nuevo avisa al lector, como el
 mismo elemento.
 
+##### En el Mac y en iOS
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SecureTextFieldSubrole" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+En el Mac ese campo es el campo de texto seguro de AppKit, el subrol `AXSecureTextField` que llevan
+`NSSecureTextField` y el `type="password"` de WebKit, así que VoiceOver lo llama campo de texto seguro y
+no repite lo que se escribe. Un campo cuyos puntos se muestran pierde el subrol, como el mismo elemento.
+iOS no tiene una palabra pública con la que el elemento de accesibilidad propio de una app lo diga: los
+traits de UIKit no nombran ningún campo seguro, y su `secureTextEntry` se lee de una entrada de texto,
+que el elemento del campo no es. Allí VoiceOver lo llama campo de texto, y lee su valor como los puntos
+que dibuja, nunca el secreto.
+
 ### TalkBack oye el cursor y las ediciones de un campo
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->

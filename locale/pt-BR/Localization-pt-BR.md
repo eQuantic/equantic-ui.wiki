@@ -112,7 +112,9 @@ As peças, espelhando a ponte de tema encaixe por encaixe:
   hidratação, então o cliente resolve exatamente as strings que o servidor renderizou. O `format` é o
   `NumberFormatInfo` e o `DateTimeFormatInfo` da própria cultura de formatação, escritos pelo .NET em
   toda página, tenha o app strings para traduzir ou não: o browser escreve cada número e cada data, e
-  nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*). Ele leva o calendário
+  nomeia cada mês de um calendário, a partir dele (*Desde 0.2.0-preview.61*). O `format` de uma cultura nomeada não vai escrito no documento: viaja num
+  arquivo que o shell linka, `/_equantic/shell/culture.<name>.<hash>.js`, o mesmo para toda página nessa cultura,
+  então o browser o baixa uma vez e o guarda em cache (*Desde 0.3.0-preview.2*). Ele leva o calendário
   em que se contam os números de uma data, medido do próprio .NET, então th-TH escreve e lê os anos
   budistas tailandeses, fa-IR os do calendário persa e ar-SA os do Umm al-Qura como o .NET faz
   (*Desde 0.2.0-preview.69*). A grade do mês conta nesse calendário

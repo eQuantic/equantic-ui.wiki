@@ -129,7 +129,9 @@ Las piezas, reflejando la forma del puente de tema punto por punto:
   `format` son el `NumberFormatInfo` y el `DateTimeFormatInfo` propios de la cultura de formato,
   escritos desde .NET en cada página, tenga o no la aplicación una cadena que traducir: el navegador
   escribe cada número y cada fecha, y nombra cada mes de un calendario, a partir de ello
-  (*Desde 0.2.0-preview.61*). Lleva el calendario en que se cuentan los números de una fecha, medido
+  (*Desde 0.2.0-preview.61*). El `format` de una cultura con nombre no se escribe en el documento: viaja en un
+  archivo que el shell enlaza, `/_equantic/shell/culture.<name>.<hash>.js`, el mismo para cada página en esa
+  cultura, así que el navegador lo descarga una vez y lo guarda en caché (*Desde 0.3.0-preview.2*). Lleva el calendario en que se cuentan los números de una fecha, medido
   del propio .NET, así que th-TH escribe y lee los años budistas tailandeses, fa-IR los del calendario
   persa y ar-SA los del Um al-Qura como lo hace .NET (*Desde 0.2.0-preview.69*). La cuadrícula del mes también
   cuenta en ese calendario: `Calendar` y `DatePicker` muestran, titulan y paginan el mes del calendario de

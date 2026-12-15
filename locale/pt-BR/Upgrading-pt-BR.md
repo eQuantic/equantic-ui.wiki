@@ -28,6 +28,7 @@ se valeu a pena atualizar.
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
 - **Um texto, uma imagem ou um componente de estado é uma chamada da fábrica:** `Text(content, italic: true)`,
   `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` e `Badge(dot: true)`, onde uma tela escrevia um inicializador.
+- **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -142,6 +143,37 @@ somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos
 espelha, então uma chamada posicional compila sem mudança. Um inicializador que definia um deles não compila mais
 (CS0200): passe-o pelo nome. Uma imagem confere o ponto focal e o zoom quando é construída, e a
 `ArgumentOutOfRangeException` nomeia `focalPoint` ou `zoom`, onde nomeava a propriedade. (#2147)
+
+### Os ajustes de um campo de texto são argumentos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// era: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// era: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Todo ajuste de `TextEntry` é só de leitura, e o seu construtor e a sua fábrica recebem todos: `label`, `placeholder`,
+`disabled` e `obscure` onde a fábrica já os tinha, depois `description`, `invalid`, `onSubmit`, `onFocusChanged`,
+`kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` e `lines`. `TextInput` recebe `disabled`, `autofocus`,
+`obscure` e `onFocusChanged`, e `NumberInput` e `MoneyInput` recebem `disabled`, do mesmo jeito. Um initializer que
+definia um deles não compila mais, com CS0200 em `TextEntry` e CS0272 nos três componentes, cujos setters
+continuam privados: passe-o como argumento. (#2142)
+
+### O modelo de uma superfície de planilha ouve um clique antes de o teclado mudar
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
+
+Um modelo do próprio app por trás de um `SheetSurface` (um `ISheetSurfaceModel` que não o `SheetController`) encontra
+CS0535: `PressBegins()` é novo, chamado por cada alvo quando um clique na grade começa, antes de levar o teclado à
+planilha. O `SheetController` o usa para manter a dica da barra de fórmulas num clique que aponta; um modelo sem nada
+a fazer ali o deixa vazio.
+
+```csharp
+public void PressBegins() { }   // novo: um clique na grade começa
+```
 
 ---
 

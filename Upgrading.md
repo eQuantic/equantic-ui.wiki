@@ -27,6 +27,7 @@ whether the upgrade was worth taking.
   nothing for it. (#2210)
 - **A text, an image or a status component is one factory call:** `Text(content, italic: true)`,
   `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` and `Badge(dot: true)`, where a screen wrote an initializer.
+- **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -141,6 +142,37 @@ constructor takes them as optional parameters after the ones it had, and its fac
 call compiles unchanged. An initializer that set one no longer compiles (CS0200): pass it by name instead. An image
 checks its focal point and its zoom when it is built, and the `ArgumentOutOfRangeException` names `focalPoint` or
 `zoom`, where it named the property. (#2147)
+
+### A text field's knobs are arguments
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// was: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// was: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Every knob of `TextEntry` is read-only, and its constructor and its factory take them all: `label`, `placeholder`,
+`disabled` and `obscure` where the factory already had them, then `description`, `invalid`, `onSubmit`,
+`onFocusChanged`, `kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` and `lines`. `TextInput` takes
+`disabled`, `autofocus`, `obscure` and `onFocusChanged`, and `NumberInput` and `MoneyInput` take `disabled`, the same
+way. An initializer that set one no longer compiles, with CS0200 for `TextEntry` and CS0272 for the three
+components, whose setters stay private: pass it as an argument. (#2142)
+
+### A sheet surface's model hears a press before the keyboard moves
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
+
+A model of the app's own behind a `SheetSurface` (an `ISheetSurfaceModel` other than `SheetController`) meets CS0535:
+`PressBegins()` is new, called by each target when a press on the grid begins, before it moves the keyboard to the
+sheet. `SheetController` uses it to keep the formula bar's hint for a press that points; a model with nothing to do
+there leaves it empty.
+
+```csharp
+public void PressBegins() { }   // new: a press on the grid begins
+```
 
 ---
 

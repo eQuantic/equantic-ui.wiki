@@ -29,6 +29,7 @@ se valeu a pena atualizar.
 - **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
   inicializador.
+- **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -141,6 +142,24 @@ Os doze ajustes de `Anchored` (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `M
 `OnDismiss` de `Banner`, e o `Edge` e o `Width` de `Drawer` são somente leitura. Cada construtor os recebe como
 parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional compila sem
 mudança. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo nome. (#2140, #2141)
+
+### Os ajustes de um campo de texto são argumentos
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// era: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// era: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Todo ajuste de `TextEntry` é só de leitura, e o seu construtor e a sua fábrica recebem todos: `label`, `placeholder`,
+`disabled` e `obscure` onde a fábrica já os tinha, depois `description`, `invalid`, `onSubmit`, `onFocusChanged`,
+`kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` e `lines`. `TextInput` recebe `disabled`, `autofocus`,
+`obscure` e `onFocusChanged`, e `NumberInput` e `MoneyInput` recebem `disabled`, do mesmo jeito. Um initializer que
+definia um deles não compila mais, com CS0200 em `TextEntry` e CS0272 nos três componentes, cujos setters
+continuam privados: passe-o como argumento. (#2142)
 
 ### O modelo de uma superfície de planilha ouve um clique antes de o teclado mudar
 

@@ -28,6 +28,7 @@ whether the upgrade was worth taking.
 - **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
   initializer.
+- **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -140,6 +141,24 @@ Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was:
 `OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
 the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
 longer compiles (CS0200): pass it by name instead. (#2140, #2141)
+
+### A text field's knobs are arguments
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// was: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// was: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Every knob of `TextEntry` is read-only, and its constructor and its factory take them all: `label`, `placeholder`,
+`disabled` and `obscure` where the factory already had them, then `description`, `invalid`, `onSubmit`,
+`onFocusChanged`, `kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` and `lines`. `TextInput` takes
+`disabled`, `autofocus`, `obscure` and `onFocusChanged`, and `NumberInput` and `MoneyInput` take `disabled`, the same
+way. An initializer that set one no longer compiles, with CS0200 for `TextEntry` and CS0272 for the three
+components, whose setters stay private: pass it as an argument. (#2142)
 
 ### A sheet surface's model hears a press before the keyboard moves
 

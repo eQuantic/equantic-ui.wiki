@@ -10,6 +10,19 @@ and a builder for the parts it repeats. The catalog of components is in [Compone
 A value that has a type is never typed into a free text box. The field says what it takes, and each
 target gives the person the keyboard, the autofill and the reading that kind needs.
 
+### A text field takes every knob as an argument
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry`, `TextInput`, `NumberInput` and `MoneyInput` take every knob as an argument, as their constructors do,
+so a field is one call and never an initializer:
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
+```
+
 ### A text entry says what kind of value it takes
 
 *Since **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->

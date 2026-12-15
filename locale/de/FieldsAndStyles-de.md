@@ -12,6 +12,19 @@ Ein Wert, der einen Typ hat, wird nie in ein freies Textfeld getippt. Das Feld s
 und jedes Ziel gibt der Person die Tastatur, das automatische Ausfüllen und das Lesen, das diese Art
 braucht.
 
+### Ein Textfeld nimmt jede Einstellung als Argument
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+`TextEntry`, `TextInput`, `NumberInput` und `MoneyInput` nehmen jede Einstellung als Argument, wie ihre
+Konstruktoren, also ist ein Feld ein Aufruf und nie ein Initialisierer:
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, autofocus: true, selectOnFocus: true)
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check)
+NumberInput(quantity, SetQuantity, "Quantity", disabled: saving)
+```
+
 ### Ein Texteingabefeld sagt, welche Art von Wert es annimmt
 
 *Seit **0.2.0-preview.70***  <!-- eq:since 0.2.0-preview.70 symbol="enum TextEntryKind" src="src/eQuantic.UI.Primitives" -->

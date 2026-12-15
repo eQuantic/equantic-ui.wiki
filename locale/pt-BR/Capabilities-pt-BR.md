@@ -569,6 +569,22 @@ os shells nativos ainda nenhuma: Apple, Android e Windows a realizam na
 uma atestação. A página `/passkeys` do sample do dashboard mostra a ida e a volta com um relying party
 que só confere se o desafio dele voltou, e diz isso na própria página.
 
+#### No Windows
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class WindowsPasskeys" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Um app Photon no Windows cria e usa um passkey pelo prompt que o sistema desenha, que alcança o
+Windows Hello, uma chave de segurança e um telefone, como um navegador no mesmo PC alcança ([#1020](https://github.com/eQuantic/equantic-ui/issues/1020)).
+A página é a mesma: o JSON do relying party entra, o JSON dele sai, e os desfechos são os mesmos.
+
+- **As opções nomeiam o relying party**: o `rp.id` de uma criação e o `rpId` de uma entrada. Um
+  navegador usa o domínio da página quando eles faltam; um app desktop não tem página, então opções
+  sem eles terminam em `Failed`. A biblioteca do relying party escreve o id quando sabe o seu domínio.
+- **A origem é a do próprio relying party.** O client data que o autenticador assina traz `https://`
+  e o id do relying party como origem, que é o que a biblioteca do servidor deve esperar.
+- **A janela continua desenhando.** A cerimônia roda numa thread própria, com o prompt pertencendo
+  à janela do app.
+
 ## Respostas que não ficam paradas
 
 `ILocation`, `IMotionSensor` e `INetworkStatus` são as que MUDAM de resposta, então devolvem um
@@ -652,6 +668,7 @@ um entrega, então esta é a resposta por contrato, para os shells nativos:
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
 
 - **✓**: o shell tem uma realização. Se ESTA máquina tem o hardware continua sendo a resposta do
   próprio contrato: `IMotionSensor.IsAvailable` é `false` num Mac, que tem a API e não tem o sensor.

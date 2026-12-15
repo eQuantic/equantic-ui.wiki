@@ -26,6 +26,7 @@ whether the upgrade was worth taking.
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
 - **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)). (#1897)
+- **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -139,6 +140,24 @@ applied after the write that follows it, as the version was, so a field the same
 declares its own `Focus` or `FocusScope` component meets an ambiguity (CS0121) where it calls one after upgrading:
 rename the app's component, or call it as `MyApp.Focus(...)`. `IVisualNodeVisitor` gains a member for each new node;
 an app that implements the visitor adds them. (#1897)
+
+### A text field's knobs are arguments
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// was: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// was: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Every knob of `TextEntry` is read-only, and its constructor and its factory take them all: `label`, `placeholder`,
+`disabled` and `obscure` where the factory already had them, then `description`, `invalid`, `onSubmit`,
+`onFocusChanged`, `kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` and `lines`. `TextInput` takes
+`disabled`, `autofocus`, `obscure` and `onFocusChanged`, and `NumberInput` and `MoneyInput` take `disabled`, the same
+way. An initializer that set one no longer compiles, with CS0200 for `TextEntry` and CS0272 for the three
+components, whose setters stay private: pass it as an argument. (#2142)
 
 ### A sheet surface's model hears a press before the keyboard moves
 

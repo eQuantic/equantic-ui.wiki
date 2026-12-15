@@ -31,6 +31,10 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um loop que pulsa, se apaga ou corre à vez:** `LoopMotion` escala e apaga além de deslizar, numa curva, para lá e
+  para cá e com uma fase à frente dos irmãos, então o pulso de um ponto ao vivo e um indicador de digitação são poucos
+  nós sem controller, iguais na web e no Photon
+  ([Dar vida a um filho em loop](WriteOnceComponents-pt-BR#dar-vida-a-um-filho-em-loop-loopmotion)). (#713)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -164,6 +168,21 @@ public void PressBegins() { }   // novo: um clique na grade começa
 o seu próprio componente `AnimatedBuilder` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie
 o componente do app, ou chame-o como `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` ganha um membro para o novo
 nó; um app que implementa o visitor o adiciona. (#1559)
+
+### Os extremos de um loop são `from` e `to`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+LoopMotion(bar, LoopEffect.SlideX, from: -0.35f, to: 1.05f, durationMs: 1200, hideAtRest: true);
+// era: new LoopMotion(bar, LoopEffect.SlideX, fromX: -0.35f, toX: 1.05f, durationMs: 1200) { HideAtRest = true }
+```
+
+Os extremos de um loop estão agora na unidade do seu efeito, uma fração da largura, um fator ou uma opacidade, então
+`fromX` e `toX` passam a `from` e `to`: uma chamada que os nomeava encontra CS1739, e um código que lia `FromX` ou `ToX`
+encontra CS1061. Todo ajuste do `LoopMotion` é só de leitura e o construtor recebe todos, então um inicializador que
+definia `HideAtRest`, `Effect` ou `DurationMs` encontra CS0200: passe `hideAtRest:` como argumento. Um loop criado com
+`repeat: AnimationRepeat.None`, ou com uma `phase` fora de 0 até 1, lança uma exceção ao ser criado. (#713)
 
 ---
 

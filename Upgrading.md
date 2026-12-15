@@ -30,6 +30,10 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A loop that pulses, fades or runs in turn:** `LoopMotion` scales and fades as well as slides, on a curve, back and
+  forth and a phase ahead of its siblings, so a live dot's pulse and a typing indicator are a few nodes with no
+  controller, the same on the web and on Photon
+  ([Bringing a child to life in a loop](WriteOnceComponents#bringing-a-child-to-life-in-a-loop-loopmotion)). (#713)
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -163,6 +167,21 @@ public void PressBegins() { }   // new: a press on the grid begins
 `AnimatedBuilder` component meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's
 component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
 that implements the visitor adds it. (#1559)
+
+### A loop's endpoints are `from` and `to`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="float phase = 0" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+LoopMotion(bar, LoopEffect.SlideX, from: -0.35f, to: 1.05f, durationMs: 1200, hideAtRest: true);
+// was: new LoopMotion(bar, LoopEffect.SlideX, fromX: -0.35f, toX: 1.05f, durationMs: 1200) { HideAtRest = true }
+```
+
+A loop's endpoints are in its effect's unit now, a fraction of the width, a factor or an opacity, so `fromX` and `toX`
+are `from` and `to`: a call that named them meets CS1739, and code that read `FromX` or `ToX` meets CS1061. Every knob
+of `LoopMotion` is read-only and its constructor takes them all, so an initializer that set `HideAtRest`, `Effect` or
+`DurationMs` meets CS0200: pass `hideAtRest:` as an argument. A loop made with `repeat: AnimationRepeat.None`, or with a
+`phase` outside 0 up to 1, throws when it is made. (#713)
 
 ---
 

@@ -22,22 +22,16 @@ Photon; nada en ella nombra un destino.
 | `height` | `float` | El alto del slot. |
 | `fit` | `ImageFit` | Cómo la ilustración llena el slot. `Cover` por defecto. |
 | `label` | `string` | Lo que dice un lector de pantalla. **Vacío significa decorativo**, que es la regla de HTML y se sostiene en los dos destinos. |
-
-Tres más se fijan como propiedades, porque son la excepción y no la forma:
-
-| Propiedad | Tipo | Significado |
-| --- | --- | --- |
-| `DarkSource` | `string?` | La ilustración para el modo OSCURO, cuando una sola imagen no puede servir a los dos. |
-| `CornerRadius` | `CornerRadii` | El radio por esquina; la ilustración se recorta a él. |
-| `Fit` | `ImageFit` | También se puede fijar aquí, para un árbol construido sin la factory. |
+| `darkSource` | `string?` | La ilustración para el modo OSCURO, cuando una sola imagen no puede servir a los dos. |
+| `cornerRadius` | `CornerRadii` | El radio por esquina; la ilustración se recorta a él. |
+| `focalPoint` | `Point?` | El punto de la imagen que sostiene el slot; el centro si se omite. |
+| `zoom` | `float` | Cuánto más cerca que su fit se dibuja la imagen; 1, el fit, por defecto. |
 
 ```csharp
-new Image("/brand/wordmark.svg", 180, 40)
-{
-    DarkSource = "/brand/wordmark-white.svg",
-    CornerRadius = new CornerRadii(8),
-    Label = "",           // decorativo: el nombre que está al lado ya lo dice
-}
+Image("/brand/wordmark.svg", 180, 40,
+    label: "",            // decorativo: el nombre que está al lado ya lo dice
+    darkSource: "/brand/wordmark-white.svg",
+    cornerRadius: new CornerRadii(8))
 ```
 
 ## Fit
@@ -53,12 +47,10 @@ new Image("/brand/wordmark.svg", 180, 40)
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
-{
-    CornerRadius = new CornerRadii(110),
-    FocalPoint = new Point(0.3f, 0.7f),
-    Zoom = 1.5f,
-}
+Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter",
+    cornerRadius: new CornerRadii(110),
+    focalPoint: new Point(0.3f, 0.7f),
+    zoom: 1.5f)
 ```
 
 Una fotografía recortada en un círculo solo conserva a su sujeto si algo dice dónde está.
@@ -69,7 +61,8 @@ que recorte el fit. El centro, el valor por defecto, es el recorte que el fit ha
 `Zoom` dibuja la imagen más cerca de lo que la deja el fit, alrededor del mismo punto: 1, el valor
 por defecto, es el fit, y 1.5 la dibuja una vez y media más grande. El punto focal conserva su
 lugar, así que una imagen con zoom sigue llenando su slot y nunca se ve más allá de su propio borde.
-Un punto focal fuera de 0 a 1, o un zoom por debajo de 1, lanza una excepción donde se asigna.
+Un punto focal fuera de 0 a 1, o un zoom por debajo de 1, lanza una excepción cuando se construye la imagen,
+nombrando `focalPoint` o `zoom`.
 
 En la web el punto focal es `object-position`, y un zoom es un `scale` alrededor de un
 `transform-origin` en el mismo punto, dentro de un marco del tamaño del slot que recorta la imagen y

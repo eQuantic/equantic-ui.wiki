@@ -23,22 +23,16 @@ Photon ; rien dedans ne nomme une cible.
 | `height` | `float` | La hauteur de l'emplacement. |
 | `fit` | `ImageFit` | Comment l'illustration remplit l'emplacement. `Cover` par défaut. |
 | `label` | `string` | Ce qu'un lecteur d'écran dit. **Vide signifie décoratif**, ce qui est la règle HTML et tient sur les deux cibles. |
-
-Trois autres se posent en propriétés, parce qu'elles sont l'exception plutôt que la forme :
-
-| Propriété | Type | Sens |
-| --- | --- | --- |
-| `DarkSource` | `string?` | L'illustration pour le mode SOMBRE, quand une seule image ne peut pas servir les deux. |
-| `CornerRadius` | `CornerRadii` | Le rayon par coin ; l'illustration y est rognée. |
-| `Fit` | `ImageFit` | Posable ici aussi, pour un arbre construit sans la factory. |
+| `darkSource` | `string?` | L'illustration pour le mode SOMBRE, quand une seule image ne peut pas servir les deux. |
+| `cornerRadius` | `CornerRadii` | Le rayon par coin ; l'illustration y est rognée. |
+| `focalPoint` | `Point?` | Le point de l'image que l'emplacement tient ; le centre s'il est omis. |
+| `zoom` | `float` | De combien plus près que son fit l'image est dessinée ; 1, le fit, par défaut. |
 
 ```csharp
-new Image("/brand/wordmark.svg", 180, 40)
-{
-    DarkSource = "/brand/wordmark-white.svg",
-    CornerRadius = new CornerRadii(8),
-    Label = "",           // décoratif : le nom à côté le dit déjà
-}
+Image("/brand/wordmark.svg", 180, 40,
+    label: "",            // décoratif : le nom à côté le dit déjà
+    darkSource: "/brand/wordmark-white.svg",
+    cornerRadius: new CornerRadii(8))
 ```
 
 ## Fit
@@ -54,12 +48,10 @@ new Image("/brand/wordmark.svg", 180, 40)
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
-{
-    CornerRadius = new CornerRadii(110),
-    FocalPoint = new Point(0.3f, 0.7f),
-    Zoom = 1.5f,
-}
+Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter",
+    cornerRadius: new CornerRadii(110),
+    focalPoint: new Point(0.3f, 0.7f),
+    zoom: 1.5f)
 ```
 
 Une photographie découpée en cercle ne garde son sujet que si quelque chose dit où il se trouve.
@@ -70,7 +62,8 @@ centre, la valeur par défaut, est le recadrage que le fit fait de lui-même. `Z
 plus près que ne le fait son fit, autour du même point : 1, la valeur par défaut, est le fit, et 1.5
 la dessine une fois et demie plus grande. Le point focal garde sa place, donc une image zoomée
 remplit toujours son emplacement et ne montre jamais au-delà de son propre bord. Un point focal hors
-de 0 à 1, ou un zoom inférieur à 1, lève une exception là où il est défini.
+de 0 à 1, ou un zoom inférieur à 1, lève une exception quand l'image est construite, en
+nommant `focalPoint` ou `zoom`.
 
 Sur le web, le point focal est `object-position`, et un zoom est un `scale` autour d'un
 `transform-origin` au même point, dans un cadre de la taille de l'emplacement qui découpe l'image et

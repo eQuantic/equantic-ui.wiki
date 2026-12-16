@@ -47,6 +47,12 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   room, and Photon measures the child again at the viewport's size. Flutter writes the same with a
   `LayoutBuilder` and a `ConstrainedBox(minHeight:)`. A bounded `CodeEditor` uses it on both of its
   scroll views. *Since 0.2.0-preview.66*.
+- A `ScrollView` whose content holds nothing that takes the keyboard, a page of words, is a Tab stop itself, so
+  a person without a pointer can scroll it: the arrows along its axis move a line, Page Up, Page Down and the
+  space bar a page (Shift goes back), and Home and End go to its ends. One that holds a control is reached
+  through the control and takes no stop of its own. The stop is decided from the tree, before layout, as the web
+  must decide it when it writes the page, so a view whose content fits is a stop too, on both targets alike.
+  *Since 0.3.0-preview.2*.
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
 
@@ -668,6 +674,11 @@ new DataTable(_columns, rows)
   it by 16 dp. A column keeps between its `MinWidth` (64 dp) and `MaxWidth` (1024 dp). A column whose width the
   layout decides (`Flex`, `Auto`) has no handle and takes what the others leave. A reader hears the handle as a
   separator with its width, on the web and on Photon.
+
+A table that selects names the checkboxes of its selection column for a reader, in the app's culture: "Select
+all rows" on the header's, and "Select row 2" on a row's, by its place among the rows. They draw no words beside
+them, so they are named as any `Checkbox` that draws none is, by its `Label`: `new Checkbox(value, onChanged) {
+Label = "Accept the terms" }`. *Since 0.3.0-preview.2*.
 
 Scope: on Photon a heading that does not sort is moved by a pointer only, since it has no control of its own
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

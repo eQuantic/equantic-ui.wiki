@@ -373,9 +373,16 @@ CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
   denen der geänderten.
 - Eine geänderte Zeile ist über ihre Reihe hinweg gewaschen, und die Wörter, die sich darin geändert
   haben, sind markiert, aus den inneren Änderungen von `CodeDiffer`.
+  Ein geändertes Wort wird im primären Text des Themes gezeichnet, auf einem Hintergrund, der schwach genug ist,
+  dass es in jedem Theme, hell und dunkel, mit 4,5:1 oder mehr lesbar ist: Die Syntaxfarben sind für die Fläche
+  des Codes selbst gewählt, und in einem geänderten Wort ist die Änderung das, was zu lesen ist.
+  *Seit 0.3.0-preview.2*.
 - Eine Folge unveränderter Zeilen, die länger als `Context` ist (3 auf jeder Seite einer Änderung),
   faltet sich zu einer Reihe, die sagt, wie viele Zeilen sie hält, und öffnet sich bei einem Druck. Ein
   Schritt, eine Suche oder ein Caret, das in einer Faltung landet, öffnet sie.
+  Eine Faltung nimmt einen Druck, aber keinen Tab-Stopp, und ebenso nichts anderes, was im Text einer Seite
+  gezeichnet ist: Die Tastatur erreicht, was eine Faltung verbirgt, über das Caret der Seite.
+  *Seit 0.3.0-preview.2*.
 - **F7** und **Umschalt+F7** schreiten zur nächsten und zur vorigen Änderung (auch VS Codes Alt+F5),
   und die Pfeile der Werkzeugleiste ebenso, an jedem Ende umlaufend. Ein Schritt bewegt beide Carets,
   und das ist es, was die Änderung auf beiden Seiten enthüllt. Die Tasten gehören dem Diff: von zwei

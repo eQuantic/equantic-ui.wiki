@@ -49,6 +49,12 @@ de la aplicación):
   ocupa espacio nunca cuenta como espacio libre, y Photon mide el hijo de nuevo al tamaño del viewport.
   Flutter escribe lo mismo con un `LayoutBuilder` y un `ConstrainedBox(minHeight:)`. Un `CodeEditor`
   acotado lo usa en sus dos vistas de scroll. *Desde 0.2.0-preview.66*.
+- Un `ScrollView` cuyo contenido no tiene nada que tome el teclado, una página de texto, es él mismo una parada
+  de Tab, para que una persona sin puntero pueda desplazarlo: las flechas de su eje mueven una línea, Page Up,
+  Page Down y la barra espaciadora una página (Shift vuelve atrás), y Home y End llegan a sus extremos. Uno que
+  contiene un control se alcanza por el control y no tiene parada propia. La parada se decide por el árbol,
+  antes del layout, como la web debe decidirla al escribir la página, así que una vista cuyo contenido cabe
+  también es una parada, igual en los dos destinos. *Desde 0.3.0-preview.2*.
 - La hidratación adopta los marcadores `data-eq-*` del framework del árbol del cliente, porque el SSR
   no puede conocer identidades del lado del cliente, y las pasadas posteriores encuentran sus
   elementos por ellos.
@@ -695,6 +701,12 @@ new DataTable(_columns, rows)
   las flechas lo cambian de 16 en 16 dp. Una columna se mantiene entre su `MinWidth` (64 dp) y su `MaxWidth`
   (1024 dp). Una columna cuyo ancho decide el layout (`Flex`, `Auto`) no tiene asa y ocupa lo que dejan las demás.
   Un lector de pantalla oye el asa como un separador con su ancho, en la web y en Photon.
+
+Una tabla que selecciona nombra las casillas de su columna de selección para un lector de pantalla, en la
+cultura de la app: "Seleccionar todas las filas" en la del encabezado, y "Seleccionar la fila 2" en la de una
+fila, por su lugar entre las filas. No dibujan palabras al lado, así que se nombran como cualquier `Checkbox`
+que no dibuja ninguna, por su `Label`: `new Checkbox(value, onChanged) { Label = "Acepto los términos" }`.
+*Desde 0.3.0-preview.2*.
 
 Alcance: en Photon un encabezado que no ordena solo se mueve con un puntero, ya que no tiene control propio
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

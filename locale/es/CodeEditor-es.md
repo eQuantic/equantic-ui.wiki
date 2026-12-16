@@ -369,9 +369,14 @@ CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
   modificado.
 - Una línea cambiada está lavada por toda su fila, y las palabras que cambiaron dentro de ella están
   marcadas, desde los cambios internos de `CodeDiffer`.
+  Una palabra cambiada se dibuja en el texto primario del tema, sobre un fondo lo bastante débil para que se lea
+  a 4,5:1 o más en todo tema, claro y oscuro: los colores de sintaxis se eligen para la superficie del propio
+  código, y dentro de una palabra cambiada lo que hay que leer es el cambio. *Desde 0.3.0-preview.2*.
 - Una tirada de líneas sin cambios más larga que `Context` (3 a cada lado de un cambio) se pliega en
   una sola fila que dice cuántas líneas contiene, y abre con una presión. Un paso, una búsqueda o un
   caret que aterriza dentro de un pliegue lo abre.
+  Un pliegue toma una presión pero ninguna parada de Tab, ni nada más dibujado en el texto de un lado: el
+  teclado alcanza lo que un pliegue esconde por el caret del lado. *Desde 0.3.0-preview.2*.
 - **F7** y **Shift+F7** avanzan al cambio siguiente y al anterior (el Alt+F5 de VS Code también), y lo
   mismo hacen las flechas de la barra de herramientas, dando la vuelta en cualquiera de los extremos.
   Un paso mueve los dos carets, que es lo que revela el cambio en los dos lados. Las teclas son

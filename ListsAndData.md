@@ -223,7 +223,8 @@ The vocabulary under it is there for a composite of your own: a `Navigable` with
 `Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
 `TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
 `Navigable.OnTextSearch` for type-ahead. A key typed into a field inside a `Navigable` is the field's, and
-`Navigable.FocusVersion` gives the keyboard back to the composite after such a field closes.
+a `FocusNode` the component holds, handed to a `Focus` around the composite, gives it the keyboard back with
+`RequestFocus()` after such a field closes (see [Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)).
 `TextEntry.SelectOnFocus` selects an entry's text as it takes the keyboard. A `Sortable` around a
 `Navigable` takes its keyboard sort from the composite's active item, and in a list that nests the arrows step
 through the places inside its items (`SortPlacement.KeyStep`).

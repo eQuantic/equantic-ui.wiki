@@ -22,22 +22,16 @@ Photon; nothing in it names a target.
 | `height` | `float` | The slot's height. |
 | `fit` | `ImageFit` | How the artwork fills the slot. `Cover` by default. |
 | `label` | `string` | What a screen reader says. **Empty means decorative**, which is the HTML rule and holds on both targets. |
-
-Three more are set as properties, because they are the exception rather than the shape:
-
-| Property | Type | Meaning |
-| --- | --- | --- |
-| `DarkSource` | `string?` | The artwork for DARK mode, when one image cannot serve both. |
-| `CornerRadius` | `CornerRadii` | Per-corner radius; the artwork is clipped to it. |
-| `Fit` | `ImageFit` | Also settable here, for a tree built without the factory. |
+| `darkSource` | `string?` | The artwork for DARK mode, when one image cannot serve both. |
+| `cornerRadius` | `CornerRadii` | Per-corner radius; the artwork is clipped to it. |
+| `focalPoint` | `Point?` | The point of the picture its slot holds; the centre when left out. |
+| `zoom` | `float` | How much closer than its fit the picture is drawn; 1, the fit, by default. |
 
 ```csharp
-new Image("/brand/wordmark.svg", 180, 40)
-{
-    DarkSource = "/brand/wordmark-white.svg",
-    CornerRadius = new CornerRadii(8),
-    Label = "",           // decorative: the name beside it already says it
-}
+Image("/brand/wordmark.svg", 180, 40,
+    label: "",            // decorative: the name beside it already says it
+    darkSource: "/brand/wordmark-white.svg",
+    cornerRadius: new CornerRadii(8))
 ```
 
 ## Fit
@@ -53,12 +47,10 @@ new Image("/brand/wordmark.svg", 180, 40)
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
-{
-    CornerRadius = new CornerRadii(110),
-    FocalPoint = new Point(0.3f, 0.7f),
-    Zoom = 1.5f,
-}
+Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter",
+    cornerRadius: new CornerRadii(110),
+    focalPoint: new Point(0.3f, 0.7f),
+    zoom: 1.5f)
 ```
 
 A photograph cropped into a circle keeps its subject only if something says where the subject is.
@@ -68,7 +60,8 @@ face that sits low and to the left in the frame, whatever the fit crops. The cen
 the crop the fit makes on its own. `Zoom` draws the picture closer than its fit, around the same point:
 1, the default, is the fit, and 1.5 draws it half as large again. The focal point keeps its place, so a
 zoomed picture still fills its slot and never shows past its own edge. A focal point outside 0 to 1,
-or a zoom below 1, throws where it is set.
+or a zoom below 1, throws when the image is built, naming `focalPoint` or
+`zoom`.
 
 On the web the focal point is `object-position`, and a zoom is a `scale` around a `transform-origin` at
 the same point, inside a frame of the slot's size that clips the picture and carries the radius. The

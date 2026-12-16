@@ -25,6 +25,9 @@ whether the upgrade was worth taking.
   knows complete as they are typed, with the hint of the argument being written, in the cell and in the formula bar,
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
+- **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
+  initializer.
 - **A text, an image or a status component is one factory call:** `Text(content, italic: true)`,
   `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` and `Badge(dot: true)`, where a screen wrote an initializer.
 - **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
@@ -126,6 +129,25 @@ knobs an initializer used to set. A call compiles as before; code compiled again
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // was new SheetSurface(grid, sheet) { Options = list, … }
 ```
 
+### An anchored panel's, an overlay's and a banner's knobs are arguments
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// was: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // was: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // was: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // was: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // was: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+`Anchored`'s twelve knobs (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` and `Motion`), `Overlay`'s five (`Modal`, `Label`, `Alert`,
+`Open` and `Motion`), `Popover.Placement`, `Tooltip.Placement`, `Banner`'s `PrimaryAction`, `SecondaryAction` and
+`OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
+the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
+longer compiles (CS0200): pass it by name instead. (#2140, #2141)
+
 ### A text's, an image's and the status components' knobs are arguments
 
 ```csharp
@@ -186,6 +208,18 @@ public void PressBegins() { }   // new: a press on the grid begins
 `AnimatedBuilder` component meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's
 component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
 that implements the visitor adds it. (#1559)
+
+### A pass of the RHI is `IDisposable`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList` is `IDisposable`, and the renderer disposes every pass it begins,
+so a frame that throws mid-pass leaves the device ready for the next one. An implementation adds a `Dispose` that
+lets go of a pass that was never submitted, and does nothing after `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
+```
 
 ---
 

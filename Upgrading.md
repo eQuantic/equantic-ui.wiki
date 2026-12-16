@@ -26,9 +26,12 @@ whether the upgrade was worth taking.
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
 - **A header pins or collapses over its scroll view:** `SliverAppBar` collapses into a toolbar that stays at the top, `SliverPersistentHeader` pins or collapses, and a `SliverMainAxisGroup` lets its section header go at the section's end, on the web and on Photon alike, with the look of a collapse declared as `BoxStyle.Collapsed` and nothing rebuilt ([Lists and Data](ListsAndData#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse), [Styling](Styling#a-box-that-follows-its-headers-collapse)).
+- **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)). (#1897)
 - **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
   initializer.
+- **A text, an image or a status component is one factory call:** `Text(content, italic: true)`,
+  `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` and `Badge(dot: true)`, where a screen wrote an initializer.
 - **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
 - **A value that animates:** `AnimatedBuilder(value, shown => …)` hands its builder a number on its way to `value`,
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
@@ -156,6 +159,26 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 
 `SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
 
+### `Navigable.FocusVersion` is gone
+
+```csharp
+private readonly FocusNode _focus = new();
+// in Build:   Focus(focusNode: _focus, child: navigable)   // was new Navigable(...) { FocusVersion = _version }
+// in a handler: _focus.RequestFocus();                     // was _version++
+```
+
+A composite took the keyboard back by a version it bumped. It now does it through a `FocusNode` the component holds:
+wrap the `Navigable` in `Focus` with that node, and call `RequestFocus()` where the version was bumped. The request is
+applied after the write that follows it, as the version was, so a field the same change removes is gone first.
+`TreeView` does this itself, so an app that only uses it writes nothing.
+
+### `Focus` and `FocusScope` are in scope in every file
+
+`UI.Focus(child, …)` and `UI.FocusScope(child, …)` join the factories every file has in scope, so an app that
+declares its own `Focus` or `FocusScope` component meets an ambiguity (CS0121) where it calls one after upgrading:
+rename the app's component, or call it as `MyApp.Focus(...)`. `IVisualNodeVisitor` gains a member for each new node;
+an app that implements the visitor adds them. (#1897)
+
 ### An anchored panel's, an overlay's and a banner's knobs are arguments
 
 ```csharp
@@ -174,6 +197,27 @@ Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was:
 `OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
 the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
 longer compiles (CS0200): pass it by name instead. (#2140, #2141)
+
+### A text's, an image's and the status components' knobs are arguments
+
+```csharp
+Text("Draft", italic: true, transition: fade)                  // was: new Text("Draft") { Italic = true, Transition = fade }
+Text("", TypeRole.BodyM, spans: [new TextRun("Read "), link])  // was: new Text("", TypeRole.BodyM) { Spans = [...] }
+Image(src, 220, 220, focalPoint: new Point(0.3f, 0.7f), zoom: 1.5f)  // was: new Image(src, 220, 220) { FocalPoint = …, Zoom = … }
+Avatar("AB", name: "Ana", status: PresenceStatus.Online)       // was: new Avatar("AB", name: "Ana") { Status = … }
+Badge(dot: true)                                               // was: new Badge { Dot = true }
+EmptyState(icon, title, action: retry, secondaryAction: back)  // was: new EmptyState(icon, title) { Action = retry, … }
+Markdown(source, style: theme)                                 // was: new Markdown(source) { Style = theme }
+PageIndicator(5, page, variant: Variant.Secondary)             // was: new PageIndicator(5, page) { Variant = … }
+```
+
+`Text`'s `Italic`, `ExcludeFromSemantics`, `Spans`, `Gradient` and `Transition`, `Image`'s `DarkSource`,
+`CornerRadius`, `FocalPoint` and `Zoom`, `Avatar`'s `ImageSource` and `Status`, `Badge`'s `Neutral`, `Dot` and `Ring`,
+`EmptyState`'s `Action` and `SecondaryAction`, `Markdown.Style` and `PageIndicator.Variant` are read-only. Each
+constructor takes them as optional parameters after the ones it had, and its factory mirrors them, so a positional
+call compiles unchanged. An initializer that set one no longer compiles (CS0200): pass it by name instead. An image
+checks its focal point and its zoom when it is built, and the `ArgumentOutOfRangeException` names `focalPoint` or
+`zoom`, where it named the property. (#2147)
 
 ### A text field's knobs are arguments
 

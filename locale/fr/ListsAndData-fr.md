@@ -294,8 +294,8 @@ Le vocabulaire en dessous est là pour un composite à vous : un `Navigable` ave
 `Role = NavigableRole.Tree`, dont les lignes contiennent des `Pressable` avec
 `Role = PressableRole.TreeItem` et un `TreePlace` (`Level`, `PositionInSet` et `SizeOfSet`, tous à partir
 de un, les noms de .NET lui-même), et `Navigable.OnTextSearch` pour la recherche à la frappe. Une touche tapée
-dans un champ à l'intérieur d'un `Navigable` est celle du champ, et `Navigable.FocusVersion` rend le clavier au
-composite après la fermeture d'un tel champ. `TextEntry.SelectOnFocus` sélectionne le texte d'un champ quand il
+dans un champ à l'intérieur d'un `Navigable` est celle du champ, et un `FocusNode` que le composant tient, remis à un
+`Focus` autour du composite, lui rend le clavier avec `RequestFocus()` après la fermeture d'un tel champ (voir [Focus : un composant tient le clavier](Interaction-fr#focus--un-composant-tient-le-clavier)). `TextEntry.SelectOnFocus` sélectionne le texte d'un champ quand il
 reçoit le clavier. Un `Sortable` autour d'un `Navigable` commence le tri au clavier par l'élément actif du composite, et dans une
 liste qui imbrique, les flèches passent par les places à l'intérieur de ses éléments (`SortPlacement.KeyStep`).
 

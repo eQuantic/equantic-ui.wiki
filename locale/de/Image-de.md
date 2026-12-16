@@ -23,22 +23,16 @@ auf Photon; nichts darin nennt ein Ziel.
 | `height` | `float` | Die Höhe des Platzes. |
 | `fit` | `ImageFit` | Wie die Grafik den Platz füllt. `Cover` als Voreinstellung. |
 | `label` | `string` | Was ein Screenreader sagt. **Leer heißt dekorativ**, und das ist die HTML-Regel und gilt auf beiden Zielen. |
-
-Drei weitere werden als Eigenschaften gesetzt, weil sie die Ausnahme und nicht die Form sind:
-
-| Eigenschaft | Typ | Bedeutung |
-| --- | --- | --- |
-| `DarkSource` | `string?` | Die Grafik für den DUNKLEN Modus, wenn ein Bild nicht beide bedienen kann. |
-| `CornerRadius` | `CornerRadii` | Der Radius je Ecke; die Grafik wird darauf beschnitten. |
-| `Fit` | `ImageFit` | Hier ebenfalls setzbar, für einen Baum, der ohne die Factory gebaut wird. |
+| `darkSource` | `string?` | Die Grafik für den DUNKLEN Modus, wenn ein Bild nicht beide bedienen kann. |
+| `cornerRadius` | `CornerRadii` | Der Radius je Ecke; die Grafik wird darauf beschnitten. |
+| `focalPoint` | `Point?` | Der Punkt des Bildes, den der Platz hält; die Mitte, wenn er fehlt. |
+| `zoom` | `float` | Wie viel näher als sein Fit das Bild gezeichnet wird; 1, das Fit, als Voreinstellung. |
 
 ```csharp
-new Image("/brand/wordmark.svg", 180, 40)
-{
-    DarkSource = "/brand/wordmark-white.svg",
-    CornerRadius = new CornerRadii(8),
-    Label = "",           // dekorativ: der Name daneben sagt es schon
-}
+Image("/brand/wordmark.svg", 180, 40,
+    label: "",            // dekorativ: der Name daneben sagt es schon
+    darkSource: "/brand/wordmark-white.svg",
+    cornerRadius: new CornerRadii(8))
 ```
 
 ## Fit
@@ -54,12 +48,10 @@ new Image("/brand/wordmark.svg", 180, 40)
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="Point FocalPoint" src="src/eQuantic.UI.Primitives" -->
 
 ```csharp
-new Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter")
-{
-    CornerRadius = new CornerRadii(110),
-    FocalPoint = new Point(0.3f, 0.7f),
-    Zoom = 1.5f,
-}
+Image("/photos/ana.jpg", 220, 220, ImageFit.Cover, "Ana at the counter",
+    cornerRadius: new CornerRadii(110),
+    focalPoint: new Point(0.3f, 0.7f),
+    zoom: 1.5f)
 ```
 
 Eine Fotografie, die in einen Kreis zugeschnitten wird, behält ihr Motiv nur, wenn etwas sagt, wo es
@@ -70,7 +62,8 @@ Fit abschneidet. Die Mitte, der Standard, ist der Zuschnitt, den das Fit von sel
 zeichnet das Bild näher als sein Fit, um denselben Punkt: 1, der Standard, ist das Fit, und 1.5
 zeichnet es eineinhalbmal so groß. Der Fokuspunkt behält seinen Ort, also füllt ein gezoomtes Bild
 seinen Platz weiterhin und zeigt nie etwas über seinen eigenen Rand hinaus. Ein Fokuspunkt außerhalb
-von 0 bis 1 oder ein Zoom unter 1 wirft eine Ausnahme, wo er gesetzt wird.
+von 0 bis 1 oder ein Zoom unter 1 wirft eine Ausnahme, wenn das Bild gebaut wird, und nennt
+`focalPoint` oder `zoom`.
 
 Im Web ist der Fokuspunkt `object-position`, und ein Zoom ist ein `scale` um einen
 `transform-origin` am selben Punkt, in einem Rahmen von der Größe des Platzes, der das Bild

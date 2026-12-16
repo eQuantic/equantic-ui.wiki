@@ -129,7 +129,7 @@ new Card(Column(gap: Space.S3, children:
 [
     Row(gap: Space.S3, cross: CrossAlign.Center, children:
     [
-        new Avatar("AB", name: "Ana Beatriz") { Status = PresenceStatus.Online },
+        Avatar("AB", name: "Ana Beatriz", status: PresenceStatus.Online),
         Text("Ana Beatriz", TypeRole.Title),
         new Chip("Admin", ChipKind.Tag),
     ]),

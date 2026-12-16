@@ -26,6 +26,7 @@ whether the upgrade was worth taking.
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
 - **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)). (#1897)
+- **The focus moves by direction:** `FocusInDirection(TraversalDirection.Down)` moves the keyboard to the nearest stop below the one that has it, decided from where each stop is drawn, and Up right after it takes the same path back, on the web and on Photon alike; a `FocusScope`'s `directionalTraversalEdgeBehavior` says what such a move does at its edge ([Moving by direction](Interaction#moving-by-direction)). (#1898)
 - **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
   initializer.

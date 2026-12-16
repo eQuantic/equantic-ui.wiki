@@ -812,6 +812,52 @@ The root's edge is each target's:
   `HtmlElement`'s raw `input` or link, an `iframe`, whose own document the browser's Tab walks before coming back, and a
   native `select`.
 
-Scope: the walk is reading order only. Moving by direction (`FocusInDirection`, #1898), a layer's initial focus and the
-return of the keyboard when it closes as a scope's (#1899), and the text and editing surfaces' own focus (#1900) are
-the next slices.
+### Moving by direction
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool FocusInDirection" src="src/eQuantic.UI.Primitives" -->
+
+`FocusInDirection(TraversalDirection)` moves the keyboard to the nearest stop above, to the right of, below or to the
+left of the one that has it, among the stops of its scope, after the next write, as `NextFocus()` does. The decision is
+the one manager's on both targets, made from where each stop is drawn, as Flutter's directional policy makes it:
+
+- a stop counts when its centre lies past the focused stop's edge that way;
+- the stops in the focused one's column (going up or down) or its row (going left or right) win, the nearest first;
+- with none there, the stop whose nearer edge is closest across the move wins.
+
+Down from a keypad's 7 reaches the wide 0 under it, which Tab's order never would. Up right after Down takes the same
+path back, to the key Down left, while the keyboard stays where Down put it: a press or a Tab in between starts the
+history again. With nothing focused, the first stop that way takes the keyboard, the topmost going down.
+
+Nothing binds the arrows by default. On every target they already belong to what has the keyboard (a list's rows, a
+slider, a field's caret), and on the web to the page's scroll. A component binds them where its layout has two
+dimensions:
+
+```csharp
+private readonly FocusNode[] _keys = [.. Enumerable.Range(0, 10).Select(_ => new FocusNode())];
+
+private void Move(TraversalDirection direction)
+{
+    foreach (var key in _keys)
+    {
+        if (!key.HasPrimaryFocus) continue;
+        key.FocusInDirection(direction);
+        return;
+    }
+}
+
+// In Build, around the keys, each in a Focus with its node:
+keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+```
+
+When no stop of the scope lies that way, its `DirectionalTraversalEdgeBehavior` decides:
+
+- `Stop`, the default, as Flutter's, leaves the keyboard where it is, and `FocusInDirection` answers false.
+- `ClosedLoop` lands on the farthest stop the other way.
+- `ParentScope` goes on among the stops of the scope around, the page being the scope around an outermost one.
+
+`FocusScope(directionalTraversalEdgeBehavior: …)` sets it, as `traversalEdgeBehavior` sets Tab's. A modal layer keeps
+the move inside it. The dashboard's `/focus` screen has a keypad whose arrows move the keyboard by direction.
+
+Scope: a layer's initial focus and the return of the keyboard when it closes as a scope's (#1899), and the text and
+editing surfaces' own focus (#1900), are the next slices.

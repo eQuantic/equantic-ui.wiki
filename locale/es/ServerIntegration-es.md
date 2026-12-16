@@ -253,7 +253,7 @@ declara aquí. Ningún método recibe una cadena de política.
 Lo que varía por entorno se lee de la configuración:
 
 ```json
-"EQuantic": {
+"Eq": {
   "ContentSecurityPolicy": {
     "ReportOnly": true,
     "ReportUri": "/csp-reports",

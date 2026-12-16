@@ -114,7 +114,7 @@ Anwendung kompiliert: Die transpilierten Module sind Module des Satzes der Runti
 **Nutzung durch das SDK:**
 
 ```xml
-<!-- Sdk/Sdk.targets, Target CompileEQuanticUI -->
+<!-- Sdk/Sdk.targets, Target EqCompile -->
 <_StandardComponentsDir Condition="'$(PkgeQuantic_UI_Components)' != ''">$(PkgeQuantic_UI_Components)/tools/source</_StandardComponentsDir>
 <_EqcSourceDirs>$(MSBuildProjectDirectory);$(_StandardComponentsDir)</_EqcSourceDirs>
 
@@ -176,7 +176,7 @@ des Konsumenten verwendet, ist diese Datei, Byte für Byte.
 **Enthält:**
 
 - Nur den Generator. `Sdk.props` liefert ihn als Analyzer (`PrivateAssets="all"`), er ist also eine Abhängigkeit zur Build-Zeit, und nichts von ihm geht mit der Anwendung aus
-- Abschaltbar mit `<EQuanticGenerateFactorySurface>false</EQuanticGenerateFactorySurface>`. Siehe [Deklarative Oberfläche](DeclarativeSurface-de)
+- Abschaltbar mit `<EqGenerateFactorySurface>false</EqGenerateFactorySurface>`. Siehe [Deklarative Oberfläche](DeclarativeSurface-de)
 
 ### eQuantic.UI.Sdk
 
@@ -258,7 +258,7 @@ Paket nicht referenziert, hat keines seiner Module.
 **Enthält:**
 
 - Ein generiertes `IconGlyph` je Icon, als Eigenschaft, damit der Trimmer die wegwerfen kann, die niemand nennt: Write-once-Daten, im Web und auf Native gleichermaßen genutzt
-- Einen `EQuanticIconPack.marker` in der Quellwurzel. Das SDK entdeckt ein referenziertes Pack an diesem Marker und übergibt seine Quellen eqc als Referenzquellen, sodass eine Glyphe an der Verwendungsstelle eingesetzt wird und kein JavaScript-Modul je Pack ausgeliefert wird
+- Einen `EqIconPack.marker` in der Quellwurzel. Das SDK entdeckt ein referenziertes Pack an diesem Marker und übergibt seine Quellen eqc als Referenzquellen, sodass eine Glyphe an der Verwendungsstelle eingesetzt wird und kein JavaScript-Modul je Pack ausgeliefert wird
 - Kein Registrierungsaufruf: Das Paket zu referenzieren ist die ganze Einrichtung. Siehe [Icons](Icons-de)
 
 ### eQuantic.UI.Charts.ChartJs / ApexCharts
@@ -292,7 +292,7 @@ deren INHALT die Targets lesen, nämlich Components, Charts, Spreadsheets, Serve
 
 ```xml
 <!-- Sdk/Sdk.targets -->
-<Target Name="CopyEQuanticRuntime">
+<Target Name="EqCopyRuntime">
   <PropertyGroup>
     <_RuntimeSourcePath>$(PkgeQuantic_UI_Server)/tools/runtime/runtime.js</_RuntimeSourcePath>
   </PropertyGroup>
@@ -324,44 +324,59 @@ Quellbaum, der kein nuspec hat, nie am Fehlen einer Nummer:
 
 ```xml
 <!-- Sdk/Sdk.props -->
-<PropertyGroup Condition="Exists('$(_EQuanticSdkNuspecPath)')">
-  <_EQuanticSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EQuanticSdkNuspecPath)')),
-      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</_EQuanticSdkVersion>
+<PropertyGroup Condition="Exists('$(_EqSdkNuspecPath)')">
+  <_EqSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EqSdkNuspecPath)')),
+      '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</_EqSdkVersion>
 </PropertyGroup>
-<PropertyGroup Condition="'$(EQuanticUIVersion)' == '' AND '$(_EQuanticSdkVersion)' != ''">
-  <EQuanticUIVersion>$(_EQuanticSdkVersion)</EQuanticUIVersion>
+<PropertyGroup Condition="'$(_EqVersion)' == '' AND '$(_EqSdkVersion)' != ''">
+  <_EqVersion>$(_EqSdkVersion)</_EqVersion>
 </PropertyGroup>
-<PropertyGroup Condition="'$(EQuanticUIVersion)' == ''">
-  <EQuanticUIVersion>*</EQuanticUIVersion>
+<PropertyGroup Condition="'$(_EqVersion)' == ''">
+  <_EqVersion>*</_EqVersion>
 </PropertyGroup>
 
-<ItemGroup Condition="'$(IsEQuanticDevMode)' != 'true'">
-  <PackageReference Include="eQuantic.UI.Primitives" Version="$(EQuanticUIVersion)" />
-  <PackageReference Include="eQuantic.UI.Code" Version="$(EQuanticUIVersion)" />
-  <PackageReference Include="eQuantic.UI.Sheet" Version="$(EQuanticUIVersion)" />
-  <PackageReference Include="eQuantic.UI.Components" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
-  <PackageReference Include="eQuantic.UI.Charts" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
-  <PackageReference Include="eQuantic.UI.Spreadsheets" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
-  <PackageReference Include="eQuantic.UI.Web" Version="$(EQuanticUIVersion)" />
+<ItemGroup Condition="'$(_EqSourceTree)' != 'true'">
+  <PackageReference Include="eQuantic.UI.Primitives" Version="$(_EqVersion)" />
+  <PackageReference Include="eQuantic.UI.Code" Version="$(_EqVersion)" />
+  <PackageReference Include="eQuantic.UI.Sheet" Version="$(_EqVersion)" />
+  <PackageReference Include="eQuantic.UI.Components" Version="$(_EqVersion)" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Charts" Version="$(_EqVersion)" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Spreadsheets" Version="$(_EqVersion)" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Web" Version="$(_EqVersion)" />
   <!-- Der Server trägt die Runtime, die er ausliefert, auch als Datei (tools/runtime/runtime.js). -->
-  <PackageReference Include="eQuantic.UI.Server" Version="$(EQuanticUIVersion)" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Server" Version="$(_EqVersion)" GeneratePathProperty="true" />
   <!-- dazu das EINE eQuantic.UI.Runtime.{Os}{Arch}-Paket für diese Maschine -->
 </ItemGroup>
 ```
 
-So nennt der Konsument die Version EINMAL, im `msbuild-sdks`-Eintrag der `global.json`, den die
-Vorlage einstempelt, und die Geschwister folgen. Das native SDK macht dasselbe mit einem
-`*-*`-Rückfall, damit ein Preview-SDK seine eigenen Preview-Geschwister wiederherstellen kann.
+So gibt der Konsument die Version EINMAL an, im `msbuild-sdks`-Eintrag der `global.json`, den das
+Template stempelt, und die Geschwister folgen. Das native SDK tut dasselbe mit dem Rückfallwert `*-*`,
+damit ein Preview-SDK seine eigenen Preview-Geschwister wiederherstellen kann.
+
+**Ein optionales Paket übernimmt ebenfalls die Version des SDKs.**
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="_EqApplyImplicitVersions" src="src/eQuantic.UI.Sdk" -->
+
+Eine App referenziert ein optionales Paket allein mit seiner Id, `<PackageReference Include="eQuantic.UI.Lucide" />`,
+und das SDK gibt ihm seine eigene Version, wie seinen eigenen Referenzen: ein Target des SDKs, vor dem
+Sammeln der Pakete für einen Restore ausgeführt, füllt jede `eQuantic.UI`-Referenz ohne Version und
+ergänzt unter Central Package Management das `PackageVersion`, das die App nicht aufgeführt hat.
+`_EqVersion` gehört dem SDK selbst und wird nicht mehr von einer App gesetzt: ein Projekt, das noch
+`EQuanticUIVersion` setzt, trifft auf [EQ4011](Diagnostics-de). Neben dem Quellbaum des Repositorys gibt
+es weder Paket noch Version, daher scheitert dort eine versionslose Referenz auf ein `eQuantic.UI`-Paket
+mit [EQ4012](Diagnostics-de), der sagt, stattdessen die Projektreferenz zu schreiben, wie es die Samples
+tun.
 
 **Eine zweite Version lässt den Build scheitern.**
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="EQuanticRequireOneVersion" src="src/eQuantic.UI.Sdk" -->
 
-`EQuanticUIVersion` wird weiterhin gelesen, und ein Projekt, das sie auf etwas anderes als die Version
-des SDK selbst setzt, scheitert mit [EQ4010](Diagnostics-de), das beide nennt, bevor eine
-Wiederherstellung die Pakete sammelt: Pakete der einen Version unter einem SDK einer anderen würden
-gebaut und dann auf Wegen scheitern, die keine von beiden nennen. Ein Projekt, das beide pinnt, in
-`Directory.Build.props` und in `global.json`, entfernt die Eigenschaft und ändert die Version allein in
+Eine Referenz, die eine andere Version eines `eQuantic.UI`-Pakets als die des SDKs schreibt (ein
+`Version`, ein `VersionOverride` oder ein zentrales `PackageVersion`), scheitert mit
+[EQ4010](Diagnostics-de), unter Nennung von Paket, seiner Version und der des SDKs, bevor ein Restore die
+Pakete sammelt: Pakete einer Version unter einem SDK einer anderen würden bauen und dann auf Wegen
+scheitern, die keine der beiden nennen. Dieselbe Version wird akzeptiert, da sie überflüssig ist. Ein
+Projekt, das beide festlegt, entfernt die Version aus seinen Referenzen und ändert sie allein in
 `global.json`.
 
 ## Entwicklungs- gegen Konsumentenszenario
@@ -373,7 +388,7 @@ MeineApp.csproj: <Project Sdk="eQuantic.UI.Sdk">
 global.json:     { "msbuild-sdks": { "eQuantic.UI.Sdk": "<version>" } }
 
 dotnet restore
-  ↓ Sdk.props: kein Quellbaum daneben → PackageReferences auf $(EQuanticUIVersion)
+  ↓ Sdk.props: kein Quellbaum daneben → PackageReferences auf $(_EqVersion)
   ↓ NuGet installiert die Pakete in den Cache
 ~/.nuget/packages/equantic.ui.server/<version>/
 ~/.nuget/packages/equantic.ui.components/<version>/
@@ -418,9 +433,9 @@ Entwicklungsmodus deklariert es zusätzlich die zwei Build-Werkzeuge als Kanten 
 
 ```xml
 <!-- Sdk/Sdk.props -->
-<IsEQuanticDevMode Condition="Exists('$(_DevRootDir)eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj')">true</IsEQuanticDevMode>
+<_EqSourceTree Condition="Exists('$(_DevRootDir)eQuantic.UI.Primitives/eQuantic.UI.Primitives.csproj')">true</_EqSourceTree>
 
-<ItemGroup Condition="'$(IsEQuanticDevMode)' == 'true'">
+<ItemGroup Condition="'$(_EqSourceTree)' == 'true'">
   <!-- Die BUILD-WERKZEUGE, die dieses Projekt ausführt, als Graphkanten: Nichts linkt gegen sie,
        sie müssen nur EXISTIEREN, bevor unsere Targets laufen, und genau das garantiert eine
        Kante. -->
@@ -451,13 +466,12 @@ geordnet und serialisiert. `Private="false"` hält Apphost und json einer exe au
 Anwendung; `GlobalPropertiesToRemove` verhindert, dass ein Gerätekopf einem einfachen
 `net10.0`-Werkzeug sein Framework oder seinen Runtime-Identifier mitgibt.
 
-`Sdk.targets` stellt dann EINE Frage (gibt es einen Quellbaum neben mir?), um zu entscheiden, wo die
+`Sdk.targets` liest dann dasselbe `_EqSourceTree`, einmal in `Sdk.props` gesetzt, um zu entscheiden, wo die
 beiden Werkzeuge liegen und woher die Artefakte kommen, wenn keine `$(Pkg*)`-Eigenschaft gesetzt ist:
 
 ```xml
 <!-- Sdk/Sdk.targets -->
 <_SdkToolsDir>$(MSBuildThisFileDirectory)../tools/net10.0/</_SdkToolsDir>
-<_EqSourceTree Condition="Exists('$(MSBuildThisFileDirectory)../../eQuantic.Build/eQuantic.Build.csproj')">true</_EqSourceTree>
 
 <!-- Ein Quellbaum führt aus, was seine Kanten gerade gebaut haben; ein Paket führt aus, was es
      unter tools/ ausgeliefert hat. Ein EqcCliPath, den das Projekt nennt, gewinnt über beide. -->
@@ -587,7 +601,7 @@ rm -rf ~/.nuget/packages/equantic.ui.server/<version>
 dotnet restore --force --no-cache
 ```
 
-Aus dem Framework-Checkout entfernt `dotnet msbuild -t:ClearEQuanticCache` alle `equantic.*`-Pakete
+Aus dem Framework-Checkout entfernt `dotnet msbuild -t:EqClearCache` alle `equantic.*`-Pakete
 auf einmal aus dem Cache.
 
 ## Verwandte Dokumentation
@@ -614,7 +628,7 @@ Der Kern ist, was `boot.ts` per statischem Import erreicht, und die Bibliothek h
   Kern und das Präfix: `"@equantic/runtime": "/_equantic/runtime/<Hash>/runtime.js"` und `"@equantic/runtime/": "/_equantic/runtime/<Hash>/"`. Der
   Hash stammt aus den Dateien der Menge und ändert sich mit dem SDK, nie mit dem Build der App, also hat ein Modul für die Lebenszeit eines
   Dokuments eine URL, ein Hot Reload eingeschlossen.
-- Das Paket liefert die Menge unter `tools/runtime/`, und `CopyEQuanticRuntime` kopiert diesen Ordner nach `wwwroot/_equantic/runtime/`.
+- Das Paket liefert die Menge unter `tools/runtime/`, und `EqCopyRuntime` kopiert diesen Ordner nach `wwwroot/_equantic/runtime/`.
 - Das Dokument lädt den Graphen seiner Seite vorab. eqc schreibt `wwwroot/_equantic/modules.graph.json` neben das Bundle: für jede Seite
   und das Layout die Module der App, die sie per statischem Import erreicht, und die Module der Menge dahinter, gelesen aus den Graphen der
   Bundler selbst. Der Server schreibt einen `<link rel="modulepreload">` je Modul der Hülle des Kerns (der des Dev-Runtimes, wo die

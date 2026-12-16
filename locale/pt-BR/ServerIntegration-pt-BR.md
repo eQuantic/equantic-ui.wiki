@@ -247,7 +247,7 @@ para o que você declara aqui. Nenhum método recebe uma string de política.
 O que varia por ambiente é lido da configuração:
 
 ```json
-"EQuantic": {
+"Eq": {
   "ContentSecurityPolicy": {
     "ReportOnly": true,
     "ReportUri": "/csp-reports",

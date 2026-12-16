@@ -20,7 +20,7 @@ El runtime viaja dentro del paquete que lo sirve, **eQuantic.UI.Server**: el Ser
 en `/_equantic/runtime/<set hash>/`, donde el import map de la página nombra el núcleo como `@equantic/runtime`, y lleva
 los mismos archivos en `tools/runtime/`, con `runtime.modules.json`, el manifiesto que dice qué módulo exporta cada
 nombre. El SDK copia esa carpeta al `wwwroot/_equantic/runtime/` de la app durante el build (el target MSBuild
-`CopyEQuanticRuntime`) para las herramientas que cargan los módulos de una app fuera de un servidor, como la vista previa
+`EqCopyRuntime`) para las herramientas que cargan los módulos de una app fuera de un servidor, como la vista previa
 de VS Code; una app en ejecución siempre recibe el conjunto incrustado.
 
 **Flujo de build:**
@@ -33,7 +33,7 @@ src/eQuantic.UI.Server/wwwroot/runtime/ (el conjunto: runtime.js, runtime.dev.js
     ↓ target CollectServedRuntime, al empaquetar
 eQuantic.UI.Server.nupkg/tools/runtime/
     ↓ el SDK lo resuelve vía $(PkgeQuantic_UI_Server)
-    ↓ target MSBuild CopyEQuanticRuntime
+    ↓ target MSBuild EqCopyRuntime
 wwwroot/_equantic/runtime/ del consumidor (los mismos archivos)
 ```
 

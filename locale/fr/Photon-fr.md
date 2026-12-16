@@ -83,7 +83,7 @@ piste.
 
 ## Les shells : Photon dans une vraie fenêtre
 
-**macOS** (`eQuantic.UI.Native.Shell.MacOS`) : une NSWindow hébergeant une CAMetalLayer, **zéro paquet tiers**, juste des liaisons AppKit typées et minces par `objc_msgSend`. Le backend Metal encode chaque image directement dans le drawable de la couche (cache de pipeline par format de pixel, BGRA8Unorm pour les fenêtres) ; `PhotonHost.RenderScale` rastérise au `backingScaleFactor` tandis que la mise en page et l'entrée restent en dp (retina). Les événements souris, défilement et clavier de l'OS sont routés dans la chaîne d'entrée ordinaire, donc les visuels de pression, les diffs de survol et les menus ancrés se comportent exactement comme dans les tests. Du vrai texte San Francisco et de vraies icônes de pack se rendent à l'écran. Deux modes sans affichage n'ont besoin d'aucune fenêtre : `--Photon:MaxFrames 120` présente autant d'images et sort, et **`--Photon:ScreenshotPath out.png`** (avec `--Photon:Mode Dark` pour l'autre palette) rend UNE image stabilisée par le backend de référence avec les mêmes métriques CoreText. C'est l'étape de capture de la CI, et la façon de vérifier une passe de fidélité contre une remise de design. Appeler `Run()` hors du fil principal le dit en termes .NET au lieu de mourir dans AppKit. Redimensionnez la fenêtre librement : l'hôte adopte le viewport avec tout l'état intact.
+**macOS** (`eQuantic.UI.Native.Shell.MacOS`) : une NSWindow hébergeant une CAMetalLayer, **zéro paquet tiers**, juste des liaisons AppKit typées et minces par `objc_msgSend`. Le backend Metal encode chaque image directement dans le drawable de la couche (cache de pipeline par format de pixel, BGRA8Unorm pour les fenêtres) ; `PhotonHost.RenderScale` rastérise au `backingScaleFactor` tandis que la mise en page et l'entrée restent en dp (retina). Les événements souris, défilement et clavier de l'OS sont routés dans la chaîne d'entrée ordinaire, donc les visuels de pression, les diffs de survol et les menus ancrés se comportent exactement comme dans les tests. Du vrai texte San Francisco et de vraies icônes de pack se rendent à l'écran. Deux modes sans affichage n'ont besoin d'aucune fenêtre : `--Eq:Photon:MaxFrames 120` présente autant d'images et sort, et **`--Eq:Photon:ScreenshotPath out.png`** (avec `--Eq:Photon:Mode Dark` pour l'autre palette) rend UNE image stabilisée par le backend de référence avec les mêmes métriques CoreText. C'est l'étape de capture de la CI, et la façon de vérifier une passe de fidélité contre une remise de design. Appeler `Run()` hors du fil principal le dit en termes .NET au lieu de mourir dans AppKit. Redimensionnez la fenêtre librement : l'hôte adopte le viewport avec tout l'état intact.
 
 **Aucun des deux modes sans affichage ne vous dit que l'app a fonctionné, et cela vaut d'être compris
 avant de construire une vérification sur l'un des deux.** Un composant qui lève est CONTENU : son
@@ -98,7 +98,7 @@ Alors le résumé d'image nomme ce qui a été contenu :
 
 Des noms, pas un compte : un composant qui lève lève à chaque image, donc un compte rapporte la
 fréquence d'images et enterre le seul fait qui valait. Il s'imprime dans les deux modes sans
-affichage, et `--Photon:StrictRender true` fait sortir le processus avec un code non nul tant que
+affichage, et `--Eq:Photon:StrictRender true` fait sortir le processus avec un code non nul tant que
 quelque chose est contenu : désactivé par défaut, parce que la contention est juste dans une app
 livrée et qu'un code de sortie n'est pas là où un utilisateur l'apprend, et activé pour un auto-test
 ou une barrière de CI, où c'est l'inverse qui est vrai.
@@ -254,14 +254,14 @@ téléphones sont une recette à la main. Ce qui marche, et les pièges à conna
   `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` ne va NULLE PART sur iOS : lisez le
   journal unifié (`xcrun simctl spawn booted log show --last 45s --predicate 'processImagePath
   CONTAINS "<App>"'`). Les arguments de lancement n'atteignent jamais `Main` ; la configuration voyage
-  en environnement (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). Un plantage « AOT
+  en environnement (`SIMCTL_CHILD_Eq__Photon__MaxFrames=90 xcrun simctl launch …`). Un plantage « AOT
   module … out of date » après avoir recompilé un shell signifie des `obj/` et `bin/` périmés pour le
   TFM iOS : supprimez-les.
 - **Émulateur Android** : démarrez-le avec **`-gpu host`** : avec `swiftshader_indirect` il n'y a pas
   de Vulkan, Photon retombe sur le backend de Référence logiciel, le fil d'UI se cloue à 100 % et
   chaque requête d'accessibilité expire. Compilez `-c Debug -p:EmbedAssembliesIntoApk=true` (sinon
   l'APK ne porte aucun assemblage), puis `adb install -r` et `adb shell am start`. La configuration
-  voyage par un fichier `@(AndroidEnvironment)` (`Photon__MaxFrames=90`) ; `setprop debug.mono.env`
+  voyage par un fichier `@(AndroidEnvironment)` (`Eq__Photon__MaxFrames=90`) ; `setprop debug.mono.env`
   non. Ce que le clavier à l'écran et le shell se disent est journalisé après
   `adb shell setprop log.tag.PhotonInput DEBUG`, à partir de la modification suivante
   (`adb logcat -s PhotonInput`). Un champ qui cache ce qui est tapé montre seulement la longueur de son
@@ -352,10 +352,10 @@ le runtime n'en livre aucun jumeau, et un composant qui le nomme casse la compil
 Une tête de bureau construite avec `eQuantic.UI.Sdk.Native` sur macOS sort comme une APPLICATION, pas
 comme un processus avec une fenêtre : après `Build`, le SDK écrit `<ApplicationTitle>.app` à côté de la
 sortie de compilation, l'`Info.plist` depuis le projet (`ApplicationTitle`, `Version`, l'id de bundle
-depuis `EQuanticBundleId`, par défaut `com.equantic.<assemblyname>`), l'icône depuis le même
+depuis `EqBundleId`, par défaut `com.equantic.<assemblyname>`), l'icône depuis le même
 `Assets/AppIcon` qui alimente les téléphones, le manifeste de capacités lu de l'assemblage, et la signe
 en ad hoc sous cet identifiant. Retirez-vous avec
-`<EQuanticMacAppBundle>false</EQuanticMacAppBundle>`.
+`<EqMacAppBundle>false</EqMacAppBundle>`.
 
 ### Signer une app que vous pouvez vraiment livrer
 
@@ -365,11 +365,11 @@ durci, qui interdit des choses par défaut et ne les refuse pas poliment. Le cod
 d'elles n'est pas refusé, le processus est tué.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Your Org (TEAMID)</EQuanticSigningIdentity>
+<EqSigningIdentity>Developer ID Application: Your Org (TEAMID)</EqSigningIdentity>
 ```
 
 Cette seule propriété est tout l'interrupteur : elle remplace la signature ad hoc et allume le runtime
-durci avec elle (`EQuanticHardenedRuntime` écrase ce défaut dans un sens comme dans l'autre).
+durci avec elle (`EqHardenedRuntime` écrase ce défaut dans un sens comme dans l'autre).
 
 Ce dont votre propre code a besoin, il le dit en C#, sur le builder, à côté de tout le reste qu'il
 déclare :
@@ -507,13 +507,13 @@ mêmes étapes, donc le SDK les fait : compresser comme `notarytool` l'attend, s
 agrafer le ticket dans le bundle pour qu'il se vérifie sans aucun réseau.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Acme (TEAMID)</EQuanticSigningIdentity>
-<EQuanticNotaryProfile>acme-notary</EQuanticNotaryProfile>
-<EQuanticPackageFormat>Dmg</EQuanticPackageFormat>
+<EqSigningIdentity>Developer ID Application: Acme (TEAMID)</EqSigningIdentity>
+<EqNotaryProfile>acme-notary</EqNotaryProfile>
+<EqPackageFormat>Dmg</EqPackageFormat>
 ```
 
 Les identifiants ne vivent jamais dans le projet : soit un profil de porte-clés `notarytool`, soit
-`EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` depuis les secrets d'une
+`EqNotaryAppleId` + `EqNotaryTeamId` + `EqNotaryPassword` depuis les secrets d'une
 CI : un portable a un porte-clés et un agent de build n'en a pas. Chacun d'eux atteint `notarytool`
 comme un argument à lui, sans aucun shell qui le lise, et la compilation ne répète pas la ligne de
 commande qui porte le mot de passe (*Depuis 0.2.0-preview.62*). Un diagnostic ou un journal binaire

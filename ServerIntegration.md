@@ -248,7 +248,7 @@ string.
 What varies per environment is read from configuration:
 
 ```json
-"EQuantic": {
+"Eq": {
   "ContentSecurityPolicy": {
     "ReportOnly": true,
     "ReportUri": "/csp-reports",

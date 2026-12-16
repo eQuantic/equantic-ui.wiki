@@ -254,7 +254,7 @@ Policy-String.
 Was je Umgebung variiert, wird aus der Konfiguration gelesen:
 
 ```json
-"EQuantic": {
+"Eq": {
   "ContentSecurityPolicy": {
     "ReportOnly": true,
     "ReportUri": "/csp-reports",

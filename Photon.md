@@ -78,7 +78,7 @@ does not cover yet is how the native track draws them, and the track's own API.
 
 ## The shells: Photon in a real window
 
-**macOS** (`eQuantic.UI.Native.Shell.MacOS`): an NSWindow hosting a CAMetalLayer, **zero third-party packages**, just slim typed `objc_msgSend` AppKit bindings. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8Unorm for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll/keyboard events route into the ordinary input pipeline, so press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Two headless modes need no window at all: `--Photon:MaxFrames 120` presents that many frames and exits, and **`--Photon:ScreenshotPath out.png`** (with `--Photon:Mode Dark` for the other palette) renders ONE settled frame through the reference backend with the same CoreText metrics. That is the CI screenshot step, and the way a fidelity pass against a design handoff is checked. Calling `Run()` off the main thread says so in .NET terms instead of dying inside AppKit. Resize the window freely: the host adopts the viewport with all state intact.
+**macOS** (`eQuantic.UI.Native.Shell.MacOS`): an NSWindow hosting a CAMetalLayer, **zero third-party packages**, just slim typed `objc_msgSend` AppKit bindings. The Metal backend encodes each frame straight into the layer's drawable (per-pixel-format pipeline cache, BGRA8Unorm for windows); `PhotonHost.RenderScale` rasters at `backingScaleFactor` while layout/input stay in dp (retina). OS mouse/scroll/keyboard events route into the ordinary input pipeline, so press visuals, hover diffs and anchored menus behave exactly like the tests. Real San Francisco text and real pack icons render on screen. Two headless modes need no window at all: `--Eq:Photon:MaxFrames 120` presents that many frames and exits, and **`--Eq:Photon:ScreenshotPath out.png`** (with `--Eq:Photon:Mode Dark` for the other palette) renders ONE settled frame through the reference backend with the same CoreText metrics. That is the CI screenshot step, and the way a fidelity pass against a design handoff is checked. Calling `Run()` off the main thread says so in .NET terms instead of dying inside AppKit. Resize the window freely: the host adopts the viewport with all state intact.
 
 **Neither headless mode tells you the app worked, and that is worth understanding before you build a
 check on one.** A component that throws is CONTAINED — its subtree is replaced by a small red
@@ -92,7 +92,7 @@ So the frame summary names what was contained:
 
 Names, not a count: a component that throws throws on every frame, so a count reports the frame rate
 and buries the one fact worth having. It prints on both headless modes, and
-`--Photon:StrictRender true` makes the process exit non-zero while anything is contained — off by
+`--Eq:Photon:StrictRender true` makes the process exit non-zero while anything is contained — off by
 default, because containment is right in a shipped app and an exit code is not where a user hears
 about it, and on for a self-test or a CI gate, where the opposite is true.
 
@@ -237,13 +237,13 @@ by hand. What works, and the traps to know:
   `xcrun simctl launch booted <bundle id>`. `Console.WriteLine` goes NOWHERE on iOS — read the
   unified log (`xcrun simctl spawn booted log show --last 45s --predicate 'processImagePath CONTAINS
   "<App>"'`). Launch arguments never reach `Main`; configuration travels as environment
-  (`SIMCTL_CHILD_Photon__MaxFrames=90 xcrun simctl launch …`). An "AOT module … out of date" crash
+  (`SIMCTL_CHILD_Eq__Photon__MaxFrames=90 xcrun simctl launch …`). An "AOT module … out of date" crash
   after rebuilding a shell means stale `obj/` and `bin/` for the iOS TFM — delete them.
 - **Android emulator**: start it with **`-gpu host`** — with `swiftshader_indirect` there is no
   Vulkan, Photon falls back to the software Reference backend, the UI thread pins at 100% and every
   accessibility query times out. Build `-c Debug -p:EmbedAssembliesIntoApk=true` (otherwise the APK
   carries no assemblies), then `adb install -r` and `adb shell am start`. Configuration travels
-  through an `@(AndroidEnvironment)` file (`Photon__MaxFrames=90`); `setprop debug.mono.env` does not.
+  through an `@(AndroidEnvironment)` file (`Eq__Photon__MaxFrames=90`); `setprop debug.mono.env` does not.
   What the on-screen keyboard and the shell say to each other is logged after
   `adb shell setprop log.tag.PhotonInput DEBUG`, from the next edit on (`adb logcat -s PhotonInput`).
   A field that hides what is typed shows only how long its text is there.
@@ -327,9 +327,9 @@ a component that names it fails the build with `EQ2010` (*since 0.2.0-preview.61
 A desktop head built with `eQuantic.UI.Sdk.Native` on macOS comes out as an APPLICATION, not a
 process with a window: after `Build`, the SDK writes `<ApplicationTitle>.app` beside the build
 output — `Info.plist` from the project (`ApplicationTitle`, `Version`, the bundle id from
-`EQuanticBundleId`, default `com.equantic.<assemblyname>`), the icon from the same `Assets/AppIcon`
+`EqBundleId`, default `com.equantic.<assemblyname>`), the icon from the same `Assets/AppIcon`
 that feeds the phones, the capability manifest read from the assembly — and signs it ad hoc under
-that identifier. Opt out with `<EQuanticMacAppBundle>false</EQuanticMacAppBundle>`.
+that identifier. Opt out with `<EqMacAppBundle>false</EqMacAppBundle>`.
 
 ### Signing an app you can actually ship
 
@@ -339,11 +339,11 @@ forbids things by default and does not refuse them politely. Code that needs one
 denied, the process is killed.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Your Org (TEAMID)</EQuanticSigningIdentity>
+<EqSigningIdentity>Developer ID Application: Your Org (TEAMID)</EqSigningIdentity>
 ```
 
 That one property is the whole switch: it replaces the ad-hoc signature and turns the hardened
-runtime on with it (`EQuanticHardenedRuntime` overrides that default either way).
+runtime on with it (`EqHardenedRuntime` overrides that default either way).
 
 What your own code needs, it says in C#, on the builder, beside everything else it declares:
 
@@ -476,13 +476,13 @@ the SDK does them: zip the way `notarytool` expects, submit and WAIT, then stapl
 the bundle so it verifies with no network at all.
 
 ```xml
-<EQuanticSigningIdentity>Developer ID Application: Acme (TEAMID)</EQuanticSigningIdentity>
-<EQuanticNotaryProfile>acme-notary</EQuanticNotaryProfile>
-<EQuanticPackageFormat>Dmg</EQuanticPackageFormat>
+<EqSigningIdentity>Developer ID Application: Acme (TEAMID)</EqSigningIdentity>
+<EqNotaryProfile>acme-notary</EqNotaryProfile>
+<EqPackageFormat>Dmg</EqPackageFormat>
 ```
 
 Credentials never live in the project: either a `notarytool` keychain profile, or
-`EQuanticNotaryAppleId` + `EQuanticNotaryTeamId` + `EQuanticNotaryPassword` from a CI's secrets —
+`EqNotaryAppleId` + `EqNotaryTeamId` + `EqNotaryPassword` from a CI's secrets —
 a laptop has a keychain and a build agent does not. Each of them reaches `notarytool` as an argument of
 its own, with no shell reading it, and the build does not echo the command line that carries the
 password (*Since 0.2.0-preview.62*). A diagnostic or a binary log still records every task's

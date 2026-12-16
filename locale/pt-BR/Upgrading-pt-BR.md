@@ -26,6 +26,12 @@ se valeu a pena atualizar.
   calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
   de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
+- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Interaction-pt-BR#foco-um-componente-segura-o-teclado)). (#1897)
+- **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
+  inicializador.
+- **Um texto, uma imagem ou um componente de estado é uma chamada da fábrica:** `Text(content, italic: true)`,
+  `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` e `Badge(dot: true)`, onde uma tela escrevia um inicializador.
 - **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 - **Um valor que se anima:** `AnimatedBuilder(value, shown => …)` entrega ao seu builder um número a caminho de
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
@@ -125,6 +131,66 @@ compilado de novo.
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
 
+### `Navigable.FocusVersion` saiu
+
+```csharp
+private readonly FocusNode _focus = new();
+// no Build:   Focus(focusNode: _focus, child: navigable)   // era new Navigable(...) { FocusVersion = _version }
+// num handler: _focus.RequestFocus();                      // era _version++
+```
+
+Um composto retomava o teclado por uma versão que incrementava. Agora faz isso por um `FocusNode` que o componente
+segura: envolva o `Navigable` em `Focus` com esse nó, e chame `RequestFocus()` onde a versão era incrementada. O pedido
+vale depois da escrita que o segue, como a versão valia, então um campo que a mesma mudança remove já saiu antes.
+O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
+
+### `Focus` e `FocusScope` estão no escopo de todo arquivo
+
+`UI.Focus(child, …)` e `UI.FocusScope(child, …)` entram nas factories que todo arquivo tem no escopo, então um app
+que declara o seu próprio componente `Focus` ou `FocusScope` encontra uma ambiguidade (CS0121) onde o chama depois de
+atualizar: renomeie o componente do app, ou chame-o como `MyApp.Focus(...)`. O `IVisualNodeVisitor` ganha um membro
+para cada nó novo; um app que implementa o visitor os acrescenta. (#1897)
+
+### Os ajustes de um painel ancorado, de uma camada e de um banner são argumentos
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// era: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // era: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // era: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // era: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // era: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // era: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+Os doze ajustes de `Anchored` (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` e `Motion`), os cinco de `Overlay` (`Modal`, `Label`,
+`Alert`, `Open` e `Motion`), `Popover.Placement`, `Tooltip.Placement`, o `PrimaryAction`, o `SecondaryAction` e o
+`OnDismiss` de `Banner`, e o `Edge` e o `Width` de `Drawer` são somente leitura. Cada construtor os recebe como
+parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional compila sem
+mudança. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo nome. (#2140, #2141)
+
+### Os ajustes de um texto, de uma imagem e dos componentes de estado são argumentos
+
+```csharp
+Text("Draft", italic: true, transition: fade)                  // era: new Text("Draft") { Italic = true, Transition = fade }
+Text("", TypeRole.BodyM, spans: [new TextRun("Read "), link])  // era: new Text("", TypeRole.BodyM) { Spans = [...] }
+Image(src, 220, 220, focalPoint: new Point(0.3f, 0.7f), zoom: 1.5f)  // era: new Image(src, 220, 220) { FocalPoint = …, Zoom = … }
+Avatar("AB", name: "Ana", status: PresenceStatus.Online)       // era: new Avatar("AB", name: "Ana") { Status = … }
+Badge(dot: true)                                               // era: new Badge { Dot = true }
+EmptyState(icon, title, action: retry, secondaryAction: back)  // era: new EmptyState(icon, title) { Action = retry, … }
+Markdown(source, style: theme)                                 // era: new Markdown(source) { Style = theme }
+PageIndicator(5, page, variant: Variant.Secondary)             // era: new PageIndicator(5, page) { Variant = … }
+```
+
+O `Italic`, o `ExcludeFromSemantics`, o `Spans`, o `Gradient` e o `Transition` de `Text`, o `DarkSource`, o
+`CornerRadius`, o `FocalPoint` e o `Zoom` de `Image`, o `ImageSource` e o `Status` de `Avatar`, o `Neutral`, o `Dot` e
+o `Ring` de `Badge`, o `Action` e o `SecondaryAction` de `EmptyState`, `Markdown.Style` e `PageIndicator.Variant` são
+somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os
+espelha, então uma chamada posicional compila sem mudança. Um inicializador que definia um deles não compila mais
+(CS0200): passe-o pelo nome. Uma imagem confere o ponto focal e o zoom quando é construída, e a
+`ArgumentOutOfRangeException` nomeia `focalPoint` ou `zoom`, onde nomeava a propriedade. (#2147)
+
 ### Os ajustes de um campo de texto são argumentos
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
@@ -164,6 +230,18 @@ public void PressBegins() { }   // novo: um clique na grade começa
 o seu próprio componente `AnimatedBuilder` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie
 o componente do app, ou chame-o como `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` ganha um membro para o novo
 nó; um app que implementa o visitor o adiciona. (#1559)
+
+### Uma passada do RHI é `IDisposable`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+Para um backend do próprio app. `IRhiCommandList` é `IDisposable`, e o renderizador descarta toda passada que começa,
+então um frame que lança no meio de uma passada deixa o dispositivo pronto para o próximo. Uma implementação ganha um
+`Dispose` que larga uma passada nunca submetida, e não faz nada depois de `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
+```
 
 ---
 

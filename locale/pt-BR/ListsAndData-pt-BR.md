@@ -218,7 +218,8 @@ O vocabulário por baixo dela está disponível para um composto seu: um `Naviga
 `Role = NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
 `TreePlace` (`Level`, `PositionInSet` e `SizeOfSet`, todos a partir de um, os nomes do próprio .NET), e
 `Navigable.OnTextSearch` para a busca por digitação. Uma tecla digitada num campo dentro de um `Navigable` é do
-campo, e `Navigable.FocusVersion` devolve o teclado ao composto depois que um campo assim fecha.
+campo, e um `FocusNode` que o componente segura, entregue a um `Focus` em volta do composto, devolve o teclado
+a ele com `RequestFocus()` depois que um campo assim fecha (veja [Foco: um componente segura o teclado](Interaction-pt-BR#foco-um-componente-segura-o-teclado)).
 `TextEntry.SelectOnFocus` seleciona o texto de um campo quando ele recebe o teclado. Um `Sortable` em volta de
 um `Navigable` começa a ordenação pelo teclado no item ativo do composto, e numa lista que aninha as setas passam
 pelos lugares dentro dos itens (`SortPlacement.KeyStep`).

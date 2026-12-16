@@ -689,6 +689,46 @@ Portée : Photon rapporte un seul pointeur, comme ses shells en livrent un, et u
 et sa remontée d'un coup. Un comportement décide quels listeners entendent, jamais qui prend un appui : un listener
 opaque cache les listeners derrière lui, pas un bouton.
 
+### Retenir le pointeur pendant un glisser
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Chaque `PointerEvent` porte aussi son `Delta`, le `delta` de Flutter : la distance parcourue par le pointeur depuis son
+événement précédent, en dp. Il vaut zéro sur un appui, un relâchement, une annulation et un défilement.
+
+Une vue qui orbite, ou une valeur glissée de côté, doit continuer quand le curseur atteindrait le bord de l'écran. Avec
+`holdsPointer: true`, un appui de la souris sur le listener retient le pointeur dès qu'il dépasse
+`Touch.PressCancelSlop`, jusqu'à la fin de l'appui. Tant que le pointeur est retenu :
+
+- le curseur disparaît ;
+- les mouvements continuent d'arriver au-delà du bord ;
+- chaque `Position` est là où serait le pointeur si l'écran n'avait pas de bord.
+
+À la fin, le curseur réapparaît là où la retenue a commencé. Un clic n'est jamais retenu, ni un doigt ni un stylet.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Échap termine la retenue comme une annulation. Chaque listener qui suivait l'appui entend `onPointerCancel` et plus rien
+de cet appui, si bien qu'une orbite revient où elle était, comme dans Blender. Le système qui reprend le pointeur (la
+fenêtre qui le perd) termine la retenue de même.
+
+Chaque cible retient le pointeur à sa façon :
+
+- le navigateur, par son verrouillage du pointeur (pointer lock) ;
+- Windows, en garant le curseur caché au centre de la fenêtre et en l'y ramenant après chaque mouvement ;
+- macOS, en détachant le curseur de la souris.
+
+Un navigateur qui refuse le verrouillage laisse le glisser non retenu, avec ses deltas : un cadre non autorisé à le
+demander, ou une demande juste après que la personne en est sortie. Un téléphone le laisse aussi non retenu.
+
 ## RawGestureDetector : un geste propre à l'application
 
 *Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
@@ -736,3 +776,98 @@ sont pas membres.
 
 L'écran `/gestures` du dashboard le montre : des cartes dans une liste défilante qu'un appui long soulève et qu'un
 glisser emporte sur le côté.
+
+## Focus : un composant tient le clavier
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+Le focus du clavier est un objet que le composant tient, avec les noms de Flutter. Un `FocusNode` vit dans un champ,
+comme un controller, et survit à chaque reconstruction. Remis à un `Focus` autour de n'importe quel enfant, il
+représente le focus de cet enfant sur le web et sur Photon :
+
+- `RequestFocus()` donne le clavier au premier arrêt de l'enfant, et `Unfocus()` le lui retire.
+- `NextFocus()` et `PreviousFocus()` le déplacent vers l'arrêt que Tab et Maj+Tab atteindraient depuis l'endroit où il
+  est.
+- `HasFocus` est vrai tant qu'un arrêt sous le `Focus` a le clavier, et `HasPrimaryFocus` tant qu'un arrêt du nœud
+  lui-même l'a (les arrêts qu'aucun `Focus` intérieur ne possède).
+- `Changed` est déclenché chaque fois que l'une des deux réponses change, et le `onFocusChange` du `Focus` est appelé
+  avec `HasFocus`, du plus extérieur vers l'intérieur, quoi qu'il ait déplacé le clavier : Tab, un appui, une demande,
+  le navigateur, ou le contrôle qui quitte l'arbre.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+- **Une demande attend l'écriture.** `RequestFocus()` prend effet après la prochaine écriture de l'arbre, donc un
+  contrôle que le même changement d'état retire est parti avant que le clavier ne bouge : un champ de renommage fermé
+  par Entrée, puis la liste reprend le clavier. De deux demandes avant une écriture, la dernière l'emporte, et une
+  demande faite avant qu'un `Focus` ait montré le nœud est honorée quand l'un le montre pour la première fois. Une
+  demande ne fait rien défiler, comme celle de Flutter : l'arrêt reçoit le clavier là où il est, et un champ de texte
+  amène son curseur à la vue ; Tab, `NextFocus()` et `PreviousFocus()` amènent à la vue l'arrêt qu'ils atteignent.
+  `Unfocus()` avant l'écriture annule la demande du nœud lui-même.
+- **Les réglages.** `Focus(canRequestFocus: false)` tient son enfant hors de Tab et de toute demande.
+  `Focus(skipTraversal: true)` le tient hors de Tab seulement : `RequestFocus()` l'atteint encore. `autofocus: true`
+  demande le clavier une fois, quand la position est construite pour la première fois, et pas quand sa portée a déjà
+  le clavier. De plusieurs construites ensemble, la première dans l'ordre de l'arbre le prend. Un réglage doté d'une
+  valeur est écrit sur le nœud à chaque construction ; laissé nul, la valeur du nœud lui-même tient.
+- **Un `Focus` autour d'aucun contrôle** fait de son enfant un arrêt à part entière, que Tab atteint et auquel répond
+  un raccourci `FocusScoped` placé dedans : un panneau qui prend Suppr. Un `Focus` autour de plusieurs contrôles est
+  un groupe, et sa demande tombe sur son premier contrôle. Un nœud qui ne peut pas prendre le clavier ne fait pas
+  d'arrêt, et un clic ne le focalise pas.
+
+### Un parcours, et ses bords
+
+Tab, Maj+Tab, `NextFocus()` et `PreviousFocus()` déplacent le clavier selon une règle, écrite une fois et exécutée par
+les deux cibles : les arrêts du `FocusScope` le plus intérieur autour de celui qui a le focus, dans l'ordre de la cible
+(l'ordre de peinture de Photon, l'ordre du document sur le web). Après le dernier arrêt d'une portée, ou avant le
+premier, son `TraversalEdgeBehavior` décide :
+
+- `ClosedLoop`, la valeur par défaut d'un `FocusScope`, boucle à l'intérieur de la portée.
+- `ParentScope` continue dans la portée qui l'entoure, depuis la place de la portée : Tab sur le dernier résultat
+  atteint ce qui suit les résultats.
+- `Stop` laisse le clavier où il est.
+
+Un `FocusScopeNode` porte le `TraversalEdgeBehavior` de la portée et son `FocusedChild` ; `RequestFocus()` sur lui
+donne le focus à cet enfant, ou au premier arrêt de la portée. Une portée sans nœud en reçoit un, gardé à sa place. Une
+couche modale ouverte (`Dialog`, `Drawer`, `BottomSheet`) est une portée en boucle fermée du même parcours, et c'est
+ainsi que le clavier reste dedans.
+
+Le bord de la racine appartient à chaque cible :
+
+- **Sur Photon** le parcours boucle : Tab sur le dernier contrôle de la fenêtre atteint le premier.
+- **Sur le web** il quitte la page : après le dernier contrôle, le Tab du navigateur lui-même emmène le clavier hors de
+  la page, comme sur n'importe quelle page. Un Tab que le contrôle focalisé consomme, l'indentation d'un éditeur de
+  code, ne déplace rien.
+- **Sur le web le premier Tab est celui du navigateur.** Sans rien de focalisé et sans dialogue ouvert, le Tab part
+  de là où se trouve la personne (un clic dans le texte de la page, un lien vers une section, un retour depuis la barre
+  du navigateur), dans l'ordre de la page, en sautant les contrôles que le parcours saute. À partir de là, le parcours
+  mène, comme partout ailleurs.
+- **Le contenu que le SDK ne possède pas** reste atteignable sur le web, dans l'ordre du Tab du navigateur lui-même :
+  l'`input` ou le lien brut d'un `HtmlElement`, un `iframe`, dont le Tab du navigateur parcourt le document avant de
+  revenir, et un `select` natif.
+
+Portée : le parcours suit l'ordre de lecture seulement. Le déplacement par direction (`FocusInDirection`, #1898), le
+focus initial d'une couche et le retour du clavier à sa fermeture comme ceux d'une portée (#1899), et le focus propre
+des surfaces de texte et d'édition (#1900) sont les prochaines tranches.

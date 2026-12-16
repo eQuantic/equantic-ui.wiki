@@ -26,6 +26,9 @@ se valeu a pena atualizar.
   calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
   de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
+- **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
+  inicializador.
 - **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 - **Um valor que se anima:** `AnimatedBuilder(value, shown => …)` entrega ao seu builder um número a caminho de
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
@@ -124,6 +127,25 @@ compilado de novo.
 ```csharp
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
+
+### Os ajustes de um painel ancorado, de uma camada e de um banner são argumentos
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// era: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // era: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // era: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // era: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // era: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // era: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+Os doze ajustes de `Anchored` (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` e `Motion`), os cinco de `Overlay` (`Modal`, `Label`,
+`Alert`, `Open` e `Motion`), `Popover.Placement`, `Tooltip.Placement`, o `PrimaryAction`, o `SecondaryAction` e o
+`OnDismiss` de `Banner`, e o `Edge` e o `Width` de `Drawer` são somente leitura. Cada construtor os recebe como
+parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional compila sem
+mudança. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo nome. (#2140, #2141)
 
 ### Os ajustes de um campo de texto são argumentos
 

@@ -215,11 +215,12 @@ DatePicker(day, Pick, disabled: saving)                   // was: new DatePicker
 
 `Draggable`'s seven knobs (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` and `Follows`), `Adjustable`'s
 five (`Value`, `Role`, `ValueText`, `Axis` and `Label`), `Stepper`'s seven (`Min`, `Max`, `Step`, `Size`, `Disabled`,
-`Suffix` and `Label`), `Calendar.Label`, and the `Disabled` of `DatePicker`, `DateTimePicker`, `TimePicker` and
-`Select` are read-only. Each constructor takes them as optional parameters after the ones it had, and its factory
-mirrors them, so a positional call compiles unchanged. An initializer that set one no longer compiles, with CS0200 for
-`Draggable`, `Adjustable` and `Stepper` and CS0272 for the calendar and the pickers, whose setters stay private: pass
-it by name instead. (#2144, #2149)
+`Suffix` and `Label`), `Calendar.Label`, the `Disabled` of `DatePicker`, `DateTimePicker`, `TimePicker` and `Select`,
+and the `TitleHidden` of `DatePicker`, `DateTimePicker` and `Select` are read-only. Each constructor takes them as
+optional parameters after the ones it had, and its factory mirrors them, so a positional call compiles unchanged.
+`Draggable.OnReleased` and `Adjustable.OnAdjust`, already constructor parameters, are read-only too. An initializer
+that set one no longer compiles, with CS0200 for `Draggable`, `Adjustable` and `Stepper` and CS0272 for the calendar
+and the pickers, whose setters stay private: pass it by name instead. (#2144, #2149)
 
 ---
 

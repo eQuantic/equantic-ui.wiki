@@ -216,11 +216,13 @@ DatePicker(day, Pick, disabled: saving)                   // era: new DatePicker
 
 Os sete ajustes de `Draggable` (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` e `Follows`), os cinco de
 `Adjustable` (`Value`, `Role`, `ValueText`, `Axis` e `Label`), os sete de `Stepper` (`Min`, `Max`, `Step`, `Size`,
-`Disabled`, `Suffix` e `Label`), `Calendar.Label`, e o `Disabled` de `DatePicker`, `DateTimePicker`, `TimePicker` e
-`Select` são somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua
-fábrica os espelha, então uma chamada posicional compila sem mudança. Um inicializador que definia um deles não
-compila mais, com CS0200 para `Draggable`, `Adjustable` e `Stepper` e CS0272 para o calendário e os seletores, cujos
-setters continuam privados: passe-o pelo nome. (#2144, #2149)
+`Disabled`, `Suffix` e `Label`), `Calendar.Label`, o `Disabled` de `DatePicker`, `DateTimePicker`, `TimePicker` e
+`Select`, e o `TitleHidden` de `DatePicker`, `DateTimePicker` e `Select` são somente leitura. Cada construtor os
+recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional
+compila sem mudança. `Draggable.OnReleased` e `Adjustable.OnAdjust`, que já eram parâmetros do construtor, também são
+somente leitura. Um inicializador que definia um deles não compila mais, com CS0200 para `Draggable`, `Adjustable` e
+`Stepper` e CS0272 para o calendário e os seletores, cujos setters continuam privados: passe-o pelo nome.
+(#2144, #2149)
 
 ---
 

@@ -185,6 +185,18 @@ public void PressBegins() { }   // new: a press on the grid begins
 component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
 that implements the visitor adds it. (#1559)
 
+### A pass of the RHI is `IDisposable`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList` is `IDisposable`, and the renderer disposes every pass it begins,
+so a frame that throws mid-pass leaves the device ready for the next one. An implementation adds a `Dispose` that
+lets go of a pass that was never submitted, and does nothing after `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
+```
+
 ---
 
 ## To 0.3.0-preview.1

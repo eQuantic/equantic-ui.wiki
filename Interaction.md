@@ -645,6 +645,46 @@ Scope: Photon reports one pointer, as its shells deliver one, and a secondary cl
 once. A behaviour decides which listeners hear, never who takes a press: an opaque listener hides the listeners
 behind it and not a button.
 
+### Holding the pointer for a drag
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Each `PointerEvent` also carries its `Delta`, Flutter's `delta`: how far the pointer moved since its previous event,
+in dp. It is zero on a down, an up, a cancel and a scroll.
+
+A view that orbits, or a value dragged sideways, should keep going when the cursor would reach the screen's edge.
+With `holdsPointer: true`, a mouse press on the listener holds the pointer once it travels past
+`Touch.PressCancelSlop`, until the press ends. While the pointer is held:
+
+- the cursor hides;
+- the moves keep coming past the edge;
+- each `Position` is where the pointer would be had the screen no edge.
+
+When the hold ends, the cursor shows again where it began. A click is never held, and neither is a finger or a pen.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Escape ends the hold as a cancel. Every listener that followed the press hears `onPointerCancel` and nothing more of
+it, so an orbit goes back to where it was, as Blender's does. The system taking the pointer away (the window losing
+it) ends the hold the same way.
+
+Each target holds the pointer in its own way:
+
+- the browser through its pointer lock;
+- Windows by parking the hidden cursor at the window's centre and bringing it back after each move;
+- macOS by detaching the cursor from the mouse.
+
+A browser that refuses the lock leaves the drag unheld, with its deltas: a frame not allowed to take it, or a request
+right after the person left one. A phone leaves it unheld too.
+
 ## RawGestureDetector: a gesture of the app's own
 
 *Since **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->

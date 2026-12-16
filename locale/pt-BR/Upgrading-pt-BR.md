@@ -37,6 +37,7 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **O servidor precisa de uma chamada:** o `app.MapUI()` responde também aos Server Actions, onde quer que o app tenha posto o seu próprio middleware, e o `AddUI` pode ser chamado por uma biblioteca além do app, com uma configuração só para os dois ([O endpoint dos Server Actions](ServerIntegration-pt-BR#o-endpoint-dos-server-actions), [O AddUI pode ser chamado mais de uma vez](ServerIntegration-pt-BR#o-adddui-pode-ser-chamado-mais-de-uma-vez)).
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -242,6 +243,45 @@ então um frame que lança no meio de uma passada deixa o dispositivo pronto par
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
 ```
+
+### O `app.UseServerActions()` acabou: o `MapUI` mapeia as actions
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Um app que chama `UseServerActions` encontra CS1061 (`UseServerActions` e o `ServerActionsMiddleware` público foram removidos): apague a linha. O `MapUI` mapeia `POST /api/_equantic/actions`, anônimo para o middleware de autorização do ASP.NET Core e decidido pela regra do próprio SDK, e o endpoint roda depois de todo o pipeline do app.
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+// app.UseServerActions();   // apague
+app.MapUI();
+```
+
+O que responde diferente:
+
+- **O middleware escrito depois da chamada antiga agora roda antes de toda action.** Uma checagem em todo pedido `/api/*` ou uma página de código de status que estava depois do `UseServerActions` roda agora antes de uma action.
+- **Sob uma fallback policy, uma action `[AllowAnonymous]` está aberta.** Ela era respondida com 401 pela ordem documentada, porque o middleware do ASP.NET Core desafiava o endpoint de fallback do shell antes de o middleware das actions rodar. Uma action que não nomeia nenhum requisito continua respondida com 401, pela regra do SDK.
+- **Um chamador autenticado é lido onde quer que o app tenha escrito o `UseAuthentication`.** Um app que escrevia o `UseServerActions` antes dele respondia 401 a um chamador autenticado de uma action `[Authorize]`.
+- **A categoria de log é `eQuantic.UI.Server.ServerActionsEndpoint`.** Uma entrada `Logging:LogLevel` para `eQuantic.UI.Server.ServerActionsMiddleware` é ignorada sem aviso: renomeie.
+- **O result handler de autorização do próprio app deixa de ver as actions.** Uma action recusada é respondida com o 401 ou 403 JSON do SDK, que o runtime lê; páginas e navegações continuam passando pelo handler.
+
+### `SsrCacheDuration`, `MapScriptJs` e `MapPages` acabaram
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Três membros que nada lia saem, e cada um encontra um erro de compilação onde era chamado.
+
+```csharp
+[Page("/pricing")]                                  // era [Page("/pricing", SsrCacheDuration = 60)]
+app.MapGet("/theme.js", () => Results.Text(js, "text/javascript"));   // era app.MapScriptJs("/theme.js", () => js)
+app.MapUI();                                        // era app.MapPages(); app.MapUI();
+```
+
+- `PageAttribute.SsrCacheDuration`: apague o argumento nomeado. Toda página é respondida com `Cache-Control: no-store`, e o documento de uma página leva um nonce e estado por usuário, então nunca foi guardado em cache.
+- `ScriptEndpointExtensions` e as duas sobrecargas de `MapScriptJs`: escreva `MapGet` com o mesmo caminho, que é tudo o que o método fazia.
+- `UIExtensions.MapPages`: apague a chamada. O `MapUI` mapeia toda página, e um app que chamava os dois mapeava cada página duas vezes.
+
+Os membros removidos, para quem procura nos erros do build: `ScriptEndpointExtensions` e as duas `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (o construtor e o `InvokeAsync`), `UIExtensions.UseServerActions` e `PageAttribute.SsrCacheDuration`.
 
 ---
 

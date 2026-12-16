@@ -27,7 +27,6 @@ builder.Services.AddUI(options =>
 var app = builder.Build();
 
 app.UseStaticFiles();
-app.UseServerActions();                // Middleware de Server Actions
 app.MapUI();                           // Rutas SPA y endpoints de paquetes
 
 app.Run();
@@ -51,6 +50,19 @@ builder.Services.AddUI(options => { ... });
 - `IComponentAssetProvider<T>` - Autoescaneado de los ensamblados (ver [Activos](Assets-es))
 - `IThemeController` - La mano de claro/oscuro durante el SSR (`UseInitialThemeMode(...)`); la propia del navegador toma el relevo en la hidratación
 - `IServerEvents` - Una capacidad que nunca conecta mientras el servidor renderiza; `UseServerEvents(...)` agrega los endpoints que usa la conexión de una página (ver [Eventos de servidor](ServerEvents-es))
+
+### AddUI puede llamarse más de una vez
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RunServiceRegistrations" src="src/eQuantic.UI.Server" -->
+
+Una biblioteca puede llamar a `AddUI` con una lambda propia (para escanear sus propios assemblies, por ejemplo), y la app también. Cada llamada encuentra el `UIOptions` que registró una llamada anterior y corre su lambda sobre ese único objeto, así que las páginas de la app y de cada biblioteca, los temas, los orígenes y los ajustes son UNA configuración. Una segunda llamada no registra un segundo registry, filtro de cabeceras, política ni decorator, y los servicios registrados una vez leen la configuración cuando se resuelven por primera vez, nunca cuando corrió la llamada que los registró.
+
+El registro propio de la app gana: el que hace antes de `AddUI` se mantiene, y el que hace después reemplaza al del SDK.
+
+```csharp
+builder.Services.AddUI(options => options.ScanAssembly(typeof(Program).Assembly));
+builder.Services.AddPartnerPages();   // una biblioteca que llama a AddUI(o => o.ScanAssembly(su propio assembly))
+```
 
 ## UIOptions
 
@@ -426,13 +438,19 @@ Una página cuyo propio constructor lanza lo dice, con la excepción que lo expl
 
 ## Middleware
 
-### UseServerActions
+### El endpoint de las Server Actions
 
-Registra el middleware de Server Actions para manejar llamadas RPC desde el navegador.
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+`MapUI` mapea el endpoint de las Server Actions, `POST /api/_equantic/actions`, que responde a las llamadas RPC del navegador. La app no escribe otra llamada para él.
 
 ```csharp
-app.UseServerActions();
+app.MapUI();
 ```
+
+- **Anónimo para el middleware de autorización, decidido por la regla del SDK.** El endpoint lleva `AllowAnonymous`, así que el `UseAuthorization` de ASP.NET Core nunca decide una acción. Lo decide el SDK, para cada una, con la misma regla de antes: el `[Authorize]` de un método cierra el `[AllowAnonymous]` de su componente, y la fallback policy de la app vale para la acción que no nombra ningún requisito.
+- **Corre después de todo el pipeline de la app.** `UseAuthentication`, `UseAuthorization`, `UseRequestLocalization` y todo otro middleware que la app escribió corren antes de una acción, estén donde estén, mientras estén antes de que `MapUI` corra.
+- **Un `GET` a la dirección** lo responde el endpoint de fallback, ya que el endpoint acepta solo `POST`.
 
 Las Server Actions son métodos marcados con `[ServerAction]` que se ejecutan en el servidor y devuelven resultados al cliente:
 
@@ -1180,6 +1198,5 @@ Orden del middleware:
 ```csharp
 app.UseStaticFiles();
 app.UseRouting();
-app.UseServerActions();    // Antes de MapUI
 app.MapUI();               // Reserva de SPA + endpoints de paquetes (al final)
 ```

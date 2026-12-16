@@ -36,6 +36,7 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **The server needs one call:** `app.MapUI()` answers the Server Actions too, wherever the app put its own middleware, and `AddUI` may be called by a library as well as by the app, one configuration for both ([The Server Actions endpoint](ServerIntegration#the-server-actions-endpoint), [AddUI may be called more than once](ServerIntegration#adddui-may-be-called-more-than-once)).
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -241,6 +242,45 @@ lets go of a pass that was never submitted, and does nothing after `Submit`.
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
 ```
+
+### `app.UseServerActions()` is gone: `MapUI` maps the actions
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+An app that calls `UseServerActions` meets CS1061 (`UseServerActions` and the public `ServerActionsMiddleware` are removed): delete the line. `MapUI` maps `POST /api/_equantic/actions`, anonymous to ASP.NET Core's authorization middleware and decided by the SDK's own rule, and the endpoint runs after the app's whole pipeline.
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+// app.UseServerActions();   // delete
+app.MapUI();
+```
+
+What answers differently:
+
+- **Middleware written after the old call now runs before every action.** A check on every `/api/*` request or a status code page that stood after `UseServerActions` runs ahead of an action now.
+- **Under a fallback policy, an `[AllowAnonymous]` action is open.** It was answered 401 through the documented order, because ASP.NET Core's middleware challenged the shell's fallback endpoint before the actions' middleware ran. An action that names no requirement is still answered 401, by the SDK's rule.
+- **A signed-in caller is read wherever the app wrote `UseAuthentication`.** An app that wrote `UseServerActions` before it had a signed-in caller of an `[Authorize]` action answered 401.
+- **The log category is `eQuantic.UI.Server.ServerActionsEndpoint`.** A `Logging:LogLevel` entry for `eQuantic.UI.Server.ServerActionsMiddleware` is ignored without a word: rename it.
+- **An app's own authorization result handler stops seeing actions.** A refused action is answered with the SDK's JSON 401 or 403, which the runtime reads; pages and navigations still go through the handler.
+
+### `SsrCacheDuration`, `MapScriptJs` and `MapPages` are gone
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ServerActionsEndpoint" src="src/eQuantic.UI.Server" -->
+
+Three members that nothing read leave, and each meets a compile error where it was called.
+
+```csharp
+[Page("/pricing")]                                  // was [Page("/pricing", SsrCacheDuration = 60)]
+app.MapGet("/theme.js", () => Results.Text(js, "text/javascript"));   // was app.MapScriptJs("/theme.js", () => js)
+app.MapUI();                                        // was app.MapPages(); app.MapUI();
+```
+
+- `PageAttribute.SsrCacheDuration`: delete the named argument. Every page is answered `Cache-Control: no-store`, and a page's document carries a nonce and per-user state, so it was never cached.
+- `ScriptEndpointExtensions` and both `MapScriptJs` overloads: write `MapGet` with the same path, which is all the method did.
+- `UIExtensions.MapPages`: delete the call. `MapUI` maps every page, and an app that called both mapped each page twice.
+
+The members removed, for a search of the build's errors: `ScriptEndpointExtensions` and both `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (its constructor and `InvokeAsync`), `UIExtensions.UseServerActions`, and `PageAttribute.SsrCacheDuration`.
 
 ---
 

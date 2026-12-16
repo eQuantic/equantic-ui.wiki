@@ -27,6 +27,9 @@ se valeu a pena atualizar.
   de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
 - **Um cabeçalho se fixa ou se recolhe sobre a sua área de rolagem:** o `SliverAppBar` se recolhe numa toolbar que fica no topo, o `SliverPersistentHeader` se fixa ou se recolhe, e um `SliverMainAxisGroup` solta o cabeçalho da seção no fim dela, na web e no Photon por igual, com o visual do recolhimento declarado como `BoxStyle.Collapsed` e nada reconstruído ([Listas e Dados](ListsAndData-pt-BR#sliverpersistentheader-slivermainaxisgroup-e-sliverappbar-cabeçalhos-que-se-fixam-e-se-recolhem), [Estilo](Styling-pt-BR#uma-caixa-que-acompanha-o-recolhimento-do-seu-cabeçalho)).
+- **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
+  inicializador.
 - **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 - **Um valor que se anima:** `AnimatedBuilder(value, shown => …)` entrega ao seu builder um número a caminho de
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
@@ -154,6 +157,25 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 
 O `SliverContext` carrega o tema em que a área constrói (`context.Theme`). `SliverConstraints` ganhou `Overlap`, o segundo parâmetro, e `SliverGeometry` ganhou `MaxScrollObstructionExtent` e `Inner`, que têm valor padrão, então `new SliverGeometry(extent, paint, first, last)` continua compilando. Um `Deconstruct` de qualquer um dos dois lista os membros novos. **Migração:** acrescente o parâmetro às duas sobrescritas e repasse-o a todo sliver que o sliver guarda; um sliver que fixa um cabeçalho próprio o fixa em `constraints.Overlap`. (#1558)
 
+### Os ajustes de um painel ancorado, de uma camada e de um banner são argumentos
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// era: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // era: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // era: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // era: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // era: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // era: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+Os doze ajustes de `Anchored` (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` e `Motion`), os cinco de `Overlay` (`Modal`, `Label`,
+`Alert`, `Open` e `Motion`), `Popover.Placement`, `Tooltip.Placement`, o `PrimaryAction`, o `SecondaryAction` e o
+`OnDismiss` de `Banner`, e o `Edge` e o `Width` de `Drawer` são somente leitura. Cada construtor os recebe como
+parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional compila sem
+mudança. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo nome. (#2140, #2141)
+
 ### Os ajustes de um campo de texto são argumentos
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
@@ -193,6 +215,18 @@ public void PressBegins() { }   // novo: um clique na grade começa
 o seu próprio componente `AnimatedBuilder` encontra uma ambiguidade (CS0121) onde o chama depois de atualizar: renomeie
 o componente do app, ou chame-o como `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` ganha um membro para o novo
 nó; um app que implementa o visitor o adiciona. (#1559)
+
+### Uma passada do RHI é `IDisposable`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+Para um backend do próprio app. `IRhiCommandList` é `IDisposable`, e o renderizador descarta toda passada que começa,
+então um frame que lança no meio de uma passada deixa o dispositivo pronto para o próximo. Uma implementação ganha um
+`Dispose` que larga uma passada nunca submetida, e não faz nada depois de `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
+```
 
 ---
 

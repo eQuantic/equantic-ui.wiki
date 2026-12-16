@@ -26,6 +26,9 @@ whether the upgrade was worth taking.
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
 - **A header pins or collapses over its scroll view:** `SliverAppBar` collapses into a toolbar that stays at the top, `SliverPersistentHeader` pins or collapses, and a `SliverMainAxisGroup` lets its section header go at the section's end, on the web and on Photon alike, with the look of a collapse declared as `BoxStyle.Collapsed` and nothing rebuilt ([Lists and Data](ListsAndData#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse), [Styling](Styling#a-box-that-follows-its-headers-collapse)).
+- **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
+  initializer.
 - **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
 - **A value that animates:** `AnimatedBuilder(value, shown => …)` hands its builder a number on its way to `value`,
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
@@ -153,6 +156,25 @@ new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExt
 
 `SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
 
+### An anchored panel's, an overlay's and a banner's knobs are arguments
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// was: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // was: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // was: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // was: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // was: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+`Anchored`'s twelve knobs (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` and `Motion`), `Overlay`'s five (`Modal`, `Label`, `Alert`,
+`Open` and `Motion`), `Popover.Placement`, `Tooltip.Placement`, `Banner`'s `PrimaryAction`, `SecondaryAction` and
+`OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
+the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
+longer compiles (CS0200): pass it by name instead. (#2140, #2141)
+
 ### A text field's knobs are arguments
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
@@ -192,6 +214,18 @@ public void PressBegins() { }   // new: a press on the grid begins
 `AnimatedBuilder` component meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's
 component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
 that implements the visitor adds it. (#1559)
+
+### A pass of the RHI is `IDisposable`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList` is `IDisposable`, and the renderer disposes every pass it begins,
+so a frame that throws mid-pass leaves the device ready for the next one. An implementation adds a `Dispose` that
+lets go of a pass that was never submitted, and does nothing after `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
+```
 
 ---
 

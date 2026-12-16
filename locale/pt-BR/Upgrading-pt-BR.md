@@ -34,6 +34,9 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um arrastável, um ajustável, um stepper ou um seletor é uma chamada:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
+  `Stepper(count, Set, min: 1, max: 9)` e `DatePicker(day, Pick, disabled: true)`, onde uma tela escrevia um
+  inicializador.
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -198,6 +201,26 @@ então um frame que lança no meio de uma passada deixa o dispositivo pronto par
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
 ```
+
+### Os ajustes de um arrastável, de um ajustável, de um stepper e de um seletor são argumentos
+
+```csharp
+Draggable(sheet, Settle, axis: DragAxis.Horizontal, min: -96, max: 0)
+// era: new Draggable(sheet, Settle) { Axis = DragAxis.Horizontal, Min = -96, Max = 0 }
+Adjustable(handle, Resize, role: AdjustableRole.Separator, label: "Panel width")
+// era: new Adjustable(handle, Resize) { Role = AdjustableRole.Separator, Label = "Panel width" }
+Stepper(count, Set, min: 1, max: 9, suffix: " guests")   // era: new Stepper(count, Set) { Min = 1, Max = 9, Suffix = " guests" }
+Calendar(day, Pick, label: "Check-in")                    // era: new Calendar(day, Pick) { Label = "Check-in" }
+DatePicker(day, Pick, disabled: saving)                   // era: new DatePicker(day, Pick) { Disabled = saving }
+```
+
+Os sete ajustes de `Draggable` (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` e `Follows`), os cinco de
+`Adjustable` (`Value`, `Role`, `ValueText`, `Axis` e `Label`), os sete de `Stepper` (`Min`, `Max`, `Step`, `Size`,
+`Disabled`, `Suffix` e `Label`), `Calendar.Label`, e o `Disabled` de `DatePicker`, `DateTimePicker`, `TimePicker` e
+`Select` são somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua
+fábrica os espelha, então uma chamada posicional compila sem mudança. Um inicializador que definia um deles não
+compila mais, com CS0200 para `Draggable`, `Adjustable` e `Stepper` e CS0272 para o calendário e os seletores, cujos
+setters continuam privados: passe-o pelo nome. (#2144, #2149)
 
 ---
 

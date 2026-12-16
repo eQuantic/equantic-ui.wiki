@@ -33,6 +33,9 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A draggable, an adjustable, a stepper or a picker is one call:** `Draggable(sheet, axis: DragAxis.Horizontal, min: -96)`,
+  `Stepper(count, Set, min: 1, max: 9)` and `DatePicker(day, Pick, disabled: true)`, where a screen wrote an
+  initializer.
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -197,6 +200,26 @@ lets go of a pass that was never submitted, and does nothing after `Submit`.
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
 ```
+
+### A draggable's, an adjustable's, a stepper's and a picker's knobs are arguments
+
+```csharp
+Draggable(sheet, Settle, axis: DragAxis.Horizontal, min: -96, max: 0)
+// was: new Draggable(sheet, Settle) { Axis = DragAxis.Horizontal, Min = -96, Max = 0 }
+Adjustable(handle, Resize, role: AdjustableRole.Separator, label: "Panel width")
+// was: new Adjustable(handle, Resize) { Role = AdjustableRole.Separator, Label = "Panel width" }
+Stepper(count, Set, min: 1, max: 9, suffix: " guests")   // was: new Stepper(count, Set) { Min = 1, Max = 9, Suffix = " guests" }
+Calendar(day, Pick, label: "Check-in")                    // was: new Calendar(day, Pick) { Label = "Check-in" }
+DatePicker(day, Pick, disabled: saving)                   // was: new DatePicker(day, Pick) { Disabled = saving }
+```
+
+`Draggable`'s seven knobs (`Axis`, `Min`, `Max`, `RestOffset`, `OnMoved`, `Normalized` and `Follows`), `Adjustable`'s
+five (`Value`, `Role`, `ValueText`, `Axis` and `Label`), `Stepper`'s seven (`Min`, `Max`, `Step`, `Size`, `Disabled`,
+`Suffix` and `Label`), `Calendar.Label`, and the `Disabled` of `DatePicker`, `DateTimePicker`, `TimePicker` and
+`Select` are read-only. Each constructor takes them as optional parameters after the ones it had, and its factory
+mirrors them, so a positional call compiles unchanged. An initializer that set one no longer compiles, with CS0200 for
+`Draggable`, `Adjustable` and `Stepper` and CS0272 for the calendar and the pickers, whose setters stay private: pass
+it by name instead. (#2144, #2149)
 
 ---
 

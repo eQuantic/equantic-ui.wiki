@@ -1,0 +1,13 @@
+# The Upgrading pages merge with git's union driver (eQuantic/equantic-ui#2401).
+#
+# Every pull request that breaks a contract appends its entry under the next release's heading, so
+# two wiki branches open at once wrote at the same place and conflicted as soon as one reached
+# master. Where two branches wrote at one place, a union keeps both, one after the other: each
+# entry whole, and no conflict to resolve. The sessions and the merge queue's checkout merge this
+# wiki with git, which reads this file; nothing merges it on GitHub, which would not.
+#
+# Merge with `git -c merge.conflictStyle=diff3 merge`: in git's default style a union shares the
+# blank line two entries end with. What a union keeps that nobody wrote (a heading twice, a line
+# both sides edited kept twice) fails WikiUpgradingPagesTests in the SDK's repository.
+Upgrading.md merge=union
+locale/*/Upgrading-*.md merge=union

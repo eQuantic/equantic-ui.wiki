@@ -26,6 +26,9 @@ whether the upgrade was worth taking.
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
 - **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)). (#1897)
+- **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
+  initializer.
 - **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
 - **A value that animates:** `AnimatedBuilder(value, shown => …)` hands its builder a number on its way to `value`,
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
@@ -144,6 +147,25 @@ applied after the write that follows it, as the version was, so a field the same
 declares its own `Focus` or `FocusScope` component meets an ambiguity (CS0121) where it calls one after upgrading:
 rename the app's component, or call it as `MyApp.Focus(...)`. `IVisualNodeVisitor` gains a member for each new node;
 an app that implements the visitor adds them. (#1897)
+
+### An anchored panel's, an overlay's and a banner's knobs are arguments
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// was: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // was: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // was: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // was: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // was: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+`Anchored`'s twelve knobs (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` and `Motion`), `Overlay`'s five (`Modal`, `Label`, `Alert`,
+`Open` and `Motion`), `Popover.Placement`, `Tooltip.Placement`, `Banner`'s `PrimaryAction`, `SecondaryAction` and
+`OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
+the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
+longer compiles (CS0200): pass it by name instead. (#2140, #2141)
 
 ### A text field's knobs are arguments
 

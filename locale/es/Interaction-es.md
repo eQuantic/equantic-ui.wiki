@@ -666,6 +666,46 @@ Alcance: Photon informa de un puntero, como sus shells entregan uno, y de un cli
 subida a la vez. Un comportamiento decide qué listeners oyen, nunca quién se queda con una pulsación: un listener
 opaco oculta los listeners de detrás, no un botón.
 
+### Sujetar el puntero durante un arrastre
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Cada `PointerEvent` también lleva su `Delta`, el `delta` de Flutter: cuánto se movió el puntero desde su evento
+anterior, en dp. Es cero en una bajada, una subida, una cancelación y un desplazamiento.
+
+Una vista que orbita, o un valor arrastrado de lado, debe seguir cuando el cursor llegaría al borde de la pantalla. Con
+`holdsPointer: true`, una pulsación del ratón sobre el listener sujeta el puntero en cuanto pasa de
+`Touch.PressCancelSlop`, hasta que la pulsación termina. Mientras el puntero está sujeto:
+
+- el cursor se oculta;
+- los movimientos siguen llegando más allá del borde;
+- cada `Position` es donde estaría el puntero si la pantalla no tuviera borde.
+
+Cuando termina, el cursor vuelve a aparecer donde empezó. Un clic nunca se sujeta, ni un dedo ni un lápiz.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Escape termina la sujeción como una cancelación. Cada listener que seguía la pulsación oye `onPointerCancel` y nada más
+de ella, así que una órbita vuelve a donde estaba, como en Blender. Que el sistema se lleve el puntero (la ventana lo
+pierde) la termina igual.
+
+Cada destino sujeta el puntero a su manera:
+
+- el navegador, con su bloqueo del puntero (pointer lock);
+- Windows, aparcando el cursor oculto en el centro de la ventana y devolviéndolo allí tras cada movimiento;
+- macOS, separando el cursor del ratón.
+
+Un navegador que rechaza el bloqueo deja el arrastre sin sujetar, con sus deltas: un marco sin permiso para pedirlo, o
+una petición justo después de que la persona saliera de uno. Un teléfono también lo deja sin sujetar.
+
 ## RawGestureDetector: un gesto propio de la app
 
 *Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->

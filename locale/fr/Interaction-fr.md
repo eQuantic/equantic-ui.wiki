@@ -679,6 +679,46 @@ Portée : Photon rapporte un seul pointeur, comme ses shells en livrent un, et u
 et sa remontée d'un coup. Un comportement décide quels listeners entendent, jamais qui prend un appui : un listener
 opaque cache les listeners derrière lui, pas un bouton.
 
+### Retenir le pointeur pendant un glisser
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Chaque `PointerEvent` porte aussi son `Delta`, le `delta` de Flutter : la distance parcourue par le pointeur depuis son
+événement précédent, en dp. Il vaut zéro sur un appui, un relâchement, une annulation et un défilement.
+
+Une vue qui orbite, ou une valeur glissée de côté, doit continuer quand le curseur atteindrait le bord de l'écran. Avec
+`holdsPointer: true`, un appui de la souris sur le listener retient le pointeur dès qu'il dépasse
+`Touch.PressCancelSlop`, jusqu'à la fin de l'appui. Tant que le pointeur est retenu :
+
+- le curseur disparaît ;
+- les mouvements continuent d'arriver au-delà du bord ;
+- chaque `Position` est là où serait le pointeur si l'écran n'avait pas de bord.
+
+À la fin, le curseur réapparaît là où la retenue a commencé. Un clic n'est jamais retenu, ni un doigt ni un stylet.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Échap termine la retenue comme une annulation. Chaque listener qui suivait l'appui entend `onPointerCancel` et plus rien
+de cet appui, si bien qu'une orbite revient où elle était, comme dans Blender. Le système qui reprend le pointeur (la
+fenêtre qui le perd) termine la retenue de même.
+
+Chaque cible retient le pointeur à sa façon :
+
+- le navigateur, par son verrouillage du pointeur (pointer lock) ;
+- Windows, en garant le curseur caché au centre de la fenêtre et en l'y ramenant après chaque mouvement ;
+- macOS, en détachant le curseur de la souris.
+
+Un navigateur qui refuse le verrouillage laisse le glisser non retenu, avec ses deltas : un cadre non autorisé à le
+demander, ou une demande juste après que la personne en est sortie. Un téléphone le laisse aussi non retenu.
+
 ## RawGestureDetector : un geste propre à l'application
 
 *Depuis **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->

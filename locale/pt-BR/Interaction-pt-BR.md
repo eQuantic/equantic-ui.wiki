@@ -652,6 +652,46 @@ Escopo: o Photon reporta um ponteiro, como os shells entregam um, e um clique se
 de uma vez. Um comportamento decide quais listeners ouvem, nunca quem fica com uma pressão: um listener opaco
 esconde os listeners atrás dele, não um botão.
 
+### Segurar o ponteiro num arrasto
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Cada `PointerEvent` também traz o seu `Delta`, o `delta` do Flutter: quanto o ponteiro andou desde o evento anterior,
+em dp. Ele é zero numa descida, numa subida, num cancelamento e numa rolagem.
+
+Uma vista que orbita, ou um valor arrastado para o lado, deve continuar quando o cursor chegaria à borda da tela. Com
+`holdsPointer: true`, uma pressão do mouse no listener segura o ponteiro assim que passa de `Touch.PressCancelSlop`,
+até a pressão terminar. Enquanto o ponteiro está seguro:
+
+- o cursor some;
+- os movimentos continuam vindo além da borda;
+- cada `Position` é onde o ponteiro estaria se a tela não tivesse borda.
+
+Quando a trava termina, o cursor reaparece onde ela começou. Um clique nunca é segurado, nem um dedo ou uma caneta.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Escape encerra a trava como um cancelamento. Cada listener que seguia a pressão ouve `onPointerCancel` e nada mais
+dela, então uma órbita volta para onde estava, como no Blender. O sistema tirando o ponteiro (a janela perdendo-o)
+encerra a trava do mesmo jeito.
+
+Cada alvo segura o ponteiro do seu jeito:
+
+- o navegador, pelo seu bloqueio do ponteiro (pointer lock);
+- o Windows, estacionando o cursor escondido no centro da janela e trazendo-o de volta a cada movimento;
+- o macOS, desligando o cursor do mouse.
+
+Um navegador que recusa o bloqueio deixa o arrasto sem trava, com os seus deltas: um frame sem permissão para pedi-lo,
+ou um pedido logo depois de a pessoa sair de um. Um celular também o deixa sem trava.
+
 ## RawGestureDetector: um gesto do próprio app
 
 *Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->

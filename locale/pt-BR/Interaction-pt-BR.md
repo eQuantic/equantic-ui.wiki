@@ -736,3 +736,95 @@ campo de texto, um editor de código e uma planilha ficam com a pressão na hora
 
 A tela `/gestures` do dashboard mostra isso: cartões numa lista com rolagem, que um toque longo levanta e um arraste
 leva para o lado.
+
+## Foco: um componente segura o teclado
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+O foco do teclado é um objeto que o componente segura, com os nomes do Flutter. Um `FocusNode` vive num campo, como
+um controller, e sobrevive a toda reconstrução. Entregue a um `Focus` em volta de qualquer filho, ele representa o foco
+desse filho na web e no Photon:
+
+- `RequestFocus()` dá o teclado à primeira parada do filho, e `Unfocus()` o tira.
+- `NextFocus()` e `PreviousFocus()` o movem para a parada que Tab e Shift+Tab alcançariam a partir de onde ele está.
+- `HasFocus` é verdadeiro enquanto qualquer parada sob o `Focus` tem o teclado, e `HasPrimaryFocus` enquanto uma
+  parada do próprio nó o tem (as paradas que nenhum `Focus` interno possui).
+- `Changed` é disparado sempre que uma das duas respostas muda, e o `onFocusChange` do `Focus` é chamado com
+  `HasFocus`, do mais externo para dentro, seja o que for que moveu o teclado: Tab, um toque, um pedido, o navegador,
+  ou o controle saindo da árvore.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+- **Um pedido espera a escrita.** `RequestFocus()` vale depois da próxima escrita da árvore, então um controle que a
+  mesma mudança de estado remove já saiu antes de o teclado se mover: um campo de renomear fechado por Enter, e a
+  lista retoma o teclado. De dois pedidos antes de uma escrita vale o último, e um pedido feito antes que algum
+  `Focus` tenha mostrado o nó é atendido quando um o mostrar pela primeira vez. Um pedido não rola nada, como o do
+  Flutter: a parada recebe o teclado onde está, e um campo de texto traz o cursor à vista; o Tab, `NextFocus()` e
+  `PreviousFocus()` trazem à vista a parada que alcançam. `Unfocus()` antes da escrita cancela o pedido do próprio nó.
+- **Os ajustes.** `Focus(canRequestFocus: false)` deixa o filho fora do Tab e de todo pedido. `Focus(skipTraversal:
+  true)` o deixa fora só do Tab: `RequestFocus()` ainda o alcança. `autofocus: true` pede o teclado uma vez, quando a
+  posição é construída pela primeira vez, e não quando o escopo dela já tem o teclado. De várias construídas juntas, a
+  primeira na ordem da árvore fica com ele. Um ajuste com valor é escrito no nó a cada construção; deixado nulo, vale
+  o valor do próprio nó.
+- **Um `Focus` em volta de nenhum controle** faz do filho uma parada própria, que o Tab alcança e à qual um atalho
+  `FocusScoped` dentro dele responde: um painel que atende Delete. Um `Focus` em volta de vários controles é um grupo,
+  e o pedido dele cai no primeiro controle. Um nó que não pode receber o teclado não faz parada, e um clique não o
+  foca.
+
+### Um percurso, e suas bordas
+
+Tab, Shift+Tab, `NextFocus()` e `PreviousFocus()` movem o teclado por uma regra, escrita uma vez e executada pelos dois
+alvos: as paradas do `FocusScope` mais interno em volta da que tem o foco, na ordem do alvo (a ordem de pintura do
+Photon, a ordem do documento na web). Depois da última parada de um escopo, ou antes da primeira, o
+`TraversalEdgeBehavior` dele decide:
+
+- `ClosedLoop`, o padrão de um `FocusScope`, dá a volta dentro do escopo.
+- `ParentScope` continua no escopo que o envolve, a partir do lugar do escopo: Tab no último resultado alcança o que
+  vem depois dos resultados.
+- `Stop` deixa o teclado onde está.
+
+Um `FocusScopeNode` guarda o `TraversalEdgeBehavior` do escopo e o seu `FocusedChild`; `RequestFocus()` nele foca esse
+filho, ou a primeira parada do escopo. Um escopo sem nó recebe um, guardado no seu lugar. Uma camada modal aberta
+(`Dialog`, `Drawer`, `BottomSheet`) é um escopo de laço fechado do mesmo percurso, e é assim que o teclado fica dentro
+dela.
+
+A borda da raiz é de cada alvo:
+
+- **No Photon** o percurso dá a volta: Tab no último controle da janela alcança o primeiro.
+- **Na web** ele sai da página: depois do último controle, o Tab do próprio navegador leva o teclado para fora da
+  página, como em qualquer página. Um Tab que o controle focado consome, a indentação de um editor de código, não move
+  nada.
+- **Na web o primeiro Tab é o do navegador.** Sem nada focado e sem diálogo aberto, o Tab parte de onde a pessoa
+  está (um clique no texto da página, um link para uma seção, a volta da barra do navegador), na ordem da página,
+  pulando os controles que o percurso pula. Dali em diante o percurso conduz, como em todo lugar.
+- **Conteúdo que o SDK não possui** continua alcançável na web, na ordem do Tab do próprio navegador: o `input` ou o
+  link cru de um `HtmlElement`, um `iframe`, cujo documento o Tab do navegador percorre antes de voltar, e um `select`
+  nativo.
+
+Escopo: o percurso é só na ordem de leitura. Mover por direção (`FocusInDirection`, #1898), o foco inicial de uma
+camada e a devolução do teclado ao fechar como os de um escopo (#1899), e o foco próprio das superfícies de texto e de
+edição (#1900) são as próximas fatias.

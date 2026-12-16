@@ -221,7 +221,8 @@ El vocabulario que tiene debajo está ahí para un compuesto propio: un `Navigab
 `Role = NavigableRole.Tree`, cuyas filas contienen `Pressable`s con `Role = PressableRole.TreeItem` y un
 `TreePlace` (`Level`, `PositionInSet` y `SizeOfSet`, todos desde uno, los nombres del propio .NET), y
 `Navigable.OnTextSearch` para la búsqueda al escribir. Una tecla escrita en un campo dentro de un `Navigable` es
-del campo, y `Navigable.FocusVersion` devuelve el teclado al compuesto cuando ese campo se cierra.
+del campo, y un `FocusNode` que sostiene el componente, entregado a un `Focus` alrededor del compuesto, le devuelve
+el teclado con `RequestFocus()` cuando ese campo se cierra (ver [Foco: un componente sostiene el teclado](Interaction-es#foco-un-componente-sostiene-el-teclado)).
 `TextEntry.SelectOnFocus` selecciona el texto de un campo cuando recibe el teclado. Un `Sortable` alrededor de
 un `Navigable` empieza la ordenación por teclado en el elemento activo del compuesto, y en una lista que anida las
 flechas pasan por los lugares dentro de sus elementos (`SortPlacement.KeyStep`).

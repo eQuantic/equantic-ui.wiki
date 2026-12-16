@@ -28,6 +28,8 @@ whether the upgrade was worth taking.
 - **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
   initializer.
+- **A text, an image or a status component is one factory call:** `Text(content, italic: true)`,
+  `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` and `Badge(dot: true)`, where a screen wrote an initializer.
 - **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
 - **A value that animates:** `AnimatedBuilder(value, shown => …)` hands its builder a number on its way to `value`,
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
@@ -145,6 +147,27 @@ Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was:
 `OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
 the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
 longer compiles (CS0200): pass it by name instead. (#2140, #2141)
+
+### A text's, an image's and the status components' knobs are arguments
+
+```csharp
+Text("Draft", italic: true, transition: fade)                  // was: new Text("Draft") { Italic = true, Transition = fade }
+Text("", TypeRole.BodyM, spans: [new TextRun("Read "), link])  // was: new Text("", TypeRole.BodyM) { Spans = [...] }
+Image(src, 220, 220, focalPoint: new Point(0.3f, 0.7f), zoom: 1.5f)  // was: new Image(src, 220, 220) { FocalPoint = …, Zoom = … }
+Avatar("AB", name: "Ana", status: PresenceStatus.Online)       // was: new Avatar("AB", name: "Ana") { Status = … }
+Badge(dot: true)                                               // was: new Badge { Dot = true }
+EmptyState(icon, title, action: retry, secondaryAction: back)  // was: new EmptyState(icon, title) { Action = retry, … }
+Markdown(source, style: theme)                                 // was: new Markdown(source) { Style = theme }
+PageIndicator(5, page, variant: Variant.Secondary)             // was: new PageIndicator(5, page) { Variant = … }
+```
+
+`Text`'s `Italic`, `ExcludeFromSemantics`, `Spans`, `Gradient` and `Transition`, `Image`'s `DarkSource`,
+`CornerRadius`, `FocalPoint` and `Zoom`, `Avatar`'s `ImageSource` and `Status`, `Badge`'s `Neutral`, `Dot` and `Ring`,
+`EmptyState`'s `Action` and `SecondaryAction`, `Markdown.Style` and `PageIndicator.Variant` are read-only. Each
+constructor takes them as optional parameters after the ones it had, and its factory mirrors them, so a positional
+call compiles unchanged. An initializer that set one no longer compiles (CS0200): pass it by name instead. An image
+checks its focal point and its zoom when it is built, and the `ArgumentOutOfRangeException` names `focalPoint` or
+`zoom`, where it named the property. (#2147)
 
 ### A text field's knobs are arguments
 

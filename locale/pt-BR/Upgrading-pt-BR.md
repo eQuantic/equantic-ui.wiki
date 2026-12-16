@@ -29,6 +29,8 @@ se valeu a pena atualizar.
 - **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
   inicializador.
+- **Um texto, uma imagem ou um componente de estado é uma chamada da fábrica:** `Text(content, italic: true)`,
+  `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` e `Badge(dot: true)`, onde uma tela escrevia um inicializador.
 - **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 - **Um valor que se anima:** `AnimatedBuilder(value, shown => …)` entrega ao seu builder um número a caminho de
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
@@ -146,6 +148,27 @@ Os doze ajustes de `Anchored` (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `M
 `OnDismiss` de `Banner`, e o `Edge` e o `Width` de `Drawer` são somente leitura. Cada construtor os recebe como
 parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional compila sem
 mudança. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo nome. (#2140, #2141)
+
+### Os ajustes de um texto, de uma imagem e dos componentes de estado são argumentos
+
+```csharp
+Text("Draft", italic: true, transition: fade)                  // era: new Text("Draft") { Italic = true, Transition = fade }
+Text("", TypeRole.BodyM, spans: [new TextRun("Read "), link])  // era: new Text("", TypeRole.BodyM) { Spans = [...] }
+Image(src, 220, 220, focalPoint: new Point(0.3f, 0.7f), zoom: 1.5f)  // era: new Image(src, 220, 220) { FocalPoint = …, Zoom = … }
+Avatar("AB", name: "Ana", status: PresenceStatus.Online)       // era: new Avatar("AB", name: "Ana") { Status = … }
+Badge(dot: true)                                               // era: new Badge { Dot = true }
+EmptyState(icon, title, action: retry, secondaryAction: back)  // era: new EmptyState(icon, title) { Action = retry, … }
+Markdown(source, style: theme)                                 // era: new Markdown(source) { Style = theme }
+PageIndicator(5, page, variant: Variant.Secondary)             // era: new PageIndicator(5, page) { Variant = … }
+```
+
+O `Italic`, o `ExcludeFromSemantics`, o `Spans`, o `Gradient` e o `Transition` de `Text`, o `DarkSource`, o
+`CornerRadius`, o `FocalPoint` e o `Zoom` de `Image`, o `ImageSource` e o `Status` de `Avatar`, o `Neutral`, o `Dot` e
+o `Ring` de `Badge`, o `Action` e o `SecondaryAction` de `EmptyState`, `Markdown.Style` e `PageIndicator.Variant` são
+somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os
+espelha, então uma chamada posicional compila sem mudança. Um inicializador que definia um deles não compila mais
+(CS0200): passe-o pelo nome. Uma imagem confere o ponto focal e o zoom quando é construída, e a
+`ArgumentOutOfRangeException` nomeia `focalPoint` ou `zoom`, onde nomeava a propriedade. (#2147)
 
 ### Os ajustes de um campo de texto são argumentos
 

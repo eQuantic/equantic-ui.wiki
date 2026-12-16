@@ -627,6 +627,17 @@ A `TextEntry` whose `Obscure` is set is said to be a password's, as the web's `t
 echo what is typed, and on Android the node's password state is set, which TalkBack reads the same
 way. A field whose dots are shown and hidden again tells a reader so, as the same element.
 
+##### On the Mac and on iOS
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SecureTextFieldSubrole" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+On the Mac such a field is AppKit's secure text field, the `AXSecureTextField` subrole that
+`NSSecureTextField` and WebKit's `type="password"` carry, so VoiceOver names it a secure text field and
+does not echo what is typed. A field whose dots are shown loses the subrole, as the same element. iOS
+has no public word an app's own accessibility element can say it with: UIKit's traits name no secure
+field, and its `secureTextEntry` is read from a text input, which the field's element is not. There
+VoiceOver names it a text field, and reads its value as the dots it draws, never the secret ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
+
 ### TalkBack hears a field's caret and its edits
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->

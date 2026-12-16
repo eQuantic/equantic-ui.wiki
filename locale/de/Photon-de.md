@@ -679,6 +679,18 @@ das Getippte nicht wiederholt, und auf Android wird der Passwortzustand des Knot
 TalkBack ebenso liest. Ein Feld, dessen Punkte gezeigt und wieder verborgen werden, sagt es dem
 Screenreader, als dasselbe Element.
 
+##### Auf dem Mac und unter iOS
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SecureTextFieldSubrole" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+Auf dem Mac ist ein solches Feld das sichere Textfeld von AppKit, die Unterrolle `AXSecureTextField`,
+die `NSSecureTextField` und das `type="password"` von WebKit tragen, sodass VoiceOver es ein sicheres
+Textfeld nennt und das Getippte nicht wiederholt. Ein Feld, dessen Punkte gezeigt werden, verliert die
+Unterrolle, als dasselbe Element. iOS hat kein öffentliches Wort, mit dem das eigene
+Bedienungshilfen-Element einer App es sagen könnte: Die Traits von UIKit nennen kein sicheres Feld, und
+sein `secureTextEntry` wird von einer Texteingabe gelesen, die das Element des Feldes nicht ist. Dort
+nennt VoiceOver es ein Textfeld und liest seinen Wert als die Punkte, die es zeichnet, nie das Geheimnis ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
+
 ### TalkBack hört die Einfügemarke und die Änderungen eines Felds
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="class FieldEdits" src="src/eQuantic.UI.Native.Components" -->

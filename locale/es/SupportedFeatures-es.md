@@ -282,7 +282,17 @@ Vea la tabla **Cobertura y conformidad de la BCL de .NET** más abajo para el de
 - ✅ `Console.WriteLine` → `console.log`.
 - ✅ `Math.*` (Min, Max, Abs, Round, etc.) → `Math.*`.
 - ✅ `Guid` (`NewGuid`, `Empty`, `Parse`, `TryParse`, `new Guid(text)`) → `crypto.randomUUID()` para uno nuevo, y su texto canónico, el formato `D` en minúsculas, para uno leído de un texto en cualquier formato que lea .NET, así que dos grafías de un mismo Guid son un solo valor para `==`, un diccionario y un conjunto (*Desde 0.2.0-preview.60*).
-- ✅ `Regex` → `RegExp` de JavaScript.
+- ✅ `Regex`, `Match`, `Group`, `MatchCollection` y `GroupCollection` (`System.Text.RegularExpressions`), con las
+  respuestas de .NET (*Desde 0.3.0-preview.2*). Un patrón se lee como lo lee .NET: `\w`, `\d` y `\s` son Unicode, `$` y
+  `.` se detienen solo en un salto de línea, `\A`, `\z` y `\Z` funcionan, los grupos se numeran como los numera .NET,
+  un reemplazo lee `$1`, `${name}` y el resto por las reglas de .NET, y las mayúsculas se igualan como las iguala la
+  cultura. Una página que nunca usa una regex no descarga nada de ella.
+  - ⚠️ Lo que el motor del navegador no puede casar como .NET lanza `NotSupportedException` al construir el patrón,
+    nunca casando de otra forma: `RightToLeft`, `\G`, un condicional, un grupo de equilibrio, un bloque Unicode por su
+    nombre, un nombre de grupo que usan dos grupos, una referencia inversa bajo `IgnoreCase`, y un bucle cuyo cuerpo
+    puede no casar nada.
+  - ❌ `Captures`, los miembros de span (`EnumerateMatches`) y `[GeneratedRegex]` los rechaza el build. El tiempo límite
+    del match se acepta y no se aplica.
 
 ---
 

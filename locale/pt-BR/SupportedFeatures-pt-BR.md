@@ -287,7 +287,17 @@ Veja a tabela **Cobertura e conformidade da BCL .NET** abaixo para o detalhe por
 - ✅ `Console.WriteLine` → `console.log`.
 - ✅ `Math.*` (Min, Max, Abs, Round, etc.) → `Math.*`.
 - ✅ `Guid` (`NewGuid`, `Empty`, `Parse`, `TryParse`, `new Guid(texto)`) → `crypto.randomUUID()` para um novo, e o seu texto canônico, o formato `D` em minúsculas, para um lido de texto em qualquer formato que o .NET lê, então duas grafias de um Guid são um valor só para `==`, um dicionário e um conjunto (*Desde 0.2.0-preview.60*).
-- ✅ `Regex` → `RegExp` do JavaScript.
+- ✅ `Regex`, `Match`, `Group`, `MatchCollection` e `GroupCollection` (`System.Text.RegularExpressions`), com as
+  respostas do .NET (*Desde 0.3.0-preview.2*). Um padrão é lido como o .NET o lê: `\w`, `\d` e `\s` são Unicode, `$` e
+  `.` param só no line feed, `\A`, `\z` e `\Z` funcionam, os grupos são numerados como o .NET os numera, uma
+  substituição lê `$1`, `${name}` e o resto pelas regras do .NET, e as maiúsculas se igualam como a cultura as iguala.
+  Uma página que nunca usa uma regex não baixa nada dela.
+  - ⚠️ O que o motor do navegador não consegue casar como o .NET lança `NotSupportedException` quando o padrão é
+    construído, nunca casando diferente: `RightToLeft`, `\G`, um condicional, um grupo de balanceamento, um bloco
+    Unicode pelo nome, um nome de grupo que dois grupos usam, uma referência de volta sob `IgnoreCase`, e um laço cujo
+    corpo pode não casar nada.
+  - ❌ `Captures`, os membros de span (`EnumerateMatches`) e `[GeneratedRegex]` são recusados pelo build. O tempo limite
+    do match é aceito e não é aplicado.
 
 ---
 

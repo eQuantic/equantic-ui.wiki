@@ -519,12 +519,22 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 Im Web bekommt der Host des Teils `role="img"` mit der Beschriftung, denn einen Namen auf einem Element, dessen Rolle
-keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Verwenden Sie ihn außerhalb
-jedes Steuerelements, und umschließen Sie kein Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
+keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Umschließen Sie kein
+Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
 Druck und einen Tab, ohne dass ein Leser jemandem sagen könnte, dass es da ist. In einem `MergeSemantics` ist der Teil
-eines der Wörter, die der Merge verbindet. Halten Sie ihn vorerst auch aus einem `LabelPart` und einem
-`DescriptionPart` heraus: Photon liest einen benannten Teil unter den Wörtern, die einen Dialog, eine Gruppe oder ein
-Feld benennen, noch nicht, das Web schon (#2096).
+eines der Wörter, die der Merge verbindet.
+
+#### Unter den Wörtern, die benennen
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+Ein Steuerelement ohne eigenes `Label` wird nach dem benannt, was es enthält, und ein `LabelPart` und ein
+`DescriptionPart` benennen und beschreiben mit den Wörtern, die sie enthalten. Unter diesen Wörtern gibt ein Teil, den
+sein Autor benannt hat, diesen Namen und nichts von dem, was er enthält, im Web wie auf Photon, so wie ein Browser das
+`aria-label` eines Kindes oder das `alt` eines Bildes nimmt: ein `Semantics` mit einer Beschriftung, und ein `Icon`, ein
+`Image`, ein `Vector` oder ein `Drawing` mit einer. Eine Schaltfläche, die `Icon(Icons.Close, label: "Close")` enthält,
+heißt „Close", und ein Dialog, dessen `LabelPart` `Semantics(Text("x"), "Rename")` enthält, heißt „Rename". Was ein
+Leser übergeht, in einem `ExcludeSemantics`, gibt nichts.
 
 ### Eine Navigation sagt, WO SIE SIND
 

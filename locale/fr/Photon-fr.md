@@ -300,6 +300,23 @@ piège jamais son défilement. Photon route déjà le toucher vers la région du
 
 *Depuis **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
+**Un appui qui finit sans relâchement est annulé.** Un appui que le canevas a pris peut finir sans relâchement : le
+système lui retire le pointeur, un autre appui descend pendant que le premier est encore suivi, ou le navigateur
+transforme un toucher en défilement. `onPointerCancel` est appelé une fois, à la place du relâchement, et aucun
+relâchement ne suit, donc un glissement que le canevas dessine (une sélection, un trait, un curseur à lui) est
+abandonné plutôt que laissé ouvert. Un canevas qui n'écoute que l'annulation prend l'appui, comme celui qui écoute
+quoi que ce soit.
+
+```csharp
+Canvas(painter => DrawSelection(painter, selection),
+    onPointerDown: p => selection = Selection.From(p),
+    onPointerMove: p => selection = selection?.To(p),
+    onPointerUp: _ => Commit(selection),
+    onPointerCancel: () => selection = null)
+```
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives" -->
+
 **Le vocabulaire du peintre est celui du MOTEUR**, rectangles arrondis, cercles, secteurs annulaires,
 traits, et il n'y a pas de tracés arbitraires, parce que Photon est un rastériseur SDF et qu'un moteur
 de tracés est une barrière de v2. Cette contrainte est ce qui achète une seconde cible gratuitement :

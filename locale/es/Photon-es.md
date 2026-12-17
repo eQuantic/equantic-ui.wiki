@@ -295,6 +295,23 @@ desplazamiento. Photon ya enruta el toque a la región del canvas.
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
+**Una pulsación que termina sin soltarse se cancela.** Una pulsación que el canvas recibió puede terminar sin
+soltarse: el sistema le quita el puntero, otra pulsación baja mientras la primera aún se sigue, o el navegador
+convierte un toque en un desplazamiento. `onPointerCancel` se llama una vez, en lugar del soltar, y no le sigue
+ningún soltar, así que un arrastre que el canvas dibuja (una selección, un trazo, un control deslizante propio) se
+descarta en lugar de quedar abierto. Un canvas que solo escucha la cancelación recibe la pulsación, como uno que
+escucha cualquier cosa.
+
+```csharp
+Canvas(painter => DrawSelection(painter, selection),
+    onPointerDown: p => selection = Selection.From(p),
+    onPointerMove: p => selection = selection?.To(p),
+    onPointerUp: _ => Commit(selection),
+    onPointerCancel: () => selection = null)
+```
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives" -->
+
 **El vocabulario del pintor es el del MOTOR**, rectángulos redondeados, círculos, sectores anulares,
 trazos, y no hay trazados arbitrarios, porque Photon es un rasterizador de SDF y un motor de trazados
 es una cerca de v2. Esa restricción es lo que compra un segundo destino gratis: las mismas llamadas se

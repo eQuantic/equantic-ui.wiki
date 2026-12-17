@@ -16,7 +16,7 @@ Das Designsystem hinter den [Write-once-Komponenten](WriteOnceComponents): eine 
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Abstand** (`Space.S1`–`S16`, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (eine feste Skala aus 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
+- **Abstand** (`Space.S1`–`S16`, die Schritte der `Spacing`-Skala des Themes, 4dp-Basis, dem Gap gehörend, ein Margin existiert nicht), **Radius** (`Radius.Xs`–`Full`, von der Engine begrenzt), **Icon-Größen** (eine feste Skala aus 16/20/24/32; eine Konstante außerhalb lässt den Build scheitern, `EQ3106`, und jede andere Größe wirft), **Berührung** (Trefferzusage ≥48dp unter einem Finger, ein Boden von 24dp unter einem Zeiger), **Elevation** (ein analytischer Schatten pro Knoten), **Bewegung** (Dauern, Kurven und Feder).
 
 ## Dichte: derselbe Button, 32dp unter einem Daumen und 26dp unter einer Maus
 
@@ -240,6 +240,31 @@ umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (sieh
 [Components](Components-de)). MaterialTheme füllt Navigation, List, Badge und Calendar aus den
 Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
 64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
+
+### Abstand
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Ein `Space` ist ein Abstand, der entweder ein **Schritt** der Skala des Themes oder eine **literale** Zahl ist: `Gap(12)` ist das Literal 12dp, und ein Schritt ist eine Stufe der zehn, die das Theme benennt, `S1` bis `S16`, jede mit ihrem Wert in dp. `IAppTheme.Spacing` liefert diese `SpaceScale`; ein Theme, das keine angibt, erhält `SpaceScale.Default`, das 4dp-Raster, und `SpaceScale.OnGrid(unit)` bildet die Skala eines anderen Rasters: jede Stufe ist die Nummer ihres Schritts mal die Einheit. Die zehn Konstanten `Space.S1` bis `Space.S16` und `Space.Gutter` behalten Namen und Werte, daher bewegt sich kein Bildschirm; die Member, die einen Abstand nehmen, erhalten in den folgenden Änderungen Schritte.
+
+```csharp
+// The whole app on a 6dp grid: Space.S4 is 24dp, Space.S8 is 48dp, on every target.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// One section on another grid, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` legt die Skala über das Theme, das es umschließt, wie `With` es für jeden Slot tut. Ein Schritt wird gegen das **nächstgelegene** Theme aufgelöst: ein Teilbaum unter einem `Theme` mit anderer Skala wird nach dieser Skala beabstandet, der Rest der Seite behält die der App.
+
+Wie jedes Ziel es umsetzt:
+
+- **Web**: ein Schritt wird als `var(--eq-space-s4)` geschrieben, und die zehn Variablen `--eq-space-*` werden aus dem Theme der App auf `:root` deklariert. Wo die Skala eines `Theme` von der geltenden abweicht, werden die Variablen auf dem eigenen Element des Abschnitts erneut deklariert (die Klasse `eq-space-scope`), und der Abschnitt wird ohne neues Rendern neu beabstandet.
+- **Photon**: die Messung löst einen Schritt gegen die Skala des Themes auf, das dort gilt, wo der Knoten steht.
+- **E-Mail**: ein Schritt wird in Pixeln geschrieben, da eine E-Mail keine Variablen hat.
+
+Noch nicht: `EdgeInsets` nimmt kein `Space`, und die inneren Abstände der Komponenten sind noch Zahlen, daher bewegt eine Skala, was als Schritt geschrieben ist, und noch nicht, was eine Komponente innen zeichnet.
 
 ## Das Dokument gehört dem Theme
 

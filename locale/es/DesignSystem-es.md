@@ -16,7 +16,7 @@ El sistema de diseño detrás de los [componentes de escritura única](WriteOnce
   var display = TypeStyle.OfSize(40, FontWeight.Bold).WithFluidSize(34, 4.2f, 54);
   Text("Escolha o seu distrito.", styleOverride: display, headingLevel: 1);
   ```
-- **Espaciado** (`Space.S1`–`S16`, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
+- **Espaciado** (`Space.S1`–`S16`, los pasos de la escala `Spacing` del tema, base de 4dp, propiedad del gap, no existe el margen), **radio** (`Radius.Xs`–`Full`, acotado por el motor), **tamaños de icono** (una escala fija de 16/20/24/32; una constante fuera de ella hace fallar el build, `EQ3106`, y cualquier otro tamaño lanza), **toque** (contrato de área ≥48dp bajo un dedo, suelo de 24dp bajo un puntero), **elevación** (una sombra analítica por nodo), **movimiento** (duraciones, curvas y resorte).
 
 ## Densidad: el mismo botón, 32dp bajo un pulgar y 26dp bajo un ratón
 
@@ -238,6 +238,31 @@ el componente. El estilo del documento renderizado también es un slot, `Markdow
 [Components](Components-es)). MaterialTheme llena Navigation, List, Badge y Calendar con las
 especificaciones de Material 3: una barra de navegación de 80dp con indicadores de 64 por 32, una
 barra superior de 64dp, elementos de lista de 56dp, un badge pequeño de 6dp y días de 40dp.
+
+### Espaciado
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SpaceScale" src="src/eQuantic.UI.Primitives" -->
+
+Un `Space` es una distancia que es un **paso** de la escala del tema o un número **literal**: `Gap(12)` es el literal 12dp, y un paso es un peldaño de los diez que nombra el tema, `S1` a `S16`, cada uno con su valor en dp. `IAppTheme.Spacing` devuelve esa `SpaceScale`; un tema que no declara ninguna recibe `SpaceScale.Default`, la cuadrícula de 4dp, y `SpaceScale.OnGrid(unit)` crea la escala de otra cuadrícula: cada peldaño es el número de su paso por la unidad. Las diez constantes `Space.S1` a `Space.S16` y `Space.Gutter` conservan nombres y valores, así que ninguna pantalla se mueve; los miembros que toman un espaciado empiezan a recibir pasos en los cambios siguientes.
+
+```csharp
+// The whole app on a 6dp grid: Space.S4 is 24dp, Space.S8 is 48dp, on every target.
+builder.Services.AddUI(ui => ui.UseTheme(
+    PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
+
+// One section on another grid, under the app's own.
+new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
+```
+
+`With(spacing:)` coloca la escala sobre el tema que envuelve, como `With` hace con cada slot. Un paso se resuelve contra el tema **más cercano**: un subárbol bajo un `Theme` con otra escala espacia por esa escala, y el resto de la página conserva la de la app.
+
+Cómo lo realiza cada destino:
+
+- **Web**: un paso se escribe como `var(--eq-space-s4)`, y las diez variables `--eq-space-*` se declaran en `:root` a partir del tema de la app. Donde la escala de un `Theme` difiere de la vigente, las variables se declaran de nuevo en el elemento propio de la sección (la clase `eq-space-scope`), y la sección reespacia sin volver a renderizar.
+- **Photon**: la medición resuelve un paso contra la escala del tema vigente donde está el nodo.
+- **Correo**: un paso se escribe en píxeles, porque un correo no tiene variables.
+
+Todavía no: `EdgeInsets` no toma un `Space`, y los espaciados internos de los componentes siguen siendo números, así que una escala mueve lo que se escribe como paso y aún no lo que un componente dibuja por dentro.
 
 ## El documento es del tema
 

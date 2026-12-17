@@ -255,21 +255,29 @@ name stops, naming what to write instead: the SDK reads an old name only to refu
 - **Properties.** Rename each `EQuantic…` property of your csproj, your `Directory.Build.props`, your command line and
   your CI's environment to `Eq…` (`EQuanticSourceMaps` is `EqSourceMaps`, `EQuanticSigningIdentity` is
   `EqSigningIdentity`, `EQuanticBundleId` is `EqBundleId`, `EnableEQuanticUICompilation` is `EqEnableCompilation`),
-  and the metadata `EQuanticFont="true"` on an `EmbeddedResource` to `EqFont="true"`. Delete `IsEQuanticDevMode` and
-  `EQuanticUIVersion`: both are the SDK's own now. A build that still names one fails with
-  [EQ4011](Diagnostics), listing every old name with the new one.
+  and the metadata `EQuanticFont="true"` on an `EmbeddedResource` to `EqFont="true"`. Delete `IsEQuanticDevMode`, which is the
+  SDK's own now. `EQuanticUIVersion` has no new name: the SDK no longer reads it, and every `eQuantic.UI` package takes the
+  SDK's version. A project outside the SDK that reads it (a `Directory.Build.props` that feeds a central `PackageVersion`,
+  say) needs a property with a name of your own. A build that still names one fails with [EQ4011](Diagnostics), listing
+  every old name with the new one. An icon pack of your own declared with `EQuanticIconPack.marker` is
+  `EqIconPack.marker` now, and a reference to a pack built with the old one fails with EQ4011 naming the pack.
 - **Targets.** `CompileEQuanticUI` is `EqCompile` and `CopyEQuanticRuntime` is `EqCopyRuntime`; every other
-  `EQuantic…` target is `Eq…`. A target of your own that is ordered `BeforeTargets` or `AfterTargets` one of them
-  names the new one.
+  `EQuantic…` target is `Eq…`. **Act on this one:** MSBuild accepts a hook on a target that does not exist, so
+  a target of yours that is ordered `BeforeTargets` or `AfterTargets` `CompileEQuanticUI`, `CopyEQuanticRuntime` or
+  `EQuanticVectors` stops running with no error. Search your projects for the old names and write `EqCompile`,
+  `EqCopyRuntime` and `EqVectors`.
 - **Configuration.** One root, `Eq`: move the `"EQuantic"` section of `appsettings.json` to `"Eq"`
   (`EQuantic:ServerActions` is `Eq:ServerActions`, and so `Eq:ContentSecurityPolicy`, `Eq:FrameHost`,
   `Eq:ServerEvents` and `Eq:Uploads`), and the `"Photon"` section under it as `Eq:Photon`. In the environment
   `EQuantic__X` is `Eq__X` and `Photon__X` is `Eq__Photon__X`; on a command line `--Photon:MaxFrames 120` is
-  `--Eq:Photon:MaxFrames 120`. An app that still has an old section does not start: the server stops at its start
-  and a Photon app before its window opens, each naming the old key and the new one.
+  `--Eq:Photon:MaxFrames 120`. An app that still has a section the SDK read under the old root does not start: the
+  server stops at its start and a Photon app before its window opens, each naming the old key and the new one. A section
+  of your own under `EQuantic` or `Photon` (a `"Photon": { "AppId": … }` of a networking library, say) was never the SDK's
+  and is left alone.
 - **Versions.** Drop the `Version` of every `eQuantic.UI.*` reference, with or without Central Package Management:
   `<PackageReference Include="eQuantic.UI.Lucide" />` takes the SDK's version, and `Version="$(EQuanticUIVersion)"`
-  keeps working until you drop it. A version of another number, in a `Version`, a `VersionOverride` or a central
+  keeps working until you drop it, as long as nothing sets the property: unset it is empty, and the reference has no
+  version. A version of another number, in a `Version`, a `VersionOverride` or a central
   `PackageVersion`, fails with [EQ4010](Diagnostics). Beside the repository's own source tree a package is a
   project: a reference without a version fails with [EQ4012](Diagnostics), which says to write the
   `ProjectReference`.

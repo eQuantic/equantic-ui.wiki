@@ -257,19 +257,28 @@ nome antigo para, dizendo o que escrever no lugar: o SDK lê um nome antigo só 
   de comando e do ambiente do seu CI para `Eq…` (`EQuanticSourceMaps` vira `EqSourceMaps`, `EQuanticSigningIdentity`
   vira `EqSigningIdentity`, `EQuanticBundleId` vira `EqBundleId`, `EnableEQuanticUICompilation` vira
   `EqEnableCompilation`), e o metadado `EQuanticFont="true"` num `EmbeddedResource` para `EqFont="true"`. Apague
-  `IsEQuanticDevMode` e `EQuanticUIVersion`: os dois agora são do próprio SDK. Um build que ainda nomeia um deles falha
-  com [EQ4011](Diagnostics-pt-BR), listando cada nome antigo com o novo.
+  `IsEQuanticDevMode`, que agora é do próprio SDK. `EQuanticUIVersion` não tem nome novo: o SDK não a lê mais, e todo
+  pacote `eQuantic.UI` leva a versão do SDK. Um projeto fora do SDK que a lê (um `Directory.Build.props` que alimenta um
+  `PackageVersion` central, por exemplo) precisa de uma propriedade com um nome seu. Um build que ainda nomeia uma delas
+  falha com [EQ4011](Diagnostics-pt-BR), listando cada nome antigo com o novo. Um pacote de ícones seu declarado com
+  `EQuanticIconPack.marker` agora é `EqIconPack.marker`, e a referência a um pacote feito com o antigo falha com EQ4011
+  nomeando o pacote.
 - **Targets.** `CompileEQuanticUI` vira `EqCompile` e `CopyEQuanticRuntime` vira `EqCopyRuntime`; todo outro target
-  `EQuantic…` vira `Eq…`. Um target seu ordenado com `BeforeTargets` ou `AfterTargets` de um deles nomeia o novo.
+  `EQuantic…` vira `Eq…`. **Aja sobre este:** o MSBuild aceita um gancho num target que não existe, então
+  um target seu ordenado com `BeforeTargets` ou `AfterTargets` `CompileEQuanticUI`, `CopyEQuanticRuntime` ou
+  `EQuanticVectors` deixa de rodar sem erro nenhum. Procure os nomes antigos nos seus projetos e escreva `EqCompile`,
+  `EqCopyRuntime` e `EqVectors`.
 - **Configuração.** Uma raiz só, `Eq`: mova a seção `"EQuantic"` do `appsettings.json` para `"Eq"`
   (`EQuantic:ServerActions` vira `Eq:ServerActions`, e assim `Eq:ContentSecurityPolicy`, `Eq:FrameHost`,
   `Eq:ServerEvents` e `Eq:Uploads`), e a seção `"Photon"` para dentro dela como `Eq:Photon`. No ambiente
   `EQuantic__X` vira `Eq__X` e `Photon__X` vira `Eq__Photon__X`; numa linha de comando `--Photon:MaxFrames 120` vira
-  `--Eq:Photon:MaxFrames 120`. Um app que ainda tem uma seção antiga não parte: o servidor para na partida e um app
-  Photon antes de abrir a janela, cada um nomeando a chave antiga e a nova.
+  `--Eq:Photon:MaxFrames 120`. Um app que ainda tem uma seção que o SDK lia sob a raiz antiga não parte: o
+  servidor para na partida e um app Photon antes de abrir a janela, cada um nomeando a chave antiga e a nova. Uma seção
+  sua sob `EQuantic` ou `Photon` (um `"Photon": { "AppId": … }` de uma biblioteca de rede, por exemplo) nunca foi do SDK
+  e fica como está.
 - **Versões.** Tire o `Version` de toda referência `eQuantic.UI.*`, com ou sem Central Package Management:
   `<PackageReference Include="eQuantic.UI.Lucide" />` leva a versão do SDK, e `Version="$(EQuanticUIVersion)"` continua
-  funcionando até você tirá-lo. Uma versão de outro número, num `Version`, num `VersionOverride` ou num `PackageVersion`
+  funcionando até você tirá-lo, desde que nada defina a propriedade: sem valor ela é vazia, e a referência fica sem versão. Uma versão de outro número, num `Version`, num `VersionOverride` ou num `PackageVersion`
   central, falha com [EQ4010](Diagnostics-pt-BR). Ao lado da árvore de código-fonte do próprio repositório um pacote é
   um projeto: uma referência sem versão falha com [EQ4012](Diagnostics-pt-BR), que manda escrever o `ProjectReference`.
 

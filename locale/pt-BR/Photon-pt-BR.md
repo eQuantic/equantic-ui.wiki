@@ -300,7 +300,7 @@ Canvas(painter => DrawSelection(painter, selection),
     onPointerCancel: () => selection = null)
 ```
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
 
 **O vocabulário do painter é o do ENGINE** — retângulos arredondados, círculos, setores anulares,
 traços — e não há caminhos arbitrários, porque o Photon é um rasterizador SDF e um motor de caminhos

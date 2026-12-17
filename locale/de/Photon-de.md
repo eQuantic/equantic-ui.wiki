@@ -318,7 +318,7 @@ Canvas(painter => DrawSelection(painter, selection),
     onPointerCancel: () => selection = null)
 ```
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
 
 **Das Vokabular des Malers ist das der ENGINE**, abgerundete Rechtecke, Kreise, Ringsektoren, Striche,
 und es gibt keine beliebigen Pfade, denn Photon ist ein SDF-Rasterisierer und eine Pfad-Engine ist eine

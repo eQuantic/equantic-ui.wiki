@@ -310,7 +310,7 @@ Canvas(painter => DrawSelection(painter, selection),
     onPointerCancel: () => selection = null)
 ```
 
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives" -->
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
 
 **El vocabulario del pintor es el del MOTOR**, rectángulos redondeados, círculos, sectores anulares,
 trazos, y no hay trazados arbitrarios, porque Photon es un rasterizador de SDF y un motor de trazados

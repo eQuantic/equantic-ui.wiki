@@ -294,7 +294,7 @@ Canvas(painter => DrawSelection(painter, selection),
     onPointerCancel: () => selection = null)
 ```
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
 
 **The painter's vocabulary is the ENGINE's** — rounded rectangles, circles, annular sectors,
 strokes — and there are no arbitrary paths, because Photon is an SDF rasterizer and a path engine is

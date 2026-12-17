@@ -745,6 +745,15 @@ propias clases del runtime e `instanceof` responde verdadero.
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+Dos builds del Server desde un mismo checkout, en dos configuraciones cualesquiera (`dotnet watch` recompilando
+Debug junto a `dotnet test -c Release`), escriben el conjunto de uno en uno. `eqc runtime-set` retiene su carpeta de
+trabajo y `wwwroot/runtime/` durante toda su ejecución, como sea que un build las nombre, por un enlace o con otras
+mayúsculas, y el segundo build espera, diciendo "another build is writing the runtime's set", y luego encuentra el
+conjunto en su sitio. Un build que no logra retenerlas en diez minutos falla, nombrando la carpeta y el proceso que la
+retiene.
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
+
 Los módulos de página son el caso opuesto. eqc ejecuta bun con `--splitting`, así que lo que dos o más
 módulos comparten es un chunk nombrado por uno de ellos con un hash (`NotFoundScreen-<hash>.js` en el
 sample del dashboard es su shell de consola, no un segundo tipo de ese nombre), y se carga una vez,

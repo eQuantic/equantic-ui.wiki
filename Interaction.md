@@ -487,11 +487,19 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 On the web the part's host takes `role="img"` with the label, because a name written on an element whose role takes
-none is read by no one. On Photon its stop is an image at the part's bounds. Use it outside any control, and wrap no
-control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
-Inside a `MergeSemantics`, the part is one of the words the merge joins. Keep it out of a `LabelPart` and a
-`DescriptionPart` for now: Photon does not yet read a named part among the words that name a dialog, a group or a
-field, while the web does (#2096).
+none is read by no one. On Photon its stop is an image at the part's bounds. Wrap no control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
+Inside a `MergeSemantics`, the part is one of the words the merge joins.
+
+#### Among the words that name
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+A control with no `Label` of its own is named by what it holds, and a `LabelPart` and a `DescriptionPart` name and
+describe by the words they hold. Among those words, a part its author named gives that name and nothing it holds, on the
+web and on Photon alike, as a browser takes a child's `aria-label` or an image's `alt`: a `Semantics` with a label, and
+an `Icon`, an `Image`, a `Vector` or a `Drawing` with one. A button that holds `Icon(Icons.Close, label: "Close")` is
+"Close", and a dialog whose `LabelPart` holds `Semantics(Text("x"), "Rename")` is "Rename". What a reader passes over,
+inside an `ExcludeSemantics`, gives nothing.
 
 ### A navigation says WHERE YOU ARE
 

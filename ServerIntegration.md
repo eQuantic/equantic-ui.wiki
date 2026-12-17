@@ -425,7 +425,7 @@ app.MapUI();
 ```
 
 - **Anonymous to the authorization middleware, decided by the SDK's rule.** The endpoint carries `AllowAnonymous`, so ASP.NET Core's `UseAuthorization` never decides an action. The SDK does, for each action, with the same rule as before: a method's `[Authorize]` closes its component's `[AllowAnonymous]`, and the app's fallback policy stands for an action that names no requirement.
-- **It runs after the app's whole pipeline.** `UseAuthentication`, `UseAuthorization`, `UseRequestLocalization` and every other middleware the app wrote run before an action, wherever they stand, as long as they stand before `MapUI` runs.
+- **It runs after the app's whole pipeline.** `UseAuthentication`, `UseAuthorization`, `UseRequestLocalization` and every other middleware the app wrote run before an action, wherever they stand, before `MapUI` or after it: the endpoint runs after the whole pipeline.
 - **A `GET` to the address** is answered by the fallback endpoint, since the endpoint takes `POST` only.
 
 Server Actions are methods marked with `[ServerAction]` that execute server-side and return results to the client:

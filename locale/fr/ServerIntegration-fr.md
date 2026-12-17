@@ -448,7 +448,7 @@ app.MapUI();
 ```
 
 - **Anonyme pour le middleware d'autorisation, décidé par la règle du SDK.** Le point de terminaison porte `AllowAnonymous`, donc le `UseAuthorization` d'ASP.NET Core ne décide jamais une action. C'est le SDK qui la décide, pour chacune, avec la même règle qu'avant : le `[Authorize]` d'une méthode ferme le `[AllowAnonymous]` de son composant, et la fallback policy de l'app tient lieu de règle pour l'action qui ne nomme aucune exigence.
-- **Il s'exécute après tout le pipeline de l'app.** `UseAuthentication`, `UseAuthorization`, `UseRequestLocalization` et tout autre middleware écrit par l'app s'exécutent avant une action, où qu'ils soient, pourvu qu'ils soient avant que `MapUI` ne s'exécute.
+- **Il s'exécute après tout le pipeline de l'app.** `UseAuthentication`, `UseAuthorization`, `UseRequestLocalization` et tout autre middleware écrit par l'app s'exécutent avant une action, où qu'ils soient, avant ou après `MapUI` : l'endpoint s'exécute après tout le pipeline.
 - **Un `GET` vers l'adresse** reçoit la réponse du point de terminaison de repli, puisque le point de terminaison n'accepte que `POST`.
 
 Les Server Actions sont des méthodes marquées `[ServerAction]` qui s'exécutent côté serveur et renvoient des résultats au client :

@@ -262,6 +262,8 @@ What answers differently:
 - **Under a fallback policy, an `[AllowAnonymous]` action is open.** It was answered 401 through the documented order, because ASP.NET Core's middleware challenged the shell's fallback endpoint before the actions' middleware ran. An action that names no requirement is still answered 401, by the SDK's rule.
 - **A signed-in caller is read wherever the app wrote `UseAuthentication`.** An app that wrote `UseServerActions` before it had a signed-in caller of an `[Authorize]` action answered 401.
 - **The log category is `eQuantic.UI.Server.ServerActionsEndpoint`.** A `Logging:LogLevel` entry for `eQuantic.UI.Server.ServerActionsMiddleware` is ignored without a word: rename it.
+- **Every app now answers `POST /api/_equantic/actions`: read this.** An app that left out `UseServerActions` on purpose, or whose actions were never reachable, now exposes every `[ServerAction]` of the assemblies it scans, a library scanned only for its pages included. Put the action's own `[Authorize]` on every action that must not be open, or set a fallback policy (`SetFallbackPolicy(...RequireAuthenticatedUser())`), under which an action that names no requirement is answered 401.
+- **The path is the SDK's.** An app route at `/api/_equantic/actions` is now ambiguous with it. And `MapUI` on a `RouteGroupBuilder` takes the group's prefix for the pages, while the browser still posts to the fixed path, so call `MapUI` on the application, not on a group.
 - **An app's own authorization result handler stops seeing actions.** A refused action is answered with the SDK's JSON 401 or 403, which the runtime reads; pages and navigations still go through the handler.
 
 ### `SsrCacheDuration`, `MapScriptJs` and `MapPages` are gone

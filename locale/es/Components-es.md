@@ -73,6 +73,12 @@ Dos casos de `Build`, y quien lee se encuentra con los dos de inmediato:
 Una base abstracta que declara miembros y ningún `Build` se emite con esos miembros, así que un hijo
 que llame hacia ella los encuentra ahí.
 
+Una base puede recibir argumentos y declarar miembros que el hijo implementa. `: base(controller)`
+entrega al constructor de la base aquello con lo que se construye el hijo, como lo entrega C#, y un
+miembro que la base declara `abstract`, su `Build` incluido, sigue abstracto en su gemelo para que el
+hijo lo implemente. Las vistas de la hoja de cálculo, la cuadrícula y sus barras, comparten así su
+ciclo de vida, a través de `SheetView`. (*Desde 0.3.0-preview.2*)
+
 Lo que una base NO puede llevar es un `[ServerAction]`. El servidor registra una acción bajo el
 nombre del componente CONCRETO (se salta los tipos abstractos y recorre los métodos heredados), así
 que una acción declarada en la base se invocaría bajo un id que nada sirve, y la página recibiría

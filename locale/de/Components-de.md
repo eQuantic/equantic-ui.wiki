@@ -73,6 +73,12 @@ Zwei `Build`-Fälle, und eine Leserin trifft beide sofort:
 Eine abstrakte Basis, die Mitglieder und kein `Build` deklariert, wird mit diesen Mitgliedern
 ausgegeben, sodass ein Kind, das in sie hineinruft, sie dort findet.
 
+Eine Basis darf Argumente nehmen und Mitglieder deklarieren, die das Kind implementiert.
+`: base(controller)` übergibt dem Konstruktor der Basis, womit das Kind gebaut wird, wie C# es
+übergibt, und ein Mitglied, das die Basis `abstract` deklariert, ihr `Build` eingeschlossen, bleibt in
+ihrem Zwilling abstrakt, damit das Kind es implementiert. Die Ansichten der Tabelle, das Raster und
+seine Leisten, teilen ihren Lebenszyklus so, über `SheetView`. (*Seit 0.3.0-preview.2*)
+
 Was eine Basis NICHT tragen darf, ist eine `[ServerAction]`. Der Server registriert eine Aktion unter
 dem Namen der KONKRETEN Komponente (er überspringt abstrakte Typen und geht geerbte Methoden ab),
 also würde eine auf der Basis deklarierte Aktion unter einer Id aufgerufen, die nichts bedient, und

@@ -73,6 +73,12 @@ Deux cas de `Build`, et un lecteur rencontre les deux tout de suite :
 Une base abstraite qui déclare des membres et aucun `Build` est émise avec ces membres, donc un
 enfant qui l'appelle les y trouve.
 
+Une base peut prendre des arguments et déclarer des membres que l'enfant implémente.
+`: base(controller)` remet au constructeur de la base ce avec quoi l'enfant est construit, comme C#
+le remet, et un membre que la base déclare `abstract`, son `Build` compris, reste abstrait dans son
+jumeau pour que l'enfant l'implémente. Les vues du tableur, la grille et ses barres, partagent ainsi
+leur cycle de vie, par `SheetView`. (*Depuis 0.3.0-preview.2*)
+
 Ce qu'une base ne peut PAS porter, c'est un `[ServerAction]`. Le serveur enregistre une action sous
 le nom du composant CONCRET (il saute les types abstraits et parcourt les méthodes héritées), donc
 une action déclarée sur la base serait invoquée sous un id que rien ne sert, et la page recevrait

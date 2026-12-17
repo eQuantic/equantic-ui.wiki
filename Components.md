@@ -69,6 +69,12 @@ Two `Build` cases, and a reader meets both immediately:
 An abstract base that declares members and no `Build` is emitted with those members, so a child
 calling into it finds them there.
 
+A base may take arguments, and declare members a subclass implements. `: base(controller)` hands the
+base's constructor what the subclass is built with, as C# hands it, and a member the base declares
+`abstract`, its `Build` included, stays abstract in its twin for the subclass to implement. The
+spreadsheet's views, the grid and its bars, share their lifecycle this way, through `SheetView`.
+(*Since 0.3.0-preview.2*)
+
 What a base may NOT carry is a `[ServerAction]`. The server registers an action under the name of
 the CONCRETE component (it skips abstract types and walks inherited methods), so an action declared
 on the base would be invoked under an id nothing serves, and the page would get "action not found"

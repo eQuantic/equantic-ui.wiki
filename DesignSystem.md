@@ -240,7 +240,7 @@ specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app ba
 A `Space` is a distance that is either a **step** of the theme's scale or a **literal** number: `Gap(12)` is the literal 12dp, and a step is a rung of the ten the theme names, `S1` to `S16`, each with its value in dp. `IAppTheme.Spacing` returns that `SpaceScale`; a theme that states none gets `SpaceScale.Default`, the 4dp grid, and `SpaceScale.OnGrid(unit)` makes the scale of another grid: each rung is its step number times the unit. The ten constants `Space.S1` to `Space.S16` and `Space.Gutter` keep their names and their values, so no screen moves; the members that take a spacing start receiving steps in the changes that follow.
 
 ```csharp
-// The whole app on a 6dp grid: Space.S4 is 24dp, Space.S8 is 48dp, on every target.
+// The whole app on a 6dp grid: the theme's S4 rung is 24dp and its S8 rung is 48dp.
 builder.Services.AddUI(ui => ui.UseTheme(
     PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
 
@@ -250,13 +250,13 @@ new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
 
 `With(spacing:)` lays the scale over the theme it wraps, as `With` does for every slot. A step resolves against the **nearest** theme: a subtree under a `Theme` with another scale spaces by that scale, and the rest of the page keeps the app's.
 
-How each target realizes it:
+What each target has so far:
 
-- **Web**: a step is written as `var(--eq-space-s4)`, and the ten `--eq-space-*` variables are declared at `:root` from the app's theme. Where a `Theme`'s scale differs from the one in effect, the variables are declared again on that section's own element (the class `eq-space-scope`), so the section re-spaces without a re-render.
-- **Photon**: the measure resolves a step against the scale of the theme in effect where the node stands.
-- **Email**: a step is written as pixels, since an email has no variables.
+- **Web**: the ten `--eq-space-*` variables are declared at `:root` from the app's theme, and declared again on the section's own element (the class `eq-space-scope`) where a `Theme`'s scale differs from the one in effect. A step is written as `var(--eq-space-s4)`, so the cascade will resolve it there.
+- **Photon**: the measure holds the scale of the theme in effect where the node stands, and has the resolver for a step.
+- **Email**: the walk has the resolver too, to pixels, since an email has no variables.
 
-Not yet: `EdgeInsets` does not take a `Space`, and the components' own paddings are still numbers, so a scale moves what is written as a step and not yet what a component draws inside.
+Not yet: no member takes a `Space`, so no screen draws a step. `EdgeInsets`, the gaps and the components' paddings are still numbers, and `Space.S4` is still the constant 16, so a scale declares its variables and answers `Resolve` where asked, and nothing a screen draws moves with it. That comes with the members that take a step.
 
 ## The document is the theme's
 

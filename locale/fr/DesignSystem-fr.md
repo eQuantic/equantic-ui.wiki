@@ -248,7 +248,7 @@ badge de 6dp et des jours de 40dp.
 Un `Space` est une distance qui est soit un **pas** de l'échelle du thème, soit un nombre **littéral** : `Gap(12)` est le littéral 12dp, et un pas est un échelon des dix que nomme le thème, `S1` à `S16`, chacun avec sa valeur en dp. `IAppTheme.Spacing` renvoie cette `SpaceScale` ; un thème qui n'en déclare aucune reçoit `SpaceScale.Default`, la grille de 4dp, et `SpaceScale.OnGrid(unit)` crée l'échelle d'une autre grille : chaque échelon est le numéro de son pas multiplié par l'unité. Les dix constantes `Space.S1` à `Space.S16` et `Space.Gutter` gardent leurs noms et leurs valeurs, donc aucun écran ne bouge ; les membres qui prennent un espacement se mettent à recevoir des pas dans les changements suivants.
 
 ```csharp
-// The whole app on a 6dp grid: Space.S4 is 24dp, Space.S8 is 48dp, on every target.
+// The whole app on a 6dp grid: the theme's S4 rung is 24dp and its S8 rung is 48dp.
 builder.Services.AddUI(ui => ui.UseTheme(
     PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
 
@@ -258,13 +258,13 @@ new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
 
 `With(spacing:)` pose l'échelle sur le thème qu'il enveloppe, comme `With` le fait pour chaque slot. Un pas se résout contre le thème **le plus proche** : un sous-arbre sous un `Theme` d'une autre échelle espace selon cette échelle, et le reste de la page garde celle de l'app.
 
-Comment chaque cible le réalise :
+Ce que chaque cible a pour l'instant :
 
-- **Web** : un pas s'écrit `var(--eq-space-s4)`, et les dix variables `--eq-space-*` sont déclarées sur `:root` à partir du thème de l'app. Là où l'échelle d'un `Theme` diffère de celle en vigueur, les variables sont déclarées à nouveau sur l'élément propre de la section (la classe `eq-space-scope`), et la section se réespace sans nouveau rendu.
-- **Photon** : la mesure résout un pas contre l'échelle du thème en vigueur là où se trouve le nœud.
-- **E-mail** : un pas s'écrit en pixels, puisqu'un e-mail n'a pas de variables.
+- **Web** : les dix variables `--eq-space-*` sont déclarées sur `:root` à partir du thème de l'app, et à nouveau sur l'élément propre de la section (la classe `eq-space-scope`) là où l'échelle d'un `Theme` diffère de celle en vigueur. Un pas s'écrit `var(--eq-space-s4)`, donc la cascade le résoudra là.
+- **Photon** : la mesure garde l'échelle du thème en vigueur là où se trouve le nœud, et a le résolveur d'un pas.
+- **E-mail** : le parcours a aussi le résolveur, en pixels, puisqu'un e-mail n'a pas de variables.
 
-Pas encore : `EdgeInsets` ne prend pas de `Space`, et les espacements internes des composants sont encore des nombres, donc une échelle déplace ce qui s'écrit comme un pas et pas encore ce qu'un composant dessine à l'intérieur.
+Pas encore : aucun membre ne prend un `Space`, donc aucun écran ne dessine un pas. `EdgeInsets`, les écarts et les espacements internes des composants sont encore des nombres, et `Space.S4` est encore la constante 16 ; une échelle déclare ses variables et répond à `Resolve` où on le lui demande, et rien de ce qu'un écran dessine ne bouge avec elle. Cela viendra avec les membres qui prennent un pas.
 
 ## Le document est au thème
 

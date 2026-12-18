@@ -331,7 +331,7 @@ Calendar com as especificações do Material 3: uma barra de navegação de 80dp
 Um `Space` é uma distância que é um **passo** da escala do tema ou um número **literal**: `Gap(12)` é o literal 12dp, e um passo é um degrau dos dez que o tema nomeia, `S1` a `S16`, cada um com o seu valor em dp. `IAppTheme.Spacing` devolve essa `SpaceScale`; um tema que não declara nenhuma recebe `SpaceScale.Default`, a grade de 4dp, e `SpaceScale.OnGrid(unit)` cria a escala de outra grade: cada degrau é o número do seu passo vezes a unidade. As dez constantes `Space.S1` a `Space.S16` e `Space.Gutter` mantêm nomes e valores, então nenhuma tela se mexe; os membros que recebem um espaçamento passam a receber passos nas mudanças seguintes.
 
 ```csharp
-// The whole app on a 6dp grid: Space.S4 is 24dp, Space.S8 is 48dp, on every target.
+// The whole app on a 6dp grid: the theme's S4 rung is 24dp and its S8 rung is 48dp.
 builder.Services.AddUI(ui => ui.UseTheme(
     PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(6))));
 
@@ -341,13 +341,13 @@ new Theme(PhotonTheme.Instance.With(spacing: SpaceScale.OnGrid(8)), child)
 
 `With(spacing:)` coloca a escala sobre o tema que envolve, como `With` faz com cada slot. Um passo resolve contra o tema **mais próximo**: uma subárvore sob um `Theme` com outra escala espaça por essa escala, e o resto da página mantém a do app.
 
-Como cada alvo realiza isso:
+O que cada alvo tem por enquanto:
 
-- **Web**: um passo é escrito como `var(--eq-space-s4)`, e as dez variáveis `--eq-space-*` são declaradas em `:root` a partir do tema do app. Onde a escala de um `Theme` difere da que vale, as variáveis são declaradas de novo no elemento próprio da seção (a classe `eq-space-scope`), e a seção reespaça sem nova renderização.
-- **Photon**: a medição resolve um passo contra a escala do tema em vigor onde o nó está.
-- **E-mail**: um passo é escrito em pixels, já que um e-mail não tem variáveis.
+- **Web**: as dez variáveis `--eq-space-*` são declaradas em `:root` a partir do tema do app, e de novo no elemento próprio da seção (a classe `eq-space-scope`) onde a escala de um `Theme` difere da que vale. Um passo é escrito como `var(--eq-space-s4)`, então a cascata o resolverá ali.
+- **Photon**: a medição guarda a escala do tema em vigor onde o nó está, e tem o resolvedor de um passo.
+- **E-mail**: o percurso tem o resolvedor também, em pixels, já que um e-mail não tem variáveis.
 
-Ainda não: `EdgeInsets` não recebe um `Space`, e os espaçamentos internos dos componentes ainda são números, então uma escala move o que é escrito como passo e ainda não o que um componente desenha por dentro.
+Ainda não: nenhum membro recebe um `Space`, então nenhuma tela desenha um passo. `EdgeInsets`, os espaços entre elementos e os espaçamentos internos dos componentes ainda são números, e `Space.S4` ainda é a constante 16; uma escala declara suas variáveis e responde a `Resolve` onde lhe perguntam, e nada do que uma tela desenha se mexe com ela. Isso vem com os membros que recebem um passo.
 
 ## O documento é do tema
 

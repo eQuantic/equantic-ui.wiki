@@ -327,7 +327,7 @@ n'échoue jamais faute de numéro :
   <_EqSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EqSdkNuspecPath)')),
       '&lt;version&gt;(.+?)&lt;/version&gt;').Groups[1].Value)</_EqSdkVersion>
 </PropertyGroup>
-<PropertyGroup Condition="'$(_EqVersion)' == '' AND '$(_EqSdkVersion)' != ''">
+<PropertyGroup Condition="'$(_EqSdkVersion)' != ''">
   <_EqVersion>$(_EqSdkVersion)</_EqVersion>
 </PropertyGroup>
 <PropertyGroup Condition="'$(_EqVersion)' == ''">
@@ -335,15 +335,17 @@ n'échoue jamais faute de numéro :
 </PropertyGroup>
 
 <ItemGroup Condition="'$(_EqSourceTree)' != 'true'">
-  <PackageReference Include="eQuantic.UI.Primitives" Version="$(_EqVersion)" />
-  <PackageReference Include="eQuantic.UI.Code" Version="$(_EqVersion)" />
-  <PackageReference Include="eQuantic.UI.Sheet" Version="$(_EqVersion)" />
-  <PackageReference Include="eQuantic.UI.Components" Version="$(_EqVersion)" GeneratePathProperty="true" />
-  <PackageReference Include="eQuantic.UI.Charts" Version="$(_EqVersion)" GeneratePathProperty="true" />
-  <PackageReference Include="eQuantic.UI.Spreadsheets" Version="$(_EqVersion)" GeneratePathProperty="true" />
-  <PackageReference Include="eQuantic.UI.Web" Version="$(_EqVersion)" />
+  <!-- IsImplicitlyDefined: Central Package Management takes these versions, and an id an app writes again keeps
+       this item (and its GeneratePathProperty) instead of losing it to the app's. -->
+  <PackageReference Include="eQuantic.UI.Primitives" Version="$(_EqVersion)" IsImplicitlyDefined="true" />
+  <PackageReference Include="eQuantic.UI.Code" Version="$(_EqVersion)" IsImplicitlyDefined="true" />
+  <PackageReference Include="eQuantic.UI.Sheet" Version="$(_EqVersion)" IsImplicitlyDefined="true" />
+  <PackageReference Include="eQuantic.UI.Components" Version="$(_EqVersion)" IsImplicitlyDefined="true" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Charts" Version="$(_EqVersion)" IsImplicitlyDefined="true" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Spreadsheets" Version="$(_EqVersion)" IsImplicitlyDefined="true" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Web" Version="$(_EqVersion)" IsImplicitlyDefined="true" />
   <!-- Le Server porte aussi le runtime qu'il sert sous forme de fichier (tools/runtime/runtime.js). -->
-  <PackageReference Include="eQuantic.UI.Server" Version="$(_EqVersion)" GeneratePathProperty="true" />
+  <PackageReference Include="eQuantic.UI.Server" Version="$(_EqVersion)" IsImplicitlyDefined="true" GeneratePathProperty="true" />
   <!-- plus le SEUL paquet eQuantic.UI.Runtime.{Os}{Arch} pour cette machine -->
 </ItemGroup>
 ```

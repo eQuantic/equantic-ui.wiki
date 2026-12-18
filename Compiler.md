@@ -407,9 +407,12 @@ BigInt (`1` → `1n`, which is also why `TimeSpan.FromSeconds(90)` emits `90n`: 
 takes a long). Two chars compared stay characters — JavaScript orders 1-length strings by the same
 code units. A user-defined conversion crosses as a call to the static its twin carries — an app's
 own type as `Money.fromInt(5)`, a vocabulary type as `IconGlyph.fromIcons('search')` for
-`Icon(Icons.Search)` — unless its twin takes the operand as it is: `SizeValue` from a number
-declares exactly that, so `Width = 120` stays a plain `120`, and a type from outside the SDK
-(`Index`) passes its primitive through.
+`Icon(Icons.Search)` — and a type from outside the SDK (`Index`) passes its primitive through.
+`SizeValue` from a number says the vocabulary's own twins take the operand as it is, so a number
+handed to a node's construction, `new BoxStyle { Width = 120 }`, stays a plain `120`, and the node
+makes it a size. Anywhere else, a local, a parameter, a returned value or a component the compiler
+transpiles, `CodeEditor(height: 300)` among them, the number becomes the size .NET holds,
+`SizeValue.fromFloat(300)` (*Since 0.3.0-preview.2*).
 A value on its way into TEXT is settled the same way: boxed into a concatenation, a string
 operand of one, or a plain interpolation hole, it prints as C# prints it — null as nothing, a bool
 as "True", an enum by its member name — `s += flag` included, which no syntax rule would see.
@@ -422,8 +425,9 @@ in its twin as a static method, and every site the bound tree shows an operator 
 arity, so they never collide), `m += other` is `m = Money.opAdd(m, other)`. Conversions too:
 `implicit operator Money(int v)` becomes `Money.fromInt`, called wherever C# converts — a
 declaration, an argument, the operand of a compound — and `explicit operator int(Money m)` becomes
-`Money.toInt`, called by the cast. Only for types in your source: a framework wrapper such as
-`SizeValue` or `Index` is its primitive on this side, and its operators pass the value through.
+`Money.toInt`, called by the cast. Only for types in your source, and for a vocabulary type's
+conversion as above: a type from outside the SDK such as `Index` is its primitive on this side, and
+its operators pass the value through.
 
 Over NULLABLE values each one is lifted as C# lifts it: the static runs only over values, and an
 absent one answers without it, `==` finding two absent values equal and an absent one unequal to any

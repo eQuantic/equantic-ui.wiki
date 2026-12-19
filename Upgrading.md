@@ -55,6 +55,8 @@ host.Settings = host.Settings with { Mode = mode };   // was host.Mode = mode;
 - `PhotonRealizer.Realize` takes one `SystemSettings settings` where it took `mode`, `contrast`, `typeScale` and `reducedMotion`.
 - `MarkupHost`'s constructor gains `reducedMotion`, and `ComponentContext`'s constructor a last `reducedMotion`, both false when omitted.
 - On Windows, `PhotonWindow.Run` takes a `ThemeMode?` where it took a `ThemeMode` and `followSystemTheme`: null follows the system's mode, a mode fixes it.
+- `LayoutContext` takes less motion in its constructor (`reducedMotion`), and its init-only `ReducedMotion` goes: a value set by an initializer arrived after the frame's `ComponentContext` was made. Write `new LayoutContext(…, reducedMotion: true)` where you wrote `new LayoutContext(…) { ReducedMotion = true }`.
+- On Windows, `WindowsTheme.SystemMode()` and `WindowsTheme.IsColorSetChange(nint)` go: the shell's one read of the system is now its settings record, which a window built by hand takes from `PhotonWindow.Run`'s null mode. `WindowsTheme` keeps the title bar.
 
 ```csharp
 window.Run(root, theme, null)             // was window.Run(root, theme, mode, followSystemTheme: true)

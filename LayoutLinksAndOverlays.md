@@ -70,6 +70,8 @@ It is the grid's whole column list: beside another track it would need a solver 
 width, and the constructor refuses it with the reason. On a width the grid sizes from its own
 content there is nothing to divide, so it is one column at its minimum, as CSS answers there.
 
+`AutoFill` stays the minimum a `Grid` takes, and a `Grid` builds every tile it holds. For a grid of many tiles, or one whose tiles must be no wider than a maximum, as Flutter's `SliverGridDelegateWithMaxCrossAxisExtent` has it, take the sliver instead: a `SliverGrid` in a `CustomScrollView` counts its columns from a maximum width and builds only the rows in view ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)).
+
 ## Knowing when something is on screen
 
 *Since **0.2.0-preview.20***  <!-- eq:since 0.2.0-preview.20 symbol="class InView" src="src/eQuantic.UI.Primitives" -->

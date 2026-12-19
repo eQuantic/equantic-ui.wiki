@@ -96,7 +96,7 @@ public sealed class Banner : Sliver
 
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` declara a extensão do sliver e o que ele constrói.
 - `VisualNode Build(SliverConstraints, SliverContext)` o constrói.
-- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` é o que a área entrega. `Overlap` é quanto do início da viewport os cabeçalhos fixados antes do sliver mantêm coberto: um cabeçalho próprio que se fixa fica sob eles ao se fixar nesse valor.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent, CrossAxisExtent)` é o que a área entrega. `Overlap` é quanto do início da viewport os cabeçalhos fixados antes do sliver mantêm coberto: um cabeçalho próprio que se fixa fica sob eles ao se fixar nesse valor. `CrossAxisExtent` é a largura, através do eixo de rolagem, em que a área dispõe o conteúdo: o espaço dentro do rolador, sem a barra de rolagem que ocupa espaço.
 - `SliverContext(Theme)` é entregue junto das constraints a todo `Layout` e `Build`, o mesmo para todo sliver da área: o tema em que a área constrói, do qual a extensão de um sliver pode depender, como a altura da toolbar de uma barra é a do tema. Um sliver que guarda outros chama os deles com o contexto que recebeu.
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` é o que o sliver responde. `MaxScrollObstructionExtent` é quanto do início da viewport o sliver mantém coberto por mais que a área role (um cabeçalho fixado responde o seu `minExtent`), e a área o soma ao `Overlap` dos slivers seguintes. `Inner` são as geometrias dos slivers que um grupo posicionou. Os três últimos têm valor padrão, então um sliver que não tem nenhum deles não diz nada.
 
@@ -104,7 +104,70 @@ A área só constrói de novo quando a faixa construída de um sliver se move, a
 
 `ListView` é um `CustomScrollView` de um só `SliverList`.
 
-A diferença do Flutter: o protocolo roda na passagem de build da área de rolagem, a partir do deslocamento e da viewport que o frame realizado informa, não no layout. Uma lista cujos itens se medem sozinhos não é suportada. Grades e caixas vêm a seguir.
+A diferença do Flutter: o protocolo roda na passagem de build da área de rolagem, a partir do deslocamento e da viewport que o frame realizado informa, não no layout. Uma lista cujos itens se medem sozinhos não é suportada. Caixas vêm a seguir.
+
+## SliverGrid: uma grade que constrói só as linhas à vista
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`SliverGrid(count, gridDelegate, itemBuilder)` é uma grade de `count` ladrilhos de um só tamanho num `CustomScrollView`, ao lado de outros slivers. Ela constrói só as linhas à vista e no cache em volta delas, então dez mil ladrilhos custam as linhas que uma pessoa consegue ver, onde um `Grid` guarda um nó para cada ladrilho que recebe. O delegate diz quantas colunas há e qual o tamanho de um ladrilho. O builder cria o ladrilho de um índice e só é chamado para os índices das linhas que estão sendo construídas. Escreve-se com `new`, como os outros slivers.
+
+```csharp
+// A list, then a grid of photos: each builds only what is in view.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: recent.Count, itemBuilder: i => RecentRow(recent[i]), itemExtent: 56),
+        new SliverGrid(photos.Count,
+            new SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 8,
+                crossAxisSpacing: 8, childAspectRatio: 4f / 3),
+            i => PhotoTile(photos[i])),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+Dois delegates, com os nomes que os do Flutter têm, respondem as colunas:
+
+| Delegate | Colunas |
+|---|---|
+| `SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount, …)` | essa quantidade, dividindo a largura |
+| `SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent, …)` | o mínimo que mantém todo ladrilho não mais largo que o máximo, e ao menos uma |
+
+```csharp
+// Three columns sharing the width, square tiles, 8 points between them.
+new SliverGrid(icons.Count,
+    new SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8),
+    i => IconTile(icons[i]))
+```
+
+Os dois recebem, depois do primeiro argumento, `mainAxisSpacing` e `crossAxisSpacing` (os pontos entre duas linhas e entre duas colunas, 0 por padrão), `childAspectRatio` (a largura de um ladrilho sobre a sua altura, 1 por padrão) e `mainAxisExtent` (a altura de um ladrilho, que vale mais que a proporção quando dada, `null` por padrão). Uma contagem abaixo de um, um espaçamento negativo ou não finito, uma proporção igual ou menor que zero, uma extensão negativa e um máximo igual ou menor que zero lançam exceção onde são escritos, e um `count` negativo também.
+
+**O ladrilho.** As colunas dividem o que os espaçamentos deixam da largura. Com `n` colunas, `W` pontos de largura e `s` pontos entre duas colunas, um ladrilho tem `(W − (n − 1)s) / n` de largura, e a altura de `mainAxisExtent`, ou a da sua largura sobre `childAspectRatio`. O delegate de extensão máxima usa `n = max(1, ceil((W + s) / (M + s)))`, com `M` o máximo, o mínimo de colunas cujo ladrilho não é mais largo que `M`: em 630 pontos, com máximo de 200 e 10 pontos entre duas colunas, ele desenha quatro colunas de 150. Cada ladrilho tem exatamente esse tamanho, o que quer que o builder devolva. Na web, um ladrilho cujo filho é mais largo que a sua coluna alarga essa coluna, onde o Photon a mantém: uma limitação conhecida da web ([#2554](https://github.com/eQuantic/equantic-ui/issues/2554)).
+
+**A janela.** Uma janela é feita de linhas inteiras, do primeiro ladrilho da primeira linha ao alcance ao último da última, então uma rolagem nunca move um ladrilho para outra coluna. A extensão de rolagem da grade é a de todas as linhas, então a barra mede a grade inteira, e a área só constrói de novo quando as linhas que constrói mudam.
+
+**A largura.** Contar colunas exige a largura em que a área as dispõe, `SliverConstraints.CrossAxisExtent`. A área informa o tamanho da sua viewport quando ele é conhecido, e até então a extensão é a `Width` fixa da área, ou então 800 pontos: a primeira janela é construída contra isso, inclusive numa página servida antes de o navegador medir qualquer coisa, e o cliente corrige a contagem no primeiro frame.
+
+**Um delegate seu.** Derive de `SliverGridDelegate` e responda um `SliverGridLayout` a partir das constraints e do contexto. Ele é consultado a cada layout da grade, e roda em todo alvo como os dois acima:
+
+```csharp
+// A delegate of its own: two columns on a narrow view, four on a wide one.
+public sealed class ByBreakpoint : SliverGridDelegate
+{
+    public override SliverGridLayout GetLayout(SliverConstraints constraints, SliverContext context)
+    {
+        var columns = constraints.CrossAxisExtent < 600 ? 2 : 4;
+        var tile = Math.Max(0, constraints.CrossAxisExtent - 8 * (columns - 1)) / columns;
+        return new SliverGridLayout(columns, MainAxisStride: tile + 8, CrossAxisStride: tile + 8,
+            ChildMainAxisExtent: tile, ChildCrossAxisExtent: tile);
+    }
+}
+```
+
+**Da direita para a esquerda.** A web começa uma linha no início da leitura. O Photon desenha toda linha a partir da esquerda, como todo o seu layout faz até a [#197](https://github.com/eQuantic/equantic-ui/issues/197).
+
+As diferenças do Flutter. O delegate de extensão máxima conta `ceil((W + s) / (M + s))` colunas, onde o Flutter 3.50.3 conta `ceil(W / (M + s))` e não limita nada: no último espaçamento abaixo de cada múltiplo de `M + s`, o múltiplo incluído, o Flutter desenha ladrilhos mais largos que o máximo que o nome declara, e no caso de 630 pontos acima desenha três colunas de 203,33. Sem espaçamento as duas contagens são uma só. E, como em todo sliver, a janela é encontrada na passagem de build da área de rolagem, não no layout.
 
 ## SliverPersistentHeader, SliverMainAxisGroup e SliverAppBar: cabeçalhos que se fixam e se recolhem
 

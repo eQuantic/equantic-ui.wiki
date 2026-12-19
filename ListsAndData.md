@@ -95,7 +95,7 @@ public sealed class Banner : Sliver
 
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` states the sliver's extent and what it builds.
 - `VisualNode Build(SliverConstraints, SliverContext)` builds it.
-- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` is what the view hands in. `Overlap` is how much of the viewport's start the pinned headers before the sliver keep covered: a header of your own that pins stays under them by pinning at it.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent, CrossAxisExtent)` is what the view hands in. `Overlap` is how much of the viewport's start the pinned headers before the sliver keep covered: a header of your own that pins stays under them by pinning at it. `CrossAxisExtent` is the width across the scroll axis the view has to lay content in: the room inside the scroller, with a scrollbar that takes space left out.
 - `SliverContext(Theme)` is handed beside the constraints to every `Layout` and `Build`, the same for every sliver of the view: the theme the view builds in, which a sliver's extent may depend on, as a bar's toolbar height is the theme's. A sliver that holds others calls theirs with the context it was given.
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` is what the sliver answers. `MaxScrollObstructionExtent` is how much of the viewport's start the sliver keeps covered however far the view scrolls (a pinned header answers its `minExtent`), and the view adds it to the `Overlap` of the slivers after it. `Inner` is the geometries of the slivers a group laid out. The last three default, so a sliver that has none of them says nothing.
 
@@ -103,7 +103,70 @@ The view builds again only when a sliver's built range moves, one inside a group
 
 `ListView` is a `CustomScrollView` of one `SliverList`.
 
-The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Grids and boxes come next.
+The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Boxes come next.
+
+## SliverGrid: a grid that builds only the rows in view
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
+`SliverGrid(count, gridDelegate, itemBuilder)` is a grid of `count` tiles of one size in a `CustomScrollView`, beside other slivers. It builds only the rows in view and in the cache around them, so ten thousand tiles cost the rows a person can see, where a `Grid` holds a node for every tile it is given. The delegate says how many columns there are and how big a tile is. The builder makes the tile at an index, and is asked only for the indices of the rows being built. It is written with `new`, like the other slivers.
+
+```csharp
+// A list, then a grid of photos: each builds only what is in view.
+CustomScrollView(
+    slivers:
+    [
+        new SliverList(count: recent.Count, itemBuilder: i => RecentRow(recent[i]), itemExtent: 56),
+        new SliverGrid(photos.Count,
+            new SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 8,
+                crossAxisSpacing: 8, childAspectRatio: 4f / 3),
+            i => PhotoTile(photos[i])),
+    ],
+    width: SizeValue.Fill,
+    height: SizeValue.Fill)
+```
+
+Two delegates, named as Flutter's are, answer the columns:
+
+| Delegate | Columns |
+|---|---|
+| `SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount, …)` | that many, sharing the width |
+| `SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent, …)` | the fewest that keep every tile no wider than the maximum, and at least one |
+
+```csharp
+// Three columns sharing the width, square tiles, 8 points between them.
+new SliverGrid(icons.Count,
+    new SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8),
+    i => IconTile(icons[i]))
+```
+
+Both take, after the first argument, `mainAxisSpacing` and `crossAxisSpacing` (the points between two rows and between two columns, 0 by default), `childAspectRatio` (a tile's width over its height, 1 by default) and `mainAxisExtent` (a tile's height, which wins over the aspect ratio when given, `null` by default). A count under one, a spacing that is negative or not finite, an aspect ratio at or below zero, a negative extent and a maximum at or below zero throw where they are written, and so does a negative `count`.
+
+**The tile.** The columns share what the spacings leave of the width. With `n` columns, `W` points across and `s` points between two columns, a tile is `(W − (n − 1)s) / n` wide, and as high as `mainAxisExtent`, or as its width over `childAspectRatio`. The maximum-extent delegate takes `n = max(1, ceil((W + s) / (M + s)))`, with `M` the maximum, the fewest columns whose tile is no wider than `M`: across 630 points, with a maximum of 200 and 10 points between two columns, it draws four columns of 150. Each tile is exactly that size, whatever the builder returns. On the web, a tile whose child is wider than its column widens that column, where Photon holds it: a known limitation of the web ([#2554](https://github.com/eQuantic/equantic-ui/issues/2554)).
+
+**The window.** A window is whole rows, from the first tile of the first row in reach to the last tile of the last, so a scroll never moves a tile to another column. The grid's scroll extent is every row's, so the scrollbar measures the whole grid, and the view builds again only when the rows it builds change.
+
+**The width.** Counting columns needs the width the view has to lay them across, `SliverConstraints.CrossAxisExtent`. The view reports the size of its viewport once it is known, and until it does the extent is the view's fixed `Width`, or else 800 points: the first window is built against that, a page served before the browser measured anything included, and the client corrects the count on its first frame.
+
+**A delegate of your own.** Derive from `SliverGridDelegate` and answer a `SliverGridLayout` from the constraints and the context. It is asked each time the grid lays out, and runs on every target as the two above do:
+
+```csharp
+// A delegate of its own: two columns on a narrow view, four on a wide one.
+public sealed class ByBreakpoint : SliverGridDelegate
+{
+    public override SliverGridLayout GetLayout(SliverConstraints constraints, SliverContext context)
+    {
+        var columns = constraints.CrossAxisExtent < 600 ? 2 : 4;
+        var tile = Math.Max(0, constraints.CrossAxisExtent - 8 * (columns - 1)) / columns;
+        return new SliverGridLayout(columns, MainAxisStride: tile + 8, CrossAxisStride: tile + 8,
+            ChildMainAxisExtent: tile, ChildCrossAxisExtent: tile);
+    }
+}
+```
+
+**Right to left.** The web starts a row at its reading start. Photon draws every row from the left, as all its layout does until [#197](https://github.com/eQuantic/equantic-ui/issues/197).
+
+The differences from Flutter. The maximum-extent delegate counts `ceil((W + s) / (M + s))` columns, where Flutter 3.50.3 counts `ceil(W / (M + s))` and clamps nothing: in the last spacing below each multiple of `M + s`, the multiple included, Flutter draws tiles wider than the maximum its name states, and in the 630-point case above it draws three columns of 203.33. With no spacing the two counts are one. And, as for every sliver, the window is found in the scroll view's build pass, not in layout.
 
 ## SliverPersistentHeader, SliverMainAxisGroup and SliverAppBar: headers that pin and collapse
 

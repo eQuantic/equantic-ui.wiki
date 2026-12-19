@@ -38,6 +38,7 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Uma grade constrói só as linhas à vista:** `SliverGrid(count, gridDelegate, itemBuilder)` dispõe ladrilhos de um só tamanho num `CustomScrollView` ao lado de outros slivers, com os dois delegates do Flutter, uma quantidade fixa de colunas e uma largura máxima de ladrilho, e constrói só as linhas à vista e no cache em volta delas, na web e no Photon ([Listas e dados](ListsAndData-pt-BR#slivergrid-uma-grade-que-constrói-só-as-linhas-à-vista)). (#2066)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -271,6 +272,30 @@ então um frame que lança no meio de uma passada deixa o dispositivo pronto par
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
 ```
+
+### `ScrollView.OnViewportChanged` informa o `Size` da viewport
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
+
+Uma área de rolagem informa o tamanho da sua viewport, as duas extensões do espaço dentro do rolador, onde informava um só número, a extensão ao longo do seu eixo. `ScrollView.OnViewportChanged` é `Action<Size>?`, e a forma `Action<float>?` saiu, sem nada mantido ao lado. Um handler que um app escreveu encontra erro de compilação onde usa o número (CS0029 onde o guarda, CS0123 onde é um grupo de métodos):
+
+```csharp
+OnViewportChanged = viewport => _height = viewport.Height   // was h => _height = h
+```
+
+**Migração:** leia `viewport.Height` onde o handler lia o número numa área vertical, e `viewport.Width` numa horizontal. `viewport.Width` numa área vertical é a extensão através do eixo, de onde um `SliverGrid` conta as suas colunas. O `OnViewportChanged` próprio de um `CodeBlock` mantém o seu `Action<float>?`. (#2066)
+
+### `SliverConstraints` recebe `CrossAxisExtent`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` ganhou `CrossAxisExtent`, o `crossAxisExtent` do Flutter, como último parâmetro do construtor, sem valor padrão, então um sliver que monta as constraints de outros (um grupo próprio) não consegue esquecer de repassá-lo. Onde um app monta uma, encontra CS7036:
+
+```csharp
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
+```
+
+**Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
 
 ---
 

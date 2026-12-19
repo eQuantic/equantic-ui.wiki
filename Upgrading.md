@@ -37,6 +37,7 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A grid builds only the rows in view:** `SliverGrid(count, gridDelegate, itemBuilder)` lays tiles of one size in a `CustomScrollView` beside other slivers, with Flutter's two delegates, a fixed count of columns and a maximum width of a tile, and builds only the rows in view and in the cache around them, on the web and on Photon ([Lists and Data](ListsAndData#slivergrid-a-grid-that-builds-only-the-rows-in-view)). (#2066)
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -270,6 +271,30 @@ lets go of a pass that was never submitted, and does nothing after `Submit`.
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
 ```
+
+### `ScrollView.OnViewportChanged` reports the viewport's `Size`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ScrollView.OnViewportChanged.get -> System.Action<eQuantic.UI.Primitives.Size>?" src="src/eQuantic.UI.Primitives" -->
+
+A scroll view reports the size of its viewport, both extents of the room inside the scroller, where it reported one number, the extent along its axis. `ScrollView.OnViewportChanged` is `Action<Size>?`, and the `Action<float>?` shape is gone, with nothing kept beside it. A handler an app wrote meets a compile error where it uses the number (CS0029 where it stores it, CS0123 where it is a method group):
+
+```csharp
+OnViewportChanged = viewport => _height = viewport.Height   // was h => _height = h
+```
+
+**Migration:** read `viewport.Height` where the handler read the number on a vertical view, and `viewport.Width` on a horizontal one. `viewport.Width` on a vertical view is the extent across the axis, which is what a `SliverGrid` counts its columns from. A `CodeBlock`'s own `OnViewportChanged` keeps its `Action<float>?`. (#2066)
+
+### `SliverConstraints` takes `CrossAxisExtent`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` gained `CrossAxisExtent`, Flutter's `crossAxisExtent`, as its last constructor parameter, with no default, so a sliver that builds the constraints of others (a group of its own) cannot forget to pass it on. Where an app builds one it meets CS7036:
+
+```csharp
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
+```
+
+**Migration:** pass the extent your sliver was handed (`constraints.CrossAxisExtent`) on to the slivers it holds. A `Deconstruct` of the constraints lists the new member last. (#2066)
 
 ---
 

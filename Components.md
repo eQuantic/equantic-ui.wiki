@@ -24,6 +24,8 @@ This page is the component model and the catalog. What the components share has 
 | `StatelessComponent` | Depends only on its properties. Override `Build(ComponentContext)` to return the tree. |
 | `StatefulComponent` | Holds persistent internal state; `SetState` triggers a rebuild. |
 
+Whether the person asked for less motion reaches a component the same way, as `context.ReducedMotion` ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)).
+
 `ComponentContext` is the mode-free door everything target-dependent comes through: the theme,
 [Density](DesignSystem), text measurement (`MeasureText`/`MonoAdvance`), and capability services
 taken by constructor (`IThemeController`, `ITextClipboard`, device capabilities). Components author

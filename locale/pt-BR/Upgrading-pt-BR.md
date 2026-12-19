@@ -16,6 +16,7 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
+- **As configurações da pessoa chegam a todo frame:** um app Photon segue o tamanho do texto, o menos movimento e o contraste do sistema no iOS, no Android e no Windows, e um componente lê `context.ReducedMotion` onde lê a densidade, na web e no Photon ([as configurações da pessoa](DesignSystem-pt-BR#as-configurações-da-pessoa-modo-contraste-menos-movimento-e-tamanho-do-texto)). Um app feito com o SDK não escreve nada para isso. (#499)
 - **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
 - **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
   ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
@@ -37,6 +38,31 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+
+### Um host montado à mão declara as configurações da pessoa
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Um app feito com o SDK não muda nada: o seu shell monta o host. Código que monta um `PhotonHost` por conta própria (uma ferramenta, um teste, um host de design) declara as quatro configurações com que o seu frame desenha, num único registro com todo membro `required`, e encontra CS7036 ou CS1503 onde não o fez.
+
+```csharp
+new PhotonHost(root, theme, new SystemSettings { Mode = ThemeMode.Light, Contrast = ContrastLevel.Standard, ReducedMotion = false, TypeScale = 1 }, width, height)
+// era new PhotonHost(root, theme, ThemeMode.Light, width, height)
+
+host.Settings = host.Settings with { Mode = mode };   // era host.Mode = mode;
+```
+
+- `PhotonHost.Settings` substitui `Mode`, `Contrast` e `ReducedMotion`, e o `typeScale` do construtor some: é o `TypeScale` do registro. Atribuir um registro igual não pede nada; outro pede um frame, e constrói de novo só os componentes que leem o que mudou.
+- `PhotonRealizer.Realize` recebe um único `SystemSettings settings` onde recebia `mode`, `contrast`, `typeScale` e `reducedMotion`.
+- O construtor de `MarkupHost` ganha `reducedMotion`, e o de `ComponentContext` um último `reducedMotion`, ambos false quando omitidos.
+- No Windows, `PhotonWindow.Run` recebe um `ThemeMode?` onde recebia um `ThemeMode` e `followSystemTheme`: null segue o modo do sistema, um modo o fixa.
+
+```csharp
+window.Run(root, theme, null)             // era window.Run(root, theme, mode, followSystemTheme: true)
+window.Run(root, theme, ThemeMode.Dark)   // inalterado
+```
+
+`PhotonTester` e `ComponentTester` ganham `reducedMotion` (e `PhotonTester` `contrast`), de modo que um teste declara a configuração que um componente sob teste lê ([Testes](Testing-pt-BR)).
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 

@@ -16,6 +16,7 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.2
 
 **What got simpler.**
+- **The person's settings reach every frame:** a Photon app follows its system's text size, less motion and contrast on iOS, Android and Windows, and a component reads `context.ReducedMotion` where it reads the density, on the web and on Photon ([the person's settings](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size)). An app built with the SDK writes nothing for it. (#499)
 - **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
 - **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
   icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
@@ -36,6 +37,31 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+
+### A host built by hand states the person's settings
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+An app built with the SDK changes nothing: its shell builds the host. Code that builds a `PhotonHost` itself (a tool, a test, a design host) states all four settings its frame draws at, in one record with every member `required`, and meets CS7036 or CS1503 where it did not.
+
+```csharp
+new PhotonHost(root, theme, new SystemSettings { Mode = ThemeMode.Light, Contrast = ContrastLevel.Standard, ReducedMotion = false, TypeScale = 1 }, width, height)
+// was new PhotonHost(root, theme, ThemeMode.Light, width, height)
+
+host.Settings = host.Settings with { Mode = mode };   // was host.Mode = mode;
+```
+
+- `PhotonHost.Settings` replaces `Mode`, `Contrast` and `ReducedMotion`, and the constructor's `typeScale` goes: it is the record's `TypeScale`. Assigning an equal record asks for nothing; another asks for a frame, and builds again only the components that read what changed.
+- `PhotonRealizer.Realize` takes one `SystemSettings settings` where it took `mode`, `contrast`, `typeScale` and `reducedMotion`.
+- `MarkupHost`'s constructor gains `reducedMotion`, and `ComponentContext`'s constructor a last `reducedMotion`, both false when omitted.
+- On Windows, `PhotonWindow.Run` takes a `ThemeMode?` where it took a `ThemeMode` and `followSystemTheme`: null follows the system's mode, a mode fixes it.
+
+```csharp
+window.Run(root, theme, null)             // was window.Run(root, theme, mode, followSystemTheme: true)
+window.Run(root, theme, ThemeMode.Dark)   // unchanged
+```
+
+`PhotonTester` and `ComponentTester` gain `reducedMotion` (and `PhotonTester` `contrast`), so a test states the setting a component under test reads ([Testing](Testing)).
 
 ### `RenderChannels` takes the theme the page renders with
 

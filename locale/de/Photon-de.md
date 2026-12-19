@@ -330,6 +330,27 @@ festgenagelt statt gegeneinander.
 
 *Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
 
+## Was eine Photon-App vom System übernimmt
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings`](DesignSystem-de#die-einstellungen-der-person-modus-kontrast-weniger-bewegung-und-textgröße) und folgt jeder, die ihre Plattform ankündigt, solange die App läuft, ohne Neustart und ohne Zustandsverlust. Die App schreibt nichts. Das Einzige, was sie festlegen kann, ist der Modus (`PhotonOptions.Mode`), den der des Systems nie ersetzt, und ein Modus, auf den die App über `IThemeController` gewechselt hat, bleibt, wenn die Person eine andere Einstellung ändert.
+
+| | Modus | Kontrast | Weniger Bewegung | Textgröße |
+|---|---|---|---|---|
+| **iOS** | der Trait des Bildschirms | Kontrast erhöhen, ein Trait | Bewegung reduzieren, verfolgt über seine Benachrichtigung | Dynamic Type: die Größe von Body bei der Größe der Person im Verhältnis zu Body im Standard |
+| **Android** | der Nachtmodus, eine Konfigurationsänderung, die die Activity selbst behandelt | die Kontraststufe, ab Android 14 | „Animationen entfernen“, gelesen am eigenen Schalter der Animatoren | die Schriftskala, eine Konfigurationsänderung, die die Activity selbst behandelt |
+| **Windows** | die Hell- oder Dunkel-Einstellung der Apps | die Funktion für hohen Kontrast | abgeschaltete Animationseffekte des Clientbereichs | die Einstellung der Textgröße |
+| **macOS** | das effektive Erscheinungsbild des Fensters | Kontrast erhöhen | Bewegung reduzieren | 1, da die Plattform keine Textgrößeneinstellung für die Schrift einer App hat |
+
+- **iOS** folgt Modus, Kontrast und Textgröße über eine einzige Registrierung für die drei Traits (der Callback für Trait-Änderungen unterhalb von iOS 17).
+- **Android** folgt dem Schalter der Animatoren über den Listener der Dauerskala ab Android 13 und einen Beobachter der Einstellung darunter und liest alle vier erneut, wenn die Activity fortgesetzt wird. Eine Änderung der Schriftgröße baute die Activity neu, und mit ihr Bildschirm und Zustand der App, weil der generierte Launcher sie nicht behandelte; er behandelt `FontScale` jetzt selbst, die App bleibt also auf dem Tab, auf dem sie war.
+- **Windows** liest alle vier erneut, sobald das System meldet, dass sich eine Einstellung oder das Theme geändert hat, und die Titelleiste folgt dem Modus.
+- **macOS** nennt alle vier, wenn sein Fenster sich öffnet. Ihnen zu folgen, während die App läuft, ist #1382.
+- **Das Web** fragt den Browser einmal nach `prefers-reduced-motion` und folgt seinem Änderungsereignis ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)).
+
+Jede Textrolle wächst um die Textskala bis zur Obergrenze, die ihr Theme angibt, sodass eine größere Textgröße eine Rolle nie über das hinausführt, was ihr Theme erlaubt. Eine Komponente liest die Einstellung, die sie braucht, als `context.ReducedMotion` und `context.TypeScale`.
+
 ## Bewegung, die meint, was sie sagt
 
 Ein `BoxStyle.Transition` gleitet auf Photon, wie es im Web gleitet. Farben, Deckkraft, die

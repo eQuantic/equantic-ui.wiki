@@ -26,6 +26,8 @@ eine eigene Seite:
 | `StatelessComponent` | Hängt nur von seinen Eigenschaften ab. Überschreiben Sie `Build(ComponentContext)`, um den Baum zurückzugeben. |
 | `StatefulComponent` | Hält dauerhaften internen Zustand; `SetState` löst einen Neuaufbau aus. |
 
+Ob die Person weniger Bewegung gewünscht hat, erreicht eine Komponente auf demselben Weg, als `context.ReducedMotion` ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)).
+
 `ComponentContext` ist die moduslose Tür, durch die alles Zielabhängige kommt: das Theme, die
 [Dichte](DesignSystem-de), die Textmessung (`MeasureText`/`MonoAdvance`) und die per Konstruktor
 genommenen Fähigkeitsdienste (`IThemeController`, `ITextClipboard`, Gerätefähigkeiten). Komponenten

@@ -36,6 +36,31 @@ The cookie holds a display fact about the device and goes when the browser close
 
 > **The ladder lives in the token layer, always.** A component never keeps a private copy of its own size table, because a copy cannot follow the density the target asks for. `Sizing.Avatar(size)` and the selection rungs exist so a caller reads the same number the component draws.
 
+## The person's settings: mode, contrast, less motion and text size
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+A person tells their system four things an app must honour, and the vocabulary holds them as one record, `SystemSettings`: `Mode` (light or dark), `Contrast` (a `ContrastLevel`), `ReducedMotion` and `TypeScale` (the factor the platform's body text grows by, 1 at its default, never 0 or less). Every member is `required`, so a shell or a tool that builds a host and leaves one out does not compile, and there is no default record. The names are the vocabulary's, never a platform's: `ReducedMotion` is Reduce Motion on Apple's systems, "Remove animations" on Android, animation effects on Windows and `prefers-reduced-motion` in a browser.
+
+An app writes nothing for them. A colour token resolves with the mode and the contrast when the frame paints, every text role grows by the type scale up to its own ceiling (`TypeStyle.MaxScale`), and the SDK's own transitions and loops rest under less motion. What each Photon shell reads from its platform is in [Photon](Photon#what-a-photon-app-follows-from-the-system).
+
+### A component asks for less motion
+
+A component that advances on its own (a clock, a carousel) reads `context.ReducedMotion` where it reads the density, and rests when it is true:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    _resting = context.ReducedMotion;            // the tick does nothing while the last build read true
+    var step = _resting ? 0 : _step;             // and the screen draws its resting step
+    // ...
+}
+```
+
+It is `false` on the server, which cannot know the person's setting, the browser's answer on the web once the page has hydrated, and the system's on Photon. A page hydrates with motion as the server wrote it and then settles to the browser's answer in one render, as it does for the density. When the answer changes, every component that read it is built again (a stateful one hears `OnDependenciesChanged` first) and a component that read nothing is not. A change of the mode or the contrast builds no component, since no build reads either: a colour is a token, resolved when the frame paints.
+
+The web asks the browser once: the runtime keeps one query and follows its change event, so the person who turns the setting on while a page is open sees it rest at once.
+
 ## Spec fidelity is tested, not aspired to
 
 - Token values are pinned, and **contrast is recomputed in tests** for every claimed pair, twice: the

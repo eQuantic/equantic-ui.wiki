@@ -156,7 +156,7 @@ new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, i
 public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
 public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
 inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
-new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without overlap, the second argument (crossAxisExtent: below)
 ```
 
 O `SliverContext` carrega o tema em que a área constrói (`context.Theme`). `SliverConstraints` ganhou `Overlap`, o segundo parâmetro, e `SliverGeometry` ganhou `MaxScrollObstructionExtent` e `Inner`, que têm valor padrão, então `new SliverGeometry(extent, paint, first, last)` continua compilando. Um `Deconstruct` de qualquer um dos dois lista os membros novos. **Migração:** acrescente o parâmetro às duas sobrescritas e repasse-o a todo sliver que o sliver guarda; um sliver que fixa um cabeçalho próprio o fixa em `constraints.Overlap`. (#1558)

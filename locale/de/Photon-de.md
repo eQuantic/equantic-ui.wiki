@@ -305,7 +305,8 @@ Bildschirm, sein Scrollen nie ein. Photon leitet die Berührung bereits an die R
 
 **Ein Druck, der ohne Loslassen endet, wird abgebrochen.** Ein Druck, den das Canvas angenommen hat, kann ohne
 Loslassen enden: das System nimmt den Zeiger weg, ein zweiter Druck geht nieder, während der erste noch verfolgt
-wird, oder der Browser macht aus einer Berührung ein Scrollen. `onPointerCancel` wird einmal aufgerufen, an Stelle
+wird, der Browser macht aus einer Berührung ein Scrollen, oder im Web
+verliert der Druck seine Erfassung, unter anderem wenn das Element des Canvas die Seite verlässt. `onPointerCancel` wird einmal aufgerufen, an Stelle
 des Loslassens, und kein Loslassen folgt, sodass ein Ziehen, das das Canvas zeichnet (eine Auswahl, ein Strich, ein
 eigener Schieberegler), verworfen wird statt offen zu bleiben. Ein Canvas, das nur auf den Abbruch hört, nimmt den
 Druck an, wie eines, das auf irgendetwas hört.

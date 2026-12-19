@@ -302,7 +302,8 @@ piège jamais son défilement. Photon route déjà le toucher vers la région du
 
 **Un appui qui finit sans relâchement est annulé.** Un appui que le canevas a pris peut finir sans relâchement : le
 système lui retire le pointeur, un autre appui descend pendant que le premier est encore suivi, ou le navigateur
-transforme un toucher en défilement. `onPointerCancel` est appelé une fois, à la place du relâchement, et aucun
+transforme un toucher en défilement, ou, sur le web, l'appui perd sa capture, entre autres quand l'élément du
+canevas quitte la page. `onPointerCancel` est appelé une fois, à la place du relâchement, et aucun
 relâchement ne suit, donc un glissement que le canevas dessine (une sélection, un trait, un curseur à lui) est
 abandonné plutôt que laissé ouvert. Un canevas qui n'écoute que l'annulation prend l'appui, comme celui qui écoute
 quoi que ce soit.

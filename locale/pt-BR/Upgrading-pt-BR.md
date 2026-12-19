@@ -26,6 +26,7 @@ se valeu a pena atualizar.
   calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
   de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
+- **Um cabeçalho se fixa ou se recolhe sobre a sua área de rolagem:** o `SliverAppBar` se recolhe numa toolbar que fica no topo, o `SliverPersistentHeader` se fixa ou se recolhe, e um `SliverMainAxisGroup` solta o cabeçalho da seção no fim dela, na web e no Photon por igual, com o visual do recolhimento declarado como `BoxStyle.Collapsed` e nada reconstruído ([Listas e Dados](ListsAndData-pt-BR#sliverpersistentheader-slivermainaxisgroup-e-sliverappbar-cabeçalhos-que-se-fixam-e-se-recolhem), [Estilo](Styling-pt-BR#uma-caixa-que-acompanha-o-recolhimento-do-seu-cabeçalho)).
 - **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Interaction-pt-BR#foco-um-componente-segura-o-teclado)). (#1897)
 - **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
@@ -130,6 +131,34 @@ compilado de novo.
 ```csharp
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
+
+### `AppBar.Scrolled` foi embora
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+Um `AppBar` não recebe mais `Scrolled`, e nada é mantido ao lado dele. A caixa da barra declara sozinha o visual dela rolada, a partir do slot de navegação do tema, como `BoxStyle.Scrolled` ([Estilo](Styling-pt-BR#o-que-fica-dentro-de-um-cabeçalho-que-rola)), então uma barra dentro de qualquer cabeçalho acompanha a rolagem desse cabeçalho. Um inicializador que o definia deixa de compilar (CS0117):
+
+```csharp
+Pinned(AppBar(Text("Inbox")))                       // was new AppBar(Text("Inbox")) { Scrolled = scrolled }
+new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, in a CustomScrollView
+```
+
+**Migração:** apague `Scrolled = …` do `AppBar`. Ponha a barra num `Pinned` para que ela acompanhe a rolagem, ou escreva um `SliverAppBar`. Uma barra fora de qualquer cabeçalho nunca mostra o visual rolado. (#1558)
+
+### O protocolo de sliver recebe um `SliverContext`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SliverContext" src="src/eQuantic.UI.Components" -->
+
+`Sliver.Layout` e `Sliver.Build` recebem o `SliverContext` da área junto das constraints, e as constraints e a geometria se alargam. Um sliver que um app escreveu encontra erros de compilação onde os sobrescreve (CS0534, CS0115), e onde monta as constraints (CS7036):
+
+```csharp
+public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
+public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
+inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+```
+
+O `SliverContext` carrega o tema em que a área constrói (`context.Theme`). `SliverConstraints` ganhou `Overlap`, o segundo parâmetro, e `SliverGeometry` ganhou `MaxScrollObstructionExtent` e `Inner`, que têm valor padrão, então `new SliverGeometry(extent, paint, first, last)` continua compilando. Um `Deconstruct` de qualquer um dos dois lista os membros novos. **Migração:** acrescente o parâmetro às duas sobrescritas e repasse-o a todo sliver que o sliver guarda; um sliver que fixa um cabeçalho próprio o fixa em `constraints.Overlap`. (#1558)
 
 ### `Navigable.FocusVersion` saiu
 

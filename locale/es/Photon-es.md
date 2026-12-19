@@ -297,7 +297,8 @@ desplazamiento. Photon ya enruta el toque a la región del canvas.
 
 **Una pulsación que termina sin soltarse se cancela.** Una pulsación que el canvas recibió puede terminar sin
 soltarse: el sistema le quita el puntero, otra pulsación baja mientras la primera aún se sigue, o el navegador
-convierte un toque en un desplazamiento. `onPointerCancel` se llama una vez, en lugar del soltar, y no le sigue
+convierte un toque en un desplazamiento, o, en la web, la pulsación pierde su captura, entre otros cuando el
+elemento del canvas sale de la página. `onPointerCancel` se llama una vez, en lugar del soltar, y no le sigue
 ningún soltar, así que un arrastre que el canvas dibuja (una selección, un trazo, un control deslizante propio) se
 descarta en lugar de quedar abierto. Un canvas que solo escucha la cancelación recibe la pulsación, como uno que
 escucha cualquier cosa.

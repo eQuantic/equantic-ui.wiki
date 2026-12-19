@@ -308,11 +308,63 @@ de la propia caja desliza el cambio en los dos sentidos, en la web y en Photon. 
   decir, y Photon sigue a la cabecera más cercana a cualquier profundidad.
 - Una caja fuera de toda cabecera nunca muestra su diff `Scrolled`. Una cabecera que no estiliza nada
   propio se sigue igualmente.
-- Los estados de un control se aplican encima: el estilo de la propia caja, luego `Scrolled`, luego
-  `Hover`, `Focus` y `Pressed`, miembro a miembro. Un enlace en una cabecera que se oscurece al
+- Los estados de un control se aplican encima: el estilo de la propia caja, luego `Scrolled`, luego `Collapsed`
+  (la sección siguiente), luego `Hover`, `Focus` y `Pressed`, miembro a miembro. Un enlace en una cabecera que se oscurece al
   desplazarse sigue iluminándose bajo el puntero.
 - Una capa desvanecida con `Opacity = 0` sigue ahí para pulsarla, y se sigue leyendo: pon las dos capas
   dentro del mismo enlace, como arriba, para que cualquiera lleve al mismo sitio con un solo nombre.
+
+### Una caja que sigue la contracción de su cabecera
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Collapsed` es el aspecto de una caja cuando la cabecera que la rodea se ha contraído, y la caja se mezcla
+con él en proporción a cuánto se ha contraído la cabecera. Una cabecera se contrae cuando su
+`Pinned.CollapseExtent` es mayor que cero: se va desplazando fuera esos puntos y entonces se fija, y su fracción
+va de 0 en reposo a 1 una vez fijada. Un `SliverPersistentHeader` y un `SliverAppBar` escriben ese `Pinned` por ti
+([Listas y datos](ListsAndData-es#sliverpersistentheader-slivermainaxisgroup-y-sliverappbar-cabeceras-que-se-fijan-y-se-contraen)), y una cabecera propia se escribe así, una cabecera de 200 de alto que fija sus últimos
+56 puntos:
+
+```csharp
+Pinned(
+    Box(new BoxStyle
+    {
+        Height = SizeValue.Fixed(200),
+        Background = theme.Surface,
+        Collapsed = new StyleDiff { Elevation = 2 },                    // gains its shadow as it collapses
+    }, Box(new BoxStyle
+    {
+        Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
+    }, cover)),
+    offset: 0,
+    collapseExtent: 144)
+```
+
+La mezcla sigue el desplazamiento fotograma a fotograma en la web y en Photon, sin reconstruir nada. Las reglas:
+
+- **El orden** es el estilo de la propia caja, luego `Scrolled`, luego `Collapsed`, luego `Hover`, `Focus` y
+  `Pressed`, miembro a miembro. Una barra que gana sombra al contraerse sigue iluminándose bajo el puntero.
+- **Se mezcla a partir del valor de la propia caja** de cada miembro que nombra, no del desplazado. Un miembro
+  que nombran `Scrolled` y `Collapsed` se queda con la mezcla de la contracción.
+- **Acepta** los colores (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
+  `Shadows` y `BackdropBlur`.
+- **Rechaza `Gradient` y `BorderWidth`**, donde se escribe el `BoxStyle`, con una `ArgumentException` que nombra
+  el miembro: un degradado no se mezcla entre dos aspectos, y el ancho de un borde mueve el layout donde una
+  contracción solo mueve la pintura.
+- **Decide la cabecera que se contrae MÁS CERCANA.** Una cabecera que no contrae nada deja pasar la que la
+  rodea, así que la toolbar fijada dentro de una barra que se contrae sigue a la barra. (`Scrolled` sigue a la
+  cabecera más cercana, contraiga lo que contraiga.) Una caja que no está en ninguna cabecera que se contraiga
+  nunca muestra su diff `Collapsed`.
+- **Un miembro que `Collapsed` nombra no se desliza.** La `Transition` de la caja lo deja fuera, o el valor de
+  cada fotograma iría por detrás del desplazamiento; un hover sobre ese mismo miembro salta por lo mismo.
+- **Una capa desvanecida a `Opacity = 0` sigue ahí para pulsar, y sigue leída**, como las de `Scrolled`.
+- Una página que se renderiza en el servidor muestra el aspecto en reposo, y el navegador lo corrige al
+  desplazamiento restaurado antes del primer pintado.
+
+Flutter reconstruye una cabecera que se contrae a partir de su `shrinkOffset` en cada fotograma de
+desplazamiento. Aquí el aspecto se declara y no se reconstruye nada. No se ofrece una curva que no sea lineal,
+ni otro hijo en un encogimiento: dos capas con opacidades opuestas hacen lo segundo, como el ejemplo de
+`Scrolled` de arriba.
 
 ### Qué está encima
 

@@ -285,11 +285,61 @@ Both layers are drawn, one over the other, and each says what it looks like scro
   nearest header at any depth.
 - A box in no header never shows its `Scrolled` diff. A header that styles nothing of its own is
   tracked all the same.
-- A control's states are laid over it: the box's own style, then `Scrolled`, then `Hover`, `Focus`
-  and `Pressed`, member by member. A link in a header that darkens once scrolled still lights under
+- A control's states are laid over it: the box's own style, then `Scrolled`, then `Collapsed` (next
+  section), then `Hover`, `Focus` and `Pressed`, member by member. A link in a header that darkens once scrolled still lights under
   the pointer.
 - A layer faded to `Opacity = 0` is still there to press, and still read: put both layers inside the
   one link, as above, so either one leads to the same place under one name.
+
+### A box that follows its header's collapse
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Collapsed` is what a box looks like once the header around it has collapsed, and the box
+blends into it in proportion to how far the header has. A header collapses when its
+`Pinned.CollapseExtent` is above zero: it scrolls away by that many points and then pins, and its
+fraction runs from 0 at rest to 1 once it has pinned. A `SliverPersistentHeader` and a `SliverAppBar`
+write that `Pinned` for you ([Lists and Data](ListsAndData#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse)),
+and one of your own is written like this, a header 200 tall that pins its last 56 points:
+
+```csharp
+Pinned(
+    Box(new BoxStyle
+    {
+        Height = SizeValue.Fixed(200),
+        Background = theme.Surface,
+        Collapsed = new StyleDiff { Elevation = 2 },                    // gains its shadow as it collapses
+    }, Box(new BoxStyle
+    {
+        Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
+    }, cover)),
+    offset: 0,
+    collapseExtent: 144)
+```
+
+The blend follows the scroll frame by frame on the web and on Photon, with nothing rebuilt. The rules:
+
+- **The order** is the box's own style, then `Scrolled`, then `Collapsed`, then `Hover`, `Focus` and
+  `Pressed`, member by member. A bar that gains a shadow as it collapses still lights under the pointer.
+- **It blends from the box's own value** of each member it names, not from the scrolled one. A member
+  both `Scrolled` and `Collapsed` name takes the collapsed blend.
+- **It accepts** the colours (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`,
+  `Elevation`, `Shadows` and `BackdropBlur`.
+- **It refuses `Gradient` and `BorderWidth`**, where the `BoxStyle` is written, with an
+  `ArgumentException` naming the member: a gradient does not blend between two looks, and a border's
+  width moves layout where a collapse moves only paint.
+- **The nearest COLLAPSING header decides.** A header that collapses nothing passes the one around it
+  through, so the toolbar pinned inside a collapsing bar still follows the bar. (`Scrolled` follows the
+  nearest header whatever it collapses.) A box in no collapsing header never shows its `Collapsed` diff.
+- **A member `Collapsed` names does not glide.** The box's `Transition` leaves it out, or each frame's
+  value would trail behind the scroll; a hover on that same member snaps for the same reason.
+- **A layer faded to `Opacity = 0` is still there to press, and still read**, as `Scrolled`'s are.
+- A page that renders on the server shows the resting look, and the browser corrects it to the
+  restored scroll before the first paint.
+
+Flutter builds a collapsing header again from its `shrinkOffset` on every scroll frame. This declares the
+look instead and nothing is rebuilt. A curve other than linear, or a different child at a shrink, is not
+offered: two layers with opposite opacities do the second, as the `Scrolled` example above does.
 
 ### What is on top
 

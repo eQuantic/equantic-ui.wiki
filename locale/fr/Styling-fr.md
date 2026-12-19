@@ -310,12 +310,64 @@ Les règles :
   peut dire, et Photon suit l'en-tête le plus proche à toute profondeur.
 - Une boîte hors de tout en-tête ne montre jamais son diff `Scrolled`. Un en-tête qui ne stylise rien
   de lui-même est suivi tout de même.
-- Les états d'un contrôle passent par-dessus : le style de la boîte, puis `Scrolled`, puis `Hover`,
-  `Focus` et `Pressed`, membre par membre. Un lien dans un en-tête qui s'assombrit une fois défilé
+- Les états d'un contrôle passent par-dessus : le style de la boîte, puis `Scrolled`, puis `Collapsed`
+  (la section suivante), puis `Hover`, `Focus` et `Pressed`, membre par membre. Un lien dans un en-tête qui s'assombrit une fois défilé
   s'éclaire toujours sous le pointeur.
 - Un calque effacé à `Opacity = 0` est toujours là pour être pressé, et toujours lu : mettez les deux
   calques dans le même lien, comme ci-dessus, pour que l'un ou l'autre mène au même endroit sous un
   seul nom.
+
+### Une boîte qui suit la réduction de son en-tête
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Collapsed` est l'apparence d'une boîte quand l'en-tête qui l'entoure s'est réduit, et la boîte s'y fond
+en proportion de ce que l'en-tête s'est réduit. Un en-tête se réduit quand son `Pinned.CollapseExtent` est
+au-dessus de zéro : il défile hors de la vue de ce nombre de points puis s'épingle, et sa fraction va de 0 au
+repos à 1 une fois épinglé. Un `SliverPersistentHeader` et un `SliverAppBar` écrivent ce `Pinned` pour vous
+([Listes et données](ListsAndData-fr#sliverpersistentheader-slivermainaxisgroup-et-sliverappbar--des-en-têtes-qui-sépinglent-et-se-réduisent)), et un en-tête à soi s'écrit ainsi, un en-tête de 200 de haut qui épingle ses 56 derniers
+points :
+
+```csharp
+Pinned(
+    Box(new BoxStyle
+    {
+        Height = SizeValue.Fixed(200),
+        Background = theme.Surface,
+        Collapsed = new StyleDiff { Elevation = 2 },                    // gains its shadow as it collapses
+    }, Box(new BoxStyle
+    {
+        Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
+    }, cover)),
+    offset: 0,
+    collapseExtent: 144)
+```
+
+Le fondu suit le défilement image par image sur le web et sur Photon, sans rien reconstruire. Les règles :
+
+- **L'ordre** est le style de la boîte elle-même, puis `Scrolled`, puis `Collapsed`, puis `Hover`, `Focus` et
+  `Pressed`, membre par membre. Une barre qui gagne une ombre en se réduisant s'éclaire toujours sous le pointeur.
+- **Il part de la valeur propre de la boîte** pour chaque membre qu'il nomme, pas de la valeur défilée. Un membre
+  que `Scrolled` et `Collapsed` nomment prend le fondu de la réduction.
+- **Il accepte** les couleurs (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
+  `Shadows` et `BackdropBlur`.
+- **Il refuse `Gradient` et `BorderWidth`**, là où le `BoxStyle` est écrit, avec une `ArgumentException` qui
+  nomme le membre : un dégradé ne se fond pas entre deux apparences, et la largeur d'une bordure déplace la
+  disposition là où une réduction ne déplace que la peinture.
+- **L'en-tête qui se réduit LE PLUS PROCHE décide.** Un en-tête qui ne réduit rien laisse passer celui qui
+  l'entoure, donc la toolbar épinglée dans une barre qui se réduit suit toujours la barre. (`Scrolled` suit
+  l'en-tête le plus proche, quoi qu'il réduise.) Une boîte dans aucun en-tête qui se réduit ne montre jamais son
+  diff `Collapsed`.
+- **Un membre que `Collapsed` nomme ne glisse pas.** La `Transition` de la boîte le laisse de côté, sinon la
+  valeur de chaque image traînerait derrière le défilement ; un survol sur ce même membre saute pour la même raison.
+- **Une couche estompée à `Opacity = 0` est toujours là pour être pressée, et toujours lue**, comme celles de `Scrolled`.
+- Une page rendue sur le serveur montre l'apparence au repos, et le navigateur la corrige au défilement
+  restauré avant la première peinture.
+
+Flutter reconstruit un en-tête qui se réduit à partir de son `shrinkOffset` à chaque frame de défilement. Ici
+l'apparence est déclarée et rien n'est reconstruit. Une courbe autre que linéaire, ou un autre enfant à un
+rétrécissement, n'est pas offerte : deux couches aux opacités opposées font le second, comme l'exemple de
+`Scrolled` ci-dessus.
 
 ### Ce qui est au-dessus
 

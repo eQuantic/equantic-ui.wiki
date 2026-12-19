@@ -281,7 +281,8 @@ as the screen never traps its scroll. Photon routes the touch to the canvas's re
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
 **A press that ends without its up is cancelled.** A press the canvas took can end with no up: the system takes the
-pointer away, another press goes down while it is still followed, or the browser turns a touch into a scroll.
+pointer away, another press goes down while it is still followed, the browser turns a touch into a scroll, or, on
+the web, the press loses its capture, the canvas's element leaving the page among the ways.
 `onPointerCancel` is called once, in place of the up, and no up follows, so a drag the canvas draws (a selection, a
 stroke, a slider of its own) is dropped rather than left open. A canvas that listens for the cancel alone takes the
 press, as one that listens for anything does.

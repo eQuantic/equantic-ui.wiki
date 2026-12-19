@@ -288,7 +288,8 @@ roteia o toque para a região do canvas.
 
 **Uma pressão que termina sem soltar é cancelada.** Uma pressão que o canvas recebeu pode terminar sem soltar: o
 sistema tira o ponteiro, outra pressão desce enquanto a primeira ainda é acompanhada, ou o navegador transforma um
-toque numa rolagem. `onPointerCancel` é chamado uma vez, no lugar do soltar, e nenhum soltar vem depois, então um
+toque numa rolagem, ou,
+na web, a pressão perde a captura, entre outros quando o elemento do canvas sai da página. `onPointerCancel` é chamado uma vez, no lugar do soltar, e nenhum soltar vem depois, então um
 arrasto que o canvas desenha (uma seleção, um traço, um controle deslizante próprio) é descartado em vez de ficar
 aberto. Um canvas que só ouve o cancelamento recebe a pressão, como um que ouve qualquer coisa.
 

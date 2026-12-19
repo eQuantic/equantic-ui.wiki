@@ -50,6 +50,12 @@ Anwendung):
   das Kind erneut in der Größe des Viewports. Flutter schreibt dasselbe mit einem `LayoutBuilder` und
   einem `ConstrainedBox(minHeight:)`. Ein begrenzter `CodeEditor` nutzt es auf seinen beiden
   Scroll-Ansichten. *Seit 0.2.0-preview.66*.
+- Eine `ScrollView`, deren Inhalt nichts enthält, das die Tastatur nimmt, eine Seite Text, ist selbst ein
+  Tab-Stopp, damit eine Person ohne Zeiger sie scrollen kann: die Pfeile ihrer Achse bewegen eine Zeile, Page
+  Up, Page Down und die Leertaste eine Seite (Shift geht zurück), und Home und End gehen an ihre Enden. Eine,
+  die ein Steuerelement enthält, wird über das Steuerelement erreicht und hat keinen eigenen Stopp. Der Stopp
+  wird aus dem Baum entschieden, vor dem Layout, wie das Web ihn entscheiden muss, wenn es die Seite schreibt,
+  also ist auch eine Ansicht, deren Inhalt passt, ein Stopp, auf beiden Zielen gleich. *Seit 0.3.0-preview.2*.
 - Die Hydration übernimmt die `data-eq-*`-Marker des Frameworks aus dem Client-Baum, weil SSR
   clientseitige Identitäten nicht kennen kann, und die späteren Durchgänge finden ihre Elemente
   daran.
@@ -785,6 +791,12 @@ new DataTable(_columns, rows)
   ihrer `MinWidth` (64 dp) und ihrer `MaxWidth` (1024 dp). Eine Spalte, deren Breite das Layout bestimmt (`Flex`,
   `Auto`), hat keinen Griff und nimmt, was die anderen lassen. Ein Screenreader hört den Griff als Trenner mit seiner
   Breite, im Web und auf Photon.
+
+Eine Tabelle, die auswählt, benennt die Kontrollkästchen ihrer Auswahlspalte für einen Screenreader, in der
+Kultur der App: "Select all rows" das der Kopfzeile, und "Select row 2" das einer Zeile, nach ihrem Platz unter
+den Zeilen (auf Englisch, solange die App diese Wörter nicht auf Deutsch hat). Sie zeichnen keine Wörter neben
+sich, also werden sie benannt wie jede `Checkbox`, die keine zeichnet, durch ihr `Label`: `new Checkbox(value,
+onChanged) { Label = "Ich akzeptiere die Bedingungen" }`. *Seit 0.3.0-preview.2*.
 
 Umfang: Auf Photon wird eine Überschrift, die nicht sortiert, nur mit einem Zeiger verschoben, da sie kein eigenes
 Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

@@ -49,6 +49,13 @@ d'application) :
   Photon mesure l'enfant à nouveau à la taille du viewport. Flutter écrit la même chose avec un
   `LayoutBuilder` et un `ConstrainedBox(minHeight:)`. Un `CodeEditor` borné s'en sert sur ses deux vues
   de défilement. *Depuis 0.2.0-preview.66*.
+- Un `ScrollView` dont le contenu ne contient rien qui prenne le clavier, une page de texte, est lui-même un
+  arrêt de Tab, pour qu'une personne sans pointeur puisse le faire défiler : les flèches de son axe avancent
+  d'une ligne, Page Up, Page Down et la barre d'espace d'une page (Shift revient en arrière), et Home et End
+  vont à ses extrémités. Celui qui contient un contrôle est atteint par le contrôle et n'a pas d'arrêt propre.
+  L'arrêt est décidé par l'arbre, avant la mise en page, comme le web doit le décider en écrivant la page, donc
+  une vue dont le contenu tient est aussi un arrêt, de la même façon sur les deux cibles.
+  *Depuis 0.3.0-preview.2*.
 - L'hydratation adopte les marqueurs `data-eq-*` du framework depuis l'arbre du client, parce que le
   SSR ne peut pas connaître les identités côté client, et les passes ultérieures retrouvent leurs
   éléments par eux.
@@ -777,6 +784,12 @@ new DataTable(_columns, rows)
   sa `MaxWidth` (1024 dp). Une colonne dont le layout décide la largeur (`Flex`, `Auto`) n'a pas de poignée et prend
   ce que les autres laissent. Un lecteur d'écran entend la poignée comme un séparateur avec sa largeur, sur le web et
   sur Photon.
+
+Une table qui sélectionne nomme les cases de sa colonne de sélection pour un lecteur d'écran, dans la culture de
+l'application : « Select all rows » sur celle de l'en-tête, et « Select row 2 » sur celle d'une ligne, par sa
+place parmi les lignes (en anglais, tant que l'application n'a pas ces mots en français). Elles ne dessinent
+aucun mot à côté, donc elles sont nommées comme toute `Checkbox` qui n'en dessine aucun, par son `Label` : `new
+Checkbox(value, onChanged) { Label = "J'accepte les conditions" }`. *Depuis 0.3.0-preview.2*.
 
 Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un pointeur, faute de contrôle à lui
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

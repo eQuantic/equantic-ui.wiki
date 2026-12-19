@@ -25,6 +25,7 @@ whether the upgrade was worth taking.
   knows complete as they are typed, with the hint of the argument being written, in the cell and in the formula bar,
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
+- **A header pins or collapses over its scroll view:** `SliverAppBar` collapses into a toolbar that stays at the top, `SliverPersistentHeader` pins or collapses, and a `SliverMainAxisGroup` lets its section header go at the section's end, on the web and on Photon alike, with the look of a collapse declared as `BoxStyle.Collapsed` and nothing rebuilt ([Lists and Data](ListsAndData#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse), [Styling](Styling#a-box-that-follows-its-headers-collapse)).
 - **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)). (#1897)
 - **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
   `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
@@ -129,6 +130,34 @@ knobs an initializer used to set. A call compiles as before; code compiled again
 ```csharp
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // was new SheetSurface(grid, sheet) { Options = list, … }
 ```
+
+### `AppBar.Scrolled` is gone
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+An `AppBar` no longer takes `Scrolled`, and nothing is kept beside it. The bar's box declares its scrolled look itself, from the theme's navigation slot, as `BoxStyle.Scrolled` ([Styling](Styling#what-is-inside-a-header-that-scrolls)), so a bar inside any header follows that header's scroll. An initializer that set it no longer compiles (CS0117):
+
+```csharp
+Pinned(AppBar(Text("Inbox")))                       // was new AppBar(Text("Inbox")) { Scrolled = scrolled }
+new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, in a CustomScrollView
+```
+
+**Migration:** delete `Scrolled = …` from the `AppBar`. Put the bar in a `Pinned` for it to follow the scroll, or write a `SliverAppBar`. A bar in no header never shows its scrolled look. (#1558)
+
+### The sliver protocol takes a `SliverContext`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SliverContext" src="src/eQuantic.UI.Components" -->
+
+`Sliver.Layout` and `Sliver.Build` take the view's `SliverContext` beside the constraints, and the constraints and the geometry widen. A sliver an app wrote meets compile errors where it overrides them (CS0534, CS0115), and where it builds the constraints (CS7036):
+
+```csharp
+public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
+public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
+inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+```
+
+`SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
 
 ### `Navigable.FocusVersion` is gone
 

@@ -303,6 +303,23 @@ Bildschirm, sein Scrollen nie ein. Photon leitet die Berührung bereits an die R
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
+**Ein Druck, der ohne Loslassen endet, wird abgebrochen.** Ein Druck, den das Canvas angenommen hat, kann ohne
+Loslassen enden: das System nimmt den Zeiger weg, ein zweiter Druck geht nieder, während der erste noch verfolgt
+wird, oder der Browser macht aus einer Berührung ein Scrollen. `onPointerCancel` wird einmal aufgerufen, an Stelle
+des Loslassens, und kein Loslassen folgt, sodass ein Ziehen, das das Canvas zeichnet (eine Auswahl, ein Strich, ein
+eigener Schieberegler), verworfen wird statt offen zu bleiben. Ein Canvas, das nur auf den Abbruch hört, nimmt den
+Druck an, wie eines, das auf irgendetwas hört.
+
+```csharp
+Canvas(painter => DrawSelection(painter, selection),
+    onPointerDown: p => selection = Selection.From(p),
+    onPointerMove: p => selection = selection?.To(p),
+    onPointerUp: _ => Commit(selection),
+    onPointerCancel: () => selection = null)
+```
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
+
 **Das Vokabular des Malers ist das der ENGINE**, abgerundete Rechtecke, Kreise, Ringsektoren, Striche,
 und es gibt keine beliebigen Pfade, denn Photon ist ein SDF-Rasterisierer und eine Pfad-Engine ist eine
 Grenze für v2. Diese Beschränkung ist es, die ein zweites Ziel kostenlos kauft: dieselben Aufrufe werden

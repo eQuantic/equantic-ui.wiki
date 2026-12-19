@@ -286,6 +286,22 @@ roteia o toque para a região do canvas.
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
+**Uma pressão que termina sem soltar é cancelada.** Uma pressão que o canvas recebeu pode terminar sem soltar: o
+sistema tira o ponteiro, outra pressão desce enquanto a primeira ainda é acompanhada, ou o navegador transforma um
+toque numa rolagem. `onPointerCancel` é chamado uma vez, no lugar do soltar, e nenhum soltar vem depois, então um
+arrasto que o canvas desenha (uma seleção, um traço, um controle deslizante próprio) é descartado em vez de ficar
+aberto. Um canvas que só ouve o cancelamento recebe a pressão, como um que ouve qualquer coisa.
+
+```csharp
+Canvas(painter => DrawSelection(painter, selection),
+    onPointerDown: p => selection = Selection.From(p),
+    onPointerMove: p => selection = selection?.To(p),
+    onPointerUp: _ => Commit(selection),
+    onPointerCancel: () => selection = null)
+```
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
+
 **O vocabulário do painter é o do ENGINE** — retângulos arredondados, círculos, setores anulares,
 traços — e não há caminhos arbitrários, porque o Photon é um rasterizador SDF e um motor de caminhos
 é cerca de v2. Essa restrição é o que compra um segundo alvo de graça: as mesmas chamadas viram SVG

@@ -77,6 +77,12 @@ O reconciliador suporta **diffing por chave** pela propriedade `key`.
 
 - Se dois nós em posições diferentes têm a mesma chave, o framework entende que o elemento foi movido, preservando o estado interno do browser (como a posição do cursor num input ou o estado de rolagem).
 
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="function moveKept" src="src/eQuantic.UI.Runtime" -->
+
+Um elemento que o reconciliador move mantém o foco: ele é movido com `moveBefore` onde o navegador o tem e, nos
+outros casos, o foco é devolvido ao elemento que o tinha, sem rolar. Um item com chave em que a pessoa estava continua
+focado quando uma reconstrução reordena a sua lista. (#2500)
+
 ## 🧠 Gestão de eventos e memória
 
 Para evitar vazamentos de memória, o runtime usa um sistema de rastreamento de eventos baseado em **WeakMap**.

@@ -37,6 +37,23 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
+  generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
+  when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
+
+### A container's `children` passed by position reaches `key`
+
+Every factory now takes `key` before a container's trailing `children`, so a call that passed `children` by position,
+after every other argument, hands the collection to `key`, which the compiler refuses (CS1503, a collection is no
+`string`). Name it, as every documented call does:
+
+```csharp
+Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, children: [ … ])
+// was: Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, [ … ])
+```
+
+A factory generated for an app's own component takes `key` the same way, before a trailing `children` that has a
+default. A component whose constructor takes a parameter named `key` keeps it as the one its factory mirrors. (#2500)
 
 ### `RenderChannels` takes the theme the page renders with
 

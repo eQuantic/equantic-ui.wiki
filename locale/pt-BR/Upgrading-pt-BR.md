@@ -38,6 +38,24 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
+  para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
+  estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
+
+### Os `children` de um contêiner passados por posição chegam a `key`
+
+Toda fábrica agora recebe `key` antes dos `children` finais de um contêiner, então uma chamada que passava `children`
+por posição, depois de todos os outros argumentos, entrega a coleção a `key`, e o compilador a recusa (CS1503, uma
+coleção não é uma `string`). Dê-lhe o nome, como toda chamada documentada faz:
+
+```csharp
+Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, children: [ … ])
+// antes: Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default, default, [ … ])
+```
+
+Uma fábrica gerada para um componente do próprio app recebe `key` da mesma forma, antes de `children` finais que têm
+um valor por omissão. Um componente cujo construtor recebe um parâmetro chamado `key` o mantém como o que a sua
+fábrica espelha. (#2500)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 

@@ -78,6 +78,12 @@ Le réconciliateur prend en charge le **Keyed Diffing** par la propriété `key`
 
 - Si deux nœuds à des positions différentes ont la même clé, le framework comprend que l'élément a été déplacé, et préserve l'état interne du navigateur (comme la position du curseur dans un champ ou l'état du défilement).
 
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="function moveKept" src="src/eQuantic.UI.Runtime" -->
+
+Un élément que le réconciliateur déplace garde son focus : il est déplacé avec `moveBefore` là où le navigateur
+l'offre et, ailleurs, le focus est rendu à l'élément qui le tenait, sans défilement. Un item muni d'une clé où se
+trouvait la personne reste focalisé quand une reconstruction réordonne sa liste. (#2500)
+
 ## 🧠 Gestion des événements et de la mémoire
 
 Pour prévenir les fuites de mémoire, le runtime utilise un système de suivi d'événements fondé sur **WeakMap**.

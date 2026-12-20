@@ -36,6 +36,31 @@ Das Cookie hält eine Darstellungstatsache über das Gerät und geht, wenn der B
 
 > **Die Leiter lebt immer in der Token-Schicht.** Eine Komponente behält niemals eine private Kopie ihrer eigenen Größentabelle, denn eine Kopie kann der Dichte nicht folgen, um die das Ziel bittet. `Sizing.Avatar(size)` und die Auswahlsprossen existieren, damit ein Aufrufer dieselbe Zahl liest, die die Komponente zeichnet.
 
+## Die Einstellungen der Person: Modus, Kontrast, weniger Bewegung und Textgröße
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Eine Person sagt ihrem System vier Dinge, die eine App beachten muss, und das Vokabular hält sie als einen einzigen Record, `SystemSettings`: `Mode` (hell oder dunkel), `Contrast` (ein `ContrastLevel`), `ReducedMotion` und `TypeScale` (der Faktor, um den der Fließtext der Plattform wächst, 1 im Standard, nie 0 oder weniger). Jedes Mitglied ist `required`, daher kompiliert eine Shell oder ein Werkzeug nicht, die einen Host bauen und eines auslassen, und einen Standard-Record gibt es nicht. Die Namen sind die des Vokabulars, nie die einer Plattform: `ReducedMotion` ist Bewegung reduzieren auf Apples Systemen, „Animationen entfernen“ auf Android, die Animationseffekte unter Windows und `prefers-reduced-motion` in einem Browser.
+
+Eine App schreibt dafür nichts. Ein Farb-Token löst sich mit Modus und Kontrast auf, wenn der Frame gemalt wird, jede Textrolle wächst um die Textskala bis zu ihrer eigenen Obergrenze (`TypeStyle.MaxScale`), und die Übergänge und Schleifen des SDK selbst ruhen bei weniger Bewegung. Was jede Photon-Shell von ihrer Plattform liest, steht in [Photon](Photon-de#was-eine-photon-app-vom-system-übernimmt).
+
+### Eine Komponente bittet um weniger Bewegung
+
+Eine Komponente, die von selbst fortschreitet (eine Uhr, ein Karussell), liest `context.ReducedMotion`, wo sie die Dichte liest, und ruht, wenn es wahr ist:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    _resting = context.ReducedMotion;            // der Tick tut nichts, solange der letzte Build true las
+    var step = _resting ? 0 : _step;             // und der Bildschirm zeichnet seinen Ruheschritt
+    // ...
+}
+```
+
+Es ist `false` auf dem Server, der die Einstellung der Person nicht kennen kann, die Antwort des Browsers im Web, sobald die Seite hydriert ist, und die des Systems auf Photon. Eine Seite hydriert mit der Bewegung, wie der Server sie geschrieben hat, und stellt sich dann in einem einzigen Render auf die Antwort des Browsers ein, wie bei der Dichte. Ändert sich die Antwort, wird jede Komponente, die sie gelesen hat, neu gebaut (eine stateful hört zuerst `OnDependenciesChanged`), und eine Komponente, die nichts gelesen hat, nicht. Eine Änderung des Modus oder des Kontrasts baut keine Komponente, da kein Build eines von beiden liest: Eine Farbe ist ein Token, aufgelöst, wenn der Frame gemalt wird.
+
+Das Web fragt den Browser nur einmal: Die Runtime hält eine einzige Abfrage und folgt ihrem Änderungsereignis, sodass jemand, der die Einstellung bei geöffneter Seite einschaltet, sie sofort ruhen sieht.
+
 ## Spezifikationstreue wird geprüft, nicht angestrebt
 
 - Tokenwerte sind festgenagelt, und **der Kontrast wird in Tests neu berechnet** für jedes

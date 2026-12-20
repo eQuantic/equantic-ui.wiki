@@ -171,6 +171,7 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
+    reducedMotion: true,                                 // eine Komponente liest es aus ihrem Kontext; false, wenn ausgelassen
     services: services);                                 // what a page's prefetch resolves
 ```
 
@@ -238,6 +239,8 @@ also ist ein Kasten, den du auf einem Mac festhältst, der Kasten, den die CI un
 `ReadPixelsSrgb()` malt den Frame auf der CPU, über das Referenz-Backend, an dem die Goldens des SDK
 selbst gemessen werden.
 
+Ein `PhotonTester` nennt auch, was die Person ihrem System gesagt hat: `contrast` (ein `ContrastLevel`, standardmäßig Standard) und `reducedMotion` (false, wenn ausgelassen) neben `mode` und `typeScale`, jedes mit einer Eigenschaft gleichen Namens, und eine getestete Komponente liest das letzte als `context.ReducedMotion`. Ein `ComponentTester` nimmt ebenfalls `reducedMotion`, und das Markup, das er zeichnet, ist das, was die Seite des Servers für diese Antwort trüge.
+
 Photon hat einen UI-Thread pro Prozess, wie eine App, also führe die Tests, die darauf messen,
 einzeln aus. In xUnit ist das eine Zeile im Testprojekt:
 
@@ -289,6 +292,7 @@ Eine Seite, die so hydriert, wie der Server sie gezeichnet hat, gibt ihren `Hydr
   Test sie ausliefert und ein Browser ihn ebenfalls sendet. Ein Name, der kein Cookie-Name ist, oder ein Wert mit einem
   Leerzeichen, einem Komma, einem Semikolon, einem Backslash oder einem Steuerzeichen, ob für sich oder in
   Anführungszeichen, wird abgelehnt, bevor etwas ausgeliefert wird.
+- **Der Browser kann um weniger Bewegung bitten.** `HydrationOptions.ReducedMotion` ist das, was der Browser zur Einstellung der Person meldet, false, wenn nichts gesagt wird. Die Seite hydriert mit der Bewegung, wie der Server sie geschrieben hat, da der Server sie nicht kennen kann, und stellt sich gleich danach auf das ein, was der Browser meldet; `HydrationReport.Html` ist der Body der Seite, sobald sie sich eingestellt hat, sodass ein Test liest, was die Person sieht.
 
 Die Fälle stehen in `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, über den Seiten von `tests/HydrationSite`.
 

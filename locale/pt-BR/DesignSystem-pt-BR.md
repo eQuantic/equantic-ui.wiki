@@ -88,6 +88,31 @@ configurar.
 > `Sizing.Avatar(size)` e os degraus de seleção existem para que quem chama leia o mesmo número que
 > o componente desenha.
 
+## As configurações da pessoa: modo, contraste, menos movimento e tamanho do texto
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Uma pessoa diz quatro coisas ao seu sistema que um app deve respeitar, e o vocabulário as guarda como um único registro, `SystemSettings`: `Mode` (claro ou escuro), `Contrast` (um `ContrastLevel`), `ReducedMotion` e `TypeScale` (o fator pelo qual cresce o texto de corpo da plataforma, 1 no padrão, nunca 0 ou menos). Todo membro é `required`, então um shell ou uma ferramenta que monta um host e deixa um de fora não compila, e não existe registro padrão. Os nomes são os do vocabulário, nunca os de uma plataforma: `ReducedMotion` é Reduzir Movimento nos sistemas da Apple, "Remover animações" no Android, os efeitos de animação no Windows e `prefers-reduced-motion` num navegador.
+
+Um app não escreve nada para elas. Um token de cor resolve com o modo e o contraste quando o frame é pintado, todo papel de texto cresce pelo fator de texto até o seu próprio teto (`TypeStyle.MaxScale`), e as transições e os loops do próprio SDK descansam com menos movimento. O que cada shell do Photon lê da sua plataforma está em [Photon](Photon-pt-BR#o-que-um-app-photon-segue-do-sistema).
+
+### Um componente pede menos movimento
+
+Um componente que avança sozinho (um relógio, um carrossel) lê `context.ReducedMotion` onde lê a densidade, e descansa quando é verdadeiro:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    _resting = context.ReducedMotion;            // o tick não faz nada enquanto o último build leu true
+    var step = _resting ? 0 : _step;             // e a tela desenha o seu passo em repouso
+    // ...
+}
+```
+
+É `false` no servidor, que não pode saber a configuração da pessoa, a resposta do navegador na web depois que a página hidratou, e a do sistema no Photon. Uma página hidrata com o movimento como o servidor o escreveu e depois se ajusta à resposta do navegador num único render, como faz com a densidade. Quando a resposta muda, todo componente que a leu é construído de novo (um stateful ouve `OnDependenciesChanged` primeiro) e um componente que não leu nada não é. Uma mudança do modo ou do contraste não constrói componente algum, pois nenhum build lê nenhum dos dois: uma cor é um token, resolvido quando o frame é pintado.
+
+A web pergunta ao navegador uma vez só: o runtime guarda uma única consulta e segue o seu evento de mudança, então quem liga a configuração com uma página aberta a vê descansar na hora.
+
 ## Fidelidade à spec é testada, não desejada
 
 - Valores de token são pinados, e **o contraste é recalculado nos testes** para cada par afirmado,

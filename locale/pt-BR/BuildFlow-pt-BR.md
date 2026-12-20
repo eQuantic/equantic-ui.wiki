@@ -736,6 +736,14 @@ responde verdadeiro.
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+Dois builds do Server a partir de um mesmo checkout, em quaisquer duas configurações (o `dotnet watch` recompilando
+o Debug ao lado de um `dotnet test -c Release`), escrevem o conjunto um de cada vez. O `eqc runtime-set` segura a sua
+pasta de rascunho e `wwwroot/runtime/` durante toda a execução, seja como for que um build as nomeie, por um link ou
+noutra caixa, e o segundo build espera, dizendo "another build is writing the runtime's set", e depois encontra o
+conjunto no lugar. Um build que não consegue segurá-las em dez minutos falha, nomeando a pasta e o processo que a segura.
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
+
 Os módulos de página são o caso oposto. O eqc roda o bun com `--splitting`, então o que dois ou mais
 módulos compartilham é um chunk com o nome de um deles e um hash (`NotFoundScreen-<hash>.js`
 no sample do dashboard é o shell do console dele, não um segundo tipo com esse nome), e ele carrega uma

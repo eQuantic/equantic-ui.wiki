@@ -221,6 +221,10 @@ capacidades e os catálogos de vetores e de fontes) é ou o que a árvore de có
 **Propósito**: um pacote opcional cujo C# é compilado COM cada app, de modo que um app que não o referencia nada paga
 por ele. [`eQuantic.UI.Sheet.Formulas`](Formulas-pt-BR) é o primeiro; qualquer autor de pacote pode escrever outro.
 
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+**O pacote de uma linguagem de design.** O [`eQuantic.UI.Material`](DesignSystem-pt-BR#os-records-próprios-de-um-tema) carrega as suas fontes do mesmo jeito, com um `EqSourceLibrary.marker` ao lado do arquivo de projeto, então uma página que lê os seus records (`context.Theme.Value<MaterialColorRoles>()`) ou monta o seu tema (`MaterialTheme.FromSeed(seed)`) recebe o gêmeo exato do que alcança. A leitura de um record de um pacote que não carrega fontes é um erro de build que nomeia o pacote (EQ2020). **Ainda não para um pacote escrito fora deste repositório:** o passo que escreve o marker e empacota as fontes é deste repositório, então o `dotnet pack` não o faz para o pacote de outro autor até que o passo de empacotamento chegue a todo projeto que referencia o vocabulário (#2551).
+
 **Contém:**
 
 - Os arquivos `.cs` do pacote em `tools/source`, como `Components`, `Charts` e `Spreadsheets` já entregam os seus

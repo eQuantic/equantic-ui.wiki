@@ -88,6 +88,31 @@ configurar.
 > `Sizing.Avatar(size)` e os degraus de seleção existem para que quem chama leia o mesmo número que
 > o componente desenha.
 
+## As configurações da pessoa: modo, contraste, menos movimento e tamanho do texto
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Uma pessoa diz quatro coisas ao seu sistema que um app deve respeitar, e o vocabulário as guarda como um único registro, `SystemSettings`: `Mode` (claro ou escuro), `Contrast` (um `ContrastLevel`), `ReducedMotion` e `TypeScale` (o fator pelo qual cresce o texto de corpo da plataforma, 1 no padrão, nunca 0 ou menos). Todo membro é `required`, então um shell ou uma ferramenta que monta um host e deixa um de fora não compila, e não existe registro padrão. Os nomes são os do vocabulário, nunca os de uma plataforma: `ReducedMotion` é Reduzir Movimento nos sistemas da Apple, "Remover animações" no Android, os efeitos de animação no Windows e `prefers-reduced-motion` num navegador.
+
+Um app não escreve nada para elas. Um token de cor resolve com o modo e o contraste quando o frame é pintado, todo papel de texto cresce pelo fator de texto até o seu próprio teto (`TypeStyle.MaxScale`), e as transições e os loops do próprio SDK descansam com menos movimento. O que cada shell do Photon lê da sua plataforma está em [Photon](Photon-pt-BR#o-que-um-app-photon-segue-do-sistema).
+
+### Um componente pede menos movimento
+
+Um componente que avança sozinho (um relógio, um carrossel) lê `context.ReducedMotion` onde lê a densidade, e descansa quando é verdadeiro:
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    _resting = context.ReducedMotion;            // o tick não faz nada enquanto o último build leu true
+    var step = _resting ? 0 : _step;             // e a tela desenha o seu passo em repouso
+    // ...
+}
+```
+
+É `false` no servidor, que não pode saber a configuração da pessoa, a resposta do navegador na web depois que a página hidratou, e a do sistema no Photon. Uma página hidrata com o movimento como o servidor o escreveu e depois se ajusta à resposta do navegador num único render, como faz com a densidade. Quando a resposta muda, todo componente que a leu é construído de novo (um stateful ouve `OnDependenciesChanged` primeiro) e um componente que não leu nada não é. Uma mudança do modo ou do contraste não constrói componente algum, pois nenhum build lê nenhum dos dois: uma cor é um token, resolvido quando o frame é pintado.
+
+A web pergunta ao navegador uma vez só: o runtime guarda uma única consulta e segue o seu evento de mudança, então quem liga a configuração com uma página aberta a vê descansar na hora.
+
 ## Fidelidade à spec é testada, não desejada
 
 - Valores de token são pinados, e **o contraste é recalculado nos testes** para cada par afirmado,
@@ -323,6 +348,48 @@ tema que recolore o papel recolore o componente. O estilo do documento renderiza
 carrega, `Sortable` (veja [Components](Components-pt-BR)). O MaterialTheme preenche Navigation, List, Badge e
 Calendar com as especificações do Material 3: uma barra de navegação de 80dp com indicadores de 64 por
 32, uma barra superior de 64dp, itens de lista de 56dp, um badge pequeno de 6dp e dias de 40dp.
+
+### Os records próprios de um tema
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->
+
+Os slots acima são o que toda interface precisa. Uma linguagem de design tem mais, e um app tem valores seus, e nenhuma lista fechada do vocabulário os comporta. Um tema os carrega como **records**: um record de dados que a linguagem ou o app declara e o tema responde a partir de `IAppTheme.Values`.
+
+```csharp
+public sealed record BrandInks
+{
+    public ColorToken Forest { get; init; } = new(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB));
+    public ColorToken Paper { get; init; } = new(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0x1C, 0x17, 0x15));
+}
+
+public sealed class BrandTheme : IAppTheme
+{
+    public ThemeValues Values { get; } = ThemeValues.Of(new BrandInks());
+    // … the members every theme answers
+}
+```
+
+Um componente lê um como lê os membros do próprio tema, no servidor, no navegador e no Photon, e uma subárvore o sobrescreve como sobrescreve um slot:
+
+```csharp
+var forest = context.Theme.Value<BrandInks>().Forest;
+
+// a subtree
+Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
+```
+
+- **Uma cor acompanha os modos.** Um `ColorToken` lido assim acompanha claro e escuro e o nível de contraste nos dois alvos, como qualquer outro token. No código de uma página, `token.MoreLight` de um token que não declara perna de contraste elevado é a sua perna clara, como no .NET, e `DiffersAtMore` e `Resolve` existem.
+- **Um record ausente falha onde é lido.** `Value<T>()` num tema que não carrega o record lança uma exceção que nomeia o record e o tema. `theme.Values.Get<T>()` responde null a quem quer apenas perguntar.
+- **Um record é substituído inteiro.** `With(values: …)` põe um record sobre o do seu tipo; `inks with { Paper = … }` é a sobrescrita membro a membro que o C# já tem. Um tema carrega um record de cada tipo.
+- **Um record é dado.** Os seus membros são um `ColorToken`, um `VariantColors`, um `TypeStyle`, uma `FontFamily`, um `Space`, um `EdgeInsets`, um `ShadowSpec`, um `MotionSpec`, uma `Curve`, um número, um flag, uma string, um enum, uma lista ou um record disso. Nunca um delegate nem um nó. O build recusa um record com membro sem forma no fio, no SDK web e no nativo, então um record escrito para um alvo funciona no outro: **EQ3108** o reporta onde o tipo é entregue a `ThemeValues.Of` ou lido com `Value<T>()`, e **EQ2020** reporta uma leitura que o navegador não poderia responder, um record de um pacote que não carrega fontes (veja [Arquitetura de pacotes](PackageArchitecture-pt-BR)).
+- **Como cruza.** O servidor escreve cada record sob o nome completo do seu tipo, no JSON do tema, no fio que o resultado de uma Server Action usa, e o navegador o revive com o gêmeo do próprio record na primeira leitura; uma segunda leitura é a mesma instância. Uma leitura guardada como grupo de métodos, `Func<BrandInks> read = context.Theme.Value<BrandInks>`, é a mesma leitura.
+- **O estilo de texto de um slot cruza inteiro.** O `TypeStyle` de um slot de componente chega ao navegador com a face, a inclinação, o flag mono e o tamanho fluido.
+
+#### `MaterialColorRoles`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+O `eQuantic.UI.Material` publica os papéis de cor que deriva sob os nomes do próprio Material, a partir de `MaterialTheme.Values`, para o baseline e para uma semente: `context.Theme.Value<MaterialColorRoles>().InverseSurface`. Ele guarda `Surface`, `OnSurface`, `SurfaceVariant`, `OnSurfaceVariant`, `Outline`, `OutlineVariant`, `InverseSurface`, `InverseOnSurface`, `SurfaceContainerLow`, `SurfaceContainerHighest`, e `Primary`, `OnPrimary`, `PrimaryContainer` e `OnPrimaryContainer` com os mesmos quatro para secondary, tertiary e error: os papéis que o pacote deriva, não o esquema inteiro do Material 3. Os valores do baseline são o esquema baseline publicado pelo Google, mantidos por um teste. O pacote carrega as suas fontes, então uma página que lê um papel recebe o gêmeo do record e um app que não lê nenhum não envia nada do Material.
 
 ## O documento é do tema
 

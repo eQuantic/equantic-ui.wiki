@@ -438,9 +438,14 @@ faltet sich: `'A' + col` ist `65 + col`); ein int, der in ein `long` fließt, wi
 long). Zwei verglichene chars bleiben Zeichen: JavaScript ordnet Zeichenketten der Länge 1 nach
 denselben Codeeinheiten. Eine benutzerdefinierte Konvertierung geht als Aufruf des Statischen
 hinüber, das ihr Zwilling trägt, ein eigener Typ einer App als `Money.fromInt(5)`, ein Vokabulartyp
-als `IconGlyph.fromIcons('search')` für `Icon(Icons.Search)`, sofern ihr Zwilling den Operanden nicht
-nimmt, wie er ist: `SizeValue` aus einer Zahl deklariert genau das, also bleibt `Width = 120` ein
-schlichtes `120`, und ein Typ von außerhalb des SDK (`Index`) gibt sein Primitiv durch.
+als `IconGlyph.fromIcons('search')` für `Icon(Icons.Search)`, und ein Typ von außerhalb des SDK
+(`Index`) gibt sein Primitiv durch. `SizeValue` aus einer Zahl sagt, dass die Zwillinge des
+Vokabulars selbst den Operanden nehmen, wie er ist, also bleibt eine Zahl, die der Konstruktion eines
+Knotens übergeben wird, `new BoxStyle { Width = 120 }`, ein schlichtes `120`, und der Knoten macht
+daraus eine Größe. Überall sonst, in einer lokalen Variablen, einem Parameter, einem
+zurückgegebenen Wert oder einer Komponente, die der Compiler transpiliert, `CodeEditor(height: 300)`
+darunter, wird die Zahl zu der Größe, die .NET hält, `SizeValue.fromFloat(300)`
+(*Seit 0.3.0-preview.2*).
 Ein Wert auf seinem Weg in TEXT wird genauso gesetzt: in eine Verkettung geboxt, ein
 Zeichenketten-Operand einer solchen, oder ein schlichtes Interpolationsloch, druckt er, wie C# ihn
 druckt, ein Null als nichts, ein bool als "True", ein Enum nach seinem Mitgliedsnamen, `s += flag`
@@ -455,8 +460,9 @@ gebundene Baum einen Operator zeigt, ruft sie auf: `a + b` ist `Money.opAdd(a, b
 zusammen), `m += other` ist `m = Money.opAdd(m, other)`. Die Konvertierungen auch:
 `implicit operator Money(int v)` wird `Money.fromInt`, überall aufgerufen, wo C# konvertiert, eine
 Deklaration, ein Argument, der Operand eines Zusammengesetzten, und `explicit operator int(Money m)`
-wird `Money.toInt`, vom Cast aufgerufen. Nur für Typen in deiner Quelle: eine Framework-Hülle wie
-`SizeValue` oder `Index` ist auf dieser Seite ihr Primitiv, und ihre Operatoren geben den Wert durch.
+wird `Money.toInt`, vom Cast aufgerufen. Nur für Typen in deiner Quelle, und für die Konvertierung
+eines Vokabulartyps wie oben: ein Typ von außerhalb des SDK wie `Index` ist auf dieser Seite sein
+Primitiv, und seine Operatoren geben den Wert durch.
 
 Auf nullbare Werte angewendet wird jeder gehoben, wie C# ihn hebt: die statische Methode läuft nur
 über Werte, und ein fehlender Wert antwortet ohne sie, `==` findet zwei fehlende Werte gleich und einen

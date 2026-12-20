@@ -223,6 +223,10 @@ entregó bajo `tools/net10.0/`.
 **Propósito**: un paquete opcional cuyo C# se compila CON cada app, de modo que una app que no lo referencia no paga
 nada por él. [`eQuantic.UI.Sheet.Formulas`](Formulas-es) es el primero; cualquier autor de paquetes puede escribir otro.
 
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+**El paquete de un lenguaje de diseño.** [`eQuantic.UI.Material`](DesignSystem-es#los-records-propios-de-un-tema) lleva sus fuentes del mismo modo, con un `EqSourceLibrary.marker` junto a su archivo de proyecto, así que una página que lee sus records (`context.Theme.Value<MaterialColorRoles>()`) o construye su tema (`MaterialTheme.FromSeed(seed)`) recibe el gemelo exacto de lo que alcanza. La lectura de un record de un paquete que no lleva fuentes es un error de build que nombra el paquete (EQ2020). **Todavía no para un paquete escrito fuera de este repositorio:** el paso que escribe el marker y empaqueta las fuentes es de este repositorio, así que `dotnet pack` no lo hace por el paquete de otro autor hasta que el paso de empaquetado llegue a todo proyecto que referencia el vocabulario (#2551).
+
 **Contiene:**
 
 - Los archivos `.cs` del paquete en `tools/source`, como `Components`, `Charts` y `Spreadsheets` ya entregan los suyos

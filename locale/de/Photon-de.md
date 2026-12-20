@@ -303,6 +303,24 @@ Bildschirm, sein Scrollen nie ein. Photon leitet die Berührung bereits an die R
 
 *Seit **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
+**Ein Druck, der ohne Loslassen endet, wird abgebrochen.** Ein Druck, den das Canvas angenommen hat, kann ohne
+Loslassen enden: das System nimmt den Zeiger weg, ein zweiter Druck geht nieder, während der erste noch verfolgt
+wird, der Browser macht aus einer Berührung ein Scrollen, oder im Web
+verliert der Druck seine Erfassung, unter anderem wenn das Element des Canvas die Seite verlässt. `onPointerCancel` wird einmal aufgerufen, an Stelle
+des Loslassens, und kein Loslassen folgt, sodass ein Ziehen, das das Canvas zeichnet (eine Auswahl, ein Strich, ein
+eigener Schieberegler), verworfen wird statt offen zu bleiben. Ein Canvas, das nur auf den Abbruch hört, nimmt den
+Druck an, wie eines, das auf irgendetwas hört.
+
+```csharp
+Canvas(painter => DrawSelection(painter, selection),
+    onPointerDown: p => selection = Selection.From(p),
+    onPointerMove: p => selection = selection?.To(p),
+    onPointerUp: _ => Commit(selection),
+    onPointerCancel: () => selection = null)
+```
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
+
 **Das Vokabular des Malers ist das der ENGINE**, abgerundete Rechtecke, Kreise, Ringsektoren, Striche,
 und es gibt keine beliebigen Pfade, denn Photon ist ein SDF-Rasterisierer und eine Pfad-Engine ist eine
 Grenze für v2. Diese Beschränkung ist es, die ein zweites Ziel kostenlos kauft: dieselben Aufrufe werden
@@ -312,6 +330,27 @@ davor, ein Innenradius, der den Außenradius erreicht), und beide Ziele sind geg
 festgenagelt statt gegeneinander.
 
 *Seit **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
+## Was eine Photon-App vom System übernimmt
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Jede Shell nennt beim Start der App alle vier Einstellungen von [`SystemSettings`](DesignSystem-de#die-einstellungen-der-person-modus-kontrast-weniger-bewegung-und-textgröße) und folgt jeder, die ihre Plattform ankündigt, solange die App läuft, ohne Neustart und ohne Zustandsverlust. Die App schreibt nichts. Das Einzige, was sie festlegen kann, ist der Modus (`PhotonOptions.Mode`), den der des Systems nie ersetzt, und ein Modus, auf den die App über `IThemeController` gewechselt hat, bleibt, wenn die Person eine andere Einstellung ändert.
+
+| | Modus | Kontrast | Weniger Bewegung | Textgröße |
+|---|---|---|---|---|
+| **iOS** | der Trait des Bildschirms | Kontrast erhöhen, ein Trait | Bewegung reduzieren, verfolgt über seine Benachrichtigung | Dynamic Type: die Größe von Body bei der Größe der Person im Verhältnis zu Body im Standard |
+| **Android** | der Nachtmodus, eine Konfigurationsänderung, die die Activity selbst behandelt | die Kontraststufe, ab Android 14 | „Animationen entfernen“, gelesen am eigenen Schalter der Animatoren | die Schriftskala, eine Konfigurationsänderung, die die Activity selbst behandelt |
+| **Windows** | die Hell- oder Dunkel-Einstellung der Apps | die Funktion für hohen Kontrast | abgeschaltete Animationseffekte des Clientbereichs | die Einstellung der Textgröße |
+| **macOS** | das effektive Erscheinungsbild des Fensters | Kontrast erhöhen | Bewegung reduzieren | 1, da die Plattform keine Textgrößeneinstellung für die Schrift einer App hat |
+
+- **iOS** folgt Modus, Kontrast und Textgröße über eine einzige Registrierung für die drei Traits (der Callback für Trait-Änderungen unterhalb von iOS 17).
+- **Android** folgt dem Schalter der Animatoren über den Listener der Dauerskala ab Android 13 und einen Beobachter der Einstellung darunter und liest alle vier erneut, wenn die Activity fortgesetzt wird. Eine Änderung der Schriftgröße baute die Activity neu, und mit ihr Bildschirm und Zustand der App, weil der generierte Launcher sie nicht behandelte; er behandelt `FontScale` jetzt selbst, die App bleibt also auf dem Tab, auf dem sie war.
+- **Windows** liest alle vier erneut, sobald das System meldet, dass sich eine Einstellung oder das Theme geändert hat, und die Titelleiste folgt dem Modus.
+- **macOS** nennt alle vier, wenn sein Fenster sich öffnet. Ihnen zu folgen, während die App läuft, ist #1382.
+- **Das Web** fragt den Browser einmal nach `prefers-reduced-motion` und folgt seinem Änderungsereignis ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)).
+
+Jede Textrolle wächst um die Textskala bis zur Obergrenze, die ihr Theme angibt, sodass eine größere Textgröße eine Rolle nie über das hinausführt, was ihr Theme erlaubt. Eine Komponente liest die Einstellung, die sie braucht, als `context.ReducedMotion` und `context.TypeScale`.
 
 ## Bewegung, die meint, was sie sagt
 

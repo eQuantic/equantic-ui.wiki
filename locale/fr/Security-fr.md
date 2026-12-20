@@ -151,10 +151,11 @@ Chaque origine est `scheme://host[:port]`, sans chemin ni query. Une qui ne l'es
 
 ### 5. Le document de la page
 
-Le document que le serveur envoie pour une page porte ce que les cookies du visiteur ont choisi (thème, densité, culture) et, quand la page est rendue sur le serveur, l'état de la page elle-même. Deux règles valent pour lui, et l'app n'écrit rien pour aucune des deux :
+Le document que le serveur envoie pour une page porte ce que les cookies du visiteur ont choisi (thème, densité, culture) et, quand la page est rendue sur le serveur, l'état de la page elle-même. Trois règles valent pour lui, et l'app n'écrit rien pour aucune d'elles :
 
 - **Chaque valeur est écrite une fois.** Le markup rendu sur le serveur, l'état et la configuration du client remplissent le modèle du document en une seule passe, donc le texte qu'un visiteur a saisi est écrit tel qu'il est arrivé, même quand il ressemble à l'un des marqueurs du modèle.
 - **Il n'est jamais conservé.** Toute réponse de la route d'une page, le document et l'état qu'une navigation demande, est envoyée avec `Cache-Control: no-store`, donc aucun cache du navigateur, proxy ou CDN ne garde la page d'un visiteur pour le suivant.
+- **Il ne part compressé que quand rien en lui n'est au visiteur** (*depuis 0.3.0-preview.2*). Une réponse compressée qui contient un secret à côté d'un texte choisi par un autre site livre le secret par sa taille (BREACH). Le document d'une page et le JSON d'une action ne sont compressés que pour une requête qui ne porte rien de ce qu'un navigateur joint de lui-même (un cookie que le SDK ne connaît pas, un en-tête `Authorization`, un certificat client, un utilisateur connecté), c'est-à-dire une requête que n'importe qui pourrait envoyer et dont il pourrait lire la réponse. [ConfigureCompression](ServerIntegration-fr#configurecompression) donne les cookies que le SDK connaît et la façon dont une app déclare les siens.
 
 ### 6. Ce que la page peut exécuter
 

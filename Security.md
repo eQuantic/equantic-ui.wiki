@@ -147,10 +147,11 @@ Each origin is `scheme://host[:port]`, with no path or query. One that is not st
 
 ### 5. The Page's Document
 
-The document the server sends for a page carries what the visitor's cookies chose (theme, density, culture) and, when the page is rendered on the server, the page's own state. Two rules hold for it, and the app writes nothing for either:
+The document the server sends for a page carries what the visitor's cookies chose (theme, density, culture) and, when the page is rendered on the server, the page's own state. Three rules hold for it, and the app writes nothing for any of them:
 
 - **Each value is written once.** The server-rendered markup, the state and the client's configuration fill the document's template in one pass, so text a visitor typed is written as it came, even when it reads like one of the template's placeholders.
 - **It is never stored.** Every answer of a page's route, the document and the state a navigation asks for, is sent with `Cache-Control: no-store`, so no browser cache, proxy or CDN keeps one visitor's page for the next.
+- **It leaves compressed only when nothing in it is the visitor's** (*since 0.3.0-preview.2*). A compressed answer that holds a secret beside text another site chose gives the secret away through its length (BREACH). A page's document and an action's JSON are compressed only for a request that carries none of what a browser attaches on its own (a cookie the SDK does not know, an `Authorization` header, a client certificate, a signed-in user), which is a request anyone could send and read the answer of. [ConfigureCompression](ServerIntegration#configurecompression) has the cookies the SDK knows and how an app declares its own.
 
 ### 6. What the Page May Run
 

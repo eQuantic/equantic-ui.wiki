@@ -353,9 +353,14 @@ CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
   original's numbers beside the modified's.
 - A changed line is washed across its row, and the words that changed inside it are marked, from
   `CodeDiffer`'s inner changes.
+  A changed word is drawn in the theme's primary text, on a wash weak enough that it reads at 4.5:1 or more in
+  every theme, light and dark: the syntax colours are chosen for the code's own surface, and inside a changed
+  word the change is what there is to read. *Since 0.3.0-preview.2*.
 - A run of unchanged lines longer than `Context` (3 each side of a change) folds into one row that
   says how many lines it holds, and opens on a press. A step, a search or a caret that lands inside a
   fold opens it.
+  A fold takes a press but no Tab stop, and neither does anything else drawn in a side's text: the keyboard
+  reaches what a fold hides through the side's caret. *Since 0.3.0-preview.2*.
 - **F7** and **Shift+F7** step to the next and the previous change (VS Code's Alt+F5 too), and so do
   the toolbar's arrows, wrapping at either end. A step moves both carets, which is what reveals the
   change on both sides. The keys are the diff's own: of two diffs on a page, the one the keyboard is

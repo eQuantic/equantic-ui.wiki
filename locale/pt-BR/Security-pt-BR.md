@@ -153,10 +153,11 @@ Cada origem é `scheme://host[:port]`, sem caminho nem query. Uma que não seja 
 
 ### 5. O documento da página
 
-O documento que o servidor envia para uma página leva o que os cookies do visitante escolheram (tema, densidade, cultura) e, quando a página é renderizada no servidor, o estado da própria página. Duas regras valem para ele, e a app não escreve nada para nenhuma das duas:
+O documento que o servidor envia para uma página leva o que os cookies do visitante escolheram (tema, densidade, cultura) e, quando a página é renderizada no servidor, o estado da própria página. Três regras valem para ele, e a app não escreve nada para nenhuma delas:
 
 - **Cada valor é escrito uma vez.** O markup renderizado no servidor, o estado e a configuração do cliente preenchem o template do documento numa passada só, então o texto que um visitante digitou é escrito como chegou, mesmo quando parece um dos placeholders do template.
 - **Ele nunca é guardado.** Toda resposta da rota de uma página, o documento e o estado que uma navegação pede, é enviada com `Cache-Control: no-store`, então nenhum cache do navegador, proxy ou CDN guarda a página de um visitante para o próximo.
+- **Ele sai comprimido só quando nada nele é do visitante** (*desde 0.3.0-preview.2*). Uma resposta comprimida que contém um segredo ao lado de um texto que outro site escolheu entrega o segredo pelo seu tamanho (BREACH). O documento de uma página e o JSON de uma action são comprimidos só para uma requisição que não leva nada do que um navegador anexa por conta própria (um cookie que o SDK não conhece, um header `Authorization`, um certificado de cliente, um usuário autenticado), que é uma requisição que qualquer um poderia enviar e ler a resposta. [ConfigureCompression](ServerIntegration-pt-BR#configurecompression) tem os cookies que o SDK conhece e como um app declara os seus.
 
 ### 6. O que a página pode executar
 

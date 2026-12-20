@@ -415,9 +415,13 @@ sobrecarga do .NET 9 recebe um long). Dois chars comparados continuam caracteres
 ordena strings de 1 caractere pelas mesmas unidades de código. Uma conversão definida pelo usuário
 atravessa como uma chamada ao estático que o gêmeo carrega — um tipo do próprio app como
 `Money.fromInt(5)`, um tipo do vocabulário como `IconGlyph.fromIcons('search')` para
-`Icon(Icons.Search)` —, a não ser que o gêmeo receba o operando como ele é: o `SizeValue` a partir
-de um número declara exatamente isso, então `Width = 120` continua um simples `120`, e um tipo de fora
-do SDK (`Index`) passa a sua primitiva adiante.
+`Icon(Icons.Search)` —, e um tipo de fora do SDK (`Index`) passa a sua primitiva adiante. O
+`SizeValue` a partir de um número diz que os gêmeos do próprio vocabulário recebem o operando como
+ele é, então um número entregue à construção de um nó, `new BoxStyle { Width = 120 }`, continua um
+simples `120`, e o nó faz dele um tamanho. Em qualquer outro lugar, uma variável local, um
+parâmetro, um valor devolvido ou um componente que o compilador transpila, `CodeEditor(height: 300)`
+entre eles, o número vira o tamanho que o .NET guarda, `SizeValue.fromFloat(300)`
+(*Desde 0.3.0-preview.2*).
 Um valor a caminho de TEXTO assenta da mesma forma: embalado numa concatenação, operando string
 de uma, ou buraco simples de interpolação, imprime como o C# imprime — null como nada, um bool
 como "True", um enum pelo nome do membro — `s += flag` incluído, que nenhuma regra sintática veria.
@@ -430,8 +434,9 @@ chama: `a + b` é `Money.opAdd(a, b)`, `-m` é `Money.opNegate(m)` (o `-` unári
 por aridade, então nunca colidem), `m += other` é `m = Money.opAdd(m, other)`. Conversões também:
 `implicit operator Money(int v)` vira `Money.fromInt`, chamado onde o C# converte — uma
 declaração, um argumento, o operando de um compound — e `explicit operator int(Money m)` vira
-`Money.toInt`, chamado pelo cast. Só para tipos no seu código: um wrapper do framework como
-`SizeValue` ou `Index` é a sua primitiva deste lado, e os operadores dele passam o valor adiante.
+`Money.toInt`, chamado pelo cast. Só para tipos no seu código, e para a conversão de um tipo do
+vocabulário como acima: um tipo de fora do SDK como `Index` é a sua primitiva deste lado, e os
+operadores dele passam o valor adiante.
 
 Sobre valores NULLABLE cada um é elevado como o C# o eleva: o estático só roda sobre valores, e um
 ausente responde sem ele, o `==` achando iguais dois valores ausentes e um ausente diferente de

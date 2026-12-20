@@ -152,10 +152,11 @@ Jede Origin ist `scheme://host[:port]`, ohne Pfad und ohne Query. Eine, die das 
 
 ### 5. Das Dokument der Seite
 
-Das Dokument, das der Server für eine Seite sendet, trägt, was die Cookies des Besuchers gewählt haben (Theme, Dichte, Kultur), und, wenn die Seite auf dem Server gerendert wird, den Zustand der Seite selbst. Zwei Regeln gelten dafür, und die App schreibt für keine von beiden etwas:
+Das Dokument, das der Server für eine Seite sendet, trägt, was die Cookies des Besuchers gewählt haben (Theme, Dichte, Kultur), und, wenn die Seite auf dem Server gerendert wird, den Zustand der Seite selbst. Drei Regeln gelten dafür, und die App schreibt für keine davon etwas:
 
 - **Jeder Wert wird einmal geschrieben.** Das auf dem Server gerenderte Markup, der Zustand und die Konfiguration des Clients füllen die Vorlage des Dokuments in einem Durchgang, sodass Text, den ein Besucher eingegeben hat, so geschrieben wird, wie er kam, auch wenn er wie einer der Platzhalter der Vorlage aussieht.
 - **Es wird nie gespeichert.** Jede Antwort der Route einer Seite, das Dokument und der Zustand, den eine Navigation anfragt, wird mit `Cache-Control: no-store` gesendet, sodass kein Browser-Cache, Proxy oder CDN die Seite eines Besuchers für den nächsten aufbewahrt.
+- **Es geht nur komprimiert hinaus, wenn nichts darin dem Besucher gehört** (*seit 0.3.0-preview.2*). Eine komprimierte Antwort, die ein Geheimnis neben einem Text enthält, den eine andere Website gewählt hat, verrät das Geheimnis über ihre Länge (BREACH). Das Dokument einer Seite und das JSON einer Action werden nur für eine Anfrage komprimiert, die nichts von dem trägt, was ein Browser von sich aus anhängt (ein Cookie, das das SDK nicht kennt, einen `Authorization`-Header, ein Client-Zertifikat, einen angemeldeten Benutzer), also eine Anfrage, die jeder senden und deren Antwort jeder lesen könnte. [ConfigureCompression](ServerIntegration-de#configurecompression) nennt die Cookies, die das SDK kennt, und wie eine App ihre eigenen deklariert.
 
 ### 6. Was die Seite ausführen darf
 

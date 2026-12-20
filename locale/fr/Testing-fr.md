@@ -169,6 +169,7 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
+    reducedMotion: true,                                 // un composant le lit dans son contexte ; false si omis
     services: services);                                 // what a page's prefetch resolves
 ```
 
@@ -236,6 +237,8 @@ glyphe comme une boîte, donc une boîte que vous figez sur un Mac est la boîte
 Linux. `ReadPixelsSrgb()` peint le frame sur le CPU, par le backend de référence auquel les goldens du
 SDK lui-même sont tenus.
 
+Un `PhotonTester` déclare aussi ce que la personne a dit à son système : `contrast` (un `ContrastLevel`, standard si omis) et `reducedMotion` (false si omis) à côté de `mode` et `typeScale`, chacun avec une propriété du même nom, et un composant testé lit le dernier comme `context.ReducedMotion`. Un `ComponentTester` prend aussi `reducedMotion`, et le markup qu'il dessine est celui que la page du serveur porterait pour cette réponse.
+
 Photon a un thread d'interface par processus, comme une application, donc exécutez un par un les
 tests qui mesurent dessus. Dans xUnit, c'est une ligne dans le projet de tests :
 
@@ -286,6 +289,7 @@ Une page qui s'hydrate comme le serveur l'a dessinée renvoie son `HydrationRepo
   l'envoie aussi. Un nom qui n'est pas un nom de cookie, ou une valeur avec une espace, une virgule, un point-virgule,
   une barre oblique inverse ou un caractère de contrôle, nue ou entre guillemets, est refusé avant que rien ne soit
   servi.
+- **Le navigateur peut demander moins de mouvement.** `HydrationOptions.ReducedMotion` est ce que le navigateur rapporte du réglage de la personne, false si rien n'est dit. La page s'hydrate avec le mouvement tel que le serveur l'a écrit, puisque le serveur ne peut pas le savoir, et se règle aussitôt après sur ce que rapporte le navigateur ; `HydrationReport.Html` est le corps de la page une fois réglée, de sorte qu'un test lit ce que voit la personne.
 
 Les cas sont dans `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sur les pages de `tests/HydrationSite`.
 

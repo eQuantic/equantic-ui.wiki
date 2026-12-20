@@ -732,6 +732,14 @@ reads the runtime's own classes and `instanceof` answers true.
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->
 
+Two builds of the Server from one checkout, in any two configurations (`dotnet watch` rebuilding Debug beside
+`dotnet test -c Release`), write the set one at a time. `eqc runtime-set` holds its scratch folder and `wwwroot/runtime/`
+for its whole run, however a build names them, through a link or in another case, and the second build waits, saying
+"another build is writing the runtime's set", then finds the set in place. A build that cannot hold them within ten
+minutes fails, naming the folder and the process holding it.
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="RuntimeSetLock" src="src/eQuantic.UI.Compiler" -->
+
 The page modules are the opposite case. eqc runs bun with `--splitting`, so what two or more modules
 share is a chunk named after one of them with a hash (`NotFoundScreen-<hash>.js` in the
 dashboard sample is its console shell, not a second type of that name), and it loads once, with the

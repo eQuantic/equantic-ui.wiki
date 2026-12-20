@@ -37,6 +37,7 @@ whether the upgrade was worth taking.
   over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -270,6 +271,34 @@ lets go of a pass that was never submitted, and does nothing after `Submit`.
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
 ```
+
+### `With` takes the records to lay over the theme
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Collections.Generic.IReadOnlyList<object!>? values = null) -> eQuantic.UI.Primitives.IAppTheme!" src="src/eQuantic.UI.Primitives" -->
+
+`AppThemeExtensions.With` gains `IReadOnlyList<object>? values = null` as its last parameter, and the signature without it is gone. A call compiles as written, and a project built against the old one is built again.
+
+```csharp
+theme.With(values: [inks with { Paper = paper }])
+```
+
+### `ThemeBridge.SerializeJson` takes the writer of a record
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Func<object!, string!>? writeRecord = null) -> string!" src="src/eQuantic.UI.Web" -->
+
+Code that writes a theme's JSON itself passes the function that writes one record, `ThemeBridge.SerializeJson(theme, record => …)`: the server hands it the writer of a Server Action's result. A theme that carries records and is written with no function throws, naming the theme; a theme with none writes the JSON it always did, and the call needs no second argument.
+
+### Material's light on-container roles are tone 30
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+An app on `MaterialTheme` sees four light colours change: `on-primary-container`, `on-secondary-container`, `on-tertiary-container` and `on-error-container` move from tone 10 to tone 30, as Google's current scheme states them (the baseline's `#4F378B`, `#4A4458`, `#633B48` and `#8C1D18`, where the package carried `#21005D`, `#1D192B`, `#31111D` and `#410E0B`). The SDK's Success, Warning and Info follow the same tone for their text on a container. A screenshot that holds one of these is taken again.
+
+### A colour token the server writes carries its raised-contrast legs only when it steps up
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
+
+`EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
 
 ---
 

@@ -241,6 +241,48 @@ Badge et Calendar avec les spécifications de Material 3 : une barre de navigati
 indicateurs de 64 sur 32, une barre d'application de 64dp, des éléments de liste de 56dp, un petit
 badge de 6dp et des jours de 40dp.
 
+### Les records propres d'un thème
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->
+
+Les slots ci-dessus sont ce dont toute interface a besoin. Un langage de design en a davantage, et une app a ses propres valeurs, et aucune liste fermée du vocabulaire ne les contient. Un thème les porte comme des **records** : un record de données que le langage ou l'app déclare et que le thème répond depuis `IAppTheme.Values`.
+
+```csharp
+public sealed record BrandInks
+{
+    public ColorToken Forest { get; init; } = new(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB));
+    public ColorToken Paper { get; init; } = new(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0x1C, 0x17, 0x15));
+}
+
+public sealed class BrandTheme : IAppTheme
+{
+    public ThemeValues Values { get; } = ThemeValues.Of(new BrandInks());
+    // … the members every theme answers
+}
+```
+
+Un composant en lit un comme il lit les membres du thème lui-même, sur le serveur, dans le navigateur et sur Photon, et un sous-arbre le surcharge comme il surcharge un slot :
+
+```csharp
+var forest = context.Theme.Value<BrandInks>().Forest;
+
+// a subtree
+Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
+```
+
+- **Une couleur suit les modes.** Un `ColorToken` lu ainsi suit clair et sombre et le niveau de contraste sur les deux cibles, comme tout autre token. Dans le code d'une page, `token.MoreLight` d'un token qui ne déclare pas de jambe de contraste renforcé est sa jambe claire, comme sur .NET, et `DiffersAtMore` et `Resolve` existent.
+- **Un record absent échoue là où il est lu.** `Value<T>()` sur un thème qui ne porte pas le record lève une exception qui nomme le record et le thème. `theme.Values.Get<T>()` répond null à qui veut seulement demander.
+- **Un record est remplacé en entier.** `With(values: …)` pose un record sur celui de son type ; `inks with { Paper = … }` est la surcharge membre par membre que C# a déjà. Un thème porte un record de chaque type.
+- **Un record est une donnée.** Ses membres sont un `ColorToken`, un `VariantColors`, un `TypeStyle`, une `FontFamily`, un `Space`, un `EdgeInsets`, un `ShadowSpec`, un `MotionSpec`, une `Curve`, un nombre, un flag, une chaîne, un enum, une liste de ceux-ci ou un record de ceux-ci. Jamais un delegate ni un nœud. Le build refuse un record dont un membre n'a pas de forme sur le fil, dans le SDK web et dans le natif, si bien qu'un record écrit pour une cible fonctionne sur l'autre : **EQ3108** le signale là où le type est remis à `ThemeValues.Of` ou lu avec `Value<T>()`, et **EQ2020** signale une lecture que le navigateur ne pouvait pas satisfaire, un record d'un paquet qui ne porte pas ses sources (voir [Architecture des paquets](PackageArchitecture-fr)).
+- **Comment il traverse.** Le serveur écrit chaque record sous le nom complet de son type, dans le JSON du thème, sur le fil qu'utilise le résultat d'une Server Action, et le navigateur le ranime avec le jumeau du record lui-même à la première lecture ; une seconde lecture est la même instance. Une lecture gardée comme groupe de méthodes, `Func<BrandInks> read = context.Theme.Value<BrandInks>`, est la même lecture.
+- **Le style de texte d'un slot traverse en entier.** Le `TypeStyle` d'un slot de composant arrive dans le navigateur avec sa face, son inclinaison, son flag mono et sa taille fluide.
+
+#### `MaterialColorRoles`
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+`eQuantic.UI.Material` publie les rôles de couleur qu'il dérive sous les noms mêmes de Material, depuis `MaterialTheme.Values`, pour le baseline et pour une graine : `context.Theme.Value<MaterialColorRoles>().InverseSurface`. Il porte `Surface`, `OnSurface`, `SurfaceVariant`, `OnSurfaceVariant`, `Outline`, `OutlineVariant`, `InverseSurface`, `InverseOnSurface`, `SurfaceContainerLow`, `SurfaceContainerHighest`, et `Primary`, `OnPrimary`, `PrimaryContainer` et `OnPrimaryContainer` avec les mêmes quatre pour secondary, tertiary et error : les rôles que le paquet dérive, non le schéma entier de Material 3. Les valeurs du baseline sont le schéma baseline publié par Google, tenues par un test. Le paquet porte ses sources, si bien qu'une page qui lit un rôle reçoit le jumeau du record et qu'une app qui n'en lit aucun n'expédie rien de Material.
+
 ## Le document est au thème
 
 *Depuis **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

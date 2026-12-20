@@ -233,6 +233,48 @@ recolours the role recolours it. The rendered document's style is a slot too, `M
 specifications: an 80dp navigation bar of 64 by 32 indicators, a 64dp top app bar, 56dp list items, a
 6dp small badge and 40dp days.
 
+### A theme's own records
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->
+
+The slots above are what every interface needs. A design language has more, and an app has values of its own, and no closed list in the vocabulary holds them. A theme carries them as **records**: a record of data that the language or the app declares and the theme answers from `IAppTheme.Values`.
+
+```csharp
+public sealed record BrandInks
+{
+    public ColorToken Forest { get; init; } = new(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB));
+    public ColorToken Paper { get; init; } = new(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0x1C, 0x17, 0x15));
+}
+
+public sealed class BrandTheme : IAppTheme
+{
+    public ThemeValues Values { get; } = ThemeValues.Of(new BrandInks());
+    // … the members every theme answers
+}
+```
+
+A component reads one as it reads the theme's own members, on the server, in the browser and on Photon, and a subtree overrides it the way it overrides a slot:
+
+```csharp
+var forest = context.Theme.Value<BrandInks>().Forest;
+
+// a subtree
+Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
+```
+
+- **A colour follows the modes.** A `ColorToken` read this way follows light and dark and the contrast level on both targets, as any other token does. In a page's code `token.MoreLight` of a token that states no raised-contrast leg is its light leg, as on .NET, and `DiffersAtMore` and `Resolve` are there.
+- **A missing record fails where it is read.** `Value<T>()` on a theme that carries no such record throws, naming the record and the theme. `theme.Values.Get<T>()` answers null for a caller that wants to ask.
+- **A record is replaced whole.** `With(values: …)` lays a record over the one of its type; `inks with { Paper = … }` is the member-by-member override C# already has. A theme carries one record of each type.
+- **A record is data.** Its members are a `ColorToken`, a `VariantColors`, a `TypeStyle`, a `FontFamily`, a `Space`, an `EdgeInsets`, a `ShadowSpec`, a `MotionSpec`, a `Curve`, a number, a flag, a string, an enum, a list of these or a record of these. Never a delegate and never a node. The build refuses a record with a member that has no form on the wire, on the web SDK and on the native one, so a record written for one target works on the other: **EQ3108** reports it where the type is handed to `ThemeValues.Of` or read with `Value<T>()`, and **EQ2020** reports a read the browser could not answer, a record of a package that carries no sources (see [Package Architecture](PackageArchitecture)).
+- **How it crosses.** The server writes each record under its type's full name, in the theme's JSON, in the wire a Server Action's result uses, and the browser revives it with the record's own twin on the first read; a second read is the same instance. A read kept as a method group, `Func<BrandInks> read = context.Theme.Value<BrandInks>`, is the same read.
+- **A slot's type style crosses whole.** A component slot's `TypeStyle` reaches the browser with its face, its slant, its mono flag and its fluid size.
+
+#### `MaterialColorRoles`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+`eQuantic.UI.Material` publishes the colour roles it derives under Material's own names, from `MaterialTheme.Values`, for the baseline and for a seed: `context.Theme.Value<MaterialColorRoles>().InverseSurface`. It holds `Surface`, `OnSurface`, `SurfaceVariant`, `OnSurfaceVariant`, `Outline`, `OutlineVariant`, `InverseSurface`, `InverseOnSurface`, `SurfaceContainerLow`, `SurfaceContainerHighest`, and `Primary`, `OnPrimary`, `PrimaryContainer` and `OnPrimaryContainer` with the same four for secondary, tertiary and error: the roles the package derives, not Material 3's whole scheme. The baseline's values are Google's published baseline scheme, held by a test. The package carries its sources, so a page that reads a role gets the record's twin and an app that reads none ships nothing of Material.
+
 ## The document is the theme's
 
 *Since **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

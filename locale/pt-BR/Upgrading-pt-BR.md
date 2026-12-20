@@ -38,6 +38,7 @@ se valeu a pena atualizar.
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
+- **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -271,6 +272,34 @@ então um frame que lança no meio de uma passada deixa o dispositivo pronto par
 ```csharp
 public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
 ```
+
+### `With` recebe os records a pôr sobre o tema
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Collections.Generic.IReadOnlyList<object!>? values = null) -> eQuantic.UI.Primitives.IAppTheme!" src="src/eQuantic.UI.Primitives" -->
+
+O `AppThemeExtensions.With` ganha `IReadOnlyList<object>? values = null` como último parâmetro, e a assinatura sem ele saiu. Uma chamada compila como estava escrita, e um projeto compilado contra a antiga é compilado de novo.
+
+```csharp
+theme.With(values: [inks with { Paper = paper }])
+```
+
+### `ThemeBridge.SerializeJson` recebe o escritor de um record
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Func<object!, string!>? writeRecord = null) -> string!" src="src/eQuantic.UI.Web" -->
+
+Código que escreve o JSON de um tema por conta própria passa a função que escreve um record, `ThemeBridge.SerializeJson(theme, record => …)`: o servidor entrega o escritor do resultado de uma Server Action. Um tema que carrega records e é escrito sem a função lança uma exceção que nomeia o tema; um tema sem records escreve o JSON de sempre, e a chamada não precisa do segundo argumento.
+
+### Os papéis claros on-container do Material são o tom 30
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container`, `on-secondary-container`, `on-tertiary-container` e `on-error-container` passam do tom 10 para o tom 30, como o esquema atual do Google os declara (`#4F378B`, `#4A4458`, `#633B48` e `#8C1D18` no baseline, onde o pacote tinha `#21005D`, `#1D192B`, `#31111D` e `#410E0B`). O Success, o Warning e o Info do SDK seguem o mesmo tom no texto sobre um container. Uma captura de tela que contém uma dessas cores é tirada de novo.
+
+### Um token de cor que o servidor escreve leva as pernas de contraste elevado só quando sobe
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
+
+O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
 
 ---
 

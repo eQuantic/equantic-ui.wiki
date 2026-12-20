@@ -278,6 +278,48 @@ log names the policy it writes. It brings `X-Content-Type-Options: nosniff` and
 the ones the runtime creates, and a `style` attribute by `style-src-attr`, since it cannot carry a
 nonce and cannot run script.
 
+### ConfigureCompression
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ConfigureCompression(" src="src/eQuantic.UI.Server" -->
+
+Responses leave compressed, Brotli or Gzip as the browser accepts, with no line in `Program.cs`, except an answer that
+may hold a visitor's secret:
+
+- what every visitor receives alike (the runtime, the modules, the styles, SVG, wasm) is always compressed;
+- what answers one visitor (a page's HTML, an action's JSON, XML, plain text) is compressed when its request carries no
+  credential, and goes out as it is otherwise.
+
+A request carries a credential when it has an `Authorization` header, a client certificate, a signed-in user, or a
+cookie the SDK does not know to hold no secret. Those are what a browser attaches on its own, so they are all that
+another site's page can make a visitor's browser send and could not send itself. A compressed answer that holds a
+secret beside text that site chose gives the secret away through its length (BREACH). An answer to a request with no
+credential is what anyone would be sent, so its length gives nothing away. A crawler and a visitor who is not signed in
+get every page compressed, and a signed-in visitor gets it as before.
+
+The cookies known to hold no secret are the SDK's own (the theme, the density, the consent, the shell's stylesheet, the
+culture `CultureSwitcher` writes, and ASP.NET Core's consent cookie) and Google's, which `UseGtm` declares. A cookie of
+your own that holds no secret, such as an A/B test's variant or another analytics tag's id, is declared in one line:
+
+```csharp
+builder.Services.AddUI(options => options
+    .ConfigureCompression(compression => compression.AllowCookies("ab-variant", "_hj*")));
+```
+
+A name that ends in `*` covers every cookie that starts with the rest of it. A name that could cover a credential (the
+authentication cookie, the session, antiforgery, or a family as broad as `*`, such as `_*` or `__Host-*`) is refused at startup. A cookie nobody declared reads as a
+credential, so a missing declaration costs bytes, never a secret.
+
+An app that admits visitors by their network address, such as an intranet with no sign-in, answers by something no
+request shows, so it keeps every answer as it is:
+
+```csharp
+builder.Services.AddUI(options => options.ConfigureCompression(compression => compression.AssetsOnly()));
+```
+
+The rule holds whatever else the app does with ASP.NET Core's compression: `AddResponseCompression` before or after
+`AddUI`, `ResponseCompressionOptions.MimeTypes` widened, or a provider of its own, never compresses a signed-in visitor's answer. It reads the
+request, never its scheme, so it is the same behind a proxy that ends TLS.
+
 ### Properties
 
 | Property           | Type               | Default | Description                                             |
@@ -322,7 +364,8 @@ The data of a theme the runtime does not already carry is not written into each 
 file named by the hash of its text, `/_equantic/shell/<hash>.js`, which the browser fetches once,
 compressed, and keeps for every page it visits, since it never changes under that name. Photon's
 theme, which the runtime carries, crosses no data, whether the app chose it or not. The document
-itself is never compressed (it answers one visitor), so what stays in it is the page's own (its
+itself answers one visitor, and leaves compressed only for a request that carries no credential
+([ConfigureCompression](#configurecompression)), so what stays in it is the page's own (its
 markup, its atomic classes, its state and its strings) and the shell's stylesheet. A linked sheet
 would hold the first paint until it arrived, a round trip after the document's own, so every page
 carries it and paints without waiting for anything.

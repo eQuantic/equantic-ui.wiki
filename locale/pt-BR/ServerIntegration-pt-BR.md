@@ -277,6 +277,50 @@ log de partida registra a política que escreve. Ela traz `X-Content-Type-Option
 nos que o runtime cria, e um atributo `style` por `style-src-attr`, porque ele não consegue levar um
 nonce e não consegue executar script.
 
+### ConfigureCompression
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ConfigureCompression(" src="src/eQuantic.UI.Server" -->
+
+As respostas saem comprimidas, em Brotli ou Gzip conforme o navegador aceita, sem nenhuma linha no `Program.cs`,
+exceto uma resposta que pode conter um segredo do visitante:
+
+- o que todo visitante recebe igual (o runtime, os módulos, os estilos, SVG, wasm) é sempre comprimido;
+- o que responde a um visitante (o HTML de uma página, o JSON de uma action, XML, texto puro) é comprimido quando a
+  requisição não leva credencial nenhuma, e sai como está nos outros casos.
+
+Uma requisição leva uma credencial quando tem um header `Authorization`, um certificado de cliente, um usuário autenticado,
+ou um cookie que o SDK não sabe que não guarda segredo. É isso que um navegador anexa por conta própria, então é tudo o
+que a página de outro site consegue fazer o navegador de um visitante enviar e não conseguiria enviar ela mesma. Uma
+resposta comprimida que contém um segredo ao lado de um texto que esse site escolheu entrega o segredo pelo seu tamanho
+(BREACH). A resposta a uma requisição sem credencial é o que qualquer um receberia, então o seu tamanho não entrega nada. Um
+crawler e um visitante que não fez login recebem todas as páginas comprimidas, e um visitante com login as recebe como
+antes.
+
+Os cookies que se sabe que não guardam segredo são os do próprio SDK (o tema, a densidade, o consentimento, a folha de
+estilo do shell, a cultura que o `CultureSwitcher` escreve, e o cookie de consentimento do ASP.NET Core) e os do
+Google, que o `UseGtm` declara. Um cookie seu que não guarda segredo, como a variante de um teste A/B ou o id de outra
+tag de analytics, é declarado numa linha:
+
+```csharp
+builder.Services.AddUI(options => options
+    .ConfigureCompression(compression => compression.AllowCookies("ab-variant", "_hj*")));
+```
+
+Um nome que termina em `*` cobre todo cookie que começa com o resto dele. Um nome que poderia cobrir uma credencial (o
+cookie de autenticação, a sessão, o antiforgery, ou uma família tão larga quanto `*`, como `_*` ou `__Host-*`) é recusado na inicialização. Um cookie que ninguém declarou
+conta como credencial, então uma declaração que falta custa bytes, nunca um segredo.
+
+Um app que admite visitantes pelo endereço de rede, como uma intranet sem login, responde por algo que nenhuma requisição
+mostra, então mantém todas as respostas como estão:
+
+```csharp
+builder.Services.AddUI(options => options.ConfigureCompression(compression => compression.AssetsOnly()));
+```
+
+A regra vale seja o que for que o app faça com a compressão do ASP.NET Core: `AddResponseCompression` antes ou depois do
+`AddUI`, `ResponseCompressionOptions.MimeTypes` ampliado, ou um provider próprio, nunca comprime a resposta de um visitante com login. Ela lê
+a requisição, nunca o esquema, então é a mesma atrás de um proxy que termina o TLS.
+
 ### Propriedades
 
 | Propriedade        | Tipo               | Padrão  | Descrição                                               |
@@ -321,7 +365,8 @@ Os dados de um tema que o runtime ainda não traz não são escritos em cada doc
 nomeado pelo hash do seu texto, `/_equantic/shell/<hash>.js`, que o navegador busca uma vez,
 comprimido, e guarda para toda página que visita, já que nunca muda sob esse nome. O tema do Photon,
 que o runtime traz, não atravessa dado nenhum, tenha o app escolhido ele ou não. O documento em si
-nunca é comprimido (ele responde a um visitante), então o que fica nele é o da própria página (o
+responde a um visitante, e sai comprimido só para uma requisição que não leva credencial nenhuma
+([ConfigureCompression](#configurecompression)), então o que fica nele é o da própria página (o
 markup, as classes atômicas, o estado e as strings) e a folha de estilo do shell. Uma folha linkada
 seguraria a primeira pintura até chegar, uma ida e volta depois da do documento, então toda página a
 leva e pinta sem esperar por nada.

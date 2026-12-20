@@ -283,6 +283,50 @@ log de arranque registra la política que escribe. Trae `X-Content-Type-Options:
 shell y en los que crea el runtime, y un atributo `style` por `style-src-attr`, porque no puede llevar
 un nonce y no puede ejecutar script.
 
+### ConfigureCompression
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ConfigureCompression(" src="src/eQuantic.UI.Server" -->
+
+Las respuestas salen comprimidas, en Brotli o Gzip según acepte el navegador, sin ninguna línea en `Program.cs`,
+salvo una respuesta que puede contener un secreto del visitante:
+
+- lo que todo visitante recibe igual (el runtime, los módulos, los estilos, SVG, wasm) se comprime siempre;
+- lo que responde a un visitante (el HTML de una página, el JSON de una action, XML, texto plano) se comprime cuando la
+  petición no lleva ninguna credencial, y sale tal cual en los demás casos.
+
+Una petición lleva una credencial cuando tiene una cabecera `Authorization`, un certificado de cliente, un usuario que
+inició sesión, o una cookie que el SDK no sabe que no guarda ningún secreto. Eso es lo que un navegador adjunta por su
+cuenta, así que es todo lo que la página de otro sitio puede hacer que el navegador de un visitante envíe y no podría
+enviar ella misma. Una respuesta comprimida que contiene un secreto junto a un texto que ese sitio eligió entrega el
+secreto por su tamaño (BREACH). La respuesta a una petición sin credencial es lo que cualquiera recibiría, así que su
+tamaño no entrega nada. Un crawler y un visitante que no inició sesión reciben todas las páginas comprimidas, y un
+visitante con sesión las recibe como antes.
+
+Las cookies que se sabe que no guardan ningún secreto son las del propio SDK (el tema, la densidad, el consentimiento,
+la hoja de estilos del shell, la cultura que escribe `CultureSwitcher`, y la cookie de consentimiento de ASP.NET Core) y
+las de Google, que declara `UseGtm`. Una cookie propia que no guarda ningún secreto, como la variante de una prueba A/B o
+el id de otra etiqueta de analítica, se declara en una línea:
+
+```csharp
+builder.Services.AddUI(options => options
+    .ConfigureCompression(compression => compression.AllowCookies("ab-variant", "_hj*")));
+```
+
+Un nombre que termina en `*` cubre toda cookie que empieza con el resto del nombre. Un nombre que podría cubrir una
+credencial (la cookie de autenticación, la sesión, el antiforgery, o una familia tan amplia como `*`, como `_*` o `__Host-*`) se rechaza al arrancar. Una cookie que
+nadie declaró cuenta como credencial, así que una declaración que falta cuesta bytes, nunca un secreto.
+
+Una app que admite visitantes por su dirección de red, como una intranet sin inicio de sesión, responde según algo que
+ninguna petición muestra, así que deja todas las respuestas tal cual:
+
+```csharp
+builder.Services.AddUI(options => options.ConfigureCompression(compression => compression.AssetsOnly()));
+```
+
+La regla se cumple haga lo que haga la app con la compresión de ASP.NET Core: `AddResponseCompression` antes o después
+de `AddUI`, `ResponseCompressionOptions.MimeTypes` ampliado, o un proveedor propio, nunca comprime la respuesta de un visitante con sesión.
+Lee la petición, nunca su esquema, así que es la misma detrás de un proxy que termina el TLS.
+
 ### Propiedades
 
 | Propiedad          | Tipo               | Por defecto | Descripción                                        |
@@ -328,7 +372,8 @@ Los datos de un tema que el runtime todavía no trae no se escriben en cada docu
 nombrado por el hash de su texto, `/_equantic/shell/<hash>.js`, que el navegador descarga una vez,
 comprimido, y guarda para cada página que visita, ya que nunca cambia bajo ese nombre. El tema de
 Photon, que el runtime trae, no cruza ningún dato, lo haya elegido la app o no. El documento en sí
-nunca se comprime (responde a un visitante), así que lo que queda en él es lo de la propia página (su
+responde a un visitante, y sale comprimido solo para una petición que no lleva ninguna credencial
+([ConfigureCompression](#configurecompression)), así que lo que queda en él es lo de la propia página (su
 markup, sus clases atómicas, su estado y sus textos) y la hoja de estilos del shell. Una hoja
 enlazada retendría la primera pintura hasta llegar, un viaje de ida y vuelta después del del
 documento, así que cada página la lleva y pinta sin esperar nada.

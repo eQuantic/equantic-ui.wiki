@@ -285,6 +285,51 @@ Antwort. Styles werden über dieselbe Nonce zugelassen, auf den Style-Elementen 
 und auf denen, die die Runtime erzeugt, und ein `style`-Attribut über `style-src-attr`, da es keine
 Nonce tragen und kein Script ausführen kann.
 
+### ConfigureCompression
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ConfigureCompression(" src="src/eQuantic.UI.Server" -->
+
+Antworten gehen komprimiert hinaus, mit Brotli oder Gzip, je nachdem, was der Browser akzeptiert, ohne eine Zeile in
+`Program.cs`, außer einer Antwort, die ein Geheimnis des Besuchers enthalten kann:
+
+- was jeder Besucher gleich erhält (die Runtime, die Module, die Styles, SVG, wasm), wird immer komprimiert;
+- was einem Besucher antwortet (das HTML einer Seite, das JSON einer Action, XML, reiner Text), wird komprimiert, wenn
+  die Anfrage keine Anmeldedaten trägt, und geht sonst unverändert hinaus.
+
+Eine Anfrage trägt Anmeldedaten, wenn sie einen `Authorization`-Header, ein Client-Zertifikat, einen angemeldeten
+Benutzer oder ein Cookie hat, von dem das SDK nicht weiß, dass es kein Geheimnis enthält. Das ist, was ein Browser von
+sich aus anhängt, also alles, was die Seite einer anderen Website den Browser eines Besuchers senden lassen kann und
+selbst nicht senden könnte. Eine komprimierte Antwort, die ein Geheimnis neben einem Text enthält, den diese Website
+gewählt hat, verrät das Geheimnis über ihre Länge (BREACH). Die Antwort auf eine Anfrage ohne Anmeldedaten ist, was
+jeder bekäme, also verrät ihre Länge nichts. Ein Crawler und ein nicht angemeldeter Besucher erhalten jede Seite
+komprimiert, und ein angemeldeter Besucher erhält sie wie bisher.
+
+Die Cookies, von denen bekannt ist, dass sie kein Geheimnis enthalten, sind die des SDK selbst (das Theme, die Dichte,
+die Einwilligung, das Stylesheet der Shell, die Kultur, die `CultureSwitcher` schreibt, und das Einwilligungs-Cookie von
+ASP.NET Core) und die von Google, die `UseGtm` deklariert. Ein eigenes Cookie, das kein Geheimnis enthält, etwa die
+Variante eines A/B-Tests oder die Id eines anderen Analytics-Tags, wird in einer Zeile deklariert:
+
+```csharp
+builder.Services.AddUI(options => options
+    .ConfigureCompression(compression => compression.AllowCookies("ab-variant", "_hj*")));
+```
+
+Ein Name, der auf `*` endet, deckt jedes Cookie ab, das mit dem Rest des Namens beginnt. Ein Name, der Anmeldedaten
+abdecken könnte (das Authentifizierungs-Cookie, die Session, Antiforgery oder eine Familie so breit wie `*`, etwa `_*` oder `__Host-*`), wird beim Start abgelehnt.
+Ein Cookie, das niemand deklariert hat, zählt als Anmeldedaten, also kostet eine fehlende Deklaration Bytes, nie ein
+Geheimnis.
+
+Eine App, die Besucher nach ihrer Netzwerkadresse zulässt, etwa ein Intranet ohne Anmeldung, antwortet nach etwas, das
+keine Anfrage zeigt, und lässt deshalb jede Antwort unverändert:
+
+```csharp
+builder.Services.AddUI(options => options.ConfigureCompression(compression => compression.AssetsOnly()));
+```
+
+Die Regel gilt, was auch immer die App sonst mit der Kompression von ASP.NET Core macht: `AddResponseCompression` vor
+oder nach `AddUI`, erweiterte `ResponseCompressionOptions.MimeTypes` oder ein eigener Provider komprimieren nie die
+Antwort eines angemeldeten Besuchers. Sie liest die Anfrage, nie ihr Schema, also ist sie hinter einem Proxy, der TLS beendet, dieselbe.
+
 ### Eigenschaften
 
 | Eigenschaft        | Typ                | Vorgabe | Beschreibung                                            |
@@ -331,8 +376,9 @@ Die Daten eines Themes, das die Runtime nicht schon mitbringt, werden nicht in j
 geschrieben. Sie sind eine Datei, die nach dem Hash ihres Textes benannt ist,
 `/_equantic/shell/<hash>.js`: Der Browser lädt sie einmal, komprimiert, und behält sie für jede Seite,
 die er besucht, da sie sich unter diesem Namen nie ändert. Das Theme von Photon, das die Runtime
-mitbringt, überträgt keine Daten, ob die App es gewählt hat oder nicht. Das Dokument selbst wird nie
-komprimiert (es antwortet einem Besucher), also bleibt darin, was nur die Seite hat (ihr Markup, ihre
+mitbringt, überträgt keine Daten, ob die App es gewählt hat oder nicht. Das Dokument selbst antwortet
+einem Besucher und geht nur für eine Anfrage komprimiert hinaus, die keine Anmeldedaten trägt
+([ConfigureCompression](#configurecompression)), also bleibt darin, was nur die Seite hat (ihr Markup, ihre
 atomaren Klassen, ihr Zustand und ihre Texte), und das Stylesheet der Shell. Ein verlinktes
 Stylesheet würde das erste Zeichnen aufhalten, bis es ankommt, einen Roundtrip nach dem des
 Dokuments, also trägt jede Seite es und zeichnet, ohne auf etwas zu warten.

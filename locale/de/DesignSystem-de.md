@@ -266,6 +266,48 @@ umfärbt. Auch der Stil des gerenderten Dokuments ist ein Slot, `Markdown` (sieh
 Spezifikationen von Material 3: eine 80dp hohe Navigationsleiste mit Indikatoren von 64 mal 32, eine
 64dp hohe App-Leiste, 56dp hohe Listeneinträge, ein 6dp kleines Badge und 40dp große Tage.
 
+### Die eigenen Records eines Themes
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->
+
+Die Slots oben sind das, was jede Oberfläche braucht. Eine Designsprache hat mehr, und eine App hat eigene Werte, und keine geschlossene Liste des Vokabulars fasst sie. Ein Theme trägt sie als **Records**: ein Record aus Daten, den die Sprache oder die App deklariert und den das Theme aus `IAppTheme.Values` beantwortet.
+
+```csharp
+public sealed record BrandInks
+{
+    public ColorToken Forest { get; init; } = new(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB));
+    public ColorToken Paper { get; init; } = new(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0x1C, 0x17, 0x15));
+}
+
+public sealed class BrandTheme : IAppTheme
+{
+    public ThemeValues Values { get; } = ThemeValues.Of(new BrandInks());
+    // … the members every theme answers
+}
+```
+
+Eine Komponente liest einen so, wie sie die Member des Themes selbst liest, auf dem Server, im Browser und auf Photon, und ein Teilbaum überschreibt ihn, wie er einen Slot überschreibt:
+
+```csharp
+var forest = context.Theme.Value<BrandInks>().Forest;
+
+// a subtree
+Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
+```
+
+- **Eine Farbe folgt den Modi.** Ein so gelesener `ColorToken` folgt Hell und Dunkel und der Kontraststufe auf beiden Zielen, wie jeder andere Token. Im Code einer Seite ist `token.MoreLight` eines Tokens, der kein Bein für erhöhten Kontrast angibt, sein helles Bein, wie in .NET, und `DiffersAtMore` und `Resolve` sind da.
+- **Ein fehlender Record scheitert dort, wo er gelesen wird.** `Value<T>()` auf einem Theme, das den Record nicht trägt, wirft eine Ausnahme, die den Record und das Theme nennt. `theme.Values.Get<T>()` antwortet null, wenn jemand nur fragen will.
+- **Ein Record wird ganz ersetzt.** `With(values: …)` legt einen Record über den seines Typs; `inks with { Paper = … }` ist das Überschreiben Member für Member, das C# schon hat. Ein Theme trägt einen Record je Typ.
+- **Ein Record ist Daten.** Seine Member sind ein `ColorToken`, ein `VariantColors`, ein `TypeStyle`, eine `FontFamily`, ein `Space`, ein `EdgeInsets`, ein `ShadowSpec`, ein `MotionSpec`, eine `Curve`, eine Zahl, ein Flag, ein String, ein Enum, eine Liste davon oder ein Record davon. Nie ein Delegate und nie ein Knoten. Der Build weist einen Record mit einem Member ohne Form auf dem Draht ab, im Web-SDK und im nativen, sodass ein für ein Ziel geschriebener Record auf dem anderen funktioniert: **EQ3108** meldet ihn dort, wo der Typ an `ThemeValues.Of` übergeben oder mit `Value<T>()` gelesen wird, und **EQ2020** meldet ein Lesen, das der Browser nicht beantworten konnte, ein Record eines Pakets, das keine Quellen trägt (siehe [Paketarchitektur](PackageArchitecture-de)).
+- **Wie er hinüberkommt.** Der Server schreibt jeden Record unter dem vollen Namen seines Typs in das JSON des Themes, auf dem Draht, den das Ergebnis einer Server Action benutzt, und der Browser belebt ihn beim ersten Lesen mit dem Zwilling des Records selbst wieder; ein zweites Lesen ist dieselbe Instanz. Ein als Methodengruppe aufbewahrtes Lesen, `Func<BrandInks> read = context.Theme.Value<BrandInks>`, ist dasselbe Lesen.
+- **Der Textstil eines Slots kommt ganz hinüber.** Der `TypeStyle` eines Komponenten-Slots erreicht den Browser mit seiner Schrift, seiner Neigung, seinem Mono-Flag und seiner fluiden Größe.
+
+#### `MaterialColorRoles`
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+`eQuantic.UI.Material` veröffentlicht die Farbrollen, die es ableitet, unter Materials eigenen Namen, aus `MaterialTheme.Values`, für die Baseline und für einen Seed: `context.Theme.Value<MaterialColorRoles>().InverseSurface`. Es hält `Surface`, `OnSurface`, `SurfaceVariant`, `OnSurfaceVariant`, `Outline`, `OutlineVariant`, `InverseSurface`, `InverseOnSurface`, `SurfaceContainerLow`, `SurfaceContainerHighest`, und `Primary`, `OnPrimary`, `PrimaryContainer` und `OnPrimaryContainer` mit denselben vier für secondary, tertiary und error: die Rollen, die das Paket ableitet, nicht das ganze Schema von Material 3. Die Werte der Baseline sind das von Google veröffentlichte Baseline-Schema, von einem Test gehalten. Das Paket trägt seine Quellen, sodass eine Seite, die eine Rolle liest, den Zwilling des Records erhält und eine App, die keine liest, nichts von Material ausliefert.
+
 ## Das Dokument gehört dem Theme
 
 *Seit **0.2.0-preview.66***  <!-- eq:since 0.2.0-preview.66 symbol="ColorToken ScrollbarThumb" src="src/eQuantic.UI.Primitives" -->

@@ -271,6 +271,18 @@ not reference the package has none of its modules.
 - Asset declarations via `IRequireAssets`
 - **Fluent API**: Registers itself via `UseChartJs()` / `UseApexCharts()` extensions on `UIOptions`.
 
+### eQuantic.UI.Design
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+**Purpose**: The design engine, for an editor or a server. Never an app's dependency: neither SDK references it.
+
+**Contains:**
+
+- The session that compiles the buffer being edited against the real project, and the operations of the design protocol, composed with `services.AddDesignEngine()`
+- `tools/eqphoton/`: the Photon renderer the engine starts per native frame, which `buildTransitive/eQuantic.UI.Design.targets` copies to `eqphoton/` beside the consuming project's output
+- **Surface class `tool`**: its API serves the SDK's tools and is outside the compatibility promise, as `eQuantic.UI.Compiler`'s is
+
 ## NuGet Package Properties
 
 NuGet generates a `$(Pkg*)` property for an installed package ONLY when its `PackageReference`

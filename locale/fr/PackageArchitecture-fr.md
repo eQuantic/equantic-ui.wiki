@@ -274,6 +274,18 @@ le paquet n'en a aucun module.
 - Des déclarations d'assets via `IRequireAssets`
 - **API fluide** : il s'enregistre lui-même via les extensions `UseChartJs()` / `UseApexCharts()` sur `UIOptions`.
 
+### eQuantic.UI.Design
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+**Rôle** : Le moteur de design, pour un éditeur ou un serveur. Jamais une dépendance d'une app : aucun des deux SDK ne le référence.
+
+**Contient :**
+
+- La session qui compile le buffer en cours d'édition contre le vrai projet, et les opérations du protocole de design, composées avec `services.AddDesignEngine()`
+- `tools/eqphoton/` : le moteur de rendu Photon que le moteur démarre à chaque image native, que `buildTransitive/eQuantic.UI.Design.targets` copie dans `eqphoton/` à côté de la sortie du projet qui le consomme
+- **Classe de surface `tool`** : son API sert les outils du SDK et reste hors de la promesse de compatibilité, comme celle de `eQuantic.UI.Compiler`
+
 ## Propriétés de paquet NuGet
 
 NuGet génère une propriété `$(Pkg*)` pour un paquet installé SEULEMENT quand sa `PackageReference`

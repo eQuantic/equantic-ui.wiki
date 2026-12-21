@@ -54,6 +54,30 @@ extensión envía todo búfer de C# que el editor tiene ahora, no solo el activo
 todos sobre la compilación antes de compilar. De lo contrario la vista previa te mostraría la última
 versión guardada de todo excepto del archivo en el que resulta que estás escribiendo.
 
+### El motor es una biblioteca
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+`eqdesign` ahora es solo el host stdio del motor. El motor en sí es `eQuantic.UI.Design`, una biblioteca publicada
+como paquete propio, para que un editor que no sea VS Code, o un servidor, pueda tenerlo en su propio proceso:
+
+```csharp
+builder.Services.AddDesignEngine();
+var engine = app.Services.GetRequiredService<DesignEngine>(); // uno por proyecto
+var response = engine.Handle(request);                        // la petición del protocolo, y su respuesta
+```
+
+Cada método del protocolo es un `IDesignOperation`, encontrado por su nombre. Un host añade los suyos junto a los del
+motor con un registro corriente, y el motor se niega a arrancar cuando dos responden al mismo método. Un
+`IPaletteSource` añade componentes a la paleta, y un `IPropertyOptions` ofrece los valores de un tipo que el motor
+no conoce.
+
+El motor ejecuta el código del propio proyecto. El `Build()` de una página corre en un proceso hijo por fotograma, así
+que una página que nunca retorna no tumba el motor. Ese hijo aísla **fallos**, no ataques: un servidor que edita
+proyectos en los que no confía ejecuta el motor en un entorno aislado propio para cada uno.
+
+El paquete es para editores y servidores. Ninguno de los SDK lo lleva nunca a una app.
+
 ## Modo diseño: un nodo recuerda el C# que lo construyó
 
 *Desde **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->

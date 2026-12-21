@@ -50,6 +50,29 @@ buffer the editor currently holds, not only the active one, and the host overlay
 compilation before it compiles. Otherwise the preview would show you the last saved version of
 everything except the file you happen to be typing in.
 
+### The engine is a library
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+`eqdesign` is now only the stdio host of the engine. The engine itself is `eQuantic.UI.Design`, a library published
+as a package of its own, so an editor other than VS Code, or a server, can hold it in its own process:
+
+```csharp
+builder.Services.AddDesignEngine();
+var engine = app.Services.GetRequiredService<DesignEngine>(); // one per project
+var response = engine.Handle(request);                        // the protocol's request, and its response
+```
+
+Every method of the protocol is an `IDesignOperation`, found by its name. A host adds its own beside the engine's with
+an ordinary registration, and the engine refuses to start when two answer the same method. An `IPaletteSource` adds
+components to the palette, and an `IPropertyOptions` offers the values of a type the engine knows nothing of.
+
+The engine runs the project's own code. A page's `Build()` runs in a child process per frame, so a page that never
+returns cannot take the engine down. That child isolates **crashes**, not attacks: a server that edits projects it
+does not trust runs the engine in an isolated environment of its own for each one.
+
+The package is for editors and servers. Neither SDK ever brings it into an app.
+
 ## Design mode: a node remembers the C# that built it
 
 *Since **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->

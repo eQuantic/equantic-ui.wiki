@@ -55,6 +55,32 @@ envoie chaque tampon C# que l'éditeur tient à cet instant, pas seulement l'act
 superpose tous sur la compilation avant de compiler. Sinon l'aperçu vous montrerait la dernière
 version enregistrée de tout sauf du fichier dans lequel il se trouve que vous tapez.
 
+### Le moteur est une bibliothèque
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class DesignEngine" src="src/eQuantic.UI.Design" -->
+
+`eqdesign` n'est plus que l'hôte stdio du moteur. Le moteur lui-même est `eQuantic.UI.Design`, une bibliothèque
+publiée comme paquet à part entière, pour qu'un éditeur autre que VS Code, ou un serveur, puisse le garder dans son
+propre processus :
+
+```csharp
+builder.Services.AddDesignEngine();
+var engine = app.Services.GetRequiredService<DesignEngine>(); // un par projet
+var response = engine.Handle(request);                        // la requête du protocole, et sa réponse
+```
+
+Chaque méthode du protocole est un `IDesignOperation`, trouvé par son nom. Un hôte ajoute les siennes à côté de celles
+du moteur par un enregistrement ordinaire, et le moteur refuse de démarrer quand deux répondent à la même méthode. Un
+`IPaletteSource` ajoute des composants à la palette, et un `IPropertyOptions` propose les valeurs d'un type que le
+moteur ne connaît pas.
+
+Le moteur exécute le code du projet lui-même. Le `Build()` d'une page s'exécute dans un processus enfant par image,
+si bien qu'une page qui ne rend jamais la main ne fait pas tomber le moteur. Cet enfant isole les **plantages**, pas
+les attaques : un serveur qui édite des projets auxquels il ne fait pas confiance exécute le moteur dans un
+environnement isolé propre à chacun.
+
+Le paquet est destiné aux éditeurs et aux serveurs. Aucun des deux SDK ne l'apporte jamais dans une app.
+
 ## Mode conception : un nœud se souvient du C# qui l'a construit
 
 *Depuis **0.2.0-preview.30***  <!-- eq:since 0.2.0-preview.30 symbol="string? Origin" src="src/eQuantic.UI.Primitives" -->

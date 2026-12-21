@@ -105,7 +105,7 @@ public sealed class Banner : Sliver
 
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` déclare l'étendue du sliver et ce qu'il construit.
 - `VisualNode Build(SliverConstraints, SliverContext)` le construit.
-- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent, CrossAxisExtent)` est ce que la vue remet. `Overlap` est la part du début du viewport que les en-têtes épinglés avant le sliver gardent couverte : un en-tête à soi qui s'épingle reste sous eux en s'épinglant à cette valeur. `CrossAxisExtent` est la largeur, à travers l'axe de défilement, dans laquelle la vue dispose le contenu : la place à l'intérieur du scroller, sans la barre de défilement qui prend de la place.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` est ce que la vue remet. `Overlap` est la part du début du viewport que les en-têtes épinglés avant le sliver gardent couverte : un en-tête à soi qui s'épingle reste sous eux en s'épinglant à cette valeur.
 - `SliverContext(Theme)` est remis à tout `Layout` et `Build` avec les constraints, le même pour tous les slivers de la vue : le thème dans lequel la vue construit, dont l'étendue d'un sliver peut dépendre, comme la hauteur de la toolbar d'une barre est celle du thème. Un sliver qui en contient d'autres appelle les leurs avec le contexte qu'il a reçu.
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` est ce que le sliver répond. `MaxScrollObstructionExtent` est la part du début du viewport que le sliver garde couverte, aussi loin que la vue défile (un en-tête épinglé répond son `minExtent`), et la vue l'ajoute à l'`Overlap` des slivers suivants. `Inner` est la géométrie des slivers qu'un groupe a disposés. Les trois derniers ont une valeur par défaut : un sliver qui n'en a aucun n'en dit rien.
 
@@ -114,6 +114,12 @@ La vue ne reconstruit que lorsque la plage construite d'un sliver bouge, celle d
 `ListView` est un `CustomScrollView` d'un seul `SliverList`.
 
 La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Les boîtes viennent ensuite.
+
+### La largeur que reçoit un sliver
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` porte `CrossAxisExtent` comme dernier membre : la largeur, à travers l'axe de défilement, dans laquelle la vue dispose le contenu, c'est-à-dire la place à l'intérieur du scroller, sans la barre de défilement qui prend de la place. Un sliver qui en contient d'autres leur remet la sienne, `constraints.CrossAxisExtent`.
 
 ## SliverGrid : une grille qui ne construit que les lignes en vue
 

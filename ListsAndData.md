@@ -101,7 +101,7 @@ public sealed class Banner : Sliver
 
 - `SliverGeometry Layout(SliverConstraints, SliverContext)` states the sliver's extent and what it builds.
 - `VisualNode Build(SliverConstraints, SliverContext)` builds it.
-- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent, CrossAxisExtent)` is what the view hands in. `Overlap` is how much of the viewport's start the pinned headers before the sliver keep covered: a header of your own that pins stays under them by pinning at it. `CrossAxisExtent` is the width across the scroll axis the view has to lay content in: the room inside the scroller, with a scrollbar that takes space left out.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` is what the view hands in. `Overlap` is how much of the viewport's start the pinned headers before the sliver keep covered: a header of your own that pins stays under them by pinning at it.
 - `SliverContext(Theme)` is handed beside the constraints to every `Layout` and `Build`, the same for every sliver of the view: the theme the view builds in, which a sliver's extent may depend on, as a bar's toolbar height is the theme's. A sliver that holds others calls theirs with the context it was given.
 - `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` is what the sliver answers. `MaxScrollObstructionExtent` is how much of the viewport's start the sliver keeps covered however far the view scrolls (a pinned header answers its `minExtent`), and the view adds it to the `Overlap` of the slivers after it. `Inner` is the geometries of the slivers a group laid out. The last three default, so a sliver that has none of them says nothing.
 
@@ -110,6 +110,12 @@ The view builds again only when a sliver's built range moves, one inside a group
 `ListView` is a `CustomScrollView` of one `SliverList`.
 
 The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Boxes come next.
+
+### The width a sliver is handed
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Components.SliverConstraints.CrossAxisExtent.get -> float" src="src/eQuantic.UI.Components" -->
+
+`SliverConstraints` carries `CrossAxisExtent` as its last member: the width across the scroll axis the view has to lay content in, which is the room inside the scroller, with a scrollbar that takes space left out. A sliver that holds others hands them its own, `constraints.CrossAxisExtent`.
 
 ## SliverGrid: a grid that builds only the rows in view
 

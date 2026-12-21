@@ -185,7 +185,7 @@ new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, i
 public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
 public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
 inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
-new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without overlap, the second argument (crossAxisExtent: below)
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
 ```
 
 O `SliverContext` carrega o tema em que a área constrói (`context.Theme`). `SliverConstraints` ganhou `Overlap`, o segundo parâmetro, e `SliverGeometry` ganhou `MaxScrollObstructionExtent` e `Inner`, que têm valor padrão, então `new SliverGeometry(extent, paint, first, last)` continua compilando. Um `Deconstruct` de qualquer um dos dois lista os membros novos. **Migração:** acrescente o parâmetro às duas sobrescritas e repasse-o a todo sliver que o sliver guarda; um sliver que fixa um cabeçalho próprio o fixa em `constraints.Overlap`. (#1558)
@@ -324,7 +324,7 @@ OnViewportChanged = viewport => _height = viewport.Height   // was h => _height 
 new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
 ```
 
-**Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
+**Migração:** repasse a extensão que o seu sliver recebeu (`constraints.CrossAxisExtent`) aos slivers que ele guarda. O construtor da entrada do protocolo de slivers acima também a recebe, depois dos seis argumentos que ela mostra. Um `Deconstruct` das constraints lista o membro novo por último. (#2066)
 
 ### `With` recebe os records a pôr sobre o tema
 

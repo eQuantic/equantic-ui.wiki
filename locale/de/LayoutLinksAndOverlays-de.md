@@ -76,6 +76,10 @@ Breite zu teilen, und der Konstruktor verweigert sie mit dem Grund. Auf einer Br
 aus seinem eigenen Inhalt bemisst, gibt es nichts zu teilen, es ist also eine Spalte an ihrem
 Minimum, was CSS dort auch antwortet.
 
+### Ein Raster aus vielen Kacheln oder mit einer Höchstbreite der Kachel
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverGrid" src="src/eQuantic.UI.Components" -->
+
 `AutoFill` bleibt das Minimum, das ein `Grid` nimmt, und ein `Grid` baut jede Kachel, die es hält. Für ein Raster aus vielen Kacheln oder eines, dessen Kacheln nicht breiter als ein Maximum sein dürfen, wie es Flutters `SliverGridDelegateWithMaxCrossAxisExtent` hat, nehmen Sie den Sliver: Ein `SliverGrid` in einem `CustomScrollView` zählt seine Spalten aus einer maximalen Breite und baut nur die Zeilen im Blick ([Listen und Daten](ListsAndData-de#slivergrid-ein-raster-das-nur-die-zeilen-im-blick-baut)).
 
 ## Wissen, wann etwas auf dem Bildschirm ist

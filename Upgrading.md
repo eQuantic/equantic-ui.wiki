@@ -184,7 +184,7 @@ new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, i
 public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
 public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
 inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
-new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without overlap, the second argument (crossAxisExtent: below)
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
 ```
 
 `SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
@@ -323,7 +323,7 @@ OnViewportChanged = viewport => _height = viewport.Height   // was h => _height 
 new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent, crossAxisExtent)   // was without crossAxisExtent, the last argument
 ```
 
-**Migration:** pass the extent your sliver was handed (`constraints.CrossAxisExtent`) on to the slivers it holds. A `Deconstruct` of the constraints lists the new member last. (#2066)
+**Migration:** pass the extent your sliver was handed (`constraints.CrossAxisExtent`) on to the slivers it holds. The constructor in the sliver protocol's entry above takes it too, after the six arguments that entry shows. A `Deconstruct` of the constraints lists the new member last. (#2066)
 
 ### `With` takes the records to lay over the theme
 

@@ -39,6 +39,11 @@ whether the upgrade was worth taking.
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
+- **A regular expression answers as .NET's:** `Regex`, its matches, groups, replacements and `Split` cross to the
+  browser, where a pattern used to be refused by the build or, in `Regex.IsMatch(text, pattern)`, read as JavaScript
+  reads one: `\w` takes `é` and `$` stops at a line feed alone on every target. A pattern the browser cannot match as
+  .NET does throws `NotSupportedException` when it is built
+  ([Supported Features](SupportedFeatures#other-utilities)). (#1131)
 
 ### A host built by hand states the person's settings
 

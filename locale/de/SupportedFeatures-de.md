@@ -295,8 +295,9 @@ Die Details je Typ stehen in der Tabelle **.NET-BCL-Abdeckung & Konformität** u
   verwendet, lädt nichts davon.
   - ⚠️ Was die Engine des Browsers nicht wie .NET abgleichen kann, wirft beim Erstellen des Musters
     `NotSupportedException`, statt anders abzugleichen: `RightToLeft`, `\G`, eine Bedingung, eine Ausgleichsgruppe, ein
-    Unicode-Block mit Namen, ein Gruppenname, den zwei Gruppen teilen, ein Rückverweis unter `IgnoreCase` und eine
-    Schleife, deren Rumpf nichts abgleichen kann.
+    Unicode-Block mit Namen, ein Gruppenname, den zwei Gruppen teilen, ein Rückverweis unter `IgnoreCase`, in einem
+    Lookbehind oder auf eine Gruppe, die vielleicht nichts abgeglichen hat, eine Gruppe, die eine Schleife ohne Wert
+    lassen kann, und eine Schleife, deren Rumpf nichts abgleichen kann.
   - ❌ `Captures`, die Span-Mitglieder (`EnumerateMatches`) und `[GeneratedRegex]` lehnt der Build ab. Das Zeitlimit des
     Abgleichs wird angenommen und nicht durchgesetzt.
 

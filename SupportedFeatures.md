@@ -288,7 +288,8 @@ See the **.NET BCL Coverage & Conformance** table below for the per-type detail.
   regex downloads none of it.
   - ⚠️ What the browser's engine cannot match as .NET does throws `NotSupportedException` when the pattern is built,
     never matching differently: `RightToLeft`, `\G`, a conditional, a balancing group, a Unicode block by name, a group
-    name two groups share, a backreference under `IgnoreCase`, and a loop whose body may match nothing.
+    name two groups share, a backreference under `IgnoreCase`, in a lookbehind or to a group that may not have matched, a
+    group a loop may leave unset, and a loop whose body may match nothing.
   - ❌ `Captures`, the span members (`EnumerateMatches`) and `[GeneratedRegex]` are refused by the build. The match
     timeout is accepted and not enforced.
 

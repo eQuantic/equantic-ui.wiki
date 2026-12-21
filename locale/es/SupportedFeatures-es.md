@@ -290,8 +290,9 @@ Vea la tabla **Cobertura y conformidad de la BCL de .NET** más abajo para el de
   cultura. Una página que nunca usa una regex no descarga nada de ella.
   - ⚠️ Lo que el motor del navegador no puede casar como .NET lanza `NotSupportedException` al construir el patrón,
     nunca casando de otra forma: `RightToLeft`, `\G`, un condicional, un grupo de equilibrio, un bloque Unicode por su
-    nombre, un nombre de grupo que usan dos grupos, una referencia inversa bajo `IgnoreCase`, y un bucle cuyo cuerpo
-    puede no casar nada.
+    nombre, un nombre de grupo que usan dos grupos, una referencia inversa bajo `IgnoreCase`, en un
+    lookbehind o a un grupo que puede no haber casado, un grupo que un bucle puede dejar sin valor, y un bucle cuyo
+    cuerpo puede no casar nada.
   - ❌ `Captures`, los miembros de span (`EnumerateMatches`) y `[GeneratedRegex]` los rechaza el build. El tiempo límite
     del match se acepta y no se aplica.
 

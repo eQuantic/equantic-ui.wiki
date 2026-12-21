@@ -290,8 +290,9 @@ Voir le tableau **Couverture et conformité de la BCL .NET** ci-dessous pour le 
   culture la replie. Une page qui n'utilise jamais de regex n'en télécharge rien.
   - ⚠️ Ce que le moteur du navigateur ne sait pas reconnaître comme .NET lève `NotSupportedException` à la construction
     du motif, sans jamais reconnaître autre chose : `RightToLeft`, `\G`, un conditionnel, un groupe d'équilibrage, un
-    bloc Unicode par son nom, un nom de groupe que deux groupes partagent, une référence arrière sous `IgnoreCase`, et
-    une boucle dont le corps peut ne rien reconnaître.
+    bloc Unicode par son nom, un nom de groupe que deux groupes partagent, une référence arrière sous `IgnoreCase`,
+    dans un lookbehind ou vers un groupe qui peut n'avoir rien reconnu, un groupe qu'une boucle peut laisser sans valeur,
+    et une boucle dont le corps peut ne rien reconnaître.
   - ❌ `Captures`, les membres de span (`EnumerateMatches`) et `[GeneratedRegex]` sont refusés par le build. Le délai
     du match est accepté et n'est pas appliqué.
 

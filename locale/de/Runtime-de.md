@@ -79,6 +79,8 @@ Der Reconciler unterstützt **Keyed Diffing** über die Eigenschaft `key`.
 
 - Haben zwei Knoten an unterschiedlichen Positionen denselben Key, versteht das Framework, dass das Element bewegt wurde, und bewahrt den internen Zustand des Browsers (etwa die Cursorposition in einem Eingabefeld oder den Scrollzustand).
 
+### Ein verschobenes Element behält seinen Fokus
+
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="function moveKept" src="src/eQuantic.UI.Runtime" -->
 
 Ein Element, das der Reconciler verschiebt, behält seinen Fokus: Es wird mit `moveBefore` verschoben, wo der Browser

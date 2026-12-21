@@ -79,6 +79,8 @@ El reconciliador soporta el **Keyed Diffing** a través de la propiedad `key`.
 
 - Si dos nodos en posiciones distintas tienen la misma clave, el framework entiende que el elemento se movió, y preserva el estado interno del navegador (como la posición del cursor en un campo o el estado del scroll).
 
+### Un elemento movido conserva el foco
+
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="function moveKept" src="src/eQuantic.UI.Runtime" -->
 
 Un elemento que el reconciliador mueve conserva el foco: se mueve con `moveBefore` donde el navegador lo tiene y, en

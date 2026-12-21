@@ -257,6 +257,13 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 `out` leaves the JS parameter list (it is not passed IN); `ref` stays, because it is read before it
 is written. `out _` assigns nothing.
 
+A method of the SDK's own that has them, `SheetReference.TryParse(text, rows, cols, out var range)`, unwraps the same way
+where an app calls it. A record's own `Deconstruct` is written by the C# compiler and has no method on its twin, so an
+explicit call, `pair.Deconstruct(out var a, out var b)`, reads the record's members, as `var (a, b) = pair` does. Its
+method group has no function to be, and fails the build (EQ2004).
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+
 ### Expression variables are declared where C# declares them
 
 A pattern's binding (`x is T t`), an `out var` and a deconstruction's element (`(var c, var d) = …`)

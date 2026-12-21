@@ -369,9 +369,14 @@ CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
   modifié.
 - Une ligne changée est lavée sur toute sa rangée, et les mots qui ont changé dedans sont marqués, à
   partir des changements internes de `CodeDiffer`.
+  Un mot changé est dessiné dans le texte primaire du thème, sur un fond assez faible pour qu'il se lise à 4,5:1
+  ou plus dans tout thème, clair et sombre : les couleurs de syntaxe sont choisies pour la surface du code
+  lui-même, et dans un mot changé, ce qu'il y a à lire est le changement. *Depuis 0.3.0-preview.2*.
 - Une suite de lignes inchangées plus longue que `Context` (3 de chaque côté d'un changement) se replie
   en une rangée qui dit combien de lignes elle contient, et s'ouvre sur une pression. Un pas, une
   recherche ou un caret qui atterrit dans un repli l'ouvre.
+  Un repli prend une pression mais aucun arrêt de Tab, pas plus que rien d'autre dessiné dans le texte d'un côté
+  : le clavier atteint ce qu'un repli cache par le caret du côté. *Depuis 0.3.0-preview.2*.
 - **F7** et **Maj+F7** avancent au changement suivant et au précédent (l'Alt+F5 de VS Code aussi), et
   les flèches de la barre d'outils aussi, en bouclant à chaque bout. Un pas déplace les deux carets, et
   c'est ce qui révèle le changement des deux côtés. Les touches sont celles du diff : de deux diffs sur

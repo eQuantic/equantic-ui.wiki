@@ -358,9 +358,14 @@ CodeDiff.OfPatch(CodePatch.Parse(patchText)[0], "csharp")
   linhas que as substituíram, com os números do original ao lado dos do modificado.
 - Uma linha alterada ganha um fundo de ponta a ponta, e as palavras que mudaram dentro dela são
   marcadas, a partir das alterações internas do `CodeDiffer`.
+  Uma palavra alterada é desenhada no texto primário do tema, sobre um fundo fraco o bastante para que leia a
+  4,5:1 ou mais em todo tema, claro e escuro: as cores de sintaxe são escolhidas para a superfície do próprio
+  código, e dentro de uma palavra alterada o que há para ler é a alteração. *Desde 0.3.0-preview.2*.
 - Uma sequência de linhas inalteradas maior que `Context` (3 de cada lado de uma alteração) se dobra
   numa fileira que diz quantas linhas guarda, e abre com um toque. Um passo, uma busca ou um cursor
   que cai dentro de uma dobra a abre.
+  Uma dobra recebe um toque mas nenhuma parada de Tab, nem nada mais desenhado no texto de um lado: o teclado
+  alcança o que uma dobra esconde pelo cursor do lado. *Desde 0.3.0-preview.2*.
 - **F7** e **Shift+F7** vão para a próxima alteração e para a anterior (o Alt+F5 do VS Code também),
   assim como as setas da barra, voltando ao começo em cada ponta. Um passo move os dois cursores, que
   é o que revela a alteração dos dois lados. As teclas são do próprio diff: de dois diffs numa

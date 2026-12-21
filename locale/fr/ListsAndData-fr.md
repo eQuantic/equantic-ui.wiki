@@ -49,6 +49,13 @@ d'application) :
   Photon mesure l'enfant à nouveau à la taille du viewport. Flutter écrit la même chose avec un
   `LayoutBuilder` et un `ConstrainedBox(minHeight:)`. Un `CodeEditor` borné s'en sert sur ses deux vues
   de défilement. *Depuis 0.2.0-preview.66*.
+- Un `ScrollView` dont le contenu ne contient rien qui prenne le clavier, une page de texte, est lui-même un
+  arrêt de Tab, pour qu'une personne sans pointeur puisse le faire défiler : les flèches de son axe avancent
+  d'une ligne, Page Up, Page Down et la barre d'espace d'une page (Shift revient en arrière), et Home et End
+  vont à ses extrémités. Celui qui contient un contrôle est atteint par le contrôle et n'a pas d'arrêt propre.
+  L'arrêt est décidé par l'arbre, avant la mise en page, comme le web doit le décider en écrivant la page, donc
+  une vue dont le contenu tient est aussi un arrêt, de la même façon sur les deux cibles.
+  *Depuis 0.3.0-preview.2*.
 - L'hydratation adopte les marqueurs `data-eq-*` du framework depuis l'arbre du client, parce que le
   SSR ne peut pas connaître les identités côté client, et les passes ultérieures retrouvent leurs
   éléments par eux.
@@ -85,26 +92,97 @@ public sealed class Banner : Sliver
 {
     private const float Extent = 120;
 
-    public override SliverGeometry Layout(SliverConstraints constraints) =>
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
         new(ScrollExtent: Extent,
             PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
             FirstBuilt: 0, LastBuilt: 0);
 
-    public override VisualNode Build(SliverConstraints constraints) =>
-        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent), Background = context.Theme.Surface },
+            Text("Welcome"));
 }
 ```
 
-- `SliverGeometry Layout(SliverConstraints)` déclare l'étendue du sliver et ce qu'il construit.
-- `VisualNode Build(SliverConstraints)` le construit.
-- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` est ce que la vue remet.
-- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` est ce que le sliver répond.
+- `SliverGeometry Layout(SliverConstraints, SliverContext)` déclare l'étendue du sliver et ce qu'il construit.
+- `VisualNode Build(SliverConstraints, SliverContext)` le construit.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` est ce que la vue remet. `Overlap` est la part du début du viewport que les en-têtes épinglés avant le sliver gardent couverte : un en-tête à soi qui s'épingle reste sous eux en s'épinglant à cette valeur.
+- `SliverContext(Theme)` est remis à tout `Layout` et `Build` avec les constraints, le même pour tous les slivers de la vue : le thème dans lequel la vue construit, dont l'étendue d'un sliver peut dépendre, comme la hauteur de la toolbar d'une barre est celle du thème. Un sliver qui en contient d'autres appelle les leurs avec le contexte qu'il a reçu.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` est ce que le sliver répond. `MaxScrollObstructionExtent` est la part du début du viewport que le sliver garde couverte, aussi loin que la vue défile (un en-tête épinglé répond son `minExtent`), et la vue l'ajoute à l'`Overlap` des slivers suivants. `Inner` est la géométrie des slivers qu'un groupe a disposés. Les trois derniers ont une valeur par défaut : un sliver qui n'en a aucun n'en dit rien.
 
-La vue ne reconstruit que lorsque la plage construite d'un sliver bouge.
+La vue ne reconstruit que lorsque la plage construite d'un sliver bouge, celle d'un sliver dans un groupe comprise.
 
 `ListView` est un `CustomScrollView` d'un seul `SliverList`.
 
 La différence avec Flutter : le protocole s'exécute dans la passe de build de la vue de défilement, à partir du décalage et du viewport que rapporte le frame réalisé, pas dans le layout. Une liste dont les éléments se mesurent eux-mêmes n'est pas prise en charge. Les grilles et les boîtes viennent ensuite.
+
+## SliverPersistentHeader, SliverMainAxisGroup et SliverAppBar : des en-têtes qui s'épinglent et se réduisent
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+Trois slivers d'un `CustomScrollView` pour les deux choses que demandent tout écran de détail et toute liste groupée : une barre d'app qui se réduit en une toolbar épinglée, et un en-tête de section qui reste au-dessus de sa propre section et en est chassé à la fin de celle-ci. Ils tournent sur le web et sur Photon, et s'écrivent avec `new`, comme `SliverList`.
+
+```csharp
+CustomScrollView(slivers:
+[
+    new SliverAppBar(
+        title: "Field guide",
+        actions: [IconButton(Icon(Icons.Search), "Search")],
+        flexibleSpace: new FlexibleSpaceBar(background: Image("/guide/cover.jpg", width: 1200, height: 400)),
+        expandedHeight: 200,
+        pinned: true),
+    .. families.Select(family => new SliverMainAxisGroup(
+    [
+        new SliverPersistentHeader(SectionTitle(family.Name), maxExtent: 40, pinned: true),
+        new SliverList(family.Species.Count, i => SpeciesRow(family.Species[i]), itemExtent: 56),
+    ])),
+])
+```
+
+**`SliverPersistentHeader(child, maxExtent, minExtent, pinned)`** occupe `maxExtent` le long de l'axe. Épinglé, il se réduit jusqu'à `minExtent` à mesure que la vue défile et reste au début du viewport, sous les en-têtes qui le précèdent. Non épinglé, il se réduit puis s'en va avec le contenu. `minExtent` vaut `maxExtent` par défaut, un en-tête qui ne se réduit pas. Les étendues sont à vous de les déclarer, comme celles d'un `SliverList` : le sliver ne mesure jamais son enfant. Une étendue sous zéro, ou un `minExtent` au-dessus de `maxExtent`, lève une exception là où elle est écrite.
+
+**`SliverMainAxisGroup(slivers)`** est une section : ses slivers disposés l'un après l'autre depuis son début. Un en-tête épinglé dedans reste au-dessus des slivers du groupe et se relâche quand le groupe se termine, si bien que l'en-tête de la section suivante prend sa place. Un groupe entièrement avant ou après la vue et son cache ne construit rien, donc une longue liste de sections ne coûte que celles à portée.
+
+**Un en-tête de section s'épingle sous la barre** sans aucun argument de votre part. Chaque sliver reçoit l'`Overlap` des en-têtes épinglés avant lui, et un en-tête s'épingle à cette valeur : dans l'exemple l'en-tête de la famille s'arrête sous la toolbar de la barre, pas derrière.
+
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** est une barre d'app qui se réduit. Elle occupe `expandedHeight`, ou la hauteur de sa toolbar quand celle-ci est plus grande, et se réduit jusqu'à la toolbar. La toolbar, l'emplacement `leading` et les actions, reste en haut de la vue pendant que la barre se réduit, et s'en va avec la fin de la barre quand celle-ci n'est pas épinglée. La hauteur de la toolbar, le fond de la barre, son élévation une fois réduite et l'apparence du titre viennent du slot de navigation du thème, comme ceux d'un `AppBar`, avec `style` par-dessus. Épinglée, la barre reste une fois réduite ; non épinglée, elle défile hors de la vue.
+
+La barre a UN titre, `title`, et c'est l'unique titre de niveau 1 de l'écran à chaque étape de la réduction. Avec un espace flexible, il est dessiné au début du bas de la barre déployée, à `expandedTitleScale` fois sa taille, et rétrécit vers la toolbar à mesure que la barre se réduit. Sans espace flexible, il reste dans la toolbar. La toolbar est un en-tête épinglé imbriqué dans celui de la barre, donc elle reste en haut par la disposition et non par une apparence : ses boutons sont là où ils sont dessinés, pour un pointeur comme pour un lecteur d'écran.
+
+**`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** dit ce qui remplit la barre derrière la toolbar et comment cela bouge. Le fond s'estompe à mesure que la barre se réduit, et `collapseMode` est la façon dont il voyage entre-temps :
+
+| `CollapseMode` | Le fond |
+|---|---|
+| `Parallax` (par défaut) | suit le défilement au quart de sa vitesse |
+| `Pin` | s'en va avec la barre |
+| `None` | reste là où la vue commence pendant que la barre se réduit par-dessus |
+
+`expandedTitleScale` vaut 1.5 par défaut et jamais moins que 1 : un titre dessiné plus petit déployé que réduit grandirait à mesure que la barre se réduit, donc une échelle plus petite lève une exception. Un `FlexibleSpaceBar` est un objet que la barre lit et non un nœud, et il ne prend pas de titre à lui.
+
+L'apparence d'une réduction est `BoxStyle.Collapsed`, un diff dans lequel la boîte se fond à mesure que son en-tête se réduit, sans rien reconstruire ([Styles](Styling-fr#une-boîte-qui-suit-la-réduction-de-son-en-tête)). La barre l'utilise pour son titre, son fond et son ombre, et un en-tête que vous écrivez l'utilise pour ce que vous y dessinez :
+
+```csharp
+new SliverPersistentHeader(
+    Box(new BoxStyle { Background = theme.Surface, Collapsed = new StyleDiff { Elevation = 2 } }, SectionTitle("Herons")),
+    maxExtent: 96, minExtent: 48, pinned: true)
+```
+
+Le sliver propre d'une app reçoit le `SliverContext` de la vue avec ses constraints, et le transmet aux slivers qu'il contient :
+
+```csharp
+// A sliver that wraps another: the context it was given goes down with the constraints.
+public sealed class Framed(Sliver inner) : Sliver
+{
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        inner.Layout(constraints, context);
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Padding = EdgeInsets.All(8) }, inner.Build(constraints, context));
+}
+```
+
+Les différences avec Flutter. Il n'y a ni `SliverPersistentHeaderDelegate` ni builder du décalage de rétrécissement : Flutter reconstruit l'en-tête à chaque frame de défilement, ce qui reconstruirait ici tous les slivers de la vue, donc l'apparence est déclarée puis suivie. Ce qu'un builder ferait et qu'un diff ne fait pas, choisir un autre enfant à un rétrécissement ou estomper selon une courbe, n'est pas offert : deux couches aux opacités opposées font le premier. Le fond s'estompe linéairement sur toute la réduction, là où Flutter l'estompe sur la dernière hauteur de la toolbar. `floating` et `snap`, une barre qui revient à tout défilement vers le début, arrivent dans leurs propres versions (#2158, #2159).
+
+Le `AppBar` qui n'est pas un sliver ne prend plus `Scrolled` : il suit l'en-tête dans lequel il est ([Upgrading](Upgrading#to-030-preview2)).
 
 ## TreeView : un arbre que parcourt le clavier
 
@@ -706,6 +784,12 @@ new DataTable(_columns, rows)
   sa `MaxWidth` (1024 dp). Une colonne dont le layout décide la largeur (`Flex`, `Auto`) n'a pas de poignée et prend
   ce que les autres laissent. Un lecteur d'écran entend la poignée comme un séparateur avec sa largeur, sur le web et
   sur Photon.
+
+Une table qui sélectionne nomme les cases de sa colonne de sélection pour un lecteur d'écran, dans la culture de
+l'application : « Select all rows » sur celle de l'en-tête, et « Select row 2 » sur celle d'une ligne, par sa
+place parmi les lignes (en anglais, tant que l'application n'a pas ces mots en français). Elles ne dessinent
+aucun mot à côté, donc elles sont nommées comme toute `Checkbox` qui n'en dessine aucun, par son `Label` : `new
+Checkbox(value, onChanged) { Label = "J'accepte les conditions" }`. *Depuis 0.3.0-preview.2*.
 
 Portée : sur Photon un en-tête qui ne trie pas ne se déplace qu'avec un pointeur, faute de contrôle à lui
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

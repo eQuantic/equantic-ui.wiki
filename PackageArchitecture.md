@@ -220,6 +220,10 @@ under `tools/net10.0/`.
 **Purpose**: an opt-in package whose C# is compiled WITH each app, so an app that does not reference it pays nothing
 for it. [`eQuantic.UI.Sheet.Formulas`](Formulas) is the first; any package author can write another.
 
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+**A design language's package.** [`eQuantic.UI.Material`](DesignSystem#a-themes-own-records) carries its sources the same way, with an `EqSourceLibrary.marker` beside its project file, so a page that reads its records (`context.Theme.Value<MaterialColorRoles>()`) or builds its theme (`MaterialTheme.FromSeed(seed)`) gets the twin of exactly what it reaches. A read of a record of a package that carries no sources is a build error that names the package (EQ2020). **Not yet for a package written outside this repository:** the step that writes the marker and packs the sources is this repository's own, so `dotnet pack` does not do it for another author's package until the pack step ships to every project that references the vocabulary (#2551).
+
 **Contains:**
 
 - The package's `.cs` files under `tools/source`, as `Components`, `Charts` and `Spreadsheets` already ship theirs

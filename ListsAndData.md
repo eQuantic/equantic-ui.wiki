@@ -160,7 +160,7 @@ Both take, after the first argument, `mainAxisSpacing` and `crossAxisSpacing` (t
 
 **The width.** Counting columns needs the width the view has to lay them across, `SliverConstraints.CrossAxisExtent`. The view reports the size of its viewport once it is known, and until it does the extent is the view's fixed `Width`, or else 800 points: the first window is built against that, a page served before the browser measured anything included, and the client corrects the count on its first frame.
 
-**A delegate of your own.** Derive from `SliverGridDelegate` and answer a `SliverGridLayout` from the constraints and the context. It is asked each time the grid lays out, and runs on every target as the two above do:
+**A delegate of your own.** Derive from `SliverGridDelegate` and answer a `SliverGridLayout` from the constraints and the context. It is asked each time the grid lays out, and runs on every target as the two above do. A layout of no column, or of a stride shorter than its tile, is refused with what the delegate answered, so count at least one column however narrow the view:
 
 ```csharp
 // A delegate of its own: two columns on a narrow view, four on a wide one.

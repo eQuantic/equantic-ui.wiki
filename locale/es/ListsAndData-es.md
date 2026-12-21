@@ -163,7 +163,7 @@ Ambos reciben, tras el primer argumento, `mainAxisSpacing` y `crossAxisSpacing` 
 
 **El ancho.** Contar columnas exige el ancho en que la vista las dispone, `SliverConstraints.CrossAxisExtent`. La vista informa el tamaño de su viewport cuando se conoce, y hasta entonces la extensión es el `Width` fijo de la vista, o si no 800 puntos: la primera ventana se construye contra eso, también en una página servida antes de que el navegador midiera nada, y el cliente corrige la cuenta en su primer frame.
 
-**Un delegate propio.** Derive de `SliverGridDelegate` y responda un `SliverGridLayout` a partir de las constraints y del contexto. Se le consulta cada vez que la cuadrícula hace layout, y corre en todo destino como los dos anteriores:
+**Un delegate propio.** Derive de `SliverGridDelegate` y responda un `SliverGridLayout` a partir de las constraints y del contexto. Se le consulta cada vez que la cuadrícula hace layout, y corre en todo destino como los dos anteriores. Un layout sin ninguna columna, o con un paso menor que la baldosa, se rechaza diciendo lo que respondió el delegate, así que cuente al menos una columna por estrecha que sea la vista:
 
 ```csharp
 // A delegate of its own: two columns on a narrow view, four on a wide one.

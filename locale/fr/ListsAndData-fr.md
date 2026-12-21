@@ -164,7 +164,7 @@ Tous deux reçoivent, après le premier argument, `mainAxisSpacing` et `crossAxi
 
 **La largeur.** Compter les colonnes demande la largeur dans laquelle la vue les dispose, `SliverConstraints.CrossAxisExtent`. La vue rapporte la taille de son viewport dès qu'elle est connue, et jusque-là l'étendue est le `Width` fixe de la vue, sinon 800 points : la première fenêtre est construite contre cela, une page servie avant que le navigateur ait rien mesuré comprise, et le client corrige le nombre à son premier frame.
 
-**Un delegate à vous.** Dérivez de `SliverGridDelegate` et répondez un `SliverGridLayout` à partir des contraintes et du contexte. Il est consulté à chaque layout de la grille, et tourne sur chaque cible comme les deux ci-dessus :
+**Un delegate à vous.** Dérivez de `SliverGridDelegate` et répondez un `SliverGridLayout` à partir des contraintes et du contexte. Il est consulté à chaque layout de la grille, et tourne sur chaque cible comme les deux ci-dessus. Un layout sans aucune colonne, ou dont le pas est plus court que le carreau, est refusé en disant ce que le delegate a répondu : comptez donc au moins une colonne, si étroite que soit la vue :
 
 ```csharp
 // A delegate of its own: two columns on a narrow view, four on a wide one.

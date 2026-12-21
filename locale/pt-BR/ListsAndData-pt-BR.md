@@ -161,7 +161,7 @@ Os dois recebem, depois do primeiro argumento, `mainAxisSpacing` e `crossAxisSpa
 
 **A largura.** Contar colunas exige a largura em que a área as dispõe, `SliverConstraints.CrossAxisExtent`. A área informa o tamanho da sua viewport quando ele é conhecido, e até então a extensão é a `Width` fixa da área, ou então 800 pontos: a primeira janela é construída contra isso, inclusive numa página servida antes de o navegador medir qualquer coisa, e o cliente corrige a contagem no primeiro frame.
 
-**Um delegate seu.** Derive de `SliverGridDelegate` e responda um `SliverGridLayout` a partir das constraints e do contexto. Ele é consultado a cada layout da grade, e roda em todo alvo como os dois acima:
+**Um delegate seu.** Derive de `SliverGridDelegate` e responda um `SliverGridLayout` a partir das constraints e do contexto. Ele é consultado a cada layout da grade, e roda em todo alvo como os dois acima. Um layout sem nenhuma coluna, ou com um passo menor que o ladrilho, é recusado com o que o delegate respondeu, então conte ao menos uma coluna por mais estreita que seja a área:
 
 ```csharp
 // A delegate of its own: two columns on a narrow view, four on a wide one.

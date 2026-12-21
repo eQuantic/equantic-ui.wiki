@@ -164,7 +164,7 @@ Beide nehmen nach dem ersten Argument `mainAxisSpacing` und `crossAxisSpacing` (
 
 **Die Breite.** Spalten zu zählen braucht die Breite, in der die Ansicht sie anordnet, `SliverConstraints.CrossAxisExtent`. Die Ansicht meldet die Größe ihres Viewports, sobald sie bekannt ist, und bis dahin ist die Ausdehnung die feste `Width` der Ansicht, sonst 800 Punkte: Das erste Fenster wird dagegen gebaut, auch auf einer Seite, die ausgeliefert wurde, bevor der Browser etwas gemessen hat, und der Client korrigiert die Anzahl in seinem ersten Frame.
 
-**Ein eigener Delegate.** Leiten Sie von `SliverGridDelegate` ab und antworten Sie mit einem `SliverGridLayout` aus den Constraints und dem Kontext. Er wird bei jedem Layout des Rasters gefragt und läuft auf jedem Ziel wie die beiden oben:
+**Ein eigener Delegate.** Leiten Sie von `SliverGridDelegate` ab und antworten Sie mit einem `SliverGridLayout` aus den Constraints und dem Kontext. Er wird bei jedem Layout des Rasters gefragt und läuft auf jedem Ziel wie die beiden oben. Ein Layout ohne Spalte oder mit einem Schritt kürzer als die Kachel wird mit der Antwort des Delegates abgelehnt, also zählen Sie mindestens eine Spalte, so schmal die Ansicht auch ist:
 
 ```csharp
 // A delegate of its own: two columns on a narrow view, four on a wide one.

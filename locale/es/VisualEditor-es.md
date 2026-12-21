@@ -62,10 +62,15 @@ versión guardada de todo excepto del archivo en el que resulta que estás escri
 como paquete propio, para que un editor que no sea VS Code, o un servidor, pueda tenerlo en su propio proceso:
 
 ```csharp
-builder.Services.AddDesignEngine();
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // los directorios que una petición puede nombrar
 var engine = app.Services.GetRequiredService<DesignEngine>(); // uno por proyecto
 var response = engine.Handle(request);                        // la petición del protocolo, y su respuesta
 ```
+
+Un host nombra en `Roots` los directorios que una petición puede alcanzar. Una petición que nombre un archivo o un
+directorio fuera de ellos (el proyecto, la lista de referencias, el archivo en edición, un buffer abierto, el archivo
+que nombra un origen) se rechaza antes de que el motor lea nada. Un motor sin raíces no se construye, salvo que el host
+defina `AllowAnyPath`, cosa que solo hace el host stdio: quien lo llama es el propio usuario de la máquina.
 
 Cada método del protocolo es un `IDesignOperation`, encontrado por su nombre. Un host añade los suyos junto a los del
 motor con un registro corriente, y el motor se niega a arrancar cuando dos responden al mismo método. Un

@@ -61,10 +61,15 @@ O `eqdesign` agora é só o host stdio do motor. O motor em si é o `eQuantic.UI
 pacote próprio, para que um editor que não seja o VS Code, ou um servidor, o tenha no seu próprio processo:
 
 ```csharp
-builder.Services.AddDesignEngine();
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // os diretórios que um pedido pode nomear
 var engine = app.Services.GetRequiredService<DesignEngine>(); // um por projeto
 var response = engine.Handle(request);                        // o pedido do protocolo, e a sua resposta
 ```
+
+Um host nomeia em `Roots` os diretórios que um pedido pode alcançar. Um pedido que nomeie um ficheiro ou diretório
+fora deles (o projeto, a lista de referências, o ficheiro em edição, um buffer aberto, o ficheiro que uma origem nomeia)
+é recusado antes de o motor ler qualquer coisa. Um motor sem raízes não é construído, a menos que o host defina
+`AllowAnyPath`, o que só o host stdio faz: quem o chama é o próprio utilizador da máquina.
 
 Cada método do protocolo é um `IDesignOperation`, encontrado pelo nome. Um host acrescenta os seus ao lado dos do
 motor com um registro comum, e o motor se recusa a iniciar quando dois respondem ao mesmo método. Um `IPaletteSource`

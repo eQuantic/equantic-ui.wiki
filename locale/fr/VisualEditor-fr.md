@@ -64,10 +64,16 @@ publiée comme paquet à part entière, pour qu'un éditeur autre que VS Code, o
 propre processus :
 
 ```csharp
-builder.Services.AddDesignEngine();
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // les répertoires qu'une requête peut nommer
 var engine = app.Services.GetRequiredService<DesignEngine>(); // un par projet
 var response = engine.Handle(request);                        // la requête du protocole, et sa réponse
 ```
+
+Un hôte nomme dans `Roots` les répertoires qu'une requête peut atteindre. Une requête qui nomme un fichier ou un
+répertoire hors de ceux-ci (le projet, la liste de références, le fichier en cours d'édition, un buffer ouvert, le
+fichier que nomme une origine) est refusée avant que le moteur ne lise quoi que ce soit. Un moteur sans racines n'est
+pas construit, sauf si l'hôte définit `AllowAnyPath`, ce que seul l'hôte stdio fait : son appelant est l'utilisateur
+de la machine lui-même.
 
 Chaque méthode du protocole est un `IDesignOperation`, trouvé par son nom. Un hôte ajoute les siennes à côté de celles
 du moteur par un enregistrement ordinaire, et le moteur refuse de démarrer quand deux répondent à la même méthode. Un

@@ -58,10 +58,15 @@ everything except the file you happen to be typing in.
 as a package of its own, so an editor other than VS Code, or a server, can hold it in its own process:
 
 ```csharp
-builder.Services.AddDesignEngine();
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // the directories a request may name
 var engine = app.Services.GetRequiredService<DesignEngine>(); // one per project
 var response = engine.Handle(request);                        // the protocol's request, and its response
 ```
+
+A host names the directories a request may reach in `Roots`. A request that names a file or a directory outside them
+(the project, the reference list, the file being edited, an open buffer, the file an origin names) is refused before
+the engine reads anything. An engine given no roots is not built, unless the host sets `AllowAnyPath`, which only the
+stdio host does: its caller is the machine's own user.
 
 Every method of the protocol is an `IDesignOperation`, found by its name. A host adds its own beside the engine's with
 an ordinary registration, and the engine refuses to start when two answer the same method. An `IPaletteSource` adds

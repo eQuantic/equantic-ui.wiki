@@ -64,10 +64,16 @@ die als eigenes Paket veröffentlicht wird, damit ein anderer Editor als VS Code
 Prozess halten kann:
 
 ```csharp
-builder.Services.AddDesignEngine();
+builder.Services.AddDesignEngine(options => options.Roots.Add(workspace)); // die Verzeichnisse, die eine Anfrage nennen darf
 var engine = app.Services.GetRequiredService<DesignEngine>(); // eine pro Projekt
 var response = engine.Handle(request);                        // die Anfrage des Protokolls und ihre Antwort
 ```
+
+Ein Host nennt in `Roots` die Verzeichnisse, die eine Anfrage erreichen darf. Eine Anfrage, die eine Datei oder ein
+Verzeichnis außerhalb davon nennt (das Projekt, die Referenzliste, die bearbeitete Datei, einen offenen Puffer, die
+Datei, die ein Ursprung nennt), wird abgelehnt, bevor die Engine irgendetwas liest. Eine Engine ohne Wurzeln wird nicht
+gebaut, es sei denn, der Host setzt `AllowAnyPath`, was nur der stdio-Host tut: Sein Aufrufer ist der eigene Benutzer
+der Maschine.
 
 Jede Methode des Protokolls ist eine `IDesignOperation`, die über ihren Namen gefunden wird. Ein Host fügt neben
 denen der Engine eigene mit einer gewöhnlichen Registrierung hinzu, und die Engine startet nicht, wenn zwei dieselbe

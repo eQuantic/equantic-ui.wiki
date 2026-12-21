@@ -47,6 +47,12 @@ Regras de layout que fazem janelas funcionarem em todo lugar (invariantes do SDK
   espaço nunca conta como espaço livre, e o Photon mede o filho de novo no tamanho do viewport. O Flutter
   escreve o mesmo com um `LayoutBuilder` e um `ConstrainedBox(minHeight:)`. Um `CodeEditor` limitado usa
   isso nas duas views de rolagem dele. *Desde 0.2.0-preview.66*.
+- Um `ScrollView` cujo conteúdo não tem nada que receba o teclado, uma página de texto, é ele mesmo uma parada
+  de Tab, para que uma pessoa sem ponteiro possa rolá-lo: as setas do seu eixo movem uma linha, Page Up, Page
+  Down e a barra de espaço uma página (Shift volta), e Home e End vão até as pontas. Um que contém um controle é
+  alcançado pelo controle e não tem parada própria. A parada é decidida pela árvore, antes do layout, como o web
+  precisa decidir ao escrever a página, então uma view cujo conteúdo cabe também é uma parada, igual nos dois
+  alvos. *Desde 0.3.0-preview.2*.
 - A hidratação adota os marcadores `data-eq-*` do framework a partir da árvore do cliente, porque o SSR
   não pode conhecer identidades do lado do cliente, e as varreduras da passada posterior acham os
   elementos delas por eles.
@@ -83,26 +89,97 @@ public sealed class Banner : Sliver
 {
     private const float Extent = 120;
 
-    public override SliverGeometry Layout(SliverConstraints constraints) =>
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
         new(ScrollExtent: Extent,
             PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
             FirstBuilt: 0, LastBuilt: 0);
 
-    public override VisualNode Build(SliverConstraints constraints) =>
-        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent), Background = context.Theme.Surface },
+            Text("Welcome"));
 }
 ```
 
-- `SliverGeometry Layout(SliverConstraints)` declara a extensão do sliver e o que ele constrói.
-- `VisualNode Build(SliverConstraints)` o constrói.
-- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` é o que a área entrega.
-- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` é o que o sliver responde.
+- `SliverGeometry Layout(SliverConstraints, SliverContext)` declara a extensão do sliver e o que ele constrói.
+- `VisualNode Build(SliverConstraints, SliverContext)` o constrói.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` é o que a área entrega. `Overlap` é quanto do início da viewport os cabeçalhos fixados antes do sliver mantêm coberto: um cabeçalho próprio que se fixa fica sob eles ao se fixar nesse valor.
+- `SliverContext(Theme)` é entregue junto das constraints a todo `Layout` e `Build`, o mesmo para todo sliver da área: o tema em que a área constrói, do qual a extensão de um sliver pode depender, como a altura da toolbar de uma barra é a do tema. Um sliver que guarda outros chama os deles com o contexto que recebeu.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` é o que o sliver responde. `MaxScrollObstructionExtent` é quanto do início da viewport o sliver mantém coberto por mais que a área role (um cabeçalho fixado responde o seu `minExtent`), e a área o soma ao `Overlap` dos slivers seguintes. `Inner` são as geometrias dos slivers que um grupo posicionou. Os três últimos têm valor padrão, então um sliver que não tem nenhum deles não diz nada.
 
-A área só constrói de novo quando a faixa construída de um sliver se move.
+A área só constrói de novo quando a faixa construída de um sliver se move, a de um dentro de um grupo inclusive.
 
 `ListView` é um `CustomScrollView` de um só `SliverList`.
 
 A diferença do Flutter: o protocolo roda na passagem de build da área de rolagem, a partir do deslocamento e da viewport que o frame realizado informa, não no layout. Uma lista cujos itens se medem sozinhos não é suportada. Grades e caixas vêm a seguir.
+
+## SliverPersistentHeader, SliverMainAxisGroup e SliverAppBar: cabeçalhos que se fixam e se recolhem
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+Três slivers de um `CustomScrollView` para as duas coisas que toda tela de detalhe e toda lista agrupada pedem: uma barra de app que se recolhe numa toolbar fixada, e um cabeçalho de seção que fica acima da própria seção e é empurrado para fora no fim dela. Rodam na web e no Photon, e se escrevem com `new`, como o `SliverList`.
+
+```csharp
+CustomScrollView(slivers:
+[
+    new SliverAppBar(
+        title: "Field guide",
+        actions: [IconButton(Icon(Icons.Search), "Search")],
+        flexibleSpace: new FlexibleSpaceBar(background: Image("/guide/cover.jpg", width: 1200, height: 400)),
+        expandedHeight: 200,
+        pinned: true),
+    .. families.Select(family => new SliverMainAxisGroup(
+    [
+        new SliverPersistentHeader(SectionTitle(family.Name), maxExtent: 40, pinned: true),
+        new SliverList(family.Species.Count, i => SpeciesRow(family.Species[i]), itemExtent: 56),
+    ])),
+])
+```
+
+**`SliverPersistentHeader(child, maxExtent, minExtent, pinned)`** ocupa `maxExtent` ao longo do eixo. Fixado, ele se recolhe até `minExtent` conforme a área rola e fica no início da viewport, sob os cabeçalhos anteriores. Não fixado, ele se recolhe e depois rola para fora junto com o conteúdo. `minExtent` vale `maxExtent` por padrão, um cabeçalho que não se recolhe. As extensões são suas para declarar, como as de um `SliverList`: o sliver nunca mede o filho. Uma extensão abaixo de zero, ou um `minExtent` acima de `maxExtent`, lança exceção onde é escrito.
+
+**`SliverMainAxisGroup(slivers)`** é uma seção: seus slivers posicionados um depois do outro a partir do início dela. Um cabeçalho fixado nela fica acima dos slivers do próprio grupo e é solto quando o grupo termina, então o cabeçalho da próxima seção toma o lugar. Um grupo que fica inteiro antes ou depois da área à vista e do cache não constrói nada, então uma lista longa de seções custa só as que estão ao alcance.
+
+**Um cabeçalho de seção se fixa sob a barra** sem nenhum argumento seu. Cada sliver recebe o `Overlap` dos cabeçalhos fixados antes dele, e um cabeçalho se fixa nele: no exemplo o cabeçalho da família para sob a toolbar da barra, não atrás dela.
+
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** é uma barra de app que se recolhe. Ela ocupa `expandedHeight`, ou a altura da toolbar quando esta é maior, e se recolhe até a toolbar. A toolbar, o espaço `leading` e as ações, fica no topo da área enquanto a barra se recolhe, e sai com o fim da barra quando ela não está fixada. A altura da toolbar, o preenchimento da barra, a elevação dela depois de recolhida e o visual do título vêm do slot de navegação do tema, como os de um `AppBar`, com `style` por cima. Fixada, a barra fica depois de recolhida; não fixada, ela rola para fora.
+
+A barra tem UM título, `title`, e ele é o único cabeçalho de nível 1 da tela em todo estágio do recolhimento. Com um espaço flexível, ele é desenhado no início inferior da barra expandida, com `expandedTitleScale` vezes o seu tamanho, e encolhe para dentro da toolbar conforme a barra se recolhe. Sem um, ele fica na toolbar. A toolbar é um cabeçalho fixado aninhado no da barra, então ela fica no topo por layout e não por um visual: os botões dela estão onde são desenhados, para um ponteiro e para um leitor de tela por igual.
+
+**`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** diz o que preenche a barra atrás da toolbar e como isso se move. O fundo esmaece conforme a barra se recolhe, e `collapseMode` é como ele viaja nesse meio tempo:
+
+| `CollapseMode` | O fundo |
+|---|---|
+| `Parallax` (o padrão) | acompanha a rolagem a um quarto da velocidade |
+| `Pin` | rola para fora junto com a barra |
+| `None` | fica onde a área começa enquanto a barra se recolhe sobre ele |
+
+`expandedTitleScale` é 1.5 por padrão e nunca menor que 1: um título desenhado menor expandido do que recolhido cresceria conforme a barra se recolhe, então uma escala menor lança exceção. Um `FlexibleSpaceBar` é um objeto que a barra lê e não um nó, e não recebe título próprio.
+
+O visual de um recolhimento é o `BoxStyle.Collapsed`, um diff em que a caixa se mistura conforme o cabeçalho se recolhe, sem reconstruir nada ([Estilo](Styling-pt-BR#uma-caixa-que-acompanha-o-recolhimento-do-seu-cabeçalho)). A barra o usa no título, no fundo e na sombra, e um cabeçalho que você escreve o usa no que desenha nele:
+
+```csharp
+new SliverPersistentHeader(
+    Box(new BoxStyle { Background = theme.Surface, Collapsed = new StyleDiff { Elevation = 2 } }, SectionTitle("Herons")),
+    maxExtent: 96, minExtent: 48, pinned: true)
+```
+
+O sliver próprio de um app recebe o `SliverContext` da área junto das constraints, e o repassa aos slivers que guarda:
+
+```csharp
+// A sliver that wraps another: the context it was given goes down with the constraints.
+public sealed class Framed(Sliver inner) : Sliver
+{
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        inner.Layout(constraints, context);
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Padding = EdgeInsets.All(8) }, inner.Build(constraints, context));
+}
+```
+
+As diferenças do Flutter. Não há `SliverPersistentHeaderDelegate` nem um builder do deslocamento de encolhimento: o Flutter reconstrói o cabeçalho a cada frame de rolagem, o que aqui construiria de novo todos os slivers da área, então o visual é declarado e acompanhado. O que um builder faria e um diff não faz, escolher outro filho num encolhimento ou esmaecer por uma curva, não é oferecido: duas camadas com opacidades opostas fazem a primeira. O fundo esmaece de forma linear ao longo de todo o recolhimento, onde o Flutter o esmaece na última altura da toolbar. `floating` e `snap`, uma barra que volta a qualquer rolagem em direção ao início, vêm em releases próprios (#2158, #2159).
+
+O `AppBar` que não é um sliver não recebe mais `Scrolled`: ele acompanha o cabeçalho em que está ([Atualizar de versão](Upgrading-pt-BR#para-030-preview2)).
 
 ## TreeView: uma árvore que o teclado percorre
 
@@ -218,7 +295,8 @@ O vocabulário por baixo dela está disponível para um composto seu: um `Naviga
 `Role = NavigableRole.Tree`, cujas linhas têm `Pressable`s com `Role = PressableRole.TreeItem` e um
 `TreePlace` (`Level`, `PositionInSet` e `SizeOfSet`, todos a partir de um, os nomes do próprio .NET), e
 `Navigable.OnTextSearch` para a busca por digitação. Uma tecla digitada num campo dentro de um `Navigable` é do
-campo, e `Navigable.FocusVersion` devolve o teclado ao composto depois que um campo assim fecha.
+campo, e um `FocusNode` que o componente segura, entregue a um `Focus` em volta do composto, devolve o teclado
+a ele com `RequestFocus()` depois que um campo assim fecha (veja [Foco: um componente segura o teclado](Interaction-pt-BR#foco-um-componente-segura-o-teclado)).
 `TextEntry.SelectOnFocus` seleciona o texto de um campo quando ele recebe o teclado. Um `Sortable` em volta de
 um `Navigable` começa a ordenação pelo teclado no item ativo do composto, e numa lista que aninha as setas passam
 pelos lugares dentro dos itens (`SortPlacement.KeyStep`).
@@ -677,6 +755,12 @@ new DataTable(_columns, rows)
   a mudam de 16 em 16 dp. Uma coluna fica entre a sua `MinWidth` (64 dp) e a sua `MaxWidth` (1024 dp). Uma coluna
   cuja largura o layout decide (`Flex`, `Auto`) não tem alça e fica com o que as outras deixam. Um leitor de tela
   ouve a alça como um separador com a sua largura, na web e no Photon.
+
+Uma tabela que seleciona nomeia as caixas de seleção da sua coluna de seleção para um leitor de tela, na cultura
+do app: "Selecionar todas as linhas" na do cabeçalho, e "Selecionar a linha 2" na de uma linha, pela sua posição
+entre as linhas. Elas não desenham palavras ao lado, então são nomeadas como qualquer `Checkbox` que não desenha
+nenhuma, pelo seu `Label`: `new Checkbox(value, onChanged) { Label = "Aceito os termos" }`.
+*Desde 0.3.0-preview.2*.
 
 Escopo: no Photon um título que não ordena só é movido por um ponteiro, já que não tem controle próprio
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

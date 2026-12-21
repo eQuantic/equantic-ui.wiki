@@ -26,6 +26,8 @@ eine eigene Seite:
 | `StatelessComponent` | Hängt nur von seinen Eigenschaften ab. Überschreiben Sie `Build(ComponentContext)`, um den Baum zurückzugeben. |
 | `StatefulComponent` | Hält dauerhaften internen Zustand; `SetState` löst einen Neuaufbau aus. |
 
+Ob die Person weniger Bewegung gewünscht hat, erreicht eine Komponente auf demselben Weg, als `context.ReducedMotion` ([Eine Komponente bittet um weniger Bewegung](DesignSystem-de#eine-komponente-bittet-um-weniger-bewegung)).
+
 `ComponentContext` ist die moduslose Tür, durch die alles Zielabhängige kommt: das Theme, die
 [Dichte](DesignSystem-de), die Textmessung (`MeasureText`/`MonoAdvance`) und die per Konstruktor
 genommenen Fähigkeitsdienste (`IThemeController`, `ITextClipboard`, Gerätefähigkeiten). Komponenten
@@ -72,6 +74,12 @@ Zwei `Build`-Fälle, und eine Leserin trifft beide sofort:
 
 Eine abstrakte Basis, die Mitglieder und kein `Build` deklariert, wird mit diesen Mitgliedern
 ausgegeben, sodass ein Kind, das in sie hineinruft, sie dort findet.
+
+Eine Basis darf Argumente nehmen und Mitglieder deklarieren, die das Kind implementiert.
+`: base(controller)` übergibt dem Konstruktor der Basis, womit das Kind gebaut wird, wie C# es
+übergibt, und ein Mitglied, das die Basis `abstract` deklariert, ihr `Build` eingeschlossen, bleibt in
+ihrem Zwilling abstrakt, damit das Kind es implementiert. Die Ansichten der Tabelle, das Raster und
+seine Leisten, teilen ihren Lebenszyklus so, über `SheetView`. (*Seit 0.3.0-preview.2*)
 
 Was eine Basis NICHT tragen darf, ist eine `[ServerAction]`. Der Server registriert eine Aktion unter
 dem Namen der KONKRETEN Komponente (er überspringt abstrakte Typen und geht geerbte Methoden ab),
@@ -134,7 +142,7 @@ new Card(Column(gap: Space.S3, children:
 [
     Row(gap: Space.S3, cross: CrossAlign.Center, children:
     [
-        new Avatar("AB", name: "Ana Beatriz") { Status = PresenceStatus.Online },
+        Avatar("AB", name: "Ana Beatriz", status: PresenceStatus.Online),
         Text("Ana Beatriz", TypeRole.Title),
         new Chip("Admin", ChipKind.Tag),
     ]),

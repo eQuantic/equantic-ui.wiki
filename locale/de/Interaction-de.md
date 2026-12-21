@@ -519,12 +519,22 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 Im Web bekommt der Host des Teils `role="img"` mit der Beschriftung, denn einen Namen auf einem Element, dessen Rolle
-keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Verwenden Sie ihn außerhalb
-jedes Steuerelements, und umschließen Sie kein Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
+keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Umschließen Sie kein
+Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
 Druck und einen Tab, ohne dass ein Leser jemandem sagen könnte, dass es da ist. In einem `MergeSemantics` ist der Teil
-eines der Wörter, die der Merge verbindet. Halten Sie ihn vorerst auch aus einem `LabelPart` und einem
-`DescriptionPart` heraus: Photon liest einen benannten Teil unter den Wörtern, die einen Dialog, eine Gruppe oder ein
-Feld benennen, noch nicht, das Web schon (#2096).
+eines der Wörter, die der Merge verbindet.
+
+#### Unter den Wörtern, die benennen
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+Ein Steuerelement ohne eigenes `Label` wird nach dem benannt, was es enthält, und ein `LabelPart` und ein
+`DescriptionPart` benennen und beschreiben mit den Wörtern, die sie enthalten. Unter diesen Wörtern gibt ein Teil, den
+sein Autor benannt hat, diesen Namen und nichts von dem, was er enthält, im Web wie auf Photon, so wie ein Browser das
+`aria-label` eines Kindes oder das `alt` eines Bildes nimmt: ein `Semantics` mit einer Beschriftung, und ein `Icon`, ein
+`Image`, ein `Vector` oder ein `Drawing` mit einer. Eine Schaltfläche, die `Icon(Icons.Close, label: "Close")` enthält,
+heißt „Close", und ein Dialog, dessen `LabelPart` `Semantics(Text("x"), "Rename")` enthält, heißt „Rename". Was ein
+Leser übergeht, in einem `ExcludeSemantics`, gibt nichts.
 
 ### Eine Navigation sagt, WO SIE SIND
 
@@ -687,6 +697,47 @@ Umfang: Photon meldet einen Zeiger, wie seine Shells einen liefern, und einen Se
 Loslassen auf einmal. Ein Verhalten entscheidet, welche Listener hören, nie wer einen Druck bekommt: ein opaker
 Listener verdeckt die Listener dahinter, keinen Button.
 
+### Den Zeiger während eines Ziehens festhalten
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Jedes `PointerEvent` trägt außerdem sein `Delta`, Flutters `delta`: wie weit sich der Zeiger seit seinem vorigen
+Ereignis bewegt hat, in dp. Es ist null bei einem Drücken, einem Loslassen, einem Abbruch und einem Scrollen.
+
+Eine Ansicht, die orbitiert, oder ein seitlich gezogener Wert soll weiterlaufen, wenn der Cursor den Bildschirmrand
+erreichen würde. Mit `holdsPointer: true` hält ein Mausdruck auf dem Listener den Zeiger fest, sobald er
+`Touch.PressCancelSlop` überschreitet, bis der Druck endet. Solange der Zeiger festgehalten wird:
+
+- verschwindet der Cursor;
+- kommen die Bewegungen über den Rand hinaus weiter;
+- ist jede `Position` dort, wo der Zeiger wäre, hätte der Bildschirm keinen Rand.
+
+Endet das Festhalten, erscheint der Cursor wieder dort, wo es begann. Ein Klick wird nie festgehalten, ein Finger oder
+ein Stift auch nicht.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Escape beendet das Festhalten als Abbruch. Jeder Listener, der dem Druck folgte, hört `onPointerCancel` und nichts
+weiter davon, sodass ein Orbit dorthin zurückkehrt, wo er war, wie in Blender. Nimmt das System den Zeiger weg (das
+Fenster verliert ihn), endet das Festhalten ebenso.
+
+Jedes Ziel hält den Zeiger auf seine Weise fest:
+
+- der Browser über seine Zeigersperre (Pointer Lock);
+- Windows, indem es den versteckten Cursor in der Fenstermitte parkt und ihn nach jeder Bewegung dorthin zurückholt;
+- macOS, indem es den Cursor von der Maus löst.
+
+Ein Browser, der die Sperre verweigert, lässt das Ziehen ungehalten, mit seinen Deltas: ein Frame ohne Erlaubnis, sie
+anzufordern, oder eine Anfrage direkt nachdem die Person eine verlassen hat. Ein Telefon lässt es ebenfalls ungehalten.
+
 ## RawGestureDetector: eine eigene Geste der App
 
 *Seit **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
@@ -733,3 +784,100 @@ nicht. Ein Textfeld, ein Code-Editor und ein Tabellenblatt übernehmen das Drüc
 
 Der Bildschirm `/gestures` des Dashboards zeigt es: Karten in einer scrollenden Liste, die ein langer Druck anhebt
 und ein Ziehen zur Seite trägt.
+
+## Fokus: eine Komponente hält die Tastatur
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+Der Tastaturfokus ist ein Objekt, das die Komponente hält, mit den Namen von Flutter. Ein `FocusNode` lebt in einem
+Feld, wie ein Controller, und überdauert jeden Neuaufbau. Einem `Focus` um ein beliebiges Kind übergeben, steht er für
+den Fokus dieses Kinds im Web und auf Photon:
+
+- `RequestFocus()` gibt die Tastatur an den ersten Halt des Kinds, und `Unfocus()` nimmt sie weg.
+- `NextFocus()` und `PreviousFocus()` bewegen sie zu dem Halt, den Tab und Umschalt+Tab von dort aus erreichen würden,
+  wo sie ist.
+- `HasFocus` ist wahr, solange irgendein Halt unter dem `Focus` die Tastatur hat, und `HasPrimaryFocus`, solange ein
+  Halt des Knotens selbst sie hat (die Halte, die kein innerer `Focus` besitzt).
+- `Changed` wird ausgelöst, sobald sich eine der beiden Antworten ändert, und das `onFocusChange` des `Focus` wird mit
+  `HasFocus` aufgerufen, von außen nach innen, was auch immer die Tastatur bewegt hat: Tab, ein Drücken, eine
+  Anforderung, der Browser oder das Steuerelement, das den Baum verlässt.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+- **Eine Anforderung wartet auf das Schreiben.** `RequestFocus()` wirkt nach dem nächsten Schreiben des Baums, also
+  ist ein Steuerelement, das dieselbe Zustandsänderung entfernt, weg, bevor sich die Tastatur bewegt: ein
+  Umbenennungsfeld, das Enter schließt, und die Liste nimmt die Tastatur zurück. Von zwei Anforderungen vor einem
+  Schreiben gewinnt die spätere, und eine Anforderung, die gestellt wird, bevor ein `Focus` den Knoten gezeigt hat,
+  wird erfüllt, sobald einer ihn zum ersten Mal zeigt. Eine Anforderung scrollt nichts, wie die von Flutter: der Halt
+  bekommt die Tastatur dort, wo er ist, und ein Textfeld bringt seinen Cursor in Sicht; Tab, `NextFocus()` und
+  `PreviousFocus()` bringen den Halt, den sie erreichen, in Sicht. `Unfocus()` vor dem Schreiben bricht die
+  Anforderung des Knotens selbst ab.
+- **Die Einstellungen.** `Focus(canRequestFocus: false)` hält sein Kind aus Tab und aus jeder Anforderung heraus.
+  `Focus(skipTraversal: true)` hält es nur aus Tab heraus: `RequestFocus()` erreicht es weiterhin. `autofocus: true`
+  fordert die Tastatur einmal an, wenn die Position zum ersten Mal aufgebaut wird, und nicht, wenn ihr Bereich die
+  Tastatur schon hat. Von mehreren, die zusammen aufgebaut werden, bekommt sie die erste in der Reihenfolge des Baums.
+  Eine Einstellung mit Wert wird bei jedem Aufbau auf den Knoten geschrieben; bleibt sie null, gilt der Wert des
+  Knotens selbst.
+- **Ein `Focus` um kein Steuerelement** macht sein Kind zu einem eigenen Halt, den Tab erreicht und für den ein
+  `FocusScoped`-Shortcut darin antwortet: ein Panel, das Entf annimmt. Ein `Focus` um mehrere Steuerelemente ist eine
+  Gruppe, und ihre Anforderung landet auf ihrem ersten Steuerelement. Ein Knoten, der die Tastatur nicht nehmen darf,
+  macht keinen Halt, und ein Klick fokussiert ihn nicht.
+
+### Ein Durchlauf und seine Ränder
+
+Tab, Umschalt+Tab, `NextFocus()` und `PreviousFocus()` bewegen die Tastatur nach einer Regel, einmal geschrieben und
+von beiden Zielen ausgeführt: die Halte des innersten `FocusScope` um den fokussierten, in der Reihenfolge des Ziels
+(die Zeichenreihenfolge von Photon, die Dokumentreihenfolge im Web). Nach dem letzten Halt eines Bereichs, oder vor dem
+ersten, entscheidet sein `TraversalEdgeBehavior`:
+
+- `ClosedLoop`, der Standard eines `FocusScope`, läuft innerhalb des Bereichs im Kreis.
+- `ParentScope` geht im umgebenden Bereich weiter, ab der Stelle des Bereichs: Tab auf dem letzten Ergebnis erreicht,
+  was nach den Ergebnissen kommt.
+- `Stop` lässt die Tastatur, wo sie ist.
+
+Ein `FocusScopeNode` hält das `TraversalEdgeBehavior` des Bereichs und sein `FocusedChild`; `RequestFocus()` darauf
+fokussiert dieses Kind, oder den ersten Halt des Bereichs. Ein Bereich ohne Knoten bekommt einen, an seiner Stelle
+aufbewahrt. Eine offene, modale Ebene (`Dialog`, `Drawer`, `BottomSheet`) ist ein geschlossener Bereich desselben
+Durchlaufs, und so bleibt die Tastatur in ihr.
+
+Der Rand der Wurzel gehört jedem Ziel selbst:
+
+- **Auf Photon** läuft der Durchlauf im Kreis: Tab auf dem letzten Steuerelement des Fensters erreicht das erste.
+- **Im Web** verlässt er die Seite: nach dem letzten Steuerelement bringt das Tab des Browsers selbst die Tastatur aus
+  der Seite hinaus, wie auf jeder Seite. Ein Tab, das das fokussierte Steuerelement verbraucht, das Einrücken eines
+  Code-Editors, bewegt nichts.
+- **Im Web ist das erste Tab das des Browsers.** Ist nichts fokussiert und kein Dialog offen, geht Tab von dort aus,
+  wo die Person ist (ein Klick in den Text der Seite, ein Link zu einem Abschnitt, die Rückkehr aus der Adressleiste),
+  in der Reihenfolge der Seite, und überspringt die Steuerelemente, die der Durchlauf überspringt. Von dort an führt
+  der Durchlauf, wie überall sonst.
+- **Inhalt, der nicht dem SDK gehört**, bleibt im Web erreichbar, in der Reihenfolge des Browser-eigenen Tab: das rohe
+  `input` oder der rohe Link eines `HtmlElement`, ein `iframe`, dessen Dokument das Tab des Browsers durchläuft, bevor
+  es zurückkommt, und ein natives `select`.
+
+Umfang: der Durchlauf folgt nur der Lesereihenfolge. Die Bewegung nach Richtung (`FocusInDirection`, #1898), der
+Anfangsfokus einer Ebene und die Rückgabe der Tastatur beim Schließen als die eines Bereichs (#1899) sowie der eigene
+Fokus der Text- und Bearbeitungsflächen (#1900) sind die nächsten Schritte.

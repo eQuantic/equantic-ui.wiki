@@ -96,8 +96,7 @@ de refaire la mesure sont dans le [docs/SERVED-RUNTIME-GROWTH.md](https://github
 
 *Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-Le document d'une page répond à un visiteur, il n'est donc jamais compressé, et chaque octet passe tel
-quel. Il porte ce que seule cette page a : son markup, les règles atomiques que ce markup nomme, son état
+Le document d'une page répond à un visiteur. Il porte ce que seule cette page a : son markup, les règles atomiques que ce markup nomme, son état
 pour l'hydratation et ses textes. Les données d'un thème que le runtime ne porte pas déjà sont un
 fichier que le navigateur télécharge une fois et garde. La feuille de style du shell (le cadre, les polices
 et la feuille du thème) reste dans le document, donc le premier rendu n'attend rien. Ce que toute boîte et tout
@@ -120,5 +119,23 @@ première, qui lie le fichier depuis le cache du navigateur, au prix d'un cookie
 Ce qui reste est surtout les classes atomiques du markup : une boîte nomme une classe par déclaration, et
 sur `/grid` c'est les trois quarts du markup. Chaque route du sample du dashboard a la taille de son
 document enregistrée dans le dépôt, et la suite échoue quand l'un d'eux la dépasse (`DocumentBudgetTests`).
+
+#### Compressé quand rien en lui n'est au visiteur
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnonymousAnswerCompression" src="src/eQuantic.UI.Server" -->
+
+Un document part compressé pour une requête qui ne porte aucun identifiant, celle d'un crawler ou d'un visiteur non
+connecté, et tel quel pour une requête qui en porte un ([ConfigureCompression](ServerIntegration-fr#configurecompression)).
+Les documents de l'app du benchmark sur le réseau, servis en Production sur Kestrel (octets) :
+
+| Route | Tel quel | Brotli | gzip |
+|---|---:|---:|---:|
+| `/` | 111,514 | 10,866 | 15,762 |
+| `/grid` | 1,311,582 | 57,444 | 99,608 |
+| `/form` | 39,025 | 8,553 | 11,644 |
+
+Un visiteur connecté reçoit toujours la première colonne. Brotli est écrit à sa qualité 4 : à sa qualité 1, nourri par
+les morceaux d'environ 4 Ko qu'écrit la compression des réponses d'ASP.NET Core, `/` partait en 21,147 octets et
+`/grid` en 209,987, plus qu'en gzip, et chaque navigateur prend Brotli en premier.
 
 *Depuis **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

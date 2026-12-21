@@ -16,6 +16,7 @@ se valeu a pena atualizar.
 ## Para 0.3.0-preview.2
 
 **O que ficou mais simples.**
+- **As configurações da pessoa chegam a todo frame:** um app Photon segue o tamanho do texto, o menos movimento e o contraste do sistema no iOS, no Android e no Windows, e um componente lê `context.ReducedMotion` onde lê a densidade, na web e no Photon ([as configurações da pessoa](DesignSystem-pt-BR#as-configurações-da-pessoa-modo-contraste-menos-movimento-e-tamanho-do-texto)). Um app feito com o SDK não escreve nada para isso. (#499)
 - **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
 - **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
   ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
@@ -26,6 +27,13 @@ se valeu a pena atualizar.
   calculador conhece se completam enquanto são digitadas, com a dica do argumento sendo escrito, na célula e na barra
   de fórmulas, na web e no Photon ([Fórmulas](Formulas-pt-BR#editar-uma-fórmula)). Uma planilha com
   `new FormulaCalculator()` não escreve nada para isso. (#2210)
+- **Um cabeçalho se fixa ou se recolhe sobre a sua área de rolagem:** o `SliverAppBar` se recolhe numa toolbar que fica no topo, o `SliverPersistentHeader` se fixa ou se recolhe, e um `SliverMainAxisGroup` solta o cabeçalho da seção no fim dela, na web e no Photon por igual, com o visual do recolhimento declarado como `BoxStyle.Collapsed` e nada reconstruído ([Listas e Dados](ListsAndData-pt-BR#sliverpersistentheader-slivermainaxisgroup-e-sliverappbar-cabeçalhos-que-se-fixam-e-se-recolhem), [Estilo](Styling-pt-BR#uma-caixa-que-acompanha-o-recolhimento-do-seu-cabeçalho)).
+- **Foco:** um componente segura o foco do teclado como um `FocusNode`, envolve qualquer filho em `Focus` e chama `RequestFocus()`, `Unfocus()`, `NextFocus()` ou `PreviousFocus()` de um handler, e um `FocusScope` decide com o `TraversalEdgeBehavior` do Flutter para onde o Tab vai na sua borda, na web e no Photon igualmente ([Foco: um componente segura o teclado](Interaction-pt-BR#foco-um-componente-segura-o-teclado)). (#1897)
+- **Um painel, uma camada ou um banner é uma chamada da fábrica:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` e `Banner(Variant.Warning, title, primaryAction: retry)`, onde uma tela escrevia um
+  inicializador.
+- **Um texto, uma imagem ou um componente de estado é uma chamada da fábrica:** `Text(content, italic: true)`,
+  `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` e `Badge(dot: true)`, onde uma tela escrevia um inicializador.
 - **Um campo de texto é uma chamada:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, e `TextInput`, `NumberInput` e `MoneyInput` recebem `disabled:` do mesmo jeito ([Campos e estilos](FieldsAndStyles-pt-BR#um-campo-de-texto-recebe-cada-ajuste-como-argumento)).
 - **Um valor que se anima:** `AnimatedBuilder(value, shown => …)` entrega ao seu builder um número a caminho de
   `value`, no movimento que recebe, e desenha o que o builder devolve a cada frame, o arco de um anel ou os dígitos de
@@ -35,6 +43,34 @@ se valeu a pena atualizar.
   para cá e com uma fase à frente dos irmãos, então o pulso de um ponto ao vivo e um indicador de digitação são poucos
   nós sem controller, iguais na web e no Photon
   ([Dar vida a um filho em loop](WriteOnceComponents-pt-BR#dar-vida-a-um-filho-em-loop-loopmotion)). (#713)
+- **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
+
+### Um host montado à mão declara as configurações da pessoa
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Um app feito com o SDK não muda nada: o seu shell monta o host. Código que monta um `PhotonHost` por conta própria (uma ferramenta, um teste, um host de design) declara as quatro configurações com que o seu frame desenha, num único registro com todo membro `required`, e encontra CS7036 ou CS1503 onde não o fez.
+
+```csharp
+new PhotonHost(root, theme, new SystemSettings { Mode = ThemeMode.Light, Contrast = ContrastLevel.Standard, ReducedMotion = false, TypeScale = 1 }, width, height)
+// era new PhotonHost(root, theme, ThemeMode.Light, width, height)
+
+host.Settings = host.Settings with { Mode = mode };   // era host.Mode = mode;
+```
+
+- `PhotonHost.Settings` substitui `Mode`, `Contrast` e `ReducedMotion`, e o `typeScale` do construtor some: é o `TypeScale` do registro. Atribuir um registro igual não pede nada; outro pede um frame, e constrói de novo só os componentes que leem o que mudou.
+- `PhotonRealizer.Realize` recebe um único `SystemSettings settings` onde recebia `mode`, `contrast`, `typeScale` e `reducedMotion`.
+- O construtor de `MarkupHost` ganha `reducedMotion`, e o de `ComponentContext` um último `reducedMotion`, ambos false quando omitidos.
+- No Windows, `PhotonWindow.Run` recebe um `ThemeMode?` onde recebia um `ThemeMode` e `followSystemTheme`: null segue o modo do sistema, um modo o fixa.
+- `LayoutContext` recebe o menos movimento no construtor (`reducedMotion`), e o seu `ReducedMotion` init-only some: um valor posto por um inicializador chegava depois de o `ComponentContext` do frame ser criado. Escreva `new LayoutContext(…, reducedMotion: true)` onde escrevia `new LayoutContext(…) { ReducedMotion = true }`.
+- No Windows, `WindowsTheme.SystemMode()` e `WindowsTheme.IsColorSetChange(nint)` somem: a única leitura do sistema que o shell faz agora é o seu registro de configurações, que uma janela construída à mão recebe pelo modo null de `PhotonWindow.Run`. `WindowsTheme` mantém a barra de título.
+
+```csharp
+window.Run(root, theme, null)             // era window.Run(root, theme, mode, followSystemTheme: true)
+window.Run(root, theme, ThemeMode.Dark)   // inalterado
+```
+
+`PhotonTester` e `ComponentTester` ganham `reducedMotion` (e `PhotonTester` `contrast`), de modo que um teste declara a configuração que um componente sob teste lê ([Testes](Testing-pt-BR)).
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 
@@ -129,6 +165,94 @@ compilado de novo.
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // era new SheetSurface(grid, sheet) { Options = list, … }
 ```
 
+### `AppBar.Scrolled` foi embora
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+Um `AppBar` não recebe mais `Scrolled`, e nada é mantido ao lado dele. A caixa da barra declara sozinha o visual dela rolada, a partir do slot de navegação do tema, como `BoxStyle.Scrolled` ([Estilo](Styling-pt-BR#o-que-fica-dentro-de-um-cabeçalho-que-rola)), então uma barra dentro de qualquer cabeçalho acompanha a rolagem desse cabeçalho. Um inicializador que o definia deixa de compilar (CS0117):
+
+```csharp
+Pinned(AppBar(Text("Inbox")))                       // was new AppBar(Text("Inbox")) { Scrolled = scrolled }
+new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, in a CustomScrollView
+```
+
+**Migração:** apague `Scrolled = …` do `AppBar`. Ponha a barra num `Pinned` para que ela acompanhe a rolagem, ou escreva um `SliverAppBar`. Uma barra fora de qualquer cabeçalho nunca mostra o visual rolado. (#1558)
+
+### O protocolo de sliver recebe um `SliverContext`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SliverContext" src="src/eQuantic.UI.Components" -->
+
+`Sliver.Layout` e `Sliver.Build` recebem o `SliverContext` da área junto das constraints, e as constraints e a geometria se alargam. Um sliver que um app escreveu encontra erros de compilação onde os sobrescreve (CS0534, CS0115), e onde monta as constraints (CS7036):
+
+```csharp
+public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
+public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
+inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+```
+
+O `SliverContext` carrega o tema em que a área constrói (`context.Theme`). `SliverConstraints` ganhou `Overlap`, o segundo parâmetro, e `SliverGeometry` ganhou `MaxScrollObstructionExtent` e `Inner`, que têm valor padrão, então `new SliverGeometry(extent, paint, first, last)` continua compilando. Um `Deconstruct` de qualquer um dos dois lista os membros novos. **Migração:** acrescente o parâmetro às duas sobrescritas e repasse-o a todo sliver que o sliver guarda; um sliver que fixa um cabeçalho próprio o fixa em `constraints.Overlap`. (#1558)
+
+### `Navigable.FocusVersion` saiu
+
+```csharp
+private readonly FocusNode _focus = new();
+// no Build:   Focus(focusNode: _focus, child: navigable)   // era new Navigable(...) { FocusVersion = _version }
+// num handler: _focus.RequestFocus();                      // era _version++
+```
+
+Um composto retomava o teclado por uma versão que incrementava. Agora faz isso por um `FocusNode` que o componente
+segura: envolva o `Navigable` em `Focus` com esse nó, e chame `RequestFocus()` onde a versão era incrementada. O pedido
+vale depois da escrita que o segue, como a versão valia, então um campo que a mesma mudança remove já saiu antes.
+O `TreeView` faz isso sozinho, então um app que só o usa não escreve nada.
+
+### `Focus` e `FocusScope` estão no escopo de todo arquivo
+
+`UI.Focus(child, …)` e `UI.FocusScope(child, …)` entram nas factories que todo arquivo tem no escopo, então um app
+que declara o seu próprio componente `Focus` ou `FocusScope` encontra uma ambiguidade (CS0121) onde o chama depois de
+atualizar: renomeie o componente do app, ou chame-o como `MyApp.Focus(...)`. O `IVisualNodeVisitor` ganha um membro
+para cada nó novo; um app que implementa o visitor os acrescenta. (#1897)
+
+### Os ajustes de um painel ancorado, de uma camada e de um banner são argumentos
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// era: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // era: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // era: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // era: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // era: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // era: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+Os doze ajustes de `Anchored` (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` e `Motion`), os cinco de `Overlay` (`Modal`, `Label`,
+`Alert`, `Open` e `Motion`), `Popover.Placement`, `Tooltip.Placement`, o `PrimaryAction`, o `SecondaryAction` e o
+`OnDismiss` de `Banner`, e o `Edge` e o `Width` de `Drawer` são somente leitura. Cada construtor os recebe como
+parâmetros opcionais depois dos que já tinha, e a sua fábrica os espelha, então uma chamada posicional compila sem
+mudança. Um inicializador que definia um deles não compila mais (CS0200): passe-o pelo nome. (#2140, #2141)
+
+### Os ajustes de um texto, de uma imagem e dos componentes de estado são argumentos
+
+```csharp
+Text("Draft", italic: true, transition: fade)                  // era: new Text("Draft") { Italic = true, Transition = fade }
+Text("", TypeRole.BodyM, spans: [new TextRun("Read "), link])  // era: new Text("", TypeRole.BodyM) { Spans = [...] }
+Image(src, 220, 220, focalPoint: new Point(0.3f, 0.7f), zoom: 1.5f)  // era: new Image(src, 220, 220) { FocalPoint = …, Zoom = … }
+Avatar("AB", name: "Ana", status: PresenceStatus.Online)       // era: new Avatar("AB", name: "Ana") { Status = … }
+Badge(dot: true)                                               // era: new Badge { Dot = true }
+EmptyState(icon, title, action: retry, secondaryAction: back)  // era: new EmptyState(icon, title) { Action = retry, … }
+Markdown(source, style: theme)                                 // era: new Markdown(source) { Style = theme }
+PageIndicator(5, page, variant: Variant.Secondary)             // era: new PageIndicator(5, page) { Variant = … }
+```
+
+O `Italic`, o `ExcludeFromSemantics`, o `Spans`, o `Gradient` e o `Transition` de `Text`, o `DarkSource`, o
+`CornerRadius`, o `FocalPoint` e o `Zoom` de `Image`, o `ImageSource` e o `Status` de `Avatar`, o `Neutral`, o `Dot` e
+o `Ring` de `Badge`, o `Action` e o `SecondaryAction` de `EmptyState`, `Markdown.Style` e `PageIndicator.Variant` são
+somente leitura. Cada construtor os recebe como parâmetros opcionais depois dos que já tinha, e a sua fábrica os
+espelha, então uma chamada posicional compila sem mudança. Um inicializador que definia um deles não compila mais
+(CS0200): passe-o pelo nome. Uma imagem confere o ponto focal e o zoom quando é construída, e a
+`ArgumentOutOfRangeException` nomeia `focalPoint` ou `zoom`, onde nomeava a propriedade. (#2147)
+
 ### Os ajustes de um campo de texto são argumentos
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
@@ -183,6 +307,52 @@ Os extremos de um loop estão agora na unidade do seu efeito, uma fração da la
 encontra CS1061. Todo ajuste do `LoopMotion` é só de leitura e o construtor recebe todos, então um inicializador que
 definia `HideAtRest`, `Effect` ou `DurationMs` encontra CS0200: passe `hideAtRest:` como argumento. Um loop criado com
 `repeat: AnimationRepeat.None`, ou com uma `phase` fora de 0 até 1, lança uma exceção ao ser criado. (#713)
+
+Um loop toma as medidas do seu filho nos dois alvos, como qualquer outro nó que envolve um filho. O navegador lhe dava
+a largura da coluna, então um filho com largura própria deslizava por uma fração da coluna: agora desliza por uma fração
+de si mesmo, e um filho mais largo, ou um extremo mais distante, traz de volta a distância antiga. No Photon uma linha
+que se ajusta ao conteúdo dentro de um `LoopMotion` ou de um `OpacityMask` mantém a própria largura numa caixa, como no
+navegador: dê a ela `Width = SizeValue.Fill` onde deve ocupar a caixa. (#713)
+
+### Uma passada do RHI é `IDisposable`
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+Para um backend do próprio app. `IRhiCommandList` é `IDisposable`, e o renderizador descarta toda passada que começa,
+então um frame que lança no meio de uma passada deixa o dispositivo pronto para o próximo. Uma implementação ganha um
+`Dispose` que larga uma passada nunca submetida, e não faz nada depois de `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // uma passada que lançou é largada, nunca deixada aberta
+```
+
+### `With` recebe os records a pôr sobre o tema
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Collections.Generic.IReadOnlyList<object!>? values = null) -> eQuantic.UI.Primitives.IAppTheme!" src="src/eQuantic.UI.Primitives" -->
+
+O `AppThemeExtensions.With` ganha `IReadOnlyList<object>? values = null` como último parâmetro, e a assinatura sem ele saiu. Uma chamada compila como estava escrita, e um projeto compilado contra a antiga é compilado de novo.
+
+```csharp
+theme.With(values: [inks with { Paper = paper }])
+```
+
+### `ThemeBridge.SerializeJson` recebe o escritor de um record
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Func<object!, string!>? writeRecord = null) -> string!" src="src/eQuantic.UI.Web" -->
+
+Código que escreve o JSON de um tema por conta própria passa a função que escreve um record, `ThemeBridge.SerializeJson(theme, record => …)`: o servidor entrega o escritor do resultado de uma Server Action. Um tema que carrega records e é escrito sem a função lança uma exceção que nomeia o tema; um tema sem records escreve o JSON de sempre, e a chamada não precisa do segundo argumento.
+
+### Os papéis claros on-container do Material são o tom 30
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container`, `on-secondary-container`, `on-tertiary-container` e `on-error-container` passam do tom 10 para o tom 30, como o esquema atual do Google os declara (`#4F378B`, `#4A4458`, `#633B48` e `#8C1D18` no baseline, onde o pacote tinha `#21005D`, `#1D192B`, `#31111D` e `#410E0B`). O Success, o Warning e o Info do SDK seguem o mesmo tom no texto sobre um container. Uma captura de tela que contém uma dessas cores é tirada de novo.
+
+### Um token de cor que o servidor escreve leva as pernas de contraste elevado só quando sobe
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
+
+O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
 
 ---
 

@@ -96,8 +96,7 @@ están en el [docs/SERVED-RUNTIME-GROWTH.md](https://github.com/eQuantic/equanti
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-El documento de una página responde a un visitante, así que nunca se comprime, y cada byte cruza tal
-cual. Lleva lo que solo esa página tiene: su markup, las reglas atómicas que ese markup nombra, su estado
+El documento de una página responde a un visitante. Lleva lo que solo esa página tiene: su markup, las reglas atómicas que ese markup nombra, su estado
 para la hidratación y sus textos. Los datos de un tema que el runtime todavía no trae son un
 archivo que el navegador descarga una vez y guarda. La hoja de estilos del shell (el marco, las tipografías y
 la hoja del tema) queda en el documento, así que la primera pintura no espera nada. Lo que toda caja y todo control declaran igual es una
@@ -121,5 +120,23 @@ Lo que queda es sobre todo las clases atómicas del markup: una caja nombra una 
 en `/grid` eso es tres cuartos del markup. Cada ruta del sample del dashboard tiene el tamaño de su
 documento registrado en el repositorio, y la suite falla cuando uno crece por encima de él
 (`DocumentBudgetTests`).
+
+#### Comprimido cuando nada en él es del visitante
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnonymousAnswerCompression" src="src/eQuantic.UI.Server" -->
+
+Un documento sale comprimido para una petición que no lleva ninguna credencial, la de un crawler o la de un visitante
+que no inició sesión, y tal cual para una petición que lleva una ([ConfigureCompression](ServerIntegration-es#configurecompression)).
+Los documentos de la app del benchmark en el cable, servidos en Production en Kestrel (bytes):
+
+| Ruta | Tal cual | Brotli | gzip |
+|---|---:|---:|---:|
+| `/` | 111,514 | 10,866 | 15,762 |
+| `/grid` | 1,311,582 | 57,444 | 99,608 |
+| `/form` | 39,025 | 8,553 | 11,644 |
+
+Un visitante con sesión sigue recibiendo la primera columna. Brotli se escribe en su calidad 4: en su calidad 1,
+alimentado en los trozos de unos 4 KB que escribe la compresión de respuestas de ASP.NET Core, `/` salía en 21,147 bytes
+y `/grid` en 209,987, más que en gzip, y todo navegador elige Brotli primero.
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

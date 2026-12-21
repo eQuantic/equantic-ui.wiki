@@ -272,13 +272,15 @@ let next = ($o => (caret = $o.caret, $o.$))(document.replace(range, text));
 `out` verlässt die JS-Parameterliste (es wird nicht HINEIN gegeben); `ref` bleibt, weil es gelesen
 wird, bevor es geschrieben wird. `out _` weist nichts zu.
 
+#### Die `out`-Parameter einer SDK-Methode und das `Deconstruct` eines Records
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
+
 Eine Methode des SDK selbst, die sie hat, `SheetReference.TryParse(text, rows, cols, out var range)`, wird dort, wo eine
 App sie aufruft, genauso ausgepackt. Das `Deconstruct` eines Records schreibt der C#-Compiler, und sein Zwilling hat keine
 Methode dafür: Ein ausdrücklicher Aufruf, `pair.Deconstruct(out var a, out var b)`, liest deshalb die Member des Records,
 wie `var (a, b) = pair` es tut. Seine Methodengruppe hat keine Funktion, die sie sein könnte, und lässt den Build
 fehlschlagen (EQ2004).
-
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="IsTheCompilers" src="src/eQuantic.UI.Compiler" -->
 
 ### Ausdrucksvariablen werden dort deklariert, wo C# sie deklariert
 

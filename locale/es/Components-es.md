@@ -26,6 +26,8 @@ página propia:
 | `StatelessComponent` | Depende solo de sus propiedades. Sobrescribe `Build(ComponentContext)` para devolver el árbol. |
 | `StatefulComponent` | Guarda estado interno persistente; `SetState` dispara una reconstrucción. |
 
+Si la persona pidió menos movimiento llega a un componente de la misma manera, como `context.ReducedMotion` ([Un componente pide menos movimiento](DesignSystem-es#un-componente-pide-menos-movimiento)).
+
 `ComponentContext` es la puerta sin modos por la que pasa todo lo que depende del destino: el tema,
 la [densidad](DesignSystem-es), la medición de texto (`MeasureText`/`MonoAdvance`) y los servicios
 de capacidad tomados por constructor (`IThemeController`, `ITextClipboard`, capacidades del

@@ -109,8 +109,7 @@ sozinha baixava antes. Cada passo desde a 0.2.0-preview.80, os tamanhos cru e Br
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-O documento de uma página responde a um visitante, então nunca é comprimido, e cada byte dele atravessa
-como está. Ele leva o que só aquela página tem: o markup, as regras atômicas que esse markup usa, o estado
+O documento de uma página responde a um visitante. Ele leva o que só aquela página tem: o markup, as regras atômicas que esse markup usa, o estado
 para a hidratação e as strings. Os dados de um tema que o runtime ainda não traz são um arquivo que o
 navegador busca uma vez e guarda. A folha de estilo do shell (o quadro, as fontes e a folha do tema) fica no
 documento, então a primeira pintura não espera nada. O que toda caixa e todo controle declaram igual é uma classe do seu tipo (`eq-box`,
@@ -132,5 +131,23 @@ que linka o arquivo do cache do navegador, ao custo de um cookie (veja [ServerIn
 O que sobra é sobretudo as classes atômicas do markup: uma caixa usa uma classe por declaração, e em
 `/grid` isso é três quartos do markup. Toda rota do sample do dashboard tem o tamanho do seu documento
 registrado no repositório, e a suíte falha quando um cresce além dele (`DocumentBudgetTests`).
+
+#### Comprimido quando nada nele é do visitante
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnonymousAnswerCompression" src="src/eQuantic.UI.Server" -->
+
+Um documento sai comprimido para uma requisição que não leva credencial nenhuma, a de um crawler ou a de um visitante
+que não fez login, e como está para uma requisição que leva uma ([ConfigureCompression](ServerIntegration-pt-BR#configurecompression)).
+Os documentos do app do benchmark no fio, servidos em Production no Kestrel (bytes):
+
+| Rota | Como está | Brotli | gzip |
+|---|---:|---:|---:|
+| `/` | 111,514 | 10,866 | 15,762 |
+| `/grid` | 1,311,582 | 57,444 | 99,608 |
+| `/form` | 39,025 | 8,553 | 11,644 |
+
+Um visitante com login continua recebendo a primeira coluna. O Brotli é escrito na qualidade 4: na qualidade 1,
+alimentado nos pedaços de cerca de 4 KB que a compressão de respostas do ASP.NET Core escreve, `/` saía com 21,147 bytes
+e `/grid` com 209,987, maiores que em gzip, e todo navegador escolhe o Brotli primeiro.
 
 *Desde **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

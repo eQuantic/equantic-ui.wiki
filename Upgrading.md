@@ -41,6 +41,7 @@ whether the upgrade was worth taking.
 - **A node keyed without `new`:** every factory takes the node's `key` as its last tail, the SDK's and the ones
   generated for your components, and a list keyed by what it shows keeps each item's element, its focus and its state
   when a rebuild reorders it, on the web and on Photon ([Every factory takes a key](DeclarativeSurface#every-factory-takes-a-key)). (#2500)
+- **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 
 ### A container's `children` passed by position reaches `key`
 
@@ -55,7 +56,6 @@ Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default
 
 A factory generated for an app's own component takes `key` the same way, before a trailing `children` that has a
 default. A component whose constructor takes a parameter named `key` keeps it as the one its factory mirrors. (#2500)
-- **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 
 ### A host built by hand states the person's settings
 

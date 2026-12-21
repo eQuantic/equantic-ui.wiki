@@ -42,6 +42,7 @@ se valeu a pena atualizar.
 - **Um nó com chave sem `new`:** toda fábrica recebe a `key` do nó como a sua última cauda, as do SDK e as geradas
   para os seus componentes, e uma lista com a chave do que mostra mantém o elemento de cada item, o seu foco e o seu
   estado quando uma reconstrução a reordena, na web e no Photon ([Toda fábrica recebe uma chave](DeclarativeSurface-pt-BR#toda-fábrica-recebe-uma-chave)). (#2500)
+- **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 
 ### Os `children` de um contêiner passados por posição chegam a `key`
 
@@ -57,7 +58,6 @@ Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default
 Uma fábrica gerada para um componente do próprio app recebe `key` da mesma forma, antes de `children` finais que têm
 um valor por omissão. Um componente cujo construtor recebe um parâmetro chamado `key` o mantém como o que a sua
 fábrica espelha. (#2500)
-- **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
 
 ### Um host montado à mão declara as configurações da pessoa
 

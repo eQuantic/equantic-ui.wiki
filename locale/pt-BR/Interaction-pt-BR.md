@@ -493,11 +493,21 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 Na web o host da parte recebe `role="img"` com o rótulo, porque um nome escrito num elemento cujo papel não aceita
-nenhum não é lido por ninguém. No Photon a sua parada é uma imagem nos limites da parte. Use-a fora de qualquer
-controle, e não envolva nenhum controle com ela: um controle dentro ainda receberia um toque e um Tab sem que nenhum
+nenhum não é lido por ninguém. No Photon a sua parada é uma imagem nos limites da parte. Não envolva nenhum
+controle com ela: um controle dentro ainda receberia um toque e um Tab sem que nenhum
 leitor pudesse dizer a alguém que ele está ali. Dentro de um `MergeSemantics`, a parte é uma das palavras que o merge
-junta. Por enquanto, mantenha-a também fora de um `LabelPart` e de um `DescriptionPart`: o Photon ainda não lê uma
-parte nomeada entre as palavras que nomeiam um diálogo, um grupo ou um campo, e a web lê (#2096).
+junta.
+
+#### Entre as palavras que nomeiam
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+Um controle sem `Label` próprio é nomeado pelo que contém, e um `LabelPart` e um `DescriptionPart` nomeiam e descrevem
+pelas palavras que contêm. Entre essas palavras, uma parte que o seu autor nomeou dá esse nome e nada do que contém, na
+web e no Photon da mesma forma, como um navegador toma o `aria-label` de um filho ou o `alt` de uma imagem: um
+`Semantics` com rótulo, e um `Icon`, uma `Image`, um `Vector` ou um `Drawing` com um. Um botão que contém
+`Icon(Icons.Close, label: "Close")` é "Close", e um diálogo cujo `LabelPart` contém `Semantics(Text("x"), "Rename")` é
+"Rename". O que um leitor ignora, dentro de um `ExcludeSemantics`, não dá nada.
 
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 

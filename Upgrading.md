@@ -342,7 +342,7 @@ app.MapUI();                                        // was app.MapPages(); app.M
 - `ScriptEndpointExtensions` and both `MapScriptJs` overloads: write `MapGet` with the same path, which is all the method did.
 - `UIExtensions.MapPages`: delete the call. `MapUI` maps every page, and an app that called both mapped each page twice.
 
-The members removed, for a search of the build's errors: `ScriptEndpointExtensions` and both `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (its constructor and `InvokeAsync`), `UIExtensions.UseServerActions`, and `PageAttribute.SsrCacheDuration`.
+The members removed, for a search of the build's errors: `ScriptEndpointExtensions` and both `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (its constructor and `InvokeAsync`), `ServerActionRequest`, `UIExtensions.UseServerActions`, and `PageAttribute.SsrCacheDuration`.
 
 ### `With` takes the records to lay over the theme
 

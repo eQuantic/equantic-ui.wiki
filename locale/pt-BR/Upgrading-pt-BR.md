@@ -343,7 +343,7 @@ app.MapUI();                                        // era app.MapPages(); app.M
 - `ScriptEndpointExtensions` e as duas sobrecargas de `MapScriptJs`: escreva `MapGet` com o mesmo caminho, que é tudo o que o método fazia.
 - `UIExtensions.MapPages`: apague a chamada. O `MapUI` mapeia toda página, e um app que chamava os dois mapeava cada página duas vezes.
 
-Os membros removidos, para quem procura nos erros do build: `ScriptEndpointExtensions` e as duas `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (o construtor e o `InvokeAsync`), `UIExtensions.UseServerActions` e `PageAttribute.SsrCacheDuration`.
+Os membros removidos, para quem procura nos erros do build: `ScriptEndpointExtensions` e as duas `MapScriptJs`, `UIExtensions.MapPages`, `ServerActionsMiddleware` (o construtor e o `InvokeAsync`), `ServerActionRequest`, `UIExtensions.UseServerActions` e `PageAttribute.SsrCacheDuration`.
 
 ### `With` recebe os records a pôr sobre o tema
 

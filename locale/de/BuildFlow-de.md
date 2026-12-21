@@ -281,6 +281,12 @@ Deklaration benennt die ASSEMBLY der App, und der Build kennt die App unter dem 
 Projekt auswertet, also ist eine App, deren Projektdatei einen `<AssemblyName>` abweichend von ihrem
 eigenen Namen setzt, der Freund, den die Bibliothek benannt hat.
 
+Eine Komponente der Bibliothek kann eine Glyphe eines Icon-Pakets zeichnen, und das Bundle enthält die Daten dieser
+Glyphe dort, wo die Bibliothek sie benennt, wie in den eigenen Seiten der App. Das gilt, ob die App das Paket selbst
+referenziert oder nur die Bibliothek.
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferenceSourceFiles" src="src/eQuantic.UI.Compiler" -->
+
 ### Ihre Zeichenketten
 
 Eine Komponente der Bibliothek liest ihre Zeichenketten aus der eigenen `.resx` der Bibliothek. Die

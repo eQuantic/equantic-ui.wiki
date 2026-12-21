@@ -272,6 +272,12 @@ its own, and the app's are the app's. An internal type the library opens to the 
 build knows the app by the name its project evaluates to, so an app whose project file sets
 `<AssemblyName>` apart from its own name is the friend the library named.
 
+A component of the library may draw a glyph of an icon pack, and the bundle holds that glyph's data where the
+library names it, as in the app's own pages. It is so whether the app references the pack itself or only the
+library does.
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferenceSourceFiles" src="src/eQuantic.UI.Compiler" -->
+
 ### Its strings
 
 A component of the library reads its strings from the library's own `.resx`. The app's catalogs hold the

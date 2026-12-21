@@ -277,6 +277,12 @@ déclaration nomme l'ASSEMBLAGE de l'app, et la compilation connaît l'app par l
 s'évalue, donc une app dont le fichier de projet pose un `<AssemblyName>` différent de son propre nom
 est l'ami que la bibliothèque a nommé.
 
+Un composant de la bibliothèque peut dessiner un glyphe d'un pack d'icônes, et le bundle porte les données de ce
+glyphe là où la bibliothèque le nomme, comme dans les pages de l'app. C'est le cas que l'app référence le pack
+elle-même ou que seule la bibliothèque le fasse.
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ReferenceSourceFiles" src="src/eQuantic.UI.Compiler" -->
+
 ### Ses chaînes
 
 Un composant de la bibliothèque lit ses chaînes depuis le `.resx` propre de la bibliothèque. Les

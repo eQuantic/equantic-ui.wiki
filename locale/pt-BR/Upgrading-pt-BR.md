@@ -59,6 +59,22 @@ Uma fábrica gerada para um componente do próprio app recebe `key` da mesma for
 um valor por omissão. Um componente cujo construtor recebe um parâmetro chamado `key` o mantém como o que a sua
 fábrica espelha. (#2500)
 
+### Uma fábrica entregue pelo nome é escrita como lambda
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+Uma fábrica só com parâmetros obrigatórios podia ser entregue pelo nome, como em `Select(Mermaid)`. Agora ela tem um
+`key` opcional, e o C# não faz um delegate de um método cujos parâmetros opcionais o delegate deixa de fora: CS0411, ou
+CS0123 onde o tipo do delegate está escrito. Chame-a numa lambda. Vale para as fábricas do SDK e para as geradas para os
+componentes do próprio app:
+
+```csharp
+Column(children: [.. sources.Select(source => Mermaid(source))])
+// antes: Column(children: [.. sources.Select(Mermaid)])
+```
+
+Um componente entregue assim guarda o seu lugar na lista, não o seu item: aproveite e dê-lhe um `key`. (#2500)
+
 ### Um host montado à mão declara as configurações da pessoa
 
 *Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->

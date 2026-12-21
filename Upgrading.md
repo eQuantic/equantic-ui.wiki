@@ -57,6 +57,22 @@ Column(Space.S3, MainAlign.Start, CrossAlign.Stretch, false, null, null, default
 A factory generated for an app's own component takes `key` the same way, before a trailing `children` that has a
 default. A component whose constructor takes a parameter named `key` keeps it as the one its factory mirrors. (#2500)
 
+### A factory handed over by its name is written as a lambda
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="string? key = null, VisualNode[]? children = null" src="src/eQuantic.UI.Components" -->
+
+A factory with only required parameters could be handed over by its name, as in `Select(Mermaid)`. It now has an
+optional `key`, and C# makes no delegate out of a method whose optional parameters the delegate leaves out: CS0411, or
+CS0123 where the delegate's type is written. Call it in a lambda. This holds for the SDK's factories and for the ones
+generated for an app's own components:
+
+```csharp
+Column(children: [.. sources.Select(source => Mermaid(source))])
+// was: Column(children: [.. sources.Select(Mermaid)])
+```
+
+A component passed this way keeps its place in the list, not its item: hand it a `key` while you are there. (#2500)
+
 ### A host built by hand states the person's settings
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->

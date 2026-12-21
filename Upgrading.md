@@ -307,11 +307,11 @@ of `LoopMotion` is read-only and its constructor takes them all, so an initializ
 `DurationMs` meets CS0200: pass `hideAtRest:` as an argument. A loop made with `repeat: AnimationRepeat.None`, or with a
 `phase` outside 0 up to 1, throws when it is made. (#713)
 
-A loop takes its child's bounds on both targets, as every other wrapper does. The browser used to give it the column's
+A loop takes its child's bounds on both targets. The browser used to give it the column's
 width, so a child with a width of its own slid by a fraction of the column: it slides by a fraction of itself now, and
-a wider child, or an endpoint further out, brings the old distance back. On Photon a row that hugs inside a `LoopMotion`
-or an `OpacityMask` keeps its own width in a box, as in the browser: give it `Width = SizeValue.Fill` where it should
-span the box. (#713)
+a wider child, or an endpoint further out, brings the old distance back. A text or a row that
+hugs inside an `OpacityMask` takes its column's width in the browser now, as it does alone and as Photon draws it, so
+its gradient runs across that width: give the child a width of its own to keep the gradient on the words. (#713)
 
 ### A pass of the RHI is `IDisposable`
 

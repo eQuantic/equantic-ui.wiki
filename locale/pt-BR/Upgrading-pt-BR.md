@@ -308,11 +308,11 @@ encontra CS1061. Todo ajuste do `LoopMotion` é só de leitura e o construtor re
 definia `HideAtRest`, `Effect` ou `DurationMs` encontra CS0200: passe `hideAtRest:` como argumento. Um loop criado com
 `repeat: AnimationRepeat.None`, ou com uma `phase` fora de 0 até 1, lança uma exceção ao ser criado. (#713)
 
-Um loop toma as medidas do seu filho nos dois alvos, como qualquer outro nó que envolve um filho. O navegador lhe dava
-a largura da coluna, então um filho com largura própria deslizava por uma fração da coluna: agora desliza por uma fração
-de si mesmo, e um filho mais largo, ou um extremo mais distante, traz de volta a distância antiga. No Photon uma linha
-que se ajusta ao conteúdo dentro de um `LoopMotion` ou de um `OpacityMask` mantém a própria largura numa caixa, como no
-navegador: dê a ela `Width = SizeValue.Fill` onde deve ocupar a caixa. (#713)
+Um loop toma as medidas do seu filho nos dois alvos. O navegador lhe dava a largura da coluna, então um filho com largura
+própria deslizava por uma fração da coluna: agora desliza por uma fração de si mesmo, e um filho mais largo, ou um
+extremo mais distante, traz de volta a distância antiga. Um texto ou uma linha que se ajusta ao conteúdo dentro de um
+`OpacityMask` toma agora a largura da sua coluna no navegador, como faz sozinho e como o Photon o desenha, então o
+gradiente corre por essa largura: dê ao filho uma largura própria para manter o gradiente sobre as palavras. (#713)
 
 ### Uma passada do RHI é `IDisposable`
 

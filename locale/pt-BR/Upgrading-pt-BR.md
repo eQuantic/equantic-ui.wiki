@@ -17,6 +17,7 @@ se valeu a pena atualizar.
 
 **O que ficou mais simples.**
 - **As configurações da pessoa chegam a todo frame:** um app Photon segue o tamanho do texto, o menos movimento e o contraste do sistema no iOS, no Android e no Windows, e um componente lê `context.ReducedMotion` onde lê a densidade, na web e no Photon ([as configurações da pessoa](DesignSystem-pt-BR#as-configurações-da-pessoa-modo-contraste-menos-movimento-e-tamanho-do-texto)). Um app feito com o SDK não escreve nada para isso. (#499)
+- **Um app no Mac acompanha o sistema enquanto roda:** a janela do macOS aplica uma mudança de claro ou escuro, de Aumentar Contraste ou de Reduzir Movimento no momento em que a pessoa a faz, sem reiniciar. Um app feito com o SDK não escreve nada para isso. (#1382)
 - **Uma seção com a sua própria tipografia:** um `Theme` em volta de parte de uma tela, cujo `TextFamily` ou `MonoFamily` difere do app, define as fontes de todo texto abaixo dele, o código e os componentes montados lá dentro incluídos, na web, no Photon e num email; uma família que traz arquivos é declarada pela página que a usa ([Uma seção com as suas próprias fontes](WriteOnceComponents-pt-BR#uma-seção-com-as-suas-próprias-fontes)). Nada muda onde a seção nomeia as fontes do próprio app. (#2300)
 - **O ícone de um botão, de um campo ou de uma ação:** o ícone à frente de um botão, o ícone de um botão de ícone, o
   ícone à frente de um campo, o ícone do seletor de cultura e o ícone de uma ação revelada são cada um um nó, um ícone
@@ -101,6 +102,20 @@ window.Run(root, theme, ThemeMode.Dark)   // inalterado
 ```
 
 `PhotonTester` e `ComponentTester` ganham `reducedMotion` (e `PhotonTester` `contrast`), de modo que um teste declara a configuração que um componente sob teste lê ([Testes](Testing-pt-BR)).
+
+### Uma janela Photon num Mac declara se segue o modo do sistema
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ThemeMode? mode, int maxFrames = 0" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+Um app feito com o SDK não muda nada: é o runner dele que chama a janela. No macOS, `PhotonWindow.Run` recebe um `ThemeMode?` sem valor padrão onde recebia `ThemeMode mode = ThemeMode.Light`: null segue o claro ou escuro do sistema enquanto a janela está aberta, um modo o fixa. Código que roda a janela por conta própria e não passava um modo encontra CS7036.
+
+```csharp
+window.Run(root, theme, ThemeMode.Light)   // era window.Run(root, theme): a janela continua clara
+window.Run(root, theme, mode: null)        // segue o claro ou escuro do sistema
+window.Run(root, theme, ThemeMode.Dark)    // inalterado
+```
+
+Aumentar Contraste e Reduzir Movimento são seguidos qualquer que seja o modo. (#1382)
 
 ### `RenderChannels` recebe o tema com que a página é renderizada
 

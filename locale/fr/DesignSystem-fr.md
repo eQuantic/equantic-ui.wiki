@@ -36,6 +36,31 @@ Le cookie détient un fait de présentation sur l'appareil et s'en va quand le n
 
 > **L'échelle vit dans la couche de tokens, toujours.** Un composant ne garde jamais une copie privée de sa propre table de tailles, parce qu'une copie ne peut pas suivre la densité que la cible demande. `Sizing.Avatar(size)` et les barreaux de sélection existent pour que l'appelant lise le même nombre que celui que le composant dessine.
 
+## Les réglages de la personne : mode, contraste, moins de mouvement et taille du texte
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Une personne dit quatre choses à son système qu'une app doit respecter, et le vocabulaire les garde en un seul enregistrement, `SystemSettings` : `Mode` (clair ou sombre), `Contrast` (un `ContrastLevel`), `ReducedMotion` et `TypeScale` (le facteur dont grandit le texte de corps de la plateforme, 1 par défaut, jamais 0 ni moins). Chaque membre est `required`, donc un shell ou un outil qui construit un hôte en oubliant un membre ne compile pas, et il n'y a pas d'enregistrement par défaut. Les noms sont ceux du vocabulaire, jamais ceux d'une plateforme : `ReducedMotion` est Réduire les animations sur les systèmes d'Apple, « Supprimer les animations » sur Android, les effets d'animation sous Windows et `prefers-reduced-motion` dans un navigateur.
+
+Une app n'écrit rien pour eux. Un jeton de couleur se résout avec le mode et le contraste quand le frame est peint, chaque rôle de texte grandit selon l'échelle de texte jusqu'à son propre plafond (`TypeStyle.MaxScale`), et les transitions et les boucles du SDK lui-même se reposent avec moins de mouvement. Ce que chaque shell de Photon lit de sa plateforme est dans [Photon](Photon-fr#ce-quune-app-photon-suit-du-système).
+
+### Un composant demande moins de mouvement
+
+Un composant qui avance tout seul (une horloge, un carrousel) lit `context.ReducedMotion` là où il lit la densité, et se repose quand c'est vrai :
+
+```csharp
+public override VisualNode Build(ComponentContext context)
+{
+    _resting = context.ReducedMotion;            // le tick ne fait rien tant que le dernier build a lu true
+    var step = _resting ? 0 : _step;             // et l'écran dessine son pas au repos
+    // ...
+}
+```
+
+C'est `false` sur le serveur, qui ne peut pas connaître le réglage de la personne, la réponse du navigateur sur le web une fois la page hydratée, et celle du système sur Photon. Une page s'hydrate avec le mouvement tel que le serveur l'a écrit, puis se règle sur la réponse du navigateur en un seul rendu, comme pour la densité. Quand la réponse change, chaque composant qui l'a lue est construit de nouveau (un stateful entend `OnDependenciesChanged` d'abord) et un composant qui n'a rien lu ne l'est pas. Un changement du mode ou du contraste ne construit aucun composant, puisque aucun build ne lit l'un ni l'autre : une couleur est un jeton, résolu quand le frame est peint.
+
+Le web interroge le navigateur une seule fois : le runtime garde une seule requête et suit son événement de changement, si bien que la personne qui active le réglage pendant qu'une page est ouverte la voit se reposer aussitôt.
+
 ## La fidélité à la spécification est testée, pas espérée
 
 - Les valeurs des tokens sont épinglées, et **le contraste est recalculé dans les tests** pour chaque
@@ -240,6 +265,48 @@ porte, `Sortable` (voir [Components](Components-fr)). MaterialTheme remplit Navi
 Badge et Calendar avec les spécifications de Material 3 : une barre de navigation de 80dp aux
 indicateurs de 64 sur 32, une barre d'application de 64dp, des éléments de liste de 56dp, un petit
 badge de 6dp et des jours de 40dp.
+
+### Les records propres d'un thème
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ThemeValues" src="src/eQuantic.UI.Primitives" -->
+
+Les slots ci-dessus sont ce dont toute interface a besoin. Un langage de design en a davantage, et une app a ses propres valeurs, et aucune liste fermée du vocabulaire ne les contient. Un thème les porte comme des **records** : un record de données que le langage ou l'app déclare et que le thème répond depuis `IAppTheme.Values`.
+
+```csharp
+public sealed record BrandInks
+{
+    public ColorToken Forest { get; init; } = new(Color.FromRgb(0x1B, 0x5E, 0x4B), Color.FromRgb(0x9C, 0xCB, 0xAB));
+    public ColorToken Paper { get; init; } = new(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0x1C, 0x17, 0x15));
+}
+
+public sealed class BrandTheme : IAppTheme
+{
+    public ThemeValues Values { get; } = ThemeValues.Of(new BrandInks());
+    // … the members every theme answers
+}
+```
+
+Un composant en lit un comme il lit les membres du thème lui-même, sur le serveur, dans le navigateur et sur Photon, et un sous-arbre le surcharge comme il surcharge un slot :
+
+```csharp
+var forest = context.Theme.Value<BrandInks>().Forest;
+
+// a subtree
+Theme(context.Theme.With(values: [inks with { Paper = Color.FromRgb(0xF4, 0xEF, 0xE6) }]), child)
+```
+
+- **Une couleur suit les modes.** Un `ColorToken` lu ainsi suit clair et sombre et le niveau de contraste sur les deux cibles, comme tout autre token. Dans le code d'une page, `token.MoreLight` d'un token qui ne déclare pas de jambe de contraste renforcé est sa jambe claire, comme sur .NET, et `DiffersAtMore` et `Resolve` existent.
+- **Un record absent échoue là où il est lu.** `Value<T>()` sur un thème qui ne porte pas le record lève une exception qui nomme le record et le thème. `theme.Values.Get<T>()` répond null à qui veut seulement demander.
+- **Un record est remplacé en entier.** `With(values: …)` pose un record sur celui de son type ; `inks with { Paper = … }` est la surcharge membre par membre que C# a déjà. Un thème porte un record de chaque type.
+- **Un record est une donnée.** Ses membres sont un `ColorToken`, un `VariantColors`, un `TypeStyle`, une `FontFamily`, un `Space`, un `EdgeInsets`, un `ShadowSpec`, un `MotionSpec`, une `Curve`, un nombre, un flag, une chaîne, un enum, une liste de ceux-ci ou un record de ceux-ci. Jamais un delegate ni un nœud. Le build refuse un record dont un membre n'a pas de forme sur le fil, dans le SDK web et dans le natif, si bien qu'un record écrit pour une cible fonctionne sur l'autre : **EQ3108** le signale là où le type est remis à `ThemeValues.Of` ou lu avec `Value<T>()`, et **EQ2020** signale une lecture que le navigateur ne pouvait pas satisfaire, un record d'un paquet qui ne porte pas ses sources (voir [Architecture des paquets](PackageArchitecture-fr)).
+- **Comment il traverse.** Le serveur écrit chaque record sous le nom complet de son type, dans le JSON du thème, sur le fil qu'utilise le résultat d'une Server Action, et le navigateur le ranime avec le jumeau du record lui-même à la première lecture ; une seconde lecture est la même instance. Une lecture gardée comme groupe de méthodes, `Func<BrandInks> read = context.Theme.Value<BrandInks>`, est la même lecture.
+- **Le style de texte d'un slot traverse en entier.** Le `TypeStyle` d'un slot de composant arrive dans le navigateur avec sa face, son inclinaison, son flag mono et sa taille fluide.
+
+#### `MaterialColorRoles`
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+`eQuantic.UI.Material` publie les rôles de couleur qu'il dérive sous les noms mêmes de Material, depuis `MaterialTheme.Values`, pour le baseline et pour une graine : `context.Theme.Value<MaterialColorRoles>().InverseSurface`. Il porte `Surface`, `OnSurface`, `SurfaceVariant`, `OnSurfaceVariant`, `Outline`, `OutlineVariant`, `InverseSurface`, `InverseOnSurface`, `SurfaceContainerLow`, `SurfaceContainerHighest`, et `Primary`, `OnPrimary`, `PrimaryContainer` et `OnPrimaryContainer` avec les mêmes quatre pour secondary, tertiary et error : les rôles que le paquet dérive, non le schéma entier de Material 3. Les valeurs du baseline sont le schéma baseline publié par Google, tenues par un test. Le paquet porte ses sources, si bien qu'une page qui lit un rôle reçoit le jumeau du record et qu'une app qui n'en lit aucun n'expédie rien de Material.
 
 ## Le document est au thème
 

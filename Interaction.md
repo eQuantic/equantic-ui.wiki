@@ -487,11 +487,19 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 On the web the part's host takes `role="img"` with the label, because a name written on an element whose role takes
-none is read by no one. On Photon its stop is an image at the part's bounds. Use it outside any control, and wrap no
-control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
-Inside a `MergeSemantics`, the part is one of the words the merge joins. Keep it out of a `LabelPart` and a
-`DescriptionPart` for now: Photon does not yet read a named part among the words that name a dialog, a group or a
-field, while the web does (#2096).
+none is read by no one. On Photon its stop is an image at the part's bounds. Wrap no control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
+Inside a `MergeSemantics`, the part is one of the words the merge joins.
+
+#### Among the words that name
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+A control with no `Label` of its own is named by what it holds, and a `LabelPart` and a `DescriptionPart` name and
+describe by the words they hold. Among those words, a part its author named gives that name and nothing it holds, on the
+web and on Photon alike, as a browser takes a child's `aria-label` or an image's `alt`: a `Semantics` with a label, and
+an `Icon`, an `Image`, a `Vector` or a `Drawing` with one. A button that holds `Icon(Icons.Close, label: "Close")` is
+"Close", and a dialog whose `LabelPart` holds `Semantics(Text("x"), "Rename")` is "Rename". What a reader passes over,
+inside an `ExcludeSemantics`, gives nothing.
 
 ### A navigation says WHERE YOU ARE
 
@@ -727,3 +735,91 @@ Scope: one pointer at a time. An arena is not held open past the up, so there is
 a code editor and a sheet take the press at once and are not members.
 
 The dashboard's `/gestures` screen shows it: cards in a scrolling list that a hold lifts and a drag carries sideways.
+
+## Focus: a component holds the keyboard
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+The keyboard focus is an object a component holds, with Flutter's names. A `FocusNode` lives in a field, as a
+controller does, and outlives every rebuild. Handed to a `Focus` around any child, it stands for that child's focus
+on the web and on Photon:
+
+- `RequestFocus()` gives the keyboard to the child's first stop, and `Unfocus()` takes it away.
+- `NextFocus()` and `PreviousFocus()` move it to the stop Tab and Shift+Tab would reach from where it is.
+- `HasFocus` is true while any stop under the `Focus` holds the keyboard, and `HasPrimaryFocus` while a stop the node
+  owns does (the stops no inner `Focus` owns).
+- `Changed` is raised whenever either answer changes, and the `Focus`'s `onFocusChange` is called with `HasFocus`,
+  outermost first, whatever moved the keyboard: Tab, a press, a request, the browser, or the control leaving the tree.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+
+- **A request waits for the write.** `RequestFocus()` takes effect after the next write of the tree, so a control the
+  same state change removes is gone before the keyboard moves: a rename field closed by Enter, then the list takes the
+  keyboard back. Of two requests before one write the later wins, and a request made before any `Focus` has shown the
+  node is honoured when one first does. A request scrolls nothing, as Flutter's does: the stop takes the keyboard
+  where it is, and a text field brings its caret into view; Tab, `NextFocus()` and `PreviousFocus()` bring the stop
+  they reach into view. `Unfocus()` before the write cancels the node's own request.
+- **The knobs.** `Focus(canRequestFocus: false)` keeps its child out of Tab and out of every request.
+  `Focus(skipTraversal: true)` keeps it out of Tab only: `RequestFocus()` still reaches it. `autofocus: true` asks for
+  the keyboard once, when the position is first built, and not when its scope already holds the keyboard. Of several
+  built together, the first in the tree's order takes it. A knob given a value is written onto the node at every
+  build; left null, the node's own value stands.
+- **A `Focus` around no control** makes its child a stop of its own, which Tab reaches and a `FocusScoped` shortcut
+  inside it answers for: a panel that takes Delete. A `Focus` around several controls is a group, and its request
+  lands on its first control. A node that may not take the keyboard makes no stop, and a press does not focus it.
+
+### One walk, and its edges
+
+Tab, Shift+Tab, `NextFocus()` and `PreviousFocus()` move the keyboard by one rule, written once and run by both
+targets: the stops of the innermost `FocusScope` around the focused one, in the target's order (Photon's paint order,
+the web's document order). Past a scope's last stop, or before its first, its `TraversalEdgeBehavior` decides:
+
+- `ClosedLoop`, a `FocusScope`'s default, wraps inside the scope.
+- `ParentScope` goes on in the enclosing scope, from the scope's place: Tab from the last result reaches what follows
+  the results.
+- `Stop` leaves the keyboard where it is.
+
+A `FocusScopeNode` holds the scope's `TraversalEdgeBehavior` and its `FocusedChild`; `RequestFocus()` on it focuses that
+child, or the scope's first stop. A scope given no node gets one kept at its place. An open, modal layer (`Dialog`,
+`Drawer`, `BottomSheet`) is a closed-loop scope of the same walk, which is how the keyboard stays inside it.
+
+The root's edge is each target's:
+
+- **On Photon** the walk wraps: Tab from the window's last control reaches its first.
+- **On the web** it leaves the page: past the last control the browser's own Tab takes the keyboard out of the page, as
+  it does on any page. A Tab a focused control consumes, a code editor's indent, moves nothing.
+- **On the web the first Tab is the browser's.** With nothing focused and no dialog open, Tab goes from where the
+  person is (a click in the page's text, a link to a section, a return from the browser's bar), in the page's order,
+  skipping the controls the walk skips. From there the walk drives, as everywhere else.
+- **Content the SDK does not own** stays reachable on the web, in the order the browser's own Tab takes: an
+  `HtmlElement`'s raw `input` or link, an `iframe`, whose own document the browser's Tab walks before coming back, and a
+  native `select`.
+
+Scope: the walk is reading order only. Moving by direction (`FocusInDirection`, #1898), a layer's initial focus and the
+return of the keyboard when it closes as a scope's (#1899), and the text and editing surfaces' own focus (#1900) are
+the next slices.

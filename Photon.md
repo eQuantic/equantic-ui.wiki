@@ -280,6 +280,23 @@ as the screen never traps its scroll. Photon routes the touch to the canvas's re
 
 *Since **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
+**A press that ends without its up is cancelled.** A press the canvas took can end with no up: the system takes the
+pointer away, another press goes down while it is still followed, the browser turns a touch into a scroll, or, on
+the web, the press loses its capture, the canvas's element leaving the page among the ways.
+`onPointerCancel` is called once, in place of the up, and no up follows, so a drag the canvas draws (a selection, a
+stroke, a slider of its own) is dropped rather than left open. A canvas that listens for the cancel alone takes the
+press, as one that listens for anything does.
+
+```csharp
+Canvas(painter => DrawSelection(painter, selection),
+    onPointerDown: p => selection = Selection.From(p),
+    onPointerMove: p => selection = selection?.To(p),
+    onPointerUp: _ => Commit(selection),
+    onPointerCancel: () => selection = null)
+```
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
+
 **The painter's vocabulary is the ENGINE's** — rounded rectangles, circles, annular sectors,
 strokes — and there are no arbitrary paths, because Photon is an SDF rasterizer and a path engine is
 a v2 fence. That constraint is what buys a second target for free: the same calls become inline SVG
@@ -288,6 +305,27 @@ rules (a non-positive outer radius, an end angle at or before the start, an inne
 outer), and both targets are pinned against those rules rather than against each other.
 
 *Since **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
+## What a Photon app follows from the system
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Every shell states all four settings of [`SystemSettings`](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size) when the app starts, and follows each one its platform announces while the app runs, with no restart and no loss of state. The app writes nothing. The one thing it can fix is the mode (`PhotonOptions.Mode`), which the system's never replaces, and a mode the app switched to through `IThemeController` stays when the person changes any other setting.
+
+| | Mode | Contrast | Less motion | Text size |
+|---|---|---|---|---|
+| **iOS** | the screen's trait | Increase Contrast, a trait | Reduce Motion, followed through its notification | Dynamic Type: Body's size at the person's size over Body's at the default |
+| **Android** | the night mode, a configuration change the activity handles itself | the contrast level, from Android 14 | "Remove animations", read from the animators' own switch | the font scale, a configuration change the activity handles itself |
+| **Windows** | the apps' light or dark setting | the high contrast feature | client-area animations being off | the text size setting |
+| **macOS** | the window's effective appearance | Increase Contrast | Reduce Motion | 1, as the platform has no text size setting for an app's type |
+
+- **iOS** follows the mode, the contrast and the text size through one registration for the three traits (the trait-change callback below iOS 17).
+- **Android** follows the animators' switch through its duration-scale listener from Android 13 and an observer of the setting below it, and reads all four again whenever the activity resumes. A change of the font size used to rebuild the activity, and the app's screen and state with it, because the generated launcher did not handle it; the launcher now handles `FontScale` itself, so the app stays on the tab it was on.
+- **Windows** reads all four again whenever the system says a setting or the theme changed, and the title bar follows the mode.
+- **macOS** states all four when its window opens. Following them while the app runs is #1382.
+- **The web** asks the browser for `prefers-reduced-motion` once and follows its change event ([A component asks for less motion](DesignSystem#a-component-asks-for-less-motion)).
+
+Every text role grows by the type scale up to the ceiling its theme states, so a larger text size never grows a role past what its theme allows. A component reads the setting it needs as `context.ReducedMotion` and `context.TypeScale`.
 
 ## Motion that means what it says
 

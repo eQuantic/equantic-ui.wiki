@@ -519,12 +519,22 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 Im Web bekommt der Host des Teils `role="img"` mit der Beschriftung, denn einen Namen auf einem Element, dessen Rolle
-keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Verwenden Sie ihn außerhalb
-jedes Steuerelements, und umschließen Sie kein Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
+keinen annimmt, liest niemand. Auf Photon ist sein Halt ein Bild in den Grenzen des Teils. Umschließen Sie kein
+Steuerelement damit: Ein Steuerelement darin bekäme weiterhin einen
 Druck und einen Tab, ohne dass ein Leser jemandem sagen könnte, dass es da ist. In einem `MergeSemantics` ist der Teil
-eines der Wörter, die der Merge verbindet. Halten Sie ihn vorerst auch aus einem `LabelPart` und einem
-`DescriptionPart` heraus: Photon liest einen benannten Teil unter den Wörtern, die einen Dialog, eine Gruppe oder ein
-Feld benennen, noch nicht, das Web schon (#2096).
+eines der Wörter, die der Merge verbindet.
+
+#### Unter den Wörtern, die benennen
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+Ein Steuerelement ohne eigenes `Label` wird nach dem benannt, was es enthält, und ein `LabelPart` und ein
+`DescriptionPart` benennen und beschreiben mit den Wörtern, die sie enthalten. Unter diesen Wörtern gibt ein Teil, den
+sein Autor benannt hat, diesen Namen und nichts von dem, was er enthält, im Web wie auf Photon, so wie ein Browser das
+`aria-label` eines Kindes oder das `alt` eines Bildes nimmt: ein `Semantics` mit einer Beschriftung, und ein `Icon`, ein
+`Image`, ein `Vector` oder ein `Drawing` mit einer. Eine Schaltfläche, die `Icon(Icons.Close, label: "Close")` enthält,
+heißt „Close", und ein Dialog, dessen `LabelPart` `Semantics(Text("x"), "Rename")` enthält, heißt „Rename". Was ein
+Leser übergeht, in einem `ExcludeSemantics`, gibt nichts.
 
 ### Eine Navigation sagt, WO SIE SIND
 
@@ -892,21 +902,42 @@ einer Liste, einem Schieberegler, dem Cursor eines Felds), und im Web dem Scroll
 dort, wo ihr Layout zwei Dimensionen hat:
 
 ```csharp
-private readonly FocusNode[] _keys = [.. Enumerable.Range(0, 10).Select(_ => new FocusNode())];
-
-private void Move(TraversalDirection direction)
+public sealed class Keypad : StatefulComponent
 {
-    foreach (var key in _keys)
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
     {
-        if (!key.HasPrimaryFocus) continue;
-        key.FocusInDirection(direction);
-        return;
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [Key(0), Key(1), Key(2)]),
+            Row(gap: Space.S2, children: [Key(3), Key(4), Key(5)]),
+            Row(gap: Space.S2, children: [Key(6), Key(7), Key(8)]),
+            Key(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
+    }
+
+    private VisualNode Key(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
     }
 }
-
-// In Build, around the keys, each in a Focus with its node:
-keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
-keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
 ```
 
 Liegt kein Halt des Bereichs in dieser Richtung, entscheidet sein `DirectionalTraversalEdgeBehavior`:

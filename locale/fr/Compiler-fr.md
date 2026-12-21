@@ -429,9 +429,13 @@ qui coule vers un `long` devient un BigInt (`1` → `1n`, ce qui est aussi pourq
 restent des caractères : JavaScript ordonne les chaînes de longueur 1 par les mêmes unités de code.
 Une conversion définie par l'utilisateur traverse comme un appel au statique que son jumeau porte, un
 type propre à une app comme `Money.fromInt(5)`, un type du vocabulaire comme
-`IconGlyph.fromIcons('search')` pour `Icon(Icons.Search)`, sauf si son jumeau prend l'opérande tel
-quel : `SizeValue` depuis un nombre déclare exactement cela, donc `Width = 120` reste un `120`
-ordinaire, et un type venu de l'extérieur du SDK (`Index`) passe son primitif directement.
+`IconGlyph.fromIcons('search')` pour `Icon(Icons.Search)`, et un type venu de l'extérieur du SDK
+(`Index`) passe son primitif directement. `SizeValue` depuis un nombre dit que les jumeaux du
+vocabulaire lui-même prennent l'opérande tel quel, donc un nombre remis à la construction d'un nœud,
+`new BoxStyle { Width = 120 }`, reste un `120` ordinaire, et le nœud en fait une taille. Partout
+ailleurs, une variable locale, un paramètre, une valeur renvoyée ou un composant que le compilateur
+transpile, `CodeEditor(height: 300)` parmi eux, le nombre devient la taille que .NET tient,
+`SizeValue.fromFloat(300)` (*Depuis 0.3.0-preview.2*).
 Une valeur sur son chemin vers du TEXTE est réglée de la même façon : encadrée dans une concaténation,
 un opérande chaîne de l'une, ou un trou d'interpolation ordinaire, elle s'imprime comme C# l'imprime,
 un nul comme rien, un bool comme "True", un enum par le nom de son membre, `s += flag` compris, qu'aucune
@@ -446,8 +450,9 @@ unaire et le binaire sont nommés par arité, donc ils n'entrent jamais en colli
 `m = Money.opAdd(m, other)`. Les conversions aussi : `implicit operator Money(int v)` devient
 `Money.fromInt`, appelé partout où C# convertit, une déclaration, un argument, l'opérande d'un
 composé, et `explicit operator int(Money m)` devient `Money.toInt`, appelé par le cast. Seulement pour
-les types de votre source : une enveloppe du framework comme `SizeValue` ou `Index` est son primitif
-de ce côté, et ses opérateurs passent la valeur directement.
+les types de votre source, et pour la conversion d'un type du vocabulaire comme ci-dessus : un type
+venu de l'extérieur du SDK comme `Index` est son primitif de ce côté, et ses opérateurs passent la
+valeur directement.
 
 Sur des valeurs NULLABLE, chacun est levé comme C# le lève : le statique ne s'exécute que sur des
 valeurs, et une valeur absente répond sans lui, `==` trouvant égales deux valeurs absentes et une

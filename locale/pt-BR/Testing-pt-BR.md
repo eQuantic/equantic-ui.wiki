@@ -169,6 +169,7 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
+    reducedMotion: true,                                 // um componente o lê do seu contexto; false quando omitido
     services: services);                                 // what a page's prefetch resolves
 ```
 
@@ -234,6 +235,8 @@ desenhado como uma barra por linha, como os testes do Flutter desenham cada glif
 então uma caixa que você fixa num Mac é a caixa que a CI mede no Linux. O `ReadPixelsSrgb()` pinta o
 frame na CPU, pelo backend de referência a que os goldens do próprio SDK são presos.
 
+Um `PhotonTester` também declara o que a pessoa disse ao seu sistema: `contrast` (um `ContrastLevel`, padrão quando omitido) e `reducedMotion` (false quando omitido) ao lado de `mode` e `typeScale`, cada um com uma propriedade de mesmo nome, e um componente sob teste lê o último como `context.ReducedMotion`. Um `ComponentTester` também recebe `reducedMotion`, e o markup que ele desenha é o que a página do servidor levaria para essa resposta.
+
 O Photon tem uma thread de UI por processo, como uma app tem, então rode os testes que medem nele um
 de cada vez. No xUnit é uma linha no projeto de testes:
 
@@ -282,6 +285,7 @@ Uma página que hidrata como o servidor a desenhou devolve o seu `HydrationRepor
   endereço da própria máquina, onde o teste a serve e um navegador também o envia. Um nome que não é nome de cookie, ou
   um valor com espaço, vírgula, ponto e vírgula, barra invertida ou caractere de controle, puro ou entre aspas, é
   recusado antes de qualquer coisa ser servida.
+- **O navegador pode pedir menos movimento.** `HydrationOptions.ReducedMotion` é o que o navegador informa da configuração da pessoa, false se não for dito. A página hidrata com o movimento como o servidor o escreveu, pois o servidor não pode saber, e logo depois se ajusta ao que o navegador informa; `HydrationReport.Html` é o corpo da página depois que ela se ajustou, de modo que um teste lê o que a pessoa vê.
 
 Os casos estão em `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, sobre as páginas de `tests/HydrationSite`.
 

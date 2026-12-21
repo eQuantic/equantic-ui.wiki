@@ -503,11 +503,21 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 En la web el host de la parte toma `role="img"` con la etiqueta, porque un nombre escrito en un elemento cuyo rol no
-admite ninguno no lo lee nadie. En Photon su parada es una imagen en los límites de la parte. Úsela fuera de cualquier
-control, y no envuelva ningún control con ella: un control dentro seguiría recibiendo una pulsación y un Tab sin que
+admite ninguno no lo lee nadie. En Photon su parada es una imagen en los límites de la parte. No envuelva ningún
+control con ella: un control dentro seguiría recibiendo una pulsación y un Tab sin que
 ningún lector pudiera decirle a nadie que está ahí. Dentro de un `MergeSemantics`, la parte es una de las palabras que
-el merge une. Por ahora, manténgala también fuera de un `LabelPart` y de un `DescriptionPart`: Photon todavía no lee
-una parte nombrada entre las palabras que nombran un diálogo, un grupo o un campo, y la web sí (#2096).
+el merge une.
+
+#### Entre las palabras que nombran
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+Un control sin `Label` propio se nombra por lo que contiene, y un `LabelPart` y un `DescriptionPart` nombran y describen
+por las palabras que contienen. Entre esas palabras, una parte que su autor nombró da ese nombre y nada de lo que
+contiene, en la web y en Photon por igual, como un navegador toma el `aria-label` de un hijo o el `alt` de una imagen:
+un `Semantics` con etiqueta, y un `Icon`, una `Image`, un `Vector` o un `Drawing` con una. Un botón que contiene
+`Icon(Icons.Close, label: "Close")` es "Close", y un diálogo cuyo `LabelPart` contiene `Semantics(Text("x"), "Rename")`
+es "Rename". Lo que un lector omite, dentro de un `ExcludeSemantics`, no da nada.
 
 ### Una navegación dice DÓNDE ESTÁS
 
@@ -867,21 +877,42 @@ lista, un deslizador, el cursor de un campo), y en la web al desplazamiento de l
 su diseño tiene dos dimensiones:
 
 ```csharp
-private readonly FocusNode[] _keys = [.. Enumerable.Range(0, 10).Select(_ => new FocusNode())];
-
-private void Move(TraversalDirection direction)
+public sealed class Keypad : StatefulComponent
 {
-    foreach (var key in _keys)
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
     {
-        if (!key.HasPrimaryFocus) continue;
-        key.FocusInDirection(direction);
-        return;
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [Key(0), Key(1), Key(2)]),
+            Row(gap: Space.S2, children: [Key(3), Key(4), Key(5)]),
+            Row(gap: Space.S2, children: [Key(6), Key(7), Key(8)]),
+            Key(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
+    }
+
+    private VisualNode Key(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
     }
 }
-
-// In Build, around the keys, each in a Focus with its node:
-keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
-keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
 ```
 
 Cuando ninguna parada del ámbito queda en ese sentido, decide su `DirectionalTraversalEdgeBehavior`:

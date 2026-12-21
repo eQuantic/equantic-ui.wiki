@@ -271,6 +271,50 @@ réponse. Les styles sont admis par le même nonce, sur les éléments style et 
 shell et sur ceux que crée le runtime, et un attribut `style` par `style-src-attr`, puisqu'il ne peut
 porter de nonce ni exécuter de script.
 
+### ConfigureCompression
+
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="ConfigureCompression(" src="src/eQuantic.UI.Server" -->
+
+Les réponses partent compressées, en Brotli ou en Gzip selon ce que le navigateur accepte, sans aucune ligne dans
+`Program.cs`, sauf une réponse qui peut contenir un secret du visiteur :
+
+- ce que chaque visiteur reçoit à l'identique (le runtime, les modules, les styles, SVG, wasm) est toujours compressé ;
+- ce qui répond à un visiteur (le HTML d'une page, le JSON d'une action, XML, texte brut) est compressé quand la requête
+  ne porte aucun identifiant, et part tel quel dans les autres cas.
+
+Une requête porte un identifiant quand elle a un en-tête `Authorization`, un certificat client, un utilisateur connecté,
+ou un cookie dont le SDK ne sait pas qu'il ne contient aucun secret. C'est ce qu'un navigateur joint de lui-même, donc
+c'est tout ce que la page d'un autre site peut faire envoyer au navigateur d'un visiteur sans pouvoir l'envoyer
+elle-même. Une réponse compressée qui contient un secret à côté d'un texte choisi par ce site livre le secret par sa
+taille (BREACH). La réponse à une requête sans identifiant est ce que n'importe qui recevrait, donc sa taille ne livre
+rien. Un crawler et un visiteur non connecté reçoivent toutes les pages compressées, et un visiteur connecté les reçoit
+comme avant.
+
+Les cookies dont on sait qu'ils ne contiennent aucun secret sont ceux du SDK lui-même (le thème, la densité, le
+consentement, la feuille de style du shell, la culture qu'écrit `CultureSwitcher`, et le cookie de consentement
+d'ASP.NET Core) et ceux de Google, que `UseGtm` déclare. Un cookie à vous qui ne contient aucun secret, comme la variante
+d'un test A/B ou l'id d'une autre balise d'analytics, se déclare en une ligne :
+
+```csharp
+builder.Services.AddUI(options => options
+    .ConfigureCompression(compression => compression.AllowCookies("ab-variant", "_hj*")));
+```
+
+Un nom qui se termine par `*` couvre tout cookie qui commence par le reste du nom. Un nom qui pourrait couvrir un
+identifiant (le cookie d'authentification, la session, l'antiforgery, ou une famille aussi large que `*`, comme `_*` ou `__Host-*`) est refusé au démarrage. Un cookie
+que personne n'a déclaré compte comme un identifiant, donc une déclaration manquante coûte des octets, jamais un secret.
+
+Une app qui admet ses visiteurs par leur adresse réseau, comme un intranet sans connexion, répond selon quelque chose
+qu'aucune requête ne montre, donc elle laisse toutes les réponses telles quelles :
+
+```csharp
+builder.Services.AddUI(options => options.ConfigureCompression(compression => compression.AssetsOnly()));
+```
+
+La règle tient quoi que l'app fasse de la compression d'ASP.NET Core : `AddResponseCompression` avant ou après `AddUI`,
+`ResponseCompressionOptions.MimeTypes` élargi, ou un fournisseur à elle, ne compresse jamais la réponse d'un visiteur connecté. Elle lit la
+requête, jamais son schéma, donc elle est la même derrière un proxy qui termine le TLS.
+
 ### Propriétés
 
 | Propriété          | Type               | Défaut  | Description                                             |
@@ -315,7 +359,8 @@ Les données d'un thème que le runtime ne porte pas déjà ne sont pas écrites
 sont un fichier nommé par le hash de son texte, `/_equantic/shell/<hash>.js`, que le navigateur
 télécharge une fois, compressé, et garde pour chaque page qu'il visite, puisqu'il ne change jamais
 sous ce nom. Le thème de Photon, que le runtime porte, ne transmet aucune donnée, que l'app l'ait
-choisi ou non. Le document lui-même n'est jamais compressé (il répond à un visiteur), donc ce qui y
+choisi ou non. Le document lui-même répond à un visiteur, et ne part compressé que pour une requête qui
+ne porte aucun identifiant ([ConfigureCompression](#configurecompression)), donc ce qui y
 reste est propre à la page (son markup, ses classes atomiques, son état et ses textes), plus la
 feuille de style du shell. Une feuille liée retiendrait le premier rendu jusqu'à son arrivée, un
 aller-retour après celui du document, donc chaque page la porte et s'affiche sans rien attendre.

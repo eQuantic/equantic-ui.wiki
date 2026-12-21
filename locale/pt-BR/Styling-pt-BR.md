@@ -300,12 +300,63 @@ própria caixa desliza a troca nos dois sentidos, na web e no Photon. As regras:
   Photon segue o cabeçalho mais próximo em qualquer profundidade.
 - Uma caixa fora de qualquer cabeçalho nunca mostra o diff `Scrolled`. Um cabeçalho que não estiliza
   nada de si mesmo é acompanhado do mesmo jeito.
-- Os estados de um controle vêm por cima: o estilo da própria caixa, depois `Scrolled`, depois `Hover`,
-  `Focus` e `Pressed`, membro a membro. Um link num cabeçalho que escurece ao rolar ainda acende sob o
+- Os estados de um controle vêm por cima: o estilo da própria caixa, depois `Scrolled`, depois `Collapsed` (próxima
+  seção), depois `Hover`, `Focus` e `Pressed`, membro a membro. Um link num cabeçalho que escurece ao rolar ainda acende sob o
   ponteiro.
 - Uma camada apagada com `Opacity = 0` continua lá para ser pressionada, e continua sendo lida: ponha as
   duas camadas dentro do mesmo link, como acima, para que qualquer uma leve ao mesmo lugar com um só
   nome.
+
+### Uma caixa que acompanha o recolhimento do seu cabeçalho
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="StyleDiff? Collapsed" src="src/eQuantic.UI.Primitives" -->
+
+`BoxStyle.Collapsed` é como uma caixa fica quando o cabeçalho em volta dela se recolheu, e a caixa se mistura
+a ele na proporção de quanto o cabeçalho se recolheu. Um cabeçalho se recolhe quando o seu
+`Pinned.CollapseExtent` é maior que zero: ele rola para fora por esses pontos e então se fixa, e a fração dele
+vai de 0 em repouso a 1 depois de fixado. Um `SliverPersistentHeader` e um `SliverAppBar` escrevem esse
+`Pinned` por você ([Listas e Dados](ListsAndData-pt-BR#sliverpersistentheader-slivermainaxisgroup-e-sliverappbar-cabeçalhos-que-se-fixam-e-se-recolhem)), e um cabeçalho próprio se escreve assim, um cabeçalho de 200 de altura
+que fixa os seus últimos 56 pontos:
+
+```csharp
+Pinned(
+    Box(new BoxStyle
+    {
+        Height = SizeValue.Fixed(200),
+        Background = theme.Surface,
+        Collapsed = new StyleDiff { Elevation = 2 },                    // gains its shadow as it collapses
+    }, Box(new BoxStyle
+    {
+        Collapsed = new StyleDiff { Opacity = 0, Transform = Transform2D.Translate(0, 108) },   // the cover fades and drops
+    }, cover)),
+    offset: 0,
+    collapseExtent: 144)
+```
+
+A mistura acompanha a rolagem frame a frame na web e no Photon, sem reconstruir nada. As regras:
+
+- **A ordem** é o estilo da própria caixa, depois `Scrolled`, depois `Collapsed`, depois `Hover`, `Focus` e
+  `Pressed`, membro a membro. Uma barra que ganha sombra ao se recolher ainda acende sob o ponteiro.
+- **Ela se mistura a partir do valor da própria caixa** de cada membro que nomeia, não do valor rolado. Um membro
+  que `Scrolled` e `Collapsed` nomeiam fica com a mistura do recolhimento.
+- **Ela aceita** as cores (`Background`, `Foreground`, `BorderColor`), `Opacity`, `Transform`, `Elevation`,
+  `Shadows` e `BackdropBlur`.
+- **Ela recusa `Gradient` e `BorderWidth`**, onde o `BoxStyle` é escrito, com uma `ArgumentException` que nomeia o
+  membro: um gradiente não se mistura entre dois visuais, e a largura de uma borda move o layout onde um
+  recolhimento move só a pintura.
+- **O cabeçalho que se recolhe MAIS PRÓXIMO decide.** Um cabeçalho que não recolhe nada repassa o que está em
+  volta dele, então a toolbar fixada dentro de uma barra que se recolhe ainda acompanha a barra. (`Scrolled`
+  acompanha o cabeçalho mais próximo, recolha ele o que recolher.) Uma caixa em nenhum cabeçalho que se recolhe
+  nunca mostra o diff `Collapsed`.
+- **Um membro que `Collapsed` nomeia não desliza.** A `Transition` da caixa o deixa de fora, ou o valor de cada
+  frame ficaria atrás da rolagem; um hover nesse mesmo membro salta pelo mesmo motivo.
+- **Uma camada esmaecida a `Opacity = 0` continua ali para pressionar, e continua lida**, como as de `Scrolled`.
+- Uma página renderizada no servidor mostra o visual em repouso, e o navegador o corrige para a rolagem
+  restaurada antes da primeira pintura.
+
+O Flutter constrói de novo um cabeçalho que se recolhe a partir do `shrinkOffset` a cada frame de rolagem. Aqui o
+visual é declarado e nada é reconstruído. Uma curva que não seja linear, ou outro filho num encolhimento, não é
+oferecida: duas camadas com opacidades opostas fazem o segundo, como o exemplo de `Scrolled` acima.
 
 ### O que fica por cima
 

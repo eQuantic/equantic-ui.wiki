@@ -487,11 +487,19 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 On the web the part's host takes `role="img"` with the label, because a name written on an element whose role takes
-none is read by no one. On Photon its stop is an image at the part's bounds. Use it outside any control, and wrap no
-control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
-Inside a `MergeSemantics`, the part is one of the words the merge joins. Keep it out of a `LabelPart` and a
-`DescriptionPart` for now: Photon does not yet read a named part among the words that name a dialog, a group or a
-field, while the web does (#2096).
+none is read by no one. On Photon its stop is an image at the part's bounds. Wrap no control in it: a control inside would still take a press and a Tab while no reader could tell anyone it is there.
+Inside a `MergeSemantics`, the part is one of the words the merge joins.
+
+#### Among the words that name
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+A control with no `Label` of its own is named by what it holds, and a `LabelPart` and a `DescriptionPart` name and
+describe by the words they hold. Among those words, a part its author named gives that name and nothing it holds, on the
+web and on Photon alike, as a browser takes a child's `aria-label` or an image's `alt`: a `Semantics` with a label, and
+an `Icon`, an `Image`, a `Vector` or a `Drawing` with one. A button that holds `Icon(Icons.Close, label: "Close")` is
+"Close", and a dialog whose `LabelPart` holds `Semantics(Text("x"), "Rename")` is "Rename". What a reader passes over,
+inside an `ExcludeSemantics`, gives nothing.
 
 ### A navigation says WHERE YOU ARE
 
@@ -833,21 +841,42 @@ slider, a field's caret), and on the web to the page's scroll. A component binds
 dimensions:
 
 ```csharp
-private readonly FocusNode[] _keys = [.. Enumerable.Range(0, 10).Select(_ => new FocusNode())];
-
-private void Move(TraversalDirection direction)
+public sealed class Keypad : StatefulComponent
 {
-    foreach (var key in _keys)
+    private static readonly string[] Names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private readonly FocusNode[] _keys = [.. Names.Select(_ => new FocusNode())];
+    private string _typed = "";
+
+    public override VisualNode Build(ComponentContext context)
     {
-        if (!key.HasPrimaryFocus) continue;
-        key.FocusInDirection(direction);
-        return;
+        VisualNode keypad = Column(gap: Space.S2, children:
+        [
+            Row(gap: Space.S2, children: [Key(0), Key(1), Key(2)]),
+            Row(gap: Space.S2, children: [Key(3), Key(4), Key(5)]),
+            Row(gap: Space.S2, children: [Key(6), Key(7), Key(8)]),
+            Key(9),
+        ]);
+        keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowRight, () => Move(TraversalDirection.Right), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
+        keypad = Shortcut(keypad, KeyChord.ArrowLeft, () => Move(TraversalDirection.Left), focusScoped: true);
+        return Column(gap: Space.S3, children: [FocusScope(keypad), Text(_typed)]);
+    }
+
+    private VisualNode Key(int key) =>
+        Focus(focusNode: _keys[key],
+            child: Button(Names[key], Variant.Secondary, onPressed: () => SetState(() => _typed += Names[key])));
+
+    private void Move(TraversalDirection direction)
+    {
+        foreach (var key in _keys)
+        {
+            if (!key.HasPrimaryFocus) continue;
+            key.FocusInDirection(direction);
+            return;
+        }
     }
 }
-
-// In Build, around the keys, each in a Focus with its node:
-keypad = Shortcut(keypad, KeyChord.ArrowUp, () => Move(TraversalDirection.Up), focusScoped: true);
-keypad = Shortcut(keypad, KeyChord.ArrowDown, () => Move(TraversalDirection.Down), focusScoped: true);
 ```
 
 When no stop of the scope lies that way, its `DirectionalTraversalEdgeBehavior` decides:

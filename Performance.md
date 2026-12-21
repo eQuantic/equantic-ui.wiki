@@ -93,7 +93,7 @@ Every step since 0.2.0-preview.80, the raw and Brotli sizes, and how to repeat t
 
 *Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-A page's document answers one visitor, so it is never compressed, and every byte of it crosses as it is. It carries
+A page's document answers one visitor. It carries
 what only that page has: its markup, the atomic rules that markup names, its state for hydration and its strings.
 The data of a theme the runtime does not already carry is a file the browser fetches once and keeps. The shell's
 stylesheet (the frame, the faces and the theme's sheet) stays in the document, so the first paint waits for nothing. What every box and every control
@@ -116,5 +116,23 @@ the browser's cache, at the cost of a cookie (see [ServerIntegration](ServerInte
 What is left is mostly the markup's atomic classes: a box names one class per declaration, and on `/grid` that is
 three quarters of the markup. Every route of the dashboard sample has its document's size recorded in the repository,
 and the suite fails when one grows past it (`DocumentBudgetTests`).
+
+#### Compressed when nothing in it is the visitor's
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnonymousAnswerCompression" src="src/eQuantic.UI.Server" -->
+
+A document leaves compressed for a request that carries no credential, a crawler's or that of a visitor who is not
+signed in, and as it is for a request that carries one ([ConfigureCompression](ServerIntegration#configurecompression)).
+The benchmark app's documents on the wire, served in Production on Kestrel (bytes):
+
+| Route | As it is | Brotli | gzip |
+|---|---:|---:|---:|
+| `/` | 111,514 | 10,866 | 15,762 |
+| `/grid` | 1,311,582 | 57,444 | 99,608 |
+| `/form` | 39,025 | 8,553 | 11,644 |
+
+A signed-in visitor still receives the first column. Brotli is written at its quality 4: at its quality 1, fed in the
+pieces of about 4 KB that ASP.NET Core's response compression writes, `/` left in 21,147 bytes and `/grid` in 209,987,
+larger than gzip, and every browser takes Brotli first.
 
 *Since **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

@@ -333,13 +333,14 @@ O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às p
 ### Os títulos de `ListDetail` são builders, no seu construtor
 
 ```csharp
-ListDetail(list, detail, listTitle: () => "Inbox", title: () => open.Title, onBack: back)   // era ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open.Title }
+ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // era ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }
 ```
 
-**Migração:** `ListTitle` e `Title` são `Func<VisualNode>?`, chamados uma vez por formato que mostra o painel, e o
-construtor e a fábrica os recebem depois de `detail`, então um `onBack` ou um `style` passado por posição passa a ser
-passado pelo nome. Um builder que não devolve nada, como `() => open?.Subject` para um item sem assunto, não desenha
-barra, como um título nulo. (#2086)
+**Migração:** `ListTitle` e `Title` são `Func<VisualNode?>?`, chamados uma vez por formato que mostra o painel, e o
+construtor e a fábrica os recebem depois de `onBack`, então um `style` passado por posição passa a ser passado pelo
+nome. O formato largo mostra o painel do detalhe também sem nada escolhido, então o builder do detalhe roda nesse caso
+e responde por ele: `() => open?.Title`. Um builder que não devolve nada não desenha barra, como um título nulo.
+(#2086)
 
 ---
 

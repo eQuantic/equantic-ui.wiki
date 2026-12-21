@@ -332,13 +332,13 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 ### `ListDetail`'s titles are builders, in its constructor
 
 ```csharp
-ListDetail(list, detail, listTitle: () => "Inbox", title: () => open.Title, onBack: back)   // was ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open.Title }
+ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // was ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }
 ```
 
-**Migration:** `ListTitle` and `Title` are `Func<VisualNode>?`, called once for each shape that shows the pane, and
-the constructor and the factory take them after `detail`, so an `onBack` or a `style` passed by position is now
-passed by name. A builder that returns nothing, such as `() => open?.Subject` for an item with no subject, draws no
-bar, as a null title did. (#2086)
+**Migration:** `ListTitle` and `Title` are `Func<VisualNode?>?`, called once for each shape that shows the pane, and
+the constructor and the factory take them after `onBack`, so a `style` passed by position is now passed by name. The
+wide shape shows the detail's pane with nothing chosen too, so the detail's builder also runs then, and answers for
+it: `() => open?.Title`. A builder that returns nothing draws no bar, as a null title did. (#2086)
 
 ---
 

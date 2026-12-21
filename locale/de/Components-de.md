@@ -221,11 +221,13 @@ new ListDetail(
 }
 ```
 
-Auch die Titel sind Builder, `Func<VisualNode>?` wie die Bereiche, weil jeder in beiden Formen gezeichnet wird: Ein
+Die Titel sind Builder wie die Bereiche, `Func<VisualNode?>?`, weil jeder in beiden Formen gezeichnet wird: Ein
 String wird über das Lambda gelesen, und jeder Knoten der App selbst, eine Glyphe neben den Wörtern oder ein Zähler,
-ist der Titel der Leiste und die Überschrift des Bildschirms.
+ist der Titel der Leiste und die Überschrift des Bildschirms. Der Builder des Details läuft auch, wenn nichts
+ausgewählt ist, für den breiten Bereich mit dem Placeholder, und ein Builder, der nichts zurückgibt, zeichnet keine
+Leiste.
 
-*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode>? listTitle" src="src/eQuantic.UI.Components" -->
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 Ein Feld antwortet auf beide Formen. Auf einem Telefon ist ein `Detail` von null ein ORT: Die Liste
 ist der Bildschirm, und zurück wählt ab; jenseits von `TwoPaneFrom` (840dp, die Expanded-Klasse der

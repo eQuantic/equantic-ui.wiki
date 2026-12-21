@@ -214,11 +214,12 @@ new ListDetail(
 }
 ```
 
-The titles are builders too, `Func<VisualNode>?` like the panes, because each is drawn in both shapes: a string
+The titles are builders like the panes, `Func<VisualNode?>?`, because each is drawn in both shapes: a string
 reads through the lambda, and any node of the app's own, a glyph beside the words or a count, is the bar's title and
-the screen's heading.
+the screen's heading. The detail's builder also runs with nothing chosen, for the wide pane that holds the
+placeholder, and a builder that returns nothing draws no bar.
 
-*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode>? listTitle" src="src/eQuantic.UI.Components" -->
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 One field answers both shapes. On a phone `Detail` being null is a PLACE: the list is the screen,
 and back un-chooses; past `TwoPaneFrom` (840dp, the spec's Expanded class) it is only an absence,

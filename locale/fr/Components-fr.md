@@ -221,11 +221,12 @@ new ListDetail(
 }
 ```
 
-Les titres sont aussi des builders, `Func<VisualNode>?` comme les panneaux, car chacun est dessiné dans les deux
+Les titres sont des builders comme les panneaux, `Func<VisualNode?>?`, car chacun est dessiné dans les deux
 formes : une chaîne se lit à travers la lambda, et tout nœud de l'app elle-même, un glyphe à côté des mots ou un
-compteur, est le titre de la barre et l'en-tête de l'écran.
+compteur, est le titre de la barre et l'en-tête de l'écran. Le builder du détail s'exécute aussi quand rien n'est
+choisi, pour le panneau large qui montre le placeholder, et un builder qui ne renvoie rien ne dessine aucune barre.
 
-*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode>? listTitle" src="src/eQuantic.UI.Components" -->
+*Depuis **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 Un seul champ répond aux deux formes. Sur un téléphone, `Detail` à null est un LIEU : la liste est
 l'écran, et retour dé-choisit ; au-delà de `TwoPaneFrom` (840dp, la classe Expanded de la

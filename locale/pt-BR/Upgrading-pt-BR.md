@@ -40,7 +40,7 @@ se valeu a pena atualizar.
   um contador, na web e no Photon, sem controller a criar nem a descartar
   ([Um valor que se anima](WriteOnceComponents-pt-BR#um-valor-que-se-anima-animatedbuilder)). (#1559)
 - **Um tema carrega records próprios:** uma linguagem de design ou um app declara um record, o responde a partir de `IAppTheme.Values` e um componente o lê com `context.Theme.Value<T>()`, na web e no Photon, uma subárvore o sobrescreve com `With(values:)`, e o `eQuantic.UI.Material` publica os papéis que deriva como `MaterialColorRoles` ([Os records próprios de um tema](DesignSystem-pt-BR#os-records-próprios-de-um-tema)). (#2464)
-- **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Componentes](Components-pt-BR#catálogo)).
+- **Os títulos de um list-detail recebem o seu próprio conteúdo:** `ListDetail(list, detail, listTitle: () => "Inbox")` recebe os títulos como builders, como os seus painéis, então um glifo ao lado das palavras ou uma contagem também é um título ([Os títulos do ListDetail](Components-pt-BR#os-títulos-do-listdetail-recebem-o-seu-próprio-conteúdo)). (#2086)
 
 ### Um host montado à mão declara as configurações da pessoa
 
@@ -331,6 +331,8 @@ Um app no `MaterialTheme` vê quatro cores claras mudarem: `on-primary-container
 O `EqJson` escrevia todo `ColorToken` com `MoreLight` e `MoreDark`, iguais às pernas Standard quando o token não declarava nenhuma, e o navegador lia a presença delas como um token que muda no nível de contraste elevado, então um token que uma Server Action devolvia se hidratava numa classe que o servidor nunca escreveu. Um token agora cruza com essas pernas só quando `DiffersAtMore`; código que comparava o JSON de um token com as pernas presentes compara o novo formato.
 
 ### Os títulos de `ListDetail` são builders, no seu construtor
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 ```csharp
 ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // era ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }

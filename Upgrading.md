@@ -39,7 +39,7 @@ whether the upgrade was worth taking.
   digits, on the web and on Photon, with no controller to create or dispose
   ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
 - **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
-- **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([Components](Components#catalog)).
+- **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([ListDetail's titles](Components#listdetails-titles-take-your-own-content)). (#2086)
 
 ### A host built by hand states the person's settings
 
@@ -330,6 +330,8 @@ An app on `MaterialTheme` sees four light colours change: `on-primary-container`
 `EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
 
 ### `ListDetail`'s titles are builders, in its constructor
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 ```csharp
 ListDetail(list, detail, back, listTitle: () => "Inbox", title: () => open?.Title)   // was ListDetail(list, detail, back) { ListTitle = "Inbox", Title = open?.Title }

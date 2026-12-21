@@ -212,21 +212,14 @@ y no lo son:
 new ListDetail(
     list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
     detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
-    listTitle: () => "Inbox",
-    title: _selected is { } open ? () => Inbox.Items[open].Title : null,
     onBack: () => SetState(() => _selected = null))
 {
+    ListTitle = "Inbox",
+    Title = _selected is { } open ? Inbox.Items[open].Title : null,
     Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
         "Choose one on the left and it opens here."),
 }
 ```
-
-Los títulos son builders como los paneles, `Func<VisualNode?>?`, porque cada uno se dibuja en las dos formas:
-una cadena se lee a través de la lambda, y cualquier nodo de la propia app, un glifo junto a las palabras o un
-contador, es el título de la barra y el encabezado de la pantalla. El builder del detalle también se ejecuta sin nada
-elegido, para el panel ancho que muestra el placeholder, y un builder que no devuelve nada no dibuja barra.
-
-*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
 
 Un solo campo responde a las dos formas. En un teléfono que `Detail` sea null es un LUGAR: la lista
 es la pantalla, y atrás des-elige; pasado `TwoPaneFrom` (840dp, la clase Expanded de la
@@ -245,6 +238,31 @@ aplicación.
 Una valla honesta, sobre el cambio del panel compacto, que es una navegación y no solo un
 re-layout: el foco del teclado se queda donde estaba en lugar de moverse al panel que llegó (el
 vocabulario todavía no tiene un "enfoca este subárbol" neutral respecto al destino).
+
+#### Los títulos de ListDetail reciben tu propio contenido
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="Func<VisualNode?>? listTitle" src="src/eQuantic.UI.Components" -->
+
+El título de la lista y el del detalle son builders como los paneles, `Func<VisualNode?>?`, porque cada uno se dibuja
+en las dos formas. Son argumentos después de `onBack`, en lugar de las cadenas `ListTitle` y `Title` de la llamada de
+arriba. Una cadena se lee a través de la lambda, y cualquier nodo de la propia aplicación, un glifo junto a las
+palabras o un contador, es el título de la barra y el encabezado de la pantalla:
+
+```csharp
+new ListDetail(
+    list: () => Inbox.List(_selected, index => SetState(() => _selected = index)),
+    detail: _selected is { } chosen ? () => Inbox.Detail(context.Theme, chosen) : null,
+    onBack: () => SetState(() => _selected = null),
+    listTitle: () => Row(gap: Space.S2, children: [Icon(Icons.Mail), Text("Inbox")]),
+    title: () => _selected is { } open ? Inbox.Items[open].Title : null)
+{
+    Placeholder = EmptyState(Icon(Icons.Mail), "Pick a message",
+        "Choose one on the left and it opens here."),
+}
+```
+
+El builder del detalle también se ejecuta sin nada elegido, para el panel ancho que muestra el placeholder, así que
+responde también por ese caso, y un builder que no devuelve nada no dibuja barra.
 
 ### Overlays
 

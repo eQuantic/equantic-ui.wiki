@@ -50,6 +50,12 @@ Anwendung):
   das Kind erneut in der Größe des Viewports. Flutter schreibt dasselbe mit einem `LayoutBuilder` und
   einem `ConstrainedBox(minHeight:)`. Ein begrenzter `CodeEditor` nutzt es auf seinen beiden
   Scroll-Ansichten. *Seit 0.2.0-preview.66*.
+- Eine `ScrollView`, deren Inhalt nichts enthält, das die Tastatur nimmt, eine Seite Text, ist selbst ein
+  Tab-Stopp, damit eine Person ohne Zeiger sie scrollen kann: die Pfeile ihrer Achse bewegen eine Zeile, Page
+  Up, Page Down und die Leertaste eine Seite (Shift geht zurück), und Home und End gehen an ihre Enden. Eine,
+  die ein Steuerelement enthält, wird über das Steuerelement erreicht und hat keinen eigenen Stopp. Der Stopp
+  wird aus dem Baum entschieden, vor dem Layout, wie das Web ihn entscheiden muss, wenn es die Seite schreibt,
+  also ist auch eine Ansicht, deren Inhalt passt, ein Stopp, auf beiden Zielen gleich. *Seit 0.3.0-preview.2*.
 - Die Hydration übernimmt die `data-eq-*`-Marker des Frameworks aus dem Client-Baum, weil SSR
   clientseitige Identitäten nicht kennen kann, und die späteren Durchgänge finden ihre Elemente
   daran.
@@ -86,26 +92,97 @@ public sealed class Banner : Sliver
 {
     private const float Extent = 120;
 
-    public override SliverGeometry Layout(SliverConstraints constraints) =>
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
         new(ScrollExtent: Extent,
             PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
             FirstBuilt: 0, LastBuilt: 0);
 
-    public override VisualNode Build(SliverConstraints constraints) =>
-        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent), Background = context.Theme.Surface },
+            Text("Welcome"));
 }
 ```
 
-- `SliverGeometry Layout(SliverConstraints)` gibt die Ausdehnung des Slivers an und was er baut.
-- `VisualNode Build(SliverConstraints)` baut ihn.
-- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` ist, was die Ansicht übergibt.
-- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` ist, was der Sliver antwortet.
+- `SliverGeometry Layout(SliverConstraints, SliverContext)` gibt die Ausdehnung des Slivers an und was er baut.
+- `VisualNode Build(SliverConstraints, SliverContext)` baut ihn.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` ist, was die Ansicht übergibt. `Overlap` ist, wie viel vom Anfang des Viewports die angehefteten Header vor dem Sliver bedeckt halten: Ein eigener Header, der sich anheftet, bleibt unter ihnen, indem er sich dort anheftet.
+- `SliverContext(Theme)` wird zusammen mit den Constraints an jedes `Layout` und `Build` übergeben, für alle Sliver der Ansicht derselbe: das Theme, in dem die Ansicht baut, von dem die Ausdehnung eines Slivers abhängen darf, wie die Toolbar-Höhe einer Leiste die des Themes ist. Ein Sliver, der andere hält, ruft ihre mit dem Kontext auf, den er erhalten hat.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` ist, was der Sliver antwortet. `MaxScrollObstructionExtent` ist, wie viel vom Anfang des Viewports der Sliver bedeckt hält, so weit die Ansicht auch scrollt (ein angehefteter Header antwortet sein `minExtent`), und die Ansicht addiert es zum `Overlap` der folgenden Sliver. `Inner` sind die Geometrien der Sliver, die eine Gruppe ausgelegt hat. Die letzten drei haben Standardwerte, ein Sliver ohne sie sagt also nichts.
 
-Die Ansicht baut nur neu, wenn sich der gebaute Bereich eines Slivers verschiebt.
+Die Ansicht baut nur neu, wenn sich der gebaute Bereich eines Slivers verschiebt, auch der eines Slivers in einer Gruppe.
 
 `ListView` ist ein `CustomScrollView` aus einer einzigen `SliverList`.
 
 Der Unterschied zu Flutter: Das Protokoll läuft im Build-Durchlauf der Scrollansicht, aus dem Versatz und dem Viewport, die der realisierte Frame meldet, nicht im Layout. Eine Liste, deren Elemente sich selbst messen, wird nicht unterstützt. Raster und Boxen folgen.
+
+## SliverPersistentHeader, SliverMainAxisGroup und SliverAppBar: Header, die sich anheften und einklappen
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+Drei Sliver eines `CustomScrollView` für die zwei Dinge, die jeder Detailbildschirm und jede gruppierte Liste verlangt: eine App-Leiste, die sich zu einer angehefteten Toolbar einklappt, und ein Abschnitts-Header, der über seinem eigenen Abschnitt bleibt und an dessen Ende hinausgeschoben wird. Sie laufen im Web und auf Photon und werden mit `new` geschrieben, wie `SliverList`.
+
+```csharp
+CustomScrollView(slivers:
+[
+    new SliverAppBar(
+        title: "Field guide",
+        actions: [IconButton(Icon(Icons.Search), "Search")],
+        flexibleSpace: new FlexibleSpaceBar(background: Image("/guide/cover.jpg", width: 1200, height: 400)),
+        expandedHeight: 200,
+        pinned: true),
+    .. families.Select(family => new SliverMainAxisGroup(
+    [
+        new SliverPersistentHeader(SectionTitle(family.Name), maxExtent: 40, pinned: true),
+        new SliverList(family.Species.Count, i => SpeciesRow(family.Species[i]), itemExtent: 56),
+    ])),
+])
+```
+
+**`SliverPersistentHeader(child, maxExtent, minExtent, pinned)`** belegt `maxExtent` entlang der Achse. Angeheftet klappt er beim Scrollen auf `minExtent` ein und bleibt am Anfang des Viewports, unter den Headern davor. Nicht angeheftet klappt er ein und scrollt dann mit dem Inhalt weg. `minExtent` ist standardmäßig `maxExtent`, ein Header, der nicht einklappt. Die Ausdehnungen gibst du an, wie die einer `SliverList`: Der Sliver misst sein Kind nie. Eine Ausdehnung unter null oder ein `minExtent` über `maxExtent` wirft dort, wo es geschrieben wird.
+
+**`SliverMainAxisGroup(slivers)`** ist ein Abschnitt: seine Sliver nacheinander ab seinem Anfang ausgelegt. Ein darin angehefteter Header bleibt über den eigenen Slivern der Gruppe und wird losgelassen, wenn die Gruppe endet, sodass der Header des nächsten Abschnitts seinen Platz einnimmt. Eine Gruppe, die ganz vor oder hinter Ansicht und Cache liegt, baut nichts, eine lange Liste von Abschnitten kostet also nur die in Reichweite.
+
+**Ein Abschnitts-Header heftet sich unter der Leiste an**, ohne dass du ein Argument angibst. Jeder Sliver erhält das `Overlap` der Header, die vor ihm angeheftet sind, und ein Header heftet sich dort an: Im Beispiel hält der Header der Familie unter der Toolbar der Leiste, nicht dahinter.
+
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** ist eine App-Leiste, die einklappt. Sie belegt `expandedHeight` oder die Höhe ihrer Toolbar, wenn diese größer ist, und klappt auf die Toolbar ein. Die Toolbar, der `leading`-Platz und die Aktionen, bleibt oben in der Ansicht, während die Leiste einklappt, und geht mit dem Ende der Leiste, wenn sie nicht angeheftet ist. Die Höhe der Toolbar, die Füllung der Leiste, ihre Erhöhung nach dem Einklappen und das Aussehen des Titels kommen vom Navigations-Slot des Themes, wie bei einer `AppBar`, mit `style` darüber. Angeheftet bleibt die Leiste nach dem Einklappen; nicht angeheftet scrollt sie weg.
+
+Die Leiste hat EINEN Titel, `title`, und er ist in jeder Phase des Einklappens die einzige Überschrift der Ebene 1 des Bildschirms. Mit einem flexiblen Bereich wird er am unteren Anfang der ausgeklappten Leiste gezeichnet, `expandedTitleScale`-mal so groß, und schrumpft in die Toolbar, während die Leiste einklappt. Ohne einen bleibt er in der Toolbar. Die Toolbar ist ein angehefteter Header, der in dem der Leiste verschachtelt ist, sie bleibt also durch Layout oben und nicht durch ein Aussehen: Ihre Schaltflächen sind dort, wo sie gezeichnet werden, für einen Zeiger und für einen Screenreader gleichermaßen.
+
+**`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** sagt, was die Leiste hinter der Toolbar füllt und wie es sich bewegt. Der Hintergrund blendet aus, während die Leiste einklappt, und `collapseMode` ist, wie er dabei wandert:
+
+| `CollapseMode` | Der Hintergrund |
+|---|---|
+| `Parallax` (Standard) | folgt dem Scrollen mit einem Viertel der Geschwindigkeit |
+| `Pin` | scrollt mit der Leiste weg |
+| `None` | bleibt dort, wo die Ansicht beginnt, während die Leiste darüber einklappt |
+
+`expandedTitleScale` ist standardmäßig 1.5 und nie kleiner als 1: Ein ausgeklappt kleiner als eingeklappt gezeichneter Titel würde beim Einklappen wachsen, eine kleinere Skalierung wirft daher. Eine `FlexibleSpaceBar` ist ein Objekt, das die Leiste liest, und kein Knoten, und sie nimmt keinen eigenen Titel.
+
+Das Aussehen eines Einklappens ist `BoxStyle.Collapsed`, ein Diff, in den die Box überblendet, je weiter ihr Header eingeklappt ist, ohne dass etwas neu gebaut wird ([Styling](Styling-de#eine-box-die-dem-einklappen-ihres-headers-folgt)). Die Leiste nutzt es für ihren Titel, ihren Hintergrund und ihren Schatten, und ein Header, den du schreibst, nutzt es für das, was du darin zeichnest:
+
+```csharp
+new SliverPersistentHeader(
+    Box(new BoxStyle { Background = theme.Surface, Collapsed = new StyleDiff { Elevation = 2 } }, SectionTitle("Herons")),
+    maxExtent: 96, minExtent: 48, pinned: true)
+```
+
+Der eigene Sliver einer App erhält den `SliverContext` der Ansicht neben seinen Constraints und gibt ihn an die Sliver weiter, die er hält:
+
+```csharp
+// A sliver that wraps another: the context it was given goes down with the constraints.
+public sealed class Framed(Sliver inner) : Sliver
+{
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        inner.Layout(constraints, context);
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Padding = EdgeInsets.All(8) }, inner.Build(constraints, context));
+}
+```
+
+Die Unterschiede zu Flutter. Es gibt keinen `SliverPersistentHeaderDelegate` und keinen Builder des Schrumpf-Versatzes: Flutter baut den Header bei jedem Scroll-Frame neu, was hier alle Sliver der Ansicht neu bauen würde, daher wird das Aussehen deklariert und verfolgt. Was ein Builder könnte und ein Diff nicht, ein anderes Kind bei einer Schrumpfung wählen oder entlang einer Kurve ausblenden, wird nicht angeboten: Zwei Ebenen mit gegenläufiger Deckkraft leisten das Erste. Der Hintergrund blendet linear über das ganze Einklappen aus, wo Flutter ihn über die letzte Toolbar-Höhe ausblendet. `floating` und `snap`, eine Leiste, die bei jedem Scrollen zum Anfang hin zurückkehrt, kommen in eigenen Releases (#2158, #2159).
+
+Die `AppBar`, die kein Sliver ist, nimmt `Scrolled` nicht mehr: Sie folgt dem Header, in dem sie steht ([Upgrading](Upgrading#to-030-preview2)).
 
 ## TreeView: ein Baum, den die Tastatur durchläuft
 
@@ -228,8 +305,8 @@ Das Vokabular darunter steht für ein eigenes Komposit bereit: ein `Navigable` m
 `Role = NavigableRole.Tree`, dessen Zeilen `Pressable`s mit `Role = PressableRole.TreeItem` und einem
 `TreePlace` enthalten (`Level`, `PositionInSet` und `SizeOfSet`, alle ab eins, die Namen von .NET selbst),
 und `Navigable.OnTextSearch` für die Tippsuche. Eine Taste, die in ein Feld innerhalb eines `Navigable` getippt
-wird, gehört dem Feld, und `Navigable.FocusVersion` gibt die Tastatur an das Komposit zurück, wenn ein solches Feld
-schließt. `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt. Ein `Sortable` um ein
+wird, gehört dem Feld, und ein `FocusNode`, den die Komponente hält und einem `Focus` um das Komposit übergibt, gibt
+ihm die Tastatur mit `RequestFocus()` zurück, wenn ein solches Feld schließt (siehe [Fokus: eine Komponente hält die Tastatur](Interaction-de#fokus-eine-komponente-hält-die-tastatur)). `TextEntry.SelectOnFocus` markiert den Text eines Felds, wenn es die Tastatur bekommt. Ein `Sortable` um ein
 `Navigable` beginnt das Sortieren per Tastatur beim aktiven Element des Komposits, und in einer verschachtelnden
 Liste durchlaufen die Pfeile auch die Plätze innerhalb seiner Elemente (`SortPlacement.KeyStep`).
 
@@ -714,6 +791,12 @@ new DataTable(_columns, rows)
   ihrer `MinWidth` (64 dp) und ihrer `MaxWidth` (1024 dp). Eine Spalte, deren Breite das Layout bestimmt (`Flex`,
   `Auto`), hat keinen Griff und nimmt, was die anderen lassen. Ein Screenreader hört den Griff als Trenner mit seiner
   Breite, im Web und auf Photon.
+
+Eine Tabelle, die auswählt, benennt die Kontrollkästchen ihrer Auswahlspalte für einen Screenreader, in der
+Kultur der App: "Select all rows" das der Kopfzeile, und "Select row 2" das einer Zeile, nach ihrem Platz unter
+den Zeilen (auf Englisch, solange die App diese Wörter nicht auf Deutsch hat). Sie zeichnen keine Wörter neben
+sich, also werden sie benannt wie jede `Checkbox`, die keine zeichnet, durch ihr `Label`: `new Checkbox(value,
+onChanged) { Label = "Ich akzeptiere die Bedingungen" }`. *Seit 0.3.0-preview.2*.
 
 Umfang: Auf Photon wird eine Überschrift, die nicht sortiert, nur mit einem Zeiger verschoben, da sie kein eigenes
 Steuerelement hat ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

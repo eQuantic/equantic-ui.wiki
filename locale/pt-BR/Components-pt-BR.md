@@ -26,6 +26,8 @@ página própria:
 | `StatelessComponent` | Depende só das propriedades dele. Sobrescreva `Build(ComponentContext)` para devolver a árvore. |
 | `StatefulComponent` | Guarda estado interno persistente; o `SetState` dispara uma reconstrução. |
 
+Se a pessoa pediu menos movimento chega a um componente do mesmo jeito, como `context.ReducedMotion` ([Um componente pede menos movimento](DesignSystem-pt-BR#um-componente-pede-menos-movimento)).
+
 O `ComponentContext` é a porta sem modos por onde entra tudo que depende do alvo: o tema, a
 [Densidade](DesignSystem-pt-BR), a medição de texto (`MeasureText`/`MonoAdvance`) e os serviços de
 capacidade tomados por construtor (`IThemeController`, `ITextClipboard`, capacidades de dispositivo).
@@ -72,6 +74,12 @@ São dois casos de `Build`, e o leitor encontra os dois de imediato:
 
 Uma base abstrata que declara membros e nenhum `Build` é emitida com esses membros, então a filha que
 chama neles os encontra lá.
+
+Uma base pode receber argumentos e declarar membros que a filha implementa. O `: base(controller)`
+entrega ao construtor da base aquilo com que a filha é construída, como o C# entrega, e um membro
+que a base declara `abstract`, o `Build` incluído, continua abstrato no gêmeo para a filha implementar.
+As vistas da planilha, a grade e as suas barras, partilham o ciclo de vida assim, pela `SheetView`.
+(*Desde 0.3.0-preview.2*)
 
 O que uma base NÃO pode carregar é um `[ServerAction]`. O servidor registra uma ação sob o nome do
 componente CONCRETO, porque ele pula os tipos abstratos e percorre os métodos herdados, então uma
@@ -133,7 +141,7 @@ new Card(Column(gap: Space.S3, children:
 [
     Row(gap: Space.S3, cross: CrossAlign.Center, children:
     [
-        new Avatar("AB", name: "Ana Beatriz") { Status = PresenceStatus.Online },
+        Avatar("AB", name: "Ana Beatriz", status: PresenceStatus.Online),
         Text("Ana Beatriz", TypeRole.Title),
         new Chip("Admin", ChipKind.Tag),
     ]),

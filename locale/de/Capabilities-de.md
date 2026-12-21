@@ -48,6 +48,7 @@ einem schlechteren Moment.
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: ein `PickedFile` unter einer `UploadPolicy` an den eigenen Server der App senden, beantwortet als `Upload` zum Verfolgen, Pausieren oder Abbrechen. Web. Siehe [Uploads](Uploads-de) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: die Seite, die diese einbettet, gehört und benachrichtigt nur von den Ursprüngen, die die App erlaubt und die allein die Seiten der App einbetten dürfen, mit oder ohne Content-Security-Policy (`http` außerhalb von Development nur auf dem Loopback). Web. Siehe [Komponenten](Components-de) | **0.2.0-preview.76** |
 | `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: ob die Anwendung im Vordergrund, sichtbar, nicht sichtbar oder angehalten ist. Alle Ziele. Siehe [Wenn die Anwendung aus dem Blick gerät](#wenn-die-anwendung-aus-dem-blick-gerät) | **0.3.0-preview.1** |
+| `IMaps` | `IsAvailable`, `SearchAsync(query)`, `ShowAsync(latitude, longitude, label)`: ein Ort, in der Karte der Person geöffnet, den Link setzt jede Shell zusammen. Photon. Siehe [Ein Ort auf der Karte der Person](#ein-ort-auf-der-karte-der-person) | **0.3.0-preview.2** |
 
 *Seit **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -506,11 +507,41 @@ Was jedes davon öffnet:
 - `tel:` die Telefon-App mit der Nummer darin. Den Anruf tätigt die Person.
 - `sms:` die Nachrichten-App, und `mailto:` die Mail-App.
 - Einen Ort, als Kartenlink: `https://maps.apple.com/?q=…` öffnet Karten auf einem iPhone, und
-  `geo:0,0?q=…` (mit `Opens("geo")`) die Karten-App auf Android. Ein Aufruf, der einen Ort auf
-  jedem System öffnet, [gibt es noch nicht](https://github.com/eQuantic/equantic-ui/issues/916).
+  `geo:0,0?q=…` (mit `Opens("geo")`) die Karten-App auf Android. Ein Aufruf öffnet einen Ort auf
+  jedem System: [ein Ort auf der Karte der Person](#ein-ort-auf-der-karte-der-person).
 
 Der iOS-Simulator hat weder die Telefon-App noch Mail, deshalb antworten `tel:` und `mailto:` dort
 `false`.
+
+#### Ein Ort auf der Karte der Person
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IMaps" src="src/eQuantic.UI.Primitives" -->
+
+Die Adresse eines Geschäfts oder ein Treffpunkt öffnet sich mit einem Aufruf auf der Karte der
+Person, und jede Shell setzt den Link zusammen, den die Karte ihres Systems annimmt: `maps.apple.com`
+auf einem Mac und einem iPhone, `geo:` auf Android, `bingmaps:` auf Windows. Die Anwendung nennt den
+Ort und erfährt nie, welchen Link ein System will.
+
+```csharp
+await Maps.SearchAsync("Praça do Comércio, Lisboa");        // die Karte sucht danach
+await Maps.ShowAsync(38.7077, -9.1365, "Café da Baixa");    // ein Punkt, benannt
+if (Maps.IsAvailable) …                                     // eine FRAGE: nichts öffnet sich
+```
+
+Jeder antwortet, ob das System ihn angenommen hat. Wo die Kartenanwendung des Systems fehlt, wie auf
+einem Windows ohne Karten oder einem Android ohne Kartenanwendung, öffnet sich derselbe Ort auf der
+Webseite einer Karte (Bing Maps auf Windows, Google Maps auf Android), und `false` heißt, dass nichts
+auf dem Gerät eines von beiden öffnet. Eine leere Suche und Koordinaten, die kein Punkt der Erde sind,
+sind ein Fehler des Aufrufers und werfen eine Ausnahme. Koordinaten werden mit einem Punkt für die
+Nachkommastellen geschrieben, welche Kultur die Person auch hat.
+
+In `Program.cs` wird nichts deklariert. Die `OpenUrlPolicy` der Anwendung beurteilt die Links, die die
+Anwendung übergibt und die aus Inhalten stammen können, und diese setzt die Shell aus dem Ort zusammen,
+also wird die Richtlinie nicht gefragt. Auf Android trägt der Build `geo` in die `queries` jeder
+Anwendung ein, damit `IsAvailable` die Wahrheit sagt.
+
+Jede Photon-Shell registriert `IMaps`. Der Browser registriert eines, das nicht verfügbar ist, damit eine Seite,
+die es erhält, dort entsteht und ihren eigenen Link zur Webseite einer Karte zeigt.
 
 ### Passkeys
 
@@ -606,6 +637,25 @@ Signatur oder eine Attestierung. Die Seite `/passkeys` des Dashboard-Samples zei
 Rückweg mit einer Relying Party, die nur prüft, ob ihre Challenge zurückkam, und sagt das auf der
 Seite selbst.
 
+#### Unter Windows
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class WindowsPasskeys" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Eine Photon-App unter Windows erstellt und verwendet einen Passkey über die Abfrage, die das System
+zeichnet und die Windows Hello, einen Sicherheitsschlüssel und ein Telefon erreicht, wie es ein
+Browser auf demselben PC tut ([#1020](https://github.com/eQuantic/equantic-ui/issues/1020)). Die Seite ist dieselbe: Das JSON der Relying Party geht
+hinein, ihr JSON kommt heraus, und die Ausgänge sind dieselben.
+
+- **Die Optionen nennen ihre Relying Party**: die `rp.id` einer Erstellung und die `rpId` einer
+  Anmeldung. Ein Browser nimmt die Domain der Seite, wenn sie fehlen; eine Desktop-App hat keine
+  Seite, daher enden Optionen ohne sie in `Failed`. Die Bibliothek der Relying Party schreibt sie,
+  wenn sie ihre Domain kennt.
+- **Der Ursprung ist der der Relying Party selbst.** Die Client-Daten, die der Authenticator
+  signiert, tragen `https://` und die ID der Relying Party als Ursprung, den die Bibliothek des
+  Servers erwarten soll.
+- **Das Fenster zeichnet weiter.** Die Zeremonie läuft in einem eigenen Thread, ihre Abfrage gehört
+  dem Fenster der App.
+
 ## Antworten, die nicht stillhalten
 
 `ILocation`, `IMotionSensor` und `INetworkStatus` sind die, deren Antwort sich ÄNDERT, sie geben aus
@@ -693,6 +743,8 @@ jedes übergibt, dies ist also die Antwort je Kontrakt, für die nativen Shells:
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
+| `IMaps` | ✓ | ✓ | ✓ | ✓ |
 
 - **✓**: Die Shell hat eine Realisierung. Ob DIESE Maschine die Hardware hat, bleibt die eigene
   Antwort des Kontrakts: `IMotionSensor.IsAvailable` ist `false` auf einem Mac, der die API hat und

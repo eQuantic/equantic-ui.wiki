@@ -167,6 +167,7 @@ new ComponentTester(
     culture: new CultureInfo("pt-BR"),                   // the invariant culture when omitted
     width: 400,                                          // dp; 1280 when omitted
     density: Density.Compact,
+    reducedMotion: true,                                 // a component reads it from its context; false when omitted
     services: services);                                 // what a page's prefetch resolves
 ```
 
@@ -232,6 +233,8 @@ drawn as a bar per line, as Flutter's tests draw every glyph as a box, so a box 
 the box CI measures on Linux. `ReadPixelsSrgb()` paints the frame on the CPU, through the reference
 backend the SDK's own goldens are held to.
 
+A `PhotonTester` also states what the person told their system: `contrast` (a `ContrastLevel`, standard when omitted) and `reducedMotion` (false when omitted) beside `mode` and `typeScale`, each with a property of its name, and a component under test reads the last as `context.ReducedMotion`. A `ComponentTester` takes `reducedMotion` too, and the markup it draws is the markup the server's page would carry for that answer.
+
 Photon has one UI thread a process, as an app does, so run the tests that measure on it one at a
 time. In xUnit that is one line in the test project:
 
@@ -292,6 +295,7 @@ build finds the bun from the app the test project references.
   address, where the test serves it and a browser sends one too. A name that is not a cookie name, or a value with a
   space, a comma, a semicolon, a backslash or a control character, bare or between quotes, is refused before anything
   is served.
+- **The browser can ask for less motion.** `HydrationOptions.ReducedMotion` is what the browser reports for the person's setting, false unless said. The page hydrates with motion as the server wrote it, since the server cannot know, and settles to what the browser reports right after; `HydrationReport.Html` is the page's body once it settled, so a test reads what the person is shown.
 
 The cases are `tests/eQuantic.UI.Testing.Tests/HydrationAssertTests.cs`, over the pages of `tests/HydrationSite`.
 

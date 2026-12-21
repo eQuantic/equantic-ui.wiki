@@ -47,6 +47,7 @@ everywhere: report the absence rather than pretend with a stub that fails later,
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: sending a `PickedFile` to the app's own server under an `UploadPolicy`, answered as an `Upload` to follow, pause or cancel. Web. See [Uploads](Uploads) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: the page that frames this one, heard and told only from the origins the app allows, which alone may frame the app's pages, with the Content-Security-Policy on or off (`http` only on the loopback outside Development). Web. See [Components](LayoutLinksAndOverlays#talking-to-the-framed-page) | **0.2.0-preview.76** |
 | `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: whether the app is in front, in view, out of view or stopped. Every target. See [When the app leaves view](#when-the-app-leaves-view) | **0.3.0-preview.1** |
+| `IMaps` | `IsAvailable`, `SearchAsync(query)`, `ShowAsync(latitude, longitude, label)`: a place opened in the person's map, the link composed by each shell. Photon. See [A place in the person's map](#a-place-in-the-persons-map) | **0.3.0-preview.2** |
 
 *Since **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -463,10 +464,37 @@ What each one opens:
 - `tel:` the phone's dialer, with the number in it. The person places the call.
 - `sms:` the messages app, and `mailto:` the mail app.
 - A place, as a map link: `https://maps.apple.com/?q=…` opens Maps on an iPhone, and `geo:0,0?q=…`
-  (with `Opens("geo")`) the map app on Android. One call that opens a place on every system is
-  [not there yet](https://github.com/eQuantic/equantic-ui/issues/916).
+  (with `Opens("geo")`) the map app on Android. One call opens a place on every system:
+  [a place in the person's map](#a-place-in-the-persons-map).
 
 The iOS simulator has no Phone and no Mail app, so there `tel:` and `mailto:` answer `false`.
+
+#### A place in the person's map
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IMaps" src="src/eQuantic.UI.Primitives" -->
+
+A shop's address or a meeting point opens in the person's map with one call, and each shell
+composes the link its system's map answers: `maps.apple.com` on a Mac and an iPhone, `geo:` on
+Android, `bingmaps:` on Windows. The app states the place and never learns which link a system wants.
+
+```csharp
+await Maps.SearchAsync("Praça do Comércio, Lisboa");        // the map searches for it
+await Maps.ShowAsync(38.7077, -9.1365, "Café da Baixa");    // a point, named
+if (Maps.IsAvailable) …                                     // a QUESTION: nothing opens
+```
+
+Each answers whether the system took it. Where the system's map app is missing, as on a Windows
+without Maps or an Android phone with no map app, the same place opens on a map's web page (Bing Maps
+on Windows, Google Maps on Android), and `false` means that nothing on the device opens either. A
+blank search and coordinates that are no point on Earth are the caller's mistake and throw.
+Coordinates are written with a point for the decimals, whatever the person's culture writes.
+
+Nothing is declared in `Program.cs`. The app's `OpenUrlPolicy` judges the links the app hands over,
+which can come from content, and these the shell composes from the place, so the policy is not asked.
+On Android the build lists `geo` in every app's `queries`, so `IsAvailable` tells the truth.
+
+Every Photon shell registers `IMaps`. The browser registers one that is unavailable, so a page that takes it
+constructs there and shows its own link to a map's web page.
 
 ### Passkeys
 
@@ -558,6 +586,23 @@ none yet: Apple, Android and Windows realize it in
 signature or an attestation. The dashboard sample's `/passkeys` page shows the round trip with a
 relying party that only checks that its challenge came back, and says so on the page.
 
+#### On Windows
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class WindowsPasskeys" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+A Photon app on Windows creates and uses a passkey through the prompt the system draws, which reaches
+Windows Hello, a security key and a phone, as a browser on the same PC does ([#1020](https://github.com/eQuantic/equantic-ui/issues/1020)). The page is
+the same one: the relying party's JSON in, its JSON out, and the same outcomes.
+
+- **The options name their relying party**: a creation's `rp.id` and a sign-in's `rpId`. A browser
+  takes the page's domain when they are left out; a desktop app has no page, so options without one
+  end in `Failed`. A relying party's library writes it when it is told its domain.
+- **The origin is the relying party's own.** The client data the authenticator signs carries
+  `https://` and the relying party's id as its origin, which is what the server's library is told to
+  expect.
+- **The window keeps drawing.** The ceremony runs on a thread of its own, its prompt owned by the
+  app's window.
+
 ## Answers that do not hold still
 
 `ILocation`, `IMotionSensor` and `INetworkStatus` are the ones whose answer CHANGES, so they hand
@@ -641,6 +686,8 @@ one hands over, so this is the answer per contract, for the native shells:
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
+| `IMaps` | ✓ | ✓ | ✓ | ✓ |
 
 - **✓**: the shell has a realization. Whether THIS machine has the hardware is still the contract's
   own answer: `IMotionSensor.IsAvailable` is `false` on a Mac, which has the API and no sensor.

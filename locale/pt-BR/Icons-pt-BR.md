@@ -234,10 +234,8 @@ traçado ou preenchido — e o nó `Icon` o desenha. O realizador web escreve um
 realizador Photon rasteriza o path uma vez e o guarda em cache. Não há registro nenhum a consultar nem
 nada para registrar.
 
-Já foi uma interface de provedor (`IIconProvider` em `eQuantic.UI.Core`, resolvendo nomes em
-componentes por DI), e isso saiu com o modelo de componentes pré-write-once na
-0.2.0-preview.48. Um provedor só sabe responder no alvo para o qual foi escrito, e um ícone tem que ser
-o mesmo ícone em três.
+Não há interface de provedor: um provedor só sabe responder no alvo para o qual foi escrito, e um
+ícone tem que ser o mesmo ícone em três.
 
 ## Os seus próprios ícones
 

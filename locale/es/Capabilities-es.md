@@ -48,6 +48,7 @@ momento peor.
 | `IUploads` | `IsAvailable`, `Start(file, policy)`: enviar un `PickedFile` al servidor de la propia app bajo una `UploadPolicy`, respondido como un `Upload` para seguir, pausar o cancelar. Web. Véase [Uploads](Uploads-es) | **0.2.0-preview.66** |
 | `IFrameHost` | `IsFramed`, `Post(kind, data)`, `Subscribe(onMessage)`: la página que enmarca a esta, oída y avisada solo desde los orígenes que la app permite, los únicos que pueden enmarcar las páginas de la app, con la Content-Security-Policy activada o no (`http` solo en el loopback fuera de Development). Web. Ver [Componentes](Components-es) | **0.2.0-preview.76** |
 | `IAppLifecycle` | `Current`, `Subscribe(onChanged)`: si la aplicación está al frente, a la vista, fuera de la vista o detenida. Todos los destinos. Ver [Cuando la aplicación sale de la vista](#cuando-la-aplicación-sale-de-la-vista) | **0.3.0-preview.1** |
+| `IMaps` | `IsAvailable`, `SearchAsync(query)`, `ShowAsync(latitude, longitude, label)`: un lugar abierto en el mapa de la persona, con el enlace compuesto por cada shell. Photon. Ver [Un lugar en el mapa de la persona](#un-lugar-en-el-mapa-de-la-persona) | **0.3.0-preview.2** |
 
 *Desde **0.2.0-preview.31***  <!-- eq:since 0.2.0-preview.31 symbol="interface IClock" src="src/eQuantic.UI.Primitives" -->
 
@@ -491,11 +492,41 @@ Lo que abre cada uno:
 - `tel:` el marcador del teléfono, con el número en él. La llamada la hace la persona.
 - `sms:` la app de mensajes, y `mailto:` la app de correo.
 - Un lugar, como enlace de mapa: `https://maps.apple.com/?q=…` abre Mapas en un iPhone, y
-  `geo:0,0?q=…` (con `Opens("geo")`) la app de mapas en Android. Una llamada que abra un lugar en
-  cualquier sistema [todavía no existe](https://github.com/eQuantic/equantic-ui/issues/916).
+  `geo:0,0?q=…` (con `Opens("geo")`) la app de mapas en Android. Una llamada abre un lugar en
+  cualquier sistema: [un lugar en el mapa de la persona](#un-lugar-en-el-mapa-de-la-persona).
 
 El simulador de iOS no tiene la app Teléfono ni Mail, así que allí `tel:` y `mailto:` responden
 `false`.
+
+#### Un lugar en el mapa de la persona
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IMaps" src="src/eQuantic.UI.Primitives" -->
+
+La dirección de una tienda o un punto de encuentro se abre en el mapa de la persona con una
+llamada, y cada shell compone el enlace que atiende el mapa de su sistema: `maps.apple.com` en un Mac y
+en un iPhone, `geo:` en Android, `bingmaps:` en Windows. La aplicación dice el lugar y nunca aprende qué
+enlace quiere cada sistema.
+
+```csharp
+await Maps.SearchAsync("Praça do Comércio, Lisboa");        // el mapa lo busca
+await Maps.ShowAsync(38.7077, -9.1365, "Café da Baixa");    // un punto, con nombre
+if (Maps.IsAvailable) …                                     // una PREGUNTA: nada se abre
+```
+
+Cada una responde si el sistema lo aceptó. Donde falta la aplicación de mapas del sistema, como en un
+Windows sin Mapas o en un Android sin aplicación de mapas, el mismo lugar se abre en la página web de un
+mapa (Bing Maps en Windows, Google Maps en Android), y `false` significa que nada en el dispositivo
+abre ninguno de los dos. Una búsqueda en blanco y unas coordenadas que no son un punto de la Tierra son
+un error de quien llama y lanzan una excepción. Las coordenadas se escriben con punto en los decimales,
+sea cual sea la cultura de la persona.
+
+No se declara nada en `Program.cs`. La `OpenUrlPolicy` de la aplicación juzga los enlaces que la
+aplicación entrega, que pueden venir del contenido, y estos los compone el shell a partir del lugar, así
+que la política no se consulta. En Android el build incluye `geo` en las `queries` de toda aplicación,
+para que `IsAvailable` diga la verdad.
+
+Todo shell Photon registra `IMaps`. El navegador registra uno no disponible, para que una página que lo recibe
+se construya allí y muestre su propio enlace a la página web de un mapa.
 
 ### Passkeys
 
@@ -590,6 +621,25 @@ ausente, y los shells nativos todavía ninguna: Apple, Android y Windows la real
 ni una atestación. La página `/passkeys` del sample del dashboard muestra la ida y la vuelta con un
 relying party que solo comprueba que su desafío volvió, y lo dice en la propia página.
 
+#### En Windows
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class WindowsPasskeys" src="src/eQuantic.UI.Native.Shell.Windows" -->
+
+Una app Photon en Windows crea y usa un passkey a través del prompt que dibuja el sistema, que llega
+a Windows Hello, a una llave de seguridad y a un teléfono, como lo hace un navegador en el mismo PC
+([#1020](https://github.com/eQuantic/equantic-ui/issues/1020)). La página es la misma: entra el JSON del relying party, sale su JSON, y los desenlaces son
+los mismos.
+
+- **Las opciones nombran a su relying party**: el `rp.id` de una creación y el `rpId` de un inicio de
+  sesión. Un navegador usa el dominio de la página cuando faltan; una app de escritorio no tiene
+  página, así que unas opciones sin él terminan en `Failed`. La biblioteca del relying party lo
+  escribe cuando conoce su dominio.
+- **El origen es el del propio relying party.** El client data que firma el autenticador lleva
+  `https://` y el id del relying party como origen, que es lo que debe esperar la biblioteca del
+  servidor.
+- **La ventana sigue dibujando.** La ceremonia corre en un hilo propio, con el prompt perteneciente a
+  la ventana de la app.
+
 ## Respuestas que no se quedan quietas
 
 `ILocation`, `IMotionSensor` e `INetworkStatus` son las que tienen una respuesta que CAMBIA, así que
@@ -677,6 +727,8 @@ entrega cada uno, así que esta es la respuesta por contrato, para los shells na
 | `IFilePicker` | `null` | `null` | `null` | ✓ |
 | `IWorkspace` | ✓ | `null` | `null` | ✓ |
 | `IUrlLauncher` | ✓ | ✓ | ✓ | ✓ |
+| `IPasskeys` | `null` | `null` | `null` | ✓ |
+| `IMaps` | ✓ | ✓ | ✓ | ✓ |
 
 - **✓**: el shell tiene una realización. Si ESTA máquina tiene el hardware sigue siendo la respuesta
   propia del contrato: `IMotionSensor.IsAvailable` es `false` en un Mac, que tiene la API y ningún

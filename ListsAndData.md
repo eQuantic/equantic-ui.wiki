@@ -47,6 +47,12 @@ Layout rules that make windows work everywhere (SDK invariants, not app chores):
   room, and Photon measures the child again at the viewport's size. Flutter writes the same with a
   `LayoutBuilder` and a `ConstrainedBox(minHeight:)`. A bounded `CodeEditor` uses it on both of its
   scroll views. *Since 0.2.0-preview.66*.
+- A `ScrollView` whose content holds nothing that takes the keyboard, a page of words, is a Tab stop itself, so
+  a person without a pointer can scroll it: the arrows along its axis move a line, Page Up, Page Down and the
+  space bar a page (Shift goes back), and Home and End go to its ends. One that holds a control is reached
+  through the control and takes no stop of its own. The stop is decided from the tree, before layout, as the web
+  must decide it when it writes the page, so a view whose content fits is a stop too, on both targets alike.
+  *Since 0.3.0-preview.2*.
 - Hydration adopts `data-eq-*` framework markers from the client tree, because SSR cannot know
   client-side identities, and the after-pass sweeps find their elements by them.
 
@@ -82,26 +88,97 @@ public sealed class Banner : Sliver
 {
     private const float Extent = 120;
 
-    public override SliverGeometry Layout(SliverConstraints constraints) =>
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
         new(ScrollExtent: Extent,
             PaintExtent: Math.Clamp(Extent - constraints.ScrollOffset, 0, constraints.RemainingPaintExtent),
             FirstBuilt: 0, LastBuilt: 0);
 
-    public override VisualNode Build(SliverConstraints constraints) =>
-        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent) }, Text("Welcome"));
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Width = SizeValue.Fill, Height = SizeValue.Fixed(Extent), Background = context.Theme.Surface },
+            Text("Welcome"));
 }
 ```
 
-- `SliverGeometry Layout(SliverConstraints)` states the sliver's extent and what it builds.
-- `VisualNode Build(SliverConstraints)` builds it.
-- `SliverConstraints(ScrollOffset, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` is what the view hands in.
-- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt)` is what the sliver answers.
+- `SliverGeometry Layout(SliverConstraints, SliverContext)` states the sliver's extent and what it builds.
+- `VisualNode Build(SliverConstraints, SliverContext)` builds it.
+- `SliverConstraints(ScrollOffset, Overlap, RemainingPaintExtent, RemainingCacheExtent, ViewportExtent, CacheExtent)` is what the view hands in. `Overlap` is how much of the viewport's start the pinned headers before the sliver keep covered: a header of your own that pins stays under them by pinning at it.
+- `SliverContext(Theme)` is handed beside the constraints to every `Layout` and `Build`, the same for every sliver of the view: the theme the view builds in, which a sliver's extent may depend on, as a bar's toolbar height is the theme's. A sliver that holds others calls theirs with the context it was given.
+- `SliverGeometry(ScrollExtent, PaintExtent, FirstBuilt, LastBuilt, MaxScrollObstructionExtent, Inner)` is what the sliver answers. `MaxScrollObstructionExtent` is how much of the viewport's start the sliver keeps covered however far the view scrolls (a pinned header answers its `minExtent`), and the view adds it to the `Overlap` of the slivers after it. `Inner` is the geometries of the slivers a group laid out. The last three default, so a sliver that has none of them says nothing.
 
-The view builds again only when a sliver's built range moves.
+The view builds again only when a sliver's built range moves, one inside a group included.
 
 `ListView` is a `CustomScrollView` of one `SliverList`.
 
 The difference from Flutter: the protocol runs in the scroll view's build pass, from the offset and viewport the realized frame reports, not in layout. A list whose items measure themselves is not supported. Grids and boxes come next.
+
+## SliverPersistentHeader, SliverMainAxisGroup and SliverAppBar: headers that pin and collapse
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+Three slivers of a `CustomScrollView` for the two things every detail screen and every grouped list asks for: an app bar that collapses into a pinned toolbar, and a section header that stays above its own section and is pushed off at the section's end. They run on the web and on Photon, and they are written with `new`, like `SliverList`.
+
+```csharp
+CustomScrollView(slivers:
+[
+    new SliverAppBar(
+        title: "Field guide",
+        actions: [IconButton(Icon(Icons.Search), "Search")],
+        flexibleSpace: new FlexibleSpaceBar(background: Image("/guide/cover.jpg", width: 1200, height: 400)),
+        expandedHeight: 200,
+        pinned: true),
+    .. families.Select(family => new SliverMainAxisGroup(
+    [
+        new SliverPersistentHeader(SectionTitle(family.Name), maxExtent: 40, pinned: true),
+        new SliverList(family.Species.Count, i => SpeciesRow(family.Species[i]), itemExtent: 56),
+    ])),
+])
+```
+
+**`SliverPersistentHeader(child, maxExtent, minExtent, pinned)`** occupies `maxExtent` along the axis. Pinned, it collapses to `minExtent` as the view scrolls and stays at the viewport's start, under the headers before it. Not pinned, it collapses and then scrolls away with the content. `minExtent` defaults to `maxExtent`, a header that does not collapse. The extents are yours to state, as a `SliverList`'s are: the sliver never measures its child. An extent below zero, or a `minExtent` above `maxExtent`, throws where it is written.
+
+**`SliverMainAxisGroup(slivers)`** is a section: its slivers laid out one after the other from its start. A pinned header in it stays above the group's own slivers and lets go when the group ends, so the next section's header takes its place. A group that lies wholly before or past the view and its cache builds nothing, so a long list of sections costs the ones in reach.
+
+**A section header pins under the bar** with no argument of yours. Each sliver is handed the `Overlap` of the pinned headers before it, and a header pins at it: in the example the family's header stops under the app bar's toolbar, not behind it.
+
+**`SliverAppBar(title, leading, actions, flexibleSpace, expandedHeight, pinned, style)`** is an app bar that collapses. It occupies `expandedHeight`, or its toolbar's height when that is greater, and collapses to the toolbar. The toolbar, the leading slot and the actions, stays at the top of the view while the bar collapses, and leaves with the bar's end when the bar is not pinned. The toolbar's height, the bar's fill, its elevation once collapsed and the title's look are the theme's navigation slot, as an `AppBar`'s are, with `style` laid over it. Pinned, the bar stays once collapsed; not pinned, it scrolls away.
+
+The bar has ONE title, `title`, and it is the screen's one level-1 heading at every stage of the collapse. With a flexible space, it is drawn at the bottom start of the expanded bar, `expandedTitleScale` times its size, and shrinks into the toolbar as the bar collapses. Without one it stays in the toolbar. The toolbar is a pinned header nested in the bar's, so it stays at the top by layout and not by a look: its buttons are where they are drawn for a pointer and for a screen reader alike.
+
+**`FlexibleSpaceBar(background, collapseMode, expandedTitleScale)`** says what fills the bar behind the toolbar and how that moves. The background fades as the bar collapses, and `collapseMode` is how it travels meanwhile:
+
+| `CollapseMode` | The background |
+|---|---|
+| `Parallax` (the default) | trails the scroll at a quarter of its speed |
+| `Pin` | scrolls away with the bar |
+| `None` | stays where the view starts while the bar collapses over it |
+
+`expandedTitleScale` is 1.5 by default and never below 1: a title drawn smaller expanded than collapsed would grow as the bar collapses, so a smaller scale throws. A `FlexibleSpaceBar` is an object the bar reads and not a node, and it takes no title of its own.
+
+The look of a collapse is `BoxStyle.Collapsed`, a diff a box blends into as its header collapses, with nothing built again ([Styling](Styling#a-box-that-follows-its-headers-collapse)). The bar uses it for its title, its background and its shadow, and a header you write uses it for what you draw in it:
+
+```csharp
+new SliverPersistentHeader(
+    Box(new BoxStyle { Background = theme.Surface, Collapsed = new StyleDiff { Elevation = 2 } }, SectionTitle("Herons")),
+    maxExtent: 96, minExtent: 48, pinned: true)
+```
+
+An app's own sliver receives the view's `SliverContext` beside its constraints, and passes it on to the slivers it holds:
+
+```csharp
+// A sliver that wraps another: the context it was given goes down with the constraints.
+public sealed class Framed(Sliver inner) : Sliver
+{
+    public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context) =>
+        inner.Layout(constraints, context);
+
+    public override VisualNode Build(SliverConstraints constraints, SliverContext context) =>
+        Box(new BoxStyle { Padding = EdgeInsets.All(8) }, inner.Build(constraints, context));
+}
+```
+
+The differences from Flutter. There is no `SliverPersistentHeaderDelegate` and no builder of the shrink offset: Flutter rebuilds the header on every scroll frame, which here would build every sliver of the view again, so the look is declared and followed instead. What a builder could do that a diff cannot, choose another child at a shrink or fade along a curve, is not offered: two layers with opposite opacities do the first. The background fades linearly over the whole collapse, where Flutter fades it over the last toolbar's height. `floating` and `snap`, a bar that returns on any scroll toward the start, come in their own releases (#2158, #2159).
+
+The `AppBar` that is not a sliver no longer takes `Scrolled`: it follows the header it is in ([Upgrading](Upgrading#to-030-preview2)).
 
 ## TreeView: a tree the keyboard walks
 
@@ -217,7 +294,8 @@ The vocabulary under it is there for a composite of your own: a `Navigable` with
 `Role = NavigableRole.Tree`, whose rows hold `Pressable`s with `Role = PressableRole.TreeItem` and a
 `TreePlace` (`Level`, `PositionInSet` and `SizeOfSet`, all from one, .NET's own names), and
 `Navigable.OnTextSearch` for type-ahead. A key typed into a field inside a `Navigable` is the field's, and
-`Navigable.FocusVersion` gives the keyboard back to the composite after such a field closes.
+a `FocusNode` the component holds, handed to a `Focus` around the composite, gives it the keyboard back with
+`RequestFocus()` after such a field closes (see [Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)).
 `TextEntry.SelectOnFocus` selects an entry's text as it takes the keyboard. A `Sortable` around a
 `Navigable` takes its keyboard sort from the composite's active item, and in a list that nests the arrows step
 through the places inside its items (`SortPlacement.KeyStep`).
@@ -668,6 +746,11 @@ new DataTable(_columns, rows)
   it by 16 dp. A column keeps between its `MinWidth` (64 dp) and `MaxWidth` (1024 dp). A column whose width the
   layout decides (`Flex`, `Auto`) has no handle and takes what the others leave. A reader hears the handle as a
   separator with its width, on the web and on Photon.
+
+A table that selects names the checkboxes of its selection column for a reader, in the app's culture: "Select
+all rows" on the header's, and "Select row 2" on a row's, by its place among the rows. They draw no words beside
+them, so they are named as any `Checkbox` that draws none is, by its `Label`: `new Checkbox(value, onChanged) {
+Label = "Accept the terms" }`. *Since 0.3.0-preview.2*.
 
 Scope: on Photon a heading that does not sort is moved by a pointer only, since it has no control of its own
 ([#1599](https://github.com/eQuantic/equantic-ui/issues/1599)).

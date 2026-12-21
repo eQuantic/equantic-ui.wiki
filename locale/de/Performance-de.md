@@ -96,8 +96,7 @@ und wie man die Messung wiederholt, stehen in [docs/SERVED-RUNTIME-GROWTH.md](ht
 
 *Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class ShellResources" src="src/eQuantic.UI.Server" -->
 
-Das Dokument einer Seite antwortet einem Besucher, es wird also nie komprimiert, und jedes Byte geht so
-über die Leitung, wie es ist. Es trägt, was nur diese Seite hat: ihr Markup, die atomaren Regeln, die
+Das Dokument einer Seite antwortet einem Besucher. Es trägt, was nur diese Seite hat: ihr Markup, die atomaren Regeln, die
 dieses Markup nennt, ihren Zustand für die Hydration und ihre Texte. Die Daten eines Themes, das die Runtime nicht
 schon mitbringt, sind eine Datei, die der Browser einmal lädt und behält. Das Stylesheet der Shell (der Rahmen,
 die Schriften und das Stylesheet des Themes) bleibt im Dokument, also wartet das erste Zeichnen auf nichts. Was jede Box und jedes
@@ -121,5 +120,23 @@ Was bleibt, sind vor allem die atomaren Klassen des Markups: Eine Box nennt eine
 und auf `/grid` sind das drei Viertel des Markups. Jede Route des Dashboard-Samples hat die Größe ihres
 Dokuments im Repository festgehalten, und die Suite schlägt fehl, wenn eines darüber wächst
 (`DocumentBudgetTests`).
+
+#### Komprimiert, wenn nichts darin dem Besucher gehört
+
+*Seit **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnonymousAnswerCompression" src="src/eQuantic.UI.Server" -->
+
+Ein Dokument geht für eine Anfrage, die keine Anmeldedaten trägt, die eines Crawlers oder eines nicht angemeldeten
+Besuchers, komprimiert hinaus, und unverändert für eine, die welche trägt ([ConfigureCompression](ServerIntegration-de#configurecompression)).
+Die Dokumente der Benchmark-App auf der Leitung, in Production auf Kestrel ausgeliefert (Bytes):
+
+| Route | Unverändert | Brotli | gzip |
+|---|---:|---:|---:|
+| `/` | 111,514 | 10,866 | 15,762 |
+| `/grid` | 1,311,582 | 57,444 | 99,608 |
+| `/form` | 39,025 | 8,553 | 11,644 |
+
+Ein angemeldeter Besucher erhält weiter die erste Spalte. Brotli wird mit Qualität 4 geschrieben: Mit Qualität 1, in den
+Stücken von etwa 4 KB gefüttert, die die Antwortkompression von ASP.NET Core schreibt, ging `/` mit 21,147 Bytes hinaus
+und `/grid` mit 209,987, mehr als mit gzip, und jeder Browser nimmt Brotli zuerst.
 
 *Seit **0.3.0-preview.1***  <!-- eq:since 0.3.0-preview.1 symbol="runtime.modules.json" src="src/eQuantic.UI.Server" -->

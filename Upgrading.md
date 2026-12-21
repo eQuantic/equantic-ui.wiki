@@ -16,6 +16,7 @@ whether the upgrade was worth taking.
 ## To 0.3.0-preview.2
 
 **What got simpler.**
+- **The person's settings reach every frame:** a Photon app follows its system's text size, less motion and contrast on iOS, Android and Windows, and a component reads `context.ReducedMotion` where it reads the density, on the web and on Photon ([the person's settings](DesignSystem#the-persons-settings-mode-contrast-less-motion-and-text-size)). An app built with the SDK writes nothing for it. (#499)
 - **A section in its own type:** a `Theme` wrapped around part of a screen whose `TextFamily` or `MonoFamily` differ from the app's sets the faces of every text under it, its code and the components built inside it included, on the web, on Photon and in an email; a family that ships files is declared by the page that uses it ([A section with its own faces](WriteOnceComponents#a-section-with-its-own-faces)). Nothing changes where a section names the app's own faces. (#2300)
 - **A button's, a field's or an action's icon:** a button's leading icon, an icon button's icon, a field's leading
   icon, the culture switcher's icon and a revealed action's icon are each a node, an icon of a pack or a component of
@@ -25,7 +26,47 @@ whether the upgrade was worth taking.
   knows complete as they are typed, with the hint of the argument being written, in the cell and in the formula bar,
   on the web and on Photon ([Formulas](Formulas#editing-a-formula)). A sheet with `new FormulaCalculator()` writes
   nothing for it. (#2210)
+- **A header pins or collapses over its scroll view:** `SliverAppBar` collapses into a toolbar that stays at the top, `SliverPersistentHeader` pins or collapses, and a `SliverMainAxisGroup` lets its section header go at the section's end, on the web and on Photon alike, with the look of a collapse declared as `BoxStyle.Collapsed` and nothing rebuilt ([Lists and Data](ListsAndData#sliverpersistentheader-slivermainaxisgroup-and-sliverappbar-headers-that-pin-and-collapse), [Styling](Styling#a-box-that-follows-its-headers-collapse)).
+- **Focus:** a component holds the keyboard focus as a `FocusNode`, wraps any child in `Focus` and calls `RequestFocus()`, `Unfocus()`, `NextFocus()` or `PreviousFocus()` from a handler, and a `FocusScope` decides with Flutter's `TraversalEdgeBehavior` where Tab goes at its edge, on the web and on Photon alike ([Focus: a component holds the keyboard](Interaction#focus-a-component-holds-the-keyboard)). (#1897)
+- **A panel, an overlay or a banner is one factory call:** `Anchored(anchor, panel, open: isOpen, onDismiss: Close)`,
+  `Overlay(sheet, modal: false)` and `Banner(Variant.Warning, title, primaryAction: retry)`, where a screen wrote an
+  initializer.
+- **A text, an image or a status component is one factory call:** `Text(content, italic: true)`,
+  `Image(src, w, h, focalPoint: new Point(0.3f, 0.7f))` and `Badge(dot: true)`, where a screen wrote an initializer.
+- **A text field is one call:** `TextEntry(name, Rename, label: "Name", autofocus: true, selectOnFocus: true)`, and `TextInput`, `NumberInput` and `MoneyInput` take `disabled:` the same way ([Fields and Styles](FieldsAndStyles#a-text-field-takes-every-knob-as-an-argument)).
+- **A value that animates:** `AnimatedBuilder(value, shown => …)` hands its builder a number on its way to `value`,
+  over the motion it is given, and draws what the builder returns at each frame, a ring's sweep or a counter's
+  digits, on the web and on Photon, with no controller to create or dispose
+  ([A value that animates](WriteOnceComponents#a-value-that-animates-animatedbuilder)). (#1559)
+- **A theme carries records of its own:** a design language or an app declares a record, answers it from `IAppTheme.Values` and a component reads it with `context.Theme.Value<T>()`, on the web and on Photon alike, a subtree overrides it with `With(values:)`, and `eQuantic.UI.Material` publishes the roles it derives as `MaterialColorRoles` ([A theme's own records](DesignSystem#a-themes-own-records)). (#2464)
 - **A list-detail's titles take your own content:** `ListDetail(list, detail, listTitle: () => "Inbox")` takes its titles as builders, like its panes, so a glyph beside the words or a count is a title too ([Components](Components#catalog)).
+
+### A host built by hand states the person's settings
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+An app built with the SDK changes nothing: its shell builds the host. Code that builds a `PhotonHost` itself (a tool, a test, a design host) states all four settings its frame draws at, in one record with every member `required`, and meets CS7036 or CS1503 where it did not.
+
+```csharp
+new PhotonHost(root, theme, new SystemSettings { Mode = ThemeMode.Light, Contrast = ContrastLevel.Standard, ReducedMotion = false, TypeScale = 1 }, width, height)
+// was new PhotonHost(root, theme, ThemeMode.Light, width, height)
+
+host.Settings = host.Settings with { Mode = mode };   // was host.Mode = mode;
+```
+
+- `PhotonHost.Settings` replaces `Mode`, `Contrast` and `ReducedMotion`, and the constructor's `typeScale` goes: it is the record's `TypeScale`. Assigning an equal record asks for nothing; another asks for a frame, and builds again only the components that read what changed.
+- `PhotonRealizer.Realize` takes one `SystemSettings settings` where it took `mode`, `contrast`, `typeScale` and `reducedMotion`.
+- `MarkupHost`'s constructor gains `reducedMotion`, and `ComponentContext`'s constructor a last `reducedMotion`, both false when omitted.
+- On Windows, `PhotonWindow.Run` takes a `ThemeMode?` where it took a `ThemeMode` and `followSystemTheme`: null follows the system's mode, a mode fixes it.
+- `LayoutContext` takes less motion in its constructor (`reducedMotion`), and its init-only `ReducedMotion` goes: a value set by an initializer arrived after the frame's `ComponentContext` was made. Write `new LayoutContext(…, reducedMotion: true)` where you wrote `new LayoutContext(…) { ReducedMotion = true }`.
+- On Windows, `WindowsTheme.SystemMode()` and `WindowsTheme.IsColorSetChange(nint)` go: the shell's one read of the system is now its settings record, which a window built by hand takes from `PhotonWindow.Run`'s null mode. `WindowsTheme` keeps the title bar.
+
+```csharp
+window.Run(root, theme, null)             // was window.Run(root, theme, mode, followSystemTheme: true)
+window.Run(root, theme, ThemeMode.Dark)   // unchanged
+```
+
+`PhotonTester` and `ComponentTester` gain `reducedMotion` (and `PhotonTester` `contrast`), so a test states the setting a component under test reads ([Testing](Testing)).
 
 ### `RenderChannels` takes the theme the page renders with
 
@@ -119,6 +160,174 @@ knobs an initializer used to set. A call compiles as before; code compiled again
 ```csharp
 SheetSurface(grid, sheet, options: list, optionsOrigin: at, highlightedOption: 0)   // was new SheetSurface(grid, sheet) { Options = list, … }
 ```
+
+### `AppBar.Scrolled` is gone
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class SliverAppBar" src="src/eQuantic.UI.Components" -->
+
+An `AppBar` no longer takes `Scrolled`, and nothing is kept beside it. The bar's box declares its scrolled look itself, from the theme's navigation slot, as `BoxStyle.Scrolled` ([Styling](Styling#what-is-inside-a-header-that-scrolls)), so a bar inside any header follows that header's scroll. An initializer that set it no longer compiles (CS0117):
+
+```csharp
+Pinned(AppBar(Text("Inbox")))                       // was new AppBar(Text("Inbox")) { Scrolled = scrolled }
+new SliverAppBar(title: Text("Inbox"), pinned: true)  // a bar that collapses, in a CustomScrollView
+```
+
+**Migration:** delete `Scrolled = …` from the `AppBar`. Put the bar in a `Pinned` for it to follow the scroll, or write a `SliverAppBar`. A bar in no header never shows its scrolled look. (#1558)
+
+### The sliver protocol takes a `SliverContext`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SliverContext" src="src/eQuantic.UI.Components" -->
+
+`Sliver.Layout` and `Sliver.Build` take the view's `SliverContext` beside the constraints, and the constraints and the geometry widen. A sliver an app wrote meets compile errors where it overrides them (CS0534, CS0115), and where it builds the constraints (CS7036):
+
+```csharp
+public override SliverGeometry Layout(SliverConstraints constraints, SliverContext context)   // was Layout(SliverConstraints constraints)
+public override VisualNode Build(SliverConstraints constraints, SliverContext context)        // was Build(SliverConstraints constraints)
+inner.Layout(constraints, context)                    // a sliver that holds another passes the context down
+new SliverConstraints(offset, overlap, paint, remainingCache, viewport, cacheExtent)   // was without overlap, the second argument
+```
+
+`SliverContext` carries the theme the view builds in (`context.Theme`). `SliverConstraints` gained `Overlap`, the second parameter, and `SliverGeometry` gained `MaxScrollObstructionExtent` and `Inner`, which default, so `new SliverGeometry(extent, paint, first, last)` still compiles. A `Deconstruct` of either lists the new members. **Migration:** add the parameter to both overrides and pass it on to every sliver the sliver holds; a sliver that pins a header of its own pins it at `constraints.Overlap`. (#1558)
+
+### `Navigable.FocusVersion` is gone
+
+```csharp
+private readonly FocusNode _focus = new();
+// in Build:   Focus(focusNode: _focus, child: navigable)   // was new Navigable(...) { FocusVersion = _version }
+// in a handler: _focus.RequestFocus();                     // was _version++
+```
+
+A composite took the keyboard back by a version it bumped. It now does it through a `FocusNode` the component holds:
+wrap the `Navigable` in `Focus` with that node, and call `RequestFocus()` where the version was bumped. The request is
+applied after the write that follows it, as the version was, so a field the same change removes is gone first.
+`TreeView` does this itself, so an app that only uses it writes nothing.
+
+### `Focus` and `FocusScope` are in scope in every file
+
+`UI.Focus(child, …)` and `UI.FocusScope(child, …)` join the factories every file has in scope, so an app that
+declares its own `Focus` or `FocusScope` component meets an ambiguity (CS0121) where it calls one after upgrading:
+rename the app's component, or call it as `MyApp.Focus(...)`. `IVisualNodeVisitor` gains a member for each new node;
+an app that implements the visitor adds them. (#1897)
+
+### An anchored panel's, an overlay's and a banner's knobs are arguments
+
+```csharp
+Anchored(anchor, panel, open: isOpen, onDismiss: Close, placement: AnchorPlacement.BottomEnd)
+// was: new Anchored(anchor, panel) { Open = isOpen, OnDismiss = Close, Placement = AnchorPlacement.BottomEnd }
+Overlay(sheet, modal: false, label: "Filters")                     // was: new Overlay(sheet) { Modal = false, Label = "Filters" }
+Popover(trigger, content, open, placement: AnchorPlacement.TopCenter)    // was: new Popover(…) { Placement = … }
+Tooltip(child, message, placement: AnchorPlacement.BottomCenter)         // was: new Tooltip(…) { Placement = … }
+Banner(Variant.Warning, title, primaryAction: retry, onDismiss: Hide)    // was: new Banner(…) { PrimaryAction = retry, OnDismiss = Hide }
+Drawer(content, open, edge: DrawerEdge.End, width: 280)                  // was: new Drawer(…) { Edge = DrawerEdge.End, Width = 280 }
+```
+
+`Anchored`'s twelve knobs (`Placement`, `At`, `Gap`, `Open`, `OnDismiss`, `MatchAnchorWidth`, `OpenOnHover`,
+`PanelRole`, `ActiveIndex`, `DescribesAnchor`, `ScrimStyle` and `Motion`), `Overlay`'s five (`Modal`, `Label`, `Alert`,
+`Open` and `Motion`), `Popover.Placement`, `Tooltip.Placement`, `Banner`'s `PrimaryAction`, `SecondaryAction` and
+`OnDismiss`, and `Drawer`'s `Edge` and `Width` are read-only. Each constructor takes them as optional parameters after
+the ones it had, and its factory mirrors them, so a positional call compiles unchanged. An initializer that set one no
+longer compiles (CS0200): pass it by name instead. (#2140, #2141)
+
+### A text's, an image's and the status components' knobs are arguments
+
+```csharp
+Text("Draft", italic: true, transition: fade)                  // was: new Text("Draft") { Italic = true, Transition = fade }
+Text("", TypeRole.BodyM, spans: [new TextRun("Read "), link])  // was: new Text("", TypeRole.BodyM) { Spans = [...] }
+Image(src, 220, 220, focalPoint: new Point(0.3f, 0.7f), zoom: 1.5f)  // was: new Image(src, 220, 220) { FocalPoint = …, Zoom = … }
+Avatar("AB", name: "Ana", status: PresenceStatus.Online)       // was: new Avatar("AB", name: "Ana") { Status = … }
+Badge(dot: true)                                               // was: new Badge { Dot = true }
+EmptyState(icon, title, action: retry, secondaryAction: back)  // was: new EmptyState(icon, title) { Action = retry, … }
+Markdown(source, style: theme)                                 // was: new Markdown(source) { Style = theme }
+PageIndicator(5, page, variant: Variant.Secondary)             // was: new PageIndicator(5, page) { Variant = … }
+```
+
+`Text`'s `Italic`, `ExcludeFromSemantics`, `Spans`, `Gradient` and `Transition`, `Image`'s `DarkSource`,
+`CornerRadius`, `FocalPoint` and `Zoom`, `Avatar`'s `ImageSource` and `Status`, `Badge`'s `Neutral`, `Dot` and `Ring`,
+`EmptyState`'s `Action` and `SecondaryAction`, `Markdown.Style` and `PageIndicator.Variant` are read-only. Each
+constructor takes them as optional parameters after the ones it had, and its factory mirrors them, so a positional
+call compiles unchanged. An initializer that set one no longer compiles (CS0200): pass it by name instead. An image
+checks its focal point and its zoom when it is built, and the `ArgumentOutOfRangeException` names `focalPoint` or
+`zoom`, where it named the property. (#2147)
+
+### A text field's knobs are arguments
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="bool selectOnFocus = false" src="src/eQuantic.UI.Primitives" -->
+
+```csharp
+TextEntry(name, Rename, label: "Name", onSubmit: Commit, selectOnFocus: true);
+// was: new TextEntry(name, Rename) { Label = "Name", OnSubmit = Commit, SelectOnFocus = true }
+TextInput(email, SetEmail, "Email", disabled: saving, onFocusChanged: Check);
+// was: new TextInput(email, SetEmail, "Email") { Disabled = saving, OnFocusChanged = Check }
+```
+
+Every knob of `TextEntry` is read-only, and its constructor and its factory take them all: `label`, `placeholder`,
+`disabled` and `obscure` where the factory already had them, then `description`, `invalid`, `onSubmit`,
+`onFocusChanged`, `kind`, `formatter`, `role`, `autofocus`, `selectOnFocus` and `lines`. `TextInput` takes
+`disabled`, `autofocus`, `obscure` and `onFocusChanged`, and `NumberInput` and `MoneyInput` take `disabled`, the same
+way. An initializer that set one no longer compiles, with CS0200 for `TextEntry` and CS0272 for the three
+components, whose setters stay private: pass it as an argument. (#2142)
+
+### A sheet surface's model hears a press before the keyboard moves
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Primitives.ISheetSurfaceModel.PressBegins" src="src/eQuantic.UI.Primitives" -->
+
+A model of the app's own behind a `SheetSurface` (an `ISheetSurfaceModel` other than `SheetController`) meets CS0535:
+`PressBegins()` is new, called by each target when a press on the grid begins, before it moves the keyboard to the
+sheet. `SheetController` uses it to keep the formula bar's hint for a press that points; a model with nothing to do
+there leaves it empty.
+
+```csharp
+public void PressBegins() { }   // new: a press on the grid begins
+```
+
+### `AnimatedBuilder` is in scope in every file
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class AnimatedBuilder" src="src/eQuantic.UI.Primitives" -->
+
+`UI.AnimatedBuilder(value, builder, …)` joins the factories every file has in scope, so an app that declares its own
+`AnimatedBuilder` component meets an ambiguity (CS0121) where it calls one after upgrading: rename the app's
+component, or call it as `MyApp.AnimatedBuilder(...)`. `IVisualNodeVisitor` gains a member for the new node; an app
+that implements the visitor adds it. (#1559)
+
+### A pass of the RHI is `IDisposable`
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="interface IRhiCommandList : IDisposable" src="src/eQuantic.UI.Native.Engine" -->
+
+For a backend of the app's own. `IRhiCommandList` is `IDisposable`, and the renderer disposes every pass it begins,
+so a frame that throws mid-pass leaves the device ready for the next one. An implementation adds a `Dispose` that
+lets go of a pass that was never submitted, and does nothing after `Submit`.
+
+```csharp
+public void Dispose() { if (!_submitted) Abandon(); }   // a pass that threw is let go, never left open
+```
+
+### `With` takes the records to lay over the theme
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Collections.Generic.IReadOnlyList<object!>? values = null) -> eQuantic.UI.Primitives.IAppTheme!" src="src/eQuantic.UI.Primitives" -->
+
+`AppThemeExtensions.With` gains `IReadOnlyList<object>? values = null` as its last parameter, and the signature without it is gone. A call compiles as written, and a project built against the old one is built again.
+
+```csharp
+theme.With(values: [inks with { Paper = paper }])
+```
+
+### `ThemeBridge.SerializeJson` takes the writer of a record
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="System.Func<object!, string!>? writeRecord = null) -> string!" src="src/eQuantic.UI.Web" -->
+
+Code that writes a theme's JSON itself passes the function that writes one record, `ThemeBridge.SerializeJson(theme, record => …)`: the server hands it the writer of a Server Action's result. A theme that carries records and is written with no function throws, naming the theme; a theme with none writes the JSON it always did, and the call needs no second argument.
+
+### Material's light on-container roles are tone 30
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="eQuantic.UI.Material.MaterialColorRoles" src="src/eQuantic.UI.Material" -->
+
+An app on `MaterialTheme` sees four light colours change: `on-primary-container`, `on-secondary-container`, `on-tertiary-container` and `on-error-container` move from tone 10 to tone 30, as Google's current scheme states them (the baseline's `#4F378B`, `#4A4458`, `#633B48` and `#8C1D18`, where the package carried `#21005D`, `#1D192B`, `#31111D` and `#410E0B`). The SDK's Success, Warning and Info follow the same tone for their text on a container. A screenshot that holds one of these is taken again.
+
+### A colour token the server writes carries its raised-contrast legs only when it steps up
+
+*Since **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? EqJson writes a ColorToken as its twin holds it" -->
+
+`EqJson` wrote every `ColorToken` with both `MoreLight` and `MoreDark`, equal to the Standard legs when the token stated none, and the browser read their presence as a token that switches at the raised contrast level, so a token a Server Action returned hydrated to a class the server never wrote. A token now crosses with those legs only when `DiffersAtMore`; code that compared the JSON of a token with the legs present compares the new shape.
 
 ### `ListDetail`'s titles are builders, in its constructor
 

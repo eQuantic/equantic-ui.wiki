@@ -493,11 +493,21 @@ Semantics(Row(children: [Avatar("JD"), Icon(Icons.CheckCircle)]), "Jane Doe, onl
 ```
 
 Na web o host da parte recebe `role="img"` com o rótulo, porque um nome escrito num elemento cujo papel não aceita
-nenhum não é lido por ninguém. No Photon a sua parada é uma imagem nos limites da parte. Use-a fora de qualquer
-controle, e não envolva nenhum controle com ela: um controle dentro ainda receberia um toque e um Tab sem que nenhum
+nenhum não é lido por ninguém. No Photon a sua parada é uma imagem nos limites da parte. Não envolva nenhum
+controle com ela: um controle dentro ainda receberia um toque e um Tab sem que nenhum
 leitor pudesse dizer a alguém que ele está ali. Dentro de um `MergeSemantics`, a parte é uma das palavras que o merge
-junta. Por enquanto, mantenha-a também fora de um `LabelPart` e de um `DescriptionPart`: o Photon ainda não lê uma
-parte nomeada entre as palavras que nomeiam um diálogo, um grupo ou um campo, e a web lê (#2096).
+junta.
+
+#### Entre as palavras que nomeiam
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="? a part its author named gives that name among the words that name, a rule rather than a symbol" -->
+
+Um controle sem `Label` próprio é nomeado pelo que contém, e um `LabelPart` e um `DescriptionPart` nomeiam e descrevem
+pelas palavras que contêm. Entre essas palavras, uma parte que o seu autor nomeou dá esse nome e nada do que contém, na
+web e no Photon da mesma forma, como um navegador toma o `aria-label` de um filho ou o `alt` de uma imagem: um
+`Semantics` com rótulo, e um `Icon`, uma `Image`, um `Vector` ou um `Drawing` com um. Um botão que contém
+`Icon(Icons.Close, label: "Close")` é "Close", e um diálogo cujo `LabelPart` contém `Semantics(Text("x"), "Rename")` é
+"Rename". O que um leitor ignora, dentro de um `ExcludeSemantics`, não dá nada.
 
 ### Uma navegação diz ONDE VOCÊ ESTÁ
 
@@ -652,6 +662,46 @@ Escopo: o Photon reporta um ponteiro, como os shells entregam um, e um clique se
 de uma vez. Um comportamento decide quais listeners ouvem, nunca quem fica com uma pressão: um listener opaco
 esconde os listeners atrás dele, não um botão.
 
+### Segurar o ponteiro num arrasto
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="public bool HoldsPointer" src="src/eQuantic.UI.Primitives" -->
+
+Cada `PointerEvent` também traz o seu `Delta`, o `delta` do Flutter: quanto o ponteiro andou desde o evento anterior,
+em dp. Ele é zero numa descida, numa subida, num cancelamento e numa rolagem.
+
+Uma vista que orbita, ou um valor arrastado para o lado, deve continuar quando o cursor chegaria à borda da tela. Com
+`holdsPointer: true`, uma pressão do mouse no listener segura o ponteiro assim que passa de `Touch.PressCancelSlop`,
+até a pressão terminar. Enquanto o ponteiro está seguro:
+
+- o cursor some;
+- os movimentos continuam vindo além da borda;
+- cada `Position` é onde o ponteiro estaria se a tela não tivesse borda.
+
+Quando a trava termina, o cursor reaparece onde ela começou. Um clique nunca é segurado, nem um dedo ou uma caneta.
+
+```csharp
+Listener(
+    viewport,
+    onPointerDown: _ => _orbitAtDown = _orbit,
+    onPointerMove: e => SetState(() => _orbit += e.Delta.X * 0.4f),
+    onPointerCancel: _ => SetState(() => _orbit = _orbitAtDown),
+    behavior: HitTestBehavior.Opaque,
+    holdsPointer: true)
+```
+
+Escape encerra a trava como um cancelamento. Cada listener que seguia a pressão ouve `onPointerCancel` e nada mais
+dela, então uma órbita volta para onde estava, como no Blender. O sistema tirando o ponteiro (a janela perdendo-o)
+encerra a trava do mesmo jeito.
+
+Cada alvo segura o ponteiro do seu jeito:
+
+- o navegador, pelo seu bloqueio do ponteiro (pointer lock);
+- o Windows, estacionando o cursor escondido no centro da janela e trazendo-o de volta a cada movimento;
+- o macOS, desligando o cursor do mouse.
+
+Um navegador que recusa o bloqueio deixa o arrasto sem trava, com os seus deltas: um frame sem permissão para pedi-lo,
+ou um pedido logo depois de a pessoa sair de um. Um celular também o deixa sem trava.
+
 ## RawGestureDetector: um gesto do próprio app
 
 *Desde **0.2.0-preview.73***  <!-- eq:since 0.2.0-preview.73 symbol="class RawGestureDetector" src="src/eQuantic.UI.Primitives" -->
@@ -696,3 +746,95 @@ campo de texto, um editor de código e uma planilha ficam com a pressão na hora
 
 A tela `/gestures` do dashboard mostra isso: cartões numa lista com rolagem, que um toque longo levanta e um arraste
 leva para o lado.
+
+## Foco: um componente segura o teclado
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="class FocusNode" src="src/eQuantic.UI.Primitives" -->
+
+O foco do teclado é um objeto que o componente segura, com os nomes do Flutter. Um `FocusNode` vive num campo, como
+um controller, e sobrevive a toda reconstrução. Entregue a um `Focus` em volta de qualquer filho, ele representa o foco
+desse filho na web e no Photon:
+
+- `RequestFocus()` dá o teclado à primeira parada do filho, e `Unfocus()` o tira.
+- `NextFocus()` e `PreviousFocus()` o movem para a parada que Tab e Shift+Tab alcançariam a partir de onde ele está.
+- `HasFocus` é verdadeiro enquanto qualquer parada sob o `Focus` tem o teclado, e `HasPrimaryFocus` enquanto uma
+  parada do próprio nó o tem (as paradas que nenhum `Focus` interno possui).
+- `Changed` é disparado sempre que uma das duas respostas muda, e o `onFocusChange` do `Focus` é chamado com
+  `HasFocus`, do mais externo para dentro, seja o que for que moveu o teclado: Tab, um toque, um pedido, o navegador,
+  ou o controle saindo da árvore.
+
+```csharp
+public sealed class FileSearch : StatefulComponent
+{
+    private readonly FocusNode _query = new();
+    private readonly FocusNode _firstResult = new();
+    private readonly FocusScopeNode _results = new();
+    private string _text = "";
+    private string _status = "";
+
+    public override VisualNode Build(ComponentContext context) =>
+        Column(gap: Space.S3, children:
+        [
+            Focus(focusNode: _query, child: TextInput(_text, value => SetState(() => _text = value), label: "Search")),
+            Button("Show results", onPressed: () => _firstResult.RequestFocus()),
+            FocusScope(node: _results, traversalEdgeBehavior: TraversalEdgeBehavior.ParentScope,
+                child: Column(children:
+                [
+                    Focus(focusNode: _firstResult,
+                        onFocusChange: hasFocus => SetState(() => _status = hasFocus ? "README.md" : ""),
+                        child: Button("README.md", Variant.Ghost)),
+                    Button("LICENSE", Variant.Ghost),
+                ])),
+            Text(_status),
+        ]);
+}
+```
+- **Um pedido espera a escrita.** `RequestFocus()` vale depois da próxima escrita da árvore, então um controle que a
+  mesma mudança de estado remove já saiu antes de o teclado se mover: um campo de renomear fechado por Enter, e a
+  lista retoma o teclado. De dois pedidos antes de uma escrita vale o último, e um pedido feito antes que algum
+  `Focus` tenha mostrado o nó é atendido quando um o mostrar pela primeira vez. Um pedido não rola nada, como o do
+  Flutter: a parada recebe o teclado onde está, e um campo de texto traz o cursor à vista; o Tab, `NextFocus()` e
+  `PreviousFocus()` trazem à vista a parada que alcançam. `Unfocus()` antes da escrita cancela o pedido do próprio nó.
+- **Os ajustes.** `Focus(canRequestFocus: false)` deixa o filho fora do Tab e de todo pedido. `Focus(skipTraversal:
+  true)` o deixa fora só do Tab: `RequestFocus()` ainda o alcança. `autofocus: true` pede o teclado uma vez, quando a
+  posição é construída pela primeira vez, e não quando o escopo dela já tem o teclado. De várias construídas juntas, a
+  primeira na ordem da árvore fica com ele. Um ajuste com valor é escrito no nó a cada construção; deixado nulo, vale
+  o valor do próprio nó.
+- **Um `Focus` em volta de nenhum controle** faz do filho uma parada própria, que o Tab alcança e à qual um atalho
+  `FocusScoped` dentro dele responde: um painel que atende Delete. Um `Focus` em volta de vários controles é um grupo,
+  e o pedido dele cai no primeiro controle. Um nó que não pode receber o teclado não faz parada, e um clique não o
+  foca.
+
+### Um percurso, e suas bordas
+
+Tab, Shift+Tab, `NextFocus()` e `PreviousFocus()` movem o teclado por uma regra, escrita uma vez e executada pelos dois
+alvos: as paradas do `FocusScope` mais interno em volta da que tem o foco, na ordem do alvo (a ordem de pintura do
+Photon, a ordem do documento na web). Depois da última parada de um escopo, ou antes da primeira, o
+`TraversalEdgeBehavior` dele decide:
+
+- `ClosedLoop`, o padrão de um `FocusScope`, dá a volta dentro do escopo.
+- `ParentScope` continua no escopo que o envolve, a partir do lugar do escopo: Tab no último resultado alcança o que
+  vem depois dos resultados.
+- `Stop` deixa o teclado onde está.
+
+Um `FocusScopeNode` guarda o `TraversalEdgeBehavior` do escopo e o seu `FocusedChild`; `RequestFocus()` nele foca esse
+filho, ou a primeira parada do escopo. Um escopo sem nó recebe um, guardado no seu lugar. Uma camada modal aberta
+(`Dialog`, `Drawer`, `BottomSheet`) é um escopo de laço fechado do mesmo percurso, e é assim que o teclado fica dentro
+dela.
+
+A borda da raiz é de cada alvo:
+
+- **No Photon** o percurso dá a volta: Tab no último controle da janela alcança o primeiro.
+- **Na web** ele sai da página: depois do último controle, o Tab do próprio navegador leva o teclado para fora da
+  página, como em qualquer página. Um Tab que o controle focado consome, a indentação de um editor de código, não move
+  nada.
+- **Na web o primeiro Tab é o do navegador.** Sem nada focado e sem diálogo aberto, o Tab parte de onde a pessoa
+  está (um clique no texto da página, um link para uma seção, a volta da barra do navegador), na ordem da página,
+  pulando os controles que o percurso pula. Dali em diante o percurso conduz, como em todo lugar.
+- **Conteúdo que o SDK não possui** continua alcançável na web, na ordem do Tab do próprio navegador: o `input` ou o
+  link cru de um `HtmlElement`, um `iframe`, cujo documento o Tab do navegador percorre antes de voltar, e um `select`
+  nativo.
+
+Escopo: o percurso é só na ordem de leitura. Mover por direção (`FocusInDirection`, #1898), o foco inicial de uma
+camada e a devolução do teclado ao fechar como os de um escopo (#1899), e o foco próprio das superfícies de texto e de
+edição (#1900) são as próximas fatias.

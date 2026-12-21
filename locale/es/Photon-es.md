@@ -295,6 +295,24 @@ desplazamiento. Photon ya enruta el toque a la región del canvas.
 
 *Desde **0.2.0-preview.71***  <!-- eq:since 0.2.0-preview.71 symbol="? a canvas whose handlers follow a drag claims the finger, a rule rather than a symbol" -->
 
+**Una pulsación que termina sin soltarse se cancela.** Una pulsación que el canvas recibió puede terminar sin
+soltarse: el sistema le quita el puntero, otra pulsación baja mientras la primera aún se sigue, o el navegador
+convierte un toque en un desplazamiento, o, en la web, la pulsación pierde su captura, entre otros cuando el
+elemento del canvas sale de la página. `onPointerCancel` se llama una vez, en lugar del soltar, y no le sigue
+ningún soltar, así que un arrastre que el canvas dibuja (una selección, un trazo, un control deslizante propio) se
+descarta en lugar de quedar abierto. Un canvas que solo escucha la cancelación recibe la pulsación, como uno que
+escucha cualquier cosa.
+
+```csharp
+Canvas(painter => DrawSelection(painter, selection),
+    onPointerDown: p => selection = Selection.From(p),
+    onPointerMove: p => selection = selection?.To(p),
+    onPointerUp: _ => Commit(selection),
+    onPointerCancel: () => selection = null)
+```
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="OnPointerCancel" src="src/eQuantic.UI.Primitives/Nodes/CanvasNode.cs" -->
+
 **El vocabulario del pintor es el del MOTOR**, rectángulos redondeados, círculos, sectores anulares,
 trazos, y no hay trazados arbitrarios, porque Photon es un rasterizador de SDF y un motor de trazados
 es una cerca de v2. Esa restricción es lo que compra un segundo destino gratis: las mismas llamadas se
@@ -304,6 +322,27 @@ inicio o antes, un radio interno que alcanza al externo), y los dos destinos se 
 reglas en vez de uno contra el otro.
 
 *Desde **0.2.0-preview.46***  <!-- eq:since 0.2.0-preview.46 symbol="class Canvas" src="src/eQuantic.UI.Primitives" -->
+
+## Lo que una app Photon sigue del sistema
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="record SystemSettings" src="src/eQuantic.UI.Primitives" -->
+
+Todo shell declara los cuatro ajustes de [`SystemSettings`](DesignSystem-es#los-ajustes-de-la-persona-modo-contraste-menos-movimiento-y-tamaño-del-texto) cuando la app arranca, y sigue cada uno que su plataforma anuncia mientras la app corre, sin reiniciar y sin perder estado. La app no escribe nada. Lo único que puede fijar es el modo (`PhotonOptions.Mode`), que el del sistema nunca reemplaza, y un modo al que la app cambió con `IThemeController` se mantiene cuando la persona cambia cualquier otro ajuste.
+
+| | Modo | Contraste | Menos movimiento | Tamaño del texto |
+|---|---|---|---|---|
+| **iOS** | el trait de la pantalla | Aumentar contraste, un trait | Reducir movimiento, seguido por su notificación | Dynamic Type: el tamaño de Body al tamaño de la persona sobre el de Body por defecto |
+| **Android** | el modo nocturno, un cambio de configuración que la activity maneja sola | el nivel de contraste, desde Android 14 | «Quitar animaciones», leído del interruptor propio de los animadores | la escala de fuente, un cambio de configuración que la activity maneja sola |
+| **Windows** | el ajuste claro u oscuro de las apps | la función de alto contraste | los efectos de animación del área de cliente desactivados | el ajuste de tamaño del texto |
+| **macOS** | la apariencia efectiva de la ventana | Aumentar contraste | Reducir movimiento | 1, pues la plataforma no tiene ajuste de tamaño de texto para el tipo de una app |
+
+- **iOS** sigue el modo, el contraste y el tamaño del texto con un solo registro para los tres traits (el callback de cambio de trait por debajo de iOS 17).
+- **Android** sigue el interruptor de los animadores con el listener de la escala de duración desde Android 13 y un observador del ajuste por debajo, y lee los cuatro de nuevo cada vez que la activity se reanuda. Un cambio del tamaño de fuente reconstruía la activity, y con ella la pantalla y el estado de la app, porque el launcher generado no lo manejaba; ahora maneja `FontScale` por sí mismo, así que la app se queda en la pestaña donde estaba.
+- **Windows** lee los cuatro de nuevo cada vez que el sistema avisa de que cambió un ajuste o el tema, y la barra de título sigue el modo.
+- **macOS** declara los cuatro cuando se abre su ventana. Seguirlos mientras la app corre es la #1382.
+- **La web** le pregunta al navegador por `prefers-reduced-motion` una vez y sigue su evento de cambio ([Un componente pide menos movimiento](DesignSystem-es#un-componente-pide-menos-movimiento)).
+
+Todo rol de texto crece por la escala de texto hasta el techo que declara su tema, así que un tamaño de texto mayor nunca lleva un rol más allá de lo que su tema permite. Un componente lee el ajuste que necesita como `context.ReducedMotion` y `context.TypeScale`.
 
 ## Movimiento que significa lo que dice
 
@@ -659,6 +698,18 @@ Un `TextEntry` con `Obscure` activado se dice de contraseña, como el `type="pas
 y no repite lo que se escribe, y en Android se activa el estado de contraseña del nodo, que TalkBack
 lee del mismo modo. Un campo cuyos puntos se muestran y se ocultan de nuevo avisa al lector, como el
 mismo elemento.
+
+##### En el Mac y en iOS
+
+*Desde **0.3.0-preview.2***  <!-- eq:since 0.3.0-preview.2 symbol="SecureTextFieldSubrole" src="src/eQuantic.UI.Native.Shell.MacOS" -->
+
+En el Mac ese campo es el campo de texto seguro de AppKit, el subrol `AXSecureTextField` que llevan
+`NSSecureTextField` y el `type="password"` de WebKit, así que VoiceOver lo llama campo de texto seguro y
+no repite lo que se escribe. Un campo cuyos puntos se muestran pierde el subrol, como el mismo elemento.
+iOS no tiene una palabra pública con la que el elemento de accesibilidad propio de una app lo diga: los
+traits de UIKit no nombran ningún campo seguro, y su `secureTextEntry` se lee de una entrada de texto,
+que el elemento del campo no es. Allí VoiceOver lo llama campo de texto, y lee su valor como los puntos
+que dibuja, nunca el secreto ([#2419](https://github.com/eQuantic/equantic-ui/issues/2419)).
 
 ### TalkBack oye el cursor y las ediciones de un campo
 
